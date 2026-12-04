@@ -1,5 +1,10 @@
 # Roadmap — Blood & Laurel
 
+
+
+- [x] Add deterministic 52/104/260-week progression simulator for 2/6/12 pupils, facility investment, Doctore training/combat specialization policies, same/mixed-school teaching, and 21-day mentorship transfer. See `scripts/progression-simulation.cjs` and `docs/PROGRESSION-SIMULATION-BASELINE.md`.
+- [x] Add household food-upkeep, Kitchen/Granary, barracks-capacity, facility-investment, injury-downtime, starvation morale, treasury penalties, and Rome-market payback cohorts using live core rules. See `householdEconomyMatrix` in `scripts/progression-simulation.cjs`.
+- [ ] Extend progression modelling with actual seeded arena income, market grain prices, recruitment costs, manual drills, roster survival, and combat comparisons before changing live skill values.
 ## Design pillar — A living ludus with a distinct identity
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
@@ -82,6 +87,11 @@ Tracking:
 - [x] Let trusted or strained active bonds modestly influence daily training effort.
 - [x] Connect bonds to shared arena victories and partner deaths; trusted active partners coordinate in team combat, while a death affects bonded survivors and household morale.
 - [ ] Expand bond-driven morale and combat effects beyond these first arena hooks, and add a richer personal relationship-history UI.
+  - [x] Add a per-gladiator relationship-history view with partner status, all five bond dimensions, and recent shared events.
+  - [x] Connect fair rewards, medicus care, and coercive judgment actions to reciprocal bond events; add a conditional protective Guard effect for trusted, reciprocal bonds.
+  - [x] Connect explicit arena rescue/protection events and shared victories to persistent reciprocal bond history without creating arbitrary squad-wide ties.
+  - [ ] Expand broader household morale consequences and multi-campaign save/load stress coverage.
+  - [x] Normalize relationship links on campaign restore, repair legacy one-sided links, discard orphan/self-links, and test bounded histories.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
 - [x] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems; preserve the existing bounded scar/chronicle and Doctore progression systems.
@@ -93,6 +103,8 @@ Tracking:
 - [x] Add later-life legacy encounters for freed champions and former veterans, with role-specific decisions, bounded return visits, and events recorded in their career chronicle.
 
 ## Cross-system progression — Skill trees, specializations, and balance
+
+Restart plan and validation matrix: [docs/CROSS-SYSTEM-PROGRESSION-PLAN.md](docs/CROSS-SYSTEM-PROGRESSION-PLAN.md).
 
 - [x] Audit the complete progression ecosystem: Lanista skills, all 15 fighting-school/class skill trees (75 nodes), individual gladiator techniques and passive abilities, Doctore/instructor specializations, weapon proficiencies, and cross-school mastery; document effect coverage, unlocks, progression pacing, and balance risks.
 - [ ] Expand and deepen each tree with distinct identities, meaningful build paths, situational strengths, and trade-offs; avoid trees that are only linear stat increases or cosmetic choices.

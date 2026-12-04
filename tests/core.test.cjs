@@ -584,3 +584,83 @@ test('scar rehabilitation preserves the visible scar but removes its chronic sta
   assert.equal(Core.statValue({ ...unit, scars: [treated] }, 'agility'), unit.agility);
   assert.equal(Core.rehabilitateScar(treated, 25), null);
 });
+
+test('a trusted gladiator can guard more effectively when a bonded ally is wounded', () => {
+  const guarder = fighter('murmillo', {
+    id: 'guarder', name: 'Acastus', hp: 25, maxHp: 40,
+    bonds: [{ partnerId: 'ally', affinity: 50, trust: 75, obligation: 20 }]
+  });
+  const ally = fighter('secutor', {
+    id: 'ally', name: 'Varro', hp: 20, maxHp: 40,
+    bonds: [{ partnerId: 'guarder', affinity: 50, trust: 75, obligation: 20 }]
+  });
+  const enemy = { id: 'foe', name: 'Arena foe', hp: 80, maxHp: 80, strength: 1, defense: 0 };
+  const result = Core.resolveTeamRound([guarder, ally], [enemy], {
+    guarder: 'guard', ally: 'guard'
+  }, () => 0.99);
+  assert.ok(result.logs.some((entry) => /Acastus holds a protective guard for bonded companion Varro/.test(entry)));
+  assert.ok(result.logs.some((entry) => /Acastus braces behind their guard and recovers 6 HP/.test(entry)));
+  assert.deepEqual(result.bondEvents, [{ eventId: 'arena_rescue', sourceId: 'guarder', partnerId: 'ally' }]);
+});
+
+test('protective bond guard requires reciprocal trust and a genuinely wounded ally', () => {
+  const guarder = fighter('murmillo', {
+    id: 'guarder', name: 'Acastus', hp: 25, maxHp: 40,
+    bonds: [{ partnerId: 'ally', affinity: 50, trust: 75, obligation: 20 }]
+  });
+  const ally = fighter('secutor', {
+    id: 'ally', name: 'Varro', hp: 35, maxHp: 40,
+    bonds: [{ partnerId: 'guarder', affinity: 50, trust: 75, obligation: 20 }]
+  });
+  const enemy = { id: 'foe', name: 'Arena foe', hp: 80, maxHp: 80, strength: 1, defense: 0 };
+  const result = Core.resolveTeamRound([guarder, ally], [enemy], {
+    guarder: 'guard', ally: 'guard'
+  }, () => 0.99);
+  assert.equal(result.logs.some((entry) => /protective guard for bonded companion/.test(entry)), false);
+  assert.deepEqual(result.bondEvents, []);
+});
+
+test('relationship save migration removes orphaned and duplicate edges and repairs one-sided records', () => {
+  const fighters = [
+    { id: 'a', bonds: [
+      { partnerId: 'b', affinity: 62, kind: 'friend', lastDay: 28, events: 4, history: [{ type: 'shared_victory', day: 28, delta: 5 }] },
+      { partnerId: 'b', affinity: 10, lastDay: 8, events: 2 },
+      { partnerId: 'ghost', affinity: 90, lastDay: 15, events: 8 },
+      { partnerId: 'a', affinity: 99, lastDay: 15, events: 8 }
+    ] },
+    { id: 'b', bonds: [] },
+    { id: 'c', bonds: [{ partnerId: 'a', affinity: -20, lastDay: 11, events: 3 }] }
+  ];
+  const restored = Core.normalizeBondRoster(fighters, 20);
+  const a = restored.find((fighter) => fighter.id === 'a');
+  const b = restored.find((fighter) => fighter.id === 'b');
+  const c = restored.find((fighter) => fighter.id === 'c');
+  assert.deepEqual(a.bonds.map((bond) => bond.partnerId), ['b', 'c']);
+  assert.equal(a.bonds.find((bond) => bond.partnerId === 'b').affinity, 62);
+  assert.equal(a.bonds.find((bond) => bond.partnerId === 'b').lastDay, 20);
+  assert.equal(a.bonds.find((bond) => bond.partnerId === 'b').history[0].day, 20);
+  assert.equal(b.bonds.find((bond) => bond.partnerId === 'a').affinity, 62);
+  assert.equal(c.bonds.find((bond) => bond.partnerId === 'a').affinity, -20);
+  assert.equal(a.bonds.some((bond) => bond.partnerId === 'ghost' || bond.partnerId === 'a'), false);
+  assert.equal(Core.normalizeBondRoster(restored, 20).length, 3);
+});
+
+test('relationship save migration bounds every restored bond list to eight entries', () => {
+  const fighters = Array.from({ length: 11 }, (_, index) => ({
+    id: 'fighter-' + index,
+    bonds: Array.from({ length: 10 }, (_, partner) => ({
+      partnerId: 'fighter-' + ((index + partner + 1) % 11),
+      affinity: partner,
+      lastDay: partner + 1,
+      events: partner
+    }))
+  }));
+  const restored = Core.normalizeBondRoster(fighters, 30);
+  for (const fighter of restored) assert.ok(fighter.bonds.length <= 8);
+  for (const fighter of restored) {
+    for (const bond of fighter.bonds) {
+      const partner = restored.find((entry) => entry.id === bond.partnerId);
+      assert.ok(partner && partner.bonds.some((entry) => entry.partnerId === fighter.id));
+    }
+  }
+});

@@ -346,3 +346,20 @@ test('a gladiator death records a reciprocal partner-death relationship event', 
   assert.match(game, /applyBondEvent\(fighter, partner, 'partner_death', state\.day\)/);
   assert.match(game, /rememberedPartners/);
 });
+
+test('roster exposes an expandable personal relationship history without crowding the summary cards', () => {
+  const fs = require('node:fs');
+  const game = fs.readFileSync(require.resolve('../game.js'), 'utf8');
+  assert.match(game, /function renderRelationshipHistory\(fighter\)/);
+  assert.match(game, /RELATIONSHIP HISTORY/);
+  assert.match(game, /relationship-timeline/);
+  assert.match(game, /renderRelationshipHistory\(fighter\)/);
+  assert.match(game, /applyBondEventToKnownPartners\(fighter, 'fair_reward'\)/);
+  assert.match(game, /applyBondEventToKnownPartners\(fighter, 'medicus_care'\)/);
+  assert.match(game, /applyBondEventToKnownPartners\(fighter, 'betrayal'\)/);
+  assert.match(game, /for \(const event of result\.bondEvents \|\| \[\]\)/);
+  assert.match(game, /applyBondEvent\(protector, companion, event\.eventId, state\.day\)/);
+  assert.match(game, /applyBondEvent\(first, second, 'shared_victory', state\.day\)/);
+  assert.match(game, /normalizeBondRoster\(saved\.fighters, saved\.day\)/);
+  assert.match(game, /knowsSecond && knowsFirst/);
+});

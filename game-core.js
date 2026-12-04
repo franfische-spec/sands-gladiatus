@@ -3473,6 +3473,52 @@ const LudusCore = (() => {
     };
   }
 
+  function normalizeBondRoster(fighters, day = 1) {
+    if (!Array.isArray(fighters)) return [];
+    const currentDay = Math.max(1, Math.floor(Number(day) || 1));
+    const validFighters = fighters.filter((fighter) => fighter && typeof fighter.id === 'string');
+    const byId = new Map(validFighters.map((fighter) => [fighter.id, fighter]));
+    const edges = new Map();
+    for (const fighter of validFighters) {
+      for (const entry of Array.isArray(fighter.bonds) ? fighter.bonds : []) {
+        if (!entry || typeof entry.partnerId !== 'string' || entry.partnerId === fighter.id || !byId.has(entry.partnerId)) continue;
+        const firstId = fighter.id < entry.partnerId ? fighter.id : entry.partnerId;
+        const secondId = fighter.id < entry.partnerId ? entry.partnerId : fighter.id;
+        const key = firstId + '\\u0000' + secondId;
+        const bond = normalizeBond(entry, entry.partnerId);
+        if (!bond) continue;
+        bond.lastDay = Math.min(currentDay, bond.lastDay);
+        bond.history = bond.history.map((event) => ({ ...event, day: Math.min(currentDay, event.day) }));
+        const previous = edges.get(key);
+        if (!previous || bond.lastDay > previous.bond.lastDay || (bond.lastDay === previous.bond.lastDay && bond.events > previous.bond.events)) {
+          edges.set(key, { firstId, secondId, bond });
+        }
+      }
+    }
+    // Select the most recent existing edges globally so every restored relationship
+    // is reciprocal and both fighters remain within the eight-partner storage cap.
+    const candidates = [...edges.values()].sort((a, b) =>
+      b.bond.lastDay - a.bond.lastDay || b.bond.events - a.bond.events
+      || a.firstId.localeCompare(b.firstId) || a.secondId.localeCompare(b.secondId)
+    );
+    const degree = new Map(validFighters.map((fighter) => [fighter.id, 0]));
+    const bondsById = new Map(validFighters.map((fighter) => [fighter.id, []]));
+    for (const edge of candidates) {
+      if (degree.get(edge.firstId) >= 8 || degree.get(edge.secondId) >= 8) continue;
+      bondsById.get(edge.firstId).push(normalizeBond(edge.bond, edge.secondId));
+      bondsById.get(edge.secondId).push(normalizeBond(edge.bond, edge.firstId));
+      degree.set(edge.firstId, degree.get(edge.firstId) + 1);
+      degree.set(edge.secondId, degree.get(edge.secondId) + 1);
+    }
+    return fighters.map((fighter) => {
+      if (!fighter || typeof fighter.id !== 'string') return fighter;
+      const bonds = (bondsById.get(fighter.id) || []).sort((a, b) =>
+        b.lastDay - a.lastDay || b.events - a.events || a.partnerId.localeCompare(b.partnerId)
+      );
+      return { ...fighter, bonds };
+    });
+  }
+
   const BOND_EVENT_EFFECTS = Object.freeze({
     training_respect: { affinity: 8, trust: 2, respect: 5, resentment: -1, admiration: 3, obligation: 1 },
     drill_conflict: { affinity: -8, trust: -2, respect: 0, resentment: 5, admiration: -1, obligation: 0 },
@@ -5071,6 +5117,7 @@ const LudusCore = (() => {
     });
     const logs = [];
     const damage = [];
+    const bondEvents = [];
     const usedSpecials = { ...specialUsed };
     const config = options && typeof options === 'object' ? options : {};
     const arenaWeapons = Array.isArray(config.arenaWeapons) ? config.arenaWeapons.filter((item) => item && getEquipment(item.weaponId) && ['weapon', 'offhandWeapon'].includes(getEquipment(item.weaponId).slot)).map((item) => ({ ...item })) : [];
@@ -5347,6 +5394,19 @@ const LudusCore = (() => {
       } else if (move === 'guard') {
         guarding = true;
         healing = 3 + (combatClass.guardHealing || 0) + skills.healing;
+        const bondedAllyInNeed = players.find((ally) => {
+          if (ally.id === fighter.id || ally.hp <= 0 || ally.hp > (Number(ally.maxHp) || ally.hp) * 0.6) return false;
+          const bond = (fighter.bonds || []).find((entry) => entry && entry.partnerId === ally.id);
+          const reciprocal = (ally.bonds || []).find((entry) => entry && entry.partnerId === fighter.id);
+          return bond && reciprocal && Number(bond.trust) >= 65 && Number(reciprocal.trust) >= 65
+            && (Number(bond.obligation) >= 15 || Number(bond.affinity) >= 45);
+        });
+        if (bondedAllyInNeed) {
+          healing += 2;
+          guardBonus += 2;
+          bondEvents.push({ eventId: 'arena_rescue', sourceId: fighter.id, partnerId: bondedAllyInNeed.id });
+          logs.push(fighter.name + ' holds a protective guard for bonded companion ' + bondedAllyInNeed.name + '.');
+        }
         fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
         logs.push(fighter.name + ' braces behind their guard and recovers ' + healing + ' HP.');
       } else {
@@ -5465,7 +5525,7 @@ const LudusCore = (() => {
     for (const enemy of opponents) delete enemy.enemyWeakening;
     const outcome = livingPlayers().length === 0 ? 'enemies_win' : livingEnemies().length === 0 ? 'players_win' : 'ongoing';
     if (chariotState) logs.unshift(...chariotLog);
-    return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials, arenaWeapons, chariotState };
+    return { ok: true, players, enemies: opponents, logs, damage, bondEvents, outcome, specialUsed: usedSpecials, arenaWeapons, chariotState };
   }
 
   return Object.freeze({
@@ -5539,6 +5599,7 @@ const LudusCore = (() => {
     recoverAcuteInjury,
     resolveDailyBond,
     normalizeBond,
+    normalizeBondRoster,
     applyBondEvent,
     playerDamage,
     resolvePlayerAttack,

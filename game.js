@@ -360,6 +360,7 @@
             retired: Boolean(retirement), retirement
           };
         }).map((fighter) => profileGladiator(fighter, fighter.recruitmentDay || saved.day || 1));
+        saved.fighters = window.LudusCore.normalizeBondRoster(saved.fighters, saved.day);
         const rememberedMasteries = Array.isArray(saved.masteredSchools) ? saved.masteredSchools.filter((schoolId) => CLASSES[schoolId]) : [];
         const earnedMasteries = saved.fighters.filter((fighter) => classMasteryRank(fighter.level) >= 4).map((fighter) => fighter.classId);
         saved.masteredSchools = [...new Set([...rememberedMasteries, ...earnedMasteries])];
@@ -1075,6 +1076,30 @@
     return '<details class="career-chronicle"><summary>CAREER CHRONICLE <b>' + events.length + ' RECENT · ' + esc(record) + '</b></summary><div class="career-chronicle-body"><div class="career-chronicle-meta">' + status + (fighter.retirement ? ' · FORMER ' + esc((VETERAN_ROLES.find((role) => role.id === fighter.retirement.role) || {}).name || 'VETERAN') : '') + ' · AGE ' + Math.max(0, Number(fighter.identity && fighter.identity.age) || 0) + '</div>' + departure + '<div class="career-event-list">' + eventRows + '</div></div></details>';
   }
 
+  function renderRelationshipHistory(fighter) {
+    const bonds = (Array.isArray(fighter.bonds) ? fighter.bonds : [])
+      .map((bond) => ({ bond: window.LudusCore.normalizeBond(bond), partner: bond && state.fighters.find((entry) => entry.id === bond.partnerId) }))
+      .filter((entry) => entry.bond && entry.partner)
+      .sort((a, b) => Math.abs(b.bond.affinity) - Math.abs(a.bond.affinity) || b.bond.lastDay - a.bond.lastDay);
+    if (!bonds.length) return '';
+    const eventLabels = { training_respect: 'Shared a training lesson', drill_conflict: 'Clashed during drills', shared_victory: 'Won an arena bout together', arena_rescue: 'Rescued a companion in the arena', betrayal: 'A betrayal strained the bond', partner_death: 'Lost a bonded companion', fair_reward: 'Shared a fair reward', medicus_care: 'Received care from the medicus', mentorship: 'Mentorship deepened the bond' };
+    const rows = bonds.map(({ bond, partner }) => {
+      const status = bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE';
+      const history = bond.history.slice().reverse().map((event) => '<div class="relationship-event"><span>DAY ' + event.day + '</span><p>' + esc(eventLabels[event.type] || event.type.replace(/_/g, ' ')) + ' <b class="' + (event.delta > 0 ? 'relationship-positive' : event.delta < 0 ? 'relationship-negative' : '') + '">' + (event.delta > 0 ? '+' : '') + event.delta + ' affinity</b></p></div>').join('');
+      const partnerStatus = partner.fallen || partner.executed ? 'FALLEN' : partner.freed ? 'FREED' : partner.retired ? 'RETIRED' : 'ACTIVE';
+      const metrics = [['TRUST', bond.trust], ['RESPECT', bond.respect], ['RESENTMENT', bond.resentment], ['ADMIRATION', bond.admiration], ['OBLIGATION', bond.obligation]].map(([label, value]) => '<span>' + label + '<b>' + Math.round(value) + '</b></span>').join('');
+      return '<details class="relationship-card"><summary><span><strong>' + esc(partner.name) + '</strong><small>' + status + ' · ' + partnerStatus + ' · LAST SEEN DAY ' + bond.lastDay + '</small></span><b>' + (bond.affinity > 0 ? '+' : '') + bond.affinity + '</b></summary><div class="relationship-detail"><div class="relationship-metrics">' + metrics + '</div><div class="relationship-timeline">' + (history || '<p class="relationship-empty">No recorded events yet. This is a legacy relationship.</p>') + '</div></div></details>';
+    }).join('');
+    return '<details class="relationship-history"><summary>RELATIONSHIP HISTORY <b>' + bonds.length + ' BOND' + (bonds.length === 1 ? '' : 'S') + ' · ' + bonds.reduce((sum, entry) => sum + entry.bond.events, 0) + ' EVENTS</b></summary><div class="relationship-history-body">' + rows + '</div></details>';
+  }
+
+  function applyBondEventToKnownPartners(fighter, eventId) {
+    const partnerIds = [...new Set((fighter.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
+    for (const partnerId of partnerIds) {
+      const partner = state.fighters.find((entry) => entry.id === partnerId && entry.id !== fighter.id && !entry.fallen && !entry.freed && !entry.executed);
+      if (partner) window.LudusCore.applyBondEvent(fighter, partner, eventId, state.day);
+    }
+  }
   function renderRoster() {
     const fighters = availableFighters();
     const combatReadyCount = fighters.filter((fighter) => fighter.id !== state.doctore.fighterId).length;
@@ -1095,7 +1120,7 @@
           <p class="biography-note">${esc(fighter.biography)}</p>
           ${renderCareerChronicle(fighter)}
           ${renderApprenticeshipPanel(fighter)}
-          ${(fighter.bonds || []).length ? `<div class="social-note">${fighter.bonds.slice().sort((a, b) => Math.abs(b.affinity) - Math.abs(a.affinity)).slice(0, 2).map((bond) => { const partner = state.fighters.find((entry) => entry.id === bond.partnerId); return partner ? `<span class="social-${bond.affinity >= 0 ? 'friend' : 'rival'}">${bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE'} · ${esc(partner.name)} · TRUST ${Math.round(bond.trust ?? 50)} · RESPECT ${Math.round(bond.respect ?? 50)}</span>` : ''; }).join('') }</div>` : ''}
+          ${renderRelationshipHistory(fighter)}
           <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
           <div class="mastery-line"><span>TECHNIQUE RANK ${roman(classMasteryRank(fighter.level))}</span><small>${classMasteryRank(fighter.level) === 4 ? 'MASTERED' : `NEXT AT LEVEL ${classMasteryRank(fighter.level) * 3 + 1}`}</small></div>
           <div class="mastery-line"><span>COMBAT PROFICIENCIES</span><small>${Object.entries(normalizeCombatProficiencies(fighter.proficiencies)).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, value]) => `${key.toUpperCase()} ${Math.floor(value / 10)}/10`).join(' · ') || 'UNTRAINED'}</small></div>
@@ -1279,6 +1304,7 @@
       window.LudusCore.applyGladiatorEvent(fighter, 'fair_bonus');
       fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 12);
       state.morale = Math.min(100, state.morale + 2);
+      applyBondEventToKnownPartners(fighter, 'fair_reward');
       recordJudgment(`${fighter.name} received a fair bonus for service to the house.`);
       toast('The bonus was paid. Loyalty increased.');
     } else if (action === 'medicus-care') {
@@ -1292,6 +1318,7 @@
       fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 8);
       state.morale = Math.min(100, state.morale + 2);
       state.judgment.mercy += 3;
+      applyBondEventToKnownPartners(fighter, 'medicus_care');
       recordJudgment(`${fighter.name} received proper treatment from the medicus. Their wounds eased and the barracks took notice.`);
       toast('The medicus has treated your gladiator.');
     } else if (action === 'share-purse') {
@@ -1301,6 +1328,7 @@
       fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 15);
       state.morale = Math.min(100, state.morale + 3);
       state.judgment.mercy += 4;
+      applyBondEventToKnownPartners(fighter, 'fair_reward');
       recordJudgment(`${fighter.name} received a share of the house’s winnings. Trust grew without coercion.`);
       toast('The share was paid. Trust increased.');
     } else if (action === 'confiscate-savings') {
@@ -1311,6 +1339,7 @@
       state.judgment.cruelty += 5;
       state.morale = Math.max(0, state.morale - 3);
       affectWitnesses(-2, 2, fighter.id);
+      applyBondEventToKnownPartners(fighter, 'betrayal');
       recordJudgment(`${fighter.name} had their savings confiscated by the lanista. The house gained coin at the cost of trust.`);
       toast('The savings were confiscated. Loyalty fell.');
     } else if (action === 'torture-fighter') {
@@ -1320,6 +1349,7 @@
       state.judgment.cruelty += 12;
       state.morale = Math.max(0, state.morale - 8);
       affectWitnesses(-5, 8, fighter.id);
+      applyBondEventToKnownPartners(fighter, 'betrayal');
       recordJudgment(`${fighter.name} was tortured on the lanista’s orders. Fear spread through the barracks.`);
       toast('Fear has risen; loyalty and household morale have fallen.');
     } else if (action === 'execute-fighter') {
@@ -2591,6 +2621,14 @@
         log(`${fighter.name} has fallen in the team arena. The ludus mourns a lost champion.`);
       }
     }
+    for (const event of result.bondEvents || []) {
+      const protector = fighters.find((fighter) => fighter.id === event.sourceId);
+      const companion = fighters.find((fighter) => fighter.id === event.partnerId);
+      if (protector && companion && event.eventId === 'arena_rescue') {
+        const applied = window.LudusCore.applyBondEvent(protector, companion, event.eventId, state.day);
+        if (applied) log(protector.name + ' risked their own safety to protect ' + companion.name + '. Their bond has deepened.');
+      }
+    }
     for (const fallen of newlyFallen) {
       const partnerIds = [...new Set((fallen.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
       for (const partnerId of partnerIds) {
@@ -2621,6 +2659,20 @@
     }
     run.message = [result.logs.join(' '), ...bossTransitions].filter(Boolean).join(' ');
     if (result.outcome === 'players_win') {
+      const victors = fighters.filter((fighter) => fighter.hp > 0 && !fighter.fallen && !fighter.freed && !fighter.executed);
+      let strengthenedBonds = 0;
+      for (let firstIndex = 0; firstIndex < victors.length; firstIndex += 1) {
+        for (let secondIndex = firstIndex + 1; secondIndex < victors.length; secondIndex += 1) {
+          const first = victors[firstIndex];
+          const second = victors[secondIndex];
+          const knowsSecond = (first.bonds || []).some((bond) => bond && bond.partnerId === second.id);
+          const knowsFirst = (second.bonds || []).some((bond) => bond && bond.partnerId === first.id);
+          if (knowsSecond && knowsFirst && window.LudusCore.applyBondEvent(first, second, 'shared_victory', state.day)) {
+            strengthenedBonds += 1;
+          }
+        }
+      }
+      if (strengthenedBonds > 0) log('The team’s shared victory strengthens ' + strengthenedBonds + ' existing bond' + (strengthenedBonds === 1 ? '' : 's') + '.');
       run.wins += 1;
       if (run.rivalHouseId) recordRivalBoutResult(run, true, 'team-' + run.wins);
       state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
