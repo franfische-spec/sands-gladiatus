@@ -6,7 +6,7 @@ Repository: `franfische-spec/sands-gladiatus`
 ## Source of truth and working order
 
 - Active implementation branch: `feat/household-legacy-adoption-honors-07`
-- Latest source head at this checkpoint: `f73d47bcea31f1fe3e31841edbc89270003021e0` (bond assist now requires a landed hit; CI pending)
+- Latest source/test head at this checkpoint: `f89d0cec942f794972065703596c499182265605` (bonded AI target focus; CI pending)
 - PR #24 — [Birthright legacies, Grand Crucible and continuous combat](https://github.com/franfische-spec/sands-gladiatus/pull/24): open, based on `main`, head `feat/birthright-titan-ffa-events-06`.
 - PR #25 — [Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25): open, based on PR #24's branch `feat/birthright-titan-ffa-events-06`. This is deliberately stacked.
 - Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
@@ -71,10 +71,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - High admiration improves the normal follow-up; high obligation can create the same clutch follow-up when the partner is badly wounded. The effect applies to player and AI factions, not only the player's roster.
 - The prior-target marker and simulation clock are carried in combat tempo state; stale openings expire after four seconds.
 - Added `tests/bond-combat-support.test.cjs` for reciprocity, thresholds, wounded-partner obligation, live integration, no free bonus from merely having a friend, and expiry.
-- Commits: `e18ad545` (initial mechanic), `76289590` (all factions), `4cff6ba6` (opening expiry), `d693bdd4` (tests), `25f6ed5f` (stale-opening regression test), `90367617` (syntax correction), `00022192` (require reciprocal trust/respect and worst-side resentment), `7f097786` (correct stale-clock test setup), `f73d47bc` (only a landed hit can create an assist opening; evasion clears it).
+- Commits: `e18ad545` (initial mechanic), `76289590` (all factions), `4cff6ba6` (opening expiry), `d693bdd4` (tests), `25f6ed5f` (stale-opening regression test), `90367617` (syntax correction), `00022192` (require reciprocal trust/respect and worst-side resentment), `7f097786` (correct stale-clock test setup), `f73d47bc` (only a landed hit can create an assist opening; evasion clears it), `1922dec6` (autonomous allies follow trusted recent target focus), `f89d0cec` (AI target-coordination regression test).
 - The first all-faction refactor left a dangling ternary; CI caught it and `90367617` corrected it.
 - The next CI pass exposed two test expectation issues: reciprocal resentment is now conservatively gated by the worse of the two sides, and the stale-opening test now advances the simulation clock beyond the four-second window. These corrections are in `00022192` and `7f097786`.
-- Latest source head: `f73d47bcea31f1fe3e31841edbc89270003021e0`. Fresh Game CI, combat diagnostics, weather audit and Windows packaging are required before this slice can be marked green. The most recent queued workflow batch covers `7f097786`; the new `f73d47bc` commit must be checked separately.
+- Latest source/test head: `f89d0cec942f794972065703596c499182265605`. Fresh Game CI, combat diagnostics, weather audit and Windows packaging are required before this slice can be marked green. The latest queued workflow batch for the prior source head must not be treated as validation for this new target-focus commit.
 
 ## Parent PR #24 scope (must remain intact)
 
