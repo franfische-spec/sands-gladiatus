@@ -72,3 +72,18 @@ test('pixel-art renderer is loaded before the game and bundled for desktop', () 
   assert.match(css, /sagittarius-card-art/);
   assert.match(css, /ballistarius-card-art/);
 });
+
+
+test('estate renders a spatial ludus map with every facility and live levels', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(game, /class="ludus-map"/);
+  assert.match(game, /class="ludus-yard level-\$\{yardLevel\}"/);
+  assert.match(game, /level-\$\{level\}/);
+  for (const site of ['granary', 'kitchen', 'baths', 'armory', 'medicus', 'barracks', 'doctore', 'stable']) {
+    assert.ok(game.includes('site-' + site), 'missing ludus map site: ' + site);
+  }
+  assert.match(css, /\.ludus-map\s*\{/);
+  assert.match(css, /\.ludus-yard\s*\{/);
+  assert.match(css, /yard-drill/);
+});
