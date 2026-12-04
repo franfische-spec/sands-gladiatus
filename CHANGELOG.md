@@ -143,3 +143,8 @@
 ## 2026-12-04 — Arena preview and team fall animation
 - Activated looping idle sprite strips in the arena-selection sparring preview so players can see the new art in-game before entering a bout.
 - Team combat now selects the proper fall strip when a fighter reaches zero HP.
+
+
+## 2026-12-04 — Dedicated feint animation
+- Added a separate six-frame feint pose sequence, distinct from a direct strike and signature technique.
+- Wired the single-combat feint action to its own frame animation and extended the renderer tests.
