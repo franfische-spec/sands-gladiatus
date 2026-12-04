@@ -45,7 +45,7 @@ test('all 16 schools expose 350 unique level-gated nodes with supported effects'
   const ids = new Set();
   for (const schoolId of SCHOOL_IDS) {
     const nodes = Core.CLASS_SKILL_TREES[schoolId];
-    assert.ok([21, 22].includes(nodes.length), schoolId);
+    assert.ok([21, 23].includes(nodes.length), schoolId);
     assert.equal(nodes.filter((node) => !node.path).length, 1, schoolId + ' root');
     const branches = [...new Set(nodes.filter((node) => node.path).map((node) => node.path))];
     assert.equal(branches.length, 2, schoolId + ' branches');
