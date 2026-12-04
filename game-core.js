@@ -3566,6 +3566,27 @@ const LudusCore = (() => {
     return { damage: critical ? Math.ceil(damage * 1.5) : damage, critical };
   }
 
+  // P6 weather uses the upper end of rolls; criticals/evasion use the lower end.
+  // Untagged combatants therefore keep the old RNG sequence and outcomes.
+  function weatherSlipChance(combatant) {
+    return Math.max(0, Math.min(0.2, Number(combatant && combatant.weatherSlip) || 0));
+  }
+
+  function weatherSlipped(chance, roll) {
+    const value = Number(roll);
+    return chance > 0 && value < 1 && value >= 1 - chance;
+  }
+
+  function applyWeatherSlip(result, combatant, roll, chance = weatherSlipChance(combatant)) {
+    if (!weatherSlipped(chance, roll)) return result;
+    return { ...result, damage: Math.max(1, Math.floor(result.damage / 2)), slipped: true, critical: false };
+  }
+
+  function weatherEvasionChance(fighter) {
+    const shift = Math.max(-0.1, Math.min(0.1, Number(fighter && fighter.weatherEvasion) || 0));
+    return Math.max(0, Math.min(0.3, evasionChance(fighter) + shift));
+  }
+
   const UPGRADES = {
     medicus: {
       name: 'Medicus quarters',
@@ -3702,7 +3723,7 @@ const LudusCore = (() => {
 
   function resolvePlayerAttack(fighter, enemy, move, randomRoll, criticalRoll = 1) {
     const result = resolveCritical(playerDamage(fighter, enemy, move, randomRoll), fighter, criticalRoll);
-    return result;
+    return applyWeatherSlip(result, fighter, criticalRoll);
   }
 
   function techniqueResult(fighter, enemy, randomRoll, criticalRoll = 1) {
@@ -3762,7 +3783,7 @@ const LudusCore = (() => {
     result.guardBonus += skills.guardBonus;
     result.weaken += skills.weaken;
     const critical = resolveCritical(result.damage, fighter, criticalRoll);
-    return { ...result, damage: critical.damage, critical: critical.critical };
+    return applyWeatherSlip({ ...result, damage: critical.damage, critical: critical.critical }, fighter, criticalRoll);
   }
 
   function classMasteryRank(level) {
@@ -3979,14 +4000,15 @@ const LudusCore = (() => {
   }
 
   function resolveEnemyAttack(enemy, fighter, guarding, randomRoll, guardBonus = 0, reactionRoll = 1) {
-    if (Number(reactionRoll) >= 0 && Number(reactionRoll) < evasionChance(fighter)) {
+    if (Number(reactionRoll) >= 0 && Number(reactionRoll) < weatherEvasionChance(fighter)) {
       return { damage: 0, evaded: true };
     }
     const enduranceBonus = guarding ? Math.floor(Math.max(0, statValue(fighter, 'endurance') - 3) / 3) : 0;
-    return {
+    const result = {
       damage: enemyDamage(enemy, fighterDefense(fighter), guarding, randomRoll, guardBonus + enduranceBonus),
       evaded: false
     };
+    return applyWeatherSlip(result, enemy, reactionRoll);
   }
 
   function personalityValue(fighter, key) {
@@ -4684,7 +4706,8 @@ const LudusCore = (() => {
     const base = playerDamage(fighter, rangedTarget, 'strike', randomRoll);
     const precision = type === 'bow' ? Math.max(0, Math.floor((statValue(fighter, 'perception') - 4) / 3)) : 0;
     const scaled = type === 'crossbow' ? Math.ceil(base * 1.3) : Math.max(1, Math.floor(base * 0.85));
-    return resolveCritical(scaled + precision, fighter, criticalRoll);
+    const drift = Math.max(0, Math.min(0.3, Number(fighter && fighter.weatherRanged && fighter.weatherRanged[type]) || 0));
+    return applyWeatherSlip(resolveCritical(scaled + precision, fighter, criticalRoll), fighter, criticalRoll, drift);
   }
 
   function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
@@ -4983,7 +5006,7 @@ const LudusCore = (() => {
           gainCombatProficiency(fighter, ranged.weaponType === 'crossbow' ? 'crossbow' : 'bow', 1);
           target.hp = Math.max(0, target.hp - dealt);
           if (target.hp <= 0) dropWeapons(target, 'fallen');
-          logs.push(fighter.name + ' fires ' + (ranged.weaponType === 'crossbow' ? 'a heavy bolt' : 'an arrow') + ' at ' + target.name + ' for ' + dealt + ' damage. ' + ranged.ammo + ' projectile(s) remain.' + (ranged.weaponType === 'crossbow' ? ' The crossbow must be cranked before another shot.' : '') + (shot.critical ? ' Critical hit!' : ''));
+          logs.push(fighter.name + ' fires ' + (ranged.weaponType === 'crossbow' ? 'a heavy bolt' : 'an arrow') + ' at ' + target.name + ' for ' + dealt + ' damage. ' + ranged.ammo + ' projectile(s) remain.' + (ranged.weaponType === 'crossbow' ? ' The crossbow must be cranked before another shot.' : '') + (shot.critical ? ' Critical hit!' : '') + (shot.slipped ? ' The weather drags the shot off line.' : ''));
           damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players', ranged: true, projectile: ranged.weaponType });
         }
       } else if (move === 'guard') {
@@ -5036,7 +5059,7 @@ const LudusCore = (() => {
         target.hp = Math.max(0, target.hp - dealt);
         if (target.hp <= 0) dropWeapons(target, 'fallen');
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
-        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (chainOpening ? ' The target is caught off balance by the taut chain (+2 damage)!' : ''));
+        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (attack.slipped ? ' The footing gives way and the blow only glances.' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (chainOpening ? ' The target is caught off balance by the taut chain (+2 damage)!' : ''));
         damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
         if (variant === 'chained' && target.hp > 0) {
           const targetIndex = opponents.indexOf(target);
@@ -5084,7 +5107,7 @@ const LudusCore = (() => {
       const counter = resolveEnemyAttack(weakenedEnemy, target, Boolean(target.guarding), roll() * 4, Number(target.guardBonus) || 0, roll());
       let received = counter.damage;
       target.hp = Math.max(0, target.hp - received);
-      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : ''));
+      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : '') + (counter.slipped ? ' They lose their footing mid-swing.' : ''));
       damage.push({ sourceId: enemy.id, targetId: target.id, amount: received, side: 'enemies', evaded: counter.evaded });
       if (variant === 'chained') {
         const index = players.indexOf(target);
@@ -5165,6 +5188,7 @@ const LudusCore = (() => {
     marketStock,
     criticalChance,
     evasionChance,
+    weatherEvasionChance,
     classSkillBonuses,
     classSkillUnlock,
     crossSchoolDiscipline,
