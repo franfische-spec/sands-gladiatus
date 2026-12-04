@@ -50,9 +50,13 @@ function createWindow() {
   window.once('ready-to-show', () => window.show());
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   const indexPath = path.join(__dirname, '..', 'index.html');
-  const indexUrl = pathToFileURL(indexPath).href;
+  const galleryPath = path.join(__dirname, '..', 'sprite-gallery.html');
+  const allowedLocalPages = new Set([
+    pathToFileURL(indexPath).href,
+    pathToFileURL(galleryPath).href
+  ]);
   window.webContents.on('will-navigate', (event, targetUrl) => {
-    if (targetUrl.split('#')[0] !== indexUrl) event.preventDefault();
+    if (!allowedLocalPages.has(targetUrl.split('#')[0])) event.preventDefault();
   });
   window.webContents.setVisualZoomLevelLimits(1, 1);
   window.loadFile(indexPath).catch((error) => {
