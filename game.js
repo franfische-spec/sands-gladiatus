@@ -1490,6 +1490,7 @@
       if (!fighter) continue;
       fighter.hp = Math.max(0, Math.min(fighter.maxHp, updated.hp));
       fighter.proficiencies = normalizeCombatProficiencies(updated.proficiencies);
+      fighter.gear = updated.gear && typeof updated.gear === 'object' ? { ...updated.gear } : fighter.gear;
       if (updated.disarmedWeapon) fighter.disarmedWeapon = updated.disarmedWeapon;
       const received = damageByTarget.get(fighter.id) || 0;
       if (received >= 3) fighter.injured = Math.max(fighter.injured || 0, received >= 8 ? 3 : received >= 5 ? 2 : 1);
