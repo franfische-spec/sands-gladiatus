@@ -74,3 +74,26 @@ test('roster profile presents generated personality alongside identity and motiv
   assert.match(game, /fighter\.identity\.age/);
   assert.match(game, /fighter\.motivations\[0\]/);
 });
+
+test('autonomous combat reads courage and aggression while preserving a neutral fallback', () => {
+  const enemy = { hp: 18, maxHp: 40, defense: 0 };
+  const base = { classId: 'murmillo', hp: 40, maxHp: 50, intelligence: 4, discipline: 6, reflexes: 4,
+    strength: 6, technique: 3, defense: 4, agility: 3, perception: 4, gear: {}, skills: [] };
+  const cautious = { ...base, personality: { courage: 0, selfControl: 50, aggression: 0, ambition: 50 } };
+  const bold = { ...base, personality: { courage: 100, selfControl: 50, aggression: 100, ambition: 50 } };
+  assert.equal(Core.chooseAutonomousMove(cautious, enemy, false, null), 'guard');
+  assert.equal(Core.chooseAutonomousMove(bold, enemy, false, null), 'technique');
+  const patient = { ...base, hp: 45, personality: { courage: 50, selfControl: 50, aggression: 0, ambition: 0, patience: 100, adaptability: 100 } };
+  assert.equal(Core.chooseAutonomousMove(patient, enemy), 'strike');
+  assert.equal(Core.chooseAutonomousMove({ ...base, hp: 45 }, enemy), 'strike');
+});
+
+test('personality influences daily training effort within a strict ten-percent ceiling', () => {
+  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 50, ambition: 50 } }, 10), 10);
+  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 100, ambition: 100 } }, 10), 10);
+  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 0, ambition: 0 } }, 10), 9);
+  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 100, ambition: 50 } }, 100), 105);
+  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 0, ambition: 0 } }, 100), 90);
+  assert.equal(Core.dailyTrainingExperience({}, 10), 10);
+  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 999, ambition: -10 } }, 100), 100);
+});

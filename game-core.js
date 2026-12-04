@@ -901,6 +901,18 @@ const LudusCore = (() => {
     };
   }
 
+  function personalityValue(fighter, key) {
+    const value = Number(fighter && fighter.personality && fighter.personality[key]);
+    return Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 50;
+  }
+
+  function dailyTrainingExperience(fighter, baseExperience) {
+    const base = Math.max(0, Number(baseExperience) || 0);
+    const effort = 1 + (personalityValue(fighter, 'discipline') - 50) * 0.001
+      + (personalityValue(fighter, 'ambition') - 50) * 0.0007;
+    return Math.max(0, Math.round(base * Math.max(0.9, Math.min(1.1, effort))));
+  }
+
   function chooseAutonomousMove(fighter, enemy, specialUsed = false, lastMove = null) {
     const health = fighter.maxHp > 0 ? fighter.hp / fighter.maxHp : 1;
     const intelligence = statValue(fighter, 'intelligence');
@@ -908,15 +920,22 @@ const LudusCore = (() => {
     const combatClass = getClass(fighter.classId);
     const hasGuardRecovery = (combatClass.guardHealing || 0) + classSkillBonuses(fighter).healing > 0;
     const tacticalAwareness = statValue(fighter, 'reflexes') + discipline >= 10;
-    const guardThreshold = hasGuardRecovery ? 0.48 : tacticalAwareness ? 0.44 : 0.38;
+    const baseGuardThreshold = hasGuardRecovery ? 0.48 : tacticalAwareness ? 0.44 : 0.38;
+    const guardThreshold = Math.max(0.3, Math.min(0.56, baseGuardThreshold
+      + (50 - personalityValue(fighter, 'courage')) * 0.001
+      + (50 - personalityValue(fighter, 'selfControl')) * 0.0004));
     // Guarding restores health, but consecutive guards can create an AI stalemate
     // against low-damage opponents. Force the fighter to re-engage after one guard.
     if (health <= guardThreshold && lastMove !== 'guard') return 'guard';
-    const signatureThreshold = combatClass.techniqueEarlyThreshold || 0.4;
+    const signatureThreshold = Math.max(0.3, Math.min(0.55, (combatClass.techniqueEarlyThreshold || 0.4)
+      + (personalityValue(fighter, 'aggression') - 50) * 0.0008
+      + (personalityValue(fighter, 'ambition') - 50) * 0.0004));
     if (!specialUsed && (intelligence >= 5 || enemy.hp / Math.max(1, enemy.maxHp) <= signatureThreshold || health <= 0.55)) return 'technique';
     const strike = playerDamage(fighter, enemy, 'strike', 1.5);
     const feint = playerDamage(fighter, enemy, 'feint', 1.5);
-    if ((combatClass.feintBonus || 0) > 0 || feint >= strike + 1) return 'feint';
+    const feintPreference = (personalityValue(fighter, 'patience') - 50) * 0.02
+      + (personalityValue(fighter, 'adaptability') - 50) * 0.01;
+    if ((combatClass.feintBonus || 0) > 0 || feint >= strike + 1 - feintPreference) return 'feint';
     if (health <= 0.2) return 'guard';
     return 'strike';
   }
@@ -1137,6 +1156,7 @@ const LudusCore = (() => {
     enemyDamage,
     resolveEnemyAttack,
     chooseAutonomousMove,
+    dailyTrainingExperience,
     hasManualControl,
     boutReward,
     boutRenown
