@@ -95,3 +95,12 @@ A 10-day injury becomes 9 daily ticks at Medicus 0 and 8 ticks at Medicus II. At
 The next pass should ingest representative denarii and grain-market outcomes from real seeded campaign runs. Until then, treat this as an operating-pressure model, not a full profitability model.
 
 The household matrix also models the campaign's deterministic shortage feedback: each day without sufficient food costs 12 morale; once morale falls below 25, the house loses 3 denarii per day. For a bare six-fighter house starting with 100 food and 100 morale, the model finds eight fully supplied days, then 356 shortage days over the first year, morale falling to zero, and 350 days of the low-morale treasury penalty (1,050 denarii). This is a stress-test projection with no market purchases or arena income, not a prediction that a normal player should starve for a year.
+
+### Market-based payback estimate
+
+The simulator now reads the grain offer and regional price from `Core.MARKET_ITEMS.grain` and `Core.marketCost`, then compares the food infrastructure with a bare ludus. In Rome, with no market discounts, the offer is 24 portions for 10 denarii. Granary II + Kitchen III costs 555 denarii and changes the daily food balance by:
+- 2 active fighters: 10 portions saved per day; approximately 134 days to recover the upgrade cost.
+- 6 active fighters: 18 portions saved per day; approximately 74 days to recover the upgrade cost.
+- 12 active fighters: 30 portions saved per day; approximately 45 days to recover the food-upgrade cost, **excluding Barracks III**, which is required to house twelve active fighters.
+
+These are gross avoided-purchase estimates assuming every saved portion would otherwise be bought at the current Rome baseline price, with no discounts, family upkeep, or market access constraints. The result strongly suggests the ration infrastructure may pay for itself within a season, especially in larger houses. It is now a measurable balance question rather than a guess.
