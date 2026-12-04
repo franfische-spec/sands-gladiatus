@@ -1,0 +1,9 @@
+# Side-profile character art — 2026-12-04
+
+- Added `game-side-sprites.js`, loaded after the original equipment-aware renderer. It preserves the existing `LudusSprites` API and equipment catalogue while replacing the fighter silhouette with a right-facing side profile.
+- Combatant images are oriented toward one another: the player faces right and the opponent is mirrored to face left. This is a true profile drawing, not a frontal sprite rotated in CSS.
+- The new `LudusSprites.gallery(1500)` catalog provides 1,500 stable, deterministic character entries across gladiator schools, civilians, soldiers, guards, attendants, doctors, merchants, politicians and nobles. Variants are rendered lazily from their stable seeds to avoid shipping 1,500 redundant PNG files.
+- Added `sprite-gallery.html`, a paginated in-app archive (30/50/100 entries per page) with category filtering.
+- Desktop packaging includes the new renderer and archive.
+- Art direction: modern detailed pixel art, Roman materials and silhouettes, clear profile readability, equipment-specific shapes, distinct civic clothing and political regalia.
+- Verification: automated tests are added for gallery count, unique IDs/seeds, category coverage, API compatibility and determinism. Runtime visual QA remains necessary to tune proportions and animation frames.
