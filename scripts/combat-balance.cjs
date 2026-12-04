@@ -4,6 +4,7 @@
  * It mirrors the rules engine and autonomous move selection, not animation or UI timing.
  */
 const Core = require('../game-core.js');
+const World = require('../game-world.js');
 
 const runs = Math.max(100, Math.min(20000, Number(process.argv.find((arg) => arg.startsWith('--runs='))?.split('=')[1]) || 2000));
 const profile = process.argv.find((arg) => arg.startsWith('--profile='))?.split('=')[1] || 'baseline';
@@ -11,6 +12,8 @@ const early = profile === 'early';
 const trained = early || profile === 'trained' || profile === 'equipped';
 const equipped = profile === 'equipped';
 const fighterLevel = early ? 2 : trained ? 4 : 1;
+const weatherId = process.argv.find((arg) => arg.startsWith('--weather='))?.split('=')[1] || 'clear';
+if (!World.WEATHER[weatherId]) throw new Error(`Unknown weather: ${weatherId}`);
 
 function seededRandom(seed) {
   let value = seed >>> 0;
@@ -37,14 +40,14 @@ function createFighter(classId) {
 
 function simulateRun(classId, modeId, seed) {
   const random = seededRandom(seed);
-  const fighter = createFighter(classId);
+  const fighter = World.applyWeatherToCombatant(createFighter(classId), weatherId);
   const mode = Core.getMode(modeId);
   let boutsWon = 0;
   let turns = 0;
   let lastMove = null;
 
   for (let index = 0; index < mode.enemies.length; index += 1) {
-    const enemy = Core.createEnemy(modeId, index, 'rome');
+    const enemy = World.applyWeatherToCombatant(Core.createEnemy(modeId, index, 'rome'), weatherId);
     let specialUsed = false;
     let boutTurns = 0;
 
@@ -105,7 +108,7 @@ function simulateRun(classId, modeId, seed) {
   return { clear: boutsWon === mode.enemies.length, boutsWon, hp: fighter.hp, turns };
 }
 
-console.log(`${early ? 'Early progression' : trained ? 'Trained' : 'Baseline'} autonomous audit · ${runs.toLocaleString('en-US')} seeded runs per school · ${equipped ? 'level 4 · first two eligible class skills · +1 weapon damage · +1 armor defense' : early ? 'level 2 · first eligible class skill · no gear' : trained ? 'level 4 · first two eligible class skills · no gear' : 'level 1 · no gear/upgrades'} · Rome`);
+console.log(`${early ? 'Early progression' : trained ? 'Trained' : 'Baseline'} autonomous audit · ${runs.toLocaleString('en-US')} seeded runs per school · ${equipped ? 'level 4 · first two eligible class skills · +1 weapon damage · +1 armor defense' : early ? 'level 2 · first eligible class skill · no gear' : trained ? 'level 4 · first two eligible class skills · no gear' : 'level 1 · no gear/upgrades'} · Rome · weather: ${weatherId}`);
 for (const modeId of ['trial', 'circuit', 'beasts']) {
   const mode = Core.getMode(modeId);
   if (mode.requiredRenown) console.log(`\n${mode.name} (unlocks at ${mode.requiredRenown} renown)`);
