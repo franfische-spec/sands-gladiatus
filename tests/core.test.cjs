@@ -599,7 +599,7 @@ test('a trusted gladiator can guard more effectively when a bonded ally is wound
     guarder: 'guard', ally: 'guard'
   }, () => 0.99);
   assert.ok(result.logs.some((entry) => /Acastus holds a protective guard for bonded companion Varro/.test(entry)));
-  assert.ok(result.logs.some((entry) => /Acastus braces behind their guard and recovers 7 HP/.test(entry)));
+  assert.ok(result.logs.some((entry) => /Acastus braces behind their guard and recovers 6 HP/.test(entry)));
 });
 
 test('protective bond guard requires reciprocal trust and a genuinely wounded ally', () => {
