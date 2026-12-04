@@ -979,3 +979,13 @@ body {
   .visitor-choices { grid-template-columns: 1fr; }
   .visitor-choice button { width: 100%; }
 }
+
+
+.social-standing-list { display: flex; flex-wrap: wrap; gap: .45rem; padding-top: .8rem; border-top: 1px solid var(--line, rgba(190,160,110,.2)); }
+.social-standing { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .55rem; border: 1px solid var(--line, rgba(190,160,110,.2)); border-radius: 99px; color: var(--muted, #aaa); background: rgba(0,0,0,.12); }
+.social-standing small { font-size: .65rem; text-transform: capitalize; }
+.social-standing b { color: var(--text, #eee); font-size: .7rem; }
+.social-standing.favored { border-color: rgba(130,160,100,.45); }
+.social-standing.favored b { color: #a8c58c; }
+.social-standing.strained { border-color: rgba(175,90,75,.45); }
+.social-standing.strained b { color: #d58a79; }
