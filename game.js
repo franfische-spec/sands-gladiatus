@@ -2089,7 +2089,7 @@
       run.playerOrders = { ...(run.playerOrders || {}), [run.fighterId]: { move: 'guard' } };
     }
     run.message = run.control === 'manual'
-      ? 'Arena Command is active. Choose a stance or repeated action; the other fighters keep moving.'
+      ? 'Arena Command is active. Choose an action; the fighters keep moving while your order remains active.'
       : 'Your champion returns to autonomous combat.';
     render();
   }
@@ -3591,10 +3591,14 @@
       run.continuousCombat = true;
       run.playerOrders = run.playerOrders && typeof run.playerOrders === 'object' ? run.playerOrders : {};
       run.playerOrders[fighterId] = { ...(run.playerOrders[fighterId] || {}), move };
+      if (run.combatVariant) {
+        run.playerActions = run.playerActions || {};
+        run.playerActions[fighterId] = { ...(run.playerActions[fighterId] || {}), move };
+      }
       render();
       return;
     }
-    if (action === 'team-resolve-round') return advanceContinuousRunFrame();
+    if (action === 'team-resolve-round') return state.run && ['chained', 'chariots'].includes(state.run.combatVariant) ? resolveTeamBout() : advanceContinuousRunFrame();
     if (action === 'start-run') return startRun();
     if (action === 'fight') return fight(button.dataset.move);
     if (action === 'toggle-control') return toggleCombatControl();
@@ -3622,6 +3626,10 @@
         const fighterId = control.dataset.targetFighter;
         run.playerOrders = run.playerOrders && typeof run.playerOrders === 'object' ? run.playerOrders : {};
         run.playerOrders[fighterId] = { ...(run.playerOrders[fighterId] || {}), targetId: control.value };
+        if (run.combatVariant) {
+          run.playerActions = run.playerActions || {};
+          run.playerActions[fighterId] = { ...(run.playerActions[fighterId] || {}), targetId: control.value };
+        }
         render();
       }
     }
