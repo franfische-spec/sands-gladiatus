@@ -111,3 +111,13 @@ Additional generation check: a 120-fighter same-school sample confirms stable un
 The roster now also displays the three strongest personality dimensions as a concise temperament readout, alongside age, origin, and the primary motivation.
 
 GitHub Actions verification on the imported checkout: **62/62 tests passed on Ubuntu** (including the packaging no-auto-publish guard and the 120-fighter generation sample). Windows test and packaging jobs are being rerun against the latest profile changes.
+
+
+## Implementation log — first gameplay hooks (2026-12-04)
+
+- Daily training effort now responds to discipline and ambition, with neutral defaults for legacy fighters and a strict ±10% ceiling. Existing Doctore lessons, divine effects, and practice cadence remain intact.
+- Autonomous combat now considers courage and self-control when deciding when to guard, aggression and ambition when deciding when to spend a signature technique, and patience/adaptability when choosing a feint over a strike.
+- These hooks change preferences and effort, not base combat attributes. Direct player commands remain authoritative.
+- Added focused regression coverage for distinct autonomous choices, neutral/missing personality fallbacks, and bounded training effort.
+- GitHub Actions on Ubuntu and Windows passed **64/64 tests** on commit bd268fbf91676f726462846010c370ef344be49f.
+- Windows installer packaging still needs to be rerun against this newer gameplay-hook commit; the previously successful hosted build predates these hooks.
