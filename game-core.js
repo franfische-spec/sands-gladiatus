@@ -595,9 +595,9 @@ const LudusCore = (() => {
   ];
   const SPECIALIZATION_TIER_REWARDS = [
     { level: 12, attribute: 1, packageScale: 1.0, extraEffects: {} },
-    { level: 14, attribute: 1, packageScale: 1.2, extraEffects: { staminaRecovery: 1 } },
+    { level: 14, attribute: 1, packageScale: 1.2, extraEffects: { staminaRecovery: 2 } },
     { level: 16, attribute: 1, packageScale: 1.4, extraEffects: { tempo: 1, evasion: 1 } },
-    { level: 18, attribute: 2, packageScale: 1.6, extraEffects: { pressure: 1, parry: 1 } },
+    { level: 18, attribute: 2, packageScale: 1.6, extraEffects: { pressure: 1, parry: 1, guardPierce: 1 } },
     { level: 20, attribute: 2, packageScale: 1.8, extraEffects: { riposte: 2, critChance: 1, guardPierce: 1 } },
     { level: 22, attribute: 3, packageScale: 2.1, extraEffects: { balanceDamage: 2, staminaEfficiency: 2, techniqueEfficiency: 2 } },
     { level: 24, attribute: 4, packageScale: 2.4, extraEffects: { damage: 2, critDamage: 2, staminaRecovery: 3, reach: 2 } }
@@ -678,6 +678,12 @@ const LudusCore = (() => {
     luck: 'luck', reflexes: 'reflexes', intelligence: 'intelligence', endurance: 'endurance',
     vitality: 'vitality', perception: 'perception', discipline: 'discipline', charisma: 'charisma'
   };
+  const mergeSpecializationBonuses = (...sources) => sources.reduce((merged, source) => {
+    for (const [effect, value] of Object.entries(source || {})) {
+      merged[effect] = (Number(merged[effect]) || 0) + (Number(value) || 0);
+    }
+    return merged;
+  }, {});
   const SPECIALIZATION_EFFECT_LABELS = {
     damage: 'strike damage', bowDamage: 'bow damage', crossbowDamage: 'crossbow damage',
     unarmedDamage: 'unarmed damage', techniqueDamage: 'signature damage', guardBonus: 'guard strength',
@@ -717,11 +723,11 @@ const LudusCore = (() => {
         const scaledPackage = Object.fromEntries(Object.entries(SPECIALIZATION_PACKAGES[packageId]).map(([effect, value]) =>
           [effect, Math.max(1, Math.round(value * rewardTier.packageScale))]
         ));
-        const bonus = {
-          [profile.stats[index]]: rewardTier.attribute,
-          ...scaledPackage,
-          ...rewardTier.extraEffects
-        };
+        const bonus = mergeSpecializationBonuses(
+          { [profile.stats[index]]: rewardTier.attribute },
+          scaledPackage,
+          rewardTier.extraEffects
+        );
         const id = schoolId + '-' + pathNodes[0].path + '-' + suffix.id;
         const node = {
           id, name: doctrineName + ' · ' + suffix.label,
@@ -757,11 +763,11 @@ const LudusCore = (() => {
     const apexPackage = Object.fromEntries(Object.entries(SPECIALIZATION_PACKAGES[profile.packages[6]]).map(([effect, value]) =>
       [effect, Math.max(1, Math.round(value * apexTier.packageScale))]
     ));
-    const bonus = {
-      [profile.stats[6]]: apexTier.attribute,
-      ...apexPackage,
-      ...apexTier.extraEffects
-    };
+    const bonus = mergeSpecializationBonuses(
+      { [profile.stats[6]]: apexTier.attribute },
+      apexPackage,
+      apexTier.extraEffects
+    );
     const suffix = SPECIALIZATION_SUFFIXES[6];
     const id = schoolId + '-' + pathId + '-' + suffix.id;
     tree.push({
