@@ -141,7 +141,7 @@ The audit is now complete on the clean PR #18 integration head, using 2,000 dete
 
 A solo card is a sequence of separate bouts, so the armory now restores the bow's six-arrow magazine or the crossbow's four-bolt magazine **between opponents**, alongside the existing between-bout recovery. Ammunition remains finite within each bout; a fighter who exhausts it must use an equipped sidearm at close range or fall back to close combat. This resupply rule is deliberately solo-only in this PR; team-wave ammunition behavior is unchanged.
 
-### First valid solo-ranged clear-weather baseline — 2,000 seeds
+### Initial ranged-only baseline before native signature shots — 2,000 seeds (superseded)
 
 The updated P8 audit completed in PR #18's `Combat diagnostics` workflow run `47398274909` for the final scoped integration head. Full-card clear rates under the shared solo ranged resolver:
 
@@ -156,7 +156,7 @@ The updated P8 audit completed in PR #18's `Combat diagnostics` workflow run `47
 
 The audit confirms the new cadence is actually being exercised: Sagittarius averaged 16.82 bow shots per level-1 Trial card (no reload action), with 5.89 HP remaining on average; Ballistarius averaged 7.44 crossbow shots and 4.44 reload turns, with 28.84 HP remaining. On the level-1 Beast card, Sagittarius averaged 12.19 shots and 71.35 damage per run, versus 7.03 shots, 4.21 reloads, and 108.27 damage for Ballistarius. The same cards are run with a fresh magazine between opponents, while ammunition remains finite within each bout.
 
-This is the first valid solo ranged baseline; prior P8 Sagittarius/Ballistarius rates were produced by a melee-only simulator and must not be used for comparison. The result exposes a substantial Sagittarius underperformance in the Circuit and Beasts cards, especially at level 1. No bow damage, arrow capacity, enemy defense, or class stat values have been changed. The follow-up investigation is tracked separately in issue #19 so this integration PR remains focused. Six-weather diagnostics and manual Arena Command testing remain required.
+This table is the initial measurement after ordinary solo bow/crossbow cadence was integrated but before native ranged signature techniques were correctly routed through ammunition and range rules. The earlier P8 melee-only rates are still invalid, but these values are now historical and must not be treated as the final post-integration balance baseline. It exposed substantial Sagittarius underperformance in Circuit and Beasts and motivated issue #19. No bow damage, arrow capacity, enemy defense, or class stat values were changed. A new 2,000-seed baseline is required after signature-shot support.
 
 ### Six-weather ranged sensitivity — 1,500 seeded runs
 
