@@ -5517,9 +5517,12 @@ const LudusCore = (() => {
           ? startingRange >= 1 && startingRange <= 3
           : startingRange >= 1 && startingRange <= 4;
         move = !inBand ? (startingRange > maxBand ? 'advance' : 'retreat')
-          : rangedType === 'crossbow' && !rangedState.loaded
-            ? (rangedState.ammo > 0 ? 'reload' : 'strike')
-            : rangedState.ammo > 0 ? 'shoot' : 'strike';
+          : config.rangedSpacing === true && startingRange === 1 && rangedState.ammo > 0
+            && (rangedType === 'bow' || (rangedType === 'crossbow' && !rangedState.loaded))
+            ? 'retreat'
+            : rangedType === 'crossbow' && !rangedState.loaded
+              ? (rangedState.ammo > 0 ? 'reload' : 'strike')
+              : rangedState.ammo > 0 ? 'shoot' : 'strike';
       } else {
         move = startingRange > 1
           ? 'advance'
