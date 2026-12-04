@@ -6,7 +6,7 @@ Repository: `franfische-spec/sands-gladiatus`
 ## Source of truth and working order
 
 - Active implementation branch: `feat/household-legacy-adoption-honors-07`
-- Latest verified head at this checkpoint: `b7bc0d84cdb85c52a6a82cfb246c76a8cd1522e6`
+- Latest verified head at this checkpoint: `03c4df891a356de91bcb1b9613eaf393216ed87c`
 - PR #24 — [Birthright legacies, Grand Crucible and continuous combat](https://github.com/franfische-spec/sands-gladiatus/pull/24): open, based on `main`, head `feat/birthright-titan-ffa-events-06`.
 - PR #25 — [Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25): open, based on PR #24's branch `feat/birthright-titan-ffa-events-06`. This is deliberately stacked.
 - Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
@@ -56,6 +56,13 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Updated `style.css`, `tests/household-legacy.test.cjs`, `ROADMAP.md`, and `docs/PHASE-02-RELATIONSHIPS.md`.
 - Latest commit: `b7bc0d84cdb85c52a6a82cfb246c76a8cd1522e6`.
 - CI for this new UI commit is queued as runs [47433746810](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47433746810) (Game CI) and [47433746770](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47433746770) (Windows desktop build). Earlier commits in the same rapid sequence also triggered runs; validate the latest head before declaring this milestone green.
+
+
+### Grand Crucible relationship accounting fix
+- Corrected the Titan victory path to award shared-victory relationship changes once for every distinct survivor pair, using the same nested-pair logic as the other team victory path.
+- Removed the previous per-fighter “first other ally” lookup, which could duplicate a pair's event, omit other pairs in teams larger than two, and attempt a self-pair event when no ally existed.
+- Added `tests/grand-crucible-relationships.test.cjs` to guard the distinct-pair behavior.
+- Latest source/test commit: `03c4df891a356de91bcb1b9613eaf393216ed87c`. CI for the latest source/test head must be checked before marking it green.
 
 ## Parent PR #24 scope (must remain intact)
 
