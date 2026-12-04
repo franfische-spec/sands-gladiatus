@@ -3,7 +3,7 @@ const LudusCore = (() => {
     exhibition: {
       id: 'exhibition',
       requiredRenown: 0,
-      name: 'Patron's Exhibition',
+      name: "Patron's Exhibition",
       summary: 'A two-bout showcase arranged by a local patron.',
       rule: 'Two bouts · moderate entry fee · reputation with local sponsors',
       recovery: 0.12,
