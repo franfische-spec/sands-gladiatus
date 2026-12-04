@@ -5260,7 +5260,7 @@ const LudusCore = (() => {
           : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
             : ranged.ammo > 0 ? 'shoot' : 'strike'
         : target.rangeBand > 1 ? 'advance' : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
-      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
+      const move = (['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')) || (requestedMove === 'sidearm' && config.solo === true)
         ? requestedMove : autoRangedMove;
       const combatClass = getClass(fighter.classId);
       const skills = classSkillBonuses(fighter);
@@ -5343,6 +5343,25 @@ const LudusCore = (() => {
           if (target.hp <= 0) dropWeapons(target, 'fallen');
           logs.push(fighter.name + ' fires ' + (ranged.weaponType === 'crossbow' ? 'a heavy bolt' : 'an arrow') + ' at ' + target.name + ' for ' + dealt + ' damage. ' + ranged.ammo + ' projectile(s) remain.' + (ranged.weaponType === 'crossbow' ? ' The crossbow must be cranked before another shot.' : '') + (shot.critical ? ' Critical hit!' : '') + (shot.slipped ? ' The weather drags the shot off line.' : ''));
           damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players', ranged: true, projectile: ranged.weaponType });
+        }
+      } else if (move === 'sidearm' && config.solo === true) {
+        const sidearm = getEquipment(fighter.gear && fighter.gear.offhandWeapon);
+        if (!sidearm || sidearm.weaponType !== 'sidearm' || !canEquip(fighter, sidearm.id)) {
+          logs.push(fighter.name + ' has no compatible sidearm ready.');
+        } else if (target.rangeBand > 1) {
+          logs.push(fighter.name + ' cannot reach ' + target.name + ' with the sidearm from ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
+        } else {
+          const sidearmFighter = { ...fighter, gear: { weapon: sidearm.id } };
+          const sidearmBonus = Math.max(0, Math.floor(Number(sidearm.modifiers && sidearm.modifiers.damage) || 0));
+          const criticalRoll = roll();
+          const baseDamage = playerDamage(sidearmFighter, target, 'strike', roll() * 4) + sidearmBonus;
+          const attack = applyWeatherSlip(resolveCritical(baseDamage, sidearmFighter, criticalRoll), sidearmFighter, criticalRoll);
+          dealt = attack.damage;
+          gainCombatProficiency(fighter, 'sword', 1);
+          target.hp = Math.max(0, target.hp - dealt);
+          if (target.hp <= 0) dropWeapons(target, 'fallen');
+          logs.push(fighter.name + ' draws ' + sidearm.name + ' and strikes ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (attack.slipped ? ' The footing spoils the close strike.' : ''));
+          damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players', sidearm: true, critical: attack.critical });
         }
       } else if (move === 'guard') {
         guarding = true;
@@ -5518,8 +5537,8 @@ const LudusCore = (() => {
     const combatant = {
       ...fighter,
       id: fighterId,
-      gear: useSidearm ? { weapon: sidearm.id } : originalGear,
-      rangedState: useSidearm ? null : rangedState
+      gear: originalGear,
+      rangedState
     };
     if (useSidearm) move = 'strike';
     const target = { ...enemy, id: enemyId, rangeBand: startingRange };
@@ -5530,16 +5549,10 @@ const LudusCore = (() => {
       actions,
       random,
       { [fighterId]: Boolean(specialUsed) },
-      { ...config, crowdWeapons: false }
+      { ...config, crowdWeapons: false, solo: true }
     );
     if (!result.ok) return result;
     const updatedFighter = result.players[0];
-    if (useSidearm) {
-      // The sidearm is a per-round combat stance; preserve the equipped ranged
-      // weapon and its finite ammunition state for the next round.
-      updatedFighter.gear = originalGear;
-      updatedFighter.rangedState = rangedState;
-    }
     return {
       ...result,
       fighter: updatedFighter,
