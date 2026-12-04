@@ -76,7 +76,15 @@ Tracking:
 - [ ] Ensure all music is original or properly licensed; document provenance and usage rights.
 - Tracking: [Seasonal world, weather, and adaptive music issue](https://github.com/franfische-spec/sands-gladiatus/issues/6)
 
-## P7 — Commercial readiness
+## P7 — Social circuit, visitors, and Roman mediation
+- [x] Add recurring visits from merchants, senators' emissaries, veterans, augurs, magistrates, rival lanistae, and civic patrons.
+- [x] Give each visitor a Roman-themed concern with mutually exclusive mediation choices and meaningful economic, morale, renown, political-influence, mercy, loyalty, or training outcomes.
+- [x] Make audiences time-limited, space visits across roughly one to two weeks, and preserve decisions/history through save/load.
+- [ ] Expand visitors into persistent named contacts, patronage networks, rivalries, obligations, and recurring story arcs.
+- [ ] Connect political stances and office rank to unique visitor opportunities and consequences.
+- [ ] Add visitor-specific follow-up events, negotiation checks, and long-term reputation with social groups.
+
+## P8 — Commercial readiness
 - [ ] Accessibility, localization, performance, and UX polish.
 - [ ] Verify Windows installer and portable builds on Windows runners.
 - [ ] Add release automation, versioning, crash diagnostics, and player-facing documentation.
