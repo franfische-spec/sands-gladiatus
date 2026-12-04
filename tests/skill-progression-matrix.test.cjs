@@ -178,3 +178,20 @@ test('Doctore teaching XP uses weekly-aware diminishing returns across roster si
   assert.equal(Math.ceil(1800 / (Core.doctoreDailyExperience(11, 1) * 7)), 52);
   assert.equal(Math.ceil(1800 / (Core.doctoreDailyExperience(2) * 7)), 129);
 });
+
+
+test('bow, crossbow and unarmed class passives only affect their matching weapon family', () => {
+  const opponent = { ...enemy, defense: 0 };
+  const bowBase = build('sagittarius', { gear: { weapon: 'recurvedBow', offhandWeapon: null, armor: null, shield: null }, skills: ['sagittarius-quick-nock'] });
+  const bowAdvanced = build('sagittarius', { gear: { weapon: 'recurvedBow', offhandWeapon: null, armor: null, shield: null }, skills: ['sagittarius-quick-nock','sagittarius-retreating-shot','sagittarius-range-finder'], schoolPath: 'skirmisher' });
+  assert.equal(Core.playerDamage(bowAdvanced, opponent, 'strike', 0) - Core.playerDamage(bowBase, opponent, 'strike', 0), 2);
+  const crossbowBase = build('ballistarius', { gear: { weapon: 'crossbow', offhandWeapon: null, armor: null, shield: null }, skills: ['ballistarius-heavy-bolt'] });
+  const crossbowAdvanced = build('ballistarius', { gear: { weapon: 'crossbow', offhandWeapon: null, armor: null, shield: null }, skills: ['ballistarius-heavy-bolt','ballistarius-anchored-frame','ballistarius-splintering-bolt'], schoolPath: 'crewmaster' });
+  assert.equal(Core.playerDamage(crossbowAdvanced, opponent, 'strike', 0) - Core.playerDamage(crossbowBase, opponent, 'strike', 0), 2);
+  const unarmedBase = build('pugilist', { gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }, skills: [] });
+  const unarmedFist = build('pugilist', { gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }, skills: ['pugilist-iron-fist'] });
+  assert.equal(Core.playerDamage(unarmedFist, opponent, 'strike', 0) - Core.playerDamage(unarmedBase, opponent, 'strike', 0), 2);
+  const wrongFamily = build('murmillo', { gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }, skills: [], crossSchool: null });
+  const borrowedBowBonus = build('murmillo', { gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }, skills: [], crossSchool: { schoolId: 'sagittarius', passiveSkillId: 'sagittarius-quick-nock' } });
+  assert.equal(Core.playerDamage(borrowedBowBonus, opponent, 'strike', 0), Core.playerDamage(wrongFamily, opponent, 'strike', 0));
+});

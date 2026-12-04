@@ -450,21 +450,21 @@ const LudusCore = (() => {
       { id: 'norse-raider-bone-breaker', name: 'Bone Breaker', description: '+2 strike damage.', requiredLevel: 6, path: 'raider', pathName: 'Raider', requiresSkills: [{ id: 'norse-raider-raiding-footwork', rank: 1 }], bonus: { damage: 2 } },
     ],
     sagittarius: [
-      { id: 'sagittarius-quick-nock', name: 'Quick Nock', description: '+2 bow damage.', requiredLevel: 2, bonus: { damage: 2 } },
+      { id: 'sagittarius-quick-nock', name: 'Quick Nock', description: '+2 bow damage.', requiredLevel: 2, bonus: { bowDamage: 2 } },
       { id: 'sagittarius-keen-eye', name: 'Keen Eye', description: '+1 perception.', requiredLevel: 4, path: 'deadeye', pathName: 'Deadeye', requiresSkills: [{ id: 'sagittarius-quick-nock', rank: 1 }], bonus: { perception: 1 } },
       { id: 'sagittarius-volley', name: 'Volley Drill', description: '+3 signature damage.', requiredLevel: 6, path: 'deadeye', pathName: 'Deadeye', requiresSkills: [{ id: 'sagittarius-keen-eye', rank: 1 }], bonus: { techniqueDamage: 3 } },
       { id: 'sagittarius-retreating-shot', name: 'Retreating Shot', description: '+1 defense.', requiredLevel: 4, path: 'skirmisher', pathName: 'Skirmisher', requiresSkills: [{ id: 'sagittarius-quick-nock', rank: 1 }], bonus: { defense: 1 } },
-      { id: 'sagittarius-range-finder', name: 'Range Finder', description: '+2 bow damage.', requiredLevel: 6, path: 'skirmisher', pathName: 'Skirmisher', requiresSkills: [{ id: 'sagittarius-retreating-shot', rank: 1 }], bonus: { damage: 2 } },
+      { id: 'sagittarius-range-finder', name: 'Range Finder', description: '+2 bow damage.', requiredLevel: 6, path: 'skirmisher', pathName: 'Skirmisher', requiresSkills: [{ id: 'sagittarius-retreating-shot', rank: 1 }], bonus: { bowDamage: 2 } },
     ],
     ballistarius: [
-      { id: 'ballistarius-heavy-bolt', name: 'Heavy Bolt', description: '+2 crossbow damage.', requiredLevel: 2, bonus: { damage: 2 } },
+      { id: 'ballistarius-heavy-bolt', name: 'Heavy Bolt', description: '+2 crossbow damage.', requiredLevel: 2, bonus: { crossbowDamage: 2 } },
       { id: 'ballistarius-steady-stock', name: 'Steady Stock', description: '+1 reflexes.', requiredLevel: 4, path: 'siegeEngineer', pathName: 'Siege Engineer', requiresSkills: [{ id: 'ballistarius-heavy-bolt', rank: 1 }], bonus: { reflexes: 1 } },
       { id: 'ballistarius-piercing-shot', name: 'Piercing Shot', description: '+3 signature damage.', requiredLevel: 6, path: 'siegeEngineer', pathName: 'Siege Engineer', requiresSkills: [{ id: 'ballistarius-steady-stock', rank: 1 }], bonus: { techniqueDamage: 3 } },
       { id: 'ballistarius-anchored-frame', name: 'Anchored Frame', description: '+1 defense.', requiredLevel: 4, path: 'crewmaster', pathName: 'Crewmaster', requiresSkills: [{ id: 'ballistarius-heavy-bolt', rank: 1 }], bonus: { defense: 1 } },
-      { id: 'ballistarius-splintering-bolt', name: 'Splintering Bolt', description: '+2 crossbow damage.', requiredLevel: 6, path: 'crewmaster', pathName: 'Crewmaster', requiresSkills: [{ id: 'ballistarius-anchored-frame', rank: 1 }], bonus: { damage: 2 } },
+      { id: 'ballistarius-splintering-bolt', name: 'Splintering Bolt', description: '+2 crossbow damage.', requiredLevel: 6, path: 'crewmaster', pathName: 'Crewmaster', requiresSkills: [{ id: 'ballistarius-anchored-frame', rank: 1 }], bonus: { crossbowDamage: 2 } },
     ],
     pugilist: [
-      { id: 'pugilist-iron-fist', name: 'Iron Fist', description: '+2 unarmed damage.', requiredLevel: 2, bonus: { damage: 2 } },
+      { id: 'pugilist-iron-fist', name: 'Iron Fist', description: '+2 unarmed damage.', requiredLevel: 2, bonus: { unarmedDamage: 2 } },
       { id: 'pugilist-wrist-control', name: 'Wrist Control', description: '+8 disarm rating.', requiredLevel: 4, path: 'grappler', pathName: 'Grappler', requiresSkills: [{ id: 'pugilist-iron-fist', rank: 1 }], bonus: { disarm: 8 } },
       { id: 'pugilist-clinch', name: 'Arena Clinch', description: '+3 signature damage.', requiredLevel: 6, path: 'grappler', pathName: 'Grappler', requiresSkills: [{ id: 'pugilist-wrist-control', rank: 1 }], bonus: { techniqueDamage: 3 } },
       { id: 'pugilist-body-blow', name: 'Body Blow', description: '+2 weakening strength.', requiredLevel: 4, path: 'boxer', pathName: 'Boxer', requiresSkills: [{ id: 'pugilist-iron-fist', rank: 1 }], bonus: { weaken: 2 } },
@@ -3644,7 +3644,7 @@ const LudusCore = (() => {
 
   function classSkillBonuses(fighter) {
     const skills = new Set(Array.isArray(fighter.skills) ? fighter.skills : []);
-    const bonuses = { damage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, perception: 0, reflexes: 0 };
+    const bonuses = { damage: 0, bowDamage: 0, crossbowDamage: 0, unarmedDamage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, perception: 0, reflexes: 0 };
     // Weapon mastery deepens learned class techniques as well as raw attack damage.
     // A fully mastered discipline can add up to 100% to the effects of trained skills.
     const mastery = combatMasteryRank(fighter, fighterSkillMasteryCategory(fighter));
@@ -3687,7 +3687,10 @@ const LudusCore = (() => {
       && ['dimachaerus', 'samurai'].includes(fighter.classId)
       && ['dual', 'sidearm'].includes(offhandWeapon.weaponType)
       ? combatMasteryRank(fighter, 'dualWield') : 0;
-    const damageBonus = classSkills.damage + lanistaBonus + targetBonus + equipment.damage + unarmedBonus
+    const weaponFamilyBonus = mainWeapon && mainWeapon.weaponType === 'bow' ? classSkills.bowDamage
+      : mainWeapon && mainWeapon.weaponType === 'crossbow' ? classSkills.crossbowDamage
+        : !mainWeapon || mainWeapon.weaponType === 'unarmed' ? classSkills.unarmedDamage : 0;
+    const damageBonus = classSkills.damage + weaponFamilyBonus + lanistaBonus + targetBonus + equipment.damage + unarmedBonus
       + (mainWeapon ? weaponMasteryBonus : 0) + dualWieldBonus;
     if (move === 'feint') {
       return Math.max(1, Math.floor(statValue(fighter, 'technique') * 1.7 + roll)

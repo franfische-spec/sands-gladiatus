@@ -18,7 +18,7 @@ The 15 school IDs are Murmillo, Retiarius, Thraex, Secutor, Dimachaerus, Hoploma
 
 The 75 school nodes currently use these effects:
 
-- Combat output: `damage`, `techniqueDamage`, `beastDamage`, `weaken`, and `disarm`.
+- Combat output: `damage`, weapon-family-specific `bowDamage`, `crossbowDamage`, and `unarmedDamage`, `techniqueDamage`, `beastDamage`, `weaken`, and `disarm`.
 - Defence and sustain: `defense`, `guardBonus`, and `healing`.
 - Character attributes: `perception` and `reflexes`.
 
@@ -75,3 +75,6 @@ The Doctore's six disciplines now form three short paths, each with a foundation
 - **Physical care:** Conditioning → Inspiration.
 
 The unlock helper is shared by the Training Yard's skill display and the purchase action. Existing saved ranks remain normalized and are not revoked; new ranks in an advanced specialization require its foundational rank.
+
+
+Weapon-family passives now have distinct effect channels. Bow, crossbow, and unarmed-specialist nodes are applied only when the fighter's active weapon belongs to that family. A borrowed ranged/unarmed passive therefore remains dormant until the recipient uses compatible equipment; it does not grant a universal damage increase.
