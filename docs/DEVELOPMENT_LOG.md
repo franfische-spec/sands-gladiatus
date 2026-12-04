@@ -420,11 +420,9 @@ This is the first systemic layer of social life, not the final personality simul
 - Kept the original facility cards and their purchase actions intact beneath the map. The spatial view is an additional layer of place-making, not a replacement for management controls.
 - Added regression coverage for all facility definitions, dynamic levels, responsive map styling, and ambient courtyard motion.
 
-## 16-bit courtyard art-direction pass (2026-12-04)
+## Art-direction clarification (2026-12-04)
 
-- Refined the spatial ludus map toward a deliberate 16-bit presentation rather than generic modern pixel-art styling.
-- Replaced soft rounded treatment in the courtyard with square architectural edges, stepped roof silhouettes, crisp tile patterns, hard offset shadows, and a compact earth/bronze palette.
-- Applied pixel rendering to the courtyard surface and its architectural details while retaining responsive layout, live facility levels, and existing management actions.
-- Extended the visual packaging regression test to guard the new art-direction markers.
-- This is a first-pass style lock for the courtyard; gladiator sprites, arena scenes, HUD panels, typography, and the wider interface still need to be brought into the same coherent 16-bit language.
-- Automated CI will be run against this revision; no manual browser screenshot review has been performed.
+- Corrected the visual target: Blood & Laurel should use modern, detailed pixel art, not a deliberately retro 16-bit console treatment.
+- Keep crisp pixel clusters and readable silhouettes while allowing richer material texture, nuanced color ramps, layered environments, atmospheric lighting, particles, and expressive animation.
+- The overly rigid square-edge/checkerboard styling experiment was not adopted as the new baseline.
+- Future visual work will prioritize consistent character-to-environment scale, a readable play plane, rich but controlled environmental detail, and lighting that adds depth without obscuring the pixel work.
