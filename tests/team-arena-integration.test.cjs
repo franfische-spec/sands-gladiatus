@@ -23,7 +23,17 @@ test('standard and chained team arena fights use continuous initiative while cha
   assert.match(game, /data-target-fighter=/);
   assert.match(game, /if \(action === 'team-resolve-round'\) return state\.run && state\.run\.combatVariant === 'chariots' \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\);/);
   assert.match(game, /specializedVariant \? 1050 : 200/);
-  assert.match(game, /resolveTeamRound\(combatFighters, run\.enemies, run\.playerActions/);\n  assert.match(game, /const specializedVariant = Boolean\(run\.teamBattle && run\.combatVariant === 'chariots'\)/);
+  assert.match(game, /resolveTeamRound\(combatFighters, run\.enemies, run\.playerActions/);
+  assert.match(game, /const specializedVariant = Boolean\(run\.teamBattle && run\.combatVariant === 'chariots'\)/);
+});
+
+test('continuous resolver preserves chain yank, pair exposure, spill and coordination state across ticks', () => {
+  assert.match(core, /const chained = config\.combatVariant === 'chained'/);
+  assert.match(core, /type: 'chain-yank'/);
+  assert.match(core, /type: 'chain-spill'/);
+  assert.match(core, /type: 'chain-opening'/);
+  assert.match(core, /type: 'chain-coordination'/);
+  assert.match(core, /workingTempo\.chainState = chainState/);
 });
 
 test('chained pair fights expose live continuous tempo while chariots retain the specialist resolver', () => {
