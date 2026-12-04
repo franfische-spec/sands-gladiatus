@@ -1152,10 +1152,17 @@
     const bloodSplash = state.settings.bloodEffects === 'full' && (run.bloodBurst === 'player' || run.bloodBurst === 'enemy')
       ? `<span class="blood-splash ${run.bloodBurst}" aria-hidden="true"></span>`
       : '';
+    const fightImpact = run.damage
+      ? \`<span class="fight-impact \${run.damage.target} \${run.damage.critical ? 'critical' : ''}" aria-hidden="true"><i></i><b></b></span>\`
+      : run.animation && run.animation.includes('evaded')
+        ? '<span class="fight-impact player evaded" aria-hidden="true"><i></i><b></b></span>'
+        : run.animation === 'guard'
+          ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
+          : '';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
       <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(evasionChance(fighter) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
         <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
-        ${bloodStains}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
+        ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
         <aside class="panel arena-side"><div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
           const regionalEnemy = createEnemy(mode.id, index, region.id);
@@ -1799,10 +1806,13 @@
     if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
     if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');
     run.lastMove = move;
+    run.damage = null;
+    run.bloodBurst = null;
     if (!['strike', 'guard', 'feint', 'technique'].includes(move)) return toast('Choose a valid combat action.');
     const combatClass = getClass(combatFighter.classId);
     const classBonuses = classSkillBonuses(combatFighter);
     let damageDealt = 0;
+    let criticalHit = false;
     let playerMessage = '';
     let guarding = false;
     let guardBonus = (combatClass.guardBonus || 0) + classBonuses.guardBonus;
@@ -1812,6 +1822,7 @@
     if (move === 'strike') {
       const attack = resolvePlayerAttack(combatFighter, enemy, 'strike', Math.random() * 4, Math.random());
       damageDealt = attack.damage;
+      criticalHit = Boolean(attack.critical);
       playerMessage = `${fighter.name} strikes for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}`;
       run.animation = 'player-strike';
     } else if (move === 'guard') {
@@ -1823,6 +1834,7 @@
     } else if (move === 'technique') {
       const technique = techniqueResult(combatFighter, enemy, Math.random() * 4, Math.random());
       damageDealt = technique.damage;
+      criticalHit = Boolean(technique.critical);
       healing = technique.healing;
       guardBonus += technique.guardBonus;
       weaken = technique.weaken;
@@ -1833,6 +1845,7 @@
     } else {
       const attack = resolvePlayerAttack(combatFighter, enemy, 'feint', Math.random() * 4, Math.random());
       damageDealt = attack.damage;
+      criticalHit = Boolean(attack.critical);
       playerMessage = `${fighter.name} feints past the guard for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}`;
       run.animation = 'player-feint';
       if (combatClass.id === 'laquearius') {
@@ -1847,7 +1860,7 @@
       run.bloodMarks.enemy = Math.min(5, run.bloodMarks.enemy + 1);
       run.bloodBurst = 'enemy';
     }
-    run.damage = damageDealt ? { target: 'enemy', value: damageDealt } : null;
+    run.damage = damageDealt ? { target: 'enemy', value: damageDealt, critical: criticalHit } : null;
     run.pendingResolution = true;
     if (enemy.hp === 0) {
       run.pendingResolution = false;
@@ -1875,6 +1888,7 @@
         : enemy;
       const counter = resolveEnemyAttack(weakenedEnemy, combatFighter, guarding, Math.random() * 4, guardBonus, Math.random());
       const enemyDamage = counter.damage;
+      run.damage = enemyDamage > 0 ? { target: 'player', value: enemyDamage, evaded: Boolean(counter.evaded) } : null;
       run.enemyWeakening = 0;
       fighter.hp = Math.max(0, fighter.hp - enemyDamage);
       if (enemyDamage > 0) {
