@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+const core = fs.readFileSync(path.join(__dirname, '..', 'game-core.js'), 'utf8');
 const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
 
 test('weekly arena invitations route team formats into live team runs without replacing classic duels', () => {
@@ -103,14 +104,14 @@ test('team arena save migration preserves ranged orders and clamps enemy range b
 test('team manual orders accept advancing and retreating intents shown by the interface', () => {
   assert.match(game, /'shoot', 'reload', 'advance', 'retreat', 'steer'/);
   assert.match(game, /'advance', 'retreat', 'steer', 'charge'/);
-  assert.match(game, /if \(move === 'advance'\)/);
-  assert.match(game, /if \(move === 'retreat'\)/);
+  assert.match(core, /if \(move === 'advance'\)/);
+  assert.match(core, /if \(move === 'retreat'\)/);
 });
 
 test('Grand Crucible save restoration preserves all nine enemy combatants', () => {
   assert.match(game, /slice\(0, format\.enemyCount\)/);
   assert.match(game, /freeForAll: true/);
-  assert.match(game, /enemyCount: 9/);
+  assert.match(core, /enemyCount: 9/);
 });
 
 test('save restoration preserves chained and chariot specialist intents', () => {
