@@ -73,3 +73,13 @@ test('team combatant pose states animate the actual sprite, not only its card', 
     '.team-combatant.fallen .fighter-sprite.pixel-sprite'
   ]) assert.ok(styles.includes(fragment), 'missing sprite-level team pose: ' + fragment);
 });
+
+test('combatants use six-frame sprite sheets for all action states', () => {
+  assert.match(game, /renderSheet\(spriteOptions\)/);
+  assert.match(game, /animated-combat-sprite pose-\$\{pose\}/);
+  for (const pose of ['idle','guard','attack','technique','hit','dodge','fall']) {
+    assert.ok(styles.includes('.animated-combat-sprite.pose-' + pose), 'missing frame animation for ' + pose);
+  }
+  assert.match(styles, /background-size:600% 100%/);
+  assert.match(styles, /steps\(5,end\)/);
+});
