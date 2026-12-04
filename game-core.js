@@ -1734,6 +1734,7 @@ const LudusCore = (() => {
     const livingEnemies = () => opponents.filter((enemy) => enemy.hp > 0);
     const chainedTargets = new Map();
     const chainedExposed = new Set();
+    const retreatedTargets = new Set();
 
     for (const fighter of players) {
       if (fighter.hp <= 0 || fighter.fallen || !livingEnemies().length) continue;
@@ -1809,6 +1810,7 @@ const LudusCore = (() => {
         logs.push(fighter.name + ' advances toward ' + target.name + ', closing to ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
       } else if (move === 'retreat') {
         target.rangeBand = Math.min(4, target.rangeBand + 1);
+        retreatedTargets.add(target.id);
         logs.push(fighter.name + ' gives ground against ' + target.name + ', opening to ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
       } else if (move === 'reload') {
         if (!ranged || ranged.weaponType !== 'crossbow' || ranged.loaded || ranged.ammo <= 0) {
@@ -1919,8 +1921,10 @@ const LudusCore = (() => {
       const targets = livingPlayers();
       const target = targets[Math.min(targets.length - 1, Math.floor(roll() * targets.length))];
       if (enemy.rangeBand > 1) {
-        enemy.rangeBand = Math.max(1, enemy.rangeBand - 1);
-        logs.push(enemy.name + ' advances to close the distance (' + ['close', 'engaged', 'long', 'extreme'][enemy.rangeBand - 1] + ' range).');
+        if (!retreatedTargets.has(enemy.id)) enemy.rangeBand = Math.max(1, enemy.rangeBand - 1);
+        logs.push(retreatedTargets.has(enemy.id)
+          ? enemy.name + ' cannot close the gap before the round ends (' + ['close', 'engaged', 'long', 'extreme'][enemy.rangeBand - 1] + ' range).'
+          : enemy.name + ' advances to close the distance (' + ['close', 'engaged', 'long', 'extreme'][enemy.rangeBand - 1] + ' range).');
         continue;
       }
       const enemyStrengthPenalty = (Number(enemy.enemyWeakening) || 0) + (enemy.disarmedWeapon ? 2 : 0);
