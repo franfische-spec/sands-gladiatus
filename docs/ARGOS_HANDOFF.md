@@ -1,0 +1,74 @@
+# Argos handoff — Blood & Laurel
+
+Last checkpoint: 2026-12-04 (UTC)
+Repository: `franfische-spec/sands-gladiatus`
+
+## Source of truth and working order
+
+- Active implementation branch: `feat/household-legacy-adoption-honors-07`
+- Latest verified head at this checkpoint: `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`
+- PR #24 — [Birthright legacies, Grand Crucible and continuous combat](https://github.com/franfische-spec/sands-gladiatus/pull/24): open, based on `main`, head `feat/birthright-titan-ffa-events-06`.
+- PR #25 — [Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25): open, based on PR #24's branch `feat/birthright-titan-ffa-events-06`. This is deliberately stacked.
+- Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
+- The chat is not the project record. Update this file and `ROADMAP.md` at each meaningful milestone and before ending a work session.
+
+## Verified CI at this checkpoint
+
+For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
+
+- [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47432474398): success. Ubuntu and Windows test jobs both completed successfully, including syntax checks and game tests.
+- [Windows desktop build](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47432474381): success. Tests, installer/portable executable build, and artifact upload all completed successfully.
+- Earlier failures on commits `1edebb19` and `a39a7116` were superseded by the passing head above. The initial failure was a legacy-state shape assertion; the compatibility test was updated.
+- CI/package success is not a substitute for manual browser/Electron launch, installer execution, visual QA, or multi-save migration testing.
+
+## Implemented in the current stacked slice (PR #25)
+
+### Household / adoption
+- Save-safe `legacy.family` records and fighter `adoptedFamily` normalization.
+- Active gladiators may accept a household/foster-son bond without changing legal status or arena career.
+- Formal adoption is reserved for freed fighters.
+- Acceptance gate uses bounded willingness: loyalty minus 0.6 × fear, minimum 55; adoption is unavailable while an arena run is active.
+- Accepted ties enter the household chronicle and fighter career history.
+
+### Champion honours
+- Proven champion threshold: at least 3 wins, level 8, or retirement influence 65.
+- One-time rewards: personal purse (30 denarii), laurel (60 denarii), retirement fund (100 denarii).
+- Rewards are intentionally not combat-stat buffs; reward actions exclude fallen/executed fighters.
+
+### Hall of Champions
+- Optional build: 100 renown + 300 denarii.
+- Separate monument commissions: plaque 45, bust 110, statue 240 denarii.
+- Memorial snapshots preserve fighter ID/name/school/record/type/inscription/fate/day, including living and fallen champions.
+- Built hall appears as a landmark on the estate map.
+
+### Files changed in PR #25
+- `game.js`: state defaults, save normalization, household/legacy rendering, adoption/reward/hall actions.
+- `style.css`: responsive household, honours, memorial and estate landmark presentation.
+- `tests/household-legacy.test.cjs`: source-level regression tests.
+- `tests/legacy-visitors.test.cjs`: legacy state shape assertion updated for new fields.
+- `ROADMAP.md`: implementation slice and remaining design work.
+
+## Parent PR #24 scope (must remain intact)
+
+- Continuous time-step combat across standard solo/team, chained-pair, chariot and free-for-all encounters; persistent manual action intents; initiative, speed, stamina, balance, recovery, range, parries, evasion, stagger, disarms and combo/pressure behavior.
+- Birthright traits, rare recruit rolls, sealed Spartan school, Grand Crucible and Titan final-blow unlock.
+- Parent PR CI at head `29656a911369e4d1e4f9557994248907c2d6b94f`: Game CI, combat diagnostics, weather balance audit and Windows desktop build passed in run set `474312243xx`.
+- PR #24 remains open; do not assume merge based on a populated `merge_commit_sha` field. Check `merged_at`/state directly.
+
+## Immediate next actions
+
+1. Continue on `feat/household-legacy-adoption-honors-07` unless parent integration changes the branch plan.
+2. Review PR #25 logic for save migration edge cases, household consent and memorial eligibility; add behavioral tests where feasible (current new tests are source-level).
+3. Add real campaign save/load fixtures and manually exercise adoption, rewards and memorials in the UI.
+4. Expand relationship history and bond-driven morale/combat effects, building on existing trust/respect/resentment/admiration/obligation records rather than creating a duplicate relationship system.
+5. Then deepen household family-tree/succession, relatives' and rival houses' reactions, motivation-specific rewards, patron-sponsored memorials, curated wings and annual remembrance.
+6. Resume the wider roadmap: 350-node progression architecture across 16 schools, specializations and cross-system balance; dynamic continuous combat AI evolution; estate inhabitants and visual identity.
+7. Keep every feature save-safe, bounded, deterministic where possible, and covered by regression tests. Update this handoff and roadmap with each material change.
+
+## Guardrails / unresolved validation
+
+- PR #25 is a stacked child of PR #24. Integration ordering matters.
+- Current CI is green, but no manual runtime/visual QA has been claimed.
+- Current adoption threshold and reward/build/monument costs are first playable tuning values, not final balance.
+- Existing source-level tests do not replace full serialized campaign fixtures.
+- Do not mark planned follow-ups complete until implemented and verified in the repository.
