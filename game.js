@@ -959,9 +959,10 @@
       return `<div class="yard-live-fighter actor-${index + 1} ${esc(activity.routine)} ${esc(routineClass)} tone-${esc(activity.tone)}" title="${esc(activity.fighterName)} · ${esc(activity.label)}${esc(partnerNote)}">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear, fighter.id)}<span>${esc(fighter.name.split(' ')[0])}</span><small class="yard-routine-label">${esc(activity.shortLabel)}</small></div>`;
     }).join('');
     const courtyardSchedule = courtyardRoutines.slice(0, 6).map((activity) => {
-      const partner = activity.partnerName ? ' · ' + activity.partnerName : '';
       const location = routineLocations[activity.location] || 'THE YARD';
-      return `<article class="courtyard-routine tone-${esc(activity.tone)}"><span class="courtyard-routine-symbol" aria-hidden="true">${routineSymbols[activity.routine] || '◈'}</span><span class="courtyard-routine-copy"><strong>${esc(activity.fighterName)}</strong><small>${esc(activity.detail)}</small></span><span class="courtyard-routine-place">${esc(location)}</span></article>`;
+      const mentorNote = activity.routine === 'mentorship' && activity.partnerName
+        ? ' · Learning from ' + esc(activity.partnerName) : '';
+      return `<article class="courtyard-routine tone-${esc(activity.tone)}"><span class="courtyard-routine-symbol" aria-hidden="true">${routineSymbols[activity.routine] || '◈'}</span><span class="courtyard-routine-copy"><strong>${esc(activity.fighterName)}</strong><small>${esc(activity.detail)}${mentorNote}</small></span><span class="courtyard-routine-place">${esc(location)}</span></article>`;
     }).join('');
     const remainingRoutines = Math.max(0, courtyardRoutines.length - 6);
     const courtyardWeatherNote = yardWeather === 'clear'
