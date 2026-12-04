@@ -243,19 +243,25 @@ function upgradeInvestment(upgrades) {
   }, 0);
 }
 
-function simulateHousehold({ weeks, rosterSize, upgrades, lanistaSkills = {}, startingFood = 100, familyUpkeep = 0, injuryDays = 0, dailyTrainingXp = null }) {
+function simulateHousehold({ weeks, rosterSize, upgrades, lanistaSkills = {}, startingFood = 100, familyUpkeep = 0, startingMorale = 100, injuryDays = 0, dailyTrainingXp = null }) {
   const capacity = Core.maxRosterCapacity(upgrades);
   const dailyConsumption = Core.dailyGrain(rosterSize, upgrades, lanistaSkills) + familyUpkeep;
   const dailyProduction = Core.dailyKitchenProvision(upgrades);
   const netFoodPerDay = dailyProduction - dailyConsumption;
   const totalDays = weeks * 7;
+  const foodAfterCampaign = startingFood + netFoodPerDay * totalDays;
+  const daysUntilFoodRunsOut = netFoodPerDay >= 0 ? null : Math.floor(startingFood / -netFoodPerDay);
+  const foodShortageDays = daysUntilFoodRunsOut === null ? 0 : Math.max(0, totalDays - daysUntilFoodRunsOut);
+  const moraleAfterShortages = Math.max(0, Math.min(100, startingMorale) - foodShortageDays * 12);
+  const safeStartingMorale = Math.max(0, Math.min(100, startingMorale));
+  const lowMoraleThresholdDays = Math.ceil(Math.max(0, safeStartingMorale - 25) / 12);
+  const lowMoraleDays = Math.max(0, foodShortageDays - lowMoraleThresholdDays);
   const injuryDaysAfterTreatment = Core.remainingInjuryDays(injuryDays, upgrades);
   return {
     weeks, rosterSize, capacity, capacityValid: rosterSize <= capacity,
     dailyConsumption, dailyProduction, netFoodPerDay, startingFood,
-    foodAfterCampaign: startingFood + netFoodPerDay * totalDays,
-    daysUntilFoodRunsOut, foodShortageDays, moraleAfterShortages,
-    denariiLostToLowMorale: lowMoraleDays * 3,
+    foodAfterCampaign, daysUntilFoodRunsOut, foodShortageDays,
+    moraleAfterShortages, lowMoraleDays, denariiLostToLowMorale: lowMoraleDays * 3,
     investment: upgradeInvestment(upgrades),
     injury: {
       initialDays: injuryDays,
