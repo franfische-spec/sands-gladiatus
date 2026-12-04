@@ -450,3 +450,30 @@ test('a continuous chariot driver can right an overturned cart through a timed a
   assert.equal(result.chariotState.players.overturned, false);
   assert.equal(result.players[0].hp, 236, 'righting the cart should keep its established 4 HP consequence');
 });
+
+
+test('autonomous chained rivals can create a pair opening without a player order', () => {
+  const rivalOne = enemy('rival-one', 'secutor', {
+    factionId: 'rival-house', intelligence: 1, technique: 1, discipline: 1,
+    strength: 12, hp: 5000, maxHp: 5000
+  });
+  const rivalTwo = enemy('rival-two', 'murmillo', { factionId: 'rival-house', hp: 5000, maxHp: 5000 });
+  const playerOne = fighter('player-one', 'thraex');
+  const playerTwo = fighter('player-two', 'retiarius');
+  const tempo = seededTempo({
+    'rival-one': { initiative: 1.5, stamina: 100 },
+    'rival-two': { initiative: 0 },
+    'player-one': { initiative: 0 },
+    'player-two': { initiative: 0 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [playerOne, playerTwo], [rivalOne, rivalTwo], tempo,
+    {}, 0.1, () => 0,
+    { combatVariant: 'chained' }
+  );
+  assert.ok(result.events.some((event) =>
+    event.type === 'chain-yank' && event.actorId === 'rival-one'
+      && event.targetId.startsWith('player-')
+  ));
+  assert.ok(result.tempo.chainState.exposedPairs['players:0'] > result.clock);
+});
