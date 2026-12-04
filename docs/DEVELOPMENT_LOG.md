@@ -1,3 +1,11 @@
+## Live disarm orders in team combat — 2026-12-04
+
+- Added a direct **DISARM** order to the multi-gladiator combat controls. The order uses the existing technique, agility, unarmed/disarm proficiency, and opponent strength/weapon proficiency contest rather than guaranteeing a strip.
+- Armed class opponents now carry a class-appropriate weapon in the team resolver when an encounter template does not explicitly provide one. Successful disarms remove that weapon and persist on the enemy combatant through the active battle save.
+- A disarmed opponent remains dangerous but suffers a modest strength reduction while fighting without their weapon. The battlefield card marks the state clearly.
+- Each attempt develops both unarmed and disarm proficiency, including failed attempts, so the system rewards practice without requiring a successful strip every time.
+- Added a regression test for a successful disarm, weapon removal, and proficiency progression. Automated CI was triggered for the implementation; results are being checked.
+
 ## Roman social circuit and recurring visitors — 2026-12-04
 
 - Added a recurring social-visitor system to the ludus estate. A new audience is scheduled every 7–12 days, and each visitor remains available for three in-game days before departing.
