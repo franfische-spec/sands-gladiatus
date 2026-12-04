@@ -23,7 +23,7 @@
     MODES, CLASSES, REGIONS, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, resolveDailyBond,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
-    dailyRecovery, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
+    dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
   } = window.LudusCore;
   const Mythology = window.LudusMythology;
   const $ = (selector) => document.querySelector(selector);
@@ -39,7 +39,7 @@
   const defaultState = () => ({
     day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
     selectedMode: 'trial', selectedRegion: 'rome',
-    upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0 },
+    upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0, baths: 0, barracks: 0, kitchen: 0, stable: 0 },
     settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false },
     lanista: { level: 1, xp: 0, skillPoints: 1, skills: {} },
     doctore: { fighterId: null, level: 1, xp: 0, skillPoints: 0, skills: Object.fromEntries(DOCTORE_SKILLS.map((skill) => [skill.id, 0])) },
@@ -554,10 +554,20 @@
     const roster = availableFighters();
     const strongest = roster.slice().sort((a, b) => (b.strength + b.technique + b.defense) - (a.strength + a.technique + a.defense))[0];
     const dailyUpkeep = dailyGrain(roster.length, state.upgrades, state.lanista.skills);
+    const activeHousehold = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed).length;
+    const capacity = maxRosterCapacity(state.upgrades);
     return `${heading('THE HOUSE', 'A school of your own', 'From dusty barracks to the most feared ludus in Rome.', `HOUSE RANK <strong>${Math.floor(state.renown / 100) + 1}</strong>`)}
       <section class="hero"><div class="hero-copy"><div class="section-kicker">FORTUNE FAVORS THE BOLD</div><h2>Earn your name in the sand.</h2><p>Train a stable of fighters, keep the household fed, and send your champion into the arena. Every victory builds renown. Every bout could be their last.</p>
         <div class="hero-actions"><button class="button-primary" data-action="go-arena">${state.run ? 'RETURN TO THE ARENA →' : 'ENTER THE ARENA →'}</button><button class="button-secondary" data-action="go-training">VISIT THE TRAINING YARD</button></div></div></section>
-      <div class="overview-grid"><section class="panel"><div class="panel-head"><h2>Your Gladiators</h2><button class="text-link" data-action="go-roster">VIEW ROSTER →</button></div>
+      <section class="estate-grounds panel"><div class="panel-head"><div><div class="section-kicker">THE COMPOUND · YOUR PROPERTY</div><h2>Life inside the ludus</h2></div><small>FACILITIES & EXPANSIONS</small></div>
+     <div class="estate-building-grid">${Object.entries(UPGRADES).map(([id, upgrade]) => {
+       const level = state.upgrades[id] || 0;
+       const cost = upgradeCost(state.upgrades, id);
+       const icons = { medicus: '✚', trainingYard: '⚔', granary: '▤', armory: '⚒', doctore: '♜', baths: '♨', barracks: '⌂', kitchen: '♨', stable: '♞' };
+       return `<article class="estate-building building-${id} level-${level}"><div class="building-art" aria-hidden="true"><span>${icons[id] || "⌂"}</span><i></i><b></b></div><div class="building-info"><span class="building-level">LEVEL ${level}/${upgrade.maxLevel}</span><strong>${esc(upgrade.name)}</strong><small>${esc(upgrade.description)}</small><button class="text-link" data-action="buy-upgrade" data-upgrade="${id}" ${cost === null || state.denarii < cost ? "disabled" : ""}>${cost === null ? "FULLY BUILT" : "EXPAND · " + cost + " ◈"}</button></div></article>`;
+     }).join("")}</div>
+     <div class="estate-expansion-note"><span>HOUSE CAPACITY</span><strong>${activeHousehold} / ${capacity} gladiators</strong><span>DAILY PROVISIONS</span><strong>+${dailyKitchenProvision(state.upgrades)} kitchen portions · ${dailyUpkeep} grain upkeep</strong></div></section>
+   <div class="overview-grid"><section class="panel"><div class="panel-head"><h2>Your Gladiators</h2><button class="text-link" data-action="go-roster">VIEW ROSTER →</button></div>
         <div class="fighter-list">${roster.length ? roster.slice(0, 3).map(fighterRow).join('') : `<div class="empty-state"><strong>The barracks are quiet.</strong>Recruit a fighter to restore the glory of your house.<button class="button-primary empty-action" data-action="recruit">RECRUIT A GLADIATOR · 35 ◈</button></div>`}</div></section>
         <div><section class="panel"><div class="panel-head"><h2>House Ledger</h2><small>DAILY UPKEEP</small></div><div class="ledger">
           <div class="ledger-line"><span>Food stores</span><strong>${state.food} portions</strong></div>          <div class="ledger-line"><span>Daily grain</span><strong class="${state.food >= dailyUpkeep ? 'negative' : ''}">−${dailyUpkeep} portions</strong></div>
@@ -565,7 +575,8 @@
           <div class="ledger-line"><span>Merchants</span><button class="text-link" data-action="go-market">VISIT THE MACELLUM →</button></div>
           <div class="ledger-line"><span>Lanista discipline</span><button class="text-link" data-action="go-skills">${state.lanista.skillPoints} POINT${state.lanista.skillPoints === 1 ? '' : 'S'} · STUDY →</button></div>
           <div class="ledger-line"><span>Facilities</span><button class="text-link" data-action="go-management">IMPROVE →</button></div>
-          <div class="ledger-line"><span>Strongest fighter</span><strong>${strongest ? esc(strongest.name.split(' ')[0]) : '—'}</strong></div>
+          <div class="ledger-line"><span>Barracks capacity</span><strong>${activeHousehold} / ${capacity}</strong></div>
+           <div class="ledger-line"><span>Strongest fighter</span><strong>${strongest ? esc(strongest.name.split(' ')[0]) : '—'}</strong></div>
           <div class="ledger-line"><span>Career victories</span><strong class="positive">${state.wins}</strong></div>
         </div></section><section class="panel activity"><div class="panel-head"><h2>Chronicle</h2><small>RECENT DAYS</small></div><div class="activity-list">${state.log.map((entry, index) => `<div class="activity-line"><span class="activity-day">${index === 0 ? 'TODAY' : `DAY ${roman(Math.max(1, state.day - index))}`}</span><span><i class="activity-mark">✦</i> ${esc(entry)}</span></div>`).join('') || '<div class="activity-line empty">Your story is yet unwritten.</div>'}</div></section></div></div>`;
   }
@@ -947,12 +958,12 @@
         </button>`;
         }).join('')}</div>
         <div class="fight-log">${fighterPrompt}</div>
-        <div class="fight-actions"><select class="select-fighter" id="arena-fighter" aria-label="Choose your arena champion" ${ready.length === 0 ? 'disabled' : ''}>${ready.length ? ready.map((fighter) => `<option value="${fighter.id}">${esc(fighter.name)} · ${fighter.hp}/${fighter.maxHp} HP</option>`).join('') : '<option value="">No fighter ready</option>'}</select><button class="button-primary" data-action="start-run" ${ready.length === 0 || state.denarii < 5 ? 'disabled' : ''}>ENTER THE SAND · 5 ◈</button></div></section>
+        <div class="fight-actions"><select class="select-fighter" id="arena-fighter" aria-label="Choose your arena champion" ${ready.length === 0 ? 'disabled' : ''}>${ready.length ? ready.map((fighter) => `<option value="${fighter.id}">${esc(fighter.name)} · ${fighter.hp}/${fighter.maxHp} HP</option>`).join('') : '<option value="">No fighter ready</option>'}</select><button class="button-primary" data-action="start-run" ${ready.length === 0 || state.denarii < arenaEntryCost(state.upgrades) ? 'disabled' : ''}>ENTER THE SAND · ${arenaEntryCost(state.upgrades)} ◈</button></div></section>
         <aside class="panel arena-side"><div class="section-kicker">${esc(region.name.toUpperCase())} · THE DAY'S CARD</div><h2>${esc(mode.name)}</h2><div class="stage-list">${mode.enemies.map((enemy, index) => {
           const regionalEnemy = createEnemy(mode.id, index, region.id);
           return `<div class="stage-row"><span class="stage-number">${index + 1}</span><span><strong>${esc(regionalEnemy.name)}</strong><small>${esc(regionalEnemy.style)}</small></span></div>`;
         }).join('')}</div>
-          <div class="arena-reward"><strong>ENTRY · 5 DENARII</strong><br>Win every bout for a ${Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05))}-denarii champion’s purse. Wounds persist after every run.</div></aside></div>`;
+          <div class="arena-reward"><strong>ENTRY · ${arenaEntryCost(state.upgrades)} DENARII</strong><br>Win every bout for a ${Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05))}-denarii champion’s purse. Wounds persist after every run.</div></aside></div>`;
   }
 
   function renderCombat() {
@@ -1087,6 +1098,7 @@
     if (socialEvent) log(socialEvent.text);
     if (teacher && students.length) grantDoctoreXp(8 + students.length * 4);
     grantLanistaXp(3);
+    state.food += dailyKitchenProvision(state.upgrades);
     const grainSpent = Math.max(0, dailyGrain(roster.length, state.upgrades, state.lanista.skills) + roster.length * (divineEffects.grainUse || 0) + (state.judgment.familyUpkeep || 0));
     if (state.food >= grainSpent) {
       state.food -= grainSpent;
@@ -1108,6 +1120,9 @@
   }
 
   function recruit() {
+    const householdCount = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed).length;
+    const capacity = maxRosterCapacity(state.upgrades);
+    if (householdCount >= capacity) return toast(`Your barracks hold ${capacity} active gladiators. Expand the barracks before signing another contract.`);
     const cost = fighterContractPrice();
     if (state.denarii < cost) return toast(`You need ${cost} denarii to sign a new fighter.`);
     const recruits = [
@@ -1137,6 +1152,9 @@
   }
 
   function recruitWanderer() {
+    const householdCount = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed).length;
+    const capacity = maxRosterCapacity(state.upgrades);
+    if (householdCount >= capacity) return toast(`Your barracks hold ${capacity} active gladiators. Expand the barracks before signing another contract.`);
     const offer = state.rareRecruitOffer;
     if (!offer || !['samurai', 'norse_raider'].includes(offer.classId)) return toast('That unusual contract is no longer available.');
     if (state.denarii < offer.cost) return toast(`You need ${offer.cost} denarii to secure this rare recruit.`);
@@ -1218,7 +1236,8 @@
   }
 
   function startRun() {
-    if (state.denarii < 5) return toast('The arena entry fee is 5 denarii.');
+    const entryCost = arenaEntryCost(state.upgrades);
+    if (state.denarii < entryCost) return toast(`The arena entry fee is ${entryCost} denarii.`);
     const ready = availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0);
     if (!ready.length) return toast('Your eligible fighters need time to recover, or your Doctore must be reassigned before entering the arena.');
     const selected = $('#arena-fighter') && $('#arena-fighter').value;
@@ -1227,7 +1246,7 @@
     const mode = getMode(state.selectedMode);
     if (state.renown < (mode.requiredRenown || 0)) return toast(`Earn ${mode.requiredRenown} renown to unlock ${mode.name}.`);
     if (!isRegionUnlocked(state.selectedRegion, state.renown)) return toast('That arena circuit is not yet open to your house.');
-    state.denarii -= 5;
+    state.denarii -= entryCost;
     state.run = { fighterId: selected, modeId: mode.id, regionId: state.selectedRegion, phase: 'combat', control: 'auto', wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 }, enemy: createEnemy(mode.id, 0, state.selectedRegion), message: 'The gate rises. Your gladiator studies the opening and enters the fight.' };
     state.lastResult = null;
     render();
