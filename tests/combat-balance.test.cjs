@@ -60,6 +60,37 @@ test('combat diagnostics are deterministic and expose per-school action and dama
   }
 });
 
+test('ranged-spacing is an explicit research-only autonomous policy', () => {
+  const result = spawnSync(process.execPath, [script, '--runs=100', '--profile=baseline', '--ranged-spacing=true', '--schools=sagittarius,ballistarius', '--json'], {
+    encoding: 'utf8',
+    timeout: 120000
+  });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const report = JSON.parse(result.stdout.trim());
+  assert.equal(report.rangedSpacing, true);
+  assert.deepEqual(report.schoolIds, ['sagittarius', 'ballistarius']);
+  assert.ok(report.modes.trial.sagittarius.actionCountsPerRun.retreat > 0);
+  assert.ok(report.modes.trial.ballistarius.actionCountsPerRun.retreat > 0);
+});
+
+test('wind drift overrides are weapon-specific and require the wind state', () => {
+  const valid = spawnSync(process.execPath, [script, '--runs=100', '--weather=wind', '--schools=sagittarius,ballistarius', '--wind-bow-drift=0.10', '--wind-crossbow-drift=0.04', '--json'], {
+    encoding: 'utf8',
+    timeout: 120000
+  });
+  assert.equal(valid.status, 0, valid.stderr || valid.stdout);
+  const report = JSON.parse(valid.stdout.trim());
+  assert.equal(report.windBowDrift, 0.10);
+  assert.equal(report.windCrossbowDrift, 0.04);
+
+  const invalid = spawnSync(process.execPath, [script, '--runs=100', '--weather=clear', '--wind-crossbow-drift=0.04', '--json'], {
+    encoding: 'utf8',
+    timeout: 120000
+  });
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /requires --weather=wind/);
+});
+
 test('starter weapons expose the correct early bow and crossbow class skills', () => {
   const early = runAudit('early');
   assert.deepEqual(early.schoolSkills.sagittarius, ['sagittarius-quick-nock']);
