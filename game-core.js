@@ -1506,10 +1506,10 @@ const LudusCore = (() => {
     const damage = [];
     const usedSpecials = { ...specialUsed };
     const config = options && typeof options === 'object' ? options : {};
-    const arenaWeapons = Array.isArray(config.arenaWeapons) ? config.arenaWeapons.filter((item) => item && getEquipment(item.weaponId) && getEquipment(item.weaponId).slot === 'weapon').map((item) => ({ ...item })) : [];
+    const arenaWeapons = Array.isArray(config.arenaWeapons) ? config.arenaWeapons.filter((item) => item && getEquipment(item.weaponId) && ['weapon', 'offhandWeapon'].includes(getEquipment(item.weaponId).slot)).map((item) => ({ ...item })) : [];
     const variant = ['chained', 'chariots'].includes(config.variant) ? config.variant : null;
     if (config.crowdWeapons && arenaWeapons.length === 0 && roll() < 0.28) {
-      const publicWeapons = Object.values(EQUIPMENT).filter((item) => item.slot === 'weapon');
+      const publicWeapons = Object.values(EQUIPMENT).filter((item) => ['weapon', 'offhandWeapon'].includes(item.slot));
       const tossed = publicWeapons[Math.floor(roll() * publicWeapons.length)];
       if (tossed) {
         arenaWeapons.push({ id: 'crowd-' + Math.floor(roll() * 1e9).toString(36), weaponId: tossed.id, source: 'crowd' });
@@ -1545,9 +1545,15 @@ const LudusCore = (() => {
           logs.push(fighter.name + ' cannot use a weapon from the sand.');
         } else {
           fighter.gear = { ...(fighter.gear || {}) };
-          const slot = item.slot === 'offhandWeapon' ? 'offhandWeapon' : !fighter.gear.weapon ? 'weapon' : !fighter.gear.offhandWeapon && canEquip(fighter, item.id) ? 'offhandWeapon' : null;
-          if (!slot) logs.push(fighter.name + ' has no free weapon slot.');
+          const slot = item.slot === 'offhandWeapon'
+            ? canEquip(fighter, item.id) && !fighter.gear.offhandWeapon ? 'offhandWeapon' : null
+            : item.slot === 'weapon' ? 'weapon' : null;
+          if (!slot) logs.push(fighter.name + ' cannot fit that weapon to their fighting style.');
           else {
+            if (slot === 'weapon' && fighter.gear.weapon) {
+              const oldWeapon = fighter.gear.weapon;
+              if (getEquipment(oldWeapon) && !arenaWeapons.some((entry) => entry.weaponId === oldWeapon)) arenaWeapons.push({ id: 'swapped-' + fighter.id + '-' + oldWeapon, weaponId: oldWeapon, source: 'swapped', ownerId: fighter.id });
+            }
             fighter.gear[slot] = item.id;
             arenaWeapons.splice(index, 1);
             gainCombatProficiency(fighter, item.weaponType === 'bow' ? 'bow' : item.weaponType === 'crossbow' ? 'crossbow' : item.weaponType === 'spear' ? 'spear' : 'sword', 1);
