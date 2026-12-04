@@ -3216,3 +3216,35 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .user-reduced-motion .arena-piece.is-travelling .arena-piece-sprite::after {
   animation:none !important;will-change:auto;
 }
+
+
+/* Region-tuned stage wash complements the existing crowd and architecture silhouettes. */
+.arena-tactical-stage::before {
+  background:
+    radial-gradient(ellipse at 50% 12%,var(--arena-stage-sky,#263a43),transparent 58%),
+    radial-gradient(ellipse at 50% 72%,var(--arena-stage-sand,#806346),transparent 68%),
+    repeating-linear-gradient(168deg,transparent 0 32px,rgba(239,203,145,.045) 33px 34px,transparent 35px 61px),
+    linear-gradient(180deg,rgba(14,20,24,.16),rgba(32,22,15,.18));
+  mix-blend-mode:soft-light;
+  opacity:.34;
+}
+.arena-tactical-stage.arena-rome { --arena-stage-sky:#263a43;--arena-stage-sand:#9b7049; }
+.arena-tactical-stage.arena-capua { --arena-stage-sky:#45342b;--arena-stage-sand:#b1814e; }
+.arena-tactical-stage.arena-carthage { --arena-stage-sky:#173235;--arena-stage-sand:#a56d43; }
+.arena-tactical-stage.arena-alexandria { --arena-stage-sky:#242b45;--arena-stage-sand:#c08b52; }
+.arena-tactical-stage.arena-carthage .arena-crowd { opacity:.4; }
+.arena-tactical-stage.arena-carthage .arena-arches {
+  border-top-color:#b6c2ab;
+  border-bottom-color:#718b80;
+  background:repeating-linear-gradient(90deg,transparent 0 7%,#9cafa0 7.2% 8.2%,transparent 8.5% 16.5%);
+  opacity:.55;
+}
+.arena-tactical-stage.arena-carthage .arena-velarium {
+  background:repeating-linear-gradient(90deg,#315c5b 0 9%,#c0ad83 9% 18%,#627a70 18% 27%);
+}
+.arena-tactical-stage.arena-pompeii { --arena-stage-sky:#49332b;--arena-stage-sand:#b57a43; }
+.arena-tactical-stage.arena-ravenna { --arena-stage-sky:#29434a;--arena-stage-sand:#a6784d; }
+.arena-tactical-stage.arena-nemausus { --arena-stage-sky:#34433b;--arena-stage-sand:#986b43; }
+.arena-tactical-stage.arena-tarraco { --arena-stage-sky:#4d302a;--arena-stage-sand:#c0844a; }
+.arena-tactical-stage.arena-antioch { --arena-stage-sky:#3e354e;--arena-stage-sand:#ae784b; }
+.arena-tactical-stage.arena-pergamum { --arena-stage-sky:#40394a;--arena-stage-sand:#c08c50; }
