@@ -350,7 +350,7 @@ test('live team rounds permanently train the weapon discipline actually used', (
     proficiencies: Core.normalizeCombatProficiencies()
   });
   const foe = { id: 'foe', name: 'Arena foe', hp: 80, maxHp: 80, strength: 1, defense: 0 };
-  const result = Core.resolveTeamRound([archer], [foe], { archer: { move: 'strike', targetId: 'foe' } }, () => 0.99);
+  const result = Core.resolveTeamRound([archer], [foe], { archer: { move: 'shoot', targetId: 'foe' } }, () => 0.99);
   assert.equal(result.ok, true);
   assert.equal(result.players[0].proficiencies.bow, 1);
   assert.equal(result.players[0].proficiencies.dualWield, 0);
