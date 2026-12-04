@@ -1,3 +1,9 @@
+## Autonomous chain tactics — 2026-12-04
+
+- Extended the continuous chained-pair system so autonomous combatants may choose a chain-yank setup when an unexposed enemy pair is in reach, allied support is present, tactical awareness is sufficient and stamina remains above the fatigue threshold.
+- The choice is probabilistic and scales with intelligence, technique and discipline; it uses the same persistent exposure window and follow-up bonus as a player-issued chain yank.
+- Added deterministic regression coverage for a rival-house AI creating a pair opening without a manual order.
+
 ## Inborn legacies, Grand Crucible, interface refinement and continuous combat — 2026-12-04
 
 - Added two inherited birthright traits separate from fighting schools: Duelist (0.25% of ordinary recruit births) and the Titan (0.10% only after the central Titan is personally defeated).
