@@ -23,8 +23,8 @@ Tracking:
 - [Combat balance investigation](https://github.com/franfische-spec/sands-gladiatus/issues/4)
 
 ## P1 — Core ludus gameplay
-- [ ] Audit the recruit → train → prepare → fight → recover → manage loop in the imported source.
-- [ ] Ensure combat results feed back into injuries, morale, reputation, and finances.
+- [x] Audit the recruit → train → prepare → fight → recover → manage loop in the imported source.
+- [x] Ensure combat results feed back into injuries, morale, reputation, and finances.
 - [ ] Improve feedback and usability for the core management screens.
 
 ## P2 — Gladiator identity (Phase 01)
