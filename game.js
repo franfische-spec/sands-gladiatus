@@ -1724,8 +1724,16 @@
       'paired-lanes': 'paired combat lanes',
       'single-champion': 'single champion formation'
     })[formation];
+    const formationStamp = ({
+      'vanguard-reserve': 'CENTRAL RESERVE',
+      diamond: 'DIAMOND FORMATION',
+      triangle: 'TRIANGLE FORMATION',
+      'paired-lanes': 'PAIRED LANES',
+      'single-champion': 'DUEL'
+    })[formation];
     const stageClasses = [team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage', regionClass, largeRoster ? 'large-arena-rosters' : ''].filter(Boolean).join(' ');
     return `<div class="${stageClasses}" data-arena-region="${esc(regionId)}" data-arena-formation="${formation}" role="group" style="${paletteStyle}" aria-label="${esc(region.name)} arena · ${formationLabel} · live fighter positions">
+      <div class="arena-stage-formation" aria-hidden="true">${formationStamp}</div>
       ${renderArenaCrowd((players || [])[0] || fighterById(run.fighterId), run)}${weatherLayer(runWeather(run))}
       <div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span>
       <div class="arena-stage-boundary"></div><div class="arena-stage-ring ring-outer"></div><div class="arena-stage-ring ring-inner"></div>
