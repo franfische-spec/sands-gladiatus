@@ -62,7 +62,7 @@ test('legacy saves derive a path from already learned branch skills', () => {
   assert.equal(Core.classSkillUnlock(legacy, branch.id).available, true);
   const other = tree.find((skill) => skill.path && skill.path !== branch.path && skill.requiredLevel === 4);
   assert.equal(Core.classSkillUnlock(legacy, other.id).reason, 'path');
-  assert.ok(game.includes('const learnedPaths = [...new Set(knownSkills.filter')));
+  assert.ok(game.includes('const learnedPaths = [...new Set(knownSkills.filter'));
   assert.ok(game.includes('schoolPath,') && game.includes('skillPoints:'));
 });
 
