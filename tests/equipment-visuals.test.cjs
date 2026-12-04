@@ -14,6 +14,11 @@ test('every gameplay equipment item has a dedicated sprite appearance mapping', 
   }
 });
 
+test('each equipment item has its own visual style identity', () => {
+  const styles = Object.values(EQUIPMENT_VISUALS).map((visual) => visual.style);
+  assert.equal(new Set(styles).size, styles.length, 'Two equipment pieces share the same visual style');
+});
+
 test('equipped items resolve into the correct visible character slot', () => {
   for (const [id, item] of Object.entries(EQUIPMENT)) {
     const appearance = resolveEquipmentAppearance({ [item.slot]: id });
