@@ -3476,37 +3476,47 @@ const LudusCore = (() => {
   function normalizeBondRoster(fighters, day = 1) {
     if (!Array.isArray(fighters)) return [];
     const currentDay = Math.max(1, Math.floor(Number(day) || 1));
-    const byId = new Map(fighters.filter((fighter) => fighter && typeof fighter.id === 'string').map((fighter) => [fighter.id, fighter]));
-    const normalized = fighters.map((fighter) => {
-      if (!fighter || typeof fighter.id !== 'string') return fighter;
-      const deduped = new Map();
+    const validFighters = fighters.filter((fighter) => fighter && typeof fighter.id === 'string');
+    const byId = new Map(validFighters.map((fighter) => [fighter.id, fighter]));
+    const edges = new Map();
+    for (const fighter of validFighters) {
       for (const entry of Array.isArray(fighter.bonds) ? fighter.bonds : []) {
         if (!entry || typeof entry.partnerId !== 'string' || entry.partnerId === fighter.id || !byId.has(entry.partnerId)) continue;
+        const firstId = fighter.id < entry.partnerId ? fighter.id : entry.partnerId;
+        const secondId = fighter.id < entry.partnerId ? entry.partnerId : fighter.id;
+        const key = firstId + '\\u0000' + secondId;
         const bond = normalizeBond(entry, entry.partnerId);
         if (!bond) continue;
         bond.lastDay = Math.min(currentDay, bond.lastDay);
         bond.history = bond.history.map((event) => ({ ...event, day: Math.min(currentDay, event.day) }));
-        const previous = deduped.get(bond.partnerId);
-        if (!previous || bond.lastDay > previous.lastDay || (bond.lastDay === previous.lastDay && bond.events > previous.events)) {
-          deduped.set(bond.partnerId, bond);
+        const previous = edges.get(key);
+        if (!previous || bond.lastDay > previous.bond.lastDay || (bond.lastDay === previous.bond.lastDay && bond.events > previous.bond.events)) {
+          edges.set(key, { firstId, secondId, bond });
         }
       }
-      return { ...fighter, bonds: [...deduped.values()].sort((a, b) => b.lastDay - a.lastDay || b.events - a.events || a.partnerId.localeCompare(b.partnerId)).slice(0, 8) };
-    });
-    const normalizedById = new Map(normalized.filter((fighter) => fighter && typeof fighter.id === 'string').map((fighter) => [fighter.id, fighter]));
-    // Repair one-sided legacy saves without inventing relationships: only mirror an
-    // already-recorded edge, preserving its dimensions and history.
-    for (const fighter of normalized) {
-      if (!fighter || typeof fighter.id !== 'string') continue;
-      for (const bond of fighter.bonds || []) {
-        const partner = normalizedById.get(bond.partnerId);
-        if (!partner || (partner.bonds || []).some((entry) => entry.partnerId === fighter.id)) continue;
-        partner.bonds = [...(partner.bonds || []), normalizeBond({ ...bond, partnerId: fighter.id }, fighter.id)]
-          .sort((a, b) => b.lastDay - a.lastDay || b.events - a.events || a.partnerId.localeCompare(b.partnerId))
-          .slice(0, 8);
-      }
     }
-    return normalized;
+    // Select the most recent existing edges globally so every restored relationship
+    // is reciprocal and both fighters remain within the eight-partner storage cap.
+    const candidates = [...edges.values()].sort((a, b) =>
+      b.bond.lastDay - a.bond.lastDay || b.bond.events - a.bond.events
+      || a.firstId.localeCompare(b.firstId) || a.secondId.localeCompare(b.secondId)
+    );
+    const degree = new Map(validFighters.map((fighter) => [fighter.id, 0]));
+    const bondsById = new Map(validFighters.map((fighter) => [fighter.id, []]));
+    for (const edge of candidates) {
+      if (degree.get(edge.firstId) >= 8 || degree.get(edge.secondId) >= 8) continue;
+      bondsById.get(edge.firstId).push(normalizeBond(edge.bond, edge.secondId));
+      bondsById.get(edge.secondId).push(normalizeBond(edge.bond, edge.firstId));
+      degree.set(edge.firstId, degree.get(edge.firstId) + 1);
+      degree.set(edge.secondId, degree.get(edge.secondId) + 1);
+    }
+    return fighters.map((fighter) => {
+      if (!fighter || typeof fighter.id !== 'string') return fighter;
+      const bonds = (bondsById.get(fighter.id) || []).sort((a, b) =>
+        b.lastDay - a.lastDay || b.events - a.events || a.partnerId.localeCompare(b.partnerId)
+      );
+      return { ...fighter, bonds };
+    });
   }
 
   const BOND_EVENT_EFFECTS = Object.freeze({
