@@ -12,7 +12,6 @@ on:
       - 'game-mythology.js'
       - 'desktop/**'
       - 'assets/**'
-      - '.github/workflows/windows-build.yml'
 
 permissions:
   contents: read
