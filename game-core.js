@@ -5731,6 +5731,7 @@ const LudusCore = (() => {
           actorTempo.lastAction = 'chain-yank';
           actorTempo.lastTargetId = target.id;
           actorTempo.totalActions += 1;
+          observeAction(actor, 'chain-yank');
           events.push({ type: 'chain-yank', actorId: actor.id, targetId: target.id, linkedTargetId: linkedTarget.id, duration: 4 });
           logs.push(actor.name + ' hauls the chain taut, pulling ' + target.name + ' and ' + linkedTarget.name + ' off balance. The next allied strike against either gains +2 damage.');
           continue;
@@ -5742,6 +5743,7 @@ const LudusCore = (() => {
         actorTempo.combo = 0;
         actorTempo.lastAction = 'guard';
         actorTempo.totalActions += 1;
+        observeAction(actor, 'guard');
         actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
         actorTempo.recovery = Math.max(actorTempo.recovery, 0.24 / Math.max(0.5, speedRateFor(actor, actorTempo)));
         events.push({ type: 'guard', actorId: actor.id, targetId: target.id, stamina: Math.round(actorTempo.stamina) });
@@ -5756,6 +5758,7 @@ const LudusCore = (() => {
         actorTempo.combo = 0;
         actorTempo.lastAction = 'advance';
         actorTempo.totalActions += 1;
+        observeAction(actor, 'advance');
         actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
         actorTempo.recovery = Math.max(0.2, 0.32 / Math.max(0.5, speedRateFor(actor, actorTempo)));
         events.push({ type: 'advance', actorId: actor.id, targetId: target.id, distance: nextDistance });
@@ -5768,6 +5771,7 @@ const LudusCore = (() => {
         actorTempo.combo = 0;
         actorTempo.lastAction = 'retreat';
         actorTempo.totalActions += 1;
+        observeAction(actor, 'retreat');
         actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
         actorTempo.recovery = Math.max(0.22, 0.34 / Math.max(0.5, speedRateFor(actor, actorTempo)));
         events.push({ type: 'retreat', actorId: actor.id, targetId: target.id, distance: Math.min(4, distance + 1) });
@@ -5788,6 +5792,7 @@ const LudusCore = (() => {
             actorTempo.combo = 0;
             actorTempo.lastAction = 'reload';
             actorTempo.totalActions += 1;
+            observeAction(actor, 'reload');
             events.push({ type: 'reload', actorId: actor.id, targetId: target.id });
             logs.push(actor.name + ' reloads their crossbow while watching the opponent.');
             continue;
@@ -5807,6 +5812,7 @@ const LudusCore = (() => {
           actorTempo.combo = dealt > 0 ? actorTempo.combo + 1 : 0;
           actorTempo.lastAction = 'shoot';
           actorTempo.totalActions += 1;
+          observeAction(actor, 'shoot');
           if (dealt > 0) {
             workingTempo[target.id].balance = Math.max(0, workingTempo[target.id].balance - Math.min(30, dealt * 1.8));
             workingTempo[target.id].pressure = Math.min(100, workingTempo[target.id].pressure + dealt * 1.1);
@@ -5826,6 +5832,7 @@ const LudusCore = (() => {
         actorTempo.combo = 0;
         actorTempo.lastAction = 'disarm';
         actorTempo.totalActions += 1;
+        observeAction(actor, 'disarm');
         if (attempt.success) {
           targetTempo.balance = Math.max(0, targetTempo.balance - 34);
           targetTempo.recovery = Math.max(targetTempo.recovery, 0.4);
