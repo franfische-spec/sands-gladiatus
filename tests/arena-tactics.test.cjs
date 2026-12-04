@@ -41,7 +41,7 @@ test('fighters traverse the arena with distinct advance, retreat, circle, flank 
   assert.notEqual(arena.positions.p1.y, afterAdvance.y);
   const flank = Core.moveArenaCombatant(arena, player, enemy, 'flank', 4);
   assert.equal(flank.changed, true);
-  const archer = fighter('archer', 'sagittarius', { gear: { weapon: 'recurveBow' } });
+  const archer = fighter('archer', 'sagittarius', { gear: { weapon: 'recurvedBow' } });
   const archerArena = Core.createArenaState([archer], [enemy], 'rome');
   const cover = Core.moveArenaCombatant(archerArena, archer, enemy, 'cover', 1);
   assert.equal(cover.changed, true);
