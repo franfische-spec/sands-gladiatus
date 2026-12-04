@@ -59,7 +59,9 @@ test('live duel and team events select articulated arm and lead-leg poses', () =
   assert.match(game, /pose = null/);
   assert.match(game, /poseForTeamMember/);
   assert.match(game, /run\.animation === 'player-technique' \? 'technique'/);
-  assert.match(game, /run\.animation === 'enemy-strike' \? 'attack'/);
+  assert.match(game, /run\.animation && run\.animation\.includes\('enemy-strike'\) \? 'attack'/);
+  assert.match(game, /run\.animation === 'enemy-strike evaded' \? 'dodge'/);
+  assert.match(game, /run\.animation === 'enemy-strike guarded' \? 'guard'/);
   const spriteSource = fs.readFileSync(path.join(__dirname, '..', 'game-side-sprites.js'), 'utf8');
   assert.match(spriteSource, /c\.rotate\(armAngle\)/);
   assert.match(spriteSource, /c\.rotate\(legAngle\)/);
