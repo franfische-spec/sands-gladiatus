@@ -366,11 +366,11 @@ test('live team rounds permanently train the weapon discipline actually used', (
 
 
 test('combat mastery has ten ranks and scales learned class skills alongside attributes', () => {
-  const novice = fighter('pugilist', { gear: {}, skills: ['pugilist-wrist-control'], proficiencies: { unarmed: 0 } });
-  const master = fighter('pugilist', { gear: {}, skills: ['pugilist-wrist-control'], proficiencies: { unarmed: 100 } });
+  const novice = fighter('pugilist', { gear: {}, skills: ['pugilist-iron-fist'], proficiencies: { unarmed: 0 } });
+  const master = fighter('pugilist', { gear: {}, skills: ['pugilist-iron-fist'], proficiencies: { unarmed: 100 } });
   assert.equal(Core.combatMasteryRank(novice, 'unarmed'), 0);
   assert.equal(Core.combatMasteryRank(master, 'unarmed'), 10);
-  assert.equal(Core.classSkillBonuses(master).disarm, undefined);
-  assert.ok(Core.classSkillBonuses(master).damage >= Core.classSkillBonuses(novice).damage);
+  assert.equal(Core.classSkillBonuses(novice).damage, 2);
+  assert.equal(Core.classSkillBonuses(master).damage, 4);
   assert.equal(Core.combatMasteryRank(master, 'unknown'), 0);
 });
