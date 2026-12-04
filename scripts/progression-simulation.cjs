@@ -254,7 +254,8 @@ function simulateHousehold({ weeks, rosterSize, upgrades, lanistaSkills = {}, st
     weeks, rosterSize, capacity, capacityValid: rosterSize <= capacity,
     dailyConsumption, dailyProduction, netFoodPerDay, startingFood,
     foodAfterCampaign: startingFood + netFoodPerDay * totalDays,
-    daysUntilFoodRunsOut: netFoodPerDay >= 0 ? null : Math.floor(startingFood / -netFoodPerDay),
+    daysUntilFoodRunsOut, foodShortageDays, moraleAfterShortages,
+    denariiLostToLowMorale: lowMoraleDays * 3,
     investment: upgradeInvestment(upgrades),
     injury: {
       initialDays: injuryDays,
@@ -288,7 +289,7 @@ if (require.main === module) {
       mentorship: 'A level-10, mastered Murmillo instructor teaches foreign-school pupils continuously; knowledge transfer is modelled using the live 21-day mentorship helper',
       facilityCosts: 'Full training yard and Doctore quarters upgrade costs are summed from Core.UPGRADES; no market inflation or discounts',
       lanista: '21 XP per week from the existing 3 XP daily award',
-      exclusions: 'Combat rewards, manual drills, recruitment, deaths, resource income, food upkeep, fighter skill purchases, combat outcome and equipment are not simulated'
+      baselineMatrixExclusions: 'Combat rewards, manual drills, recruitment, deaths, resource income, fighter skill purchases, combat outcome and equipment are excluded from XP-only matrices; householdEconomyMatrix separately models food upkeep, shortage morale and low-morale denarii penalties'
     },
     baselineMatrix: runMatrix(),
     policyMatrix: runAdvancedMatrix(),
