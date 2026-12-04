@@ -5,7 +5,7 @@ The GitHub connector can create and update text files, but cannot transfer a bin
 ## One-time action
 
 1. Download the exact archive from the project's Library: `Blood-and-Laurel-iteration-07(3).zip`.
-2. In the GitHub repository, create the folder `project-source` and upload the archive as `project-source/Blood-and-Laurel-iteration-07.zip`.
+2. Open the existing `project-source/` folder in this repository and upload the archive there, naming it exactly `Blood-and-Laurel-iteration-07.zip`.
 3. The `Import recovered Iteration 07 source` workflow verifies the archive SHA-256 and all 23 file hashes, then commits the original source and assets to their intended paths.
 4. The same workflow then runs syntax checks, all Node regression tests, and the deterministic combat audit on both Ubuntu and Windows. A separate Windows job builds the NSIS installer and portable executable and uploads them as a downloadable Actions artifact.
 
