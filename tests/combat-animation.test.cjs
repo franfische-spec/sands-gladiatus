@@ -85,3 +85,10 @@ test('combatants use six-frame sprite sheets for all action states', () => {
   assert.match(styles, /background-size:600% 100%/);
   assert.match(styles, /steps\(5,end\)/);
 });
+
+test('arena selection sparring preview uses live idle frame strips', () => {
+  assert.match(game, /fighterSprite\('player', sparringFighter\.classId[\s\S]{0,180}'idle'\)/);
+  assert.match(game, /fighterSprite\('enemy', sparringEnemy\.classId[\s\S]{0,180}'idle'\)/);
+  assert.match(game, /const fallen = players\.some/);
+  assert.match(game, /if \(fallen\) return 'fall'/);
+});
