@@ -1,3 +1,17 @@
+## Inborn legacies, Grand Crucible, interface refinement and continuous combat — 2026-12-04
+
+- Added two inherited birthright traits separate from fighting schools: Duelist (0.25% of ordinary recruit births) and the Titan (0.10% only after the central Titan is personally defeated).
+- Added a sealed Spartan school to the class catalogue, with hoplite equipment, silhouette, passive, signature technique and progression tree. No ordinary recruit path or player unlock condition has been assigned yet.
+- Added the one-time Grand Crucible: three player champions, two representatives from each of four rival houses and a central Titan enter as independent factions. The player must survive and personally deliver the Titan's final blow to earn the Titan-Slayer mark and unlock the Titan birthright.
+- Added a Grand Crucible arena presentation with a central boss stage and separately grouped rival houses, plus a full-interface visual refinement across navigation, panels, cards, villa and arena.
+- Added a continuous combat simulation for standard solo, team and FFA encounters. Each fighter accumulates initiative independently; cadence reflects agility, reflexes, technique, weapon burden, injury and fatigue.
+- Added stamina expenditure/recovery, balance, pressure, persistent action intent, combo tempo, guard commitment, parries, evasion, stagger, disarms, range control and interruption windows. A successful attack can be repeated while the fighter can recover and maintain initiative; a clean parry or stagger can break that sequence.
+- Wired automatic and manual combat to the same live simulation clock. Manual orders remain active while opponents and allies continue to act; the UI exposes stamina, pace, balance, recovery state and live range.
+- Added core tests for faster/slower initiative, repeated attacks, exhaustion, parry interruption, distance closure, faction targeting and player attribution of the Titan's final blow.
+- Chained and chariot formats intentionally retain their previous specialist resolver in this pass; their chain mechanics, vehicle handling, horse stamina and collision rules need a dedicated continuous-time migration.
+- No browser/Electron visual QA has been claimed; the roadmap records the remaining visual, balance and save/load audits.
+- Added a major special-event expansion roadmap with a content-quality standard: distinct mechanics, meaningful decisions, proportionate risks/rewards, lasting consequences, unique rewards and replayable seasonal arcs.
+
 ## Fighting-school choreography and crowd response — 2026-12-04
 
 - Added active-school and opponent-school identity classes to solo arena scenes, plus school identity classes to allied and opposing team combatant cards.
