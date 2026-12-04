@@ -1152,3 +1152,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .pixel-sprite::after { animation: none !important; }
 }
+
+.card-art.sagittarius-card-art { background: radial-gradient(ellipse at 50% 105%, #687449 0, #35402b 43%, #211d18 78%); }
+.card-art.ballistarius-card-art { background: radial-gradient(ellipse at 50% 105%, #59675c 0, #2d3833 43%, #211d18 78%); }
