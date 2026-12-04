@@ -92,3 +92,23 @@ test('rival team lineups preserve distinct named roster slots while injured figh
   assert.match(game, /const conditionFactor = injured \? 0\.78 : 1/);
   assert.match(game, /Array\.from\(\{ length: format\.enemyCount \}, \(_, enemyIndex\)/);
 });
+
+
+test('rival relationships reshape invitation tone, entry fees and potential rewards', () => {
+  const base = Core.createRivalHouses({ playerRenown: 40 });
+  const makeOffers = (relationship, rivalry) => Core.createWeeklyArenaOpportunities({
+    week: 3, year: 1, renown: 40, rosterCount: 3,
+    rivalHouses: base.houses.map((house) => house.id === 'ashen_gate' ? { ...house, relationship, rivalry } : house)
+  }).find((offer) => offer.kind === 'featured');
+  const wary = makeOffers(-4, 12);
+  const feud = makeOffers(-40, 55);
+  const friendly = makeOffers(42, 10);
+  assert.equal(wary.rivalMood, 'rival');
+  assert.equal(feud.rivalMood, 'feud');
+  assert.equal(feud.title, 'The Ashen Gate Feud Challenge');
+  assert.ok(feud.entryFee > wary.entryFee);
+  assert.ok(feud.rewardMultiplier > wary.rewardMultiplier);
+  assert.equal(friendly.rivalMood, 'friendly');
+  assert.equal(friendly.title, 'The Ashen Gate Joint Exhibition');
+  assert.ok(friendly.entryFee < wary.entryFee);
+});

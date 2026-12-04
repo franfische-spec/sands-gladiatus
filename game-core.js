@@ -4198,6 +4198,9 @@ const LudusCore = (() => {
     const featuredMode = renown >= 160 ? 'beasts' : renown >= 100 ? 'circuit' : 'exhibition';
     const eligibleRivals = (Array.isArray(options.rivalHouses) ? options.rivalHouses : []).filter((house) => house && typeof house.id === 'string' && REGIONS[house.homeRegion] && renown >= REGIONS[house.homeRegion].requiredRenown).sort((a, b) => a.id.localeCompare(b.id));
     const rival = eligibleRivals.length ? eligibleRivals[(week + year) % eligibleRivals.length] : null;
+    const rivalRelationship = rival && Number.isFinite(Number(rival.relationship)) ? Number(rival.relationship) : -4;
+    const rivalFeud = Boolean(rival && (rivalRelationship <= -25 || Number(rival.rivalry) >= 45));
+    const rivalFriendly = Boolean(rival && !rivalFeud && rivalRelationship >= 35);
     let publicFormat = 'duel';
     if (renown >= 90 && rosterCount >= 5) publicFormat = 'grand_melee';
     else if (renown >= 45 && rosterCount >= 3) publicFormat = 'triple_melee';
@@ -4232,7 +4235,23 @@ const LudusCore = (() => {
     return [
       event('pits', 'pits', 'Pits After Dusk', 'The backstreet promoters', 'A quick, hard-fought contest with little prestige but a purse worth earning. The pit offers no time to recover between rounds.', 'duel', 'pit', 'rome', 2, 0.78, 0.55),
       event('public', 'public', 'Public Arena Card', 'The city games office', 'A formal engagement with a larger crowd, better pay and a chance to raise the standing of your ludus.', publicFormat, publicMode, regionAt(0), 5, 1.08, 1),
-      (() => { const offer = event('featured', 'featured', rival ? rival.name + ' Challenge' : 'Featured Games Invitation', rival ? rival.owner : 'A civic patron and local sponsors', rival ? rival.owner + ' of ' + rival.name + ' has entered their house in the public programme. Their own gladiators will defend the house colours.' : 'A high-profile invitation. Greater rewards come with tougher opponents, higher fees and more severe consequences.', featuredFormat, featuredMode, rival ? rival.homeRegion : regionAt(1), 8, 1.38, 1.25); if (rival) offer.rivalHouseId = rival.id; return offer; })()
+      (() => {
+        const title = !rival ? 'Featured Games Invitation' : rivalFeud ? rival.name + ' Feud Challenge' : rivalFriendly ? rival.name + ' Joint Exhibition' : rival.name + ' Challenge';
+        const host = rival ? rival.owner : 'A civic patron and local sponsors';
+        const description = !rival
+          ? 'A high-profile invitation. Greater rewards come with tougher opponents, higher fees and more severe consequences.'
+          : rivalFeud
+            ? rival.owner + ' refuses to let the insult stand. Their house demands a public contest with a larger purse and greater risk.'
+            : rivalFriendly
+              ? rival.owner + ' proposes a joint exhibition. Both houses will share the crowd and show their fighting schools in a spirit of mutual respect.'
+              : rival.owner + ' of ' + rival.name + ' has entered their house in the public programme. Their own gladiators will defend the house colours.';
+        const fee = rivalFeud ? 10 : rivalFriendly ? 6 : 8;
+        const purse = rivalFeud ? 1.65 : rivalFriendly ? 1.1 : 1.38;
+        const prestige = rivalFeud ? 1.5 : rivalFriendly ? 1.05 : 1.25;
+        const offer = event('featured', 'featured', title, host, description, featuredFormat, featuredMode, rival ? rival.homeRegion : regionAt(1), fee, purse, prestige);
+        if (rival) { offer.rivalHouseId = rival.id; offer.rivalMood = rivalFeud ? 'feud' : rivalFriendly ? 'friendly' : 'rival'; }
+        return offer;
+      })()
     ];
   }
 
