@@ -2397,3 +2397,19 @@ html[data-season="winter"] .team-battlefield { --p6-season-wash:#a9c6dd22; }
   .season-panel-art { min-height:120px; }
   .weather-forecast.inline ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* P6A · original adaptive procedural score */
+.audio-options { overflow:hidden; }
+.audio-options .setting-row { min-height:66px; }
+.audio-volume-row { align-items:center; }
+.audio-volume-control { display:flex !important; align-items:center; gap:12px !important; min-width:min(290px,42%); }
+.audio-volume-control input[type="range"] { width:100%; min-width:100px; accent-color:var(--gold); cursor:pointer; }
+.audio-volume-control input[type="range"]:disabled { opacity:.42; cursor:not-allowed; }
+.audio-volume-control output { min-width:38px; color:var(--gold-bright); font:10px var(--mono); text-align:right; }
+.audio-status { margin:12px 18px 5px; color:#c8a66d; font:9px var(--mono); letter-spacing:.1em; }
+.audio-options .audio-provenance { margin:0 18px 13px; color:#837969; font-size:10px; line-height:1.55; }
+@media (max-width:620px) {
+  .audio-volume-row { align-items:flex-start; flex-direction:column; gap:12px; }
+  .audio-volume-control { width:100%; min-width:0; }
+}
