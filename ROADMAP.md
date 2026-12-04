@@ -3,7 +3,7 @@
 
 
 - [x] Add deterministic 52/104/260-week progression simulator for 2/6/12 pupils, facility investment, Doctore training/combat specialization policies, same/mixed-school teaching, and 21-day mentorship transfer. See `scripts/progression-simulation.cjs` and `docs/PROGRESSION-SIMULATION-BASELINE.md`.
-- [x] Add household food-upkeep, Kitchen/Granary, barracks-capacity, facility-investment, and injury-downtime cohorts using live core rules. See `householdEconomyMatrix` in `scripts/progression-simulation.cjs`.
+- [x] Add household food-upkeep, Kitchen/Granary, barracks-capacity, facility-investment, injury-downtime, starvation morale, treasury penalties, and Rome-market payback cohorts using live core rules. See `householdEconomyMatrix` in `scripts/progression-simulation.cjs`.
 - [ ] Extend progression modelling with actual seeded arena income, market grain prices, recruitment costs, manual drills, roster survival, and combat comparisons before changing live skill values.
 ## Design pillar — A living ludus with a distinct identity
 
