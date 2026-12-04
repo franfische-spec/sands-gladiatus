@@ -12,3 +12,8 @@
 ## Combat animation pass
 
 The arena uses distinct looping footwork for each fighter between exchanges, then the existing strike, feint, technique, guard, dodge and fall choreography takes over. Profile sprites are larger in the duel scene, grounded by shadows, and produce a brief directional blade-trail flash on attacks. Reduced-motion settings disable the new looping movement.
+
+
+## Articulated action poses
+
+The side-profile renderer now bakes distinct arm/weapon and leading-leg articulation into cached images for idle, attack, technique, guard, hit, dodge and fall poses. Individual duels map the current combat animation to those poses; team bouts derive them from the actual source/target/evasion records. Team fighters also animate at sprite level for strikes, hits, evades and falls rather than moving only their surrounding card.
