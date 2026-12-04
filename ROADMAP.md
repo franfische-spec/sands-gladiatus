@@ -82,6 +82,9 @@ Tracking:
 - [x] Let trusted or strained active bonds modestly influence daily training effort.
 - [x] Connect bonds to shared arena victories and partner deaths; trusted active partners coordinate in team combat, while a death affects bonded survivors and household morale.
 - [ ] Expand bond-driven morale and combat effects beyond these first arena hooks, and add a richer personal relationship-history UI.
+  - [x] Add a per-gladiator relationship-history view with partner status, all five bond dimensions, and recent shared events.
+  - [x] Connect fair rewards, medicus care, and coercive judgment actions to reciprocal bond events; add a conditional protective Guard effect for trusted, reciprocal bonds.
+  - [ ] Connect explicit arena rescues/protection and broader household morale consequences; expand long-run save/load stress coverage.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
 - [x] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems; preserve the existing bounded scar/chronicle and Doctore progression systems.
