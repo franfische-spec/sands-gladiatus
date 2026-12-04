@@ -256,4 +256,4 @@ This is the first systemic layer of social life, not the final personality simul
 
 - Follow-up engine foundation: added a pure team-round resolver for multiple individual fighters and opponents, including explicit target selection, autonomous actions, guarding, signature techniques, retaliation, per-fighter damage records, win/loss outcomes, and a small trust-based partner coordination bonus. Tests for these new paths are running in CI; this resolver is not yet wired into the live arena UI/state machine.
 
-- Verification update: the team-round resolver passed **98/98 tests on Ubuntu and 98/98 on Windows** at commit `6de808c044a66a0b5584050de73d548aeff4a9a7`. A follow-up added boundary assertions for facility caps and is being rechecked in CI.
+- Verification update: the team-round resolver passed **98/98 tests on Ubuntu and 98/98 on Windows** at commit `6de808c044a66a0b5584050de73d548aeff4a9a7`. The follow-up boundary assertions for facility caps also passed **98/98 on Ubuntu and 98/98 on Windows** at commit `839363150739381399404e6b0a8be049d6d18b33`.
