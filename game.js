@@ -1690,7 +1690,7 @@
       const sprite = fighterSprite(side === 'enemies' ? 'enemy' : 'player', fighter.classId || 'secutor', wounded, fighter.gear || {}, fighter.id || fighter.name, true);
       const hp = Math.max(0, Math.min(100, Math.round(Number(fighter.hp) / Math.max(1, Number(fighter.maxHp) || 1) * 100)));
       const tacticalExperience = normalizeCombatBrain(fighter.combatBrain).experience;
-      const label = fighter.hp <= 0 ? 'FALLEN' : ({ advance: 'ADVANCING', retreat: 'WITHDRAWING', circle: 'CIRCLING', flank: 'FLANKING', cover: 'TAKING COVER', shoot: 'FIRING', guard: 'GUARDING', technique: 'TECHNIQUE', feint: 'FEINT' })[action] || 'READY';
+      const label = fighter.hp <= 0 ? 'FALLEN' : ({ advance: 'ADVANCING', retreat: 'WITHDRAWING', circle: 'CIRCLING', flank: 'FLANKING', cover: 'TAKING COVER', shoot: 'FIRING', strike: 'STRIKING', guard: 'GUARDING', technique: 'TECHNIQUE', feint: 'FEINT', disarm: 'DISARMING', 'chain-yank': 'YANKING CHAIN', pickup: 'ARMING', reload: 'RELOADING' })[action] || 'READY';
       return `<div class="${classes}" data-arena-fighter="${esc(fighter.id)}" style="${style}" aria-label="${esc(fighter.name)} · ${label}">
         <div class="arena-piece-shadow"></div><div class="arena-piece-sprite">${sprite}</div>
         <div class="arena-piece-readout"><strong>${esc(fighter.name)}</strong><span>${label}</span><div class="arena-piece-health"><i style="width:${hp}%"></i></div><small>${Math.max(0, Number(fighter.hp) || 0)} / ${Math.max(1, Number(fighter.maxHp) || 1)} HP · TACTICAL XP ${tacticalExperience}</small></div>
@@ -2765,6 +2765,7 @@
       if (state.run !== run || !run.arenaState || run.arenaState.round !== run.round) return;
       run.arenaState.previousPositions = {};
       run.arenaState.lastActions = {};
+      Object.values(run.arenaState.positions || {}).forEach((position) => { position.lastMove = 'ready'; position.stance = 'ready'; });
       save();
     }, 850);
   }
@@ -2891,7 +2892,11 @@
       run.animating = false;
       run.damage = null;
       run.bloodBurst = null;
-      if (run.arenaState) { run.arenaState.previousPositions = {}; run.arenaState.lastActions = {}; }
+      if (run.arenaState) {
+        run.arenaState.previousPositions = {};
+        run.arenaState.lastActions = {};
+        Object.values(run.arenaState.positions || {}).forEach((position) => { position.lastMove = 'ready'; position.stance = 'ready'; });
+      }
       render();
     }, motionDelay(1200, 520));
   }
@@ -3008,6 +3013,13 @@
     let healing = 0;
     let weaken = 0;
     run.animating = true;
+    if (arenaState.positions[fighter.id]) {
+      arenaState.positions[fighter.id].lastMove = move;
+      arenaState.positions[fighter.id].stance = move === 'guard' ? 'guarding'
+        : ['strike', 'feint', 'technique', 'shoot'].includes(move) ? 'attacking'
+          : move === 'reload' ? 'ready' : 'moving';
+      arenaState.lastActions[fighter.id] = move;
+    }
     if (movementActions.includes(move)) {
       const movement = moveArenaCombatant(arenaState, fighter, enemy, move, arenaRound);
       const movementLabel = { advance: 'closes the distance', retreat: 'gives ground', circle: 'circles to seek a new angle', flank: 'moves around the opponent’s guard', cover: 'moves toward the colonnade for cover' }[move];
@@ -3119,6 +3131,13 @@
         : enemyGap > enemyProfile.reach ? 'advance'
           : enemyPlan.action !== 'hold' ? enemyPlan.action
             : chooseAutonomousMove(weakenedEnemy, combatFighter, Boolean(run.enemyTechniqueUsed), run.enemyLastMove || null);
+      if (arenaState.positions[enemy.id]) {
+        arenaState.positions[enemy.id].lastMove = enemyMove;
+        arenaState.positions[enemy.id].stance = enemyMove === 'guard' ? 'guarding'
+          : ['strike', 'feint', 'technique', 'shoot'].includes(enemyMove) ? 'attacking'
+            : enemyMove === 'reload' ? 'ready' : 'moving';
+        arenaState.lastActions[enemy.id] = enemyMove;
+      }
       let enemyDamage = 0;
       let counter = { damage: 0, evaded: false, slipped: false };
       let enemyMessage = '';
