@@ -1552,6 +1552,7 @@ const LudusCore = (() => {
       return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
     };
     const players = playerFighters.map((fighter) => ({ ...fighter, hp: Math.max(0, Number(fighter.hp) || 0), bonds: Array.isArray(fighter.bonds) ? fighter.bonds : [], rangedState: createRangedState(fighter) }));
+    const hasRangedCombatant = players.some((fighter) => { const weapon = getEquipment(fighter.gear && fighter.gear.weapon); return weapon && ['bow', 'crossbow'].includes(weapon.weaponType); });
     const opponents = enemies.map((enemy) => {
       const enemyClass = getClass(enemy && enemy.classId);
       const defaultWeapon = enemyClass && Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(enemy.classId));
@@ -1561,7 +1562,8 @@ const LudusCore = (() => {
       hp: Math.max(0, Number(enemy.hp) || 0),
       maxHp: Math.max(1, Number(enemy.maxHp) || Number(enemy.hp) || 1),
       strength: Math.max(1, Number(enemy.strength) || 1),
-      defense: Math.max(0, Number(enemy.defense) || 0)
+      defense: Math.max(0, Number(enemy.defense) || 0),
+      rangeBand: Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || (hasRangedCombatant ? 2 : 1))))
     };
     });
     const logs = [];
@@ -1745,10 +1747,16 @@ const LudusCore = (() => {
       }
       const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || livingTargets.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp || a.hp)) - (b.hp / Math.max(1, b.maxHp || b.hp)))[0];
       const ranged = fighter.rangedState;
-      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
-        ? requestedMove
-        : ranged ? (ranged.weaponType === 'crossbow' && !ranged.loaded ? 'reload' : ranged.ammo > 0 ? 'shoot' : 'strike')
-          : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
+      const rangedWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
+      const rangedType = rangedWeapon && rangedWeapon.weaponType;
+      const inRangedBand = rangedType === 'bow' ? target.rangeBand >= 1 && target.rangeBand <= 3 : rangedType === 'crossbow' ? target.rangeBand >= 2 && target.rangeBand <= 4 : false;
+      const autoRangedMove = rangedType
+        ? !inRangedBand ? (target.rangeBand < (rangedType === 'crossbow' ? 2 : 1) ? 'retreat' : 'advance')
+          : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
+            : ranged.ammo > 0 ? 'shoot' : 'strike'
+        : target.rangeBand > 1 ? 'advance' : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
+      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
+        ? requestedMove : autoRangedMove;
       const combatClass = getClass(fighter.classId);
       const skills = classSkillBonuses(fighter);
       let guarding = false;
@@ -1796,6 +1804,12 @@ const LudusCore = (() => {
         gainCombatProficiency(fighter, 'disarm', 1);
         if (disarm.success) logs.push(fighter.name + ' wrenches the ' + disarm.weaponId + ' from ' + target.name + '’s grasp.');
         else logs.push(fighter.name + ' attempts to disarm ' + target.name + (disarm.reason === 'no-weapon' ? ', but the opponent carries no weapon.' : ' but the opponent keeps their weapon.'));
+      } else if (move === 'advance') {
+        target.rangeBand = Math.max(1, target.rangeBand - 1);
+        logs.push(fighter.name + ' advances toward ' + target.name + ', closing to ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
+      } else if (move === 'retreat') {
+        target.rangeBand = Math.min(4, target.rangeBand + 1);
+        logs.push(fighter.name + ' gives ground against ' + target.name + ', opening to ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
       } else if (move === 'reload') {
         if (!ranged || ranged.weaponType !== 'crossbow' || ranged.loaded || ranged.ammo <= 0) {
           logs.push(fighter.name + ' cannot reload: the crossbow is already loaded or its bolt case is empty.');
@@ -1804,7 +1818,10 @@ const LudusCore = (() => {
           logs.push(fighter.name + ' spends the round cranking and loading a heavy crossbow bolt. ' + ranged.ammo + ' bolt(s) remain.');
         }
       } else if (move === 'shoot') {
-        if (!ranged || ranged.ammo <= 0 || (ranged.weaponType === 'crossbow' && !ranged.loaded)) {
+        const validBand = ranged && (ranged.weaponType === 'bow' ? target.rangeBand <= 3 : target.rangeBand >= 2 && target.rangeBand <= 4);
+        if (!validBand) {
+          logs.push(fighter.name + ' cannot bring the ' + (ranged && ranged.weaponType === 'crossbow' ? 'crossbow' : 'bow') + ' to bear at ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
+        } else if (!ranged || ranged.ammo <= 0 || (ranged.weaponType === 'crossbow' && !ranged.loaded)) {
           logs.push(fighter.name + ' has no loaded projectile and must prepare another shot.');
         } else {
           const shot = rangedDamage(fighter, target, roll() * 4, roll());
@@ -1823,6 +1840,10 @@ const LudusCore = (() => {
         fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
         logs.push(fighter.name + ' braces behind their guard and recovers ' + healing + ' HP.');
       } else {
+        if (target.rangeBand > 1) {
+          logs.push(fighter.name + ' cannot reach ' + target.name + ' with a melee attack from ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range. Advance first.');
+          continue;
+        }
         let attack;
         if (move === 'technique' && !usedSpecials[fighter.id]) {
           attack = techniqueResult(fighter, target, roll() * 4, roll());
@@ -1897,6 +1918,11 @@ const LudusCore = (() => {
       }
       const targets = livingPlayers();
       const target = targets[Math.min(targets.length - 1, Math.floor(roll() * targets.length))];
+      if (enemy.rangeBand > 1) {
+        enemy.rangeBand = Math.max(1, enemy.rangeBand - 1);
+        logs.push(enemy.name + ' advances to close the distance (' + ['close', 'engaged', 'long', 'extreme'][enemy.rangeBand - 1] + ' range).');
+        continue;
+      }
       const enemyStrengthPenalty = (Number(enemy.enemyWeakening) || 0) + (enemy.disarmedWeapon ? 2 : 0);
       const weakenedEnemy = enemyStrengthPenalty > 0
         ? { ...enemy, strength: Math.max(1, Number(enemy.strength) - enemyStrengthPenalty) }
