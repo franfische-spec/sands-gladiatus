@@ -574,3 +574,10 @@ This is the first systemic layer of social life, not the final personality simul
 - Action and travel traces return to a neutral stance after their visual window, preventing old reactions from replaying on later screen refreshes.
 - All added movement cues have OS and in-game reduced-motion fallbacks. The underlying combat decisions remain deterministic apart from the existing combat RNG; animation itself does not consume game RNG or affect damage.
 - Added regression coverage for action-state plumbing, pose selectors, sand effects and motion preferences. Browser/Electron visual playtesting is still required.
+
+
+## Team arena crowd reacts to the exchange (2026-12-04)
+
+- The amphitheatre crowd now responds to the actual team-combat damage records: successful pressure from the ludus produces a cheer, while enemy damage makes the stands anxious.
+- The crowd state reads the resolver's player/enemy event sides rather than inferring a winner from animation labels, keeping presentation tied to combat outcomes.
+- Added a regression test for both reactions.
