@@ -5400,7 +5400,7 @@ const LudusCore = (() => {
           ...(cart.crew || {}),
           driverId: cart.driverId,
           supportId: support ? support.id : null,
-          supportRole: chariotCrewRole(support)
+          supportRole: support ? chariotCrewRole(support) : null
         };
       }
     };
