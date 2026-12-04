@@ -1055,9 +1055,10 @@
     const activeHousehold = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired).length;
     const capacity = maxRosterCapacity(state.upgrades);
     const siteNames = { granary: 'Granary', kitchen: 'Kitchen', baths: 'Baths', armory: 'Armory', medicus: 'Medicus', barracks: 'Barracks', doctore: 'Doctore quarters', stable: 'Stables' };
+    if (state.legacy.hall.built) siteNames.hall = 'Hall of Champions';
     const estateSites = Object.entries(siteNames).map(([id, name]) => {
       const level = state.upgrades[id] || 0;
-      return `<div class="ludus-site site-${id} level-${level}"><span class="site-roof" aria-hidden="true"></span><span class="site-mark" aria-hidden="true">${({ granary:'▤', kitchen:'♨', baths:'♨', armory:'⚒', medicus:'✚', barracks:'⌂', doctore:'♜', stable:'♞' })[id]}</span><strong>${name}</strong><small>LEVEL ${level}</small></div>`;
+      return `<div class="ludus-site site-${id} level-${level}"><span class="site-roof" aria-hidden="true"></span><span class="site-mark" aria-hidden="true">${({ granary:'▤', kitchen:'♨', baths:'♨', armory:'⚒', medicus:'✚', barracks:'⌂', doctore:'♜', stable:'♞', hall:'♜' })[id]}</span><strong>${name}</strong><small>${id === 'hall' ? state.legacy.hall.monuments.length + ' MONUMENTS' : 'LEVEL ' + level}</small></div>`;
     }).join('');
     const yardLevel = state.upgrades.trainingYard || 0;
     const yardWeather = window.LudusWorld.weatherForDay(state.day).id;
@@ -1185,7 +1186,7 @@
   }
 
   function championRecordWins(fighter) {
-    const match = String(fighter && fighter.record || '0–0').match(/^(\\d+)/);
+    const match = String(fighter && fighter.record || '0–0').match(/^(\d+)/);
     return match ? Math.max(0, Number(match[1]) || 0) : 0;
   }
 
