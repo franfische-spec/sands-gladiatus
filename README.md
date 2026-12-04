@@ -12,7 +12,9 @@ The core is the ludus and its gladiators. Politics, economy, family, religion, a
 
 The GitHub repository is being initialized. The Iteration 07 source archive has been recovered and inspected locally, but **the game source has not yet been committed to this repository**. Until the source, assets, tests, and package files are imported and verified from a clean checkout, this repository is not a playable checkout.
 
-The recovered Iteration 07 archive contains the game modules, Electron shell, interface, assets, documentation, and tests. Its test suite was run from the extracted archive on 2026-12-04: **50 tests passed, 0 failed**. JavaScript syntax checks and package JSON parsing also passed. The Windows executable has not yet been built or smoke-tested.
+The recovered Iteration 07 archive contains the game modules, Electron shell, interface, assets, documentation, and tests. Its test suite was run from the extracted archive on 2026-12-04: **50 tests passed, 0 failed**. JavaScript syntax checks and package JSON parsing also passed. A deterministic balance audit also exposed substantial advanced-mode class disparities that are tracked for investigation. The Windows executable has not yet been built or smoke-tested.
+
+The exact archive and per-file hashes are recorded in the [SHA-256 manifest](docs/ITERATION-07-SHA256-MANIFEST.md). Detailed commands and results are in the [verification report](docs/VERIFICATION-REPORT-2026-12-04.md). The immediate blocker is [importing the 23 source files](https://github.com/franfische-spec/sands-gladiatus/issues/5).
 
 ## Planned game systems in the recovered baseline
 
@@ -69,6 +71,8 @@ The recovered Iteration 07 archive uses Node's built-in test runner. The suite w
 - [Changelog](CHANGELOG.md)
 - [Phase 01 — Gladiator identity](docs/PHASE-01-GLADIATOR-IDENTITY.md)
 - [Recovered baseline inventory](docs/ITERATION-07-BASELINE.md)
+- [SHA-256 source manifest](docs/ITERATION-07-SHA256-MANIFEST.md)
+- [Verification report](docs/VERIFICATION-REPORT-2026-12-04.md)
 - [Architecture notes](docs/ARCHITECTURE.md)
 - [Save compatibility rules](docs/SAVE-COMPATIBILITY.md)
 - [Gameplay playtest plan](docs/PLAYTEST-PLAN.md)
