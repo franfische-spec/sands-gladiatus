@@ -5462,8 +5462,10 @@ const LudusCore = (() => {
       }
 
       let attack;
+      let techniqueEffects = null;
       if (technique) {
         attack = techniqueResult(actor, target, roll() * 4, roll());
+        techniqueEffects = attack;
         usedSpecials[actor.id] = true;
       } else if (ownPlayer) {
         attack = resolvePlayerAttack(actor, target, attackMove, roll() * 4, roll());
@@ -5485,7 +5487,14 @@ const LudusCore = (() => {
         : 0;
       const parried = holdingGuard && roll() < parryChance;
       const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction);
+      const targetHpBefore = target.hp;
       target.hp = Math.max(0, target.hp - dealt);
+      if (techniqueEffects && Number(techniqueEffects.healing) > 0) actor.hp = Math.min(actor.maxHp, actor.hp + Math.floor(techniqueEffects.healing));
+      if (techniqueEffects && Number(techniqueEffects.guardBonus) > 0) {
+        actorTempo.guardActive = true;
+        actorTempo.guardTime = Math.max(actorTempo.guardTime, 0.7);
+      }
+      if (techniqueEffects && Number(techniqueEffects.weaken) > 0) target.enemyWeakening = Math.max(Number(target.enemyWeakening) || 0, Number(techniqueEffects.weaken));
       actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost);
       actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
       actorTempo.totalActions += 1;
@@ -5521,8 +5530,7 @@ const LudusCore = (() => {
       events.push({ type: eventType, actorId: actor.id, targetId: target.id, amount: dealt, critical: Boolean(attack.critical), combo: actorTempo.combo, stamina: Math.round(actorTempo.stamina) });
       if (dealt > 0) logs.push(actor.name + ' ' + (move === 'feint' ? 'feints into' : 'strikes') + ' ' + target.name + ' for ' + dealt + ' damage.'
         + (attack.critical ? ' Critical impact!' : '') + (holdingGuard ? ' Their guard absorbs ' + guardReduction + '.' : ''));
-      if (target.hp <= 0 && alive(target)) {
-        // Kept for consumers to distinguish the finishing blow in the event feed.
+      if (target.hp <= 0 && targetHpBefore > 0) {
         events.push({ type: 'fall', actorId: actor.id, targetId: target.id, amount: dealt });
       }
     }
@@ -5530,6 +5538,7 @@ const LudusCore = (() => {
     const playerStanding = players.filter(alive);
     const opponentStanding = opponents.filter(alive);
     const outcome = !playerStanding.length ? 'enemies_win' : !opponentStanding.length ? 'players_win' : 'ongoing';
+    const titanDefeatedByPlayer = events.some((event) => event.type === 'fall' && event.targetId === 'grand-crucible-central-titan' && playerIds.has(event.actorId));
     workingTempo.engagements = engagements;
     workingTempo.specialUsed = usedSpecials;
     return {
@@ -5541,6 +5550,7 @@ const LudusCore = (() => {
       logs,
       damage,
       outcome,
+      titanDefeatedByPlayer,
       specialUsed: usedSpecials,
       clock: Math.max(0, Number(workingTempo.clock) || 0) + dt
     };
