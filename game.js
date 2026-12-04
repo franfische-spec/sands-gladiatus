@@ -1665,9 +1665,13 @@
     audioController.update(getAudioContextData(), state.settings);
     const audioStatus = $('#audio-status');
     if (audioStatus) {
+      const audioState = audioController.status();
       if (!state.settings.audioEnabled) audioStatus.textContent = 'SCORE MUTED · ENABLE TO HEAR';
-      else if (!audioController.status().supported) audioStatus.textContent = 'AUDIO UNAVAILABLE · WEB AUDIO IS NOT SUPPORTED';
-      else audioStatus.textContent = audioController.status().error ? 'AUDIO PAUSED · CHECK YOUR DEVICE SETTINGS' : 'SCORE ENABLED · ADAPTING TO THE CURRENT SCENE';
+      else if (!audioState.supported) audioStatus.textContent = 'AUDIO UNAVAILABLE · WEB AUDIO IS NOT SUPPORTED';
+      else if (audioState.error) audioStatus.textContent = 'AUDIO PAUSED · CHECK YOUR DEVICE SETTINGS';
+      else if (!audioState.enabled) audioStatus.textContent = 'SCORE ENABLED · CLICK ANYWHERE TO RESUME';
+      else if (audioState.running) audioStatus.textContent = 'SCORE ACTIVE · ADAPTING TO THE CURRENT SCENE';
+      else audioStatus.textContent = 'SCORE STARTING · PREPARING THE CURRENT SCENE';
     }
     save();
     scheduleAutoCombat();
@@ -3167,6 +3171,7 @@
 
   document.addEventListener('pointerdown', unlockSavedAudio);
   document.addEventListener('keydown', unlockSavedAudio);
+  window.addEventListener('pageshow', () => { audioUnlockAttempted = false; });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) audioController.suspend();
     else audioController.resume(getAudioContextData(), state.settings);
