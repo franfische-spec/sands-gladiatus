@@ -161,13 +161,17 @@ test('paired-weapon passive scaling does not double-count the direct Dual Wield 
 });
 
 
-test('Doctore teaching XP uses diminishing returns across small and expanded rosters', () => {
+test('Doctore teaching XP uses weekly-aware diminishing returns across roster sizes', () => {
   assert.equal(Core.doctoreDailyExperience(0), 0);
-  assert.equal(Core.doctoreDailyExperience(1), 6);
-  assert.equal(Core.doctoreDailyExperience(2), 6);
-  assert.equal(Core.doctoreDailyExperience(3), 7);
-  assert.equal(Core.doctoreDailyExperience(11), 11);
-  assert.equal(Core.doctoreDailyExperience(11, 2), 13);
-  assert.equal(Math.ceil(1800 / Core.doctoreDailyExperience(11)), 164);
-  assert.equal(Math.ceil(1800 / Core.doctoreDailyExperience(2)), 300);
+  assert.equal(Core.doctoreDailyExperience(1), 2);
+  assert.equal(Core.doctoreDailyExperience(2), 2);
+  assert.equal(Core.doctoreDailyExperience(4), 2);
+  assert.equal(Core.doctoreDailyExperience(5), 3);
+  assert.equal(Core.doctoreDailyExperience(8), 3);
+  assert.equal(Core.doctoreDailyExperience(9), 4);
+  assert.equal(Core.doctoreDailyExperience(11), 4);
+  assert.equal(Core.doctoreDailyExperience(11, 1), 5);
+  assert.equal(Math.ceil(1800 / (Core.doctoreDailyExperience(11) * 7)), 65);
+  assert.equal(Math.ceil(1800 / (Core.doctoreDailyExperience(11, 1) * 7)), 52);
+  assert.equal(Math.ceil(1800 / (Core.doctoreDailyExperience(2) * 7)), 129);
 });
