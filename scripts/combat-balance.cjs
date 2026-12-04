@@ -254,6 +254,7 @@ function simulateRun(classId, modeId, seed) {
     if (index < mode.enemies.length - 1) {
       const recovery = Core.betweenBoutHealing(fighter.maxHp, modeId, {});
       metrics.betweenBoutHealing += appliedHealing(fighter, recovery);
+      if (classId === 'sagittarius' || classId === 'ballistarius') fighter.rangedState = null;
       specialUsed = false;
       lastMove = null;
     }
