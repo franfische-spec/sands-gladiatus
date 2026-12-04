@@ -54,9 +54,9 @@ This is intentionally a small first step. It makes stable personality observable
 
 ## Remaining work
 
-- Wire shared arena events, rescues, betrayals, medical care, fair rewards, and partner death into their actual campaign event sources (the event primitives exist; most are not yet called by gameplay).
-- Let bonds affect contextual morale and selected combat situations without stacking raw-stat bonuses.
-- Expand roster UI to show selected relationship history and more dimensions without overcrowding the cards.
+- Finish wiring the remaining shared arena rescue and partner-protection events. Fair rewards, medicus care, betrayal from confiscation/torture, shared victories, and partner death now update existing reciprocal bonds.
+- Expand contextual morale effects and selected combat situations without stacking raw-stat bonuses. A reciprocal, trusted bond now grants a small protective guard/healing benefit only when a companion is genuinely wounded and the fighter chooses Guard.
+- Expand relationship coverage beyond the first two compact roster readouts. An expandable per-fighter history now lists every known partner, relationship status, all five dimensions, and the six most recent events; keep the card summary compact.
 - Add long-run reciprocal-bond stress tests and real campaign save/load fixtures.
 - Run and inspect the latest Ubuntu/Windows CI for the current implementation before marking this slice verified.
 
@@ -77,3 +77,11 @@ This is intentionally a small first step. It makes stable personality observable
 - The format definitions and roster validator are not a playable team combat engine yet; live team selection, ally AI, target selection, boss phases, and team rewards remain open.
 - GitHub Actions passed **91/91 tests on Ubuntu and 91/91 on Windows** at the current source revision.
 - Windows installer/portable packaging is running separately.
+
+
+## Relationship-history implementation slice — 2026-12-04
+
+- Added an expandable personal relationship-history panel to each roster card. It shows known partners (including fallen, freed, or retired companions), affinity/status, trust, respect, resentment, admiration, obligation, and recent event provenance.
+- Connected fair bonuses/purse shares, medicus care, confiscation, and torture to reciprocal bond events for each already-known partner. These changes do not create arbitrary relationships with the whole roster.
+- Added a situational team-combat effect: a fighter with reciprocal high trust and meaningful obligation/affinity protects a wounded bonded ally when choosing Guard, gaining +2 recovery and +2 guard for that action. Both sides must recognize the bond; healthy allies do not trigger it.
+- Added regression coverage for the guarded-ally condition, reciprocal trust, history rendering, and campaign event wiring. CI verification is pending for this branch.
