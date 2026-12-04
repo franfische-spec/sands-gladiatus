@@ -43,6 +43,9 @@
     const line=(x,y,X,Y,col,width=2)=>{c.strokeStyle=col;c.lineWidth=width;c.lineCap='square';c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();};
     const ellipse=(x,y,rx,ry,col,stroke=dark)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();}};
     const armor=loadout.chest||loadout.shoulders||loadout.head;
+    const pose=options.pose||'idle';
+    const armAngle=({idle:0.025,attack:-0.48,technique:-0.88,guard:-0.58,hit:0.42,dodge:-1.05,fall:0.72})[pose]??0;
+    const legAngle=({idle:0,attack:-0.16,technique:-0.3,guard:0.12,hit:0.2,dodge:-0.52,fall:0.62})[pose]??0;
     const isCivic=['citizen','merchant','doctor','servant','senator','magistrate','patrician','matron','vestal','slave','lanista'].includes(classId);
     const isPolitician=['senator','magistrate','patrician','lanista'].includes(classId);
     const isSoldier=['guard','legionary','veteran'].includes(classId);
@@ -67,6 +70,7 @@
     // Belt, pteruges and single visible forward thigh.
     rect(49,105,30,6,leather); rect(61,105,7,6,metal);
     for(let i=0;i<5;i++)poly([[50+i*5,110],[54+i*5,111],[53+i*5,127],[49+i*5,124]],i%2?clothHi:cloth);
+    c.save(); c.translate(67,124); c.rotate(legAngle); c.translate(-67,-124);
     poly([[64,108],[79,109],[83,127],[76,145],[64,143],[61,126]],skinTone);
     poly([[67,119],[80,120],[78,141],[68,144],[63,134]],shade,null);
     poly([[64,139],[80,140],[85,150],[62,153],[56,150]],leather);
@@ -75,6 +79,7 @@
       poly([[64,119],[80,120],[78,140],[67,144],[62,133]],loadout.legs?metal:'#8d9a98');
       line(64,124,79,126,clothHi,2); line(64,135,77,137,'#d2bd8a',2);
     }
+    c.restore();
     // Neck and head: nose, brow, ear and beard face right, never front-on.
     poly([[65,50],[78,49],[80,61],[69,64],[63,58]],skinTone);
     ellipse(73,35,15,18,skinTone);
@@ -114,7 +119,8 @@
       poly([[51,59],[63,55],[78,59],[84,101],[77,116],[51,112],[44,91]],cloth,dark,2);
       line(53,67,76,69,clothHi,2);
     }
-    // Foreground arm, shield arm and gauntlet: unmistakable side-on pose.
+    // Articulated shoulder, forearm, shield and weapon move as one readable rig.
+    c.save(); c.translate(81,78); c.rotate(armAngle); c.translate(-81,-78);
     poly([[73,63],[83,66],[91,82],[101,93],[96,100],[84,91],[74,80]],skinTone);
     poly([[88,87],[101,91],[104,101],[95,105],[86,97]],loadout.shoulders?metal:skinTone);
     line(88,92,100,97,clothHi,2);
@@ -148,13 +154,14 @@
     if(classId==='scissor') poly([[91,86],[107,84],[116,101],[104,109]],'#667b82');
     if(classId==='pugilist') { ellipse(95,96,8,7,'#9d6040'); line(90,92,99,100,'#e2bf84',3); }
     if(loadout.weaponLevel>0) for(let i=0;i<loadout.weaponLevel;i++)rect(111+i*3,119,2,2,'#f2d58a');
+    c.restore();
     if(options.wounded){line(65,72,76,83,'#a52d38',3);rect(73,81,4,4,'#d65c51');}
     if(options.rival){c.fillStyle='#1b182544';c.fillRect(0,0,W,H);}
     return canvas;
   }
   const originalRender=base.render;
   function render(options={}) {
-    const key=JSON.stringify(['side-profile-v1',options.classId,options.seed,options.rival,options.wounded,options.portrait,options.gear||{},options.weaponLevel,options.armorLevel]);
+    const key=JSON.stringify(['side-profile-v1',options.classId,options.seed,options.rival,options.wounded,options.portrait,options.gear||{},options.weaponLevel,options.armorLevel,options.pose||'idle']);
     if(typeof document==='undefined')return originalRender(options);
     const cache=render.cache||(render.cache=new Map());
     if(cache.has(key))return cache.get(key);
