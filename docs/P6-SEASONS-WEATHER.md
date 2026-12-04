@@ -2,7 +2,7 @@
 
 Tracking: [issue #6](https://github.com/franfische-spec/sands-gladiatus/issues/6) · Working branch: `p6-seasons-weather-audio`
 
-This note records the current weather and seasonal-world implementation. It deliberately separates the shipped simulation/presentation slice from the still-unimplemented adaptive-audio work.
+This note records the merged calendar, seasonal-world, deterministic-weather and procedural-audio implementation. It separates automated verification from the remaining manual visual/listening QA and the intentionally deferred time-of-day soundscape.
 
 ## 1. Campaign calendar
 

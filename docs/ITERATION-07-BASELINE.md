@@ -33,7 +33,7 @@ The archive was extracted into a temporary workspace and `node --test tests/*.te
 - The Windows installer and portable executable have since been built and uploaded by GitHub Actions (P7B run `47376293660`). They have not been manually smoke-tested in this inspection.
 - Electron launch, browser interaction and a Windows install/launch smoke test remain outstanding.
 - The archive does not include the new project-level docs and GitHub templates now present in the repository.
-- Do not infer that source files are present in GitHub until the archive's actual files are committed and verified there.
+- Source paths are present in GitHub, but do not describe the import as byte-identical until the 16 manifest mismatches are explained.
 
 ## Import checklist
 - [x] Restore all 23 listed paths into the repository at the source-import commit.
