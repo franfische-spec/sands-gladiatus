@@ -11,7 +11,7 @@
 - [x] Upload the verified archive once to `project-source/Blood-and-Laurel-iteration-07.zip`.
 - [x] Confirm the importer commits all 23 source files without overwriting repository documentation.
 - [x] Confirm Ubuntu CI passes from the GitHub checkout.
-- [ ] Confirm Windows cross-platform tests pass from the GitHub checkout.
+- [x] Confirm Windows cross-platform tests pass from the GitHub checkout (64/64 on Windows runner).
 - [ ] Inspect the Windows installer and portable executable artifacts.
 
 Tracking:
@@ -29,7 +29,7 @@ Tracking:
 ## P2 — Gladiator identity (Phase 01)
 - [x] Inspect current fighter data model and save format.
 - [x] Add persistent identity, background, personality traits, and motivations compatibly (initial profile layer).
-- [ ] Make traits influence training, risk-taking, discipline, and combat decisions.
+- [x] Connect bounded personality effects to daily training effort and autonomous combat choices (courage, aggression, patience, adaptability).
 - [ ] Add gradual, event-driven personality change with bounded rates.
 - [x] Add deterministic generation, bounds, malformed-data, and legacy normalization tests.
 - [x] Present age, origin, primary motivation, and biography in the roster UI.
