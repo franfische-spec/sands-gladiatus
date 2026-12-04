@@ -87,6 +87,15 @@ Tracking:
 - [ ] Add techniques, specialties, instructors, and knowledge transfer.
 - [ ] Support retirement, freedom, veteran roles, and post-ludus influence.
 
+## Cross-system progression — Skill trees, specializations, and balance
+
+- [ ] Audit the complete progression ecosystem: Lanista skills, every fighting-school/class skill tree, individual gladiator techniques and passive abilities, Doctore/instructor specializations, weapon proficiencies, and cross-school mastery.
+- [ ] Expand and deepen each tree with distinct identities, meaningful build paths, situational strengths, and trade-offs; avoid trees that are only linear stat increases or cosmetic choices.
+- [ ] Review unlock levels, skill-point income, prerequisites, rank caps, and the opportunity cost of each choice across early, mid, and late campaigns.
+- [ ] Balance synergies and counterweights between skills, attributes, equipment, weapon families, personality, bonds, arena formats, and team roles; no single build or school should dominate every encounter.
+- [ ] Give mentorship and veteran instructors a clear role in teaching, preserving, or unlocking selected techniques without making existing class mastery and cross-school mastery redundant.
+- [ ] Build a repeatable balance test matrix across all schools, representative builds, novice/veteran fighters, solo/team combat, multi-bout events, and long-running campaigns; track outliers and regression-test every tuning pass.
+
 ## P5 — Generational legacy and living world
 - [ ] Persist school traditions, reputation, obligations, rivals, and historical records.
 - [ ] Support succession and campaigns spanning centuries.
