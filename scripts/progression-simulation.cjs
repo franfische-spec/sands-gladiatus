@@ -254,7 +254,7 @@ function simulateHousehold({ weeks, rosterSize, upgrades, lanistaSkills = {}, st
   const foodShortageDays = daysUntilFoodRunsOut === null ? 0 : Math.max(0, totalDays - daysUntilFoodRunsOut);
   const moraleAfterShortages = Math.max(0, Math.min(100, startingMorale) - foodShortageDays * 12);
   const safeStartingMorale = Math.max(0, Math.min(100, startingMorale));
-  const lowMoraleThresholdDays = Math.ceil(Math.max(0, safeStartingMorale - 25) / 12);
+  const lowMoraleThresholdDays = Math.floor(Math.max(0, safeStartingMorale - 25) / 12);
   const lowMoraleDays = Math.max(0, foodShortageDays - lowMoraleThresholdDays);
   const injuryDaysAfterTreatment = Core.remainingInjuryDays(injuryDays, upgrades);
   return {
