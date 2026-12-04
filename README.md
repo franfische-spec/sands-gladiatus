@@ -80,6 +80,7 @@ Run `npm test` with Node.js 22 or later. GitHub Actions checks syntax and execut
 - [Save compatibility rules](docs/SAVE-COMPATIBILITY.md)
 - [Gameplay playtest plan](docs/PLAYTEST-PLAN.md)
 - [P6 — Living seasons and weather](docs/P6-SEASONS-WEATHER.md)
+- [P7 — Living courtyard routines](docs/P7-LIVING-COURTYARD.md)
 - [Release checklist](docs/RELEASE-CHECKLIST.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
