@@ -6,15 +6,17 @@
 - [x] Run syntax checks for all JavaScript/CommonJS files and validate package manifests.
 - [x] Run the deterministic combat-balance smoke audit twice and record the baseline.
 - [x] Record archive and per-file SHA-256 hashes for integrity verification.
-- [ ] Import all 23 Iteration 07 files into this repository.
-- [ ] Verify file integrity against the recovered archive.
-- [ ] Run tests from a clean GitHub checkout.
-- [ ] Verify browser launch and Electron packaging in a supported environment.
-- [ ] Verify the Windows installer and portable executable on a Windows runner.
+- [x] Add a strict, hash-verified importer and a GitHub workflow for the one-time source bootstrap.
+- [x] Add automated post-import checks for Ubuntu/Windows and a Windows packaging job.
+- [ ] Upload the verified archive once to `project-source/Blood-and-Laurel-iteration-07.zip`.
+- [ ] Confirm the importer commits all 23 source files without overwriting repository documentation.
+- [ ] Confirm CI passes from the GitHub checkout.
+- [ ] Inspect the Windows installer and portable executable artifacts.
 
 Tracking:
 - [Verification report](docs/VERIFICATION-REPORT-2026-12-04.md)
 - [SHA-256 manifest](docs/ITERATION-07-SHA256-MANIFEST.md)
+- [One-time import instructions](docs/SOURCE-IMPORT.md)
 - [Source import blocker](https://github.com/franfische-spec/sands-gladiatus/issues/5)
 - [Combat balance investigation](https://github.com/franfische-spec/sands-gladiatus/issues/4)
 
