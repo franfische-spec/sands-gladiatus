@@ -192,3 +192,13 @@ This is the first systemic layer of social life, not the final personality simul
 
 - Added a 500-day development stress test verifying bounded personality, completed motivation state, and profile normalization round-trip.
 - GitHub Actions: **72/72 passed on Ubuntu and 72/72 on Windows** at commit ca7b6d48e5709b883f0d2be17a1f734c955c61af.
+
+
+## Phase 02 — Relationship audit and first personality hook (2026-12-04)
+
+- Audited the existing reciprocal bond system: stable partner IDs, bounded affinity, acquaintance/friend/rival classification, last interaction day, event count, inactive-partner cleanup, and an eight-bond cap.
+- Confirmed existing friendship/rivalry already influences discipline by +1/-1 at the relevant affinity thresholds; loyalty and fear remain separate household-wide relationships.
+- Connected average sociability and self-control to the chance that a barracks encounter becomes respect or conflict, clamped to a bounded 58–86% positive range. The existing affinity scale, event frequency, and persistence rules remain unchanged.
+- Added a deterministic regression test for high- and low-sociability pairs.
+- GitHub Actions passed **75/75 tests on Ubuntu and 75/75 on Windows** at commit 836ee2931fbe12c3e77855d1afc368da6367f0c5.
+- Next: extend the same bond record with trust, respect, resentment, admiration, and obligation without duplicating affinity-based rivalry, loyalty, or fear.
