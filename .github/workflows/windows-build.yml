@@ -26,6 +26,7 @@ on:
       - 'game-core.js'
       - 'game-mythology.js'
       - 'game-sprites.js'
+      - 'game-side-sprites.js'
       - 'game-world.js'
       - 'game-audio.js'
       - 'index.html'
