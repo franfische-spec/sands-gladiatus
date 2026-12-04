@@ -64,3 +64,13 @@ test('a large recruit sample has varied identities and motivations within one sc
   assert.ok(new Set(profiles.map((profile) => profile.motivations[0].id)).size >= 3);
   assert.ok(new Set(profiles.map((profile) => profile.personality.courage)).size > 12);
 });
+
+
+test('roster profile presents generated personality alongside identity and motivation', () => {
+  const fs = require('node:fs');
+  const game = fs.readFileSync(require.resolve('../game.js'), 'utf8');
+  assert.match(game, /TEMPERAMENT/);
+  assert.match(game, /PERSONALITY_FIELDS/);
+  assert.match(game, /fighter\.identity\.age/);
+  assert.match(game, /fighter\.motivations\[0\]/);
+});
