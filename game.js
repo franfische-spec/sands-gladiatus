@@ -2698,6 +2698,13 @@
       state.morale = Math.max(0, state.morale - 12);
       log('The household ran short on grain. Morale has fallen.');
     }
+    const bondMorale = window.LudusCore.bondMoraleAdjustment(roster);
+    if (bondMorale !== 0) {
+      state.morale = Math.max(0, Math.min(100, state.morale + bondMorale));
+      log(bondMorale > 0
+        ? 'A close-knit circle in the barracks lifts household morale (+1).'
+        : 'Unresolved grievances between gladiators weigh on household morale (-1).');
+    }
     if (state.judgment.familyHouseholds > 0) state.denarii += state.judgment.familyHouseholds * 2;
     if (state.morale < 25) {
       state.denarii = Math.max(0, state.denarii - 3);

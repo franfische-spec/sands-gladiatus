@@ -55,7 +55,8 @@ This is intentionally a small first step. It makes stable personality observable
 ## Remaining work
 
 - Wire shared arena events, rescues, betrayals, medical care, fair rewards, and partner death into their actual campaign event sources (the event primitives exist; most are not yet called by gameplay).
-- Let bonds affect contextual morale and selected combat situations without stacking raw-stat bonuses.
+- [x] Let reciprocal bonds affect contextual household morale without stacking raw-stat bonuses.
+- Continue to deepen selected combat situations and connect the remaining rescue/medical/reward/betrayal event sources.
 - [x] Expand roster UI with a compact, collapsible relationship history: five dimensions plus the four most recent shared events for each of the three strongest active bonds.
 - Continue connecting actual gameplay sources for rescue, betrayal, medical care, fair rewards and shared victories; event primitives alone are not enough.
 - Add long-run reciprocal-bond stress tests and real campaign save/load fixtures.
@@ -78,3 +79,12 @@ This is intentionally a small first step. It makes stable personality observable
 - The format definitions and roster validator are not a playable team combat engine yet; live team selection, ally AI, target selection, boss phases, and team rewards remain open.
 - GitHub Actions passed **91/91 tests on Ubuntu and 91/91 on Windows** at the current source revision.
 - Windows installer/portable packaging is running separately.
+
+
+## Daily household morale integration — 2026-12-04
+- Strong reciprocal ties require the weaker side to meet trust 70 and respect 65, with the worse side's resentment below 50.
+- Severe strain is recognized when either side's trust falls below 30 or either side's resentment reaches 70.
+- At least two qualifying pairs are required; supportive pairs must outnumber strained pairs for +1, while strained pairs must outnumber supportive pairs for -1. A tie or mixed/isolated social climate is neutral.
+- Only active, non-retired roster members count, and each pair is evaluated once from reciprocal records. One-sided or inactive links cannot change morale.
+- The effect is applied during the ordinary campaign-day simulation after the household's food/supper outcome and is bounded to one point per day. It changes household morale only; fighter loyalty/fear and combat stats are untouched.
+- Deterministic regression coverage lives in `tests/bond-morale-effects.test.cjs`.

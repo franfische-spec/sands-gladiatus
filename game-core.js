@@ -4342,6 +4342,50 @@ const LudusCore = (() => {
     return 1;
   }
 
+  // Reciprocal household ties shape the barracks' daily atmosphere.
+  // Require multiple strong ties so one exceptional friendship or feud cannot
+  // swing the whole ludus; the total effect is capped at one morale point/day.
+  function bondMoraleAdjustment(fighters) {
+    const roster = Array.isArray(fighters)
+      ? fighters.filter((fighter) => fighter && fighter.id != null
+        && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired)
+      : [];
+    const activeById = new Map(roster.map((fighter) => [String(fighter.id), fighter]));
+    const countedPairs = new Set();
+    let supportivePairs = 0;
+    let strainedPairs = 0;
+
+    for (const owner of roster) {
+      const ownerId = String(owner.id);
+      for (const rawBond of Array.isArray(owner.bonds) ? owner.bonds : []) {
+        if (!rawBond || rawBond.partnerId == null) continue;
+        const partnerId = String(rawBond.partnerId);
+        const partner = activeById.get(partnerId);
+        if (!partner || partnerId === ownerId) continue;
+        const pairKey = [ownerId, partnerId].sort().join('\\u0000');
+        if (countedPairs.has(pairKey)) continue;
+        countedPairs.add(pairKey);
+
+        const reciprocalRaw = (Array.isArray(partner.bonds) ? partner.bonds : [])
+          .find((entry) => entry && String(entry.partnerId) === ownerId);
+        if (!reciprocalRaw) continue;
+        const bond = normalizeBond(rawBond, partnerId);
+        const reciprocal = normalizeBond(reciprocalRaw, ownerId);
+        if (!bond || !reciprocal) continue;
+
+        const trust = Math.min(bond.trust, reciprocal.trust);
+        const respect = Math.min(bond.respect, reciprocal.respect);
+        const resentment = Math.max(bond.resentment, reciprocal.resentment);
+        if (trust >= 70 && respect >= 65 && resentment < 50) supportivePairs += 1;
+        else if (trust < 30 || resentment >= 70) strainedPairs += 1;
+      }
+    }
+
+    if (supportivePairs >= 2 && supportivePairs > strainedPairs) return 1;
+    if (strainedPairs >= 2 && strainedPairs > supportivePairs) return -1;
+    return 0;
+  }
+
   function bondCombatSupportBonus(bond, reciprocal, partnerHpRatio = 1) {
     if (!bond || !reciprocal || typeof bond !== 'object' || typeof reciprocal !== 'object') return 0;
     const trust = Math.min(clampBondValue(bond.trust), clampBondValue(reciprocal.trust));
@@ -6874,6 +6918,7 @@ const LudusCore = (() => {
     chooseAutonomousMove,
     dailyTrainingExperience,
     bondTrainingMultiplier,
+    bondMoraleAdjustment,
     bondCombatSupportBonus,
     resolveCourtyardRoutines,
     resolveCourtyardDaySchedule,

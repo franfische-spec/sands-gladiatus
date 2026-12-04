@@ -342,3 +342,11 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 ### Validation follow-up — 2026-12-04
 - Windows CI exposed one stale source assertion in `tests/team-arena-integration.test.cjs`: the continuous resolver now uses a mutable `let target` so bonded focus can replace the default target. Updated the assertion to match the actual resolver declaration (commit `ab840d5d1fa8b61bb622483db99e5187e1077c9f`).
 - The failed Windows run had 357/358 tests passing; packaging did not run because the test step failed. Fresh CI on the corrected head is still required.
+
+
+### Relationship-driven household morale — 2026-12-04
+- [x] Feed reciprocal bond health into the daily barracks atmosphere: two or more strong trust/respect ties can add +1 household morale; two or more severe, reciprocal grievances can remove 1.
+- [x] Require active, non-retired partners and reciprocal records; neutral legacy bonds and one isolated friendship/rivalry remain neutral.
+- [x] Compare supportive and strained pairs, and cap the entire daily effect at ±1 so relationship count cannot create runaway morale swings.
+- [x] Add deterministic core tests for thresholds, reciprocity, inactive partners, mixed social climates and the daily cap.
+- [ ] Continue connecting rescue, medical care, fair rewards and betrayal to their real campaign event sources; event primitives alone are not enough.
