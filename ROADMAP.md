@@ -217,3 +217,4 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Add opponent-specific combat memory and bounded tactical experience; fighters learn repeated patterns and adapt guard, feints, positioning, and range management.
 - [ ] Add hand-authored articulated limb/weapon animation sets, more granular footwork and attack recoveries, plus browser/Electron playtesting of the full arena camera and movement.
 - [x] Add action-specific arena pose cues for strikes, feints, techniques, shots, guarding and reloading, plus foot-dust on movement; retain reduced-motion fallbacks.
+- [x] Carry all ten campaign arena identities into the tactical battlefield, including regional palette washes and distinct crowd/arch treatments where the venue supports them.
