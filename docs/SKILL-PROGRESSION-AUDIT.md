@@ -48,3 +48,6 @@ Other class passives are routed through the existing shared accumulator and cons
 - Native Sagittarius and Ballistarius stat passives now change their actual combat attributes and evasion.
 - Borrowed Perception/Reflex passives follow the same effective-stat route as native passives.
 - A data-driven regression test ensures every effect key declared in all 15 skill trees exists in the shared bonus accumulator.
+
+
+The repeatable matrix test covers all 15 native schools, all 45 nodes, and all 630 valid combinations of native school × foreign school × borrowed passive. It also checks maximum-rank Doctore effect channels, native attack/technique outputs, defence, evasion, and the facility-based daily fighter XP ceiling.

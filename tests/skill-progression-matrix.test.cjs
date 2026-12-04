@@ -1,0 +1,115 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Core = require('../game-core.js');
+
+const SCHOOL_IDS = Object.keys(Core.CLASS_SKILL_TREES);
+const PROFICIENCY_MAX = Object.fromEntries(Core.COMBAT_PROFICIENCIES.map((key) => [key, 100]));
+
+function build(classId, overrides = {}) {
+  const archetype = Core.getClass(classId);
+  return {
+    id: 'matrix-' + classId,
+    name: 'Matrix ' + classId,
+    classId,
+    level: 13,
+    xp: 0,
+    hp: 80,
+    maxHp: 80,
+    ...archetype.stats,
+    loyalty: 70,
+    fear: 0,
+    gear: { weapon: null, offhandWeapon: null, armor: null, shield: null },
+    proficiencies: { ...PROFICIENCY_MAX },
+    skills: (Core.CLASS_SKILL_TREES[classId] || []).map((skill) => skill.id),
+    skillPoints: 10,
+    crossSchool: null,
+    ...overrides
+  };
+}
+
+const enemy = {
+  id: 'matrix-enemy',
+  name: 'Practice Opponent',
+  hp: 80,
+  maxHp: 80,
+  strength: 5,
+  defense: 4,
+  beast: false
+};
+
+test('all 15 schools expose three unique level-gated nodes with supported effects', () => {
+  assert.equal(SCHOOL_IDS.length, 15);
+  const ids = new Set();
+  for (const schoolId of SCHOOL_IDS) {
+    const nodes = Core.CLASS_SKILL_TREES[schoolId];
+    assert.equal(nodes.length, 3, schoolId);
+    assert.deepEqual(nodes.map((node) => node.requiredLevel), [2, 4, 6], schoolId);
+    for (const node of nodes) {
+      assert.ok(!ids.has(node.id), 'duplicate school skill id: ' + node.id);
+      ids.add(node.id);
+      for (const effect of Object.keys(node.bonus)) {
+        assert.ok(Object.hasOwn(Core.classSkillBonuses(build(schoolId)), effect), schoolId + '/' + node.id + ' uses unsupported effect ' + effect);
+      }
+    }
+  }
+  assert.equal(ids.size, 45);
+});
+
+test('fully trained native builds produce finite attacks, techniques, defence and evasion', () => {
+  for (const schoolId of SCHOOL_IDS) {
+    const fighter = build(schoolId);
+    const attack = Core.playerDamage(fighter, enemy, 'strike', 1);
+    const technique = Core.techniqueResult(fighter, enemy, 1, 1);
+    assert.ok(Number.isFinite(attack) && attack > 0, schoolId + ' attack');
+    assert.ok(Number.isFinite(technique.damage) && technique.damage > 0, schoolId + ' signature');
+    assert.ok(typeof technique.name === 'string' && technique.name.length > 0, schoolId + ' technique label');
+    assert.ok(Number.isFinite(Core.fighterDefense(fighter)), schoolId + ' defence');
+    assert.ok(Number.isFinite(Core.evasionChance(fighter)), schoolId + ' evasion');
+  }
+});
+
+test('every valid foreign-school passive pairing resolves without changing native school identity', () => {
+  let tested = 0;
+  for (const nativeSchool of SCHOOL_IDS) {
+    for (const foreignSchool of SCHOOL_IDS) {
+      if (nativeSchool === foreignSchool) continue;
+      for (const passive of Core.CLASS_SKILL_TREES[foreignSchool]) {
+        const fighter = build(nativeSchool, {
+          crossSchool: { schoolId: foreignSchool, passiveSkillId: passive.id }
+        });
+        const resolved = Core.crossSchoolDiscipline(fighter);
+        const technique = Core.techniqueResult(fighter, enemy, 1, 1);
+        assert.ok(resolved, nativeSchool + ' borrowing ' + foreignSchool + '/' + passive.id);
+        assert.equal(resolved.skill.id, passive.id);
+        assert.equal(fighter.classId, nativeSchool);
+        assert.ok(Number.isFinite(technique.damage) && technique.damage > 0, nativeSchool + ' / ' + foreignSchool + ' / ' + passive.id);
+        tested += 1;
+      }
+    }
+  }
+  assert.equal(tested, 630);
+});
+
+test('maximum Doctore specializations keep each effect in its intended channel', () => {
+  const sameSchool = Core.doctoreEffects({
+    patientTeacher: 3,
+    tacticalLessons: 3,
+    schoolmaster: 3,
+    conditioning: 3,
+    drillmaster: 3,
+    inspiration: 3
+  }, 'murmillo', 'murmillo');
+  assert.equal(sameSchool.experience, 12);
+  assert.equal(sameSchool.techniqueDamage, 3);
+  assert.equal(sameSchool.recovery, 6);
+  assert.equal(sameSchool.practiceInterval, 1);
+  assert.equal(sameSchool.morale, 3);
+  const differentSchool = Core.doctoreEffects({ patientTeacher: 3, schoolmaster: 3 }, 'murmillo', 'retiarius');
+  assert.equal(differentSchool.experience, 6);
+});
+
+test('maximum facility training yields are bounded and visible to the progression model', () => {
+  assert.equal(Core.dailyExperience({ trainingYard: 3, doctore: 3 }), 26);
+  assert.equal(Core.classMasteryRank(10), 4);
+  assert.equal(Core.classMasteryRank(13), 4);
+});
