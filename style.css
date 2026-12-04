@@ -897,3 +897,21 @@ body {
   .building-art { min-height: 105px; }
   .estate-expansion-note { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Keyboard and focus clarity across the management interface. */
+:where(button, a, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #e5bd78;
+  outline-offset: 3px;
+}
+:where(button, select, input, textarea):disabled {
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
