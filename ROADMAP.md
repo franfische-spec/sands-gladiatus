@@ -82,10 +82,12 @@ Tracking:
 - [ ] Expand bond-driven morale and combat effects beyond these first arena hooks, and add a richer personal relationship-history UI.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
-- [ ] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems.
-- [ ] Expand injuries with recovery, chronic effects, and treatment where gaps exist.
-- [ ] Add techniques, specialties, instructors, and knowledge transfer.
-- [ ] Support retirement, freedom, veteran roles, and post-ludus influence.
+- [x] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems; preserve the existing bounded scar/chronicle and Doctore progression systems.
+- [x] Add paid rehabilitation for chronic scars: the scar stays in the career record while its lasting attribute penalty can be treated; Medicus upgrades reduce cost.
+- [ ] Expand acute injuries beyond a generic recovery timer, with named wound types, severity, and differentiated treatment.
+- [ ] Add individualized mentorship milestones, instructor knowledge transfer, and school-specific technique teaching.
+- [x] Add irreversible veteran retirement with limited Senior Instructor, Veteran Medicus, and House Envoy roles, preserving career influence and post-arena contributions.
+- [ ] Expand freedom after retirement, legacy events, and the full career chronicle aggregating arena, injuries, mentorship, and veteran service.
 
 ## Cross-system progression — Skill trees, specializations, and balance
 

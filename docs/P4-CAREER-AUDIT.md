@@ -1,0 +1,49 @@
+# P4 — Career systems audit
+
+**Audit date:** 4 December 2026  
+**Repository baseline:** `efe50a9ba7a3d0cec6730bb366bf95957a1d4137`
+
+## Existing systems found before extending P4
+
+### Injuries and scars
+- Arena damage already creates a generic recovery timer (`fighter.injured`) based on damage thresholds.
+- The daily simulation restores HP and shortens that timer; Medicus upgrades improve recovery.
+- Salves and Medicus care in the judgment panel restore HP and shorten the timer.
+- Severe hits can create up to three permanent scars. Each scar identifies an affected attribute; the combat stat resolver applies one bounded penalty per affected attribute.
+- The injury chronicle stores up to twelve text entries, but the roster only surfaces the latest one.
+
+**Gap:** acute injuries are not yet named or differentiated. Scars are the chronic layer, but previously had no rehabilitation path.
+
+### Doctore and mentorship
+- The Doctore has an independent teaching level, XP, skill points, and six upgradeable specializations.
+- Students gain additional experience, recovery, and focused-practice benefits; same-school instruction receives an extra XP bonus.
+- Sustained teaching creates a relationship event between instructor and pupil.
+- The Doctore is excluded from arena participation while appointed.
+- Cross-school mastery already allows the house to study a mastered school's signature technique and one passive.
+
+**Gap:** mentorship currently strengthens a bond, but does not track an individual apprenticeship or transfer techniques to a particular student. The existing cross-school mastery system should be reused, not duplicated.
+
+### Freedom, retirement, and veterans
+- Granting freedom already removes a gladiator from the active roster while retaining their record.
+- Fallen and executed fighters also remain recorded.
+
+**Gap:** there was no distinct retirement state, veteran-service role, or post-arena contribution.
+
+## Implemented in this P4 pass
+
+- Added paid scar rehabilitation. The scar and its history remain visible, but its lasting attribute penalty is lifted. Medicus facility levels reduce treatment cost.
+- Added irreversible retirement for proven fighters (level 10, age 38, or at least two scars).
+- Retired fighters remain in the save and gain a permanent career entry and bounded influence score; they no longer occupy active roster capacity.
+- Added three exclusive veteran posts:
+  - **Senior Instructor:** continues the existing Doctore teaching career and adds a small influence-scaled teaching bonus.
+  - **Veteran Medicus:** improves daily HP recovery and shortens injury recovery.
+  - **House Envoy:** adds weekly renown and improves relations with unlocked rival houses.
+- Preserved retired instructors as valid Doctores on save/load and in the training interface.
+- Added tests for scar rehabilitation and retirement-role integration.
+
+## Still open in P4
+
+- Named acute wounds, severity-specific recovery, and treatment choices before a wound becomes a chronic scar.
+- Individual mentorship progress, taught techniques, and a clear student/mentor history.
+- Further veteran roles, freedom after retirement, legacy events, and richer post-ludus influence.
+- A fuller career chronicle aggregating arena record, injuries, scars, mentorship, and retirement.

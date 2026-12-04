@@ -21,7 +21,7 @@
   };
   const {
     MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
-    getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, resolveDailyBond, normalizeCombatProficiencies,
+    getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, rehabilitateScar, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
   } = window.LudusCore;
@@ -29,6 +29,11 @@
   const $ = (selector) => document.querySelector(selector);
   const roman = (number) => ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][number] || String(number);
   const DEFAULT_POLITICAL_POSITIONS = { grain: 'merchantContracts', games: 'measuredLudi', provinces: 'municipalCharters', veterans: 'veteranContracts' };
+  const VETERAN_ROLES = Object.freeze([
+    { id: 'instructor', name: 'Senior Instructor', description: 'Leaves arena combat but continues the house Doctore’s teaching career.' },
+    { id: 'medicus', name: 'Veteran Medicus', description: 'Improves daily recovery and helps active gladiators heal acute wounds.' },
+    { id: 'envoy', name: 'House Envoy', description: 'Uses a proven name to strengthen rival relations and bring renown each week.' }
+  ]);
   const EQUIPMENT_SLOTS = ['weapon', 'offhandWeapon', 'head', 'chest', 'shoulders', 'waist', 'legs', 'shield'];
   const SOCIAL_VISITORS = [
     { id:'grain_merchant', group:'merchants', title:'Negotiator of the Aventine', concern:'A grain factor offers a private supply contract before prices rise in the city.', names:['Gaius Lartius','Publius Naso','Decimus Fronto'], choices:[
@@ -248,6 +253,13 @@
           const skills = Array.isArray(fighter.skills) ? fighter.skills.filter((id) => knownSkills.some((skill) => skill.id === id)) : [];
           const maxHp = Math.max(startingMaxHp(classId), Math.floor(Number(fighter.maxHp) || startingMaxHp(classId)));
           const hp = Math.max(0, Math.min(maxHp, Math.floor(Number(fighter.hp ?? maxHp) || 0)));
+          const retirement = fighter.retired && fighter.retirement && VETERAN_ROLES.some((role) => role.id === fighter.retirement.role)
+            ? {
+              day: Math.max(1, Math.min(saved.day, Math.floor(Number(fighter.retirement.day) || saved.day))),
+              role: fighter.retirement.role,
+              influence: Math.max(1, Math.min(100, Math.floor(Number(fighter.retirement.influence) || 1)))
+            }
+            : null;
           return {
             ...fighter,
             classId,
@@ -260,14 +272,15 @@
             skills,
             skillPoints: Math.max(0, Math.floor(Number(fighter.skillPoints) || Math.max(0, (Number(fighter.level) || 1) - 1 - skills.length))),
             injured: Math.max(0, Math.floor(Number(fighter.injured) || 0)),
-            scars: Array.isArray(fighter.scars) ? fighter.scars.filter((scar) => scar && typeof scar.id === 'string' && typeof scar.name === 'string' && FIGHTER_STAT_FIELDS.includes(scar.stat)).slice(0, 3) : [],
+            scars: Array.isArray(fighter.scars) ? fighter.scars.filter((scar) => scar && typeof scar.id === 'string' && typeof scar.name === 'string' && FIGHTER_STAT_FIELDS.includes(scar.stat)).slice(0, 3).map((scar) => ({ ...scar, rehabilitated: Boolean(scar.rehabilitated) })) : [],
             injuryHistory: Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory.filter((entry) => entry && typeof entry.text === 'string').slice(-12) : [],
             bonds: Array.isArray(fighter.bonds) ? fighter.bonds.filter((bond) => bond && typeof bond.partnerId === 'string').map((bond) => window.LudusCore.normalizeBond(bond)).filter(Boolean).slice(-8) : [],
             practiceDays: Math.max(0, Math.floor(Number(fighter.practiceDays) || 0)),
             focus: FIGHTER_STAT_FIELDS.includes(fighter.focus) ? fighter.focus : 'strength',
             loyalty: Math.max(0, Math.min(100, Math.floor(Number(fighter.loyalty ?? 50) || 0))),
             fear: Math.max(0, Math.min(100, Math.floor(Number(fighter.fear) || 0))),
-            familyReunited: Boolean(fighter.familyReunited), freed: Boolean(fighter.freed), executed: Boolean(fighter.executed)
+            familyReunited: Boolean(fighter.familyReunited), freed: Boolean(fighter.freed), executed: Boolean(fighter.executed),
+            retired: Boolean(retirement), retirement
           };
         }).map((fighter) => profileGladiator(fighter, fighter.recruitmentDay || saved.day || 1));
         const rememberedMasteries = Array.isArray(saved.masteredSchools) ? saved.masteredSchools.filter((schoolId) => CLASSES[schoolId]) : [];
@@ -283,7 +296,7 @@
           return { ...fighter, crossSchool: valid ? { schoolId, passiveSkillId } : null };
         });
 
-        saved.doctore.fighterId = saved.fighters.some((fighter) => fighter.id === saved.doctore.fighterId && !fighter.fallen)
+        saved.doctore.fighterId = saved.fighters.some((fighter) => fighter.id === saved.doctore.fighterId && !fighter.fallen && !fighter.freed && !fighter.executed && (!fighter.retired || fighter.retirement?.role === 'instructor'))
           ? saved.doctore.fighterId : null;
         while (saved.doctore.xp >= 100) {
           saved.doctore.xp -= 100;
@@ -524,7 +537,32 @@
   }
 
   function availableFighters() {
-    return state.fighters.filter((fighter) => !fighter.fallen && !fighter.freed);
+    return state.fighters.filter((fighter) => !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired);
+  }
+
+  function veteranForRole(roleId) {
+    return state.fighters.find((fighter) => fighter.retired && fighter.retirement && fighter.retirement.role === roleId) || null;
+  }
+
+  function veteranRoleTaken(roleId, exceptFighterId = null) {
+    if (roleId === 'instructor' && state.doctore.fighterId && state.doctore.fighterId !== exceptFighterId) return true;
+    return state.fighters.some((fighter) => fighter.retired && fighter.id !== exceptFighterId && fighter.retirement && fighter.retirement.role === roleId);
+  }
+
+  function canRetireFighter(fighter) {
+    if (!fighter || fighter.fallen || fighter.freed || fighter.executed || fighter.retired) return false;
+    const age = Number(fighter.identity && fighter.identity.age) || 0;
+    const scars = Array.isArray(fighter.scars) ? fighter.scars.length : 0;
+    return Number(fighter.level) >= 10 || age >= 38 || scars >= 2;
+  }
+
+  function veteranInfluence(fighter) {
+    if (!fighter) return 1;
+    const level = Math.max(1, Number(fighter.level) || 1);
+    const age = Math.max(0, Number(fighter.identity && fighter.identity.age) || 0);
+    const wins = Math.max(0, Number(String(fighter.record || '0–0').split(/[–-]/)[0]) || 0);
+    const scars = Array.isArray(fighter.scars) ? fighter.scars.length : 0;
+    return Math.max(1, Math.min(100, Math.floor(level * 3 + Math.min(20, wins) * 1.5 + scars * 4 + Math.max(0, age - 30) / 4)));
   }
 
   function trainingStudents() {
@@ -533,7 +571,7 @@
 
   function activeDoctore() {
     const fighter = fighterById(state.doctore.fighterId);
-    return fighter && !fighter.fallen ? fighter : null;
+    return fighter && !fighter.fallen && !fighter.freed && !fighter.executed && (!fighter.retired || fighter.retirement?.role === 'instructor') ? fighter : null;
   }
 
   function currentMarketPrice(baseCost, regionId = state.selectedRegion) {
@@ -704,7 +742,7 @@
     const roster = availableFighters();
     const strongest = roster.slice().sort((a, b) => (b.strength + b.technique + b.defense) - (a.strength + a.technique + a.defense))[0];
     const dailyUpkeep = dailyGrain(roster.length, state.upgrades, state.lanista.skills);
-    const activeHousehold = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed).length;
+    const activeHousehold = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired).length;
     const capacity = maxRosterCapacity(state.upgrades);
     const siteNames = { granary: 'Granary', kitchen: 'Kitchen', baths: 'Baths', armory: 'Armory', medicus: 'Medicus', barracks: 'Barracks', doctore: 'Doctore quarters', stable: 'Stables' };
     const estateSites = Object.entries(siteNames).map(([id, name]) => {
@@ -800,7 +838,7 @@
           }).join('')}</div></details>
           ${renderCrossSchoolPanel(fighter)}
           ${fighter.injured > 0 ? `<div class="injury-note">WOUNDED · ${fighter.injured} DAY${fighter.injured === 1 ? '' : 'S'} TO RECOVER</div>` : ''}
-          ${(fighter.scars || []).length ? `<div class="scar-note" title="${esc(fighter.scars.map((scar) => scar.detail).join(' '))}">SCARS · ${fighter.scars.map((scar) => esc(scar.name)).join(' · ')}</div>` : ''}
+          ${(fighter.scars || []).length ? `<details class="scar-note"><summary>SCARS · ${fighter.scars.length}</summary><div class="scar-rehabilitation-list">${fighter.scars.map((scar, index) => `<div class="scar-rehabilitation-row"><span><strong>${esc(scar.name)}</strong><small>${esc(scar.detail)}</small></span>${scar.rehabilitated ? '<small class="rehabilitated-mark">REHABILITATED</small>' : `<button class="text-link" data-action="rehabilitate-scar" data-id="${esc(fighter.id)}" data-scar-index="${index}" ${state.denarii < scarRehabilitationCost() ? 'disabled' : ''}>TREAT · ${scarRehabilitationCost()} ◈</button>`}</div>`).join('')}</div></details>` : ''}
           ${(fighter.injuryHistory || []).length ? `<div class="career-note">LAST WOUND · ${esc(fighter.injuryHistory[fighter.injuryHistory.length - 1].text)}</div>` : ''}
           <div class="health-line"><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp}/${fighter.maxHp} HP</small></div>
           <div class="stat-grid fighter-stat-grid">${FIGHTER_STAT_FIELDS.map((stat) => `<div class="stat-cell"><span>${stat === 'intelligence' ? 'IQ' : esc(stat.toUpperCase())}</span><strong>${effectiveStat(fighter, stat)}</strong></div>`).join('')}</div>
@@ -810,8 +848,10 @@
             return `<div class="loadout-slot ${item ? `rarity-${esc(item.rarity)}` : 'loadout-empty'}" title="${item ? esc(item.description) : 'No equipment issued'}"><span>${esc(slot.toUpperCase())}</span><strong>${item ? esc(item.name) : 'Unissued'}</strong>${item ? `<small>${esc(item.rarity.toUpperCase())} · VISIBLE ON FIGHTER</small>` : ''}</div>`;
           }).join('')}<button class="text-link" data-action="go-market">VISIT THE SMITHY →</button></div>
           <div class="card-actions"><button class="button-secondary" data-action="rest" data-id="${fighter.id}" ${fighter.hp >= fighter.maxHp || fighter.injured > 0 ? 'disabled' : ''}>${fighter.injured > 0 ? `RECOVER · ${fighter.injured}D` : 'REST · 5 ◈'}</button><button class="button-primary" data-action="focus-fighter" data-id="${fighter.id}">TRAIN →</button></div>
+          ${canRetireFighter(fighter) ? `<details class="veteran-retirement"><summary>RETIRE AS VETERAN</summary><p>End this gladiator’s arena career and preserve their earned influence in a permanent house role.</p><div class="veteran-role-actions">${VETERAN_ROLES.map((role) => `<button class="button-secondary" data-action="retire-veteran" data-id="${esc(fighter.id)}" data-role="${role.id}" ${state.run || availableFighters().length <= 1 || veteranRoleTaken(role.id, fighter.id) ? 'disabled' : ''}><strong>${esc(role.name)}</strong><small>${esc(role.description)}</small></button>`).join('')}</div></details>` : ''}
         </div></article>`).join('')}
-        ${state.fighters.filter((fighter) => fighter.fallen || fighter.freed).map((fighter) => `<article class="gladiator-card"><div class="card-art" style="filter:grayscale(1);opacity:.55"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p><p class="contract-note">Their name is recorded in the house chronicle.</p></div></article>`).join('')}
+        ${state.fighters.filter((fighter) => fighter.retired && fighter.retirement).map((fighter) => { const role = VETERAN_ROLES.find((entry) => entry.id === fighter.retirement.role); return `<article class="gladiator-card veteran-card"><div class="card-art" style="filter:grayscale(.55);opacity:.8"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>RETIRED · ${esc(role ? role.name.toUpperCase() : 'VETERAN')}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><p class="contract-note">Left arena combat on day ${fighter.retirement.day}. Veteran influence: ${fighter.retirement.influence}/100.</p></div></article>`; }).join('')}
+        ${state.fighters.filter((fighter) => (fighter.fallen || fighter.freed) && !fighter.retired).map((fighter) => `<article class="gladiator-card"><div class="card-art" style="filter:grayscale(1);opacity:.55"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p><p class="contract-note">Their name is recorded in the house chronicle.</p></div></article>`).join('')}
         <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from fifteen fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
       </div>`;
   }
@@ -819,8 +859,8 @@
   function renderTraining() {
     const living = trainingStudents();
     const options = living.map((fighter) => `<option value="${fighter.id}">${esc(fighter.name)} · LV ${fighter.level}</option>`).join('');
-    const candidates = availableFighters();
     const teacher = activeDoctore();
+    const candidates = availableFighters().concat(teacher && teacher.retired ? [teacher] : []);
     const skillNodes = DOCTORE_SKILLS.map((skill) => {
       const rank = state.doctore.skills[skill.id] || 0;
       return `<div class="skill-node ${rank ? 'learned' : ''}"><span><strong>${esc(skill.name)} · ${rank}/${skill.maxRank}</strong><small>${esc(skill.description)}</small></span><button class="button-secondary" data-action="buy-doctore-skill" data-skill="${skill.id}" ${rank >= skill.maxRank || state.doctore.skillPoints < 1 ? 'disabled' : ''}>${rank >= skill.maxRank ? 'MASTERED' : '1 POINT'}</button></div>`;
@@ -1465,14 +1505,17 @@
     }
     const roster = availableFighters();
     const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
-    const recovery = Math.max(0, dailyRecovery(state.upgrades, state.lanista.skills) + (divineEffects.recovery || 0));
+    const veteranMedic = veteranForRole('medicus');
+    const medicusBonus = veteranMedic ? 2 + Math.floor((veteranMedic.retirement?.influence || 0) / 60) : 0;
+    const recoverInjuryDays = (days) => Math.max(0, remainingInjuryDays(days, state.upgrades) - (veteranMedic ? 1 : 0));
+    const recovery = Math.max(0, dailyRecovery(state.upgrades, state.lanista.skills) + (divineEffects.recovery || 0) + medicusBonus);
     const experience = Math.max(0, Math.round(dailyExperience(state.upgrades) * (1 + (divineEffects.trainingXp || 0))));
     const teacher = activeDoctore();
     const students = roster.filter((fighter) => !teacher || fighter.id !== teacher.id);
     for (const fighter of roster) {
       if (teacher && fighter.id === teacher.id) {
         fighter.hp = Math.min(fighter.maxHp, fighter.hp + recovery);
-        if (fighter.injured > 0) fighter.injured = remainingInjuryDays(fighter.injured, state.upgrades);
+        if (fighter.injured > 0) fighter.injured = recoverInjuryDays(fighter.injured);
         continue;
       }
       const lesson = teacher
@@ -1489,12 +1532,15 @@
         const mentorship = window.LudusCore.applyBondEvent(teacher, fighter, 'mentorship', state.day);
         if (mentorship) log(`${teacher.name}'s steady instruction has deepened the bond with ${fighter.name}.`);
       }
-      if (fighter.injured > 0) fighter.injured = remainingInjuryDays(fighter.injured, state.upgrades);
+      if (fighter.injured > 0) fighter.injured = recoverInjuryDays(fighter.injured);
       if (fighter.practiceDays % lesson.practiceInterval === 0) improveFighterStat(fighter, fighter.focus);
     }
     const socialEvent = resolveDailyBond(roster, state.day, Math.random(), Math.random(), Math.random(), Math.random());
     if (socialEvent) log(socialEvent.text);
-    if (teacher && students.length) grantDoctoreXp(8 + students.length * 4);
+    if (teacher && students.length) {
+      const legacyTeachingBonus = teacher.retired && teacher.retirement ? Math.floor(teacher.retirement.influence / 35) : 0;
+      grantDoctoreXp(8 + students.length * 4 + legacyTeachingBonus);
+    }
     grantLanistaXp(3);
     state.food += dailyKitchenProvision(state.upgrades);
     const grainSpent = Math.max(0, dailyGrain(roster.length, state.upgrades, state.lanista.skills) + roster.length * (divineEffects.grainUse || 0) + (state.judgment.familyUpkeep || 0));
@@ -1528,6 +1574,15 @@
     const endingCalendar = window.LudusWorld.campaignDate(state.day);
     const rivalProgress = window.LudusCore.advanceRivalHouses(state.rivalHouses, { week: endingCalendar.weekOfYear, year: endingCalendar.year, playerRenown: state.renown });
     state.rivalHouses = rivalProgress.state;
+    const envoy = veteranForRole('envoy');
+    if (envoy) {
+      const envoyInfluence = Math.max(1, Math.floor(envoy.retirement.influence / 35));
+      state.renown += envoyInfluence;
+      for (const house of state.rivalHouses.houses) {
+        if (house.unlocked) house.relationship = Math.max(-100, Math.min(100, Number(house.relationship ?? 0) + envoyInfluence));
+      }
+      log(`${envoy.name} used a veteran’s reputation to strengthen the ludus abroad (+${envoyInfluence} renown).`);
+    }
     if (rivalProgress.advanced) {
       const firstNews = rivalProgress.events.find((entry) => state.rivalHouses.houses.some((house) => house.id === entry.houseId && house.unlocked));
       if (firstNews) log(firstNews.text);
@@ -1539,7 +1594,7 @@
   }
 
   function recruit() {
-    const householdCount = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed).length;
+    const householdCount = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired).length;
     const capacity = maxRosterCapacity(state.upgrades);
     if (householdCount >= capacity) return toast(`Your barracks hold ${capacity} active gladiators. Expand the barracks before signing another contract.`);
     const cost = fighterContractPrice();
@@ -1571,7 +1626,7 @@
   }
 
   function recruitWanderer() {
-    const householdCount = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed).length;
+    const householdCount = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired).length;
     const capacity = maxRosterCapacity(state.upgrades);
     if (householdCount >= capacity) return toast(`Your barracks hold ${capacity} active gladiators. Expand the barracks before signing another contract.`);
     const offer = state.rareRecruitOffer;
@@ -1618,6 +1673,55 @@
     log(`${fighter.name} completed ${lesson.label.toLowerCase()} drills.`);
     render();
     toast(`${fighter.name} gains +1 ${lesson.label.toLowerCase()}.`);
+  }
+
+  function scarRehabilitationCost() {
+    return Math.max(16, 28 - Math.max(0, Number(state.upgrades.medicus) || 0) * 4);
+  }
+
+  function rehabilitateFighterScar(fighterId, scarIndex) {
+    if (state.run) return toast('Finish or leave the active arena bout before rehabilitation.');
+    const fighter = fighterById(fighterId);
+    const scar = fighter && Array.isArray(fighter.scars) ? fighter.scars[scarIndex] : null;
+    if (!fighter || fighter.retired || fighter.fallen || fighter.freed || fighter.executed || !scar) return toast('Choose a living gladiator with a recorded scar.');
+    if (scar.rehabilitated) return toast('That old injury has already been rehabilitated.');
+    const cost = scarRehabilitationCost();
+    if (state.denarii < cost) return toast(`You need ${cost} denarii for a course of scar rehabilitation.`);
+    const treated = rehabilitateScar(scar, state.day);
+    if (!treated) return toast('The medicus could not treat that recorded injury.');
+    state.denarii -= cost;
+    fighter.scars[scarIndex] = treated;
+    fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 4);
+    fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
+    fighter.injuryHistory.push({ day: state.day, text: `The medicus rehabilitated ${scar.name}. The mark remains, but its lasting ${scar.stat} penalty has eased.` });
+    fighter.injuryHistory = fighter.injuryHistory.slice(-12);
+    log(`${fighter.name} completed scar rehabilitation for ${scar.name}.`);
+    render();
+    toast(`${scar.name} remains part of ${fighter.name}’s story, but no longer limits their ${scar.stat}.`);
+  }
+
+  function retireFighter(id, roleId) {
+    if (state.run) return toast('Finish or leave the active arena bout before retiring a gladiator.');
+    const fighter = fighterById(id);
+    const role = VETERAN_ROLES.find((entry) => entry.id === roleId);
+    if (!fighter || !availableFighters().some((entry) => entry.id === id) || !role) return toast('That gladiator or veteran post is no longer available.');
+    if (!canRetireFighter(fighter)) return toast('A gladiator needs level 10, age 38, or two scars to retire with veteran standing.');
+    if (availableFighters().length <= 1) return toast('Keep at least one active gladiator in the arena roster.');
+    if (veteranRoleTaken(roleId, fighter.id)) return toast('That veteran post is already occupied.');
+    if (!window.confirm(`Retire ${fighter.name} as ${role.name}? This permanently ends their arena career.`)) return;
+    const influence = veteranInfluence(fighter);
+    fighter.retired = true;
+    fighter.retirement = { day: state.day, role: roleId, influence };
+    fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
+    fighter.injuryHistory.push({ day: state.day, text: `Retired from the arena as ${role.name}. Their service influence was recorded at ${influence}.` });
+    fighter.injuryHistory = fighter.injuryHistory.slice(-12);
+    fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 5);
+    if (roleId === 'instructor') state.doctore.fighterId = fighter.id;
+    else if (state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
+    state.morale = Math.min(100, state.morale + 2);
+    log(`${fighter.name} retired from arena combat and became ${role.name.toLowerCase()} of the ludus.`);
+    render();
+    toast(`${fighter.name} leaves the sand with ${influence} influence and a new role in the house.`);
   }
 
   function rest(id) {
@@ -2276,6 +2380,8 @@
     if (action === 'go-management') return setView('management');
     if (action === 'go-market') return setView('market');
     if (action === 'go-skills') return setView('skills');
+    if (action === 'retire-veteran') return retireFighter(button.dataset.id, button.dataset.role);
+    if (action === 'rehabilitate-scar') return rehabilitateFighterScar(button.dataset.id, Number(button.dataset.scarIndex));
     if (['reunite-family', 'free-fighter', 'fair-bonus', 'medicus-care', 'share-purse', 'confiscate-savings', 'torture-fighter', 'execute-fighter'].includes(action)) return applyJudgment(action, button.dataset.id);
     if (action === 'go-options') return setView('options');
     if (action === 'select-mode') {
@@ -2465,7 +2571,7 @@
     if (control.id === 'doctore-select') {
       if (state.run) return toast('Finish the active arena run before changing the Doctore.');
       const candidate = control.value ? fighterById(control.value) : null;
-      if (control.value && (!candidate || candidate.fallen)) return toast('Only a living gladiator can serve as Doctore.');
+      if (control.value && (!candidate || candidate.fallen || candidate.freed || candidate.executed || (candidate.retired && candidate.retirement?.role !== 'instructor'))) return toast('Only a living gladiator or retired Senior Instructor can serve as Doctore.');
       if (candidate && !availableFighters().some((fighter) => fighter.id !== candidate.id)) return toast('The Doctore needs at least one other living gladiator to teach.');
       state.doctore.fighterId = candidate ? candidate.id : null;
       log(candidate ? `${candidate.name} took up the Doctore’s teaching rod.` : 'The Doctore position is now vacant.');

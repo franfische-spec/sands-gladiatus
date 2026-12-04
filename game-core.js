@@ -3249,7 +3249,7 @@ const LudusCore = (() => {
     const fear = Math.max(0, Math.min(100, Number(fighter && fighter.fear) || 0));
     const moraleEdge = ['strength', 'technique', 'discipline'].includes(stat) ? Math.round((loyalty - 50) / 25) - Math.floor(fear / 50) : 0;
     const scarPenalty = Array.isArray(fighter && fighter.scars)
-      && fighter.scars.some((scar) => scar && scar.stat === stat) ? 1 : 0;
+      && fighter.scars.some((scar) => scar && !scar.rehabilitated && scar.stat === stat) ? 1 : 0;
     const bonds = Array.isArray(fighter && fighter.bonds) ? fighter.bonds : [];
     const bondEdge = stat === 'discipline'
       ? (bonds.some((bond) => bond && (Number(bond.respect) >= 70 || Number(bond.affinity) >= 45)) ? 1
@@ -3277,6 +3277,15 @@ const LudusCore = (() => {
       { id: 'shield-arm', name: 'Shield-arm injury', detail: 'The old wound weakens force behind a committed strike.', stat: 'strength' }
     ];
     return { ...scars[Math.abs(Math.floor(type * scars.length)) % scars.length], acquiredDamage: hit };
+  }
+
+  function rehabilitateScar(scar, day = null) {
+    if (!scar || typeof scar.id !== 'string' || !FIGHTER_STAT_FIELDS.includes(scar.stat) || scar.rehabilitated) return null;
+    return {
+      ...scar,
+      rehabilitated: true,
+      rehabilitationDay: day === null || day === undefined ? null : Math.max(1, Math.floor(Number(day) || 1))
+    };
   }
 
   // Daily barracks encounters create persistent, reciprocal relationships.
@@ -4865,6 +4874,7 @@ const LudusCore = (() => {
     fighterDefense,
     statValue,
     createScar,
+    rehabilitateScar,
     resolveDailyBond,
     normalizeBond,
     applyBondEvent,

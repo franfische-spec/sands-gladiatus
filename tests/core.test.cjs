@@ -570,3 +570,17 @@ test('expanded market catalogue offers the new items through rotating stock', ()
   const stock=Core.marketStock(12,'rome',42);
   assert.ok(stock.offers.length>=8 && stock.offers.every(offer=>Core.EQUIPMENT[offer.id]), 'rotating market stock must draw valid catalogue entries');
 });
+
+
+test('scar rehabilitation preserves the visible scar but removes its chronic stat penalty', () => {
+  const scar = Core.createScar(12, 3, 0, 0.2);
+  assert.ok(scar);
+  const unit = fighter('murmillo', { scars: [scar] });
+  assert.equal(Core.statValue(unit, 'agility'), unit.agility - 1);
+  const treated = Core.rehabilitateScar(scar, 24);
+  assert.equal(treated.rehabilitated, true);
+  assert.equal(treated.rehabilitationDay, 24);
+  assert.equal(treated.name, scar.name);
+  assert.equal(Core.statValue({ ...unit, scars: [treated] }, 'agility'), unit.agility);
+  assert.equal(Core.rehabilitateScar(treated, 25), null);
+});

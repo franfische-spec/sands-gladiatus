@@ -2168,3 +2168,21 @@ input:focus,select:focus,textarea:focus { outline:1px solid #8db8b1;border-color
 .cross-school-actions button { padding:.45rem .6rem; font-size:8px; }
 .cross-school-equipped { display:block; margin-top:.5rem; color:#a7b28b; font:8px/1.5 var(--mono); }
 .cross-school-unlock-note { margin:.8rem 0; padding:.75rem 1rem; color:#aa9a80; font-size:10px; line-height:1.5; border:1px dashed #70593a; }
+
+
+/* P4: chronic injury rehabilitation and post-arena veteran careers. */
+.scar-note { display: block; margin: .65rem 0; padding: .6rem .75rem; border: 1px solid var(--line, rgba(210,190,150,.22)); border-radius: 8px; }
+.scar-note > summary, .veteran-retirement > summary { cursor: pointer; color: var(--muted, #b9ae9d); font-size: .72rem; font-weight: 800; letter-spacing: .08em; }
+.scar-rehabilitation-list, .veteran-role-actions { display: grid; gap: .45rem; margin-top: .6rem; }
+.scar-rehabilitation-row { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding-top: .45rem; border-top: 1px solid var(--line, rgba(210,190,150,.16)); }
+.scar-rehabilitation-row span { display: grid; gap: .15rem; min-width: 0; }
+.scar-rehabilitation-row strong { font-size: .76rem; }
+.scar-rehabilitation-row small { color: var(--muted, #b9ae9d); font-size: .68rem; }
+.scar-rehabilitation-row button { flex: 0 0 auto; }
+.rehabilitated-mark { color: var(--success, #a8b98b) !important; font-weight: 800; letter-spacing: .05em; }
+.veteran-retirement { margin-top: .6rem; padding: .65rem .75rem; border: 1px solid var(--line, rgba(210,190,150,.22)); border-radius: 8px; }
+.veteran-retirement > p { margin: .5rem 0; color: var(--muted, #b9ae9d); font-size: .76rem; }
+.veteran-role-actions { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.veteran-role-actions button { display: grid; gap: .25rem; text-align: left; white-space: normal; }
+.veteran-role-actions button small { color: var(--muted, #b9ae9d); font-size: .66rem; line-height: 1.35; }
+.veteran-card .card-art { background: linear-gradient(145deg, rgba(170,145,100,.25), transparent 60%); }
