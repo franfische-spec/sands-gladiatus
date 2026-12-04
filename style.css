@@ -3989,3 +3989,13 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
 @media (prefers-reduced-motion:reduce) {
   .team-combatant.combatant-disarmed .team-combatant-art {animation:none !important;}
 }
+
+.team-combatant.combatant-chain-dragged {
+  border-color:#c59b68;
+}
+.team-combatant.combatant-chain-dragged .team-combatant-art {
+  animation:continuous-stagger calc(.5s * var(--fight-speed)) ease-out;
+}
+@media (prefers-reduced-motion:reduce) {
+  .team-combatant.combatant-chain-dragged .team-combatant-art {animation:none !important;}
+}
