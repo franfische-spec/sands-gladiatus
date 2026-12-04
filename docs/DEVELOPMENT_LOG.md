@@ -445,3 +445,8 @@ This is the first systemic layer of social life, not the final personality simul
 - Weather is deterministic per week and season. Current season and weather are exposed on the app shell for future environmental presentation.
 - Extended visitor windows so an audience remains available for a complete player-facing week; old saves receive a safe minimum window.
 - Added tests for weekly boundaries, season alignment, year rollover, deterministic weather, weekly advancement, seven-day simulation and visitor expiry.
+
+
+## Weekly chronicle refinement — 2026-12-04
+- Removed repetitive end-of-day diary entries from each weekly turn. The chronicle keeps meaningful events and one weekly closing entry, so routine messages do not overwhelm its short history.
+- Updated the social-visitor regression test for the longer audience window required by weekly player turns.

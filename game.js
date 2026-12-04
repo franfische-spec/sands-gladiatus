@@ -1291,7 +1291,6 @@
       state.denarii = Math.max(0, state.denarii - 3);
       log('Low morale is hurting the house purse.');
     }
-    log(`Day ${roman(state.day)}: the household completes its drills, care, and daily upkeep.`);
     return { recovery, experience };
   }
 

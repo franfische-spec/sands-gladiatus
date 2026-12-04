@@ -6,12 +6,13 @@ const path = require('node:path');
 const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
 
-test('Roman social visitors recur on a spaced schedule and remain available for three days', () => {
+test('Roman social visitors recur on a spaced schedule and remain available through a full weekly turn', () => {
   assert.match(game, /visitors: \{ nextVisitDay: 6, active: null, history: \[\], visitsHosted: 0, standing:/);
   assert.match(game, /state\.visitors\.nextVisitDay = state\.day \+ 7 \+ Math\.floor\(Math\.random\(\) \* 6\)/);
-  assert.match(game, /expiresDay: state\.day \+ 2/);
+  assert.match(game, /expiresDay: state\.day \+ 13/);
   assert.match(game, /if \(!state\.visitors\.active && state\.day >= state\.visitors\.nextVisitDay\) createSocialVisitor\(\)/);
   assert.match(game, /processSocialVisitors\(\);/);
+  assert.match(game, /expiresDay: Math\.max\(saved\.day \+ 7/);
 });
 
 test('visitor audience includes varied Roman social roles and dilemmas', () => {
