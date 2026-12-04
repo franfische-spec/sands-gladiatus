@@ -169,3 +169,13 @@ test('side-profile renderer, six-frame combat sheets and character archive ship 
   assert.match(game, /renderSheet\(spriteOptions\)/);
   assert.match(workflow, /game-side-sprites\.js/);
 });
+
+
+test('Electron allows only the local game and sprite archive pages', () => {
+  const main = fs.readFileSync(path.join(root, 'desktop', 'main.cjs'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(main, /galleryPath = path\.join\(__dirname, '\.\.', 'sprite-gallery\.html'\)/);
+  assert.match(main, /allowedLocalPages\.has\(targetUrl\.split\('#'\)\[0\]\)/);
+  assert.match(html, /href="sprite-gallery\.html"/);
+  assert.doesNotMatch(html, /href="sprite-gallery\.html"[^>]*target="_blank"/);
+});
