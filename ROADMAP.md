@@ -372,3 +372,10 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [ ] Continue with illustrated arena-region environments and larger continuous-combat staging.
 
 - [x] Give the training-yard stage its own illustrated palaestra environment rather than reusing the Estate panorama.
+
+
+## P20 — Amphitheatre combat staging
+- [x] Add a purpose-built Roman amphitheatre environment behind the existing continuous solo-combat scene: tiered seating, crowd, vomitoria, standards, gates and sand ring.
+- [x] Improve fighter silhouette contrast and text readability without changing action timing, range, stamina or AI.
+- [ ] Extend the environment treatment to team/chained/chariot battle layouts and regional arenas.
+- [ ] Browser/Electron visual QA for sprite overlap, action readability, frame-rate variation and compact screens remains outstanding.

@@ -98,3 +98,15 @@ test('training-yard banner uses a dedicated self-contained palaestra illustratio
   assert.match(scene, /id="roofTile"/);
   assert.doesNotMatch(scene, /<script|<image|(?:href|src)=["']https?:\/\//i);
 });
+
+
+test('continuous solo arena is staged against an original amphitheatre environment', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  const scene = fs.readFileSync(path.join(root, 'assets', 'arena-colosseum.svg'), 'utf8');
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  assert.ok(game.includes('class="arena-scene fight-scene'));
+  assert.ok(css.includes('url("./assets/arena-colosseum.svg")'));
+  assert.match(scene, /id="sandFloor"/);
+  assert.match(scene, /upper seating tiers|crowd/i);
+  assert.doesNotMatch(scene, /<script|<image|(?:href|src)=["']https?:\/\//i);
+});

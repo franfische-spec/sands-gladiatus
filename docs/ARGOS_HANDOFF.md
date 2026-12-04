@@ -149,3 +149,8 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Last complete test/build/audit batch on code head `32253ba8d60b3395064036edef424b7a08df56d4`: Game CI=success (47444113077); Combat diagnostics=success (47444113174); Weather balance audit=success (47444113052); Windows desktop build=success (47444113092).
 - Manual browser/Electron visual QA and screenshot review remain outstanding. Do not claim that layout has been visually inspected until it has.
 - Next visual target: apply the same environment/character-art quality to the continuous arena scene, with region-specific art, larger live fighter staging and visible movement/impact cues. Keep battle simulation rules unchanged unless a separately tested gameplay issue requires a fix.
+
+
+## Arena visual follow-up
+- Added the P20 amphitheatre scene to solo continuous combat, with a local SVG backdrop and improved fighter-silhouette/label contrast. No resolver, AI, tempo or balance code changed.
+- The scene targets the existing `arena-scene fight-scene` markup. Team, chained and chariot layouts still need their own visual QA and possibly dedicated composition passes.

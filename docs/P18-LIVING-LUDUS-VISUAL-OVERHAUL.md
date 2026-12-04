@@ -25,3 +25,9 @@ This is the first visible art slice, not a claim that the whole game is graphica
 - No fighter attributes, XP, routine selection, or training costs change in this presentation slice.
 
 - Added `assets/training-yard.svg`: an original covered palaestra with a perspective sand floor, training posts, weapon rack, shield wall, water trough, rear colonnade and sunlight through the roof. The training banner now uses this dedicated scene.
+
+
+## P20 — Continuous arena environment
+- Added `assets/arena-colosseum.svg`, a dedicated environment showing the amphitheatre tiers, crowd rows, arches, vomitoria, standards, arena wall, gates and fighting sand.
+- Applied it behind the existing solo continuous-combat stage. Existing event choreography, animation classes, combatant nodes, damage/tempo telemetry and the continuous resolver remain untouched.
+- Added contrast treatment for combatant silhouettes and their labels. The environment is local SVG, so browser and Electron use the same asset.
