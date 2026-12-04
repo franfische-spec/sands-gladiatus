@@ -284,3 +284,109 @@ test('a disarmed fighter renderer suppresses the school kit fallback weapon', ()
   assert.match(game, /gear && gear\.disarmedWeapon \? \{ \.\.\.gear, weapon: '__disarmed__' \}/);
   assert.match(sprites, /gear && gear\.weapon === '__disarmed__' \? 'none'/);
 });
+
+
+test('a chain yank exposes both members of the opposing pair and disrupts their balance', () => {
+  const hauler = fighter('hauler', 'retiarius', { strength: 12, technique: 9, agility: 8, reflexes: 8 });
+  const partner = fighter('partner', 'murmillo');
+  const boundOne = enemy('bound-one', 'secutor', { hp: 50000, maxHp: 50000 });
+  const boundTwo = enemy('bound-two', 'thraex', { hp: 50000, maxHp: 50000 });
+  const tempo = seededTempo({
+    hauler: { initiative: 1.5 },
+    partner: { initiative: 0 },
+    'bound-one': { initiative: 0 },
+    'bound-two': { initiative: 0 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [hauler, partner], [boundOne, boundTwo], tempo,
+    { hauler: { move: 'chain-yank', targetId: 'bound-one' } },
+    0.1, () => 0.99, { combatVariant: 'chained' }
+  );
+  assert.ok(result.events.some((event) =>
+    event.type === 'chain-yank' && event.actorId === 'hauler'
+      && event.targetId === 'bound-one' && event.linkedTargetId === 'bound-two'
+  ));
+  assert.ok(result.tempo.chainState.exposedPairs['opponents:0'] > result.clock);
+  assert.ok(result.tempo['bound-one'].balance < 100);
+  assert.ok(result.tempo['bound-two'].balance < 100);
+  assert.equal(result.damage.length, 0, 'a chain yank is a setup action, not a free strike');
+});
+
+test('a chain opening grants its bonus to the next allied strike against either linked target', () => {
+  const hauler = fighter('hauler', 'retiarius', { strength: 12, technique: 9, agility: 8, reflexes: 8 });
+  const partner = fighter('partner', 'murmillo', { strength: 14, technique: 8, agility: 8, reflexes: 8 });
+  const boundOne = enemy('bound-one', 'secutor', { hp: 50000, maxHp: 50000 });
+  const boundTwo = enemy('bound-two', 'thraex', { hp: 50000, maxHp: 50000 });
+  let tempo = seededTempo({
+    hauler: { initiative: 1.5 },
+    partner: { initiative: 0 },
+    'bound-one': { initiative: 0 },
+    'bound-two': { initiative: 0 }
+  });
+  const setup = Core.resolveContinuousCombatFrame(
+    [hauler, partner], [boundOne, boundTwo], tempo,
+    { hauler: { move: 'chain-yank', targetId: 'bound-one' } },
+    0.1, () => 0.99, { combatVariant: 'chained' }
+  );
+  tempo = setup.tempo;
+  tempo.hauler.initiative = 0;
+  tempo.partner.initiative = 1.5;
+  tempo['bound-one'].initiative = 0;
+  tempo['bound-two'].initiative = 0;
+  const followUp = Core.resolveContinuousCombatFrame(
+    setup.players, setup.enemies, tempo,
+    { partner: { move: 'strike', targetId: 'bound-two' } },
+    0.1, () => 0.99, { combatVariant: 'chained' }
+  );
+  assert.ok(followUp.damage.some((hit) =>
+    hit.sourceId === 'partner' && hit.targetId === 'bound-two' && hit.chainOpening
+  ));
+  assert.ok(followUp.events.some((event) =>
+    event.type === 'chain-opening' && event.actorId === 'partner' && event.targetId === 'bound-two'
+  ));
+  assert.equal(followUp.tempo.chainState.exposedPairs['opponents:0'], undefined);
+});
+
+test('chained pair attacks spill damage and let the partner coordinate a follow-up', () => {
+  const first = fighter('first', 'thraex', {
+    strength: 16, technique: 8, agility: 9, reflexes: 9,
+    gear: { weapon: 'sica' }
+  });
+  const second = fighter('second', 'murmillo', {
+    strength: 16, technique: 8, agility: 9, reflexes: 9,
+    gear: { weapon: 'gladius' }
+  });
+  const target = enemy('target', 'secutor', { hp: 50000, maxHp: 50000 });
+  const linked = enemy('linked', 'thraex', { hp: 50000, maxHp: 50000 });
+  const tempo = seededTempo({
+    first: { initiative: 1.5 },
+    second: { initiative: 0 },
+    target: { initiative: 0 },
+    linked: { initiative: 0 }
+  });
+  const opening = Core.resolveContinuousCombatFrame(
+    [first, second], [target, linked], tempo,
+    { first: { move: 'strike', targetId: 'target' } },
+    0.1, () => 0.99, { combatVariant: 'chained' }
+  );
+  const spill = opening.damage.find((hit) => hit.sourceId === 'first' && hit.targetId === 'linked' && hit.chained);
+  assert.ok(spill && spill.amount > 0, 'the linked opponent should absorb a share of the impact');
+  assert.ok(opening.events.some((event) => event.type === 'chain-spill' && event.targetId === 'linked'));
+
+  const nextTempo = opening.tempo;
+  nextTempo.first.initiative = 0;
+  nextTempo.second.initiative = 1.5;
+  nextTempo.target.initiative = 0;
+  nextTempo.linked.initiative = 0;
+  const followUp = Core.resolveContinuousCombatFrame(
+    opening.players, opening.enemies, nextTempo,
+    { second: { move: 'strike', targetId: 'target' } },
+    0.1, () => 0.99, { combatVariant: 'chained' }
+  );
+  assert.ok(followUp.damage.some((hit) =>
+    hit.sourceId === 'second' && hit.targetId === 'target' && hit.chainCoordination
+  ));
+  assert.ok(followUp.events.some((event) =>
+    event.type === 'chain-coordination' && event.actorId === 'second' && event.targetId === 'target'
+  ));
+});
