@@ -22,7 +22,7 @@
   const {
     MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
-    fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
+    fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, normalizeCareerHistory, appendCareerEvent, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
   } = window.LudusCore;
   const Mythology = window.LudusMythology;
@@ -90,7 +90,9 @@
         trait: fighter.trait, ...CLASSES[classId].stats, strength: fighter.stats[0],
         technique: fighter.stats[1], defense: fighter.stats[2], maxHp, hp: maxHp, level: 1, xp: 0,
         gear: baseGear(classId), proficiencies: normalizeCombatProficiencies(), skills: [], skillPoints: 0,
-        focus: 'strength', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], mentorships: [], taughtSchools: [], practiceDays: 0, fallen: false, record: '0–0'
+        focus: 'strength', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], mentorships: [], taughtSchools: [],
+        careerHistory: [{ id: 'recruited-1-' + index, type: 'recruited', day: 1, text: 'Joined the new ludus as a contracted gladiator.' }],
+        practiceDays: 0, fallen: false, record: '0–0'
       }, 1);
     }),
     run: null, lastResult: null, log: ['A new gladiator school opens its doors in Rome.']
@@ -268,6 +270,35 @@
             ...(Array.isArray(fighter.taughtSchools) ? fighter.taughtSchools : []),
             ...mentorships.filter((entry) => entry.knowledgeTransferred).map((entry) => entry.schoolId)
           ])].filter((schoolId) => CLASSES[schoolId] && schoolId !== classId).slice(0, Object.keys(CLASSES).length);
+          let careerHistory = window.LudusCore.normalizeCareerHistory(fighter.careerHistory, saved.day);
+          if (!careerHistory.length) {
+            const legacyEvents = [];
+            if (Number(fighter.recruitmentDay) > 0) legacyEvents.push({ type: 'recruited', day: fighter.recruitmentDay, text: 'Joined the ludus under a new contract.' });
+            for (const entry of Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : []) {
+              const text = String(entry.text || '');
+              const type = /scar rehabilitat/i.test(text) ? 'scar_rehabilitation'
+                : /permanent scar|left a permanent scar/i.test(text) ? 'scar'
+                  : /recover/i.test(text) ? 'recovery'
+                    : /treat|medicus|splint|compress|stitch|immobil/i.test(text) ? 'treatment' : 'injury';
+              legacyEvents.push({ type, day: entry.day, text });
+            }
+            for (const entry of mentorships) {
+              if (entry.trainingDays >= 7) legacyEvents.push({ type: 'mentorship', day: entry.lastDay, text: entry.knowledgeTransferred ? 'Completed a school apprenticeship and received personal knowledge transfer.' : 'Established a recorded mentorship with ' + entry.teacherName + '.' });
+            }
+            if (retirement) legacyEvents.push({ type: 'retirement', day: retirement.day, text: 'Retired from arena combat as ' + ((VETERAN_ROLES.find((role) => role.id === retirement.role) || {}).name || 'a veteran') + '.' });
+            if (fighter.freed) legacyEvents.push({ type: 'freedom', day: saved.day, text: 'Freedom was granted; their name and arena record remain in the house chronicle.' });
+            if (fighter.fallen) legacyEvents.push({ type: 'fallen', day: saved.day, text: 'Fell in the arena; their career is preserved in the house chronicle.' });
+            careerHistory = window.LudusCore.normalizeCareerHistory(legacyEvents, saved.day);
+          }
+          const freedom = fighter.freed && fighter.freedom && typeof fighter.freedom === 'object'
+            ? {
+              day: Math.max(1, Math.min(saved.day, Math.floor(Number(fighter.freedom.day) || saved.day))),
+              influence: Math.max(1, Math.min(100, Math.floor(Number(fighter.freedom.influence) || 1))),
+              formerRole: VETERAN_ROLES.some((role) => role.id === fighter.freedom.formerRole) ? fighter.freedom.formerRole : null,
+              renownGain: Math.max(0, Math.min(10, Math.floor(Number(fighter.freedom.renownGain) || 0))),
+              politicalInfluenceGain: Math.max(0, Math.min(10, Math.floor(Number(fighter.freedom.politicalInfluenceGain) || 0)))
+            }
+            : null;
           return {
             ...fighter,
             classId,
@@ -283,6 +314,8 @@
             acuteInjury,
             mentorships,
             taughtSchools,
+            careerHistory,
+            freedom,
             scars: Array.isArray(fighter.scars) ? fighter.scars.filter((scar) => scar && typeof scar.id === 'string' && typeof scar.name === 'string' && FIGHTER_STAT_FIELDS.includes(scar.stat)).slice(0, 3).map((scar) => ({ ...scar, rehabilitated: Boolean(scar.rehabilitated) })) : [],
             injuryHistory: Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory.filter((entry) => entry && typeof entry.text === 'string').slice(-12) : [],
             bonds: Array.isArray(fighter.bonds) ? fighter.bonds.filter((bond) => bond && typeof bond.partnerId === 'string').map((bond) => window.LudusCore.normalizeBond(bond)).filter(Boolean).slice(-8) : [],
@@ -416,6 +449,10 @@
     state.log = state.log.slice(0, 5);
   }
 
+  function recordCareerEvent(fighter, type, text) {
+    return window.LudusCore.appendCareerEvent(fighter, type, text, state.day);
+  }
+
   function grantFighterXp(fighter, amount) {
     state.masteredSchools = Array.isArray(state.masteredSchools) ? state.masteredSchools : [];
     fighter.xp = Math.max(0, Number(fighter.xp) || 0) + amount;
@@ -531,6 +568,7 @@
     if (fighter.scars.length >= 3) return;
     fighter.scars.push({ ...scar, day: scar.day || state.day, healedDay: state.day });
     appendInjuryHistory(fighter, 'The untreated ' + woundName.toLowerCase() + ' left a permanent scar: ' + scar.name + '. ' + scar.detail);
+    recordCareerEvent(fighter, 'scar', woundName + ' left a permanent scar: ' + scar.name + '.');
     log(fighter.name + ' bears a permanent scar after recovering from ' + woundName.toLowerCase() + '.');
   }
 
@@ -545,6 +583,7 @@
     fighter.acuteInjury = { ...merged, daysRemaining: totalDays };
     fighter.injured = totalDays;
     appendInjuryHistory(fighter, 'Suffered ' + merged.name.toLowerCase() + ' (' + merged.severityLabel.toLowerCase() + '); ' + totalDays + ' days of recovery required.');
+    recordCareerEvent(fighter, 'injury', merged.name + ' · ' + merged.severityLabel + ' · ' + totalDays + ' recovery days.');
     log(fighter.name + ' suffered ' + merged.name.toLowerCase() + ' · ' + merged.severityLabel.toLowerCase() + '.');
     return fighter.acuteInjury;
   }
@@ -560,7 +599,10 @@
     const outcome = window.LudusCore.recoverAcuteInjury(fighter.acuteInjury, recoveredDays);
     fighter.acuteInjury = outcome.injury;
     if (outcome.scar) recordChronicScar(fighter, outcome.scar, woundName);
-    if (outcome.recovered) appendInjuryHistory(fighter, 'Recovered from ' + woundName.toLowerCase() + '.');
+    if (outcome.recovered) {
+      appendInjuryHistory(fighter, 'Recovered from ' + woundName.toLowerCase() + '.');
+      recordCareerEvent(fighter, 'recovery', 'Recovered from ' + woundName.toLowerCase() + '.');
+    }
   }
 
   function shortenFighterInjury(fighter, days) {
@@ -602,12 +644,12 @@
   }
 
   function veteranForRole(roleId) {
-    return state.fighters.find((fighter) => fighter.retired && fighter.retirement && fighter.retirement.role === roleId) || null;
+    return state.fighters.find((fighter) => fighter.retired && !fighter.freed && !fighter.fallen && !fighter.executed && fighter.retirement && fighter.retirement.role === roleId) || null;
   }
 
   function veteranRoleTaken(roleId, exceptFighterId = null) {
     if (roleId === 'instructor' && state.doctore.fighterId && state.doctore.fighterId !== exceptFighterId) return true;
-    return state.fighters.some((fighter) => fighter.retired && fighter.id !== exceptFighterId && fighter.retirement && fighter.retirement.role === roleId);
+    return state.fighters.some((fighter) => fighter.retired && !fighter.freed && !fighter.fallen && !fighter.executed && fighter.id !== exceptFighterId && fighter.retirement && fighter.retirement.role === roleId);
   }
 
   function canRetireFighter(fighter) {
@@ -887,6 +929,18 @@
     return '<details class="mentorship-note"><summary>APPRENTICESHIP HISTORY <b>' + records.length + '</b></summary><div class="mentorship-history">' + entries + '</div></details>';
   }
 
+  function renderCareerChronicle(fighter) {
+    const events = window.LudusCore.normalizeCareerHistory(fighter.careerHistory, state.day).slice().reverse().slice(0, 8);
+    if (!events.length) return '';
+    const record = String(fighter.record || '0–0');
+    const status = fighter.freed ? 'FREED' : fighter.fallen || fighter.executed ? 'FALLEN' : fighter.retired ? 'RETIRED' : 'ACTIVE';
+    const eventRows = events.map((entry) => '<div class="career-event career-event-' + esc(entry.type) + '"><span>DAY ' + entry.day + '</span><p>' + esc(entry.text) + '</p></div>').join('');
+    const departure = fighter.freedom
+      ? '<p class="career-departure">DEPARTED WITH ' + fighter.freedom.influence + '/100 INFLUENCE · HOUSE GAINED +' + fighter.freedom.renownGain + ' RENOWN / +' + fighter.freedom.politicalInfluenceGain + ' POLITICAL INFLUENCE</p>'
+      : '';
+    return '<details class="career-chronicle"><summary>CAREER CHRONICLE <b>' + events.length + ' RECENT · ' + esc(record) + '</b></summary><div class="career-chronicle-body"><div class="career-chronicle-meta">' + status + (fighter.retirement ? ' · FORMER ' + esc((VETERAN_ROLES.find((role) => role.id === fighter.retirement.role) || {}).name || 'VETERAN') : '') + ' · AGE ' + Math.max(0, Number(fighter.identity && fighter.identity.age) || 0) + '</div>' + departure + '<div class="career-event-list">' + eventRows + '</div></div></details>';
+  }
+
   function renderRoster() {
     const fighters = availableFighters();
     const combatReadyCount = fighters.filter((fighter) => fighter.id !== state.doctore.fighterId).length;
@@ -905,6 +959,7 @@
           <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
           <div class="personality-readout"><span>AGE <b>${fighter.identity.age}</b></span><span>ORIGIN <b>${esc(fighter.identity.origin)}</b></span><span>DRIVE <b>${esc((window.LudusCore.MOTIVATIONS.find((item) => item.id === fighter.motivations[0]?.id) || { label: 'Unknown' }).label)} · ${Math.round(fighter.motivations[0]?.progress || 0)}%</b></span><span>TEMPERAMENT <b>${esc(window.LudusCore.PERSONALITY_FIELDS.slice().sort((a, b) => fighter.personality[b] - fighter.personality[a]).slice(0, 3).map((key) => key.replace(/([A-Z])/g, ' $1').toUpperCase() + ' ' + fighter.personality[key]).join(' · '))}</b></span></div>
           <p class="biography-note">${esc(fighter.biography)}</p>
+          ${renderCareerChronicle(fighter)}
           ${renderApprenticeshipPanel(fighter)}
           ${(fighter.bonds || []).length ? `<div class="social-note">${fighter.bonds.slice().sort((a, b) => Math.abs(b.affinity) - Math.abs(a.affinity)).slice(0, 2).map((bond) => { const partner = state.fighters.find((entry) => entry.id === bond.partnerId); return partner ? `<span class="social-${bond.affinity >= 0 ? 'friend' : 'rival'}">${bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE'} · ${esc(partner.name)} · TRUST ${Math.round(bond.trust ?? 50)} · RESPECT ${Math.round(bond.respect ?? 50)}</span>` : ''; }).join('') }</div>` : ''}
           <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
@@ -929,8 +984,8 @@
           <div class="card-actions"><button class="button-secondary" data-action="rest" data-id="${fighter.id}" ${fighter.hp >= fighter.maxHp || fighter.injured > 0 ? 'disabled' : ''}>${fighter.injured > 0 ? `RECOVER · ${fighter.injured}D` : 'REST · 5 ◈'}</button><button class="button-primary" data-action="focus-fighter" data-id="${fighter.id}">TRAIN →</button></div>
           ${canRetireFighter(fighter) ? `<details class="veteran-retirement"><summary>RETIRE AS VETERAN</summary><p>End this gladiator’s arena career and preserve their earned influence in a permanent house role.</p><div class="veteran-role-actions">${VETERAN_ROLES.map((role) => `<button class="button-secondary" data-action="retire-veteran" data-id="${esc(fighter.id)}" data-role="${role.id}" ${state.run || availableFighters().length <= 1 || veteranRoleTaken(role.id, fighter.id) ? 'disabled' : ''}><strong>${esc(role.name)}</strong><small>${esc(role.description)}</small></button>`).join('')}</div></details>` : ''}
         </div></article>`).join('')}
-        ${state.fighters.filter((fighter) => fighter.retired && fighter.retirement).map((fighter) => { const role = VETERAN_ROLES.find((entry) => entry.id === fighter.retirement.role); return `<article class="gladiator-card veteran-card"><div class="card-art" style="filter:grayscale(.55);opacity:.8"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>RETIRED · ${esc(role ? role.name.toUpperCase() : 'VETERAN')}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><p class="contract-note">Left arena combat on day ${fighter.retirement.day}. Veteran influence: ${fighter.retirement.influence}/100.</p></div></article>`; }).join('')}
-        ${state.fighters.filter((fighter) => (fighter.fallen || fighter.freed) && !fighter.retired).map((fighter) => `<article class="gladiator-card"><div class="card-art" style="filter:grayscale(1);opacity:.55"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p><p class="contract-note">Their name is recorded in the house chronicle.</p></div></article>`).join('')}
+        ${state.fighters.filter((fighter) => fighter.retired && fighter.retirement && !fighter.freed && !fighter.fallen && !fighter.executed).map((fighter) => { const role = VETERAN_ROLES.find((entry) => entry.id === fighter.retirement.role); return `<article class="gladiator-card veteran-card"><div class="card-art" style="filter:grayscale(.55);opacity:.8"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>RETIRED · ${esc(role ? role.name.toUpperCase() : 'VETERAN')}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><p class="contract-note">Left arena combat on day ${fighter.retirement.day}. Veteran influence: ${fighter.retirement.influence}/100.</p>${renderCareerChronicle(fighter)}</div></article>`; }).join('')}
+        ${state.fighters.filter((fighter) => (fighter.fallen || fighter.freed) && (!fighter.retired || fighter.freed)).map((fighter) => `<article class="gladiator-card"><div class="card-art" style="filter:grayscale(1);opacity:.55"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p>${fighter.freedom ? `<p class="contract-note">Their public influence contributed +${fighter.freedom.renownGain} renown and +${fighter.freedom.politicalInfluenceGain} political influence to the house.</p>` : '<p class="contract-note">Their name is recorded in the house chronicle.</p>'}${renderCareerChronicle(fighter)}</div></article>`).join('')}
         <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from fifteen fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
       </div>`;
   }
@@ -1057,13 +1112,21 @@
     } else if (action === 'free-fighter') {
       if (state.run && state.run.fighterId === fighter.id) return toast('A fighter in an active arena run cannot be released.');
       window.LudusCore.applyGladiatorEvent(fighter, 'freedom_granted');
+      const formerRole = fighter.retired && fighter.retirement ? fighter.retirement.role : null;
+      const influence = Math.max(1, Math.min(100, Math.floor(Number(fighter.retirement && fighter.retirement.influence) || veteranInfluence(fighter))));
+      const renownGain = Math.floor(influence / 25);
+      const politicalInfluenceGain = Math.floor(influence / 20);
+      fighter.freedom = { day: state.day, influence, formerRole, renownGain, politicalInfluenceGain };
       fighter.freed = true;
       fighter.loyalty = 100;
       state.judgment.mercy += 15;
       state.morale = Math.min(100, state.morale + 4);
+      state.renown += renownGain;
+      state.politics.influence = Math.min(999999, (Number(state.politics.influence) || 0) + politicalInfluenceGain);
       if (state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
-      recordJudgment(`${fighter.name} was granted freedom and left the ludus.`);
-      toast(`${fighter.name} is free. Their career is preserved in the chronicle.`);
+      recordCareerEvent(fighter, 'freedom', 'Granted freedom with ' + influence + '/100 earned influence; the ludus gained ' + renownGain + ' renown and ' + politicalInfluenceGain + ' political influence from their public reputation.');
+      recordJudgment(`${fighter.name} was granted freedom and left the ludus with ${influence} influence.`);
+      toast(`${fighter.name} is free. Their influence brought the house +${renownGain} renown and +${politicalInfluenceGain} political influence.`);
     } else if (action === 'fair-bonus') {
       if (state.denarii < 15) return toast('You need 15 denarii for a fair bonus.');
       state.denarii -= 15;
@@ -1617,11 +1680,21 @@
           if (index >= 0) fighter.mentorships[index] = progress.mentorship;
           else fighter.mentorships.push(progress.mentorship);
           fighter.mentorships = fighter.mentorships.slice(-8);
-          if (progress.milestonesReached.includes(7)) log(teacher.name + ' has established a lasting apprenticeship with ' + fighter.name + '.');
-          if (progress.milestonesReached.includes(14)) log(fighter.name + ' has learned the foundations of the ' + getClass(teacher.classId).name + ' school.');
-          if (progress.sameSchoolCompleted) log(fighter.name + ' completed an intensive native-school apprenticeship under ' + teacher.name + '.');
+          if (progress.milestonesReached.includes(7)) {
+            log(teacher.name + ' has established a lasting apprenticeship with ' + fighter.name + '.');
+            recordCareerEvent(fighter, 'mentorship', 'Began a lasting apprenticeship under ' + teacher.name + '.');
+          }
+          if (progress.milestonesReached.includes(14)) {
+            log(fighter.name + ' has learned the foundations of the ' + getClass(teacher.classId).name + ' school.');
+            recordCareerEvent(fighter, 'mentorship', 'Learned the foundations of the ' + getClass(teacher.classId).name + ' school under ' + teacher.name + '.');
+          }
+          if (progress.sameSchoolCompleted) {
+            log(fighter.name + ' completed an intensive native-school apprenticeship under ' + teacher.name + '.');
+            recordCareerEvent(fighter, 'mentorship', 'Completed a native-school apprenticeship under ' + teacher.name + '.');
+          }
           if (progress.transferGranted) {
             fighter.taughtSchools = [...new Set([...fighter.taughtSchools, teacher.classId])].slice(0, Object.keys(CLASSES).length);
+            recordCareerEvent(fighter, 'knowledge_transfer', teacher.name + ' transmitted the ' + getClass(teacher.classId).technique + ' and ' + getClass(teacher.classId).name + ' school curriculum.');
             log(teacher.name + ' passed the ' + getClass(teacher.classId).technique + ' and personal ' + getClass(teacher.classId).name + ' school curriculum to ' + fighter.name + '. A foreign discipline can now be equipped with one skill point.');
           }
           if (progress.bondDue) {
@@ -1717,6 +1790,7 @@
     const classStats = getClass(recruitData.classId).stats;
     const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
     state.fighters.push(profileGladiator(recruit, state.day));
+    recordCareerEvent(state.fighters[state.fighters.length - 1], 'recruited', 'Signed a new contract with the ludus as a ' + getClass(recruit.classId).name + '.');
     grantLanistaXp(10);
     log(`${recruitData.name} signed a contract with your ludus.`);
     render();
@@ -1742,6 +1816,7 @@
       recruitmentDay: state.day
     };
     state.fighters.push(profileGladiator(fighter, state.day));
+    recordCareerEvent(state.fighters[state.fighters.length - 1], 'recruited', 'Joined the ludus through a rare contract from ' + offer.origin + '.');
     state.rareRecruitOffer = null;
     grantLanistaXp(20);
     log(`${fighter.name}, the ${combatClass.name}, joined the ludus. Their foreign discipline is unlike any Roman school.`);
@@ -1798,6 +1873,7 @@
     fighter.hp = Math.min(fighter.maxHp, fighter.hp + 4 + wound.severity * 3);
     fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 3);
     appendInjuryHistory(fighter, 'The medicus applied ' + family.treatmentName.toLowerCase() + ' to ' + wound.name.toLowerCase() + '. Recovery was accelerated and chronic scarring risk was prevented.');
+    recordCareerEvent(fighter, 'treatment', 'Medicus performed ' + family.treatmentName.toLowerCase() + ' for ' + wound.name.toLowerCase() + '.');
     log(fighter.name + ' received specialized care for ' + wound.name.toLowerCase() + '.');
     render();
     toast(family.treatmentName + ' completed. ' + (fighter.injured ? fighter.injured + ' recovery day remains.' : 'The wound has healed.'));
@@ -1823,6 +1899,7 @@
     fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
     fighter.injuryHistory.push({ day: state.day, text: `The medicus rehabilitated ${scar.name}. The mark remains, but its lasting ${scar.stat} penalty has eased.` });
     fighter.injuryHistory = fighter.injuryHistory.slice(-12);
+    recordCareerEvent(fighter, 'scar_rehabilitation', 'Rehabilitated the lasting effects of ' + scar.name + '; the scar remains part of the record.');
     log(`${fighter.name} completed scar rehabilitation for ${scar.name}.`);
     render();
     toast(`${scar.name} remains part of ${fighter.name}’s story, but no longer limits their ${scar.stat}.`);
@@ -1842,6 +1919,7 @@
     fighter.retirement = { day: state.day, role: roleId, influence };
     fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
     fighter.injuryHistory.push({ day: state.day, text: `Retired from the arena as ${role.name}. Their service influence was recorded at ${influence}.` });
+    recordCareerEvent(fighter, 'retirement', 'Retired from arena combat as ' + role.name + ' with ' + influence + '/100 service influence.');
     fighter.injuryHistory = fighter.injuryHistory.slice(-12);
     fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 5);
     if (roleId === 'instructor') state.doctore.fighterId = fighter.id;
@@ -2203,6 +2281,9 @@
         if (!won && !fighter.fallen) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
         const record = String(fighter.record || '0–0').split('–').map(Number);
         fighter.record = `${(record[0] || 0) + fighterWins}–${(record[1] || 0) + (fighter.fallen || (!won && recordLoss) ? 1 : 0)}`;
+        if (fighterWins > 0 || (!won && recordLoss) || fighter.fallen) {
+          recordCareerEvent(fighter, 'arena', 'Completed a team card: ' + fighterWins + ' bout victories' + (!won && recordLoss ? ', one recorded defeat' : '') + (fighter.fallen ? '; fell in the arena' : '') + '.');
+        }
         if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
       }
     } else {
@@ -2213,6 +2294,9 @@
       if (!won) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
       const record = fighter.record.split('–').map(Number);
       fighter.record = `${record[0] + state.run.wins}–${record[1] + (!won && recordLoss ? 1 : 0)}`;
+      if (state.run.wins > 0 || (!won && recordLoss) || fighter.fallen) {
+        recordCareerEvent(fighter, 'arena', 'Completed an arena card: ' + state.run.wins + ' bout victories' + (!won && recordLoss ? ', one recorded defeat' : '') + (fighter.fallen ? '; fell in the arena' : '') + '.');
+      }
       if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
     }
     }
@@ -2444,6 +2528,7 @@
         run.animation = 'player-fall';
         const record = fighter.record.split('–').map(Number);
         fighter.record = `${record[0] + run.wins}–${record[1] + 1}`;
+        recordCareerEvent(fighter, 'fallen', 'Fell in the arena after ' + run.wins + ' bout victories on the card.');
         state.lastResult = { won: false, message: `${fighter.name} fell in the arena. The house mourns a brave fighter.` };
         log(state.lastResult.message);
         run.phase = 'death';

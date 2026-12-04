@@ -70,3 +70,12 @@ The next P4 work remains individualized apprenticeships and technique transfer, 
 - A pupil can then use the existing cross-school panel to select one signature technique and one passive from that taught school. Equipping it still costs one fighter skill point and remains subject to the existing one-foreign-discipline loadout limit.
 - Existing Doctore skill specializations continue to provide their daily XP, recovery, practice, and morale effects; mentorship milestones add provenance and school-specific knowledge without duplicating those bonuses.
 - Legacy saves normalize safely with empty mentorship/taught-school collections. Transferred knowledge is retained even if the bounded apprenticeship history is later pruned.
+
+
+## Follow-up implementation — career chronicle and post-ludus influence
+
+- Added a bounded, normalized personal career timeline (60 events) covering recruitment, arena cards, injuries, recovery, chronic scars, treatment, rehabilitation, mentorship milestones, individual school transfers, retirement, and freedom.
+- Existing `injuryHistory` remains intact as the detailed medical record. Legacy saves seed the unified timeline from recruitment, injury, and retirement data; no old save is required to have the new fields.
+- The roster and archive now expose a recent-events view for living gladiators, fallen fighters, retired veterans, and the freed. Retired-but-freed veterans appear under FREED rather than continuing to appear as active veterans.
+- Granting freedom records the former veteran role and earned influence. Public reputation converts into a one-time household reward (renown and political influence), while the veteran's former post becomes available again. They remain in the archive, but their service bonuses stop immediately.
+- The remaining P4 work is later-life legacy events and personal post-ludus encounters; this implementation establishes the durable individual history they can build upon.

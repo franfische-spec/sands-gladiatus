@@ -3781,6 +3781,39 @@ const LudusCore = (() => {
     };
   }
 
+  function normalizeCareerHistory(history, currentDay = 1) {
+    if (!Array.isArray(history)) return [];
+    const dayLimit = Math.max(1, Math.floor(Number(currentDay) || 1));
+    return history
+      .filter((entry) => entry && typeof entry === 'object' && typeof entry.text === 'string' && entry.text.trim())
+      .slice(-60)
+      .map((entry, index) => {
+        const day = Math.max(1, Math.min(dayLimit, Math.floor(Number(entry.day) || 1)));
+        const type = typeof entry.type === 'string' && /^[a-z0-9_-]{1,40}$/i.test(entry.type) ? entry.type.toLowerCase() : 'note';
+        return {
+          id: typeof entry.id === 'string' ? entry.id.slice(0, 80) : type + '-' + day + '-' + index,
+          type,
+          day,
+          text: entry.text.trim().slice(0, 240)
+        };
+      });
+  }
+
+  function appendCareerEvent(fighter, type, text, day = 1) {
+    if (!fighter || typeof fighter !== 'object' || typeof text !== 'string' || !text.trim()) return null;
+    const eventType = typeof type === 'string' && /^[a-z0-9_-]{1,40}$/i.test(type) ? type.toLowerCase() : 'note';
+    const currentDay = Math.max(1, Math.floor(Number(day) || 1));
+    const history = normalizeCareerHistory(fighter.careerHistory, currentDay);
+    const event = {
+      id: eventType + '-' + currentDay + '-' + (history.length + 1),
+      type: eventType,
+      day: currentDay,
+      text: text.trim().slice(0, 240)
+    };
+    fighter.careerHistory = [...history, event].slice(-60);
+    return event;
+  }
+
   function getMode(id) {
     return MODES[id] || MODES.trial;
   }
@@ -5055,6 +5088,8 @@ const LudusCore = (() => {
     classMasteryRank,
     normalizeMentorshipRecord,
     advanceMentorship,
+    normalizeCareerHistory,
+    appendCareerEvent,
     getMode,
     createEnemy,
     upgradeCost,
