@@ -1517,7 +1517,6 @@ const LudusCore = (() => {
               : secondaryWeapon && ['dual', 'sidearm'].includes(secondaryWeapon.weaponType) && ['dimachaerus', 'samurai'].includes(fighter.classId) ? 'dualWield'
                 : !mainWeapon && fighter.classId === 'pugilist' ? 'unarmed' : 'sword';
         gainCombatProficiency(fighter, proficiency, 1);
-        if (secondaryWeapon && proficiency !== 'dualWield') gainCombatProficiency(fighter, 'dualWield', 0.25);
         dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0));
         target.hp = Math.max(0, target.hp - dealt);
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
