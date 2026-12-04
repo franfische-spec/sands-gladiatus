@@ -116,3 +116,42 @@ test('melee fighters do not strike across the full arena and must close distance
   assert.equal(result.enemies[0].hp, beforeHp);
   assert.ok(result.logs.some((entry) => /cannot reach|advances|closes/i.test(entry)));
 });
+
+
+test('three-, four- and five-fighter formations use distinct bounded lanes without overlapping teammates', () => {
+  for (const count of [3, 4, 5]) {
+    const players = Array.from({ length: count }, (_, index) => fighter('p' + count + '-' + index));
+    const enemies = Array.from({ length: count }, (_, index) => fighter('e' + count + '-' + index, 'secutor'));
+    const arena = Core.createArenaState(players, enemies, 'rome');
+    const playerPoints = players.map((entry) => arena.positions[entry.id]);
+    const enemyPoints = enemies.map((entry) => arena.positions[entry.id]);
+    assert.equal(new Set(playerPoints.map((point) => point.x + ':' + point.y)).size, count);
+    assert.equal(new Set(enemyPoints.map((point) => point.x + ':' + point.y)).size, count);
+    for (const point of [...playerPoints, ...enemyPoints]) {
+      assert.ok(point.x >= 6 && point.x <= 94);
+      assert.ok(point.y >= 24 && point.y <= 86);
+    }
+    for (let index = 0; index < count; index += 1) {
+      assert.equal(enemyPoints[index].x, 100 - playerPoints[index].x);
+      assert.equal(enemyPoints[index].y, playerPoints[index].y);
+      assert.ok(playerPoints[index].x < 50);
+      assert.ok(enemyPoints[index].x > 50);
+    }
+    for (let first = 0; first < count; first += 1) {
+      for (let second = first + 1; second < count; second += 1) {
+        const gap = Math.hypot(playerPoints[first].x - playerPoints[second].x, playerPoints[first].y - playerPoints[second].y);
+        assert.ok(gap >= 18, count + 'v' + count + ' players overlap at deploy');
+      }
+    }
+    if (count === 5) assert.equal(playerPoints[4].y, 70, 'the fifth fighter deploys as a central reserve');
+  }
+});
+
+test('larger arena rosters keep every combatant inside the normalized stage bounds', () => {
+  const players = Array.from({ length: 5 }, (_, index) => fighter('large-p-' + index));
+  const enemies = Array.from({ length: 5 }, (_, index) => fighter('large-e-' + index, 'secutor'));
+  const arena = Core.normalizeArenaState(null, players, enemies, 'rome');
+  assert.equal(Object.keys(arena.positions).length, 10);
+  assert.deepEqual(Object.values(arena.positions).map((point) => point.facing).filter((facing) => facing === 1).length, 5);
+  assert.deepEqual(Object.values(arena.positions).map((point) => point.facing).filter((facing) => facing === -1).length, 5);
+});
