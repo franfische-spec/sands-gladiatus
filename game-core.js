@@ -5344,7 +5344,7 @@ const LudusCore = (() => {
       if (move === 'technique' && specialAlreadyUsed) move = 'strike';
       const weapon = weaponProfile(actor);
       const distance = getDistance(actor, target);
-      const rangedMax = weapon.family === 'crossbow' ? 4 : weapon.family === 'bow' ? 3 : 1;
+      const rangedMax = weapon.family === 'crossbow' ? 4 : weapon.family === 'bow' ? 3 : weapon.family === 'spear' ? 2 : 1;
       const targetTempo = workingTempo[target.id];
       if (!manualOrder && !['guard', 'technique'].includes(move) && weapon.family !== 'bow' && weapon.family !== 'crossbow') {
         const staminaRatio = actorTempo.stamina / Math.max(1, actorTempo.maxStamina);
@@ -5520,7 +5520,7 @@ const LudusCore = (() => {
       }
       const rawDamage = Math.max(0, Math.floor(Number(attack.damage) || 0));
       const guardBonus = holdingGuard ? (getClass(target.classId).guardBonus || 0) + classSkillBonuses(target).guardBonus : 0;
-      const guardReduction = holdingGuard
+      const guardReduction = holdingGuard && ownPlayer
         ? Math.max(2, 2 + Math.floor(statValue(target, 'endurance') / 3) + guardBonus)
         : 0;
       const parryChance = holdingGuard
