@@ -2061,3 +2061,12 @@ input:focus,select:focus,textarea:focus { outline:1px solid #8db8b1;border-color
 @media (prefers-reduced-motion:reduce) {
   .fight-scene .sprite-weapon,.fight-scene .net-guard,.fight-scene .offhand-blade { animation:none !important; }
 }
+
+
+/* Stable transform boxes make per-school weapon arcs consistent across SVG sizes. */
+.fight-scene .sprite-weapon,
+.fight-scene .offhand-blade,
+.fight-scene .net-guard {
+  transform-box:fill-box;
+  transform-origin:50% 50%;
+}
