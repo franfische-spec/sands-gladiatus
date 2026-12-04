@@ -216,3 +216,6 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Preserve reduced-motion behavior for the new transitions and card movement.
 - [ ] Extend the same visual language to every regional arena, team formation and chariot scene after browser playtesting.
 - [ ] Validate the full presentation in browser and packaged Electron at desktop, compact and narrow widths.
+
+- [x] Give multi-gladiator bouts a layered arena floor, perspective lines, regional light and a clear separation between arena background and combatant cards.
+- [x] Improve allied/opposing fighter portrait stages, impact feedback, action controls and mobile layout for team encounters.
