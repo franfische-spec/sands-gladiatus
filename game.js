@@ -1649,7 +1649,7 @@
     if (!fighter) return fighter;
     fighter.gear = fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : {};
     if (ensureWeapon && !fighter.gear.weapon) {
-      const defaultWeapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(fighter.classId));
+      const defaultWeapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && Array.isArray(item.classes) && item.classes.includes(fighter.classId));
       if (defaultWeapon) fighter.gear.weapon = defaultWeapon.id;
     }
     fighter.combatBrain = normalizeCombatBrain(fighter.combatBrain);
