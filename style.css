@@ -3669,3 +3669,226 @@ body {
 .user-reduced-motion .fight-scene[class*="school-"] .player-sprite,
 .user-reduced-motion .fight-scene[class*="foe-school-"] .enemy-sprite,
 .user-reduced-motion .team-combatant[class*="school-"] .team-combatant-art { animation:none !important; }
+
+
+/* P15 — Birthrights, sealed Spartan school, and the Grand Crucible. */
+.birthright-mark {
+  display:inline-flex;align-items:center;gap:6px;margin:-3px 0 9px;padding:5px 8px;
+  border:1px solid #9e7e4d88;background:linear-gradient(100deg,#49351d,#272019);
+  color:#e8c98a;font:8px var(--mono);letter-spacing:1px;
+}
+.birthright-duelist {border-color:#7c91aa99;background:linear-gradient(100deg,#24374a,#1c2027);color:#c9d9ea;}
+.birthright-titan {border-color:#a94b3f;background:linear-gradient(100deg,#54241f,#2d1b19);color:#f0b18a;box-shadow:inset 0 0 14px #b64a3826;}
+.school-sealed {border-color:#9b7848;background:linear-gradient(145deg,#35291d,#211c17);}
+.school-sealed summary::after {content:"SEALED";float:right;margin-left:8px;color:#e1bd78;font:8px var(--mono);letter-spacing:1px;}
+.school-sealed summary strong {color:#efca82;}
+.fight-scene:is(.school-murmillo,.school-secutor,.school-provocator,.school-bestiarius,.school-spartan).player-strike .player-sprite,
+.fight-scene.school-spartan.player-technique .player-sprite {
+  animation:school-shield-drive calc(.76s * var(--fight-speed)) cubic-bezier(.16,.78,.22,1);
+}
+.fight-scene.foe-school-spartan.enemy-strike .enemy-sprite {
+  animation:school-shield-drive-reverse calc(.76s * var(--fight-speed)) cubic-bezier(.16,.78,.22,1);
+}
+.fight-scene.school-spartan.guard .player-sprite {
+  animation:school-bulwark-set calc(.62s * var(--fight-speed)) ease-out;
+}
+.team-combatant.school-spartan.combatant-striking .team-combatant-art {
+  animation:team-school-shield calc(.5s * var(--fight-speed)) ease-out;
+}
+.team-combatant.enemy.school-spartan.combatant-striking .team-combatant-art {
+  animation:team-school-shield-reverse calc(.5s * var(--fight-speed)) ease-out;
+}
+.team-combatant.school-spartan.combatant-hit .team-combatant-art {
+  animation:team-school-brace calc(.42s * var(--fight-speed)) ease-out;
+}
+
+.titan-crucible-panel {
+  position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:15px;margin:18px 0;padding:20px;
+  overflow:hidden;border:1px solid #8d6241;border-radius:10px;
+  background:radial-gradient(ellipse at 90% 5%,#8e3a2b45,transparent 44%),linear-gradient(135deg,#30221c,#1b1917 70%);
+  box-shadow:inset 0 1px #f0c58a2b,0 9px 22px #08070655;
+}
+.titan-crucible-panel::after {
+  content:"";position:absolute;inset:auto -8% -44% 35%;height:150%;border:1px solid #c58b5140;border-radius:50%;
+  box-shadow:0 0 0 16px #c58b5108,0 0 0 34px #c58b5107;pointer-events:none;
+}
+.titan-crucible-crest {
+  display:grid;place-items:center;width:58px;height:58px;border:1px solid #bd8954;border-radius:50%;
+  background:radial-gradient(circle,#75422c,#2a211b 70%);color:#edc47e;font:31px var(--serif);
+  box-shadow:0 0 23px #a94a3036,inset 0 0 0 4px #221914;
+}
+.titan-crucible-copy {min-width:0;position:relative;z-index:1;}
+.titan-crucible-panel h2 {margin:5px 0 7px;color:#f0d6a7;font:600 22px var(--serif);}
+.titan-crucible-panel p {max-width:760px;margin:0;color:#c0ad94;font-size:11px;line-height:1.7;}
+.titan-crucible-reward {grid-column:2;position:relative;z-index:1;margin-top:4px;color:#e7bd78;font:9px var(--mono);letter-spacing:.6px;line-height:1.6;}
+.titan-crucible-locked {border-color:#63523b;background:linear-gradient(135deg,#28231d,#1c1a17);}
+.titan-crucible-locked .titan-crucible-crest {filter:saturate(.55);opacity:.78;}
+.titan-crucible-locked .titan-crucible-reward {color:#b6a07b;}
+.titan-crucible-complete {border-color:#a7864f;background:radial-gradient(ellipse at 90% 0%,#b58a3b40,transparent 47%),linear-gradient(135deg,#302b1e,#1d1b17);}
+.titan-crucible-complete h2 {color:#f3d69b;}
+.titan-lineup {grid-column:1/-1;position:relative;z-index:1;padding-top:14px;border-top:1px solid #8b684454;}
+.titan-lineup-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin:9px 0;}
+.titan-lineup-choice {
+  display:grid;gap:4px;min-width:0;padding:9px 10px;border:1px solid #574531;border-radius:5px;
+  background:linear-gradient(135deg,#28231e,#1c1a17);color:#e1d3bd;text-align:left;cursor:pointer;transition:.16s;
+}
+.titan-lineup-choice:hover:not(:disabled) {border-color:#c29158;transform:translateY(-1px);}
+.titan-lineup-choice.selected {border-color:#d4ab68;background:linear-gradient(135deg,#49341f,#282019);box-shadow:inset 0 0 0 1px #c3914d55;}
+.titan-lineup-choice strong {font:600 12px var(--serif);}
+.titan-lineup-choice small {color:#a99b86;font:8px var(--mono);}
+.titan-lineup .button-primary {margin-top:8px;}
+.titan-crucible-panel > small {grid-column:2;color:#8f8171;font:8px var(--mono);}
+
+.free-for-all-battlefield {
+  grid-template-columns:minmax(170px,.8fr) minmax(205px,.76fr) minmax(280px,1.28fr);
+  gap:.75rem;
+  background:radial-gradient(ellipse at 51% 52%,#9a6a3740,transparent 46%);
+}
+.free-for-all-battlefield .team-side {min-width:0;}
+.ffa-titan-center {
+  position:relative;z-index:3;display:grid;align-content:start;gap:.6rem;min-width:0;padding:10px;
+  border:1px solid #a65b42;border-radius:9px;
+  background:linear-gradient(180deg,#39231eeb,#1d1918eF);
+  box-shadow:0 0 28px #c34e3025,inset 0 1px #f2bd8c38;
+}
+.ffa-titan-center > .section-kicker {color:#e1a36d;text-align:center;font-size:8px;line-height:1.55;}
+.ffa-titan-center .team-combatant {
+  border-color:#b3654c;background:linear-gradient(145deg,#4c2a23,#211a18);
+  box-shadow:inset 0 0 25px #b6483427,0 0 20px #bc50352b;
+}
+.ffa-titan-center .team-combatant-art {min-height:130px;background:radial-gradient(ellipse at 50% 100%,#9a5738aa,transparent 68%);}
+.ffa-titan-center .team-combatant-heading strong {color:#f3c18e;}
+.ffa-titan-center .meter {height:6px;background:#3c2822;}
+.ffa-titan-center .meter i {background:linear-gradient(90deg,#b64c3c,#e3a05b);}
+.ffa-rival-groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;min-width:0;}
+.ffa-faction-group {
+  display:grid;align-content:start;gap:.42rem;min-width:0;padding:7px;
+  border:1px solid #554632;border-radius:7px;background:#181816a8;
+}
+.ffa-faction-heading {
+  padding:0 0 5px;border-bottom:1px solid #6a55384d;color:#d4b47d;
+  font:8px var(--mono);letter-spacing:.55px;line-height:1.45;
+}
+.ffa-faction-group .team-combatant {padding:.55rem;border-radius:6px;}
+.ffa-faction-group .team-combatant-art {min-height:60px;}
+.free-for-all-battlefield .enemy-side > .section-kicker {color:#d8ac79;line-height:1.5;}
+.free-for-all-battlefield .team-combatant.fallen {opacity:.48;filter:grayscale(.8);}
+
+@media (max-width:980px) {
+  .free-for-all-battlefield {grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .free-for-all-battlefield .team-side:first-of-type {grid-column:1;grid-row:1;}
+  .free-for-all-battlefield .ffa-titan-center {grid-column:2;grid-row:1;}
+  .free-for-all-battlefield .enemy-side {grid-column:1/-1;}
+  .free-for-all-battlefield .ffa-rival-groups {grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+@media (max-width:650px) {
+  .titan-crucible-panel {grid-template-columns:42px minmax(0,1fr);gap:10px;padding:14px;}
+  .titan-crucible-crest {width:40px;height:40px;font-size:23px;}
+  .titan-crucible-panel h2 {font-size:18px;}
+  .titan-crucible-reward {font-size:8px;}
+  .free-for-all-battlefield {grid-template-columns:minmax(0,1fr);}
+  .free-for-all-battlefield .team-side:first-of-type,
+  .free-for-all-battlefield .ffa-titan-center,
+  .free-for-all-battlefield .enemy-side {grid-column:1;grid-row:auto;}
+  .free-for-all-battlefield .ffa-rival-groups {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (prefers-reduced-motion:reduce) {
+  .team-combatant.school-spartan .team-combatant-art {animation:none !important;}
+}
+
+/* P16 — Cohesive interface refinement across navigation, house, roster, market and arena. */
+.topbar {
+  position:relative;z-index:20;
+  background:linear-gradient(180deg,#272019,#1c1814 92%);
+  box-shadow:0 5px 20px #0003;
+}
+.topbar::after {
+  content:"";position:absolute;inset:auto 0 -1px;height:1px;
+  background:linear-gradient(90deg,transparent,#b58a4f88 18%,#d8b87855 50%,#b58a4f88 82%,transparent);
+}
+.brand-mark {box-shadow:0 0 0 4px #d1a45d0c,0 0 18px #d1a45d1c;}
+.sidebar {
+  background:linear-gradient(180deg,#211c17 0%,#1b1815 55%,#171512 100%);
+  box-shadow:inset -1px 0 #0005;
+}
+.sidebar-caption {color:#a28a67;}
+.nav-link {position:relative;border-radius:0 5px 5px 0;}
+.nav-link::after {
+  content:"";position:absolute;left:0;top:20%;bottom:20%;width:2px;
+  background:var(--gold);opacity:0;transform:scaleY(.35);transition:opacity .18s,transform .18s;
+}
+.nav-link.active::after {opacity:1;transform:scaleY(1);}
+.nav-link.active {background:linear-gradient(90deg,#59412666,#2b251e 48%,#252019);box-shadow:inset 0 1px #d6b16d15,inset 0 -1px #d6b16d12;}
+.main-content {max-width:1460px;}
+.season-strip {border-bottom-color:#8d6b3a42;}
+.view-heading {position:relative;padding-bottom:12px;border-bottom:1px solid #8b6a3d35;}
+.view-heading::after {content:"";position:absolute;left:0;bottom:-1px;width:76px;height:1px;background:#d1a45d;}
+h1 {text-shadow:0 2px 18px #d2a76512;}
+.panel {
+  border-color:#554633;
+  background:linear-gradient(145deg,#28221c 0%,#211c17 56%,#1d1a16 100%);
+  box-shadow:0 7px 22px #0002,inset 0 1px #f2d7a20b;
+}
+.panel-head {background:linear-gradient(90deg,#352a20a8,#28221c55);border-bottom-color:#8b6b3e4a;}
+.panel-head h2 {color:#eee0c7;}
+.button-primary,.button-secondary,.button-danger {
+  min-height:39px;border-radius:3px;box-shadow:inset 0 1px #fff1,0 2px 5px #0002;
+}
+.button-primary {background:linear-gradient(135deg,#8a6236,#664521);border-color:#b18a52;}
+.button-primary:hover:not(:disabled) {background:linear-gradient(135deg,#a27642,#79532a);box-shadow:0 0 18px #cf9d4b26,inset 0 1px #fff2;}
+.button-secondary {background:linear-gradient(135deg,#332c24,#24201b);}
+.button-secondary:hover:not(:disabled) {background:linear-gradient(135deg,#413628,#2a241e);}
+.gladiator-card,.estate-building,.opportunity-card,.rival-house-card {
+  box-shadow:0 5px 15px #0002,inset 0 1px #f3d7a10a;
+  transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.gladiator-card:hover,.estate-building:hover,.rival-house-card:hover:not(.locked) {
+  transform:translateY(-2px);border-color:#937044;box-shadow:0 9px 21px #0004,inset 0 1px #f3d7a112;
+}
+.card-art {height:116px;background:radial-gradient(ellipse at 50% 110%,#976d3d 0,#44301f 42%,#211d18 78%);}
+.card-body {background:linear-gradient(180deg,#242019,#1f1b16);}
+.ludus-overview,.estate-grounds {overflow:hidden;}
+.ludus-overview > .panel-head,.estate-grounds > .panel-head {background:linear-gradient(90deg,#3a3024,#27221c);}
+.ludus-map {
+  border-color:#766042;border-radius:9px;
+  background:
+    radial-gradient(ellipse at 50% 52%,#d8bd8640,transparent 52%),
+    repeating-linear-gradient(14deg,#392a1c0c 0 2px,transparent 2px 17px),
+    linear-gradient(145deg,#a17c50,#715036 48%,#876344);
+  box-shadow:inset 0 0 0 3px #e5c48b25,inset 0 0 42px #21170f9c,0 14px 30px #0004;
+}
+.ludus-yard {box-shadow:inset 0 0 0 5px #533d2b66,inset 0 0 28px #21170f99,0 0 0 5px #473522,0 0 20px #e3bb7640;}
+.ludus-site {border-radius:7px;box-shadow:0 7px 12px #21170f77,inset 0 1px #f3d6a366;}
+.estate-building {border-color:#6c583c;background:linear-gradient(145deg,#30271e,#1b1916);}
+.building-art {box-shadow:inset 0 0 20px #08070666;}
+.courtyard-life {background:linear-gradient(180deg,#19303cdd,#142431a8);border-top-color:#8daeb344;}
+.courtyard-routine {border-radius:5px;box-shadow:inset 0 1px #d4e4ed0b;}
+.arena-main {box-shadow:0 10px 28px #0003,inset 0 1px #f5d8a50b;}
+.arena-scene {border-color:#806341;box-shadow:inset 0 0 0 1px #e0b66c19,0 9px 24px #0003;}
+.fight-scene:not(.sparring-scene) {min-height:285px;}
+.fight-log {border-left-width:3px;border-left-color:#a77c42;background:linear-gradient(90deg,#30271d,#211d18);}
+.arena-side {background:linear-gradient(180deg,#2a231c,#1e1b17);}
+.opportunity-card {border-radius:6px;}
+.opportunity-card.selected {box-shadow:inset 0 0 0 1px #c79c59,0 0 18px #d4a45a17;}
+input,select,textarea {accent-color:#c79a56;}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
+  outline:2px solid #e0b86f;outline-offset:3px;
+}
+@media (max-width:900px) {
+  .main-content {padding-left:24px;padding-right:24px;}
+}
+@media (max-width:650px) {
+  .topbar {padding:0 14px;}
+  .main-content {padding-left:13px;padding-right:13px;}
+  .view-heading {align-items:start;gap:9px;}
+  .view-heading h1 {font-size:26px;}
+  .hero {padding:23px 20px;}
+  .hero h2 {font-size:23px;}
+  .ludus-map {gap:7px;padding:14px;min-height:365px;grid-template-rows:repeat(3,minmax(105px,1fr));}
+  .ludus-site {padding:8px 3px 6px;}
+  .ludus-site strong {font-size:8px;}
+  .ludus-site small {font-size:7px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .gladiator-card,.estate-building,.opportunity-card,.rival-house-card,.nav-link::after {transition:none !important;}
+}
