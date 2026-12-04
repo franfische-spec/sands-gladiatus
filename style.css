@@ -4055,3 +4055,22 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   .legacy-family-candidate,.legacy-champion-row { align-items:flex-start; flex-direction:column; }
   .legacy-champion-actions { justify-content:flex-start; }
 }
+
+
+.relationship-history { margin: 7px 0 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.relationship-history > summary { display:flex; justify-content:space-between; padding:8px 0; color:var(--gold); cursor:pointer; font:8px var(--mono); letter-spacing:.55px; list-style:none; }
+.relationship-history > summary::-webkit-details-marker { display:none; }
+.relationship-history > summary b { color:var(--muted); font-weight:400; }
+.relationship-list { display:grid; gap:7px; padding:0 0 9px; }
+.relationship-entry { padding:8px; border:1px solid #ffffff0d; background:#00000018; }
+.relationship-entry-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:7px; }
+.relationship-entry-head strong { color:var(--ink); font:600 11px var(--serif); }
+.relationship-entry-head small { color:var(--gold); font:7px var(--mono); letter-spacing:.4px; }
+.relationship-metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+.relationship-metrics span { display:grid; gap:3px; padding:5px 3px; text-align:center; background:#ffffff06; }
+.relationship-metrics small { color:var(--muted); font:6px var(--mono); letter-spacing:.2px; }
+.relationship-metrics b { color:var(--ink); font:10px var(--mono); }
+.relationship-events { display:grid; gap:4px; margin:7px 0 0; padding:7px 0 0; border-top:1px solid var(--line); list-style:none; }
+.relationship-events li { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:8px; }
+.relationship-events li small { color:var(--muted); font:7px var(--mono); text-align:right; }
+@media (max-width:420px) { .relationship-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); } }
