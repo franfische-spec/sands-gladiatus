@@ -3160,3 +3160,352 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .site-kitchen .site-mark::after { animation:none; }
 }
+
+
+/* P13 · Combat scenes feel physical: arena light, ground response, and readable impact. */
+.arena-fight-atmosphere {
+  position:absolute;
+  z-index:1;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  isolation:isolate;
+}
+.arena-fight-atmosphere > i {
+  position:absolute;
+  display:block;
+  pointer-events:none;
+}
+.arena-fight-light {
+  inset:-5% -2% 28%;
+  background:
+    linear-gradient(112deg,transparent 0 28%,#f2d9a01a 34%,transparent 41% 66%,#e3c38c12 72%,transparent 79%),
+    radial-gradient(ellipse at var(--arena-light-x,50%) var(--arena-light-y,4%),#f3d7a444,transparent 58%);
+  mix-blend-mode:screen;
+  opacity:.62;
+  transform:translate3d(0,0,0);
+}
+.arena-fight-track {
+  right:7%;
+  bottom:6%;
+  left:7%;
+  height:39%;
+  clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);
+  background:
+    radial-gradient(ellipse at 50% 0,#f1d09b24,transparent 72%),
+    repeating-linear-gradient(0deg,transparent 0 17px,#412d1d22 18px 19px,transparent 20px 38px),
+    repeating-linear-gradient(90deg,transparent 0 10%,#f0d4a018 10.2% 10.45%,transparent 10.7% 20%);
+  opacity:.48;
+  transform:perspective(280px) rotateX(4deg);
+  transform-origin:center bottom;
+}
+.arena-fight-dust {
+  right:4%;
+  bottom:5%;
+  left:4%;
+  height:36%;
+  background:
+    radial-gradient(circle at 16% 70%,#f6d8a466 0 1px,transparent 2.5px),
+    radial-gradient(circle at 29% 48%,#e8c99555 0 1px,transparent 2.2px),
+    radial-gradient(circle at 67% 76%,#f6d8a455 0 1px,transparent 2.5px),
+    radial-gradient(circle at 83% 58%,#e8c99544 0 1px,transparent 2px);
+  background-size:81px 53px,113px 79px,97px 69px,131px 91px;
+  opacity:.22;
+  filter:blur(.2px);
+}
+.fight-scene.arena-capua { --arena-light-x:78%; --arena-light-y:3%; }
+.fight-scene.arena-capua .arena-fight-light { opacity:.52; }
+.fight-scene.arena-carthage { --arena-light-x:23%; --arena-light-y:10%; }
+.fight-scene.arena-carthage .arena-fight-light {
+  background:
+    linear-gradient(105deg,transparent 0 15%,#8cc4b41c 22%,transparent 31% 61%,#d7bb8718 70%,transparent 78%),
+    radial-gradient(ellipse at var(--arena-light-x) var(--arena-light-y),#add5bf3b,transparent 58%);
+}
+.fight-scene.arena-alexandria { --arena-light-x:52%; --arena-light-y:0%; }
+.fight-scene.arena-alexandria .arena-fight-light { opacity:.88; }
+.fight-scene.arena-alexandria .arena-fight-track { opacity:.65; }
+
+.fight-scene.player-strike .arena-fight-light,
+.fight-scene.enemy-strike .arena-fight-light {
+  animation:arena-light-strike calc(.52s * var(--fight-speed)) ease-out;
+}
+.fight-scene.player-technique .arena-fight-light {
+  animation:arena-light-technique calc(.82s * var(--fight-speed)) cubic-bezier(.16,.82,.22,1);
+}
+.fight-scene.player-strike .arena-fight-dust,
+.fight-scene.enemy-strike .arena-fight-dust,
+.fight-scene.player-technique .arena-fight-dust {
+  animation:arena-dust-response calc(.68s * var(--fight-speed)) ease-out;
+}
+.fight-scene.player-feint .arena-fight-dust {
+  animation:arena-dust-feint calc(.52s * var(--fight-speed)) ease-out;
+}
+.fight-scene.guard .arena-fight-track,
+.fight-scene.enemy-strike.guarded .arena-fight-track {
+  animation:arena-guard-footing calc(.58s * var(--fight-speed)) ease-out;
+}
+.fight-scene.enemy-strike.evaded .arena-fight-dust {
+  animation:arena-dust-evade calc(.52s * var(--fight-speed)) ease-out;
+}
+.fight-scene.player-fall .arena-fight-dust,
+.fight-scene.enemy-fall .arena-fight-dust {
+  animation:arena-dust-fall calc(.9s * var(--fight-speed)) ease-out;
+}
+.arena-sand-dust::before,
+.arena-sand-dust::after {
+  content:"";
+  position:absolute;
+  bottom:15%;
+  width:34%;
+  height:70%;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 35% 55%,#f6d8a477 0 1px,transparent 2.5px),
+    radial-gradient(circle at 65% 35%,#e1bd8b77 0 1px,transparent 2px),
+    radial-gradient(circle at 50% 75%,#f4e1bd66 0 1px,transparent 2.2px);
+  opacity:0;
+}
+.arena-sand-dust::before { left:9%; }
+.arena-sand-dust::after { right:9%; }
+.fight-scene.player-strike .arena-sand-dust::before,
+.fight-scene.player-technique .arena-sand-dust::before,
+.fight-scene.enemy-strike .arena-sand-dust::after {
+  animation:arena-grit-lift calc(.56s * var(--fight-speed)) ease-out;
+}
+.fight-scene.player-strike .arena-sand-dust::after,
+.fight-scene.player-technique .arena-sand-dust::after,
+.fight-scene.enemy-strike .arena-sand-dust::before {
+  animation:arena-grit-scatter calc(.62s * var(--fight-speed)) ease-out;
+}
+.fight-impact::before,
+.fight-impact::after {
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:44px;
+  height:2px;
+  background:linear-gradient(90deg,transparent,#fff1c0,transparent);
+  box-shadow:0 0 10px #ffd78a99;
+  opacity:0;
+  transform:translate(-50%,-50%) rotate(38deg);
+  animation:arena-impact-shard calc(.38s * var(--fight-speed)) ease-out forwards;
+}
+.fight-impact::after { transform:translate(-50%,-50%) rotate(-38deg); animation-delay:.035s; }
+.fight-impact.critical::before,.fight-impact.critical::after {
+  width:70px;
+  height:3px;
+  background:linear-gradient(90deg,transparent,#fff7dc,transparent);
+  box-shadow:0 0 15px #ffcf6c,0 0 28px #e56d43aa;
+}
+.fight-impact.block::before,.fight-impact.block::after {
+  width:50px;
+  background:linear-gradient(90deg,transparent,#bce8ef,transparent);
+  box-shadow:0 0 12px #98d3df;
+}
+.fight-impact.evaded::before,.fight-impact.evaded::after {
+  width:70px;
+  background:linear-gradient(90deg,transparent,#e2f2f3,transparent);
+  box-shadow:0 0 12px #d5eef0;
+}
+@keyframes arena-light-strike {
+  0%,100% { opacity:.5; transform:translateX(0); }
+  30% { opacity:.95; transform:translateX(1.8%); }
+  65% { opacity:.7; transform:translateX(-.8%); }
+}
+@keyframes arena-light-technique {
+  0%,100% { opacity:.62; transform:scale(1); }
+  28% { opacity:1; transform:scale(1.035); }
+  52% { opacity:.84; transform:scale(1.015); }
+}
+@keyframes arena-dust-response {
+  0% { opacity:.12; transform:translateY(7px) scaleX(.7); }
+  42% { opacity:.62; transform:translateY(-2px) scaleX(1.1); }
+  100% { opacity:.18; transform:translateY(-9px) scaleX(1.25); }
+}
+@keyframes arena-dust-feint {
+  0% { opacity:.08; transform:translateX(-4%) scaleX(.8); }
+  45% { opacity:.35; transform:translateX(3%) scaleX(1.04); }
+  100% { opacity:.08; transform:translateX(8%) scaleX(1.12); }
+}
+@keyframes arena-dust-evade {
+  0% { opacity:.12; transform:translateX(4%) scaleX(.78); }
+  45% { opacity:.52; transform:translateX(-4%) scaleX(1.04); }
+  100% { opacity:.12; transform:translateX(-8%) scaleX(1.18); }
+}
+@keyframes arena-dust-fall {
+  0% { opacity:.12; transform:translateY(0) scaleX(.8); }
+  45% { opacity:.7; transform:translateY(-2px) scaleX(1.25); }
+  100% { opacity:.14; transform:translateY(4px) scaleX(1.4); }
+}
+@keyframes arena-guard-footing {
+  0%,100% { opacity:.48; transform:perspective(280px) rotateX(4deg) scaleX(1); }
+  35% { opacity:.86; transform:perspective(280px) rotateX(4deg) scaleX(.95); }
+}
+@keyframes arena-grit-lift {
+  0% { opacity:0; transform:translate(0,8px) scale(.75); }
+  35% { opacity:.95; }
+  100% { opacity:0; transform:translate(-7px,-13px) scale(1.1); }
+}
+@keyframes arena-grit-scatter {
+  0% { opacity:0; transform:translate(0,5px) scale(.8); }
+  32% { opacity:.82; }
+  100% { opacity:0; transform:translate(9px,-10px) scale(1.18); }
+}
+@keyframes arena-impact-shard {
+  0% { opacity:0; }
+  18% { opacity:.95; }
+  100% { opacity:0; transform:translate(-50%,-50%) rotate(38deg) scaleX(1.6); }
+}
+.team-fight-atmosphere {
+  position:absolute;
+  z-index:2;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  isolation:isolate;
+}
+.team-fight-atmosphere > i { position:absolute; display:block; pointer-events:none; }
+.team-arena-light {
+  inset:-8% -3% 31%;
+  background:
+    linear-gradient(108deg,transparent 0 30%,#f2d8a01a 38%,transparent 46% 67%,#e4c59112 74%,transparent 81%),
+    radial-gradient(ellipse at var(--arena-light-x,50%) var(--arena-light-y,2%),#f1d6a33b,transparent 62%);
+  mix-blend-mode:screen;
+  opacity:.62;
+}
+.team-arena-ground {
+  right:6%;
+  bottom:0;
+  left:6%;
+  height:39%;
+  clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);
+  background:
+    radial-gradient(ellipse at 50% 0,#f2d09a2a,transparent 64%),
+    repeating-linear-gradient(0deg,transparent 0 16px,#35271d24 17px 18px,transparent 19px 35px),
+    linear-gradient(180deg,#b88c5baa,#715035cc);
+  opacity:.36;
+}
+.team-arena-trails {
+  right:0;
+  bottom:4%;
+  left:0;
+  height:32%;
+  background:
+    radial-gradient(circle at 16% 74%,#f3d6a055 0 1px,transparent 2.5px),
+    radial-gradient(circle at 39% 48%,#e4c38b44 0 1px,transparent 2.2px),
+    radial-gradient(circle at 72% 68%,#f3d6a055 0 1px,transparent 2.5px),
+    radial-gradient(circle at 87% 34%,#e4c38b44 0 1px,transparent 2px);
+  background-size:87px 59px,113px 77px,97px 61px,139px 89px;
+  opacity:.2;
+}
+.team-battlefield.arena-capua { --arena-light-x:77%; --arena-light-y:4%; }
+.team-battlefield.arena-carthage { --arena-light-x:19%; --arena-light-y:11%; }
+.team-battlefield.arena-alexandria { --arena-light-x:53%; --arena-light-y:0%; }
+.team-battlefield.arena-alexandria .team-arena-light { opacity:.86; }
+.team-battlefield.arena-carthage .team-arena-light {
+  background:
+    linear-gradient(110deg,transparent 0 18%,#94cdbb1b 27%,transparent 36% 70%,#d6ba8913 77%,transparent 84%),
+    radial-gradient(ellipse at var(--arena-light-x) var(--arena-light-y),#add5bf36,transparent 61%);
+}
+.team-battlefield:has(.combatant-striking) .team-arena-light {
+  animation:team-arena-light-surge calc(.54s * var(--fight-speed)) ease-out;
+}
+.team-battlefield:has(.combatant-hit) .team-arena-ground {
+  animation:team-arena-impact calc(.5s * var(--fight-speed)) ease-out;
+}
+.team-battlefield:has(.combatant-striking) .team-arena-trails,
+.team-battlefield:has(.combatant-hit) .team-arena-trails,
+.team-battlefield:has(.combatant-evading) .team-arena-trails {
+  animation:team-arena-dust calc(.62s * var(--fight-speed)) ease-out;
+}
+.team-battlefield.variant-chariots .team-arena-ground {
+  background:
+    repeating-linear-gradient(0deg,transparent 0 12px,#3123153c 13px 15px,transparent 16px 29px),
+    radial-gradient(ellipse at 50% 0,#f2d09a33,transparent 64%),
+    linear-gradient(180deg,#b88c5baa,#715035cc);
+  opacity:.5;
+}
+.team-battlefield.variant-chariots .team-arena-trails {
+  background:
+    repeating-linear-gradient(174deg,transparent 0 17px,#f0d3a033 18px 19px,transparent 20px 37px),
+    radial-gradient(ellipse at 50% 68%,#d5ad7744,transparent 72%);
+  opacity:.4;
+}
+.team-battlefield.variant-chained .team-arena-trails {
+  background:
+    repeating-linear-gradient(170deg,transparent 0 25px,#c7c9bd1a 26px 27px,transparent 28px 50px),
+    radial-gradient(ellipse at 50% 75%,#c7c9bd22,transparent 68%);
+}
+.team-combatant-art::before {
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:8% 10%;
+  border-radius:50%;
+  pointer-events:none;
+  opacity:0;
+  transform:scale(.55);
+}
+.team-combatant.combatant-striking .team-combatant-art::before {
+  opacity:1;
+  background:linear-gradient(112deg,transparent 0 39%,#f4d8a088 46%,#fff2c9 49%,#f4d8a077 52%,transparent 60%);
+  animation:team-art-slash calc(.46s * var(--fight-speed)) ease-out;
+}
+.team-combatant.combatant-hit .team-combatant-art::before {
+  inset:12% 18%;
+  border:2px solid #f1c99c99;
+  background:radial-gradient(circle,#efb67d44,transparent 68%);
+  box-shadow:0 0 24px #e7b77d66;
+  animation:team-art-hit calc(.42s * var(--fight-speed)) ease-out;
+}
+.team-combatant.combatant-evading .team-combatant-art::before {
+  opacity:.85;
+  background:linear-gradient(100deg,transparent 0 34%,#b9dce288 48%,transparent 65%);
+  animation:team-art-evade calc(.4s * var(--fight-speed)) ease-out;
+}
+@keyframes team-arena-light-surge {
+  0%,100% { opacity:.55; transform:translateX(0); }
+  32% { opacity:.95; transform:translateX(1.5%); }
+}
+@keyframes team-arena-impact {
+  0%,100% { opacity:.36; }
+  35% { opacity:.72; filter:brightness(1.2); }
+}
+@keyframes team-arena-dust {
+  0% { opacity:.16; transform:translateY(8px) scaleX(.78); }
+  38% { opacity:.58; transform:translateY(-1px) scaleX(1.06); }
+  100% { opacity:.2; transform:translateY(-8px) scaleX(1.2); }
+}
+@keyframes team-art-slash {
+  0% { opacity:0; transform:scale(.55) rotate(-15deg); }
+  22% { opacity:1; }
+  100% { opacity:0; transform:scale(1.15) rotate(25deg); }
+}
+@keyframes team-art-hit {
+  0%,100% { opacity:0; transform:scale(.55); }
+  28% { opacity:1; transform:scale(1.05); }
+}
+@keyframes team-art-evade {
+  0%,100% { opacity:0; transform:translateX(8px); }
+  26% { opacity:.9; }
+  100% { transform:translateX(-12px); }
+}
+@media (max-width:680px) {
+  .arena-fight-light { inset:-3% -4% 36%; }
+  .arena-fight-track { right:2%;left:2%;height:34%; }
+  .arena-fight-dust { bottom:2%;height:29%; }
+  .team-arena-light { inset:-5% -5% 38%; }
+  .team-arena-ground { right:2%;left:2%;height:32%; }
+  .team-arena-trails { bottom:2%;height:28%; }
+  .team-combatant-art::before { inset:10% 16%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .arena-fight-light,.arena-fight-track,.arena-fight-dust,
+  .arena-sand-dust::before,.arena-sand-dust::after,
+  .fight-impact::before,.fight-impact::after,
+  .team-arena-light,.team-arena-ground,.team-arena-trails,
+  .team-combatant-art::before {
+    animation:none !important;
+  }
+}

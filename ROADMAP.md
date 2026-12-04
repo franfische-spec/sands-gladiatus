@@ -221,3 +221,12 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 
 - [x] Give multi-gladiator bouts a layered arena floor, perspective lines, regional light and a clear separation between arena background and combatant cards.
 - [x] Improve allied/opposing fighter portrait stages, impact feedback, action controls and mobile layout for team encounters.
+
+
+## P13 — Combat arena atmosphere and action readability
+- [x] Add localized light shafts, a perspective ground glaze, and low-contrast airborne dust to solo combat scenes.
+- [x] Make strike, technique, feint, guard, evasion, fall, and critical/block/evade feedback react through distinct scene and impact treatments.
+- [x] Extend the same atmosphere to team encounters, with regional light direction and hit/strike/evasion feedback driven by the existing combatant state classes.
+- [x] Give chariot and chained encounters their own track/ground treatment without changing their combat rules.
+- [x] Keep all added effects decorative, pointer-transparent, responsive, and compatible with reduced-motion settings.
+- [ ] Manually inspect action timing and visual layering in browser and packaged Electron, including narrow layouts and every arena region.
