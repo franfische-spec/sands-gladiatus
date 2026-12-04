@@ -1525,12 +1525,12 @@ const LudusCore = (() => {
     if (!weapon || !['bow', 'crossbow'].includes(weapon.weaponType)) return null;
     const crossbow = weapon.weaponType === 'crossbow';
     const saved = fighter && fighter.rangedState && typeof fighter.rangedState === 'object' ? fighter.rangedState : {};
-    const reserveMax = crossbow ? 3 : 6;
+    const reserveMax = 0;
     return {
       weaponType: weapon.weaponType,
       ammo: Math.max(0, Math.min(crossbow ? 4 : 6, Math.floor(Number(saved.ammo ?? (crossbow ? 4 : 6))))),
       loaded: crossbow ? (saved.loaded === undefined ? true : Boolean(saved.loaded)) : true,
-      reserve: crossbow ? Math.max(0, Math.min(reserveMax, Math.floor(Number(saved.reserve ?? 3)))) : 0
+      reserve: 0
     };
   }
 
@@ -1797,12 +1797,11 @@ const LudusCore = (() => {
         if (disarm.success) logs.push(fighter.name + ' wrenches the ' + disarm.weaponId + ' from ' + target.name + '’s grasp.');
         else logs.push(fighter.name + ' attempts to disarm ' + target.name + (disarm.reason === 'no-weapon' ? ', but the opponent carries no weapon.' : ' but the opponent keeps their weapon.'));
       } else if (move === 'reload') {
-        if (!ranged || ranged.weaponType !== 'crossbow' || ranged.loaded || ranged.reserve <= 0) {
-          logs.push(fighter.name + ' cannot reload: no crossbow bolt is ready in reserve.');
+        if (!ranged || ranged.weaponType !== 'crossbow' || ranged.loaded || ranged.ammo <= 0) {
+          logs.push(fighter.name + ' cannot reload: the crossbow is already loaded or its bolt case is empty.');
         } else {
-          ranged.reserve -= 1;
           ranged.loaded = true;
-          logs.push(fighter.name + ' cranks and loads a heavy crossbow bolt. ' + ranged.reserve + ' reserve bolt(s) remain.');
+          logs.push(fighter.name + ' spends the round cranking and loading a heavy crossbow bolt. ' + ranged.ammo + ' bolt(s) remain.');
         }
       } else if (move === 'shoot') {
         if (!ranged || ranged.ammo <= 0 || (ranged.weaponType === 'crossbow' && !ranged.loaded)) {
