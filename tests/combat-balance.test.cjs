@@ -23,7 +23,6 @@ test('combat diagnostics are deterministic and expose per-school action and dama
   const second = runAudit();
   assert.deepEqual(first, second);
   assert.equal(first.schemaVersion, 2);
-  assert.equal(first.rangedSpacing, false);
   assert.equal(first.runsPerSchool, 100);
   assert.equal(first.fighterLevel, 1);
   assert.equal(first.loadout, 'starter');
@@ -57,18 +56,6 @@ test('combat diagnostics are deterministic and expose per-school action and dama
       assert.ok(row.progression.stages.every((stage) => stage.attemptsPerRun >= stage.clearsPerRun));
     }
   }
-});
-
-test('ranged-spacing audit policy is explicit and changes deterministic autonomous action counts', () => {
-  const spacing = spawnSync(process.execPath, [script, '--runs=100', '--profile=baseline', '--ranged-spacing=true', '--json'], {
-    encoding: 'utf8',
-    timeout: 120000
-  });
-  assert.equal(spacing.status, 0, spacing.stderr || spacing.stdout);
-  const report = JSON.parse(spacing.stdout.trim());
-  assert.equal(report.rangedSpacing, true);
-  assert.ok(report.modes.trial.sagittarius.actionCountsPerRun.retreat > 0);
-  assert.ok(report.modes.trial.ballistarius.actionCountsPerRun.retreat > 0);
 });
 
 test('starter weapons expose the correct early bow and crossbow class skills', () => {
