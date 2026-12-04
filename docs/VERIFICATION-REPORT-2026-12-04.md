@@ -112,3 +112,10 @@ GitHub Actions on Ubuntu passed **62/62 tests** on the imported checkout after t
 - Personality changes only after accumulated milestones, and persistent development counters are normalized and preserved.
 - Full GitHub Actions regression suite on commit 9d6011b7f0a0803f1d9353b995e147b806231326: **71 passed, 0 failed on Ubuntu; 71 passed, 0 failed on Windows**.
 - The corresponding Windows x64 installer and portable executable build is tracked at https://github.com/franfische-spec/sands-gladiatus/actions/runs/47258856421 and was still running when this report was updated.
+
+
+## Long-run development stress test — 2026-12-04
+
+- Added a deterministic 500-day progression simulation covering training, victories, defeats, motivation completion, personality milestones, and normalization round-trip.
+- Latest regression suite on commit ca7b6d48e5709b883f0d2be17a1f734c955c61af: **72 passed, 0 failed on Ubuntu; 72 passed, 0 failed on Windows**.
+- Windows packaging run 47258856421 for the preceding gameplay source revision was still building at the time of this update; installer/portable artifact upload has not yet been confirmed.
