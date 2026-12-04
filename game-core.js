@@ -5642,7 +5642,8 @@ const LudusCore = (() => {
         pressure: Math.max(0, Math.min(100, Number(prior.pressure) || 0)),
         lastAction: typeof prior.lastAction === 'string' ? prior.lastAction : 'idle',
         totalActions: Math.max(0, Math.floor(Number(prior.totalActions) || 0)),
-        lastTargetId: typeof prior.lastTargetId === 'string' ? prior.lastTargetId : null
+        lastTargetId: typeof prior.lastTargetId === 'string' ? prior.lastTargetId : null,
+        lastTargetClock: Math.max(0, Number(prior.lastTargetClock) || 0)
       };
       workingTempo[fighter.id] = tempo;
       return tempo;
@@ -6210,7 +6211,8 @@ const LudusCore = (() => {
         && Number(priorPairTarget.expiresAt) > chainClock);
       const chainBonus = (exposedOpening ? 2 : 0) + (coordinatedStrike ? 2 : 0);
       const bondedSupport = all.filter((ally) => ally.id !== actor.id && alive(ally)
-        && factionFor(ally) === factionFor(actor) && workingTempo[ally.id].lastTargetId === target.id).reduce((best, ally) => {
+        && factionFor(ally) === factionFor(actor) && workingTempo[ally.id].lastTargetId === target.id
+        && chainClock - workingTempo[ally.id].lastTargetClock <= 4).reduce((best, ally) => {
         const bond = actor.bonds.find((entry) => entry && entry.partnerId === ally.id);
         const reciprocal = ally.bonds.find((entry) => entry && entry.partnerId === actor.id);
         return Math.max(best, bondCombatSupportBonus(bond, reciprocal, ally.hp / Math.max(1, ally.maxHp)));
@@ -6240,6 +6242,7 @@ const LudusCore = (() => {
       actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
       actorTempo.totalActions += 1;
       actorTempo.lastTargetId = target.id;
+      actorTempo.lastTargetClock = chainClock;
       actorTempo.lastAction = move;
       observeAction(actor, move);
       actorTempo.recovery = Math.max(0.18, (technique ? 0.9 : move === 'feint' ? 0.42 : 0.55) * weapon.weight
