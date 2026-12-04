@@ -534,3 +534,47 @@ test('a spent horse team refuses a charge and starts recovering stamina', () => 
   assert.ok(result.chariotState.players.speed < 3.1);
   assert.equal(result.chariotState.players.integrity, 100);
 });
+
+
+test('chariot cart wear, horse fatigue and track identity persist between continuous frames', () => {
+  const driver = fighter('driver', 'murmillo');
+  const crew = fighter('crew', 'sagittarius');
+  const enemyDriver = enemy('enemy-driver', 'secutor');
+  const enemyCrew = enemy('enemy-crew', 'thraex');
+  const chariots = Core.createChariotState(['driver', 'crew'], ['enemy-driver', 'enemy-crew']);
+  chariots.players.speed = 2;
+  chariots.players.horseStamina = 82;
+  chariots.players.integrity = 73;
+  chariots.track = { id: 'rutted-sand', name: 'Rutted sand', grip: 48, firmness: 72, ruts: 86 };
+  let tempo = seededTempo({
+    driver: { initiative: 1.5 },
+    crew: { initiative: 0 },
+    'enemy-driver': { initiative: 0 },
+    'enemy-crew': { initiative: 0 }
+  });
+  const first = Core.resolveContinuousCombatFrame(
+    [driver, crew], [enemyDriver, enemyCrew], tempo,
+    { driver: { move: 'steer' } },
+    0.1, () => 0.99,
+    { combatVariant: 'chariots', chariotState: chariots }
+  );
+  assert.equal(first.chariotState.players.integrity, 73);
+  assert.equal(first.chariotState.track.id, 'rutted-sand');
+  assert.ok(first.chariotState.players.horseStamina < 82);
+  const beforeBrake = first.chariotState.players.horseStamina;
+  tempo = first.tempo;
+  tempo.driver.initiative = 1.5;
+  tempo.crew.initiative = 0;
+  tempo['enemy-driver'].initiative = 0;
+  tempo['enemy-crew'].initiative = 0;
+  const second = Core.resolveContinuousCombatFrame(
+    first.players, first.enemies, tempo,
+    { driver: { move: 'brake' } },
+    0.1, () => 0.99,
+    { combatVariant: 'chariots', chariotState: first.chariotState }
+  );
+  assert.equal(second.chariotState.players.integrity, 73);
+  assert.equal(second.chariotState.track.id, 'rutted-sand');
+  assert.ok(second.chariotState.players.horseStamina > beforeBrake);
+  assert.ok(second.chariotState.players.speed < first.chariotState.players.speed);
+});
