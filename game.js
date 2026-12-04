@@ -34,6 +34,7 @@
     const weapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(classId));
     return { weapon: weapon ? weapon.id : null, weaponLevel: 0, armorLevel: 0, head: null, chest: null, shoulders: null, waist: null, legs: null, shield: null };
   };
+  const profileGladiator = (fighter, day = 1) => ({ ...fighter, ...window.LudusCore.createGladiatorProfile(fighter, day) });
   let autoCombatTimer = null;
   const defaultState = () => ({
     day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
@@ -52,13 +53,13 @@
     fighters: FIGHTERS.map((fighter, index) => {
       const classId = ['murmillo', 'retiarius', 'thraex'][index];
       const maxHp = startingMaxHp(classId);
-      return {
+      return profileGladiator({
         id: `glad-${index + 1}`, name: fighter.name, archetype: fighter.archetype, classId,
         trait: fighter.trait, ...CLASSES[classId].stats, strength: fighter.stats[0],
         technique: fighter.stats[1], defense: fighter.stats[2], maxHp, hp: maxHp, level: 1, xp: 0,
         gear: baseGear(classId), skills: [], skillPoints: 0,
         focus: 'strength', injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0'
-      };
+      }, 1);
     }),
     run: null, lastResult: null, log: ['A new gladiator school opens its doors in Rome.']
   });
@@ -177,7 +178,7 @@
             fear: Math.max(0, Math.min(100, Math.floor(Number(fighter.fear) || 0))),
             familyReunited: Boolean(fighter.familyReunited), freed: Boolean(fighter.freed), executed: Boolean(fighter.executed)
           };
-        });
+        }).map((fighter) => profileGladiator(fighter, fighter.recruitmentDay || saved.day || 1));
         saved.doctore.fighterId = saved.fighters.some((fighter) => fighter.id === saved.doctore.fighterId && !fighter.fallen)
           ? saved.doctore.fighterId : null;
         while (saved.doctore.xp >= 100) {
@@ -584,6 +585,8 @@
       <div class="roster-toolbar panel"><label>FIGHTING SCHOOL<select id="roster-filter"><option value="all" ${state.rosterFilter === 'all' ? 'selected' : ''}>All schools</option>${Object.values(CLASSES).map((combatClass) => `<option value="${combatClass.id}" ${state.rosterFilter === combatClass.id ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select></label><label>ORDER BY<select id="roster-sort"><option value="level" ${state.rosterSort === 'level' ? 'selected' : ''}>Highest level</option><option value="health" ${state.rosterSort === 'health' ? 'selected' : ''}>Health</option><option value="name" ${state.rosterSort === 'name' ? 'selected' : ''}>Name</option><option value="class" ${state.rosterSort === 'class' ? 'selected' : ''}>School</option></select></label></div>
       <div class="cards-grid">${living.map((fighter) => `<article class="gladiator-card"><div class="card-art ${fighter.classId}-card-art"><span class="level-badge">LEVEL ${fighter.level}</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear)}</span></div><div class="card-body">
           <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
+          <div class="personality-readout"><span>AGE <b>${fighter.identity.age}</b></span><span>ORIGIN <b>${esc(fighter.identity.origin)}</b></span><span>DRIVE <b>${esc((window.LudusCore.MOTIVATIONS.find((item) => item.id === fighter.motivations[0]?.id) || { label: 'Unknown' }).label)}</b></span></div>
+          <p class="biography-note">${esc(fighter.biography)}</p>
           ${(fighter.bonds || []).length ? `<div class="social-note">${fighter.bonds.slice().sort((a, b) => Math.abs(b.affinity) - Math.abs(a.affinity)).slice(0, 2).map((bond) => { const partner = state.fighters.find((entry) => entry.id === bond.partnerId); return partner ? `<span class="social-${bond.affinity >= 0 ? 'friend' : 'rival'}">${bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE'} · ${esc(partner.name)}</span>` : ''; }).join('') }</div>` : ''}
           <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
           <div class="mastery-line"><span>TECHNIQUE RANK ${roman(classMasteryRank(fighter.level))}</span><small>${classMasteryRank(fighter.level) === 4 ? 'MASTERED' : `NEXT AT LEVEL ${classMasteryRank(fighter.level) * 3 + 1}`}</small></div>
@@ -1109,7 +1112,8 @@
     const recruitData = availableRecruits[Math.floor(Math.random() * availableRecruits.length)];
     state.denarii -= cost;
     const classStats = getClass(recruitData.classId).stats;
-    state.fighters.push({ id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0' });
+    const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
+    state.fighters.push(profileGladiator(recruit, state.day));
     grantLanistaXp(10);
     log(`${recruitData.name} signed a contract with your ludus.`);
     render();
@@ -1131,7 +1135,7 @@
       injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', exoticOrigin: offer.origin,
       recruitmentDay: state.day
     };
-    state.fighters.push(fighter);
+    state.fighters.push(profileGladiator(fighter, state.day));
     state.rareRecruitOffer = null;
     grantLanistaXp(20);
     log(`${fighter.name}, the ${combatClass.name}, joined the ludus. Their foreign discipline is unlike any Roman school.`);

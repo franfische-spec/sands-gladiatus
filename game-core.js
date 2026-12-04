@@ -964,9 +964,120 @@ const LudusCore = (() => {
     return { ...candidates[index], discoveredDay: Math.max(1, Math.floor(Number(day) || 1)) };
   }
 
+
+  const PERSONALITY_FIELDS = Object.freeze([
+    'courage', 'ambition', 'pride', 'discipline', 'aggression',
+    'patience', 'sociability', 'selfControl', 'adaptability'
+  ]);
+  const MOTIVATIONS = Object.freeze([
+    { id: 'freedom', label: 'Freedom' }, { id: 'glory', label: 'Glory' },
+    { id: 'wealth', label: 'Wealth' }, { id: 'survival', label: 'Survival' },
+    { id: 'revenge', label: 'Revenge' }, { id: 'protection', label: 'Protect someone' },
+    { id: 'recognition', label: 'Recognition' }, { id: 'rivalry', label: 'Defeat a rival' },
+    { id: 'authority', label: 'Authority' }, { id: 'legacy', label: 'Leave a legacy' }
+  ]);
+  function identitySeed(value) {
+    const source = String(value ?? 'unknown'); let hash = 2166136261;
+    for (let index = 0; index < source.length; index += 1) { hash ^= source.charCodeAt(index); hash = Math.imul(hash, 16777619); }
+    return hash >>> 0;
+  }
+  function identityRandom(seed) {
+    let value = seed >>> 0;
+    return () => {
+      value += 0x6D2B79F5; let next = value;
+      next = Math.imul(next ^ (next >>> 15), next | 1);
+      next ^= next + Math.imul(next ^ (next >>> 7), next | 61);
+      return ((next ^ (next >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function createGladiatorProfile(fighter, recruitmentDay = 1) {
+    const source = fighter && typeof fighter === 'object' ? fighter : {};
+    const id = String(source.id || ('glad-' + identitySeed((source.name || 'unknown') + ':' + (source.classId || 'unknown'))));
+    const classId = CLASSES[source.classId] ? source.classId : 'murmillo';
+    const random = identityRandom(identitySeed(id + '|' + (source.name || '') + '|' + classId + '|' + (source.archetype || '')));
+    const archetype = String(source.archetype || 'Unknown background');
+    const legacyTrait = String(source.trait || '').toLowerCase();
+    const origin = typeof source.exoticOrigin === 'string' ? source.exoticOrigin.split(',')[0]
+      : /gaul/i.test(archetype) ? 'Gaul' : /daci/i.test(archetype) ? 'Dacia'
+        : /eastern|sura|syrian/i.test(archetype) ? 'The eastern provinces'
+          : /auxiliary|legion/i.test(archetype) ? 'A Roman frontier province'
+            : /arena-born/i.test(archetype) ? 'Italia' : 'Italia (record uncertain)';
+    const socialStatus = /captive|enslaved|slave/i.test(archetype) ? 'Enslaved captive'
+      : /freed|freedman/i.test(archetype) ? 'Freed person'
+        : /legion|auxiliary|veteran/i.test(archetype) ? 'Former soldier' : 'Unrecorded';
+    const experience = /arena|champion|duelist|fighter|veteran|venator/i.test(archetype)
+      ? 'Prior fighting experience' : 'No recorded arena experience';
+    const age = 18 + Math.floor(random() * 18);
+    const stat = (key) => Math.max(0, Math.min(30, Number(source[key]) || CLASSES[classId].stats[key] || 4));
+    const combined = legacyTrait + ' ' + archetype;
+    const bias = {
+      courage: /fearless|unflinching|unbroken/i.test(legacyTrait) ? 16 : 0,
+      ambition: /showman|relentless/i.test(legacyTrait) ? 13 : 0,
+      pride: /showman|champion/i.test(combined) ? 12 : 0,
+      discipline: /disciplined|steadfast/i.test(legacyTrait) ? 16 : 0,
+      aggression: /fierce|relentless/i.test(legacyTrait) ? 16 : 0,
+      patience: /patient|steadfast/i.test(legacyTrait) ? 16 : 0,
+      sociability: /showman|arena-born/i.test(combined) ? 12 : 0,
+      selfControl: /disciplined|patient|steadfast/i.test(legacyTrait) ? 13 : 0,
+      adaptability: /cunning|quick-footed|fleet-footed/i.test(legacyTrait) ? 15 : 0
+    };
+    const personality = {
+      courage: Math.round(43 + stat('vitality') * 2 + random() * 16 - 8 + bias.courage),
+      ambition: Math.round(42 + stat('charisma') * 2 + random() * 18 - 9 + bias.ambition),
+      pride: Math.round(40 + stat('charisma') * 2 + random() * 20 - 10 + bias.pride),
+      discipline: Math.round(38 + stat('discipline') * 3 + random() * 16 - 8 + bias.discipline),
+      aggression: Math.round(40 + stat('strength') * 2 + random() * 18 - 9 + bias.aggression),
+      patience: Math.round(45 + stat('intelligence') * 2 + random() * 16 - 8 + bias.patience),
+      sociability: Math.round(40 + stat('charisma') * 2 + random() * 18 - 9 + bias.sociability),
+      selfControl: Math.round(42 + stat('discipline') * 2 + random() * 18 - 9 + bias.selfControl),
+      adaptability: Math.round(40 + stat('intelligence') * 2 + stat('agility') + random() * 16 - 8 + bias.adaptability)
+    };
+    for (const key of PERSONALITY_FIELDS) personality[key] = Math.max(0, Math.min(100, personality[key]));
+    const goals = {
+      murmillo: ['protection','legacy'], secutor: ['glory','wealth'], retiarius: ['freedom','recognition'],
+      thraex: ['rivalry','glory'], dimachaerus: ['revenge','glory'], hoplomachus: ['recognition','legacy'],
+      provocator: ['authority','glory'], bestiarius: ['survival','legacy'], laquearius: ['freedom','wealth'],
+      scissor: ['glory','revenge'], samurai: ['legacy','recognition'], norse_raider: ['revenge','wealth']
+    }[classId] || ['survival','freedom'];
+    const day = Math.max(1, Math.floor(Number(recruitmentDay) || 1));
+    const generatedMotivations = goals.map((goal, index) => ({
+      id: goal, intensity: Math.round(58 + random() * 28), progress: 0,
+      status: 'active', sinceDay: day, priority: index + 1
+    }));
+    const existing = source.identity && typeof source.identity === 'object' ? source.identity : {};
+    const identity = {
+      id, age: Math.max(16, Math.min(60, Math.floor(Number(existing.age) || age))),
+      origin: typeof existing.origin === 'string' && existing.origin ? existing.origin.slice(0,100) : origin,
+      socialStatus: typeof existing.socialStatus === 'string' && existing.socialStatus ? existing.socialStatus.slice(0,60) : socialStatus,
+      experience: typeof existing.experience === 'string' && existing.experience ? existing.experience.slice(0,100) : experience,
+      recruitmentDay: Math.max(1, Math.floor(Number(existing.recruitmentDay) || Number(source.recruitmentDay) || day))
+    };
+    const savedMotivations = Array.isArray(source.motivations) ? source.motivations.slice(0,2).map((entry,index) => {
+      if (!entry || typeof entry !== 'object' || !MOTIVATIONS.some((item) => item.id === entry.id)) return null;
+      return {
+        id: entry.id, intensity: Math.max(0,Math.min(100,Math.floor(Number(entry.intensity) || 60))),
+        progress: Math.max(0,Math.min(100,Math.floor(Number(entry.progress) || 0))),
+        status: ['active','fulfilled','abandoned'].includes(entry.status) ? entry.status : 'active',
+        sinceDay: Math.max(1,Math.floor(Number(entry.sinceDay) || day)), priority: index + 1
+      };
+    }).filter(Boolean) : [];
+    const savedPersonality = source.personality && typeof source.personality === 'object' ? source.personality : null;
+    const normalizedPersonality = savedPersonality ? Object.fromEntries(PERSONALITY_FIELDS.map((key) => {
+      const value = Number(savedPersonality[key]);
+      return [key, Math.max(0,Math.min(100,Math.floor(Number.isFinite(value) ? value : personality[key])))];
+    })) : personality;
+    const biography = typeof source.biography === 'string' && source.biography.trim()
+      ? source.biography.slice(0,240)
+      : (source.name || 'This fighter') + ' came to the ludus from ' + identity.origin.toLowerCase() + ' as ' + identity.socialStatus.toLowerCase() + '. ' + identity.experience + '.';
+    return { identity, personality: normalizedPersonality, motivations: savedMotivations.length ? savedMotivations : generatedMotivations, biography };
+  }
+
   return Object.freeze({
     MODES,
     CLASSES,
+    PERSONALITY_FIELDS,
+    MOTIVATIONS,
+    createGladiatorProfile,
     REGIONS,
     POLITICAL_OFFICES,
     POLITICAL_ISSUES,

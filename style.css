@@ -860,3 +860,9 @@ body {
   .nav-link, .gladiator-card, .button-primary, .button-secondary, .button-danger { transition:none !important; }
   .nav-link:hover, .gladiator-card:hover, .judgment-choice:hover { transform:none !important; }
 }
+
+
+.personality-readout { display:flex; flex-wrap:wrap; gap:6px 12px; margin:8px 0 4px; color:#8f8373; font:8px var(--mono); letter-spacing:.45px; }
+.personality-readout span { min-width:0; }
+.personality-readout b { color:#d9bd89; font-weight:500; }
+.biography-note { margin:4px 0 9px; color:#9d9181; font-size:10px; line-height:1.5; }

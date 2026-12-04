@@ -1,0 +1,56 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Core = require('../game-core.js');
+const recruit = (overrides = {}) => ({
+  id: 'glad-test-001', name: 'Cassia Vindex', classId: 'retiarius',
+  archetype: 'Arena-born net fighter', trait: 'Fleet-footed',
+  strength: 3, technique: 6, defense: 3, vitality: 3, charisma: 5,
+  discipline: 4, intelligence: 5, agility: 7, recruitmentDay: 12, ...overrides
+});
+test('new gladiator profiles are deterministic for the same stable identity', () => {
+  const fighter = recruit();
+  assert.deepEqual(Core.createGladiatorProfile(fighter,12),Core.createGladiatorProfile(fighter,12));
+});
+test('identity generation creates distinct profiles for distinct fighters', () => {
+  const a=Core.createGladiatorProfile(recruit(),12);
+  const b=Core.createGladiatorProfile(recruit({id:'glad-test-002',name:'Titus Scaeva',classId:'secutor'}),12);
+  assert.notDeepEqual(a.identity,b.identity); assert.notDeepEqual(a.personality,b.personality);
+  assert.notEqual(a.motivations[0].id,b.motivations[0].id);
+});
+test('all enduring personality dimensions are present and bounded', () => {
+  const p=Core.createGladiatorProfile(recruit(),12);
+  assert.equal(Core.PERSONALITY_FIELDS.length,9);
+  for(const key of Core.PERSONALITY_FIELDS){assert.ok(Number.isInteger(p.personality[key]));assert.ok(p.personality[key]>=0&&p.personality[key]<=100);}
+});
+test('legacy temperament labels inform personality without granting combat stats', () => {
+  const a=Core.createGladiatorProfile(recruit({trait:'Disciplined'}),12);
+  const b=Core.createGladiatorProfile(recruit({id:'glad-ordinary',trait:'Ordinary'}),12);
+  assert.ok(a.personality.discipline>b.personality.discipline);
+  assert.deepEqual(Core.CLASSES.retiarius.stats,Core.getClass('retiarius').stats);
+});
+test('motivations are two distinct known goals with bounded intensity and progress', () => {
+  const p=Core.createGladiatorProfile(recruit(),12); assert.equal(p.motivations.length,2);
+  assert.notEqual(p.motivations[0].id,p.motivations[1].id);
+  for(const m of p.motivations){assert.ok(Core.MOTIVATIONS.some(x=>x.id===m.id));assert.ok(m.intensity>=0&&m.intensity<=100);assert.equal(m.progress,0);assert.equal(m.status,'active');assert.equal(m.sinceDay,12);}
+});
+test('existing saved identity, personality, and motivation progress survive normalization', () => {
+  const old=recruit({identity:{age:29,origin:'Sicily',socialStatus:'Freed person',experience:'Veteran',recruitmentDay:4},
+    personality:{courage:88,ambition:41,pride:42,discipline:43,aggression:44,patience:45,sociability:46,selfControl:47,adaptability:48},
+    motivations:[{id:'freedom',intensity:91,progress:37,status:'active',sinceDay:5}],biography:'A remembered story.'});
+  const p=Core.createGladiatorProfile(old,20); assert.equal(p.identity.age,29);assert.equal(p.identity.origin,'Sicily');
+  assert.equal(p.personality.courage,88);assert.equal(p.motivations[0].progress,37);assert.equal(p.biography,'A remembered story.');
+});
+test('legacy fighters without profiles receive a safe, serializable profile', () => {
+  const p=JSON.parse(JSON.stringify(Core.createGladiatorProfile(recruit(),1)));
+  assert.equal(p.identity.id,'glad-test-001');assert.equal(p.motivations.length,2);assert.equal(typeof p.biography,'string');
+});
+test('generated identity does not alter fighter combat attributes', () => {
+  const f=recruit();const before={strength:f.strength,technique:f.technique,defense:f.defense};
+  Core.createGladiatorProfile(f,12);assert.deepEqual({strength:f.strength,technique:f.technique,defense:f.defense},before);
+});
+test('partial or malformed profile data is repaired without crashing', () => {
+  const p=Core.createGladiatorProfile(recruit({personality:{courage:73},motivations:[null,{id:'invalid',intensity:900}]}),8);
+  assert.equal(p.personality.courage,73);
+  for(const key of Core.PERSONALITY_FIELDS)assert.ok(p.personality[key]>=0&&p.personality[key]<=100);
+  assert.equal(p.motivations.length,2);assert.ok(p.motivations.every(m=>Core.MOTIVATIONS.some(x=>x.id===m.id)));
+});
