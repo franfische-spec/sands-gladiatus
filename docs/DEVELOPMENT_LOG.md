@@ -221,3 +221,13 @@ This is the first systemic layer of social life, not the final personality simul
 - Remaining Phase 02 work: connect arena/judgment event sources, contextual morale/combat effects, richer history UI, and long-run/save-load stress coverage.
 
 - Follow-up: trusted, respected active bonds now provide +4% daily training effort; severe distrust/resentment applies -4%. Legacy/inactive-partner ties remain neutral. Added deterministic tests and wired the modifier into the daily training loop.
+
+
+## Phase 02 — Contextual relationship effects (2026-12-04)
+
+- Added bounded relationship dimensions and compact event history to existing reciprocal bonds; old saves preserve partner IDs, affinity, and friend/rival classification while receiving safe defaults.
+- Connected weekly Doctore mentorship to trust, respect, admiration, and obligation; roster cards now show trust and respect.
+- Added a small training-effort effect for active bonds: +4% for strong trust/respect and -4% for severe distrust/resentment. Legacy or inactive-partner bonds remain neutral.
+- Added deterministic tests for migration, reciprocity, bounded event history, household loyalty/fear isolation, mentorship, and contextual training.
+- GitHub Actions: **82/82 tests passed on Ubuntu and 82/82 on Windows** at the current implementation revision.
+- Remaining: connect bonds to shared arena events, partner death, morale, and selected combat situations; expand history UI; run long-term reciprocal-bond and real save/load stress tests.
