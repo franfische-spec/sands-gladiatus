@@ -437,6 +437,17 @@ test('solo crossbow autonomy alternates a heavy bolt with a reload round', () =>
   assert.ok(secondShot.logs.some((entry) => /heavy bolt/i.test(entry)));
 });
 
+test('solo ranged retreat creates distance and prevents the opponent closing in the same round', () => {
+  const archer = fighter('sagittarius', {
+    id: 'retreat-archer', gear: { weapon: 'recurvedBow' }
+  });
+  const foe = { id: 'retreat-foe', name: 'Pursuer', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 1 };
+  const result = Core.resolveSoloRound(archer, foe, 'retreat', () => 0.99);
+  assert.equal(result.enemy.rangeBand, 2);
+  assert.equal(result.damage.some((hit) => hit.side === 'enemies'), false);
+  assert.ok(result.logs.some((entry) => /retreats/i.test(entry)));
+});
+
 test('solo bow advances into its legal band and rejects an out-of-range manual shot', () => {
   const archer = fighter('sagittarius', {
     id: 'range-archer', gear: { weapon: 'recurvedBow' }
