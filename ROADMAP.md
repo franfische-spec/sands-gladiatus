@@ -207,3 +207,15 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [ ] Port the ZIP's bundled typefaces and full original sprite refinements once binary assets can be transferred intact.
 - [ ] Add animated arena crowd, spectators, environmental details, and more expressive combat hit/defense reactions.
 - [ ] Build a spatial ludus courtyard with visible facilities and ambient activity.
+
+
+## P11 — Visual atmosphere pass 02
+- [x] Add a layered material treatment to the application shell, navigation, panels, portraits and management cards without changing gameplay state.
+- [x] Deepen the solo arena stage with a warm sand-light pass, subtle ground texture and stronger character separation.
+- [x] Add tactile hover/press feedback and a consistent high-visibility keyboard focus treatment.
+- [x] Preserve reduced-motion behavior for the new transitions and card movement.
+- [ ] Extend the same visual language to every regional arena, team formation and chariot scene after browser playtesting.
+- [ ] Validate the full presentation in browser and packaged Electron at desktop, compact and narrow widths.
+
+- [x] Give multi-gladiator bouts a layered arena floor, perspective lines, regional light and a clear separation between arena background and combatant cards.
+- [x] Improve allied/opposing fighter portrait stages, impact feedback, action controls and mobile layout for team encounters.

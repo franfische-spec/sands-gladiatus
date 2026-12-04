@@ -522,3 +522,22 @@ This is the first systemic layer of social life, not the final personality simul
 
 - Added the eligible class-skill IDs to the JSON report and a regression test verifying Sagittarius' `sagittarius-quick-nock` is paired with its bow and Ballistarius' `ballistarius-heavy-bolt` with its crossbow at level 2.
 - This makes the standardized loadout/skill pairing explicit in each artifact, instead of asking reviewers to infer it from the profile or source.
+
+
+## Visual atmosphere pass 02 — 2026-12-04
+
+- Added a restrained material/depth pass to the shell, navigation, panels, hero, roster cards, portraits and combat presentation.
+- Added a warmer arena light wash and subtle sand-floor texture while preserving the existing regional stage renderer, animated crowd and combat choreography.
+- Improved hover/press feedback, visible keyboard focus and reduced-motion handling.
+- Kept the pass presentation-only: no combat, economy, save schema or simulation rules were changed.
+- Added CSS regression checks for arena preservation, focus visibility and reduced-motion support.
+- Browser/Electron visual verification remains outstanding; the changes are isolated on feat/visual-atmosphere-pass-02 pending CI and review.
+
+
+## Team arena visual pass — 2026-12-04
+
+- Added a spatial arena floor to multi-gladiator bouts, including perspective lines, a warmer sand plane and a low-contrast crowd/environment layer.
+- Separated the visual treatment of the ludus and opposing line while preserving the actual fighter sprites, class equipment, hit/evade/strike states and command controls.
+- Enlarged team fighter portrait stages and gave allied/opposing groups distinct material lighting, health bars and action-control feedback.
+- Added regression checks for layer order, team identity, responsive layout and reduced-motion behavior.
+- This remains a presentation-only pass; team combat resolution, target selection and AI behavior are unchanged.
