@@ -54,7 +54,7 @@ The arena has a continuously animated sparring preview and animated fights. Cham
 
 ## Desktop development and packaging
 
-The Electron shell loads only the local game, disables Node integration, enables context isolation and sandboxing, blocks external navigation, and applies a restrictive content security policy. The release packages do not include Steamworks SDK integration, an AppID, SteamPipe depots, store metadata, or signed binaries. Those require publisher-owned Steamworks access and a separate release process; this repository is not Steam-store-ready. Electron packaging still requires installing the declared development dependencies and has not yet been built in this environment.
+The Electron shell loads only the local game, disables Node integration, enables context isolation and sandboxing, blocks external navigation, and applies a restrictive content security policy. The release packages do not include Steamworks SDK integration, an AppID, SteamPipe depots, store metadata, or signed binaries. Those require publisher-owned Steamworks access and a separate release process; this repository is not Steam-store-ready. GitHub Actions has since built and uploaded the Windows NSIS installer and portable executable (P7B run `47376293660`). This verifies packaging on a hosted Windows runner, not a manual install/launch smoke test. Electron and browser visual playtesting remain outstanding.
 
 ## Tests
 

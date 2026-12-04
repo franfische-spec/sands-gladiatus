@@ -33,9 +33,47 @@ The following hashes are SHA-256 of each extracted file's exact bytes. Paths are
 | `a7cd88d9fa6ec54f25c667a5ed8467412d1bb96c2ff2e2c2c226f485577c5cbc` | 5207 | `scripts/combat-balance.cjs` |
 | `3c8c3798d388ea33aa988ea1ffcf5aa87e04032dc91f6fe05c194b2c2a0ce679` | 2349 | `desktop/main.cjs` |
 
+
+## GitHub import comparison (2026-12-04)
+
+The source-import commit is `9e5cd3b980a530505a7cf585cb6877539935fe97` (`import: restore verified Iteration 07 game source`). Every one of the 23 manifest paths was retrievable at that commit. A byte-level SHA-256 comparison of the fetched Git blobs against the archive hashes above produced **7 matches and 16 mismatches**.
+
+The exact matches are:
+
+- `game.js`
+- `tests/mythology-integration.test.cjs`
+- `tests/desktop-visual-packaging.test.cjs`
+- `tests/mythology.test.cjs`
+- `tests/core.test.cjs`
+- `tests/judgment.test.cjs`
+- `style.css`
+
+The following paths differ from the original archive hashes and require reconciliation:
+
+- `.github/workflows/windows-build.yml`
+- `assets/blood-and-laurel.png`
+- `assets/blood-and-laurel.ico`
+- `assets/arena-colosseum.svg`
+- `BUILD-WINDOWS.bat`
+- `index.html`
+- `docs/COMBAT_BALANCE_AUDIT.md`
+- `docs/DEVELOPMENT_LOG.md`
+- `docs/MYTHOLOGY_AND_LEGENDS.md`
+- `package-lock.json`
+- `README.md`
+- `game-mythology.js`
+- `game-core.js`
+- `package.json`
+- `scripts/combat-balance.cjs`
+- `desktop/main.cjs`
+
+Do not blindly restore those bytes over the current game: later P4–P8 work intentionally changed several source files. The follow-up is to classify every mismatch as an intentional edit, path/content substitution, or unintended import divergence, and preserve the original archive snapshot where necessary. In particular, the current root `README.md` is not byte-identical to the archive file at the expected path.
+
+This comparison supersedes the older statement below that the hashes were only a future reference. The archive hashes in the table remain unchanged and continue to represent the recovered ZIP, not the evolving `main` branch.
+
 ## Verification status
 
 - The archive SHA-256 and all 23 per-file hashes were calculated from the recovered ZIP.
 - The extracted test suite passes 50/50.
 - All JavaScript/CommonJS syntax checks pass.
-- These hashes are the reference for the pending GitHub import; they do not imply the files are already in the repository.
+- The import commit exists, but the comparison above shows the imported files are not all byte-identical to this archive snapshot. Do not describe the 23 files as fully hash-verified until all 16 mismatches are explained.
