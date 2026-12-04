@@ -6,7 +6,7 @@ Repository: `franfische-spec/sands-gladiatus`
 ## Source of truth and working order
 
 - Active implementation branch: `feat/household-legacy-adoption-honors-07`
-- Latest verified head at this checkpoint: `03c4df891a356de91bcb1b9613eaf393216ed87c`
+- Latest verified head at this checkpoint: `38e4e6990ecf7e2d3b1389448ce3c3966217abbe`
 - PR #24 — [Birthright legacies, Grand Crucible and continuous combat](https://github.com/franfische-spec/sands-gladiatus/pull/24): open, based on `main`, head `feat/birthright-titan-ffa-events-06`.
 - PR #25 — [Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25): open, based on PR #24's branch `feat/birthright-titan-ffa-events-06`. This is deliberately stacked.
 - Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
@@ -62,7 +62,7 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Corrected the Titan victory path to award shared-victory relationship changes once for every distinct survivor pair, using the same nested-pair logic as the other team victory path.
 - Removed the previous per-fighter “first other ally” lookup, which could duplicate a pair's event, omit other pairs in teams larger than two, and attempt a self-pair event when no ally existed.
 - Added `tests/grand-crucible-relationships.test.cjs` to guard the distinct-pair behavior.
-- Latest source/test commit: `03c4df891a356de91bcb1b9613eaf393216ed87c`. CI for the latest source/test head must be checked before marking it green.
+- Latest source/test commit: `03c4df891a356de91bcb1b9613eaf393216ed87c`. CI for the latest source/test head must be checked before marking it green. The first regression-test attempt selected an earlier Titan-status assignment and failed its branch-scoping assertion; the selector now targets the final occurrence, and a fresh run is required.
 
 ## Parent PR #24 scope (must remain intact)
 
