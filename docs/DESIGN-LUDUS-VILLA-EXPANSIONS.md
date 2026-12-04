@@ -152,6 +152,48 @@ Every construction proposal should show:
 
 Construction is a project, not an instant purchase. The player may pause, cancel with partial material loss, repair damage, or commission a specialist. A small number of projects can be active at once, depending on available labor and administration.
 
+## Family, adoption, honors, and the memory of champions
+
+Estate development should also express who belongs to the household and who shaped its history. These are persistent relationship and legacy systems, not decorative bonuses.
+
+### Adoption and family belonging
+- Allow the lanista to offer a gladiator a place as an adopted son and, where the campaign's family model supports it, an adopted child/heir.
+- Adoption is a meaningful, consent-based relationship decision. The candidate's trust, respect, personal history, ambition, bonds, freedom/status, and view of the lanista should shape whether the offer is welcomed, refused, or requires further steps.
+- Distinguish a close household/foster bond from formal legal adoption. If the setting's legal model requires freedom and legal standing for formal adoption, let the player pursue manumission or another valid status first rather than silently changing the gladiator's status.
+- Formal adoption records the new family relationship in the chronicle and can create inheritance rights, succession claims, family-name recognition, and access to the villa's family wing.
+- Adoption creates responsibilities: provide security and a place in the household, acknowledge the adopted child's wishes, and manage reactions from existing relatives, heirs, veterans, and rival houses.
+- The adopted gladiator remains an individual with their own career goals. Family status must not erase their identity, bonds, scars, achievements, or right to continue or leave arena life.
+- Support consequences such as pride, loyalty, obligation, jealousy, public approval/disapproval, succession disputes, and reconciliation; avoid making adoption an automatic morale or combat-stat exploit.
+- Provide a persistent family tree/household history showing biological and adoptive ties, dates, witnesses, status changes, and major shared events.
+
+### Rewards and honors for gladiators
+- Let the lanista recognize service with meaningful rewards: denarii, a share of event purses, better quarters, a choice of equipment, personal keepsakes, quality-of-life privileges, a named weapon, public praise, or a place of honor in the villa.
+- Reward champions more generously and distinctly according to sustained achievement, major victories, tournament wins, longevity, sacrifice, loyalty, and the significance of the opponent—not only raw kill counts.
+- Offer life-changing honors where appropriate: manumission, freedom funds, retirement support, instructor appointments, household membership, land or workshop grants, and family recognition.
+- Make rewards selectable and persistent. Fighters may value different rewards according to motivation, personality, background, needs, and relationships.
+- Recognition should have trade-offs: costs to the treasury, possible envy, changing expectations, pressure to defend a title, or resentment if equally deserving fighters are overlooked.
+- Track honors in a personal career chronicle and show earned objects, titles, privileges, and public acknowledgements on the fighter's profile and in the estate.
+- Never turn rewards into mandatory stat inflation. Their strongest value is identity, agency, social standing, and long-term consequence.
+
+### Hall of Champions
+- Add an optional **Hall of Champions** as a major villa/ludus landmark, commissioned once the house has earned sufficient renown, resources, or patron support.
+- The hall can contain statues, busts, engraved plaques, mosaics, weapons, wreaths, and champion banners. Each monument is tied to a real fighter and verified career record.
+- Honor both living champions and those who have fallen. Living champions may be celebrated in person; fallen champions may be commemorated through funeral honors, memorial commissions, and annual remembrance.
+- Give each monument a distinct inscription summarizing the fighter's epithet, school, signature achievements, major victories, scars or sacrifice where relevant, and fate. Let the player choose among respectful epitaphs rather than inventing achievements.
+- Expand the hall in stages or wings: founders, undefeated champions, team heroes, tournament victors, fallen defenders, veteran instructors, and adopted/family champions. These are optional curatorial choices, not automatic clutter.
+- Allow the player to commission full statues, busts, or simple plaques at different costs and material requirements. Patrons or rival houses may sponsor a monument, with appropriate obligations or influence.
+- The hall is a physical part of the estate map. Construction adds its footprint; each commissioned monument appears in its chosen place. Empty pedestals remain empty until a memorial is funded.
+- Make visits meaningful: living fighters can react to being honored, recruits can learn the school's history, household members can remember the fallen, and anniversaries can trigger restrained chronicle events.
+- Preserve all memorial choices and inscription data across save/load. Deceased or retired fighters remain referenceable even if absent from the active roster.
+- Memorial placement must not depend solely on whether a fighter died. A champion may be honored while alive, and a fallen gladiator should not automatically receive a champion's statue without an earned record or a deliberate act of remembrance.
+
+### Identity and legacy safeguards
+- Keep the adoption/family system distinct from the separate fighter skill-tree and specialization work.
+- Keep the reward system from creating runaway combat power or a single optimal champion-farming strategy.
+- Store bounded family, honor, and memorial histories with safe migration for existing campaigns.
+- Do not erase, rewrite, or fabricate a fighter's actual career history when the player commissions a monument.
+- Ensure the public arena remains a separate place; the Hall of Champions belongs inside the ludus/villa estate and celebrates careers rather than presenting an arena view.
+
 ## Map and visual behavior
 
 - Keep the ludus/villa map self-contained and enclosed; no public arena visible from it.
