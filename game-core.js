@@ -1459,13 +1459,18 @@ const LudusCore = (() => {
       return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
     };
     const players = playerFighters.map((fighter) => ({ ...fighter, hp: Math.max(0, Number(fighter.hp) || 0), bonds: Array.isArray(fighter.bonds) ? fighter.bonds : [] }));
-    const opponents = enemies.map((enemy) => ({
+    const opponents = enemies.map((enemy) => {
+      const enemyClass = getClass(enemy && enemy.classId);
+      const defaultWeapon = enemyClass && Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(enemy.classId));
+      return {
       ...enemy,
+      gear: enemy && enemy.gear && typeof enemy.gear === 'object' ? { ...enemy.gear } : (defaultWeapon ? { weapon: defaultWeapon.id } : {}),
       hp: Math.max(0, Number(enemy.hp) || 0),
       maxHp: Math.max(1, Number(enemy.maxHp) || Number(enemy.hp) || 1),
       strength: Math.max(1, Number(enemy.strength) || 1),
       defense: Math.max(0, Number(enemy.defense) || 0)
-    }));
+    };
+    });
     const logs = [];
     const damage = [];
     const usedSpecials = { ...specialUsed };
@@ -1479,7 +1484,7 @@ const LudusCore = (() => {
       const requestedMove = typeof requested === 'string' ? requested : requested && requested.move;
       const requestedTarget = requested && typeof requested === 'object' ? requested.targetId : null;
       const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || livingTargets.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp || a.hp)) - (b.hp / Math.max(1, b.maxHp || b.hp)))[0];
-      const move = ['strike', 'feint', 'technique', 'guard'].includes(requestedMove)
+      const move = ['strike', 'feint', 'technique', 'guard', 'disarm'].includes(requestedMove)
         ? requestedMove
         : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
       const combatClass = getClass(fighter.classId);
@@ -1489,7 +1494,13 @@ const LudusCore = (() => {
       let healing = 0;
       let weaken = 0;
       let dealt = 0;
-      if (move === 'guard') {
+      if (move === 'disarm') {
+        const disarm = disarmAttempt(fighter, target, roll());
+        gainCombatProficiency(fighter, 'unarmed', 1);
+        gainCombatProficiency(fighter, 'disarm', 1);
+        if (disarm.success) logs.push(fighter.name + ' wrenches the ' + disarm.weaponId + ' from ' + target.name + '’s grasp.');
+        else logs.push(fighter.name + ' attempts to disarm ' + target.name + (disarm.reason === 'no-weapon' ? ', but the opponent carries no weapon.' : ' but the opponent keeps their weapon.'));
+      } else if (move === 'guard') {
         guarding = true;
         healing = 3 + (combatClass.guardHealing || 0) + skills.healing;
         fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
