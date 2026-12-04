@@ -597,9 +597,9 @@ const LudusCore = (() => {
     { level: 12, attribute: 1, packageScale: 1.0, extraEffects: {} },
     { level: 14, attribute: 1, packageScale: 1.2, extraEffects: { staminaRecovery: 2 } },
     { level: 16, attribute: 1, packageScale: 1.4, extraEffects: { tempo: 2, evasion: 2, critChance: 1 } },
-    { level: 18, attribute: 2, packageScale: 1.6, extraEffects: { pressure: 1, parry: 1, guardPierce: 1 } },
-    { level: 20, attribute: 2, packageScale: 1.8, extraEffects: { riposte: 3, critChance: 2, guardPierce: 2, evasion: 1 } },
-    { level: 22, attribute: 3, packageScale: 2.1, extraEffects: { balanceDamage: 3, staminaEfficiency: 3, techniqueEfficiency: 3, pressure: 2 } },
+    { level: 18, attribute: 2, packageScale: 1.6, extraEffects: { pressure: 2, parry: 2, guardPierce: 2, staminaRecovery: 2 } },
+    { level: 20, attribute: 2, packageScale: 1.8, extraEffects: { riposte: 4, critChance: 3, guardPierce: 3, evasion: 2, critDamage: 1 } },
+    { level: 22, attribute: 3, packageScale: 2.1, extraEffects: { balanceDamage: 4, staminaEfficiency: 4, techniqueEfficiency: 4, pressure: 3 } },
     { level: 24, attribute: 4, packageScale: 2.4, extraEffects: { damage: 3, critDamage: 3, staminaRecovery: 4, reach: 3, guardPierce: 2, riposte: 2 } }
   ];
   const SPECIALIZATION_PACKAGES = {
