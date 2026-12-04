@@ -7,6 +7,8 @@ const PROFICIENCY_MAX = Object.fromEntries(Core.COMBAT_PROFICIENCIES.map((key) =
 
 function build(classId, overrides = {}) {
   const archetype = Core.getClass(classId);
+  const tree = Core.CLASS_SKILL_TREES[classId] || [];
+  const selectedPath = tree.find((skill) => skill.path)?.path || null;
   return {
     id: 'matrix-' + classId,
     name: 'Matrix ' + classId,
@@ -20,7 +22,8 @@ function build(classId, overrides = {}) {
     fear: 0,
     gear: { weapon: null, offhandWeapon: null, armor: null, shield: null },
     proficiencies: { ...PROFICIENCY_MAX },
-    skills: (Core.CLASS_SKILL_TREES[classId] || []).map((skill) => skill.id),
+    skills: tree.filter((skill) => !skill.path || skill.path === selectedPath).map((skill) => skill.id),
+    schoolPath: selectedPath,
     skillPoints: 10,
     crossSchool: null,
     ...overrides
@@ -42,8 +45,8 @@ test('all 15 schools expose three unique level-gated nodes with supported effect
   const ids = new Set();
   for (const schoolId of SCHOOL_IDS) {
     const nodes = Core.CLASS_SKILL_TREES[schoolId];
-    assert.equal(nodes.length, 3, schoolId);
-    assert.deepEqual(nodes.map((node) => node.requiredLevel), [2, 4, 6], schoolId);
+    assert.equal(nodes.length, 5, schoolId);
+    assert.deepEqual(nodes.map((node) => node.requiredLevel).sort((a, b) => a - b), [2, 4, 4, 6, 6], schoolId);
     for (const node of nodes) {
       assert.ok(!ids.has(node.id), 'duplicate school skill id: ' + node.id);
       ids.add(node.id);
@@ -52,7 +55,7 @@ test('all 15 schools expose three unique level-gated nodes with supported effect
       }
     }
   }
-  assert.equal(ids.size, 45);
+  assert.equal(ids.size, 75);
 });
 
 test('fully trained native builds produce finite attacks, techniques, defence and evasion', () => {
@@ -87,7 +90,7 @@ test('every valid foreign-school passive pairing resolves without changing nativ
       }
     }
   }
-  assert.equal(tested, 630);
+  assert.equal(tested, 1050);
 });
 
 test('maximum Doctore specializations keep each effect in its intended channel', () => {

@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
+    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, normalizeCareerHistory, appendCareerEvent, doctoreDailyExperience, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -271,6 +271,9 @@
           }
           const knownSkills = CLASS_SKILL_TREES[classId] || [];
           const skills = Array.isArray(fighter.skills) ? fighter.skills.filter((id) => knownSkills.some((skill) => skill.id === id)) : [];
+          const learnedPaths = [...new Set(knownSkills.filter((skill) => skill.path && skills.includes(skill.id)).map((skill) => skill.path))];
+          const schoolPath = learnedPaths.length === 1 ? learnedPaths[0]
+            : knownSkills.some((skill) => skill.path === fighter.schoolPath) ? fighter.schoolPath : null;
           const maxHp = Math.max(startingMaxHp(classId), Math.floor(Number(fighter.maxHp) || startingMaxHp(classId)));
           const hp = Math.max(0, Math.min(maxHp, Math.floor(Number(fighter.hp ?? maxHp) || 0)));
           const retirement = fighter.retired && fighter.retirement && VETERAN_ROLES.some((role) => role.id === fighter.retirement.role)
@@ -331,6 +334,7 @@
             hp,
             gear,
             skills,
+            schoolPath,
             skillPoints: Math.max(0, Math.floor(Number(fighter.skillPoints) || Math.max(0, (Number(fighter.level) || 1) - 1 - skills.length))),
             injured: Math.max(0, Math.floor(Number(fighter.injured) || 0), acuteInjury ? acuteInjury.daysRemaining : 0),
             acuteInjury,
@@ -534,9 +538,17 @@
     const skill = (CLASS_SKILL_TREES[fighter && fighter.classId] || []).find((entry) => entry.id === skillId);
     if (!fighter || !skill) return toast('That fighter or class discipline is unavailable.');
     if (fighter.skills.includes(skillId)) return toast('This class skill is already learned.');
-    if (fighter.level < skill.requiredLevel) return toast(`Reach fighter level ${skill.requiredLevel} to learn ${skill.name}.`);
+    const unlock = classSkillUnlock(fighter, skillId);
+    if (!unlock.available && unlock.reason === 'level') return toast(`Reach fighter level ${skill.requiredLevel} to learn ${skill.name}.`);
+    if (!unlock.available && unlock.reason === 'prerequisite') {
+      const missing = unlock.missing.map((requirement) => (CLASS_SKILL_TREES[fighter.classId] || []).find((entry) => entry.id === requirement.id)?.name || requirement.id).join(', ');
+      return toast('First learn: ' + missing + '.');
+    }
+    if (!unlock.available && unlock.reason === 'path') return toast('This gladiator has committed to the ' + unlock.selectedPathName + ' path.');
+    if (!unlock.available) return toast('That school discipline is unavailable.');
     if (fighter.skillPoints < 1) return toast('Earn a fighter level to gain another class-skill point.');
     fighter.skills.push(skillId);
+    if (skill.path && !fighter.schoolPath) fighter.schoolPath = skill.path;
     fighter.skillPoints -= 1;
     log(`${fighter.name} learned ${skill.name}.`);
     render();
@@ -1012,10 +1024,16 @@
           <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
           <div class="mastery-line"><span>TECHNIQUE RANK ${roman(classMasteryRank(fighter.level))}</span><small>${classMasteryRank(fighter.level) === 4 ? 'MASTERED' : `NEXT AT LEVEL ${classMasteryRank(fighter.level) * 3 + 1}`}</small></div>
           <div class="mastery-line"><span>COMBAT PROFICIENCIES</span><small>${Object.entries(normalizeCombatProficiencies(fighter.proficiencies)).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, value]) => `${key.toUpperCase()} ${Math.floor(value / 10)}/10`).join(' · ') || 'UNTRAINED'}</small></div>
-          <details class="fighter-skill-tree"><summary>CLASS SKILLS <b>${fighter.skillPoints} POINT${fighter.skillPoints === 1 ? '' : 'S'}</b></summary><div class="skill-node-list">${(CLASS_SKILL_TREES[fighter.classId] || []).map((skill) => {
+          <details class="fighter-skill-tree"><summary>CLASS SKILLS <b>${fighter.skillPoints} POINT${fighter.skillPoints === 1 ? '' : 'S'}</b></summary><div class="skill-node-list">${fighter.schoolPath ? `<p class="class-path-status">PATH COMMITTED · ${esc(((CLASS_SKILL_TREES[fighter.classId] || []).find((entry) => entry.path === fighter.schoolPath) || {}).pathName || fighter.schoolPath)}</p>` : '<p class="class-path-status">CORE DISCIPLINE · CHOOSE ONE SPECIALIZATION AT LEVEL 4</p>'}${(CLASS_SKILL_TREES[fighter.classId] || []).map((skill) => {
             const learned = fighter.skills.includes(skill.id);
-            const ready = fighter.level >= skill.requiredLevel && fighter.skillPoints > 0;
-            return `<div class="skill-node ${learned ? 'learned' : ''}"><span><strong>${esc(skill.name)}</strong><small>LV ${skill.requiredLevel} · ${esc(skill.description)}</small></span><button class="button-secondary" data-action="buy-class-skill" data-id="${esc(fighter.id)}" data-skill="${skill.id}" ${learned || !ready ? 'disabled' : ''}>${learned ? 'LEARNED' : fighter.level < skill.requiredLevel ? 'LOCKED' : '1 POINT'}</button></div>`;
+            const unlock = classSkillUnlock(fighter, skill.id);
+            const canBuy = unlock.available && fighter.skillPoints > 0 && !learned;
+            const missingText = unlock.missing.map((requirement) => (CLASS_SKILL_TREES[fighter.classId] || []).find((entry) => entry.id === requirement.id)?.name || requirement.id).join(' + ');
+            const lockedText = unlock.reason === 'level' ? 'UNLOCKS AT LEVEL ' + skill.requiredLevel
+              : unlock.reason === 'prerequisite' ? 'REQUIRES ' + missingText
+                : unlock.reason === 'path' ? 'PATH COMMITTED · ' + unlock.selectedPathName.toUpperCase() : '';
+            const pathLabel = skill.pathName ? 'PATH · ' + skill.pathName : 'CORE DISCIPLINE';
+            return `<div class="skill-node ${learned ? 'learned' : ''} ${!unlock.available ? 'locked' : ''}"><span><strong>${esc(skill.name)}</strong><small>LV ${skill.requiredLevel} · ${esc(pathLabel)} · ${esc(skill.description)}</small>${lockedText ? `<small class="skill-prerequisite">${esc(lockedText)}</small>` : ''}</span><button class="button-secondary" data-action="buy-class-skill" data-id="${esc(fighter.id)}" data-skill="${skill.id}" ${learned || !canBuy ? 'disabled' : ''}>${learned ? 'LEARNED' : canBuy ? '1 POINT' : 'LOCKED'}</button></div>`;
           }).join('')}</div></details>
           ${renderCrossSchoolPanel(fighter)}
           ${fighter.acuteInjury ? `<div class="injury-note"><strong>${esc(fighter.acuteInjury.name.toUpperCase())} · SEVERITY ${roman(fighter.acuteInjury.severity)} · ${fighter.injured}D</strong><small>${esc(fighter.acuteInjury.detail)} ${fighter.acuteInjury.temporaryPenalty ? `Temporary ${fighter.acuteInjury.stat.toUpperCase()} penalty until recovery. ` : ''}${fighter.acuteInjury.severity >= 3 ? 'Untreated severe trauma may leave a permanent scar.' : ''}</small><button class="text-link" data-action="treat-injury" data-id="${esc(fighter.id)}" ${state.denarii < acuteInjuryTreatmentCost(fighter.acuteInjury) ? 'disabled' : ''}>${esc(fighter.acuteInjury.treatmentName.toUpperCase())} · ${acuteInjuryTreatmentCost(fighter.acuteInjury)} ◈</button></div>` : fighter.injured > 0 ? `<div class="injury-note">WOUNDED · ${fighter.injured} DAY${fighter.injured === 1 ? '' : 'S'} TO RECOVER</div>` : ''}
