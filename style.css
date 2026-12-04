@@ -3714,3 +3714,7 @@ body {
 .animated-combat-sprite.pose-feint .sprite-sheet-art {
   animation:profile-sheet-step .54s steps(5,end) forwards;
 }
+
+
+/* The local character archive is a first-class sidebar destination, not a browser-style text link. */
+.main-nav a.nav-link { text-decoration:none; }
