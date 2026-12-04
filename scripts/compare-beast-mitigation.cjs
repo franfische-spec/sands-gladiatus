@@ -60,6 +60,6 @@ for (const profileName of ['baseline', 'early']) {
 console.log(JSON.stringify({
   comparison: 'base branch vs candidate, identical seeds and profile settings',
   nonBeastModes: 'trial and circuit are bit-for-bit identical',
-  murmillloGuardrail: 'beast clear rate and third-beast clears do not regress in either profile',
+  murmilloGuardrail: 'beast clear rate and third-beast clears do not regress in either profile',
   beastDeltas: rows
 }, null, 2));
