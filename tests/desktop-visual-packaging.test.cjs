@@ -56,6 +56,7 @@ test('Windows packaging does not attempt an implicit GitHub release publish', ()
 test('pixel-art renderer is loaded before the game and bundled for desktop', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   const sprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
   assert.ok(html.indexOf('game-sprites.js') < html.indexOf('game.js'));
   assert.ok(pkg.build.files.includes('game-sprites.js'));
