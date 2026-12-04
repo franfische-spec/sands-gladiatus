@@ -447,6 +447,7 @@
                   const defaults = window.LudusCore.createChariotState(playerIds, enemies.map((enemy) => enemy.id));
                   const savedCarts = saved.run.chariotState && typeof saved.run.chariotState === 'object' ? saved.run.chariotState : {};
                   const clampVehicle = (value, fallback, maximum = 100) => {
+                    if (value === null || value === undefined || value === '') return fallback;
                     const number = Number(value);
                     return Math.max(0, Math.min(maximum, Number.isFinite(number) ? number : fallback));
                   };
