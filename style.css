@@ -3970,3 +3970,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   .team-combatant.combatant-parrying .team-combatant-art,
   .team-combatant.combatant-disarming .team-combatant-art {animation:none !important;}
 }
+
+/* Chained and chariot encounters still use their dedicated round resolver.
+   Do not show continuous-fight stamina/pace defaults as if they were live data. */
+.team-battlefield.variant-chained .combat-tempo,
+.team-battlefield.variant-chariots .combat-tempo {
+  display: none;
+}
