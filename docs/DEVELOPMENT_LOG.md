@@ -308,3 +308,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Team combat now records unarmed practice whenever a fighter attacks without a primary or secondary weapon, rather than limiting proficiency growth to the Pugilist class.
 - Added regression coverage for proficiency-based damage and live practice gain.
 - This is a foundation for a fuller grappling, clinch, counter, and disarm move set; those mechanics are not yet implemented.
+
+
+## Weapon mastery now affects attack output (2026-12-04)
+
+- Sword, spear, bow, crossbow and unarmed proficiency now grant +1 attack damage per 20 mastery, up to +5 at 100.
+- Valid paired-weapon specialists (Dimachaerus and Samurai) gain +1 additional damage per 25 dual-wield mastery when their offhand weapon is validly equipped.
+- Classified the trident, hasta and venabulum as spear weapons so their attacks train and benefit from spear mastery.
+- Added regression tests for all five weapon disciplines and paired-weapon mastery.
+- This does not yet implement ranged ammunition, distance bands, reload turns, or projectile-specific effects; those remain separate combat-system work.
