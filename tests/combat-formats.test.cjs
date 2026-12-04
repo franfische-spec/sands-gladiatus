@@ -17,7 +17,7 @@ test('arena formats describe duels, team bouts and a three-versus-one champion h
 });
 
 test('combat side builder accepts exactly the required eligible unique fighters and enemies', () => {
-  const result = Core.createCombatSides('pairs', [fighter('a'), fighter('b'), fighter('c')], [enemy('x'), enemy('y')]);
+  const result = Core.createCombatSides('pairs', [fighter('a'), fighter('b')], [enemy('x'), enemy('y')]);
   assert.equal(result.ok, true);
   assert.deepEqual(result.activePlayerIds, ['a', 'b']);
   assert.deepEqual(result.activeEnemyIds, ['x', 'y']);
