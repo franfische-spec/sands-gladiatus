@@ -371,3 +371,6 @@ This is the first systemic layer of social life, not the final personality simul
 - Vehicle condition is shown during Chariot Clash. A disabled cart no longer charges; combat continues on foot.
 - This is the first simulation layer, not the final chariot feature: dedicated horse attributes, crew roles, terrain, reins/formation animations, and richer collision physics remain future work.
 - Added regression coverage for driver commands, momentum, stamina, collisions, driver damage, and overturn recovery.
+
+- Follow-up validation: Game CI passed on both Ubuntu and Windows runners (128 tests). A correction to the chariot impact attribution test is included in the subsequent validation run; Windows packaging will be rechecked after that run.
+- The opposing cart now reassigns its driver identity between campaign bouts while preserving vehicle wear and horse fatigue. An exhausted team cannot force a charge; the failed order is reported and the horses recover slightly.
