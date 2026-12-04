@@ -1403,7 +1403,9 @@ const LudusCore = (() => {
       pairs: { id: 'pairs', name: 'Paired combat', playerCount: 2, enemyCount: 2, category: 'team', description: 'Two gladiators must cover one another and survive as a pair.', requiredRenown: 20, rewardMultiplier: 1.35 },
       triple_melee: { id: 'triple_melee', name: 'Three against three', playerCount: 3, enemyCount: 3, category: 'team', description: 'A compact melee where target choice and team cohesion matter.', requiredRenown: 45, rewardMultiplier: 1.7 },
       grand_melee: { id: 'grand_melee', name: 'Five against five', playerCount: 5, enemyCount: 5, category: 'team', description: 'A full team engagement that tests the depth of a ludus roster.', requiredRenown: 90, rewardMultiplier: 2.4 },
-      arena_champion: { id: 'arena_champion', name: 'Champion hunt', playerCount: 3, enemyCount: 1, category: 'boss', boss: true, description: 'Three of your fighters face one renowned arena champion.', requiredRenown: 120, rewardMultiplier: 2.8 }
+      arena_champion: { id: 'arena_champion', name: 'Champion hunt', playerCount: 3, enemyCount: 1, category: 'boss', boss: true, description: 'Three of your fighters face one renowned arena champion.', requiredRenown: 120, rewardMultiplier: 2.8 },
+      chained_pairs: { id: 'chained_pairs', name: 'The Chain Gang', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chained', description: 'Both teams are shackled in pairs. Every blow can drag a linked fighter into danger.', requiredRenown: 65, rewardMultiplier: 2.1 },
+      chariot_pairs: { id: 'chariot_pairs', name: 'Chariot Clash', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chariots', description: 'Two chariots meet at speed. Every third round brings a devastating charge.', requiredRenown: 100, rewardMultiplier: 2.6 }
     };
     for (let players = 1; players <= 5; players += 1) {
       for (let opponents = 1; opponents <= 5; opponents += 1) {
@@ -1478,7 +1480,7 @@ const LudusCore = (() => {
   }
 
 
-  function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}) {
+  function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
     if (!Array.isArray(playerFighters) || !Array.isArray(enemies) || !playerFighters.length || !enemies.length) {
       return { ok: false, reason: 'invalid-teams', players: [], enemies: [], logs: [], outcome: 'invalid' };
     }
@@ -1503,6 +1505,17 @@ const LudusCore = (() => {
     const logs = [];
     const damage = [];
     const usedSpecials = { ...specialUsed };
+    const config = options && typeof options === 'object' ? options : {};
+    const arenaWeapons = Array.isArray(config.arenaWeapons) ? config.arenaWeapons.filter((item) => item && getEquipment(item.weaponId) && getEquipment(item.weaponId).slot === 'weapon').map((item) => ({ ...item })) : [];
+    const variant = ['chained', 'chariots'].includes(config.variant) ? config.variant : null;
+    if (config.crowdWeapons && arenaWeapons.length === 0 && roll() < 0.28) {
+      const publicWeapons = Object.values(EQUIPMENT).filter((item) => item.slot === 'weapon');
+      const tossed = publicWeapons[Math.floor(roll() * publicWeapons.length)];
+      if (tossed) {
+        arenaWeapons.push({ id: 'crowd-' + Math.floor(roll() * 1e9).toString(36), weaponId: tossed.id, source: 'crowd' });
+        logs.push('A weapon tumbles from the stands and lands in the sand: ' + tossed.name + '.');
+      }
+    }
     const livingPlayers = () => players.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
     const livingEnemies = () => opponents.filter((enemy) => enemy.hp > 0);
 
@@ -1513,7 +1526,7 @@ const LudusCore = (() => {
       const requestedMove = typeof requested === 'string' ? requested : requested && requested.move;
       const requestedTarget = requested && typeof requested === 'object' ? requested.targetId : null;
       const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || livingTargets.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp || a.hp)) - (b.hp / Math.max(1, b.maxHp || b.hp)))[0];
-      const move = ['strike', 'feint', 'technique', 'guard', 'disarm'].includes(requestedMove)
+      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup'].includes(requestedMove)
         ? requestedMove
         : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
       const combatClass = getClass(fighter.classId);
@@ -1523,7 +1536,25 @@ const LudusCore = (() => {
       let healing = 0;
       let weaken = 0;
       let dealt = 0;
-      if (move === 'disarm') {
+      if (move === 'pickup') {
+        const requestedWeapon = requested && typeof requested === 'object' ? requested.weaponId : null;
+        const index = arenaWeapons.findIndex((item) => !requestedWeapon || item.id === requestedWeapon);
+        const loot = index >= 0 ? arenaWeapons[index] : null;
+        const item = loot && getEquipment(loot.weaponId);
+        if (!item || !canEquip(fighter, item.id)) {
+          logs.push(fighter.name + ' cannot use a weapon from the sand.');
+        } else {
+          fighter.gear = { ...(fighter.gear || {}) };
+          const slot = item.slot === 'offhandWeapon' ? 'offhandWeapon' : !fighter.gear.weapon ? 'weapon' : !fighter.gear.offhandWeapon && canEquip(fighter, item.id) ? 'offhandWeapon' : null;
+          if (!slot) logs.push(fighter.name + ' has no free weapon slot.');
+          else {
+            fighter.gear[slot] = item.id;
+            arenaWeapons.splice(index, 1);
+            gainCombatProficiency(fighter, item.weaponType === 'bow' ? 'bow' : item.weaponType === 'crossbow' ? 'crossbow' : item.weaponType === 'spear' ? 'spear' : 'sword', 1);
+            logs.push(fighter.name + ' claims ' + item.name + ' from the sand.');
+          }
+        }
+      } else if (move === 'disarm') {
         const disarm = disarmAttempt(fighter, target, roll());
         gainCombatProficiency(fighter, 'unarmed', 1);
         gainCombatProficiency(fighter, 'disarm', 1);
@@ -1558,10 +1589,24 @@ const LudusCore = (() => {
                 : !mainWeapon && !secondaryWeapon ? 'unarmed' : 'sword';
         gainCombatProficiency(fighter, proficiency, 1);
         dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0));
+        if (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1) dealt += 2;
         target.hp = Math.max(0, target.hp - dealt);
+        if (target.hp <= 0 && target.gear && target.gear.weapon) {
+          const fallenWeapon = target.gear.weapon;
+          if (!arenaWeapons.some((item) => item.weaponId === fallenWeapon)) arenaWeapons.push({ id: 'fallen-' + target.id + '-' + fallenWeapon, weaponId: fallenWeapon, source: 'fallen', ownerId: target.id });
+          delete target.gear.weapon;
+        }
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
-        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : ''));
+        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1 ? ' The chariot charge crashes through the opposing line!' : ''));
         damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
+        if (variant === 'chained' && target.hp > 0) {
+          const linked = opponents.find((enemy) => enemy.id !== target.id && enemy.hp > 0 && opponents.indexOf(enemy) % 2 === opponents.indexOf(target) % 2 + 1);
+          if (linked) {
+            const spill = Math.max(1, Math.floor(dealt * 0.2));
+            linked.hp = Math.max(0, linked.hp - spill);
+            logs.push('The chain yanks ' + linked.name + ' into the blow for ' + spill + ' damage.');
+          }
+        }
       }
       fighter.guarding = guarding;
       fighter.guardBonus = guardBonus;
@@ -1577,9 +1622,26 @@ const LudusCore = (() => {
         ? { ...enemy, strength: Math.max(1, Number(enemy.strength) - enemyStrengthPenalty) }
         : enemy;
       const counter = resolveEnemyAttack(weakenedEnemy, target, Boolean(target.guarding), roll() * 4, Number(target.guardBonus) || 0, roll());
-      target.hp = Math.max(0, target.hp - counter.damage);
-      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + counter.damage + ' damage.' + (counter.evaded ? ' The blow is evaded.' : ''));
-      damage.push({ sourceId: enemy.id, targetId: target.id, amount: counter.damage, side: 'enemies', evaded: counter.evaded });
+      let received = counter.damage;
+      if (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1) received = Math.max(0, received - 1);
+      target.hp = Math.max(0, target.hp - received);
+      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : ''));
+      damage.push({ sourceId: enemy.id, targetId: target.id, amount: received, side: 'enemies', evaded: counter.evaded });
+      if (variant === 'chained') {
+        const index = players.indexOf(target);
+        const linked = players.find((ally) => ally.hp > 0 && players.indexOf(ally) !== index && Math.floor(players.indexOf(ally) / 2) === Math.floor(index / 2));
+        if (linked && received > 0) {
+          const spill = Math.max(1, Math.floor(received * 0.2));
+          linked.hp = Math.max(0, linked.hp - spill);
+          logs.push('The chain drags ' + linked.name + ' into the impact for ' + spill + ' damage.');
+          damage.push({ sourceId: enemy.id, targetId: linked.id, amount: spill, side: 'enemies', chained: true });
+        }
+      }
+      if (target.hp <= 0 && target.gear && target.gear.weapon) {
+        const fallenWeapon = target.gear.weapon;
+        if (!arenaWeapons.some((item) => item.weaponId === fallenWeapon)) arenaWeapons.push({ id: 'fallen-' + target.id + '-' + fallenWeapon, weaponId: fallenWeapon, source: 'fallen', ownerId: target.id });
+        delete target.gear.weapon;
+      }
     }
 
     for (const fighter of players) {
@@ -1588,7 +1650,7 @@ const LudusCore = (() => {
     }
     for (const enemy of opponents) delete enemy.enemyWeakening;
     const outcome = livingPlayers().length === 0 ? 'enemies_win' : livingEnemies().length === 0 ? 'players_win' : 'ongoing';
-    return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials };
+    return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials, arenaWeapons };
   }
 
   return Object.freeze({
