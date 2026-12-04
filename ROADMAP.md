@@ -17,6 +17,7 @@
 Tracking:
 - [Verification report](docs/VERIFICATION-REPORT-2026-12-04.md)
 - [Phase 02 relationship design](docs/PHASE-02-RELATIONSHIPS.md)
+- [Arena combat formats](docs/ARENA-COMBAT-FORMATS.md)
 - [SHA-256 manifest](docs/ITERATION-07-SHA256-MANIFEST.md)
 - [One-time import instructions](docs/SOURCE-IMPORT.md)
 - [Source import blocker](https://github.com/franfische-spec/sands-gladiatus/issues/5)
