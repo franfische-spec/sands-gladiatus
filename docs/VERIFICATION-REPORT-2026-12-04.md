@@ -119,3 +119,11 @@ GitHub Actions on Ubuntu passed **62/62 tests** on the imported checkout after t
 - Added a deterministic 500-day progression simulation covering training, victories, defeats, motivation completion, personality milestones, and normalization round-trip.
 - Latest regression suite on commit ca7b6d48e5709b883f0d2be17a1f734c955c61af: **72 passed, 0 failed on Ubuntu; 72 passed, 0 failed on Windows**.
 - Windows packaging run 47258856421 for the preceding gameplay source revision was still building at the time of this update; installer/portable artifact upload has not yet been confirmed.
+
+
+## Barracks relationship integration — 2026-12-04
+
+- Added a bounded personality influence to existing reciprocal barracks encounters: sociability and self-control shift the positive-outcome chance within 58–86%.
+- Existing affinity, friend/rival thresholds, reciprocity, event count, and discipline effects remain intact.
+- Latest regression suite on commit 836ee2931fbe12c3e77855d1afc368da6367f0c5: **75 passed, 0 failed on Ubuntu; 75 passed, 0 failed on Windows**.
+- Phase 02 audit and next-slice design are recorded in docs/PHASE-02-RELATIONSHIPS.md.
