@@ -6216,7 +6216,7 @@ const LudusCore = (() => {
         const bond = actor.bonds.find((entry) => entry && entry.partnerId === ally.id);
         const reciprocal = ally.bonds.find((entry) => entry && entry.partnerId === actor.id);
         return Math.max(best, bondCombatSupportBonus(bond, reciprocal, ally.hp / Math.max(1, ally.maxHp)));
-      }, 0) : 0;
+      }, 0);
       const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction) + chainBonus + bondedSupport;
       if (dealt > 0 && exposedOpening) delete chainState.exposedPairs[targetPairKey];
       if (dealt > 0 && coordinatedStrike) delete chainState.pairTargets[actorPairKey];
