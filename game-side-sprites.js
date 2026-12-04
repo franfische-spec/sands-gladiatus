@@ -206,5 +206,5 @@
         palette:variant%palettes.length,appearanceKey:hash(seed+'|'+classId).toString(16)});
     });
   }
-  window.LudusSprites=Object.freeze({...base,render,renderSideProfile:render,renderSheet,gallery,galleryCount:1500,poseFrameCount:6,poseNames:Object.freeze(Object.keys(POSE_FRAMES)),artDirection:'modern-roman-pixel-art-side-profile'});
+  window.LudusSprites=Object.freeze({...base,render,renderSideProfile:render,renderSheet,gallery,galleryCount:1500,poseFrameCount:6,poseNames:Object.freeze(Object.keys(POSE_FRAMES)),animationFormat:'six-frame-articulated-v1',artDirection:'modern-roman-pixel-art-side-profile'});
 })();
