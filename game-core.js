@@ -1749,7 +1749,7 @@ const LudusCore = (() => {
       const ranged = fighter.rangedState;
       const rangedWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
       const rangedType = rangedWeapon && rangedWeapon.weaponType;
-      const inRangedBand = rangedType === 'bow' ? target.rangeBand >= 1 && target.rangeBand <= 3 : rangedType === 'crossbow' ? target.rangeBand >= 2 && target.rangeBand <= 4 : false;
+      const inRangedBand = rangedType === 'bow' ? target.rangeBand >= 1 && target.rangeBand <= 3 : rangedType === 'crossbow' ? target.rangeBand >= 1 && target.rangeBand <= 4 : false;
       const autoRangedMove = rangedType
         ? !inRangedBand ? (target.rangeBand < (rangedType === 'crossbow' ? 2 : 1) ? 'retreat' : 'advance')
           : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
@@ -1823,7 +1823,7 @@ const LudusCore = (() => {
           logs.push(fighter.name + ' spends the round cranking and loading a heavy crossbow bolt. ' + ranged.ammo + ' bolt(s) remain.');
         }
       } else if (move === 'shoot') {
-        const validBand = ranged && (ranged.weaponType === 'bow' ? target.rangeBand <= 3 : target.rangeBand >= 2 && target.rangeBand <= 4);
+        const validBand = ranged && (ranged.weaponType === 'bow' ? target.rangeBand <= 3 : target.rangeBand >= 1 && target.rangeBand <= 4);
         if (!validBand) {
           logs.push(fighter.name + ' cannot bring the ' + (ranged && ranged.weaponType === 'crossbow' ? 'crossbow' : 'bow') + ' to bear at ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
         } else if (!ranged || ranged.ammo <= 0 || (ranged.weaponType === 'crossbow' && !ranged.loaded)) {
