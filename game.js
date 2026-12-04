@@ -1588,7 +1588,7 @@
     const variantBanner = run.combatVariant === 'chained'
       ? '<div class="combat-variant-banner chained-banner"><strong>⛓ THE CHAIN GANG</strong><span>Pairs are shackled together. A strike can drag a partner into danger.</span></div>'
       : run.combatVariant === 'chariots'
-        ? '<div class="combat-variant-banner chariot-banner"><strong>🐎 CHARIOT CLASH</strong><span>Horse-drawn chariots charge every third round. Hold formation and brace for impact.</span><div class="chariot-silhouette" aria-hidden="true">🐎 🐎 ━━━ 🛞</div></div>'
+        ? '<div class="combat-variant-banner chariot-banner"><strong>🐎 CHARIOT CLASH</strong><span>Control the reins, build speed, brake, and risk a collision or overturn. The opposing driver adapts.</span><div class="chariot-silhouette" aria-hidden="true">🐎 🐎 ━━━ 🛞</div></div>'
         : '';
     const playerCards = players.map((fighter) => {
       const action = run.playerActions[fighter.id];
