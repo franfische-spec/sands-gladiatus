@@ -25,7 +25,6 @@ if (!['starter', 'unarmed'].includes(loadout)) throw new Error('Unknown loadout:
 const fighterLevel = early ? 2 : trained ? 4 : 1;
 const weatherId = arg('--weather=', 'clear');
 const jsonOutput = process.argv.includes('--json');
-const rangedSpacing = arg('--ranged-spacing=', 'false') === 'true';
 const MAX_TURNS_PER_BOUT = 100;
 if (!World.WEATHER[weatherId]) throw new Error('Unknown weather: ' + weatherId);
 
@@ -128,7 +127,7 @@ function simulateRun(classId, modeId, seed) {
       turns += 1;
       stage.turns += 1;
       if (classId === 'sagittarius' || classId === 'ballistarius') {
-        const result = Core.resolveSoloRound(fighter, enemy, null, random, specialUsed, { lastMove, rangedSpacing });
+        const result = Core.resolveSoloRound(fighter, enemy, null, random, specialUsed, { lastMove });
         if (!result.ok) {
           metrics.timedOutBouts += 1;
           break;
@@ -371,7 +370,6 @@ function summarize(modeId, results) {
 const modeIds = ['trial', 'circuit', 'beasts'];
 const report = {
   schemaVersion: 2,
-  rangedSpacing,
   profile,
   runsPerSchool: runs,
   seedRange: { first: 1, last: runs },
