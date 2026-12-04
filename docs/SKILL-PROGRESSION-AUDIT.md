@@ -7,16 +7,16 @@
 | System | Current scope | Unlock / progression |
 |---|---:|---|
 | Lanista | 8 abilities, 21 total ranks | Starts with 1 point; gains 1 point per level; 3 XP per simulated campaign day, plus event rewards |
-| Fighting schools | 15 trees, 75 nodes | 1 shared root at level 2 plus two mutually exclusive 2-step paths at levels 4 and 6; 1 point per fighter level |
+| Fighting schools | 16 trees, 350 nodes | 1 shared root at level 2 plus two mutually exclusive 10-node paths through level 22; seven schools offer symmetrical level-24 capstones; 1 point per fighter level |
 | Doctore | 6 specializations, 18 total ranks | 1 point per teaching level; teaching XP scales with active pupil count |
 | Weapon proficiency | 7 categories, 10 ranks each | Up to 100 proficiency per category; relevant combat use grants bounded gains |
 | Cross-school discipline | 1 foreign signature + 1 selected passive per fighter | School mastery at Technique Rank IV (fighter level 10); individual Doctore transfer after 21 teaching days; one skill point to equip |
 
-The 15 school IDs are Murmillo, Retiarius, Thraex, Secutor, Dimachaerus, Hoplomachus, Provocator, Bestiarius, Laquearius, Scissor, Samurai, Norse Raider, Sagittarius, Ballistarius, and Pugilist.
+The 16 school IDs are Murmillo, Retiarius, Thraex, Secutor, Dimachaerus, Hoplomachus, Provocator, Bestiarius, Laquearius, Scissor, Samurai, Norse Raider, Sagittarius, Ballistarius, Pugilist, and Spartan.
 
 ## Effect coverage
 
-The 75 school nodes currently use these effects:
+The 350 school nodes now combine the original effects below with the extended attribute and combat-doctrine channels:
 
 - Combat output: `damage`, weapon-family-specific `bowDamage`, `crossbowDamage`, and `unarmedDamage`, `techniqueDamage`, `beastDamage`, `weaken`, and `disarm`.
 - Defence and sustain: `defense`, `guardBonus`, and `healing`.
@@ -28,7 +28,7 @@ Other class passives are routed through the existing shared accumulator and cons
 
 ## Progression structure and current risks
 
-1. **School trees now create meaningful specialization choices.** Each school has one shared foundation at level 2, then two distinct two-step paths at levels 4 and 6. The first advanced purchase commits the gladiator to that path; the other path is locked. Fighters must choose their school's emphasis rather than buying every passive. Existing saves infer the committed path from already learned nodes, preserving previously purchased skills.
+1. **School trees now form a long-term specialization system.** Each school has one shared foundation at level 2, then two distinct paths that branch at level 4 and continue through levels 22. Seven schools have a level-24 capstone on both paths. The first advanced purchase commits the gladiator to that path; the other path is locked. Existing saves infer the committed path from already learned nodes, preserving previously purchased skills.
 2. **Doctore experience scales sharply with roster size.** The daily award now starts at 2 XP and rises by 1 for every four pupils after the first, capped at 4 XP for the 12-place roster (plus at most 1 XP from an exceptional retired instructor). Because each weekly turn simulates seven days, the full 18-rank Doctore tree takes about 65 weekly turns at eleven pupils, 52 with a high-influence veteran instructor, or 129 with one or two pupils, before event bonuses. The Lanista earns 21 baseline XP per weekly turn, requiring about 86 weekly turns for 18 levels. This gives a large school a clear teaching advantage without making Doctore mastery arrive multiple times faster than Lanista progression.
 3. **Patient Teacher and Schoolmaster intentionally retain distinct XP roles.** Patient Teacher adds daily XP to every pupil, while Schoolmaster adds it only to pupils in the instructor's own school. Tactical Lessons has now been separated from this XP loop: each rank adds +1 signature-technique damage to active pupils while the Doctore is assigned. This effect does not apply to the Doctore themself and does not scale with weapon proficiency.
 4. **Drillmaster's flat middle rank has been corrected.** Rank I practices every two days and provides a precision bonus every third practice session; Rank II keeps the two-day cadence but grants precision every second session; Rank III practices daily and retains the every-second-session precision bonus. A persisted session counter keeps milestones stable across saves, while attribute gains remain capped at 30.
@@ -50,7 +50,7 @@ Other class passives are routed through the existing shared accumulator and cons
 - A data-driven regression test ensures every effect key declared in all 15 skill trees exists in the shared bonus accumulator.
 
 
-The repeatable matrix test covers all 15 native schools, all 75 nodes, and all 1,050 valid combinations of native school × foreign school × borrowed passive. It also checks maximum-rank Doctore effect channels, native attack/technique outputs, defence, evasion, and the facility-based daily fighter XP ceiling.
+The repeatable matrix test covers all 16 native schools, all 350 nodes, and all 5,250 valid combinations of native school × foreign school × borrowed passive. It also checks maximum-rank Doctore effect channels, native attack/technique outputs, defence, evasion, and the facility-based daily fighter XP ceiling.
 
 
 ## Lanista progression — connected branches
@@ -78,3 +78,14 @@ The unlock helper is shared by the Training Yard's skill display and the purchas
 
 
 Weapon-family passives now have distinct effect channels. Bow, crossbow, and unarmed-specialist nodes are applied only when the fighter's active weapon belongs to that family. A borrowed ranged/unarmed passive therefore remains dormant until the recipient uses compatible equipment; it does not grant a universal damage increase.
+
+
+## Deep specialization expansion — 2026-12-04
+
+The school progression is now expanded from the original 80-node baseline to exactly **350 unique nodes across 16 schools**. The original node IDs and skill-save values are preserved. Each school has a shared root and two mutually exclusive long-form branches. Seven schools have level-24 capstones on both branches; the other nine complete their paths at level 22.
+
+Deep rewards increase with depth instead of repeating static +1 effects. The level-12 through level-24 tiers raise the attribute reward from +1 up to +4 and scale the school's combat package from 1.0× to 2.4×. Later tiers add more channels, including initiative cadence, stamina economy, parry, riposte, evasion, pressure, balance disruption, guard penetration, reach, and critical impact. These values are bounded in the combat formulas.
+
+The live combat engine consumes those effects in continuous initiative, stamina regeneration and costs, melee range, evasion, parry odds, riposte damage, pressure, balance damage, guard mitigation, and critical chance/damage. The AI's defensive and signature-technique decisions also account for its school doctrine. A successful trained riposte creates a distinct combat event and arena reaction.
+
+The progression tests validate 350 unique IDs, branch prerequisites and mutual exclusion, save-compatible paths, support for every effect key, and strictly increasing deep-node reward scores along every branch. Combat regression tests cover live parry/riposte and tempo changes. CI results are recorded separately and must be green before this expansion is treated as fully verified.
