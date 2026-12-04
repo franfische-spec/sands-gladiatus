@@ -555,7 +555,7 @@
     const fighterClass = Object.prototype.hasOwnProperty.call(CLASSES, classId) ? classId : 'murmillo';
     const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(gear && gear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
     if (typeof window !== 'undefined' && window.LudusSprites) {
-      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, gear: gear || {}, weaponLevel: gear && gear.weaponLevel || 0, armorLevel: gear && gear.armorLevel || 0, rival: side === 'enemy' });
+      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, gear: gear || {}, equipmentCatalog: EQUIPMENT, weaponLevel: gear && gear.weaponLevel || 0, armorLevel: gear && gear.armorLevel || 0, rival: side === 'enemy' });
       return `<div class="fighter-sprite pixel-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><img class="sprite-art pixel-art" src="${src}" alt="" draggable="false"></div>`;
     }
     const helmet = fighterClass === 'samurai'
