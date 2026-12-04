@@ -5316,7 +5316,8 @@ const LudusCore = (() => {
         tempo.guardTime = Math.max(tempo.guardTime, 0.35);
         tempo.stamina = Math.max(0, tempo.stamina - 1.8 * dt);
       }
-      tempo.initiative = Math.min(1.5, tempo.initiative + speedRateFor(fighter, tempo) * dt);
+      tempo.pace = speedRateFor(fighter, tempo);
+      tempo.initiative = Math.min(1.5, tempo.initiative + tempo.pace * dt);
     }
 
     const ready = all.filter((fighter) => alive(fighter) && workingTempo[fighter.id].recovery <= 0
@@ -5394,6 +5395,7 @@ const LudusCore = (() => {
         logs.push(actor.name + ' yields ground and resets the fighting distance.');
         continue;
       }
+      if (move === 'shoot' && distance > rangedMax) move = 'advance';
       if (move === 'shoot' || move === 'reload') {
         const rangedState = actor.rangedState || createRangedState(actor);
         if (move === 'reload') {
@@ -5556,7 +5558,7 @@ const LudusCore = (() => {
           logs.push(target.name + ' parries and interrupts ' + actor.name + ' before the next attack.');
         }
       }
-      damage.push({ sourceId: actor.id, targetId: target.id, amount: dealt, side: ownPlayer ? 'players' : 'enemies', critical: Boolean(attack.critical), parried, guarded: holdingGuard });
+      damage.push({ sourceId: actor.id, targetId: target.id, amount: dealt, side: ownPlayer ? 'players' : 'enemies', sourceFactionId: factionFor(actor), targetFactionId: factionFor(target), critical: Boolean(attack.critical), parried, guarded: holdingGuard });
       const eventType = parried ? 'parried' : holdingGuard && dealt === 0 ? 'blocked' : move === 'feint' ? 'feint-hit' : technique ? 'technique-hit' : 'hit';
       events.push({ type: eventType, actorId: actor.id, targetId: target.id, amount: dealt, critical: Boolean(attack.critical), combo: actorTempo.combo, stamina: Math.round(actorTempo.stamina) });
       if (dealt > 0) logs.push(actor.name + ' ' + (move === 'feint' ? 'feints into' : 'strikes') + ' ' + target.name + ' for ' + dealt + ' damage.'
