@@ -11,6 +11,14 @@ test('baseline matrix covers every required horizon, pupil count and facility co
   assert.deepEqual([...new Set(rows.map((row) => row.facility))], ['starting', 'maxed']);
 });
 
+test('advanced matrix covers both Doctore policies and school-match conditions', () => {
+  const rows = Simulation.runAdvancedMatrix();
+  assert.equal(rows.length, 72);
+  assert.deepEqual([...new Set(rows.map((row) => row.policy))], ['training_specialist', 'combat_specialist']);
+  assert.deepEqual([...new Set(rows.map((row) => row.schoolMatch))], ['same_school', 'mixed_school']);
+  assert.deepEqual([...new Set(rows.map((row) => row.weeks))], [52, 104, 260]);
+});
+
 test('baseline simulator uses live core XP rules rather than duplicated tuning constants', () => {
   const starting = Simulation.snapshot(52, 2, Simulation.FACILITIES[0]);
   const maxed = Simulation.snapshot(52, 2, Simulation.FACILITIES[1]);
@@ -57,6 +65,16 @@ test('combat-specialist policy invests in combat channels without inventing trai
   assert.equal(result.doctore.effects.techniqueDamage, 3);
   assert.equal(result.doctore.effects.recovery, 6);
   assert.equal(result.doctore.effects.experience, 0);
+});
+
+test('Schoolmaster only accelerates matching-school pupils and mastery timing uses earned ranks', () => {
+  const policy = Simulation.DOCTORE_POLICIES[0];
+  const sameSchool = Simulation.simulatePolicy(52, 6, Simulation.FACILITIES[0], policy, 'same_school');
+  const mixedSchool = Simulation.simulatePolicy(52, 6, Simulation.FACILITIES[0], policy, 'mixed_school');
+  assert.ok(sameSchool.fighter.totalXp > mixedSchool.fighter.totalXp);
+  assert.ok(sameSchool.fighter.weeksToSchoolMasteryLevel10 <= mixedSchool.fighter.weeksToSchoolMasteryLevel10);
+  assert.equal(sameSchool.fighter.dailyXpAtEnd, 20);
+  assert.equal(mixedSchool.fighter.dailyXpAtEnd, 14);
 });
 
 test('mastered Doctore transfers foreign-school knowledge after 21 daily mentorship ticks', () => {
