@@ -118,3 +118,11 @@
 - Added a paginated 1,500-entry procedural character archive covering gladiators, civilians, soldiers and political figures.
 - Added modern pixel-art silhouettes, profile helmets, weapons, shields, tunics, togas and equipment overlays.
 - Included the renderer and archive in desktop packaging.
+
+
+## Combat animation pass
+- Added a continuously shifting side-profile guard stance for both fighters between exchanges, with opposing footwork directions so the duel reads as two combatants measuring distance.
+- Increased the visible combatant scale and grounded the sprites with arena shadows.
+- Added a short directional blade-trail flash on strikes and techniques, plus reduced-motion handling.
+- Extended combat animation regression coverage for the new stance and impact choreography.
+- CI is being rerun on the latest main commit; Windows packaging is also in progress.
