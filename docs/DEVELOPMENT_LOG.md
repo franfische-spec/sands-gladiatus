@@ -597,3 +597,15 @@ This is the first systemic layer of social life, not the final personality simul
 - Added the fatal solo-fall career summary and defeat progression event. A voluntary early withdrawal no longer increments defeat progression when the run is intentionally closed without recording a loss.
 - Chained and chariot team cards no longer display default 100% stamina/pace/balance values from the continuous engine while their specialist resolver is active. Chariot horse stamina remains shown in its own status panel.
 - Added integration checks for save restoration, specialist resolver routing, command validation, target persistence, fatal career records, and honest tempo presentation. GitHub Actions was triggered for the updated PR head; final results are pending.
+
+
+## Chained pairs enter continuous combat — 2026-12-04
+
+- Migrated chained team encounters from the alternating round resolver to the same short-frame initiative clock used by ordinary team bouts. Chariots deliberately remain on their specialist resolver while their vehicle and horse state are migrated separately.
+- Preserved each linked pair as a persistent relationship across frames. A chain-yank is now a timed setup action that disrupts both linked opponents' balance and recovery; the next allied strike against either member consumes the opening for +2 damage.
+- Preserved partner coordination: when one fighter attacks a target, their linked partner can follow against that same target for a +2 synchronized-strike bonus within the coordination window.
+- Preserved the chain's spill effect in continuous time: a successful melee impact also transfers 20% of its damage to the target's living partner, with its own damage, balance, pressure, fall and career consequences.
+- Stored chain exposure, partner target memory and the continuous simulation clock in the run's combat tempo state so the mechanic survives arbitrary frame boundaries and save/load.
+- Replaced the chained encounter's manual "resolve maneuver" step with persistent live orders and exposed live stamina/pace/balance indicators. Chariot encounters still retain the round-step control until their dedicated clock is ready.
+- Added reduced-motion-safe battlefield reactions for chain-yanked and chain-dragged combatants, plus deterministic tests for pair exposure, setup actions, linked damage spill and coordinated follow-up attacks.
+- Remaining specialist migration: chariot handling, horse stamina, track grip/ruts, collision damage, overturn risk, crew roles and righting/recovery maneuvers.
