@@ -4344,9 +4344,9 @@ const LudusCore = (() => {
 
   function bondCombatSupportBonus(bond, reciprocal, partnerHpRatio = 1) {
     if (!bond || !reciprocal || typeof bond !== 'object' || typeof reciprocal !== 'object') return 0;
-    const trust = (clampBondValue(bond.trust) + clampBondValue(reciprocal.trust)) / 2;
-    const respect = (clampBondValue(bond.respect) + clampBondValue(reciprocal.respect)) / 2;
-    const resentment = (clampBondValue(bond.resentment) + clampBondValue(reciprocal.resentment)) / 2;
+    const trust = Math.min(clampBondValue(bond.trust), clampBondValue(reciprocal.trust));
+    const respect = Math.min(clampBondValue(bond.respect), clampBondValue(reciprocal.respect));
+    const resentment = Math.max(clampBondValue(bond.resentment), clampBondValue(reciprocal.resentment));
     if (trust < 65 || respect < 65 || resentment >= 60) return 0;
     const admiration = (clampBondValue(bond.admiration) + clampBondValue(reciprocal.admiration)) / 2;
     const obligation = (clampBondValue(bond.obligation) + clampBondValue(reciprocal.obligation)) / 2;
