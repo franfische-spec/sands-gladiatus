@@ -82,6 +82,7 @@ test('custom arena formats are bounded and validate uneven sides', () => {
   assert.equal(result.ok, true);
   assert.equal(Core.createCustomCombatFormat(9, 1), null);
   assert.equal(Core.createCustomCombatFormat(0, 2), null);
+  assert.equal(Core.createCustomCombatFormat(2, 1, null).boss, false);
 });
 
 test('boss format explicitly marks a single powerful opponent', () => {
@@ -94,7 +95,9 @@ test('boss format explicitly marks a single powerful opponent', () => {
 test('new ludus facilities have bounded, functional effects', () => {
   assert.equal(Core.maxRosterCapacity({}), 6);
   assert.equal(Core.maxRosterCapacity({ barracks: 3 }), 12);
+  assert.equal(Core.maxRosterCapacity({ barracks: 99 }), 12);
   assert.equal(Core.dailyKitchenProvision({ kitchen: 2 }), 4);
+  assert.equal(Core.dailyKitchenProvision({ kitchen: 99 }), 6);
   assert.equal(Core.arenaEntryCost({}), 5);
   assert.equal(Core.arenaEntryCost({ stable: 3 }), 2);
   assert.equal(Core.dailyRecovery({}), 8);
