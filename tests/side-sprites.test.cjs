@@ -26,3 +26,26 @@ test('gallery entries are immutable and reproducible', () => {
   assert.deepEqual(first.map(x=>x.id), second.map(x=>x.id));
   assert.ok(Object.isFrozen(first[0]));
 });
+
+test('renderer produces distinct cached image poses for live combat actions', () => {
+  const actions = [];
+  const makeCanvas = () => {
+    const ctx = {};
+    for (const method of ['beginPath','moveTo','lineTo','closePath','fill','stroke','fillRect','ellipse','save','restore','translate','rotate','drawImage']) {
+      ctx[method] = (...args) => actions.push(method + ':' + args.join(','));
+    }
+    return { width:0, height:0, getContext:()=>ctx, toDataURL:()=> 'data:image/mock,' + actions.join('|') };
+  };
+  const mockBase = {
+    KITS:{murmillo:{build:'heavy',cloth:'#933',shade:'#522',metal:'#ba8',light:'#fff',weapon:'gladius',shield:'scutum'}},
+    resolveEquipmentAppearance:()=>({weapon:null,offhandWeapon:null,head:null,chest:null,shoulders:null,waist:null,legs:null,shield:null,weaponLevel:0,armorLevel:0}),
+    render:()=> 'fallback'
+  };
+  const mockWindow={LudusSprites:mockBase};
+  vm.runInNewContext(source,{window:mockWindow,document:{createElement:makeCanvas}});
+  const renderer=mockWindow.LudusSprites;
+  const poses=['idle','attack','technique','guard','hit','dodge','fall'];
+  const images=poses.map(pose=>renderer.render({classId:'murmillo',seed:'pose-test',pose}));
+  assert.equal(new Set(images).size,poses.length);
+  assert.ok(actions.some(action=>action.startsWith('rotate:')));
+});
