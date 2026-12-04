@@ -5071,6 +5071,7 @@ const LudusCore = (() => {
     });
     const logs = [];
     const damage = [];
+    const bondEvents = [];
     const usedSpecials = { ...specialUsed };
     const config = options && typeof options === 'object' ? options : {};
     const arenaWeapons = Array.isArray(config.arenaWeapons) ? config.arenaWeapons.filter((item) => item && getEquipment(item.weaponId) && ['weapon', 'offhandWeapon'].includes(getEquipment(item.weaponId).slot)).map((item) => ({ ...item })) : [];
@@ -5357,6 +5358,7 @@ const LudusCore = (() => {
         if (bondedAllyInNeed) {
           healing += 2;
           guardBonus += 2;
+          bondEvents.push({ eventId: 'arena_rescue', sourceId: fighter.id, partnerId: bondedAllyInNeed.id });
           logs.push(fighter.name + ' holds a protective guard for bonded companion ' + bondedAllyInNeed.name + '.');
         }
         fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
@@ -5477,7 +5479,7 @@ const LudusCore = (() => {
     for (const enemy of opponents) delete enemy.enemyWeakening;
     const outcome = livingPlayers().length === 0 ? 'enemies_win' : livingEnemies().length === 0 ? 'players_win' : 'ongoing';
     if (chariotState) logs.unshift(...chariotLog);
-    return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials, arenaWeapons, chariotState };
+    return { ok: true, players, enemies: opponents, logs, damage, bondEvents, outcome, specialUsed: usedSpecials, arenaWeapons, chariotState };
   }
 
   return Object.freeze({
