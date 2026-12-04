@@ -3892,3 +3892,81 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
 @media (prefers-reduced-motion:reduce) {
   .gladiator-card,.estate-building,.opportunity-card,.rival-house-card,.nav-link::after {transition:none !important;}
 }
+
+
+/* P17 — Continuous combat feedback: stamina, initiative, interruptions and body reactions. */
+.combat-tempo {
+  display:grid;gap:4px;margin:6px auto 0;max-width:160px;
+}
+.combat-tempo small {
+  display:block;margin:0;color:#9c8f7b;font:7px var(--mono);letter-spacing:.35px;line-height:1.5;
+}
+.tempo-meter {
+  height:4px;overflow:hidden;border-radius:4px;background:#493e2d;
+  box-shadow:inset 0 1px 2px #09080799;
+}
+.tempo-meter i {
+  display:block;height:100%;width:100%;border-radius:4px;
+  background:linear-gradient(90deg,#9c7040,#d4b16e,#e6c77e);
+  box-shadow:0 0 8px #d9b46a66;
+  transition:width .18s linear;
+}
+.enemy-tempo .tempo-meter i {background:linear-gradient(90deg,#863d32,#c36b51,#e19a69);}
+.team-combatant .combat-tempo {max-width:none;margin:7px 0 4px;}
+.team-combatant .combat-tempo small {font-size:7px;}
+.team-combatant .tempo-meter {height:3px;}
+.fight-scene.player-disarm .player-sprite {animation:continuous-disarm calc(.55s * var(--fight-speed)) ease-out;}
+.fight-scene.enemy-stagger .enemy-sprite {animation:continuous-stagger calc(.5s * var(--fight-speed)) ease-out;}
+.fight-scene.player-advance .player-sprite {animation:continuous-advance calc(.42s * var(--fight-speed)) ease-out;}
+.fight-scene.player-retreat .player-sprite {animation:continuous-retreat calc(.42s * var(--fight-speed)) ease-out;}
+@keyframes continuous-disarm {
+  0%,100% {transform:translate(0,0) rotate(0) scale(1.1);}
+  28% {transform:translate(8px,-2px) rotate(7deg) scale(1.04);}
+  56% {transform:translate(22px,1px) rotate(-9deg) scale(1.12);}
+  78% {transform:translate(11px,0) rotate(3deg) scale(1.08);}
+}
+@keyframes continuous-stagger {
+  0%,100% {transform:translate(0,0) rotate(0) scale(1.1);}
+  18% {transform:translate(7px,1px) rotate(7deg) scale(1.08);}
+  42% {transform:translate(-8px,5px) rotate(-10deg) scale(.98,.95);}
+  70% {transform:translate(-3px,2px) rotate(4deg) scale(1.04);}
+}
+@keyframes continuous-advance {
+  0%,100% {transform:translate(0,0) scale(1.1);}
+  45% {transform:translate(22px,-2px) scale(1.13);}
+  78% {transform:translate(15px,0) scale(1.1);}
+}
+@keyframes continuous-retreat {
+  0%,100% {transform:translate(0,0) scale(1.1);}
+  45% {transform:translate(-20px,-1px) scale(1.06);}
+  78% {transform:translate(-13px,0) scale(1.08);}
+}
+.team-combatant.combatant-parrying {
+  border-color:#a8ad80;box-shadow:inset 0 0 18px #b7c27920,0 0 12px #b3c0782c;
+}
+.team-combatant.combatant-parrying .team-combatant-art {
+  animation:team-school-brace calc(.42s * var(--fight-speed)) ease-out;
+}
+.team-combatant.combatant-staggered {
+  border-color:#c0755c;box-shadow:inset 0 0 22px #a43f3130,0 0 14px #d66c4433;
+}
+.team-combatant.combatant-disarming {border-color:#d0a76a;}
+.team-combatant.combatant-disarming .team-combatant-art {
+  animation:team-school-agile calc(.46s * var(--fight-speed)) ease-out;
+}
+.team-combatant .team-action-state {color:#d4b77b;}
+.team-combatant .team-action-state::before {content:"↳ ";color:#ad8751;}
+.team-fight-atmosphere {pointer-events:none;}
+@media (max-width:650px) {
+  .combat-tempo {max-width:130px;}
+  .team-combatant .combat-tempo small {font-size:6.5px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .tempo-meter i {transition:none;}
+  .fight-scene.player-disarm .player-sprite,
+  .fight-scene.enemy-stagger .enemy-sprite,
+  .fight-scene.player-advance .player-sprite,
+  .fight-scene.player-retreat .player-sprite,
+  .team-combatant.combatant-parrying .team-combatant-art,
+  .team-combatant.combatant-disarming .team-combatant-art {animation:none !important;}
+}
