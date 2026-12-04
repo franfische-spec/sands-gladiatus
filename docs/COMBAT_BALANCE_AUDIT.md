@@ -130,3 +130,17 @@ At P8 head \`7581366ff905f7c582a822701bfab5c2f003c1d6\`:
 - the starter-weapon combat diagnostics completed successfully for two 2,000-seed profiles and uploaded the JSON reports.
 
 The audit validates the harness and reproducibility. It does not certify final class balance or replace manual game testing.
+
+## Beast armor mitigation breakpoint follow-up — 2026-12-04
+
+Issue #14 identified a floor dead zone: with the former `floor(defense * 0.65)` rule, beast mitigation treated defense 5 and 6 identically. That erased the defensive value of Murmillo's level-2 Iron Wall upgrade at the Old Lion stage.
+
+The focused fix keeps the 65% beast armor factor and the existing smaller beast guard value, but replaces systematic flooring with **unbiased stochastic rounding**. The integer part of the random attack roll still determines 0–3 attack variance; its independent fractional part determines whether the fractional effective-defense point rounds up. Because the fractional part is uniform, expected effective defense remains exactly 65% of defense, without a systematic downward bias. For any fixed fractional roll, effective defense is monotonic as defense rises.
+
+Regression tests cover:
+- the defense 5 → 6 breakpoint;
+- monotonic incoming damage across defense 0–20 and multiple fixed roll fractions;
+- beast versus human armor factors;
+- guarded and unguarded beast damage.
+
+No raw class defense, beast strength, guard value, or Beast Hunt between-bout recovery has been changed. The seeded 2,000-run school audit and weather matrix must confirm the matchup effects before this is accepted. Manual Arena Command testing remains separate.
