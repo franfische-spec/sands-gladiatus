@@ -1,0 +1,42 @@
+name: Feature request
+description: Propose a gameplay, simulation, UX, or technical improvement.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Main area
+      options:
+        - Gladiators and ludus management
+        - Combat and training
+        - Relationships and emergent stories
+        - Family and generational legacy
+        - Historical world and events
+        - Economy and facilities
+        - UI, accessibility, and visuals
+        - Desktop build and technical quality
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: What player experience is missing or weak?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe how it should work and the trade-offs.
+    validations:
+      required: true
+  - type: textarea
+    id: replayability
+    attributes:
+      label: Long-term and replayability impact
+      description: How could this interact with other systems over a long campaign?
+    validations:
+      required: false
