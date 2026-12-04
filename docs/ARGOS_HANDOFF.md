@@ -6,7 +6,7 @@ Repository: `franfische-spec/sands-gladiatus`
 ## Source of truth and working order
 
 - Active implementation branch: `feat/household-legacy-adoption-honors-07`
-- Latest PR #25 head at this checkpoint: `25f6ed5f605039b1683805d800107513a059006f` (relationship combat support changes; CI pending)
+- Latest PR #25 head at this checkpoint: `90367617ec242318267ddf3ea92ae360348d18a3` (relationship combat support syntax correction; CI pending)
 - PR #24 — [Birthright legacies, Grand Crucible and continuous combat](https://github.com/franfische-spec/sands-gladiatus/pull/24): open, based on `main`, head `feat/birthright-titan-ffa-events-06`.
 - PR #25 — [Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25): open, based on PR #24's branch `feat/birthright-titan-ffa-events-06`. This is deliberately stacked.
 - Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
@@ -71,8 +71,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - High admiration improves the normal follow-up; high obligation can create the same clutch follow-up when the partner is badly wounded. The effect applies to player and AI factions, not only the player's roster.
 - The prior-target marker and simulation clock are carried in combat tempo state; stale openings expire after four seconds.
 - Added `tests/bond-combat-support.test.cjs` for reciprocity, thresholds, wounded-partner obligation, live integration, no free bonus from merely having a friend, and expiry.
-- Commits: `e18ad545` (initial mechanic), `76289590` (all factions), `4cff6ba6` (opening expiry), `d693bdd4` (tests), `25f6ed5f` (stale-opening regression test).
-- Latest PR #25 head: `25f6ed5f605039b1683805d800107513a059006f`. CI was queued for the preceding code head `4cff6ba6e8ae21549d48f44eed5ca2b86d57bdbd`; verify the latest branch head before marking this slice green.
+- Commits: `e18ad545` (initial mechanic), `76289590` (all factions), `4cff6ba6` (opening expiry), `d693bdd4` (tests), `25f6ed5f` (stale-opening regression test), `90367617` (syntax correction).
+- A first CI run on `76289590` exposed a dangling ternary left during the all-faction refactor. The expression was corrected in `90367617`; the failed run is superseded, but the latest head still requires fresh CI confirmation.
+- Latest PR #25 head: `90367617ec242318267ddf3ea92ae360348d18a3`. Game CI, combat diagnostics, weather audit and Windows packaging were queued for the prior head; verify fresh runs for this latest head before marking this slice green.
 
 ## Parent PR #24 scope (must remain intact)
 
