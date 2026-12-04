@@ -578,3 +578,29 @@ test('chariot cart wear, horse fatigue and track identity persist between contin
   assert.ok(second.chariotState.players.horseStamina > beforeBrake);
   assert.ok(second.chariotState.players.speed < first.chariotState.players.speed);
 });
+
+
+test('a chariot with no surviving support fighter receives no phantom crew bonus', () => {
+  const driver = fighter('driver', 'murmillo');
+  const fallenCrew = fighter('fallen-crew', 'murmillo', { hp: 0, maxHp: 220, fallen: true });
+  const enemyDriver = enemy('enemy-driver', 'secutor');
+  const enemyCrew = enemy('enemy-crew', 'thraex');
+  const chariots = Core.createChariotState(
+    ['driver', 'fallen-crew'], ['enemy-driver', 'enemy-crew']
+  );
+  chariots.players.crew.supportRole = 'shield-guard';
+  const tempo = seededTempo({
+    driver: { initiative: 1.5 },
+    'fallen-crew': { initiative: 0 },
+    'enemy-driver': { initiative: 0 },
+    'enemy-crew': { initiative: 0 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [driver, fallenCrew], [enemyDriver, enemyCrew], tempo,
+    { driver: { move: 'guard' } },
+    0.1, () => 0.99,
+    { combatVariant: 'chariots', chariotState: chariots }
+  );
+  assert.equal(result.chariotState.players.crew.supportId, null);
+  assert.equal(result.chariotState.players.crew.supportRole, null);
+});
