@@ -3999,3 +3999,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
 @media (prefers-reduced-motion:reduce) {
   .team-combatant.combatant-chain-dragged .team-combatant-art {animation:none !important;}
 }
+
+.birthright-titan-sprite {filter:drop-shadow(0 0 12px #bc653d66);transform:scale(1.1);transform-origin:center bottom;}
+.birthright-duelist-sprite {filter:drop-shadow(0 0 8px #9dbfe066);}
+.ffa-titan-center .birthright-titan-sprite {transform:scale(1.22);filter:drop-shadow(0 0 18px #e090536e) saturate(1.12);transform-origin:center bottom;}
+@media (max-width:650px) {
+  .birthright-titan-sprite {transform:scale(1.05);}
+  .ffa-titan-center .birthright-titan-sprite {transform:scale(1.12);}
+}
