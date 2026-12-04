@@ -620,6 +620,7 @@ test('combat AI learns repeated strikes and raises a guard on a later initiative
 
   for (let index = 0; index < 4; index += 1) {
     tempo['reader-target'].initiative = 1.5;
+    tempo['reader-target'].recovery = 0;
     tempo['adaptive-rival'].initiative = 0;
     tempo['adaptive-rival'].recovery = 10;
     const result = Core.resolveContinuousCombatFrame(
