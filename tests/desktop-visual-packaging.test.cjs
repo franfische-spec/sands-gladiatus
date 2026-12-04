@@ -67,4 +67,6 @@ test('pixel-art renderer is loaded before the game and bundled for desktop', () 
   assert.match(game, /team-combatant-art/);
   assert.match(css, /assets\/arena-colosseum\.svg/);
   assert.match(css, /pixel-art/);
+  assert.match(css, /@keyframes pixel-impact/);
+  assert.match(css, /murmillo-card-art/);
 });
