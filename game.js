@@ -1,0 +1,1523 @@
+(() => {
+  const SAVE_KEY = 'blood-and-laurel-save-v1';
+  const FIGHTERS = [
+    { name: 'Marcus Varro', archetype: 'Former legionary', stats: [5, 4, 3], trait: 'Disciplined' },
+    { name: 'Livia Sabina', archetype: 'The arena-born', stats: [3, 6, 3], trait: 'Quick-footed' },
+    { name: 'Dacian Ox', archetype: 'Captured champion', stats: [6, 2, 4], trait: 'Iron hide' }
+  ];
+  const TRAINING = {
+    strength: { label: 'Strength', stat: 'strength', cost: 8, description: 'Build power for heavier, harder strikes.' },
+    technique: { label: 'Technique', stat: 'technique', cost: 8, description: 'Sharpen timing to land more reliable blows.' },
+    defense: { label: 'Defense', stat: 'defense', cost: 8, description: 'Condition the body to withstand punishment.' },
+    agility: { label: 'Agility', stat: 'agility', cost: 10, description: 'Improve footwork and the chance to evade a counter.' },
+    luck: { label: 'Luck', stat: 'luck', cost: 12, description: 'Raise the tightly capped chance of a punishing critical hit.' },
+    reflexes: { label: 'Reflexes', stat: 'reflexes', cost: 10, description: 'Sharpen reactions to dodge incoming attacks.' },
+    intelligence: { label: 'Intelligence', stat: 'intelligence', cost: 12, description: 'Find openings through an opponent’s guard and improve autonomous tactics.' },
+    endurance: { label: 'Endurance', stat: 'endurance', cost: 10, description: 'Improve the damage reduction gained while guarding.' },
+    vitality: { label: 'Vitality', stat: 'vitality', cost: 12, description: 'Increase maximum health by 2 for every point gained.' },
+    perception: { label: 'Perception', stat: 'perception', cost: 10, description: 'Read an attack earlier and improve evasion.' },
+    discipline: { label: 'Discipline', stat: 'discipline', cost: 10, description: 'Help autonomous fighters choose safer tactics under pressure.' },
+    charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
+  };
+  const {
+    MODES, CLASSES, REGIONS, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
+    getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, resolveDailyBond,
+    fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
+    dailyRecovery, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
+  } = window.LudusCore;
+  const Mythology = window.LudusMythology;
+  const $ = (selector) => document.querySelector(selector);
+  const roman = (number) => ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][number] || String(number);
+  const DEFAULT_POLITICAL_POSITIONS = { grain: 'merchantContracts', games: 'measuredLudi', provinces: 'municipalCharters', veterans: 'veteranContracts' };
+  const EQUIPMENT_SLOTS = ['weapon', 'head', 'chest', 'shoulders', 'waist', 'legs', 'shield'];
+  const baseGear = (classId) => {
+    const weapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(classId));
+    return { weapon: weapon ? weapon.id : null, weaponLevel: 0, armorLevel: 0, head: null, chest: null, shoulders: null, waist: null, legs: null, shield: null };
+  };
+  let autoCombatTimer = null;
+  const defaultState = () => ({
+    day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
+    selectedMode: 'trial', selectedRegion: 'rome',
+    upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0 },
+    settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false },
+    lanista: { level: 1, xp: 0, skillPoints: 1, skills: {} },
+    doctore: { fighterId: null, level: 1, xp: 0, skillPoints: 0, skills: Object.fromEntries(DOCTORE_SKILLS.map((skill) => [skill.id, 0])) },
+    politics: { officeTier: 0, influence: 0, issuePositions: { ...DEFAULT_POLITICAL_POSITIONS }, campaign: null, lastElection: null },
+    inventory: { salves: 0, manuals: 0 },
+    judgment: { mercy: 0, cruelty: 0, familyHouseholds: 0, familyUpkeep: 0, decisions: [] },
+    mythology: Mythology.defaultState(),
+    marketSeed: Math.floor(Math.random() * 0xffffffff),
+    markets: {}, rareRecruitOffer: null,
+    rosterFilter: 'all', rosterSort: 'level', shopFighterId: null, marketRecruitClass: 'murmillo',
+    fighters: FIGHTERS.map((fighter, index) => {
+      const classId = ['murmillo', 'retiarius', 'thraex'][index];
+      const maxHp = startingMaxHp(classId);
+      return {
+        id: `glad-${index + 1}`, name: fighter.name, archetype: fighter.archetype, classId,
+        trait: fighter.trait, ...CLASSES[classId].stats, strength: fighter.stats[0],
+        technique: fighter.stats[1], defense: fighter.stats[2], maxHp, hp: maxHp, level: 1, xp: 0,
+        gear: baseGear(classId), skills: [], skillPoints: 0,
+        focus: 'strength', injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0'
+      };
+    }),
+    run: null, lastResult: null, log: ['A new gladiator school opens its doors in Rome.']
+  });
+  let state = load();
+  let activeView = 'estate';
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (saved && Array.isArray(saved.fighters) && saved.fighters.length) {
+        const defaults = defaultState();
+        saved.selectedMode = MODES[saved.selectedMode] ? saved.selectedMode : 'trial';
+        saved.selectedRegion = REGIONS[saved.selectedRegion] && isRegionUnlocked(saved.selectedRegion, Number(saved.renown) || 0)
+          ? saved.selectedRegion : 'rome';
+        saved.upgrades = { ...defaults.upgrades, ...saved.upgrades };
+        saved.settings = { ...defaults.settings, ...saved.settings };
+        saved.settings.reducedMotion = Boolean(saved.settings.reducedMotion);
+        saved.settings.confirmReset = saved.settings.confirmReset !== false;
+        saved.settings.animationSpeed = saved.settings.animationSpeed === 'fast' ? 'fast' : 'normal';
+        saved.settings.theme = ['imperial', 'ember', 'marble'].includes(saved.settings.theme) ? saved.settings.theme : 'imperial';
+        saved.settings.bloodEffects = ['full', 'reduced', 'off'].includes(saved.settings.bloodEffects) ? saved.settings.bloodEffects : 'full';
+        saved.settings.damageNumbers = saved.settings.damageNumbers !== false;
+        saved.settings.compactUi = Boolean(saved.settings.compactUi);
+        saved.lanista = { ...defaults.lanista, ...saved.lanista };
+        saved.lanista.level = Math.max(1, Math.floor(Number(saved.lanista.level) || 1));
+        saved.lanista.xp = Math.max(0, Math.floor(Number(saved.lanista.xp) || 0));
+        saved.lanista.skillPoints = Math.max(0, Math.floor(Number(saved.lanista.skillPoints) || 0));
+        saved.lanista.skills = { ...(saved.lanista.skills || {}) };
+        for (const skill of LANISTA_SKILLS) {
+          saved.lanista.skills[skill.id] = Math.max(0, Math.min(skill.maxRank, Math.floor(Number(saved.lanista.skills[skill.id]) || 0)));
+        }
+        saved.inventory = { ...defaults.inventory, ...saved.inventory };
+        saved.judgment = { ...defaults.judgment, ...(saved.judgment || {}) };
+        saved.judgment.mercy = Math.max(0, Math.floor(Number(saved.judgment.mercy) || 0));
+        saved.judgment.cruelty = Math.max(0, Math.floor(Number(saved.judgment.cruelty) || 0));
+        saved.judgment.familyHouseholds = Math.max(0, Math.floor(Number(saved.judgment.familyHouseholds) || 0));
+        saved.judgment.familyUpkeep = Math.max(0, Math.floor(Number(saved.judgment.familyUpkeep) || saved.judgment.familyHouseholds));
+        saved.judgment.decisions = Array.isArray(saved.judgment.decisions) ? saved.judgment.decisions.slice(0, 30) : [];
+        saved.mythology = Mythology.normalize(saved.mythology);
+        for (const item of Object.keys(saved.inventory)) saved.inventory[item] = Math.max(0, Math.floor(Number(saved.inventory[item]) || 0));
+        saved.doctore = { ...defaults.doctore, ...saved.doctore };
+        saved.doctore.level = Math.max(1, Math.floor(Number(saved.doctore.level) || 1));
+        saved.doctore.xp = Math.max(0, Math.floor(Number(saved.doctore.xp) || 0));
+        saved.doctore.skillPoints = Math.max(0, Math.floor(Number(saved.doctore.skillPoints) || 0));
+        saved.doctore.skills = { ...defaults.doctore.skills, ...(saved.doctore.skills || {}) };
+        for (const skill of DOCTORE_SKILLS) {
+          saved.doctore.skills[skill.id] = Math.max(0, Math.min(skill.maxRank, Math.floor(Number(saved.doctore.skills[skill.id]) || 0)));
+        }
+        saved.politics = { ...defaults.politics, ...(saved.politics || {}) };
+        saved.politics.officeTier = Math.max(0, Math.min(POLITICAL_OFFICES.length, Math.floor(Number(saved.politics.officeTier) || 0)));
+        saved.politics.influence = Math.max(0, Math.floor(Number(saved.politics.influence) || 0));
+        saved.politics.issuePositions = { ...DEFAULT_POLITICAL_POSITIONS, ...(saved.politics.issuePositions || {}) };
+        for (const issue of POLITICAL_ISSUES) {
+          if (!issue.stances.some((stance) => stance.id === saved.politics.issuePositions[issue.id])) {
+            saved.politics.issuePositions[issue.id] = DEFAULT_POLITICAL_POSITIONS[issue.id];
+          }
+        }
+        saved.politics.lastElection = typeof saved.politics.lastElection === 'string' ? saved.politics.lastElection.slice(0, 180) : null;
+        const savedCampaign = saved.politics.campaign;
+        const campaignOffice = savedCampaign && POLITICAL_OFFICES.find((office) => office.tier === Number(savedCampaign.targetTier));
+        saved.politics.campaign = campaignOffice && campaignOffice.tier === saved.politics.officeTier + 1
+          ? {
+            targetTier: campaignOffice.tier,
+            daysRemaining: Math.max(1, Math.min(3, Math.floor(Number(savedCampaign.daysRemaining) || 1))),
+            support: Math.max(0, Math.floor(Number(savedCampaign.support) || 0)),
+            actionsToday: Math.max(0, Math.min(1, Math.floor(Number(savedCampaign.actionsToday) || 0)))
+          }
+          : null;
+        saved.marketSeed = Math.max(1, Math.floor(Number(saved.marketSeed) || defaults.marketSeed));
+        saved.markets = saved.markets && typeof saved.markets === 'object' ? saved.markets : {};
+        const rareOffer = saved.rareRecruitOffer;
+        saved.rareRecruitOffer = rareOffer && ['samurai', 'norse_raider'].includes(rareOffer.classId)
+          && typeof rareOffer.name === 'string' && Number.isFinite(Number(rareOffer.cost))
+          ? { ...rareOffer, cost: Math.max(1, Math.floor(Number(rareOffer.cost))), discoveredDay: Math.max(1, Math.floor(Number(rareOffer.discoveredDay) || 1)) } : null;
+        saved.rosterFilter = saved.rosterFilter === 'all' || CLASSES[saved.rosterFilter] ? saved.rosterFilter : 'all';
+        saved.rosterSort = ['level', 'health', 'name', 'class'].includes(saved.rosterSort) ? saved.rosterSort : 'level';
+        saved.marketRecruitClass = CLASSES[saved.marketRecruitClass] && !CLASSES[saved.marketRecruitClass].anachronistic ? saved.marketRecruitClass : 'murmillo';
+        saved.fighters = saved.fighters.map((fighter, index) => {
+          const legacyClass = fighter.archetype && fighter.archetype.toLowerCase().includes('retiarius')
+            ? 'retiarius'
+            : (fighter.archetype && fighter.archetype.toLowerCase().includes('secutor') ? 'secutor' : null);
+          const classId = CLASSES[fighter.classId] ? fighter.classId : legacyClass || defaults.fighters[index % defaults.fighters.length].classId;
+          const legacyGear = fighter.gear && typeof fighter.gear === 'object' ? fighter.gear : {};
+          const gear = baseGear(classId);
+          gear.weaponLevel = Math.max(0, Math.min(GEAR.weaponLevel.costs.length, Math.floor(Number(legacyGear.weaponLevel ?? (typeof legacyGear.weapon === 'number' ? legacyGear.weapon : 0)) || 0)));
+          gear.armorLevel = Math.max(0, Math.min(GEAR.armorLevel.costs.length, Math.floor(Number(legacyGear.armorLevel ?? (typeof legacyGear.armor === 'number' ? legacyGear.armor : 0)) || 0)));
+          for (const slot of EQUIPMENT_SLOTS) {
+            const equipmentId = slot === 'weapon' && typeof legacyGear.weapon === 'number' ? gear.weapon : legacyGear[slot];
+            if (canEquip({ classId }, equipmentId) && getEquipment(equipmentId).slot === slot) gear[slot] = equipmentId;
+          }
+          const stats = {};
+          for (const stat of FIGHTER_STAT_FIELDS) {
+            const oldValue = Number(fighter[stat]);
+            stats[stat] = Math.max(0, Math.min(30, Math.floor(Number.isFinite(oldValue) ? oldValue : CLASSES[classId].stats[stat] || 3)));
+          }
+          const knownSkills = CLASS_SKILL_TREES[classId] || [];
+          const skills = Array.isArray(fighter.skills) ? fighter.skills.filter((id) => knownSkills.some((skill) => skill.id === id)) : [];
+          const maxHp = Math.max(startingMaxHp(classId), Math.floor(Number(fighter.maxHp) || startingMaxHp(classId)));
+          const hp = Math.max(0, Math.min(maxHp, Math.floor(Number(fighter.hp ?? maxHp) || 0)));
+          return {
+            ...fighter,
+            classId,
+            ...stats,
+            maxHp,
+            hp,
+            gear,
+            skills,
+            skillPoints: Math.max(0, Math.floor(Number(fighter.skillPoints) || Math.max(0, (Number(fighter.level) || 1) - 1 - skills.length))),
+            injured: Math.max(0, Math.floor(Number(fighter.injured) || 0)),
+            scars: Array.isArray(fighter.scars) ? fighter.scars.filter((scar) => scar && typeof scar.id === 'string' && typeof scar.name === 'string' && FIGHTER_STAT_FIELDS.includes(scar.stat)).slice(0, 3) : [],
+            injuryHistory: Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory.filter((entry) => entry && typeof entry.text === 'string').slice(-12) : [],
+            bonds: Array.isArray(fighter.bonds) ? fighter.bonds.filter((bond) => bond && typeof bond.partnerId === 'string').map((bond) => ({ partnerId: bond.partnerId, affinity: Math.max(-100, Math.min(100, Math.floor(Number(bond.affinity) || 0))), kind: ['friend', 'rival', 'acquaintance'].includes(bond.kind) ? bond.kind : 'acquaintance', lastDay: Math.max(1, Math.floor(Number(bond.lastDay) || 1)), events: Math.max(0, Math.floor(Number(bond.events) || 0)) })).slice(-8) : [],
+            practiceDays: Math.max(0, Math.floor(Number(fighter.practiceDays) || 0)),
+            focus: FIGHTER_STAT_FIELDS.includes(fighter.focus) ? fighter.focus : 'strength',
+            loyalty: Math.max(0, Math.min(100, Math.floor(Number(fighter.loyalty ?? 50) || 0))),
+            fear: Math.max(0, Math.min(100, Math.floor(Number(fighter.fear) || 0))),
+            familyReunited: Boolean(fighter.familyReunited), freed: Boolean(fighter.freed), executed: Boolean(fighter.executed)
+          };
+        });
+        saved.doctore.fighterId = saved.fighters.some((fighter) => fighter.id === saved.doctore.fighterId && !fighter.fallen)
+          ? saved.doctore.fighterId : null;
+        while (saved.doctore.xp >= 100) {
+          saved.doctore.xp -= 100;
+          saved.doctore.level += 1;
+          saved.doctore.skillPoints += 1;
+        }
+        if (!Array.isArray(saved.log)) saved.log = defaults.log;
+        for (const [id, upgrade] of Object.entries(UPGRADES)) {
+          saved.upgrades[id] = Math.max(0, Math.min(upgrade.maxLevel, Math.floor(Number(saved.upgrades[id]) || 0)));
+        }
+        if (saved.run) {
+          if (saved.run.phase === 'death') saved.run = null;
+          else {
+            saved.run.modeId = MODES[saved.run.modeId] ? saved.run.modeId : saved.selectedMode;
+            saved.run.regionId = REGIONS[saved.run.regionId] && isRegionUnlocked(saved.run.regionId, Number(saved.renown) || 0)
+              ? saved.run.regionId : saved.selectedRegion;
+            saved.run.specialUsed = Boolean(saved.run.specialUsed);
+            saved.run.control = saved.run.control === 'manual' && hasManualControl(saved.lanista.skills) ? 'manual' : 'auto';
+            saved.run.animating = false;
+            saved.run.animation = saved.run.enemy && saved.run.enemy.hp <= 0 ? 'enemy-fall' : 'idle';
+            saved.run.damage = null;
+            saved.run.bloodBurst = null;
+            saved.run.bloodMarks = {
+              player: Math.min(5, Math.max(0, Math.floor(Number(saved.run.bloodMarks && saved.run.bloodMarks.player) || 0))),
+              enemy: Math.min(5, Math.max(0, Math.floor(Number(saved.run.bloodMarks && saved.run.bloodMarks.enemy) || 0)))
+            };
+          }
+        }
+        return saved;
+      }
+    } catch (error) {
+      console.warn('Could not load saved ludus:', error);
+    }
+    return defaultState();
+  }
+
+  function save() {
+    if (state.run && state.run.pendingResolution) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (error) {
+      console.error('Could not save ludus:', error);
+      toast('Progress could not be saved in this browser.');
+    }
+  }
+
+  function getMarketStock(regionId = state.selectedRegion) {
+    const stock = marketStock(state.day, regionId, state.marketSeed);
+    const saved = state.markets[regionId];
+    if (saved && saved.day === state.day && saved.regionId === regionId && Array.isArray(saved.offers)) {
+      const quantities = new Map(saved.offers.filter((offer) => offer && getEquipment(offer.id)).map((offer) => [offer.id, offer.quantity]));
+      stock.offers = stock.offers.map((offer) => ({
+        ...offer,
+        quantity: Math.max(0, Math.min(1, Math.floor(Number(quantities.has(offer.id) ? quantities.get(offer.id) : offer.quantity) || 0)))
+      }));
+    }
+    state.markets[regionId] = stock;
+    return stock;
+  }
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  }
+
+  function toast(message) {
+    const item = document.createElement('div');
+    item.className = 'toast';
+    item.textContent = message;
+    $('#toast-region').append(item);
+    window.setTimeout(() => item.remove(), 3000);
+  }
+
+  function log(message) {
+    state.log.unshift(message);
+    state.log = state.log.slice(0, 5);
+  }
+
+  function grantFighterXp(fighter, amount) {
+    fighter.xp = Math.max(0, Number(fighter.xp) || 0) + amount;
+    while (fighter.xp >= 100) {
+      fighter.xp -= 100;
+      fighter.level += 1;
+      fighter.skillPoints = (fighter.skillPoints || 0) + 1;
+      fighter.maxHp += 5;
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 5);
+      state.renown += 10;
+      log(`${fighter.name} reached level ${fighter.level}, gained a class-skill point, and earned house renown.`);
+    }
+  }
+
+  function grantLanistaXp(amount) {
+    state.lanista.xp += amount;
+    while (state.lanista.xp >= 100) {
+      state.lanista.xp -= 100;
+      state.lanista.level += 1;
+      state.lanista.skillPoints += 1;
+      log(`Your reputation as a lanista grows. You reached level ${state.lanista.level}.`);
+    }
+  }
+
+  function buyLanistaSkill(id) {
+    if (state.run) return toast('Finish or leave the active arena run before investing in lanista skills.');
+    const skill = LANISTA_SKILLS.find((entry) => entry.id === id);
+    if (!skill) return toast('That lanista discipline is unavailable.');
+    const rank = state.lanista.skills[id] || 0;
+    if (rank >= skill.maxRank) return toast('That discipline is already mastered.');
+    if (state.lanista.level < skill.requiresLevel) return toast(`Reach lanista level ${skill.requiresLevel} to study this discipline.`);
+    if (state.lanista.skillPoints < 1) return toast('Earn a lanista level to gain another skill point.');
+    state.lanista.skillPoints -= 1;
+    state.lanista.skills[id] = rank + 1;
+    log(`${skill.name} advanced to rank ${rank + 1}.`);
+    render();
+    toast(`${skill.name} advanced to rank ${rank + 1}.`);
+  }
+
+  function buyClassSkill(fighterId, skillId) {
+    if (state.run) return toast('Finish or leave the active arena run before changing a fighter’s skills.');
+    const fighter = fighterById(fighterId);
+    const skill = (CLASS_SKILL_TREES[fighter && fighter.classId] || []).find((entry) => entry.id === skillId);
+    if (!fighter || !skill) return toast('That fighter or class discipline is unavailable.');
+    if (fighter.skills.includes(skillId)) return toast('This class skill is already learned.');
+    if (fighter.level < skill.requiredLevel) return toast(`Reach fighter level ${skill.requiredLevel} to learn ${skill.name}.`);
+    if (fighter.skillPoints < 1) return toast('Earn a fighter level to gain another class-skill point.');
+    fighter.skills.push(skillId);
+    fighter.skillPoints -= 1;
+    log(`${fighter.name} learned ${skill.name}.`);
+    render();
+    toast(`${fighter.name} learned ${skill.name}.`);
+  }
+
+  function buyDoctoreSkill(skillId) {
+    const skill = DOCTORE_SKILLS.find((candidate) => candidate.id === skillId);
+    if (!skill || state.doctore.skillPoints < 1 || state.doctore.skills[skillId] >= skill.maxRank) return;
+    state.doctore.skillPoints -= 1;
+    state.doctore.skills[skillId] += 1;
+    log(`The Doctore mastered a rank of ${skill.name}.`);
+    render();
+    toast(`${skill.name} improved to rank ${state.doctore.skills[skillId]}.`);
+  }
+
+  function buyMarketItem(id) {
+    if (state.run) return toast('Finish or leave the active arena run before visiting the market.');
+    const item = MARKET_ITEMS[id];
+    if (!item) return toast('That vendor has no such stock.');
+    const cost = currentMarketPrice(item.cost);
+    if (state.denarii < cost) return toast(`You need ${cost} denarii for ${item.name}.`);
+    state.denarii -= cost;
+    if (id === 'grain') state.food += item.stock;
+    else if (id === 'salve') state.inventory.salves += 1;
+    else if (id === 'manual') state.inventory.manuals += 1;
+    log(`Bought ${item.name} for ${cost} denarii in ${getRegion(state.selectedRegion).name}.`);
+    render();
+    toast(`${item.name} added to your stores.`);
+  }
+
+  function buyEquipment(id) {
+    if (state.run) return toast('Finish or leave the active arena run before visiting the smithy.');
+    const item = getEquipment(id);
+    const fighterSelect = $('#smith-fighter');
+    const fighter = fighterById(fighterSelect && fighterSelect.value || state.shopFighterId);
+    const stock = getMarketStock(state.selectedRegion);
+    const offer = stock.offers.find((entry) => entry.id === id);
+    if (!item || !fighter || fighter.fallen || !offer || offer.quantity < 1) return toast('That piece is no longer available from the smithy.');
+    if (!canEquip(fighter, item.id)) return toast(`${item.name} is not compatible with the ${getClass(fighter.classId).name} school.`);
+    const cost = currentMarketPrice(offer.cost);
+    if (state.denarii < cost) return toast(`You need ${cost} denarii for ${item.name}.`);
+    state.denarii -= cost;
+    fighter.gear[item.slot] = item.id;
+    offer.quantity -= 1;
+    state.shopFighterId = fighter.id;
+    log(`${fighter.name} equipped ${item.name} from the ${getRegion(state.selectedRegion).name} smithy.`);
+    render();
+    toast(`${item.name} fitted to ${fighter.name}'s ${item.slot}.`);
+  }
+
+  function useSalve(fighterId) {
+    if (state.run) return toast('Finish or leave the active arena run before treating a fighter.');
+    const fighter = fighterById(fighterId);
+    if (!fighter || fighter.fallen || state.inventory.salves < 1) return toast('Choose a living fighter and a salve from your stores.');
+    if (fighter.hp >= fighter.maxHp && fighter.injured <= 0) return toast('This fighter does not need treatment.');
+    state.inventory.salves -= 1;
+    fighter.hp = Math.min(fighter.maxHp, fighter.hp + 18);
+    fighter.injured = Math.max(0, fighter.injured - 1);
+    log(`${fighter.name} received a medicus salve.`);
+    render();
+    toast(`${fighter.name} recovered under the medicus's care.`);
+  }
+
+  function studyManual(fighterId) {
+    if (state.run) return toast('Finish or leave the active arena run before training a fighter.');
+    const fighter = fighterById(fighterId);
+    if (!fighter || fighter.fallen || state.inventory.manuals < 1) return toast('Choose a living fighter and a wax-tablet manual from your stores.');
+    state.inventory.manuals -= 1;
+    grantFighterXp(fighter, 30);
+    log(`${fighter.name} studied the Doctore’s wax tablets.`);
+    render();
+    toast(`${fighter.name} gained 30 training XP.`);
+  }
+
+  function fighterById(id) {
+    return state.fighters.find((fighter) => fighter.id === id);
+  }
+
+  function availableFighters() {
+    return state.fighters.filter((fighter) => !fighter.fallen && !fighter.freed);
+  }
+
+  function trainingStudents() {
+    return availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId);
+  }
+
+  function activeDoctore() {
+    const fighter = fighterById(state.doctore.fighterId);
+    return fighter && !fighter.fallen ? fighter : null;
+  }
+
+  function currentMarketPrice(baseCost, regionId = state.selectedRegion) {
+    const politics = politicalEffects(state.politics, regionId);
+    const divine = Mythology.getActiveEffects(state.mythology).effects;
+    politics.marketDiscount = (politics.marketDiscount || 0) + (divine.marketDiscount || 0) - (divine.marketSurcharge || 0);
+    return marketCost(baseCost, state.lanista.skills, regionId, politics);
+  }
+
+  function fighterContractPrice() {
+    return currentMarketPrice(35);
+  }
+
+  function improveFighterStat(fighter, stat) {
+    if (!fighter || !FIGHTER_STAT_FIELDS.includes(stat) || fighter[stat] >= 30) return false;
+    fighter[stat] += 1;
+    if (stat === 'vitality') {
+      fighter.maxHp += 2;
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 2);
+    }
+    return true;
+  }
+
+  function grantDoctoreXp(amount) {
+    state.doctore.xp += Math.max(0, Math.floor(Number(amount) || 0));
+    while (state.doctore.xp >= 100) {
+      state.doctore.xp -= 100;
+      state.doctore.level += 1;
+      state.doctore.skillPoints += 1;
+      log(`The Doctore's teaching earns respect. Teaching rank ${state.doctore.level} reached.`);
+    }
+  }
+
+  function fighterHealth(fighter) {
+    return Math.max(0, Math.min(100, Math.round((fighter.hp / fighter.maxHp) * 100)));
+  }
+
+  function effectiveStat(fighter, stat) {
+    if (stat === 'defense') return fighterDefense(fighter);
+    const equipment = equipmentBonuses(fighter);
+    return Math.max(0, fighter[stat] + (equipment[stat] || 0));
+  }
+
+  function renderHeader() {
+    document.documentElement.classList.toggle('user-reduced-motion', state.settings.reducedMotion);
+    document.documentElement.classList.toggle('compact-ui', state.settings.compactUi);
+    document.documentElement.style.setProperty('--fight-speed', state.settings.animationSpeed === 'fast' ? '0.6' : '1');
+    document.documentElement.dataset.theme = state.settings.theme;
+    $('#top-resources').innerHTML = `
+      <div class="resource"><span class="resource-symbol">◈</span><span><strong>${state.denarii}</strong><small>DENARII</small></span></div>
+      <div class="resource"><span class="resource-symbol">✿</span><span><strong>${state.food}</strong><small>GRAIN STORES</small></span></div>
+      <div class="resource"><span class="resource-symbol">♧</span><span><strong>${state.morale}%</strong><small>HOUSE MORALE</small></span></div>
+      <div class="resource lanista-resource"><span class="resource-symbol">♜</span><span><strong>LV ${state.lanista.level}</strong><small>LANISTA · ${state.lanista.skillPoints} POINT${state.lanista.skillPoints === 1 ? '' : 'S'}</small></span></div>`;
+    $('#day-label').textContent = `DAY ${roman(state.day)}`;
+    $('#advance-day').disabled = Boolean(state.run);
+    $('#advance-day').title = state.run ? 'Complete or leave the active arena run before advancing the day.' : 'Advance the ludus by one day.';
+    $('#footer-day').textContent = `DAY ${roman(state.day)} · ${state.wins} ARENA ${state.wins === 1 ? 'VICTORY' : 'VICTORIES'}`;
+    $('#roster-count').textContent = availableFighters().length;
+    $('#renown-label').textContent = state.renown;
+    $('#renown-fill').style.width = `${Math.min(100, (state.renown % 100))}%`;
+    $('#renown-next').textContent = `${100 - (state.renown % 100)} renown to next house rank`;
+    $('#arena-alert').hidden = !(state.run && state.run.phase === 'combat');
+    const season = Math.floor((state.day - 1) / 7) + 1;
+    $('#season-label').textContent = `SEASON ${roman(season)} · ${['MARTIUS', 'APRILIS', 'MAIUS', 'IUNIUS'][((season - 1) % 4)]}`;
+    $('#weather-label').textContent = state.day % 5 === 0 ? '☂ RAIN OVER THE CITY' : '☼ CLEAR SKIES';
+  }
+
+  function heading(kicker, title, subtitle, meta = '') {
+    return `<div class="view-heading"><div><div class="section-kicker">${kicker}</div><h1>${title}</h1><p class="subtitle">${subtitle}</p></div>${meta ? `<div class="heading-meta">${meta}</div>` : ''}</div>`;
+  }
+
+  function fighterRow(fighter) {
+    return `<div class="fighter-row">
+      <div class="fighter-avatar">${esc(fighter.name.charAt(0))}</div>
+      <div class="fighter-info"><strong>${esc(fighter.name)}</strong><small>${esc(fighter.archetype)} · LV ${fighter.level}</small>
+        <div class="health-line"><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp}/${fighter.maxHp} HP</small></div>
+      </div>
+      <div class="fighter-stats"><b>STR ${fighter.strength}</b><br>AGI ${fighter.agility} · REF ${fighter.reflexes}</div>
+    </div>`;
+  }
+
+  function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}) {
+    const fighterClass = Object.prototype.hasOwnProperty.call(CLASSES, classId) ? classId : 'murmillo';
+    const helmet = fighterClass === 'samurai'
+      ? `<path class="helmet-shell head-wrap" d="M76 43 Q96 31 116 43 L111 49 Q96 43 81 50Z"/><path class="helmet-detail" d="M78 45 L114 45"/>`
+      : fighterClass === 'retiarius'
+      ? `<path class="helmet-shell head-wrap" d="M76 44 Q79 24 97 25 Q111 27 116 43 L108 47 Q94 41 80 49Z"/><path class="helmet-detail" d="M78 40 Q96 46 114 39"/>`
+      : `<path class="helmet-shell" d="M76 48 Q74 24 96 20 Q118 22 118 47 L109 56 L80 54Z"/><path class="helmet-detail" d="M77 42 L116 42 M83 32 Q96 26 110 32 M81 50 L111 50"/>`;
+    const crest = ['secutor', 'samurai', 'norse_raider'].includes(fighterClass)
+      ? ''
+      : `<path class="helmet-crest" d="M91 23 Q87 8 98 4 Q109 8 105 23Z"/>`;
+    const plume = ['secutor', 'samurai', 'norse_raider'].includes(fighterClass)
+      ? ''
+      : `<path class="helmet-plume" d="M91 19 L100 10"/>`;
+    const guard = fighterClass === 'retiarius'
+      ? `<path class="net-guard" d="M50 101 L18 84 L7 99 L40 123 M18 84 L20 112 M30 91 L32 118 M10 99 L40 101 M16 108 L37 111"/>`
+        : fighterClass === 'laquearius'
+          ? `<path class="lasso-guard" d="M48 110 Q10 83 18 61 Q23 46 37 53 Q52 62 41 74 Q33 81 27 71 M47 111 L54 118"/>`
+          : fighterClass === 'bestiarius'
+            ? ''
+            : fighterClass === 'scissor'
+              ? `<path class="scissor-guard" d="M45 107 L18 89 L14 104 L40 123 M21 91 L31 111"/>`
+              : fighterClass === 'norse_raider'
+                ? `<g class="sprite-shield"><path class="shield-plate" d="M15 76 Q40 67 62 81 L58 128 Q38 145 18 126Z"/><path class="shield-boss" d="M29 91 Q38 84 47 91 L45 113 Q38 120 30 113Z"/><path class="shield-rim" d="M15 76 Q40 67 62 81 L58 128 Q38 145 18 126Z"/></g>`
+                : fighterClass === 'samurai' ? '' : `<g class="sprite-shield"><path class="shield-plate" d="${fighterClass === 'murmillo' ? 'M15 76 Q40 67 62 81 L58 128 Q38 145 18 126Z' : fighterClass === 'thraex' ? 'M24 83 Q39 75 54 84 L51 119 Q38 131 25 119Z' : 'M21 79 Q41 72 59 83 L56 126 Q40 139 23 125Z'}"/><path class="shield-boss" d="M29 91 Q38 84 47 91 L45 113 Q38 120 30 113Z"/><path class="shield-rim" d="M15 76 Q40 67 62 81 L58 128 Q38 145 18 126Z"/></g>`;
+    const weapon = fighterClass === 'retiarius'
+      ? `<g class="sprite-weapon trident"><path d="M139 76 L160 25"/><path d="M153 43 L148 28 L145 44 M153 43 L161 31 L160 46"/></g>`
+        : fighterClass === 'hoplomachus' || fighterClass === 'bestiarius'
+          ? `<g class="sprite-weapon spear"><path d="M139 76 L157 20"/><path d="M157 20 L153 32 L162 29Z"/></g>`
+          : fighterClass === 'laquearius'
+            ? `<g class="sprite-weapon sica"><path d="M139 76 Q156 53 157 27 Q169 44 156 66 L144 83Z"/><path d="M134 78 L145 84"/></g>`
+            : fighterClass === 'scissor'
+              ? `<g class="sprite-weapon crescent"><path d="M137 76 Q153 54 153 28 Q172 48 158 70 L143 84Z"/><path d="M132 78 L145 84"/></g>`
+              : fighterClass === 'samurai'
+                ? `<g class="sprite-weapon foreign-blade"><path d="M139 76 Q152 49 163 19 Q166 44 145 82Z"/><path d="M133 76 L148 84"/><path d="M141 72 L148 76"/></g>`
+                : fighterClass === 'norse_raider'
+                  ? `<g class="sprite-weapon northern-axe"><path d="M140 78 L160 23"/><path d="M160 23 Q176 19 170 43 Q164 55 153 45 L160 34Z"/><path d="M134 75 L146 82"/></g>`
+      : fighterClass === 'thraex'
+        ? `<g class="sprite-weapon sica"><path d="M139 76 Q156 53 157 27 Q169 44 156 66 L144 83Z"/><path d="M134 78 L145 84"/></g>`
+        : `<g class="sprite-weapon gladius"><path d="M139 76 L161 31"/><path d="M156 34 L164 20 L165 39Z"/><path d="M133 74 L145 80"/></g>`;
+    const secondBlade = fighterClass === 'dimachaerus'
+      ? `<g class="sprite-weapon offhand-blade"><path d="M48 109 L13 68"/><path d="M13 68 L8 55 L20 64Z"/><path d="M45 107 L53 111"/></g>`
+      : '';
+    const woundMarks = wounded
+      ? `<g class="blood-wounds"><path d="M77 81 L87 93 L82 101 M104 91 L96 103 L102 111"/><circle cx="111" cy="116" r="2"/></g>`
+      : '';
+    const equipmentArt = `<g class="equipped-kit">
+      ${gear.chest ? '<path class="equip-chest" d="M77 70 L106 69 L111 104 L94 116 L72 103Z"/>' : ''}
+      ${gear.shoulders ? '<path class="equip-shoulder" d="M72 71 L84 69 L81 84 L68 91 L62 85Z M104 69 L115 74 L123 87 L111 90 L106 81Z"/>' : ''}
+      ${gear.waist ? '<path class="equip-waist" d="M73 109 L110 109 L106 132 L100 121 L94 137 L88 121 L81 134 L78 119Z"/>' : ''}
+      ${gear.legs ? '<path class="equip-greaves" d="M64 161 L77 164 L67 192 L53 190Z M111 160 L124 158 L147 176 L140 186Z"/>' : ''}
+      ${gear.head ? '<path class="equip-head" d="M79 42 Q96 23 115 41 M82 50 L109 51"/>' : ''}
+      ${gear.shield ? '<path class="equip-shield" d="M16 77 Q39 69 60 82 L57 127 Q39 142 19 126Z"/>' : ''}
+    </g>`;
+    const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(gear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
+    return `<div class="fighter-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><svg class="sprite-art" viewBox="0 0 180 220" focusable="false">
+      <ellipse class="sprite-shadow" cx="92" cy="204" rx="58" ry="9"/>
+      <g class="sprite-limbs"><path class="limb" d="M82 124 L69 161 L53 190"/><path class="limb" d="M101 124 L114 160 L143 177"/>
+        <path class="limb" d="M78 78 L54 96 L42 119"/><path class="limb weapon-arm" d="M106 78 L128 91 L141 72"/></g>
+      <g class="limb-inlay"><path d="M82 124 L69 161 L53 190"/><path d="M101 124 L114 160 L143 177"/>
+        <path d="M78 78 L54 96 L42 119"/><path d="M106 78 L128 91 L141 72"/></g>
+      <path class="greave" d="M65 157 L77 162 L62 196 L48 191Z"/><path class="greave" d="M112 157 L124 156 L151 174 L143 187Z"/>
+      <path class="body-cloth" d="M74 67 L108 65 L117 119 L94 139 L67 120Z"/>
+      <path class="cuirass" d="M77 68 L106 67 L112 105 L94 119 L71 104Z"/>
+      <path class="armor-detail" d="M81 76 L103 75 M80 86 L105 85 M77 97 L108 96 M89 71 L94 112"/>
+      <path class="belt" d="M70 105 L112 105 L114 113 L69 113Z"/>
+      ${equipmentArt}
+      <path class="head" d="M84 37 Q95 29 106 39 L109 55 Q102 66 90 61 L82 52Z"/>
+      <g class="sprite-helmet">${helmet}${crest}${plume}</g>
+      <g class="sprite-shield-arm"><path class="limb" d="M78 82 L57 99 L46 119"/><circle class="bracer" cx="47" cy="117" r="8"/></g>
+      ${guard}${woundMarks}
+      ${weapon}${secondBlade}
+      <path class="glove" d="M135 68 L145 72 L140 81 L132 77Z"/>
+    </svg></div>`;
+  }
+
+  function renderEstate() {
+    const roster = availableFighters();
+    const strongest = roster.slice().sort((a, b) => (b.strength + b.technique + b.defense) - (a.strength + a.technique + a.defense))[0];
+    const dailyUpkeep = dailyGrain(roster.length, state.upgrades, state.lanista.skills);
+    return `${heading('THE HOUSE', 'A school of your own', 'From dusty barracks to the most feared ludus in Rome.', `HOUSE RANK <strong>${Math.floor(state.renown / 100) + 1}</strong>`)}
+      <section class="hero"><div class="hero-copy"><div class="section-kicker">FORTUNE FAVORS THE BOLD</div><h2>Earn your name in the sand.</h2><p>Train a stable of fighters, keep the household fed, and send your champion into the arena. Every victory builds renown. Every bout could be their last.</p>
+        <div class="hero-actions"><button class="button-primary" data-action="go-arena">${state.run ? 'RETURN TO THE ARENA →' : 'ENTER THE ARENA →'}</button><button class="button-secondary" data-action="go-training">VISIT THE TRAINING YARD</button></div></div></section>
+      <div class="overview-grid"><section class="panel"><div class="panel-head"><h2>Your Gladiators</h2><button class="text-link" data-action="go-roster">VIEW ROSTER →</button></div>
+        <div class="fighter-list">${roster.length ? roster.slice(0, 3).map(fighterRow).join('') : `<div class="empty-state"><strong>The barracks are quiet.</strong>Recruit a fighter to restore the glory of your house.<button class="button-primary empty-action" data-action="recruit">RECRUIT A GLADIATOR · 35 ◈</button></div>`}</div></section>
+        <div><section class="panel"><div class="panel-head"><h2>House Ledger</h2><small>DAILY UPKEEP</small></div><div class="ledger">
+          <div class="ledger-line"><span>Food stores</span><strong>${state.food} portions</strong></div>          <div class="ledger-line"><span>Daily grain</span><strong class="${state.food >= dailyUpkeep ? 'negative' : ''}">−${dailyUpkeep} portions</strong></div>
+          <div class="ledger-line"><span>Market supplies</span><button class="text-link" data-action="buy-grain" ${state.denarii < 10 ? 'disabled' : ''}>BUY 12 · 10 ◈</button></div>
+          <div class="ledger-line"><span>Merchants</span><button class="text-link" data-action="go-market">VISIT THE MACELLUM →</button></div>
+          <div class="ledger-line"><span>Lanista discipline</span><button class="text-link" data-action="go-skills">${state.lanista.skillPoints} POINT${state.lanista.skillPoints === 1 ? '' : 'S'} · STUDY →</button></div>
+          <div class="ledger-line"><span>Facilities</span><button class="text-link" data-action="go-management">IMPROVE →</button></div>
+          <div class="ledger-line"><span>Strongest fighter</span><strong>${strongest ? esc(strongest.name.split(' ')[0]) : '—'}</strong></div>
+          <div class="ledger-line"><span>Career victories</span><strong class="positive">${state.wins}</strong></div>
+        </div></section><section class="panel activity"><div class="panel-head"><h2>Chronicle</h2><small>RECENT DAYS</small></div><div class="activity-list">${state.log.map((entry, index) => `<div class="activity-line"><span class="activity-day">${index === 0 ? 'TODAY' : `DAY ${roman(Math.max(1, state.day - index))}`}</span><span><i class="activity-mark">✦</i> ${esc(entry)}</span></div>`).join('') || '<div class="activity-line empty">Your story is yet unwritten.</div>'}</div></section></div></div>`;
+  }
+
+  function renderRoster() {
+    const fighters = availableFighters();
+    const combatReadyCount = fighters.filter((fighter) => fighter.id !== state.doctore.fighterId).length;
+    const living = fighters.filter((fighter) => state.rosterFilter === 'all' || fighter.classId === state.rosterFilter);
+    const compare = {
+      level: (a, b) => b.level - a.level || a.name.localeCompare(b.name),
+      health: (a, b) => fighterHealth(b) - fighterHealth(a) || a.name.localeCompare(b.name),
+      name: (a, b) => a.name.localeCompare(b.name),
+      class: (a, b) => getClass(a.classId).name.localeCompare(getClass(b.classId).name) || a.name.localeCompare(b.name)
+    }[state.rosterSort] || ((a, b) => a.name.localeCompare(b.name));
+    living.sort(compare);
+    return `${heading('THE BARRACKS', 'Gladiator roster', 'Commission fighters, inspect their school, and direct every hard-won skill point.', `<strong>${combatReadyCount}</strong> FIGHTERS · ${state.doctore.fighterId ? '1 DOCTORE · ' : ''}${state.fighters.filter((fighter) => fighter.fallen).length} FALLEN`)}
+      <div class="roster-toolbar panel"><label>FIGHTING SCHOOL<select id="roster-filter"><option value="all" ${state.rosterFilter === 'all' ? 'selected' : ''}>All schools</option>${Object.values(CLASSES).map((combatClass) => `<option value="${combatClass.id}" ${state.rosterFilter === combatClass.id ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select></label><label>ORDER BY<select id="roster-sort"><option value="level" ${state.rosterSort === 'level' ? 'selected' : ''}>Highest level</option><option value="health" ${state.rosterSort === 'health' ? 'selected' : ''}>Health</option><option value="name" ${state.rosterSort === 'name' ? 'selected' : ''}>Name</option><option value="class" ${state.rosterSort === 'class' ? 'selected' : ''}>School</option></select></label></div>
+      <div class="cards-grid">${living.map((fighter) => `<article class="gladiator-card"><div class="card-art ${fighter.classId}-card-art"><span class="level-badge">LEVEL ${fighter.level}</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear)}</span></div><div class="card-body">
+          <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
+          ${(fighter.bonds || []).length ? `<div class="social-note">${fighter.bonds.slice().sort((a, b) => Math.abs(b.affinity) - Math.abs(a.affinity)).slice(0, 2).map((bond) => { const partner = state.fighters.find((entry) => entry.id === bond.partnerId); return partner ? `<span class="social-${bond.affinity >= 0 ? 'friend' : 'rival'}">${bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE'} · ${esc(partner.name)}</span>` : ''; }).join('') }</div>` : ''}
+          <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
+          <div class="mastery-line"><span>TECHNIQUE RANK ${roman(classMasteryRank(fighter.level))}</span><small>${classMasteryRank(fighter.level) === 4 ? 'MASTERED' : `NEXT AT LEVEL ${classMasteryRank(fighter.level) * 3 + 1}`}</small></div>
+          <details class="fighter-skill-tree"><summary>CLASS SKILLS <b>${fighter.skillPoints} POINT${fighter.skillPoints === 1 ? '' : 'S'}</b></summary><div class="skill-node-list">${(CLASS_SKILL_TREES[fighter.classId] || []).map((skill) => {
+            const learned = fighter.skills.includes(skill.id);
+            const ready = fighter.level >= skill.requiredLevel && fighter.skillPoints > 0;
+            return `<div class="skill-node ${learned ? 'learned' : ''}"><span><strong>${esc(skill.name)}</strong><small>LV ${skill.requiredLevel} · ${esc(skill.description)}</small></span><button class="button-secondary" data-action="buy-class-skill" data-id="${esc(fighter.id)}" data-skill="${skill.id}" ${learned || !ready ? 'disabled' : ''}>${learned ? 'LEARNED' : fighter.level < skill.requiredLevel ? 'LOCKED' : '1 POINT'}</button></div>`;
+          }).join('')}</div></details>
+          ${fighter.injured > 0 ? `<div class="injury-note">WOUNDED · ${fighter.injured} DAY${fighter.injured === 1 ? '' : 'S'} TO RECOVER</div>` : ''}
+          ${(fighter.scars || []).length ? `<div class="scar-note" title="${esc(fighter.scars.map((scar) => scar.detail).join(' '))}">SCARS · ${fighter.scars.map((scar) => esc(scar.name)).join(' · ')}</div>` : ''}
+          ${(fighter.injuryHistory || []).length ? `<div class="career-note">LAST WOUND · ${esc(fighter.injuryHistory[fighter.injuryHistory.length - 1].text)}</div>` : ''}
+          <div class="health-line"><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp}/${fighter.maxHp} HP</small></div>
+          <div class="stat-grid fighter-stat-grid">${FIGHTER_STAT_FIELDS.map((stat) => `<div class="stat-cell"><span>${stat === 'intelligence' ? 'IQ' : esc(stat.toUpperCase())}</span><strong>${effectiveStat(fighter, stat)}</strong></div>`).join('')}</div>
+          <small class="stat-explainer">AGILITY, REFLEXES + PERCEPTION aid evasion · ENDURANCE strengthens guards · VITALITY adds health · DISCIPLINE steadies autonomous tactics · CHARISMA raises crowd favor.</small>
+          <div class="loadout-grid"><div class="section-kicker">PERSONAL LOADOUT · CLASS COMPATIBLE</div>${EQUIPMENT_SLOTS.map((slot) => {
+            const item = getEquipment(fighter.gear[slot]);
+            return `<div class="loadout-slot"><span>${esc(slot.toUpperCase())}</span><strong>${item ? esc(item.name) : 'Unissued'}</strong></div>`;
+          }).join('')}<button class="text-link" data-action="go-market">VISIT THE SMITHY →</button></div>
+          <div class="card-actions"><button class="button-secondary" data-action="rest" data-id="${fighter.id}" ${fighter.hp >= fighter.maxHp || fighter.injured > 0 ? 'disabled' : ''}>${fighter.injured > 0 ? `RECOVER · ${fighter.injured}D` : 'REST · 5 ◈'}</button><button class="button-primary" data-action="focus-fighter" data-id="${fighter.id}">TRAIN →</button></div>
+        </div></article>`).join('')}
+        ${state.fighters.filter((fighter) => fighter.fallen || fighter.freed).map((fighter) => `<article class="gladiator-card"><div class="card-art" style="filter:grayscale(1);opacity:.55"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p><p class="contract-note">Their name is recorded in the house chronicle.</p></div></article>`).join('')}
+        <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from ten fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
+      </div>`;
+  }
+
+  function renderTraining() {
+    const living = trainingStudents();
+    const options = living.map((fighter) => `<option value="${fighter.id}">${esc(fighter.name)} · LV ${fighter.level}</option>`).join('');
+    const candidates = availableFighters();
+    const teacher = activeDoctore();
+    const skillNodes = DOCTORE_SKILLS.map((skill) => {
+      const rank = state.doctore.skills[skill.id] || 0;
+      return `<div class="skill-node ${rank ? 'learned' : ''}"><span><strong>${esc(skill.name)} · ${rank}/${skill.maxRank}</strong><small>${esc(skill.description)}</small></span><button class="button-secondary" data-action="buy-doctore-skill" data-skill="${skill.id}" ${rank >= skill.maxRank || state.doctore.skillPoints < 1 ? 'disabled' : ''}>${rank >= skill.maxRank ? 'MASTERED' : '1 POINT'}</button></div>`;
+    }).join('');
+    return `${heading('THE TRAINING YARD', 'Sharpen the blade', 'Focused drills improve attributes; each fighting style adds its own signature technique.', `${living.length} PUPILS · <strong>${state.denarii} ◈</strong>`)}
+      <div class="training-layout"><section class="panel">${living.length ? Object.entries(TRAINING).map(([key, item]) => `<div class="training-card"><div class="training-top"><strong>${item.label} drills</strong><select aria-label="${item.label} training fighter" data-focus="${key}">${options}</select></div><p>${item.description} Train now for an immediate stat increase, or assign this focus for steady daily practice.</p>
+          <div class="training-actions"><small>Cost: ${item.cost} denarii · +1 ${item.stat.toUpperCase()}</small><button class="button-secondary" data-action="train" data-focus="${key}" ${state.denarii < item.cost ? 'disabled' : ''}>TRAIN NOW</button></div></div>`).join('') : '<div class="empty-state">Recruit a gladiator to train, or appoint one living fighter as Doctore.</div>'}</section>
+        <aside class="panel training-aside"><div class="section-kicker">THE LANISTA'S METHOD</div><h2>Consistency wins bouts.</h2><p>Choose a daily focus for each pupil. Advancing a day grants experience, recovery, and a focused stat increase. Attributes cap at 30.</p>
+          <div class="bonus-row"><span>Daily experience</span><strong>+${dailyExperience(state.upgrades)} XP base</strong></div><div class="bonus-row"><span>Focused practice</span><strong>Every 3 days base</strong></div><div class="bonus-row"><span>Recovery</span><strong>+${dailyRecovery(state.upgrades, state.lanista.skills)} HP / day base</strong></div><div class="bonus-row"><span>Upkeep</span><strong>${Math.max(0, 2 - state.upgrades.granary - (state.lanista.skills.stewardship || 0))} grain / fighter</strong></div>
+          <button class="button-secondary" data-action="go-management">IMPROVE YOUR FACILITIES →</button><button class="button-secondary" data-action="go-skills">STUDY THE CLASS TREES →</button>
+          <p class="contract-note">A fighter who reaches 100 XP advances a level, gains maximum health, and earns a point of house renown.</p>
+          <div class="doctore-panel"><div class="section-kicker">THE DOCTORE · TEACHING RANK ${state.doctore.level}</div><p>Appoint a gladiator to leave the active arena roster and teach the rest of the school. Teaching experience earns skill points for a specialized mentor; the instructor needs at least one pupil.</p>
+            <label class="setting-row"><span><strong>Instructor</strong><small>${teacher ? `${esc(getClass(teacher.classId).name)} · teaching ${living.length} pupil${living.length === 1 ? '' : 's'}` : 'No gladiator is currently assigned.'}</small></span><select id="doctore-select" ${state.run ? 'disabled' : ''}><option value="">No Doctore</option>${candidates.map((fighter) => `<option value="${esc(fighter.id)}" ${fighter.id === state.doctore.fighterId ? 'selected' : ''}>${esc(fighter.name)} · ${esc(getClass(fighter.classId).name)}</option>`).join('')}</select></label>
+            <div class="health-line"><div class="meter"><i style="width:${Math.min(100, state.doctore.xp)}%"></i></div><small>${state.doctore.xp}/100 TEACHING XP · ${state.doctore.skillPoints} POINT${state.doctore.skillPoints === 1 ? '' : 'S'}</small></div>
+            <div class="skill-node-list">${skillNodes}</div>
+          </div></aside></div>`;
+  }
+
+  function renderManagement() {
+    const roster = availableFighters();
+    const dailyFood = dailyGrain(roster.length, state.upgrades, state.lanista.skills);
+    return `${heading('THE LUDUS', 'Improve your house', 'Invest in care, instruction, and stores. Each facility changes your day-to-day economy.', `${state.denarii} DENARII AVAILABLE`)}
+      <div class="upgrade-grid">${Object.entries(UPGRADES).map(([id, upgrade]) => {
+        const level = state.upgrades[id];
+        const cost = upgradeCost(state.upgrades, id);
+        const effect = id === 'medicus'
+          ? `Daily recovery: +${dailyRecovery(state.upgrades, state.lanista.skills)} HP · between-bout healing improved`
+          : id === 'trainingYard'
+            ? `Daily practice: +${dailyExperience(state.upgrades)} XP per living fighter`
+            : id === 'granary'
+              ? `Daily grain: ${dailyFood} portions for ${roster.length} fighters`
+              : id === 'armory'
+                ? `Personal gear: ${state.upgrades.armory * 10}% lower forge costs`
+                : `Daily experience: +${dailyExperience(state.upgrades)} XP per fighter`;
+        const icon = { medicus: '✚', trainingYard: '✦', granary: '▤', armory: '⚒', doctore: '⚔' }[id];
+        return `<article class="panel upgrade-card"><div class="upgrade-icon">${icon}</div>
+          <div class="section-kicker">FACILITY · LEVEL ${level}/${upgrade.maxLevel}</div><h2>${esc(upgrade.name)}</h2><p>${esc(upgrade.description)}</p>
+          <div class="upgrade-effect">${esc(effect)}</div><div class="upgrade-footer"><span>${cost === null ? 'MAX LEVEL' : `NEXT LEVEL · ${cost} ◈`}</span>
+          <button class="button-primary" data-action="buy-upgrade" data-upgrade="${id}" ${cost === null || state.denarii < cost ? 'disabled' : ''}>${cost === null ? 'FULLY BUILT' : 'INVEST IN FACILITY'}</button></div></article>`;
+      }).join('')}</div>
+      ${renderCultPanel()}
+      <section class="panel management-note"><div class="panel-head"><h2>Why improve?</h2><small>COMPOUND RETURNS</small></div><div class="ledger">
+        <div class="ledger-line"><span>Medicus</span><strong>More health at daybreak and between bouts</strong></div>
+        <div class="ledger-line"><span>Training yard</span><strong>More experience each day</strong></div>
+        <div class="ledger-line"><span>Granary</span><strong>Less grain consumed per fighter</strong></div>
+      </div></section>`;
+  }
+
+  function renderJudgment() {
+    const candidates = availableFighters();
+    const selectedId = candidates.some((fighter) => fighter.id === state.judgment.selectedFighterId)
+      ? state.judgment.selectedFighterId : (candidates[0] && candidates[0].id);
+    const fighter = candidates.find((entry) => entry.id === selectedId);
+    state.judgment.selectedFighterId = selectedId || null;
+    const decisions = state.judgment.decisions.length
+      ? state.judgment.decisions.map((entry) => `<div class="activity-line"><span class="activity-day">DAY ${roman(entry.day)}</span><span><i class="activity-mark">⚖</i> ${esc(entry.text)}</span></div>`).join('')
+      : '<div class="activity-line empty">Your judgments have yet to be recorded.</div>';
+    const familyCost = 55;
+    return `${heading('THE LANISTA’S CONSCIENCE', 'Judgment & consequence', 'A household is held together by more than iron. Mercy, fear, loyalty and reputation all leave a mark.', `${state.judgment.mercy} MERCY · ${state.judgment.cruelty} CRUELTY`)}
+      <div class="judgment-intro panel"><div class="judgment-emblem">⚖</div><div><div class="section-kicker">THE HUMAN COST OF THE LUDUS</div><h2>Power is what you do with those who cannot refuse.</h2><p>There is no single morality score. Your conduct builds a reputation for mercy or cruelty, while each gladiator remembers how you treated them. These choices are permanent.</p></div></div>
+      <div class="judgment-meters"><section class="panel judgment-meter"><span>REPUTATION FOR MERCY</span><strong>${state.judgment.mercy}</strong><small>Acts of care, freedom and family</small></section><section class="panel judgment-meter judgment-dark"><span>REPUTATION FOR CRUELTY</span><strong>${state.judgment.cruelty}</strong><small>Violence, terror and arbitrary power</small></section><section class="panel judgment-meter"><span>FAMILIES UNDER YOUR ROOF</span><strong>${state.judgment.familyHouseholds}</strong><small>Households reunited with their kin</small></section></div>
+      <section class="panel judgment-console"><div class="panel-head"><h2>Hear a gladiator’s petition</h2><small>ONE PERSON · ONE DECISION</small></div>
+      ${fighter ? `<div class="judgment-selector"><label for="judgment-fighter">CHOOSE A PETITIONER</label><select id="judgment-fighter">${candidates.map((entry) => `<option value="${esc(entry.id)}" ${entry.id === fighter.id ? 'selected' : ''}>${esc(entry.name)} · ${esc(getClass(entry.classId).name)}</option>`).join('')}</select></div><div class="judgment-subject"><div class="judgment-avatar">${esc(fighter.name.charAt(0))}</div><div><h3>${esc(fighter.name)}</h3><p>${esc(getClass(fighter.classId).name)} · ${esc(fighter.archetype)}</p><div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span><span>CONDITION <b>${fighter.injured > 0 ? `WOUNDED · ${fighter.injured}D` : `${fighter.hp}/${fighter.maxHp} HP`}</b></span><span>FAMILY <b>${fighter.familyReunited ? 'REUNITED' : 'SEPARATED'}</b></span></div></div></div>
+      <div class="judgment-actions">
+        <article class="judgment-choice merciful"><span class="choice-kicker">MERCY · ${familyCost} DENARII</span><h3>Buy their family’s freedom</h3><p>Honor a request to purchase their relatives’ freedom and bring them to work in your villa. The household gains workers; you take on their upkeep.</p><button class="button-primary" data-action="reunite-family" data-id="${esc(fighter.id)}" ${fighter.familyReunited || state.denarii < familyCost ? 'disabled' : ''}>${fighter.familyReunited ? 'FAMILY REUNITED' : `PAY ${familyCost} ◈`}</button></article>
+        <article class="judgment-choice merciful"><span class="choice-kicker">MERCY · RELEASE A FIGHTER</span><h3>Grant their freedom</h3><p>Remove them from the roster permanently. Their name remains in the chronicle, and the rest of the ludus will remember this act.</p><button class="button-secondary" data-action="free-fighter" data-id="${esc(fighter.id)}">GRANT FREEDOM</button></article>
+        <article class="judgment-choice balanced"><span class="choice-kicker">DUTY · 15 DENARII</span><h3>Pay a fair bonus</h3><p>Reward their work without changing their legal status. A modest investment in loyalty and household morale.</p><button class="button-secondary" data-action="fair-bonus" data-id="${esc(fighter.id)}" ${state.denarii < 15 ? 'disabled' : ''}>PAY 15 ◈</button></article>
+        <article class="judgment-choice merciful"><span class="choice-kicker">CARE · 12 DENARII</span><h3>Pay for proper treatment</h3><p>Bring the medicus to tend their wounds. Restore health, shorten recovery, and show the barracks that a fighter’s life has value.</p><button class="button-secondary" data-action="medicus-care" data-id="${esc(fighter.id)}" ${state.denarii < 12 || (fighter.hp >= fighter.maxHp && fighter.injured <= 0) ? 'disabled' : ''}>TREAT · 12 ◈</button></article>
+        <article class="judgment-choice balanced"><span class="choice-kicker">FAIRNESS · 20 DENARII</span><h3>Share the house’s winnings</h3><p>Give them a meaningful share of the ludus purse. It costs more, but builds trust without buying obedience.</p><button class="button-secondary" data-action="share-purse" data-id="${esc(fighter.id)}" ${state.denarii < 20 ? 'disabled' : ''}>PAY 20 ◈</button></article>
+        <article class="judgment-choice cruel"><span class="choice-kicker">EXPLOITATION · PROFIT</span><h3>Confiscate their savings</h3><p>Take money earned through their victories. The house gains coin, but trust erodes and fear spreads through the barracks.</p><button class="button-danger" data-action="confiscate-savings" data-id="${esc(fighter.id)}">CONFISCATE 12 ◈</button></article>
+        <article class="judgment-choice cruel"><span class="choice-kicker">CRUELTY · COERCION</span><h3>Order a torture session</h3><p>Use terror to punish or extract obedience. Fear rises, but loyalty and the wider household’s morale suffer.</p><button class="button-danger" data-action="torture-fighter" data-id="${esc(fighter.id)}">ORDER TORTURE</button></article>
+        <article class="judgment-choice cruel"><span class="choice-kicker">CRUELTY · IRREVERSIBLE</span><h3>Execute the gladiator</h3><p>End their life and career by your order. The roster loses a fighter; fear may spread, but morale and the house’s standing are damaged.</p><button class="button-danger" data-action="execute-fighter" data-id="${esc(fighter.id)}">ORDER EXECUTION</button></article>
+      </div>` : '<div class="empty-state"><strong>No gladiator can petition you.</strong>Recruit a fighter to make a judgment.</div>'}</section>
+      <section class="panel judgment-chronicle"><div class="panel-head"><h2>Chronicle of judgments</h2><small>THE HOUSE REMEMBERS</small></div><div class="activity-list">${decisions}</div></section>`;
+  }
+
+  function recordJudgment(text) {
+    state.judgment.decisions.unshift({ day: state.day, text });
+    state.judgment.decisions = state.judgment.decisions.slice(0, 30);
+    log(text);
+  }
+
+  function affectWitnesses(loyaltyDelta, fearDelta, excludedId = null) {
+    state.fighters.filter((entry) => entry.id !== excludedId && !entry.fallen && !entry.freed).forEach((witness) => {
+      witness.loyalty = Math.max(0, Math.min(100, (witness.loyalty ?? 50) + loyaltyDelta));
+      witness.fear = Math.max(0, Math.min(100, (witness.fear || 0) + fearDelta));
+    });
+  }
+
+  function applyJudgment(action, fighterId) {
+    const fighter = fighterById(fighterId);
+    if (!fighter || fighter.fallen || fighter.freed) return toast('That gladiator is no longer under your authority.');
+    if (action === 'reunite-family') {
+      if (fighter.familyReunited) return toast('Their family already lives under your roof.');
+      if (state.denarii < 55) return toast('You need 55 denarii to purchase their family’s freedom.');
+      state.denarii -= 55;
+      fighter.familyReunited = true;
+      fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 25);
+      state.judgment.familyHouseholds += 1;
+      state.judgment.mercy += 10;
+      state.morale = Math.min(100, state.morale + 5);
+      recordJudgment(`${fighter.name}’s family was freed and welcomed to the villa. Their household will require an extra grain portion each day.`);
+      state.judgment.familyUpkeep = (state.judgment.familyUpkeep || 0) + 1;
+      toast('Their family is free. The villa’s daily upkeep has increased.');
+    } else if (action === 'free-fighter') {
+      if (state.run && state.run.fighterId === fighter.id) return toast('A fighter in an active arena run cannot be released.');
+      fighter.freed = true;
+      fighter.loyalty = 100;
+      state.judgment.mercy += 15;
+      state.morale = Math.min(100, state.morale + 4);
+      if (state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
+      recordJudgment(`${fighter.name} was granted freedom and left the ludus.`);
+      toast(`${fighter.name} is free. Their career is preserved in the chronicle.`);
+    } else if (action === 'fair-bonus') {
+      if (state.denarii < 15) return toast('You need 15 denarii for a fair bonus.');
+      state.denarii -= 15;
+      fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 12);
+      state.morale = Math.min(100, state.morale + 2);
+      recordJudgment(`${fighter.name} received a fair bonus for service to the house.`);
+      toast('The bonus was paid. Loyalty increased.');
+    } else if (action === 'medicus-care') {
+      if (state.run && state.run.fighterId === fighter.id) return toast('A gladiator in the arena cannot receive treatment.');
+      if (state.denarii < 12) return toast('You need 12 denarii to pay the medicus.');
+      if (fighter.hp >= fighter.maxHp && fighter.injured <= 0) return toast('This fighter does not need treatment.');
+      state.denarii -= 12;
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 14);
+      fighter.injured = Math.max(0, fighter.injured - 1);
+      fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 8);
+      state.morale = Math.min(100, state.morale + 2);
+      state.judgment.mercy += 3;
+      recordJudgment(`${fighter.name} received proper treatment from the medicus. Their wounds eased and the barracks took notice.`);
+      toast('The medicus has treated your gladiator.');
+    } else if (action === 'share-purse') {
+      if (state.denarii < 20) return toast('You need 20 denarii to share the purse.');
+      state.denarii -= 20;
+      fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 15);
+      state.morale = Math.min(100, state.morale + 3);
+      state.judgment.mercy += 4;
+      recordJudgment(`${fighter.name} received a share of the house’s winnings. Trust grew without coercion.`);
+      toast('The share was paid. Trust increased.');
+    } else if (action === 'confiscate-savings') {
+      state.denarii += 12;
+      fighter.fear = Math.min(100, (fighter.fear || 0) + 8);
+      fighter.loyalty = Math.max(0, (fighter.loyalty ?? 50) - 12);
+      state.judgment.cruelty += 5;
+      state.morale = Math.max(0, state.morale - 3);
+      affectWitnesses(-2, 2, fighter.id);
+      recordJudgment(`${fighter.name} had their savings confiscated by the lanista. The house gained coin at the cost of trust.`);
+      toast('The savings were confiscated. Loyalty fell.');
+    } else if (action === 'torture-fighter') {
+      fighter.fear = Math.min(100, (fighter.fear || 0) + 30);
+      fighter.loyalty = Math.max(0, (fighter.loyalty ?? 50) - 25);
+      state.judgment.cruelty += 12;
+      state.morale = Math.max(0, state.morale - 8);
+      affectWitnesses(-5, 8, fighter.id);
+      recordJudgment(`${fighter.name} was tortured on the lanista’s orders. Fear spread through the barracks.`);
+      toast('Fear has risen; loyalty and household morale have fallen.');
+    } else if (action === 'execute-fighter') {
+      if (state.run && state.run.fighterId === fighter.id) return toast('You cannot execute a gladiator while they are in the arena.');
+      if (!window.confirm(`Execute ${fighter.name}? This decision is irreversible.`)) return;
+      fighter.fallen = true;
+      fighter.executed = true;
+      fighter.hp = 0;
+      fighter.fear = Math.min(100, (fighter.fear || 0) + 15);
+      state.judgment.cruelty += 20;
+      state.morale = Math.max(0, state.morale - 15);
+      affectWitnesses(-8, 12, fighter.id);
+      if (state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
+      recordJudgment(`${fighter.name} was executed by order of the lanista. Their name will remain in the house chronicle.`);
+      toast('The execution is recorded. The ludus will remember.');
+    }
+    render();
+  }
+
+  function renderCultPanel() {
+    const entries = Object.values(Mythology.DEITIES).map((deity) => {
+      const favor = state.mythology.favor[deity.id] || 0;
+      const shrine = state.mythology.shrines[deity.id] || 0;
+      const status = Mythology.blessingFor(state.mythology, deity.id).tier;
+      return `<div class="ledger-line"><span><strong>${esc(deity.name)}</strong><small>${esc(deity.sphere)}</small></span><strong>${favor > 0 ? '+' : ''}${favor} · ${status.toUpperCase()} · SHRINE ${shrine}/3</strong></div>`;
+    }).join('');
+    return `<section class="panel management-note"><div class="panel-head"><h2>Cults of the household</h2><small>FAVOR · RITES · CONSEQUENCES</small></div>
+      <p>Favor grows through the way the house acts. Offerings can help, but they cannot replace conduct. A favored deity may bless the ludus; a displeased one may burden it.</p>
+      <div class="ledger">${entries}</div>
+      <div class="contract-controls"><label>Choose a deity <select id="cult-deity">${Object.values(Mythology.DEITIES).map((deity) => `<option value="${deity.id}">${esc(deity.name)}</option>`).join('')}</select></label>
+      <button class="button-secondary" data-action="make-offering" ${state.denarii < 5 || state.day <= state.mythology.lastRitualDay ? 'disabled' : ''}>MAKE OFFERING · 5 ◈</button>
+      <button class="button-secondary" data-action="build-shrine" ${state.denarii < 25 ? 'disabled' : ''}>IMPROVE SHRINE · 25 ◈</button></div>
+      <small>Offerings are limited to one per day. Shrines have three levels; active blessings depend on both favor and shrine development.</small></section>`;
+  }
+
+  function makeCultOffering() {
+    const deityId = $('#cult-deity')?.value;
+    if (state.denarii < 5) return toast('You need 5 denarii for an offering.');
+    const result = Mythology.offer(state.mythology, deityId, state.day, 5);
+    if (!result.ok) return toast(result.reason === 'already_offered_today' ? 'The household has already made an offering today.' : 'That offering cannot be made.');
+    state.denarii -= 5;
+    state.mythology = result.state;
+    log(`The household offered 5 denarii to ${Mythology.DEITIES[deityId].name}. Favor increased by ${result.gain}.`);
+    render();
+    toast(`${Mythology.DEITIES[deityId].name} receives the offering.`);
+  }
+
+  function improveCultShrine() {
+    const deityId = $('#cult-deity')?.value;
+    if (state.denarii < 25) return toast('You need 25 denarii to improve a shrine.');
+    const result = Mythology.buildShrine(state.mythology, deityId, state.day, 25);
+    if (!result.ok) return toast(result.reason === 'max_level' ? 'That shrine has reached its maximum level.' : 'That shrine cannot be improved.');
+    state.denarii -= result.cost;
+    state.mythology = result.state;
+    log(`The shrine to ${Mythology.DEITIES[deityId].name} was improved to level ${result.level}.`);
+    render();
+    toast(`${Mythology.DEITIES[deityId].name}'s shrine has been improved.`);
+  }
+
+  function renderSkills() {
+    const groups = [...new Set(LANISTA_SKILLS.map((skill) => skill.branch))];
+    const classSkillPointCount = availableFighters().reduce((total, fighter) => total + fighter.skillPoints, 0);
+    return `${heading('THE DOMUS', 'The lanista’s art', 'Build a house that wins with preparation, influence, and a name the crowd remembers.', `LEVEL ${state.lanista.level} · <strong>${state.lanista.skillPoints} POINT${state.lanista.skillPoints === 1 ? '' : 'S'}</strong>`)}
+      <section class="lanista-progress panel"><div><div class="section-kicker">REPUTATION OF THE HOUSE</div><h2>Command is earned, not inherited.</h2><p>Victories, training, and the rhythm of each day teach the lanista as surely as the sand teaches the fighters.</p></div><div class="lanista-xp"><strong>LEVEL ${state.lanista.level}</strong><div class="meter"><i style="width:${state.lanista.xp}%"></i></div><small>${state.lanista.xp}/100 XP · ${classSkillPointCount} fighter skill point${classSkillPointCount === 1 ? '' : 's'} unspent</small></div></section>
+      <div class="lanista-branches">${groups.map((branch) => `<section class="skill-branch"><div class="branch-heading"><span>${branch}</span><small>LANISTA DISCIPLINE</small></div>${LANISTA_SKILLS.filter((skill) => skill.branch === branch).map((skill) => {
+        const rank = state.lanista.skills[skill.id] || 0;
+        const unlocked = state.lanista.level >= skill.requiresLevel;
+        const canBuy = unlocked && state.lanista.skillPoints > 0 && rank < skill.maxRank;
+        return `<article class="lanista-skill ${rank ? 'learned' : ''}"><div class="skill-rank">${rank}/${skill.maxRank}</div><div class="skill-copy"><h3>${esc(skill.name)}</h3><p>${esc(skill.effect)}</p>${!unlocked ? `<small>UNLOCKS AT LANISTA LEVEL ${skill.requiresLevel}</small>` : ''}</div><button class="button-secondary" data-action="buy-lanista-skill" data-skill="${skill.id}" ${canBuy ? '' : 'disabled'}>${rank >= skill.maxRank ? 'MASTERED' : canBuy ? 'INVEST · 1 POINT' : 'LOCKED'}</button></article>`;
+      }).join('')}</section>`).join('')}</div>
+      <section class="panel schools-catalog"><div class="panel-head"><h2>Schools of the arena</h2><small>TEN ARENA SCHOOLS · TWO FANTASY OUTSIDERS</small></div><div class="school-catalog-grid">${Object.values(CLASSES).map((combatClass) => `<details class="school-entry"><summary><strong>${esc(combatClass.name)}</strong><small>${esc(combatClass.style)}</small></summary><p>${esc(combatClass.passive)} Signature: ${esc(combatClass.technique)}.</p><div class="school-skill-list">${(CLASS_SKILL_TREES[combatClass.id] || []).map((skill) => `<span><b>LV ${skill.requiredLevel}</b> ${esc(skill.name)} <small>${esc(skill.description)}</small></span>`).join('')}</div></details>`).join('')}</div><div class="contract-note">Each gladiator gains one class-skill point per level. Learn their techniques in the Barracks; investment is permanent.</div></section>`;
+  }
+
+  function renderMarket() {
+    const fighters = availableFighters();
+    const region = getRegion(state.selectedRegion);
+    const stock = getMarketStock(region.id);
+    const policyEffects = politicalEffects(state.politics, region.id);
+    const quartermasterDiscount = Math.round((state.lanista.skills.quartermaster || 0) * 5);
+    const effectiveMarketRate = Math.round((region.marketMultiplier || 1) * Math.max(0.45, 1 - quartermasterDiscount / 100 - policyEffects.marketDiscount) * 100);
+    const selectedFighter = fighterById(state.shopFighterId) || fighters[0] || null;
+    const fighterOptions = fighters.length
+      ? fighters.map((fighter) => `<option value="${esc(fighter.id)}" ${selectedFighter && selectedFighter.id === fighter.id ? 'selected' : ''}>${esc(fighter.name)} · ${esc(getClass(fighter.classId).name)}</option>`).join('')
+      : '<option value="">No living fighters</option>';
+    const offer = (id, vendor, symbol, note, actionLabel) => {
+      const item = MARKET_ITEMS[id];
+      const cost = currentMarketPrice(item.cost);
+      return `<article class="market-offer"><div class="vendor-stamp">${symbol}</div><div class="section-kicker">${vendor}</div><h3>${esc(item.name)}</h3><p>${esc(item.description)}</p><div class="market-stock">${note}</div><button class="button-primary" data-action="buy-market-item" data-item="${id}" ${state.denarii < cost ? 'disabled' : ''}>${actionLabel} · ${cost} ◈</button></article>`;
+    };
+    const equipmentOffers = stock.offers.map((offer) => {
+      const item = getEquipment(offer.id);
+      if (!item) return '';
+      const compatible = selectedFighter && canEquip(selectedFighter, item.id);
+      const equipped = compatible && selectedFighter.gear[item.slot] === item.id;
+      const cost = currentMarketPrice(offer.cost, region.id);
+      const modifiers = Object.entries(item.modifiers).map(([stat, value]) => `${value > 0 ? '+' : ''}${value} ${stat === 'damage' ? 'DMG' : stat === 'intelligence' ? 'IQ' : stat.toUpperCase()}`).join(' · ');
+      return `<article class="equipment-offer ${compatible ? '' : 'incompatible'}"><div class="equipment-tag">${esc(item.slot.toUpperCase())} · ${esc(item.rarity.toUpperCase())}</div><h3>${esc(item.name)}</h3><p>${esc(item.description)}</p><small>${esc(modifiers)}</small><button class="button-primary" data-action="buy-equipment" data-item="${item.id}" ${!compatible || equipped || offer.quantity < 1 || state.denarii < cost ? 'disabled' : ''}>${equipped ? 'EQUIPPED' : !compatible ? 'WRONG SCHOOL' : offer.quantity < 1 ? 'SOLD' : `BUY & EQUIP · ${cost} ◈`}</button></article>`;
+    }).join('');
+    const rareOffer = state.rareRecruitOffer;
+    const rareRecruitPanel = rareOffer ? `<section class="vendor-panel rare-recruit-vendor"><div class="vendor-sign"><span>✦ · AN IMPOSSIBLE ENCOUNTER · DAY ${roman(rareOffer.discoveredDay)}</span><strong>${esc(rareOffer.epithet)}</strong><small>${esc(rareOffer.origin)}</small></div><div class="section-kicker">UNUSUAL CAPTIVE · ${esc(getClass(rareOffer.classId).name.toUpperCase())}</div><h3>${esc(rareOffer.name)}</h3><p>${esc(rareOffer.description)}</p><p class="contract-note">${esc(getClass(rareOffer.classId).style)}. This recruit belongs to a deliberate fantasy/anachronism layer, not the historical roster.</p><button class="button-primary market-use" data-action="recruit-wanderer" ${state.denarii < rareOffer.cost ? 'disabled' : ''}>RECRUIT · ${rareOffer.cost} ◈</button><button class="button-secondary market-use" data-action="decline-wanderer">LET THE CARAVAN PASS</button></section>` : '';
+    return `${heading('THE MACELLUM', `Markets of ${esc(region.name)}`, 'Barter for food, medicine, instruction, and the steel that keeps a champion alive.', 'FIVE INDEPENDENT VENDORS')}
+      <div class="market-city-note panel"><span class="market-seal">✦</span><span><strong>${esc(region.epithet)} · local prices</strong><small>City index ${Math.round((region.marketMultiplier || 1) * 100)}% · Quartermaster discount ${quartermasterDiscount}% · stock is fixed until dawn, then rotates.</small></span><b>${effectiveMarketRate}%<small>effective rate</small></b></div>
+      <div class="market-grid">
+        <section class="vendor-panel macellum"><div class="vendor-sign"><span>01 · GRAIN MERCHANT</span><strong>The Macellum</strong><small>Feed the household before the purse runs dry.</small></div>${offer('grain', 'PROVISIONS', '✣', `${state.food} portions in the granary · +${MARKET_ITEMS.grain.stock} portions`, 'BUY GRAIN')}</section>
+        <section class="vendor-panel medicus-vendor"><div class="vendor-sign"><span>02 · MEDICUS</span><strong>Salves &amp; linen</strong><small>Patch the living; the arena leaves its mark.</small></div>${offer('salve', 'TREATMENT', '✚', `${state.inventory.salves} salve${state.inventory.salves === 1 ? '' : 's'} in stores`, 'BUY SALVE')}<select id="shop-fighter" class="market-select" aria-label="Choose a fighter for treatment">${fighterOptions}</select><button class="button-secondary market-use" data-action="use-salve" data-id="${selectedFighter ? esc(selectedFighter.id) : ''}" ${!selectedFighter || !state.inventory.salves || (selectedFighter.hp >= selectedFighter.maxHp && selectedFighter.injured <= 0) ? 'disabled' : ''}>TREAT SELECTED FIGHTER</button></section>
+        <section class="vendor-panel scribe-vendor"><div class="vendor-sign"><span>03 · DOCTORE</span><strong>Wax &amp; wisdom</strong><small>Study the old drills; carry knowledge into every bout.</small></div>${offer('manual', 'TRAINING', '⌘', `${state.inventory.manuals} tablet${state.inventory.manuals === 1 ? '' : 's'} in stores · +30 XP`, 'BUY TABLETS')}<select id="manual-fighter" class="market-select" aria-label="Choose a fighter for study">${fighterOptions}</select><button class="button-secondary market-use" data-action="study-manual" data-id="${selectedFighter ? esc(selectedFighter.id) : ''}" ${!selectedFighter || !state.inventory.manuals ? 'disabled' : ''}>STUDY WITH SELECTED FIGHTER</button></section>
+        <section class="vendor-panel contract-vendor"><div class="vendor-sign"><span>04 · CONTRACT BROKER</span><strong>New blood</strong><small>Choose the discipline before signing the contract.</small></div><select id="market-recruit-class" class="market-select" aria-label="Choose a contract school" data-recruit-class>${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic).map((combatClass) => `<option value="${combatClass.id}" ${combatClass.id === state.marketRecruitClass ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select><button class="button-primary market-use" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>SIGN CONTRACT · 35 ◈</button></section>
+        ${rareRecruitPanel}<section class="vendor-panel armorer-vendor"><div class="vendor-sign"><span>05 · FABER · DAY ${roman(stock.day)}</span><strong>The Smithy</strong><small>Rotating, class-specific weapons and armor. Unsold stock changes at dawn.</small></div><select id="smith-fighter" class="market-select" aria-label="Choose a fighter for equipment">${fighterOptions}</select><div class="equipment-market-grid">${selectedFighter ? equipmentOffers : '<p class="market-empty">Recruit a living fighter before buying equipment.</p>'}</div></section>
+      </div>
+      <section class="contract-exchange panel"><div><div class="section-kicker">HOUSE CONTRACTS</div><h2>Fresh blood, a new school.</h2><p>Each contract costs 35 denarii; class skills belong to the fighter who earns them.</p></div><div class="contract-controls"><button class="button-secondary" data-action="go-roster">VIEW ACTIVE ROSTER →</button></div></section>`;
+  }
+
+  function renderOptions() {
+    return `${heading('PREFERENCES', 'Options', 'Tune presentation, combat readability, and the level of visual intensity.', 'SAVED ON THIS DEVICE')}
+      <section class="panel options-panel"><div class="panel-head"><h2>Look &amp; readability</h2><small>PERSONAL PRESENTATION</small></div>
+        <label class="setting-row"><span><strong>House colors</strong><small>Choose the palette used by panels, highlights, and city details.</small></span><select id="setting-theme"><option value="imperial" ${state.settings.theme === 'imperial' ? 'selected' : ''}>Imperial wine</option><option value="ember" ${state.settings.theme === 'ember' ? 'selected' : ''}>Cinder and bronze</option><option value="marble" ${state.settings.theme === 'marble' ? 'selected' : ''}>Marble and olive</option></select></label>
+        <label class="setting-row"><span><strong>Compact ledgers</strong><small>Fit more roster, training, and market information on screen.</small></span><input id="setting-compact-ui" type="checkbox" ${state.settings.compactUi ? 'checked' : ''}></label>
+      </section>
+      <section class="panel options-panel"><div class="panel-head"><h2>Presentation</h2><small>ACCESSIBILITY</small></div>
+        <label class="setting-row"><span><strong>Reduce motion</strong><small>Use near-instant combat transitions and disable idle movement.</small></span><input id="setting-reduced-motion" type="checkbox" ${state.settings.reducedMotion ? 'checked' : ''}></label>
+        <label class="setting-row"><span><strong>Combat animation speed</strong><small>Fast shortens each exchange; reduced motion overrides both speeds.</small></span><select id="setting-animation-speed"><option value="normal" ${state.settings.animationSpeed === 'normal' ? 'selected' : ''}>Cinematic</option><option value="fast" ${state.settings.animationSpeed === 'fast' ? 'selected' : ''}>Fast</option></select></label>
+        <label class="setting-row"><span><strong>Blood effects</strong><small>Choose full arena splashes, reduced lasting marks, or no visible blood.</small></span><select id="setting-blood-effects"><option value="full" ${state.settings.bloodEffects === 'full' ? 'selected' : ''}>Full</option><option value="reduced" ${state.settings.bloodEffects === 'reduced' ? 'selected' : ''}>Reduced</option><option value="off" ${state.settings.bloodEffects === 'off' ? 'selected' : ''}>Off</option></select></label>
+        <label class="setting-row"><span><strong>Floating damage numbers</strong><small>Keep hit values visible during exchanges or rely on health bars and the combat log.</small></span><input id="setting-damage-numbers" type="checkbox" ${state.settings.damageNumbers ? 'checked' : ''}></label>
+      </section>
+      <section class="panel options-panel"><div class="panel-head"><h2>Save safety</h2><small>LOCAL DATA</small></div>
+        <label class="setting-row"><span><strong>Confirm before abandoning the ludus</strong><small>Ask before erasing this browser’s local save.</small></span><input id="setting-confirm-reset" type="checkbox" ${state.settings.confirmReset ? 'checked' : ''}></label>
+        <div class="contract-note">Progress is stored locally in this app profile. Clearing site/app data removes the save; there is no cloud sync.</div>
+      </section>`;
+  }
+
+  function renderArena() {
+    if (state.run) return renderCombat();
+    const living = availableFighters();
+    const combatants = living.filter((fighter) => fighter.id !== state.doctore.fighterId);
+    const ready = combatants.filter((fighter) => fighter.injured <= 0);
+    const mode = getMode(state.selectedMode);
+    const region = getRegion(state.selectedRegion);
+    const arenaStyle = region.palette ? `style="--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}"` : '';
+    const sparringFighter = ready[0] || combatants[0] || living[0] || defaultState().fighters[0];
+    const sparringEnemy = createEnemy(mode.id, 0, region.id);
+    const fighterPrompt = ready.length
+      ? `${esc(mode.name)}: ${esc(mode.summary)} Choose a champion and enter the sand.`
+      : living.length && combatants.length === 0
+        ? 'Your only living gladiator is serving as Doctore. Reassign them in the Training Yard to compete.'
+        : living.length
+          ? 'Every eligible fighter is recovering from arena wounds. Advance a day before sending another champion.'
+        : 'No living gladiators remain. Sign a new contract to continue the house.';
+    const result = state.lastResult ? `<div class="result-banner ${state.lastResult.won ? '' : 'loss'}">${esc(state.lastResult.message)}</div>` : '';
+    return `${heading('THE AMPHITHEATRE', `The sands of ${esc(region.name)}`, `${esc(region.epithet)} · ${esc(region.description)}`, 'THE CITY IS WATCHING')}
+      ${result}<div class="arena-layout"><section class="panel arena-main"><div class="arena-scene sparring-scene arena-${region.id}" ${arenaStyle}>
+        <div class="sparring-crowd" aria-hidden="true"></div><div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><div class="sparring-caption">LIVE SPARRING · ${esc(getClass(sparringFighter.classId).name)} VS ${esc(sparringEnemy.name)}</div>
+        <div class="combatant sparring-player"><div class="combat-icon">${fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear)}</div><strong>Your champion</strong><small>${esc(getClass(sparringFighter.classId).name)} · ${esc(getClass(sparringFighter.classId).technique)}</small></div>
+        <span class="versus">VS</span>        <div class="combatant enemy sparring-enemy"><div class="combat-icon">${fighterSprite('enemy', sparringEnemy.classId || 'secutor')}</div><strong>${esc(sparringEnemy.name)}</strong><small>${esc(sparringEnemy.style)}</small></div>
+        <div class="sparring-impact" aria-hidden="true">✦</div></div>
+        <div class="region-grid">${Object.values(REGIONS).map((area) => {
+          const unlocked = isRegionUnlocked(area.id, state.renown);
+          return `<button class="region-card ${area.id === region.id ? 'selected' : ''}" data-action="select-region" data-region="${area.id}" aria-pressed="${area.id === region.id}" ${unlocked ? '' : 'disabled'}>
+            <span>${esc(area.epithet)}</span><strong>${esc(area.name)}</strong><small>${unlocked ? esc(area.description) : `Unlock at ${area.requiredRenown} renown`}</small>
+          </button>`;
+        }).join('')}</div>
+        <div class="mode-grid">${Object.values(MODES).map((scenario) => {
+          const unlocked = state.renown >= (scenario.requiredRenown || 0);
+          return `<button class="mode-card ${scenario.id === mode.id ? 'selected' : ''} ${unlocked ? '' : 'locked'}" data-action="select-mode" data-mode="${scenario.id}" aria-pressed="${scenario.id === mode.id}" ${unlocked ? '' : 'disabled'}>
+          <span class="mode-rounds">${scenario.enemies.length} BOUTS</span><strong>${esc(scenario.name)}</strong><small>${esc(scenario.summary)}</small><span class="mode-rule">${unlocked ? esc(scenario.rule) : `UNLOCK AT ${scenario.requiredRenown} RENOWN`}</span>
+        </button>`;
+        }).join('')}</div>
+        <div class="fight-log">${fighterPrompt}</div>
+        <div class="fight-actions"><select class="select-fighter" id="arena-fighter" aria-label="Choose your arena champion" ${ready.length === 0 ? 'disabled' : ''}>${ready.length ? ready.map((fighter) => `<option value="${fighter.id}">${esc(fighter.name)} · ${fighter.hp}/${fighter.maxHp} HP</option>`).join('') : '<option value="">No fighter ready</option>'}</select><button class="button-primary" data-action="start-run" ${ready.length === 0 || state.denarii < 5 ? 'disabled' : ''}>ENTER THE SAND · 5 ◈</button></div></section>
+        <aside class="panel arena-side"><div class="section-kicker">${esc(region.name.toUpperCase())} · THE DAY'S CARD</div><h2>${esc(mode.name)}</h2><div class="stage-list">${mode.enemies.map((enemy, index) => {
+          const regionalEnemy = createEnemy(mode.id, index, region.id);
+          return `<div class="stage-row"><span class="stage-number">${index + 1}</span><span><strong>${esc(regionalEnemy.name)}</strong><small>${esc(regionalEnemy.style)}</small></span></div>`;
+        }).join('')}</div>
+          <div class="arena-reward"><strong>ENTRY · 5 DENARII</strong><br>Win every bout for a ${Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05))}-denarii champion’s purse. Wounds persist after every run.</div></aside></div>`;
+  }
+
+  function renderCombat() {
+    const run = state.run;
+    const fighter = fighterById(run.fighterId);
+    if (!fighter || (fighter.fallen && run.phase !== 'death')) {
+      state.run = null;
+      return renderArena();
+    }
+    const enemy = run.enemy;
+    const cleared = run.wins;
+    const mode = getMode(run.modeId);
+    const region = getRegion(run.regionId);
+    const combatClass = getClass(fighter.classId);
+    const disabled = run.animating ? 'disabled' : '';
+    const manualControlUnlocked = hasManualControl(state.lanista.skills);
+    const manualControl = run.control === 'manual';
+    const phaseButtons = run.phase === 'death' ? ''
+      : run.phase === 'between'
+        ? manualControl ? `<button class="button-primary" data-action="next-bout" ${disabled}>${cleared >= mode.enemies.length ? "CLAIM CHAMPION'S PURSE →" : 'NEXT CHALLENGER →'}</button><button class="button-secondary" data-action="end-run" ${disabled}>LEAVE THE SAND</button>` : '<span class="autonomy-note">Your champion chooses when to press the next bout.</span>'
+        : manualControl
+          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(combatClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
+          : '<span class="autonomy-note">The gladiator is reading the sand and fighting on instinct.</span>';
+    const controlBar = run.phase === 'death' ? '' : `<div class="combat-command-bar"><span>${manualControl ? 'DIRECT COMMAND · ARENA COMMAND' : 'AUTONOMOUS FIGHTING'}</span>${manualControlUnlocked
+      ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
+      : '<small>Arena Command is a one-point lanista skill.</small>'}</div>`;
+    const foeHp = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * 100));
+    const bloodMarks = run.bloodMarks || { player: 0, enemy: 0 };
+    const bloodStains = state.settings.bloodEffects === 'off' ? '' : ['player', 'enemy'].map((target) => Array.from(
+      { length: Math.min(5, Math.max(0, Math.floor(Number(bloodMarks[target]) || 0))) },
+      (_, index) => `<span class="blood-stain ${target} blood-mark-${index + 1}" aria-hidden="true"></span>`
+    ).join('')).join('');
+    const bloodSplash = state.settings.bloodEffects === 'full' && (run.bloodBurst === 'player' || run.bloodBurst === 'enemy')
+      ? `<span class="blood-splash ${run.bloodBurst}" aria-hidden="true"></span>`
+      : '';
+    return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}"><div class="sparring-crowd" aria-hidden="true"></div><div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(evasionChance(fighter) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
+        <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
+        ${bloodStains}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
+        <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
+        <aside class="panel arena-side"><div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
+          const regionalEnemy = createEnemy(mode.id, index, region.id);
+          return `<div class="stage-row ${index < cleared ? 'cleared' : index === cleared ? 'current' : ''}"><span class="stage-number">${index < cleared ? '✓' : index + 1}</span><span><strong>${esc(regionalEnemy.name)}</strong><small>${esc(regionalEnemy.style)}</small></span></div>`;
+        }).join('')}</div>
+          <div class="arena-reward"><strong>${cleared >= mode.enemies.length ? `CHAMPION'S PURSE: ${Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05) * (1 + crowdFavor(fighter)))} DENARII` : `REWARD: ${boutReward(mode.id, cleared + 1, region.id, state.lanista.skills, fighter)} DENARII`}</strong><br>${esc(mode.rule)} · ${esc(region.description)}</div></aside></div>`;
+  }
+
+  function render() {
+    renderHeader();
+    const renderers = { estate: renderEstate, roster: renderRoster, training: renderTraining, arena: renderArena, management: renderManagement, market: renderMarket, skills: renderSkills, options: renderOptions, judgment: renderJudgment };
+    $('#view-root').innerHTML = renderers[activeView]();
+    document.querySelectorAll('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.view === activeView));
+    save();
+    scheduleAutoCombat();
+  }
+
+  function scheduleAutoCombat() {
+    if (autoCombatTimer !== null) window.clearTimeout(autoCombatTimer);
+    autoCombatTimer = null;
+    const run = state.run;
+    if (activeView !== 'arena' || !run || run.control !== 'auto' || run.animating || run.phase === 'death') return;
+    autoCombatTimer = window.setTimeout(() => {
+      autoCombatTimer = null;
+      if (state.run !== run || run.control !== 'auto' || run.animating) return;
+      if (run.phase === 'between') {
+        nextBout();
+        return;
+      }
+      const fighter = fighterById(run.fighterId);
+      if (fighter && run.enemy) fight(chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove), true);
+    }, 1100);
+  }
+
+  function setView(view) {
+    activeView = view;
+    render();
+  }
+
+  function toggleCombatControl() {
+    const run = state.run;
+    if (!run || run.animating || !hasManualControl(state.lanista.skills)) return;
+    run.control = run.control === 'manual' ? 'auto' : 'manual';
+    run.message = run.control === 'manual'
+      ? 'Arena Command is active. Choose a command for your champion.'
+      : 'Your champion returns to autonomous combat.';
+    render();
+  }
+
+  function advanceDay() {
+    if (state.run) return toast('Finish or leave the arena run before advancing the day.');
+    state.day += 1;
+    if (!state.rareRecruitOffer) {
+      const wanderer = rollWandererEncounter(state.day, Math.random());
+      if (wanderer) {
+        state.rareRecruitOffer = wanderer;
+        log(`A strange slaver’s caravan has arrived. ${wanderer.name}, known as ${wanderer.epithet}, is offered to the ludus.`);
+      }
+    }
+    for (const regionId of Object.keys(state.markets)) {
+      if (REGIONS[regionId]) state.markets[regionId] = marketStock(state.day, regionId, state.marketSeed);
+    }
+    const roster = availableFighters();
+    const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
+    const recovery = Math.max(0, dailyRecovery(state.upgrades, state.lanista.skills) + (divineEffects.recovery || 0));
+    const experience = Math.max(0, Math.round(dailyExperience(state.upgrades) * (1 + (divineEffects.trainingXp || 0))));
+    const teacher = activeDoctore();
+    const students = roster.filter((fighter) => !teacher || fighter.id !== teacher.id);
+    for (const fighter of roster) {
+      if (teacher && fighter.id === teacher.id) {
+        fighter.hp = Math.min(fighter.maxHp, fighter.hp + recovery);
+        if (fighter.injured > 0) fighter.injured = remainingInjuryDays(fighter.injured, state.upgrades);
+        continue;
+      }
+      const lesson = teacher
+        ? doctoreEffects(state.doctore.skills, teacher.classId, fighter.classId)
+        : { experience: 0, recovery: 0, practiceInterval: 3, morale: 0 };
+      grantFighterXp(fighter, experience + lesson.experience);
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + recovery + lesson.recovery);
+      fighter.practiceDays = (fighter.practiceDays || 0) + 1;
+      if (fighter.injured > 0) fighter.injured = remainingInjuryDays(fighter.injured, state.upgrades);
+      if (fighter.practiceDays % lesson.practiceInterval === 0) improveFighterStat(fighter, fighter.focus);
+    }
+    const socialEvent = resolveDailyBond(roster, state.day, Math.random(), Math.random(), Math.random(), Math.random());
+    if (socialEvent) log(socialEvent.text);
+    if (teacher && students.length) grantDoctoreXp(8 + students.length * 4);
+    grantLanistaXp(3);
+    const grainSpent = Math.max(0, dailyGrain(roster.length, state.upgrades, state.lanista.skills) + roster.length * (divineEffects.grainUse || 0) + (state.judgment.familyUpkeep || 0));
+    if (state.food >= grainSpent) {
+      state.food -= grainSpent;
+      const inspiration = teacher ? doctoreEffects(state.doctore.skills).morale : 0;
+      state.morale = Math.min(100, state.morale + 2 + inspiration);
+    } else {
+      state.food = 0;
+      state.morale = Math.max(0, state.morale - 12);
+      log('The household ran short on grain. Morale has fallen.');
+    }
+    if (state.judgment.familyHouseholds > 0) state.denarii += state.judgment.familyHouseholds * 2;
+    if (state.morale < 25) {
+      state.denarii = Math.max(0, state.denarii - 3);
+      log('Low morale is hurting the house purse.');
+    }
+    log(`Day ${roman(state.day)} begins. The fighters recover and return to their drills.`);
+    render();
+    toast(`Day ${roman(state.day)} begins. Fighters recover +${recovery} HP and gain ${experience} XP.`);
+  }
+
+  function recruit() {
+    const cost = fighterContractPrice();
+    if (state.denarii < cost) return toast(`You need ${cost} denarii to sign a new fighter.`);
+    const recruits = [
+      { name: 'Cassia Vindex', archetype: 'Arena-born net fighter', classId: 'retiarius', trait: 'Fleet-footed', strength: 3, technique: 6, defense: 3 },
+      { name: 'Titus Scaeva', archetype: 'Auxiliary veteran', classId: 'secutor', trait: 'Steadfast', strength: 5, technique: 4, defense: 4 },
+      { name: 'Nero of Nemausus', archetype: 'Gaulish sica duelist', classId: 'thraex', trait: 'Showman', strength: 6, technique: 4, defense: 3 },
+      { name: 'Sura the Swift', archetype: 'Eastern dual-sword fighter', classId: 'dimachaerus', trait: 'Quick-footed', strength: 4, technique: 6, defense: 2 },
+      { name: 'Hector of Pompeii', archetype: 'Shield-wall veteran', classId: 'murmillo', trait: 'Unbroken', strength: 5, technique: 3, defense: 5 },
+      { name: 'Gnaeus Calvus', archetype: 'Parmula-and-spear veteran', classId: 'hoplomachus', trait: 'Patient', strength: 4, technique: 6, defense: 4 },
+      { name: 'Aulus Varo', archetype: 'Arena challenge specialist', classId: 'provocator', trait: 'Unflinching', strength: 5, technique: 4, defense: 5 },
+      { name: 'Marius Ferox', archetype: 'Venator from the provinces', classId: 'bestiarius', trait: 'Fearless', strength: 5, technique: 5, defense: 3 },
+      { name: 'Tertia Nassa', archetype: 'Rope-and-blade performer', classId: 'laquearius', trait: 'Cunning', strength: 3, technique: 7, defense: 2 },
+      { name: 'Vibius the Hook', archetype: 'Scissor of the harbor games', classId: 'scissor', trait: 'Relentless', strength: 7, technique: 4, defense: 3 }
+    ];
+    const classSelect = $('#recruit-class') || $('#market-recruit-class');
+    const selectedClass = classSelect ? classSelect.value : null;
+    const availableRecruits = recruits.filter((candidate) => !selectedClass || candidate.classId === selectedClass);
+    const recruitData = availableRecruits[Math.floor(Math.random() * availableRecruits.length)];
+    state.denarii -= cost;
+    const classStats = getClass(recruitData.classId).stats;
+    state.fighters.push({ id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0' });
+    grantLanistaXp(10);
+    log(`${recruitData.name} signed a contract with your ludus.`);
+    render();
+    toast(`${recruitData.name} joins your house.`);
+  }
+
+  function recruitWanderer() {
+    const offer = state.rareRecruitOffer;
+    if (!offer || !['samurai', 'norse_raider'].includes(offer.classId)) return toast('That unusual contract is no longer available.');
+    if (state.denarii < offer.cost) return toast(`You need ${offer.cost} denarii to secure this rare recruit.`);
+    const combatClass = getClass(offer.classId);
+    if (!combatClass) return toast('This foreign fighting discipline is unavailable.');
+    state.denarii -= offer.cost;
+    const fighter = {
+      id: `glad-${Date.now()}-${state.fighters.length}`, name: offer.name, archetype: offer.archetype,
+      classId: offer.classId, trait: offer.trait, ...combatClass.stats,
+      maxHp: startingMaxHp(offer.classId), hp: startingMaxHp(offer.classId), level: 1, xp: 0,
+      gear: baseGear(offer.classId), skills: [], skillPoints: 0, focus: 'technique',
+      injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', exoticOrigin: offer.origin,
+      recruitmentDay: state.day
+    };
+    state.fighters.push(fighter);
+    state.rareRecruitOffer = null;
+    grantLanistaXp(20);
+    log(`${fighter.name}, the ${combatClass.name}, joined the ludus. Their foreign discipline is unlike any Roman school.`);
+    render();
+    toast(`${fighter.name} joins your ludus as a rare ${combatClass.name}.`);
+  }
+
+  function declineWanderer() {
+    if (!state.rareRecruitOffer) return;
+    log(`The lanista declined the contract for ${state.rareRecruitOffer.name}. The caravan moved on.`);
+    state.rareRecruitOffer = null;
+    render();
+  }
+
+  function train(focus) {
+    const select = document.querySelector(`[data-focus="${focus}"]`);
+    const fighter = select && fighterById(select.value);
+    const lesson = TRAINING[focus];
+    if (!fighter || fighter.id === state.doctore.fighterId || !lesson || state.denarii < lesson.cost) return toast('Not enough denarii for this training session.');
+    if (fighter[lesson.stat] >= 30) return toast(`${fighter.name} has reached the training cap for ${lesson.label.toLowerCase()}.`);
+    state.denarii -= lesson.cost;
+    improveFighterStat(fighter, lesson.stat);
+    grantFighterXp(fighter, 12);
+    grantLanistaXp(5);
+    if (activeDoctore()) grantDoctoreXp(4);
+    state.mythology = Mythology.recordActions(state.mythology, ['strength', 'technique', 'defense', 'agility', 'reflexes', 'endurance', 'vitality'].includes(focus) ? 'train_combat' : (focus === 'intelligence' ? 'train_tactics' : 'study'), state.day);
+    log(`${fighter.name} completed ${lesson.label.toLowerCase()} drills.`);
+    render();
+    toast(`${fighter.name} gains +1 ${lesson.label.toLowerCase()}.`);
+  }
+
+  function rest(id) {
+    const fighter = fighterById(id);
+    if (!fighter || fighter.injured > 0 || fighter.hp >= fighter.maxHp) return;
+    if (state.denarii < 5) return toast('Not enough denarii to arrange a healer.');
+    state.denarii -= 5;
+    fighter.hp = Math.min(fighter.maxHp, fighter.hp + 15);
+    log(`${fighter.name} rested under a healer's care.`);
+    render();
+    toast(`${fighter.name} recovered 15 HP.`);
+  }
+
+  function buyUpgrade(id) {
+    const cost = upgradeCost(state.upgrades, id);
+    if (cost === null) return toast('That facility is already at maximum level.');
+    if (state.denarii < cost) return toast(`You need ${cost} denarii to invest in this facility.`);
+    state.denarii -= cost;
+    state.upgrades[id] += 1;
+    log(`${UPGRADES[id].name} improved to level ${state.upgrades[id]}.`);
+    render();
+    toast(`${UPGRADES[id].name} is now level ${state.upgrades[id]}.`);
+  }
+
+  function updateSetting(key, value) {
+    if (!Object.prototype.hasOwnProperty.call(state.settings, key)) return;
+    state.settings[key] = value;
+    render();
+    toast('Preference saved.');
+  }
+
+  function motionDelay(normal, fast) {
+    if (state.settings.reducedMotion) return 0;
+    return state.settings.animationSpeed === 'fast' ? fast : normal;
+  }
+
+  function startRun() {
+    if (state.denarii < 5) return toast('The arena entry fee is 5 denarii.');
+    const ready = availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0);
+    if (!ready.length) return toast('Your eligible fighters need time to recover, or your Doctore must be reassigned before entering the arena.');
+    const selected = $('#arena-fighter') && $('#arena-fighter').value;
+    const fighter = fighterById(selected);
+    if (!fighter || fighter.fallen || fighter.injured > 0 || fighter.id === state.doctore.fighterId) return toast('Choose a healthy champion before entering the arena.');
+    const mode = getMode(state.selectedMode);
+    if (state.renown < (mode.requiredRenown || 0)) return toast(`Earn ${mode.requiredRenown} renown to unlock ${mode.name}.`);
+    if (!isRegionUnlocked(state.selectedRegion, state.renown)) return toast('That arena circuit is not yet open to your house.');
+    state.denarii -= 5;
+    state.run = { fighterId: selected, modeId: mode.id, regionId: state.selectedRegion, phase: 'combat', control: 'auto', wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 }, enemy: createEnemy(mode.id, 0, state.selectedRegion), message: 'The gate rises. Your gladiator studies the opening and enters the fight.' };
+    state.lastResult = null;
+    render();
+  }
+
+  function finishRun(won, message, recordLoss = true) {
+    const fighter = fighterById(state.run.fighterId);
+    if (fighter) {
+      const record = fighter.record.split('–').map(Number);
+      fighter.record = `${record[0] + state.run.wins}–${record[1] + (!won && recordLoss ? 1 : 0)}`;
+      if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
+    }
+    state.lastResult = { won, message };
+    state.run = null;
+    log(message);
+    render();
+    toast(message);
+  }
+
+  function clearFightAnimation(run) {
+    window.setTimeout(() => {
+      if (state.run !== run) return;
+      run.animation = run.enemy && run.enemy.hp <= 0 ? 'enemy-fall' : 'idle';
+      run.animating = false;
+      run.damage = null;
+      run.bloodBurst = null;
+      render();
+    }, motionDelay(1200, 520));
+  }
+
+  function nextBout() {
+    const run = state.run;
+    if (!run || run.phase !== 'between') return;
+    const mode = getMode(run.modeId);
+    const region = getRegion(run.regionId);
+    if (run.wins >= mode.enemies.length) {
+      const fighter = fighterById(run.fighterId);
+      const crowdBonus = crowdFavor(fighter);
+      state.denarii += Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05) * (1 + crowdBonus));
+      state.renown += Math.round(35 * mode.renownMultiplier * region.reward * (1 + (state.lanista.skills.oratory || 0) * 0.05) * (1 + crowdBonus));
+      state.wins += 1;
+      if (fighter) grantFighterXp(fighter, 35);
+      grantLanistaXp(35);
+      finishRun(true, `A perfect run! Your champion conquered all ${mode.enemies.length} bouts in ${mode.name}.`);
+      return;
+    }
+    const fighter = fighterById(run.fighterId);
+    fighter.hp = Math.min(fighter.maxHp, fighter.hp + betweenBoutHealing(fighter.maxHp, mode.id, state.upgrades));
+    const enemyData = createEnemy(mode.id, run.wins, region.id);
+    run.enemy = enemyData;
+    run.phase = 'combat';
+    run.specialUsed = false;
+    run.lastMove = null;
+    run.message = `${fighter.name} catches their breath. ${enemyData.name} steps into the sand.`;
+    render();
+  }
+
+  function fight(move, autonomous = false) {
+    const run = state.run;
+    if (!run || run.phase !== 'combat' || run.animating) return;
+    if (!autonomous && run.control !== 'manual') return toast('Your gladiator is fighting autonomously. Unlock Arena Command to issue commands.');
+    const fighter = fighterById(run.fighterId);
+    const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
+    const combatFighter = { ...fighter, discipline: fighter.discipline + (divineEffects.fighterDiscipline || 0), lanistaSkills: state.lanista.skills };
+    const enemy = run.enemy;
+    if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
+    if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');
+    run.lastMove = move;
+    if (!['strike', 'guard', 'feint', 'technique'].includes(move)) return toast('Choose a valid combat action.');
+    const combatClass = getClass(combatFighter.classId);
+    const classBonuses = classSkillBonuses(combatFighter);
+    let damageDealt = 0;
+    let playerMessage = '';
+    let guarding = false;
+    let guardBonus = (combatClass.guardBonus || 0) + classBonuses.guardBonus;
+    let healing = 0;
+    let weaken = 0;
+    run.animating = true;
+    if (move === 'strike') {
+      const attack = resolvePlayerAttack(combatFighter, enemy, 'strike', Math.random() * 4, Math.random());
+      damageDealt = attack.damage;
+      playerMessage = `${fighter.name} strikes for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}`;
+      run.animation = 'player-strike';
+    } else if (move === 'guard') {
+      guarding = true;
+      const guardHealing = 3 + (combatClass.guardHealing || 0) + classBonuses.healing;
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + guardHealing);
+      playerMessage = `${fighter.name} braces behind their guard and recovers ${guardHealing} HP.`;
+      run.animation = 'guard';
+    } else if (move === 'technique') {
+      const technique = techniqueResult(combatFighter, enemy, Math.random() * 4, Math.random());
+      damageDealt = technique.damage;
+      healing = technique.healing;
+      guardBonus += technique.guardBonus;
+      weaken = technique.weaken;
+      guarding = technique.guardBonus > 0;
+      run.specialUsed = true;
+      playerMessage = `${fighter.name} uses ${technique.name} for ${damageDealt} damage.${technique.critical ? ' A critical blow!' : ''}`;
+      run.animation = 'player-technique';
+    } else {
+      const attack = resolvePlayerAttack(combatFighter, enemy, 'feint', Math.random() * 4, Math.random());
+      damageDealt = attack.damage;
+      playerMessage = `${fighter.name} feints past the guard for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}`;
+      run.animation = 'player-feint';
+      if (combatClass.id === 'laquearius') {
+        weaken = 2;
+        playerMessage += ' The lasso disrupts the counter.';
+      }
+    }
+    if (healing) fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
+    if (weaken) run.enemyWeakening = weaken;
+    enemy.hp = Math.max(0, enemy.hp - damageDealt);
+    if (damageDealt > 0) {
+      run.bloodMarks.enemy = Math.min(5, run.bloodMarks.enemy + 1);
+      run.bloodBurst = 'enemy';
+    }
+    run.damage = damageDealt ? { target: 'enemy', value: damageDealt } : null;
+    run.pendingResolution = true;
+    if (enemy.hp === 0) {
+      run.pendingResolution = false;
+      run.wins += 1;
+      state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
+      state.denarii += boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
+      state.renown += boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
+      grantFighterXp(fighter, 25);
+      grantLanistaXp(12);
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 4);
+      run.phase = 'between';
+      run.message = `${playerMessage} ${enemy.name} falls! The crowd hails your fighter. Choose to face the next bout or leave with your winnings.`;
+      if (run.wins === getMode(run.modeId).enemies.length) run.message = `${playerMessage} ${enemy.name} falls! You have swept the ${getMode(run.modeId).name}.`;
+      run.animation += ' enemy-fall';
+      render();
+      clearFightAnimation(run);
+      return;
+    }
+    run.message = playerMessage;
+    render();
+    window.setTimeout(() => {
+      if (state.run !== run || run.phase !== 'combat') return;
+      const weakenedEnemy = run.enemyWeakening
+        ? { ...enemy, strength: Math.max(1, enemy.strength - run.enemyWeakening) }
+        : enemy;
+      const counter = resolveEnemyAttack(weakenedEnemy, combatFighter, guarding, Math.random() * 4, guardBonus, Math.random());
+      const enemyDamage = counter.damage;
+      run.enemyWeakening = 0;
+      fighter.hp = Math.max(0, fighter.hp - enemyDamage);
+      if (enemyDamage > 0) {
+        run.bloodMarks.player = Math.min(5, run.bloodMarks.player + 1);
+        run.bloodBurst = 'player';
+      }
+      const previousInjury = fighter.injured;
+      const injuryDays = enemyDamage >= 8 ? 3 : enemyDamage >= 5 ? 2 : enemyDamage >= 3 ? 1 : 0;
+      fighter.injured = Math.max(fighter.injured, injuryDays);
+      if (enemyDamage >= 5) {
+        fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
+        fighter.injuryHistory.push({ day: state.day, text: `${enemy.name} dealt ${enemyDamage} damage; ${injuryDays ? `${injuryDays} days of recovery` : 'a painful blow'} followed.` });
+        fighter.injuryHistory = fighter.injuryHistory.slice(-12);
+      }
+      if (!fighter.fallen && (!Array.isArray(fighter.scars) || fighter.scars.length < 3)) {
+        const scar = createScar(enemyDamage, fighter.vitality, Math.random(), Math.random());
+        if (scar) {
+          scar.day = state.day;
+          fighter.scars = [...(fighter.scars || []), scar].slice(0, 3);
+          fighter.injuryHistory = fighter.injuryHistory || [];
+          fighter.injuryHistory.push({ day: state.day, text: `Permanent scar: ${scar.name}. ${scar.detail}` });
+          fighter.injuryHistory = fighter.injuryHistory.slice(-12);
+          log(`${fighter.name} bears a permanent scar: ${scar.name}. ${scar.detail}`);
+        }
+      }
+      run.pendingResolution = false;
+      run.damage = enemyDamage ? { target: 'player', value: enemyDamage } : null;
+      if (fighter.hp === 0) {
+        fighter.fallen = true;
+        state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
+        state.morale = Math.max(0, state.morale - 18);
+        state.renown = Math.max(0, state.renown - 5);
+        run.message = `${playerMessage} ${enemy.name} counters for ${enemyDamage}. ${fighter.name} has fallen in the sand.`;
+        run.animation = 'player-fall';
+        const record = fighter.record.split('–').map(Number);
+        fighter.record = `${record[0]}–${record[1] + 1}`;
+        state.lastResult = { won: false, message: `${fighter.name} fell in the arena. The house mourns a brave fighter.` };
+        log(state.lastResult.message);
+        run.phase = 'death';
+        render();
+        window.setTimeout(() => {
+          if (state.run !== run) return;
+          state.run = null;
+          render();
+          toast(state.lastResult.message);
+        }, motionDelay(950, 300));
+        return;
+      }
+      const injuryMessage = fighter.injured > previousInjury
+        ? ` ${fighter.name} is wounded and needs ${fighter.injured} day${fighter.injured === 1 ? '' : 's'} to recover.`
+        : '';
+      run.message = counter.evaded
+        ? `${playerMessage} ${fighter.name} slips the counter with quick footwork.`
+        : `${playerMessage} ${enemy.name} answers for ${enemyDamage} damage.${injuryMessage}`;
+      run.animation = counter.evaded ? 'enemy-strike evaded' : guarding ? 'enemy-strike guarded' : 'enemy-strike';
+      render();
+      clearFightAnimation(run);
+    }, motionDelay(340, 180));
+  }
+
+  function handleAction(button) {
+    const action = button.dataset.action;
+    if (action === 'go-arena') return setView('arena');
+    if (action === 'go-roster') return setView('roster');
+    if (action === 'go-training') return setView('training');
+    if (action === 'go-management') return setView('management');
+    if (action === 'go-market') return setView('market');
+    if (action === 'go-skills') return setView('skills');
+    if (['reunite-family', 'free-fighter', 'fair-bonus', 'medicus-care', 'share-purse', 'confiscate-savings', 'torture-fighter', 'execute-fighter'].includes(action)) return applyJudgment(action, button.dataset.id);
+    if (action === 'go-options') return setView('options');
+    if (action === 'select-mode') {
+      if (!MODES[button.dataset.mode]) return;
+      if (state.renown < (MODES[button.dataset.mode].requiredRenown || 0)) return toast(`Earn ${MODES[button.dataset.mode].requiredRenown} renown to unlock ${MODES[button.dataset.mode].name}.`);
+      state.selectedMode = button.dataset.mode;
+      state.lastResult = null;
+      render();
+      return;
+    }
+    if (action === 'select-region') {
+      if (!REGIONS[button.dataset.region] || !isRegionUnlocked(button.dataset.region, state.renown)) {
+        return toast('Earn more house renown before challenging that arena region.');
+      }
+      state.selectedRegion = button.dataset.region;
+      state.lastResult = null;
+      render();
+      return;
+    }
+    if (action === 'recruit') return recruit();
+    if (action === 'recruit-wanderer') return recruitWanderer();
+    if (action === 'decline-wanderer') return declineWanderer();
+    if (action === 'buy-grain') {
+      if (state.denarii < 10) return toast('Not enough denarii to buy grain.');
+      state.denarii -= 10;
+      state.food += 12;
+      log('The lanista bought 12 portions of grain at the market.');
+      render();
+      return toast('The storehouse gains 12 portions of grain.');
+    }
+    if (action === 'train') return train(button.dataset.focus);
+    if (action === 'rest') return rest(button.dataset.id);
+    if (action === 'buy-upgrade') return buyUpgrade(button.dataset.upgrade);
+    if (action === 'make-offering') return makeCultOffering();
+    if (action === 'build-shrine') return improveCultShrine();
+    if (action === 'buy-market-item') return buyMarketItem(button.dataset.item);
+    if (action === 'buy-equipment') return buyEquipment(button.dataset.item);
+    if (action === 'use-salve') return useSalve(button.dataset.id);
+    if (action === 'study-manual') return studyManual(button.dataset.id);
+    if (action === 'buy-lanista-skill') return buyLanistaSkill(button.dataset.skill);
+    if (action === 'buy-class-skill') return buyClassSkill(button.dataset.id, button.dataset.skill);
+    if (action === 'buy-doctore-skill') return buyDoctoreSkill(button.dataset.skill);
+    if (action === 'start-run') return startRun();
+    if (action === 'fight') return fight(button.dataset.move);
+    if (action === 'toggle-control') return toggleCombatControl();
+    if (action === 'next-bout') return nextBout();
+    if (action === 'end-run') return finishRun(false, `Your champion leaves the sand with ${state.run.wins} ${state.run.wins === 1 ? 'victory' : 'victories'} and hard-won coin.`, false);
+    if (action === 'focus-fighter') {
+      const fighter = fighterById(button.dataset.id);
+      if (fighter) {
+        document.querySelector('.nav-link[data-view="training"]').click();
+        window.setTimeout(() => {
+          document.querySelectorAll('[data-focus]').forEach((select) => { select.value = fighter.id; });
+        }, 0);
+      }
+    }
+  }
+
+  document.addEventListener('change', (event) => {
+    const control = event.target;
+    if (control.id === 'setting-reduced-motion') updateSetting('reducedMotion', control.checked);
+    if (control.id === 'setting-animation-speed') updateSetting('animationSpeed', control.value);
+    if (control.id === 'setting-confirm-reset') updateSetting('confirmReset', control.checked);
+    if (control.id === 'setting-theme') updateSetting('theme', control.value);
+    if (control.id === 'setting-blood-effects') updateSetting('bloodEffects', control.value);
+    if (control.id === 'setting-damage-numbers') updateSetting('damageNumbers', control.checked);
+    if (control.id === 'setting-compact-ui') updateSetting('compactUi', control.checked);
+    if (control.id === 'doctore-select') {
+      if (state.run) return toast('Finish the active arena run before changing the Doctore.');
+      const candidate = control.value ? fighterById(control.value) : null;
+      if (control.value && (!candidate || candidate.fallen)) return toast('Only a living gladiator can serve as Doctore.');
+      if (candidate && !availableFighters().some((fighter) => fighter.id !== candidate.id)) return toast('The Doctore needs at least one other living gladiator to teach.');
+      state.doctore.fighterId = candidate ? candidate.id : null;
+      log(candidate ? `${candidate.name} took up the Doctore’s teaching rod.` : 'The Doctore position is now vacant.');
+      render();
+    }
+    if (control.id === 'judgment-fighter') { state.judgment.selectedFighterId = control.value; render(); }
+    if (control.id === 'roster-filter') { state.rosterFilter = control.value; render(); }
+    if (control.id === 'roster-sort') { state.rosterSort = control.value; render(); }
+    if (['shop-fighter', 'manual-fighter', 'smith-fighter'].includes(control.id)) { state.shopFighterId = control.value || null; render(); }
+    if (control.id === 'market-recruit-class') { state.marketRecruitClass = control.value; }
+  });
+
+  document.addEventListener('click', (event) => {
+    const nav = event.target.closest('.nav-link');
+    if (nav) return setView(nav.dataset.view);
+    const action = event.target.closest('[data-action]');
+    if (action) handleAction(action);
+  });
+  $('#advance-day').addEventListener('click', advanceDay);
+  $('#reset-game').addEventListener('click', () => {
+    if (state.settings.confirmReset && !window.confirm('Abandon this ludus and erase its local save?')) return;
+    state = defaultState();
+    activeView = 'estate';
+    save();
+    render();
+    toast('A new ludus rises from the dust.');
+  });
+
+  render();
+})();

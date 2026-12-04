@@ -1,0 +1,152 @@
+# Development log
+
+## Baseline audit — 2026-12-03
+
+The supplied source snapshot contains the browser game, core rules module, stylesheet, Electron package manifest, a mythology rules module, and eight mythology unit tests. It did not contain the Electron main-process entry point referenced by `package.json`, and the packaged-file allowlist omitted the mythology module. The initial browser HTML also did not load that module.
+
+### Work completed in this pass
+
+- Added the mythology module to the browser load order and Electron packaged-file allowlist.
+- Added a backward-compatible mythology state default and save normalization. Existing saves without mythology data receive a fresh neutral state.
+- Connected training focus, arena victories, and fallen-gladiator remembrance to cult favor.
+- Added cult favor and shrine status to the Improvements screen, with one offering per day and paid shrine upgrades.
+- Connected active cult effects to daily recovery, training experience, grain upkeep, market prices, and combat discipline.
+- Corrected the Thraex description and signature technique to use the curved sica and parmula rather than an inaccurate twin-blade description.
+- Removed the default Colosseum reference from the opening chronicle and renamed Rome's arena epithet to avoid implying that every campaign begins after the Colosseum was built.
+- Renamed the direct-control skill in player-facing text to Arena Command while retaining the existing internal save key `mindControl` for compatibility.
+- Added a minimal Electron main process with context isolation, sandboxing, disabled Node integration, external navigation blocking, and a restrictive content security policy.
+- Added core combat, progression, mythology integration, and packaging contract tests.
+
+### Verification
+
+- `node --check` passed for `game.js`, `game-core.js`, and `game-mythology.js`.
+- `npm test`: 20 tests passed.
+- A headless Chromium smoke test was attempted, but Chromium did not produce a DOM dump in this execution environment before timeout. Browser interaction is therefore not yet verified.
+- `npm ls --depth=0` reports the declared Electron and electron-builder packages are not installed. Desktop launch and installer builds are not yet verified.
+
+### Known limitations still open
+
+- The mythological event and legendary-choice systems are not yet surfaced as playable event cards; cult favor, shrines, offerings, and active blessing/burden effects are integrated.
+- Several divine effects are still design data without an implemented gameplay hook (for example injury risk, event luck, travel risk, and legacy effects).
+- Family, marriage, children, adoption, succession, generational aging, and the 300+ year endless campaign are not implemented yet.
+- The world simulation, rival ludus autonomy, deeper fighter personalities/relationships, expanded arena tactics, and historical era progression remain future work.
+- No visual asset directory or icon assets were included in the supplied snapshot. The package configuration no longer points at a missing Windows icon.
+- No automated test currently drives the complete UI through real mouse/keyboard input.
+
+
+## Iteration 02 — Rare outsider recruits (2026-12-03)
+
+### Design intent
+
+Added a deliberately non-historical/alternate-fantasy encounter layer without replacing or polluting the ten standard Roman-era arena schools. These encounters are explicitly labeled as anachronistic in the game so players can enjoy the creative premise without mistaking it for a historical claim.
+
+### Work completed
+
+- Added two optional combat schools: Samurai and Norse Raider. They have distinct stat profiles, passive combat identities, signature technique resolution, visual sprite details, and three class-specific progression skills each.
+- Added dedicated foreign weapons (a curved sword and a broad axe) and compatible equipment rules so the recruits participate in the existing market/loadout loop.
+- Added a low-probability (3.5% per in-game day) wandering-caravan encounter. The offer persists until the player recruits the captive or declines the contract; it is not silently discarded on a save/load cycle.
+- Added separate recruit/decline actions, distinct pricing (105–110 denarii), roster support, and a market card that clearly marks the encounter as fantasy/anachronistic.
+- Kept the ordinary contract picker restricted to the ten standard schools, preventing empty recruit pools and preserving the base game’s Roman roster.
+- Added deterministic encounter-roll tests and integration-contract tests.
+
+### Verification
+
+- `node --check game.js` passed.
+- `node --check game-core.js` passed.
+- `npm test`: 24 tests passed after the outsider skill-tree and equipment additions. The shared combat-bound tests also exercise the two new schools, and focused checks confirm their signature technique names, class-skill bonuses, and weapon compatibility.
+- Full Electron/browser interaction remains unverified because the supplied environment does not have the declared desktop dependencies installed and the previous headless Chromium attempt did not complete.
+
+### Design notes
+
+The encounter chance is intentionally rare but not unique to the entire save: a later caravan can bring another outsider after the current offer is resolved. This allows these classes to appear in long endless campaigns without turning the regular recruit market into a fantasy roster. The next balancing pass should test their performance across all modes and review whether the foreign weapon offers appear too infrequently in the rotating smithy.
+
+## Iteration 03 — Judgment, loyalty, and visual pass
+
+- Added a dedicated Judgment view with five permanent decisions: reunite a gladiator with their family (55 denarii, recurring grain upkeep and modest villa labor income), grant freedom, pay a fair bonus, order torture, or order an execution.
+- Added separate mercy/cruelty reputations and a judgment chronicle. These are not collapsed into a single good/evil meter.
+- Fighters now persist loyalty, fear, family reunification, freedom, and execution status. Loyalty and fear modify combat-relevant attributes; released fighters leave the active roster but remain recorded, and executions are distinguished from arena deaths.
+- Family households increase daily upkeep and contribute modest daily income, so compassion creates a continuing management obligation rather than a free bonus.
+- Added an irreversible-action confirmation for execution and kept active arena participants protected from release/execution.
+- Visual pass: improved layered backgrounds, panel depth, hover feedback, navigation states, and a dedicated Judgment presentation with distinct mercy/duty/cruelty treatments and responsive layouts.
+- Save migration supplies defaults and bounds for the new fields.
+- Automated coverage added for choice wiring, upkeep/economy, roster lifecycle, save compatibility, and loyalty/fear combat modifiers.
+
+## Iteration 04 — Combat logic, class identity, and consequence ripple (2026-12-03)
+
+### Combat and balance
+
+- Fixed an autonomous combat stalemate: fighters now remember their previous move and cannot chain guard recovery indefinitely. The memory resets between bouts and is included in the deterministic combat harness.
+- Added a seeded Monte Carlo harness with baseline, early-progression, and equipped profiles; it reports full-card clear rates, bouts won, remaining HP, and turn counts across all twelve schools and three modes.
+- Rebalanced the Champion's Circuit recovery and veteran health, raised Beast Hunt threat and tuned its between-bout recovery, and retained partial armor value against beasts.
+- Corrected class-rule mismatches: Murmillo defense and guard traits, Thraex strike bonus, Provocator guard recovery, Secutor pursuit timing/damage, and Secutor's previously unused maximum-health bonus.
+- Tuned optional Samurai and Norse Raider stats/AI timing so they remain distinctive without the previous extreme imbalance.
+- Reduced legacy weapon-training damage from +2 to +1 per level to curb early upgrade snowballing.
+- Added a safe save migration for corrected class starting HP. Existing damage is not healed by the migration.
+
+### Judgment and visual feedback
+
+- Cruel actions now ripple to other active fighters. Confiscation, torture, and execution alter witnesses' loyalty and fear, creating household-level consequences rather than isolated target statistics.
+- Judgment petitions display the selected gladiator's condition and family status alongside loyalty and fear.
+- Added responsive styling for the expanded petition readout while preserving reduced-motion support.
+
+### Verification
+
+- `npm test`: 40 tests passed.
+- JavaScript syntax checks passed for the game, core rules, mythology module, and balance harness.
+- 1,000 deterministic runs per school/profile were completed for baseline, early progression, and equipped simulations. Full figures and caveats are recorded in `docs/COMBAT_BALANCE_AUDIT.md`.
+- Electron and electron-builder remain declared but uninstalled in this workspace. The desktop app, installers, and browser-rendered UI have not been verified here.
+
+
+## Iteration 05 — Arena scars and fighter career memory
+
+- Added a persistent injury history to every fighter. Heavy blows are recorded with the campaign day and recovery consequence; the history is bounded to the latest 12 entries.
+- Severe hits can leave one of five permanent scars (brow, knee, ribs, nerves/hand, or shield arm). Each scar has its own descriptive text and a small, relevant attribute penalty.
+- Repeated scars affecting the same attribute do not stack their penalty. The roster surfaces scar names and exposes their descriptions on hover; scars persist in saves and are normalized for older saves.
+- New recruits start without scars or injury history. Existing saves migrate without losing their current fighter data.
+- Added deterministic core tests for scar chance, severity threshold, and non-stacking penalties.
+- Verification: `npm test` passes 42/42. JavaScript syntax checks pass.
+- Design note: this is intentionally a light first layer, not a full medical simulation. The next pass should connect injuries to medicus quality, rehabilitation, veteran mentoring, and personal career events without making every fighter progressively weaker.
+
+
+## Iteration 06 — Barracks bonds and rivalries (2026-12-03)
+
+### Social simulation
+
+- Added persistent, reciprocal relationships between living gladiators. A barracks encounter can create a bond through shared instruction/respect or a clash during drills; the event is resolved from injected rolls so it is deterministic in tests.
+- Relationship affinity moves in bounded increments and accumulates across repeated encounters. Strong positive bonds become friendships; strong negative bonds become rivalries. Each fighter stores up to eight active bonds, with event count and last interaction day.
+- Friendships provide a small +1 discipline edge; rivalries impose -1 discipline. Multiple bonds do not stack the modifier, keeping social effects meaningful but bounded.
+- Relationships are surfaced directly on roster cards, and bonds to fighters who have fallen, been freed, or otherwise left the active roster are removed from the active relationship list during daily simulation.
+- Older saves receive an empty relationship list; recruits begin with no established bonds. Existing injury/scar histories remain intact.
+
+### Verification
+
+- Added deterministic tests for reciprocal bonds, friendship/rivalry discipline effects, inactive-partner cleanup, and repeated encounters reaching the rivalry threshold.
+- `npm test`: 46/46 passed.
+- JavaScript syntax checks passed. Browser/Electron interaction remains unverified because desktop dependencies are not installed in this environment.
+
+### Design note
+
+This is the first systemic layer of social life, not the final personality simulation. It deliberately avoids random daily chatter: only one possible encounter is evaluated per day, and relationship changes require repeated shared events. Future work should make arena pairings, shared victories, betrayals, mentoring, and moral decisions feed the same relationship model.
+
+## Iteration 07 — Arena art direction and Windows desktop preparation (2026-12-03)
+
+### Visual work
+
+- Added an original, locally bundled vector amphitheatre backdrop (`assets/arena-colosseum.svg`) with layered stone tiers, arches, crowd silhouettes, dusk lighting, and sand-floor perspective. Rendered the SVG independently to verify that the asset is valid. This also fixes a previously dangling stylesheet reference to an arena asset that was absent from the source snapshot.
+- Added a custom Blood & Laurel desktop emblem in PNG and multi-resolution ICO formats.
+- Refined the visual hierarchy across the top bar, navigation, panels, cards, buttons, combatants, health meters, and arena scene; strengthened warm bronze lighting and shadow depth while retaining the existing Roman palette and SVG fighter silhouettes.
+- Preserved responsive breakpoints and reduced-motion support. Added a local favicon and application description.
+
+### Windows desktop packaging
+
+- Added the previously missing `assets/**/*` directory to Electron Builder's packaged-file allowlist.
+- Configured the custom Windows ICO for the executable, installer, and uninstaller.
+- Added Windows AppUserModelId, application/window naming, desktop icon, fixed zoom, and load-failure logging in the Electron main process.
+- Existing Windows targets remain x64 NSIS installer and portable executable. The project still builds from the same Electron entry point and retains sandboxing, context isolation, disabled Node integration, CSP, and external-navigation blocking.
+
+### Verification status
+
+- `npm test`: 50/50 passed, including four new desktop/asset/Windows-build contract tests. JavaScript syntax checks and independent SVG rendering passed. `npm ci` timed out twice in this environment; `npm run package:win` therefore could not start because `electron-builder` is not installed. The hosted Windows workflow and local batch builder are included but have not yet been run.
+- This Linux environment cannot perform a true Windows-machine smoke test; any generated Windows installer must still be opened on the user's PC before claiming end-to-end Windows verification.
+- Added `BUILD-WINDOWS.bat` for a one-step local Windows build (dependency install, tests, NSIS installer and portable EXE).
+- Added a GitHub Actions Windows x64 workflow. Once this source is pushed to the repository, it can build both EXEs on a hosted Windows runner and attach them as a 30-day artifact, avoiding the need for a local Node/Electron toolchain just to produce the binaries.

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Ancient Roman amphitheatre at dusk">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#17212a"/><stop offset=".48" stop-color="#514039"/><stop offset="1" stop-color="#bd8550"/></linearGradient>
+    <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#b68b5d"/><stop offset=".48" stop-color="#76523a"/><stop offset="1" stop-color="#3b2b25"/></linearGradient>
+    <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#c08b50"/><stop offset="1" stop-color="#6d472c"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#f4c47c" stop-opacity=".7"/><stop offset="1" stop-color="#e5a05c" stop-opacity="0"/></radialGradient>
+    <pattern id="arches" width="126" height="170" patternUnits="userSpaceOnUse">
+      <path d="M17 164V75a46 46 0 0 1 92 0v89" fill="#201d1c" stroke="#c49a6c" stroke-width="13"/>
+      <path d="M28 164V78a35 35 0 0 1 70 0v86" fill="#182027" opacity=".85"/>
+      <path d="M8 164h110" stroke="#d1ad7c" stroke-width="12"/>
+    </pattern>
+    <pattern id="crowd" width="26" height="25" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="9" r="4" fill="#d8b58b" opacity=".65"/><circle cx="17" cy="13" r="4.5" fill="#312b29"/><path d="M1 24q5-14 10 0m1 0q5-14 10 0" stroke="#b58b67" stroke-width="5" opacity=".5"/>
+    </pattern>
+    <filter id="blur"><feGaussianBlur stdDeviation="24"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1230" cy="250" r="280" fill="url(#sun)"/>
+  <path d="M0 365Q800 285 1600 365v240H0Z" fill="#282523" opacity=".6"/>
+  <g opacity=".95">
+    <path d="M-60 460V180Q90 40 250 180v280Z" fill="url(#stone)" stroke="#d0aa78" stroke-width="18"/>
+    <path d="M-25 450V210Q90 105 215 210v240Z" fill="url(#arches)"/>
+    <path d="M1340 460V180Q1490 40 1660 180v280Z" fill="url(#stone)" stroke="#d0aa78" stroke-width="18"/>
+    <path d="M1380 450V210Q1500 105 1620 210v240Z" fill="url(#arches)"/>
+    <path d="M175 455V240Q800 -10 1425 240v215Z" fill="#49372e" stroke="#b88e61" stroke-width="20"/>
+    <path d="M205 445V265Q800 45 1395 265v180Z" fill="url(#arches)"/>
+    <path d="M170 240Q800 -20 1430 240" fill="none" stroke="#d0ad7d" stroke-width="25"/>
+    <path d="M205 260Q800 20 1395 260" fill="none" stroke="#342924" stroke-width="18"/>
+    <path d="M0 455H1600v100H0Z" fill="#302722"/>
+    <path d="M0 455H1600v75H0Z" fill="url(#crowd)" opacity=".8"/>
+    <path d="M0 540H1600v42H0Z" fill="#b18a60" opacity=".8"/>
+  </g>
+  <path d="M0 570Q800 520 1600 570v330H0Z" fill="url(#sand)"/>
+  <path d="M0 625Q800 570 1600 625" fill="none" stroke="#e4b777" stroke-opacity=".45" stroke-width="5"/>
+  <path d="M0 715Q800 655 1600 715M0 800Q800 735 1600 800" fill="none" stroke="#e7c18a" stroke-opacity=".15" stroke-width="3"/>
+  <ellipse cx="800" cy="820" rx="690" ry="75" fill="#e5b477" opacity=".12" filter="url(#blur)"/>
+  <g fill="#f5bd68" opacity=".8"><circle cx="92" cy="490" r="8"/><circle cx="1508" cy="490" r="8"/><circle cx="300" cy="470" r="5"/><circle cx="1300" cy="470" r="5"/></g>
+  <g stroke="#f2bd70" stroke-opacity=".35" stroke-width="3"><path d="M92 500v80m-7-80h14M1508 500v80m-7-80h14"/></g>
+  <rect width="1600" height="900" fill="#120e0b" opacity=".18"/>
+  <path d="M0 0H1600V900H0Z" fill="none" stroke="#120e0b" stroke-width="80" opacity=".28"/>
+</svg>

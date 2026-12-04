@@ -1,0 +1,263 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Core = require('../game-core.js');
+
+const fighter = (classId = 'murmillo', overrides = {}) => ({
+  classId, ...Core.getClass(classId).stats, level: 1, hp: 40, maxHp: 40,
+  gear: {}, skills: [], ...overrides
+});
+
+test('all twelve combat schools expose complete identities and valid starting stats', () => {
+  assert.equal(Object.keys(Core.CLASSES).length, 12);
+  for (const [id, school] of Object.entries(Core.CLASSES)) {
+    assert.equal(school.id, id);
+    assert.ok(school.name && school.style && school.technique);
+    for (const stat of Core.FIGHTER_STAT_FIELDS) {
+      assert.ok(Number.isFinite(school.stats[stat]), `${id} missing ${stat}`);
+      assert.ok(school.stats[stat] >= 0 && school.stats[stat] <= 30, `${id} invalid ${stat}`);
+    }
+    assert.ok(school.stats.maxHp > 0);
+  }
+});
+
+test('the Thraex is represented by the curved sica and parmula rather than twin blades', () => {
+  const thraex = Core.getClass('thraex');
+  assert.match(thraex.style, /sica/i);
+  assert.match(thraex.style, /parmula/i);
+  assert.doesNotMatch(thraex.style, /twin-blade/i);
+  assert.match(Core.techniqueResult(fighter('thraex'), { defense: 2 }, 1, 1).name, /sica/i);
+});
+
+test('combat damage remains bounded and positive across all schools and moves', () => {
+  const enemy = { hp: 50, maxHp: 50, strength: 8, defense: 4 };
+  for (const id of Object.keys(Core.CLASSES)) {
+    const unit = fighter(id);
+    for (const move of ['strike', 'feint']) {
+      for (const roll of [-10, 0, 1.9, 3, 99]) {
+        const result = Core.resolvePlayerAttack(unit, enemy, move, roll, 1);
+        assert.ok(Number.isFinite(result.damage));
+        assert.ok(result.damage >= 1, `${id} ${move} generated non-positive damage`);
+      }
+    }
+    const technique = Core.techniqueResult(unit, enemy, 1, 1);
+    assert.ok(technique.damage >= 1);
+    assert.ok(technique.healing >= 0);
+    assert.ok(technique.guardBonus >= 0);
+    assert.ok(technique.weaken >= 0);
+  }
+});
+
+test('enemy attacks cannot deal zero or negative damage unless evaded', () => {
+  const unit = fighter('retiarius');
+  const enemy = { strength: 1, beast: false };
+  const hit = Core.resolveEnemyAttack(enemy, unit, false, 0, 0, 1);
+  assert.equal(hit.evaded, false);
+  assert.ok(hit.damage >= 1);
+  const evaded = Core.resolveEnemyAttack(enemy, unit, false, 0, 0, 0);
+  if (Core.evasionChance(unit) > 0) assert.deepEqual(evaded, { damage: 0, evaded: true });
+});
+
+test('regional unlocks and enemy scaling preserve valid encounter data', () => {
+  assert.equal(Core.isRegionUnlocked('rome', 0), true);
+  assert.equal(Core.isRegionUnlocked('capua', 0), false);
+  assert.equal(Core.isRegionUnlocked('capua', 60), true);
+  for (const mode of Object.keys(Core.MODES)) {
+    for (const [index, spec] of Core.MODES[mode].enemies.entries()) {
+      const enemy = Core.createEnemy(mode, index, 'rome');
+      assert.ok(enemy && enemy.hp > 0 && enemy.maxHp === enemy.hp);
+      assert.ok(enemy.strength > 0);
+      assert.equal(Boolean(enemy.beast), Boolean(spec.beast));
+    }
+  }
+});
+
+test('facility progression has finite costs and bounded upkeep/recovery', () => {
+  const levels = { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0 };
+  assert.equal(Core.dailyRecovery(levels), 8);
+  assert.equal(Core.dailyExperience(levels), 8);
+  assert.equal(Core.dailyGrain(3, levels), 6);
+  assert.equal(Core.upgradeCost(levels, 'medicus'), 55);
+  assert.equal(Core.upgradeCost({ ...levels, medicus: 3 }, 'medicus'), null);
+  assert.equal(Core.dailyGrain(3, { ...levels, granary: 2 }), 0);
+});
+
+test('manual arena control is unlocked only by Arena Command progression', () => {
+  assert.equal(Core.hasManualControl({}), false);
+  assert.equal(Core.hasManualControl({ mindControl: 1 }), true);
+  assert.equal(Core.hasManualControl({ mindControl: -1 }), false);
+});
+
+
+test('two optional fantasy outsider schools have distinct, bounded combat identities', () => {
+  const samurai = Core.getClass('samurai');
+  const norse = Core.getClass('norse_raider');
+  assert.equal(samurai.anachronistic, true);
+  assert.equal(norse.anachronistic, true);
+  assert.match(samurai.technique, /Iaijutsu/i);
+  assert.match(norse.style, /axe-and-shield/i);
+  assert.ok(samurai.stats.technique > samurai.stats.defense);
+  assert.ok(norse.stats.strength > norse.stats.agility);
+  assert.equal(Core.CLASS_SKILL_TREES.samurai.length, 3);
+  assert.equal(Core.CLASS_SKILL_TREES.norse_raider.length, 3);
+  assert.equal(Core.getEquipment('foreignKatana').classes.includes('samurai'), true);
+  assert.equal(Core.getEquipment('northernAxe').classes.includes('norse_raider'), true);
+  assert.equal(Core.canEquip(fighter('samurai'), 'foreignKatana'), true);
+  assert.equal(Core.canEquip(fighter('norse_raider'), 'northernAxe'), true);
+  assert.equal(Core.classSkillBonuses({ classId: 'samurai', skills: ['samurai-quick-draw'] }).techniqueDamage, 2);
+  assert.equal(Core.classSkillBonuses({ classId: 'norse_raider', skills: ['norse-raider-berserk'] }).techniqueDamage, 3);
+  const samuraiFighter = fighter('samurai', { ...samurai.stats, level: 1, gear: { weapon: 'foreignKatana' } });
+  const norseFighter = fighter('norse_raider', { ...norse.stats, level: 1, gear: { weapon: 'northernAxe' } });
+  assert.equal(Core.techniqueResult(samuraiFighter, { hp: 50, maxHp: 50, defense: 3 }, 1, 1).name, 'Iaijutsu Draw');
+  assert.equal(Core.techniqueResult(norseFighter, { hp: 50, maxHp: 50, defense: 3 }, 1, 1).name, 'Shield-Breaking Hew');
+  for (const school of [samurai, norse]) {
+    for (const stat of Core.FIGHTER_STAT_FIELDS) {
+      assert.ok(Number.isFinite(school.stats[stat]));
+      assert.ok(school.stats[stat] >= 0 && school.stats[stat] <= 30);
+    }
+  }
+});
+
+test('rare wanderer encounter chance is bounded and deterministic for a supplied roll', () => {
+  assert.equal(Core.rollWandererEncounter(2, 0.034).classId, 'samurai');
+  assert.equal(Core.rollWandererEncounter(3, 0.001).classId, 'norse_raider');
+  assert.equal(Core.rollWandererEncounter(2, 0.035), null);
+  assert.equal(Core.rollWandererEncounter(2, 0.8), null);
+  assert.equal(Core.rollWandererEncounter(2, -0.1), null);
+  assert.equal(Core.rollWandererEncounter(2, Number.NaN), null);
+});
+
+
+test('autonomous fighters use signature feints and guard before a fatal sliver of health', () => {
+  const retiarius = fighter('retiarius', { hp: 30 });
+  const laquearius = fighter('laquearius', { hp: 30 });
+  const enemy = { hp: 50, maxHp: 50, strength: 7, defense: 3 };
+  assert.equal(Core.chooseAutonomousMove(retiarius, enemy, true), 'feint');
+  assert.equal(Core.chooseAutonomousMove(laquearius, enemy, true), 'feint');
+  const wounded = fighter('dimachaerus', { hp: 14 });
+  assert.equal(Core.chooseAutonomousMove(wounded, enemy, true), 'guard');
+});
+
+test('armor has diminishing returns instead of making heavily defended fighters nearly invulnerable', () => {
+  const enemy = { strength: 8, beast: false };
+  const lightlyArmored = Core.enemyDamage(enemy, 3, false, 2, 0);
+  const heavilyArmored = Core.enemyDamage(enemy, 10, false, 2, 0);
+  assert.ok(heavilyArmored < lightlyArmored);
+  assert.ok(heavilyArmored >= 1);
+  assert.ok(lightlyArmored - heavilyArmored < 7);
+});
+
+
+test('advanced arena cards unlock only after the house has earned enough renown', () => {
+  assert.equal(Core.getMode('trial').requiredRenown || 0, 0);
+  assert.equal(Core.getMode('circuit').requiredRenown, 100);
+  assert.equal(Core.getMode('beasts').requiredRenown, 160);
+});
+
+
+test('autonomous fighters cannot chain defensive recovery into a stalemate', () => {
+  const unit = fighter('murmillo', { hp: 12, maxHp: 42 });
+  const enemy = { hp: 40, maxHp: 40, strength: 3, defense: 1 };
+  assert.equal(Core.chooseAutonomousMove(unit, enemy, true, null), 'guard');
+  assert.notEqual(Core.chooseAutonomousMove(unit, enemy, true, 'guard'), 'guard');
+});
+
+
+test('class passives match their actual combat effects and starting health', () => {
+  const shield = fighter('murmillo');
+  const thraex = fighter('thraex');
+  assert.equal(Core.fighterDefense(shield), shield.defense + 1);
+  assert.equal(Core.getClass('murmillo').guardHealing, 1);
+  assert.equal(Core.getClass('secutor').attackBonus, 1);
+  assert.equal(Core.getClass('provocator').guardHealing, 2);
+  assert.equal(Core.playerDamage(thraex, { defense: 0 }, 'strike', 0), thraex.strength + 1);
+  assert.equal(Core.startingMaxHp('secutor'), Core.getClass('secutor').stats.maxHp + 2);
+  assert.equal(Core.startingMaxHp('murmillo'), Core.getClass('murmillo').stats.maxHp);
+});
+
+
+test('Secutor signature pressure is available earlier to support its pursuit identity', () => {
+  const secutor = Core.getClass('secutor');
+  assert.equal(secutor.techniqueEarlyThreshold, 0.9);
+  const result = Core.techniqueResult(fighter('secutor', { level: 2 }), { defense: 2, hp: 30, maxHp: 30 }, 1, 1);
+  assert.ok(result.damage >= Core.playerDamage(fighter('secutor', { level: 2 }), { defense: 2 }, 'strike', 1) + 2);
+});
+
+
+test('weapon training progression adds one damage per level, not a runaway two-point jump', () => {
+  const bonuses = Core.equipmentBonuses({ classId: 'murmillo', gear: { weaponLevel: 1, armorLevel: 1 } });
+  assert.equal(bonuses.damage, 1);
+  assert.equal(bonuses.defense, 1);
+});
+
+
+test('arena modes preserve distinct recovery and the Beast Hunt has escalating threat', () => {
+  assert.equal(Core.getMode('trial').recovery, 0.2);
+  assert.equal(Core.getMode('circuit').recovery, 0.3);
+  assert.equal(Core.getMode('beasts').recovery, 0.15);
+  assert.deepEqual(Core.getMode('beasts').enemies.map((enemy) => enemy.strength), [6, 7, 8]);
+});
+
+
+test('severe arena trauma can create a permanent scar with a bounded attribute penalty', () => {
+  const unit = fighter('murmillo', { scars: [] });
+  assert.equal(Core.createScar(7, 3, 0, 0), null);
+  assert.equal(Core.createScar(12, 3, 0.99, 0), null);
+  const scar = Core.createScar(12, 3, 0, 0.2);
+  assert.ok(scar);
+  assert.equal(scar.stat, 'agility');
+  unit.scars.push(scar);
+  assert.equal(Core.statValue(unit, 'agility'), unit.agility - 1);
+  assert.equal(Core.statValue(unit, 'strength'), unit.strength);
+});
+
+test('scar penalties do not stack when a fighter suffers the same lasting injury twice', () => {
+  const unit = fighter('retiarius', {
+    scars: [
+      { id: 'damaged-knee', name: 'Damaged knee', stat: 'agility' },
+      { id: 'second-knee-wound', name: 'Old knee wound', stat: 'agility' }
+    ]
+  });
+  assert.equal(Core.statValue(unit, 'agility'), unit.agility - 1);
+  assert.equal(Core.createScar(20, 20, 0.9, 0), null);
+});
+
+
+test('daily barracks encounters create reciprocal persistent bonds between living fighters', () => {
+  const marcus = fighter('murmillo', { id: 'marcus', name: 'Marcus', bonds: [] });
+  const lucius = fighter('retiarius', { id: 'lucius', name: 'Lucius', bonds: [] });
+  const fallen = fighter('thraex', { id: 'fallen', name: 'Fallen', fallen: true, bonds: [] });
+  const event = Core.resolveDailyBond([marcus, lucius, fallen], 12, 0.1, 0.1, 0.1, 0.1);
+  assert.ok(event);
+  assert.equal(marcus.bonds[0].partnerId, 'lucius');
+  assert.equal(lucius.bonds[0].partnerId, 'marcus');
+  assert.equal(marcus.bonds[0].affinity, 8);
+  assert.equal(lucius.bonds[0].affinity, 8);
+  assert.equal(fallen.bonds.length, 0);
+});
+
+test('strong friendships and rivalries affect discipline without stacking beyond one point', () => {
+  const friend = fighter('murmillo', { bonds: [{ partnerId: 'ally', affinity: 70 }] });
+  const rival = fighter('murmillo', { bonds: [{ partnerId: 'enemy', affinity: -70 }] });
+  const neutral = fighter('murmillo');
+  assert.equal(Core.statValue(friend, 'discipline'), friend.discipline + 1);
+  assert.equal(Core.statValue(rival, 'discipline'), rival.discipline - 1);
+  assert.equal(Core.statValue(neutral, 'discipline'), neutral.discipline);
+});
+
+test('bonds fade from the active roster when their partner dies or leaves the ludus', () => {
+  const fighterA = fighter('murmillo', { id: 'a', bonds: [{ partnerId: 'b', affinity: 80 }] });
+  const fighterB = fighter('retiarius', { id: 'b', fallen: true, bonds: [{ partnerId: 'a', affinity: 80 }] });
+  Core.resolveDailyBond([fighterA, fighterB], 20, 0.99, 0.2, 0.2, 0.2);
+  assert.equal(fighterA.bonds.length, 0);
+});
+
+test('repeated barracks encounters deepen the same relationship into a lasting rivalry', () => {
+  const first = fighter('murmillo', { id: 'first', name: 'First', bonds: [] });
+  const second = fighter('thraex', { id: 'second', name: 'Second', bonds: [] });
+  for (let day = 1; day <= 6; day += 1) {
+    Core.resolveDailyBond([first, second], day, 0.01, 0.01, 0.01, 0.95);
+  }
+  assert.equal(first.bonds[0].affinity, -48);
+  assert.equal(first.bonds[0].kind, 'rival');
+  assert.equal(Core.statValue(first, 'discipline'), first.discipline - 1);
+});

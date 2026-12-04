@@ -1,0 +1,83 @@
+{
+  "name": "blood-and-laurel",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A Roman ludus management roguelite",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/franfische-spec/sands-gladiatus.git"
+  },
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "package:win": "electron-builder --win nsis portable",
+    "package:linux": "electron-builder --linux AppImage deb",
+    "package:mac": "electron-builder --mac dmg zip"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.bloodandlaurel.game",
+    "productName": "Blood & Laurel",
+    "asar": true,
+    "files": [
+      "index.html",
+      "style.css",
+      "game.js",
+      "game-core.js",
+      "game-mythology.js",
+      "desktop/**/*",
+      "assets/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/blood-and-laurel.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "${productName}-${version}-${os}-${arch}-setup.${ext}",
+      "installerIcon": "assets/blood-and-laurel.ico",
+      "uninstallerIcon": "assets/blood-and-laurel.ico"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-${os}-${arch}-portable.${ext}"
+    },
+    "linux": {
+      "category": "Game",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.games",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    }
+  }
+}

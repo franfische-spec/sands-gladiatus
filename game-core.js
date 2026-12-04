@@ -1,0 +1,1025 @@
+const LudusCore = (() => {
+  const MODES = {
+    trial: {
+      id: 'trial',
+      name: 'House Trial',
+      summary: 'A balanced three-bout card against Rome’s rising contenders.',
+      rule: '20% recovery between bouts · standard rewards',
+      recovery: 0.2,
+      rewardMultiplier: 1,
+      renownMultiplier: 1,
+      championPurse: 45,
+      enemies: [
+        { name: 'Brutus the Red', style: 'Veteran murmillo', classId: 'murmillo', hp: 30, strength: 4, defense: 1 },
+        { name: 'The Syracusan', style: 'Trident fighter', classId: 'retiarius', hp: 37, strength: 5, defense: 2 },
+        { name: 'Aquila', style: 'Champion of Capua', classId: 'secutor', hp: 44, strength: 6, defense: 2 }
+      ]
+    },
+    circuit: {
+      id: 'circuit',
+      name: 'Champion’s Circuit',
+      requiredRenown: 100,
+      summary: 'Five increasingly dangerous veterans. A proving ground for a true champion.',
+      rule: '30% recovery between bouts · 1.35× bout rewards · 100 denarii purse',
+      recovery: 0.3,
+      rewardMultiplier: 1.35,
+      renownMultiplier: 1.35,
+      championPurse: 100,
+      enemies: [
+        { name: 'Publius Crabbe', style: 'Arena regular', classId: 'thraex', hp: 36, strength: 4, defense: 1 },
+        { name: 'The Macedonian', style: 'Spear-and-shield master', classId: 'hoplomachus', hp: 42, strength: 5, defense: 2 },
+        { name: 'Rufus the Hook', style: 'Retired champion', classId: 'dimachaerus', hp: 48, strength: 6, defense: 2 },
+        { name: 'Gaius the Wall', style: 'Armored provocator', classId: 'provocator', hp: 55, strength: 7, defense: 3 },
+        { name: 'Decimus Invictus', style: 'Scissor champion of Rome', classId: 'scissor', hp: 63, strength: 8, defense: 3 }
+      ]
+    },
+    beasts: {
+      id: 'beasts',
+      name: 'Beast Hunt',
+      requiredRenown: 160,
+      summary: 'Three dangerous beasts that punish careless guards and reward specialized hunters.',
+      rule: 'Beasts hit harder and blunt armor · 15% recovery · 1.6× rewards',
+      recovery: 0.15,
+      rewardMultiplier: 1.6,
+      renownMultiplier: 1.5,
+      championPurse: 85,
+      enemies: [
+        { name: 'Syrian Wolf', style: 'Starved arena beast', hp: 28, strength: 6, defense: 1, beast: true },
+        { name: 'Numidian Lion', style: 'Full-grown lion', hp: 36, strength: 7, defense: 2, beast: true },
+        { name: 'The Old Lion', style: 'Arena terror', hp: 46, strength: 8, defense: 2, beast: true }
+      ]
+    }
+  };
+
+  const CLASSES = {
+    murmillo: {
+      id: 'murmillo',
+      name: 'Murmillo',
+      style: 'Shielded heavy infantry',
+      stats: { strength: 6, technique: 3, defense: 4, agility: 3, luck: 3, reflexes: 4, intelligence: 4, endurance: 6, vitality: 6, perception: 4, discipline: 6, charisma: 4, maxHp: 46 },
+      passive: 'Shield discipline: +1 defense and stronger guards.',
+      technique: 'Shield Rush',
+      attackBonus: 0,
+      defenseBonus: 1,
+      guardBonus: 1,
+      guardHealing: 1,
+      techniqueEarlyThreshold: 0.75
+    },
+    retiarius: {
+      id: 'retiarius',
+      name: 'Retiarius',
+      style: 'Net-and-trident skirmisher',
+      stats: { strength: 3, technique: 7, defense: 2, agility: 7, luck: 4, reflexes: 7, intelligence: 5, endurance: 4, vitality: 3, perception: 7, discipline: 4, charisma: 5, maxHp: 38 },
+      passive: 'Openings: feints deal +3 damage.',
+      technique: 'Entangling Net',
+      attackBonus: 0,
+      feintBonus: 3,
+      defenseBonus: 0
+    },
+    thraex: {
+      id: 'thraex',
+      name: 'Thraex',
+      style: 'Curved-sica and parmula light duelist',
+      stats: { strength: 5, technique: 5, defense: 5, agility: 6, luck: 4, reflexes: 6, intelligence: 4, endurance: 6, vitality: 5, perception: 6, discipline: 5, charisma: 5, maxHp: 43 },
+      passive: 'Relentless: strikes deal +1 damage.',
+      technique: 'Curved-Sica Assault',
+      attackBonus: 1,
+      defenseBonus: 0
+    },
+    secutor: {
+      id: 'secutor',
+      name: 'Secutor',
+      style: 'Armored pursuit specialist',
+      stats: { strength: 6, technique: 4, defense: 4, agility: 3, luck: 3, reflexes: 4, intelligence: 4, endurance: 6, vitality: 6, perception: 4, discipline: 6, charisma: 4, maxHp: 50 },
+      passive: 'Unyielding: +1 defense and +2 maximum health.',
+      technique: 'Relentless Pursuit',
+      attackBonus: 1,
+      defenseBonus: 1,
+      maxHpBonus: 2,
+      techniqueEarlyThreshold: 0.9
+    },
+    dimachaerus: {
+      id: 'dimachaerus',
+      name: 'Dimachaerus',
+      style: 'Aggressive dual-sword fighter',
+      stats: { strength: 7, technique: 5, defense: 5, agility: 5, luck: 4, reflexes: 5, intelligence: 4, endurance: 6, vitality: 5, perception: 5, discipline: 3, charisma: 6, maxHp: 46 },
+      passive: 'Blood tempo: strikes deal +1 damage, but defense is lower.',
+      technique: 'Whirling Blades',
+      attackBonus: 1,
+      defenseBonus: 0
+    },
+    hoplomachus: {
+      id: 'hoplomachus',
+      name: 'Hoplomachus',
+      style: 'Spear-and-parmula specialist',
+      stats: { strength: 4, technique: 6, defense: 4, agility: 4, luck: 3, reflexes: 5, intelligence: 6, endurance: 6, vitality: 5, perception: 6, discipline: 6, charisma: 4, maxHp: 42 },
+      passive: 'Long reach: precise attacks pierce one point of defense.',
+      technique: 'Spear-Line Thrust',
+      attackBonus: 1,
+      defenseBonus: 1,
+      defensePierce: 1
+    },
+    provocator: {
+      id: 'provocator',
+      name: 'Provocator',
+      style: 'Armored arena duelist',
+      stats: { strength: 5, technique: 4, defense: 4, agility: 4, luck: 4, reflexes: 5, intelligence: 6, endurance: 6, vitality: 6, perception: 5, discipline: 7, charisma: 6, maxHp: 44 },
+      passive: 'Measured guard: recover 5 HP when guarding, before other bonuses.',
+      technique: 'Challenge and Riposte',
+      defenseBonus: 0,
+      guardBonus: 0,
+      guardHealing: 2,
+      techniqueEarlyThreshold: 0.75
+    },
+    bestiarius: {
+      id: 'bestiarius',
+      name: 'Bestiarius',
+      style: 'Beast-hunter with a venabulum',
+      stats: { strength: 6, technique: 5, defense: 5, agility: 5, luck: 4, reflexes: 6, intelligence: 5, endurance: 6, vitality: 5, perception: 7, discipline: 6, charisma: 5, maxHp: 46 },
+      passive: 'Beast lore: deal extra damage to arena beasts.',
+      technique: 'Beast-Slayer Lunge',
+      attackBonus: 0,
+      beastBonus: 3
+    },
+    laquearius: {
+      id: 'laquearius',
+      name: 'Laquearius',
+      style: 'Lasso-and-blade skirmisher',
+      stats: { strength: 3, technique: 7, defense: 2, agility: 7, luck: 5, reflexes: 7, intelligence: 6, endurance: 4, vitality: 3, perception: 7, discipline: 5, charisma: 6, maxHp: 37 },
+      passive: 'Snare craft: feints weaken opponents.',
+      technique: 'Noose and Draw',
+      feintBonus: 2
+    },
+    scissor: {
+      id: 'scissor',
+      name: 'Scissor',
+      style: 'Armored crescent-blade fighter',
+      stats: { strength: 7, technique: 4, defense: 5, agility: 4, luck: 3, reflexes: 4, intelligence: 3, endurance: 7, vitality: 6, perception: 4, discipline: 4, charisma: 5, maxHp: 44 },
+      passive: 'Crescent edge: strikes are especially punishing.',
+      technique: 'Crescent Sweep',
+      attackBonus: 2,
+      defenseBonus: 0
+    },
+    samurai: {
+      id: 'samurai',
+      name: 'Samurai',
+      anachronistic: true,
+      style: 'Foreign sword-school master (deliberately anachronistic)',
+      stats: { strength: 5, technique: 6, defense: 4, agility: 6, luck: 3, reflexes: 7, intelligence: 6, endurance: 5, vitality: 4, perception: 7, discipline: 7, charisma: 4, maxHp: 43 },
+      passive: 'Measured draw: precise attacks gain a small damage bonus; poor defense makes mistakes costly.',
+      technique: 'Iaijutsu Draw',
+      attackBonus: 0,
+      defenseBonus: 0,
+      defensePierce: 1
+    },
+    norse_raider: {
+      id: 'norse_raider',
+      name: 'Norse Raider',
+      anachronistic: true,
+      style: 'Foreign axe-and-shield berserker (deliberately anachronistic)',
+      stats: { strength: 7, technique: 4, defense: 4, agility: 3, luck: 3, reflexes: 4, intelligence: 3, endurance: 7, vitality: 6, perception: 4, discipline: 3, charisma: 6, maxHp: 46 },
+      passive: 'Fury: heavy strikes hit harder, but low discipline makes autonomous tactics less reliable.',
+      technique: 'Shield-Breaking Hew',
+      attackBonus: 1,
+      defenseBonus: 0,
+      guardBonus: 1,
+      techniqueEarlyThreshold: 0.75
+    }
+  };
+
+  const REGIONS = {
+    rome: {
+      id: 'rome',
+      name: 'Rome',
+      epithet: 'The Capital Arena',
+      requiredRenown: 0,
+      enemyHealth: 1,
+      enemyStrength: 1,
+      reward: 1,
+      description: 'Prove the house on the capital’s sand.'
+    },
+    capua: {
+      id: 'capua',
+      name: 'Capua',
+      epithet: 'The Old School',
+      requiredRenown: 60,
+      enemyHealth: 1.15,
+      enemyStrength: 1.1,
+      reward: 1.2,
+      description: 'Face veteran schools where gladiators are forged.'
+    },
+    carthage: {
+      id: 'carthage',
+      name: 'Carthage',
+      epithet: 'The Punic Arena',
+      requiredRenown: 180,
+      enemyHealth: 1.32,
+      enemyStrength: 1.2,
+      reward: 1.45,
+      description: 'Survive foreign champions and the beasts of Africa.'
+    },
+    alexandria: {
+      id: 'alexandria',
+      name: 'Alexandria',
+      epithet: 'The Grand Hippodrome',
+      requiredRenown: 360,
+      enemyHealth: 1.55,
+      enemyStrength: 1.35,
+      reward: 1.8,
+      description: 'A distant, high-stakes circuit for renowned houses.'
+    },
+    pompeii: {
+      id: 'pompeii',
+      name: 'Pompeii',
+      epithet: 'The Ashen Amphitheatre',
+      requiredRenown: 30,
+      enemyHealth: 1.08,
+      enemyStrength: 1.04,
+      reward: 1.08,
+      marketMultiplier: 1.1,
+      description: 'Win the favor of Campania before the great circuit calls.',
+      palette: { sky: '#49332b', sand: '#b57a43' },
+      rivals: ['Sabina of the Ashen Gate', 'Felix the Oathkeeper', 'Crispus Red-Sash']
+    },
+    ravenna: {
+      id: 'ravenna',
+      name: 'Ravenna',
+      epithet: 'The Marshland Arena',
+      requiredRenown: 120,
+      enemyHealth: 1.2,
+      enemyStrength: 1.12,
+      reward: 1.25,
+      marketMultiplier: 1,
+      description: 'A coastal crowd prizes discipline, spectacle, and nerve.',
+      palette: { sky: '#29434a', sand: '#a6784d' },
+      rivals: ['Aulus of the Lagoon', 'The Bronze Gull', 'Vibius the Quiet']
+    },
+    nemausus: {
+      id: 'nemausus',
+      name: 'Nemausus',
+      epithet: 'The Nemausus Amphitheatre',
+      requiredRenown: 240,
+      enemyHealth: 1.28,
+      enemyStrength: 1.18,
+      reward: 1.38,
+      marketMultiplier: 0.95,
+      description: 'Gaulish schools test even champions from the capital.',
+      palette: { sky: '#34433b', sand: '#986b43' },
+      rivals: ['Nero of Nemausus', 'Lucterius the Red', 'The Tarnished Laurel']
+    },
+    tarraco: {
+      id: 'tarraco',
+      name: 'Tarraco',
+      epithet: 'The Iberian Circus',
+      requiredRenown: 520,
+      enemyHealth: 1.4,
+      enemyStrength: 1.27,
+      reward: 1.58,
+      marketMultiplier: 1.05,
+      description: 'Iberian champions fight for honor beneath a salt-bright sky.',
+      palette: { sky: '#4d302a', sand: '#c0844a' },
+      rivals: ['Viriatus of Tarraco', 'Lupa the Unbroken', 'Cassian Salt-Wind']
+    },
+    antioch: {
+      id: 'antioch',
+      name: 'Antioch',
+      epithet: 'The Orontes Arena',
+      requiredRenown: 760,
+      enemyHealth: 1.5,
+      enemyStrength: 1.32,
+      reward: 1.72,
+      marketMultiplier: 1.2,
+      description: 'A wealthy eastern circuit draws exotic styles and dangerous wagers.',
+      palette: { sky: '#3e354e', sand: '#ae784b' },
+      rivals: ['Mithras of the East', 'The Blue Scorpion', 'Diodoros Flame-Hand']
+    },
+    pergamum: {
+      id: 'pergamum',
+      name: 'Pergamum',
+      epithet: 'The Royal Games',
+      requiredRenown: 1050,
+      enemyHealth: 1.65,
+      enemyStrength: 1.42,
+      reward: 2,
+      marketMultiplier: 1.15,
+      description: 'The final eastern games offer a fortune and a legend’s risk.',
+      palette: { sky: '#40394a', sand: '#c08c50' },
+      rivals: ['Attalus the Crowned', 'Helena of Pergamum', 'The King’s Shadow']
+    }
+  };
+
+  const LANISTA_SKILLS = [
+    { id: 'mindControl', name: 'Arena Command', branch: 'COMMAND', maxRank: 1, requiresLevel: 1, effect: 'Unlock direct combat commands. Before this, fighters act on their own.' },
+    { id: 'tactician', name: 'Arena Tactician', branch: 'COMMAND', maxRank: 3, requiresLevel: 1, effect: '+1 fighter damage per rank.' },
+    { id: 'fieldcraft', name: 'Field Commander', branch: 'COMMAND', maxRank: 3, requiresLevel: 2, effect: '+1 fighter defense per rank.' },
+    { id: 'fieldMedic', name: 'Field Medic', branch: 'COMMAND', maxRank: 3, requiresLevel: 2, effect: '+2 daily recovery per rank.' },
+    { id: 'patronage', name: 'Patron Network', branch: 'INFLUENCE', maxRank: 3, requiresLevel: 2, effect: '+5% bout rewards per rank.' },
+    { id: 'oratory', name: 'Voice of the Crowd', branch: 'INFLUENCE', maxRank: 3, requiresLevel: 3, effect: '+5% renown per rank.' },
+    { id: 'quartermaster', name: 'Clever Quartermaster', branch: 'HOUSEHOLD', maxRank: 3, requiresLevel: 1, effect: 'Market goods cost 5% less per rank.' },
+    { id: 'stewardship', name: 'House Steward', branch: 'HOUSEHOLD', maxRank: 2, requiresLevel: 3, effect: 'Reduce daily grain upkeep by 1 per fighter per rank.' }
+  ];
+
+  const CLASS_SKILL_TREES = {
+    murmillo: [
+      { id: 'murmillo-iron-wall', name: 'Iron Wall', description: '+1 defense.', requiredLevel: 2, bonus: { defense: 1 } },
+      { id: 'murmillo-shield-catch', name: 'Shield Catch', description: '+2 guard strength.', requiredLevel: 4, bonus: { guardBonus: 2 } },
+      { id: 'murmillo-second-wind', name: 'Second Wind', description: '+2 technique healing.', requiredLevel: 6, bonus: { healing: 2 } }
+    ],
+    retiarius: [
+      { id: 'retiarius-barbed-net', name: 'Barbed Net', description: '+2 signature damage.', requiredLevel: 2, bonus: { techniqueDamage: 2 } },
+      { id: 'retiarius-quick-step', name: 'Quick Step', description: '+1 defense.', requiredLevel: 4, bonus: { defense: 1 } },
+      { id: 'retiarius-entangle', name: 'Weighted Mesh', description: '+2 weakening strength.', requiredLevel: 6, bonus: { weaken: 2 } }
+    ],
+    thraex: [
+      { id: 'thraex-sica-edge', name: 'Sica Edge', description: '+1 strike damage.', requiredLevel: 2, bonus: { damage: 1 } },
+      { id: 'thraex-high-guard', name: 'High Guard', description: '+1 defense.', requiredLevel: 4, bonus: { defense: 1 } },
+      { id: 'thraex-flurry', name: 'Flurry Drill', description: '+2 signature damage.', requiredLevel: 6, bonus: { techniqueDamage: 2 } }
+    ],
+    secutor: [
+      { id: 'secutor-iron-helm', name: 'Iron Helm', description: '+2 defense.', requiredLevel: 2, bonus: { defense: 2 } },
+      { id: 'secutor-pursuit', name: 'Relentless Pursuit', description: '+1 signature damage.', requiredLevel: 4, bonus: { techniqueDamage: 1 } },
+      { id: 'secutor-counter', name: 'Counterweight', description: '+2 guard strength.', requiredLevel: 6, bonus: { guardBonus: 2 } }
+    ],
+    dimachaerus: [
+      { id: 'dimachaerus-crosscut', name: 'Crosscut', description: '+2 strike damage.', requiredLevel: 2, bonus: { damage: 2 } },
+      { id: 'dimachaerus-flow', name: 'Blade Flow', description: '+2 signature damage.', requiredLevel: 4, bonus: { techniqueDamage: 2 } },
+      { id: 'dimachaerus-deflect', name: 'Deflecting Blades', description: '+1 defense.', requiredLevel: 6, bonus: { defense: 1 } }
+    ],
+    hoplomachus: [
+      { id: 'hoplomachus-spearhead', name: 'Spearhead', description: '+2 signature damage.', requiredLevel: 2, bonus: { techniqueDamage: 2 } },
+      { id: 'hoplomachus-parmula', name: 'Parmula Guard', description: '+1 defense.', requiredLevel: 4, bonus: { defense: 1 } },
+      { id: 'hoplomachus-pinning-thrust', name: 'Pinning Thrust', description: '+2 weakening strength.', requiredLevel: 6, bonus: { weaken: 2 } }
+    ],
+    provocator: [
+      { id: 'provocator-pavis', name: 'Pavis Drill', description: '+1 defense.', requiredLevel: 2, bonus: { defense: 1 } },
+      { id: 'provocator-riposte', name: 'Riposte', description: '+2 signature damage.', requiredLevel: 4, bonus: { techniqueDamage: 2 } },
+      { id: 'provocator-breath', name: 'Measured Breath', description: '+2 technique healing.', requiredLevel: 6, bonus: { healing: 2 } }
+    ],
+    bestiarius: [
+      { id: 'bestiarius-venabulum', name: 'Venabulum Point', description: '+2 signature damage.', requiredLevel: 2, bonus: { techniqueDamage: 2 } },
+      { id: 'bestiarius-beast-lore', name: 'Beast Lore', description: '+2 damage against beasts.', requiredLevel: 4, bonus: { beastDamage: 2 } },
+      { id: 'bestiarius-hunter-guard', name: 'Hunter’s Guard', description: '+1 defense.', requiredLevel: 6, bonus: { defense: 1 } }
+    ],
+    laquearius: [
+      { id: 'laquearius-snare', name: 'Snare Timing', description: '+2 weakening strength.', requiredLevel: 2, bonus: { weaken: 2 } },
+      { id: 'laquearius-draw', name: 'Hook and Draw', description: '+2 signature damage.', requiredLevel: 4, bonus: { techniqueDamage: 2 } },
+      { id: 'laquearius-distance', name: 'Keep Distance', description: '+1 defense.', requiredLevel: 6, bonus: { defense: 1 } }
+    ],
+    scissor: [
+      { id: 'scissor-crescent', name: 'Crescent Edge', description: '+2 strike damage.', requiredLevel: 2, bonus: { damage: 2 } },
+      { id: 'scissor-gauntlet', name: 'Gauntlet Guard', description: '+2 defense.', requiredLevel: 4, bonus: { defense: 2 } },
+      { id: 'scissor-sweep', name: 'Low Sweep', description: '+2 signature damage.', requiredLevel: 6, bonus: { techniqueDamage: 2 } }
+    ],
+    samurai: [
+      { id: 'samurai-quick-draw', name: 'Quick Draw', description: '+2 signature damage.', requiredLevel: 2, bonus: { techniqueDamage: 2 } },
+      { id: 'samurai-reading', name: 'Read the Opening', description: '+1 defense and +2 guard strength.', requiredLevel: 4, bonus: { defense: 1, guardBonus: 2 } },
+      { id: 'samurai-perfect-cut', name: 'Perfect Cut', description: '+2 strike damage.', requiredLevel: 6, bonus: { damage: 2 } }
+    ],
+    norse_raider: [
+      { id: 'norse-raider-cleave', name: 'Axe Cleave', description: '+2 strike damage.', requiredLevel: 2, bonus: { damage: 2 } },
+      { id: 'norse-raider-hardiness', name: 'Sea-Hardened', description: '+1 defense and +2 guard strength.', requiredLevel: 4, bonus: { defense: 1, guardBonus: 2 } },
+      { id: 'norse-raider-berserk', name: 'Battle Fury', description: '+3 signature damage, but no defensive bonus.', requiredLevel: 6, bonus: { techniqueDamage: 3 } }
+    ]
+  };
+
+  const FIGHTER_STAT_FIELDS = Object.freeze([
+    'strength', 'technique', 'defense', 'agility', 'luck', 'reflexes', 'intelligence',
+    'endurance', 'vitality', 'perception', 'discipline', 'charisma'
+  ]);
+
+  const DOCTORE_SKILLS = Object.freeze([
+    { id: 'patientTeacher', name: 'Patient Teacher', maxRank: 3, description: 'Each rank grants every pupil +2 training XP per day.' },
+    { id: 'drillmaster', name: 'Drillmaster', maxRank: 3, description: 'Ranks 1 and 3 shorten focused attribute practice intervals.' },
+    { id: 'conditioning', name: 'Conditioning', maxRank: 3, description: 'Each rank restores +2 HP to every pupil per day.' },
+    { id: 'tacticalLessons', name: 'Tactical Lessons', maxRank: 3, description: 'Each rank grants every pupil +1 training XP per day.' },
+    { id: 'schoolmaster', name: 'Schoolmaster', maxRank: 3, description: 'Each rank grants matching-school pupils +2 additional daily XP.' },
+    { id: 'inspiration', name: 'Inspiration', maxRank: 3, description: 'Each rank restores +1 household morale per fed day.' }
+  ]);
+
+  const POLITICAL_OFFICES = Object.freeze([
+    { tier: 1, id: 'quaestor', name: 'Quaestor', requiredRenown: 100, campaignCost: 80, supportTarget: 35, description: 'Win a magistracy and enter the Senate among Rome’s governing elite.' },
+    { tier: 2, id: 'aedile', name: 'Aedile', requiredRenown: 260, campaignCost: 130, supportTarget: 46, description: 'Oversee public works and spectacles; your name fills the Forum and the arena.' },
+    { tier: 3, id: 'praetor', name: 'Praetor', requiredRenown: 520, campaignCost: 210, supportTarget: 58, description: 'Preside over justice and command; every patron now watches your judgment.' },
+    { tier: 4, id: 'consul', name: 'Consul', requiredRenown: 900, campaignCost: 320, supportTarget: 70, description: 'Stand at the summit of the cursus honorum and lead the Republic.' }
+  ]);
+
+  const POLITICAL_ISSUES = Object.freeze([
+    {
+      id: 'grain',
+      name: 'Grain & the urban plebs',
+      description: 'Rome’s crowded insulae depend on grain ships, market contracts, and public distributions.',
+      stances: [
+        { id: 'grainRelief', name: 'Relief for the people', appeal: 8, description: 'A modest morale lift when the stores are full, at the cost of less favorable market terms.', effects: { dailyMorale: 1, marketDiscount: -0.03 } },
+        { id: 'merchantContracts', name: 'Contracts with merchants', appeal: 4, description: 'Use your household’s connections to secure better prices in the markets.', effects: { marketDiscount: 0.08 } }
+      ]
+    },
+    {
+      id: 'games',
+      name: 'Public games & munera',
+      description: 'A magistrate’s spectacles can win the crowd, but ostentation has a price.',
+      stances: [
+        { id: 'publicMunera', name: 'Grand public munera', appeal: 8, description: 'Larger crowds mean richer arena purses and more public renown, but merchants charge more.', effects: { arenaReward: 0.1, renownReward: 0.08, marketDiscount: -0.04 } },
+        { id: 'measuredLudi', name: 'Measured civic games', appeal: 4, description: 'Favor restraint and sound accounts: arena prizes shrink slightly while market terms improve.', effects: { arenaReward: -0.04, marketDiscount: 0.06 } }
+      ]
+    },
+    {
+      id: 'provinces',
+      name: 'Italy & the provinces',
+      description: 'Balance the claims of Rome with the growing wealth and ambitions of allied cities.',
+      stances: [
+        { id: 'municipalCharters', name: 'Municipal charters', appeal: 6, description: 'Provincial partners grant better market access, though Roman prizes are less generous.', effects: { marketDiscount: 0.1, romanReward: -0.04 } },
+        { id: 'romanPrimacy', name: 'Rome’s primacy', appeal: 6, description: 'Focus your influence at the capital for richer Roman arena rewards, at a market premium elsewhere.', effects: { romanReward: 0.12, marketDiscount: -0.03 } }
+      ]
+    },
+    {
+      id: 'veterans',
+      name: 'Veterans & service',
+      description: 'Reward service with land and training, or bind proven fighters to new contracts.',
+      stances: [
+        { id: 'veteranLand', name: 'Land for veterans', appeal: 7, description: 'The school’s pupils gain extra daily training experience; recruit contracts cost more.', effects: { dailyTrainingXp: 2, recruitDiscount: -0.05 } },
+        { id: 'veteranContracts', name: 'Veteran contracts', appeal: 4, description: 'Use veteran networks to find recruits cheaply, in exchange for slower daily training.', effects: { recruitDiscount: 0.15, dailyTrainingXp: -1 } }
+      ]
+    }
+  ]);
+
+  function doctoreEffects(skills = {}, teacherClassId = null, studentClassId = null) {
+    const rank = (id) => Math.max(0, Math.min(3, Math.floor(Number(skills[id]) || 0)));
+    const patientTeacher = rank('patientTeacher');
+    const drillmaster = rank('drillmaster');
+    const conditioning = rank('conditioning');
+    const tacticalLessons = rank('tacticalLessons');
+    const schoolmaster = rank('schoolmaster');
+    const inspiration = rank('inspiration');
+    const sameSchool = Boolean(teacherClassId && teacherClassId === studentClassId);
+    return {
+      experience: patientTeacher * 2 + tacticalLessons + (sameSchool ? schoolmaster * 2 : 0),
+      recovery: conditioning * 2,
+      practiceInterval: Math.max(1, 3 - Math.ceil(drillmaster / 2)),
+      morale: inspiration
+    };
+  }
+
+  function politicalPlatformSupport(positions = {}) {
+    return POLITICAL_ISSUES.reduce((total, issue) => {
+      const stance = issue.stances.find((entry) => entry.id === positions[issue.id]);
+      return total + (stance ? stance.appeal : 0);
+    }, 0);
+  }
+
+  function politicalEffects(politics = {}, regionId = 'rome') {
+    const effects = {
+      dailyMorale: 0,
+      dailyTrainingXp: 0,
+      arenaReward: 0,
+      renownReward: 0,
+      romanReward: 0,
+      marketDiscount: 0,
+      recruitDiscount: 0
+    };
+    if (Math.max(0, Math.floor(Number(politics.officeTier) || 0)) < 1) return effects;
+    for (const issue of POLITICAL_ISSUES) {
+      const stance = issue.stances.find((entry) => entry.id === (politics.issuePositions || {})[issue.id]);
+      if (!stance) continue;
+      for (const [effect, value] of Object.entries(stance.effects)) effects[effect] += value;
+    }
+    if (regionId === 'rome') effects.arenaReward += effects.romanReward;
+    return effects;
+  }
+
+  const EQUIPMENT = {
+    gladius: { id: 'gladius', name: 'Balanced gladius', slot: 'weapon', classes: ['murmillo', 'secutor', 'provocator'], cost: 36, rarity: 'common', modifiers: { damage: 2 }, description: 'A dependable short sword with no handling penalty.' },
+    trident: { id: 'trident', name: 'Barbed trident', slot: 'weapon', classes: ['retiarius'], cost: 39, rarity: 'common', modifiers: { damage: 1, agility: 1 }, description: 'Long reach and nimble footwork; lighter striking power.' },
+    sica: { id: 'sica', name: 'Curved sica', slot: 'weapon', classes: ['thraex', 'laquearius'], cost: 38, rarity: 'common', modifiers: { damage: 2, agility: 1 }, description: 'A hooking blade made for slipping past a guard.' },
+    twinBlades: { id: 'twinBlades', name: 'Matched twin blades', slot: 'weapon', classes: ['dimachaerus'], cost: 45, rarity: 'uncommon', modifiers: { damage: 3, defense: -1 }, description: 'A brutal flurry at the cost of a secure guard.' },
+    hasta: { id: 'hasta', name: 'Ash-haft hasta', slot: 'weapon', classes: ['hoplomachus'], cost: 40, rarity: 'common', modifiers: { damage: 2, reflexes: 1 }, description: 'A balanced spear that rewards measured timing.' },
+    venabulum: { id: 'venabulum', name: 'Boar-hunting venabulum', slot: 'weapon', classes: ['bestiarius'], cost: 42, rarity: 'uncommon', modifiers: { damage: 2, intelligence: 1 }, description: 'A heavy hunting spear, useful against beasts and men.' },
+    scissorBlade: { id: 'scissorBlade', name: 'Crescent scissor', slot: 'weapon', classes: ['scissor'], cost: 46, rarity: 'uncommon', modifiers: { damage: 3, agility: -1 }, description: 'A punishing crescent blade that slows its bearer.' },
+    foreignKatana: { id: 'foreignKatana', name: 'Foreign curved sword', slot: 'weapon', classes: ['samurai'], cost: 78, rarity: 'rare', modifiers: { damage: 3, technique: 1, defense: -1 }, description: 'An unfamiliar single-edged blade, balanced for a precise draw. A fantasy-era outsider weapon.' },
+    northernAxe: { id: 'northernAxe', name: 'Northern broad axe', slot: 'weapon', classes: ['norse_raider'], cost: 72, rarity: 'rare', modifiers: { damage: 4, agility: -1 }, description: 'A heavy bearded axe that rewards strength over speed. A fantasy-era outsider weapon.' },
+    galea: { id: 'galea', name: 'Bronze galea', slot: 'head', classes: ['murmillo', 'secutor', 'provocator', 'hoplomachus'], cost: 34, rarity: 'common', modifiers: { defense: 1, reflexes: -1 }, description: 'A cheek-guarded helmet; protection narrows awareness.' },
+    leatherCap: { id: 'leatherCap', name: 'Padded leather cap', slot: 'head', classes: ['retiarius', 'thraex', 'dimachaerus', 'bestiarius', 'laquearius', 'scissor', 'samurai', 'norse_raider'], cost: 22, rarity: 'common', modifiers: { defense: 1 }, description: 'Light head protection that keeps a clear field of view.' },
+    lorica: { id: 'lorica', name: 'Bronze-scale cuirass', slot: 'chest', classes: ['murmillo', 'secutor', 'provocator', 'scissor'], cost: 58, rarity: 'uncommon', modifiers: { defense: 2, agility: -1 }, description: 'Reliable torso armor, heavy but resilient.' },
+    linenCuirass: { id: 'linenCuirass', name: 'Layered linen cuirass', slot: 'chest', classes: ['retiarius', 'thraex', 'dimachaerus', 'hoplomachus', 'bestiarius', 'laquearius', 'samurai', 'norse_raider'], cost: 42, rarity: 'common', modifiers: { defense: 1, agility: 1 }, description: 'Flexible protection favored by mobile schools.' },
+    bronzePauldron: { id: 'bronzePauldron', name: 'Bronze shoulder guard', slot: 'shoulders', classes: ['murmillo', 'secutor', 'provocator', 'scissor'], cost: 31, rarity: 'uncommon', modifiers: { defense: 1, agility: -1 }, description: 'A single reinforced pauldron for the exposed shoulder.' },
+    paddedMantle: { id: 'paddedMantle', name: 'Padded shoulder mantle', slot: 'shoulders', classes: ['retiarius', 'thraex', 'dimachaerus', 'hoplomachus', 'bestiarius', 'laquearius', 'samurai', 'norse_raider'], cost: 24, rarity: 'common', modifiers: { defense: 1 }, description: 'A light mantle that softens glancing blows.' },
+    pteruges: { id: 'pteruges', name: 'Leather pteruges', slot: 'waist', classes: Object.keys(CLASSES), cost: 20, rarity: 'common', modifiers: { agility: 1 }, description: 'Layered leather strips protect the hips without binding movement.' },
+    reinforcedPteruges: { id: 'reinforcedPteruges', name: 'Reinforced pteruges', slot: 'waist', classes: Object.keys(CLASSES), cost: 33, rarity: 'uncommon', modifiers: { defense: 1 }, description: 'Overlapping scales trade a little freedom for dependable coverage.' },
+    greaves: { id: 'greaves', name: 'Bronze greaves', slot: 'legs', classes: ['murmillo', 'secutor', 'provocator', 'hoplomachus', 'scissor', 'samurai', 'norse_raider'], cost: 32, rarity: 'uncommon', modifiers: { defense: 1, agility: -1 }, description: 'Shin guards built to endure shield-to-shield pressure.' },
+    leatherGreaves: { id: 'leatherGreaves', name: 'Leather shin wraps', slot: 'legs', classes: ['retiarius', 'thraex', 'dimachaerus', 'bestiarius', 'laquearius'], cost: 21, rarity: 'common', modifiers: { agility: 1 }, description: 'Flexible wraps preserve stride and quick changes of direction.' },
+    scutum: { id: 'scutum', name: 'Tall scutum', slot: 'shield', classes: ['murmillo', 'secutor', 'provocator'], cost: 44, rarity: 'uncommon', modifiers: { defense: 2, agility: -1 }, description: 'A broad shield that turns aside heavy blows.' },
+    parmula: { id: 'parmula', name: 'Light parmula', slot: 'shield', classes: ['thraex', 'hoplomachus', 'bestiarius'], cost: 30, rarity: 'common', modifiers: { defense: 1, reflexes: 1 }, description: 'A small shield that supports quick counters.' }
+  };
+
+  const GEAR = {
+    weaponLevel: { name: 'Legacy weapon training', costs: [35, 70, 125], description: 'Adds +1 damage per level.' },
+    armorLevel: { name: 'Legacy armor training', costs: [30, 65, 110], description: 'Adds +1 defense per level.' }
+  };
+
+  const MARKET_ITEMS = {
+    grain: { name: 'Barley and spelt', cost: 10, stock: 24, description: 'Keep the household fed through the next stretch of training.' },
+    salve: { name: 'Medicus salve', cost: 24, stock: 1, description: 'Restore 18 HP and shorten a gladiator’s injury by one day.' },
+    manual: { name: 'Doctore’s wax tablets', cost: 32, stock: 1, description: 'Grant a selected fighter 30 training XP.' }
+  };
+
+  function getEquipment(id) {
+    return Object.prototype.hasOwnProperty.call(EQUIPMENT, id) ? EQUIPMENT[id] : null;
+  }
+
+  function canEquip(fighter, equipmentId) {
+    const item = getEquipment(equipmentId);
+    return Boolean(item && fighter && item.classes.includes(fighter.classId));
+  }
+
+  function equipmentBonuses(fighter) {
+    const bonuses = { damage: 0, defense: 0, agility: 0, luck: 0, reflexes: 0, intelligence: 0 };
+    const gear = fighter && fighter.gear || {};
+    for (const [slot, equipmentId] of Object.entries(gear)) {
+      const item = getEquipment(equipmentId);
+      if (!item || item.slot !== slot || !canEquip(fighter, equipmentId)) continue;
+      for (const [stat, value] of Object.entries(item.modifiers)) bonuses[stat] += value;
+    }
+    bonuses.damage += Math.max(0, Math.floor(Number(gear.weaponLevel) || 0));
+    bonuses.defense += Math.max(0, Math.floor(Number(gear.armorLevel) || 0));
+    return bonuses;
+  }
+
+  function marketStock(day, regionId = 'rome', seed = 1) {
+    const region = getRegion(regionId);
+    const safeDay = Math.max(1, Math.floor(Number(day) || 1));
+    const pool = Object.values(EQUIPMENT);
+    const hash = (value) => {
+      let result = (Number(seed) || 1) >>> 0;
+      const text = `${region.id}:${safeDay}:${value}`;
+      for (let index = 0; index < text.length; index += 1) result = Math.imul(result ^ text.charCodeAt(index), 16777619) >>> 0;
+      return result >>> 0;
+    };
+    const chosen = [];
+    for (const slot of ['weapon', 'head', 'chest', 'waist', 'shoulders', 'legs', 'shield']) {
+      const options = pool.filter((item) => item.slot === slot).sort((a, b) => hash(a.id) - hash(b.id));
+      if (options.length) chosen.push(options[0]);
+    }
+    const remaining = pool.filter((item) => !chosen.includes(item)).sort((a, b) => hash(a.id) - hash(b.id));
+    chosen.push(...remaining.slice(0, 3));
+    return {
+      day: safeDay,
+      regionId: region.id,
+      offers: chosen.map((item) => ({
+        id: item.id,
+        quantity: 1,
+        cost: Math.max(1, Math.round(item.cost * (region.marketMultiplier || 1) * (90 + (hash(item.id) % 21)) / 100))
+      }))
+    };
+  }
+
+  function statValue(fighter, stat) {
+    const value = Number(fighter && fighter[stat]);
+    const base = Number.isFinite(value) ? value : getClass(fighter && fighter.classId).stats[stat] || 3;
+    const equipment = equipmentBonuses(fighter)[stat] || 0;
+    const loyalty = Math.max(0, Math.min(100, Number((fighter && fighter.loyalty) ?? 50)));
+    const fear = Math.max(0, Math.min(100, Number(fighter && fighter.fear) || 0));
+    const moraleEdge = ['strength', 'technique', 'discipline'].includes(stat) ? Math.round((loyalty - 50) / 25) - Math.floor(fear / 50) : 0;
+    const scarPenalty = Array.isArray(fighter && fighter.scars)
+      && fighter.scars.some((scar) => scar && scar.stat === stat) ? 1 : 0;
+    const bonds = Array.isArray(fighter && fighter.bonds) ? fighter.bonds : [];
+    const bondEdge = stat === 'discipline'
+      ? (bonds.some((bond) => bond && Number(bond.affinity) >= 45) ? 1
+        : bonds.some((bond) => bond && Number(bond.affinity) <= -45) ? -1 : 0)
+      : 0;
+    return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge - scarPenalty));
+  }
+
+  // Severe arena trauma can leave a permanent, legible mark on a fighter's career.
+  // A scar never stacks the same attribute penalty; it records history without
+  // turning a veteran into an unusable character.
+  function createScar(damage, vitality, scarRoll, typeRoll) {
+    const hit = Math.max(0, Number(damage) || 0);
+    const vital = Math.max(0, Number(vitality) || 0);
+    const roll = Number(scarRoll);
+    const type = Number(typeRoll);
+    if (hit < 8 || !Number.isFinite(roll) || roll < 0 || roll >= 1 || !Number.isFinite(type)) return null;
+    const chance = Math.max(0.04, Math.min(0.32, 0.08 + (hit - 8) * 0.045 - Math.max(0, vital - 5) * 0.015));
+    if (roll >= chance) return null;
+    const scars = [
+      { id: 'split-brow', name: 'Split brow', detail: 'A pale line across the brow; depth perception is slightly impaired.', stat: 'perception' },
+      { id: 'damaged-knee', name: 'Damaged knee', detail: 'An old arena wound stiffens the fighter’s footwork.', stat: 'agility' },
+      { id: 'bruised-ribs', name: 'Rib trauma', detail: 'A badly healed blow makes sustained exertion harder.', stat: 'endurance' },
+      { id: 'nerve-damage', name: 'Nerve damage', detail: 'A hand never fully recovered its precision.', stat: 'technique' },
+      { id: 'shield-arm', name: 'Shield-arm injury', detail: 'The old wound weakens force behind a committed strike.', stat: 'strength' }
+    ];
+    return { ...scars[Math.abs(Math.floor(type * scars.length)) % scars.length], acquiredDamage: hit };
+  }
+
+  // Daily barracks encounters create persistent, reciprocal relationships.
+  // Rolls are injected so the social simulation can be tested deterministically.
+  function resolveDailyBond(fighters, day, triggerRoll, firstRoll, secondRoll, outcomeRoll) {
+    const roster = Array.isArray(fighters)
+      ? fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed)
+      : [];
+    const livingIds = new Set(roster.map((fighter) => fighter.id));
+    roster.forEach((fighter) => {
+      fighter.bonds = Array.isArray(fighter.bonds)
+        ? fighter.bonds.filter((bond) => bond && livingIds.has(bond.partnerId)) : [];
+    });
+    if (roster.length < 2 || !Number.isFinite(Number(triggerRoll)) || Number(triggerRoll) >= 0.22) return null;
+    const firstIndex = Math.min(roster.length - 1, Math.floor(Math.max(0, Number(firstRoll) || 0) * roster.length));
+    const first = roster[firstIndex];
+    const others = roster.filter((fighter) => fighter.id !== first.id);
+    const secondIndex = Math.min(others.length - 1, Math.floor(Math.max(0, Number(secondRoll) || 0) * others.length));
+    const second = others[secondIndex];
+    if (!first || !second) return null;
+
+    // The supplied final roll chooses friendship/respect or rivalry.
+    const positive = Number(outcomeRoll) < 0.72;
+    const delta = positive ? 8 : -8;
+    const text = positive
+      ? `${first.name} shared a quiet training lesson with ${second.name}. Respect is growing between them.`
+      : `${first.name} and ${second.name} clashed during drills. Their rivalry has sharpened.`;
+    for (const [owner, partner] of [[first, second], [second, first]]) {
+      owner.bonds = Array.isArray(owner.bonds) ? owner.bonds : [];
+      const existing = owner.bonds.find((bond) => bond && bond.partnerId === partner.id);
+      if (existing) {
+        existing.affinity = Math.max(-100, Math.min(100, (Number(existing.affinity) || 0) + delta));
+        existing.lastDay = Math.max(1, Math.floor(Number(day) || 1));
+        existing.kind = existing.affinity >= 45 ? 'friend' : existing.affinity <= -45 ? 'rival' : 'acquaintance';
+        existing.events = Math.min(99, Math.max(0, Number(existing.events) || 0) + 1);
+      } else {
+        owner.bonds.push({ partnerId: partner.id, affinity: delta, kind: 'acquaintance', lastDay: Math.max(1, Math.floor(Number(day) || 1)), events: 1 });
+      }
+      owner.bonds = owner.bonds.slice(-8);
+    }
+    return { firstId: first.id, secondId: second.id, delta, positive, text };
+  }
+
+  function criticalChance(fighter) {
+    return Math.min(0.24, 0.04 + Math.max(0, statValue(fighter, 'luck') - 3) * 0.025);
+  }
+
+  function evasionChance(fighter) {
+    const agility = statValue(fighter, 'agility');
+    const reflexes = statValue(fighter, 'reflexes');
+    const perception = statValue(fighter, 'perception');
+    return Math.min(0.28, 0.01 + Math.max(0, agility - 3) * 0.022 + Math.max(0, reflexes - 3) * 0.015 + Math.max(0, perception - 3) * 0.008);
+  }
+
+  function resolveCritical(damage, fighter, criticalRoll) {
+    const critical = Number(criticalRoll) >= 0 && Number(criticalRoll) < criticalChance(fighter);
+    return { damage: critical ? Math.ceil(damage * 1.5) : damage, critical };
+  }
+
+  const UPGRADES = {
+    medicus: {
+      name: 'Medicus quarters',
+      maxLevel: 3,
+      costs: [55, 100, 175],
+      description: 'Improve daily recovery by 4 HP per level and add 5% between-bout recovery.'
+    },
+    trainingYard: {
+      name: 'Training yard',
+      maxLevel: 3,
+      costs: [50, 95, 160],
+      description: 'Each level grants every living fighter 4 additional experience per day.'
+    },
+    granary: {
+      name: 'Granary',
+      maxLevel: 2,
+      costs: [70, 145],
+      description: 'Reduce daily grain upkeep by 1 portion per fighter per level.'
+    },
+    armory: {
+      name: 'Armory',
+      maxLevel: 3,
+      costs: [75, 140, 230],
+      description: 'Make personal weapons and armor 10% cheaper per level.'
+    },
+    doctore: {
+      name: 'Doctore’s quarters',
+      maxLevel: 3,
+      costs: [90, 155, 255],
+      description: 'Improve daily fighter experience by 2 XP per level.'
+    }
+  };
+
+  function getClass(id) {
+    return CLASSES[id] || CLASSES.murmillo;
+  }
+
+  function startingMaxHp(classId) {
+    const combatClass = getClass(classId);
+    return Math.max(1, combatClass.stats.maxHp + (combatClass.maxHpBonus || 0));
+  }
+
+  function getRegion(id) {
+    return REGIONS[id] || REGIONS.rome;
+  }
+
+  function isRegionUnlocked(id, renown) {
+    return (REGIONS[id] || REGIONS.rome).requiredRenown <= renown;
+  }
+
+  function marketCost(baseCost, lanistaSkills = {}, regionId = 'rome', politics = {}) {
+    const discount = Math.max(0.45, 1 - (lanistaSkills.quartermaster || 0) * 0.05 - (politics.marketDiscount || 0));
+    return Math.max(1, Math.ceil(baseCost * discount * (getRegion(regionId).marketMultiplier || 1)));
+  }
+
+  function gearCost(fighter, slot, upgrades = {}, regionId = 'rome', politics = {}) {
+    const gear = GEAR[slot];
+    if (!gear) return null;
+    const level = Math.max(0, Math.floor(Number(fighter.gear && fighter.gear[slot]) || 0));
+    if (level >= gear.costs.length) return null;
+    const discount = Math.max(0.45, 1 - (upgrades.armory || 0) * 0.1 - ((fighter.lanistaSkills || {}).quartermaster || 0) * 0.05 - (politics.marketDiscount || 0));
+    return Math.max(1, Math.ceil(gear.costs[level] * discount * (getRegion(regionId).marketMultiplier || 1)));
+  }
+
+  function classSkillBonuses(fighter) {
+    const skills = new Set(Array.isArray(fighter.skills) ? fighter.skills : []);
+    const bonuses = { damage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0 };
+    for (const skill of CLASS_SKILL_TREES[fighter.classId] || []) {
+      if (!skills.has(skill.id)) continue;
+      for (const [effect, value] of Object.entries(skill.bonus)) bonuses[effect] += value;
+    }
+    return bonuses;
+  }
+
+  function fighterDefense(fighter) {
+    const classBonus = getClass(fighter.classId).defenseBonus || 0;
+    const skillBonus = classSkillBonuses(fighter).defense;
+    const commandBonus = (fighter.lanistaSkills || {}).fieldcraft || 0;
+    return Math.max(0, statValue(fighter, 'defense') + classBonus + skillBonus + commandBonus);
+  }
+
+  function playerDamage(fighter, enemy, move, randomRoll) {
+    const roll = Math.max(0, Math.min(3, Math.floor(randomRoll)));
+    const combatClass = getClass(fighter.classId);
+    const equipment = equipmentBonuses(fighter);
+    const classSkills = classSkillBonuses(fighter);
+    const lanistaBonus = (fighter.lanistaSkills || {}).tactician || 0;
+    const targetBonus = enemy.beast ? (combatClass.beastBonus || 0) + classSkills.beastDamage : 0;
+    const tacticalPierce = Math.floor(Math.max(0, statValue(fighter, 'intelligence') - 3) / 3);
+    const damageBonus = classSkills.damage + lanistaBonus + targetBonus + equipment.damage;
+    if (move === 'feint') {
+      return Math.max(1, Math.floor(statValue(fighter, 'technique') * 1.7 + roll)
+        + (combatClass.feintBonus || 0) + damageBonus - Math.max(0, Math.floor(enemy.defense / 2) - (combatClass.defensePierce || 0) - tacticalPierce));
+    }
+    return Math.max(2, statValue(fighter, 'strength') + roll + (combatClass.attackBonus || 0) + damageBonus
+      - Math.max(0, enemy.defense - (combatClass.defensePierce || 0) - tacticalPierce));
+  }
+
+  function resolvePlayerAttack(fighter, enemy, move, randomRoll, criticalRoll = 1) {
+    const result = resolveCritical(playerDamage(fighter, enemy, move, randomRoll), fighter, criticalRoll);
+    return result;
+  }
+
+  function techniqueResult(fighter, enemy, randomRoll, criticalRoll = 1) {
+    const combatClass = getClass(fighter.classId);
+    const normal = playerDamage(fighter, enemy, combatClass.id === 'retiarius' ? 'feint' : 'strike', randomRoll);
+    const mastery = classMasteryRank(fighter.level) - 1;
+    const result = { damage: normal, healing: 0, guardBonus: 0, weaken: 0, name: 'Signature technique' };
+    if (combatClass.id === 'murmillo') {
+      result.name = 'Shield Rush';
+      result.damage += 2 + mastery;
+      result.healing = 3 + mastery;
+    } else if (combatClass.id === 'retiarius') {
+      result.name = 'Entangling Net';
+      result.damage += mastery;
+      result.weaken = 3 + mastery;
+    } else if (combatClass.id === 'thraex') {
+      result.name = 'Curved-Sica Assault';
+      result.damage = Math.ceil(result.damage * (1.32 + mastery * 0.1));
+    } else if (combatClass.id === 'secutor') {
+      result.name = 'Relentless Pursuit';
+      result.damage += 2 + mastery;
+      result.guardBonus = 3 + mastery;
+    } else if (combatClass.id === 'hoplomachus') {
+      result.name = 'Spear-Line Thrust';
+      result.damage += 2 + mastery;
+      result.weaken = 1 + mastery;
+    } else if (combatClass.id === 'provocator') {
+      result.name = 'Challenge and Riposte';
+      result.damage += 1 + mastery;
+      result.healing = 2 + mastery;
+      result.guardBonus = 2 + mastery;
+    } else if (combatClass.id === 'bestiarius') {
+      result.name = 'Beast-Slayer Lunge';
+      result.damage += 3 + mastery + (enemy.beast ? 4 : 0);
+    } else if (combatClass.id === 'laquearius') {
+      result.name = 'Noose and Draw';
+      result.damage += mastery;
+      result.weaken = 4 + mastery;
+    } else if (combatClass.id === 'scissor') {
+      result.name = 'Crescent Sweep';
+      result.damage = Math.ceil(result.damage * (1.35 + mastery * 0.14));
+    } else if (combatClass.id === 'samurai') {
+      result.name = 'Iaijutsu Draw';
+      result.damage = Math.ceil(result.damage * (1.38 + mastery * 0.08));
+    } else if (combatClass.id === 'norse_raider') {
+      result.name = 'Shield-Breaking Hew';
+      result.damage += 4 + mastery;
+      result.weaken = 1 + mastery;
+    } else {
+      result.name = combatClass.technique;
+      result.damage = Math.ceil(result.damage * (1.25 + mastery * 0.1));
+    }
+    const skills = classSkillBonuses(fighter);
+    result.damage += skills.techniqueDamage;
+    result.healing += skills.healing;
+    result.guardBonus += skills.guardBonus;
+    result.weaken += skills.weaken;
+    const critical = resolveCritical(result.damage, fighter, criticalRoll);
+    return { ...result, damage: critical.damage, critical: critical.critical };
+  }
+
+  function classMasteryRank(level) {
+    const fighterLevel = Math.max(1, Math.floor(Number(level) || 1));
+    return Math.min(4, Math.floor((fighterLevel - 1) / 3) + 1);
+  }
+
+  function getMode(id) {
+    return MODES[id] || MODES.trial;
+  }
+
+  function createEnemy(modeId, index, regionId = 'rome') {
+    const enemy = getMode(modeId).enemies[index];
+    if (!enemy) return null;
+    const region = getRegion(regionId);
+    const scaled = {
+      ...enemy,
+      hp: Math.round(enemy.hp * region.enemyHealth),
+      strength: Math.round(enemy.strength * region.enemyStrength),
+      style: `${enemy.style} · ${region.name}`
+    };
+    if (region.rivals && region.rivals.length) scaled.name = region.rivals[index % region.rivals.length];
+    else if (region.id !== 'rome') scaled.name = `${region.name} ${enemy.name}`;
+    return { ...scaled, maxHp: scaled.hp };
+  }
+
+  function upgradeCost(upgrades, id) {
+    const upgrade = UPGRADES[id];
+    const level = upgrades[id] || 0;
+    return upgrade && level < upgrade.maxLevel ? upgrade.costs[level] : null;
+  }
+
+  function dailyRecovery(upgrades, lanistaSkills = {}) {
+    return 8 + (upgrades.medicus || 0) * 4 + (lanistaSkills.fieldMedic || 0) * 2;
+  }
+
+  function dailyExperience(upgrades) {
+    return 8 + (upgrades.trainingYard || 0) * 4 + (upgrades.doctore || 0) * 2;
+  }
+
+  function remainingInjuryDays(days, upgrades) {
+    const treatment = 1 + Math.floor((upgrades.medicus || 0) / 2);
+    return Math.max(0, Math.floor(Number(days) || 0) - treatment);
+  }
+
+  function dailyGrain(fighterCount, upgrades, lanistaSkills = {}) {
+    const perFighter = Math.max(0, 2 - (upgrades.granary || 0) - (lanistaSkills.stewardship || 0));
+    return fighterCount * perFighter;
+  }
+
+  function betweenBoutHealing(maxHp, modeId, upgrades) {
+    const fraction = Math.min(0.5, getMode(modeId).recovery + (upgrades.medicus || 0) * 0.05);
+    return Math.ceil(maxHp * fraction);
+  }
+
+  function enemyDamage(enemy, defense, guarding, randomRoll, guardBonus = 0) {
+    const roll = Math.max(0, Math.min(3, Math.floor(randomRoll)));
+    // Beasts partially bypass armor, but do not make defensive schools' core identity irrelevant.
+    const effectiveDefense = enemy.beast ? Math.floor(defense * 0.65) : Math.floor(defense * 0.7);
+    const guardValue = guarding ? (enemy.beast ? 1 : 3) + guardBonus : 0;
+    const beastBonus = enemy.beast ? 1 : 0;
+    return Math.max(1, enemy.strength + roll + beastBonus - effectiveDefense - guardValue);
+  }
+
+  function resolveEnemyAttack(enemy, fighter, guarding, randomRoll, guardBonus = 0, reactionRoll = 1) {
+    if (Number(reactionRoll) >= 0 && Number(reactionRoll) < evasionChance(fighter)) {
+      return { damage: 0, evaded: true };
+    }
+    const enduranceBonus = guarding ? Math.floor(Math.max(0, statValue(fighter, 'endurance') - 3) / 3) : 0;
+    return {
+      damage: enemyDamage(enemy, fighterDefense(fighter), guarding, randomRoll, guardBonus + enduranceBonus),
+      evaded: false
+    };
+  }
+
+  function chooseAutonomousMove(fighter, enemy, specialUsed = false, lastMove = null) {
+    const health = fighter.maxHp > 0 ? fighter.hp / fighter.maxHp : 1;
+    const intelligence = statValue(fighter, 'intelligence');
+    const discipline = statValue(fighter, 'discipline');
+    const combatClass = getClass(fighter.classId);
+    const hasGuardRecovery = (combatClass.guardHealing || 0) + classSkillBonuses(fighter).healing > 0;
+    const tacticalAwareness = statValue(fighter, 'reflexes') + discipline >= 10;
+    const guardThreshold = hasGuardRecovery ? 0.48 : tacticalAwareness ? 0.44 : 0.38;
+    // Guarding restores health, but consecutive guards can create an AI stalemate
+    // against low-damage opponents. Force the fighter to re-engage after one guard.
+    if (health <= guardThreshold && lastMove !== 'guard') return 'guard';
+    const signatureThreshold = combatClass.techniqueEarlyThreshold || 0.4;
+    if (!specialUsed && (intelligence >= 5 || enemy.hp / Math.max(1, enemy.maxHp) <= signatureThreshold || health <= 0.55)) return 'technique';
+    const strike = playerDamage(fighter, enemy, 'strike', 1.5);
+    const feint = playerDamage(fighter, enemy, 'feint', 1.5);
+    if ((combatClass.feintBonus || 0) > 0 || feint >= strike + 1) return 'feint';
+    if (health <= 0.2) return 'guard';
+    return 'strike';
+  }
+
+  function hasManualControl(lanistaSkills = {}) {
+    return Math.max(0, Math.floor(Number(lanistaSkills.mindControl) || 0)) > 0;
+  }
+
+  function crowdFavor(fighter) {
+    if (!fighter) return 0;
+    return Math.min(0.2, Math.max(0, statValue(fighter, 'charisma') - 3) * 0.02);
+  }
+
+  function boutReward(modeId, wins, regionId = 'rome', lanistaSkills = {}, fighter = null, politics = {}) {
+    return Math.round((8 + wins * 5) * getMode(modeId).rewardMultiplier * getRegion(regionId).reward
+      * (1 + (lanistaSkills.patronage || 0) * 0.05) * (1 + crowdFavor(fighter)) * Math.max(0.5, 1 + (politics.arenaReward || 0)));
+  }
+
+  function boutRenown(modeId, wins, regionId = 'rome', lanistaSkills = {}, fighter = null, politics = {}) {
+    return Math.round((10 + wins * 3) * getMode(modeId).renownMultiplier * getRegion(regionId).reward
+      * (1 + (lanistaSkills.oratory || 0) * 0.05) * (1 + crowdFavor(fighter))
+      * Math.max(0.5, 1 + (politics.arenaReward || 0) + (politics.renownReward || 0)));
+  }
+
+  // Rare, intentionally anachronistic recruits are a fantasy sandbox feature, not a claim of Roman-era accuracy.
+  function rollWandererEncounter(day, roll) {
+    const chance = 0.035;
+    const value = Number(roll);
+    if (!Number.isFinite(value) || value < 0 || value >= chance) return null;
+    const candidates = [
+      {
+        id: 'wandering-swordmaster', name: 'Kaito', epithet: 'The Far-Eastern Swordmaster',
+        classId: 'samurai', origin: 'Japan, reached through an impossible voyage beyond the maps known to Roman merchants',
+        archetype: 'Enslaved foreign captive and wandering sword-school master', trait: 'Disciplined',
+        cost: 110, description: 'A captive from an impossible tale, carrying an unfamiliar single-edged sword and a discipline unlike any Roman school.'
+      },
+      {
+        id: 'northern-axe-captive', name: 'Eirik', epithet: 'The Northern Axe',
+        classId: 'norse_raider', origin: 'The far northern seas of Scandinavia, reached through an impossible voyage',
+        archetype: 'Enslaved foreign captive and northern raider', trait: 'Fierce',
+        cost: 105, description: 'A broad-shouldered axe fighter captured after a shipwreck, whose brutal style unsettles even veteran gladiators.'
+      }
+    ];
+    const index = Math.abs(Math.floor(Number(day) || 1)) % candidates.length;
+    return { ...candidates[index], discoveredDay: Math.max(1, Math.floor(Number(day) || 1)) };
+  }
+
+  return Object.freeze({
+    MODES,
+    CLASSES,
+    REGIONS,
+    POLITICAL_OFFICES,
+    POLITICAL_ISSUES,
+    GEAR,
+    EQUIPMENT,
+    DOCTORE_SKILLS,
+    FIGHTER_STAT_FIELDS,
+    UPGRADES,
+    MARKET_ITEMS,
+    LANISTA_SKILLS,
+    CLASS_SKILL_TREES,
+    getClass,
+    startingMaxHp,
+    rollWandererEncounter,
+    getRegion,
+    isRegionUnlocked,
+    marketCost,
+    gearCost,
+    getEquipment,
+    canEquip,
+    equipmentBonuses,
+    doctoreEffects,
+    politicalPlatformSupport,
+    politicalEffects,
+    crowdFavor,
+    marketStock,
+    criticalChance,
+    evasionChance,
+    classSkillBonuses,
+    fighterDefense,
+    statValue,
+    createScar,
+    resolveDailyBond,
+    playerDamage,
+    resolvePlayerAttack,
+    techniqueResult,
+    classMasteryRank,
+    getMode,
+    createEnemy,
+    upgradeCost,
+    dailyRecovery,
+    dailyExperience,
+    remainingInjuryDays,
+    dailyGrain,
+    betweenBoutHealing,
+    enemyDamage,
+    resolveEnemyAttack,
+    chooseAutonomousMove,
+    hasManualControl,
+    boutReward,
+    boutRenown
+  });
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = LudusCore;
+if (typeof window !== 'undefined') window.LudusCore = LudusCore;
