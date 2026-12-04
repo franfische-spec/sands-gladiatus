@@ -1689,10 +1689,11 @@
       const wounded = Number(fighter.hp) < Number(fighter.maxHp) || Number(fighter.injured) > 0;
       const sprite = fighterSprite(side === 'enemies' ? 'enemy' : 'player', fighter.classId || 'secutor', wounded, fighter.gear || {}, fighter.id || fighter.name, true);
       const hp = Math.max(0, Math.min(100, Math.round(Number(fighter.hp) / Math.max(1, Number(fighter.maxHp) || 1) * 100)));
+      const tacticalExperience = normalizeCombatBrain(fighter.combatBrain).experience;
       const label = fighter.hp <= 0 ? 'FALLEN' : ({ advance: 'ADVANCING', retreat: 'WITHDRAWING', circle: 'CIRCLING', flank: 'FLANKING', cover: 'TAKING COVER', shoot: 'FIRING', guard: 'GUARDING', technique: 'TECHNIQUE', feint: 'FEINT' })[action] || 'READY';
       return `<div class="${classes}" data-arena-fighter="${esc(fighter.id)}" style="${style}" aria-label="${esc(fighter.name)} · ${label}">
         <div class="arena-piece-shadow"></div><div class="arena-piece-sprite">${sprite}</div>
-        <div class="arena-piece-readout"><strong>${esc(fighter.name)}</strong><span>${label}</span><div class="arena-piece-health"><i style="width:${hp}%"></i></div><small>${Math.max(0, Number(fighter.hp) || 0)} / ${Math.max(1, Number(fighter.maxHp) || 1)} HP</small></div>
+        <div class="arena-piece-readout"><strong>${esc(fighter.name)}</strong><span>${label}</span><div class="arena-piece-health"><i style="width:${hp}%"></i></div><small>${Math.max(0, Number(fighter.hp) || 0)} / ${Math.max(1, Number(fighter.maxHp) || 1)} HP · TACTICAL XP ${tacticalExperience}</small></div>
       </div>`;
     };
     const playerPieces = (players || []).map((fighter) => renderActor(fighter, 'players')).join('');
@@ -1839,8 +1840,9 @@
         const move = profile.ranged
           ? gap > profile.maxRange ? 'advance'
             : gap < profile.minRange ? 'retreat'
-              : ranged && ranged.weaponType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'guard')
-                : ranged && ranged.ammo > 0 ? 'shoot' : 'guard'
+              : movement.action !== 'hold' ? movement.action
+                : ranged && ranged.weaponType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'guard')
+                  : ranged && ranged.ammo > 0 ? 'shoot' : 'guard'
           : gap > profile.reach ? 'advance'
             : movement.action !== 'hold' ? movement.action
               : chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove);
@@ -3110,7 +3112,8 @@
       let enemyMove = enemyProfile.ranged
         ? enemyGap > enemyProfile.maxRange ? 'advance'
           : enemyGap < enemyProfile.minRange ? 'retreat'
-            : enemyProfile.type === 'crossbow' && !rangedStateOf(enemy)?.loaded ? 'reload' : 'shoot'
+            : enemyPlan.action !== 'hold' ? enemyPlan.action
+              : enemyProfile.type === 'crossbow' && !rangedStateOf(enemy)?.loaded ? 'reload' : 'shoot'
         : enemyGap > enemyProfile.reach ? 'advance'
           : enemyPlan.action !== 'hold' ? enemyPlan.action
             : chooseAutonomousMove(weakenedEnemy, combatFighter, Boolean(run.enemyTechniqueUsed), run.enemyLastMove || null);
