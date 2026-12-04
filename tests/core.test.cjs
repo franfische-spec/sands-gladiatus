@@ -304,6 +304,18 @@ test('pugilist disarm attempt is deterministic, bounded, and transfers weapon to
 });
 
 
+test('team combat disarm orders can strip an armed opponent and train unarmed disciplines', () => {
+  const attacker = fighter('pugilist', { hp: 40, maxHp: 40, strength: 5, technique: 8, agility: 7, gear: {}, proficiencies: Core.normalizeCombatProficiencies() });
+  const defender = { id: 'armed-foe', name: 'Armed foe', classId: 'murmillo', hp: 40, maxHp: 40, strength: 3, defense: 1 };
+  const result = Core.resolveTeamRound([attacker], [defender], { [attacker.id]: { move: 'disarm', targetId: defender.id } }, () => 0);
+  assert.equal(result.ok, true);
+  assert.equal(result.enemies[0].gear.weapon, undefined);
+  assert.equal(result.enemies[0].disarmedWeapon, 'gladius');
+  assert.equal(result.players[0].proficiencies.unarmed, 1);
+  assert.equal(result.players[0].proficiencies.disarm, 1);
+  assert.ok(result.logs.some((entry) => /wrenches the gladius/i.test(entry)));
+});
+
 test('live team rounds permanently train the weapon discipline actually used', () => {
   const archer = fighter('sagittarius', {
     id: 'archer', name: 'Archer', hp: 40, maxHp: 40,
