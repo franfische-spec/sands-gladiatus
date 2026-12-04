@@ -17,6 +17,9 @@
 
 
 ### P7 — Living courtyard
+- Added a four-part dawn/morning/afternoon/evening timetable with visible household staff roles driven by built facilities and veteran appointments.
+- Added a seven-day Lanista agenda: supervised drills grant +15% daily training XP, recovery watch adds +3 HP recovery, and household supper grants +5 morale for 2 additional food portions when stores allow; planned orders reset after the weekly turn.
+- Added legacy-save normalization for seven daily orders, deterministic core helpers, responsive schedule/agenda presentation and regression tests. The weekly campaign turn still resolves all seven days internally.
 - Added deterministic courtyard routines for recovering fighters, Doctore demonstrations, mentorship lessons, trusted partner drills, rival sparring, disciplined forms, weapon practice, personal challenges and fundamentals.
 - The courtyard activity snapshot derives from current health/injuries, reciprocal bond dimensions, mentorship, personality, active motivations and weekly weather; it does not mutate campaign records or consume simulation RNG.
 - Added a household routine ledger beneath the estate map, contextual locations for weather and care, and reduced-motion-aware activity cues using existing fighter sprites.
