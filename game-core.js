@@ -902,7 +902,8 @@ const LudusCore = (() => {
   }
 
   function personalityValue(fighter, key) {
-    const value = Number(fighter && fighter.personality && fighter.personality[key]);
+    if (!fighter || !fighter.personality) return 50;
+    const value = Number(fighter.personality[key]);
     return Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 50;
   }
 
