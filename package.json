@@ -30,6 +30,7 @@
       "game-core.js",
       "game-mythology.js",
       "game-sprites.js",
+      "game-side-sprites.js",
       "desktop/**/*",
       "assets/**/*",
       "game-world.js",
