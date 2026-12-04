@@ -737,7 +737,9 @@
   function effectiveStat(fighter, stat) {
     if (stat === 'defense') return fighterDefense(fighter);
     const equipment = equipmentBonuses(fighter);
-    return Math.max(0, fighter[stat] + (equipment[stat] || 0));
+    const classSkillStatBonus = stat === 'perception' || stat === 'reflexes'
+      ? (classSkillBonuses(fighter)[stat] || 0) : 0;
+    return Math.max(0, fighter[stat] + (equipment[stat] || 0) + classSkillStatBonus);
   }
 
   function renderHeader() {

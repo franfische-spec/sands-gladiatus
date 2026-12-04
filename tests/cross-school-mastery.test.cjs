@@ -74,3 +74,38 @@ test('legacy fighter levels restore mastered schools and invalid borrowed loadou
   assert.match(game, /saved\.masteredSchools\.includes\(schoolId\)/);
   assert.match(game, /crossSchool: valid \? \{ schoolId, passiveSkillId \} : null/);
 });
+
+test('Sagittarius perception and Ballistarius reflex passives affect real attributes and evasion', () => {
+  const keenEye = makeFighter({ classId: 'sagittarius', skills: ['sagittarius-keen-eye'] });
+  const steadyStock = makeFighter({ classId: 'ballistarius', skills: ['ballistarius-steady-stock'] });
+  assert.equal(Core.classSkillBonuses(keenEye).perception, 1);
+  assert.equal(Core.statValue(keenEye, 'perception'), keenEye.perception + 1);
+  assert.equal(Core.classSkillBonuses(steadyStock).reflexes, 1);
+  assert.equal(Core.statValue(steadyStock, 'reflexes'), steadyStock.reflexes + 1);
+  assert.ok(Core.evasionChance(keenEye) > Core.evasionChance(makeFighter({ classId: 'sagittarius' })));
+  assert.ok(Core.evasionChance(steadyStock) > Core.evasionChance(makeFighter({ classId: 'ballistarius' })));
+});
+
+test('borrowed perception and reflex passives use the same effective-stat pipeline', () => {
+  const borrowedPerception = makeFighter({
+    classId: 'murmillo',
+    crossSchool: { schoolId: 'sagittarius', passiveSkillId: 'sagittarius-keen-eye' }
+  });
+  const borrowedReflexes = makeFighter({
+    classId: 'murmillo',
+    crossSchool: { schoolId: 'ballistarius', passiveSkillId: 'ballistarius-steady-stock' }
+  });
+  assert.equal(Core.statValue(borrowedPerception, 'perception'), borrowedPerception.perception + 1);
+  assert.equal(Core.statValue(borrowedReflexes, 'reflexes'), borrowedReflexes.reflexes + 1);
+});
+
+test('every skill-tree bonus key is represented by the shared class-skill accumulator', () => {
+  const supported = new Set(Object.keys(Core.classSkillBonuses(makeFighter())));
+  for (const [schoolId, skills] of Object.entries(Core.CLASS_SKILL_TREES)) {
+    for (const skill of skills) {
+      for (const key of Object.keys(skill.bonus)) {
+        assert.ok(supported.has(key), schoolId + ' / ' + skill.id + ' has an unhandled bonus: ' + key);
+      }
+    }
+  }
+});

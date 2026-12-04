@@ -1,0 +1,50 @@
+# Skill progression and specialization audit
+
+**Repository snapshot:** `main` at `d0ebd3c0938a0ccd053ecd05e69c3d04ef511e09` (audit baseline before the stat-passive correction in this commit).
+
+## Inventory
+
+| System | Current scope | Unlock / progression |
+|---|---:|---|
+| Lanista | 8 abilities, 21 total ranks | Starts with 1 point; gains 1 point per level; 3 XP per simulated campaign day, plus event rewards |
+| Fighting schools | 15 trees, 45 nodes | 3 nodes per school at fighter levels 2, 4, and 6; 1 point per fighter level |
+| Doctore | 6 specializations, 18 total ranks | 1 point per teaching level; teaching XP scales with active pupil count |
+| Weapon proficiency | 7 categories, 10 ranks each | Up to 100 proficiency per category; relevant combat use grants bounded gains |
+| Cross-school discipline | 1 foreign signature + 1 selected passive per fighter | School mastery at Technique Rank IV (fighter level 10); individual Doctore transfer after 21 teaching days; one skill point to equip |
+
+The 15 school IDs are Murmillo, Retiarius, Thraex, Secutor, Dimachaerus, Hoplomachus, Provocator, Bestiarius, Laquearius, Scissor, Samurai, Norse Raider, Sagittarius, Ballistarius, and Pugilist.
+
+## Effect coverage
+
+The 45 school nodes currently use these effects:
+
+- Combat output: `damage`, `techniqueDamage`, `beastDamage`, `weaken`, and `disarm`.
+- Defence and sustain: `defense`, `guardBonus`, and `healing`.
+- Character attributes: `perception` and `reflexes`.
+
+The audit found that the shared bonus accumulator handled the first eight effects but omitted `perception` and `reflexes`. This made Sagittarius's **Keen Eye** and Ballistarius's **Steady Stock** inert: neither attribute was raised in combat calculations, so the promised passive had no effect on evasion or tactical awareness. This commit adds both attributes to the accumulator, applies them through `statValue`, and includes them in the roster's effective-stat display. Regression tests cover both native and borrowed passives and assert that every declared tree effect has a consumer path.
+
+Other class passives are routed through the existing shared accumulator and consumed by the attack, signature-technique, defence, guard, healing, weakening, beast-damage, or disarm calculations.
+
+## Progression structure and current risks
+
+1. **School trees are shallow and mostly linear.** Each school has exactly three one-time nodes at levels 2/4/6. No node prerequisites create branches, and fighters can accumulate five skill points by level 6, so the current structure does not force meaningful trade-offs between native-school nodes. The next expansion should add alternative paths, not merely add more flat ranks.
+2. **Doctore experience scales sharply with roster size.** The daily award is currently `8 + 4 × active pupils` (plus an instructor legacy bonus), while Lanista progression receives 3 XP per campaign day. A full roster can therefore max the 18-rank Doctore tree much earlier than the Lanista tree. Run campaign simulations before changing the award; the intended effect should reward a larger school without making instructor specializations effectively free.
+3. **Two Doctore specializations overlap.** Patient Teacher and Tactical Lessons both add daily XP to every pupil (+2 and +1 per rank respectively). Their current stacking is transparent, but their identity is too similar; a future pass should make one focus on long-term study/retention or technique learning rather than simply another XP multiplier.
+4. **Drillmaster has a flat middle rank.** Its practice interval is `max(1, 3 - ceil(rank / 2))`: rank 1 and rank 2 both produce an interval of 2, and only rank 3 moves it to 1. Rank 2 currently provides no additional measurable interval benefit.
+5. **Weapon proficiency and school passives are coupled globally.** The class-skill scaler uses the fighter's active weapon mastery category for both native and borrowed passives. This is simple and readable, but it can make a passive's scaling depend on the equipped weapon rather than the school/discipline that taught it. The dual-wield and disarm categories also have specialized combat uses outside that one-category scaler. Build tests should decide whether each passive is weapon-bound, school-bound, or universally trained.
+6. **Cross-school mastery is a strong hybrid loadout.** A fighter keeps their native class but gains one borrowed signature technique and one selected passive. Personal teaching from a master Doctore provides access sooner/individually; house mastery remains a separate shared unlock. This is coherent and should stay the foundation, but each borrowed passive needs explicit compatibility and balance validation.
+
+## Recommended next implementation sequence
+
+1. Expand each school into at least two differentiated training paths with prerequisites and meaningful opportunity costs.
+2. Rework Patient Teacher, Tactical Lessons, and Drillmaster so every rank has a distinct, measurable purpose.
+3. Simulate progression over 52-, 104-, and 260-week campaigns with small, medium, and full rosters; compare skill-point availability and time-to-mastery for Lanista, Doctore, and fighters.
+4. Build a school/weapon compatibility matrix for native and borrowed passives, including ranged, dual-wield, unarmed, and disarm.
+5. Balance the resulting builds across solo, team, multi-bout, and long-running campaigns before adding more power.
+
+## Validation added by this audit
+
+- Native Sagittarius and Ballistarius stat passives now change their actual combat attributes and evasion.
+- Borrowed Perception/Reflex passives follow the same effective-stat route as native passives.
+- A data-driven regression test ensures every effect key declared in all 15 skill trees exists in the shared bonus accumulator.

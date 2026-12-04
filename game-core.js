@@ -3266,7 +3266,9 @@ const LudusCore = (() => {
     const acuteInjury = fighter && fighter.acuteInjury;
     const acutePenalty = acuteInjury && Number(acuteInjury.daysRemaining) > 0 && acuteInjury.stat === stat
       ? Math.max(0, Math.floor(Number(acuteInjury.temporaryPenalty) || 0)) : 0;
-    return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge - scarPenalty - acutePenalty));
+    const classSkillStatBonus = fighter && (stat === 'perception' || stat === 'reflexes')
+      ? (classSkillBonuses(fighter)[stat] || 0) : 0;
+    return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge + classSkillStatBonus - scarPenalty - acutePenalty));
   }
 
   // Severe arena trauma can leave a permanent, legible mark on a fighter's career.
@@ -3594,7 +3596,7 @@ const LudusCore = (() => {
 
   function classSkillBonuses(fighter) {
     const skills = new Set(Array.isArray(fighter.skills) ? fighter.skills : []);
-    const bonuses = { damage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0 };
+    const bonuses = { damage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, perception: 0, reflexes: 0 };
     // Weapon mastery deepens learned class techniques as well as raw attack damage.
     // A fully mastered discipline can add up to 100% to the effects of trained skills.
     const mastery = combatMasteryRank(fighter, fighterWeaponMasteryCategory(fighter));
