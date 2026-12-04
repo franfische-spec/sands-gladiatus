@@ -44,3 +44,14 @@ test('legacy actions are wired through the central action handler', () => {
   assert.match(game, /if \(action === 'build-champion-hall'\) return buildChampionHall/);
   assert.match(game, /if \(action === 'commission-monument'\) return commissionChampionMonument/);
 });
+
+test('roster relationship history exposes all five bond dimensions and recent event provenance', () => {
+  assert.match(game, /function renderRelationshipHistory\(fighter\)/);
+  for (const dimension of ['TRUST', 'RESPECT', 'RESENTMENT', 'ADMIRATION', 'OBLIGATION']) {
+    assert.ok(game.includes("'" + dimension + "'"), 'missing relationship dimension ' + dimension);
+  }
+  assert.match(game, /eventNames\[event\.type\]/);
+  assert.match(game, /slice\(0, 4\)/);
+  assert.match(game, /RELATIONSHIP HISTORY/);
+  assert.match(game, /renderRelationshipHistory\(fighter\)/);
+});
