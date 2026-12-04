@@ -1499,12 +1499,25 @@ const LudusCore = (() => {
         bond: 45 + Math.floor(random() * 51)
       };
     };
-    const makeCart = (ids) => ({
-      integrity: 100, horseStamina: 100, handling: 60, speed: 0,
-      horses: makeHorseTeam(ids),
-      overturned: false, disabled: false, driverId: Array.isArray(ids) ? ids[0] || null : null
-    });
-    return { players: makeCart(playerIds), enemies: makeCart(enemyIds) };
+    const makeCart = (ids) => {
+      const members = Array.isArray(ids) ? ids : [];
+      const supportId = members[1] || null;
+      return {
+        integrity: 100, horseStamina: 100, handling: 60, speed: 0,
+        horses: makeHorseTeam(members),
+        crew: { driverId: members[0] || null, supportId, supportRole: 'spotter' },
+        overturned: false, disabled: false, driverId: members[0] || null
+      };
+    };
+    const trackRandom = identityRandom(identitySeed('chariot-track:' + [playerIds, enemyIds].map((ids) => Array.isArray(ids) ? ids.join('|') : String(ids || '')).join('::')));
+    const tracks = [
+      { id: 'packed-sand', name: 'Packed sand', grip: 82, firmness: 88, ruts: 12 },
+      { id: 'deep-sand', name: 'Deep sand', grip: 68, firmness: 42, ruts: 18 },
+      { id: 'rutted-sand', name: 'Rutted sand', grip: 48, firmness: 72, ruts: 86 },
+      { id: 'damp-sand', name: 'Damp sand', grip: 38, firmness: 64, ruts: 30 }
+    ];
+    const track = tracks[Math.floor(trackRandom() * tracks.length)];
+    return { players: makeCart(playerIds), enemies: makeCart(enemyIds), track: { ...track } };
   }
 
   function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
@@ -1535,10 +1548,14 @@ const LudusCore = (() => {
     const config = options && typeof options === 'object' ? options : {};
     const arenaWeapons = Array.isArray(config.arenaWeapons) ? config.arenaWeapons.filter((item) => item && getEquipment(item.weaponId) && ['weapon', 'offhandWeapon'].includes(getEquipment(item.weaponId).slot)).map((item) => ({ ...item })) : [];
     const variant = ['chained', 'chariots'].includes(config.variant) ? config.variant : null;
+    const chariotDefaults = variant === 'chariots' ? createChariotState(players.map((fighter) => fighter.id), opponents.map((enemy) => enemy.id)) : null;
     const chariotState = variant === 'chariots'
       ? {
-          players: { ...createChariotState(players.map((fighter) => fighter.id), opponents.map((enemy) => enemy.id)).players, ...(config.chariotState && config.chariotState.players || {}) },
-          enemies: { ...createChariotState(players.map((fighter) => fighter.id), opponents.map((enemy) => enemy.id)).enemies, ...(config.chariotState && config.chariotState.enemies || {}) }
+          ...chariotDefaults,
+          ...(config.chariotState || {}),
+          players: { ...chariotDefaults.players, ...(config.chariotState && config.chariotState.players || {}) },
+          enemies: { ...chariotDefaults.enemies, ...(config.chariotState && config.chariotState.enemies || {}) },
+          track: { ...chariotDefaults.track, ...(config.chariotState && config.chariotState.track || {}) }
         }
       : null;
     const chariotRound = Math.max(1, Math.floor(Number(config.round) || 1));
@@ -1565,7 +1582,9 @@ const LudusCore = (() => {
       }
       if (action === 'steer') {
         cart.speed = Math.max(0, cart.speed - 1);
-        cart.handling = Math.min(100, cart.handling + 18);
+        const supportRole = cart.crew && cart.crew.supportRole;
+        const guardAssist = supportRole === 'shield-guard' ? 5 : supportRole === 'spotter' ? 2 : 0;
+        cart.handling = Math.min(100, cart.handling + 18 + guardAssist);
         cart.horseStamina = Math.max(0, cart.horseStamina - 3);
         chariotLog.push(label + ' steers wide, sacrificing speed to improve control.');
       } else if (action === 'brake') {
@@ -1579,13 +1598,16 @@ const LudusCore = (() => {
         chariotLog.push(label + ' cannot charge: the horses are spent and need to recover.');
       } else if (action === 'charge' && cart.horseStamina >= 12) {
         const horseTeam = cart.horses || { endurance: 50, speed: 50, strength: 50, temperament: 50, bond: 50 };
-        const speedGain = Math.max(1, Math.min(3, 1 + Math.floor(horseTeam.speed / 40)));
-        const staminaCost = Math.max(8, 18 - Math.floor(horseTeam.endurance / 10));
+        const track = chariotState.track || { id: 'packed-sand', grip: 80, firmness: 80, ruts: 10 };
+        const supportRole = cart.crew && cart.crew.supportRole;
+        const speedGain = Math.max(1, Math.min(3, 1 + Math.floor(horseTeam.speed / 40) - (track.id === 'deep-sand' ? 1 : 0)));
+        const staminaCost = Math.max(8, 18 - Math.floor(horseTeam.endurance / 10) + (track.id === 'deep-sand' ? 3 : 0));
         cart.speed = Math.min(5, cart.speed + speedGain);
         cart.horseStamina = Math.max(0, cart.horseStamina - staminaCost);
-        cart.handling = Math.max(0, cart.handling - Math.max(4, 12 - Math.floor(horseTeam.temperament / 15) - Math.floor(horseTeam.bond / 30)));
+        cart.handling = Math.max(0, cart.handling - Math.max(4, 12 - Math.floor(horseTeam.temperament / 15) - Math.floor(horseTeam.bond / 30) + (track.ruts > 60 ? 5 : 0) + (track.grip < 45 ? 4 : 0)));
         if (targetCart && !targetCart.disabled && !targetCart.overturned) {
-          const impact = Math.max(4, cart.speed * 5 + Math.floor(cart.handling / 20) + Math.floor(horseTeam.strength / 25));
+          const supportImpact = supportRole === 'archer' ? 2 : 0;
+          const impact = Math.max(4, cart.speed * 5 + Math.floor(cart.handling / 20) + Math.floor(horseTeam.strength / 25) + Math.floor(track.firmness / 35) + supportImpact);
           targetCart.integrity = Math.max(0, targetCart.integrity - impact);
           targetCart.handling = Math.max(0, targetCart.handling - 8);
           if (targetDriver && targetDriver.hp > 0) {
@@ -1611,7 +1633,9 @@ const LudusCore = (() => {
         } else {
           chariotLog.push(label + ' surges forward in a charging run, building speed for the next collision.');
         }
-        const ownRisk = Math.max(0.005, 0.02 + cart.speed * 0.018 + Math.max(0, 35 - cart.handling) * 0.002 - Math.floor(horseTeam.temperament / 30) * 0.004 - Math.floor(horseTeam.bond / 25) * 0.003);
+        const crewSafety = supportRole === 'shield-guard' ? 0.008 : supportRole === 'spotter' ? 0.004 : 0;
+        const trackRisk = track.id === 'rutted-sand' ? 0.018 : track.id === 'damp-sand' ? 0.022 : track.id === 'deep-sand' ? 0.01 : 0;
+        const ownRisk = Math.max(0.005, 0.02 + cart.speed * 0.018 + Math.max(0, 35 - cart.handling) * 0.002 - Math.floor(horseTeam.temperament / 30) * 0.004 - Math.floor(horseTeam.bond / 25) * 0.003 - crewSafety + trackRisk);
         if (roll() < ownRisk) {
           cart.overturned = true;
           cart.speed = 0;
@@ -1642,6 +1666,15 @@ const LudusCore = (() => {
         chariotState.enemies.driverId = enemyDriver ? enemyDriver.id : null;
         if (enemyDriver) chariotLog.push(enemyDriver.name + ' takes control of the opposing reins.');
       }
+      const crewRoleFor = (fighter) => {
+        const weapon = getEquipment(fighter && fighter.gear && fighter.gear.weapon);
+        const weaponType = weapon && weapon.weaponType;
+        if (weaponType === 'bow' || weaponType === 'crossbow') return 'archer';
+        if (['murmillo', 'secutor', 'provocator'].includes(fighter && fighter.classId)) return 'shield-guard';
+        return 'spotter';
+      };
+      chariotState.players.crew = { driverId: chariotState.players.driverId, supportId: players.find((fighter) => fighter.id !== chariotState.players.driverId && fighter.hp > 0)?.id || null, supportRole: crewRoleFor(players.find((fighter) => fighter.id !== chariotState.players.driverId && fighter.hp > 0)) };
+      chariotState.enemies.crew = { driverId: chariotState.enemies.driverId, supportId: opponents.find((fighter) => fighter.id !== chariotState.enemies.driverId && fighter.hp > 0)?.id || null, supportRole: crewRoleFor(opponents.find((fighter) => fighter.id !== chariotState.enemies.driverId && fighter.hp > 0)) };
       const driverAction = playerActions && playerActions[playerDriver && playerDriver.id];
       const requestedManeuver = typeof driverAction === 'string' ? driverAction : driverAction && driverAction.move;
       const validManeuvers = ['steer', 'charge', 'brake', 'right-chariot'];
@@ -1651,6 +1684,7 @@ const LudusCore = (() => {
       maneuver(chariotState.enemies, enemyManeuver, enemyDriver ? enemyDriver.name : 'The opposing driver', chariotState.players, playerDriver, enemyDriver);
       clampChariot(chariotState.players);
       clampChariot(chariotState.enemies);
+      chariotLog.push('Track · ' + chariotState.track.name + ' (grip ' + chariotState.track.grip + ', firmness ' + chariotState.track.firmness + ', ruts ' + chariotState.track.ruts + '). Crew roles · Ludus ' + (chariotState.players.crew && chariotState.players.crew.supportRole || 'none') + ', opponents ' + (chariotState.enemies.crew && chariotState.enemies.crew.supportRole || 'none') + '.');
       chariotLog.push('Chariots · Ludus ' + chariotState.players.integrity + '% integrity, horses ' + chariotState.players.horseStamina + '% stamina, speed ' + chariotState.players.speed + '/5' + (chariotState.players.overturned ? ', overturned' : chariotState.players.disabled ? ', disabled' : '') + ' · Opponents ' + chariotState.enemies.integrity + '% integrity, horses ' + chariotState.enemies.horseStamina + '% stamina, speed ' + chariotState.enemies.speed + '/5' + (chariotState.enemies.overturned ? ', overturned' : chariotState.enemies.disabled ? ', disabled' : '') + '.');
     }
     if (config.crowdWeapons && arenaWeapons.length === 0 && roll() < 0.28) {
