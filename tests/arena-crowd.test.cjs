@@ -45,3 +45,10 @@ test('team battles share the animated crowd backdrop without covering combat con
   assert.ok(styles.includes('.team-battlefield { position:relative; isolation:isolate; overflow:hidden;'));
   assert.ok(styles.includes('.team-side,.team-versus { position:relative; z-index:3; }'));
 });
+
+
+test('team arena crowd reacts to which side landed damage in the last exchange', () => {
+  assert.match(game, /const impacts = Array\.isArray\(run\.lastDamage\)/);
+  assert.match(game, /run\.teamBattle && playerPressure\) mood = 'cheering'/);
+  assert.match(game, /run\.teamBattle && enemyPressure\) mood = 'anxious'/);
+});
