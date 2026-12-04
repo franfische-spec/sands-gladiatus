@@ -1554,6 +1554,10 @@ const LudusCore = (() => {
         cart.handling = Math.min(100, cart.handling + 12);
         cart.horseStamina = Math.min(100, cart.horseStamina + 8);
         chariotLog.push(label + ' checks the reins and brakes; the horses regain their breath.');
+      } else if (action === 'charge' && cart.horseStamina < 12) {
+        cart.speed = Math.max(0, cart.speed - 1);
+        cart.horseStamina = Math.min(100, cart.horseStamina + 4);
+        chariotLog.push(label + ' cannot charge: the horses are spent and need to recover.');
       } else if (action === 'charge' && cart.horseStamina >= 12) {
         cart.speed = Math.min(5, cart.speed + 2);
         cart.horseStamina = Math.max(0, cart.horseStamina - 16);
