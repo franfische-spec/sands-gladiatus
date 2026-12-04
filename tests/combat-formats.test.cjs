@@ -137,3 +137,41 @@ test('team coordination gives a bounded contextual bonus for trusted living part
   const solo = Core.resolveTeamRound([{ ...a, bonds: [] }, { ...b }], [{ ...target }], { a: 'strike', b: 'strike' }, () => 0.99);
   assert.ok(coordinated.enemies[0].hp < solo.enemies[0].hp);
 });
+
+
+test('archers fire arrows from a finite quiver and persist ammunition between rounds', () => {
+  const archer = fighter('archer', { name: 'Sagittarius', classId: 'sagittarius', strength: 6, technique: 6, gear: { weapon: 'recurvedBow', offhandWeapon: 'shortSword' } });
+  const target = enemy('target', { name: 'Target', hp: 100, maxHp: 100, strength: 1, defense: 0 });
+  const first = Core.resolveTeamRound([archer], [target], { archer: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  assert.equal(first.players[0].rangedState.weaponType, 'bow');
+  assert.equal(first.players[0].rangedState.ammo, 5);
+  assert.equal(first.damage.some((hit) => hit.ranged && hit.projectile === 'bow'), true);
+  const second = Core.resolveTeamRound(first.players, first.enemies, { archer: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  assert.equal(second.players[0].rangedState.ammo, 4);
+});
+
+test('crossbows hit harder but require a separate reload action between bolts', () => {
+  const shooter = fighter('shooter', { name: 'Ballistarius', classId: 'ballistarius', strength: 6, technique: 7, gear: { weapon: 'crossbow' } });
+  const target = enemy('target', { name: 'Target', hp: 100, maxHp: 100, strength: 1, defense: 0 });
+  const shot = Core.resolveTeamRound([shooter], [target], { shooter: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  assert.equal(shot.players[0].rangedState.ammo, 3);
+  assert.equal(shot.players[0].rangedState.loaded, false);
+  assert.equal(shot.damage.some((hit) => hit.ranged && hit.projectile === 'crossbow'), true);
+  const reloaded = Core.resolveTeamRound(shot.players, shot.enemies, { shooter: { move: 'reload', targetId: 'target' } }, () => 0.99);
+  assert.equal(reloaded.players[0].rangedState.loaded, true);
+  assert.equal(reloaded.players[0].rangedState.ammo, 3);
+  const nextShot = Core.resolveTeamRound(reloaded.players, reloaded.enemies, { shooter: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  assert.equal(nextShot.players[0].rangedState.ammo, 2);
+  assert.equal(nextShot.players[0].rangedState.loaded, false);
+});
+
+test('ranged actions require a compatible equipped weapon and cannot fire an empty quiver', () => {
+  const unarmed = fighter('unarmed', { name: 'Unarmed', strength: 6 });
+  const target = enemy('target', { name: 'Target', hp: 100, maxHp: 100, strength: 1 });
+  const invalid = Core.resolveTeamRound([unarmed], [target], { unarmed: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  assert.equal(invalid.players[0].rangedState, null);
+  const empty = fighter('empty', { classId: 'sagittarius', gear: { weapon: 'recurveBow' }, rangedState: { ammo: 0 } });
+  const noAmmo = Core.resolveTeamRound([empty], [target], { empty: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  assert.equal(noAmmo.players[0].rangedState.ammo, 0);
+  assert.equal(noAmmo.damage.some((hit) => hit.ranged), false);
+});
