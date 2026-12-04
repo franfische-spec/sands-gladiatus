@@ -31,27 +31,27 @@
   const DEFAULT_POLITICAL_POSITIONS = { grain: 'merchantContracts', games: 'measuredLudi', provinces: 'municipalCharters', veterans: 'veteranContracts' };
   const EQUIPMENT_SLOTS = ['weapon', 'head', 'chest', 'shoulders', 'waist', 'legs', 'shield'];
   const SOCIAL_VISITORS = [
-    { id:'grain_merchant', title:'Negotiator of the Aventine', concern:'A grain factor offers a private supply contract before prices rise in the city.', names:['Gaius Lartius','Publius Naso','Decimus Fronto'], choices:[
-      {id:'secure_grain',label:'Secure the supply',description:'Pay 16 denarii for 14 grain portions and reassure the household.',cost:16,effects:{food:14,morale:5,influence:2},result:'You secured grain before the market tightened. The household feels the relief.'},
-      {id:'sell_contacts',label:'Sell him your arena contacts',description:'Gain 12 denarii and political influence, but no food enters the storehouse.',effects:{denarii:12,influence:7,renown:2},result:'Your contacts opened doors in the grain trade. The merchant left with a profitable lead.'}]},
-    { id:'senator', title:'A Senator’s Emissary', concern:'A senator seeks a visible ally for his public programme and wants the ludus name attached to it.', names:['Lucius Aemilius','Tiberius Marcellus','Quintus Fabius'], choices:[
-      {id:'endorse_games',label:'Endorse his public games',description:'Receive 28 denarii and 12 influence; the house becomes tied to his faction.',effects:{denarii:28,influence:12,renown:4},result:'The senator’s faction now regards your ludus as a useful ally.'},
-      {id:'remain_neutral',label:'Remain publicly neutral',description:'Gain 5 morale and 4 renown by appearing above factional quarrels.',effects:{morale:5,renown:4},result:'You declined to become a factional instrument. The household appreciates your restraint.'}]},
-    { id:'centurion', title:'A Veteran of the Legions', concern:'A retired centurion seeks a place for himself and two discharged soldiers who need honest work.', names:['Marcus Vibius','Sextus Longinus','Aulus Celer'], choices:[
-      {id:'hire_veterans',label:'Hire the veterans as instructors',description:'Pay 20 denarii. Gain morale, renown and training experience for living gladiators.',cost:20,effects:{morale:10,renown:8,fighterXp:12,influence:2},result:'The veterans joined your household staff. Their drills brought fresh discipline to the yard.'},
-      {id:'offer_pension',label:'Offer a modest pension',description:'Pay 8 denarii and earn mercy, loyalty and goodwill without adding staff.',cost:8,effects:{morale:4,mercy:5,loyalty:4,influence:2},result:'The centurion accepted a modest pension and spoke well of your house.'}]},
-    { id:'augur', title:'The Augur’s Warning', concern:'An augur claims the omens over the arena are unsettled and asks for support before the next public games.', names:['Gnaeus Soranus','Vettius Herennius','Spurius Labeo'], choices:[
-      {id:'fund_rites',label:'Fund the public rites',description:'Spend 14 denarii for morale, influence and renown.',cost:14,effects:{morale:8,influence:6,renown:3},result:'The rites were held before witnesses. The city’s religious circles remember your generosity.'},
-      {id:'dismiss_omens',label:'Respectfully dismiss the omen',description:'Keep your purse, but lose 3 household morale.',effects:{morale:-3,renown:2},result:'You declined the expense without insulting the augur. Some in the household remain uneasy.'}]},
-    { id:'magistrate', title:'The Aedile’s Request', concern:'A city magistrate wants the ludus to help stage a public exhibition and attract the crowd.', names:['Aulus Calpurnius','Marcus Tullius','Gaius Petronius'], choices:[
-      {id:'sponsor_exhibition',label:'Sponsor the exhibition',description:'Spend 22 denarii for 24 renown and 8 political influence.',cost:22,effects:{renown:24,influence:8,morale:3},result:'The exhibition filled the stands. Your ludus gained public prestige and a useful civic ally.'},
-      {id:'provide_champion',label:'Provide a champion without funding',description:'A living gladiator earns experience and the house gains renown.',effects:{renown:10,fighterXp:18,loyalty:2},result:'Your champion represented the house. The crowd remembers the spectacle.'}]},
-    { id:'rival_lanista', title:'A Rival Lanista’s Challenge', concern:'A neighbouring lanista proposes an exhibition to settle a dispute over prestige and contracts.', names:['Titus Scorpus','Bato of Capua','Numerius Priscus'], choices:[
-      {id:'accept_exhibition',label:'Accept the exhibition',description:'Gain prestige and influence, but pay 10 denarii in appearance fees.',cost:10,effects:{renown:18,influence:6,morale:3},result:'The exhibition settled the dispute in public. Your house gained prestige and the rival agreed to respect your contracts.'},
-      {id:'settle_privately',label:'Settle the matter privately',description:'Pay 6 denarii to avoid a public feud and gain morale.',cost:6,effects:{morale:5,influence:3},result:'You settled the dispute without bloodshed. The rival left wary, but satisfied.'}]},
-    { id:'matron', title:'A Patroness of the Esquiline', concern:'A wealthy Roman matron wants to sponsor a charitable banquet for the city’s poor in your ludus’s name.', names:['Cornelia Severa','Aurelia Prisca','Livia Drusa'], choices:[
-      {id:'host_banquet',label:'Host the banquet together',description:'Spend 12 denarii; receive patron gifts, morale and renown.',cost:12,effects:{denarii:12,morale:8,renown:8,mercy:3},result:'The banquet was a success. The patroness praised your house and the poor remembered the meal.'},
-      {id:'decline_patronage',label:'Decline the public obligation',description:'Gain 4 denarii from a private introduction, but lose 2 renown.',effects:{denarii:4,renown:-2},result:'You declined the obligation and accepted only a private introduction. The opportunity passed quietly.'}]}
+    { id:'grain_merchant', group:'merchants', title:'Negotiator of the Aventine', concern:'A grain factor offers a private supply contract before prices rise in the city.', names:['Gaius Lartius','Publius Naso','Decimus Fronto'], choices:[
+      {id:'secure_grain',label:'Secure the supply',description:'Pay 16 denarii for 14 grain portions and reassure the household.',cost:16,effects:{food:14,morale:5,influence:2,standing:8},result:'You secured grain before the market tightened. The household feels the relief.'},
+      {id:'sell_contacts',label:'Sell him your arena contacts',description:'Gain 12 denarii and political influence, but no food enters the storehouse.',effects:{denarii:12,influence:7,renown:2,standing:3},result:'Your contacts opened doors in the grain trade. The merchant left with a profitable lead.'}]},
+    { id:'senator', group:'senate', title:'A Senator’s Emissary', concern:'A senator seeks a visible ally for his public programme and wants the ludus name attached to it.', names:['Lucius Aemilius','Tiberius Marcellus','Quintus Fabius'], choices:[
+      {id:'endorse_games',label:'Endorse his public games',description:'Receive 28 denarii and 12 influence; the house becomes tied to his faction.',effects:{denarii:28,influence:12,renown:4,standing:8},result:'The senator’s faction now regards your ludus as a useful ally.'},
+      {id:'remain_neutral',label:'Remain publicly neutral',description:'Gain 5 morale and 4 renown by appearing above factional quarrels.',effects:{morale:5,renown:4,standing:2},result:'You declined to become a factional instrument. The household appreciates your restraint.'}]},
+    { id:'centurion', group:'veterans', title:'A Veteran of the Legions', concern:'A retired centurion seeks a place for himself and two discharged soldiers who need honest work.', names:['Marcus Vibius','Sextus Longinus','Aulus Celer'], choices:[
+      {id:'hire_veterans',label:'Hire the veterans as instructors',description:'Pay 20 denarii. Gain morale, renown and training experience for living gladiators.',cost:20,effects:{morale:10,renown:8,fighterXp:12,influence:2,standing:8},result:'The veterans joined your household staff. Their drills brought fresh discipline to the yard.'},
+      {id:'offer_pension',label:'Offer a modest pension',description:'Pay 8 denarii and earn mercy, loyalty and goodwill without adding staff.',cost:8,effects:{morale:4,mercy:5,loyalty:4,influence:2,standing:5},result:'The centurion accepted a modest pension and spoke well of your house.'}]},
+    { id:'augur', group:'cult', title:'The Augur’s Warning', concern:'An augur claims the omens over the arena are unsettled and asks for support before the next public games.', names:['Gnaeus Soranus','Vettius Herennius','Spurius Labeo'], choices:[
+      {id:'fund_rites',label:'Fund the public rites',description:'Spend 14 denarii for morale, influence and renown.',cost:14,effects:{morale:8,influence:6,renown:3,standing:8},result:'The rites were held before witnesses. The city’s religious circles remember your generosity.'},
+      {id:'dismiss_omens',label:'Respectfully dismiss the omen',description:'Keep your purse, but lose 3 household morale.',effects:{morale:-3,renown:2,standing:-3},result:'You declined the expense without insulting the augur. Some in the household remain uneasy.'}]},
+    { id:'magistrate', group:'civic', title:'The Aedile’s Request', concern:'A city magistrate wants the ludus to help stage a public exhibition and attract the crowd.', names:['Aulus Calpurnius','Marcus Tullius','Gaius Petronius'], choices:[
+      {id:'sponsor_exhibition',label:'Sponsor the exhibition',description:'Spend 22 denarii for 24 renown and 8 political influence.',cost:22,effects:{renown:24,influence:8,morale:3,standing:8},result:'The exhibition filled the stands. Your ludus gained public prestige and a useful civic ally.'},
+      {id:'provide_champion',label:'Provide a champion without funding',description:'A living gladiator earns experience and the house gains renown.',effects:{renown:10,fighterXp:18,loyalty:2,standing:3},result:'Your champion represented the house. The crowd remembers the spectacle.'}]},
+    { id:'rival_lanista', group:'arena', title:'A Rival Lanista’s Challenge', concern:'A neighbouring lanista proposes an exhibition to settle a dispute over prestige and contracts.', names:['Titus Scorpus','Bato of Capua','Numerius Priscus'], choices:[
+      {id:'accept_exhibition',label:'Accept the exhibition',description:'Gain prestige and influence, but pay 10 denarii in appearance fees.',cost:10,effects:{renown:18,influence:6,morale:3,standing:8},result:'The exhibition settled the dispute in public. Your house gained prestige and the rival agreed to respect your contracts.'},
+      {id:'settle_privately',label:'Settle the matter privately',description:'Pay 6 denarii to avoid a public feud and gain morale.',cost:6,effects:{morale:5,influence:3,standing:4},result:'You settled the dispute without bloodshed. The rival left wary, but satisfied.'}]},
+    { id:'matron', group:'plebs', title:'A Patroness of the Esquiline', concern:'A wealthy Roman matron wants to sponsor a charitable banquet for the city’s poor in your ludus’s name.', names:['Cornelia Severa','Aurelia Prisca','Livia Drusa'], choices:[
+      {id:'host_banquet',label:'Host the banquet together',description:'Spend 12 denarii; receive patron gifts, morale and renown.',cost:12,effects:{denarii:12,morale:8,renown:8,mercy:3,standing:8},result:'The banquet was a success. The patroness praised your house and the poor remembered the meal.'},
+      {id:'decline_patronage',label:'Decline the public obligation',description:'Gain 4 denarii from a private introduction, but lose 2 renown.',effects:{denarii:4,renown:-2,standing:-2},result:'You declined the obligation and accepted only a private introduction. The opportunity passed quietly.'}]}
   ];
 
   const baseGear = (classId) => {
@@ -70,7 +70,7 @@
     politics: { officeTier: 0, influence: 0, issuePositions: { ...DEFAULT_POLITICAL_POSITIONS }, campaign: null, lastElection: null },
     inventory: { salves: 0, manuals: 0 },
     judgment: { mercy: 0, cruelty: 0, familyHouseholds: 0, familyUpkeep: 0, decisions: [] },
-    visitors: { nextVisitDay: 6, active: null, history: [], visitsHosted: 0 },
+    visitors: { nextVisitDay: 6, active: null, history: [], visitsHosted: 0, standing: { merchants: 0, senate: 0, veterans: 0, cult: 0, civic: 0, arena: 0, plebs: 0 } },
     mythology: Mythology.defaultState(),
     marketSeed: Math.floor(Math.random() * 0xffffffff),
     markets: {}, rareRecruitOffer: null,
@@ -129,6 +129,8 @@
         saved.visitors = { ...defaults.visitors, ...(saved.visitors || {}) };
         saved.visitors.nextVisitDay = Math.max(2, Math.floor(Number(saved.visitors.nextVisitDay) || defaults.visitors.nextVisitDay));
         saved.visitors.visitsHosted = Math.max(0, Math.floor(Number(saved.visitors.visitsHosted) || 0));
+        saved.visitors.standing = { ...defaults.visitors.standing, ...(saved.visitors.standing || {}) };
+        for (const group of Object.keys(defaults.visitors.standing)) saved.visitors.standing[group] = Math.max(-100, Math.min(100, Math.floor(Number(saved.visitors.standing[group]) || 0)));
         saved.visitors.history = Array.isArray(saved.visitors.history) ? saved.visitors.history.filter((entry) => entry && typeof entry.name === 'string' && typeof entry.text === 'string').slice(0, 8) : [];
         const activeVisitor = saved.visitors.active;
         const visitorTemplate = activeVisitor && SOCIAL_VISITORS.find((entry) => entry.id === activeVisitor.templateId);
@@ -1171,6 +1173,10 @@
     if (!template || !choice) return toast('That agreement is no longer available.');
     if (choice.cost && state.denarii < choice.cost) return toast(`You need ${choice.cost} denarii to accept this agreement.`);
     const effects = choice.effects || {};
+    const previousStanding = Math.max(-100, Math.min(100, Number(state.visitors.standing[template.group]) || 0));
+    if (previousStanding >= 25) state.politics.influence += 2;
+    if (previousStanding <= -25) state.morale = Math.max(0, state.morale - 2);
+    state.visitors.standing[template.group] = Math.max(-100, Math.min(100, previousStanding + (Number(effects.standing) || 0)));
     state.denarii = Math.max(0, state.denarii + (Number(effects.denarii) || 0) - (choice.cost || 0));
     state.food = Math.max(0, state.food + (Number(effects.food) || 0));
     state.morale = Math.max(0, Math.min(100, state.morale + (Number(effects.morale) || 0)));
