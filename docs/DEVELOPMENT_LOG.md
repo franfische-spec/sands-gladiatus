@@ -609,3 +609,15 @@ This is the first systemic layer of social life, not the final personality simul
 - Replaced the chained encounter's manual "resolve maneuver" step with persistent live orders and exposed live stamina/pace/balance indicators. Chariot encounters still retain the round-step control until their dedicated clock is ready.
 - Added reduced-motion-safe battlefield reactions for chain-yanked and chain-dragged combatants, plus deterministic tests for pair exposure, setup actions, linked damage spill and coordinated follow-up attacks.
 - Remaining specialist migration: chariot handling, horse stamina, track grip/ruts, collision damage, overturn risk, crew roles and righting/recovery maneuvers.
+
+
+## Chariot drivers enter continuous combat — 2026-12-04
+
+- Migrated chariot team encounters from the alternating round resolver to the shared short-frame initiative clock. Each driver accumulates their own readiness and issues steer, charge, brake or right-chariot maneuvers while every other combatant continues to act.
+- Preserved vehicle-specific state across frames: cart integrity, horse stamina and team traits, handling, speed, track grip/firmness/ruts, crew support role, overturned/disabled state and driver identity.
+- Preserved the original charge calculations and consequences: horse-stat and terrain-dependent acceleration/stamina cost, handling loss, vehicle collision damage, driver impact damage, overturn risk, crew safety modifiers and the 4 HP cost of righting a cart.
+- Added passive cart coasting, horse stamina recovery and handling recovery between driver actions. A driver can continue fighting on foot if their cart is disabled; a fallen driver is replaced by a living crew member.
+- Connected chariot state through the application frame call and saveable run state. The arena now shows live fighter tempo beside separate horse/cart telemetry, and exposes only valid driver maneuvers for the current vehicle state.
+- Added distinct, reduced-motion-safe reactions for chariot driving, collision and overturn events. Added deterministic tests for continuous charging/collision consequences and righting an overturned cart.
+- Both chained and chariot team formats now use persistent commands on the continuous combat clock; the old round resolver remains available for compatibility but is no longer the active team-combat path for those formats.
+- CI is triggered for the updated PR head. Automated results and browser/Electron visual QA remain unverified at this log entry.
