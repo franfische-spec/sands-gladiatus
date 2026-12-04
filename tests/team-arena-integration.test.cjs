@@ -170,7 +170,7 @@ test('save restoration preserves chained and chariot specialist intents', () => 
   assert.match(game, /'chain-yank', 'shoot', 'reload', 'advance', 'retreat', 'steer', 'charge', 'brake', 'right-chariot'/);
   assert.match(game, /saved\.run\.playerOrders = Object\.fromEntries/);
   assert.match(game, /saved\.run\.combatVariant = format\.variant \|\| null/);
-  assert.match(game, /includes\(state\.run\.combatVariant\) \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\)/);
+  assert.match(game, /if \\(action === 'team-resolve-round'\\) return advanceContinuousRunFrame\\(\\)/);\n  assert.doesNotMatch(game, /resolveTeamBout\\(\\)/);
 });
 
 test('team target selection remains attached to the fighter order and is honored by the engine', () => {
@@ -181,7 +181,7 @@ test('team target selection remains attached to the fighter order and is honored
 test('continuous chariot state is passed through and retained between frames', () => {
   assert.match(game, /chariotState: run\.chariotState \|\| null/);
   assert.match(game, /run\.chariotState = result\.chariotState \|\| run\.chariotState/);
-  assert.match(core, /function performChariotManeuver/);
+  assert.match(core, /const performChariotManeuver = \\(actor, move\\) =>/);
   assert.match(core, /type: 'chariot-collision'/);
   assert.match(core, /type: 'chariot-overturn'/);
   assert.match(core, /type: 'chariot-right'/);
