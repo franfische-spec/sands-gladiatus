@@ -1600,11 +1600,17 @@ const LudusCore = (() => {
         logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1 ? ' The chariot charge crashes through the opposing line!' : ''));
         damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
         if (variant === 'chained' && target.hp > 0) {
-          const linked = opponents.find((enemy) => enemy.id !== target.id && enemy.hp > 0 && opponents.indexOf(enemy) % 2 === opponents.indexOf(target) % 2 + 1);
+          const targetIndex = opponents.indexOf(target);
+          const linked = opponents.find((enemy) => enemy.id !== target.id && enemy.hp > 0 && Math.floor(opponents.indexOf(enemy) / 2) === Math.floor(targetIndex / 2));
           if (linked) {
             const spill = Math.max(1, Math.floor(dealt * 0.2));
             linked.hp = Math.max(0, linked.hp - spill);
             logs.push('The chain yanks ' + linked.name + ' into the blow for ' + spill + ' damage.');
+            if (linked.hp <= 0 && linked.gear && linked.gear.weapon) {
+              const fallenWeapon = linked.gear.weapon;
+              if (!arenaWeapons.some((item) => item.weaponId === fallenWeapon)) arenaWeapons.push({ id: 'fallen-' + linked.id + '-' + fallenWeapon, weaponId: fallenWeapon, source: 'fallen', ownerId: linked.id });
+              delete linked.gear.weapon;
+            }
           }
         }
       }
@@ -1647,6 +1653,11 @@ const LudusCore = (() => {
     for (const fighter of players) {
       delete fighter.guarding;
       delete fighter.guardBonus;
+      if (fighter.hp <= 0 && fighter.gear && fighter.gear.weapon) {
+        const fallenWeapon = fighter.gear.weapon;
+        if (!arenaWeapons.some((item) => item.weaponId === fallenWeapon)) arenaWeapons.push({ id: 'fallen-' + fighter.id + '-' + fallenWeapon, weaponId: fallenWeapon, source: 'fallen', ownerId: fighter.id });
+        delete fighter.gear.weapon;
+      }
     }
     for (const enemy of opponents) delete enemy.enemyWeakening;
     const outcome = livingPlayers().length === 0 ? 'enemies_win' : livingEnemies().length === 0 ? 'players_win' : 'ongoing';
