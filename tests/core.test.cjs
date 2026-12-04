@@ -461,12 +461,18 @@ test('chained and chariot arena cards apply distinct combat rules', () => {
   assert.deepEqual(horseProfile.players.horses, repeatHorseProfile.players.horses);
   assert.ok(horseProfile.players.horses.horses.every((horse) => ['endurance', 'speed', 'strength', 'temperament'].every((key) => horse[key] >= 35 && horse[key] <= 95)));
   assert.ok(horseProfile.players.horses.bond >= 45 && horseProfile.players.horses.bond <= 95);
+  assert.deepEqual(horseProfile.track, repeatHorseProfile.track);
+  assert.ok(['packed-sand', 'deep-sand', 'rutted-sand', 'damp-sand'].includes(horseProfile.track.id));
   const driven = Core.resolveTeamRound(linked, attackers, {
     a: { move: 'charge' }, b: { move: 'guard' }
   }, () => 0.99, {}, { variant: 'chariots', round: 1, crowdWeapons: false, chariotState: Core.createChariotState(['a', 'b'], ['e1', 'e2']) });
   assert.equal(driven.chariotState.players.speed, 2);
   assert.equal(driven.chariotState.players.horseStamina, 100 - Math.max(8, 18 - Math.floor(horseProfile.players.horses.endurance / 10)));
   assert.ok(driven.logs.some((entry) => /full-speed charge|charging run/i.test(entry)));
+  assert.equal(driven.chariotState.players.crew.driverId, 'a');
+  assert.equal(driven.chariotState.players.crew.supportId, 'b');
+  assert.equal(driven.chariotState.players.crew.supportRole, 'shield-guard');
+  assert.ok(driven.logs.some((entry) => /Track · /i.test(entry)));
   assert.ok(driven.damage.some((hit) => hit.chariotImpact && hit.side === 'players'));
   const overturned = Core.resolveTeamRound(linked, attackers, {
     a: { move: 'right-chariot' }, b: { move: 'guard' }
