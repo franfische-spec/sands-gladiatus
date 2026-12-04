@@ -128,7 +128,7 @@ test('retired, freed, executed and fallen people do not appear as ordinary yard 
 
 test('weather and roster order are handled predictably for an empty or legacy roster', () => {
   assert.deepEqual(Core.resolveCourtyardRoutines([], 1, 'unknown'), []);
-  const legacy = { id: 'legacy', name: 'Legacy', classId: 'retiarius', hp: 20, maxHp: 20 };
+  const legacy = { id: 'legacy', name: 'Legacy', classId: 'retiarius', hp: 5, maxHp: 20 };
   const [result] = Core.resolveCourtyardRoutines([legacy], 1, 'frost');
   assert.equal(result.routine, 'recovering');
   assert.equal(result.location, 'medicus');
