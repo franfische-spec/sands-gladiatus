@@ -2888,7 +2888,8 @@
     run.round = Math.max(0, Math.floor(Number(run.round) || 0)) + 1;
 
     const playerHit = result.damage.find((hit) => hit.side === 'players' && hit.amount > 0);
-    const enemyHit = result.damage.find((hit) => hit.side === 'enemies' && hit.targetId === fighter.id && hit.amount > 0);
+    const enemyAttack = result.damage.find((hit) => hit.side === 'enemies' && hit.targetId === fighter.id);
+    const enemyHit = enemyAttack && enemyAttack.amount > 0 ? enemyAttack : null;
     if (playerHit) run.bloodMarks.enemy = Math.min(5, run.bloodMarks.enemy + 1);
     if (enemyHit) run.bloodMarks.player = Math.min(5, run.bloodMarks.player + 1);
     run.bloodBurst = enemyHit ? 'player' : playerHit ? 'enemy' : null;
@@ -2899,10 +2900,15 @@
         : null;
 
     const action = result.usedMove || move || 'strike';
-    run.animation = action === 'guard' || action === 'reload' ? 'guard'
+    const playerAnimation = action === 'guard' || action === 'reload' ? 'guard'
       : action === 'technique' ? 'player-technique'
         : action === 'feint' ? 'player-feint'
-          : ['shoot', 'sidearm', 'strike'].includes(action) ? 'player-strike' : 'idle';
+          : ['shoot', 'sidearm', 'strike'].includes(action) ? 'player-strike' : '';
+    const enemyAnimation = enemyAttack
+      ? enemyAttack.evaded ? 'enemy-strike evaded'
+        : action === 'guard' ? 'enemy-strike guarded' : 'enemy-strike'
+      : '';
+    run.animation = [playerAnimation, enemyAnimation].filter(Boolean).join(' ') || 'idle';
     const injuryMessage = enemyHit && enemyHit.amount >= 3 && fighter.hp > 0
       ? (receiveAcuteInjury(fighter, enemyHit.amount), fighter.injured > previousInjury
         ? ` ${fighter.name} is wounded and needs ${fighter.injured} day${fighter.injured === 1 ? '' : 's'} to recover.`
