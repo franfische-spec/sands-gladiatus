@@ -1,35 +1,79 @@
 # Blood & Laurel
 
-A gladiator-school management and simulation game focused on the ludus, its fighters, emergent stories, and a changing Roman world.
+A desktop-first Roman ludus management roguelite, packaged as an installable Electron game. Steam is the intended release target; the project does not yet have Steamworks integration or a public store release. The browser build is a development preview, not the intended way to ship the game.
 
-## Project status
+## Design direction
 
-This repository is being established as the canonical home for the project. The original working source currently exists in a separate local project archive (Iteration 07); **the full game source has not yet been imported into this repository**. Do not treat this repository as a complete playable build until the source files, assets, tests, and build configuration have been committed and verified.
+The game takes broad inspiration from *Domina*'s animated gladiator bouts and ludus management, and *Gladiatus*'s character progression and arena-driven rewards. The scenarios, rules, writing, visuals, and implementation are original; no source code or game assets are reused.
 
-## Design pillars
+The core is the ludus and its gladiators. Politics, economy, family, religion, and mythology should deepen the school-management experience rather than displace it.
 
-1. **The ludus and gladiators are the core.** Management, training, combat, injuries, morale, reputation, and fighter development must remain central.
-2. **Emergent lives, not disposable stats.** Gladiators should have individual identities, motivations, relationships, histories, and long-term consequences.
-3. **Combat with meaningful choices.** Automatic simulation and direct player control should coexist.
-4. **A living historical world.** Politics, economy, religion, rival schools, and changing eras should affect the player's school without displacing its core loop.
-5. **Generational continuity.** The school and its legacy should remain playable across centuries, with an endless mode that evolves over time.
-6. **Consequences and replayability.** Systems should interact to produce varied, understandable outcomes rather than isolated bonuses.
+## Current repository status
 
-## Development approach
+The GitHub repository is being initialized. The Iteration 07 source archive has been recovered and inspected locally, but **the game source has not yet been committed to this repository**. Until the source, assets, tests, and package files are imported and verified from a clean checkout, this repository is not a playable checkout.
 
-- Preserve the existing implementation; inspect before changing and prefer incremental integration over rewrites.
-- Work in small, documented phases.
-- Add tests for new behavior and run the existing suite after changes.
-- Never claim a build or test passed unless it was actually run.
-- Keep PROJECT_CONTEXT.md, ROADMAP.md, and CHANGELOG.md current so future contributors and AI assistants can resume work reliably.
+The recovered Iteration 07 archive contains the game modules, Electron shell, interface, assets, documentation, and tests. Its test suite was run from the extracted archive on 2026-12-04: **50 tests passed, 0 failed**. The Windows executable has not yet been built or smoke-tested.
 
-## Current implementation baseline
+## Planned game systems in the recovered baseline
 
-The last known delivered local baseline is **Iteration 07**. Its recorded state included 50 passing tests, a Windows packaging configuration and workflow, and initial visual polish. The Windows executable had **not** been built or verified at that point. These are historical project notes, not a claim that this repository currently contains those files.
+- **Arena modes:** House Trial, Champion's Circuit, and Beast Hunt, with different opponents, recovery rules, and rewards.
+- **Regional circuits:** Rome, Capua, Pompeii, Ravenna, Carthage, Nemausus, Tarraco, Alexandria, Antioch, and Pergamum; regions affect stakes, rivals, and market prices.
+- **Gladiator schools:** distinct combat identities, signature techniques, class skills, and progression.
+- **Attributes and training:** twelve progression attributes with class-specific starting profiles and training caps.
+- **Doctore career:** appoint a living gladiator as instructor; develop teaching specializations and train pupils.
+- **Markets and facilities:** food, medicine, training materials, equipment, recruits, and facility upgrades.
+- **Command and specialization:** lanista and gladiator skill trees; direct arena commands unlock through progression while autonomous combat remains the default.
+- **Combat consequences:** visible wounds, recovery, permanent scars, and a chronicle for fallen fighters.
+- **Judgment and household ethics:** family reunification, freedom, rewards, punishments, and execution, with persistent loyalty, fear, and witness consequences.
+- **Barracks relationships:** persistent friendships and rivalries that influence discipline.
+- **Mythology:** deity favor, shrines, offerings, blessings, and rare divine events.
+- **Optional fantasy encounters:** rare Samurai and Norse Raider recruits, explicitly marked as alternate-fantasy content.
+- **Desktop presentation:** Electron packaging, local assets, reduced-motion options, animation controls, blood intensity, and roster filters.
+
+These are descriptions of the recovered local baseline, not claims that the files are already present in this GitHub checkout.
+
+## Build the installable game
+
+The recovered baseline requires Node.js 22 or later and npm. Once its source files have been imported into the repository, the intended commands are:
+
+```powershell
+npm ci
+npm start
+npm run package:win
+```
+
+Windows installer and portable artifacts are configured to be written to `release/`. Build macOS or Linux packages on their respective platforms. A Steam release still requires a publisher-owned Steamworks account, AppID, SteamPipe depots, store presence, release review, and any desired Steamworks integration.
+
+## Browser development preview
+
+The browser build is for development, not the intended release format. Once the source is present, open `index.html` in a current desktop browser or serve the repository root over HTTP:
+
+```powershell
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`. Browser saves are separate from the installed desktop app's profile.
+
+## Desktop security and packaging
+
+The recovered Electron shell is configured to load local game content, disable Node integration, enable context isolation and sandboxing, block external navigation, and apply a restrictive content security policy. The release packages do not include Steamworks SDK integration, an AppID, SteamPipe depots, store metadata, or signed binaries. Those require publisher-owned Steamworks access and a separate release process.
+
+## Tests
+
+The recovered Iteration 07 archive uses Node's built-in test runner. The suite was executed from the extracted archive and passed **50/50 tests** on 2026-12-04. Re-run `npm test` after importing the source into this repository. A passing local suite does not establish that the Electron app or Windows installer has been built or tested.
 
 ## Documentation
 
 - [Project context](PROJECT_CONTEXT.md)
 - [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
-- [Phase 01 — Gladiator identity and personality](docs/PHASE-01-GLADIATOR-IDENTITY.md)
+- [Phase 01 — Gladiator identity](docs/PHASE-01-GLADIATOR-IDENTITY.md)
+- [Recovered baseline inventory](docs/ITERATION-07-BASELINE.md)
+- [Architecture notes](docs/ARCHITECTURE.md)
+- [Release checklist](docs/RELEASE-CHECKLIST.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+
+## Release and monetization
+
+Steam release planning is deferred until the game has a stable, tested content foundation and a publisher-owned Steamworks setup. This project is not yet Steamworks-integrated or store-ready.
