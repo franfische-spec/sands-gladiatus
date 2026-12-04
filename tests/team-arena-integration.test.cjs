@@ -43,6 +43,14 @@ test('chained pair fights expose live continuous tempo while chariots retain the
   assert.match(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
 });
 
+test('chain-yank and chain-spill events drive team fighter reactions', () => {
+  assert.match(game, /event\.type === 'chain-yank'/);
+  assert.match(game, /event\.type === 'chain-spill'/);
+  assert.match(game, /chainDragged \? 'combatant-chain-dragged'/);
+  assert.match(styles, /\.team-combatant\.combatant-chain-dragged/);
+  assert.match(styles, /prefers-reduced-motion:reduce/);
+});
+
 test('team arena consequences feed fighter careers, scars, injuries, rewards and bonds', () => {
   for (const fragment of [
     "applyGladiatorEvent(fighter, 'arena_death', 1)",
