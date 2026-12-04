@@ -6,7 +6,7 @@ Repository: `franfische-spec/sands-gladiatus`
 ## Source of truth and working order
 
 - Active implementation branch: `feat/household-legacy-adoption-honors-07`
-- Latest source/test head at this checkpoint: `40491390df74e61395e648542b812713698d6a0e` (one-use assist openings; CI pending)
+- Latest source/test head at this checkpoint: `ab840d5d1fa8b61bb622483db99e5187e1077c9f` (Windows test assertion aligned to the continuous resolver; fresh CI pending)
 - PR #24 — [Birthright legacies, Grand Crucible and continuous combat](https://github.com/franfische-spec/sands-gladiatus/pull/24): open, based on `main`, head `feat/birthright-titan-ffa-events-06`.
 - PR #25 — [Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25): open, based on PR #24's branch `feat/birthright-titan-ffa-events-06`. This is deliberately stacked.
 - Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
@@ -83,6 +83,13 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Parent PR CI at head `29656a911369e4d1e4f9557994248907c2d6b94f`: Game CI, combat diagnostics, weather balance audit and Windows desktop build passed in run set `474312243xx`.
 - PR #24 remains open; do not assume merge based on a populated `merge_commit_sha` field. Check `merged_at`/state directly.
 
+### Cross-platform test correction — latest checkpoint
+- Windows desktop build for `aa04f48f68494258bc351ffad253c96362dcc9de` failed in the test phase, before packaging. The failing test was `team target selection remains attached to the fighter order and is honored by the engine`.
+- Root cause: a stale source assertion expected `const target = ...`, while the continuous resolver correctly declares `let target = ...` because it may replace the target with a trusted ally's recent focus. The implementation behavior was not the failing assertion; the test's expected declaration was stale.
+- Corrected only the assertion in `tests/team-arena-integration.test.cjs` to match the mutable target binding. Commit: `ab840d5d1fa8b61bb622483db99e5187e1077c9f`.
+- Previous Windows run: [47435641181](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47435641181) — 357/358 tests passed; installer/portable packaging skipped after the test failure.
+- Game CI and other workflows were still queued/in progress for the previous head when this checkpoint was written. New CI for `ab840d5` must complete before claiming green; do not treat the previous runs as validation of the corrected commit.
+
 ## Immediate next actions
 
 1. Continue on `feat/household-legacy-adoption-honors-07` unless parent integration changes the branch plan.
@@ -96,7 +103,7 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 ## Guardrails / unresolved validation
 
 - PR #25 is a stacked child of PR #24. Integration ordering matters.
-- CI for latest head `90367617ec242318267ddf3ea92ae360348d18a3` is running; do not mark the current slice green until Game CI, combat diagnostics, weather audit and Windows packaging complete.
+- CI for latest head `ab840d5d1fa8b61bb622483db99e5187e1077c9f` is pending; do not mark the current slice green until Game CI, combat diagnostics, weather audit and Windows packaging complete.
 - No manual runtime/visual QA has been claimed.
 - Current adoption threshold and reward/build/monument costs are first playable tuning values, not final balance.
 - Existing source-level tests do not replace full serialized campaign fixtures.
