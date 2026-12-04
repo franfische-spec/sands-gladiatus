@@ -1631,6 +1631,27 @@
   }
 
 
+
+
+  function rangedStateOf(fighter) {
+    if (!fighter) return null;
+    const state = createRangedState(fighter);
+    if (state) fighter.rangedState = state;
+    return state;
+  }
+
+  function prepareArenaCombatant(fighter) {
+    if (!fighter) return fighter;
+    fighter.gear = fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : {};
+    if (!fighter.gear.weapon) {
+      const defaultWeapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(fighter.classId));
+      if (defaultWeapon) fighter.gear.weapon = defaultWeapon.id;
+    }
+    fighter.combatBrain = normalizeCombatBrain(fighter.combatBrain);
+    fighter.rangedState = createRangedState(fighter);
+    return fighter;
+  }
+
   function ensureRunArenaState(run, players = null, enemies = null) {
     if (!run) return null;
     const sidePlayers = players || (run.teamBattle
@@ -1701,11 +1722,19 @@
     const disabled = run.animating ? 'disabled' : '';
     const manualControlUnlocked = hasManualControl(state.lanista.skills);
     const manualControl = run.control === 'manual';
+    const rangedState = fighter.rangedState || createRangedState(fighter);
+    const rangedWeapon = EQUIPMENT[fighter.gear && fighter.gear.weapon];
+    const rangedFighter = rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType);
+    const movementButtons = ['advance', 'retreat', 'circle', 'flank', 'cover'].map((move) =>
+      `<button class="button-secondary arena-move-button" data-action="fight" data-move="${move}" ${disabled}>${({ advance: 'CLOSE', retreat: 'WITHDRAW', circle: 'CIRCLE', flank: 'FLANK', cover: 'TAKE COVER' })[move]}</button>`).join('');
+    const rangedButtons = rangedFighter
+      ? `<button class="button-secondary" data-action="fight" data-move="shoot" ${disabled || !rangedState || rangedState.ammo <= 0 || (rangedState.weaponType === 'crossbow' && !rangedState.loaded) ? 'disabled' : ''}>FIRE · ${rangedState ? rangedState.ammo : 0}</button>${rangedState && rangedState.weaponType === 'crossbow' ? `<button class="button-secondary" data-action="fight" data-move="reload" ${disabled || rangedState.loaded || rangedState.ammo <= 0 ? 'disabled' : ''}>RELOAD</button>` : ''}`
+      : '';
     const phaseButtons = run.phase === 'death' ? ''
       : run.phase === 'between'
         ? manualControl ? `<button class="button-primary" data-action="next-bout" ${disabled}>${cleared >= mode.enemies.length ? "CLAIM CHAMPION'S PURSE →" : 'NEXT CHALLENGER →'}</button><button class="button-secondary" data-action="end-run" ${disabled}>LEAVE THE SAND</button>` : '<span class="autonomy-note">Your champion chooses when to press the next bout.</span>'
         : manualControl
-          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
+          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>${rangedButtons}${movementButtons}`
           : '<span class="autonomy-note">The gladiator is reading the sand and fighting on instinct.</span>';
     const controlBar = run.phase === 'death' ? '' : `<div class="combat-command-bar"><span>${manualControl ? 'DIRECT COMMAND · ARENA COMMAND' : 'AUTONOMOUS FIGHTING'}</span>${manualControlUnlocked
       ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
@@ -1797,7 +1826,24 @@
       }
       if (run.teamBattle) return resolveTeamBout();
       const fighter = fighterById(run.fighterId);
-      if (fighter && run.enemy) fight(chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove), true);
+      if (fighter && run.enemy) {
+        prepareArenaCombatant(fighter);
+        prepareArenaCombatant(run.enemy);
+        const arena = ensureRunArenaState(run, [fighter], [run.enemy]);
+        const gap = arenaDistance(arena, fighter.id, run.enemy.id);
+        const profile = arenaWeaponProfile(fighter);
+        const ranged = rangedStateOf(fighter);
+        const movement = chooseArenaMovement(fighter, run.enemy, arena, 'auto', Math.max(1, run.soloRound || run.wins + 1));
+        const move = profile.ranged
+          ? gap > profile.maxRange ? 'advance'
+            : gap < profile.minRange ? 'retreat'
+              : ranged && ranged.weaponType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'guard')
+                : ranged && ranged.ammo > 0 ? 'shoot' : 'guard'
+          : gap > profile.reach ? 'advance'
+            : movement.action !== 'hold' ? movement.action
+              : chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove);
+        fight(move, true);
+      }
     }, 1100);
   }
 
@@ -2468,6 +2514,8 @@
       opportunityRenownMultiplier: opportunity.renownMultiplier,
       message: 'The gate rises. Your gladiator studies the opening and enters the fight.'
     };
+    prepareArenaCombatant(fighter);
+    prepareArenaCombatant(state.run.enemy);
     state.run.arenaState = createArenaState([fighter], [state.run.enemy], region.id);
     state.lastResult = null;
     render();
@@ -2491,6 +2539,7 @@
       seen.add(fighterId);
       const fighter = house.roster.find((entry) => entry.id === fighterId);
       if (!fighter) continue;
+      fighter.combatBrain = normalizeCombatBrain(enemy.combatBrain || fighter.combatBrain);
       if (playerWon) {
         fighter.losses = Math.max(0, Number(fighter.losses) || 0) + 1;
         fighter.injuredWeeks = Math.max(1, Number(fighter.injuredWeeks) || 0);
@@ -2595,6 +2644,8 @@
       wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, mode.enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
+    players.forEach(prepareArenaCombatant);
+    sides.enemies.forEach(prepareArenaCombatant);
     state.run.arenaState = createArenaState(players, sides.enemies, region.id);
     state.lastResult = null;
     render();
@@ -2864,6 +2915,9 @@
         if (healing > 0) recovered.push(`${fighter.name} +${healing} HP`);
       }
       run.enemies = createTeamOpponents(format, run.modeId, run.regionId, run.wins, rivalHouseById(run.rivalHouseId));
+      run.playerIds.map(fighterById).filter(Boolean).forEach(prepareArenaCombatant);
+      run.enemies.forEach(prepareArenaCombatant);
+      run.arenaState = createArenaState(run.playerIds.map(fighterById).filter(Boolean), run.enemies, run.regionId);
       if (run.combatVariant === 'chariots' && run.chariotState && run.enemies[0]) run.chariotState.enemies.driverId = run.enemies[0].id;
       run.phase = 'combat';
       run.round = 1;
@@ -2889,7 +2943,9 @@
     const fighter = fighterById(run.fighterId);
     fighter.hp = Math.min(fighter.maxHp, fighter.hp + betweenBoutHealing(fighter.maxHp, mode.id, state.upgrades));
     const enemyData = run.rivalHouseId && rivalHouseById(run.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(run.rivalHouseId), run.wins, region.id, run.wins) : createEnemy(mode.id, run.wins, region.id);
-    run.enemy = enemyData;
+    run.enemy = prepareArenaCombatant(enemyData);
+    prepareArenaCombatant(fighter);
+    run.arenaState = createArenaState([fighter], [run.enemy], run.regionId);
     run.phase = 'combat';
     run.specialUsed = false;
     run.lastMove = null;
@@ -2911,12 +2967,23 @@
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
     }, run);
     const enemy = run.enemy;
+    prepareArenaCombatant(fighter);
+    prepareArenaCombatant(enemy);
+    const arenaState = ensureRunArenaState(run, [fighter], [enemy]);
+    const arenaRound = Math.max(1, Number(run.soloRound || run.wins + 1));
     if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
     if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');
     run.lastMove = move;
     run.damage = null;
     run.bloodBurst = null;
-    if (!['strike', 'guard', 'feint', 'technique'].includes(move)) return toast('Choose a valid combat action.');
+    const movementActions = ['advance', 'retreat', 'circle', 'flank', 'cover'];
+    if (!['strike', 'guard', 'feint', 'technique', 'shoot', 'reload', ...movementActions].includes(move)) return toast('Choose a valid combat action.');
+    const gap = arenaDistance(arenaState, fighter.id, enemy.id);
+    const profile = arenaWeaponProfile(fighter);
+    if (!movementActions.includes(move) && ['strike', 'feint', 'technique'].includes(move) && !profile.ranged && gap > profile.reach) move = 'advance';
+    if (move === 'shoot' && gap > profile.maxRange) move = 'advance';
+    if (move === 'shoot' && gap < profile.minRange) move = 'retreat';
+    if (move === 'shoot' && rangedStateOf(fighter) && rangedStateOf(fighter).weaponType === 'crossbow' && !rangedStateOf(fighter).loaded) move = 'reload';
     const combatClass = getClass(combatFighter.classId);
     const classBonuses = classSkillBonuses(combatFighter);
     let damageDealt = 0;
@@ -2927,7 +2994,33 @@
     let healing = 0;
     let weaken = 0;
     run.animating = true;
-    if (move === 'strike') {
+    if (movementActions.includes(move)) {
+      const movement = moveArenaCombatant(arenaState, fighter, enemy, move, arenaRound);
+      const movementLabel = { advance: 'closes the distance', retreat: 'gives ground', circle: 'circles to seek a new angle', flank: 'moves around the opponent’s guard', cover: 'moves toward the colonnade for cover' }[move];
+      playerMessage = movement && movement.changed ? `${fighter.name} ${movementLabel}.` : `${fighter.name} holds the ground.`;
+      run.animation = 'player-move';
+      recordArenaObservation(enemy, fighter.id, move);
+    } else if (move === 'reload') {
+      const ranged = rangedStateOf(fighter);
+      if (!ranged || ranged.weaponType !== 'crossbow' || ranged.loaded || ranged.ammo <= 0) return toast('There is no unloaded crossbow with ammunition to reload.');
+      ranged.loaded = true;
+      fighter.rangedState = ranged;
+      playerMessage = `${fighter.name} cranks and reloads the crossbow.`;
+      run.animation = 'player-guard';
+    } else if (move === 'shoot') {
+      const ranged = rangedStateOf(fighter);
+      if (!ranged || ranged.ammo <= 0 || (ranged.weaponType === 'crossbow' && !ranged.loaded)) return toast('No loaded projectile is ready.');
+      if (gap < profile.minRange || gap > profile.maxRange) return toast('The target is outside the weapon’s effective range.');
+      const shot = rangedDamage(combatFighter, enemy, Math.random() * 4, Math.random());
+      const positionModifier = arenaCombatModifier(arenaState, fighter.id, enemy.id, true);
+      damageDealt = Math.max(1, shot.damage - positionModifier.damageReduction + positionModifier.damageBonus);
+      ranged.ammo -= 1;
+      if (ranged.weaponType === 'crossbow') ranged.loaded = false;
+      fighter.rangedState = ranged;
+      criticalHit = Boolean(shot.critical);
+      playerMessage = `${fighter.name} fires ${ranged.weaponType === 'crossbow' ? 'a heavy bolt' : 'an arrow'} for ${damageDealt} damage.${positionModifier.note ? ' ' + positionModifier.note + '.' : ''}`;
+      run.animation = 'player-strike';
+    } else if (move === 'strike') {
       const attack = resolvePlayerAttack(combatFighter, enemy, 'strike', Math.random() * 4, Math.random());
       damageDealt = attack.damage;
       criticalHit = Boolean(attack.critical);
@@ -2963,6 +3056,12 @@
     }
     if (healing) fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
     if (weaken) run.enemyWeakening = weaken;
+    if (damageDealt > 0 && !['shoot'].includes(move)) {
+      const positionModifier = arenaCombatModifier(arenaState, fighter.id, enemy.id, false);
+      damageDealt = Math.max(1, damageDealt + positionModifier.damageBonus - positionModifier.damageReduction);
+      if (positionModifier.note) playerMessage += ' Positional advantage: ' + positionModifier.note + '.';
+    }
+    recordArenaObservation(enemy, fighter.id, move);
     enemy.hp = Math.max(0, enemy.hp - damageDealt);
     if (damageDealt > 0) {
       run.bloodMarks.enemy = Math.min(5, run.bloodMarks.enemy + 1);
@@ -2995,8 +3094,66 @@
       const weakenedEnemy = withWeather(run.enemyWeakening
         ? { ...enemy, strength: Math.max(1, enemy.strength - run.enemyWeakening) }
         : enemy, run);
-      const counter = resolveEnemyAttack(weakenedEnemy, combatFighter, guarding, Math.random() * 4, guardBonus, Math.random());
-      const enemyDamage = counter.damage;
+      const enemyProfile = arenaWeaponProfile(weakenedEnemy);
+      const enemyGap = arenaDistance(arenaState, enemy.id, fighter.id);
+      const enemyPlan = chooseArenaMovement(weakenedEnemy, combatFighter, arenaState, 'auto', arenaRound);
+      let enemyMove = enemyProfile.ranged
+        ? enemyGap > enemyProfile.maxRange ? 'advance'
+          : enemyGap < enemyProfile.minRange ? 'retreat'
+            : enemyProfile.type === 'crossbow' && !rangedStateOf(enemy)?.loaded ? 'reload' : 'shoot'
+        : enemyGap > enemyProfile.reach ? 'advance'
+          : enemyPlan.action !== 'hold' ? enemyPlan.action
+            : chooseAutonomousMove(weakenedEnemy, combatFighter, Boolean(run.enemyTechniqueUsed), run.enemyLastMove || null);
+      let enemyDamage = 0;
+      let counter = { damage: 0, evaded: false, slipped: false };
+      let enemyMessage = '';
+      if (movementActions.includes(enemyMove)) {
+        const movement = moveArenaCombatant(arenaState, enemy, fighter, enemyMove, arenaRound);
+        enemyMessage = movement && movement.changed
+          ? `${enemy.name} ${({ advance: 'presses forward', retreat: 'withdraws to range', circle: 'circles for a better angle', flank: 'works around your guard', cover: 'moves toward the colonnade' })[enemyMove]}.`
+          : `${enemy.name} holds position.`;
+      } else if (enemyMove === 'guard') {
+        const recovery = 2 + (getClass(enemy.classId).guardHealing || 0);
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + recovery);
+        enemyMessage = `${enemy.name} reads the exchange and guards, recovering ${recovery} HP.`;
+      } else if (enemyMove === 'reload') {
+        const ranged = rangedStateOf(enemy);
+        if (ranged && ranged.weaponType === 'crossbow' && !ranged.loaded && ranged.ammo > 0) {
+          ranged.loaded = true;
+          enemy.rangedState = ranged;
+          enemyMessage = `${enemy.name} cranks and reloads the crossbow.`;
+        } else enemyMessage = `${enemy.name} searches for another opening.`;
+      } else if (enemyMove === 'shoot' && enemyProfile.ranged) {
+        const ranged = rangedStateOf(enemy);
+        if (ranged && ranged.ammo > 0 && (ranged.weaponType !== 'crossbow' || ranged.loaded)) {
+          const shot = rangedDamage(weakenedEnemy, combatFighter, Math.random() * 4, Math.random());
+          const modifier = arenaCombatModifier(arenaState, enemy.id, fighter.id, true);
+          enemyDamage = Math.max(1, shot.damage - modifier.damageReduction + modifier.damageBonus);
+          ranged.ammo -= 1;
+          if (ranged.weaponType === 'crossbow') ranged.loaded = false;
+          enemy.rangedState = ranged;
+          counter = { damage: enemyDamage, evaded: false, slipped: Boolean(shot.slipped) };
+          enemyMessage = `${enemy.name} fires at ${fighter.name} for ${enemyDamage} damage.${modifier.note ? ' ' + modifier.note + '.' : ''}`;
+        }
+      } else if (enemyMove === 'technique' && !run.enemyTechniqueUsed) {
+        const technique = techniqueResult(weakenedEnemy, combatFighter, Math.random() * 4, Math.random());
+        enemyDamage = Math.max(0, technique.damage);
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + (technique.healing || 0));
+        run.enemyTechniqueUsed = true;
+        counter = { damage: enemyDamage, evaded: false, slipped: Boolean(technique.slipped) };
+        enemyMessage = `${enemy.name} uses ${technique.name} for ${enemyDamage} damage.`;
+      } else {
+        counter = enemyMove === 'feint'
+          ? resolvePlayerAttack(weakenedEnemy, combatFighter, 'feint', Math.random() * 4, Math.random())
+          : resolveEnemyAttack(weakenedEnemy, combatFighter, guarding, Math.random() * 4, guardBonus, Math.random());
+        enemyDamage = counter.damage;
+        const modifier = arenaCombatModifier(arenaState, enemy.id, fighter.id, false);
+        enemyDamage = Math.max(0, enemyDamage + modifier.damageBonus - modifier.damageReduction);
+        if (modifier.note) enemyMessage = `${enemy.name} exploits ${modifier.note} for ${enemyDamage} damage.`;
+        else enemyMessage = `${enemy.name} answers for ${enemyDamage} damage.`;
+      }
+      run.enemyLastMove = enemyMove;
+      recordArenaObservation(fighter, enemy.id, enemyMove === 'shoot' ? 'shoot' : enemyMove);
       run.damage = enemyDamage > 0 ? { target: 'player', value: enemyDamage, evaded: Boolean(counter.evaded) } : null;
       run.enemyWeakening = 0;
       fighter.hp = Math.max(0, fighter.hp - enemyDamage);
@@ -3042,8 +3199,10 @@
         : '';
       run.message = counter.evaded
         ? `${playerMessage} ${fighter.name} slips the counter with quick footwork.`
-        : `${playerMessage} ${enemy.name} answers for ${enemyDamage} damage.${counter.slipped ? ' Their footing gives way mid-swing.' : ''}${injuryMessage}`;
-      run.animation = counter.evaded ? 'enemy-strike evaded' : guarding ? 'enemy-strike guarded' : 'enemy-strike';
+        : `${playerMessage} ${enemyMessage}${counter.slipped ? ' The opponent loses footing mid-action.' : ''}${injuryMessage}`;
+      run.animation = movementActions.includes(enemyMove) ? 'enemy-move'
+        : enemyMove === 'guard' || enemyMove === 'reload' ? 'enemy-guard'
+          : counter.evaded ? 'enemy-strike evaded' : guarding ? 'enemy-strike guarded' : 'enemy-strike';
       render();
       clearFightAnimation(run);
     }, motionDelay(520, 260));
