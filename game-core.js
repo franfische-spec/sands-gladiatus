@@ -6209,8 +6209,8 @@ const LudusCore = (() => {
         && priorPairTarget.targetId === target.id
         && Number(priorPairTarget.expiresAt) > chainClock);
       const chainBonus = (exposedOpening ? 2 : 0) + (coordinatedStrike ? 2 : 0);
-      const bondedSupport = ownPlayer ? players.filter((ally) => ally.id !== actor.id && alive(ally)
-        && workingTempo[ally.id].lastTargetId === target.id).reduce((best, ally) => {
+      const bondedSupport = all.filter((ally) => ally.id !== actor.id && alive(ally)
+        && factionFor(ally) === factionFor(actor) && workingTempo[ally.id].lastTargetId === target.id).reduce((best, ally) => {
         const bond = actor.bonds.find((entry) => entry && entry.partnerId === ally.id);
         const reciprocal = ally.bonds.find((entry) => entry && entry.partnerId === actor.id);
         return Math.max(best, bondCombatSupportBonus(bond, reciprocal, ally.hp / Math.max(1, ally.maxHp)));
