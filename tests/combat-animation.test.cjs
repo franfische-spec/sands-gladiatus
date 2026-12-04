@@ -169,3 +169,12 @@ test('arena stage identifies the deployment formation for future tactical presen
   assert.match(game, /rosterSize === 3 \? 'triangle'/);
   assert.match(game, /data-arena-formation="\$\{formation\}"/);
 });
+
+
+test('the tactical stage displays a concise formation marker for players and spectators', () => {
+  assert.match(game, /const formationStamp = \(\{/);
+  assert.match(game, /'vanguard-reserve': 'CENTRAL RESERVE'/);
+  assert.match(game, /class="arena-stage-formation" aria-hidden="true"/);
+  assert.match(game, /\$\{formationStamp\}/);
+  assert.match(styles, /\.arena-stage-formation\s*\{/);
+});
