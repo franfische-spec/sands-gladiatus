@@ -1793,6 +1793,10 @@ const LudusCore = (() => {
               if (getEquipment(oldWeapon) && !arenaWeapons.some((entry) => entry.weaponId === oldWeapon)) arenaWeapons.push({ id: 'swapped-' + fighter.id + '-' + oldWeapon, weaponId: oldWeapon, source: 'swapped', ownerId: fighter.id });
             }
             fighter.gear[slot] = item.id;
+            if (slot === 'weapon') {
+              fighter.rangedState = null;
+              fighter.rangedState = createRangedState(fighter);
+            }
             arenaWeapons.splice(index, 1);
             gainCombatProficiency(fighter, item.weaponType === 'bow' ? 'bow' : item.weaponType === 'crossbow' ? 'crossbow' : item.weaponType === 'spear' ? 'spear' : 'sword', 1);
             logs.push(fighter.name + ' claims ' + item.name + ' from the sand.');
