@@ -623,7 +623,7 @@ test('protective bond guard requires reciprocal trust and a genuinely wounded al
 test('relationship save migration removes orphaned and duplicate edges and repairs one-sided records', () => {
   const fighters = [
     { id: 'a', bonds: [
-      { partnerId: 'b', affinity: 62, kind: 'friend', lastDay: 12, events: 4, history: [{ type: 'shared_victory', day: 12, delta: 5 }] },
+      { partnerId: 'b', affinity: 62, kind: 'friend', lastDay: 28, events: 4, history: [{ type: 'shared_victory', day: 28, delta: 5 }] },
       { partnerId: 'b', affinity: 10, lastDay: 8, events: 2 },
       { partnerId: 'ghost', affinity: 90, lastDay: 15, events: 8 },
       { partnerId: 'a', affinity: 99, lastDay: 15, events: 8 }
@@ -637,6 +637,8 @@ test('relationship save migration removes orphaned and duplicate edges and repai
   const c = restored.find((fighter) => fighter.id === 'c');
   assert.deepEqual(a.bonds.map((bond) => bond.partnerId), ['b', 'c']);
   assert.equal(a.bonds.find((bond) => bond.partnerId === 'b').affinity, 62);
+  assert.equal(a.bonds.find((bond) => bond.partnerId === 'b').lastDay, 20);
+  assert.equal(a.bonds.find((bond) => bond.partnerId === 'b').history[0].day, 20);
   assert.equal(b.bonds.find((bond) => bond.partnerId === 'a').affinity, 62);
   assert.equal(c.bonds.find((bond) => bond.partnerId === 'a').affinity, -20);
   assert.equal(a.bonds.some((bond) => bond.partnerId === 'ghost' || bond.partnerId === 'a'), false);
