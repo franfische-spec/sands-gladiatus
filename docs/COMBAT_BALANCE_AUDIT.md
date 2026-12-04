@@ -187,3 +187,13 @@ After Piercing Volley and Crushing Bolt were routed through the actual ranged sh
 The new action telemetry confirms signature-use and ammunition costs. In the level-1 Trial, each school used its signature technique 3 times on average (once per eligible opponent). Ballistarius averaged 3.55 ordinary shots and 3.55 reload actions in addition to those special bolts; Sagittarius averaged 13.63 ordinary arrows. The level-1 Beast card showed the contrast clearly: Ballistarius dealt 109.98 damage per run and took 42.57, while Sagittarius dealt 66.06 and took 60.10.
 
 The previous pre-signature baseline above remains as a historical comparison only. This is the correct baseline for issue #19's further tactics and weather experiments. The result suggests that the native ranged signature technique strongly improves Ballistarius, while Sagittarius remains severely underpowered in Circuit and Beast cards. No core damage, class attributes, ammo capacity, enemy defense, or weather modifiers were changed to obtain these results.
+
+### Post-signature weather sensitivity — 1,500 seeds, trained profile
+
+The latest six-weather audit on PR #18 head `673623e4077f9990843e6669b825fc1dcaac8578` confirms that the weather guardrail failure remains concentrated in Sagittarius:
+- Heat: Circuit mean absolute school delta 1.22 pp; worst school Sagittarius +18.20 pp. Beasts mean absolute delta 0.67 pp; Sagittarius +9.07 pp.
+- Wind: Circuit mean absolute delta 2.05 pp; worst school Sagittarius -20.14 pp. Beasts mean absolute delta 1.86 pp; Sagittarius -26.33 pp.
+- Trial remains effectively neutral (within 0.27 pp for wind and exactly neutral for heat at the reported precision).
+- Rain, snow, frost and mud pass the current guardrail.
+
+The old pre-signature heat/wind deltas earlier in this document are historical and superseded. The global weather modifier values have not been changed. The isolated causes and candidate bow/crossbow drift adjustments are investigated under issue #19.
