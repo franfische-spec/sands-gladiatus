@@ -1525,7 +1525,6 @@ const LudusCore = (() => {
     if (!weapon || !['bow', 'crossbow'].includes(weapon.weaponType)) return null;
     const crossbow = weapon.weaponType === 'crossbow';
     const saved = fighter && fighter.rangedState && typeof fighter.rangedState === 'object' ? fighter.rangedState : {};
-    const reserveMax = 0;
     return {
       weaponType: weapon.weaponType,
       ammo: Math.max(0, Math.min(crossbow ? 4 : 6, Math.floor(Number(saved.ammo ?? (crossbow ? 4 : 6))))),
