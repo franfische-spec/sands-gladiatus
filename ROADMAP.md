@@ -1,5 +1,20 @@
 # Roadmap — Blood & Laurel
 
+## Design pillar — A living ludus with a distinct identity
+
+Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
+
+- [ ] Establish a coherent art direction: grounded Roman atmosphere, expressive pixel-art characters and environments, readable silhouettes, restrained ornament, and a memorable palette.
+- [ ] Make the ludus feel inhabited: visible gladiators and staff, training, idle routines, recovery, social encounters, and small ambient moments.
+- [ ] Give important people visual continuity through portraits, equipment, scars, age, reputation, and recognizable combat styles.
+- [ ] Make estate buildings feel like distinct physical places in a coherent courtyard, not only upgrade cards or isolated menus.
+- [ ] Build atmosphere through seasonal lighting, weather, ambient sound, music, and meaningful transitions between management and combat.
+- [ ] Preserve usability: visual richness must support clear information, responsive layouts, accessibility, and fast navigation.
+- [ ] Create memorable systemic moments through relationships, rivalries, injuries, victories, deaths, veteran returns, and inherited equipment.
+- [ ] Integrate the uploaded visual-overhaul work carefully, porting compatible assets and presentation changes onto current `main` without replacing newer gameplay code.
+
+This pillar is not a final polish pass. Visual identity, atmosphere, and moment-to-moment charm should be developed alongside the simulation systems and validated throughout production.
+
 ## P0 — Establish a reproducible playable baseline
 - [x] Recover and inventory the Iteration 07 archive (23 files).
 - [x] Run the archive's existing tests: 50 passed, 0 failed.
