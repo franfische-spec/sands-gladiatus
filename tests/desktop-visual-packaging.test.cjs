@@ -80,8 +80,9 @@ test('estate renders a spatial ludus map with every facility and live levels', (
   assert.match(game, /class="ludus-map"/);
   assert.match(game, /class="ludus-yard level-\$\{yardLevel\}"/);
   assert.match(game, /level-\$\{level\}/);
+  assert.match(game, /site-\$\{id\}/);
   for (const site of ['granary', 'kitchen', 'baths', 'armory', 'medicus', 'barracks', 'doctore', 'stable']) {
-    assert.ok(game.includes('site-' + site), 'missing ludus map site: ' + site);
+    assert.ok(game.includes(site + ':'), 'missing ludus map site definition: ' + site);
   }
   assert.match(css, /\.ludus-map\s*\{/);
   assert.match(css, /\.ludus-yard\s*\{/);
