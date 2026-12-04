@@ -218,3 +218,4 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [ ] Add hand-authored articulated limb/weapon animation sets, more granular footwork and attack recoveries, plus browser/Electron playtesting of the full arena camera and movement.
 - [x] Add action-specific arena pose cues for strikes, feints, techniques, shots, guarding and reloading, plus foot-dust on movement; retain reduced-motion fallbacks.
 - [x] Carry all ten campaign arena identities into the tactical battlefield, including regional palette washes and distinct crowd/arch treatments where the venue supports them.
+- [x] Add depth-aware stage scaling and target-facing sprite orientation so circling and rear-angle movement remain legible in the arena.
