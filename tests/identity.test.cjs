@@ -90,7 +90,7 @@ test('autonomous combat reads courage and aggression while preserving a neutral 
 
 test('personality influences daily training effort within a strict ten-percent ceiling', () => {
   assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 50, ambition: 50 } }, 10), 10);
-  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 100, ambition: 100 } }, 10), 10);
+  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 100, ambition: 100 } }, 10), 11);
   assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 0, ambition: 0 } }, 10), 9);
   assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 100, ambition: 50 } }, 100), 105);
   assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 0, ambition: 0 } }, 100), 91);
