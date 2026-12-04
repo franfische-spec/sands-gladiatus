@@ -41,6 +41,25 @@ test('all 16 schools have one shared root and two deep specialization paths', ()
   assert.equal(Core.SCHOOL_TREE_NODE_COUNT, 350);
 });
 
+test('every school specialization rewards deeper investment with stronger node packages', () => {
+  for (const [schoolId, tree] of Object.entries(Core.CLASS_SKILL_TREES)) {
+    const paths = [...new Set(tree.filter((node) => node.path).map((node) => node.path))];
+    for (const pathId of paths) {
+      const deepNodes = tree.filter((node) => node.path === pathId && node.requiredLevel >= 12)
+        .sort((a, b) => a.requiredLevel - b.requiredLevel);
+      const rewardScore = (node) => Object.values(node.bonus).reduce((sum, value) => sum + Number(value || 0), 0);
+      const scores = deepNodes.map(rewardScore);
+      for (let index = 1; index < scores.length; index += 1) {
+        assert.ok(scores[index] > scores[index - 1],
+          schoolId + '/' + pathId + ' rewards should grow from level ' + deepNodes[index - 1].requiredLevel
+          + ' to ' + deepNodes[index].requiredLevel + ' (' + scores[index - 1] + ' -> ' + scores[index] + ')');
+      }
+      assert.ok(deepNodes.every((node) => Object.keys(node.bonus).length >= 3),
+        schoolId + '/' + pathId + ' deep rewards should combine multiple effects');
+    }
+  }
+});
+
 test('a gladiator can choose one specialization and cannot purchase the other', () => {
   const tree = Core.CLASS_SKILL_TREES.murmillo;
   const root = tree.find((skill) => !skill.path);
