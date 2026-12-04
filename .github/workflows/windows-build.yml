@@ -4,14 +4,21 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'game.js'
+      - 'game-core.js'
+      - 'game-mythology.js'
+      - 'desktop/**'
+      - 'assets/**'
+      - '.github/workflows/windows-build.yml'
 
 permissions:
   contents: read
 
 jobs:
   windows-x64:
-    # The job becomes active automatically once the game manifest and lockfile are imported.
-    if: ${{ hashFiles('package.json') != '' && hashFiles('package-lock.json') != '' }}
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
