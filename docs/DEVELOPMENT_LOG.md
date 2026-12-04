@@ -532,3 +532,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Kept the pass presentation-only: no combat, economy, save schema or simulation rules were changed.
 - Added CSS regression checks for arena preservation, focus visibility and reduced-motion support.
 - Browser/Electron visual verification remains outstanding; the changes are isolated on feat/visual-atmosphere-pass-02 pending CI and review.
+
+
+## Team arena visual pass — 2026-12-04
+
+- Added a spatial arena floor to multi-gladiator bouts, including perspective lines, a warmer sand plane and a low-contrast crowd/environment layer.
+- Separated the visual treatment of the ludus and opposing line while preserving the actual fighter sprites, class equipment, hit/evade/strike states and command controls.
+- Enlarged team fighter portrait stages and gave allied/opposing groups distinct material lighting, health bars and action-control feedback.
+- Added regression checks for layer order, team identity, responsive layout and reduced-motion behavior.
+- This remains a presentation-only pass; team combat resolution, target selection and AI behavior are unchanged.
