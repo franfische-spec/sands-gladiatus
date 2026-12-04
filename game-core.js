@@ -630,6 +630,7 @@ const LudusCore = (() => {
 
     // Sociability and self-control shape how likely a shared drill becomes respect rather than conflict.
     // This changes the social outcome, not the existing bond scale or its persistence rules.
+    // Temperament changes the encounter odds, never the bond's stored affinity directly.
     const socialTendency = (personalityValue(first, 'sociability') + personalityValue(second, 'sociability')) / 2;
     const restraint = (personalityValue(first, 'selfControl') + personalityValue(second, 'selfControl')) / 2;
     const positiveChance = Math.max(0.58, Math.min(0.86,
