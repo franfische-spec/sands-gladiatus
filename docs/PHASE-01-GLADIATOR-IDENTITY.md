@@ -134,3 +134,11 @@ GitHub Actions verification on the imported checkout: **62/62 tests passed on Ub
 - Browser visual inspection and long-run campaign save/load stress tests remain outstanding.
 
 - Added a 500-day simulated campaign stress test; personality, motivations, and development counters remain bounded and survive profile normalization.
+
+
+## Implementation log — social temperament hook (2026-12-04)
+
+- Existing reciprocal barracks bonds now use both fighters’ sociability and self-control to shape the chance that a shared drill becomes respect or conflict.
+- The effect is bounded and affects only the encounter outcome; bond affinity values, relationship persistence, and the existing social-event trigger remain unchanged.
+- Added a deterministic regression test for high- and low-sociability pairs.
+- Verification on this newest commit is pending; do not treat the previous 71/71 result as covering this change.
