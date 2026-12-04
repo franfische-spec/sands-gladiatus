@@ -21,6 +21,7 @@ test('each ludus service building receives its own roof material treatment', () 
     assert.match(css, new RegExp('\\.site-' + site + ' \\.site-roof'));
   }
   assert.match(css, /\.ludus-site \.site-roof::before/);
+  assert.match(css, /\.site-kitchen \.site-mark::after[\\s\\S]*?animation:hearth-smoke/);
 });
 
 test('courtyard weather has distinct mud, wind, heat, and frost treatments', () => {
