@@ -77,3 +77,13 @@ test('single-opponent champion hunts create visibly distinct tougher arena bosse
   assert.match(game, /boss \? 1\.2 : 1/);
   assert.match(game, /style: boss \? `CHAMPION/);
 });
+
+test('champion encounters escalate through three persistent health-triggered phases', () => {
+  assert.match(game, /const targetPhase = healthRatio <= 0\.3 \? 3 : healthRatio <= 0\.65 \? 2 : 1/);
+  assert.match(game, /enemy\.strength \+= 2/);
+  assert.match(game, /enemy\.defense \+= 1/);
+  assert.match(game, /enemy\.strength \+= 3/);
+  assert.match(game, /enemy\.defense \+= 2/);
+  assert.match(game, /BOSS · PHASE/);
+  assert.match(game, /bossPhase: enemy\.boss \? Math\.max\(1/);
+});
