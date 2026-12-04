@@ -355,13 +355,13 @@ const LudusCore = (() => {
 
   const LANISTA_SKILLS = [
     { id: 'mindControl', name: 'Arena Command', branch: 'COMMAND', maxRank: 1, requiresLevel: 1, effect: 'Unlock direct combat commands. Before this, fighters act on their own.' },
-    { id: 'tactician', name: 'Arena Tactician', branch: 'COMMAND', maxRank: 3, requiresLevel: 1, effect: '+1 fighter damage per rank.' },
-    { id: 'fieldcraft', name: 'Field Commander', branch: 'COMMAND', maxRank: 3, requiresLevel: 2, effect: '+1 fighter defense per rank.' },
-    { id: 'fieldMedic', name: 'Field Medic', branch: 'COMMAND', maxRank: 3, requiresLevel: 2, effect: '+2 daily recovery per rank.' },
+    { id: 'tactician', name: 'Arena Tactician', branch: 'COMMAND', maxRank: 3, requiresLevel: 1, requiresSkills: [{ id: 'mindControl', rank: 1 }], effect: '+1 fighter damage per rank.' },
+    { id: 'fieldcraft', name: 'Field Commander', branch: 'COMMAND', maxRank: 3, requiresLevel: 2, requiresSkills: [{ id: 'mindControl', rank: 1 }], effect: '+1 fighter defense per rank.' },
+    { id: 'fieldMedic', name: 'Field Medic', branch: 'COMMAND', maxRank: 3, requiresLevel: 2, requiresSkills: [{ id: 'fieldcraft', rank: 1 }], effect: '+2 daily recovery per rank.' },
     { id: 'patronage', name: 'Patron Network', branch: 'INFLUENCE', maxRank: 3, requiresLevel: 2, effect: '+5% bout rewards per rank.' },
-    { id: 'oratory', name: 'Voice of the Crowd', branch: 'INFLUENCE', maxRank: 3, requiresLevel: 3, effect: '+5% renown per rank.' },
+    { id: 'oratory', name: 'Voice of the Crowd', branch: 'INFLUENCE', maxRank: 3, requiresLevel: 3, requiresSkills: [{ id: 'patronage', rank: 1 }], effect: '+5% renown per rank.' },
     { id: 'quartermaster', name: 'Clever Quartermaster', branch: 'HOUSEHOLD', maxRank: 3, requiresLevel: 1, effect: 'Market goods cost 5% less per rank.' },
-    { id: 'stewardship', name: 'House Steward', branch: 'HOUSEHOLD', maxRank: 2, requiresLevel: 3, effect: 'Reduce daily grain upkeep by 1 per fighter per rank.' }
+    { id: 'stewardship', name: 'House Steward', branch: 'HOUSEHOLD', maxRank: 2, requiresLevel: 3, requiresSkills: [{ id: 'quartermaster', rank: 1 }], effect: 'Reduce daily grain upkeep by 1 per fighter per rank.' }
   ];
 
   const CLASS_SKILL_TREES = {
@@ -3836,6 +3836,17 @@ const LudusCore = (() => {
     return event;
   }
 
+  function lanistaSkillUnlock(skillId, lanistaLevel = 1, ranks = {}) {
+    const skill = LANISTA_SKILLS.find((entry) => entry.id === skillId);
+    if (!skill) return { available: false, reason: 'unknown', missing: [] };
+    const level = Math.max(1, Math.floor(Number(lanistaLevel) || 1));
+    if (level < skill.requiresLevel) return { available: false, reason: 'level', requiredLevel: skill.requiresLevel, missing: [] };
+    const missing = (skill.requiresSkills || []).filter((requirement) =>
+      Math.max(0, Math.floor(Number(ranks && ranks[requirement.id]) || 0)) < requirement.rank
+    );
+    return { available: missing.length === 0, reason: missing.length ? 'prerequisite' : null, requiredLevel: skill.requiresLevel, missing };
+  }
+
   function getMode(id) {
     return MODES[id] || MODES.trial;
   }
@@ -5071,6 +5082,7 @@ const LudusCore = (() => {
     UPGRADES,
     MARKET_ITEMS,
     LANISTA_SKILLS,
+    lanistaSkillUnlock,
     CLASS_SKILL_TREES,
     getClass,
     startingMaxHp,

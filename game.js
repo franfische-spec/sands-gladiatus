@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
+    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, normalizeCareerHistory, appendCareerEvent, doctoreDailyExperience, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -510,7 +510,16 @@
     if (!skill) return toast('That lanista discipline is unavailable.');
     const rank = state.lanista.skills[id] || 0;
     if (rank >= skill.maxRank) return toast('That discipline is already mastered.');
-    if (state.lanista.level < skill.requiresLevel) return toast(`Reach lanista level ${skill.requiresLevel} to study this discipline.`);
+    const unlock = lanistaSkillUnlock(id, state.lanista.level, state.lanista.skills);
+    if (!unlock.available && unlock.reason === 'level') return toast(`Reach lanista level ${skill.requiresLevel} to study this discipline.`);
+    if (!unlock.available && unlock.reason === 'prerequisite') {
+      const missing = unlock.missing.map((requirement) => {
+        const prerequisite = LANISTA_SKILLS.find((entry) => entry.id === requirement.id);
+        return (prerequisite ? prerequisite.name : requirement.id) + ' rank ' + requirement.rank;
+      }).join(', ');
+      return toast('First master: ' + missing + '.');
+    }
+    if (!unlock.available) return toast('That Lanista path is unavailable.');
     if (state.lanista.skillPoints < 1) return toast('Earn a lanista level to gain another skill point.');
     state.lanista.skillPoints -= 1;
     state.lanista.skills[id] = rank + 1;
@@ -1271,9 +1280,16 @@
       <section class="lanista-progress panel"><div><div class="section-kicker">REPUTATION OF THE HOUSE</div><h2>Command is earned, not inherited.</h2><p>Victories, training, and the rhythm of each day teach the lanista as surely as the sand teaches the fighters.</p></div><div class="lanista-xp"><strong>LEVEL ${state.lanista.level}</strong><div class="meter"><i style="width:${state.lanista.xp}%"></i></div><small>${state.lanista.xp}/100 XP · ${classSkillPointCount} fighter skill point${classSkillPointCount === 1 ? '' : 's'} unspent</small></div></section>
       <div class="lanista-branches">${groups.map((branch) => `<section class="skill-branch"><div class="branch-heading"><span>${branch}</span><small>LANISTA DISCIPLINE</small></div>${LANISTA_SKILLS.filter((skill) => skill.branch === branch).map((skill) => {
         const rank = state.lanista.skills[skill.id] || 0;
-        const unlocked = state.lanista.level >= skill.requiresLevel;
-        const canBuy = unlocked && state.lanista.skillPoints > 0 && rank < skill.maxRank;
-        return `<article class="lanista-skill ${rank ? 'learned' : ''}"><div class="skill-rank">${rank}/${skill.maxRank}</div><div class="skill-copy"><h3>${esc(skill.name)}</h3><p>${esc(skill.effect)}</p>${!unlocked ? `<small>UNLOCKS AT LANISTA LEVEL ${skill.requiresLevel}</small>` : ''}</div><button class="button-secondary" data-action="buy-lanista-skill" data-skill="${skill.id}" ${canBuy ? '' : 'disabled'}>${rank >= skill.maxRank ? 'MASTERED' : canBuy ? 'INVEST · 1 POINT' : 'LOCKED'}</button></article>`;
+        const unlock = lanistaSkillUnlock(skill.id, state.lanista.level, state.lanista.skills);
+        const canBuy = unlock.available && state.lanista.skillPoints > 0 && rank < skill.maxRank;
+        const missingText = unlock.missing.map((requirement) => {
+          const prerequisite = LANISTA_SKILLS.find((entry) => entry.id === requirement.id);
+          return (prerequisite ? prerequisite.name : requirement.id) + ' ' + requirement.rank;
+        }).join(' + ');
+        const lockedReason = unlock.reason === 'level'
+          ? 'UNLOCKS AT LANISTA LEVEL ' + skill.requiresLevel
+          : unlock.reason === 'prerequisite' ? 'REQUIRES ' + missingText : '';
+        return `<article class="lanista-skill ${rank ? 'learned' : ''} ${!unlock.available ? 'locked' : ''}"><div class="skill-rank">${rank}/${skill.maxRank}</div><div class="skill-copy"><h3>${esc(skill.name)}</h3><p>${esc(skill.effect)}</p>${lockedReason ? `<small>${esc(lockedReason)}</small>` : ''}</div><button class="button-secondary" data-action="buy-lanista-skill" data-skill="${skill.id}" ${canBuy ? '' : 'disabled'}>${rank >= skill.maxRank ? 'MASTERED' : canBuy ? 'INVEST · 1 POINT' : 'LOCKED'}</button></article>`;
       }).join('')}</section>`).join('')}</div>
       <section class="panel schools-catalog"><div class="panel-head"><h2>Schools of the arena</h2><small>TEN ARENA SCHOOLS · TWO FANTASY OUTSIDERS</small></div><div class="school-catalog-grid">${Object.values(CLASSES).map((combatClass) => `<details class="school-entry"><summary><strong>${esc(combatClass.name)}</strong><small>${esc(combatClass.style)}</small></summary><p>${esc(combatClass.passive)} Signature: ${esc(combatClass.technique)}.</p><div class="school-skill-list">${(CLASS_SKILL_TREES[combatClass.id] || []).map((skill) => `<span><b>LV ${skill.requiredLevel}</b> ${esc(skill.name)} <small>${esc(skill.description)}</small></span>`).join('')}</div></details>`).join('')}</div><div class="contract-note">Each gladiator gains one class-skill point per level. A gladiator reaching technique rank IV at level 10 masters their school for the entire house. Other gladiators may spend a skill point to equip that school’s signature technique and one chosen passive in the Barracks.</div></section>`;
   }
