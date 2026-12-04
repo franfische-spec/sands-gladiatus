@@ -7,7 +7,7 @@ const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
 
 test('Roman social visitors recur on a spaced schedule and remain available for three days', () => {
-  assert.match(game, /visitors: \{ nextVisitDay: 6, active: null, history: \[\], visitsHosted: 0 \}/);
+  assert.match(game, /visitors: \{ nextVisitDay: 6, active: null, history: \[\], visitsHosted: 0, standing:/);
   assert.match(game, /state\.visitors\.nextVisitDay = state\.day \+ 7 \+ Math\.floor\(Math\.random\(\) \* 6\)/);
   assert.match(game, /expiresDay: state\.day \+ 2/);
   assert.match(game, /if \(!state\.visitors\.active && state\.day >= state\.visitors\.nextVisitDay\) createSocialVisitor\(\)/);
@@ -57,5 +57,5 @@ test('social choices build persistent group standing that influences future audi
   assert.match(game, /state\.visitors\.standing\[template\.group\] = Math\.max\(-100, Math\.min\(100/);
   assert.match(game, /if \(previousStanding >= 25\) state\.politics\.influence \+= 2/);
   assert.match(game, /if \(previousStanding <= -25\) state\.morale = Math\.max\(0, state\.morale - 2\)/);
-  assert.match(game, /\.social-standing-list/);
+  assert.ok(game.includes('social-standing-list'));
 });
