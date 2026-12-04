@@ -3710,3 +3710,7 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .animated-combat-sprite .sprite-sheet-art { animation:none !important; background-position:100% 0; }
 }
+
+.animated-combat-sprite.pose-feint .sprite-sheet-art {
+  animation:profile-sheet-step .54s steps(5,end) forwards;
+}
