@@ -1414,7 +1414,7 @@ const LudusCore = (() => {
         } else {
           attack = resolvePlayerAttack(fighter, target, move === 'feint' ? 'feint' : 'strike', roll() * 4, roll());
         }
-        const bondedAlly = fighter.bonds.some((bond) => playerIds.has(bond.partnerId) && bond.partnerId !== fighter.id
+        const bondedAlly = fighter.bonds.some((bond) => livingPlayers().some((ally) => ally.id === bond.partnerId && ally.id !== fighter.id)
           && Number(bond.trust) >= 70 && Number(bond.respect) >= 70 && Number(bond.resentment) < 60);
         dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0));
         target.hp = Math.max(0, target.hp - dealt);
@@ -1424,7 +1424,7 @@ const LudusCore = (() => {
       }
       fighter.guarding = guarding;
       fighter.guardBonus = guardBonus;
-      fighter.enemyWeakening = weaken;
+      if (weaken) target.enemyWeakening = Math.max(Number(target.enemyWeakening) || 0, weaken);
     }
 
     for (const enemy of opponents) {
@@ -1443,8 +1443,8 @@ const LudusCore = (() => {
     for (const fighter of players) {
       delete fighter.guarding;
       delete fighter.guardBonus;
-      delete fighter.enemyWeakening;
     }
+    for (const enemy of opponents) delete enemy.enemyWeakening;
     const outcome = livingPlayers().length === 0 ? 'enemies_win' : livingEnemies().length === 0 ? 'players_win' : 'ongoing';
     return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials };
   }
