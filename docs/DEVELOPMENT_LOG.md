@@ -601,20 +601,20 @@ This is the first systemic layer of social life, not the final personality simul
 - Fixed Grand Crucible save restoration: the format's nine opponents (eight house fighters plus the Titan) are retained instead of truncating the roster to eight and discarding the active run.
 - Normalized saved team orders against known combat intents and active fighter/enemy IDs. Preserve chain-yank and chariot steering/charge/brake/righting commands, and restore the specialist resolver from the saved combat format.
 - Added the fatal solo-fall career summary and defeat progression event. A voluntary early withdrawal no longer increments defeat progression when the run is intentionally closed without recording a loss.
-- Chained and chariot team cards no longer display default 100% stamina/pace/balance values from the continuous engine while their specialist resolver is active. Chariot horse stamina remains shown in its own status panel.
+- Chained and chariot team cards display live fighter stamina/pace/balance from the continuous engine; chariot horse stamina, handling, speed and cart integrity remain separate vehicle telemetry.
 - Added integration checks for save restoration, specialist resolver routing, command validation, target persistence, fatal career records, and honest tempo presentation. GitHub Actions was triggered for the updated PR head; final results are pending.
 
 
 ## Chained pairs enter continuous combat — 2026-12-04
 
-- Migrated chained team encounters from the alternating round resolver to the same short-frame initiative clock used by ordinary team bouts. Chariots deliberately remain on their specialist resolver while their vehicle and horse state are migrated separately.
+- Migrated chained team encounters from the alternating round resolver to the same short-frame initiative clock used by ordinary team bouts. Chariot driver actions were subsequently migrated to the same clock in the dedicated vehicle pass below.
 - Preserved each linked pair as a persistent relationship across frames. A chain-yank is now a timed setup action that disrupts both linked opponents' balance and recovery; the next allied strike against either member consumes the opening for +2 damage.
 - Preserved partner coordination: when one fighter attacks a target, their linked partner can follow against that same target for a +2 synchronized-strike bonus within the coordination window.
 - Preserved the chain's spill effect in continuous time: a successful melee impact also transfers 20% of its damage to the target's living partner, with its own damage, balance, pressure, fall and career consequences.
 - Stored chain exposure, partner target memory and the continuous simulation clock in the run's combat tempo state so the mechanic survives arbitrary frame boundaries and save/load.
-- Replaced the chained encounter's manual "resolve maneuver" step with persistent live orders and exposed live stamina/pace/balance indicators. Chariot encounters still retain the round-step control until their dedicated clock is ready.
+- Replaced the chained encounter's manual "resolve maneuver" step with persistent live orders and exposed live stamina/pace/balance indicators. Chariot encounters later received the same persistent command flow and independent driver initiative.
 - Added reduced-motion-safe battlefield reactions for chain-yanked and chain-dragged combatants, plus deterministic tests for pair exposure, setup actions, linked damage spill and coordinated follow-up attacks.
-- Remaining specialist migration: chariot handling, horse stamina, track grip/ruts, collision damage, overturn risk, crew roles and righting/recovery maneuvers.
+- The chariot-specific follow-up was completed in the subsequent continuous vehicle pass: driver initiative, handling, horse stamina, track grip/ruts, collision damage, overturn risk, crew roles and righting/recovery maneuvers now run on the live clock.
 
 
 ## Chariot drivers enter continuous combat — 2026-12-04
@@ -627,3 +627,11 @@ This is the first systemic layer of social life, not the final personality simul
 - Added distinct, reduced-motion-safe reactions for chariot driving, collision and overturn events. Added deterministic tests for continuous charging/collision consequences and righting an overturned cart.
 - Both chained and chariot team formats now use persistent commands on the continuous combat clock; the old round resolver remains available for compatibility but is no longer the active team-combat path for those formats.
 - CI is triggered for the updated PR head. Automated results and browser/Electron visual QA remain unverified at this log entry.
+
+
+## Chariot save continuity and driver succession — 2026-12-04
+
+- Hardened save restoration for active chariot encounters. Missing vehicle state is rebuilt deterministically from the saved lineups; saved cart, horse, crew and track values are bounded and normalized.
+- Restored driver and support identities only when they belong to the active lineup. Invalid or missing drivers are replaced with a valid formation member; invalid track IDs fall back to the deterministic venue track.
+- Added deterministic regression coverage for a fallen driver's crew member taking the reins, spent horses refusing a charge and recovering stamina, and chariot-state reconstruction during save restoration.
+- Chained and chariot team battles now both run through persistent continuous-time commands. The specialist round resolver remains only as a compatibility path; automated CI and manual browser/Electron verification are still pending.
