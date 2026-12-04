@@ -907,7 +907,7 @@ const LudusCore = (() => {
 
   function classSkillBonuses(fighter) {
     const skills = new Set(Array.isArray(fighter.skills) ? fighter.skills : []);
-    const bonuses = { damage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0 };
+    const bonuses = { damage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0 };
     // Weapon mastery deepens learned class techniques as well as raw attack damage.
     // A fully mastered discipline can add up to 100% to the effects of trained skills.
     const mastery = combatMasteryRank(fighter, fighterWeaponMasteryCategory(fighter));
@@ -963,7 +963,7 @@ const LudusCore = (() => {
     const combatClass = getClass(fighter.classId);
     const normal = playerDamage(fighter, enemy, combatClass.id === 'retiarius' ? 'feint' : 'strike', randomRoll);
     const mastery = classMasteryRank(fighter.level) - 1;
-    const result = { damage: normal, healing: 0, guardBonus: 0, weaken: 0, name: 'Signature technique' };
+    const result = { damage: normal + classSkillBonuses(fighter).techniqueDamage, healing: 0, guardBonus: 0, weaken: 0, name: 'Signature technique' };
     if (combatClass.id === 'murmillo') {
       result.name = 'Shield Rush';
       result.damage += 2 + mastery;
