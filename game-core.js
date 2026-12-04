@@ -3179,16 +3179,19 @@ const LudusCore = (() => {
 
   function fighterWeaponMasteryCategory(fighter) {
     const mainWeapon = getEquipment(fighter && fighter.gear && fighter.gear.weapon);
-    const offhandWeapon = getEquipment(fighter && fighter.gear && fighter.gear.offhandWeapon);
-    const isDualWielding = fighter && ['dimachaerus', 'samurai'].includes(fighter.classId)
-      && offhandWeapon && ['dual', 'sidearm'].includes(offhandWeapon.weaponType)
-      && canEquip(fighter, offhandWeapon.id);
-    if (isDualWielding) return 'dualWield';
     return mainWeapon && mainWeapon.weaponType === 'bow' ? 'bow'
       : mainWeapon && mainWeapon.weaponType === 'crossbow' ? 'crossbow'
         : mainWeapon && mainWeapon.weaponType === 'spear' ? 'spear'
           : mainWeapon && mainWeapon.weaponType === 'unarmed' ? 'unarmed'
             : !mainWeapon ? 'unarmed' : 'sword';
+  }
+
+  function fighterSkillMasteryCategory(fighter) {
+    const offhandWeapon = getEquipment(fighter && fighter.gear && fighter.gear.offhandWeapon);
+    const isDualWielding = fighter && ['dimachaerus', 'samurai'].includes(fighter.classId)
+      && offhandWeapon && ['dual', 'sidearm'].includes(offhandWeapon.weaponType)
+      && canEquip(fighter, offhandWeapon.id);
+    return isDualWielding ? 'dualWield' : fighterWeaponMasteryCategory(fighter);
   }
 
   function gainCombatProficiency(fighter, category, amount = 1) {
@@ -3605,7 +3608,7 @@ const LudusCore = (() => {
     const bonuses = { damage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, perception: 0, reflexes: 0 };
     // Weapon mastery deepens learned class techniques as well as raw attack damage.
     // A fully mastered discipline can add up to 100% to the effects of trained skills.
-    const mastery = combatMasteryRank(fighter, fighterWeaponMasteryCategory(fighter));
+    const mastery = combatMasteryRank(fighter, fighterSkillMasteryCategory(fighter));
     const skillScale = 1 + mastery * 0.1;
     for (const skill of CLASS_SKILL_TREES[fighter.classId] || []) {
       if (!skills.has(skill.id)) continue;

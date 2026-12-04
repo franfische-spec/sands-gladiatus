@@ -142,3 +142,20 @@ test('dual-wielding schools scale passive techniques with dual-wield mastery, no
   assert.equal(Core.classSkillBonuses(masteredDual).techniqueDamage, 4);
   assert.equal(Core.classSkillBonuses(swordOnly).damage, 2);
 });
+
+
+test('paired-weapon passive scaling does not double-count the direct Dual Wield attack bonus', () => {
+  const gear = { weapon: 'twinBlades', offhandWeapon: 'twinDagger', armor: null, shield: null };
+  const untrained = build('dimachaerus', {
+    gear, skills: ['dimachaerus-crosscut'],
+    proficiencies: { ...PROFICIENCY_MAX, sword: 0, dualWield: 0 }
+  });
+  const trained = build('dimachaerus', {
+    gear, skills: ['dimachaerus-crosscut'],
+    proficiencies: { ...PROFICIENCY_MAX, sword: 0, dualWield: 100 }
+  });
+  const damageGain = Core.playerDamage(trained, { ...enemy }, 'strike', 1)
+    - Core.playerDamage(untrained, { ...enemy }, 'strike', 1);
+  // Ten points from the direct Dual Wield mastery rank plus two from the doubled school passive.
+  assert.equal(damageGain, 12);
+});
