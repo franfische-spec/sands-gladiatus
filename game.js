@@ -82,7 +82,7 @@
     inventory: { salves: 0, manuals: 0 },
     judgment: { mercy: 0, cruelty: 0, familyHouseholds: 0, familyUpkeep: 0, decisions: [] },
     visitors: { nextVisitDay: 6, active: null, history: [], visitsHosted: 0, standing: { merchants: 0, senate: 0, veterans: 0, cult: 0, civic: 0, arena: 0, plebs: 0 } },
-    legacy: { nextCheckDay: 35, active: null, history: [] },
+    legacy: { nextCheckDay: 35, active: null, history: [], family: [], honors: [], hall: { built: false, builtDay: null, monuments: [] } },
     mythology: Mythology.defaultState(),
     marketSeed: Math.floor(Math.random() * 0xffffffff),
     markets: {}, rareRecruitOffer: null,
@@ -220,6 +220,19 @@
         saved.legacy.history = Array.isArray(saved.legacy.history)
           ? saved.legacy.history.filter((entry) => entry && typeof entry.name === 'string' && typeof entry.text === 'string').slice(0, 8)
           : [];
+        const knownFighterIds = new Set(saved.fighters.filter(Boolean).map((fighter) => fighter.id));
+        saved.legacy.family = Array.isArray(saved.legacy.family) ? saved.legacy.family.filter((entry) =>
+          entry && knownFighterIds.has(entry.fighterId) && ['household', 'formal'].includes(entry.relation)
+        ).slice(0, 40).map((entry) => ({ fighterId: entry.fighterId, name: String(entry.name || '').slice(0, 80), relation: entry.relation, day: Math.max(1, Math.min(saved.day, Math.floor(Number(entry.day) || saved.day))) })) : [];
+        saved.legacy.honors = Array.isArray(saved.legacy.honors) ? saved.legacy.honors.filter((entry) =>
+          entry && knownFighterIds.has(entry.fighterId) && ['purse', 'laurel', 'retirement'].includes(entry.kind)
+        ).slice(0, 120).map((entry) => ({ fighterId: entry.fighterId, name: String(entry.name || '').slice(0, 80), kind: entry.kind, day: Math.max(1, Math.min(saved.day, Math.floor(Number(entry.day) || saved.day))), value: Math.max(0, Math.min(10000, Math.floor(Number(entry.value) || 0))) })) : [];
+        const savedHall = saved.legacy.hall && typeof saved.legacy.hall === 'object' ? saved.legacy.hall : {};
+        saved.legacy.hall = {
+          built: Boolean(savedHall.built),
+          builtDay: savedHall.built ? Math.max(1, Math.min(saved.day, Math.floor(Number(savedHall.builtDay) || saved.day))) : null,
+          monuments: Array.isArray(savedHall.monuments) ? savedHall.monuments.filter((entry) => entry && typeof entry.fighterId === 'string' && ['plaque', 'bust', 'statue'].includes(entry.kind) && typeof entry.name === 'string').slice(0, 80).map((entry) => ({ fighterId: entry.fighterId.slice(0, 80), name: entry.name.slice(0, 80), school: String(entry.school || '').slice(0, 40), record: String(entry.record || '0–0').slice(0, 24), kind: entry.kind, inscription: String(entry.inscription || '').slice(0, 240), fate: ['living', 'fallen', 'freed', 'retired'].includes(entry.fate) ? entry.fate : 'living', day: Math.max(1, Math.min(saved.day, Math.floor(Number(entry.day) || saved.day))) })) : []
+        };
         const activeLegacy = saved.legacy.active;
         const legacyVisitorFighter = activeLegacy && saved.fighters.find((fighter) =>
           fighter && fighter.id === activeLegacy.fighterId && fighter.freed && !fighter.fallen && !fighter.executed
@@ -1109,6 +1122,7 @@
        return `<article class="estate-building building-${id} level-${level}"><div class="building-art" aria-hidden="true"><span>${icons[id] || "⌂"}</span><i></i><b></b></div><div class="building-info"><span class="building-level">LEVEL ${level}/${upgrade.maxLevel}</span><strong>${esc(upgrade.name)}</strong><small>${esc(upgrade.description)}</small><button class="text-link" data-action="buy-upgrade" data-upgrade="${id}" ${cost === null || state.denarii < cost ? "disabled" : ""}>${cost === null ? "FULLY BUILT" : "EXPAND · " + cost + " ◈"}</button></div></article>`;
      }).join("")}</div>
      <div class="estate-expansion-note"><span>HOUSE CAPACITY</span><strong>${activeHousehold} / ${capacity} gladiators</strong><span>DAILY PROVISIONS</span><strong>+${dailyKitchenProvision(state.upgrades)} kitchen portions · ${dailyUpkeep} grain upkeep</strong></div></section>
+       ${renderHouseholdLegacy()}
       ${renderSocialVisitors()}
       ${renderLegacyEncounter()}
    <div class="overview-grid"><section class="panel"><div class="panel-head"><h2>Your Gladiators</h2><button class="text-link" data-action="go-roster">VIEW ROSTER →</button></div>
@@ -1168,6 +1182,131 @@
         '</div>';
     }).join('');
     return '<details class="mentorship-note"><summary>APPRENTICESHIP HISTORY <b>' + records.length + '</b></summary><div class="mentorship-history">' + entries + '</div></details>';
+  }
+
+  function championRecordWins(fighter) {
+    const match = String(fighter && fighter.record || '0–0').match(/^(\\d+)/);
+    return match ? Math.max(0, Number(match[1]) || 0) : 0;
+  }
+
+  function isChampionCandidate(fighter) {
+    return Boolean(fighter && (championRecordWins(fighter) >= 3 || Number(fighter.level) >= 8
+      || Number(fighter.retirement && fighter.retirement.influence) >= 65));
+  }
+
+  function renderHouseholdLegacy() {
+    const familyIds = new Set((state.legacy.family || []).map((entry) => entry.fighterId));
+    const honoredIds = new Set((state.legacy.hall.monuments || []).map((entry) => entry.fighterId));
+    const candidates = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.executed && !familyIds.has(fighter.id));
+    const champions = state.fighters.filter(isChampionCandidate);
+    const hall = state.legacy.hall;
+    const familyRows = (state.legacy.family || []).map((entry) =>
+      '<div class="legacy-family-row"><span><strong>' + esc(entry.name) + '</strong><small>' + (entry.relation === 'formal' ? 'FORMALLY ADOPTED' : 'HOUSEHOLD / FOSTER SON') + ' · DAY ' + entry.day + '</small></span></div>'
+    ).join('');
+    const adoptionRows = candidates.map((fighter) => {
+      const relation = fighter.freed ? 'formal' : 'household';
+      const score = Math.max(0, Math.min(100, Number(fighter.loyalty ?? 50) - Math.floor(Number(fighter.fear || 0) * 0.6)));
+      const eligible = !state.run && score >= 55;
+      const label = relation === 'formal' ? 'OFFER FORMAL ADOPTION' : 'OFFER A PLACE AS SON';
+      const note = relation === 'formal' ? 'Free legal standing allows a formal family tie.' : 'A household bond does not alter legal status or end their arena career.';
+      return '<article class="legacy-family-candidate"><div><strong>' + esc(fighter.name) + '</strong><small>' + esc(getClass(fighter.classId).name) + ' · LOYALTY ' + Math.round(fighter.loyalty ?? 50) + ' · FEAR ' + Math.round(fighter.fear || 0) + '</small><p>' + note + '</p></div><button class="button-secondary" data-action="offer-adoption" data-id="' + esc(fighter.id) + '"' + (eligible ? '' : ' disabled') + '>' + (eligible ? label : state.run ? 'ARENA ACTIVE' : 'TRUST NOT YET EARNED') + '</button></article>';
+    }).join('');
+    const monumentRows = (hall.monuments || []).slice().reverse().map((entry) =>
+      '<div class="legacy-monument-row"><span><strong>' + esc(entry.name) + '</strong><small>' + esc(entry.kind.toUpperCase()) + ' · ' + esc(entry.school) + ' · ' + esc(entry.record) + ' · ' + esc(entry.fate.toUpperCase()) + '</small><p>' + esc(entry.inscription) + '</p></span></div>'
+    ).join('');
+    const championRows = champions.map((fighter) => {
+      const alreadyHonored = honoredIds.has(fighter.id);
+      const hasReward = (kind) => (state.legacy.honors || []).some((entry) => entry.fighterId === fighter.id && entry.kind === kind);
+      const rewardButtons = [
+        ['purse', 'PERSONAL PURSE · 30 ◈', 30],
+        ['laurel', 'LAUREL HONOR · 60 ◈', 60],
+        ['retirement', 'RETIREMENT FUND · 100 ◈', 100]
+      ].map(([kind, label, cost]) => '<button class="text-link" data-action="champion-reward" data-id="' + esc(fighter.id) + '" data-reward="' + kind + '"' + (hasReward(kind) || state.denarii < cost || state.run ? ' disabled' : '') + '>' + (hasReward(kind) ? kind.toUpperCase() + ' AWARDED' : label) + '</button>').join('');
+      const memorialButtons = ['plaque', 'bust', 'statue'].map((kind) => {
+        const cost = ({ plaque: 45, bust: 110, statue: 240 })[kind];
+        return '<button class="text-link" data-action="commission-monument" data-id="' + esc(fighter.id) + '" data-kind="' + kind + '"' + (!hall.built || alreadyHonored || state.denarii < cost ? ' disabled' : '') + '>' + kind.toUpperCase() + ' · ' + cost + ' ◈</button>';
+      }).join('');
+      return '<article class="legacy-champion-row"><div><strong>' + esc(fighter.name) + '</strong><small>' + esc(getClass(fighter.classId).name) + ' · ' + esc(fighter.record || '0–0') + (fighter.fallen ? ' · FALLEN' : '') + '</small></div><div class="legacy-champion-actions">' + rewardButtons + memorialButtons + '</div></article>';
+    }).join('');
+    const buildHall = hall.built
+      ? '<div class="legacy-hall-built"><strong>THE HALL OF CHAMPIONS · ESTABLISHED DAY ' + hall.builtDay + '</strong><p>Living champions and the fallen are remembered here. Every monument is tied to a verified career record.</p>' + (monumentRows || '<small>The pedestals are still empty. Commission the first memorial below.</small>') + '</div>'
+      : '<div class="legacy-hall-project"><strong>THE HALL OF CHAMPIONS</strong><p>Build a permanent memorial wing for living champions and fallen heroes. Requires 100 house renown and 300 denarii; monuments are commissioned separately.</p><button class="button-primary" data-action="build-champion-hall"' + (state.renown < 100 || state.denarii < 300 || state.run ? ' disabled' : '') + '>FOUND THE HALL · 300 ◈</button></div>';
+    return '<section class="panel household-legacy-panel"><div class="panel-head"><div><div class="section-kicker">BLOOD, HONOUR & MEMORY</div><h2>Household legacy</h2></div><small>' + (state.legacy.family || []).length + ' FAMILY TIES · ' + (state.legacy.honors || []).length + ' HONOURS</small></div><div class="legacy-family-section"><h3>Adoption & belonging</h3><p>Earned trust may become family. Active gladiators can accept a household bond without losing their identity or career; formal adoption is reserved for those who have been freed.</p>' + (familyRows || '<small>No adoptive family ties have been made yet.</small>') + adoptionRows + '</div><div class="legacy-hall-section"><h3>Champion honours</h3><p>Recognize proven careers with personal savings, a laurel title, or a retirement fund. These rewards create lasting security and standing, not inflated combat stats.</p>' + (championRows || '<small>No champion has yet met the house’s recognition standard.</small>') + '</div><div class="legacy-hall-section">' + buildHall + (hall.built ? '<h3>Commission a monument</h3><p>Choose a plaque, bust, or full statue for each eligible champion. A fighter can receive one monument, living or fallen.</p>' : '') + '</div></section>';
+  }
+
+  function offerAdoption(fighterId) {
+    if (state.run) return toast('Finish the active arena engagement before making a family decision.');
+    const fighter = fighterById(fighterId);
+    if (!fighter || fighter.fallen || fighter.executed || (state.legacy.family || []).some((entry) => entry.fighterId === fighter.id)) return toast('That gladiator cannot enter another adoptive family tie.');
+    const acceptance = Math.max(0, Math.min(100, Number(fighter.loyalty ?? 50) - Math.floor(Number(fighter.fear || 0) * 0.6)));
+    if (acceptance < 55) return toast('They do not yet trust the household enough to accept. Build trust without coercion.');
+    const relation = fighter.freed ? 'formal' : 'household';
+    state.legacy.family.unshift({ fighterId: fighter.id, name: fighter.name, relation, day: state.day });
+    state.legacy.family = state.legacy.family.slice(0, 40);
+    fighter.adoptedFamily = { relation, day: state.day };
+    fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 3);
+    state.morale = Math.min(100, state.morale + 2);
+    recordCareerEvent(fighter, 'adoption', relation === 'formal' ? 'Formally adopted into the lanista’s family after gaining freedom.' : 'Welcomed as an adoptive son of the household; their legal status and arena career remain unchanged.');
+    state.legacy.history.unshift({ day: state.day, name: fighter.name, title: 'ADOPTIVE FAMILY', text: relation === 'formal' ? 'Formally adopted into the lanista’s family.' : 'Welcomed as a household son.' });
+    state.legacy.history = state.legacy.history.slice(0, 8);
+    save();
+    render();
+    toast(fighter.name + ' has been welcomed into your family.');
+  }
+
+  function grantChampionReward(fighterId, rewardKind) {
+    if (state.run) return toast('Champion honours are settled outside active arena engagements.');
+    const fighter = fighterById(fighterId);
+    const rewards = { purse: { cost: 30, value: 25, title: 'Personal purse', text: 'A private purse was placed in their keeping.' }, laurel: { cost: 60, value: 0, title: 'Laureate', text: 'A laurel honour recognized their service and victories.' }, retirement: { cost: 100, value: 100, title: 'Retirement fund', text: 'A protected retirement fund was set aside in their name.' } };
+    const reward = rewards[rewardKind];
+    if (!fighter || !isChampionCandidate(fighter) || !reward) return toast('Only a proven champion can receive this honour.');
+    if ((state.legacy.honors || []).some((entry) => entry.fighterId === fighter.id && entry.kind === rewardKind)) return toast('That honour has already been granted to this champion.');
+    if (state.denarii < reward.cost) return toast('The house cannot afford this honour.');
+    state.denarii -= reward.cost;
+    state.legacy.honors.unshift({ fighterId: fighter.id, name: fighter.name, kind: rewardKind, day: state.day, value: reward.value });
+    state.legacy.honors = state.legacy.honors.slice(0, 120);
+    if (rewardKind === 'purse') fighter.personalSavings = Math.min(10000, Math.max(0, Number(fighter.personalSavings) || 0) + reward.value);
+    if (rewardKind === 'laurel') fighter.honorTitle = 'Laureate';
+    if (rewardKind === 'retirement') fighter.retirementFund = Math.min(10000, Math.max(0, Number(fighter.retirementFund) || 0) + reward.value);
+    fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 2);
+    recordCareerEvent(fighter, 'honor', reward.text);
+    recordJudgment(fighter.name + ' received ' + reward.title + '.');
+    save();
+    render();
+    toast(reward.title + ' granted to ' + fighter.name + '.');
+  }
+
+  function buildChampionHall() {
+    if (state.run) return toast('Construction is unavailable during an arena engagement.');
+    if (state.legacy.hall.built) return toast('The Hall of Champions already stands.');
+    if (state.renown < 100 || state.denarii < 300) return toast('The Hall requires 100 renown and 300 denarii.');
+    state.denarii -= 300;
+    state.legacy.hall.built = true;
+    state.legacy.hall.builtDay = state.day;
+    state.morale = Math.min(100, state.morale + 2);
+    recordJudgment('The Hall of Champions was founded. Its empty pedestals await the names the house earns.');
+    save();
+    render();
+    toast('The Hall of Champions has been founded.');
+  }
+
+  function commissionChampionMonument(fighterId, kind) {
+    if (state.run) return toast('A monument cannot be commissioned during an active engagement.');
+    const fighter = fighterById(fighterId);
+    const costs = { plaque: 45, bust: 110, statue: 240 };
+    if (!state.legacy.hall.built || !fighter || !isChampionCandidate(fighter) || !costs[kind]) return toast('That champion cannot be commemorated here.');
+    if ((state.legacy.hall.monuments || []).some((entry) => entry.fighterId === fighter.id)) return toast('This champion already has a monument in the hall.');
+    if (state.denarii < costs[kind]) return toast('The house cannot afford this monument.');
+    state.denarii -= costs[kind];
+    const fate = fighter.fallen ? 'fallen' : fighter.freed ? 'freed' : fighter.retired ? 'retired' : 'living';
+    const inscription = fighter.honorTitle ? fighter.name + ', ' + fighter.honorTitle + '. ' + fighter.record + ' in the arena.' : fighter.name + ', ' + getClass(fighter.classId).name + '. ' + fighter.record + ' recorded victories and defeats.';
+    state.legacy.hall.monuments.push({ fighterId: fighter.id, name: fighter.name, school: getClass(fighter.classId).name, record: fighter.record || '0–0', kind, inscription, fate, day: state.day });
+    state.legacy.hall.monuments = state.legacy.hall.monuments.slice(0, 80);
+    recordCareerEvent(fighter, 'memorial', 'A ' + kind + ' was commissioned in the Hall of Champions.');
+    recordJudgment('A ' + kind + ' was commissioned for ' + fighter.name + ' in the Hall of Champions.');
+    save();
+    render();
+    toast(fighter.name + ' will be remembered in the Hall of Champions.');
   }
 
   function renderCareerChronicle(fighter) {
@@ -3540,6 +3679,10 @@
     if (action === 'go-market') return setView('market');
     if (action === 'go-skills') return setView('skills');
     if (action === 'retire-veteran') return retireFighter(button.dataset.id, button.dataset.role);
+    if (action === 'offer-adoption') return offerAdoption(button.dataset.id);
+    if (action === 'champion-reward') return grantChampionReward(button.dataset.id, button.dataset.reward);
+    if (action === 'build-champion-hall') return buildChampionHall();
+    if (action === 'commission-monument') return commissionChampionMonument(button.dataset.id, button.dataset.kind);
     if (action === 'rehabilitate-scar') return rehabilitateFighterScar(button.dataset.id, Number(button.dataset.scarIndex));
     if (action === 'treat-injury') return treatFighterInjury(button.dataset.id);
     if (['reunite-family', 'free-fighter', 'fair-bonus', 'medicus-care', 'share-purse', 'confiscate-savings', 'torture-fighter', 'execute-fighter'].includes(action)) return applyJudgment(action, button.dataset.id);
