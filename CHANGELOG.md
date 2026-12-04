@@ -154,3 +154,9 @@
 - Added a full-width shared arena stage for team bouts, with individual side-profile sprites, health strips, and persistent fallen positions.
 - Enemy stage position and visible distance label now respond to the combat simulation's live range bands.
 - Kept tactical action controls and detailed status readouts in the roster cards beneath the battlefield.
+
+
+## 2026-12-04 — Formation movement cues
+- Preserve resolved player orders and reflect advance/retreat in the spatial team arena after a round resolves.
+- Add explicit stage labels for forward movement and falling back.
+- Expand the visual roadmap to track remaining continuous movement, weapon-specific action frames and arena interactions.
