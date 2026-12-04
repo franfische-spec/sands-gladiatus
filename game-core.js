@@ -582,8 +582,8 @@ const LudusCore = (() => {
       && fighter.scars.some((scar) => scar && scar.stat === stat) ? 1 : 0;
     const bonds = Array.isArray(fighter && fighter.bonds) ? fighter.bonds : [];
     const bondEdge = stat === 'discipline'
-      ? (bonds.some((bond) => bond && Number(bond.affinity) >= 45) ? 1
-        : bonds.some((bond) => bond && Number(bond.affinity) <= -45) ? -1 : 0)
+      ? (bonds.some((bond) => bond && (Number(bond.respect) >= 70 || Number(bond.affinity) >= 45)) ? 1
+        : bonds.some((bond) => bond && (Number(bond.resentment) >= 70 || Number(bond.affinity) <= -45)) ? -1 : 0)
       : 0;
     return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge - scarPenalty));
   }

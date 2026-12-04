@@ -1405,6 +1405,11 @@
       if (fighter.hp === 0) {
         if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', run.wins);
         window.LudusCore.applyGladiatorEvent(fighter, 'arena_death');
+        const rememberedPartners = [...new Set((fighter.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
+        for (const partnerId of rememberedPartners) {
+          const partner = state.fighters.find((entry) => entry.id === partnerId && !entry.fallen && !entry.freed && !entry.executed);
+          if (partner) window.LudusCore.applyBondEvent(fighter, partner, 'partner_death', state.day);
+        }
         fighter.fallen = true;
         state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
         state.morale = Math.max(0, state.morale - 18);
