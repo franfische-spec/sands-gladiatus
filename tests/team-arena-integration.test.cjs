@@ -118,12 +118,12 @@ test('save restoration preserves chained and chariot specialist intents', () => 
   assert.match(game, /'chain-yank', 'shoot', 'reload', 'advance', 'retreat', 'steer', 'charge', 'brake', 'right-chariot'/);
   assert.match(game, /saved\.run\.playerOrders = Object\.fromEntries/);
   assert.match(game, /saved\.run\.combatVariant = format\.variant \|\| null/);
-  assert.match(game, /specializedVariant \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\)/);
+  assert.match(game, /includes\(state\.run\.combatVariant\) \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\)/);
 });
 
 test('team target selection remains attached to the fighter order and is honored by the engine', () => {
   assert.match(game, /run\.playerOrders\[fighterId\] = \{ \.\.\.\(run\.playerOrders\[fighterId\] \|\| \{\}\), targetId: control\.value \}/);
-  assert.match(game, /const target = targets\.find\(\(candidate\) => candidate\.id === requestedTarget\)/);
+  assert.match(core, /const target = targets\.find\(\(candidate\) => candidate\.id === requestedTarget\)/);
 });
 
 test('specialist round-based variants do not display fabricated continuous stamina and pace', () => {
