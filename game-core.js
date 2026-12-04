@@ -5227,6 +5227,31 @@ const LudusCore = (() => {
     });
     const all = [...players, ...opponents];
     const playerIds = new Set(players.map((fighter) => fighter.id));
+    const baseChariotState = config.combatVariant === 'chariots'
+      ? createChariotState(players.map((fighter) => fighter.id), opponents.map((enemy) => enemy.id))
+      : null;
+    const savedChariotState = config.chariotState && typeof config.chariotState === 'object' ? config.chariotState : {};
+    const cloneChariotCart = (base, saved) => {
+      const source = saved && typeof saved === 'object' ? saved : {};
+      const horseTeam = source.horses && typeof source.horses === 'object' ? source.horses : base.horses || {};
+      return {
+        ...base,
+        ...source,
+        horses: {
+          ...(base.horses || {}),
+          ...horseTeam,
+          horses: Array.isArray(horseTeam.horses) ? horseTeam.horses.map((horse) => ({ ...horse })) : []
+        },
+        crew: { ...(base.crew || {}), ...(source.crew || {}) }
+      };
+    };
+    const chariotState = baseChariotState ? {
+      ...baseChariotState,
+      ...savedChariotState,
+      players: cloneChariotCart(baseChariotState.players, savedChariotState.players),
+      enemies: cloneChariotCart(baseChariotState.enemies, savedChariotState.enemies),
+      track: { ...baseChariotState.track, ...(savedChariotState.track || {}) }
+    } : null;
     const workingTempo = { ...(tempoState && typeof tempoState === 'object' ? tempoState : {}) };
     const engagements = { ...(workingTempo.engagements || {}) };
     const events = [];
@@ -5338,6 +5363,167 @@ const LudusCore = (() => {
       logs.push('The chain drags ' + linked.name + ' into the impact for ' + spill + ' damage.');
       if (linked.hp <= 0 && before > 0) events.push({ type: 'fall', actorId: source.id, targetId: linked.id, amount: spill, chained: true });
     };
+    const clampChariot = (cart) => {
+      if (!cart) return;
+      cart.integrity = Math.max(0, Math.min(100, Number.isFinite(Number(cart.integrity)) ? Number(cart.integrity) : 100));
+      cart.horseStamina = Math.max(0, Math.min(100, Number.isFinite(Number(cart.horseStamina)) ? Number(cart.horseStamina) : 100));
+      cart.handling = Math.max(0, Math.min(100, Number.isFinite(Number(cart.handling)) ? Number(cart.handling) : 60));
+      cart.speed = Math.max(0, Math.min(5, Number.isFinite(Number(cart.speed)) ? Number(cart.speed) : 0));
+      cart.disabled = cart.integrity <= 0;
+      if (cart.disabled) cart.speed = 0;
+    };
+    const chariotCrewRole = (fighter) => {
+      const weapon = getEquipment(fighter && fighter.gear && fighter.gear.weapon);
+      const type = weapon && weapon.weaponType;
+      if (type === 'bow' || type === 'crossbow') return 'archer';
+      if (['murmillo', 'secutor', 'provocator'].includes(fighter && fighter.classId)) return 'shield-guard';
+      return 'spotter';
+    };
+    const refreshChariotCrew = () => {
+      if (!chariotState) return;
+      for (const side of ['players', 'enemies']) {
+        const members = side === 'players' ? players : opponents;
+        const cart = chariotState[side];
+        let driver = members.find((fighter) => fighter.id === cart.driverId && alive(fighter));
+        if (!driver) {
+          const previous = cart.driverId;
+          driver = members.find(alive) || null;
+          cart.driverId = driver ? driver.id : null;
+          cart.crew = { ...(cart.crew || {}), driverId: cart.driverId };
+          if (driver && previous !== driver.id) {
+            events.push({ type: 'chariot-driver-change', actorId: driver.id, previousDriverId: previous, side });
+            logs.push(driver.name + ' takes the reins after the previous driver falls.');
+          }
+        }
+        const support = members.find((fighter) => fighter.hp > 0 && !fighter.fallen && fighter.id !== cart.driverId) || null;
+        cart.crew = {
+          ...(cart.crew || {}),
+          driverId: cart.driverId,
+          supportId: support ? support.id : null,
+          supportRole: chariotCrewRole(support)
+        };
+      }
+    };
+    const chooseChariotManeuver = (cart, targetCart) => {
+      if (!cart || cart.disabled) return null;
+      if (cart.overturned) return 'right-chariot';
+      const track = chariotState.track || {};
+      if (cart.horseStamina < 24) return 'brake';
+      if (cart.handling < 30 || (Number(track.ruts) > 65 && cart.speed >= 2)) return 'steer';
+      if (cart.horseStamina >= 42 && cart.speed < 5 && targetCart && !targetCart.disabled && !targetCart.overturned) return 'charge';
+      return cart.speed > 0 ? 'steer' : 'brake';
+    };
+    const damageChariotDriver = (sourceId, targetDriver, amount, sourceSide, label) => {
+      if (!targetDriver || !alive(targetDriver) || amount <= 0) return;
+      const before = targetDriver.hp;
+      targetDriver.hp = Math.max(0, targetDriver.hp - amount);
+      damage.push({ sourceId, targetId: targetDriver.id, amount, side: sourceSide, chariotImpact: true });
+      if (targetDriver.hp <= 0 && before > 0) {
+        events.push({ type: 'fall', actorId: sourceId, targetId: targetDriver.id, amount, chariotImpact: true });
+      }
+      if (label) logs.push(label);
+    };
+    const performChariotManeuver = (actor, move) => {
+      if (!chariotState) return false;
+      const ownSide = playerIds.has(actor.id) ? 'players' : 'enemies';
+      const targetSide = ownSide === 'players' ? 'enemies' : 'players';
+      const cart = chariotState[ownSide];
+      const targetCart = chariotState[targetSide];
+      if (!cart || cart.driverId !== actor.id || cart.disabled) return false;
+      const targetMembers = targetSide === 'players' ? players : opponents;
+      const targetDriver = targetMembers.find((fighter) => fighter.id === targetCart.driverId && alive(fighter))
+        || targetMembers.find(alive) || null;
+      const horseTeam = cart.horses || { endurance: 50, speed: 50, strength: 50, temperament: 50, bond: 50 };
+      const targetHorses = targetCart.horses || { temperament: 50, bond: 50 };
+      const track = chariotState.track || { id: 'packed-sand', grip: 80, firmness: 80, ruts: 10 };
+      const supportRole = cart.crew && cart.crew.supportRole;
+      if (cart.overturned) {
+        if (move !== 'right-chariot') return false;
+        cart.overturned = false;
+        cart.speed = 0;
+        cart.handling = Math.min(100, cart.handling + 10);
+        damageChariotDriver('chariot-right', actor, 4, 'environment', actor.name + ' rights the overturned chariot and takes 4 damage climbing back aboard.');
+        clampChariot(cart);
+        events.push({ type: 'chariot-right', actorId: actor.id, targetId: actor.id, amount: 4 });
+        return true;
+      }
+      if (move === 'steer') {
+        cart.speed = Math.max(0, cart.speed - 1);
+        const guardAssist = supportRole === 'shield-guard' ? 5 : supportRole === 'spotter' ? 2 : 0;
+        cart.handling = Math.min(100, cart.handling + 18 + guardAssist);
+        cart.horseStamina = Math.max(0, cart.horseStamina - 3);
+        events.push({ type: 'chariot-steer', actorId: actor.id, side: ownSide, speed: cart.speed, handling: cart.handling });
+        logs.push(actor.name + ' steers wide, sacrificing speed to improve control.');
+      } else if (move === 'brake') {
+        cart.speed = Math.max(0, cart.speed - 2);
+        cart.handling = Math.min(100, cart.handling + 12);
+        cart.horseStamina = Math.min(100, cart.horseStamina + 8);
+        events.push({ type: 'chariot-brake', actorId: actor.id, side: ownSide, speed: cart.speed, handling: cart.handling });
+        logs.push(actor.name + ' checks the reins and brakes; the horses regain their breath.');
+      } else if (move === 'charge') {
+        if (cart.horseStamina < 12) {
+          cart.speed = Math.max(0, cart.speed - 1);
+          cart.horseStamina = Math.min(100, cart.horseStamina + 4);
+          events.push({ type: 'chariot-charge-failed', actorId: actor.id, side: ownSide });
+          logs.push(actor.name + ' cannot charge: the horses are spent and need to recover.');
+        } else {
+          const speedGain = Math.max(1, Math.min(3, 1 + Math.floor(horseTeam.speed / 40) - (track.id === 'deep-sand' ? 1 : 0)));
+          const staminaCost = Math.max(8, 18 - Math.floor(horseTeam.endurance / 10) + (track.id === 'deep-sand' ? 3 : 0));
+          cart.speed = Math.min(5, cart.speed + speedGain);
+          cart.horseStamina = Math.max(0, cart.horseStamina - staminaCost);
+          cart.handling = Math.max(0, cart.handling - Math.max(4,
+            12 - Math.floor(horseTeam.temperament / 15) - Math.floor(horseTeam.bond / 30)
+            + (track.ruts > 60 ? 5 : 0) + (track.grip < 45 ? 4 : 0)));
+          events.push({ type: 'chariot-charge', actorId: actor.id, side: ownSide, speed: cart.speed, stamina: cart.horseStamina, handling: cart.handling });
+          if (!targetCart.disabled && !targetCart.overturned) {
+            const supportImpact = supportRole === 'archer' ? 2 : 0;
+            const impact = Math.max(4, cart.speed * 5 + Math.floor(cart.handling / 20)
+              + Math.floor(horseTeam.strength / 25) + Math.floor(track.firmness / 35) + supportImpact);
+            targetCart.integrity = Math.max(0, targetCart.integrity - impact);
+            targetCart.handling = Math.max(0, targetCart.handling - 8);
+            let impactDamage = 0;
+            if (targetDriver) {
+              impactDamage = Math.max(2, Math.floor(impact / 4));
+              damageChariotDriver(actor.id, targetDriver, impactDamage, ownSide,
+                actor.name + ' crashes into the opposing chariot for ' + impact + ' vehicle damage; ' + targetDriver.name + ' takes ' + impactDamage + ' impact damage.');
+            }
+            clampChariot(targetCart);
+            events.push({ type: 'chariot-collision', actorId: actor.id, targetId: targetDriver ? targetDriver.id : null, side: targetSide, vehicleDamage: impact, amount: impactDamage });
+            const overturnRisk = Math.max(0.01, 0.04 + cart.speed * 0.025
+              + Math.max(0, 50 - cart.handling) * 0.002
+              - Math.floor(targetHorses.temperament / 35) * 0.005
+              - Math.floor(targetHorses.bond / 25) * 0.004);
+            if (roll() < overturnRisk) {
+              targetCart.overturned = true;
+              targetCart.speed = 0;
+              targetCart.integrity = Math.max(0, targetCart.integrity - 12);
+              if (targetDriver) damageChariotDriver(actor.id, targetDriver, 6, ownSide,
+                'The impact overturns the opposing chariot! Its driver is thrown from the platform.');
+              clampChariot(targetCart);
+              events.push({ type: 'chariot-overturn', actorId: actor.id, targetId: targetDriver ? targetDriver.id : null, side: targetSide });
+            }
+          } else logs.push(actor.name + ' surges forward in a charging run, building speed for the next collision.');
+          const crewSafety = supportRole === 'shield-guard' ? 0.008 : supportRole === 'spotter' ? 0.004 : 0;
+          const trackRisk = track.id === 'rutted-sand' ? 0.018 : track.id === 'damp-sand' ? 0.022 : track.id === 'deep-sand' ? 0.01 : 0;
+          const ownRisk = Math.max(0.005, 0.02 + cart.speed * 0.018 + Math.max(0, 35 - cart.handling) * 0.002
+            - Math.floor(horseTeam.temperament / 30) * 0.004
+            - Math.floor(horseTeam.bond / 25) * 0.003 - crewSafety + trackRisk);
+          if (roll() < ownRisk) {
+            cart.overturned = true;
+            cart.speed = 0;
+            cart.integrity = Math.max(0, cart.integrity - 18);
+            damageChariotDriver('chariot-overturn', actor, 8, 'environment', actor.name + ' loses control and overturns! The driver is thrown hard into the sand.');
+            clampChariot(cart);
+            events.push({ type: 'chariot-overturn', actorId: actor.id, targetId: actor.id, side: ownSide, selfInflicted: true });
+          } else logs.push(actor.name + ' drives the chariot into a full-speed charge.');
+        }
+      } else {
+        return false;
+      }
+      clampChariot(cart);
+      clampChariot(targetCart);
+      return true;
+    };
     const speedRateFor = (fighter, tempo) => {
       const equipment = equipmentBonuses(fighter);
       const profile = weaponProfile(fighter);
@@ -5350,6 +5536,18 @@ const LudusCore = (() => {
       const birthright = fighter.birthright === 'duelist' ? 0.11 : fighter.birthright === 'titan' ? -0.08 : 0;
       return Math.max(0.48, Math.min(1.65, (skill + birthright - profile.weight * 0.12 - burden) * fatigue * injury));
     };
+
+    // Carts coast and recover continuously between each driver's independent maneuvers.
+    if (chariotState) {
+      refreshChariotCrew();
+      for (const cart of [chariotState.players, chariotState.enemies]) {
+        if (cart.disabled || cart.overturned) continue;
+        cart.speed = Math.max(0, cart.speed - 0.8 * dt);
+        cart.horseStamina = Math.min(100, cart.horseStamina + 1.4 * dt);
+        cart.handling = Math.min(100, cart.handling + 0.8 * dt);
+        clampChariot(cart);
+      }
+    }
 
     // Regeneration and initiative accumulate simultaneously for both sides.
     for (const fighter of all) {
@@ -5394,7 +5592,28 @@ const LudusCore = (() => {
       const manualOrder = ownPlayer ? command && command.move : null;
       const specialAlreadyUsed = Boolean(usedSpecials[actor.id]);
       let move = manualOrder || chooseAutonomousMove(actor, target, specialAlreadyUsed, actorTempo.lastAction);
-      if (!['strike', 'feint', 'technique', 'guard', 'advance', 'retreat', 'disarm', 'shoot', 'reload', 'chain-yank'].includes(move)) move = 'strike';
+      if (!['strike', 'feint', 'technique', 'guard', 'advance', 'retreat', 'disarm', 'shoot', 'reload', 'chain-yank', 'steer', 'charge', 'brake', 'right-chariot'].includes(move)) move = 'strike';
+      if (chariotState) {
+        refreshChariotCrew();
+        const ownSide = ownPlayer ? 'players' : 'enemies';
+        const cart = chariotState[ownSide];
+        if (cart && cart.driverId === actor.id && !cart.disabled) {
+          let vehicleMove = null;
+          if (cart.overturned) vehicleMove = 'right-chariot';
+          else if (['steer', 'charge', 'brake'].includes(manualOrder)) vehicleMove = manualOrder;
+          else if (!manualOrder) vehicleMove = chooseChariotManeuver(cart, chariotState[ownSide === 'players' ? 'enemies' : 'players']);
+          if (vehicleMove && performChariotManeuver(actor, vehicleMove)) {
+            actorTempo.stamina = Math.max(0, actorTempo.stamina - 3.5);
+            actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+            actorTempo.recovery = Math.max(0.3, 0.38 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+            actorTempo.combo = 0;
+            actorTempo.lastAction = vehicleMove;
+            actorTempo.totalActions += 1;
+            events.push({ type: 'chariot-maneuver', actorId: actor.id, targetId: null, move: vehicleMove, side: ownSide });
+            continue;
+          }
+        }
+      }
       if (move === 'chain-yank') {
         const targetPair = chainPairKeys.get(target.id);
         const linkedTarget = chainPartners.get(target.id);
@@ -5712,6 +5931,7 @@ const LudusCore = (() => {
       outcome,
       titanDefeatedByPlayer,
       specialUsed: usedSpecials,
+      chariotState,
       clock: chainClock
     };
   }
