@@ -204,9 +204,11 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Show fighter sprites in the roster and team combatant cards; preserve the existing SVG renderer as a compatibility fallback.
 - [x] Add school-colored portrait plates, subtle arena atmosphere, and restrained idle motion.
 - [x] Include the sprite renderer in Electron desktop packaging and test its load order.
+- [x] Differentiate courtyard building roofs, add readable training-yard props, and extend seasonal/weather ambience across the grounds.
+- [ ] Validate courtyard lighting and weather overlays in browser and packaged Electron at desktop and narrow widths.
 - [ ] Port the ZIP's bundled typefaces and full original sprite refinements once binary assets can be transferred intact.
 - [ ] Add animated arena crowd, spectators, environmental details, and more expressive combat hit/defense reactions.
-- [ ] Build a spatial ludus courtyard with visible facilities and ambient activity.
+- [x] Build a spatial ludus courtyard with visible facilities and ambient activity.
 
 
 ## P11 — Visual atmosphere pass 02
