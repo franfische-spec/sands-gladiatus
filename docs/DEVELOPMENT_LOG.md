@@ -219,3 +219,5 @@ This is the first systemic layer of social life, not the final personality simul
 - Added deterministic tests for legacy migration, reciprocal event outcomes, malformed history, household-stat isolation, and the training-loop hook.
 - Latest commit at time of writing: 3ecb20f6051d5e28b38bbde29287a9741d5f0a1d. Ubuntu/Windows CI has been triggered; its outcome is pending.
 - Remaining Phase 02 work: connect arena/judgment event sources, contextual morale/combat effects, richer history UI, and long-run/save-load stress coverage.
+
+- Follow-up: trusted, respected active bonds now provide +4% daily training effort; severe distrust/resentment applies -4%. Legacy/inactive-partner ties remain neutral. Added deterministic tests and wired the modifier into the daily training loop.
