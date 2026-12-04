@@ -654,3 +654,15 @@ This is the first systemic layer of social life, not the final personality simul
 - The existing adaptive selector uses tactical awareness, intelligence and adaptability to answer repeated guard, strike, feint and technique patterns. It does not grant hidden attribute bonuses.
 - Added deterministic regression cases for a rival learning repeated strikes and guarding on a later initiative, and for a rival learning repeated guards and answering with a technique.
 - GitHub Actions was triggered for the updated pull-request head. These tests remain queued/in progress until the workflow reports a result; no pass is claimed here.
+
+
+## 350-node school specialization expansion — 2026-12-04
+
+- Expanded the original 80-node baseline into exactly 350 unique nodes across all 16 fighting schools, preserving all existing skill IDs and schoolPath compatibility.
+- Each school retains its shared level-2 foundation and two mutually exclusive paths. Both paths now continue through level 22; seven schools have level-24 capstones on both branches so neither path is disadvantaged within its own school.
+- Added a rising reward curve to every deep tier: attribute gains rise from +1 to +4 and combat-package scaling rises from 1.0× to 2.4×. Later tiers also add more complementary effects rather than overwriting earlier package values.
+- Deep packages include initiative tempo, stamina efficiency and recovery, technique efficiency, parry, riposte, evasion, balance damage, pressure, guard penetration, reach, critical chance and impact, as well as school/weapon-specific outputs.
+- Connected the effect channels to continuous combat: initiative accumulation, stamina recovery and attack costs, signature costs, melee reach, evasion, parry odds, riposte damage, balance/pressure impact, guard reduction, and critical outcomes. Autonomous AI uses doctrine effects when choosing defensive and signature actions.
+- Added a distinct school-riposte event, damage attribution, combatant reaction class, and reduced-motion-safe animation.
+- Updated the skill-tree UI to report learned-node progress against the complete catalogue and group nodes by specialization path.
+- Added tests for all 350 unique IDs, both-path symmetry within a school, prerequisite chains, legacy path inference, supported effect keys, monotonically stronger deep rewards, live school ripostes, and initiative changes. GitHub Actions still needs to confirm these tests; no CI pass is claimed until the latest head reports green.
