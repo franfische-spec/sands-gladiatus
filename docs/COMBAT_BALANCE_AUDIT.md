@@ -166,3 +166,7 @@ The first weather matrix using the real solo ranged path passed rain, snow, fros
 - Mean absolute school deltas remained 1.05 pp (heat Circuit) and 1.93 pp (wind Beasts), so this is a concentrated ranged-school sensitivity, not a broad system-wide shift.
 
 The current world definition applies 22% bow drift and 8% crossbow drift in wind; heat adds evasion to light schools and slip to opponents. The wind result is consistent with the bow's lower per-shot damage being especially sensitive to drift. Do not change these modifiers in the solo-integration patch: issue #19 tracks the required same-seed parameter sweep and tactics isolation. The weather audit remains a failed acceptance check until that investigation is complete.
+
+### Ranged signature techniques
+
+Sagittarius' Piercing Volley and Ballistarius' Crushing Bolt now use the ranged combat path in solo bouts rather than being rejected as melee attacks at range. Each technique consumes one arrow or bolt, respects the bow/crossbow range band and weather drift, and preserves the existing once-per-bout signature-use limit. A crossbow must be loaded before Crushing Bolt can be used; it then enters the normal reload cycle. The solo autonomy policy may choose the native ranged technique once per bout when the existing tactical chooser selects a signature move. The Arena Command control is disabled when the signature shot is out of range, out of ammunition, unloaded, or already used. Borrowed melee techniques remain close-range attacks.
