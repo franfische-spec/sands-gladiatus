@@ -1,4 +1,5 @@
 const test = require('node:test');
+const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { EQUIPMENT } = require('../game-core.js');
 const { EQUIPMENT_VISUALS, resolveEquipmentAppearance } = require('../game-sprites.js');
@@ -34,5 +35,18 @@ test('all equipment slots can be composed into one character loadout', () => {
   const appearance = resolveEquipmentAppearance(gear);
   for (const slot of ['weapon', 'offhandWeapon', 'head', 'chest', 'shoulders', 'waist', 'legs', 'shield']) {
     if (gear[slot]) assert.ok(appearance[slot], `Loadout slot ${slot} was not rendered`);
+  }
+});
+
+test('off-hand weapon styles each have a dedicated renderer branch', () => {
+  const source = fs.readFileSync(require.resolve('../game-sprites.js'), 'utf8');
+  const offhandStyles = Object.values(EQUIPMENT_VISUALS)
+    .filter((visual) => visual.slot === 'offhandWeapon')
+    .map((visual) => visual.style);
+  assert.deepEqual(new Set(offhandStyles), new Set([
+    'short-sword', 'parrying-dagger', 'twin-daggers', 'wakizashi'
+  ]));
+  for (const style of offhandStyles) {
+    assert.ok(source.includes(`off==='${style}'`), `Missing dedicated renderer branch for ${style}`);
   }
 });
