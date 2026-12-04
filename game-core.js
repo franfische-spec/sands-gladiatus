@@ -963,7 +963,7 @@ const LudusCore = (() => {
     const combatClass = getClass(fighter.classId);
     const normal = playerDamage(fighter, enemy, combatClass.id === 'retiarius' ? 'feint' : 'strike', randomRoll);
     const mastery = classMasteryRank(fighter.level) - 1;
-    const result = { damage: normal + classSkillBonuses(fighter).techniqueDamage, healing: 0, guardBonus: 0, weaken: 0, name: 'Signature technique' };
+    const result = { damage: normal, healing: 0, guardBonus: 0, weaken: 0, name: 'Signature technique' };
     if (combatClass.id === 'murmillo') {
       result.name = 'Shield Rush';
       result.damage += 2 + mastery;
