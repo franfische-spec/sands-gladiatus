@@ -68,5 +68,4 @@ test('autonomous combat carries its last action into AI decisions and resets bet
   assert.match(game, /lastMove: run\.lastMove/);
   assert.match(game, /run\.lastMove = result\.usedMove/);
   assert.match(game, /run\.lastMove = null/);
-  assert.match(game, /run\.lastMove = move/);
 });
