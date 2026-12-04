@@ -768,7 +768,11 @@ const LudusCore = (() => {
       maxLevel: 3,
       costs: [90, 155, 255],
       description: 'Improve daily fighter experience by 2 XP per level.'
-    }
+    },
+    baths: { name: 'Thermae · bathhouse', maxLevel: 3, costs: [65, 120, 205], description: 'Warm baths and massage improve daily recovery by 2 HP per level.' },
+    barracks: { name: 'Expanded barracks', maxLevel: 3, costs: [85, 150, 250], description: 'Add room for two more active gladiators per level.' },
+    kitchen: { name: 'Communal kitchen', maxLevel: 3, costs: [55, 105, 180], description: 'Organized kitchens prepare two extra grain portions each day per level.' },
+    stable: { name: 'Stables and tack room', maxLevel: 3, costs: [95, 170, 280], description: 'Stable staff lower arena entry costs by one denarius per level, to a minimum of two.' }
   };
 
   function getClass(id) {
@@ -931,7 +935,19 @@ const LudusCore = (() => {
   }
 
   function dailyRecovery(upgrades, lanistaSkills = {}) {
-    return 8 + (upgrades.medicus || 0) * 4 + (lanistaSkills.fieldMedic || 0) * 2;
+    return 8 + (upgrades.medicus || 0) * 4 + (upgrades.baths || 0) * 2 + (lanistaSkills.fieldMedic || 0) * 2;
+  }
+
+  function maxRosterCapacity(upgrades = {}) {
+    return 6 + Math.max(0, Math.floor(Number(upgrades.barracks) || 0)) * 2;
+  }
+
+  function dailyKitchenProvision(upgrades = {}) {
+    return Math.max(0, Math.floor(Number(upgrades.kitchen) || 0)) * 2;
+  }
+
+  function arenaEntryCost(upgrades = {}) {
+    return Math.max(2, 5 - Math.max(0, Math.floor(Number(upgrades.stable) || 0)));
   }
 
   function dailyExperience(upgrades) {
@@ -1266,23 +1282,59 @@ const LudusCore = (() => {
   }
 
 
-  // Arena formats are data-driven so the same encounter rules can power
-  // campaign cards, rival challenges, special events and endless circuits.
-  const COMBAT_FORMATS = Object.freeze({
-    duel: Object.freeze({ id: 'duel', name: 'Single combat', playerCount: 1, enemyCount: 1, category: 'standard', description: 'A classic champion against champion bout.', requiredRenown: 0, rewardMultiplier: 1 }),
-    pairs: Object.freeze({ id: 'pairs', name: 'Paired combat', playerCount: 2, enemyCount: 2, category: 'team', description: 'Two gladiators must cover one another and survive as a pair.', requiredRenown: 20, rewardMultiplier: 1.35 }),
-    triple_melee: Object.freeze({ id: 'triple_melee', name: 'Three against three', playerCount: 3, enemyCount: 3, category: 'team', description: 'A compact melee where target choice and team cohesion matter.', requiredRenown: 45, rewardMultiplier: 1.7 }),
-    grand_melee: Object.freeze({ id: 'grand_melee', name: 'Five against five', playerCount: 5, enemyCount: 5, category: 'team', description: 'A full team engagement that tests the depth of a ludus roster.', requiredRenown: 90, rewardMultiplier: 2.4 }),
-    arena_champion: Object.freeze({ id: 'arena_champion', name: 'Champion hunt', playerCount: 3, enemyCount: 1, category: 'boss', boss: true, description: 'Three of your fighters face one renowned arena champion.', requiredRenown: 120, rewardMultiplier: 2.8 })
-  });
+  // Arena formats support unequal sides; custom cards are bounded to eight per side.
+  const COMBAT_FORMATS = (() => {
+    const formats = {
+      duel: { id: 'duel', name: 'Single combat', playerCount: 1, enemyCount: 1, category: 'standard', description: 'A classic champion against champion bout.', requiredRenown: 0, rewardMultiplier: 1 },
+      pairs: { id: 'pairs', name: 'Paired combat', playerCount: 2, enemyCount: 2, category: 'team', description: 'Two gladiators must cover one another and survive as a pair.', requiredRenown: 20, rewardMultiplier: 1.35 },
+      triple_melee: { id: 'triple_melee', name: 'Three against three', playerCount: 3, enemyCount: 3, category: 'team', description: 'A compact melee where target choice and team cohesion matter.', requiredRenown: 45, rewardMultiplier: 1.7 },
+      grand_melee: { id: 'grand_melee', name: 'Five against five', playerCount: 5, enemyCount: 5, category: 'team', description: 'A full team engagement that tests the depth of a ludus roster.', requiredRenown: 90, rewardMultiplier: 2.4 },
+      arena_champion: { id: 'arena_champion', name: 'Champion hunt', playerCount: 3, enemyCount: 1, category: 'boss', boss: true, description: 'Three of your fighters face one renowned arena champion.', requiredRenown: 120, rewardMultiplier: 2.8 }
+    };
+    for (let players = 1; players <= 5; players += 1) {
+      for (let opponents = 1; opponents <= 5; opponents += 1) {
+        if (players === opponents || (players === 1 && opponents === 1)) continue;
+        const id = 'teams_' + players + 'v' + opponents;
+        const total = players + opponents;
+        formats[id] = {
+          id, name: players + ' vs ' + opponents,
+          playerCount: players, enemyCount: opponents, category: 'uneven',
+          description: players === opponents + 1
+            ? 'Your outnumbered champions must turn coordination into an advantage.'
+            : opponents === players + 1
+              ? 'Fight while outnumbered; protect the vulnerable and break the enemy line.'
+              : 'An uneven arena card where numbers change the risk and reward.',
+          requiredRenown: Math.max(0, (total - 2) * 12 + Math.abs(players - opponents) * 8),
+          rewardMultiplier: Math.round((1 + total * 0.12 + Math.abs(players - opponents) * 0.16) * 100) / 100
+        };
+      }
+    }
+    return Object.freeze(Object.fromEntries(Object.entries(formats).map(([id, format]) => [id, Object.freeze(format)])));
+  })();
+
+  function createCustomCombatFormat(playerCount, enemyCount, options = {}) {
+    const players = Math.floor(Number(playerCount));
+    const opponents = Math.floor(Number(enemyCount));
+    if (!Number.isInteger(players) || !Number.isInteger(opponents) || players < 1 || opponents < 1 || players > 8 || opponents > 8) return null;
+    const boss = Boolean(options.boss) && opponents === 1;
+    const id = 'custom_' + players + 'v' + opponents + (boss ? '_boss' : '');
+    return Object.freeze({
+      id, name: (boss ? 'Boss · ' : '') + players + ' vs ' + opponents,
+      playerCount: players, enemyCount: opponents, category: boss ? 'boss' : 'custom', boss,
+      description: typeof options.description === 'string' ? options.description : 'A custom arena match with unequal or equal sides.',
+      requiredRenown: Math.max(0, (players + opponents - 2) * 10 + Math.abs(players - opponents) * 8),
+      rewardMultiplier: Math.round((1 + (players + opponents) * 0.12 + Math.abs(players - opponents) * 0.16) * 100) / 100
+    });
+  }
 
   function getCombatFormat(id) {
+    if (id && typeof id === 'object') return createCustomCombatFormat(id.playerCount, id.enemyCount, id);
     return COMBAT_FORMATS[id] || COMBAT_FORMATS.duel;
   }
 
   function createCombatSides(formatId, playerFighters, enemies, options = {}) {
     const format = getCombatFormat(formatId);
-    if (!Array.isArray(playerFighters) || !Array.isArray(enemies)) return { ok: false, reason: 'invalid-roster', format };
+    if (!format || !Array.isArray(playerFighters) || !Array.isArray(enemies)) return { ok: false, reason: 'invalid-roster', format: format || null };
     const doctoreId = options && typeof options.doctoreId === 'string' ? options.doctoreId : null;
     const uniquePlayers = [];
     const seenPlayers = new Set();
@@ -1301,18 +1353,10 @@ const LudusCore = (() => {
       seenEnemies.add(enemy.id);
       uniqueEnemies.push(enemy);
     }
-    if (uniquePlayers.length < format.playerCount) {
-      return { ok: false, reason: 'insufficient-fighters', required: format.playerCount, available: uniquePlayers.length, format };
-    }
-    if (uniquePlayers.length > format.playerCount) {
-      return { ok: false, reason: 'too-many-fighters', required: format.playerCount, available: uniquePlayers.length, format };
-    }
-    if (uniqueEnemies.length < format.enemyCount) {
-      return { ok: false, reason: 'insufficient-enemies', required: format.enemyCount, available: uniqueEnemies.length, format };
-    }
-    if (uniqueEnemies.length > format.enemyCount) {
-      return { ok: false, reason: 'too-many-enemies', required: format.enemyCount, available: uniqueEnemies.length, format };
-    }
+    if (uniquePlayers.length < format.playerCount) return { ok: false, reason: 'insufficient-fighters', required: format.playerCount, available: uniquePlayers.length, format };
+    if (uniquePlayers.length > format.playerCount) return { ok: false, reason: 'too-many-fighters', required: format.playerCount, available: uniquePlayers.length, format };
+    if (uniqueEnemies.length < format.enemyCount) return { ok: false, reason: 'insufficient-enemies', required: format.enemyCount, available: uniqueEnemies.length, format };
+    if (uniqueEnemies.length > format.enemyCount) return { ok: false, reason: 'too-many-enemies', required: format.enemyCount, available: uniqueEnemies.length, format };
     return { ok: true, format, players: uniquePlayers, enemies: uniqueEnemies, activePlayerIds: uniquePlayers.map((fighter) => fighter.id), activeEnemyIds: uniqueEnemies.map((enemy) => enemy.id) };
   }
 
@@ -1320,6 +1364,7 @@ const LudusCore = (() => {
     MODES,
     CLASSES,
     COMBAT_FORMATS,
+    createCustomCombatFormat,
     getCombatFormat,
     createCombatSides,
     PERSONALITY_FIELDS,
@@ -1369,6 +1414,9 @@ const LudusCore = (() => {
     createEnemy,
     upgradeCost,
     dailyRecovery,
+    maxRosterCapacity,
+    dailyKitchenProvision,
+    arenaEntryCost,
     dailyExperience,
     remainingInjuryDays,
     dailyGrain,
