@@ -948,3 +948,7 @@ body {
   .team-versus { justify-self: center; }
   .arena-format-picker .mode-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
+
+
+.team-target-picker { display: flex; align-items: center; gap: .5rem; margin-top: .55rem; color: var(--muted, #aaa); font-size: .68rem; letter-spacing: .08em; }
+.team-target-picker select { min-width: 0; max-width: 100%; padding: .35rem; border: 1px solid var(--line, rgba(190,160,110,.24)); border-radius: 6px; background: rgba(0,0,0,.25); color: inherit; font-size: .75rem; }
