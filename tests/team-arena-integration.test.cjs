@@ -61,7 +61,7 @@ test('continuous chariots keep vehicle controls, driver tempo and impact reactio
   assert.match(game, /type === 'chariot-maneuver'/);
   assert.match(game, /type === 'chariot-collision'/);
   assert.match(game, /combatant-chariot-overturned/);
-  assert.match(core, /const performChariotManeuver = \(actor, move\)/);
+  assert.ok(core.includes('const performChariotManeuver = (actor, move) =>'));
   assert.match(core, /type: 'chariot-overturn'/);
   assert.match(core, /type: 'chariot-right'/);
   assert.doesNotMatch(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
