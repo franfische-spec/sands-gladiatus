@@ -46,3 +46,8 @@ test('Windows build automation is available locally and on a hosted Windows runn
   assert.match(workflow, /npm run package:win/);
   assert.match(workflow, /actions\/upload-artifact@v4/);
 });
+
+
+test('Windows packaging does not attempt an implicit GitHub release publish', () => {
+  assert.match(pkg.scripts['package:win'], /--publish never/);
+});

@@ -11,7 +11,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "package:win": "electron-builder --win nsis portable",
+    "package:win": "electron-builder --win nsis portable --publish never",
     "package:linux": "electron-builder --linux AppImage deb",
     "package:mac": "electron-builder --mac dmg zip"
   },
