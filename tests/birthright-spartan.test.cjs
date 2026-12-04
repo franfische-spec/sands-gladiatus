@@ -27,7 +27,7 @@ test('Titan birthright cannot roll before the Grand Crucible is conquered', () =
 test('the Spartan is a special sealed fighting school, not an ordinary contract option', () => {
   assert.equal(Core.CLASSES.spartan.special, true);
   assert.equal(Core.CLASSES.spartan.recruitable, false);
-  assert.equal(Core.CLASS_SKILL_TREES.spartan.length, 5);
+  assert.equal(Core.CLASS_SKILL_TREES.spartan.length, 21);
   assert.ok(Core.getEquipment('pilum').classes.includes('spartan'));
   assert.ok(Core.getEquipment('hoplon').classes.includes('spartan'));
   assert.match(game, /Unlock conditions to be defined/);
