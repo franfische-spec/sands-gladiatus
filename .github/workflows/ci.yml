@@ -10,6 +10,9 @@ on:
       - 'game-core.js'
       - 'game-mythology.js'
       - 'game-sprites.js'
+      - 'game-world.js'
+      - 'game-audio.js'
+      - 'index.html'
       - 'style.css'
       - 'desktop/**'
       - 'tests/**'
@@ -21,6 +24,10 @@ on:
       - 'game-core.js'
       - 'game-mythology.js'
       - 'game-sprites.js'
+      - 'game-world.js'
+      - 'game-audio.js'
+      - 'index.html'
+      - 'style.css'
       - 'desktop/**'
       - 'tests/**'
 
@@ -51,6 +58,8 @@ jobs:
           node --check game-core.js
           node --check game-mythology.js
           node --check game-sprites.js
+          node --check game-world.js
+          node --check game-audio.js
           node --check desktop/main.cjs
       - name: Run game tests
         run: npm test

@@ -26,6 +26,8 @@
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
   } = window.LudusCore;
   const Mythology = window.LudusMythology;
+  const audioController = window.LudusAudio.createAudioController(window);
+  let audioUnlockAttempted = false;
   const $ = (selector) => document.querySelector(selector);
   const roman = (number) => ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][number] || String(number);
   const DEFAULT_POLITICAL_POSITIONS = { grain: 'merchantContracts', games: 'measuredLudi', provinces: 'municipalCharters', veterans: 'veteranContracts' };
@@ -71,7 +73,7 @@
     arenaOpportunities: [], selectedArenaOpportunityId: null, masteredSchools: [],
     rivalHouses: createRivalHouses({ week: 1, year: 1, playerRenown: 0 }),
     upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0, baths: 0, barracks: 0, kitchen: 0, stable: 0 },
-    settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false },
+    settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false, audioEnabled: false, audioVolume: 35 },
     lanista: { level: 1, xp: 0, skillPoints: 1, skills: {} },
     doctore: { fighterId: null, level: 1, xp: 0, skillPoints: 0, skills: Object.fromEntries(DOCTORE_SKILLS.map((skill) => [skill.id, 0])) },
     politics: { officeTier: 0, influence: 0, issuePositions: { ...DEFAULT_POLITICAL_POSITIONS }, campaign: null, lastElection: null },
@@ -169,6 +171,8 @@
         saved.settings.bloodEffects = ['full', 'reduced', 'off'].includes(saved.settings.bloodEffects) ? saved.settings.bloodEffects : 'full';
         saved.settings.damageNumbers = saved.settings.damageNumbers !== false;
         saved.settings.compactUi = Boolean(saved.settings.compactUi);
+        saved.settings.audioEnabled = Boolean(saved.settings.audioEnabled);
+        saved.settings.audioVolume = Math.max(0, Math.min(100, Math.round(Number(saved.settings.audioVolume ?? 35) || 0)));
         saved.lanista = { ...defaults.lanista, ...saved.lanista };
         saved.lanista.level = Math.max(1, Math.floor(Number(saved.lanista.level) || 1));
         saved.lanista.xp = Math.max(0, Math.floor(Number(saved.lanista.xp) || 0));
@@ -1434,6 +1438,12 @@
         <label class="setting-row"><span><strong>Blood effects</strong><small>Choose full arena splashes, reduced lasting marks, or no visible blood.</small></span><select id="setting-blood-effects"><option value="full" ${state.settings.bloodEffects === 'full' ? 'selected' : ''}>Full</option><option value="reduced" ${state.settings.bloodEffects === 'reduced' ? 'selected' : ''}>Reduced</option><option value="off" ${state.settings.bloodEffects === 'off' ? 'selected' : ''}>Off</option></select></label>
         <label class="setting-row"><span><strong>Floating damage numbers</strong><small>Keep hit values visible during exchanges or rely on health bars and the combat log.</small></span><input id="setting-damage-numbers" type="checkbox" ${state.settings.damageNumbers ? 'checked' : ''}></label>
       </section>
+      <section class="panel options-panel audio-options"><div class="panel-head"><h2>Adaptive soundscape</h2><small>ORIGINAL PROCEDURAL SCORE</small></div>
+        <label class="setting-row" id="audio-enabled-row"><span><strong>Enable original music</strong><small>Seasonal ambient layers in the ludus; heavier, reactive layers in the arena. Playback begins only after you enable it.</small></span><input id="setting-audio-enabled" type="checkbox" ${state.settings.audioEnabled ? 'checked' : ''}></label>
+        <label class="setting-row audio-volume-row"><span><strong>Music volume</strong><small>Master level for the generated soundtrack.</small></span><span class="audio-volume-control"><input id="setting-audio-volume" type="range" min="0" max="100" step="1" value="${state.settings.audioVolume}" ${state.settings.audioEnabled ? '' : 'disabled'}><output id="setting-audio-volume-value" for="setting-audio-volume">${state.settings.audioVolume}%</output></span></label>
+        <div class="audio-status" id="audio-status" role="status" aria-live="polite">${state.settings.audioEnabled ? 'SCORE ENABLED · WAITING FOR PLAYBACK' : 'SCORE MUTED · ENABLE TO HEAR'}</div>
+        <p class="audio-provenance">The score is synthesized locally from original tones and rhythms. It uses no streamed tracks, third-party recordings, or external audio services. A saved enabled preference resumes after your first interaction when reopening the game.</p>
+      </section>
       <section class="panel options-panel"><div class="panel-head"><h2>Save safety</h2><small>LOCAL DATA</small></div>
         <label class="setting-row"><span><strong>Confirm before abandoning the ludus</strong><small>Ask before erasing this browser’s local save.</small></span><input id="setting-confirm-reset" type="checkbox" ${state.settings.confirmReset ? 'checked' : ''}></label>
         <div class="contract-note">Progress is stored locally in this app profile. Clearing site/app data removes the save; there is no cloud sync.</div>
@@ -1622,12 +1632,47 @@
           <div class="arena-reward"><strong>${cleared >= mode.enemies.length ? `CHAMPION'S PURSE: ${Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05) * (1 + crowdFavor(fighter)))} DENARII` : `REWARD: ${boutReward(mode.id, cleared + 1, region.id, state.lanista.skills, fighter)} DENARII`}</strong><br>${esc(mode.rule)} · ${esc(region.description)}</div></aside></div>`;
   }
 
+  function getAudioContextData() {
+    const calendar = window.LudusWorld.campaignDate(state.day);
+    const run = state.run;
+    const players = !run ? [] : run.teamBattle
+      ? run.playerIds.map(fighterById).filter(Boolean)
+      : [fighterById(run.fighterId)].filter(Boolean);
+    const enemies = !run ? [] : run.teamBattle
+      ? (run.enemies || [])
+      : [run.enemy].filter(Boolean);
+    const injuredRatio = players.length
+      ? players.filter((fighter) => Number(fighter.injured || 0) > 0 || Number(fighter.hp) / Math.max(1, Number(fighter.maxHp) || 1) < 0.4).length / players.length
+      : 0;
+    return {
+      view: activeView,
+      season: calendar.season,
+      run,
+      players,
+      enemies,
+      injuredRatio,
+      boss: enemies.some((enemy) => enemy && enemy.boss),
+      result: state.lastResult
+    };
+  }
+
   function render() {
     renderHeader();
     const renderers = { estate: renderEstate, roster: renderRoster, training: renderTraining, arena: renderArena, rivals: renderRivals, management: renderManagement, market: renderMarket, skills: renderSkills, options: renderOptions, judgment: renderJudgment };
     $('#view-root').innerHTML = renderers[activeView]();
     document.body.classList.toggle('compact-ui', Boolean(state.settings.compactUi));
     document.querySelectorAll('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.view === activeView));
+    audioController.update(getAudioContextData(), state.settings);
+    const audioStatus = $('#audio-status');
+    if (audioStatus) {
+      const audioState = audioController.status();
+      if (!state.settings.audioEnabled) audioStatus.textContent = 'SCORE MUTED · ENABLE TO HEAR';
+      else if (!audioState.supported) audioStatus.textContent = 'AUDIO UNAVAILABLE · WEB AUDIO IS NOT SUPPORTED';
+      else if (audioState.error) audioStatus.textContent = 'AUDIO PAUSED · CHECK YOUR DEVICE SETTINGS';
+      else if (!audioState.enabled) audioStatus.textContent = 'SCORE ENABLED · CLICK ANYWHERE TO RESUME';
+      else if (audioState.running) audioStatus.textContent = 'SCORE ACTIVE · ADAPTING TO THE CURRENT SCENE';
+      else audioStatus.textContent = 'SCORE STARTING · PREPARING THE CURRENT SCENE';
+    }
     save();
     scheduleAutoCombat();
   }
@@ -2234,6 +2279,16 @@
   function updateSetting(key, value) {
     if (!Object.prototype.hasOwnProperty.call(state.settings, key)) return;
     state.settings[key] = value;
+    if (key === 'audioEnabled') {
+      const result = audioController.setEnabled(Boolean(value), getAudioContextData(), state.settings);
+      if (!result.ok) {
+        state.settings.audioEnabled = false;
+        render();
+        toast(result.error || 'Audio could not be started on this device.');
+        return;
+      }
+    }
+    if (key === 'audioVolume') audioController.setVolume(value);
     render();
     toast('Preference saved.');
   }
@@ -3056,6 +3111,8 @@
   document.addEventListener('change', (event) => {
     const control = event.target;
     if (control.id === 'setting-reduced-motion') updateSetting('reducedMotion', control.checked);
+    if (control.id === 'setting-audio-enabled') updateSetting('audioEnabled', control.checked);
+    if (control.id === 'setting-audio-volume') updateSetting('audioVolume', Number(control.value));
     if (control.dataset.targetFighter) {
       const run = state.run;
       if (run && run.teamBattle && run.control === 'manual' && run.playerIds.includes(control.dataset.targetFighter)) {
@@ -3085,6 +3142,41 @@
     if (['shop-fighter', 'manual-fighter', 'smith-fighter'].includes(control.id)) { state.shopFighterId = control.value || null; render(); }
     if (control.id === 'market-recruit-class') { state.marketRecruitClass = control.value; }
   });
+
+  document.addEventListener('input', (event) => {
+    const control = event.target;
+    if (control.id === 'setting-audio-volume') {
+      const volume = Math.max(0, Math.min(100, Number(control.value) || 0));
+      const output = $('#setting-audio-volume-value');
+      if (output) output.textContent = volume + '%';
+      audioController.setVolume(volume);
+    }
+  });
+
+  function unlockSavedAudio(event) {
+    if (!state.settings.audioEnabled || audioUnlockAttempted) return;
+    if (event && event.target && event.target.closest && event.target.closest('#audio-enabled-row')) return;
+    audioUnlockAttempted = true;
+    const result = audioController.setEnabled(true, getAudioContextData(), state.settings);
+    if (!result.ok) {
+      state.settings.audioEnabled = false;
+      save();
+      toast(result.error || 'Audio could not be resumed on this device.');
+      render();
+    } else {
+      const audioStatus = $('#audio-status');
+      if (audioStatus) audioStatus.textContent = 'SCORE ACTIVE · ADAPTING TO THE CURRENT SCENE';
+    }
+  }
+
+  document.addEventListener('pointerdown', unlockSavedAudio);
+  document.addEventListener('keydown', unlockSavedAudio);
+  window.addEventListener('pageshow', () => { audioUnlockAttempted = false; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) audioController.suspend();
+    else audioController.resume(getAudioContextData(), state.settings);
+  });
+  window.addEventListener('pagehide', () => audioController.destroy());
 
   document.addEventListener('click', (event) => {
     const nav = event.target.closest('.nav-link');

@@ -10,7 +10,10 @@
 - Added seasonal/weekly weather presentation to the ludus, macellum, arena docket and combat views, including forecasts and reduced-motion-aware CSS layers.
 - Added deterministic weather and season regression tests, and a `--weather=<id>` option to the combat-balance audit.
 - Added a paired seeded weather-balance runner and a six-weather GitHub Actions matrix. All six weather states passed 1,500 trained-profile runs per school/mode against clear skies; mean absolute and worst-school deltas stayed within 5 pp and 15 pp limits.
-- Adaptive audio remains unimplemented and is still tracked under issue #6; weather balance certification and packaged-game playtesting remain pending.
+- Added an original local Web Audio soundtrack engine: four seasonal harmony profiles, ambient pads/plucks and low-level texture, with combat bass/percussion layers that respond to danger, wounds, boss encounters and advantage.
+- Added smooth scene transitions for management, arena preparation, active combat, victory and defeat; playback is opt-in, volume is saved locally, and audio pauses when the app is hidden.
+- Added audio regression tests and documented that no third-party recordings, streamed music or external audio services are used.
+- Packaged/browser listening tests and additional user playtesting remain pending.
 
 
 ### Added
