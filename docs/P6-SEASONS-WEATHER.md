@@ -1,0 +1,90 @@
+# P6 — Living seasons and weather
+
+Tracking: [issue #6](https://github.com/franfische-spec/sands-gladiatus/issues/6) · Working branch: `p6-seasons-weather-audio`
+
+This note records the current weather and seasonal-world implementation. It deliberately separates the shipped simulation/presentation slice from the still-unimplemented adaptive-audio work.
+
+## 1. Campaign calendar
+
+- The campaign uses a 364-day year: 52 weeks, 13 weeks per season and seven simulated days per weekly player turn.
+- The seasons are spring (`ver`), summer (`aestas`), autumn (`autumnus`) and winter (`hiems`).
+- `campaignDate().weekOfSeason` is the week within the current season (1–13), not the season number. The season boundary falls on a weekly turn.
+- The calendar is derived from the existing campaign day; it does not add a separate persisted clock.
+
+## 2. Deterministic weather model
+
+`game-world.js` derives one weather state from `(weekOfYear, seasonIndex, year)` using an integer hash. Repeated inputs produce the same result, while later campaign years can produce a different sequence. The seven states are:
+
+| State | World / arena character | Weekly effect |
+|---|---|---|
+| Clear | Dry, evenly raked sand | No modifier |
+| Rain | Wet grips and slack bowstrings | Training yield −5% |
+| Mud | Waterlogged ground after consecutive spring/autumn rain | Training yield −10% |
+| Wind | Blown sand; drifting projectiles | No training/recovery modifier |
+| Heat | Exhausting summer heat | Training yield −5%; recovery −1 HP/day |
+| Snow | Cold, slippery arena | Training yield −10%; recovery −1 HP/day |
+| Frost | Cold morning ground | Training yield −5%; recovery −1 HP/day |
+
+Arena climates bend the weekly weather without creating another random weather roll:
+
+- Rome, Capua, Pompeii, Nemausus, Tarraco and Pergamum are temperate.
+- Ravenna is marshland; rain can become mud.
+- Carthage, Alexandria and Antioch are arid; snow/frost/mud are converted to rain or clear conditions, and summer heat is more likely.
+
+Mud is a ground state, not an independent sky state. It appears when rain follows rain in spring or autumn; winter ground does not become mud.
+
+## 3. Tactical effects
+
+Weather uses bounded probabilities instead of integer attribute penalties. The latter proved too volatile in damage formulas, so the implementation uses small, visible chances:
+
+- **Slip:** an attack can lose footing and deal half damage (minimum 1).
+- **Evasion:** the fighter's evasion chance shifts by a bounded amount (maximum ±10 percentage points).
+- **Ranged drift:** bow or crossbow attacks can drift and deal half damage.
+
+School weight is used for gladiators: heavy schools are Murmillo, Secutor, Hoplomachus, Provocator, Scissor and Norse Raider; light schools are Retiarius, Laquearius, Sagittarius, Pugilist and Dimachaerus. Other schools are medium. Generic arena opponents and beasts use their own modifier rows. An opponent with a gladiator `classId` uses the same school-weight rule as a player gladiator.
+
+Current chance values are intentionally modest and surfaced through weather briefing chips. They are **initial balance values, not a completed balance certification**. The deterministic balance script accepts `--weather=<id>`, but the full seeded comparison across every weather, school and arena mode remains a required follow-up.
+
+### 3.1 Deterministic roll handling
+
+- Player attack slips reuse the upper end of the existing critical roll.
+- Enemy attack slips reuse the upper end of the existing reaction roll, after the evasion check.
+- Ranged drift reuses the upper end of the shot's critical roll.
+- Criticals/evasion use the lower end, so the ranges do not overlap.
+- Untagged combatants have no weather modifier and retain the previous random-number consumption.
+- Weather tags are attached to temporary combatant copies. Player fighter records are never decorated with those tags. Team-run enemy records have the transient tags stripped before save write-back.
+
+This avoids extra combat RNG calls and keeps historical saves compatible.
+
+## 4. Weekly management consequences
+
+The weekly weather affects daily training yield and recovery:
+
+- Rain, mud, heat, snow and frost reduce training experience by their configured multipliers.
+- Heat reduces daily recovery by 1 HP; a built Medicus facility negates this penalty.
+- Snow and frost reduce daily recovery by 1 HP; built Baths (`baths`) negate this penalty.
+
+The existing seven-day simulation still runs all daily systems. The weather is selected from the week that the player is advancing, and the weekly chronicle records notable weather and season changes.
+
+## 5. Presentation
+
+The current P6 slice includes:
+
+- A Ludus season panel with season mood, year progress, the current week's management effects and a four-week augurs' forecast.
+- A seasonal macellum banner with a regional weather treatment.
+- Weather layers in the arena and team battlefield, plus weather briefings and forecast rows.
+- Combat log feedback when footing or ranged drift changes an attack.
+- CSS-only weather layers that do not intercept input and stop animating for the in-game reduced-motion option or the system reduced-motion preference.
+
+Visual/browser/Electron playtesting is still required. The current CSS treatment is an initial presentation pass, not a final art or accessibility sign-off.
+
+## 6. Audio status — not implemented in this patch
+
+The issue also calls for seasonal ambient music, a heavier combat identity, adaptive intensity layers, seamless transitions and accessible audio controls. This branch does **not** add an audio engine, music files or audio settings. No audio provenance is claimed. Track the audio design, implementation and licensing evidence separately under issue #6 before treating P6 as complete.
+
+## 7. Save compatibility
+
+- The only new persistent arena field is optional `run.weatherId`, validated against the known weather IDs when loading.
+- Old active runs without a valid weather ID derive their venue weather from the current campaign week.
+- Weather tags (`weatherSlip`, `weatherEvasion`, `weatherRanged`) are transient and must not be stored on persistent gladiators or team opponents.
+- No existing fighter attributes, personality, bonds, injuries, scar history or mentorship fields are replaced.
