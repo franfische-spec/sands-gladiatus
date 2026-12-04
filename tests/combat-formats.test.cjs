@@ -190,6 +190,8 @@ test('bow and crossbow weapons use different effective range bands', () => {
   const crossbowman = fighter('crossbowman', { classId: 'ballistarius', strength: 6, technique: 7, gear: { weapon: 'crossbow' } });
   const extreme = Core.resolveTeamRound([crossbowman], [enemy('far', { hp: 100, maxHp: 100, strength: 1, rangeBand: 4 })], { crossbowman: { move: 'shoot', targetId: 'far' } }, () => 0.99);
   assert.equal(extreme.damage.some((hit) => hit.ranged && hit.projectile === 'crossbow'), true);
+  const autonomous = Core.resolveTeamRound([crossbowman], [enemy('close', { hp: 100, maxHp: 100, strength: 1, rangeBand: 1 })], {}, () => 0.99);
+  assert.equal(autonomous.damage.some((hit) => hit.ranged && hit.projectile === 'crossbow'), true);
   const bowman = fighter('bowman', { classId: 'sagittarius', strength: 6, technique: 6, gear: { weapon: 'recurvedBow' } });
   const outOfRange = Core.resolveTeamRound([bowman], [enemy('farther', { hp: 100, maxHp: 100, strength: 1, rangeBand: 4 })], { bowman: { move: 'shoot', targetId: 'farther' } }, () => 0.99);
   assert.equal(outOfRange.damage.some((hit) => hit.ranged), false);
