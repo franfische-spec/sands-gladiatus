@@ -1030,3 +1030,10 @@ body {
   font-size: .72rem;
   line-height: 1.5;
 }
+
+.chariot-track {
+  flex-basis: 100%;
+  color: var(--accent-gold, #c6a36b);
+  font-size: .72rem;
+  letter-spacing: .04em;
+}
