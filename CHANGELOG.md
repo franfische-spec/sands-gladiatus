@@ -3,14 +3,23 @@
 ## Unreleased
 
 ### Added
-- Initialized the GitHub repository with project vision, development protocol, roadmap, and Phase 01 specification.
+- Recovered and inspected the Iteration 07 source archive; documented its 23-file inventory and test baseline.
+- Expanded the README with the actual baseline feature set and precise release limitations.
+- Added architecture notes, a release checklist, contribution guidance, and a security policy.
+- Added issue templates, a pull request template, and a generated-artifact/security-focused `.gitignore`.
+- Refined the roadmap to distinguish completed archive verification from pending repository import.
 
-### Notes
-- The repository currently contains documentation only; the full game source from Iteration 07 has not yet been imported or validated here.
+### Verified
+- Extracted Iteration 07 Node test suite: **50 passed, 0 failed** (2026-12-04).
+- The tests ran against the recovered archive, not against a clean GitHub checkout.
 
-## Iteration 07 (historical local baseline)
+### Still pending
+- Import all 23 source files into this repository.
+- Verify browser and Electron runtime behavior.
+- Produce and smoke-test Windows installer and portable executable.
+
+## Iteration 07 (recovered local baseline)
 - Initial visual polish and responsive UI improvements.
 - Electron desktop security configuration and Windows NSIS/portable packaging configuration.
 - GitHub Actions Windows build workflow.
-- 50 tests reported passing in the local Iteration 07 workspace.
-- Windows executable was not yet built or verified.
+- Core combat, judgment, relationships, mythology, and desktop packaging/security tests.
