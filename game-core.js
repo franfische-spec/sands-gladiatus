@@ -1530,6 +1530,7 @@ const LudusCore = (() => {
     const livingPlayers = () => players.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
     const livingEnemies = () => opponents.filter((enemy) => enemy.hp > 0);
     const chainedTargets = new Map();
+    const chainedExposed = new Set();
 
     for (const fighter of players) {
       if (fighter.hp <= 0 || fighter.fallen || !livingEnemies().length) continue;
@@ -1538,7 +1539,7 @@ const LudusCore = (() => {
       const requestedMove = typeof requested === 'string' ? requested : requested && requested.move;
       const requestedTarget = requested && typeof requested === 'object' ? requested.targetId : null;
       const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || livingTargets.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp || a.hp)) - (b.hp / Math.max(1, b.maxHp || b.hp)))[0];
-      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup'].includes(requestedMove)
+      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank'].includes(requestedMove)
         ? requestedMove
         : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
       const combatClass = getClass(fighter.classId);
@@ -1548,7 +1549,17 @@ const LudusCore = (() => {
       let healing = 0;
       let weaken = 0;
       let dealt = 0;
-      if (move === 'pickup') {
+      if (move === 'chain-yank' && variant === 'chained') {
+        const targetIndex = opponents.indexOf(target);
+        const linked = opponents.find((enemy) => enemy.id !== target.id && enemy.hp > 0 && Math.floor(opponents.indexOf(enemy) / 2) === Math.floor(targetIndex / 2));
+        if (linked) {
+          chainedExposed.add(target.id);
+          chainedExposed.add(linked.id);
+          logs.push(fighter.name + ' hauls the chain taut, pulling ' + target.name + ' and ' + linked.name + ' off balance. The next allied strike against either gains +2 damage.');
+        } else {
+          logs.push(fighter.name + ' yanks the chain, but no living partner is close enough to exploit the opening.');
+        }
+      } else if (move === 'pickup') {
         const requestedWeapon = requested && typeof requested === 'object' ? requested.weaponId : null;
         const index = arenaWeapons.findIndex((item) => !requestedWeapon || item.id === requestedWeapon);
         const loot = index >= 0 ? arenaWeapons[index] : null;
@@ -1607,6 +1618,11 @@ const LudusCore = (() => {
                 : !mainWeapon && !secondaryWeapon ? 'unarmed' : 'sword';
         gainCombatProficiency(fighter, proficiency, 1);
         dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0));
+        const chainOpening = variant === 'chained' && chainedExposed.has(target.id);
+        if (chainOpening) {
+          dealt += 2;
+          chainedExposed.delete(target.id);
+        }
         let chainCoordination = false;
         if (variant === 'chained') {
           const fighterIndex = players.indexOf(fighter);
@@ -1619,7 +1635,7 @@ const LudusCore = (() => {
         target.hp = Math.max(0, target.hp - dealt);
         if (target.hp <= 0) dropWeapons(target, 'fallen');
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
-        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? ' The chariot charge crashes through the opposing line!' : ''));
+        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (chainOpening ? ' The target is caught off balance by the taut chain (+2 damage)!' : '') + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? ' The chariot charge crashes through the opposing line!' : ''));
         damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
         if (variant === 'chained' && target.hp > 0) {
           const targetIndex = opponents.indexOf(target);
