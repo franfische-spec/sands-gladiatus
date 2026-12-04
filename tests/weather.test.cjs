@@ -39,7 +39,7 @@ test('mud is a spring or autumn ground state caused by consecutive rain', () => 
       const previous = World.weatherForWeek(previousDate.weekOfYear, previousDate.seasonIndex, previousDate.year);
       const current = World.weatherForWeek(date.weekOfYear, date.seasonIndex, date.year);
       if (current.id === 'mud') {
-        assert.equal(previous.id, 'rain');
+        assert.ok(['rain', 'mud'].includes(previous.id), 'a wet run can remain mud for consecutive weeks');
         found = true;
       }
     }
