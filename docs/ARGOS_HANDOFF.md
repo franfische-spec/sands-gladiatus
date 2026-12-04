@@ -6,7 +6,7 @@ Repository: `franfische-spec/sands-gladiatus`
 ## Source of truth and working order
 
 - Active implementation branch: `feat/household-legacy-adoption-honors-07`
-- Latest verified head at this checkpoint: `38e4e6990ecf7e2d3b1389448ce3c3966217abbe`
+- Latest PR #25 head at this checkpoint: `25f6ed5f605039b1683805d800107513a059006f` (relationship combat support changes; CI pending)
 - PR #24 — [Birthright legacies, Grand Crucible and continuous combat](https://github.com/franfische-spec/sands-gladiatus/pull/24): open, based on `main`, head `feat/birthright-titan-ffa-events-06`.
 - PR #25 — [Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25): open, based on PR #24's branch `feat/birthright-titan-ffa-events-06`. This is deliberately stacked.
 - Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
@@ -63,6 +63,16 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Removed the previous per-fighter “first other ally” lookup, which could duplicate a pair's event, omit other pairs in teams larger than two, and attempt a self-pair event when no ally existed.
 - Added `tests/grand-crucible-relationships.test.cjs` to guard the distinct-pair behavior.
 - Latest source/test commit: `03c4df891a356de91bcb1b9613eaf393216ed87c`. Latest verification for source/test head `38e4e6990ecf7e2d3b1389448ce3c3966217abbe`: Game CI Ubuntu passed **351/351** tests; Windows syntax and game-test steps also passed. The Game CI Windows job is completing cleanup. The separate Windows desktop build has passed its game-test step; installer/portable packaging is still in progress. The first regression-test attempt selected an earlier Titan-status assignment and failed its branch-scoping assertion; the selector now targets the final occurrence and Ubuntu confirms the corrected test passes.
+
+
+### Relationship-driven continuous combat — new implementation slice
+- Added `bondCombatSupportBonus` as a pure, bounded calculation. It requires reciprocal bonds, average trust and respect of at least 65, and average resentment below 60.
+- During continuous combat, a fighter can exploit an opening only when a living ally from the same faction recently attacked the same target (within four simulation seconds). The assist adds at most two damage and emits a `bond-assist` event plus a combat log line.
+- High admiration improves the normal follow-up; high obligation can create the same clutch follow-up when the partner is badly wounded. The effect applies to player and AI factions, not only the player's roster.
+- The prior-target marker and simulation clock are carried in combat tempo state; stale openings expire after four seconds.
+- Added `tests/bond-combat-support.test.cjs` for reciprocity, thresholds, wounded-partner obligation, live integration, no free bonus from merely having a friend, and expiry.
+- Commits: `e18ad545` (initial mechanic), `76289590` (all factions), `4cff6ba6` (opening expiry), `d693bdd4` (tests), `25f6ed5f` (stale-opening regression test).
+- Latest PR #25 head: `25f6ed5f605039b1683805d800107513a059006f`. CI was queued for the preceding code head `4cff6ba6e8ae21549d48f44eed5ca2b86d57bdbd`; verify the latest branch head before marking this slice green.
 
 ## Parent PR #24 scope (must remain intact)
 
