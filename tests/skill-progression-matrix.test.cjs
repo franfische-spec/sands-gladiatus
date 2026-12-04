@@ -113,3 +113,32 @@ test('maximum facility training yields are bounded and visible to the progressio
   assert.equal(Core.classMasteryRank(10), 4);
   assert.equal(Core.classMasteryRank(13), 4);
 });
+
+
+test('dual-wielding schools scale passive techniques with dual-wield mastery, not sword mastery', () => {
+  const matchedBlades = {
+    weapon: 'twinBlades',
+    offhandWeapon: 'twinDagger',
+    armor: null,
+    shield: null
+  };
+  const lowDual = build('dimachaerus', {
+    gear: matchedBlades,
+    skills: ['dimachaerus-crosscut','dimachaerus-flow'],
+    proficiencies: { ...PROFICIENCY_MAX, sword: 0, dualWield: 0 }
+  });
+  const masteredDual = build('dimachaerus', {
+    gear: matchedBlades,
+    skills: ['dimachaerus-crosscut','dimachaerus-flow'],
+    proficiencies: { ...PROFICIENCY_MAX, sword: 0, dualWield: 100 }
+  });
+  const swordOnly = build('dimachaerus', {
+    gear: matchedBlades,
+    skills: ['dimachaerus-crosscut','dimachaerus-flow'],
+    proficiencies: { ...PROFICIENCY_MAX, sword: 100, dualWield: 0 }
+  });
+  assert.equal(Core.classSkillBonuses(lowDual).damage, 2);
+  assert.equal(Core.classSkillBonuses(masteredDual).damage, 4);
+  assert.equal(Core.classSkillBonuses(masteredDual).techniqueDamage, 4);
+  assert.equal(Core.classSkillBonuses(swordOnly).damage, 2);
+});

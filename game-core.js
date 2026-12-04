@@ -3179,6 +3179,11 @@ const LudusCore = (() => {
 
   function fighterWeaponMasteryCategory(fighter) {
     const mainWeapon = getEquipment(fighter && fighter.gear && fighter.gear.weapon);
+    const offhandWeapon = getEquipment(fighter && fighter.gear && fighter.gear.offhandWeapon);
+    const isDualWielding = fighter && ['dimachaerus', 'samurai'].includes(fighter.classId)
+      && offhandWeapon && ['dual', 'sidearm'].includes(offhandWeapon.weaponType)
+      && canEquip(fighter, offhandWeapon.id);
+    if (isDualWielding) return 'dualWield';
     return mainWeapon && mainWeapon.weaponType === 'bow' ? 'bow'
       : mainWeapon && mainWeapon.weaponType === 'crossbow' ? 'crossbow'
         : mainWeapon && mainWeapon.weaponType === 'spear' ? 'spear'
