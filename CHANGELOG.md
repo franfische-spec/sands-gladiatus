@@ -16,6 +16,12 @@
 - Packaged/browser listening tests and additional user playtesting remain pending.
 
 
+### P7 — Living courtyard
+- Added deterministic courtyard routines for recovering fighters, Doctore demonstrations, mentorship lessons, trusted partner drills, rival sparring, disciplined forms, weapon practice, personal challenges and fundamentals.
+- The courtyard activity snapshot derives from current health/injuries, reciprocal bond dimensions, mentorship, personality, active motivations and weekly weather; it does not mutate campaign records or consume simulation RNG.
+- Added a household routine ledger beneath the estate map, contextual locations for weather and care, and reduced-motion-aware activity cues using existing fighter sprites.
+- Added regression tests and a technical note; visual/browser/Electron playtesting remains pending.
+
 ### Added
 - Implemented the first Phase 01 gladiator identity slice: deterministic persistent profiles, nine bounded personality dimensions, two motivations, concise biography, and roster presentation. Existing and legacy saves are normalized without duplicating loyalty, fear, bonds, scars, or mentorship.
 - Recovered and inspected the Iteration 07 source archive; documented its 23-file inventory and test baseline.
