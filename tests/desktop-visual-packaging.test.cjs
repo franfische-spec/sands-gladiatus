@@ -60,6 +60,10 @@ test('pixel-art renderer is loaded before the game and bundled for desktop', () 
   assert.ok(html.indexOf('game-sprites.js') < html.indexOf('game.js'));
   assert.ok(pkg.build.files.includes('game-sprites.js'));
   assert.match(sprites, /window\.LudusSprites\s*=\s*LudusSprites/);
+  assert.match(sprites, /sagittarius:.*weapon:'bow'/);
+  assert.match(sprites, /ballistarius:.*weapon:'crossbow'/);
   assert.match(game, /window\.LudusSprites\.render/);
   assert.match(game, /team-combatant-art/);
+  assert.match(css, /assets\/arena-colosseum\.svg/);
+  assert.match(css, /pixel-art/);
 });
