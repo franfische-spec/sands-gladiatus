@@ -1,4 +1,3 @@
-
 name: Combat diagnostics
 
 on:
@@ -7,6 +6,7 @@ on:
       - 'game-core.js'
       - 'game-world.js'
       - 'scripts/combat-balance.cjs'
+      - 'scripts/compare-beast-mitigation.cjs'
       - 'tests/combat-balance.test.cjs'
       - '.github/workflows/combat-diagnostics.yml'
   workflow_dispatch:
@@ -18,26 +18,39 @@ jobs:
   seeded-audit:
     name: Seeded school and arena audit
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
-      - name: Check out source
+      - name: Check out candidate source
         uses: actions/checkout@v4
+      - name: Check out pull request base source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || 'main' }}
+          path: comparison-base
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install locked dependencies
         run: npm ci
-      - name: Run baseline audit
-        run: node scripts/combat-balance.cjs --profile=baseline --loadout=starter --runs=2000 --json > combat-diagnostics-baseline.json
-      - name: Run early-progression audit
-        run: node scripts/combat-balance.cjs --profile=early --loadout=starter --runs=2000 --json > combat-diagnostics-early.json
-      - name: Upload deterministic reports
+      - name: Run base branch baseline audit
+        run: node comparison-base/scripts/combat-balance.cjs --profile=baseline --loadout=starter --runs=2000 --json > combat-diagnostics-base-baseline.json
+      - name: Run candidate baseline audit
+        run: node scripts/combat-balance.cjs --profile=baseline --loadout=starter --runs=2000 --json > combat-diagnostics-candidate-baseline.json
+      - name: Run base branch early-progression audit
+        run: node comparison-base/scripts/combat-balance.cjs --profile=early --loadout=starter --runs=2000 --json > combat-diagnostics-base-early.json
+      - name: Run candidate early-progression audit
+        run: node scripts/combat-balance.cjs --profile=early --loadout=starter --runs=2000 --json > combat-diagnostics-candidate-early.json
+      - name: Compare identical seeded profiles
+        run: node scripts/compare-beast-mitigation.cjs combat-diagnostics-base-baseline.json combat-diagnostics-candidate-baseline.json combat-diagnostics-base-early.json combat-diagnostics-candidate-early.json
+      - name: Upload deterministic comparison reports
         uses: actions/upload-artifact@v4
         with:
-          name: combat-diagnostics-${{ github.sha }}
+          name: combat-diagnostics-comparison-${{ github.sha }}
           path: |
-            combat-diagnostics-baseline.json
-            combat-diagnostics-early.json
+            combat-diagnostics-base-baseline.json
+            combat-diagnostics-candidate-baseline.json
+            combat-diagnostics-base-early.json
+            combat-diagnostics-candidate-early.json
           if-no-files-found: error
           retention-days: 30
