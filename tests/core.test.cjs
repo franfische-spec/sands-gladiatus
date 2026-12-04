@@ -325,6 +325,24 @@ test('unarmed proficiency improves empty-hand damage and is trained by pugilist 
   assert.equal(result.players[0].proficiencies.unarmed, 1);
 });
 
+test('bow, crossbow, spear, sword and dual-wield mastery improve their matching attacks', () => {
+  const target = { hp: 80, maxHp: 80, defense: 0 };
+  const cases = [
+    ['sagittarius', { weapon: 'recurvedBow' }, 'bow'],
+    ['ballistarius', { weapon: 'crossbow' }, 'crossbow'],
+    ['hoplomachus', { weapon: 'hasta' }, 'spear'],
+    ['murmillo', { weapon: 'gladius' }, 'sword']
+  ];
+  for (const [classId, gear, category] of cases) {
+    const novice = fighter(classId, { gear, proficiencies: {} });
+    const veteran = fighter(classId, { gear, proficiencies: { [category]: 100 } });
+    assert.equal(Core.playerDamage(veteran, target, 'strike', 0) - Core.playerDamage(novice, target, 'strike', 0), 5);
+  }
+  const noviceDual = fighter('dimachaerus', { gear: { weapon: 'twinBlades', offhandWeapon: 'twinDagger' }, proficiencies: {} });
+  const masterDual = fighter('dimachaerus', { gear: { weapon: 'twinBlades', offhandWeapon: 'twinDagger' }, proficiencies: { dualWield: 100 } });
+  assert.equal(Core.playerDamage(masterDual, target, 'strike', 0) - Core.playerDamage(noviceDual, target, 'strike', 0), 4);
+});
+
 test('live team rounds permanently train the weapon discipline actually used', () => {
   const archer = fighter('sagittarius', {
     id: 'archer', name: 'Archer', hp: 40, maxHp: 40,
