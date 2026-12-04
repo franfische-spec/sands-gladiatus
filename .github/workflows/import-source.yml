@@ -39,3 +39,63 @@ jobs:
           fi
           git commit -m "import: restore verified Iteration 07 game source"
           git push origin HEAD:main
+
+  cross-platform-tests:
+    needs: import-source
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    timeout-minutes: 20
+    steps:
+      - name: Check out imported source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Check JavaScript syntax
+        run: |
+          node --check game.js
+          node --check game-core.js
+          node --check game-mythology.js
+          node --check desktop/main.cjs
+      - name: Run regression suite
+        run: npm test
+      - name: Run deterministic combat audit
+        run: node scripts/combat-balance.cjs
+
+  windows-packaging:
+    needs: import-source
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out imported source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run regression suite
+        run: npm test
+      - name: Build Windows installer and portable executable
+        run: npm run package:win
+      - name: Upload Windows builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: Blood-and-Laurel-Windows-x64
+          path: |
+            release/*.exe
+            release/*.blockmap
+            release/latest.yml
+          if-no-files-found: error
+          retention-days: 30
