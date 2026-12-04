@@ -611,6 +611,86 @@ const LudusCore = (() => {
 
   // Daily barracks encounters create persistent, reciprocal relationships.
   // Rolls are injected so the social simulation can be tested deterministically.
+  const BOND_DIMENSIONS = Object.freeze(['trust', 'respect', 'resentment', 'admiration', 'obligation']);
+
+  function clampBondValue(value, fallback = 50) {
+    const number = Number(value);
+    return Math.max(0, Math.min(100, Number.isFinite(number) ? number : fallback));
+  }
+
+  function normalizeBond(bond, partnerId = null) {
+    if (!bond || typeof bond !== 'object') return null;
+    const affinity = Math.max(-100, Math.min(100, Math.floor(Number(bond.affinity) || 0)));
+    const history = Array.isArray(bond.history) ? bond.history
+      .filter((entry) => entry && typeof entry.type === 'string')
+      .slice(-6)
+      .map((entry) => ({
+        type: entry.type.slice(0, 32),
+        day: Math.max(1, Math.floor(Number(entry.day) || 1)),
+        delta: Math.max(-20, Math.min(20, Math.floor(Number(entry.delta) || 0)))
+      })) : [];
+    return {
+      partnerId: typeof partnerId === 'string' ? partnerId : String(bond.partnerId || ''),
+      affinity,
+      kind: ['friend', 'rival', 'acquaintance'].includes(bond.kind)
+        ? bond.kind : affinity >= 45 ? 'friend' : affinity <= -45 ? 'rival' : 'acquaintance',
+      lastDay: Math.max(1, Math.floor(Number(bond.lastDay) || 1)),
+      events: Math.max(0, Math.min(99, Math.floor(Number(bond.events) || 0))),
+      trust: clampBondValue(bond.trust, 50 + affinity * 0.25),
+      respect: clampBondValue(bond.respect, 50 + affinity * 0.3),
+      resentment: clampBondValue(bond.resentment, Math.max(0, -affinity * 0.5), 0),
+      admiration: clampBondValue(bond.admiration, 50 + Math.max(0, affinity) * 0.2),
+      obligation: clampBondValue(bond.obligation, 0),
+      history
+    };
+  }
+
+  const BOND_EVENT_EFFECTS = Object.freeze({
+    training_respect: { affinity: 8, trust: 2, respect: 5, resentment: -1, admiration: 3, obligation: 1 },
+    drill_conflict: { affinity: -8, trust: -2, respect: 0, resentment: 5, admiration: -1, obligation: 0 },
+    shared_victory: { affinity: 5, trust: 4, respect: 3, resentment: -1, admiration: 4, obligation: 1 },
+    arena_rescue: { affinity: 12, trust: 9, respect: 4, resentment: -3, admiration: 8, obligation: 12 },
+    betrayal: { affinity: -14, trust: -12, respect: -3, resentment: 12, admiration: -5, obligation: -4 },
+    partner_death: { affinity: 0, trust: 0, respect: 3, resentment: 0, admiration: 5, obligation: 2 },
+    fair_reward: { affinity: 3, trust: 2, respect: 2, resentment: -1, admiration: 2, obligation: 0 },
+    medicus_care: { affinity: 4, trust: 4, respect: 1, resentment: -2, admiration: 2, obligation: 2 },
+    mentorship: { affinity: 6, trust: 5, respect: 7, resentment: -1, admiration: 6, obligation: 5 }
+  });
+
+  function applyBondEvent(first, second, eventId, day, magnitude = 1) {
+    const effect = BOND_EVENT_EFFECTS[eventId];
+    if (!first || !second || first === second || !effect) return null;
+    const count = Math.max(1, Math.min(3, Math.floor(Number(magnitude) || 1)));
+    const eventDay = Math.max(1, Math.floor(Number(day) || 1));
+    const pair = [];
+    for (const [owner, partner] of [[first, second], [second, first]]) {
+      owner.bonds = Array.isArray(owner.bonds) ? owner.bonds : [];
+      let bond = owner.bonds.find((entry) => entry && entry.partnerId === partner.id);
+      if (!bond) {
+        bond = normalizeBond({ partnerId: partner.id, affinity: 0, kind: 'acquaintance', lastDay: eventDay, events: 0 });
+        owner.bonds.push(bond);
+      } else {
+        bond = normalizeBond(bond, partner.id);
+        const index = owner.bonds.findIndex((entry) => entry && entry.partnerId === partner.id);
+        owner.bonds[index] = bond;
+      }
+      bond.affinity = Math.max(-100, Math.min(100, bond.affinity + effect.affinity * count));
+      for (const key of BOND_DIMENSIONS) {
+        bond[key] = clampBondValue(bond[key] + (effect[key] || 0) * count, bond[key]);
+      }
+      bond.kind = bond.affinity >= 45 ? 'friend' : bond.affinity <= -45 ? 'rival' : 'acquaintance';
+      bond.lastDay = eventDay;
+      bond.events = Math.min(99, bond.events + 1);
+      bond.history.push({ type: eventId, day: eventDay, delta: effect.affinity * count });
+      bond.history = bond.history.slice(-6);
+      owner.bonds = owner.bonds.slice(-8);
+      pair.push(bond);
+    }
+    return { eventId, firstId: first.id, secondId: second.id, affinityDelta: effect.affinity * count };
+  }
+
+  // Daily barracks encounters create persistent, reciprocal relationships.
+  // Rolls are injected so the social simulation can be tested deterministically.
   function resolveDailyBond(fighters, day, triggerRoll, firstRoll, secondRoll, outcomeRoll) {
     const roster = Array.isArray(fighters)
       ? fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed)
@@ -618,7 +698,7 @@ const LudusCore = (() => {
     const livingIds = new Set(roster.map((fighter) => fighter.id));
     roster.forEach((fighter) => {
       fighter.bonds = Array.isArray(fighter.bonds)
-        ? fighter.bonds.filter((bond) => bond && livingIds.has(bond.partnerId)) : [];
+        ? fighter.bonds.filter((bond) => bond && livingIds.has(bond.partnerId)).map((bond) => normalizeBond(bond)) : [];
     });
     if (roster.length < 2 || !Number.isFinite(Number(triggerRoll)) || Number(triggerRoll) >= 0.22) return null;
     const firstIndex = Math.min(roster.length - 1, Math.floor(Math.max(0, Number(firstRoll) || 0) * roster.length));
@@ -628,31 +708,17 @@ const LudusCore = (() => {
     const second = others[secondIndex];
     if (!first || !second) return null;
 
-    // Sociability and self-control shape how likely a shared drill becomes respect rather than conflict.
-    // This changes the social outcome, not the existing bond scale or its persistence rules.
-    // Temperament changes the encounter odds, never the bond's stored affinity directly.
     const socialTendency = (personalityValue(first, 'sociability') + personalityValue(second, 'sociability')) / 2;
     const restraint = (personalityValue(first, 'selfControl') + personalityValue(second, 'selfControl')) / 2;
     const positiveChance = Math.max(0.58, Math.min(0.86,
       0.72 + (socialTendency - 50) * 0.002 + (restraint - 50) * 0.001));
     const positive = Number(outcomeRoll) < positiveChance;
+    const eventId = positive ? 'training_respect' : 'drill_conflict';
     const delta = positive ? 8 : -8;
     const text = positive
       ? `${first.name} shared a quiet training lesson with ${second.name}. Respect is growing between them.`
       : `${first.name} and ${second.name} clashed during drills. Their rivalry has sharpened.`;
-    for (const [owner, partner] of [[first, second], [second, first]]) {
-      owner.bonds = Array.isArray(owner.bonds) ? owner.bonds : [];
-      const existing = owner.bonds.find((bond) => bond && bond.partnerId === partner.id);
-      if (existing) {
-        existing.affinity = Math.max(-100, Math.min(100, (Number(existing.affinity) || 0) + delta));
-        existing.lastDay = Math.max(1, Math.floor(Number(day) || 1));
-        existing.kind = existing.affinity >= 45 ? 'friend' : existing.affinity <= -45 ? 'rival' : 'acquaintance';
-        existing.events = Math.min(99, Math.max(0, Number(existing.events) || 0) + 1);
-      } else {
-        owner.bonds.push({ partnerId: partner.id, affinity: delta, kind: 'acquaintance', lastDay: Math.max(1, Math.floor(Number(day) || 1)), events: 1 });
-      }
-      owner.bonds = owner.bonds.slice(-8);
-    }
+    applyBondEvent(first, second, eventId, day);
     return { firstId: first.id, secondId: second.id, delta, positive, text };
   }
 
@@ -1227,6 +1293,8 @@ const LudusCore = (() => {
     statValue,
     createScar,
     resolveDailyBond,
+    normalizeBond,
+    applyBondEvent,
     playerDamage,
     resolvePlayerAttack,
     techniqueResult,
