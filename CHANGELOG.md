@@ -126,3 +126,9 @@
 - Added a short directional blade-trail flash on strikes and techniques, plus reduced-motion handling.
 - Extended combat animation regression coverage for the new stance and impact choreography.
 - CI is being rerun on the latest main commit; Windows packaging is also in progress.
+
+
+## 2026-12-04 — Articulated gladiator animation
+- Added separately articulated arm/weapon and lead-leg poses for idle, attacks, techniques, guard, impact, dodge and fall.
+- Connected pose rendering to the actual duel animation state and team combat damage/evasion records.
+- Added sprite-level team attack, hit, dodge and fall choreography; expanded regression coverage.
