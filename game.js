@@ -1450,7 +1450,7 @@
       const participants = state.run.playerIds.map(fighterById).filter(Boolean);
       for (const fighter of participants) {
         if (state.run.wins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', state.run.wins);
-        if (!won) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
+        if (!won && !fighter.fallen) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
         const record = String(fighter.record || '0–0').split('–').map(Number);
         fighter.record = `${(record[0] || 0) + state.run.wins}–${(record[1] || 0) + (fighter.fallen || (!won && recordLoss) ? 1 : 0)}`;
         if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
