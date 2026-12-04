@@ -495,7 +495,7 @@ test('team combat ignores the solo-only sidearm command and retains ranged auto-
   }, () => 0.99, {}, {});
   assert.equal(result.ok, true);
   assert.ok(result.logs.some((entry) => /fires an arrow/i.test(entry)));
-  assert.ok(result.logs.every((entry) => !/draws .* sidearm/i.test(entry)));
+  assert.ok(result.logs.every((entry) => !/draws .* and strikes/i.test(entry)));
 });
 
 test('solo sidearm requests fail safely when no compatible sidearm is equipped', () => {
