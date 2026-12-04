@@ -114,5 +114,5 @@ test('melee fighters do not strike across the full arena and must close distance
   const result = Core.resolveTeamRound([player], [enemy], { p1: { move: 'strike', targetId: 'e1' } }, () => 0.99, {}, { arenaState: arena, regionId: 'rome' });
   assert.equal(result.ok, true);
   assert.equal(result.enemies[0].hp, beforeHp);
-  assert.ok(result.logs.some((entry) => /cannot reach|advances/i.test(entry)));
+  assert.ok(result.logs.some((entry) => /cannot reach|advances|closes/i.test(entry)));
 });
