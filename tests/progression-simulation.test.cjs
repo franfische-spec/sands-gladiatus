@@ -137,6 +137,20 @@ test('barracks capacity and upgrade investment are derived from live core defini
   assert.equal(full.investment, expectedInvestment);
 });
 
+test('food infrastructure payback uses the live Rome grain market offer and upgrade prices', () => {
+  const upgrades = Simulation.HOUSEHOLD_SCENARIOS[1].upgrades;
+  const result = Simulation.simulateHousehold({ weeks: 52, rosterSize: 6, upgrades, startingFood: 100 });
+  const market = Core.MARKET_ITEMS.grain;
+  const marketCost = Core.marketCost(market.cost, {}, 'rome', {});
+  const expectedDailySaving = 18 * marketCost / market.stock;
+  assert.equal(result.foodInfrastructureInvestment, 555);
+  assert.equal(result.marketGrainCost, marketCost);
+  assert.equal(result.marketGrainStock, market.stock);
+  assert.equal(result.dailyFoodSavedVsBare, 18);
+  assert.equal(result.dailyDenariiSaved, expectedDailySaving);
+  assert.equal(result.foodInfrastructurePaybackDays, Math.ceil(555 / expectedDailySaving));
+});
+
 test('Medicus treatment reduces injury downtime and estimated lost base training XP', () => {
   const untreated = Simulation.simulateHousehold({ weeks: 52, rosterSize: 6, upgrades: { medicus: 0 }, injuryDays: 10, dailyTrainingXp: 8 });
   const treated = Simulation.simulateHousehold({ weeks: 52, rosterSize: 6, upgrades: { medicus: 2 }, injuryDays: 10, dailyTrainingXp: 8 });
