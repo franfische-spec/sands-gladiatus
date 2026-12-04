@@ -5478,6 +5478,16 @@ const LudusCore = (() => {
       if (spatialCombat && !rangedType && !ARENA_ACTIONS.includes(move) && arenaGap > arenaWeaponProfile(fighter).reach) move = 'advance';
       if (spatialCombat && rangedType && ['shoot', 'strike', 'feint', 'technique'].includes(move) && arenaGap > arenaWeaponProfile(fighter).maxRange) move = 'advance';
       if (spatialCombat && rangedType && ['shoot', 'strike', 'feint', 'technique'].includes(move) && arenaGap < arenaWeaponProfile(fighter).minRange) move = 'retreat';
+      if (spatialCombat) {
+        const position = arenaState.positions[fighter.id];
+        if (position) {
+          position.lastMove = move;
+          position.stance = move === 'guard' ? 'guarding'
+            : ['strike', 'feint', 'technique', 'shoot', 'disarm', 'chain-yank'].includes(move) ? 'attacking'
+              : move === 'reload' ? 'ready' : 'moving';
+          arenaState.lastActions[fighter.id] = move;
+        }
+      }
       const combatClass = getClass(fighter.classId);
       const skills = classSkillBonuses(fighter);
       let guarding = false;
@@ -5705,6 +5715,16 @@ const LudusCore = (() => {
       if (enemyGap > enemyProfile.maxRange || (!enemyProfile.ranged && enemyGap > enemyProfile.reach)) enemyMove = 'advance';
       else if (enemyProfile.ranged && enemyGap < enemyProfile.minRange) enemyMove = 'retreat';
       else if (enemyMovement.action !== 'hold' && enemyMovement.action !== 'advance') enemyMove = enemyMovement.action;
+      if (spatialCombat) {
+        const position = arenaState.positions[enemy.id];
+        if (position) {
+          position.lastMove = enemyMove;
+          position.stance = enemyMove === 'guard' ? 'guarding'
+            : ['strike', 'feint', 'technique', 'shoot'].includes(enemyMove) ? 'attacking'
+              : enemyMove === 'reload' ? 'ready' : 'moving';
+          arenaState.lastActions[enemy.id] = enemyMove;
+        }
+      }
       if (ARENA_ACTIONS.includes(enemyMove)) {
         const movement = moveArenaCombatant(arenaState, enemy, target, enemyMove, chariotRound);
         logs.push(enemy.name + ' ' + ({ advance: 'presses forward', retreat: 'withdraws to range', circle: 'circles for a clearer angle', flank: 'works around the guard', cover: 'takes shelter by the colonnade' }[enemyMove]) + ' against ' + target.name + (movement && movement.terrain ? ', using ' + movement.terrain.label.toLowerCase() + '.' : '.'));
