@@ -184,6 +184,21 @@ const LudusCore = (() => {
       defenseBonus: 0,
       guardBonus: 1,
       techniqueEarlyThreshold: 0.75
+    },
+    sagittarius: {
+      id: 'sagittarius', name: 'Sagittarius', style: 'Mobile archer with a sidearm',
+      stats: { strength: 4, technique: 6, defense: 2, agility: 7, luck: 5, reflexes: 7, intelligence: 5, endurance: 4, vitality: 4, perception: 8, discipline: 5, charisma: 5, maxHp: 38 },
+      passive: 'Ranged discipline: accurate bow work and quick sidearm transitions.', technique: 'Piercing Volley', attackBonus: 0, defenseBonus: 0
+    },
+    ballistarius: {
+      id: 'ballistarius', name: 'Ballistarius', style: 'Crossbow and heavy-bolt specialist',
+      stats: { strength: 5, technique: 7, defense: 3, agility: 3, luck: 4, reflexes: 5, intelligence: 7, endurance: 5, vitality: 4, perception: 7, discipline: 6, charisma: 4, maxHp: 40 },
+      passive: 'Measured reload: powerful ranged strikes with slower repositioning.', technique: 'Crushing Bolt', attackBonus: 1, defenseBonus: 0
+    },
+    pugilist: {
+      id: 'pugilist', name: 'Pugilist', style: 'Unarmed grappler and disarm specialist',
+      stats: { strength: 6, technique: 7, defense: 4, agility: 6, luck: 4, reflexes: 7, intelligence: 5, endurance: 7, vitality: 6, perception: 6, discipline: 6, charisma: 5, maxHp: 45 },
+      passive: 'Empty-hand mastery: improved unarmed strikes, clinches and disarms.', technique: 'Disarming Clinch', attackBonus: 0, defenseBonus: 0
     }
   };
 
@@ -379,6 +394,21 @@ const LudusCore = (() => {
       { id: 'norse-raider-cleave', name: 'Axe Cleave', description: '+2 strike damage.', requiredLevel: 2, bonus: { damage: 2 } },
       { id: 'norse-raider-hardiness', name: 'Sea-Hardened', description: '+1 defense and +2 guard strength.', requiredLevel: 4, bonus: { defense: 1, guardBonus: 2 } },
       { id: 'norse-raider-berserk', name: 'Battle Fury', description: '+3 signature damage, but no defensive bonus.', requiredLevel: 6, bonus: { techniqueDamage: 3 } }
+    ],
+    sagittarius: [
+      { id: 'sagittarius-quick-nock', name: 'Quick Nock', description: '+2 bow damage.', requiredLevel: 2, bonus: { damage: 2 } },
+      { id: 'sagittarius-keen-eye', name: 'Keen Eye', description: '+1 perception.', requiredLevel: 4, bonus: { perception: 1 } },
+      { id: 'sagittarius-volley', name: 'Volley Drill', description: '+3 signature damage.', requiredLevel: 6, bonus: { techniqueDamage: 3 } }
+    ],
+    ballistarius: [
+      { id: 'ballistarius-heavy-bolt', name: 'Heavy Bolt', description: '+2 crossbow damage.', requiredLevel: 2, bonus: { damage: 2 } },
+      { id: 'ballistarius-steady-stock', name: 'Steady Stock', description: '+1 reflexes.', requiredLevel: 4, bonus: { reflexes: 1 } },
+      { id: 'ballistarius-piercing-shot', name: 'Piercing Shot', description: '+3 signature damage.', requiredLevel: 6, bonus: { techniqueDamage: 3 } }
+    ],
+    pugilist: [
+      { id: 'pugilist-iron-fist', name: 'Iron Fist', description: '+2 unarmed damage.', requiredLevel: 2, bonus: { damage: 2 } },
+      { id: 'pugilist-wrist-control', name: 'Wrist Control', description: '+8 disarm rating.', requiredLevel: 4, bonus: { disarm: 8 } },
+      { id: 'pugilist-clinch', name: 'Arena Clinch', description: '+3 signature damage.', requiredLevel: 6, bonus: { techniqueDamage: 3 } }
     ]
   };
 
@@ -495,6 +525,13 @@ const LudusCore = (() => {
     venabulum: { id: 'venabulum', name: 'Boar-hunting venabulum', slot: 'weapon', classes: ['bestiarius'], cost: 42, rarity: 'uncommon', modifiers: { damage: 2, intelligence: 1 }, description: 'A heavy hunting spear, useful against beasts and men.' },
     scissorBlade: { id: 'scissorBlade', name: 'Crescent scissor', slot: 'weapon', classes: ['scissor'], cost: 46, rarity: 'uncommon', modifiers: { damage: 3, agility: -1 }, description: 'A punishing crescent blade that slows its bearer.' },
     foreignKatana: { id: 'foreignKatana', name: 'Foreign curved sword', slot: 'weapon', classes: ['samurai'], cost: 78, rarity: 'rare', modifiers: { damage: 3, technique: 1, defense: -1 }, description: 'An unfamiliar single-edged blade, balanced for a precise draw. A fantasy-era outsider weapon.' },
+    recurvedBow: { id: 'recurvedBow', name: 'Composite recurved bow', slot: 'weapon', classes: ['sagittarius'], cost: 68, rarity: 'uncommon', weaponType: 'bow', modifiers: { damage: 2, agility: 1, perception: 1 }, description: 'A mobile ranged weapon that rewards perception and quick footwork.' },
+    huntingBow: { id: 'huntingBow', name: 'Long hunting bow', slot: 'weapon', classes: ['sagittarius', 'bestiarius'], cost: 82, rarity: 'rare', weaponType: 'bow', modifiers: { damage: 3, perception: 1, agility: -1 }, description: 'A powerful bow with a slower draw and greater reach.' },
+    crossbow: { id: 'crossbow', name: 'Cranequin crossbow', slot: 'weapon', classes: ['ballistarius'], cost: 96, rarity: 'rare', weaponType: 'crossbow', modifiers: { damage: 5, strength: 1, agility: -2 }, description: 'A heavy mechanical bow with punishing bolts and a slow reload.' },
+    shortSword: { id: 'shortSword', name: 'Foreign short sword', slot: 'offhandWeapon', classes: ['sagittarius', 'ballistarius', 'dimachaerus', 'samurai', 'murmillo', 'secutor', 'provocator'], cost: 32, rarity: 'common', weaponType: 'sidearm', modifiers: { damage: 1, technique: 1 }, description: 'A compact sidearm that can be drawn when a ranged fighter is pressed.' },
+    parryingDagger: { id: 'parryingDagger', name: 'Parrying dagger', slot: 'offhandWeapon', classes: ['sagittarius', 'ballistarius', 'dimachaerus', 'samurai', 'thraex', 'laquearius'], cost: 36, rarity: 'uncommon', weaponType: 'sidearm', modifiers: { damage: 1, defense: 1, reflexes: 1 }, description: 'A light secondary blade for close defense and quick counters.' },
+    twinDagger: { id: 'twinDagger', name: 'Matched fighting daggers', slot: 'offhandWeapon', classes: ['dimachaerus', 'samurai'], cost: 44, rarity: 'uncommon', weaponType: 'dual', modifiers: { damage: 2, agility: 1, defense: -1 }, description: 'A second blade for rapid alternating attacks.' },
+    katanaOffhand: { id: 'katanaOffhand', name: 'Short wakizashi', slot: 'offhandWeapon', classes: ['samurai', 'dimachaerus'], cost: 62, rarity: 'rare', weaponType: 'dual', modifiers: { damage: 2, technique: 1, defense: -1 }, description: 'A short companion blade for paired sword forms.' },
     northernAxe: { id: 'northernAxe', name: 'Northern broad axe', slot: 'weapon', classes: ['norse_raider'], cost: 72, rarity: 'rare', modifiers: { damage: 4, agility: -1 }, description: 'A heavy bearded axe that rewards strength over speed. A fantasy-era outsider weapon.' },
     galea: { id: 'galea', name: 'Bronze galea', slot: 'head', classes: ['murmillo', 'secutor', 'provocator', 'hoplomachus'], cost: 34, rarity: 'common', modifiers: { defense: 1, reflexes: -1 }, description: 'A cheek-guarded helmet; protection narrows awareness.' },
     leatherCap: { id: 'leatherCap', name: 'Padded leather cap', slot: 'head', classes: ['retiarius', 'thraex', 'dimachaerus', 'bestiarius', 'laquearius', 'scissor', 'samurai', 'norse_raider'], cost: 22, rarity: 'common', modifiers: { defense: 1 }, description: 'Light head protection that keeps a clear field of view.' },
@@ -527,20 +564,68 @@ const LudusCore = (() => {
 
   function canEquip(fighter, equipmentId) {
     const item = getEquipment(equipmentId);
-    return Boolean(item && fighter && item.classes.includes(fighter.classId));
+    if (!item || !fighter || !item.classes.includes(fighter.classId)) return false;
+    if (item.slot === 'offhandWeapon') {
+      const main = getEquipment(fighter.gear && fighter.gear.weapon);
+      if (!main) return false;
+      if (main.weaponType === 'bow' || main.weaponType === 'crossbow') {
+        return ['sagittarius', 'ballistarius'].includes(fighter.classId) && item.weaponType === 'sidearm';
+      }
+      return ['dimachaerus', 'samurai'].includes(fighter.classId) && ['dual', 'sidearm'].includes(item.weaponType);
+    }
+    return true;
   }
 
   function equipmentBonuses(fighter) {
-    const bonuses = { damage: 0, defense: 0, agility: 0, luck: 0, reflexes: 0, intelligence: 0 };
+    const bonuses = { damage: 0, defense: 0, agility: 0, luck: 0, reflexes: 0, intelligence: 0, strength: 0, technique: 0, perception: 0 };
     const gear = fighter && fighter.gear || {};
     for (const [slot, equipmentId] of Object.entries(gear)) {
       const item = getEquipment(equipmentId);
       if (!item || item.slot !== slot || !canEquip(fighter, equipmentId)) continue;
-      for (const [stat, value] of Object.entries(item.modifiers)) bonuses[stat] += value;
+      const scale = slot === 'offhandWeapon' ? 0.5 : 1;
+      for (const [stat, value] of Object.entries(item.modifiers)) bonuses[stat] += Math.trunc(value * scale);
     }
     bonuses.damage += Math.max(0, Math.floor(Number(gear.weaponLevel) || 0));
     bonuses.defense += Math.max(0, Math.floor(Number(gear.armorLevel) || 0));
     return bonuses;
+  }
+
+  const COMBAT_PROFICIENCIES = Object.freeze(['sword', 'spear', 'bow', 'crossbow', 'dualWield', 'unarmed', 'disarm']);
+
+  function normalizeCombatProficiencies(proficiencies = {}) {
+    const source = proficiencies && typeof proficiencies === 'object' ? proficiencies : {};
+    return Object.fromEntries(COMBAT_PROFICIENCIES.map((key) => {
+      const value = Number(source[key]);
+      return [key, Math.max(0, Math.min(100, Number.isFinite(value) ? Math.floor(value) : 0))];
+    }));
+  }
+
+  function gainCombatProficiency(fighter, category, amount = 1) {
+    if (!fighter || !COMBAT_PROFICIENCIES.includes(category)) return null;
+    fighter.proficiencies = normalizeCombatProficiencies(fighter.proficiencies);
+    const increase = Math.max(0, Math.min(5, Number(amount) || 0));
+    fighter.proficiencies[category] = Math.min(100, fighter.proficiencies[category] + increase);
+    return fighter.proficiencies[category];
+  }
+
+  function disarmAttempt(attacker, defender, roll = 0.5) {
+    if (!attacker || !defender || attacker === defender) return { success: false, reason: 'invalid-combatants', weaponId: null, chance: 0 };
+    const equippedWeapon = defender.gear && defender.gear.weapon;
+    if (!equippedWeapon) return { success: false, reason: 'no-weapon', weaponId: null, chance: 0 };
+    const attackerProf = normalizeCombatProficiencies(attacker.proficiencies);
+    const defenderProf = normalizeCombatProficiencies(defender.proficiencies);
+    const skillBonus = classSkillBonuses(attacker).disarm || 0;
+    const chance = Math.max(0.05, Math.min(0.75,
+      0.12 + attackerProf.unarmed * 0.003 + attackerProf.disarm * 0.003
+      + statValue(attacker, 'technique') * 0.012 + statValue(attacker, 'agility') * 0.008
+      + skillBonus * 0.01 - statValue(defender, 'strength') * 0.012
+      - defenderProf.sword * 0.0015));
+    const safeRoll = Math.max(0, Math.min(0.999999, Number.isFinite(Number(roll)) ? Number(roll) : 0.5));
+    if (safeRoll >= chance) return { success: false, reason: 'resisted', weaponId: null, chance };
+    const weaponId = equippedWeapon;
+    defender.disarmedWeapon = weaponId;
+    delete defender.gear.weapon;
+    return { success: true, reason: 'disarmed', weaponId, chance };
   }
 
   function marketStock(day, regionId = 'rome', seed = 1) {
@@ -1473,6 +1558,10 @@ const LudusCore = (() => {
     POLITICAL_ISSUES,
     GEAR,
     EQUIPMENT,
+    COMBAT_PROFICIENCIES,
+    normalizeCombatProficiencies,
+    gainCombatProficiency,
+    disarmAttempt,
     DOCTORE_SKILLS,
     FIGHTER_STAT_FIELDS,
     UPGRADES,
