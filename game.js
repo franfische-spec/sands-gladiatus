@@ -63,7 +63,7 @@
   const defaultState = () => ({
     day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
     selectedMode: 'trial', selectedRegion: 'rome', selectedCombatFormat: 'duel', selectedTeamIds: [],
-    arenaOpportunities: [], selectedArenaOpportunityId: null,
+    arenaOpportunities: [], selectedArenaOpportunityId: null, masteredSchools: [],
     rivalHouses: createRivalHouses({ week: 1, year: 1, playerRenown: 0 }),
     upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0, baths: 0, barracks: 0, kitchen: 0, stable: 0 },
     settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false },
@@ -270,6 +270,18 @@
             familyReunited: Boolean(fighter.familyReunited), freed: Boolean(fighter.freed), executed: Boolean(fighter.executed)
           };
         }).map((fighter) => profileGladiator(fighter, fighter.recruitmentDay || saved.day || 1));
+        const rememberedMasteries = Array.isArray(saved.masteredSchools) ? saved.masteredSchools.filter((schoolId) => CLASSES[schoolId]) : [];
+        const earnedMasteries = saved.fighters.filter((fighter) => classMasteryRank(fighter.level) >= 4).map((fighter) => fighter.classId);
+        saved.masteredSchools = [...new Set([...rememberedMasteries, ...earnedMasteries])];
+        saved.fighters = saved.fighters.map((fighter) => {
+          const loadout = fighter.crossSchool;
+          const schoolId = loadout && loadout.schoolId;
+          const passiveSkillId = loadout && loadout.passiveSkillId;
+          const valid = typeof schoolId === 'string' && schoolId !== fighter.classId
+            && saved.masteredSchools.includes(schoolId)
+            && (CLASS_SKILL_TREES[schoolId] || []).some((skill) => skill.id === passiveSkillId);
+          return { ...fighter, crossSchool: valid ? { schoolId, passiveSkillId } : null };
+        });
         saved.doctore.fighterId = saved.fighters.some((fighter) => fighter.id === saved.doctore.fighterId && !fighter.fallen)
           ? saved.doctore.fighterId : null;
         while (saved.doctore.xp >= 100) {
@@ -380,6 +392,7 @@
   }
 
   function grantFighterXp(fighter, amount) {
+    state.masteredSchools = Array.isArray(state.masteredSchools) ? state.masteredSchools : [];
     fighter.xp = Math.max(0, Number(fighter.xp) || 0) + amount;
     while (fighter.xp >= 100) {
       fighter.xp -= 100;
@@ -389,6 +402,10 @@
       fighter.hp = Math.min(fighter.maxHp, fighter.hp + 5);
       state.renown += 10;
       log(`${fighter.name} reached level ${fighter.level}, gained a class-skill point, and earned house renown.`);
+      if (classMasteryRank(fighter.level) === 4 && !state.masteredSchools.includes(fighter.classId)) {
+        state.masteredSchools.push(fighter.classId);
+        log(`${getClass(fighter.classId).name} is now a mastered school. Its signature technique and passives can be studied by other gladiators.`);
+      }
     }
   }
 
@@ -725,6 +742,34 @@
         </div></section><section class="panel activity"><div class="panel-head"><h2>Chronicle</h2><small>RECENT DAYS</small></div><div class="activity-list">${state.log.map((entry, index) => `<div class="activity-line"><span class="activity-day">${index === 0 ? 'TODAY' : `DAY ${roman(Math.max(1, state.day - index))}`}</span><span><i class="activity-mark">✦</i> ${esc(entry)}</span></div>`).join('') || '<div class="activity-line empty">Your story is yet unwritten.</div>'}</div></section></div></div>`;
   }
 
+  function renderCrossSchoolPanel(fighter) {
+    const schools = (state.masteredSchools || []).filter((schoolId) => CLASSES[schoolId] && schoolId !== fighter.classId);
+    if (!schools.length) return '';
+    const options = schools.flatMap((schoolId) => (CLASS_SKILL_TREES[schoolId] || []).map((skill) => {
+      const value = schoolId + '|' + skill.id;
+      const selected = fighter.crossSchool && fighter.crossSchool.schoolId === schoolId && fighter.crossSchool.passiveSkillId === skill.id;
+      const label = getClass(schoolId).name + ' · ' + getClass(schoolId).technique + ' + ' + skill.name;
+      return '<option value="' + esc(value) + '" ' + (selected ? 'selected' : '') + '>' + esc(label) + '</option>';
+    })).join('');
+    const active = fighter.crossSchool && CLASSES[fighter.crossSchool.schoolId]
+      ? '<small class="cross-school-equipped">ACTIVE · ' + esc(getClass(fighter.crossSchool.schoolId).technique) + ' · PASSIVE · ' + esc(((CLASS_SKILL_TREES[fighter.crossSchool.schoolId] || []).find((skill) => skill.id === fighter.crossSchool.passiveSkillId) || {}).name || 'Unknown') + '</small>'
+      : '';
+    const clear = fighter.crossSchool
+      ? '<button class="text-link" data-action="clear-cross-school" data-id="' + esc(fighter.id) + '">REMOVE DISCIPLINE</button>'
+      : '';
+    return '<details class="cross-school-tree"><summary>FOREIGN DISCIPLINE <b>' + (fighter.crossSchool ? esc(getClass(fighter.crossSchool.schoolId).name) : 'NOT EQUIPPED') + '</b></summary>' +
+      '<p>Study one signature technique and one passive from a school your house has mastered. This costs one fighter skill point.</p>' +
+      '<select id="cross-school-loadout-' + esc(fighter.id) + '" aria-label="Choose a cross-school discipline"><option value="">Choose a foreign discipline</option>' + options + '</select>' +
+      '<div class="cross-school-actions"><button class="button-secondary" data-action="equip-cross-school" data-id="' + esc(fighter.id) + '" ' + (fighter.skillPoints < 1 ? 'disabled' : '') + '>STUDY · 1 POINT</button>' + clear + '</div>' + active + '</details>';
+  }
+
+  function activeTechniqueSchool(fighter) {
+    const borrowed = fighter && fighter.crossSchool;
+    const valid = borrowed && borrowed.schoolId !== fighter.classId && CLASSES[borrowed.schoolId]
+      && (CLASS_SKILL_TREES[borrowed.schoolId] || []).some((skill) => skill.id === borrowed.passiveSkillId);
+    return getClass(valid ? borrowed.schoolId : fighter.classId);
+  }
+
   function renderRoster() {
     const fighters = availableFighters();
     const combatReadyCount = fighters.filter((fighter) => fighter.id !== state.doctore.fighterId).length;
@@ -737,6 +782,7 @@
     }[state.rosterSort] || ((a, b) => a.name.localeCompare(b.name));
     living.sort(compare);
     return `${heading('THE BARRACKS', 'Gladiator roster', 'Commission fighters, inspect their school, and direct every hard-won skill point.', `<strong>${combatReadyCount}</strong> FIGHTERS · ${state.doctore.fighterId ? '1 DOCTORE · ' : ''}${state.fighters.filter((fighter) => fighter.fallen).length} FALLEN`)}
+      ${(state.masteredSchools || []).length ? '' : '<div class="cross-school-unlock-note panel">MASTER A SCHOOL · Reach technique rank IV at fighter level 10. Once mastered, other gladiators may study its signature technique and one passive skill.</div>'}
       <div class="roster-toolbar panel"><label>FIGHTING SCHOOL<select id="roster-filter"><option value="all" ${state.rosterFilter === 'all' ? 'selected' : ''}>All schools</option>${Object.values(CLASSES).map((combatClass) => `<option value="${combatClass.id}" ${state.rosterFilter === combatClass.id ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select></label><label>ORDER BY<select id="roster-sort"><option value="level" ${state.rosterSort === 'level' ? 'selected' : ''}>Highest level</option><option value="health" ${state.rosterSort === 'health' ? 'selected' : ''}>Health</option><option value="name" ${state.rosterSort === 'name' ? 'selected' : ''}>Name</option><option value="class" ${state.rosterSort === 'class' ? 'selected' : ''}>School</option></select></label></div>
       <div class="cards-grid">${living.map((fighter) => `<article class="gladiator-card"><div class="card-art ${fighter.classId}-card-art"><span class="level-badge">LEVEL ${fighter.level}</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear, fighter.id)}</span></div><div class="card-body">
           <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
@@ -751,6 +797,7 @@
             const ready = fighter.level >= skill.requiredLevel && fighter.skillPoints > 0;
             return `<div class="skill-node ${learned ? 'learned' : ''}"><span><strong>${esc(skill.name)}</strong><small>LV ${skill.requiredLevel} · ${esc(skill.description)}</small></span><button class="button-secondary" data-action="buy-class-skill" data-id="${esc(fighter.id)}" data-skill="${skill.id}" ${learned || !ready ? 'disabled' : ''}>${learned ? 'LEARNED' : fighter.level < skill.requiredLevel ? 'LOCKED' : '1 POINT'}</button></div>`;
           }).join('')}</div></details>
+          ${renderCrossSchoolPanel(fighter)}
           ${fighter.injured > 0 ? `<div class="injury-note">WOUNDED · ${fighter.injured} DAY${fighter.injured === 1 ? '' : 'S'} TO RECOVER</div>` : ''}
           ${(fighter.scars || []).length ? `<div class="scar-note" title="${esc(fighter.scars.map((scar) => scar.detail).join(' '))}">SCARS · ${fighter.scars.map((scar) => esc(scar.name)).join(' · ')}</div>` : ''}
           ${(fighter.injuryHistory || []).length ? `<div class="career-note">LAST WOUND · ${esc(fighter.injuryHistory[fighter.injuryHistory.length - 1].text)}</div>` : ''}
@@ -1014,7 +1061,7 @@
         const canBuy = unlocked && state.lanista.skillPoints > 0 && rank < skill.maxRank;
         return `<article class="lanista-skill ${rank ? 'learned' : ''}"><div class="skill-rank">${rank}/${skill.maxRank}</div><div class="skill-copy"><h3>${esc(skill.name)}</h3><p>${esc(skill.effect)}</p>${!unlocked ? `<small>UNLOCKS AT LANISTA LEVEL ${skill.requiresLevel}</small>` : ''}</div><button class="button-secondary" data-action="buy-lanista-skill" data-skill="${skill.id}" ${canBuy ? '' : 'disabled'}>${rank >= skill.maxRank ? 'MASTERED' : canBuy ? 'INVEST · 1 POINT' : 'LOCKED'}</button></article>`;
       }).join('')}</section>`).join('')}</div>
-      <section class="panel schools-catalog"><div class="panel-head"><h2>Schools of the arena</h2><small>TEN ARENA SCHOOLS · TWO FANTASY OUTSIDERS</small></div><div class="school-catalog-grid">${Object.values(CLASSES).map((combatClass) => `<details class="school-entry"><summary><strong>${esc(combatClass.name)}</strong><small>${esc(combatClass.style)}</small></summary><p>${esc(combatClass.passive)} Signature: ${esc(combatClass.technique)}.</p><div class="school-skill-list">${(CLASS_SKILL_TREES[combatClass.id] || []).map((skill) => `<span><b>LV ${skill.requiredLevel}</b> ${esc(skill.name)} <small>${esc(skill.description)}</small></span>`).join('')}</div></details>`).join('')}</div><div class="contract-note">Each gladiator gains one class-skill point per level. Learn their techniques in the Barracks; investment is permanent.</div></section>`;
+      <section class="panel schools-catalog"><div class="panel-head"><h2>Schools of the arena</h2><small>TEN ARENA SCHOOLS · TWO FANTASY OUTSIDERS</small></div><div class="school-catalog-grid">${Object.values(CLASSES).map((combatClass) => `<details class="school-entry"><summary><strong>${esc(combatClass.name)}</strong><small>${esc(combatClass.style)}</small></summary><p>${esc(combatClass.passive)} Signature: ${esc(combatClass.technique)}.</p><div class="school-skill-list">${(CLASS_SKILL_TREES[combatClass.id] || []).map((skill) => `<span><b>LV ${skill.requiredLevel}</b> ${esc(skill.name)} <small>${esc(skill.description)}</small></span>`).join('')}</div></details>`).join('')}</div><div class="contract-note">Each gladiator gains one class-skill point per level. A gladiator reaching technique rank IV at level 10 masters their school for the entire house. Other gladiators may spend a skill point to equip that school’s signature technique and one chosen passive in the Barracks.</div></section>`;
   }
 
   function renderMarket() {
@@ -1238,6 +1285,7 @@
     const mode = getMode(run.modeId);
     const region = getRegion(run.regionId);
     const combatClass = getClass(fighter.classId);
+    const techniqueClass = activeTechniqueSchool(fighter);
     const disabled = run.animating ? 'disabled' : '';
     const manualControlUnlocked = hasManualControl(state.lanista.skills);
     const manualControl = run.control === 'manual';
@@ -1245,7 +1293,7 @@
       : run.phase === 'between'
         ? manualControl ? `<button class="button-primary" data-action="next-bout" ${disabled}>${cleared >= mode.enemies.length ? "CLAIM CHAMPION'S PURSE →" : 'NEXT CHALLENGER →'}</button><button class="button-secondary" data-action="end-run" ${disabled}>LEAVE THE SAND</button>` : '<span class="autonomy-note">Your champion chooses when to press the next bout.</span>'
         : manualControl
-          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(combatClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
+          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
           : '<span class="autonomy-note">The gladiator is reading the sand and fighting on instinct.</span>';
     const controlBar = run.phase === 'death' ? '' : `<div class="combat-command-bar"><span>${manualControl ? 'DIRECT COMMAND · ARENA COMMAND' : 'AUTONOMOUS FIGHTING'}</span>${manualControlUnlocked
       ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
@@ -1902,13 +1950,14 @@
         : '';
     const playerCards = players.map((fighter) => {
       const action = run.playerActions[fighter.id];
+      const techniqueClass = activeTechniqueSchool(fighter);
       const isChariotDriver = run.combatVariant === 'chariots' && run.chariotState && run.chariotState.players.driverId === fighter.id;
       const chariotOrders = isChariotDriver ? (run.chariotState.players.overturned ? ['right-chariot'] : run.chariotState.players.disabled ? [] : ['steer', 'charge', 'brake']) : [];
       const rangedWeapon = EQUIPMENT[fighter.gear && fighter.gear.weapon];
       const rangedState = fighter.rangedState || window.LudusCore.createRangedState(fighter);
       const isRanged = rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType);
       const rangedMoves = isRanged ? (rangedWeapon.weaponType === 'crossbow' ? [rangedState && rangedState.loaded ? 'shoot' : 'reload'] : ['shoot']) : [];
-      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : []), ...chariotOrders].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) || (isChariotDriver && chariotOrders.includes(move) && run.playerActions[fighter.id] && run.playerActions[fighter.id].move !== move) ? 'disabled' : ''}>${move === 'technique' ? 'SIGNATURE' : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
+      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : []), ...chariotOrders].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) || (isChariotDriver && chariotOrders.includes(move) && run.playerActions[fighter.id] && run.playerActions[fighter.id].move !== move) ? 'disabled' : ''}>${move === 'technique' ? esc(techniqueClass.technique) : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
       return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(fighter.id)}"><div class="team-combatant-art">${fighterSprite('player', fighter.classId, fighter.hp < fighter.maxHp || fighter.injured > 0, fighter.gear, fighter.id)}</div><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}${isChariotDriver ? ' · CHARIOT DRIVER' : ''}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}${rangedState ? ` · ${rangedState.ammo} ${rangedState.weaponType === 'crossbow' ? 'BOLTS' : 'ARROWS'}${rangedState.weaponType === 'crossbow' && !rangedState.loaded ? ' · UNLOADED' : ''}` : ''}</small>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
     }).join('');
@@ -2298,6 +2347,37 @@
     if (action === 'use-salve') return useSalve(button.dataset.id);
     if (action === 'study-manual') return studyManual(button.dataset.id);
     if (action === 'buy-lanista-skill') return buyLanistaSkill(button.dataset.skill);
+    if (action === 'equip-cross-school') {
+      if (state.run) return toast('Finish or leave the active arena run before changing a gladiator’s school disciplines.');
+      const fighter = fighterById(button.dataset.id);
+      const select = fighter && $('#cross-school-loadout-' + fighter.id);
+      if (!fighter || !select) return toast('That gladiator is no longer available.');
+      const [schoolId, passiveSkillId] = String(select.value || '').split('|');
+      const passive = (CLASS_SKILL_TREES[schoolId] || []).find((skill) => skill.id === passiveSkillId);
+      if (!schoolId || !passive || schoolId === fighter.classId || !(state.masteredSchools || []).includes(schoolId)) {
+        return toast('Choose a passive from a different mastered school.');
+      }
+      if (fighter.crossSchool && fighter.crossSchool.schoolId === schoolId && fighter.crossSchool.passiveSkillId === passiveSkillId) {
+        return toast('That foreign discipline is already equipped.');
+      }
+      if (fighter.skillPoints < 1) return toast('A cross-school discipline costs one fighter skill point.');
+      fighter.skillPoints -= 1;
+      fighter.crossSchool = { schoolId, passiveSkillId };
+      log(fighter.name + ' studied ' + getClass(schoolId).name + ': ' + getClass(schoolId).technique + ' and ' + passive.name + '.');
+      render();
+      toast(fighter.name + ' adopted ' + getClass(schoolId).name + ' discipline.');
+      return;
+    }
+    if (action === 'clear-cross-school') {
+      if (state.run) return toast('Finish or leave the active arena run before changing a gladiator’s school disciplines.');
+      const fighter = fighterById(button.dataset.id);
+      if (!fighter || !fighter.crossSchool) return;
+      fighter.crossSchool = null;
+      log(fighter.name + ' returned to their native school techniques.');
+      render();
+      toast('Foreign discipline removed.');
+      return;
+    }
     if (action === 'buy-class-skill') return buyClassSkill(button.dataset.id, button.dataset.skill);
     if (action === 'buy-doctore-skill') return buyDoctoreSkill(button.dataset.skill);
     if (action === 'select-arena-opportunity') {
