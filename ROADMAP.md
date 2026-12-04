@@ -337,3 +337,8 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [ ] Add event chains and seasonal arcs where one result changes later invitations, rival lineups, venue conditions, available patrons and event rewards.
 - [ ] Ensure each event has authored identity, clear player-facing rules, distinct AI behavior, at least one meaningful tactical decision, a unique consequence/reward hook and automated coverage before release.
 - [ ] Maintain event diversity and replayability through seeded rotations, regional schedules, rarity tiers, rematches and legendary one-time milestones.
+
+
+### Validation follow-up — 2026-12-04
+- Windows CI exposed one stale source assertion in `tests/team-arena-integration.test.cjs`: the continuous resolver now uses a mutable `let target` so bonded focus can replace the default target. Updated the assertion to match the actual resolver declaration (commit `ab840d5d1fa8b61bb622483db99e5187e1077c9f`).
+- The failed Windows run had 357/358 tests passing; packaging did not run because the test step failed. Fresh CI on the corrected head is still required.
