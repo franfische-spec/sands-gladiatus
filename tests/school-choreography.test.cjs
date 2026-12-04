@@ -35,7 +35,8 @@ test('crowd distinguishes clean evasions and forceful exchanges in solo and team
   assert.match(game, /const cleanEvasion = Boolean\(run &&/);
   assert.match(game, /const decisiveImpact = Boolean\(run &&/);
   assert.match(game, /teamImpacts\.some\(\(hit\) => hit && hit\.evaded\)/);
-  assert.match(game, /teamImpacts\.some\(\(hit\) => hit && Number\(hit\.amount\) >= 8\)/);
+  assert.match(game, /teamImpacts\.some\(\(hit\) => hit && \(hit\.critical \|\| Number\(hit\.amount\) >= 8\)\)/);
+  assert.match(game, /combatMoments\.some\(\(event\) => event && event\.type === 'parry'\)/);
 });
 
 test('school choreography preserves reduced-motion behavior', () => {
