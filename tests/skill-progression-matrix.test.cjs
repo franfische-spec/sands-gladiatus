@@ -40,8 +40,8 @@ const enemy = {
   beast: false
 };
 
-test('all 15 schools expose three unique level-gated nodes with supported effects', () => {
-  assert.equal(SCHOOL_IDS.length, 15);
+test('all 16 schools expose three unique level-gated nodes with supported effects', () => {
+  assert.equal(SCHOOL_IDS.length, 16);
   const ids = new Set();
   for (const schoolId of SCHOOL_IDS) {
     const nodes = Core.CLASS_SKILL_TREES[schoolId];
@@ -55,7 +55,7 @@ test('all 15 schools expose three unique level-gated nodes with supported effect
       }
     }
   }
-  assert.equal(ids.size, 75);
+  assert.equal(ids.size, 80);
 });
 
 test('fully trained native builds produce finite attacks, techniques, defence and evasion', () => {
@@ -90,7 +90,7 @@ test('every valid foreign-school passive pairing resolves without changing nativ
       }
     }
   }
-  assert.equal(tested, 1050);
+  assert.equal(tested, SCHOOL_IDS.length * (SCHOOL_IDS.length - 1) * 5);
 });
 
 test('maximum Doctore specializations keep each effect in its intended channel', () => {
