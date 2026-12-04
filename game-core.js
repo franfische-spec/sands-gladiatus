@@ -5344,6 +5344,17 @@ const LudusCore = (() => {
       const weapon = weaponProfile(actor);
       const distance = getDistance(actor, target);
       const rangedMax = weapon.family === 'crossbow' ? 4 : weapon.family === 'bow' ? 3 : 1;
+      if (!manualOrder && (weapon.family === 'bow' || weapon.family === 'crossbow')) {
+        const rangedState = actor.rangedState || createRangedState(actor);
+        move = distance > rangedMax ? 'advance'
+          : weapon.family === 'crossbow' && (!rangedState.loaded || rangedState.ammo <= 0) ? (rangedState.ammo > 0 ? 'reload' : 'strike')
+            : rangedState.ammo > 0 ? 'shoot' : 'strike';
+      } else if (manualOrder === 'strike' && (weapon.family === 'bow' || weapon.family === 'crossbow')) {
+        move = distance > rangedMax ? 'advance'
+          : weapon.family === 'crossbow' && actor.rangedState && !actor.rangedState.loaded ? 'reload' : 'shoot';
+      } else if (manualOrder === 'shoot' && distance > rangedMax) {
+        move = 'advance';
+      }
 
       if (move === 'guard') {
         actorTempo.guardActive = true;
@@ -5426,6 +5437,25 @@ const LudusCore = (() => {
         }
       }
 
+      if (move === 'disarm') {
+        const attempt = disarmAttempt(actor, target, roll());
+        actorTempo.stamina = Math.max(0, actorTempo.stamina - 13 * weapon.weight);
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(0.5, 0.62 / Math.max(0.48, speedRateFor(actor, actorTempo)));
+        actorTempo.combo = 0;
+        actorTempo.lastAction = 'disarm';
+        actorTempo.totalActions += 1;
+        if (attempt.success) {
+          targetTempo.balance = Math.max(0, targetTempo.balance - 34);
+          targetTempo.recovery = Math.max(targetTempo.recovery, 0.4);
+          events.push({ type: 'disarm', actorId: actor.id, targetId: target.id, weaponId: attempt.weaponId });
+          logs.push(actor.name + ' wrenches ' + getEquipment(attempt.weaponId).name + ' from ' + target.name + ' and sends it skidding across the sand.');
+        } else {
+          events.push({ type: 'disarm-resisted', actorId: actor.id, targetId: target.id });
+          logs.push(actor.name + ' reaches for ' + target.name + '’s weapon, but the grip holds.');
+        }
+        continue;
+      }
       const technique = move === 'technique';
       const attackMove = move === 'feint' ? 'feint' : 'strike';
       const baseCost = technique ? 22 : move === 'feint' ? 8.5 : 11;
@@ -5474,7 +5504,8 @@ const LudusCore = (() => {
         const weakened = enemyStrengthPenalty > 0 ? { ...actor, strength: Math.max(1, Number(actor.strength) - enemyStrengthPenalty) } : actor;
         const result = resolveEnemyAttack(weakened, target, holdingGuard, roll() * 4,
           holdingGuard ? (getClass(target.classId).guardBonus || 0) + classSkillBonuses(target).guardBonus : 0, 1);
-        attack = { damage: result.damage, critical: roll() < criticalChance(actor), slipped: Boolean(result.slipped) };
+        const critical = roll() < criticalChance(actor);
+        attack = { damage: critical ? Math.ceil(result.damage * 1.5) : result.damage, critical, slipped: Boolean(result.slipped) };
       }
       const rawDamage = Math.max(0, Math.floor(Number(attack.damage) || 0));
       const guardBonus = holdingGuard ? (getClass(target.classId).guardBonus || 0) + classSkillBonuses(target).guardBonus : 0;
