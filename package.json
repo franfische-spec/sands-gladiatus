@@ -32,7 +32,8 @@
       "game-sprites.js",
       "desktop/**/*",
       "assets/**/*",
-      "game-world.js"
+      "game-world.js",
+      "game-audio.js"
     ],
     "directories": {
       "output": "release"
