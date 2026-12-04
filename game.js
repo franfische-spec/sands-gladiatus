@@ -282,6 +282,18 @@
             && (CLASS_SKILL_TREES[schoolId] || []).some((skill) => skill.id === passiveSkillId);
           return { ...fighter, crossSchool: valid ? { schoolId, passiveSkillId } : null };
         });
+        const rememberedMasteries = Array.isArray(saved.masteredSchools) ? saved.masteredSchools.filter((schoolId) => CLASSES[schoolId]) : [];
+        const earnedMasteries = saved.fighters.filter((fighter) => classMasteryRank(fighter.level) >= 4).map((fighter) => fighter.classId);
+        saved.masteredSchools = [...new Set([...rememberedMasteries, ...earnedMasteries])];
+        saved.fighters = saved.fighters.map((fighter) => {
+          const loadout = fighter.crossSchool;
+          const schoolId = loadout && loadout.schoolId;
+          const passiveSkillId = loadout && loadout.passiveSkillId;
+          const valid = typeof schoolId === 'string' && schoolId !== fighter.classId
+            && saved.masteredSchools.includes(schoolId)
+            && (CLASS_SKILL_TREES[schoolId] || []).some((skill) => skill.id === passiveSkillId);
+          return { ...fighter, crossSchool: valid ? { schoolId, passiveSkillId } : null };
+        });
         saved.doctore.fighterId = saved.fighters.some((fighter) => fighter.id === saved.doctore.fighterId && !fighter.fallen)
           ? saved.doctore.fighterId : null;
         while (saved.doctore.xp >= 100) {
