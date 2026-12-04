@@ -30,6 +30,30 @@
   const roman = (number) => ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][number] || String(number);
   const DEFAULT_POLITICAL_POSITIONS = { grain: 'merchantContracts', games: 'measuredLudi', provinces: 'municipalCharters', veterans: 'veteranContracts' };
   const EQUIPMENT_SLOTS = ['weapon', 'head', 'chest', 'shoulders', 'waist', 'legs', 'shield'];
+  const SOCIAL_VISITORS = [
+    { id:'grain_merchant', title:'Negotiator of the Aventine', concern:'A grain factor offers a private supply contract before prices rise in the city.', names:['Gaius Lartius','Publius Naso','Decimus Fronto'], choices:[
+      {id:'secure_grain',label:'Secure the supply',description:'Pay 16 denarii for 14 grain portions and reassure the household.',cost:16,effects:{food:14,morale:5,influence:2},result:'You secured grain before the market tightened. The household feels the relief.'},
+      {id:'sell_contacts',label:'Sell him your arena contacts',description:'Gain 12 denarii and political influence, but no food enters the storehouse.',effects:{denarii:12,influence:7,renown:2},result:'Your contacts opened doors in the grain trade. The merchant left with a profitable lead.'}]},
+    { id:'senator', title:'A Senator’s Emissary', concern:'A senator seeks a visible ally for his public programme and wants the ludus name attached to it.', names:['Lucius Aemilius','Tiberius Marcellus','Quintus Fabius'], choices:[
+      {id:'endorse_games',label:'Endorse his public games',description:'Receive 28 denarii and 12 influence; the house becomes tied to his faction.',effects:{denarii:28,influence:12,renown:4},result:'The senator’s faction now regards your ludus as a useful ally.'},
+      {id:'remain_neutral',label:'Remain publicly neutral',description:'Gain 5 morale and 4 renown by appearing above factional quarrels.',effects:{morale:5,renown:4},result:'You declined to become a factional instrument. The household appreciates your restraint.'}]},
+    { id:'centurion', title:'A Veteran of the Legions', concern:'A retired centurion seeks a place for himself and two discharged soldiers who need honest work.', names:['Marcus Vibius','Sextus Longinus','Aulus Celer'], choices:[
+      {id:'hire_veterans',label:'Hire the veterans as instructors',description:'Pay 20 denarii. Gain morale, renown and training experience for living gladiators.',cost:20,effects:{morale:10,renown:8,fighterXp:12,influence:2},result:'The veterans joined your household staff. Their drills brought fresh discipline to the yard.'},
+      {id:'offer_pension',label:'Offer a modest pension',description:'Pay 8 denarii and earn mercy, loyalty and goodwill without adding staff.',cost:8,effects:{morale:4,mercy:5,loyalty:4,influence:2},result:'The centurion accepted a modest pension and spoke well of your house.'}]},
+    { id:'augur', title:'The Augur’s Warning', concern:'An augur claims the omens over the arena are unsettled and asks for support before the next public games.', names:['Gnaeus Soranus','Vettius Herennius','Spurius Labeo'], choices:[
+      {id:'fund_rites',label:'Fund the public rites',description:'Spend 14 denarii for morale, influence and renown.',cost:14,effects:{morale:8,influence:6,renown:3},result:'The rites were held before witnesses. The city’s religious circles remember your generosity.'},
+      {id:'dismiss_omens',label:'Respectfully dismiss the omen',description:'Keep your purse, but lose 3 household morale.',effects:{morale:-3,renown:2},result:'You declined the expense without insulting the augur. Some in the household remain uneasy.'}]},
+    { id:'magistrate', title:'The Aedile’s Request', concern:'A city magistrate wants the ludus to help stage a public exhibition and attract the crowd.', names:['Aulus Calpurnius','Marcus Tullius','Gaius Petronius'], choices:[
+      {id:'sponsor_exhibition',label:'Sponsor the exhibition',description:'Spend 22 denarii for 24 renown and 8 political influence.',cost:22,effects:{renown:24,influence:8,morale:3},result:'The exhibition filled the stands. Your ludus gained public prestige and a useful civic ally.'},
+      {id:'provide_champion',label:'Provide a champion without funding',description:'A living gladiator earns experience and the house gains renown.',effects:{renown:10,fighterXp:18,loyalty:2},result:'Your champion represented the house. The crowd remembers the spectacle.'}]},
+    { id:'rival_lanista', title:'A Rival Lanista’s Challenge', concern:'A neighbouring lanista proposes an exhibition to settle a dispute over prestige and contracts.', names:['Titus Scorpus','Bato of Capua','Numerius Priscus'], choices:[
+      {id:'accept_exhibition',label:'Accept the exhibition',description:'Gain prestige and influence, but pay 10 denarii in appearance fees.',cost:10,effects:{renown:18,influence:6,morale:3},result:'The exhibition settled the dispute in public. Your house gained prestige and the rival agreed to respect your contracts.'},
+      {id:'settle_privately',label:'Settle the matter privately',description:'Pay 6 denarii to avoid a public feud and gain morale.',cost:6,effects:{morale:5,influence:3},result:'You settled the dispute without bloodshed. The rival left wary, but satisfied.'}]},
+    { id:'matron', title:'A Patroness of the Esquiline', concern:'A wealthy Roman matron wants to sponsor a charitable banquet for the city’s poor in your ludus’s name.', names:['Cornelia Severa','Aurelia Prisca','Livia Drusa'], choices:[
+      {id:'host_banquet',label:'Host the banquet together',description:'Spend 12 denarii; receive patron gifts, morale and renown.',cost:12,effects:{denarii:12,morale:8,renown:8,mercy:3},result:'The banquet was a success. The patroness praised your house and the poor remembered the meal.'},
+      {id:'decline_patronage',label:'Decline the public obligation',description:'Gain 4 denarii from a private introduction, but lose 2 renown.',effects:{denarii:4,renown:-2},result:'You declined the obligation and accepted only a private introduction. The opportunity passed quietly.'}]}
+  ];
+
   const baseGear = (classId) => {
     const weapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(classId));
     return { weapon: weapon ? weapon.id : null, weaponLevel: 0, armorLevel: 0, head: null, chest: null, shoulders: null, waist: null, legs: null, shield: null };
@@ -46,6 +70,7 @@
     politics: { officeTier: 0, influence: 0, issuePositions: { ...DEFAULT_POLITICAL_POSITIONS }, campaign: null, lastElection: null },
     inventory: { salves: 0, manuals: 0 },
     judgment: { mercy: 0, cruelty: 0, familyHouseholds: 0, familyUpkeep: 0, decisions: [] },
+    visitors: { nextVisitDay: 6, active: null, history: [], visitsHosted: 0 },
     mythology: Mythology.defaultState(),
     marketSeed: Math.floor(Math.random() * 0xffffffff),
     markets: {}, rareRecruitOffer: null,
@@ -101,6 +126,15 @@
         saved.judgment.familyHouseholds = Math.max(0, Math.floor(Number(saved.judgment.familyHouseholds) || 0));
         saved.judgment.familyUpkeep = Math.max(0, Math.floor(Number(saved.judgment.familyUpkeep) || saved.judgment.familyHouseholds));
         saved.judgment.decisions = Array.isArray(saved.judgment.decisions) ? saved.judgment.decisions.slice(0, 30) : [];
+        saved.visitors = { ...defaults.visitors, ...(saved.visitors || {}) };
+        saved.visitors.nextVisitDay = Math.max(2, Math.floor(Number(saved.visitors.nextVisitDay) || defaults.visitors.nextVisitDay));
+        saved.visitors.visitsHosted = Math.max(0, Math.floor(Number(saved.visitors.visitsHosted) || 0));
+        saved.visitors.history = Array.isArray(saved.visitors.history) ? saved.visitors.history.filter((entry) => entry && typeof entry.name === 'string' && typeof entry.text === 'string').slice(0, 8) : [];
+        const activeVisitor = saved.visitors.active;
+        const visitorTemplate = activeVisitor && SOCIAL_VISITORS.find((entry) => entry.id === activeVisitor.templateId);
+        saved.visitors.active = visitorTemplate && typeof activeVisitor.name === 'string'
+          ? { id: String(activeVisitor.id || '').slice(0, 80), templateId: visitorTemplate.id, name: activeVisitor.name.slice(0, 80), arrivalDay: Math.max(1, Math.floor(Number(activeVisitor.arrivalDay) || saved.day)), expiresDay: Math.max(saved.day, Math.floor(Number(activeVisitor.expiresDay) || saved.day + 2)) }
+          : null;
         saved.mythology = Mythology.normalize(saved.mythology);
         for (const item of Object.keys(saved.inventory)) saved.inventory[item] = Math.max(0, Math.floor(Number(saved.inventory[item]) || 0));
         saved.doctore = { ...defaults.doctore, ...saved.doctore };
@@ -598,6 +632,7 @@
        return `<article class="estate-building building-${id} level-${level}"><div class="building-art" aria-hidden="true"><span>${icons[id] || "⌂"}</span><i></i><b></b></div><div class="building-info"><span class="building-level">LEVEL ${level}/${upgrade.maxLevel}</span><strong>${esc(upgrade.name)}</strong><small>${esc(upgrade.description)}</small><button class="text-link" data-action="buy-upgrade" data-upgrade="${id}" ${cost === null || state.denarii < cost ? "disabled" : ""}>${cost === null ? "FULLY BUILT" : "EXPAND · " + cost + " ◈"}</button></div></article>`;
      }).join("")}</div>
      <div class="estate-expansion-note"><span>HOUSE CAPACITY</span><strong>${activeHousehold} / ${capacity} gladiators</strong><span>DAILY PROVISIONS</span><strong>+${dailyKitchenProvision(state.upgrades)} kitchen portions · ${dailyUpkeep} grain upkeep</strong></div></section>
+      ${renderSocialVisitors()}
    <div class="overview-grid"><section class="panel"><div class="panel-head"><h2>Your Gladiators</h2><button class="text-link" data-action="go-roster">VIEW ROSTER →</button></div>
         <div class="fighter-list">${roster.length ? roster.slice(0, 3).map(fighterRow).join('') : `<div class="empty-state"><strong>The barracks are quiet.</strong>Recruit a fighter to restore the glory of your house.<button class="button-primary empty-action" data-action="recruit">RECRUIT A GLADIATOR · 35 ◈</button></div>`}</div></section>
         <div><section class="panel"><div class="panel-head"><h2>House Ledger</h2><small>DAILY UPKEEP</small></div><div class="ledger">
@@ -1106,9 +1141,70 @@
     render();
   }
 
+  function createSocialVisitor() {
+    const template = SOCIAL_VISITORS[Math.floor(Math.random() * SOCIAL_VISITORS.length)];
+    const name = template.names[Math.floor(Math.random() * template.names.length)];
+    const visitor = { id: `visitor-${state.day}-${Math.random().toString(36).slice(2, 8)}`, templateId: template.id, name, arrivalDay: state.day, expiresDay: state.day + 2 };
+    state.visitors.active = visitor;
+    state.visitors.nextVisitDay = state.day + 7 + Math.floor(Math.random() * 6);
+    log(`${name}, ${template.title.toLowerCase()}, has arrived at the ludus with a matter for the lanista.`);
+    return visitor;
+  }
+
+  function processSocialVisitors() {
+    const active = state.visitors.active;
+    if (active && state.day > active.expiresDay) {
+      const template = SOCIAL_VISITORS.find((entry) => entry.id === active.templateId);
+      state.visitors.history.unshift({ day: state.day, name: active.name, title: template ? template.title : 'Visitor', text: 'Departed without an agreement.' });
+      state.visitors.history = state.visitors.history.slice(0, 8);
+      state.visitors.active = null;
+      log(`${active.name} departed without an agreement. The opportunity has passed.`);
+    }
+    if (!state.visitors.active && state.day >= state.visitors.nextVisitDay) createSocialVisitor();
+  }
+
+  function resolveVisitorDecision(visitorId, choiceId) {
+    const visitor = state.visitors.active;
+    if (!visitor || visitor.id !== visitorId) return toast('This visitor is no longer waiting for an audience.');
+    const template = SOCIAL_VISITORS.find((entry) => entry.id === visitor.templateId);
+    const choice = template && template.choices.find((entry) => entry.id === choiceId);
+    if (!template || !choice) return toast('That agreement is no longer available.');
+    if (choice.cost && state.denarii < choice.cost) return toast(`You need ${choice.cost} denarii to accept this agreement.`);
+    const effects = choice.effects || {};
+    state.denarii = Math.max(0, state.denarii + (Number(effects.denarii) || 0) - (choice.cost || 0));
+    state.food = Math.max(0, state.food + (Number(effects.food) || 0));
+    state.morale = Math.max(0, Math.min(100, state.morale + (Number(effects.morale) || 0)));
+    state.renown = Math.max(0, state.renown + (Number(effects.renown) || 0));
+    state.politics.influence = Math.max(0, state.politics.influence + (Number(effects.influence) || 0));
+    state.judgment.mercy = Math.max(0, state.judgment.mercy + (Number(effects.mercy) || 0));
+    if (effects.loyalty) state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed).forEach((fighter) => { fighter.loyalty = Math.max(0, Math.min(100, (Number(fighter.loyalty) || 50) + effects.loyalty)); });
+    if (effects.fighterXp) availableFighters().forEach((fighter) => grantFighterXp(fighter, effects.fighterXp));
+    state.visitors.history.unshift({ day: state.day, name: visitor.name, title: template.title, text: choice.result });
+    state.visitors.history = state.visitors.history.slice(0, 8);
+    state.visitors.visitsHosted += 1;
+    state.visitors.active = null;
+    log(`${visitor.name}: ${choice.result}`);
+    render();
+    toast(`Agreement concluded with ${visitor.name}.`);
+  }
+
+  function renderSocialVisitors() {
+    const visitor = state.visitors.active;
+    const template = visitor && SOCIAL_VISITORS.find((entry) => entry.id === visitor.templateId);
+    const history = state.visitors.history.slice(0, 3).map((entry) => `<div class="visitor-history-row"><span>DAY ${roman(entry.day)}</span><div><strong>${esc(entry.name)}</strong><small>${esc(entry.title)} · ${esc(entry.text)}</small></div></div>`).join('');
+    if (!visitor || !template) {
+      const days = Math.max(0, state.visitors.nextVisitDay - state.day);
+      return `<section class="panel visitor-panel visitor-empty"><div class="visitor-emblem">⚖</div><div class="visitor-main"><div class="section-kicker">THE SOCIAL CIRCUIT · ROME</div><h2>No audience today</h2><p>Merchants, magistrates, veterans, priests and patrons periodically seek an audience at your ludus. The next expected visit is in ${days} day${days === 1 ? '' : 's'}.</p>${history ? `<div class="visitor-history">${history}</div>` : ''}</div></section>`;
+    }
+    const remaining = Math.max(0, visitor.expiresDay - state.day + 1);
+    const choices = template.choices.map((choice) => `<article class="visitor-choice"><div><span class="visitor-choice-kicker">${choice.cost ? `COST · ${choice.cost} DENARII` : 'DIPLOMATIC CHOICE'}</span><h3>${esc(choice.label)}</h3><p>${esc(choice.description)}</p></div><button class="${choice.cost ? 'button-primary' : 'button-secondary'}" data-action="visitor-decision" data-visitor="${esc(visitor.id)}" data-choice="${esc(choice.id)}" ${choice.cost && state.denarii < choice.cost ? 'disabled' : ''}>${choice.cost ? `AGREE · ${choice.cost} ◈` : 'CHOOSE THIS COURSE'}</button></article>`).join('');
+    return `<section class="panel visitor-panel"><div class="visitor-banner"><div class="visitor-emblem">✦</div><div><div class="section-kicker">A VISITOR SEEKS AN AUDIENCE · ${remaining} DAY${remaining === 1 ? '' : 'S'} REMAINING</div><h2>${esc(visitor.name)}</h2><strong>${esc(template.title)}</strong></div></div><p class="visitor-concern">${esc(template.concern)}</p><div class="visitor-choices">${choices}</div>${history ? `<div class="visitor-history"><div class="section-kicker">RECENT DEALINGS</div>${history}</div>` : ''}</section>`;
+  }
+
   function advanceDay() {
     if (state.run) return toast('Finish or leave the arena run before advancing the day.');
     state.day += 1;
+    processSocialVisitors();
     if (!state.rareRecruitOffer) {
       const wanderer = rollWandererEncounter(state.day, Math.random());
       if (wanderer) {
@@ -1769,6 +1865,7 @@
       render();
       return;
     }
+    if (action === 'visitor-decision') return resolveVisitorDecision(button.dataset.visitor, button.dataset.choice);
     if (action === 'recruit') return recruit();
     if (action === 'recruit-wanderer') return recruitWanderer();
     if (action === 'decline-wanderer') return declineWanderer();
