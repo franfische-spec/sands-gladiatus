@@ -1703,8 +1703,13 @@
     };
     const playerPieces = (players || []).map((fighter) => renderActor(fighter, 'players')).join('');
     const enemyPieces = (enemies || []).map((fighter) => renderActor(fighter, 'enemies')).join('');
-    const regionClass = 'arena-' + String(arena.regionId || run.regionId || 'rome').toLowerCase().replace(/[^a-z0-9-]/g, '');
-    return `<div class="${team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage'} ${regionClass}" aria-label="Arena floor and live fighter positions">
+    const regionId = arena.regionId || run.regionId || 'rome';
+    const regionClass = 'arena-' + String(regionId).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const regionPalette = getRegion(regionId).palette || {};
+    const paletteStyle = (regionPalette.sky && regionPalette.sand)
+      ? `--arena-stage-sky:${regionPalette.sky};--arena-stage-sand:${regionPalette.sand};`
+      : '';
+    return `<div class="${team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage'} ${regionClass}" style="${paletteStyle}" aria-label="Arena floor and live fighter positions">
       ${renderArenaCrowd((players || [])[0] || fighterById(run.fighterId), run)}${weatherLayer(runWeather(run))}
       <div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span>
       <div class="arena-stage-boundary"></div><div class="arena-stage-ring ring-outer"></div><div class="arena-stage-ring ring-inner"></div>
