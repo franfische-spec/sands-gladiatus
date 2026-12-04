@@ -10,7 +10,8 @@ test('campaign seasons span thirteen complete weeks and roll into a new year', (
   assert.equal(World.campaignDate(91).weekOfSeason, 13);
   assert.equal(World.campaignDate(92).season, 'summer');
   assert.equal(World.campaignDate(92).weekOfSeason, 1);
-  assert.equal(World.campaignDate(273).season, 'winter');
+  assert.equal(World.campaignDate(274).season, 'winter');
+  assert.equal(World.campaignDate(274).weekOfSeason, 1);
   assert.equal(World.campaignDate(364).weekOfSeason, 13);
   assert.deepEqual(
     [World.campaignDate(365).year, World.campaignDate(365).weekOfYear, World.campaignDate(365).season],
