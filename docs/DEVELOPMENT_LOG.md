@@ -231,3 +231,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Added deterministic tests for migration, reciprocity, bounded event history, household loyalty/fear isolation, mentorship, and contextual training.
 - GitHub Actions: **82/82 tests passed on Ubuntu and 82/82 on Windows** at the current implementation revision.
 - Remaining: connect bonds to shared arena events, partner death, morale, and selected combat situations; expand history UI; run long-term reciprocal-bond and real save/load stress tests.
+
+
+## Arena format foundation and relationship consequences (2026-12-04)
+
+- Respect and resentment now affect discipline in addition to affinity-based friendship/rivalry.
+- When a gladiator falls, surviving bonded partners receive a reciprocal partner-death relationship event; earlier arena victories remain in the fallen fighter's career record.
+- Added data-driven arena formats for 1v1, 2v2, 3v3, 5v5, and 3v1 champion hunts, plus a team validator that rejects invalid sizes, duplicates, dead/wounded/fallen/freed/executed fighters, and optionally the assigned Doctore.
+- The arena format definitions are a foundation only; team combat is not yet integrated into the live arena loop.
+- GitHub Actions passed **91/91 tests on Ubuntu and 91/91 on Windows**. Windows installer/portable packaging is running at run 47260608733.
