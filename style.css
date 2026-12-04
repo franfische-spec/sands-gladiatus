@@ -2598,3 +2598,122 @@ html[data-season="winter"] .team-battlefield { --p6-season-wash:#a9c6dd22; }
   .courtyard-daypart-grid { grid-template-columns:1fr; }
   .courtyard-agenda-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* Visual atmosphere pass 01 — make the existing pixel-art roster and arena feel tactile. */
+:root {
+  --surface-glass: #15283bdc;
+  --edge-highlight: #e7c98b66;
+  --shadow-deep: 0 16px 34px #07111db0;
+  --ease-visual: cubic-bezier(.2,.75,.25,1);
+}
+.gladiator-card {
+  position:relative;
+  isolation:isolate;
+  border-color:#607b91;
+  border-radius:5px;
+  background:linear-gradient(155deg,#263d53 0%,#1b2d41 58%,#142438 100%);
+  box-shadow:0 7px 18px #07111d70,inset 0 1px #f4e4c21c;
+  transition:transform .24s var(--ease-visual),border-color .24s ease,box-shadow .24s ease;
+}
+.gladiator-card::after {
+  content:"";
+  position:absolute;
+  z-index:4;
+  inset:0;
+  border:1px solid #e8d1a018;
+  border-radius:inherit;
+  pointer-events:none;
+}
+.gladiator-card .card-art {
+  position:relative;
+  isolation:isolate;
+  background-image:radial-gradient(ellipse at 50% 100%,#d7b47726,transparent 56%),linear-gradient(180deg,#ffffff08,transparent 40%);
+}
+.gladiator-card .card-art::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,#09172608 48%,#0b1b2bc9 100%);
+  box-shadow:inset 0 1px #f5dfb333,inset 0 -18px 28px #09172555;
+}
+.gladiator-card .fighter-portrait { z-index:3; }
+.gladiator-card .fighter-portrait .fighter-sprite {
+  filter:drop-shadow(0 5px 4px #07111dcc) drop-shadow(0 0 12px #e3c27c22);
+  transform-origin:center bottom;
+}
+.gladiator-card .card-body {
+  position:relative;
+  background:linear-gradient(180deg,#21364b,#192c40 78%,#17283a);
+}
+.gladiator-card .card-title h3 { text-shadow:0 2px 8px #07111d88; }
+.gladiator-card .stat-grid { border-top-color:#7890a344; }
+.gladiator-card .stat-cell strong { text-shadow:0 1px 8px #e6c98722; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .gladiator-card:hover {
+    transform:translateY(-4px);
+    border-color:#d6b878;
+    box-shadow:0 14px 28px #07111db8,0 0 0 1px #d6b87833,inset 0 1px #fff0c044;
+  }
+  .gladiator-card:hover .fighter-portrait .fighter-sprite {
+    filter:drop-shadow(0 7px 5px #07111ddd) drop-shadow(0 0 16px #e9c87a44);
+  }
+}
+.arena-scene,.team-battlefield {
+  border-radius:5px;
+  box-shadow:inset 0 0 0 1px #f1d8a522,inset 0 -34px 70px #07111d66,0 12px 28px #07111d77;
+}
+.team-battlefield { outline:1px solid #d9bd8055; outline-offset:-5px; }
+.team-combatant {
+  border-color:#71879a;
+  border-radius:4px;
+  background:linear-gradient(145deg,#2b435aee,#172b40f2);
+  box-shadow:0 6px 14px #07111d77,inset 0 1px #ffffff12;
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.team-combatant .team-combatant-art {
+  background:radial-gradient(ellipse at 50% 95%,#d8bd8150,transparent 68%);
+}
+.team-combatant.combatant-hit {
+  border-color:#df7770;
+  box-shadow:0 0 0 1px #df777044,0 0 22px #b74e4a55;
+}
+.team-combatant.combatant-striking {
+  border-color:#e5c27b;
+  box-shadow:0 0 0 1px #e5c27b44,0 0 18px #d7a95b33;
+}
+.fight-log {
+  border-left:3px solid #d4b16f;
+  background:linear-gradient(90deg,#d4b16f16,#13263a88 58%,transparent);
+  color:#e5d8bd;
+  line-height:1.65;
+}
+button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible {
+  outline:2px solid #f0d493;
+  outline-offset:3px;
+  box-shadow:0 0 0 5px #e5bd6830;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .gladiator-card .fighter-portrait .fighter-sprite {
+    animation:roster-presence 4.2s ease-in-out infinite;
+  }
+  .gladiator-card:nth-child(3n+2) .fighter-portrait .fighter-sprite { animation-delay:-1.4s; }
+  .gladiator-card:nth-child(3n) .fighter-portrait .fighter-sprite { animation-delay:-2.8s; }
+}
+@keyframes roster-presence {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-2px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gladiator-card,.gladiator-card .fighter-portrait .fighter-sprite,.team-combatant {
+    animation:none!important;
+    transition:none!important;
+    transform:none!important;
+  }
+}
+@media (max-width:680px) {
+  .gladiator-card { box-shadow:0 5px 14px #07111d66; }
+  .gladiator-card .card-art::after { background:linear-gradient(180deg,#09172608 42%,#0b1b2b99 100%); }
+}
