@@ -16,6 +16,7 @@
 
 Tracking:
 - [Verification report](docs/VERIFICATION-REPORT-2026-12-04.md)
+- [Phase 02 relationship design](docs/PHASE-02-RELATIONSHIPS.md)
 - [SHA-256 manifest](docs/ITERATION-07-SHA256-MANIFEST.md)
 - [One-time import instructions](docs/SOURCE-IMPORT.md)
 - [Source import blocker](https://github.com/franfische-spec/sands-gladiatus/issues/5)
@@ -37,7 +38,7 @@ Tracking:
 - [x] Add a 500-day long-run evolution stress test.
 
 ## P3 — Relationships and shared history (Phase 02)
-- [ ] Audit existing friendship/rivalry behavior and decide what needs extension.
+- [x] Audit existing friendship/rivalry behavior and decide what needs extension.
 - [ ] Model trust, respect, rivalry, resentment, admiration, and obligation without duplicating existing bonds.
 - [ ] Record event provenance and relationship changes.
 - [ ] Make relationships affect training, morale, and selected combat situations.
