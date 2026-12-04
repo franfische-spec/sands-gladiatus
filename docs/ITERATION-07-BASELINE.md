@@ -1,7 +1,7 @@
 # Recovered Iteration 07 Baseline
 
 **Archive:** `Blood-and-Laurel-iteration-07(3).zip` recovered from the project library on 2026-12-04.
-**Status:** Archive extracted and inspected; source not yet imported into this repository.
+**Status:** Archive extracted and inspected. Its 23 listed paths were restored in source-import commit `9e5cd3b980a530505a7cf585cb6877539935fe97`.
 
 ## Inventory
 The archive contains 23 files:
@@ -14,11 +14,12 @@ The archive contains 23 files:
 - Tools/docs: `scripts/combat-balance.cjs`, `docs/COMBAT_BALANCE_AUDIT.md`, `docs/DEVELOPMENT_LOG.md`, `docs/MYTHOLOGY_AND_LEGENDS.md`, `README.md`.
 
 ## Verification performed
-The archive was extracted into a temporary workspace and `node --test tests/*.test.cjs` was executed on 2026-12-04.
+The archive was extracted into a temporary workspace and `node --test tests/*.test.cjs` was executed on 2026-12-04. The recovered archive snapshot and its import into GitHub are separate verification subjects.
 
-- Tests: **50 passed, 0 failed**.
-- The test run completed in approximately 0.33 seconds.
-- This verifies the Node test suite in the extracted archive only; it does not verify an Electron runtime, browser interaction, Windows installer, or packaged executable.
+- Archive snapshot tests: **50 passed, 0 failed** in the extracted source workspace.
+- All 23 paths listed in the manifest are present at the source-import commit `9e5cd3b980a530505a7cf585cb6877539935fe97`.
+- A per-file SHA-256 comparison at that commit found **7 exact matches and 16 mismatches** against the original archive manifest. See `ITERATION-07-SHA256-MANIFEST.md`; the import is not yet proven byte-identical.
+- Later GitHub Actions runs verified the current Node test suite on Ubuntu and Windows. The P7B Windows workflow also produced installer and portable artifacts. CI packaging does not equal a manual application smoke test.
 
 ## Packaging configuration observed
 - Electron application version: `0.2.0`.
@@ -29,15 +30,15 @@ The archive was extracted into a temporary workspace and `node --test tests/*.te
 - `package.json` declares Electron `^45.5.0` and electron-builder `^26.18.0`.
 
 ## Known limitations
-- No Windows `.exe` was built or verified during this inspection.
-- Electron dependencies were not installed in this environment, so desktop runtime smoke testing remains outstanding.
+- The Windows installer and portable executable have since been built and uploaded by GitHub Actions (P7B run `47376293660`). They have not been manually smoke-tested in this inspection.
+- Electron launch, browser interaction and a Windows install/launch smoke test remain outstanding.
 - The archive does not include the new project-level docs and GitHub templates now present in the repository.
-- Do not infer that source files are present in GitHub until the archive's actual files are committed and verified there.
+- Source paths are present in GitHub, but do not describe the import as byte-identical until the 16 manifest mismatches are explained.
 
 ## Import checklist
-- [ ] Import all 23 archive files without losing the current repository documentation.
-- [ ] Verify file hashes/content against the recovered archive.
-- [ ] Run the 50-test suite from a clean GitHub checkout.
-- [ ] Verify browser startup and Electron startup.
-- [ ] Trigger Windows Actions build and inspect its artifact.
-- [ ] Perform a Windows smoke test before calling the installer release-ready.
+- [x] Restore all 23 listed paths into the repository at the source-import commit.
+- [ ] Reconcile the 16 per-file SHA-256 mismatches against the recovered archive; preserve intentional later edits and explain each divergence.
+- [x] Current Node suite passes from GitHub Actions on Ubuntu and Windows.
+- [ ] Verify browser startup and Electron startup manually.
+- [x] Trigger the Windows Actions build and confirm installer/portable artifacts are uploaded.
+- [ ] Perform a Windows install/launch smoke test before calling the installer release-ready.
