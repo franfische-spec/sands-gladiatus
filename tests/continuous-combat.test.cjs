@@ -477,3 +477,60 @@ test('autonomous chained rivals can create a pair opening without a player order
   ));
   assert.ok(result.tempo.chainState.exposedPairs['players:0'] > result.clock);
 });
+
+
+test('an active crew member takes the reins when a chariot driver falls', () => {
+  const fallenDriver = fighter('fallen-driver', 'murmillo', { hp: 0, maxHp: 240, fallen: true });
+  const reliefDriver = fighter('relief-driver', 'thraex', { hp: 210, maxHp: 220 });
+  const enemyDriver = enemy('enemy-driver', 'secutor', { hp: 260, maxHp: 260 });
+  const enemyCrew = enemy('enemy-crew', 'thraex', { hp: 220, maxHp: 220 });
+  const chariots = Core.createChariotState(
+    ['fallen-driver', 'relief-driver'], ['enemy-driver', 'enemy-crew']
+  );
+  chariots.players.driverId = 'fallen-driver';
+  chariots.players.crew.driverId = 'fallen-driver';
+  const tempo = seededTempo({
+    'fallen-driver': { initiative: 0 },
+    'relief-driver': { initiative: 1.5 },
+    'enemy-driver': { initiative: 0 },
+    'enemy-crew': { initiative: 0 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [fallenDriver, reliefDriver], [enemyDriver, enemyCrew], tempo, {},
+    0.1, () => 0.99,
+    { combatVariant: 'chariots', chariotState: chariots }
+  );
+  assert.equal(result.chariotState.players.driverId, 'relief-driver');
+  assert.ok(result.events.some((event) =>
+    event.type === 'chariot-driver-change' && event.actorId === 'relief-driver'
+  ));
+  assert.ok(result.events.some((event) =>
+    event.type === 'chariot-maneuver' && event.actorId === 'relief-driver'
+  ));
+});
+
+test('a spent horse team refuses a charge and starts recovering stamina', () => {
+  const driver = fighter('driver', 'murmillo');
+  const crew = fighter('crew', 'sagittarius');
+  const enemyDriver = enemy('enemy-driver', 'secutor');
+  const enemyCrew = enemy('enemy-crew', 'thraex');
+  const chariots = Core.createChariotState(['driver', 'crew'], ['enemy-driver', 'enemy-crew']);
+  chariots.players.horseStamina = 4;
+  chariots.players.speed = 3;
+  const tempo = seededTempo({
+    driver: { initiative: 1.5 },
+    crew: { initiative: 0 },
+    'enemy-driver': { initiative: 0 },
+    'enemy-crew': { initiative: 0 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [driver, crew], [enemyDriver, enemyCrew], tempo,
+    { driver: { move: 'charge' } },
+    0.1, () => 0.99,
+    { combatVariant: 'chariots', chariotState: chariots }
+  );
+  assert.ok(result.events.some((event) => event.type === 'chariot-charge-failed'));
+  assert.ok(result.chariotState.players.horseStamina > 4);
+  assert.ok(result.chariotState.players.speed < 3.1);
+  assert.equal(result.chariotState.players.integrity, 100);
+});
