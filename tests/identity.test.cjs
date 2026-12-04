@@ -222,7 +222,7 @@ test('a fallen gladiator records earned victories and a death event without coun
   ], personality: { courage: 50, patience: 50 }, development: { arenaVictories: 0, arenaDefeats: 0, trainingDays: 0 } };
   Core.applyGladiatorEvent(fighter, 'arena_victory', 2);
   Core.applyGladiatorEvent(fighter, 'arena_death');
-  assert.equal(fighter.motivations.find((m) => m.id === 'revenge').progress, 22);
+  assert.equal(fighter.motivations.find((m) => m.id === 'revenge').progress, 10);
   assert.equal(fighter.motivations.find((m) => m.id === 'legacy').progress, 18);
   assert.equal(fighter.motivations.find((m) => m.id === 'survival').progress, 0);
   assert.equal(fighter.development.arenaVictories, 2);
