@@ -1516,6 +1516,17 @@ const LudusCore = (() => {
         logs.push('A weapon tumbles from the stands and lands in the sand: ' + tossed.name + '.');
       }
     }
+    const dropWeapons = (owner, source) => {
+      if (!owner || !owner.gear) return;
+      for (const slot of ['weapon', 'offhandWeapon']) {
+        const weaponId = owner.gear[slot];
+        if (!weaponId || !getEquipment(weaponId)) continue;
+        if (!arenaWeapons.some((item) => item.weaponId === weaponId)) {
+          arenaWeapons.push({ id: 'fallen-' + owner.id + '-' + slot + '-' + weaponId, weaponId, source, ownerId: owner.id, slot });
+        }
+        delete owner.gear[slot];
+      }
+    };
     const livingPlayers = () => players.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
     const livingEnemies = () => opponents.filter((enemy) => enemy.hp > 0);
 
@@ -1595,13 +1606,9 @@ const LudusCore = (() => {
                 : !mainWeapon && !secondaryWeapon ? 'unarmed' : 'sword';
         gainCombatProficiency(fighter, proficiency, 1);
         dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0));
-        if (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1) dealt += 2;
+        if (variant === 'chariots' && (Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0)) dealt += 2;
         target.hp = Math.max(0, target.hp - dealt);
-        if (target.hp <= 0 && target.gear && target.gear.weapon) {
-          const fallenWeapon = target.gear.weapon;
-          if (!arenaWeapons.some((item) => item.weaponId === fallenWeapon)) arenaWeapons.push({ id: 'fallen-' + target.id + '-' + fallenWeapon, weaponId: fallenWeapon, source: 'fallen', ownerId: target.id });
-          delete target.gear.weapon;
-        }
+        if (target.hp <= 0) dropWeapons(target, 'fallen');
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
         logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1 ? ' The chariot charge crashes through the opposing line!' : ''));
         damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
@@ -1612,11 +1619,7 @@ const LudusCore = (() => {
             const spill = Math.max(1, Math.floor(dealt * 0.2));
             linked.hp = Math.max(0, linked.hp - spill);
             logs.push('The chain yanks ' + linked.name + ' into the blow for ' + spill + ' damage.');
-            if (linked.hp <= 0 && linked.gear && linked.gear.weapon) {
-              const fallenWeapon = linked.gear.weapon;
-              if (!arenaWeapons.some((item) => item.weaponId === fallenWeapon)) arenaWeapons.push({ id: 'fallen-' + linked.id + '-' + fallenWeapon, weaponId: fallenWeapon, source: 'fallen', ownerId: linked.id });
-              delete linked.gear.weapon;
-            }
+            if (linked.hp <= 0) dropWeapons(linked, 'fallen');
           }
         }
       }
@@ -1660,21 +1663,13 @@ const LudusCore = (() => {
           damage.push({ sourceId: enemy.id, targetId: linked.id, amount: spill, side: 'enemies', chained: true });
         }
       }
-      if (target.hp <= 0 && target.gear && target.gear.weapon) {
-        const fallenWeapon = target.gear.weapon;
-        if (!arenaWeapons.some((item) => item.weaponId === fallenWeapon)) arenaWeapons.push({ id: 'fallen-' + target.id + '-' + fallenWeapon, weaponId: fallenWeapon, source: 'fallen', ownerId: target.id });
-        delete target.gear.weapon;
-      }
+      if (target.hp <= 0) dropWeapons(target, 'fallen');
     }
 
     for (const fighter of players) {
       delete fighter.guarding;
       delete fighter.guardBonus;
-      if (fighter.hp <= 0 && fighter.gear && fighter.gear.weapon) {
-        const fallenWeapon = fighter.gear.weapon;
-        if (!arenaWeapons.some((item) => item.weaponId === fallenWeapon)) arenaWeapons.push({ id: 'fallen-' + fighter.id + '-' + fallenWeapon, weaponId: fallenWeapon, source: 'fallen', ownerId: fighter.id });
-        delete fighter.gear.weapon;
-      }
+      if (fighter.hp <= 0) dropWeapons(fighter, 'fallen');
     }
     for (const enemy of opponents) delete enemy.enemyWeakening;
     const outcome = livingPlayers().length === 0 ? 'enemies_win' : livingEnemies().length === 0 ? 'players_win' : 'ongoing';
