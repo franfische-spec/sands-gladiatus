@@ -320,7 +320,7 @@ test('unarmed proficiency improves empty-hand damage and is trained by pugilist 
   const untrained = fighter('pugilist', { gear: {}, proficiencies: Core.normalizeCombatProficiencies() });
   const veteran = fighter('pugilist', { gear: {}, proficiencies: { unarmed: 100 } });
   const target = { hp: 50, maxHp: 50, defense: 0 };
-  assert.equal(Core.playerDamage(veteran, target, 'strike', 0) - Core.playerDamage(untrained, target, 'strike', 0), 5);
+  assert.equal(Core.playerDamage(veteran, target, 'strike', 0) - Core.playerDamage(untrained, target, 'strike', 0), 10);
   const result = Core.resolveTeamRound([untrained], [{ ...target, id: 'dummy', name: 'Training dummy', strength: 1 }], { [untrained.id]: 'strike' }, () => 0.99);
   assert.equal(result.players[0].proficiencies.unarmed, 1);
 });
@@ -336,11 +336,11 @@ test('bow, crossbow, spear, sword and dual-wield mastery improve their matching 
   for (const [classId, gear, category] of cases) {
     const novice = fighter(classId, { gear, proficiencies: {} });
     const veteran = fighter(classId, { gear, proficiencies: { [category]: 100 } });
-    assert.equal(Core.playerDamage(veteran, target, 'strike', 0) - Core.playerDamage(novice, target, 'strike', 0), 5);
+    assert.equal(Core.playerDamage(veteran, target, 'strike', 0) - Core.playerDamage(novice, target, 'strike', 0), 10);
   }
   const noviceDual = fighter('dimachaerus', { gear: { weapon: 'twinBlades', offhandWeapon: 'twinDagger' }, proficiencies: {} });
   const masterDual = fighter('dimachaerus', { gear: { weapon: 'twinBlades', offhandWeapon: 'twinDagger' }, proficiencies: { dualWield: 100 } });
-  assert.equal(Core.playerDamage(masterDual, target, 'strike', 0) - Core.playerDamage(noviceDual, target, 'strike', 0), 4);
+  assert.equal(Core.playerDamage(masterDual, target, 'strike', 0) - Core.playerDamage(noviceDual, target, 'strike', 0), 10);
 });
 
 test('live team rounds permanently train the weapon discipline actually used', () => {
@@ -362,4 +362,15 @@ test('live team rounds permanently train the weapon discipline actually used', (
   const paired = Core.resolveTeamRound([dual], [foe], { dual: 'strike' }, () => 0.99);
   assert.equal(paired.players[0].proficiencies.dualWield, 1);
   assert.equal(Number.isInteger(paired.players[0].proficiencies.dualWield), true);
+});
+
+
+test('combat mastery has ten ranks and scales learned class skills alongside attributes', () => {
+  const novice = fighter('pugilist', { gear: {}, skills: ['pugilist-wrist-control'], proficiencies: { unarmed: 0 } });
+  const master = fighter('pugilist', { gear: {}, skills: ['pugilist-wrist-control'], proficiencies: { unarmed: 100 } });
+  assert.equal(Core.combatMasteryRank(novice, 'unarmed'), 0);
+  assert.equal(Core.combatMasteryRank(master, 'unarmed'), 10);
+  assert.equal(Core.classSkillBonuses(master).disarm, undefined);
+  assert.ok(Core.classSkillBonuses(master).damage >= Core.classSkillBonuses(novice).damage);
+  assert.equal(Core.combatMasteryRank(master, 'unknown'), 0);
 });
