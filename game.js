@@ -225,6 +225,7 @@
                 saved.run.specialUsed = saved.run.specialUsed && typeof saved.run.specialUsed === 'object' ? { ...saved.run.specialUsed } : {};
                 saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
                 saved.run.wins = Math.max(0, Math.floor(Number(saved.run.wins) || 0));
+                saved.run.fighterWins = Object.fromEntries(playerIds.map((id) => [id, Math.max(0, Math.floor(Number(saved.run.fighterWins && saved.run.fighterWins[id]) || (saved.run.wins && !saved.run.fighterWins ? saved.run.wins : 0)))]));
                 saved.run.boutsTotal = Math.max(1, Math.min(getMode(saved.run.modeId).enemies.length, Math.floor(Number(saved.run.boutsTotal) || getMode(saved.run.modeId).enemies.length)));
               }
             } else {
@@ -1341,7 +1342,7 @@
     state.run = {
       teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
       modeId: state.selectedMode, regionId: state.selectedRegion, phase: 'combat', control: 'auto',
-      wins: 0, boutsTotal: Math.max(1, getMode(state.selectedMode).enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
+      wins: 0, fighterWins: {}, boutsTotal: Math.max(1, getMode(state.selectedMode).enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
     state.lastResult = null;
@@ -1352,7 +1353,8 @@
     const run = state.run;
     if (!run || !run.teamBattle || run.phase !== 'combat' || run.animating) return;
     const fighters = run.playerIds.map(fighterById).filter(Boolean);
-    if (!fighters.length) return finishRun(false, 'Your ludus has no gladiators left standing.', true);
+    const activeFighters = fighters.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
+    if (!activeFighters.length) return finishRun(false, 'Your ludus has no gladiators left standing.', true);
     const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
     const combatFighters = fighters.map((fighter) => ({
       ...fighter,
@@ -1413,16 +1415,17 @@
     if (result.outcome === 'players_win') {
       run.wins += 1;
       state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
-      const reward = Math.round(boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, fighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
-      const renown = Math.round(boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, fighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+      const reward = Math.round(boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, activeFighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+      const renown = Math.round(boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, activeFighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
       state.denarii += reward;
       state.renown += renown;
-      for (const fighter of fighters) {
+      for (const fighter of activeFighters) {
         grantFighterXp(fighter, 25);
+        run.fighterWins[fighter.id] = Math.max(0, Number(run.fighterWins[fighter.id]) || 0) + 1;
       }
       grantLanistaXp(12);
-      for (let i = 0; i < fighters.length; i += 1) {
-        for (let j = i + 1; j < fighters.length; j += 1) window.LudusCore.applyBondEvent(fighters[i], fighters[j], 'shared_victory', state.day);
+      for (let i = 0; i < activeFighters.length; i += 1) {
+        for (let j = i + 1; j < activeFighters.length; j += 1) window.LudusCore.applyBondEvent(activeFighters[i], activeFighters[j], 'shared_victory', state.day);
       }
       run.phase = 'between';
       run.message += ` Wave ${run.wins}/${run.boutsTotal} cleared. Your gladiators hold the sand; the ludus earns ${reward} denarii.`;
@@ -1462,10 +1465,11 @@
     if (state.run && state.run.teamBattle) {
       const participants = state.run.playerIds.map(fighterById).filter(Boolean);
       for (const fighter of participants) {
-        if (state.run.wins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', state.run.wins);
+        const fighterWins = Math.max(0, Math.floor(Number(state.run.fighterWins && state.run.fighterWins[fighter.id]) || 0));
+        if (fighterWins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', fighterWins);
         if (!won && !fighter.fallen) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
         const record = String(fighter.record || '0–0').split('–').map(Number);
-        fighter.record = `${(record[0] || 0) + state.run.wins}–${(record[1] || 0) + (fighter.fallen || (!won && recordLoss) ? 1 : 0)}`;
+        fighter.record = `${(record[0] || 0) + fighterWins}–${(record[1] || 0) + (fighter.fallen || (!won && recordLoss) ? 1 : 0)}`;
         if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
       }
     } else {
