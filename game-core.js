@@ -5104,7 +5104,7 @@ const LudusCore = (() => {
     const placeSide = (fighters, side) => (Array.isArray(fighters) ? fighters : []).forEach((fighter, index) => {
       if (!fighter || typeof fighter.id !== 'string' || !fighter.id) return;
       const row = index % 3, rank = Math.floor(index / 3);
-      positions[fighter.id] = { x: side === 'players' ? 26 - rank * 8 : 74 + rank * 8, y: [34, 55, 75][row], facing: side === 'players' ? 1 : -1, stance: 'ready', lastMove: 'ready' };
+      positions[fighter.id] = { x: side === 'players' ? 26 - rank * 8 : 74 + rank * 8, y: [55, 67, 78][row], facing: side === 'players' ? 1 : -1, stance: 'ready', lastMove: 'ready' };
     });
     placeSide(playerFighters, 'players');
     placeSide(enemies, 'enemies');
@@ -5154,13 +5154,16 @@ const LudusCore = (() => {
     const distance = Math.hypot(position.x - targetPosition.x, position.y - targetPosition.y);
     if (ARENA_ACTIONS.includes(requestedMove)) return { action: requestedMove, distance, profile };
     if (profile.ranged) {
-      if (distance > profile.maxRange - 2) return { action: 'advance', distance, profile };
       if (distance < profile.minRange) return { action: 'retreat', distance, profile };
-      if (!arenaFeatureAt(arenaState, position, 'cover')) return { action: 'cover', distance, profile };
-      const brain = normalizeCombatBrain(fighter && fighter.combatBrain);
-      if (brain.experience >= 3 && personalityValue(fighter, 'adaptability') >= 58 && Math.floor(Number(round) || 1) % 3 === 0) return { action: 'circle', distance, profile };
-      if (distance > profile.idealRange + 8) return { action: 'retreat', distance, profile };
-      return { action: 'hold', distance, profile };
+      const sheltered = Boolean(arenaFeatureAt(arenaState, position, 'cover'));
+      if (sheltered) {
+        if (distance > profile.maxRange + 5) return { action: 'advance', distance, profile };
+        const brain = normalizeCombatBrain(fighter && fighter.combatBrain);
+        if (brain.experience >= 3 && personalityValue(fighter, 'adaptability') >= 58 && Math.floor(Number(round) || 1) % 3 === 0) return { action: 'circle', distance, profile };
+        return { action: 'hold', distance, profile };
+      }
+      if (distance > profile.maxRange) return { action: 'advance', distance, profile };
+      return { action: 'cover', distance, profile };
     }
     if (distance > profile.reach + 1) return { action: 'advance', distance, profile };
     const brain = normalizeCombatBrain(fighter && fighter.combatBrain);
