@@ -381,3 +381,11 @@ This is the first systemic layer of social life, not the final personality simul
 - The team's averaged traits affect acceleration, stamina cost, impact force, handling loss, and overturn risk. The profile is stored in the persistent chariot state, so it remains stable through campaign bouts and save/load.
 - The combat UI now exposes each horse's traits and the team's bond, making the chariot's strengths and weaknesses legible rather than hiding them in modifiers.
 - Regression coverage checks deterministic generation and valid trait ranges.
+
+## Crew roles and arena track conditions (2026-12-04)
+
+- Chariot pairs now identify a driver and a support crew member. The support role is derived from the crew member's equipment and class: archer, shield-guard, or spotter.
+- Shield-guards improve steering control and reduce overturn risk; spotters provide a smaller safety assist; archers add pressure during a collision run.
+- Each chariot event receives a deterministic track surface: packed, deep, rutted, or damp sand. Grip, firmness, and ruts modify acceleration, stamina cost, impact, handling, and overturn risk.
+- Track and crew details are shown in the combat HUD. The surface and horse team remain part of the saved chariot state across bouts.
+- Tests cover stable track generation and crew assignment.
