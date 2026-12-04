@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Core = require('../game-core.js');
 const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+const coreSource = fs.readFileSync(path.join(__dirname, '..', 'game-core.js'), 'utf8');
 
 function fighter(overrides = {}) {
   return {
@@ -55,5 +56,5 @@ test('Tactical Lessons strengthens an active pupil but does not apply to an unas
 
 test('the Doctore cannot teach their own combatant a pupil-only tactical bonus', () => {
   assert.match(game, /doctoreSkills: teacher && teacher\.id !== fighter\.id \? state\.doctore\.skills : \{\}/);
-  assert.match(game, /name: 'Tactical Lessons'[\s\S]*?signature technique while this Doctore is assigned/);
+  assert.match(coreSource, /id: 'tacticalLessons'[\s\S]*?signature technique while this Doctore is assigned/);
 });
