@@ -1733,3 +1733,91 @@ input:focus,select:focus,textarea:focus { outline:1px solid #8db8b1;border-color
 @media(prefers-reduced-motion:reduce) {
   .app-shell[data-weather] .ludus-map::after { animation:none; }
 }
+
+
+/* Living amphitheatre: layered stands, individual spectators and house colours. */
+.arena-scene { isolation: isolate; }
+.arena-crowd {
+  position:absolute; z-index:0; inset:0 0 auto; height:53%; overflow:hidden;
+  pointer-events:none; perspective:360px;
+  background:
+    linear-gradient(180deg,#172329 0%,#29383a 13%,#5a5145 15%,#37332d 18%,transparent 100%);
+}
+.arena-crowd::before {
+  content:""; position:absolute; inset:0 0 10% 0;
+  background:repeating-linear-gradient(90deg,transparent 0 8.2%,#d6c39a20 8.5% 9%,transparent 9.3% 17.2%);
+  opacity:.8;
+}
+.arena-velarium {
+  position:absolute; z-index:1; left:8%; right:8%; top:-35%; height:75%;
+  border-radius:0 0 50% 50% / 0 0 18% 18%;
+  background:repeating-linear-gradient(90deg,#9c5548 0 9%,#d1b887 9% 18%,#667b78 18% 27%);
+  clip-path:polygon(0 0,100% 0,94% 65%,83% 82%,67% 94%,50% 100%,33% 94%,17% 82%,6% 65%);
+  opacity:.52; filter:drop-shadow(0 4px 5px #101719aa);
+}
+.arena-arches {
+  position:absolute; z-index:0; left:3%; right:3%; top:18%; height:48%;
+  border-top:5px solid #c4ad83; border-bottom:4px solid #8f795e;
+  background:repeating-linear-gradient(90deg,transparent 0 8%,#c5b18a 8.2% 9.2%,transparent 9.5% 17.2%);
+  opacity:.5;
+}
+.arena-crowd-seats { position:absolute; inset:21% 5% 0; display:flex; flex-direction:column; justify-content:space-between; }
+.crowd-row { display:flex; align-items:flex-end; justify-content:space-around; height:34%; gap:1px; }
+.crowd-row-upper { transform:scaleX(.92); opacity:.67; }
+.crowd-row-middle { transform:scaleX(1.04); opacity:.88; }
+.crowd-row-lower { transform:scaleX(1.12); }
+.spectator {
+  position:relative; display:block; flex:1 1 0; max-width:9px; min-width:2px; height:var(--crowd-height,13px);
+  border-radius:45% 45% 12% 12%;
+  background:var(--crowd-cloth,#a99a79);
+  box-shadow:inset 0 2px 0 #ead9b477,1px 0 0 #171c1d;
+  transform-origin:50% 100%;
+  animation:crowd-cheer 2.8s ease-in-out infinite;
+  animation-delay:var(--spectator-delay);
+}
+.spectator::before {
+  content:""; position:absolute; width:64%; aspect-ratio:1; left:18%; top:-34%;
+  border-radius:50%; background:var(--crowd-skin,#c39c78); box-shadow:inset -1px -1px #5a493d88;
+}
+.spectator::after {
+  content:""; position:absolute; left:-22%; top:18%; width:145%; height:38%;
+  border-left:2px solid var(--crowd-cloth); border-right:2px solid var(--crowd-cloth);
+  transform:rotate(-8deg); opacity:.8;
+}
+.cloth-0{--crowd-cloth:#a64e43;--crowd-skin:#c79c79}
+.cloth-1{--crowd-cloth:#c0aa7e;--crowd-skin:#9e765b}
+.cloth-2{--crowd-cloth:#536f72;--crowd-skin:#d2ad89}
+.cloth-3{--crowd-cloth:#77704e;--crowd-skin:#b98a69}
+.cloth-4{--crowd-cloth:#d1c4a4;--crowd-skin:#8d6853}
+.cloth-5{--crowd-cloth:#66546c;--crowd-skin:#c59a76}
+.cloth-6{--crowd-cloth:#8d5d3e;--crowd-skin:#d3b08d}
+.cloth-7{--crowd-cloth:#394e4d;--crowd-skin:#a77b60}
+.pose-0{--crowd-height:10px}.pose-1{--crowd-height:14px}
+.pose-2{--crowd-height:12px}.pose-3{--crowd-height:16px}
+.pose-4{--crowd-height:11px}
+.crowd-row-lower .spectator { max-width:11px; }
+.arena-crowd-rail {
+  position:absolute; z-index:2; left:0; right:0; bottom:0; height:7px;
+  border-top:2px solid #d4bd91; background:linear-gradient(180deg,#76634a,#302d29);
+  box-shadow:0 3px 7px #111a;
+}
+.arena-banner {
+  position:absolute; z-index:2; top:44%; width:13px; height:43px;
+  background:linear-gradient(90deg,#703c35,#b85d4d 45%,#693a35);
+  border:1px solid #d2b27a; box-shadow:0 3px 5px #1119;
+  clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);
+}
+.banner-left{left:12%}.banner-right{right:12%;background:linear-gradient(90deg,#425c59,#82917a 45%,#425c59)}
+@keyframes crowd-cheer {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  35% { transform:translateY(-2px) rotate(-2deg); }
+  70% { transform:translateY(1px) rotate(2deg); }
+}
+.sparring-scene .combatant,.fight-scene .combatant,.sparring-scene .versus,.fight-scene .versus { z-index:3; }
+.arena-torch { z-index:3; }
+@media (prefers-reduced-motion:reduce) { .spectator { animation:none; } }
+@media(max-width:700px) {
+  .arena-crowd { height:48%; }
+  .arena-velarium { left:3%;right:3%; }
+  .spectator { max-width:6px; }
+}
