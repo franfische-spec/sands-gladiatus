@@ -6,7 +6,7 @@ Repository: `franfische-spec/sands-gladiatus`
 ## Source of truth and working order
 
 - Active implementation branch: `feat/household-legacy-adoption-honors-07`
-- Latest verified head at this checkpoint: `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`
+- Latest verified head at this checkpoint: `b7bc0d84cdb85c52a6a82cfb246c76a8cd1522e6`
 - PR #24 — [Birthright legacies, Grand Crucible and continuous combat](https://github.com/franfische-spec/sands-gladiatus/pull/24): open, based on `main`, head `feat/birthright-titan-ffa-events-06`.
 - PR #25 — [Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25): open, based on PR #24's branch `feat/birthright-titan-ffa-events-06`. This is deliberately stacked.
 - Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
@@ -47,6 +47,15 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - `tests/household-legacy.test.cjs`: source-level regression tests.
 - `tests/legacy-visitors.test.cjs`: legacy state shape assertion updated for new fields.
 - `ROADMAP.md`: implementation slice and remaining design work.
+
+
+### Relationship history UI — latest incremental milestone
+- The roster now has a compact, collapsible relationship-history panel for each gladiator.
+- It displays the five existing bond dimensions (trust, respect, resentment, admiration, obligation) and up to four most recent event records for each of the three strongest active-roster bonds.
+- Event labels are human-readable; the existing bond data model and affinity classification remain unchanged.
+- Updated `style.css`, `tests/household-legacy.test.cjs`, `ROADMAP.md`, and `docs/PHASE-02-RELATIONSHIPS.md`.
+- Latest commit: `b7bc0d84cdb85c52a6a82cfb246c76a8cd1522e6`.
+- CI for this new UI commit is queued as runs [47433746810](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47433746810) (Game CI) and [47433746770](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47433746770) (Windows desktop build). Earlier commits in the same rapid sequence also triggered runs; validate the latest head before declaring this milestone green.
 
 ## Parent PR #24 scope (must remain intact)
 
