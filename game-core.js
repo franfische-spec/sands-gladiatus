@@ -1372,7 +1372,13 @@ const LudusCore = (() => {
       return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
     };
     const players = playerFighters.map((fighter) => ({ ...fighter, hp: Math.max(0, Number(fighter.hp) || 0), bonds: Array.isArray(fighter.bonds) ? fighter.bonds : [] }));
-    const opponents = enemies.map((enemy) => ({ ...enemy, hp: Math.max(0, Number(enemy.hp) || 0) }));
+    const opponents = enemies.map((enemy) => ({
+      ...enemy,
+      hp: Math.max(0, Number(enemy.hp) || 0),
+      maxHp: Math.max(1, Number(enemy.maxHp) || Number(enemy.hp) || 1),
+      strength: Math.max(1, Number(enemy.strength) || 1),
+      defense: Math.max(0, Number(enemy.defense) || 0)
+    }));
     const logs = [];
     const damage = [];
     const usedSpecials = { ...specialUsed };
