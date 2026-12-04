@@ -55,6 +55,18 @@ Tracking:
 - [ ] Connect villa and estate development to visitors, patrons, household events, rival houses, and long-term legacy without duplicating fighter skill-tree progression.
 - Tracking: [Ludus, villa, and optional estate development design](docs/DESIGN-LUDUS-VILLA-EXPANSIONS.md)
 
+## Household legacy — adoption, rewards, and the Hall of Champions
+
+- [x] Define adoption as a persistent family/legacy decision: distinguish household or foster bonds from formal adoption, account for the gladiator's wishes and status, and preserve their identity and career.
+- [x] Define meaningful rewards for gladiators and greater honors for champions, including material rewards, privileges, titles, freedom/manumission, retirement support, and household recognition—with costs and social consequences.
+- [x] Design an optional physical Hall of Champions that commemorates living and fallen champions with individually commissioned statues, busts, plaques, inscriptions, and curated memorial wings.
+- [ ] Implement save-safe household/family relationships and a family chronicle, including consent, adoptive ties, succession implications, and reactions from existing relatives and houses.
+- [ ] Implement a reward and honors framework driven by meaningful career achievements, personal motivations, service, and campaign context; avoid repetitive reward farming and combat-stat inflation.
+- [ ] Add the optional Hall of Champions as a buildable estate landmark with staged construction, costs/materials, placement, and persistent memorial records.
+- [ ] Allow the player to commission and curate monuments for qualified living champions and fallen champions; preserve retired/deceased fighter records beyond the active roster.
+- [ ] Connect adoption, honors, and memorial visits to household routines, visitors, relationships, annual remembrance, and long-term legacy events.
+- Tracking: [Ludus, villa, adoption, honors, and memorial development design](docs/DESIGN-LUDUS-VILLA-EXPANSIONS.md)
+
 ## P1 — Core ludus gameplay
 - [x] Replace the permanent arena format matrix with a compact weekly docket of three selectable fight invitations.
 - [x] Add a distinct one-bout Pits engagement alongside multi-bout public arena cards and featured games.
