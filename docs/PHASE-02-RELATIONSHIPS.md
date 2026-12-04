@@ -48,13 +48,14 @@ This is intentionally a small first step. It makes stable personality observable
 - Added compact recent event provenance (last six events per bond) and a data-driven event table for training respect, drill conflict, shared victory, rescue, betrayal, partner death, fair reward, medical care, and mentorship.
 - Added reciprocal event application and safe normalization for legacy or malformed bond data. Existing partner IDs, affinity, classification, event count, and eight-bond cap are preserved.
 - Connected weekly sustained Doctore instruction to the mentorship event. This creates a persistent teacher-student tie gradually rather than awarding a relationship on every daily tick.
+- Connected active bonds to daily training effort: strong trust and respect can add a bounded 4% effort modifier; severe distrust or resentment can apply a bounded 4% drag. Legacy or inactive-partner bonds remain neutral.
 - Roster cards now expose trust and respect alongside the existing friend/rival label.
 - Added deterministic tests for migration, reciprocal updates, bounded history, malformed data, household-stat isolation, and the Doctore training hook.
 
 ## Remaining work
 
 - Wire shared arena events, rescues, betrayals, medical care, fair rewards, and partner death into their actual campaign event sources (the event primitives exist; most are not yet called by gameplay).
-- Let bonds affect a small number of contextual morale and combat outcomes without stacking raw-stat bonuses.
+- Let bonds affect contextual morale and selected combat situations without stacking raw-stat bonuses.
 - Expand roster UI to show selected relationship history and more dimensions without overcrowding the cards.
 - Add long-run reciprocal-bond stress tests and real campaign save/load fixtures.
 - Run and inspect the latest Ubuntu/Windows CI for the current implementation before marking this slice verified.
