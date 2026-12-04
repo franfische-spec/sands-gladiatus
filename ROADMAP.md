@@ -3,7 +3,8 @@
 
 
 - [x] Add deterministic 52/104/260-week progression simulator for 2/6/12 pupils, facility investment, Doctore training/combat specialization policies, same/mixed-school teaching, and 21-day mentorship transfer. See `scripts/progression-simulation.cjs` and `docs/PROGRESSION-SIMULATION-BASELINE.md`.
-- [ ] Extend progression modelling with campaign cash-flow, roster survival, injury downtime, manual drills, and seeded combat comparisons before changing live skill values.
+- [x] Add household food-upkeep, Kitchen/Granary, barracks-capacity, facility-investment, and injury-downtime cohorts using live core rules. See `householdEconomyMatrix` in `scripts/progression-simulation.cjs`.
+- [ ] Extend progression modelling with actual seeded arena income, market grain prices, recruitment costs, manual drills, roster survival, and combat comparisons before changing live skill values.
 ## Design pillar — A living ludus with a distinct identity
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
