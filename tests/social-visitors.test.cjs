@@ -37,7 +37,7 @@ test('visitor decisions are validated and affect economy, politics, morale and h
 test('visitor save migration preserves only known visitor archetypes and bounded history', () => {
   assert.match(game, /saved\.visitors = \{ \.\.\.defaults\.visitors, \.\.\.\(saved\.visitors \|\| \{\}\) \}/);
   assert.match(game, /SOCIAL_VISITORS\.find\(\(entry\) => entry\.id === activeVisitor\.templateId\)/);
-  assert.match(game, /saved\.visitors\.history\.slice\(0, 8\)/);
+  assert.ok(game.includes('saved.visitors.history = Array.isArray(saved.visitors.history)') && game.includes('.slice(0, 8) : []'));
 });
 
 test('estate renders audience choices and the visitor panel is responsive', () => {
