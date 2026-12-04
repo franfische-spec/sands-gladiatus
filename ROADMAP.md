@@ -265,6 +265,10 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Add stamina costs, fatigue, recovery windows, combo tempo, balance loss, stagger, evasion, guard commitment, parries, disarms and live engagement distance.
 - [x] Feed discrete events into scene choreography, crowd reactions, damage feedback and fighter/enemy combat-state displays.
 - [x] Add deterministic core coverage for speed differences, repeated attacks, exhaustion, parry interruption, movement range, faction targeting and Titan final-blow attribution.
+- [x] Preserve the full nine-opponent Grand Crucible lineup on save restoration and normalize persistent solo/team orders, target IDs, and chained/chariot specialist actions.
+- [x] Honor manually selected team targets and allow the displayed advance/retreat intents to reach the resolver.
+- [x] Keep fatal falls in the career record while treating voluntary withdrawal as distinct from a recorded defeat.
+- [x] Suppress continuous stamina/pace meters in chained and chariot modes until those specialist resolvers expose equivalent live values; chariot horse stamina remains visible.
 - [ ] Migrate chained and chariot formats from their compatibility resolver to the continuous engine without losing chain-pull, vehicle handling, horse stamina, collision and overturn mechanics.
 - [ ] Audit weapon wear, guard fatigue, knockdowns, grapples, surrender, morale and bond-driven combat reactions against the continuous simulation.
 - [ ] Balance simulation pacing, stamina recovery and AI intent across all fifteen schools, equipment weights, weather and team sizes.
