@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
+    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, resolveDailyBond,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -38,7 +38,7 @@
   let autoCombatTimer = null;
   const defaultState = () => ({
     day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
-    selectedMode: 'trial', selectedRegion: 'rome',
+    selectedMode: 'trial', selectedRegion: 'rome', selectedCombatFormat: 'duel', selectedTeamIds: [],
     upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0, baths: 0, barracks: 0, kitchen: 0, stable: 0 },
     settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false },
     lanista: { level: 1, xp: 0, skillPoints: 1, skills: {} },
@@ -74,6 +74,9 @@
         saved.selectedMode = MODES[saved.selectedMode] ? saved.selectedMode : 'trial';
         saved.selectedRegion = REGIONS[saved.selectedRegion] && isRegionUnlocked(saved.selectedRegion, Number(saved.renown) || 0)
           ? saved.selectedRegion : 'rome';
+        saved.selectedCombatFormat = COMBAT_FORMATS[saved.selectedCombatFormat] ? saved.selectedCombatFormat : 'duel';
+        saved.selectedTeamIds = Array.isArray(saved.selectedTeamIds)
+          ? saved.selectedTeamIds.filter((id) => saved.fighters.some((fighter) => fighter.id === id)).slice(0, 8) : [];
         saved.upgrades = { ...defaults.upgrades, ...saved.upgrades };
         saved.settings = { ...defaults.settings, ...saved.settings };
         saved.settings.reducedMotion = Boolean(saved.settings.reducedMotion);
@@ -936,6 +939,12 @@
     const ready = combatants.filter((fighter) => fighter.injured <= 0);
     const mode = getMode(state.selectedMode);
     const region = getRegion(state.selectedRegion);
+    const selectedFormat = getCombatFormat(state.selectedCombatFormat);
+    const teamReady = ready.filter((fighter) => fighter.id !== state.doctore.fighterId);
+    const selectedTeam = state.selectedTeamIds.filter((id) => teamReady.some((fighter) => fighter.id === id));
+    const formatCards = Object.values(COMBAT_FORMATS).filter((format) => format.id !== 'duel' && format.playerCount <= 5 && format.enemyCount <= 5)
+      .map((format) => `<button class="mode-card ${format.id === selectedFormat.id ? 'selected' : ''} ${state.renown >= format.requiredRenown ? '' : 'locked'}" data-action="select-combat-format" data-format="${format.id}" ${state.renown >= format.requiredRenown ? '' : 'disabled'}><span class="mode-rounds">${format.playerCount} GLADIATORS · ${format.enemyCount} FOES</span><strong>${esc(format.name)}</strong><small>${esc(format.description)}</small><span class="mode-rule">${state.renown >= format.requiredRenown ? `REWARD ×${format.rewardMultiplier}` : `UNLOCK AT ${format.requiredRenown} RENOWN`}</span></button>`).join('');
+    const teamPicker = selectedFormat.id === 'duel' ? '' : `<section class="team-lineup"><div class="section-kicker">YOUR LUDUS · SELECT THE LINEUP</div><p>Choose exactly ${selectedFormat.playerCount} healthy gladiator${selectedFormat.playerCount === 1 ? '' : 's'}. The Doctore and injured fighters cannot enter the sand.</p><div class="team-roster-picker">${teamReady.map((fighter) => `<button class="team-roster-choice ${selectedTeam.includes(fighter.id) ? 'selected' : ''}" data-action="toggle-team-fighter" data-id="${esc(fighter.id)}" aria-pressed="${selectedTeam.includes(fighter.id)}" ${selectedTeam.length >= selectedFormat.playerCount && !selectedTeam.includes(fighter.id) ? 'disabled' : ''}><strong>${esc(fighter.name)}</strong><small>${esc(getClass(fighter.classId).name)} · ${fighter.hp}/${fighter.maxHp} HP</small></button>`).join('')}</div><small class="team-selection-count">${selectedTeam.length} / ${selectedFormat.playerCount} SELECTED</small></section>`;
     const arenaStyle = region.palette ? `style="--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}"` : '';
     const sparringFighter = ready[0] || combatants[0] || living[0] || defaultState().fighters[0];
     const sparringEnemy = createEnemy(mode.id, 0, region.id);
@@ -965,6 +974,8 @@
           <span class="mode-rounds">${scenario.enemies.length} BOUTS</span><strong>${esc(scenario.name)}</strong><small>${esc(scenario.summary)}</small><span class="mode-rule">${unlocked ? esc(scenario.rule) : `UNLOCK AT ${scenario.requiredRenown} RENOWN`}</span>
         </button>`;
         }).join('')}</div>
+        <div class="arena-format-picker"><div class="section-kicker">CHOOSE THE ARENA CARD</div><div class="mode-grid">${formatCards}</div></div>
+        ${teamPicker}
         <div class="fight-log">${fighterPrompt}</div>
         <div class="fight-actions"><select class="select-fighter" id="arena-fighter" aria-label="Choose your arena champion" ${ready.length === 0 ? 'disabled' : ''}>${ready.length ? ready.map((fighter) => `<option value="${fighter.id}">${esc(fighter.name)} · ${fighter.hp}/${fighter.maxHp} HP</option>`).join('') : '<option value="">No fighter ready</option>'}</select><button class="button-primary" data-action="start-run" ${ready.length === 0 || state.denarii < arenaEntryCost(state.upgrades) ? 'disabled' : ''}>ENTER THE SAND · ${arenaEntryCost(state.upgrades)} ◈</button></div></section>
         <aside class="panel arena-side"><div class="section-kicker">${esc(region.name.toUpperCase())} · THE DAY'S CARD</div><h2>${esc(mode.name)}</h2><div class="stage-list">${mode.enemies.map((enemy, index) => {
@@ -976,6 +987,7 @@
 
   function renderCombat() {
     const run = state.run;
+    if (run && run.teamBattle) return renderTeamCombat();
     const fighter = fighterById(run.fighterId);
     if (!fighter || (fighter.fallen && run.phase !== 'death')) {
       state.run = null;
@@ -1040,6 +1052,7 @@
         nextBout();
         return;
       }
+      if (run.teamBattle) return resolveTeamBout();
       const fighter = fighterById(run.fighterId);
       if (fighter && run.enemy) fight(chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove), true);
     }, 1100);
@@ -1244,6 +1257,8 @@
   }
 
   function startRun() {
+    const format = getCombatFormat(state.selectedCombatFormat);
+    if (format && format.id !== 'duel') return startTeamRun(format);
     const entryCost = arenaEntryCost(state.upgrades);
     if (state.denarii < entryCost) return toast(`The arena entry fee is ${entryCost} denarii.`);
     const ready = availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0);
@@ -1260,15 +1275,133 @@
     render();
   }
 
+  function startTeamRun(format) {
+    const entryCost = arenaEntryCost(state.upgrades);
+    if (state.denarii < entryCost) return toast(`The arena entry fee is ${entryCost} denarii.`);
+    if (state.renown < format.requiredRenown) return toast(`Earn ${format.requiredRenown} renown to unlock ${format.name}.`);
+    const ready = availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0);
+    const selected = state.selectedTeamIds.filter((id) => ready.some((fighter) => fighter.id === id));
+    if (selected.length !== format.playerCount) return toast(`Select exactly ${format.playerCount} healthy gladiators for this match.`);
+    const players = selected.map(fighterById);
+    const enemies = Array.from({ length: format.enemyCount }, (_, index) => {
+      const enemy = createEnemy(state.selectedMode, index, state.selectedRegion);
+      return { ...enemy, id: `arena-${state.day}-${index + 1}-${Math.random().toString(36).slice(2, 8)}` };
+    });
+    const sides = createCombatSides(format.id, players, enemies, { doctoreId: state.doctore.fighterId });
+    if (!sides.ok) return toast('The chosen teams are not eligible for this arena card.');
+    state.denarii -= entryCost;
+    state.run = {
+      teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
+      modeId: state.selectedMode, regionId: state.selectedRegion, phase: 'combat', control: 'auto',
+      wins: 0, playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
+      animating: false, round: 1, lastDamage: []
+    };
+    state.lastResult = null;
+    render();
+  }
+
+  function resolveTeamBout() {
+    const run = state.run;
+    if (!run || !run.teamBattle || run.phase !== 'combat' || run.animating) return;
+    const fighters = run.playerIds.map(fighterById).filter(Boolean);
+    if (!fighters.length) return finishRun(false, 'Your ludus has no gladiators left standing.', true);
+    const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
+    const combatFighters = fighters.map((fighter) => ({
+      ...fighter,
+      discipline: Number(fighter.discipline || 0) + (divineEffects.fighterDiscipline || 0),
+      lanistaSkills: state.lanista.skills
+    }));
+    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {});
+    if (!result.ok) return toast('The arena could not resolve this round. Check both lineups.');
+    run.enemies = result.enemies;
+    run.specialUsed = result.specialUsed;
+    run.lastDamage = result.damage;
+    run.playerActions = {};
+    run.round += 1;
+    const damageByTarget = new Map();
+    for (const hit of result.damage) {
+      if (hit.side === 'enemies') damageByTarget.set(hit.targetId, (damageByTarget.get(hit.targetId) || 0) + hit.amount);
+    }
+    for (const updated of result.players) {
+      const fighter = fighterById(updated.id);
+      if (!fighter) continue;
+      fighter.hp = Math.max(0, Math.min(fighter.maxHp, updated.hp));
+      const received = damageByTarget.get(fighter.id) || 0;
+      if (received >= 3) fighter.injured = Math.max(fighter.injured || 0, received >= 8 ? 3 : received >= 5 ? 2 : 1);
+      if (fighter.hp <= 0 && !fighter.fallen) {
+        fighter.fallen = true;
+        window.LudusCore.applyGladiatorEvent(fighter, 'arena_death', 1);
+        log(`${fighter.name} has fallen in the team arena.`);
+      }
+    }
+    run.message = result.logs.join(' ');
+    if (result.outcome === 'players_win') {
+      run.wins = 1;
+      state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
+      const reward = Math.round(boutReward(run.modeId, 1, run.regionId, state.lanista.skills, fighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+      const renown = Math.round(boutRenown(run.modeId, 1, run.regionId, state.lanista.skills, fighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+      state.denarii += reward;
+      state.renown += renown;
+      for (const fighter of fighters) {
+        grantFighterXp(fighter, 25);
+        window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', 1);
+      }
+      grantLanistaXp(12);
+      for (let i = 0; i < fighters.length; i += 1) {
+        for (let j = i + 1; j < fighters.length; j += 1) window.LudusCore.applyBondEvent(fighters[i], fighters[j], 'shared_victory', state.day);
+      }
+      run.phase = 'between';
+      run.message += ` The enemy line breaks. Your gladiators hold the sand; the ludus earns ${reward} denarii.`;
+    } else if (result.outcome === 'enemies_win') {
+      finishRun(false, `The enemy line overwhelms your team after ${run.round - 1} rounds. The survivors are carried back to the ludus.`);
+      return;
+    }
+    render();
+  }
+
+  function renderTeamCombat() {
+    const run = state.run;
+    const format = getCombatFormat(run.formatId);
+    const region = getRegion(run.regionId);
+    const players = run.playerIds.map(fighterById).filter(Boolean);
+    const disabled = run.animating ? 'disabled' : '';
+    const manual = run.control === 'manual';
+    const livingEnemies = run.enemies.filter((enemy) => enemy.hp > 0);
+    const playerCards = players.map((fighter) => {
+      const action = run.playerActions[fighter.id];
+      const choices = ['strike', 'guard', 'feint', 'technique'].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) ? 'disabled' : ''}>${move === 'technique' ? 'SIGNATURE' : move.toUpperCase()}</button>`).join('');
+      return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}</small><div class="team-action-row">${choices}</div><small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
+    }).join('');
+    const enemyCards = run.enemies.map((enemy) => `<article class="team-combatant enemy ${enemy.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP</small></article>`).join('');
+    const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
+    const actions = run.phase === 'between'
+      ? '<button class="button-primary" data-action="next-bout">CLAIM TEAM VICTORY →</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>'
+      : manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE ROUND →</button>' : '<span class="autonomy-note">Your gladiators coordinate their next moves.</span>';
+    return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, `TEAM BOUT · ROUND ${Math.max(1, run.round)} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
+      <div class="arena-layout"><section class="panel arena-main"><div class="team-battlefield"><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <aside class="panel arena-side"><div class="section-kicker">ARENA TACTICS</div><h2>Hold the line</h2><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this battle remain part of your ludus history.</div></aside></div>`;
+  }
+
   function finishRun(won, message, recordLoss = true) {
-    const fighter = fighterById(state.run.fighterId);
-    if (fighter) {
+    if (state.run && state.run.teamBattle) {
+      const participants = state.run.playerIds.map(fighterById).filter(Boolean);
+      for (const fighter of participants) {
+        if (state.run.wins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', state.run.wins);
+        if (!won) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
+        const record = String(fighter.record || '0–0').split('–').map(Number);
+        fighter.record = `${(record[0] || 0) + state.run.wins}–${(record[1] || 0) + (!won && recordLoss ? 1 : 0)}`;
+        if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
+      }
+    } else {
+      const fighter = fighterById(state.run.fighterId);
+      if (fighter) {
       const completedBouts = Math.max(0, Math.floor(Number(state.run.wins) || 0));
       if (completedBouts) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', completedBouts);
       if (!won) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
       const record = fighter.record.split('–').map(Number);
       fighter.record = `${record[0] + state.run.wins}–${record[1] + (!won && recordLoss ? 1 : 0)}`;
       if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
+    }
     }
     state.lastResult = { won, message };
     state.run = null;
@@ -1291,6 +1424,14 @@
   function nextBout() {
     const run = state.run;
     if (!run || run.phase !== 'between') return;
+    if (run.teamBattle) {
+      const format = getCombatFormat(run.formatId);
+      const reward = Math.round(boutReward(run.modeId, 1, run.regionId, state.lanista.skills, fighterById(run.playerIds[0])) * format.rewardMultiplier);
+      state.denarii += reward;
+      grantLanistaXp(18);
+      finishRun(true, `Victory in the ${format.name} arena! ${run.playerIds.length} gladiators fought as one. The ludus earns ${reward} denarii.`);
+      return;
+    }
     const mode = getMode(run.modeId);
     const region = getRegion(run.regionId);
     if (run.wins >= mode.enemies.length) {
@@ -1519,6 +1660,38 @@
     if (action === 'buy-lanista-skill') return buyLanistaSkill(button.dataset.skill);
     if (action === 'buy-class-skill') return buyClassSkill(button.dataset.id, button.dataset.skill);
     if (action === 'buy-doctore-skill') return buyDoctoreSkill(button.dataset.skill);
+    if (action === 'select-combat-format') {
+      const format = getCombatFormat(button.dataset.format);
+      if (!format || format.id === 'duel' || state.renown < format.requiredRenown) return;
+      state.selectedCombatFormat = format.id;
+      state.selectedTeamIds = availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0).slice(0, format.playerCount).map((fighter) => fighter.id);
+      state.lastResult = null;
+      render();
+      return;
+    }
+    if (action === 'toggle-team-fighter') {
+      const format = getCombatFormat(state.selectedCombatFormat);
+      const id = button.dataset.id;
+      if (!format || !id) return;
+      const selected = new Set(state.selectedTeamIds);
+      if (selected.has(id)) selected.delete(id);
+      else if (selected.size < format.playerCount) selected.add(id);
+      state.selectedTeamIds = [...selected];
+      render();
+      return;
+    }
+    if (action === 'team-set-action') {
+      const run = state.run;
+      if (!run || !run.teamBattle || run.phase !== 'combat' || run.control !== 'manual') return;
+      const fighterId = button.dataset.fighter;
+      const move = button.dataset.move;
+      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique'].includes(move)) return;
+      if (move === 'technique' && run.specialUsed[fighterId]) return toast('That gladiator has already used their signature technique this round.');
+      run.playerActions[fighterId] = { move };
+      render();
+      return;
+    }
+    if (action === 'team-resolve-round') return resolveTeamBout();
     if (action === 'start-run') return startRun();
     if (action === 'fight') return fight(button.dataset.move);
     if (action === 'toggle-control') return toggleCombatControl();
@@ -1538,6 +1711,13 @@
   document.addEventListener('change', (event) => {
     const control = event.target;
     if (control.id === 'setting-reduced-motion') updateSetting('reducedMotion', control.checked);
+    if (control.id === 'team-target') {
+      const run = state.run;
+      if (run && run.teamBattle && run.control === 'manual') {
+        const fighterId = control.dataset.fighter;
+        if (run.playerActions[fighterId]) run.playerActions[fighterId].targetId = control.value;
+      }
+    }
     if (control.id === 'setting-animation-speed') updateSetting('animationSpeed', control.value);
     if (control.id === 'setting-confirm-reset') updateSetting('confirmReset', control.checked);
     if (control.id === 'setting-theme') updateSetting('theme', control.value);
