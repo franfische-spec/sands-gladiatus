@@ -346,6 +346,7 @@
             if (fighter.fallen) legacyEvents.push({ type: 'fallen', day: saved.day, text: 'Fell in the arena; their career is preserved in the house chronicle.' });
             careerHistory = window.LudusCore.normalizeCareerHistory(legacyEvents, saved.day);
           }
+          const adoptiveTie = (saved.legacy.family || []).find((entry) => entry.fighterId === fighter.id) || null;
           const freedom = fighter.freed
             ? {
               day: Math.max(1, Math.min(saved.day, Math.floor(Number(fighter.freedom && fighter.freedom.day) || saved.day))),
@@ -387,6 +388,10 @@
             loyalty: Math.max(0, Math.min(100, Math.floor(Number(fighter.loyalty ?? 50) || 0))),
             fear: Math.max(0, Math.min(100, Math.floor(Number(fighter.fear) || 0))),
             familyReunited: Boolean(fighter.familyReunited), freed: Boolean(fighter.freed), executed: Boolean(fighter.executed),
+            adoptedFamily: adoptiveTie ? { relation: adoptiveTie.relation, day: adoptiveTie.day } : null,
+            personalSavings: Math.max(0, Math.min(10000, Math.floor(Number(fighter.personalSavings) || 0))),
+            retirementFund: Math.max(0, Math.min(10000, Math.floor(Number(fighter.retirementFund) || 0))),
+            honorTitle: fighter.honorTitle === 'Laureate' ? 'Laureate' : null,
             retired: Boolean(retirement), retirement
           };
         }).map((fighter) => profileGladiator(fighter, fighter.recruitmentDay || saved.day || 1));
