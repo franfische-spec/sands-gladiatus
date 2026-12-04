@@ -149,12 +149,13 @@ test('arena pieces use depth-based perspective and face the current opponent', (
 
 
 test('the tactical arena exposes a semantic group and stable region metadata', () => {
-  assert.match(game, /data-arena-region="\$\{esc\(regionId\)\}" role="group"/);
+  assert.match(game, /data-arena-region="\$\{esc\(regionId\)\}" data-arena-formation="\$\{formation\}" role="group"/);
 });
 
 
 test('large team arenas compact their actor scale and preserve a taller battlefield', () => {
-  assert.match(game, /largeRoster = Math\.max\(\(players \|\| \[\]\)\.length, \(enemies \|\| \[\]\)\.length\) >= 4/);
+  assert.match(game, /const rosterSize = Math\.max\(\(players \|\| \[\]\)\.length, \(enemies \|\| \[\]\)\.length\)/);
+  assert.match(game, /const largeRoster = rosterSize >= 4/);
   assert.match(game, /largeRoster \? 'large-arena-rosters'/);
   assert.match(styles, /\.team-arena-stage\.large-arena-rosters\s*\{\s*min-height:366px/);
   assert.match(styles, /\.team-arena-stage\.large-arena-rosters \.arena-piece\s*\{\s*width:clamp\(72px,10\.5%,112px\)/);
