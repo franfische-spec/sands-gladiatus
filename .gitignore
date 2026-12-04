@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Electron Builder output
+release/
+dist/
+out/
+
+# Logs and diagnostics
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+report.*
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+
+# Test and coverage output
+coverage/
+test-results/
+playwright-report/
