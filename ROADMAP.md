@@ -31,6 +31,7 @@ Tracking:
 - [x] Add data-driven arena format definitions for every pairing from 1v1 to 5v5, including uneven sides and custom formats up to 8v8.
 - [x] Add exact team-roster validation and eligibility checks in `game-core.js`.
 - [x] Add visible estate building cards and four functional facilities: thermae, expanded barracks, communal kitchen, and stables.
+- [x] Build a pure multi-combatant round resolver with per-fighter actions, targeting, guard, special techniques, enemy retaliation, outcomes, and trusted-partner coordination.
 - [ ] Integrate team selection, target selection, ally AI, boss phases, team casualties, rewards, and save/load into the live arena loop.
 
 ## P2 — Gladiator identity (Phase 01)
