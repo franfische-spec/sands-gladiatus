@@ -1529,6 +1529,7 @@ const LudusCore = (() => {
     };
     const livingPlayers = () => players.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
     const livingEnemies = () => opponents.filter((enemy) => enemy.hp > 0);
+    const chainedTargets = new Map();
 
     for (const fighter of players) {
       if (fighter.hp <= 0 || fighter.fallen || !livingEnemies().length) continue;
@@ -1606,11 +1607,19 @@ const LudusCore = (() => {
                 : !mainWeapon && !secondaryWeapon ? 'unarmed' : 'sword';
         gainCombatProficiency(fighter, proficiency, 1);
         dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0));
+        let chainCoordination = false;
+        if (variant === 'chained') {
+          const fighterIndex = players.indexOf(fighter);
+          const partner = players.find((ally) => ally.id !== fighter.id && Math.floor(players.indexOf(ally) / 2) === Math.floor(fighterIndex / 2));
+          chainCoordination = Boolean(partner && chainedTargets.get(partner.id) === target.id);
+          chainedTargets.set(fighter.id, target.id);
+          if (chainCoordination) dealt += 2;
+        }
         if (variant === 'chariots' && (Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0)) dealt += 2;
         target.hp = Math.max(0, target.hp - dealt);
         if (target.hp <= 0) dropWeapons(target, 'fallen');
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
-        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? ' The chariot charge crashes through the opposing line!' : ''));
+        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? ' The chariot charge crashes through the opposing line!' : ''));
         damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
         if (variant === 'chained' && target.hp > 0) {
           const targetIndex = opponents.indexOf(target);
