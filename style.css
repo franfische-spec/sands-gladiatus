@@ -2598,3 +2598,27 @@ html[data-season="winter"] .team-battlefield { --p6-season-wash:#a9c6dd22; }
   .courtyard-daypart-grid { grid-template-columns:1fr; }
   .courtyard-agenda-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* Personal bond history */
+.relationship-history { margin:.55rem 0 .75rem; border:1px solid rgba(173,139,83,.3); border-radius:7px; background:rgba(31,27,21,.48); }
+.relationship-history > summary { display:flex; justify-content:space-between; gap:.5rem; padding:.55rem .7rem; color:#d2bd96; cursor:pointer; font:8px var(--mono); letter-spacing:.075em; }
+.relationship-history > summary b { color:#a9b48a; font-weight:600; }
+.relationship-history-body { display:grid; gap:.4rem; padding:0 .55rem .55rem; }
+.relationship-card { border:1px solid #514536; background:rgba(18,16,13,.48); }
+.relationship-card > summary { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.5rem .55rem; cursor:pointer; color:#d8c9af; font:9px var(--mono); }
+.relationship-card > summary span { display:grid; gap:3px; }
+.relationship-card > summary small { color:#948675; font:7px var(--mono); letter-spacing:.04em; }
+.relationship-card > summary > b { color:#b8c994; font:10px var(--mono); }
+.relationship-detail { padding:0 .55rem .55rem; }
+.relationship-metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; padding:.45rem 0; border-top:1px solid #40372b; border-bottom:1px solid #40372b; }
+.relationship-metrics span { display:grid; gap:3px; color:#938675; font:6px var(--mono); }
+.relationship-metrics b { color:#d1bd9d; font:10px var(--mono); }
+.relationship-timeline { display:grid; gap:4px; max-height:180px; overflow:auto; padding-top:.45rem; }
+.relationship-event { display:grid; grid-template-columns:48px 1fr; gap:.4rem; padding:.35rem; border-left:2px solid #766246; background:rgba(18,16,13,.55); }
+.relationship-event > span { color:#a99573; font:7px var(--mono); }
+.relationship-event p { display:flex; justify-content:space-between; gap:.4rem; margin:0; color:#c6b79e; font-size:8px; }
+.relationship-event p b { white-space:nowrap; font:7px var(--mono); }
+.relationship-positive { color:#aabe8c; } .relationship-negative { color:#d68c7b; }
+.relationship-empty { margin:.2rem 0; color:#948675; font-size:8px; }
+@media(max-width:520px){.relationship-metrics{grid-template-columns:repeat(3,minmax(0,1fr));}}
