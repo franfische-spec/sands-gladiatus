@@ -25,6 +25,7 @@
     "asar": true,
     "files": [
       "index.html",
+      "sprite-gallery.html",
       "style.css",
       "game.js",
       "game-core.js",
