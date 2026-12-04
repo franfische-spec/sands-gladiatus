@@ -5255,13 +5255,31 @@ const LudusCore = (() => {
       const rangedType = rangedWeapon && rangedWeapon.weaponType;
       const maxRangedBand = rangedType === 'crossbow' ? 4 : 3;
       const inRangedBand = rangedType === 'bow' ? target.rangeBand >= 1 && target.rangeBand <= 3 : rangedType === 'crossbow' ? target.rangeBand >= 1 && target.rangeBand <= 4 : false;
+      const borrowedTechnique = crossSchoolDiscipline(fighter);
+      const rangedTechniqueSchool = config.solo === true && !borrowedTechnique
+        && ((fighter.classId === 'sagittarius' && rangedType === 'bow')
+          || (fighter.classId === 'ballistarius' && rangedType === 'crossbow'));
+      const rangedTechniqueInBand = rangedTechniqueSchool && inRangedBand;
+      const rangedTechniqueReady = rangedTechniqueInBand && ranged && ranged.ammo > 0
+        && (rangedType !== 'crossbow' || ranged.loaded);
+      const autonomousPreference = chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), config.lastMove || null);
       const autoRangedMove = rangedType
         ? !inRangedBand ? (target.rangeBand > maxRangedBand ? 'advance' : 'retreat')
-          : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
-            : ranged.ammo > 0 ? 'shoot' : 'strike'
-        : target.rangeBand > 1 ? 'advance' : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
+          : autonomousPreference === 'guard' ? 'guard'
+            : !usedSpecials[fighter.id] && rangedTechniqueReady && autonomousPreference === 'technique' ? 'technique'
+              : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
+                : ranged.ammo > 0 ? 'shoot' : 'strike'
+        : target.rangeBand > 1 ? 'advance' : autonomousPreference;
       const move = (['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')) || (requestedMove === 'sidearm' && config.solo === true)
         ? requestedMove : autoRangedMove;
+      const rangedTechniqueMove = move === 'technique' && rangedTechniqueReady;
+      if (move === 'technique' && rangedTechniqueSchool && !rangedTechniqueReady) {
+        const reason = !rangedTechniqueInBand ? 'is outside signature-shot range'
+          : !ranged || ranged.ammo <= 0 ? 'has no projectile left'
+            : 'must reload before using the signature shot';
+        logs.push(fighter.name + ' cannot use ' + getClass(fighter.classId).technique + ': ' + reason + '.');
+        continue;
+      }
       const combatClass = getClass(fighter.classId);
       const skills = classSkillBonuses(fighter);
       let guarding = false;
@@ -5369,13 +5387,31 @@ const LudusCore = (() => {
         fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
         logs.push(fighter.name + ' braces behind their guard and recovers ' + healing + ' HP.');
       } else {
-        if (target.rangeBand > 1) {
+        if (target.rangeBand > 1 && !rangedTechniqueMove) {
           logs.push(fighter.name + ' cannot reach ' + target.name + ' with a melee attack from ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range. Advance first.');
           continue;
         }
         let attack;
         if (move === 'technique' && !usedSpecials[fighter.id]) {
-          attack = techniqueResult(fighter, target, roll() * 4, roll());
+          if (rangedTechniqueMove) {
+            const attackRoll = roll() * 4;
+            const criticalRoll = roll();
+            const techniqueBase = techniqueResult(fighter, target, attackRoll, 1);
+            const normalBase = Math.max(1, playerDamage(fighter, target, 'strike', attackRoll));
+            const rangedBase = rangedDamage(fighter, target, attackRoll, 1).damage;
+            const techniqueMultiplier = techniqueBase.damage / normalBase;
+            const critical = resolveCritical(Math.max(1, Math.ceil(rangedBase * techniqueMultiplier)), fighter, criticalRoll);
+            const drift = Math.max(0, Math.min(0.3, Number(fighter.weatherRanged && fighter.weatherRanged[rangedType]) || 0));
+            attack = applyWeatherSlip({
+              ...techniqueBase,
+              damage: critical.damage,
+              critical: critical.critical
+            }, fighter, criticalRoll, drift);
+            ranged.ammo -= 1;
+            if (rangedType === 'crossbow') ranged.loaded = false;
+          } else {
+            attack = techniqueResult(fighter, target, roll() * 4, roll());
+          }
           usedSpecials[fighter.id] = true;
           healing = attack.healing || 0;
           guardBonus += attack.guardBonus || 0;
@@ -5413,8 +5449,13 @@ const LudusCore = (() => {
         target.hp = Math.max(0, target.hp - dealt);
         if (target.hp <= 0) dropWeapons(target, 'fallen');
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
-        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (attack.slipped ? ' The footing gives way and the blow only glances.' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (chainOpening ? ' The target is caught off balance by the taut chain (+2 damage)!' : ''));
-        damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
+        const attackLabel = rangedTechniqueMove ? (attack.name || 'ranged signature shot') : move;
+        const ammunitionNote = rangedTechniqueMove ? ' ' + ranged.ammo + ' projectile(s) remain.' + (rangedType === 'crossbow' ? ' The crossbow must be cranked before another shot.' : '') : '';
+        logs.push(fighter.name + ' uses ' + attackLabel + ' against ' + target.name + ' for ' + dealt + ' damage.' + ammunitionNote + (attack.critical ? ' Critical hit!' : '') + (attack.slipped ? ' The footing gives way and the blow only glances.' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (chainOpening ? ' The target is caught off balance by the taut chain (+2 damage)!' : ''));
+        damage.push({
+          sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players',
+          ...(rangedTechniqueMove ? { ranged: true, projectile: rangedType, technique: true, critical: Boolean(attack.critical) } : {})
+        });
         if (variant === 'chained' && target.hp > 0) {
           const targetIndex = opponents.indexOf(target);
           const linked = opponents.find((enemy) => enemy.id !== target.id && enemy.hp > 0 && Math.floor(opponents.indexOf(enemy) / 2) === Math.floor(targetIndex / 2));
