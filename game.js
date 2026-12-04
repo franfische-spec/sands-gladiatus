@@ -1313,10 +1313,16 @@
     const selected = state.selectedTeamIds.filter((id) => ready.some((fighter) => fighter.id === id));
     if (selected.length !== format.playerCount) return toast(`Select exactly ${format.playerCount} healthy gladiators for this match.`);
     const players = selected.map(fighterById);
+    const enemyPoolSize = Math.max(1, getMode(state.selectedMode).enemies.length);
     const enemies = Array.from({ length: format.enemyCount }, (_, index) => {
-      const enemy = createEnemy(state.selectedMode, index, state.selectedRegion);
-      return { ...enemy, id: `arena-${state.day}-${index + 1}-${Math.random().toString(36).slice(2, 8)}` };
-    });
+      const enemy = createEnemy(state.selectedMode, index % enemyPoolSize, state.selectedRegion);
+      if (!enemy) return null;
+      return {
+        ...enemy,
+        id: `arena-${state.day}-${index + 1}-${Math.random().toString(36).slice(2, 8)}`,
+        name: index >= enemyPoolSize ? `${enemy.name} · ${index + 1}` : enemy.name
+      };
+    }).filter(Boolean);
     const sides = createCombatSides(format.id, players, enemies, { doctoreId: state.doctore.fighterId });
     if (!sides.ok) return toast('The chosen teams are not eligible for this arena card.');
     state.denarii -= entryCost;
