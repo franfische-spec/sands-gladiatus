@@ -42,7 +42,7 @@ test('off-hand weapon styles each have a dedicated renderer branch', () => {
   const source = fs.readFileSync(require.resolve('../game-sprites.js'), 'utf8');
   const offhandStyles = Object.values(EQUIPMENT_VISUALS)
     .filter((visual) => visual.slot === 'offhandWeapon')
-    .map((visual) => visual.family || visual.style);
+    .map((visual) => visual.family || visual.style.split('::')[0]);
   assert.deepEqual(new Set(offhandStyles), new Set([
     'short-sword', 'parrying-dagger', 'twin-daggers', 'wakizashi'
   ]));
