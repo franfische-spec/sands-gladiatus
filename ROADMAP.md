@@ -269,7 +269,8 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Honor manually selected team targets and allow the displayed advance/retreat intents to reach the resolver.
 - [x] Keep fatal falls in the career record while treating voluntary withdrawal as distinct from a recorded defeat.
 - [x] Suppress continuous stamina/pace meters in chained and chariot modes until those specialist resolvers expose equivalent live values; chariot horse stamina remains visible.
-- [ ] Migrate chained and chariot formats from their compatibility resolver to the continuous engine without losing chain-pull, vehicle handling, horse stamina, collision and overturn mechanics.
+- [x] Migrate chained pair encounters to continuous time, preserving chain-yank exposure, partner coordination, linked damage spill, balance disruption and persistent pair state.
+- [ ] Migrate chariot formats to continuous time without losing horse handling, stamina, track grip/ruts, collision damage, overturn risk, crew roles, and recovery/righting maneuvers.
 - [ ] Audit weapon wear, guard fatigue, knockdowns, grapples, surrender, morale and bond-driven combat reactions against the continuous simulation.
 - [ ] Balance simulation pacing, stamina recovery and AI intent across all fifteen schools, equipment weights, weather and team sizes.
 - [ ] Verify save/load continuity at arbitrary mid-exchange moments, including orders, stamina, initiative, balance, distance and combat event history.
