@@ -153,3 +153,19 @@ test('market offers render a loadout preview of the selected gladiator', () => {
   assert.match(game,/class="equipment-preview"/);
   assert.match(css,/\.equipment-preview\s*\{/);
 });
+
+
+test('side-profile renderer, six-frame combat sheets and character archive ship in desktop builds', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const renderer = fs.readFileSync(path.join(root, 'game-side-sprites.js'), 'utf8');
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'windows-build.yml'), 'utf8');
+  assert.ok(html.indexOf('game-side-sprites.js') < html.indexOf('game.js'));
+  assert.ok(html.includes('sprite-gallery.html'));
+  assert.ok(pkg.build.files.includes('game-side-sprites.js'));
+  assert.ok(pkg.build.files.includes('sprite-gallery.html'));
+  assert.match(renderer, /renderSheet/);
+  assert.match(renderer, /galleryCount:1500/);
+  assert.match(game, /renderSheet\(spriteOptions\)/);
+  assert.match(workflow, /game-side-sprites\.js/);
+});
