@@ -39,6 +39,7 @@ test('crowd distinguishes clean evasions and forceful exchanges in solo and team
 });
 
 test('school choreography preserves reduced-motion behavior', () => {
-  assert.match(css, /@media \(prefers-reduced-motion:reduce\)[\s\S]*?team-combatant\[class\*=\"school-\"\]/);\n  assert.match(css, /\.user-reduced-motion \.fight-scene\[class\*=\"school-\"\]/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)[\s\S]*?team-combatant\[class\*=\"school-\"\]/);
+  assert.match(css, /\.user-reduced-motion \.fight-scene\[class\*=\"school-\"\]/);
   assert.match(css, /@media \(max-width:680px\)[\s\S]*?school-retiarius/);
 });
