@@ -5345,6 +5345,15 @@ const LudusCore = (() => {
       const weapon = weaponProfile(actor);
       const distance = getDistance(actor, target);
       const rangedMax = weapon.family === 'crossbow' ? 4 : weapon.family === 'bow' ? 3 : 1;
+      const targetTempo = workingTempo[target.id];
+      if (!manualOrder && !['guard', 'technique'].includes(move) && weapon.family !== 'bow' && weapon.family !== 'crossbow') {
+        const staminaRatio = actorTempo.stamina / Math.max(1, actorTempo.maxStamina);
+        if (actorTempo.balance < 22) move = distance <= 1 ? 'retreat' : 'guard';
+        else if (staminaRatio < 0.2) move = distance <= 1 ? 'retreat' : 'guard';
+        else if (targetTempo.balance < 20 && distance <= 1) move = 'strike';
+        else if (targetTempo.guardActive && actorTempo.combo > 0 && roll() < 0.24) move = 'feint';
+      }
+      if (move === 'advance' && distance <= 1) move = 'strike';
       if (!manualOrder && (weapon.family === 'bow' || weapon.family === 'crossbow')) {
         const rangedState = actor.rangedState || createRangedState(actor);
         move = distance > rangedMax ? 'advance'
@@ -5473,7 +5482,6 @@ const LudusCore = (() => {
         continue;
       }
 
-      const targetTempo = workingTempo[target.id];
       const defenderCommand = actionFor(target);
       const holdingGuard = targetTempo.guardActive || (defenderCommand && defenderCommand.move === 'guard');
       const fatigueRatio = targetTempo.stamina / Math.max(1, targetTempo.maxStamina);
@@ -5506,6 +5514,7 @@ const LudusCore = (() => {
         const weakened = enemyStrengthPenalty > 0 ? { ...actor, strength: Math.max(1, Number(actor.strength) - enemyStrengthPenalty) } : actor;
         const result = resolveEnemyAttack(weakened, target, holdingGuard, roll() * 4,
           holdingGuard ? (getClass(target.classId).guardBonus || 0) + classSkillBonuses(target).guardBonus : 0, 1);
+        actor.enemyWeakening = 0;
         const critical = roll() < criticalChance(actor);
         attack = { damage: critical ? Math.ceil(result.damage * 1.5) : result.damage, critical, slipped: Boolean(result.slipped) };
       }
