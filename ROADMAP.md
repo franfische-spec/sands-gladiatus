@@ -24,13 +24,15 @@ This pillar is not a final polish pass. Visual identity, atmosphere, and moment-
 - [x] Run syntax checks for all JavaScript/CommonJS files and validate package manifests.
 - [x] Run the deterministic combat-balance smoke audit twice and record the baseline.
 - [x] Record archive and per-file SHA-256 hashes for integrity verification.
+- [ ] Reconcile the 16 per-file SHA-256 mismatches at the source-import commit; classify each as an intentional later edit, path/content substitution, or unintended import divergence. Preserve the original archive snapshot and never overwrite later gameplay work just to force a hash match.
 - [x] Add a strict, hash-verified importer and a GitHub workflow for the one-time source bootstrap.
 - [x] Add automated post-import checks for Ubuntu/Windows and a Windows packaging job.
 - [x] Upload the verified archive once to `project-source/Blood-and-Laurel-iteration-07.zip`.
 - [x] Confirm the importer commits all 23 source files without overwriting repository documentation.
 - [x] Confirm Ubuntu CI passes from the GitHub checkout.
 - [x] Confirm Windows cross-platform tests pass from the GitHub checkout (64/64 on Windows runner).
-- [ ] Inspect the Windows installer and portable executable artifacts.
+- [x] Confirm the Windows workflow produced installer and portable artifacts (P7B run `47376293660`).
+- [ ] Manually smoke-test browser startup, Electron launch, and Windows installer/portable launch; CI packaging alone is not runtime verification.
 
 Tracking:
 - [Verification report](docs/VERIFICATION-REPORT-2026-12-04.md)
@@ -38,7 +40,7 @@ Tracking:
 - [Arena combat formats](docs/ARENA-COMBAT-FORMATS.md)
 - [SHA-256 manifest](docs/ITERATION-07-SHA256-MANIFEST.md)
 - [One-time import instructions](docs/SOURCE-IMPORT.md)
-- [Source import blocker](https://github.com/franfische-spec/sands-gladiatus/issues/5)
+- [Iteration 07 source provenance and hash reconciliation — issue #5 (keep open)](https://github.com/franfische-spec/sands-gladiatus/issues/5)
 - [Combat balance investigation](https://github.com/franfische-spec/sands-gladiatus/issues/4)
 
 ## P1 — Core ludus gameplay
