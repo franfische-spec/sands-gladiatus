@@ -541,3 +541,13 @@ This is the first systemic layer of social life, not the final personality simul
 - Enlarged team fighter portrait stages and gave allied/opposing groups distinct material lighting, health bars and action-control feedback.
 - Added regression checks for layer order, team identity, responsive layout and reduced-motion behavior.
 - This remains a presentation-only pass; team combat resolution, target selection and AI behavior are unchanged.
+
+
+## Living courtyard atmosphere pass 03 — 2026-12-04
+
+- Gave the eight ludus facilities more individual roof materials and architectural silhouettes, while preserving the existing facility level and upgrade UI.
+- Added a stone water trough and a visible weapon rack to the central training yard, positioned beneath the live fighter sprites so the play space stays readable.
+- Improved contact shadows under the active courtyard fighters to give the existing routine-specific poses more grounding.
+- Extended the estate's existing seasonal palette to the compound walls and added distinct visual treatments for mud, wind, heat, and frost; the established rain and snow overlays remain intact.
+- Added regression coverage for the new props, roof differentiation, weather families, reduced-motion behavior, and the existing daily routine sprites.
+- Presentation-only change: no combat, campaign, economy, progression, or save-state rules were altered. Browser/Electron visual verification remains a separate manual QA item.
