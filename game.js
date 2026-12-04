@@ -1310,19 +1310,23 @@
   function createTeamOpponents(format, modeId, regionId, boutIndex = 0) {
     const poolSize = Math.max(1, getMode(modeId).enemies.length);
     const waveScale = 1 + Math.max(0, boutIndex) * 0.1;
+    const boss = Boolean(format.boss) && format.enemyCount === 1;
     return Array.from({ length: format.enemyCount }, (_, index) => {
       const templateIndex = (boutIndex * format.enemyCount + index) % poolSize;
       const enemy = createEnemy(modeId, templateIndex, regionId);
       if (!enemy) return null;
-      const maxHp = Math.max(1, Math.round((Number(enemy.maxHp) || Number(enemy.hp) || 1) * waveScale));
+      const bossScale = boss ? 1.6 : 1;
+      const maxHp = Math.max(1, Math.round((Number(enemy.maxHp) || Number(enemy.hp) || 1) * waveScale * bossScale));
       return {
         ...enemy,
         id: `arena-${state.day}-${boutIndex + 1}-${index + 1}-${Math.random().toString(36).slice(2, 8)}`,
-        name: `${enemy.name} · ${boutIndex + 1}.${index + 1}`,
+        name: `${boss ? 'Arena Champion' : enemy.name} · ${boutIndex + 1}.${index + 1}`,
+        style: boss ? `CHAMPION · ${enemy.style || 'Elite gladiator'}` : enemy.style,
+        boss,
         maxHp,
         hp: maxHp,
-        strength: Math.max(1, Math.round((Number(enemy.strength) || 1) * (1 + boutIndex * 0.07))),
-        defense: Math.max(0, Math.round((Number(enemy.defense) || 0) * (1 + boutIndex * 0.05)))
+        strength: Math.max(1, Math.round((Number(enemy.strength) || 1) * (1 + boutIndex * 0.07) * (boss ? 1.25 : 1))),
+        defense: Math.max(0, Math.round((Number(enemy.defense) || 0) * (1 + boutIndex * 0.05) * (boss ? 1.2 : 1)))
       };
     }).filter(Boolean);
   }
