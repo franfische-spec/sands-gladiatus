@@ -3672,3 +3672,41 @@ body {
 .fight-scene.player-technique .provocator-sprite::after {
   box-shadow:0 0 0 2px #d7b87855,0 0 14px #d7b87888;
 }
+
+
+/* Real frame strips: each sprite switches through six hand-built limb/weapon poses per action. */
+@keyframes profile-sheet-step {
+  from { background-position:0% 0; }
+  to { background-position:100% 0; }
+}
+.fighter-sprite.pixel-sprite .sprite-sheet-art {
+  display:block;width:100%;height:100%;object-fit:fill;
+  background-image:var(--sprite-sheet);
+  background-size:600% 100%;background-repeat:no-repeat;
+  image-rendering:pixelated;
+}
+.fighter-sprite.pixel-sprite.enemy-sprite .sprite-sheet-art { transform:scaleX(-1); }
+.animated-combat-sprite.pose-idle .sprite-sheet-art {
+  animation:profile-sheet-step .96s steps(5,end) infinite;
+}
+.animated-combat-sprite.pose-guard .sprite-sheet-art {
+  animation:profile-sheet-step 1.08s steps(5,end) infinite;
+}
+.animated-combat-sprite.pose-attack .sprite-sheet-art {
+  animation:profile-sheet-step .58s steps(5,end) forwards;
+}
+.animated-combat-sprite.pose-technique .sprite-sheet-art {
+  animation:profile-sheet-step .76s steps(5,end) forwards;
+}
+.animated-combat-sprite.pose-hit .sprite-sheet-art {
+  animation:profile-sheet-step .48s steps(5,end) forwards;
+}
+.animated-combat-sprite.pose-dodge .sprite-sheet-art {
+  animation:profile-sheet-step .46s steps(5,end) forwards;
+}
+.animated-combat-sprite.pose-fall .sprite-sheet-art {
+  animation:profile-sheet-step .72s steps(5,end) forwards;
+}
+@media (prefers-reduced-motion:reduce) {
+  .animated-combat-sprite .sprite-sheet-art { animation:none !important; background-position:100% 0; }
+}
