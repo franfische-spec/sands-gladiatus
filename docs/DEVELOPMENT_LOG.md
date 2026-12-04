@@ -8,8 +8,8 @@
 - Enemy lineups scale to larger team sizes by cycling the selected arena scenario's existing enemy templates while assigning unique combatant IDs.
 - Added save/load normalization for active team battles, including lineups, enemy health, selected orders, target IDs, used signature techniques, and round counters. The original single-fighter run migration remains intact.
 - Added responsive styling for format cards, lineup selection, the team battlefield, health states, action controls, and target selectors.
-- The first playable team implementation is a single-card encounter. Multi-bout team campaigns, dedicated boss phases, richer battle animations, and manual in-game visual QA remain open.
-- The 98-test suite passed on both Ubuntu and Windows at commit `20a2b626691f7192a9fa65ebec781e93532fd2af`. Five new live-arena integration regression tests were added afterward; their CI run is pending. The Windows desktop packaging job for the preceding integration revision is still running.
+- Team formats now run through every bout in the selected arena scenario. Each wave brings a new enemy formation with gradually scaling health/strength/defense; surviving gladiators recover between bouts, while deaths and injuries persist. Individual win records and motivation progress count only the waves each gladiator actually participated in. Dedicated boss phases, richer battle animations, and manual in-game visual QA remain open.
+- GitHub Actions passed **106/106 tests on Ubuntu and 106/106 on Windows** at commit `ab7a245ab367519def13d41d080b5f96cc62631f`, including live-arena wiring, multi-bout progression, per-gladiator participation records, save normalization, and casualty consequences. A small follow-up to apply patronage and crowd favor to the team campaign finale is queued for CI. The hosted Windows desktop packaging job remains in progress.
 
 ## Seasonal world, weather, and adaptive audio backlog (2026-12-04)
 
