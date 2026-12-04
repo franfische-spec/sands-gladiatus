@@ -1689,8 +1689,9 @@
       if (!point) return '';
       const travel = moving(fighter.id);
       const action = (arena.lastActions && arena.lastActions[fighter.id]) || point.lastMove || 'ready';
-      const classes = ['arena-piece', side === 'enemies' ? 'enemy' : 'player', fighter.hp <= 0 ? 'fallen' : '', 'action-' + String(action).replace(/[^a-z-]/g, ''), travel ? 'is-travelling' : ''].filter(Boolean).join(' ');
-      const style = `left:${point.x}%;top:${point.y}%;--arena-from-x:${travel ? travel.from.x : point.x}%;--arena-from-y:${travel ? travel.from.y : point.y}%;--arena-to-x:${point.x}%;--arena-to-y:${point.y}%;--arena-depth:${Math.round(point.y)}`;
+      const classes = ['arena-piece', side === 'enemies' ? 'enemy' : 'player', point.facing < 0 ? 'faces-left' : 'faces-right', fighter.hp <= 0 ? 'fallen' : '', 'action-' + String(action).replace(/[^a-z-]/g, ''), travel ? 'is-travelling' : ''].filter(Boolean).join(' ');
+      const depthScale = Math.max(.78, Math.min(1.2, .78 + ((point.y - 24) / 62) * .42));
+      const style = `left:${point.x}%;top:${point.y}%;--arena-from-x:${travel ? travel.from.x : point.x}%;--arena-from-y:${travel ? travel.from.y : point.y}%;--arena-to-x:${point.x}%;--arena-to-y:${point.y}%;--arena-depth:${Math.round(point.y)};--arena-scale:${depthScale.toFixed(3)}`;
       const wounded = Number(fighter.hp) < Number(fighter.maxHp) || Number(fighter.injured) > 0;
       const sprite = fighterSprite(side === 'enemies' ? 'enemy' : 'player', fighter.classId || 'secutor', wounded, fighter.gear || {}, fighter.id || fighter.name, true);
       const hp = Math.max(0, Math.min(100, Math.round(Number(fighter.hp) / Math.max(1, Number(fighter.maxHp) || 1) * 100)));
