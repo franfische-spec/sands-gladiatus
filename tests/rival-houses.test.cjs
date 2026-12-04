@@ -84,3 +84,11 @@ test('rival arena opponents feed persistent fighter injuries, career records and
   assert.match(game, /recordRivalBoutResult\(run, true, 'single-' \+ run\.wins\)/);
   assert.match(game, /recordRivalBoutResult\(run, true, 'team-' \+ run\.wins\)/);
 });
+
+
+test('rival team lineups preserve distinct named roster slots while injured fighters enter weakened', () => {
+  assert.match(game, /const roster = house\.roster;\s*const fighter = roster\[Math\.max\(0, fighterIndex\) % roster\.length\]/);
+  assert.match(game, /const injured = Number\(fighter\.injuredWeeks \|\| 0\) > 0/);
+  assert.match(game, /const conditionFactor = injured \? 0\.78 : 1/);
+  assert.match(game, /Array\.from\(\{ length: format\.enemyCount \}, \(_, enemyIndex\)/);
+});

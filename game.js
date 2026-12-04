@@ -1188,10 +1188,10 @@
           : mode.name + ': ' + mode.summary;
     const selectedRivalHouse = selectedOffer && selectedOffer.rivalHouseId ? rivalHouseById(selectedOffer.rivalHouseId) : null;
     const selectedStages = selectedOffer ? mode.enemies.map((enemy, index) => {
-      const rivalFighter = selectedRivalHouse ? selectedRivalHouse.roster[index % selectedRivalHouse.roster.length] : null;
-      const regionalEnemy = selectedRivalHouse ? createRivalArenaOpponent(selectedRivalHouse, index, region.id, index) : createEnemy(mode.id, index, region.id);
-      const opponentName = regionalEnemy ? regionalEnemy.name : enemy.name;
-      const opponentStyle = rivalFighter ? getClass(rivalFighter.classId).name + ' · ' + selectedRivalHouse.name : regionalEnemy && regionalEnemy.style;
+      const regionalEnemy = createEnemy(mode.id, index, region.id);
+      const rivalOpponents = selectedRivalHouse ? Array.from({ length: format.enemyCount }, (_, enemyIndex) => createRivalArenaOpponent(selectedRivalHouse, index * format.enemyCount + enemyIndex, region.id, index)) : [];
+      const opponentName = selectedRivalHouse ? rivalOpponents.map((opponent) => opponent && opponent.name).filter(Boolean).join(', ') : regionalEnemy.name;
+      const opponentStyle = selectedRivalHouse ? selectedRivalHouse.name + ' · ' + rivalOpponents.map((opponent) => opponent && getClass(opponent.classId).name).filter(Boolean).join(', ') : regionalEnemy.style;
       return '<div class="stage-row"><span class="stage-number">' + (index + 1) + '</span><span><strong>' + esc(opponentName) + '</strong><small>' + esc(opponentStyle) + (format.enemyCount > 1 ? ' · ' + format.enemyCount + ' fighters in this bout' : '') + '</small></span></div>';
     }).join('') : '<p class="arena-empty-note">Select an invitation to see its opponents, location and reward.</p>';
     const canStart = Boolean(selectedOffer && selectedOffer.status === 'open' && ready.length >= format.playerCount &&
@@ -1682,13 +1682,14 @@
 
   function createRivalArenaOpponent(house, fighterIndex, regionId, boutIndex = 0) {
     if (!house || !Array.isArray(house.roster) || !house.roster.length) return null;
-    const availableRoster = house.roster.filter((fighter) => Number(fighter.injuredWeeks || 0) <= 0 && Number(fighter.hp) > 0);
-    const roster = availableRoster.length ? availableRoster : house.roster;
+    const roster = house.roster;
     const fighter = roster[Math.max(0, fighterIndex) % roster.length];
     const region = getRegion(regionId);
     const progression = 1 + Math.max(0, boutIndex) * 0.06;
     const moraleFactor = 1 + ((Number(house.morale) || 50) - 50) * 0.002;
-    const maxHp = Math.max(1, Math.round((Number(fighter.maxHp) || 42) * (region.enemyHealth || 1) * progression));
+    const injured = Number(fighter.injuredWeeks || 0) > 0;
+    const conditionFactor = injured ? 0.78 : 1;
+    const maxHp = Math.max(1, Math.round((Number(fighter.maxHp) || 42) * (region.enemyHealth || 1) * progression * conditionFactor));
     const currentRatio = Math.max(0.45, Math.min(1, Number(fighter.hp) / Math.max(1, Number(fighter.maxHp) || 42)));
     return {
       ...fighter,
@@ -1698,7 +1699,7 @@
       style: house.name + ' · ' + getClass(fighter.classId).name,
       hp: Math.max(1, Math.round(maxHp * currentRatio)),
       maxHp,
-      strength: Math.max(1, Math.round((Number(fighter.strength) || 3) * (region.enemyStrength || 1) * progression * moraleFactor)),
+      strength: Math.max(1, Math.round((Number(fighter.strength) || 3) * (region.enemyStrength || 1) * progression * moraleFactor * conditionFactor)),
       defense: Math.max(0, Math.round((Number(fighter.defense) || 2) * progression)),
       boss: false, bossPhase: 0, beast: false,
       rivalHouseId: house.id, rivalFighterId: fighter.id
