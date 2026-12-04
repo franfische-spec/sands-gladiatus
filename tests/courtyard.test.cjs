@@ -84,7 +84,7 @@ test('reciprocal strained bonds produce supervised rivalry drills', () => {
   const routines = byId(Core.resolveCourtyardRoutines([a, b], 10, 'clear', 'doctore'));
   assert.equal(routines.a.routine, 'rivalry_drill');
   assert.equal(routines.b.routine, 'rivalry_drill');
-  assert.match(routines.a.detail, /watchful eye/i);
+  assert.match(routines.a.detail, /supervised rivalry drill/i);
 });
 
 test('active motivations and personality alter the visible solo activity', () => {
