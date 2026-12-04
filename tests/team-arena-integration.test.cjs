@@ -62,3 +62,10 @@ test('team casualties create persistent household and campaign consequences', ()
   assert.match(game, /fighter\.fallen \|\| \(!won && recordLoss\)/);
   assert.match(game, /partner_death/);
 });
+
+test('multi-bout campaigns track each gladiator only for waves they survived into', () => {
+  assert.match(game, /const activeFighters = fighters\.filter\(\(fighter\) => fighter\.hp > 0 && !fighter\.fallen\)/);
+  assert.match(game, /run\.fighterWins\[fighter\.id\] = Math\.max/);
+  assert.match(game, /const fighterWins = Math\.max\(0, Math\.floor\(Number\(state\.run\.fighterWins/);
+  assert.match(game, /saved\.run\.fighterWins = Object\.fromEntries/);
+});
