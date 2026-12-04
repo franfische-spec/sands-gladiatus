@@ -157,6 +157,26 @@ Tracking:
 - [ ] Expand the forge into repair, upgrade, crafting, material and master-smith systems.
 - [ ] Integrate equipment tiers, quality, wear, provenance and legacy weapon histories with the economy and generational system.
 
+## P10 — Deep combat simulation and tactical mastery
+
+This phase is a dedicated redesign-and-depth pass for the combat system itself. It is separate from P9's arsenal/forge expansion: new weapons matter, but the objective here is to make every exchange in the arena readable, consequential, tactically rich, and distinct between schools.
+
+- [ ] Audit the full combat pipeline first: solo bouts, team rounds, ranged combat, unarmed/disarms, chariots, multi-bout campaigns, arena state, AI decisions, injuries, and save/load; identify duplicated rules and inconsistent outcomes.
+- [ ] Deepen moment-to-moment tactics with meaningful tempo, initiative, stamina/fatigue, posture, guard commitment, recovery windows, distance management, feints, counters, grapples, takedowns, escapes, and weapon control.
+- [ ] Give every school a coherent martial identity: preferred distance, rhythm, defensive doctrine, offensive openings, signature sequences, counters, weaknesses, and ways to adapt when disarmed or forced outside its comfort zone.
+- [ ] Make weapons and armor interact through reach, weight, balance, speed, handling, penetration, protection, durability, and matchup-specific trade-offs; avoid a single universally optimal loadout.
+- [ ] Expand combat AI from choosing isolated moves into reading situations: evaluate health, fatigue, range, equipment, enemy habits, ally positions, personality, training, and arena objectives; allow opponents to learn or adapt without hidden stat cheating.
+- [ ] Deepen team tactics with formations, roles, coordinated openings, screening, flanking, target calls, protection of vulnerable allies, partner synergy, and counterplay against enemy formations.
+- [ ] Connect wounds, pain, shock, bleeding where appropriate, stagger, disarm, morale, fear, surrender, and recovery to clear rules and tactical decisions; distinguish temporary combat states from persistent career injuries.
+- [ ] Make arena conditions matter: footing, sand, mud, weather, light, obstacles, boundaries, crowd pressure, and regional arena layouts should create tactical variation rather than arbitrary stat modifiers.
+- [ ] Expand encounter objectives and rules beyond defeating every opponent: survival, protection, capture/subdual, exhibition, timed trials, beasts, chariots, team challenges, and special crowd or patron conditions.
+- [ ] Ensure referees, crowd, patrons, and the lanista's instructions can influence stakes and outcomes through legible rules, without taking control away from the player.
+- [ ] Tie combat consequences into the wider simulation: equipment wear, treatment costs, career records, rivalries, bonds, renown, morale, reputation, and long-term fighter development.
+- [ ] Make combat feedback exceptional: clear action telegraphs, readable combat log, distinct hit/guard/evade/disarm reactions, accessible status indicators, sound cues, and school-specific choreography.
+- [ ] Keep observed combat and quick resolution on the same rules and result pipeline; presentation may be skipped, consequences and randomness must not be.
+- [ ] Build a repeatable combat validation suite: matchup matrices across all schools and weapon families, novice/veteran builds, solo/team formats, arena conditions, AI archetypes, long bouts, edge cases, deterministic replays, and large-batch balance simulations.
+- [ ] Tune the system against target pacing and fairness: reduce degenerate loops, runaway defensive stalls, dominant strategies, unavoidable burst damage, and outcomes decided by opaque randomness.
+
 ## P8 — Commercial readiness
 - [ ] Accessibility, localization, performance, and UX polish.
 - [ ] Verify Windows installer and portable builds on Windows runners.
