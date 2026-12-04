@@ -1520,6 +1520,28 @@ const LudusCore = (() => {
     return { players: makeCart(playerIds), enemies: makeCart(enemyIds), track: { ...track } };
   }
 
+  function createRangedState(fighter) {
+    const weapon = getEquipment(fighter && fighter.gear && fighter.gear.weapon);
+    if (!weapon || !['bow', 'crossbow'].includes(weapon.weaponType)) return null;
+    const crossbow = weapon.weaponType === 'crossbow';
+    const saved = fighter && fighter.rangedState && typeof fighter.rangedState === 'object' ? fighter.rangedState : {};
+    const reserveMax = crossbow ? 3 : 6;
+    return {
+      weaponType: weapon.weaponType,
+      ammo: Math.max(0, Math.min(crossbow ? 4 : 6, Math.floor(Number(saved.ammo ?? (crossbow ? 4 : 6))))),
+      loaded: crossbow ? (saved.loaded === undefined ? true : Boolean(saved.loaded)) : true,
+      reserve: crossbow ? Math.max(0, Math.min(reserveMax, Math.floor(Number(saved.reserve ?? 3)))) : 0
+    };
+  }
+
+  function rangedDamage(fighter, target, randomRoll, criticalRoll = 1) {
+    const weapon = getEquipment(fighter && fighter.gear && fighter.gear.weapon);
+    const type = weapon && weapon.weaponType;
+    const base = playerDamage(fighter, target, 'strike', randomRoll);
+    const scaled = type === 'crossbow' ? Math.ceil(base * 1.3) : Math.max(1, Math.floor(base * 0.85));
+    return resolveCritical(scaled, fighter, criticalRoll);
+  }
+
   function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
     if (!Array.isArray(playerFighters) || !Array.isArray(enemies) || !playerFighters.length || !enemies.length) {
       return { ok: false, reason: 'invalid-teams', players: [], enemies: [], logs: [], outcome: 'invalid' };
@@ -1529,7 +1551,7 @@ const LudusCore = (() => {
       const value = Number(rng());
       return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
     };
-    const players = playerFighters.map((fighter) => ({ ...fighter, hp: Math.max(0, Number(fighter.hp) || 0), bonds: Array.isArray(fighter.bonds) ? fighter.bonds : [] }));
+    const players = playerFighters.map((fighter) => ({ ...fighter, hp: Math.max(0, Number(fighter.hp) || 0), bonds: Array.isArray(fighter.bonds) ? fighter.bonds : [], rangedState: createRangedState(fighter) }));
     const opponents = enemies.map((enemy) => {
       const enemyClass = getClass(enemy && enemy.classId);
       const defaultWeapon = enemyClass && Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(enemy.classId));
@@ -1722,9 +1744,11 @@ const LudusCore = (() => {
         continue;
       }
       const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || livingTargets.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp || a.hp)) - (b.hp / Math.max(1, b.maxHp || b.hp)))[0];
-      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
+      const ranged = fighter.rangedState;
+      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
         ? requestedMove
-        : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
+        : ranged ? (ranged.weaponType === 'crossbow' && !ranged.loaded ? 'reload' : ranged.ammo > 0 ? 'shoot' : 'strike')
+          : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
       const combatClass = getClass(fighter.classId);
       const skills = classSkillBonuses(fighter);
       let guarding = false;
@@ -1772,6 +1796,28 @@ const LudusCore = (() => {
         gainCombatProficiency(fighter, 'disarm', 1);
         if (disarm.success) logs.push(fighter.name + ' wrenches the ' + disarm.weaponId + ' from ' + target.name + '’s grasp.');
         else logs.push(fighter.name + ' attempts to disarm ' + target.name + (disarm.reason === 'no-weapon' ? ', but the opponent carries no weapon.' : ' but the opponent keeps their weapon.'));
+      } else if (move === 'reload') {
+        if (!ranged || ranged.weaponType !== 'crossbow' || ranged.loaded || ranged.reserve <= 0) {
+          logs.push(fighter.name + ' cannot reload: no crossbow bolt is ready in reserve.');
+        } else {
+          ranged.reserve -= 1;
+          ranged.loaded = true;
+          logs.push(fighter.name + ' cranks and loads a heavy crossbow bolt. ' + ranged.reserve + ' reserve bolt(s) remain.');
+        }
+      } else if (move === 'shoot') {
+        if (!ranged || ranged.ammo <= 0 || (ranged.weaponType === 'crossbow' && !ranged.loaded)) {
+          logs.push(fighter.name + ' has no loaded projectile and must prepare another shot.');
+        } else {
+          const shot = rangedDamage(fighter, target, roll() * 4, roll());
+          dealt = shot.damage;
+          ranged.ammo -= 1;
+          if (ranged.weaponType === 'crossbow') ranged.loaded = false;
+          gainCombatProficiency(fighter, ranged.weaponType === 'crossbow' ? 'crossbow' : 'bow', 1);
+          target.hp = Math.max(0, target.hp - dealt);
+          if (target.hp <= 0) dropWeapons(target, 'fallen');
+          logs.push(fighter.name + ' fires ' + (ranged.weaponType === 'crossbow' ? 'a heavy bolt' : 'an arrow') + ' at ' + target.name + ' for ' + dealt + ' damage. ' + ranged.ammo + ' projectile(s) remain.' + (ranged.weaponType === 'crossbow' ? ' The crossbow must be cranked before another shot.' : '') + (shot.critical ? ' Critical hit!' : ''));
+          damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players', ranged: true, projectile: ranged.weaponType });
+        }
       } else if (move === 'guard') {
         guarding = true;
         healing = 3 + (combatClass.guardHealing || 0) + skills.healing;
@@ -1893,6 +1939,8 @@ const LudusCore = (() => {
     getCombatFormat,
     createCombatSides,
     resolveTeamRound,
+    createRangedState,
+    rangedDamage,
     createChariotState,
     PERSONALITY_FIELDS,
     MOTIVATIONS,
