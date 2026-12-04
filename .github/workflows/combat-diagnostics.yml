@@ -7,7 +7,6 @@ on:
       - 'game-core.js'
       - 'game-world.js'
       - 'scripts/combat-balance.cjs'
-      - 'scripts/compare-ranged-policies.cjs'
       - 'tests/combat-balance.test.cjs'
       - '.github/workflows/combat-diagnostics.yml'
   workflow_dispatch:
