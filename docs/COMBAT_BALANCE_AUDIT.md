@@ -150,3 +150,20 @@ No raw class defense, beast strength, guard value, or Beast Hunt between-bout re
 The standard audit's `baseline` and `early` profiles are two progression levels on the same code revision; they are not a before/after code comparison. To avoid treating those profile differences as evidence for this fix, the combat-diagnostics workflow now checks out the pull request's exact base commit and runs both base and candidate code at identical baseline and level-2 early profiles, with the same 2,000 seeds and starter loadouts.
 
 The comparison script requires the human-only Trial and Circuit results to remain bit-for-bit identical, and requires Murmillo's overall beast clear rate and third-beast clear rate not to regress in either profile. It uploads all four raw reports so the size and distribution of any beast-matchup changes can be reviewed. This is the relevant seeded comparison for the defense-floor change; the ordinary CI suite and weather matrix remain separate checks.
+
+### Controlled beast-mitigation results — 2,000 identical seeds
+
+The base-versus-candidate workflow completed on head `602716335e2de77698503ac4f10ea754c9d41d33`. Both revisions used the same 2,000 seeds, starter loadout, region, weather, enemy definitions, and fighter profiles. Trial and Circuit summaries were bit-for-bit identical in both profiles, as expected for a beast-only mitigation change.
+
+| Profile | School | Beast-card clear rate before | After | Change |
+|---|---|---:|---:|---:|
+| Level 1 | Murmillo | 14.45% | 33.50% | +19.05 pp |
+| Level 2 | Murmillo | 14.45% | 97.65% | +83.20 pp |
+| Level 1 | Secutor | 74.50% | 83.35% | +8.85 pp |
+| Level 2 | Secutor | 98.95% | 100.00% | +1.05 pp |
+| Level 1 | Sagittarius | 30.75% | 37.10% | +6.35 pp |
+| Level 2 | Sagittarius | 69.80% | 75.50% | +5.70 pp |
+
+Murmillo's level-2 result is the key finding: the Iron Wall defense breakpoint now matters against beasts instead of being erased by flooring. At level 2, average remaining HP for Murmillo rose from 2.33 to 16.44 across the full card. At level 1, damage taken per run rose slightly (126.37 to 132.51) because more runs survived long enough to complete later exchanges; the higher clear rate and remaining HP are the more useful outcomes here.
+
+All 2,000-seed candidate diagnostics, Game CI, six weather jobs, and Windows desktop packaging completed successfully. This validates automated regression and the measured matchup direction, not the final player experience. Manual Arena Command playtesting is still required before the change is accepted.
