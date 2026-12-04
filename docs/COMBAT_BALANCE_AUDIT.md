@@ -38,7 +38,7 @@ The \`Combat diagnostics\` GitHub Actions workflow runs baseline and early progr
 
 ## Fresh P8 results
 
-<text></text>
+
 
 2,000 runs per school, Rome, clear weather, class starting weapon only.
 
