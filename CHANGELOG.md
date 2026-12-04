@@ -111,3 +111,10 @@
 - Added exact-size team validation, eligibility filtering, duplicate prevention, dead/wounded fighter rejection, and optional Doctore exclusion.
 - Added relationship consequences for partner death and respect/resentment-based discipline.
 - Ubuntu and Windows CI passed **91/91** tests; Windows desktop packaging is running.
+
+
+## 2026-12-04 — Side-profile character overhaul
+- Replaced combat-facing character art with a true side-profile renderer; opposing gladiators face one another across the arena.
+- Added a paginated 1,500-entry procedural character archive covering gladiators, civilians, soldiers and political figures.
+- Added modern pixel-art silhouettes, profile helmets, weapons, shields, tunics, togas and equipment overlays.
+- Included the renderer and archive in desktop packaging.
