@@ -419,11 +419,12 @@
               const playerIds = Array.isArray(saved.run.playerIds)
                 ? [...new Set(saved.run.playerIds.filter((id) => saved.fighters.some((fighter) => fighter.id === id)))].slice(0, 8) : [];
               const enemies = Array.isArray(saved.run.enemies)
-                ? saved.run.enemies.filter((enemy) => enemy && typeof enemy.id === 'string' && Number.isFinite(Number(enemy.hp)) && Number.isFinite(Number(enemy.maxHp))).slice(0, 8) : [];
+                ? saved.run.enemies.filter((enemy) => enemy && typeof enemy.id === 'string' && Number.isFinite(Number(enemy.hp)) && Number.isFinite(Number(enemy.maxHp))).slice(0, format.enemyCount) : [];
               if (format.id === 'duel' || playerIds.length !== format.playerCount || enemies.length !== format.enemyCount) {
                 saved.run = null;
               } else {
                 saved.run.formatId = format.id;
+                saved.run.combatVariant = format.variant || null;
                 saved.run.playerIds = playerIds;
                 saved.run.enemies = enemies.map((enemy) => ({
                   ...enemy, hp: Math.max(0, Math.min(Number(enemy.maxHp) || 1, Math.floor(Number(enemy.hp) || 0))),
@@ -432,13 +433,16 @@
                   rangeBand: Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || 1)))
                 }));
                 const enemyIds = new Set(enemies.map((enemy) => enemy.id));
+                const validSavedMoves = ['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat', 'steer', 'charge', 'brake', 'right-chariot'];
                 saved.run.playerActions = Object.fromEntries(Object.entries(saved.run.playerActions || {}).filter(([id, action]) =>
-                  playerIds.includes(id) && action && ['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'shoot', 'reload', 'advance', 'retreat'].includes(action.move)
+                  playerIds.includes(id) && action && validSavedMoves.includes(action.move)
                 ).map(([id, action]) => [id, { move: action.move, targetId: enemyIds.has(action.targetId) ? action.targetId : null }]));
                 saved.run.specialUsed = saved.run.specialUsed && typeof saved.run.specialUsed === 'object' ? { ...saved.run.specialUsed } : {};
                 saved.run.continuousCombat = true;
                 saved.run.combatTempo = saved.run.combatTempo && typeof saved.run.combatTempo === 'object' ? saved.run.combatTempo : {};
-                saved.run.playerOrders = saved.run.playerOrders && typeof saved.run.playerOrders === 'object' ? saved.run.playerOrders : {};
+                saved.run.playerOrders = Object.fromEntries(Object.entries(saved.run.playerOrders || {}).filter(([id, order]) =>
+                  playerIds.includes(id) && order && validSavedMoves.includes(order.move)
+                ).map(([id, order]) => [id, { move: order.move, targetId: enemyIds.has(order.targetId) ? order.targetId : null }]));
                 saved.run.combatEvents = [];
                 saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
                 saved.run.wins = Math.max(0, Math.floor(Number(saved.run.wins) || 0));
@@ -451,7 +455,12 @@
               saved.run.specialUsed = Boolean(saved.run.specialUsed);
               saved.run.continuousCombat = true;
               saved.run.combatTempo = saved.run.combatTempo && typeof saved.run.combatTempo === 'object' ? saved.run.combatTempo : {};
-              saved.run.playerOrders = saved.run.playerOrders && typeof saved.run.playerOrders === 'object' ? saved.run.playerOrders : {};
+              const validSoloMoves = ['strike', 'guard', 'feint', 'technique', 'disarm', 'shoot', 'reload', 'advance', 'retreat'];
+              const soloEnemyId = saved.run.enemy && typeof saved.run.enemy.id === 'string' ? saved.run.enemy.id : null;
+              const soloOrder = saved.run.playerOrders && saved.run.playerOrders[saved.run.fighterId];
+              saved.run.playerOrders = soloOrder && validSoloMoves.includes(soloOrder.move)
+                ? { [saved.run.fighterId]: { move: soloOrder.move, targetId: soloOrder.targetId === soloEnemyId ? soloEnemyId : null } }
+                : {};
               saved.run.combatEvents = [];
               saved.run.animation = saved.run.enemy && saved.run.enemy.hp <= 0 ? 'enemy-fall' : 'idle';
               saved.run.bloodMarks = {
@@ -2040,6 +2049,8 @@
           if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fallen, 'arena_victory', run.wins);
           const record = String(fallen.record || '0–0').split('–').map(Number);
           fallen.record = (Number(record[0]) || 0) + run.wins + '–' + ((Number(record[1]) || 0) + 1);
+          window.LudusCore.applyGladiatorEvent(fallen, 'arena_defeat', 1);
+          recordCareerEvent(fallen, 'arena', 'Completed an arena card: ' + run.wins + ' bout victories, one recorded defeat; fell in the arena.');
           state.lastResult = { won: false, message: fallen.name + ' fell in the arena. The house mourns a brave fighter.' };
           log(state.lastResult.message);
           run.message = fallen.name + ' has fallen after ' + run.clock.toFixed(1) + ' seconds of continuous combat.';
@@ -3273,7 +3284,7 @@
       for (const fighter of participants) {
         const fighterWins = Math.max(0, Math.floor(Number(state.run.fighterWins && state.run.fighterWins[fighter.id]) || 0));
         if (fighterWins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', fighterWins);
-        if (!won && !fighter.fallen) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
+        if (!won && recordLoss && !fighter.fallen) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
         const record = String(fighter.record || '0–0').split('–').map(Number);
         fighter.record = `${(record[0] || 0) + fighterWins}–${(record[1] || 0) + (fighter.fallen || (!won && recordLoss) ? 1 : 0)}`;
         if (fighterWins > 0 || (!won && recordLoss) || fighter.fallen) {
@@ -3286,7 +3297,7 @@
       if (fighter) {
       const completedBouts = Math.max(0, Math.floor(Number(state.run.wins) || 0));
       if (completedBouts) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', completedBouts);
-      if (!won) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
+      if (!won && recordLoss && !fighter.fallen) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
       const record = fighter.record.split('–').map(Number);
       fighter.record = `${record[0] + state.run.wins}–${record[1] + (!won && recordLoss ? 1 : 0)}`;
       if (state.run.wins > 0 || (!won && recordLoss) || fighter.fallen) {
@@ -3622,7 +3633,7 @@
       if (!run || !run.teamBattle || run.phase !== 'combat' || run.control !== 'manual') return;
       const fighterId = button.dataset.fighter;
       const move = button.dataset.move;
-      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'steer', 'charge', 'brake', 'right-chariot'].includes(move) || (move === 'chain-yank' && run.combatVariant !== 'chained') || (['steer', 'charge', 'brake', 'right-chariot'].includes(move) && (run.combatVariant !== 'chariots' || !run.chariotState || run.chariotState.players.driverId !== fighterId))) return;
+      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat', 'steer', 'charge', 'brake', 'right-chariot'].includes(move) || (move === 'chain-yank' && run.combatVariant !== 'chained') || (['steer', 'charge', 'brake', 'right-chariot'].includes(move) && (run.combatVariant !== 'chariots' || !run.chariotState || run.chariotState.players.driverId !== fighterId))) return;
       if (move === 'technique' && run.specialUsed[fighterId]) return toast('That gladiator has already used their signature technique this round.');
       run.continuousCombat = true;
       run.playerOrders = run.playerOrders && typeof run.playerOrders === 'object' ? run.playerOrders : {};
