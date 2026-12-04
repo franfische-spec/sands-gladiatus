@@ -18,15 +18,17 @@ Build a deep, replayable gladiator-school management simulator. The ludus and gl
 5. Preserve existing code and save compatibility wherever practical; avoid rewrites without evidence.
 6. Keep historical plausibility while allowing alternate histories and mythology where the game supports it.
 
-## Known baseline (Iteration 07; local archive)
-- JavaScript game with `game.js`, `game-core.js`, and `game-mythology.js`; browser UI in `index.html` and `style.css`.
-- Electron desktop entry at `desktop/main.cjs`; packaging configured with electron-builder for NSIS and portable Windows targets.
-- Existing test suite was reported as 50/50 passing for Iteration 07.
-- Windows GitHub Actions workflow was configured, but a Windows executable and real Electron runtime test had not been verified.
-- The complete Iteration 07 archive is separate from this repository at the time this context was written. Do not assume source files are already present here.
+## Recovered implementation baseline (Iteration 07)
+- Archive recovered from the project library on 2026-12-04; it contains 23 files.
+- JavaScript game modules: `game.js`, `game-core.js`, and `game-mythology.js`; browser UI in `index.html` and `style.css`.
+- Electron desktop entry at `desktop/main.cjs`; electron-builder configuration for NSIS and portable Windows x64 targets.
+- Local artwork and application icon are bundled under `assets/`.
+- Five Node test files cover core/combat, judgment, mythology, integration, and desktop packaging/security.
+- The extracted archive's test suite was executed on 2026-12-04: **50 passed, 0 failed**.
+- A Windows Actions workflow is configured in the archive, but no Windows executable or real Electron runtime test has been verified.
 
 ## Repository status
-The repository was initialized with documentation only. Import the actual Iteration 07 source, assets, tests, package files, and workflow before claiming this repository is a complete project checkout.
+The GitHub repository currently contains project documentation, issue/PR templates, a security policy, and contributor/release guidance. **The 23 source/archive files have not yet been imported into the GitHub repository.** Do not call the GitHub checkout playable until the source, assets, tests, package files, and workflow are present and verified from a clean checkout. See `docs/ITERATION-07-BASELINE.md`.
 
 ## Working protocol
 - Inspect repository contents before every implementation phase.
