@@ -168,3 +168,13 @@ This is the first systemic layer of social life, not the final personality simul
 - Updated the roster card to surface the three strongest personality dimensions as a readable temperament summary.
 
 - GitHub Actions on Ubuntu passed **62/62** tests on the imported checkout after the motivation-pool and roster temperament changes.
+
+
+## Phase 01 — Personality gameplay integration (2026-12-04)
+
+- Connected discipline and ambition to daily training effort with neutral legacy defaults and a strict ±10% ceiling; Doctore lesson XP remains additive.
+- Connected courage/self-control, aggression/ambition, and patience/adaptability to autonomous guard, signature-technique, and feint preferences.
+- Kept player-issued combat commands authoritative and avoided direct personality stat bonuses.
+- Added regression tests for AI choice changes, missing personality defaults, and training effort bounds.
+- GitHub Actions: **64/64 tests passed on Ubuntu and 64/64 on Windows** at commit bd268fbf91676f726462846010c370ef344be49f.
+- Next: event-driven motivation progress and gradual personality evolution, followed by save/load fixtures and long-run simulations.
