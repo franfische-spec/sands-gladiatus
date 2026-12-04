@@ -575,6 +575,2506 @@ const LudusCore = (() => {
     ironScutum: { id:'ironScutum', name:'Iron-ribbed scutum', slot:'shield', classes:['murmillo','secutor','provocator'], cost:94, rarity:'rare', modifiers:{defense:3,agility:-2,strength:1}, description:'A reinforced full-height shield with iron bands and a deep central boss.' }
   };
 
+  // Expanded armory: 165 curated additions bring the complete catalogue to 220 pieces.
+  // Each entry carries an explicit school fit, stat trade-off and sprite material family.
+  const ARCHIVE_EQUIPMENT_SPECS = [
+  [
+    "capuanGladius",
+    "Capuan veteran's gladius",
+    "weapon",
+    "murmillo|secutor|provocator",
+    58,
+    "uncommon",
+    {
+      "damage": 3,
+      "discipline": 1
+    },
+    "A broad-backed Campanian blade with a stout point, favoured by arena veterans.",
+    "gladius"
+  ],
+  [
+    "veteranGladius",
+    "Veteran's ring-pommel gladius",
+    "weapon",
+    "murmillo|secutor|provocator",
+    72,
+    "rare",
+    {
+      "damage": 3,
+      "reflexes": 1,
+      "agility": -1
+    },
+    "A well-balanced sword whose reinforced pommel steadies a decisive thrust.",
+    "gladius"
+  ],
+  [
+    "broadSpatha",
+    "Broad-bladed spatha",
+    "weapon",
+    "murmillo|secutor|scissor",
+    83,
+    "rare",
+    {
+      "damage": 4,
+      "strength": 1,
+      "agility": -2
+    },
+    "A long cavalry-derived blade adapted for forceful arena cuts.",
+    "spatha"
+  ],
+  [
+    "cavalrySpatha",
+    "Rider's narrow spatha",
+    "weapon",
+    "secutor|sagittarius|bestiarius",
+    76,
+    "uncommon",
+    {
+      "damage": 3,
+      "agility": 1,
+      "perception": 1
+    },
+    "A narrower sword that trades some cutting mass for quicker recovery.",
+    "spatha"
+  ],
+  [
+    "serratedFalx",
+    "Serrated Dacian falx",
+    "weapon",
+    "bestiarius|thraex",
+    92,
+    "rare",
+    {
+      "damage": 4,
+      "strength": 1,
+      "defense": -1
+    },
+    "A hooked two-handed blade with a vicious inward edge; difficult to use defensively.",
+    "falx"
+  ],
+  [
+    "dacianFalx",
+    "Curved Dacian falx",
+    "weapon",
+    "bestiarius|norse_raider",
+    88,
+    "rare",
+    {
+      "damage": 4,
+      "strength": 2,
+      "technique": -1
+    },
+    "A heavy forward-curved blade built to pull through shields and armour.",
+    "falx"
+  ],
+  [
+    "iberianFalcata",
+    "Forged Iberian falcata",
+    "weapon",
+    "thraex|bestiarius|laquearius",
+    78,
+    "rare",
+    {
+      "damage": 3,
+      "strength": 1,
+      "agility": -1
+    },
+    "A forward-weighted Iberian cutter with a reinforced spine.",
+    "falcata"
+  ],
+  [
+    "boarSpear",
+    "Boar-spear with crossbar",
+    "weapon",
+    "bestiarius|hoplomachus",
+    67,
+    "uncommon",
+    {
+      "damage": 2,
+      "perception": 2,
+      "defense": 1
+    },
+    "A hunting spear with a crossbar to keep a wounded beast at a distance.",
+    "venabulum",
+    "spear"
+  ],
+  [
+    "bronzeHasta",
+    "Bronze-leaf hasta",
+    "weapon",
+    "hoplomachus|murmillo",
+    64,
+    "uncommon",
+    {
+      "damage": 2,
+      "technique": 1,
+      "discipline": 1
+    },
+    "A leaf-shaped spearhead mounted on a seasoned ash shaft.",
+    "spear",
+    "spear"
+  ],
+  [
+    "longPilum",
+    "Long-shafted pilum",
+    "weapon",
+    "murmillo|secutor|provocator|hoplomachus",
+    71,
+    "rare",
+    {
+      "damage": 3,
+      "perception": 1,
+      "agility": -1
+    },
+    "A heavy, balanced pilum suited to deliberate thrusts in a tight formation.",
+    "pilum",
+    "spear"
+  ],
+  [
+    "barbedTrident",
+    "Three-hook arena trident",
+    "weapon",
+    "retiarius",
+    73,
+    "rare",
+    {
+      "damage": 2,
+      "strength": 1,
+      "perception": 1,
+      "agility": -1
+    },
+    "A broad three-pronged head with inward barbs that punish a trapped opponent.",
+    "trident",
+    "spear"
+  ],
+  [
+    "weightedTrident",
+    "Weighted-shaft trident",
+    "weapon",
+    "retiarius",
+    81,
+    "rare",
+    {
+      "damage": 3,
+      "strength": 1,
+      "agility": -2
+    },
+    "A reinforced trident with a weighted butt for controlling distance.",
+    "trident",
+    "spear"
+  ],
+  [
+    "triHookTrident",
+    "Tri-hook bronze trident",
+    "weapon",
+    "retiarius",
+    95,
+    "rare",
+    {
+      "damage": 3,
+      "technique": 1,
+      "reflexes": -1
+    },
+    "A finely forged three-hook head designed to catch shield rims and limbs.",
+    "trident",
+    "spear"
+  ],
+  [
+    "thraexSica",
+    "Thracian hooked sica",
+    "weapon",
+    "thraex|laquearius",
+    57,
+    "uncommon",
+    {
+      "damage": 2,
+      "agility": 2,
+      "reflexes": 1
+    },
+    "A compact recurved blade made for attacks around a shield edge.",
+    "sica"
+  ],
+  [
+    "hookedSica",
+    "Long-reach hooked sica",
+    "weapon",
+    "thraex|laquearius",
+    72,
+    "rare",
+    {
+      "damage": 3,
+      "agility": 1,
+      "technique": 1
+    },
+    "A longer inward-curving blade that can pull an opponent off balance.",
+    "sica"
+  ],
+  [
+    "bronzeScissor",
+    "Bronze-rimmed scissor",
+    "weapon",
+    "scissor",
+    79,
+    "rare",
+    {
+      "damage": 3,
+      "defense": 1,
+      "agility": -1
+    },
+    "A reinforced crescent guard with a sharpened outer arc.",
+    "scissor"
+  ],
+  [
+    "doubleCrescent",
+    "Double-edged crescent blade",
+    "weapon",
+    "scissor|dimachaerus",
+    91,
+    "rare",
+    {
+      "damage": 4,
+      "agility": -2,
+      "discipline": 1
+    },
+    "A heavier crescent weapon that rewards a controlled, committed swing.",
+    "scissor"
+  ],
+  [
+    "ironMace",
+    "Iron-headed arena mace",
+    "weapon",
+    "norse_raider|murmillo|secutor",
+    73,
+    "uncommon",
+    {
+      "damage": 3,
+      "strength": 1,
+      "technique": -1
+    },
+    "A compact iron mace that transfers force through padded and metal defences.",
+    "mace"
+  ],
+  [
+    "arenaHammer",
+    "Riveted war hammer",
+    "weapon",
+    "norse_raider|scissor",
+    88,
+    "rare",
+    {
+      "damage": 4,
+      "strength": 1,
+      "agility": -2
+    },
+    "A short haft and narrow peen deliver concentrated impact at close range.",
+    "hammer"
+  ],
+  [
+    "spikedClub",
+    "Oak club with iron studs",
+    "weapon",
+    "norse_raider|bestiarius",
+    48,
+    "common",
+    {
+      "damage": 2,
+      "strength": 1,
+      "technique": -1
+    },
+    "A sturdy oak cudgel reinforced with iron studs along its striking face.",
+    "club"
+  ],
+  [
+    "beardedAxe",
+    "Bearded northern axe",
+    "weapon",
+    "norse_raider",
+    89,
+    "rare",
+    {
+      "damage": 4,
+      "strength": 1,
+      "defense": -1
+    },
+    "A broad beard-hook can drag a guard aside before the edge lands.",
+    "broad-axe"
+  ],
+  [
+    "crescentAxe",
+    "Crescent-bladed axe",
+    "weapon",
+    "norse_raider|bestiarius",
+    96,
+    "rare",
+    {
+      "damage": 4,
+      "strength": 2,
+      "agility": -2
+    },
+    "A forward-weighted crescent head with a long cutting edge.",
+    "broad-axe"
+  ],
+  [
+    "throwingAxe",
+    "Balanced throwing axe",
+    "weapon",
+    "norse_raider|bestiarius",
+    61,
+    "uncommon",
+    {
+      "damage": 2,
+      "agility": 1,
+      "perception": 1
+    },
+    "A lighter axe balanced for a quick release or close hand-to-hand use.",
+    "broad-axe"
+  ],
+  [
+    "kopis",
+    "Greek kopis",
+    "weapon",
+    "thraex|bestiarius|laquearius",
+    69,
+    "uncommon",
+    {
+      "damage": 3,
+      "technique": 1,
+      "agility": -1
+    },
+    "A forward-curved single edge with a pronounced chopping belly.",
+    "kopis"
+  ],
+  [
+    "khopesh",
+    "Bronze khopesh",
+    "weapon",
+    "laquearius|bestiarius",
+    84,
+    "rare",
+    {
+      "damage": 3,
+      "technique": 1,
+      "perception": 1
+    },
+    "An ancient sickle-sword whose hooked tip can catch a shield or wrist.",
+    "khopesh"
+  ],
+  [
+    "ringPommelSword",
+    "Ring-pommel cavalry sword",
+    "weapon",
+    "secutor|murmillo|sagittarius",
+    74,
+    "uncommon",
+    {
+      "damage": 3,
+      "reflexes": 1
+    },
+    "A straight, narrow sword with a distinctive ring pommel and balanced grip.",
+    "gladius"
+  ],
+  [
+    "legionarySpatha",
+    "Legionary pattern spatha",
+    "weapon",
+    "murmillo|secutor|provocator",
+    86,
+    "rare",
+    {
+      "damage": 3,
+      "defense": 1,
+      "agility": -1
+    },
+    "A long service sword with a broad fuller and reinforced tang.",
+    "spatha"
+  ],
+  [
+    "curvedDagger",
+    "Curved utility dagger",
+    "weapon",
+    "retiarius|laquearius|sagittarius|ballistarius",
+    39,
+    "common",
+    {
+      "damage": 1,
+      "agility": 2,
+      "reflexes": 1
+    },
+    "A quick inward-curved knife worn for close defence and utility.",
+    "pugio"
+  ],
+  [
+    "leafDagger",
+    "Leaf-bladed thrusting dagger",
+    "weapon",
+    "thraex|dimachaerus|samurai",
+    45,
+    "uncommon",
+    {
+      "damage": 2,
+      "technique": 1,
+      "agility": 1
+    },
+    "A broad leaf-shaped point with a narrow waist for precise thrusts.",
+    "pugio"
+  ],
+  [
+    "falcataShort",
+    "Short Iberian falcata",
+    "weapon",
+    "thraex|laquearius",
+    63,
+    "uncommon",
+    {
+      "damage": 2,
+      "agility": 2,
+      "strength": 1
+    },
+    "A compact falcata that keeps its forward-weighted cutting action in tight quarters.",
+    "falcata"
+  ],
+  [
+    "warPike",
+    "Long arena pike",
+    "weapon",
+    "hoplomachus",
+    82,
+    "rare",
+    {
+      "damage": 3,
+      "perception": 2,
+      "agility": -2
+    },
+    "An unusually long pike that dominates open lanes but is awkward at close quarters.",
+    "pike",
+    "spear"
+  ],
+  [
+    "ashLance",
+    "Ash-wood lance",
+    "weapon",
+    "hoplomachus|bestiarius",
+    59,
+    "uncommon",
+    {
+      "damage": 2,
+      "reflexes": 1,
+      "discipline": 1
+    },
+    "A light lance with a narrow iron point for quick, measured thrusts.",
+    "lance",
+    "spear"
+  ],
+  [
+    "hunterSpear",
+    "Broad hunter's spear",
+    "weapon",
+    "bestiarius|hoplomachus",
+    77,
+    "rare",
+    {
+      "damage": 3,
+      "perception": 1,
+      "endurance": 1
+    },
+    "A robust hunting spear designed to hold a charging animal at bay.",
+    "venabulum",
+    "spear"
+  ],
+  [
+    "serpentSpear",
+    "Serpent-headed spear",
+    "weapon",
+    "hoplomachus|retiarius",
+    93,
+    "rare",
+    {
+      "damage": 3,
+      "technique": 1,
+      "perception": 1
+    },
+    "A decorative bronze socket conceals a narrow, tapered spearhead.",
+    "spear",
+    "spear"
+  ],
+  [
+    "shortHornBow",
+    "Short horn-and-sinew bow",
+    "weapon",
+    "sagittarius|bestiarius",
+    77,
+    "uncommon",
+    {
+      "damage": 2,
+      "agility": 2,
+      "reflexes": 1
+    },
+    "A compact composite bow built for fast handling on a crowded sand.",
+    "short-composite-bow",
+    "bow"
+  ],
+  [
+    "compositeBowMk2",
+    "Reinforced composite bow",
+    "weapon",
+    "sagittarius",
+    91,
+    "rare",
+    {
+      "damage": 3,
+      "perception": 2,
+      "agility": 1
+    },
+    "Layered horn, wood and sinew provide a powerful draw in a short frame.",
+    "composite-bow",
+    "bow"
+  ],
+  [
+    "easternLongbow",
+    "Eastern recurved longbow",
+    "weapon",
+    "sagittarius|bestiarius",
+    104,
+    "rare",
+    {
+      "damage": 4,
+      "perception": 2,
+      "agility": -1
+    },
+    "A tall recurved bow with a strong draw and excellent reach.",
+    "longbow",
+    "bow"
+  ],
+  [
+    "nomadReflexBow",
+    "Nomad reflex bow",
+    "weapon",
+    "sagittarius",
+    87,
+    "rare",
+    {
+      "damage": 3,
+      "agility": 2,
+      "perception": 1
+    },
+    "A compact reflex bow whose limbs snap back quickly after release.",
+    "short-composite-bow",
+    "bow"
+  ],
+  [
+    "yewWarBow",
+    "Heavy yew war bow",
+    "weapon",
+    "sagittarius",
+    119,
+    "rare",
+    {
+      "damage": 5,
+      "strength": 1,
+      "agility": -2
+    },
+    "A powerful long stave that demands strength and deliberate footwork.",
+    "yew-longbow",
+    "bow"
+  ],
+  [
+    "lightCrossbow",
+    "Light spanning crossbow",
+    "weapon",
+    "ballistarius",
+    94,
+    "uncommon",
+    {
+      "damage": 3,
+      "perception": 1,
+      "agility": -1
+    },
+    "A compact crossbow with a simple spanning stirrup and quick reload.",
+    "cranequin",
+    "crossbow"
+  ],
+  [
+    "huntingCrossbow",
+    "Hunting windlass crossbow",
+    "weapon",
+    "ballistarius|bestiarius",
+    121,
+    "rare",
+    {
+      "damage": 5,
+      "strength": 1,
+      "agility": -2
+    },
+    "A hunting crossbow with a reinforced prod and a controlled bolt release.",
+    "siege-crossbow",
+    "crossbow"
+  ],
+  [
+    "windlassCrossbow",
+    "Iron windlass arbalest",
+    "weapon",
+    "ballistarius",
+    147,
+    "rare",
+    {
+      "damage": 6,
+      "strength": 2,
+      "agility": -3
+    },
+    "A heavy spanning mechanism made for penetrating layered protection.",
+    "siege-crossbow",
+    "crossbow"
+  ],
+  [
+    "arbalestCrossbow",
+    "Compact steel arbalest",
+    "weapon",
+    "ballistarius",
+    133,
+    "rare",
+    {
+      "damage": 5,
+      "perception": 2,
+      "agility": -2
+    },
+    "A shorter steel-prod arbalest with a precise trigger and compact stock.",
+    "cranequin",
+    "crossbow"
+  ],
+  [
+    "weightedSling",
+    "Leather-and-lead sling",
+    "weapon",
+    "sagittarius|bestiarius",
+    42,
+    "common",
+    {
+      "damage": 2,
+      "perception": 1,
+      "agility": 1
+    },
+    "A braided sling with matched lead glandes for accurate mid-range fire.",
+    "sling"
+  ],
+  [
+    "leadSling",
+    "Reinforced shepherd's sling",
+    "weapon",
+    "sagittarius|bestiarius",
+    54,
+    "uncommon",
+    {
+      "damage": 2,
+      "perception": 2,
+      "technique": 1
+    },
+    "A longer sling with a reinforced pouch and a carefully balanced cord.",
+    "sling"
+  ],
+  [
+    "barbedJavelin",
+    "Barbed hunting javelin",
+    "weapon",
+    "bestiarius|hoplomachus",
+    51,
+    "uncommon",
+    {
+      "damage": 2,
+      "perception": 1,
+      "agility": 1
+    },
+    "A light throwing spear with a backward barb that resists easy removal.",
+    "javelin",
+    "spear"
+  ],
+  [
+    "leatherCestus",
+    "Leather-wrapped cestus",
+    "weapon",
+    "pugilist",
+    46,
+    "common",
+    {
+      "damage": 1,
+      "technique": 2,
+      "agility": 1
+    },
+    "Layered leather hand-wraps protect the knuckles while preserving grappling feel.",
+    "cestus",
+    "unarmed"
+  ],
+  [
+    "bronzeCestus",
+    "Bronze-studded cestus",
+    "weapon",
+    "pugilist",
+    72,
+    "uncommon",
+    {
+      "damage": 2,
+      "strength": 1,
+      "agility": -1
+    },
+    "A reinforced leather cestus with small bronze studs for punishing close strikes.",
+    "cestus",
+    "unarmed"
+  ],
+  [
+    "weightedCestus",
+    "Weighted training cestus",
+    "weapon",
+    "pugilist",
+    83,
+    "rare",
+    {
+      "damage": 2,
+      "strength": 1,
+      "endurance": 1,
+      "reflexes": -1
+    },
+    "A heavy training glove that builds force but slows rapid hand recovery.",
+    "cestus-heavy",
+    "unarmed"
+  ],
+  [
+    "knuckleWraps",
+    "Padded pugilist wraps",
+    "weapon",
+    "pugilist",
+    59,
+    "uncommon",
+    {
+      "damage": 1,
+      "technique": 1,
+      "defense": 1
+    },
+    "Dense linen wraps cushion the fists and support safe clinch work.",
+    "hand-wraps",
+    "unarmed"
+  ],
+  [
+    "bronzePugio",
+    "Bronze-hilt pugio",
+    "offhandWeapon",
+    "sagittarius|ballistarius|dimachaerus|samurai|thraex|laquearius",
+    33,
+    "common",
+    {
+      "damage": 1,
+      "agility": 1
+    },
+    "A compact sidearm with a bronze ring pommel and a narrow point.",
+    "pugio",
+    "sidearm"
+  ],
+  [
+    "legionaryPugio",
+    "Legionary belt dagger",
+    "offhandWeapon",
+    "sagittarius|ballistarius|dimachaerus|samurai",
+    39,
+    "uncommon",
+    {
+      "damage": 1,
+      "defense": 1,
+      "reflexes": 1
+    },
+    "A service dagger with a broad triangular blade and sturdy scabbard.",
+    "parrying-dagger",
+    "sidearm"
+  ],
+  [
+    "hookDagger",
+    "Hooked parrying knife",
+    "offhandWeapon",
+    "dimachaerus|samurai|thraex|laquearius",
+    46,
+    "uncommon",
+    {
+      "damage": 1,
+      "technique": 1,
+      "agility": 1
+    },
+    "A hooked secondary blade made to catch an attacking weapon.",
+    "parrying-dagger",
+    "dual"
+  ],
+  [
+    "leafParryDagger",
+    "Leaf-bladed parrying dagger",
+    "offhandWeapon",
+    "dimachaerus|samurai|sagittarius|ballistarius",
+    48,
+    "uncommon",
+    {
+      "damage": 1,
+      "defense": 1,
+      "technique": 1
+    },
+    "A broad leaf blade and swept guard protect the weapon hand.",
+    "parrying-dagger",
+    "sidearm"
+  ],
+  [
+    "crescentParryingKnife",
+    "Crescent parrying knife",
+    "offhandWeapon",
+    "dimachaerus|samurai|thraex",
+    52,
+    "rare",
+    {
+      "damage": 2,
+      "agility": 1,
+      "defense": -1
+    },
+    "A crescent-edged companion blade suited to aggressive counters.",
+    "twin-daggers",
+    "dual"
+  ],
+  [
+    "gladiusOffhand",
+    "Short off-hand gladius",
+    "offhandWeapon",
+    "dimachaerus|samurai",
+    59,
+    "rare",
+    {
+      "damage": 2,
+      "strength": 1,
+      "defense": -1
+    },
+    "A shortened gladius balanced for alternating paired cuts.",
+    "short-sword",
+    "dual"
+  ],
+  [
+    "kopisOffhand",
+    "Paired kopis",
+    "offhandWeapon",
+    "dimachaerus|samurai",
+    66,
+    "rare",
+    {
+      "damage": 2,
+      "agility": 1,
+      "defense": -1
+    },
+    "A compact forward-curved blade for paired close-quarters attacks.",
+    "wakizashi",
+    "dual"
+  ],
+  [
+    "twinShortSwords",
+    "Matched short swords",
+    "offhandWeapon",
+    "dimachaerus|samurai",
+    76,
+    "rare",
+    {
+      "damage": 2,
+      "technique": 1,
+      "defense": -2
+    },
+    "A matched pair of short blades that rewards tempo over a stable guard.",
+    "twin-daggers",
+    "dual"
+  ],
+  [
+    "pairedSica",
+    "Paired Thracian sicae",
+    "offhandWeapon",
+    "dimachaerus|thraex",
+    72,
+    "rare",
+    {
+      "damage": 2,
+      "agility": 2,
+      "defense": -1
+    },
+    "A second recurved sica for alternating hooks and rapid cuts.",
+    "twin-daggers",
+    "dual"
+  ],
+  [
+    "pairedFalcata",
+    "Short paired falcata",
+    "offhandWeapon",
+    "dimachaerus|samurai",
+    81,
+    "rare",
+    {
+      "damage": 2,
+      "strength": 1,
+      "agility": -1
+    },
+    "A shortened forward-weighted blade matched to a primary sword.",
+    "short-sword",
+    "dual"
+  ],
+  [
+    "wakizashiOffhand",
+    "Forged wakizashi",
+    "offhandWeapon",
+    "samurai|dimachaerus",
+    68,
+    "rare",
+    {
+      "damage": 2,
+      "technique": 1,
+      "reflexes": 1
+    },
+    "A short companion sword with a curved edge and wrapped grip.",
+    "wakizashi",
+    "dual"
+  ],
+  [
+    "samuraiTanto",
+    "Foreign tanto",
+    "offhandWeapon",
+    "samurai|sagittarius|ballistarius",
+    54,
+    "uncommon",
+    {
+      "damage": 1,
+      "technique": 1,
+      "agility": 1
+    },
+    "A compact single-edged knife carried as a reserve weapon.",
+    "parrying-dagger",
+    "sidearm"
+  ],
+  [
+    "archerSideKnife",
+    "Archer's belt knife",
+    "offhandWeapon",
+    "sagittarius|ballistarius|bestiarius",
+    28,
+    "common",
+    {
+      "damage": 1,
+      "agility": 1,
+      "perception": 1
+    },
+    "A light knife for emergencies when an opponent closes the distance.",
+    "short-sword",
+    "sidearm"
+  ],
+  [
+    "archerGladius",
+    "Short archer's gladius",
+    "offhandWeapon",
+    "sagittarius|ballistarius",
+    41,
+    "uncommon",
+    {
+      "damage": 1,
+      "defense": 1
+    },
+    "A short straight sword with a reinforced grip for one-handed use.",
+    "short-sword",
+    "sidearm"
+  ],
+  [
+    "crossbowDagger",
+    "Ballistarius utility dagger",
+    "offhandWeapon",
+    "ballistarius|sagittarius",
+    36,
+    "common",
+    {
+      "damage": 1,
+      "technique": 1,
+      "reflexes": 1
+    },
+    "A narrow utility blade worn beside the spanning mechanism.",
+    "parrying-dagger",
+    "sidearm"
+  ],
+  [
+    "capuanGalea",
+    "Capuan bronze galea",
+    "head",
+    "murmillo|secutor|provocator|hoplomachus",
+    48,
+    "common",
+    {
+      "defense": 1,
+      "reflexes": -1
+    },
+    "A rounded bronze arena helm with cheek plates and a low brow.",
+    "helmet-bronze"
+  ],
+  [
+    "murmilloBoarCrest",
+    "Boar-crested murmillo helm",
+    "head",
+    "murmillo",
+    91,
+    "rare",
+    {
+      "defense": 2,
+      "charisma": 1,
+      "perception": -1
+    },
+    "A heavy crest helm bearing a boar emblem above a deep brow.",
+    "helmet-crest"
+  ],
+  [
+    "secutorVisor",
+    "Secutor enclosed visor",
+    "head",
+    "secutor|provocator",
+    88,
+    "rare",
+    {
+      "defense": 2,
+      "reflexes": -2,
+      "endurance": 1
+    },
+    "A smooth enclosed visor with narrow eye openings and broad cheek plates.",
+    "helmet-closed"
+  ],
+  [
+    "thraexPhrygianHelm",
+    "Phrygian thraex helmet",
+    "head",
+    "thraex",
+    64,
+    "uncommon",
+    {
+      "defense": 1,
+      "agility": 1,
+      "perception": 1
+    },
+    "A high-backed helmet with a forward-curving crest and open face.",
+    "helmet-phrygian"
+  ],
+  [
+    "hopliteAtticHelm",
+    "Attic bronze helmet",
+    "head",
+    "hoplomachus|murmillo",
+    73,
+    "uncommon",
+    {
+      "defense": 1,
+      "discipline": 1,
+      "perception": 1
+    },
+    "An open-faced Attic helm with raised cheek guards and a clean brow ridge.",
+    "helmet-attic"
+  ],
+  [
+    "provocatorOpenHelm",
+    "Provocator open-face helm",
+    "head",
+    "provocator",
+    61,
+    "uncommon",
+    {
+      "defense": 1,
+      "reflexes": 1,
+      "perception": 1
+    },
+    "A light open-face helmet designed to preserve awareness during exchanges.",
+    "helmet-open"
+  ],
+  [
+    "retiariusLeatherCap",
+    "Retiarius padded skullcap",
+    "head",
+    "retiarius|laquearius",
+    24,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1
+    },
+    "A soft padded cap that protects the crown without restricting vision.",
+    "helmet-cap"
+  ],
+  [
+    "bestiariusHuntingHood",
+    "Bestiarius reinforced hood",
+    "head",
+    "bestiarius",
+    39,
+    "uncommon",
+    {
+      "defense": 1,
+      "perception": 2,
+      "agility": 1
+    },
+    "A close leather hood with a reinforced brow and animal-hide lining.",
+    "helmet-hood"
+  ],
+  [
+    "laqueariusPaddedHood",
+    "Laquearius padded hood",
+    "head",
+    "laquearius",
+    31,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1,
+      "reflexes": 1
+    },
+    "A supple hood that keeps the face clear while moving with a thrown lasso.",
+    "helmet-hood"
+  ],
+  [
+    "scissorIronMask",
+    "Scissor iron face-mask",
+    "head",
+    "scissor",
+    85,
+    "rare",
+    {
+      "defense": 2,
+      "discipline": 1,
+      "perception": -1
+    },
+    "An angular iron mask with a reinforced lower rim and narrow eye line.",
+    "helmet-mask"
+  ],
+  [
+    "sagittariusHood",
+    "Sagittarius leather coif",
+    "head",
+    "sagittarius",
+    36,
+    "common",
+    {
+      "defense": 1,
+      "perception": 1,
+      "agility": 1
+    },
+    "A light leather coif that protects the scalp but leaves the ears open.",
+    "helmet-coif"
+  ],
+  [
+    "ballistaNasalHelm",
+    "Ballistarius nasal helmet",
+    "head",
+    "ballistarius",
+    69,
+    "uncommon",
+    {
+      "defense": 2,
+      "reflexes": -1
+    },
+    "A sturdy helmet with a central nasal bar and reinforced crown.",
+    "helmet-nasal"
+  ],
+  [
+    "pugilistOpenHelm",
+    "Pugilist open brow guard",
+    "head",
+    "pugilist",
+    42,
+    "uncommon",
+    {
+      "defense": 1,
+      "perception": 1,
+      "agility": 1
+    },
+    "A compact brow guard leaves the jaw and ears clear for clinch work.",
+    "helmet-open"
+  ],
+  [
+    "gladiatorBronzeMask",
+    "Bronze arena mask",
+    "head",
+    "murmillo|secutor|scissor|provocator",
+    102,
+    "rare",
+    {
+      "defense": 3,
+      "perception": -2,
+      "discipline": 1
+    },
+    "A decorative bronze face guard with cheek plates and a reinforced brow.",
+    "helmet-mask"
+  ],
+  [
+    "legionaryMontefortino",
+    "Montefortino-style helmet",
+    "head",
+    "murmillo|secutor|hoplomachus",
+    74,
+    "uncommon",
+    {
+      "defense": 2,
+      "reflexes": -1
+    },
+    "A rounded helmet with a raised crown and modest cheek protection.",
+    "helmet-bronze"
+  ],
+  [
+    "samniteHelmet",
+    "Samnite feathered helmet",
+    "head",
+    "murmillo|provocator|bestiarius",
+    89,
+    "rare",
+    {
+      "defense": 1,
+      "charisma": 2,
+      "perception": 1
+    },
+    "A ceremonial helm with a tall feather crest and polished cheek pieces.",
+    "helmet-crest"
+  ],
+  [
+    "scaleSkullcap",
+    "Scale-lined skullcap",
+    "head",
+    "retiarius|thraex|dimachaerus|laquearius|sagittarius",
+    58,
+    "uncommon",
+    {
+      "defense": 1,
+      "agility": 1,
+      "endurance": 1
+    },
+    "A flexible leather cap with small overlapping metal scales.",
+    "helmet-scale"
+  ],
+  [
+    "leatherCoif",
+    "Layered leather coif",
+    "head",
+    "bestiarius|laquearius|pugilist|retiarius",
+    34,
+    "common",
+    {
+      "defense": 1,
+      "endurance": 1
+    },
+    "A close-fitting coif made from layered, waxed leather.",
+    "helmet-coif"
+  ],
+  [
+    "ironRidgeHelmet",
+    "Ridge-crested iron helmet",
+    "head",
+    "murmillo|secutor|hoplomachus|norse_raider",
+    98,
+    "rare",
+    {
+      "defense": 3,
+      "agility": -1,
+      "reflexes": -1
+    },
+    "A heavy iron crown with a raised central ridge and riveted cheek guards.",
+    "helmet-iron"
+  ],
+  [
+    "easternConicalHelm",
+    "Eastern conical helmet",
+    "head",
+    "sagittarius|ballistarius|samurai|bestiarius",
+    79,
+    "uncommon",
+    {
+      "defense": 1,
+      "perception": 2,
+      "agility": -1
+    },
+    "A tall conical helmet with a nasal strip and layered neck protection.",
+    "helmet-conical"
+  ],
+  [
+    "segmentataHarness",
+    "Segmented iron harness",
+    "chest",
+    "murmillo|secutor|provocator",
+    119,
+    "rare",
+    {
+      "defense": 3,
+      "agility": -2,
+      "endurance": 1
+    },
+    "Overlapping iron bands protect the torso while leaving the arms mobile.",
+    "chest-segmentata"
+  ],
+  [
+    "scaleCuirassBlue",
+    "Blue-steel scale cuirass",
+    "chest",
+    "murmillo|secutor|bestiarius",
+    104,
+    "rare",
+    {
+      "defense": 3,
+      "agility": -1,
+      "perception": 1
+    },
+    "A close cuirass of small blue-grey scales stitched to a leather backing.",
+    "chest-scale"
+  ],
+  [
+    "mailShirtBronzeRim",
+    "Mail shirt with bronze edging",
+    "chest",
+    "murmillo|secutor|scissor|norse_raider",
+    128,
+    "rare",
+    {
+      "defense": 3,
+      "agility": -2,
+      "reflexes": -1
+    },
+    "A dense iron mail shirt with bronze edging at the neck and hem.",
+    "chest-mail"
+  ],
+  [
+    "lamellarVest",
+    "Lamellar cuirass",
+    "chest",
+    "hoplomachus|bestiarius|norse_raider",
+    98,
+    "uncommon",
+    {
+      "defense": 2,
+      "strength": 1,
+      "agility": -1
+    },
+    "Small overlapping plates are laced to a fitted leather vest.",
+    "chest-lamellar"
+  ],
+  [
+    "linenPectoral",
+    "Linen pectoral vest",
+    "chest",
+    "retiarius|thraex|laquearius|sagittarius|pugilist",
+    39,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1,
+      "endurance": 1
+    },
+    "A light layered-linen vest that protects the ribs without restricting movement.",
+    "chest-linen"
+  ],
+  [
+    "leatherScaleVest",
+    "Leather scale vest",
+    "chest",
+    "bestiarius|laquearius|pugilist|retiarius",
+    49,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1
+    },
+    "A supple leather vest reinforced with small hardened scales.",
+    "chest-leather"
+  ],
+  [
+    "muscleCuirassSilver",
+    "Silvered anatomical cuirass",
+    "chest",
+    "murmillo|provocator|hoplomachus",
+    136,
+    "rare",
+    {
+      "defense": 3,
+      "charisma": 1,
+      "agility": -2
+    },
+    "A sculpted breastplate with raised musculature and a silvered finish.",
+    "chest-muscle"
+  ],
+  [
+    "quiltedJack",
+    "Quilted arena jack",
+    "chest",
+    "retiarius|thraex|dimachaerus|pugilist",
+    55,
+    "uncommon",
+    {
+      "defense": 1,
+      "agility": 2,
+      "endurance": 1
+    },
+    "A densely stitched padded jack that absorbs blunt impacts.",
+    "chest-quilted"
+  ],
+  [
+    "reinforcedLinothoraxBlue",
+    "Reinforced blue linothorax",
+    "chest",
+    "hoplomachus|bestiarius|sagittarius|ballistarius",
+    67,
+    "uncommon",
+    {
+      "defense": 2,
+      "agility": 1,
+      "perception": 1
+    },
+    "A layered linen cuirass with blue-dyed shoulder flaps and a waxed finish.",
+    "chest-linen"
+  ],
+  [
+    "bronzeRibCuirass",
+    "Ribbed bronze cuirass",
+    "chest",
+    "murmillo|secutor|provocator|scissor",
+    111,
+    "rare",
+    {
+      "defense": 3,
+      "discipline": 1,
+      "agility": -2
+    },
+    "A rigid bronze torso shell with raised ribs and reinforced edges.",
+    "chest-ribbed"
+  ],
+  [
+    "hunterHideVest",
+    "Boar-hide hunter vest",
+    "chest",
+    "bestiarius|laquearius|norse_raider",
+    61,
+    "uncommon",
+    {
+      "defense": 1,
+      "perception": 1,
+      "endurance": 1
+    },
+    "A layered hide vest with tough shoulder seams and a fur-lined collar.",
+    "chest-hide"
+  ],
+  [
+    "chainVest",
+    "Short chain vest",
+    "chest",
+    "dimachaerus|thraex|samurai|norse_raider",
+    88,
+    "uncommon",
+    {
+      "defense": 2,
+      "agility": -1,
+      "reflexes": 1
+    },
+    "A short mail vest protects the torso while keeping the hips free.",
+    "chest-mail"
+  ],
+  [
+    "paddedTorsoWrap",
+    "Padded torso wraps",
+    "chest",
+    "retiarius|pugilist|sagittarius",
+    31,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1,
+      "reflexes": 1
+    },
+    "Cross-layered linen wraps offer modest protection with minimal weight.",
+    "chest-quilted"
+  ],
+  [
+    "bronzeLaminateCuirass",
+    "Bronze-laminate cuirass",
+    "chest",
+    "murmillo|secutor|hoplomachus",
+    122,
+    "rare",
+    {
+      "defense": 3,
+      "strength": 1,
+      "agility": -2
+    },
+    "Bronze laminates backed by leather form a rigid protective shell.",
+    "chest-lamellar"
+  ],
+  [
+    "scaleVestRed",
+    "Red-backed scale vest",
+    "chest",
+    "bestiarius|norse_raider|provocator",
+    93,
+    "uncommon",
+    {
+      "defense": 2,
+      "endurance": 1,
+      "agility": -1
+    },
+    "Overlapping iron scales are sewn to a dark red leather foundation.",
+    "chest-scale"
+  ],
+  [
+    "paddedLeatherJerkin",
+    "Padded leather jerkin",
+    "chest",
+    "laquearius|retiarius|thraex|pugilist",
+    44,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1,
+      "technique": 1
+    },
+    "A fitted leather jerkin with quilted seams for flexible protection.",
+    "chest-leather"
+  ],
+  [
+    "laminatedLinenCuirass",
+    "Laminated linen cuirass",
+    "chest",
+    "samurai|sagittarius|ballistarius|hoplomachus",
+    72,
+    "uncommon",
+    {
+      "defense": 2,
+      "agility": 1,
+      "discipline": 1
+    },
+    "Waxed linen layers are pressed into a stiff but light torso guard.",
+    "chest-linen"
+  ],
+  [
+    "ironScaleBrigandine",
+    "Iron-scale brigandine",
+    "chest",
+    "murmillo|secutor|scissor|norse_raider",
+    143,
+    "rare",
+    {
+      "defense": 4,
+      "agility": -2,
+      "reflexes": -1
+    },
+    "Dense iron scales are riveted beneath a tough outer leather shell.",
+    "chest-scale"
+  ],
+  [
+    "bronzeMuscleCuirass",
+    "Bronze muscle cuirass",
+    "chest",
+    "provocator|murmillo|hoplomachus",
+    128,
+    "rare",
+    {
+      "defense": 3,
+      "charisma": 1,
+      "endurance": 1,
+      "agility": -2
+    },
+    "A polished anatomical cuirass with broad chest plates and raised shoulders.",
+    "chest-muscle"
+  ],
+  [
+    "mailAndLeatherVest",
+    "Mail-and-leather vest",
+    "chest",
+    "norse_raider|bestiarius|secutor",
+    109,
+    "rare",
+    {
+      "defense": 2,
+      "strength": 1,
+      "endurance": 1,
+      "agility": -1
+    },
+    "A mail core is protected by leather panels over the ribs and shoulders.",
+    "chest-mail"
+  ],
+  [
+    "reedLaminateVest",
+    "Reed-laminate vest",
+    "chest",
+    "retiarius|sagittarius|pugilist",
+    36,
+    "common",
+    {
+      "defense": 1,
+      "agility": 2
+    },
+    "A light reed-and-linen vest designed for fast movement in the arena.",
+    "chest-laminate"
+  ],
+  [
+    "hunterScaleCuirass",
+    "Hunter's scale cuirass",
+    "chest",
+    "bestiarius|hoplomachus|laquearius",
+    82,
+    "uncommon",
+    {
+      "defense": 2,
+      "perception": 1,
+      "endurance": 1
+    },
+    "A flexible scale vest with reinforced ribs for dangerous hunts.",
+    "chest-scale"
+  ],
+  [
+    "samnitePectoral",
+    "Samnite bronze pectoral",
+    "chest",
+    "provocator|murmillo|scissor",
+    96,
+    "rare",
+    {
+      "defense": 2,
+      "charisma": 1,
+      "discipline": 1
+    },
+    "A broad bronze pectoral with a raised central boss and engraved border.",
+    "chest-ribbed"
+  ],
+  [
+    "pugilistGuardVest",
+    "Pugilist's padded guard vest",
+    "chest",
+    "pugilist",
+    48,
+    "uncommon",
+    {
+      "defense": 1,
+      "endurance": 2,
+      "agility": 1
+    },
+    "A close padded vest protects the ribs while keeping the shoulders free.",
+    "chest-quilted"
+  ],
+  [
+    "hardenedHideCuirass",
+    "Hardened hide cuirass",
+    "chest",
+    "bestiarius|norse_raider|laquearius",
+    68,
+    "uncommon",
+    {
+      "defense": 2,
+      "strength": 1,
+      "agility": -1
+    },
+    "Boiled hide panels are stitched over a flexible leather foundation.",
+    "chest-hide"
+  ],
+  [
+    "ironScaleManica",
+    "Iron-scale manica",
+    "shoulders",
+    "murmillo|secutor|scissor",
+    74,
+    "uncommon",
+    {
+      "defense": 2,
+      "agility": -1
+    },
+    "Overlapping iron scales protect the weapon arm from shoulder to wrist.",
+    "shoulder-manica"
+  ],
+  [
+    "bronzeLamellarPauldron",
+    "Bronze lamellar pauldron",
+    "shoulders",
+    "murmillo|provocator|hoplomachus",
+    67,
+    "uncommon",
+    {
+      "defense": 2,
+      "reflexes": -1
+    },
+    "A single curved bronze shoulder plate with overlapping lames.",
+    "shoulder-pauldron"
+  ],
+  [
+    "leatherArmGuard",
+    "Layered leather arm guard",
+    "shoulders",
+    "retiarius|thraex|laquearius|pugilist",
+    28,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1
+    },
+    "A padded leather sleeve protects the forearm without slowing the wrist.",
+    "shoulder-leather"
+  ],
+  [
+    "mailShoulderMantle",
+    "Mail shoulder mantle",
+    "shoulders",
+    "secutor|murmillo|norse_raider",
+    88,
+    "rare",
+    {
+      "defense": 2,
+      "endurance": 1,
+      "agility": -1
+    },
+    "A short mail mantle drapes over both shoulders and the upper back.",
+    "shoulder-mail"
+  ],
+  [
+    "scaleShoulderCape",
+    "Scale shoulder cape",
+    "shoulders",
+    "bestiarius|norse_raider|provocator",
+    81,
+    "rare",
+    {
+      "defense": 2,
+      "charisma": 1,
+      "agility": -1
+    },
+    "Small bronze scales overlap across a short shoulder cape.",
+    "shoulder-scale"
+  ],
+  [
+    "paddedArmSleeve",
+    "Quilted arm sleeve",
+    "shoulders",
+    "sagittarius|ballistarius|pugilist|retiarius",
+    35,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1,
+      "endurance": 1
+    },
+    "A quilted linen sleeve absorbs glancing blows on the bow arm.",
+    "shoulder-quilted"
+  ],
+  [
+    "bronzeBicepGuard",
+    "Bronze biceps guard",
+    "shoulders",
+    "murmillo|secutor|provocator|scissor",
+    53,
+    "uncommon",
+    {
+      "defense": 1,
+      "strength": 1
+    },
+    "A sculpted bronze plate protects the upper arm and shoulder joint.",
+    "shoulder-bronze"
+  ],
+  [
+    "ironRerebrace",
+    "Iron rerebrace",
+    "shoulders",
+    "murmillo|secutor|norse_raider",
+    92,
+    "rare",
+    {
+      "defense": 3,
+      "agility": -2
+    },
+    "A curved iron rerebrace protects the upper arm beneath the shoulder.",
+    "shoulder-iron"
+  ],
+  [
+    "hideShoulderMantle",
+    "Hide shoulder mantle",
+    "shoulders",
+    "bestiarius|laquearius|norse_raider",
+    43,
+    "common",
+    {
+      "defense": 1,
+      "endurance": 1,
+      "perception": 1
+    },
+    "Layered hide panels protect the shoulders and upper spine.",
+    "shoulder-hide"
+  ],
+  [
+    "linenShoulderFlaps",
+    "Linen shoulder flaps",
+    "shoulders",
+    "hoplomachus|sagittarius|ballistarius|thraex",
+    31,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1
+    },
+    "Overlapping linen flaps shield the shoulders while preserving reach.",
+    "shoulder-linen"
+  ],
+  [
+    "rivetedManica",
+    "Riveted segmented manica",
+    "shoulders",
+    "scissor|murmillo|secutor",
+    102,
+    "rare",
+    {
+      "defense": 3,
+      "strength": 1,
+      "agility": -2
+    },
+    "Articulated metal plates are riveted to a leather sleeve for hard engagements.",
+    "shoulder-manica"
+  ],
+  [
+    "pugilistHandGuard",
+    "Pugilist's forearm guard",
+    "shoulders",
+    "pugilist",
+    39,
+    "uncommon",
+    {
+      "defense": 1,
+      "technique": 1,
+      "endurance": 1
+    },
+    "Padded guards shield the forearms during blocks, parries and clinches.",
+    "shoulder-quilted"
+  ],
+  [
+    "samniteShoulderPlate",
+    "Samnite shoulder plate",
+    "shoulders",
+    "provocator|murmillo|hoplomachus",
+    64,
+    "uncommon",
+    {
+      "defense": 2,
+      "discipline": 1,
+      "agility": -1
+    },
+    "A single broad bronze plate with a raised ridge and leather ties.",
+    "shoulder-pauldron"
+  ],
+  [
+    "mailAndScaleShoulders",
+    "Mail-and-scale shoulder guards",
+    "shoulders",
+    "norse_raider|bestiarius|secutor",
+    96,
+    "rare",
+    {
+      "defense": 2,
+      "endurance": 2,
+      "agility": -1
+    },
+    "Mail-backed scales combine flexible coverage with a reinforced outer edge.",
+    "shoulder-scale"
+  ],
+  [
+    "archerBracerMantle",
+    "Archer's padded mantle",
+    "shoulders",
+    "sagittarius|ballistarius",
+    46,
+    "uncommon",
+    {
+      "defense": 1,
+      "perception": 1,
+      "agility": 1
+    },
+    "A light shoulder mantle leaves the drawing arm free and cushions the bow arm.",
+    "shoulder-linen"
+  ],
+  [
+    "blueLeatherPteruges",
+    "Blue leather pteruges",
+    "waist",
+    "all",
+    27,
+    "common",
+    {
+      "agility": 1,
+      "charisma": 1
+    },
+    "Dyed leather strips hang from a broad waist belt in alternating lengths.",
+    "waist-leather"
+  ],
+  [
+    "bronzeEdgedPteruges",
+    "Bronze-edged pteruges",
+    "waist",
+    "all",
+    39,
+    "uncommon",
+    {
+      "defense": 1,
+      "agility": 1
+    },
+    "Leather hip strips finished with narrow bronze edging and riveted tabs.",
+    "waist-leather"
+  ],
+  [
+    "lamellarWaistGuard",
+    "Lamellar waist guard",
+    "waist",
+    "all",
+    71,
+    "rare",
+    {
+      "defense": 2,
+      "agility": -1
+    },
+    "Small iron lames overlap across the hips and upper thighs.",
+    "waist-lamellar"
+  ],
+  [
+    "mailFringe",
+    "Mail-fringed belt skirt",
+    "waist",
+    "all",
+    78,
+    "rare",
+    {
+      "defense": 2,
+      "endurance": 1,
+      "agility": -1
+    },
+    "Mail panels hang from a reinforced belt to protect the groin and hips.",
+    "waist-mail"
+  ],
+  [
+    "quiltedHipWrap",
+    "Quilted hip wrap",
+    "waist",
+    "all",
+    33,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1,
+      "endurance": 1
+    },
+    "A padded wrap protects the hip joints without rigid plates.",
+    "waist-quilted"
+  ],
+  [
+    "scaleTabard",
+    "Scale-tabbed tabard",
+    "waist",
+    "all",
+    62,
+    "uncommon",
+    {
+      "defense": 2,
+      "agility": -1
+    },
+    "Short scale-covered tabs overlap a coloured cloth underlayer.",
+    "waist-scale"
+  ],
+  [
+    "bronzeTassetSkirt",
+    "Bronze tasset skirt",
+    "waist",
+    "all",
+    84,
+    "rare",
+    {
+      "defense": 2,
+      "strength": 1,
+      "agility": -2
+    },
+    "Articulated bronze tassets protect the hips and upper thighs.",
+    "waist-tasset"
+  ],
+  [
+    "redPteruges",
+    "Red officer's pteruges",
+    "waist",
+    "all",
+    46,
+    "uncommon",
+    {
+      "agility": 1,
+      "discipline": 1,
+      "charisma": 1
+    },
+    "Broad crimson leather strips with a decorated central buckle.",
+    "waist-leather"
+  ],
+  [
+    "chainLinkedHipGuard",
+    "Chain-linked hip guard",
+    "waist",
+    "all",
+    92,
+    "rare",
+    {
+      "defense": 2,
+      "endurance": 1,
+      "agility": -1
+    },
+    "Short chain panels are fixed beneath a leather belt for flexible coverage.",
+    "waist-mail"
+  ],
+  [
+    "linenBattleSkirt",
+    "Linen battle skirt",
+    "waist",
+    "all",
+    24,
+    "common",
+    {
+      "agility": 1,
+      "perception": 1
+    },
+    "Layered linen panels protect the hips while keeping the legs free.",
+    "waist-linen"
+  ],
+  [
+    "hideTassetWrap",
+    "Boar-hide tasset wrap",
+    "waist",
+    "all",
+    41,
+    "uncommon",
+    {
+      "defense": 1,
+      "endurance": 1,
+      "strength": 1
+    },
+    "Tough hide tabs protect the hips and soften glancing impacts.",
+    "waist-hide"
+  ],
+  [
+    "reinforcedBeltApron",
+    "Reinforced belt apron",
+    "waist",
+    "all",
+    36,
+    "common",
+    {
+      "defense": 1,
+      "discipline": 1
+    },
+    "A thick leather apron with riveted overlaps and a broad buckle.",
+    "waist-leather"
+  ],
+  [
+    "laminatedHipFlaps",
+    "Laminated hip flaps",
+    "waist",
+    "all",
+    54,
+    "uncommon",
+    {
+      "defense": 1,
+      "agility": 1,
+      "reflexes": 1
+    },
+    "Waxed linen flaps overlap across the hips in light protective layers.",
+    "waist-linen"
+  ],
+  [
+    "ironScaleTassets",
+    "Iron-scale tassets",
+    "waist",
+    "all",
+    97,
+    "rare",
+    {
+      "defense": 3,
+      "agility": -2
+    },
+    "Dense iron scales hang from a reinforced leather belt.",
+    "waist-scale"
+  ],
+  [
+    "pugilistWaistWrap",
+    "Pugilist's padded waist wrap",
+    "waist",
+    "pugilist|retiarius|thraex|laquearius",
+    29,
+    "common",
+    {
+      "agility": 1,
+      "endurance": 1
+    },
+    "A close linen wrap cushions the hips during throws and falls.",
+    "waist-quilted"
+  ],
+  [
+    "ironRibGreaves",
+    "Ribbed iron greaves",
+    "legs",
+    "murmillo|secutor|provocator|scissor",
+    83,
+    "rare",
+    {
+      "defense": 2,
+      "agility": -1,
+      "endurance": 1
+    },
+    "Iron shin plates with raised central ribs and a reinforced ankle.",
+    "legs-iron"
+  ],
+  [
+    "bronzeKneeGreaves",
+    "Bronze knee-and-shin guards",
+    "legs",
+    "hoplomachus|murmillo|provocator",
+    72,
+    "uncommon",
+    {
+      "defense": 2,
+      "agility": -1
+    },
+    "A bronze knee cup joins a shaped shin plate with leather straps.",
+    "legs-bronze"
+  ],
+  [
+    "scaleAnkleGreaves",
+    "Scale ankle guards",
+    "legs",
+    "bestiarius|norse_raider|hoplomachus",
+    68,
+    "uncommon",
+    {
+      "defense": 1,
+      "reflexes": 1,
+      "endurance": 1
+    },
+    "Overlapping scales protect the lower leg while leaving the knee free.",
+    "legs-scale"
+  ],
+  [
+    "quiltedLegWraps",
+    "Quilted leg wraps",
+    "legs",
+    "retiarius|thraex|laquearius|pugilist",
+    34,
+    "common",
+    {
+      "agility": 1,
+      "endurance": 1
+    },
+    "Dense quilted wraps protect the shins while preserving footwork.",
+    "legs-quilted"
+  ],
+  [
+    "leatherShinGuards",
+    "Hardened leather shin guards",
+    "legs",
+    "bestiarius|sagittarius|ballistarius|laquearius",
+    42,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1
+    },
+    "Boiled leather guards are shaped to the shin and secured with cross straps.",
+    "legs-leather"
+  ],
+  [
+    "mailLegSkirts",
+    "Mail-linked lower-leg skirts",
+    "legs",
+    "murmillo|secutor|norse_raider",
+    99,
+    "rare",
+    {
+      "defense": 2,
+      "endurance": 1,
+      "agility": -1
+    },
+    "Short mail curtains cover the outer calves beneath a leather tie.",
+    "legs-mail"
+  ],
+  [
+    "samniteGreaves",
+    "Samnite engraved greaves",
+    "legs",
+    "provocator|murmillo|hoplomachus",
+    91,
+    "rare",
+    {
+      "defense": 2,
+      "charisma": 1,
+      "discipline": 1
+    },
+    "Bronze greaves bear engraved borders and a raised shin ridge.",
+    "legs-bronze"
+  ],
+  [
+    "ironScaleGreaves",
+    "Iron-scale greaves",
+    "legs",
+    "secutor|scissor|norse_raider|bestiarius",
+    107,
+    "rare",
+    {
+      "defense": 3,
+      "agility": -2
+    },
+    "Overlapping iron scales protect both shins and the front of the ankle.",
+    "legs-scale"
+  ],
+  [
+    "archerAnkleWraps",
+    "Archer's ankle wraps",
+    "legs",
+    "sagittarius|ballistarius",
+    25,
+    "common",
+    {
+      "agility": 1,
+      "reflexes": 1
+    },
+    "Light linen wraps support the ankles without hindering a quick stance.",
+    "legs-wraps"
+  ],
+  [
+    "hunterHideGreaves",
+    "Hunter's hide greaves",
+    "legs",
+    "bestiarius|laquearius|norse_raider",
+    49,
+    "uncommon",
+    {
+      "defense": 1,
+      "perception": 1,
+      "endurance": 1
+    },
+    "Layered hide guards are light, quiet and resilient against brush and claws.",
+    "legs-leather"
+  ],
+  [
+    "bronzeToeGreaves",
+    "Bronze-toed greaves",
+    "legs",
+    "murmillo|secutor|provocator",
+    76,
+    "uncommon",
+    {
+      "defense": 2,
+      "agility": -1,
+      "strength": 1
+    },
+    "Bronze shin plates extend over the instep for extra protection.",
+    "legs-bronze"
+  ],
+  [
+    "paddedPugilistShins",
+    "Pugilist's padded shin guards",
+    "legs",
+    "pugilist",
+    37,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1,
+      "endurance": 1
+    },
+    "Soft padded guards protect the shins during close-range drills and bouts.",
+    "legs-quilted"
+  ],
+  [
+    "lamellarCalfGuards",
+    "Lamellar calf guards",
+    "legs",
+    "hoplomachus|bestiarius|norse_raider",
+    85,
+    "rare",
+    {
+      "defense": 2,
+      "reflexes": 1,
+      "agility": -1
+    },
+    "Small lames articulate around the calf and ankle for flexible coverage.",
+    "legs-scale"
+  ],
+  [
+    "leatherCrossGreaves",
+    "Cross-laced leather greaves",
+    "legs",
+    "thraex|dimachaerus|samurai|retiarius",
+    39,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1,
+      "reflexes": 1
+    },
+    "Cross-laced leather strips cover the shins while keeping the ankles free.",
+    "legs-wraps"
+  ],
+  [
+    "blackenedIronGreaves",
+    "Blackened iron greaves",
+    "legs",
+    "secutor|scissor|murmillo",
+    116,
+    "rare",
+    {
+      "defense": 3,
+      "strength": 1,
+      "agility": -2
+    },
+    "Heavy blackened iron guards with a bright central ridge and ankle lames.",
+    "legs-iron"
+  ],
+  [
+    "reinforcedOvalShield",
+    "Reinforced oval scutum",
+    "shield",
+    "murmillo|secutor|provocator|bestiarius",
+    72,
+    "uncommon",
+    {
+      "defense": 2,
+      "perception": 1,
+      "agility": -1
+    },
+    "An oval shield with a reinforced spine and a raised central boss.",
+    "shield-oval"
+  ],
+  [
+    "paintedParmula",
+    "Painted Thracian parmula",
+    "shield",
+    "thraex|hoplomachus|bestiarius",
+    43,
+    "common",
+    {
+      "defense": 1,
+      "reflexes": 1,
+      "charisma": 1
+    },
+    "A light parmula with a painted face and reinforced leather rim.",
+    "shield-parmula"
+  ],
+  [
+    "ironBossScutum",
+    "Iron-boss scutum",
+    "shield",
+    "murmillo|secutor|provocator",
+    105,
+    "rare",
+    {
+      "defense": 3,
+      "strength": 1,
+      "agility": -2
+    },
+    "A full-height scutum with iron edging and a heavy central boss.",
+    "shield-iron-scutum"
+  ],
+  [
+    "roundWoodenShield",
+    "Round ash-wood shield",
+    "shield",
+    "norse_raider|hoplomachus",
+    54,
+    "common",
+    {
+      "defense": 1,
+      "strength": 1,
+      "agility": -1
+    },
+    "A round wooden shield with a rawhide rim and iron boss.",
+    "shield-round"
+  ],
+  [
+    "wickerHunterShield",
+    "Wicker hunting shield",
+    "shield",
+    "bestiarius|retiarius",
+    32,
+    "common",
+    {
+      "defense": 1,
+      "agility": 1,
+      "perception": 1
+    },
+    "A light wicker shield faced with hide for fast movement around beasts.",
+    "shield-wicker"
+  ],
+  [
+    "smallBronzeBuckler",
+    "Bronze-faced buckler",
+    "shield",
+    "thraex|laquearius|pugilist",
+    49,
+    "uncommon",
+    {
+      "defense": 1,
+      "reflexes": 2
+    },
+    "A small buckler with a bronze face and reinforced hand grip.",
+    "shield-buckler"
+  ],
+  [
+    "curvedCavalryShield",
+    "Curved cavalry shield",
+    "shield",
+    "sagittarius|secutor|bestiarius",
+    66,
+    "uncommon",
+    {
+      "defense": 2,
+      "agility": 1
+    },
+    "A narrow curved shield that protects the flank without blocking the bow arm.",
+    "shield-oval"
+  ],
+  [
+    "laminatedHoplon",
+    "Laminated round hoplon",
+    "shield",
+    "hoplomachus|murmillo|norse_raider",
+    89,
+    "rare",
+    {
+      "defense": 2,
+      "strength": 1,
+      "discipline": 1
+    },
+    "A layered wooden hoplon with bronze rim, boss and radial reinforcement.",
+    "shield-round"
+  ],
+  [
+    "reinforcedNetGuard",
+    "Reinforced net-guard frame",
+    "shield",
+    "retiarius",
+    41,
+    "uncommon",
+    {
+      "defense": 1,
+      "agility": 1,
+      "technique": 1
+    },
+    "A light reinforced guard frame protects the hand while controlling the net.",
+    "shield-net"
+  ],
+  [
+    "ironParmula",
+    "Iron-rimmed parmula",
+    "shield",
+    "thraex|hoplomachus|bestiarius",
+    69,
+    "rare",
+    {
+      "defense": 2,
+      "reflexes": 1,
+      "agility": 1
+    },
+    "A small duelling shield with iron rim, leather face and a raised boss.",
+    "shield-parmula"
+  ]
+];
+  for (const [id, name, slot, classText, cost, rarity, modifiers, description, visualStyle, weaponType] of ARCHIVE_EQUIPMENT_SPECS) {
+    if (Object.prototype.hasOwnProperty.call(EQUIPMENT, id)) throw new Error('Duplicate equipment id: ' + id);
+    EQUIPMENT[id] = {
+      id, name, slot,
+      classes: classText === 'all' ? Object.keys(CLASSES) : classText.split('|'),
+      cost, rarity, modifiers, description, visualStyle,
+      ...(weaponType ? { weaponType } : {})
+    };
+  }
+
   const GEAR = {
     weaponLevel: { name: 'Legacy weapon training', costs: [35, 70, 125], description: 'Adds +1 damage per level.' },
     armorLevel: { name: 'Legacy armor training', costs: [30, 65, 110], description: 'Adds +1 defense per level.' }
@@ -639,7 +3139,8 @@ const LudusCore = (() => {
     return mainWeapon && mainWeapon.weaponType === 'bow' ? 'bow'
       : mainWeapon && mainWeapon.weaponType === 'crossbow' ? 'crossbow'
         : mainWeapon && mainWeapon.weaponType === 'spear' ? 'spear'
-          : !mainWeapon ? 'unarmed' : 'sword';
+          : mainWeapon && mainWeapon.weaponType === 'unarmed' ? 'unarmed'
+            : !mainWeapon ? 'unarmed' : 'sword';
   }
 
   function gainCombatProficiency(fighter, category, amount = 1) {
