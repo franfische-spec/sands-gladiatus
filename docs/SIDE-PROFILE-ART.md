@@ -17,3 +17,8 @@ The arena uses distinct looping footwork for each fighter between exchanges, the
 ## Articulated action poses
 
 The side-profile renderer now bakes distinct arm/weapon and leading-leg articulation into cached images for idle, attack, technique, guard, hit, dodge and fall poses. Individual duels map the current combat animation to those poses; team bouts derive them from the actual source/target/evasion records. Team fighters also animate at sprite level for strikes, hits, evades and falls rather than moving only their surrounding card.
+
+
+## Six-frame combat sequences
+
+Combat rendering now uses procedural six-frame strips generated on demand from separate arm/weapon and lead-leg joint angles. Distinct strips cover idle footwork, guard, attack, special technique, hit reaction, dodge and fall. The browser animates them with stepped background frames; the enemy's strip is mirrored so both fighters face inward. Non-combat portraits and roster cards retain the lighter still renderer.
