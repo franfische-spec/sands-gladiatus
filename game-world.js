@@ -29,7 +29,7 @@ const WEATHER=Object.freeze({
   arena:'The sand is raked smooth and the crowd is loud.'}),
  rain:Object.freeze({id:'rain',short:'Rain',label:'RAIN OVER THE CITY',icon:'☂',severity:1,
   summary:'Wet grips on both sides; bowstrings slacken.',
-  combat:Object.freeze({all:Object.freeze({slip:0.06}),enemy:Object.freeze({slip:0.06})}),
+  combat:Object.freeze({all:Object.freeze({slip:0.06}),enemy:Object.freeze({slip:0.06}),beast:Object.freeze({slip:0.06})}),
   ranged:Object.freeze({bow:0.12,crossbow:0}),
   week:Object.freeze({training:0.95,recovery:0,mitigatedBy:null}),
   arena:'Rain hisses on the sand; blades slip and the stands thin out.'}),
