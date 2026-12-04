@@ -125,3 +125,14 @@ Tracking:
 - [ ] Complete Steamworks, signing, store, and distribution requirements before public release claims.
 
 - [x] Add a tactical chain-yank setup order that exposes linked opponents to a coordinated follow-up strike.
+
+
+## Visual identity and presentation
+- [x] Integrate the local Roman amphitheatre artwork into the estate hero and arena presentation.
+- [x] Add deterministic identity-seeded pixel-art gladiator sprites, with school-specific silhouettes, colors, and ranged weapon profiles.
+- [x] Show fighter sprites in the roster and team combatant cards; preserve the existing SVG renderer as a compatibility fallback.
+- [x] Add school-colored portrait plates, subtle arena atmosphere, and restrained idle motion.
+- [x] Include the sprite renderer in Electron desktop packaging and test its load order.
+- [ ] Port the ZIP's bundled typefaces and full original sprite refinements once binary assets can be transferred intact.
+- [ ] Add animated arena crowd, spectators, environmental details, and more expressive combat hit/defense reactions.
+- [ ] Build a spatial ludus courtyard with visible facilities and ambient activity.
