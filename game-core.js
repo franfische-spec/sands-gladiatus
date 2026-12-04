@@ -622,7 +622,9 @@ const LudusCore = (() => {
     grapple: { disarm: 2, balanceDamage: 2 },
     deflect: { parry: 1, evasion: 2 },
     discipline: { tempo: 1, staminaRecovery: 2 },
-    endurance: { staminaRecovery: 2, staminaEfficiency: 1 }
+    endurance: { staminaRecovery: 2, staminaEfficiency: 1 },
+    reach: { reach: 2, evasion: 1, tempo: 1 },
+    formation: { guardBonus: 2, staminaRecovery: 1, balanceDamage: 1 }
   };
   const SPECIALIZATION_PROFILES = {
     bastion: { packages: ['guard', 'counter', 'endurance', 'control', 'tempo', 'stamina', 'riposte'], stats: ['endurance', 'vitality', 'defense', 'discipline', 'strength', 'endurance', 'vitality'] },
