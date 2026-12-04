@@ -127,3 +127,11 @@ GitHub Actions on Ubuntu passed **62/62 tests** on the imported checkout after t
 - Existing affinity, friend/rival thresholds, reciprocity, event count, and discipline effects remain intact.
 - Latest regression suite on commit 836ee2931fbe12c3e77855d1afc368da6367f0c5: **75 passed, 0 failed on Ubuntu; 75 passed, 0 failed on Windows**.
 - Phase 02 audit and next-slice design are recorded in docs/PHASE-02-RELATIONSHIPS.md.
+
+
+## Contextual relationship effects — 2026-12-04
+
+- Extended reciprocal bonds with trust, respect, resentment, admiration, obligation, and six-entry event history. Legacy bonds migrate while preserving affinity and partner identity.
+- Weekly Doctore mentorship builds relationship dimensions gradually; active strong bonds add 4% daily training effort and severe distrust/resentment applies a 4% drag.
+- Current regression suite: **82 passed, 0 failed on Ubuntu; 82 passed, 0 failed on Windows**.
+- Windows desktop packaging for the relationship gameplay revision is running at https://github.com/franfische-spec/sands-gladiatus/actions/runs/47260026964; artifact upload is not yet confirmed.
