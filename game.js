@@ -1509,8 +1509,10 @@
       const mode = getMode(run.modeId);
       const region = getRegion(run.regionId);
       if (run.wins >= run.boutsTotal) {
-        const purse = Math.round(mode.championPurse * region.reward * format.rewardMultiplier);
-        const renown = Math.round(35 * mode.renownMultiplier * region.reward * format.rewardMultiplier);
+        const champion = run.playerIds.map(fighterById).find((fighter) => fighter && !fighter.fallen);
+        const crowdBonus = champion ? crowdFavor(champion) : 0;
+        const purse = Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05) * (1 + crowdBonus) * format.rewardMultiplier);
+        const renown = Math.round(35 * mode.renownMultiplier * region.reward * (1 + (state.lanista.skills.oratory || 0) * 0.05) * (1 + crowdBonus) * format.rewardMultiplier);
         state.denarii += purse;
         state.renown += renown;
         state.wins += 1;
