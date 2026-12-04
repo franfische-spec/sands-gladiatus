@@ -317,3 +317,11 @@ This is the first systemic layer of social life, not the final personality simul
 - Classified the trident, hasta and venabulum as spear weapons so their attacks train and benefit from spear mastery.
 - Added regression tests for all five weapon disciplines and paired-weapon mastery.
 - This does not yet implement ranged ammunition, distance bands, reload turns, or projectile-specific effects; those remain separate combat-system work.
+
+
+## Ten-rank combat mastery (2026-12-04)
+
+- Combat proficiency remains saved on a 0–100 scale for backward compatibility, now displayed conceptually as ten mastery ranks (one rank per ten points).
+- Matching weapon mastery adds up to +10 direct attack damage at rank 10; dual-wield mastery likewise reaches +10 for eligible paired-weapon specialists.
+- Learned class-skill effects scale with the fighter's matching weapon mastery, up to +100% at full mastery, so attributes, learned techniques and practiced weapon discipline all contribute.
+- Existing saves migrate without data loss; legacy proficiency values retain their meaning.
