@@ -97,3 +97,24 @@ test('spatial combat offers full movement orders without silently arming unarmed
   assert.match(game, /run\.soloRound = Math\.min\(10000, arenaRound \+ 1\)/);
   assert.match(game, /TACTICAL XP/);
 });
+
+
+test('arena stances and action-specific movement cues follow the resolved combat action', () => {
+  const core = fs.readFileSync(path.join(__dirname, '..', 'game-core.js'), 'utf8');
+  for (const fragment of [
+    'arenaState.lastActions[fighter.id] = move',
+    'arenaState.lastActions[enemy.id] = enemyMove'
+  ]) assert.ok(core.includes(fragment), 'missing resolved arena action state: ' + fragment);
+  for (const selector of [
+    '.arena-piece.action-strike .arena-piece-sprite',
+    '.arena-piece.action-feint .arena-piece-sprite',
+    '.arena-piece.action-technique .arena-piece-sprite',
+    '.arena-piece.action-shoot .arena-piece-sprite',
+    '.arena-piece.action-guard .arena-piece-sprite',
+    '.arena-piece.is-travelling .arena-piece-sprite::after'
+  ]) assert.ok(styles.includes(selector), 'missing action pose: ' + selector);
+  assert.match(styles, /@keyframes arena-piece-strike/);
+  assert.match(styles, /@keyframes arena-piece-technique/);
+  assert.match(styles, /@keyframes arena-foot-dust/);
+  assert.match(styles, /user-reduced-motion \.arena-piece-sprite/);
+});
