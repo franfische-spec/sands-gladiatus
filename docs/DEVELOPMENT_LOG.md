@@ -210,3 +210,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Confirmed bout victories feed denarii, renown, fighter/lanista XP, and between-bout recovery; incoming blows feed injury days and permanent scars; fallen gladiators affect household morale and renown.
 - Fixed the fallen-fighter career record so victories earned earlier in the same run are preserved alongside the death.
 - Core loop audit and combat consequence wiring are checked off; usability/feedback improvements to the management screens remain open.
+
+## Phase 02 — Persistent relationship dimensions and mentorship (2026-12-04)
+
+- Extended existing reciprocal bonds with bounded trust, respect, resentment, admiration, and obligation; rivalry remains affinity/kind, and loyalty/fear remain separate household relationships.
+- Added a data-driven event vocabulary and reciprocal event application with six-entry provenance history. Legacy bond normalization derives safe neutral values while preserving identity and affinity.
+- Weekly Doctore instruction now creates a mentorship event between teacher and student, recording gradual trust, respect, admiration, and obligation. Roster cards expose trust and respect.
+- Added deterministic tests for legacy migration, reciprocal event outcomes, malformed history, household-stat isolation, and the training-loop hook.
+- Latest commit at time of writing: 3ecb20f6051d5e28b38bbde29287a9741d5f0a1d. Ubuntu/Windows CI has been triggered; its outcome is pending.
+- Remaining Phase 02 work: connect arena/judgment event sources, contextual morale/combat effects, richer history UI, and long-run/save-load stress coverage.
