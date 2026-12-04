@@ -1628,10 +1628,9 @@ const LudusCore = (() => {
         ? { ...enemy, strength: Math.max(1, Number(enemy.strength) - enemyStrengthPenalty) }
         : enemy;
       const counter = resolveEnemyAttack(weakenedEnemy, target, Boolean(target.guarding), roll() * 4, Number(target.guardBonus) || 0, roll());
-      let received = counter.damage;
-      if (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1) received = Math.max(0, received - 1);
+      let received = counter.damage + (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1 ? 2 : 0);
       target.hp = Math.max(0, target.hp - received);
-      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : ''));
+      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : '') + (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1 ? ' Their horses surge into a charging impact!' : ''));
       damage.push({ sourceId: enemy.id, targetId: target.id, amount: received, side: 'enemies', evaded: counter.evaded });
       if (variant === 'chained') {
         const index = players.indexOf(target);
