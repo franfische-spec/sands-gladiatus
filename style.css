@@ -2250,3 +2250,7 @@ input:focus,select:focus,textarea:focus { outline:1px solid #8db8b1;border-color
 .skill-node.locked { background: #00000012; }
 .skill-node.locked > span { opacity: .72; }
 .skill-prerequisite { display:block; margin-top:3px; color:var(--gold-dim); font:7px var(--mono); letter-spacing:.06em; }
+
+
+/* Fighter school specialization path status */
+.class-path-status { margin:.2rem 0 .6rem; padding:.45rem .55rem; border-left:2px solid var(--gold-dim); background:#78603812; color:var(--gold); font:7px/1.45 var(--mono); letter-spacing:.065em; }

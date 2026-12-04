@@ -7,7 +7,7 @@
 | System | Current scope | Unlock / progression |
 |---|---:|---|
 | Lanista | 8 abilities, 21 total ranks | Starts with 1 point; gains 1 point per level; 3 XP per simulated campaign day, plus event rewards |
-| Fighting schools | 15 trees, 45 nodes | 3 nodes per school at fighter levels 2, 4, and 6; 1 point per fighter level |
+| Fighting schools | 15 trees, 75 nodes | 1 shared root at level 2 plus two mutually exclusive 2-step paths at levels 4 and 6; 1 point per fighter level |
 | Doctore | 6 specializations, 18 total ranks | 1 point per teaching level; teaching XP scales with active pupil count |
 | Weapon proficiency | 7 categories, 10 ranks each | Up to 100 proficiency per category; relevant combat use grants bounded gains |
 | Cross-school discipline | 1 foreign signature + 1 selected passive per fighter | School mastery at Technique Rank IV (fighter level 10); individual Doctore transfer after 21 teaching days; one skill point to equip |
@@ -16,7 +16,7 @@ The 15 school IDs are Murmillo, Retiarius, Thraex, Secutor, Dimachaerus, Hoploma
 
 ## Effect coverage
 
-The 45 school nodes currently use these effects:
+The 75 school nodes currently use these effects:
 
 - Combat output: `damage`, `techniqueDamage`, `beastDamage`, `weaken`, and `disarm`.
 - Defence and sustain: `defense`, `guardBonus`, and `healing`.
@@ -28,7 +28,7 @@ Other class passives are routed through the existing shared accumulator and cons
 
 ## Progression structure and current risks
 
-1. **School trees are shallow and mostly linear.** Each school has exactly three one-time nodes at levels 2/4/6. No node prerequisites create branches, and fighters can accumulate five skill points by level 6, so the current structure does not force meaningful trade-offs between native-school nodes. The next expansion should add alternative paths, not merely add more flat ranks.
+1. **School trees now create meaningful specialization choices.** Each school has one shared foundation at level 2, then two distinct two-step paths at levels 4 and 6. The first advanced purchase commits the gladiator to that path; the other path is locked. Fighters must choose their school's emphasis rather than buying every passive. Existing saves infer the committed path from already learned nodes, preserving previously purchased skills.
 2. **Doctore experience scales sharply with roster size.** The daily award now starts at 2 XP and rises by 1 for every four pupils after the first, capped at 4 XP for the 12-place roster (plus at most 1 XP from an exceptional retired instructor). Because each weekly turn simulates seven days, the full 18-rank Doctore tree takes about 65 weekly turns at eleven pupils, 52 with a high-influence veteran instructor, or 129 with one or two pupils, before event bonuses. The Lanista earns 21 baseline XP per weekly turn, requiring about 86 weekly turns for 18 levels. This gives a large school a clear teaching advantage without making Doctore mastery arrive multiple times faster than Lanista progression.
 3. **Patient Teacher and Schoolmaster intentionally retain distinct XP roles.** Patient Teacher adds daily XP to every pupil, while Schoolmaster adds it only to pupils in the instructor's own school. Tactical Lessons has now been separated from this XP loop: each rank adds +1 signature-technique damage to active pupils while the Doctore is assigned. This effect does not apply to the Doctore themself and does not scale with weapon proficiency.
 4. **Drillmaster's flat middle rank has been corrected.** Rank I practices every two days and provides a precision bonus every third practice session; Rank II keeps the two-day cadence but grants precision every second session; Rank III practices daily and retains the every-second-session precision bonus. A persisted session counter keeps milestones stable across saves, while attribute gains remain capped at 30.
@@ -50,7 +50,7 @@ Other class passives are routed through the existing shared accumulator and cons
 - A data-driven regression test ensures every effect key declared in all 15 skill trees exists in the shared bonus accumulator.
 
 
-The repeatable matrix test covers all 15 native schools, all 45 nodes, and all 630 valid combinations of native school × foreign school × borrowed passive. It also checks maximum-rank Doctore effect channels, native attack/technique outputs, defence, evasion, and the facility-based daily fighter XP ceiling.
+The repeatable matrix test covers all 15 native schools, all 75 nodes, and all 1,050 valid combinations of native school × foreign school × borrowed passive. It also checks maximum-rank Doctore effect channels, native attack/technique outputs, defence, evasion, and the facility-based daily fighter XP ceiling.
 
 
 ## Lanista progression — connected branches

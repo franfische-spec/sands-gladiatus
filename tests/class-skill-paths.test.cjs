@@ -62,8 +62,8 @@ test('legacy saves derive a path from already learned branch skills', () => {
   assert.equal(Core.classSkillUnlock(legacy, branch.id).available, true);
   const other = tree.find((skill) => skill.path && skill.path !== branch.path && skill.requiredLevel === 4);
   assert.equal(Core.classSkillUnlock(legacy, other.id).reason, 'path');
-  assert.match(game, /const learnedPaths = [...new Set(knownSkills.filter/);
-  assert.match(game, /schoolPath,s*skillPoints:/);
+  assert.ok(game.includes('const learnedPaths = [...new Set(knownSkills.filter')));
+  assert.ok(game.includes('schoolPath,') && game.includes('skillPoints:'));
 });
 
 test('the roster UI and purchase handler use the same school-path resolver', () => {
@@ -72,4 +72,22 @@ test('the roster UI and purchase handler use the same school-path resolver', () 
   assert.match(game, /fighter.schoolPath = skill.path/);
   assert.match(game, /PATH COMMITTED/);
   assert.match(game, /CHOOSE ONE SPECIALIZATION AT LEVEL 4/);
+});
+
+
+test('every school independently allows both first specializations before committing', () => {
+  for (const [schoolId, tree] of Object.entries(Core.CLASS_SKILL_TREES)) {
+    const root = tree.find((skill) => !skill.path);
+    const paths = [...new Set(tree.filter((skill) => skill.path).map((skill) => skill.path))];
+    const base = { classId: schoolId, level: 6, skills: [root.id], schoolPath: null };
+    for (const pathId of paths) {
+      const firstNode = tree.find((skill) => skill.path === pathId && skill.requiredLevel === 4);
+      assert.equal(Core.classSkillUnlock(base, firstNode.id).available, true, schoolId + '/' + pathId);
+      const chosen = { ...base, skills: [...base.skills, firstNode.id], schoolPath: pathId };
+      const finalNode = tree.find((skill) => skill.path === pathId && skill.requiredLevel === 6);
+      assert.equal(Core.classSkillUnlock(chosen, finalNode.id).available, true, schoolId + '/' + pathId + ' capstone');
+      const opposite = tree.find((skill) => skill.path !== pathId && skill.path && skill.requiredLevel === 4);
+      assert.equal(Core.classSkillUnlock(chosen, opposite.id).reason, 'path', schoolId + ' opposite lock');
+    }
+  }
 });
