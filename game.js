@@ -942,7 +942,7 @@
     const selectedFormat = getCombatFormat(state.selectedCombatFormat);
     const teamReady = ready.filter((fighter) => fighter.id !== state.doctore.fighterId);
     const selectedTeam = state.selectedTeamIds.filter((id) => teamReady.some((fighter) => fighter.id === id));
-    const formatCards = Object.values(COMBAT_FORMATS).filter((format) => format.id !== 'duel' && format.playerCount <= 5 && format.enemyCount <= 5)
+    const formatCards = Object.values(COMBAT_FORMATS).filter((format) => format.playerCount <= 5 && format.enemyCount <= 5)
       .map((format) => `<button class="mode-card ${format.id === selectedFormat.id ? 'selected' : ''} ${state.renown >= format.requiredRenown ? '' : 'locked'}" data-action="select-combat-format" data-format="${format.id}" ${state.renown >= format.requiredRenown ? '' : 'disabled'}><span class="mode-rounds">${format.playerCount} GLADIATORS · ${format.enemyCount} FOES</span><strong>${esc(format.name)}</strong><small>${esc(format.description)}</small><span class="mode-rule">${state.renown >= format.requiredRenown ? `REWARD ×${format.rewardMultiplier}` : `UNLOCK AT ${format.requiredRenown} RENOWN`}</span></button>`).join('');
     const teamPicker = selectedFormat.id === 'duel' ? '' : `<section class="team-lineup"><div class="section-kicker">YOUR LUDUS · SELECT THE LINEUP</div><p>Choose exactly ${selectedFormat.playerCount} healthy gladiator${selectedFormat.playerCount === 1 ? '' : 's'}. The Doctore and injured fighters cannot enter the sand.</p><div class="team-roster-picker">${teamReady.map((fighter) => `<button class="team-roster-choice ${selectedTeam.includes(fighter.id) ? 'selected' : ''}" data-action="toggle-team-fighter" data-id="${esc(fighter.id)}" aria-pressed="${selectedTeam.includes(fighter.id)}" ${selectedTeam.length >= selectedFormat.playerCount && !selectedTeam.includes(fighter.id) ? 'disabled' : ''}><strong>${esc(fighter.name)}</strong><small>${esc(getClass(fighter.classId).name)} · ${fighter.hp}/${fighter.maxHp} HP</small></button>`).join('')}</div><small class="team-selection-count">${selectedTeam.length} / ${selectedFormat.playerCount} SELECTED</small></section>`;
     const arenaStyle = region.palette ? `style="--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}"` : '';
@@ -1344,7 +1344,6 @@
       state.renown += renown;
       for (const fighter of fighters) {
         grantFighterXp(fighter, 25);
-        window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', 1);
       }
       grantLanistaXp(12);
       for (let i = 0; i < fighters.length; i += 1) {
@@ -1662,7 +1661,7 @@
     if (action === 'buy-doctore-skill') return buyDoctoreSkill(button.dataset.skill);
     if (action === 'select-combat-format') {
       const format = getCombatFormat(button.dataset.format);
-      if (!format || format.id === 'duel' || state.renown < format.requiredRenown) return;
+      if (!format || state.renown < format.requiredRenown) return;
       state.selectedCombatFormat = format.id;
       state.selectedTeamIds = availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0).slice(0, format.playerCount).map((fighter) => fighter.id);
       state.lastResult = null;
