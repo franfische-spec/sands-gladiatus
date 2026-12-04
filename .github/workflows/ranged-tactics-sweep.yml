@@ -10,6 +10,7 @@ on:
       - 'scripts/combat-balance.cjs'
       - 'scripts/ranged-tactics-weather-sweep.cjs'
       - 'tests/ranged-tactics-weather-sweep.test.cjs'
+      - 'tests/combat-balance.test.cjs'
       - '.github/workflows/ranged-tactics-sweep.yml'
   pull_request:
     branches:
