@@ -3390,7 +3390,11 @@
         for (const fighter of activeFighters) {
           grantFighterXp(fighter, 160);
           run.fighterWins[fighter.id] = Math.max(0, Number(run.fighterWins[fighter.id]) || 0) + 1;
-          window.LudusCore.applyBondEvent(fighter, activeFighters.find((ally) => ally.id !== fighter.id) || fighter, 'shared_victory', state.day);
+        }
+        for (let i = 0; i < activeFighters.length; i += 1) {
+          for (let j = i + 1; j < activeFighters.length; j += 1) {
+            window.LudusCore.applyBondEvent(activeFighters[i], activeFighters[j], 'shared_victory', state.day);
+          }
         }
         if (champion) {
           champion.trait = 'Titan-Slayer';
