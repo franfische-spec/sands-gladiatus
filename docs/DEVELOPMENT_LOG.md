@@ -330,8 +330,16 @@ This is the first systemic layer of social life, not the final personality simul
 ## Arena weapon recovery and special team cards (2026-12-04)
 
 - Team bouts now support weapons thrown from the crowd; these enter the battlefield as recoverable loot.
-- Weapons carried by fallen opponents and fallen allied gladiators are dropped into the arena. Fighters can spend an action to pick up a compatible weapon, and the recovered loadout persists on the gladiator.
+- Primary and secondary weapons carried by fallen opponents and allied gladiators are dropped into the arena. Fighters can spend an action to pick up a compatible weapon, and the recovered loadout persists on the gladiator.
 - Added the Chain Gang card: paired fighters are physically linked, so damage can pull their partner into the impact.
-- Added Chariot Clash: mounted teams gain a periodic charge bonus and a small defensive advantage during the charge cycle.
+- Added Chariot Clash: mounted teams gain a charge bonus on every third round.
 - The new cards use the existing team combat resolver and save the arena's loose-weapon state between rounds. Existing cards retain their normal rules.
 - Automated regression coverage added for weapon drops, pickup, linked damage and chariot charges. Visual/browser QA remains pending.
+
+
+## Combat-system corrections (2026-12-04)
+
+- Signature-technique skill bonuses now apply once per technique; mastery scaling no longer duplicates the learned technique-damage bonus.
+- Chariot charges now trigger on rounds 3, 6, 9, and so on, matching the stated cadence.
+- Fallen fighters drop both equipped weapon slots, allowing secondary weapons to be recovered as well as primary arms.
+- Regression tests cover the single-application mastery bonus, offhand weapon drops, and third-round chariot charge timing.
