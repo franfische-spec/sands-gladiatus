@@ -177,5 +177,7 @@ test('Electron allows only the local game and sprite archive pages', () => {
   assert.match(main, /galleryPath = path\.join\(__dirname, '\.\.', 'sprite-gallery\.html'\)/);
   assert.match(main, /allowedLocalPages\.has\(targetUrl\.split\('#'\)\[0\]\)/);
   assert.match(html, /href="sprite-gallery\.html"/);
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(css, /\.main-nav a\.nav-link \{ text-decoration:none; \}/);
   assert.doesNotMatch(html, /href="sprite-gallery\.html"[^>]*target="_blank"/);
 });
