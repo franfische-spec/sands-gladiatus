@@ -22,3 +22,8 @@ The side-profile renderer now bakes distinct arm/weapon and leading-leg articula
 ## Six-frame combat sequences
 
 Combat rendering now uses procedural six-frame strips generated on demand from separate arm/weapon and lead-leg joint angles. Distinct strips cover idle footwork, guard, attack, special technique, hit reaction, dodge and fall. The browser animates them with stepped background frames; the enemy's strip is mirrored so both fighters face inward. Non-combat portraits and roster cards retain the lighter still renderer.
+
+
+## Arena preview and team falls
+
+The live sparring preview on the arena selection screen now uses the looping idle sprite strip for both champions, rather than a still illustration. Team combat pose selection explicitly switches defeated fighters to the six-frame fall sequence, in addition to the existing hit, strike and dodge reactions.
