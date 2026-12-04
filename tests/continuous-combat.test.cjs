@@ -660,6 +660,7 @@ test('combat AI records repeated guards and answers with a technique', () => {
 
   for (let index = 0; index < 4; index += 1) {
     tempo['guarding-target'].initiative = 1.5;
+    tempo['guarding-target'].recovery = 0;
     tempo['adaptive-rival'].initiative = 0;
     tempo['adaptive-rival'].recovery = 10;
     const result = Core.resolveContinuousCombatFrame(
