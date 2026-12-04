@@ -1265,9 +1265,53 @@ const LudusCore = (() => {
     return { motivationChanges, traitChanges };
   }
 
+
+  // Arena formats are data-driven so the same encounter rules can power
+  // campaign cards, rival challenges, special events and endless circuits.
+  const COMBAT_FORMATS = Object.freeze({
+    duel: Object.freeze({ id: 'duel', name: 'Single combat', playerCount: 1, enemyCount: 1, category: 'standard', description: 'A classic champion against champion bout.', requiredRenown: 0, rewardMultiplier: 1 }),
+    pairs: Object.freeze({ id: 'pairs', name: 'Paired combat', playerCount: 2, enemyCount: 2, category: 'team', description: 'Two gladiators must cover one another and survive as a pair.', requiredRenown: 20, rewardMultiplier: 1.35 }),
+    triple_melee: Object.freeze({ id: 'triple_melee', name: 'Three against three', playerCount: 3, enemyCount: 3, category: 'team', description: 'A compact melee where target choice and team cohesion matter.', requiredRenown: 45, rewardMultiplier: 1.7 }),
+    grand_melee: Object.freeze({ id: 'grand_melee', name: 'Five against five', playerCount: 5, enemyCount: 5, category: 'team', description: 'A full team engagement that tests the depth of a ludus roster.', requiredRenown: 90, rewardMultiplier: 2.4 }),
+    arena_champion: Object.freeze({ id: 'arena_champion', name: 'Champion hunt', playerCount: 3, enemyCount: 1, category: 'boss', boss: true, description: 'Three of your fighters face one renowned arena champion.', requiredRenown: 120, rewardMultiplier: 2.8 })
+  });
+
+  function getCombatFormat(id) {
+    return COMBAT_FORMATS[id] || COMBAT_FORMATS.duel;
+  }
+
+  function createCombatSides(formatId, playerFighters, enemies) {
+    const format = getCombatFormat(formatId);
+    if (!Array.isArray(playerFighters) || !Array.isArray(enemies)) return { ok: false, reason: 'invalid-roster', format };
+    const uniquePlayers = [];
+    const seenPlayers = new Set();
+    for (const fighter of playerFighters) {
+      if (!fighter || typeof fighter.id !== 'string' || seenPlayers.has(fighter.id) || fighter.fallen || fighter.freed || fighter.executed || Number(fighter.injured) > 0) continue;
+      seenPlayers.add(fighter.id);
+      uniquePlayers.push(fighter);
+    }
+    const uniqueEnemies = [];
+    const seenEnemies = new Set();
+    for (const enemy of enemies) {
+      if (!enemy || typeof enemy.id !== 'string' || seenEnemies.has(enemy.id) || Number(enemy.hp) <= 0) continue;
+      seenEnemies.add(enemy.id);
+      uniqueEnemies.push(enemy);
+    }
+    if (uniquePlayers.length !== format.playerCount) {
+      return { ok: false, reason: 'insufficient-fighters', required: format.playerCount, available: uniquePlayers.length, format };
+    }
+    if (uniqueEnemies.length !== format.enemyCount) {
+      return { ok: false, reason: 'invalid-enemy-team', required: format.enemyCount, available: uniqueEnemies.length, format };
+    }
+    return { ok: true, format, players: uniquePlayers, enemies: uniqueEnemies, activePlayerIds: uniquePlayers.map((fighter) => fighter.id), activeEnemyIds: uniqueEnemies.map((enemy) => enemy.id) };
+  }
+
   return Object.freeze({
     MODES,
     CLASSES,
+    COMBAT_FORMATS,
+    getCombatFormat,
+    createCombatSides,
     PERSONALITY_FIELDS,
     MOTIVATIONS,
     createGladiatorProfile,
