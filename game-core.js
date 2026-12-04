@@ -1280,28 +1280,38 @@ const LudusCore = (() => {
     return COMBAT_FORMATS[id] || COMBAT_FORMATS.duel;
   }
 
-  function createCombatSides(formatId, playerFighters, enemies) {
+  function createCombatSides(formatId, playerFighters, enemies, options = {}) {
     const format = getCombatFormat(formatId);
     if (!Array.isArray(playerFighters) || !Array.isArray(enemies)) return { ok: false, reason: 'invalid-roster', format };
+    const doctoreId = options && typeof options.doctoreId === 'string' ? options.doctoreId : null;
     const uniquePlayers = [];
     const seenPlayers = new Set();
     for (const fighter of playerFighters) {
-      if (!fighter || typeof fighter.id !== 'string' || seenPlayers.has(fighter.id) || fighter.fallen || fighter.freed || fighter.executed || Number(fighter.injured) > 0) continue;
+      const hp = Number(fighter && fighter.hp);
+      if (!fighter || typeof fighter.id !== 'string' || seenPlayers.has(fighter.id) || fighter.id === doctoreId
+        || fighter.fallen || fighter.freed || fighter.executed || !Number.isFinite(hp) || hp <= 0 || Number(fighter.injured) > 0) continue;
       seenPlayers.add(fighter.id);
       uniquePlayers.push(fighter);
     }
     const uniqueEnemies = [];
     const seenEnemies = new Set();
     for (const enemy of enemies) {
-      if (!enemy || typeof enemy.id !== 'string' || seenEnemies.has(enemy.id) || Number(enemy.hp) <= 0) continue;
+      const hp = Number(enemy && enemy.hp);
+      if (!enemy || typeof enemy.id !== 'string' || seenEnemies.has(enemy.id) || !Number.isFinite(hp) || hp <= 0) continue;
       seenEnemies.add(enemy.id);
       uniqueEnemies.push(enemy);
     }
-    if (uniquePlayers.length !== format.playerCount) {
+    if (uniquePlayers.length < format.playerCount) {
       return { ok: false, reason: 'insufficient-fighters', required: format.playerCount, available: uniquePlayers.length, format };
     }
-    if (uniqueEnemies.length !== format.enemyCount) {
-      return { ok: false, reason: 'invalid-enemy-team', required: format.enemyCount, available: uniqueEnemies.length, format };
+    if (uniquePlayers.length > format.playerCount) {
+      return { ok: false, reason: 'too-many-fighters', required: format.playerCount, available: uniquePlayers.length, format };
+    }
+    if (uniqueEnemies.length < format.enemyCount) {
+      return { ok: false, reason: 'insufficient-enemies', required: format.enemyCount, available: uniqueEnemies.length, format };
+    }
+    if (uniqueEnemies.length > format.enemyCount) {
+      return { ok: false, reason: 'too-many-enemies', required: format.enemyCount, available: uniqueEnemies.length, format };
     }
     return { ok: true, format, players: uniquePlayers, enemies: uniqueEnemies, activePlayerIds: uniquePlayers.map((fighter) => fighter.id), activeEnemyIds: uniqueEnemies.map((enemy) => enemy.id) };
   }

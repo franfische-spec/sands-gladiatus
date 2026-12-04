@@ -44,3 +44,18 @@ test('combat side builder excludes wounded, fallen, freed, executed, dead and du
 test('unknown combat format safely falls back to the classic duel', () => {
   assert.equal(Core.getCombatFormat('not-a-format').id, 'duel');
 });
+
+test('combat side builder excludes the assigned Doctore and fighters with zero health', () => {
+  const roster = [fighter('doctore'), fighter('a'), fighter('b'), fighter('dead', { hp: 0 })];
+  const result = Core.createCombatSides('pairs', roster, [enemy('x'), enemy('y')], { doctoreId: 'doctore' });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.activePlayerIds, ['a', 'b']);
+});
+
+test('combat side builder rejects oversized teams rather than silently choosing a subset', () => {
+  const result = Core.createCombatSides('pairs', [fighter('a'), fighter('b'), fighter('c')], [enemy('x'), enemy('y')]);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'too-many-fighters');
+  assert.equal(result.required, 2);
+  assert.equal(result.available, 3);
+});
