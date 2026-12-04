@@ -3065,11 +3065,23 @@ const LudusCore = (() => {
     "shield-parmula"
   ]
 ];
+  const VALID_EQUIPMENT_SLOTS = new Set(['weapon','offhandWeapon','head','chest','shoulders','waist','legs','shield']);
+  const VALID_GLADIATOR_CLASSES = new Set(Object.keys(CLASSES));
   for (const [id, name, slot, classText, cost, rarity, modifiers, description, visualStyle, weaponType] of ARCHIVE_EQUIPMENT_SPECS) {
     if (Object.prototype.hasOwnProperty.call(EQUIPMENT, id)) throw new Error('Duplicate equipment id: ' + id);
+    const classes = classText === 'all' ? Object.keys(CLASSES) : classText.split('|');
+    if (!id || !name || !VALID_EQUIPMENT_SLOTS.has(slot)) throw new Error('Invalid equipment identity or slot: ' + id);
+    if (!Number.isFinite(cost) || cost <= 0 || !['common','uncommon','rare'].includes(rarity)) throw new Error('Invalid equipment economy or rarity: ' + id);
+    if (!Array.isArray(classes) || classes.length === 0 || classes.some((classId) => !VALID_GLADIATOR_CLASSES.has(classId))) {
+      throw new Error('Unknown or missing gladiator school for equipment: ' + id);
+    }
+    if (!modifiers || typeof modifiers !== 'object' || Object.values(modifiers).some((value) => !Number.isFinite(value))) {
+      throw new Error('Invalid combat modifiers for equipment: ' + id);
+    }
+    if (!description || typeof visualStyle !== 'string' || !visualStyle) throw new Error('Missing equipment description or appearance family: ' + id);
     EQUIPMENT[id] = {
       id, name, slot,
-      classes: classText === 'all' ? Object.keys(CLASSES) : classText.split('|'),
+      classes,
       cost, rarity, modifiers, description, visualStyle,
       ...(weaponType ? { weaponType } : {})
     };
