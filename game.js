@@ -2688,7 +2688,9 @@
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
     }, run));
     run.enemies = run.enemies.map((enemy) => withWeather(enemy, run));
-    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState });
+    const result = run.freeForAll
+      ? resolveFreeForAllRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {})
+      : resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState });
     if (!result.ok) return toast('The arena could not resolve this round. Check both lineups.');
     run.enemies = result.enemies.map((enemy) => {
       const { weatherId, weatherSlip, weatherEvasion, weatherRanged, ...persistentEnemy } = enemy;
@@ -2698,6 +2700,7 @@
     run.chariotState = result.chariotState || run.chariotState;
     run.specialUsed = result.specialUsed;
     run.lastDamage = result.damage;
+    run.titanDefeatedByPlayer = Boolean(run.titanDefeatedByPlayer || result.titanDefeatedByPlayer);
     run.playerActions = {};
     run.round += 1;
     const damageByTarget = new Map();
@@ -2754,6 +2757,80 @@
       }
     }
     run.message = [result.logs.join(' '), ...bossTransitions].filter(Boolean).join(' ');
+    if (run.freeForAll) {
+      const recordHouseConsequences = (playerWon) => {
+        for (const house of (state.rivalHouses && state.rivalHouses.houses) || []) {
+          const members = run.enemies.filter((enemy) => enemy && enemy.rivalHouseId === house.id && enemy.rivalFighterId);
+          if (!members.length) continue;
+          let knockedOut = 0;
+          for (const enemy of members) {
+            const rivalFighter = house.roster.find((entry) => entry.id === enemy.rivalFighterId);
+            if (!rivalFighter) continue;
+            const ratio = Math.max(0, Math.min(1, Number(enemy.hp) / Math.max(1, Number(enemy.maxHp) || 1)));
+            rivalFighter.hp = Math.max(1, Math.round(rivalFighter.maxHp * (ratio > 0 ? ratio : 0.22)));
+            if (enemy.hp <= 0) {
+              knockedOut += 1;
+              rivalFighter.losses = Math.max(0, Number(rivalFighter.losses) || 0) + 1;
+              rivalFighter.injuredWeeks = Math.max(Number(rivalFighter.injuredWeeks) || 0, 2);
+            }
+          }
+          if (knockedOut) house.losses = Math.max(0, Number(house.losses) || 0) + knockedOut;
+          house.morale = Math.max(0, Math.min(100, Number(house.morale) + (playerWon ? -10 : -4)));
+          const eventText = playerWon
+            ? 'The Grand Crucible ended with your house standing. Their champions were carried from the sand.'
+            : 'The Grand Crucible cost the house fighters and prestige; the survivors are recovering.';
+          house.lastAction = eventText;
+          house.history.unshift(eventText);
+          house.history = house.history.slice(0, 8);
+        }
+        state.rivalHouses.history.unshift({
+          weekKey: 'W' + window.LudusWorld.campaignDate(state.day).weekOfYear,
+          houseId: 'grand_crucible',
+          text: playerWon ? 'Your house survived the Grand Crucible and personally slew its central Titan.' : 'The Grand Crucible claimed fighters from every house; the Titan remains undefeated by your ludus.'
+        });
+        state.rivalHouses.history = state.rivalHouses.history.slice(0, 24);
+      };
+
+      if (result.outcome === 'players_win') {
+        if (!run.titanDefeatedByPlayer) {
+          recordHouseConsequences(false);
+          finishRun(false, 'The other factions have fallen, but the Titan was slain by a rival house. You survived the melee, yet the Crucible has not granted your ludus the Titan-Slayer mark.');
+          return;
+        }
+        const champion = activeFighters.slice().sort((a, b) => fighterHealth(b) - fighterHealth(a))[0] || activeFighters[0];
+        recordHouseConsequences(true);
+        state.titanCrucible.status = 'defeated';
+        state.titanCrucible.completedDay = state.day;
+        state.titanCrucible.championId = champion ? champion.id : null;
+        state.denarii += 3500;
+        state.renown += 650;
+        state.morale = Math.min(100, state.morale + 20);
+        state.wins += 1;
+        for (const fighter of activeFighters) {
+          grantFighterXp(fighter, 160);
+          run.fighterWins[fighter.id] = Math.max(0, Number(run.fighterWins[fighter.id]) || 0) + 1;
+          window.LudusCore.applyBondEvent(fighter, activeFighters.find((ally) => ally.id !== fighter.id) || fighter, 'shared_victory', state.day);
+        }
+        if (champion) {
+          champion.trait = 'Titan-Slayer';
+          recordCareerEvent(champion, 'legendary_victory', 'Personally slew the Titan at the centre of the Grand Crucible and became the first champion of the united houses.');
+        }
+        for (const fighter of activeFighters) {
+          if (fighter !== champion) recordCareerEvent(fighter, 'legendary_victory', 'Survived the Grand Crucible and fought beside the gladiator who personally slew the Titan.');
+        }
+        grantLanistaXp(120);
+        state.mythology = Mythology.recordActions(state.mythology, ['honorable_victory', 'arena_champion'], state.day);
+        finishRun(true, 'THE TITAN HAS FALLEN. Your ludus outlasted all four rival houses and struck the final blow on the central colossus. The house claims 3,500 denarii, 650 renown, +20 morale, a permanent Titan-Slayer champion, and the rare Titan birthright is now possible in future contracts.');
+        return;
+      }
+      if (result.outcome === 'enemies_win') {
+        recordHouseConsequences(false);
+        finishRun(false, 'The Grand Crucible swallows your formation. The surviving rival houses leave with the glory; the Titan remains an undefeated centrepiece.');
+        return;
+      }
+      render();
+      return;
+    }
     if (result.outcome === 'players_win') {
       run.wins += 1;
       if (run.rivalHouseId) recordRivalBoutResult(run, true, 'team-' + run.wins);
