@@ -518,11 +518,11 @@ const LudusCore = (() => {
 
   const EQUIPMENT = {
     gladius: { id: 'gladius', name: 'Balanced gladius', slot: 'weapon', classes: ['murmillo', 'secutor', 'provocator'], cost: 36, rarity: 'common', modifiers: { damage: 2 }, description: 'A dependable short sword with no handling penalty.' },
-    trident: { id: 'trident', name: 'Barbed trident', slot: 'weapon', classes: ['retiarius'], cost: 39, rarity: 'common', modifiers: { damage: 1, agility: 1 }, description: 'Long reach and nimble footwork; lighter striking power.' },
+    trident: { id: 'trident', name: 'Barbed trident', slot: 'weapon', weaponType: 'spear', classes: ['retiarius'], cost: 39, rarity: 'common', modifiers: { damage: 1, agility: 1 }, description: 'Long reach and nimble footwork; lighter striking power.' },
     sica: { id: 'sica', name: 'Curved sica', slot: 'weapon', classes: ['thraex', 'laquearius'], cost: 38, rarity: 'common', modifiers: { damage: 2, agility: 1 }, description: 'A hooking blade made for slipping past a guard.' },
     twinBlades: { id: 'twinBlades', name: 'Matched twin blades', slot: 'weapon', classes: ['dimachaerus'], cost: 45, rarity: 'uncommon', modifiers: { damage: 3, defense: -1 }, description: 'A brutal flurry at the cost of a secure guard.' },
-    hasta: { id: 'hasta', name: 'Ash-haft hasta', slot: 'weapon', classes: ['hoplomachus'], cost: 40, rarity: 'common', modifiers: { damage: 2, reflexes: 1 }, description: 'A balanced spear that rewards measured timing.' },
-    venabulum: { id: 'venabulum', name: 'Boar-hunting venabulum', slot: 'weapon', classes: ['bestiarius'], cost: 42, rarity: 'uncommon', modifiers: { damage: 2, intelligence: 1 }, description: 'A heavy hunting spear, useful against beasts and men.' },
+    hasta: { id: 'hasta', name: 'Ash-haft hasta', slot: 'weapon', weaponType: 'spear', classes: ['hoplomachus'], cost: 40, rarity: 'common', modifiers: { damage: 2, reflexes: 1 }, description: 'A balanced spear that rewards measured timing.' },
+    venabulum: { id: 'venabulum', name: 'Boar-hunting venabulum', slot: 'weapon', weaponType: 'spear', classes: ['bestiarius'], cost: 42, rarity: 'uncommon', modifiers: { damage: 2, intelligence: 1 }, description: 'A heavy hunting spear, useful against beasts and men.' },
     scissorBlade: { id: 'scissorBlade', name: 'Crescent scissor', slot: 'weapon', classes: ['scissor'], cost: 46, rarity: 'uncommon', modifiers: { damage: 3, agility: -1 }, description: 'A punishing crescent blade that slows its bearer.' },
     foreignKatana: { id: 'foreignKatana', name: 'Foreign curved sword', slot: 'weapon', classes: ['samurai'], cost: 78, rarity: 'rare', modifiers: { damage: 3, technique: 1, defense: -1 }, description: 'An unfamiliar single-edged blade, balanced for a precise draw. A fantasy-era outsider weapon.' },
     recurvedBow: { id: 'recurvedBow', name: 'Composite recurved bow', slot: 'weapon', classes: ['sagittarius'], cost: 68, rarity: 'uncommon', weaponType: 'bow', modifiers: { damage: 2, agility: 1, perception: 1 }, description: 'A mobile ranged weapon that rewards perception and quick footwork.' },
@@ -917,8 +917,20 @@ const LudusCore = (() => {
     const targetBonus = enemy.beast ? (combatClass.beastBonus || 0) + classSkills.beastDamage : 0;
     const tacticalPierce = Math.floor(Math.max(0, statValue(fighter, 'intelligence') - 3) / 3);
     const proficiencies = normalizeCombatProficiencies(fighter.proficiencies);
-    const unarmedBonus = !(fighter.gear && fighter.gear.weapon) ? Math.floor(proficiencies.unarmed / 20) : 0;
-    const damageBonus = classSkills.damage + lanistaBonus + targetBonus + equipment.damage + unarmedBonus;
+    const mainWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
+    const offhandWeapon = getEquipment(fighter.gear && fighter.gear.offhandWeapon);
+    const weaponCategory = mainWeapon && mainWeapon.weaponType === 'bow' ? 'bow'
+      : mainWeapon && mainWeapon.weaponType === 'crossbow' ? 'crossbow'
+        : mainWeapon && mainWeapon.weaponType === 'spear' ? 'spear'
+          : !mainWeapon ? 'unarmed' : 'sword';
+    const weaponMasteryBonus = Math.floor(proficiencies[weaponCategory] / 20);
+    const unarmedBonus = !mainWeapon ? weaponMasteryBonus : 0;
+    const dualWieldBonus = offhandWeapon && canEquip(fighter, offhandWeapon.id)
+      && ['dimachaerus', 'samurai'].includes(fighter.classId)
+      && ['dual', 'sidearm'].includes(offhandWeapon.weaponType)
+      ? Math.floor(proficiencies.dualWield / 25) : 0;
+    const damageBonus = classSkills.damage + lanistaBonus + targetBonus + equipment.damage + unarmedBonus
+      + (mainWeapon ? weaponMasteryBonus : 0) + dualWieldBonus;
     if (move === 'feint') {
       return Math.max(1, Math.floor(statValue(fighter, 'technique') * 1.7 + roll)
         + (combatClass.feintBonus || 0) + damageBonus - Math.max(0, Math.floor(enemy.defense / 2) - (combatClass.defensePierce || 0) - tacticalPierce));
