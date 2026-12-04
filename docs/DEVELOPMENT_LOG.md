@@ -21,6 +21,16 @@
 
 ## Live team arena integration — 2026-12-04
 ## Weekly arena programme — 2026-12-04
+## Persistent rival houses — 2026-12-04
+
+- Added four named rival ludus profiles across Pompeii, Capua, Ravenna and Alexandria, each with an owner, temperament, ambition, treasury, renown, morale, relationship, rivalry and five named gladiators.
+- Added bounded legacy-safe save normalization and deterministic weekly simulation: arena results, training, sponsorship, injuries, supply costs and recruitment.
+- Added a Rival Houses management screen and diplomacy actions to send an envoy or publicly provoke a house.
+- Unlocked rivals can host the weekly featured invitation; their own gladiators become the actual opponents in solo and team combat. Fight outcomes are remembered by the rival.
+- Rival lanista visits use named owners and change the same persistent relationship record.
+- Added regression tests for identity, unlock progression, deterministic simulation, save normalization and rival-hosted invitations.
+
+
 
 - Replaced the full-time 1v1–5v5 format matrix on the arena screen with a compact three-card weekly invitation docket.
 - Added a distinct single-bout Pit fight, a three-bout public arena card and a two-bout patron-sponsored exhibition; higher-prestige invitations scale into the champion and regional circuits.

@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
+    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -64,6 +64,7 @@
     day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
     selectedMode: 'trial', selectedRegion: 'rome', selectedCombatFormat: 'duel', selectedTeamIds: [],
     arenaOpportunities: [], selectedArenaOpportunityId: null,
+    rivalHouses: createRivalHouses({ week: 1, year: 1, playerRenown: 0 }),
     upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0, baths: 0, barracks: 0, kitchen: 0, stable: 0 },
     settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false },
     lanista: { level: 1, xp: 0, skillPoints: 1, skills: {} },
@@ -104,7 +105,8 @@
         year: calendar.year,
         renown: state.renown,
         rosterCount: healthy,
-        stableLevel: state.upgrades && state.upgrades.stable
+        stableLevel: state.upgrades && state.upgrades.stable,
+        rivalHouses: state.rivalHouses && state.rivalHouses.houses
       });
       state.selectedArenaOpportunityId = state.arenaOpportunities[0] ? state.arenaOpportunities[0].id : null;
       return;
@@ -148,6 +150,8 @@
           weekKey: String(offer.weekKey || '').slice(0, 24)
         })) : [];
         saved.selectedArenaOpportunityId = typeof saved.selectedArenaOpportunityId === 'string' ? saved.selectedArenaOpportunityId : null;
+        const rivalCalendar = window.LudusWorld.campaignDate(saved.day);
+        saved.rivalHouses = window.LudusCore.normalizeRivalHouses(saved.rivalHouses, { week: rivalCalendar.weekOfYear, year: rivalCalendar.year, playerRenown: Number(saved.renown) || 0 });
         saved.upgrades = { ...defaults.upgrades, ...saved.upgrades };
         saved.settings = { ...defaults.settings, ...saved.settings };
         saved.settings.reducedMotion = Boolean(saved.settings.reducedMotion);
@@ -181,7 +185,7 @@
         const activeVisitor = saved.visitors.active;
         const visitorTemplate = activeVisitor && SOCIAL_VISITORS.find((entry) => entry.id === activeVisitor.templateId);
         saved.visitors.active = visitorTemplate && typeof activeVisitor.name === 'string'
-          ? { id: String(activeVisitor.id || '').slice(0, 80), templateId: visitorTemplate.id, name: activeVisitor.name.slice(0, 80), arrivalDay: Math.max(1, Math.floor(Number(activeVisitor.arrivalDay) || saved.day)), expiresDay: Math.max(saved.day + 7, Math.floor(Number(activeVisitor.expiresDay) || saved.day + 13)) }
+          ? { id: String(activeVisitor.id || '').slice(0, 80), templateId: visitorTemplate.id, name: activeVisitor.name.slice(0, 80), rivalHouseId: saved.rivalHouses.houses.some((house) => house.id === activeVisitor.rivalHouseId) ? activeVisitor.rivalHouseId : null, arrivalDay: Math.max(1, Math.floor(Number(activeVisitor.arrivalDay) || saved.day)), expiresDay: Math.max(saved.day + 7, Math.floor(Number(activeVisitor.expiresDay) || saved.day + 13)) }
           : null;
         saved.mythology = Mythology.normalize(saved.mythology);
         for (const item of Object.keys(saved.inventory)) saved.inventory[item] = Math.max(0, Math.floor(Number(saved.inventory[item]) || 0));
@@ -1052,6 +1056,32 @@
       <section class="contract-exchange panel"><div><div class="section-kicker">HOUSE CONTRACTS</div><h2>Fresh blood, a new school.</h2><p>Each contract costs 35 denarii; class skills belong to the fighter who earns them.</p></div><div class="contract-controls"><button class="button-secondary" data-action="go-roster">VIEW ACTIVE ROSTER →</button></div></section>`;
   }
 
+  function renderRivals() {
+    const rivalState = state.rivalHouses || window.LudusCore.createRivalHouses({ playerRenown: state.renown });
+    const houses = rivalState.houses || [];
+    const accessible = houses.filter((house) => state.renown >= house.requiredRenown);
+    const cards = houses.map((house) => {
+      const region = getRegion(house.homeRegion);
+      const locked = state.renown < house.requiredRenown;
+      const relationship = Number(house.relationship) || 0;
+      const rivalry = Number(house.rivalry) || 0;
+      const relationLabel = relationship >= 35 ? 'FRIENDLY' : relationship <= -30 ? 'HOSTILE' : 'WARY';
+      const roster = house.roster.map((fighter) => '<div class="rival-fighter-row"><span class="rival-fighter-level">LV ' + fighter.level + '</span><span><strong>' + esc(fighter.name) + '</strong><small>' + esc(getClass(fighter.classId).name) + ' · ' + fighter.wins + '–' + fighter.losses + '</small></span><b>' + fighter.hp + '/' + fighter.maxHp + ' HP</b></div>').join('');
+      const metrics = '<div class="rival-metrics"><span><small>TREASURY</small><b>' + house.denarii + ' ◈</b></span><span><small>HOUSE RENOWN</small><b>' + house.renown + '</b></span><span><small>MORALE</small><b>' + house.morale + '%</b></span><span><small>RECORD</small><b>' + house.wins + '–' + house.losses + '</b></span><span><small>RELATION</small><b>' + relationLabel + ' · ' + (relationship > 0 ? '+' : '') + relationship + '</b></span><span><small>RIVALRY</small><b>' + rivalry + '/100</b></span></div>';
+      const actions = '<div class="rival-actions"><button class="button-secondary" data-action="rival-greeting" data-rival="' + house.id + '" ' + (state.denarii < 8 ? 'disabled' : '') + '>SEND AN ENVOY · 8 ◈</button><button class="button-secondary" data-action="rival-provoke" data-rival="' + house.id + '">PROVOKE THE HOUSE</button></div>';
+      const lockedNote = '<div class="rival-locked-note">Your house needs ' + house.requiredRenown + ' renown to enter this regional circuit. Current renown: ' + state.renown + '.</div>';
+      return '<article class="panel rival-house-card ' + (locked ? 'locked' : '') + '"><div class="rival-house-banner"><div><div class="section-kicker">' + (locked ? 'DISTANT HOUSE · NOT YET REACHED' : esc(region.name.toUpperCase()) + ' · RIVAL LUDUS') + '</div><h2>' + esc(house.name) + '</h2><p>' + esc(house.epithet) + '</p></div><span class="rival-crest">' + esc(house.motto.slice(0,1)) + '</span></div><div class="rival-owner-line"><strong>' + esc(house.owner) + '</strong><span>' + esc(house.temperament) + '</span></div><p class="rival-ambition">' + esc(house.ambition) + '</p>' + (locked ? lockedNote : metrics + '<div class="rival-roster"><div class="section-kicker">THEIR GLADIATORS · ' + house.roster.length + ' UNDER CONTRACT</div>' + roster + '</div><div class="rival-last-move"><small>LAST WEEK</small><p>' + esc(house.lastAction) + '</p></div>' + actions) + '</article>';
+    }).join('');
+    const chronicle = rivalState.history.slice(0, 12).map((entry) => {
+      const house = houses.find((candidate) => candidate.id === entry.houseId);
+      return '<div class="rival-chronicle-row"><span>' + esc(entry.weekKey) + '</span><div><strong>' + esc(house ? house.name : 'A rival house') + '</strong><small>' + esc(entry.text) + '</small></div></div>';
+    }).join('');
+    return heading('THE RIVAL CIRCUIT', 'Other houses are rising', 'Lanistae recruit, train, win, spend, stumble and remember what happens between your own arena visits.', accessible.length + ' OF ' + houses.length + ' HOUSES WITHIN YOUR REACH') +
+      '<div class="rival-intro panel"><div><div class="section-kicker">A WORLD THAT DOES NOT WAIT</div><h2>Five gladiators. One house. A hundred ambitions.</h2><p>Each weekly turn advances every rival ludus. Their fighters improve, their treasuries change, their records grow and their owners remember whether your house treated them with respect or contempt.</p></div></div>' +
+      '<div class="rival-house-grid">' + cards + '</div>' +
+      '<section class="panel rival-chronicle"><div class="panel-head"><div><div class="section-kicker">CAMPAIGN MEMORY</div><h2>Rival-house chronicle</h2></div><small>LAST 24 EVENTS</small></div>' + (chronicle || '<p class="arena-empty-note">The rival houses are preparing for the opening week.</p>') + '</section>';
+  }
+
   function renderOptions() {
     return `${heading('PREFERENCES', 'Options', 'Tune presentation, combat readability, and the level of visual intensity.', 'SAVED ON THIS DEVICE')}
       <section class="panel options-panel"><div class="panel-head"><h2>Look &amp; readability</h2><small>PERSONAL PRESENTATION</small></div>
@@ -1154,9 +1184,13 @@
         : format.playerCount > ready.length
           ? 'This engagement requires ' + format.playerCount + ' healthy gladiators. Your current roster has ' + ready.length + ' ready.'
           : mode.name + ': ' + mode.summary;
+    const selectedRivalHouse = selectedOffer && selectedOffer.rivalHouseId ? rivalHouseById(selectedOffer.rivalHouseId) : null;
     const selectedStages = selectedOffer ? mode.enemies.map((enemy, index) => {
-      const regionalEnemy = createEnemy(mode.id, index, region.id);
-      return '<div class="stage-row"><span class="stage-number">' + (index + 1) + '</span><span><strong>' + esc(regionalEnemy.name) + '</strong><small>' + esc(regionalEnemy.style) + '</small></span></div>';
+      const rivalFighter = selectedRivalHouse ? selectedRivalHouse.roster[index % selectedRivalHouse.roster.length] : null;
+      const regionalEnemy = selectedRivalHouse ? createRivalArenaOpponent(selectedRivalHouse, index, region.id, index) : createEnemy(mode.id, index, region.id);
+      const opponentName = regionalEnemy ? regionalEnemy.name : enemy.name;
+      const opponentStyle = rivalFighter ? getClass(rivalFighter.classId).name + ' · ' + selectedRivalHouse.name : regionalEnemy && regionalEnemy.style;
+      return '<div class="stage-row"><span class="stage-number">' + (index + 1) + '</span><span><strong>' + esc(opponentName) + '</strong><small>' + esc(opponentStyle) + (format.enemyCount > 1 ? ' · ' + format.enemyCount + ' fighters in this bout' : '') + '</small></span></div>';
     }).join('') : '<p class="arena-empty-note">Select an invitation to see its opponents, location and reward.</p>';
     const canStart = Boolean(selectedOffer && selectedOffer.status === 'open' && ready.length >= format.playerCount &&
       (format.playerCount === 1 || selectedTeam.length === format.playerCount) && state.denarii >= selectedOffer.entryFee);
@@ -1244,7 +1278,7 @@
 
   function render() {
     renderHeader();
-    const renderers = { estate: renderEstate, roster: renderRoster, training: renderTraining, arena: renderArena, management: renderManagement, market: renderMarket, skills: renderSkills, options: renderOptions, judgment: renderJudgment };
+    const renderers = { estate: renderEstate, roster: renderRoster, training: renderTraining, arena: renderArena, rivals: renderRivals, management: renderManagement, market: renderMarket, skills: renderSkills, options: renderOptions, judgment: renderJudgment };
     $('#view-root').innerHTML = renderers[activeView]();
     document.body.classList.toggle('compact-ui', Boolean(state.settings.compactUi));
     document.querySelectorAll('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.view === activeView));
@@ -1286,9 +1320,15 @@
   }
 
   function createSocialVisitor() {
-    const template = SOCIAL_VISITORS[Math.floor(Math.random() * SOCIAL_VISITORS.length)];
-    const name = template.names[Math.floor(Math.random() * template.names.length)];
-    const visitor = { id: `visitor-${state.day}-${Math.random().toString(36).slice(2, 8)}`, templateId: template.id, name, arrivalDay: state.day, expiresDay: state.day + 13 };
+    let template = SOCIAL_VISITORS[Math.floor(Math.random() * SOCIAL_VISITORS.length)];
+    const availableRivals = (state.rivalHouses && state.rivalHouses.houses || []).filter((house) => house && state.renown >= house.requiredRenown);
+    if (template.id === 'rival_lanista' && !availableRivals.length) {
+      const alternatives = SOCIAL_VISITORS.filter((entry) => entry.id !== 'rival_lanista');
+      template = alternatives[Math.floor(Math.random() * alternatives.length)];
+    }
+    const rivalHouse = template.id === 'rival_lanista' && availableRivals.length ? availableRivals[Math.floor(Math.random() * availableRivals.length)] : null;
+    const name = rivalHouse ? rivalHouse.owner : template.names[Math.floor(Math.random() * template.names.length)];
+    const visitor = { id: `visitor-${state.day}-${Math.random().toString(36).slice(2, 8)}`, templateId: template.id, name, rivalHouseId: rivalHouse ? rivalHouse.id : null, arrivalDay: state.day, expiresDay: state.day + 13 };
     state.visitors.active = visitor;
     state.visitors.nextVisitDay = state.day + 7 + Math.floor(Math.random() * 6);
     log(`${name}, ${template.title.toLowerCase()}, has arrived at the ludus with a matter for the lanista.`);
@@ -1319,6 +1359,15 @@
     if (previousStanding >= 25) state.politics.influence += 2;
     if (previousStanding <= -25) state.morale = Math.max(0, state.morale - 2);
     state.visitors.standing[template.group] = Math.max(-100, Math.min(100, previousStanding + (Number(effects.standing) || 0)));
+    const visitingRival = visitor.rivalHouseId && rivalHouseById(visitor.rivalHouseId);
+    if (visitingRival) {
+      const goodwill = choice.id === 'accept_exhibition' ? 8 : 4;
+      visitingRival.relationship = Math.max(-100, Math.min(100, visitingRival.relationship + goodwill));
+      visitingRival.respect = Math.max(-100, Math.min(100, visitingRival.respect + 3));
+      visitingRival.rivalry = Math.max(0, visitingRival.rivalry - (choice.id === 'accept_exhibition' ? 1 : 3));
+      visitingRival.history.unshift(choice.id === 'accept_exhibition' ? 'The lanista accepted a public exhibition with our house.' : 'The lanista settled a dispute privately and avoided a public feud.');
+      visitingRival.history = visitingRival.history.slice(0, 8);
+    }
     state.denarii = Math.max(0, state.denarii + (Number(effects.denarii) || 0) - (choice.cost || 0));
     state.food = Math.max(0, state.food + (Number(effects.food) || 0));
     state.morale = Math.max(0, Math.min(100, state.morale + (Number(effects.morale) || 0)));
@@ -1426,6 +1475,12 @@
       totalExperience += result.experience;
     }
     const endingCalendar = window.LudusWorld.campaignDate(state.day);
+    const rivalProgress = window.LudusCore.advanceRivalHouses(state.rivalHouses, { week: endingCalendar.weekOfYear, year: endingCalendar.year, playerRenown: state.renown });
+    state.rivalHouses = rivalProgress.state;
+    if (rivalProgress.advanced) {
+      const firstNews = rivalProgress.events.find((entry) => state.rivalHouses.houses.some((house) => house.id === entry.houseId && house.unlocked));
+      if (firstNews) log(firstNews.text);
+    }
     refreshArenaOpportunities(true);
     log(`Week ${startingCalendar.weekOfYear} closes. The house advances into week ${endingCalendar.weekOfYear} of year ${endingCalendar.year}; three new arena invitations arrive.`);
     render();
@@ -1568,7 +1623,8 @@
     state.run = {
       fighterId: selected, modeId: mode.id, regionId: region.id, phase: 'combat', control: 'auto',
       wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 },
-      enemy: createEnemy(mode.id, 0, region.id),
+      enemy: opportunity.rivalHouseId && rivalHouseById(opportunity.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(opportunity.rivalHouseId), 0, region.id, 0) : createEnemy(mode.id, 0, region.id),
+      rivalHouseId: opportunity.rivalHouseId || null,
       opportunityId: opportunity.id, opportunityRewardMultiplier: opportunity.rewardMultiplier,
       opportunityRenownMultiplier: opportunity.renownMultiplier,
       message: 'The gate rises. Your gladiator studies the opening and enters the fight.'
@@ -1577,13 +1633,43 @@
     render();
   }
 
-  function createTeamOpponents(format, modeId, regionId, boutIndex = 0) {
+  function rivalHouseById(id) {
+    return (state.rivalHouses && state.rivalHouses.houses || []).find((house) => house && house.id === id) || null;
+  }
+
+  function createRivalArenaOpponent(house, fighterIndex, regionId, boutIndex = 0) {
+    if (!house || !Array.isArray(house.roster) || !house.roster.length) return null;
+    const availableRoster = house.roster.filter((fighter) => Number(fighter.injuredWeeks || 0) <= 0 && Number(fighter.hp) > 0);
+    const roster = availableRoster.length ? availableRoster : house.roster;
+    const fighter = roster[Math.max(0, fighterIndex) % roster.length];
+    const region = getRegion(regionId);
+    const progression = 1 + Math.max(0, boutIndex) * 0.06;
+    const moraleFactor = 1 + ((Number(house.morale) || 50) - 50) * 0.002;
+    const maxHp = Math.max(1, Math.round((Number(fighter.maxHp) || 42) * (region.enemyHealth || 1) * progression));
+    const currentRatio = Math.max(0.45, Math.min(1, Number(fighter.hp) / Math.max(1, Number(fighter.maxHp) || 42)));
+    return {
+      ...fighter,
+      id: 'rival-' + house.id + '-' + fighter.id + '-' + state.day + '-' + boutIndex + '-' + Math.random().toString(36).slice(2, 7),
+      name: fighter.name,
+      classId: fighter.classId,
+      style: house.name + ' · ' + getClass(fighter.classId).name,
+      hp: Math.max(1, Math.round(maxHp * currentRatio)),
+      maxHp,
+      strength: Math.max(1, Math.round((Number(fighter.strength) || 3) * (region.enemyStrength || 1) * progression * moraleFactor)),
+      defense: Math.max(0, Math.round((Number(fighter.defense) || 2) * progression)),
+      boss: false, bossPhase: 0, beast: false,
+      rivalHouseId: house.id, rivalFighterId: fighter.id
+    };
+  }
+
+  function createTeamOpponents(format, modeId, regionId, boutIndex = 0, rivalHouse = null) {
     const poolSize = Math.max(1, getMode(modeId).enemies.length);
     const waveScale = 1 + Math.max(0, boutIndex) * 0.1;
     const boss = Boolean(format.boss) && format.enemyCount === 1;
     return Array.from({ length: format.enemyCount }, (_, index) => {
       const templateIndex = (boutIndex * format.enemyCount + index) % poolSize;
-      const enemy = createEnemy(modeId, templateIndex, regionId);
+      const rivalIndex = (boutIndex * format.enemyCount + index) % Math.max(1, rivalHouse && rivalHouse.roster ? rivalHouse.roster.length : 1);
+      const enemy = rivalHouse ? createRivalArenaOpponent(rivalHouse, rivalIndex, regionId, boutIndex) : createEnemy(modeId, templateIndex, regionId);
       if (!enemy) return null;
       const bossScale = boss ? 1.6 : 1;
       const maxHp = Math.max(1, Math.round((Number(enemy.maxHp) || Number(enemy.hp) || 1) * waveScale * bossScale));
@@ -1595,7 +1681,7 @@
         boss,
         bossPhase: boss ? 1 : 0,
         maxHp,
-        hp: maxHp,
+        hp: enemy.rivalFighterId ? Math.max(1, Math.round(maxHp * (Number(enemy.hp) / Math.max(1, Number(enemy.maxHp) || maxHp)))) : maxHp,
         strength: Math.max(1, Math.round((Number(enemy.strength) || 1) * (1 + boutIndex * 0.07) * (boss ? 1.25 : 1))),
         defense: Math.max(0, Math.round((Number(enemy.defense) || 0) * (1 + boutIndex * 0.05) * (boss ? 1.2 : 1)))
       };
@@ -1613,14 +1699,15 @@
     const selected = state.selectedTeamIds.filter((id) => ready.some((fighter) => fighter.id === id));
     if (selected.length !== format.playerCount) return toast(`Select exactly ${format.playerCount} healthy gladiators for this match.`);
     const players = selected.map(fighterById);
-    const enemies = createTeamOpponents(format, mode.id, region.id, 0);
+    const rivalHouse = opportunity.rivalHouseId ? rivalHouseById(opportunity.rivalHouseId) : null;
+    const enemies = createTeamOpponents(format, mode.id, region.id, 0, rivalHouse);
     const sides = createCombatSides(format.id, players, enemies, { doctoreId: state.doctore.fighterId });
     if (!sides.ok) return toast('The chosen teams are not eligible for this arena card.');
     state.denarii -= entryCost;
     opportunity.status = 'accepted';
     state.run = {
       teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
-      modeId: mode.id, regionId: region.id, opportunityId: opportunity.id,
+      modeId: mode.id, regionId: region.id, opportunityId: opportunity.id, rivalHouseId: rivalHouse ? rivalHouse.id : null,
       opportunityRewardMultiplier: opportunity.rewardMultiplier, opportunityRenownMultiplier: opportunity.renownMultiplier,
       phase: 'combat', control: 'auto',
       wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, mode.enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
@@ -1819,6 +1906,25 @@
       completedOpportunity.result = won ? 'won' : 'lost';
       completedOpportunity.completedDay = state.day;
     }
+    const rivalHouse = state.run && state.run.rivalHouseId ? rivalHouseById(state.run.rivalHouseId) : null;
+    if (rivalHouse && (won || recordLoss)) {
+      if (won) {
+        rivalHouse.relationship = Math.max(-100, Math.min(100, rivalHouse.relationship + 3));
+        rivalHouse.respect = Math.max(-100, Math.min(100, rivalHouse.respect + 5));
+        rivalHouse.rivalry = Math.min(100, rivalHouse.rivalry + 4);
+        rivalHouse.lastAction = 'Their gladiators were defeated by your house; the owner publicly acknowledged the result.';
+        rivalHouse.history.unshift('Your house defeated their fighters in a public engagement. Respect grew, but the rivalry sharpened.');
+      } else {
+        rivalHouse.relationship = Math.max(-100, rivalHouse.relationship - 6);
+        rivalHouse.respect = Math.max(-100, Math.min(100, rivalHouse.respect - 3));
+        rivalHouse.rivalry = Math.min(100, rivalHouse.rivalry + 9);
+        rivalHouse.lastAction = 'Their owner celebrated a victory over your house and now expects a rematch.';
+        rivalHouse.history.unshift('Their house defeated your fighters in a public engagement. The rivalry became more bitter.');
+      }
+      rivalHouse.history = rivalHouse.history.slice(0, 8);
+      state.rivalHouses.history.unshift({ weekKey: 'W' + window.LudusWorld.campaignDate(state.day).weekOfYear, houseId: rivalHouse.id, text: won ? 'Their gladiators lost to your house; respect and rivalry both increased.' : 'They defeated your fighters and now demand greater recognition.' });
+      state.rivalHouses.history = state.rivalHouses.history.slice(0, 24);
+    }
     state.selectedArenaOpportunityId = (state.arenaOpportunities || []).find((offer) => offer.status === 'open')?.id || null;
     state.lastResult = { won, message };
     state.run = null;
@@ -1866,7 +1972,7 @@
         fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
         if (healing > 0) recovered.push(`${fighter.name} +${healing} HP`);
       }
-      run.enemies = createTeamOpponents(format, run.modeId, run.regionId, run.wins);
+      run.enemies = createTeamOpponents(format, run.modeId, run.regionId, run.wins, rivalHouseById(run.rivalHouseId));
       if (run.combatVariant === 'chariots' && run.chariotState && run.enemies[0]) run.chariotState.enemies.driverId = run.enemies[0].id;
       run.phase = 'combat';
       run.round = 1;
@@ -1891,7 +1997,7 @@
     }
     const fighter = fighterById(run.fighterId);
     fighter.hp = Math.min(fighter.maxHp, fighter.hp + betweenBoutHealing(fighter.maxHp, mode.id, state.upgrades));
-    const enemyData = createEnemy(mode.id, run.wins, region.id);
+    const enemyData = run.rivalHouseId && rivalHouseById(run.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(run.rivalHouseId), run.wins, region.id, run.wins) : createEnemy(mode.id, run.wins, region.id);
     run.enemy = enemyData;
     run.phase = 'combat';
     run.specialUsed = false;
@@ -2085,6 +2191,37 @@
       }
       state.selectedRegion = button.dataset.region;
       state.lastResult = null;
+      render();
+      return;
+    }
+    if (action === 'rival-greeting' || action === 'rival-provoke') {
+      const house = rivalHouseById(button.dataset.rival);
+      if (!house || state.renown < house.requiredRenown) return toast('That house is not yet within your circuit.');
+      if (action === 'rival-greeting') {
+        if (state.denarii < 8) return toast('You need 8 denarii to send a formal envoy.');
+        state.denarii -= 8;
+        house.relationship = Math.max(-100, Math.min(100, house.relationship + 10));
+        house.respect = Math.max(-100, Math.min(100, house.respect + 2));
+        house.rivalry = Math.max(0, house.rivalry - 4);
+        house.lastAction = 'A formal envoy from your ludus arrived with greetings and an offer of peaceful dealings.';
+        house.history.unshift('Your lanista sent an envoy and paid for a respectful audience.');
+        house.history = house.history.slice(0, 8);
+        state.politics.influence += 1;
+        state.log.unshift('You sent an envoy to ' + house.name + '. Relations improved and the public feud cooled.');
+        toast('Your envoy was received by ' + house.owner + '.');
+      } else {
+        house.relationship = Math.max(-100, Math.min(100, house.relationship - 10));
+        house.respect = Math.max(-100, Math.min(100, house.respect - 4));
+        house.rivalry = Math.min(100, house.rivalry + 14);
+        house.lastAction = 'Your public insult spread through the arena circuit. The owner is unlikely to forget it.';
+        house.history.unshift('Your lanista publicly provoked the house and turned a wary relationship into a feud.');
+        house.history = house.history.slice(0, 8);
+        state.renown += 3;
+        state.log.unshift('You publicly provoked ' + house.owner + '. Your name spread, but the house will remember the insult.');
+        toast('The insult has reached ' + house.owner + '. Rivalry intensified.');
+      }
+      state.rivalHouses.history.unshift({ weekKey: 'W' + window.LudusWorld.campaignDate(state.day).weekOfYear, houseId: house.id, text: action === 'rival-greeting' ? 'Your envoy reopened peaceful relations.' : 'Your public provocation intensified the feud.' });
+      state.rivalHouses.history = state.rivalHouses.history.slice(0, 24);
       render();
       return;
     }

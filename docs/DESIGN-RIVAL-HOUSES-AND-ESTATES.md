@@ -62,11 +62,11 @@ The player can still inspect individual dates and event timestamps in the chroni
 ## First implementation order
 
 1. Persist a campaign founder identity and opening inheritance choice.
-2. Add a small cast of named rival lanistae with house-level profiles and memory.
-3. Turn the existing rival-lanista visitor into the first persistent rival relationship.
-4. Add a small number of negotiation types with explicit agreement terms.
-5. Add city ownership and one purchasable non-ludus asset before expanding the full portfolio.
-6. Add rival-house weekly simulation and a readable house chronicle.
+2. [x] Add named rival lanistae with persistent house resources, rosters, reputation and bounded memory.
+3. [x] Advance rival houses each campaign week and allow unlocked rivals to host arena invitations.
+4. [x] Connect rival-lanista visitors and arena outcomes to persistent relationships.
+5. Add negotiation types with explicit agreement terms.
+6. Add city ownership and one purchasable non-ludus asset before expanding the full portfolio.
 7. Expand intrigue options with discoverability and consequence systems.
 8. Extend to multiple properties, cities, succession disputes, and centuries-long simulation.
 

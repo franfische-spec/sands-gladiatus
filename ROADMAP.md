@@ -94,6 +94,9 @@ Tracking:
 - [ ] Stress-test long simulations and save migration.
 
 ## P5A — Rival lanistae, competing houses, and property empire
+- [x] Add four named rival lanistae with persistent house profiles, resources, reputations and fighter rosters.
+- [x] Advance rivals weekly through training, arena results, sponsorship, injuries, recruitment and upkeep.
+- [x] Connect unlocked rivals to featured invitations and persistent relationship consequences.
 - [ ] Introduce named rival lanistae with distinct temperaments, ambitions, finances, reputations, fighting schools, family ties, and memories of the player's conduct.
 - [ ] Simulate rival ludus activity between player turns: recruitment, training, injuries, arena results, financial pressures, expansion, decline, succession, and occasional closure.
 - [ ] Allow rival owners to visit the player's ludus, issue invitations, request audiences, propose contracts, make offers, threaten, seek reconciliation, and react to public events.
