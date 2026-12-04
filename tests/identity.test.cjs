@@ -108,3 +108,48 @@ test('patient and adaptable gladiators are more willing to feint when its value 
   assert.equal(neutral, 'strike');
   assert.equal(patient, 'feint');
 });
+
+test('meaningful campaign events advance only matching active motivations', () => {
+  const fighter = { personality: {}, motivations: [
+    { id: 'glory', progress: 0, status: 'active' },
+    { id: 'freedom', progress: 0, status: 'active' },
+    { id: 'survival', progress: 90, status: 'fulfilled' }
+  ] };
+  const result = Core.applyGladiatorEvent(fighter, 'arena_victory', 2);
+  assert.equal(fighter.motivations[0].progress, 16);
+  assert.equal(fighter.motivations[1].progress, 0);
+  assert.equal(fighter.motivations[2].progress, 90);
+  assert.equal(result.motivationChanges.length, 1);
+});
+
+test('motivation progress is capped and fulfilled without rerolling the goal', () => {
+  const fighter = { motivations: [{ id: 'glory', progress: 92, status: 'active' }] };
+  Core.applyGladiatorEvent(fighter, 'arena_victory', 2);
+  assert.equal(fighter.motivations[0].progress, 100);
+  assert.equal(fighter.motivations[0].status, 'fulfilled');
+  assert.equal(fighter.motivations[0].id, 'glory');
+});
+
+test('personality evolves only after accumulated experiences and remains bounded', () => {
+  const fighter = { personality: { courage: 50, pride: 50, ambition: 50, patience: 50, discipline: 50 },
+    development: { trainingDays: 0, arenaVictories: 0, arenaDefeats: 0 } };
+  Core.applyGladiatorEvent(fighter, 'arena_victory', 1);
+  assert.equal(fighter.personality.pride, 50);
+  Core.applyGladiatorEvent(fighter, 'arena_victory', 2);
+  assert.equal(fighter.personality.pride, 51);
+  assert.equal(fighter.personality.ambition, 51);
+  for (let day = 0; day < 14; day += 1) Core.applyGladiatorEvent(fighter, 'training_day');
+  assert.equal(fighter.personality.discipline, 51);
+  for (let loss = 0; loss < 3; loss += 1) Core.applyGladiatorEvent(fighter, 'arena_defeat');
+  assert.equal(fighter.personality.courage, 49);
+  assert.equal(fighter.personality.patience, 51);
+  assert.equal(fighter.development.arenaVictories, 3);
+});
+
+test('development counters survive profile normalization and are clamped', () => {
+  const fighter = recruit({ development: { trainingDays: 28, arenaVictories: 6, arenaDefeats: 3 } });
+  const profile = Core.createGladiatorProfile(fighter, 12);
+  assert.deepEqual(profile.development, { trainingDays: 28, arenaVictories: 6, arenaDefeats: 3 });
+  const repaired = Core.createGladiatorProfile(recruit({ development: { trainingDays: -5, arenaVictories: 99999999 } }), 12);
+  assert.deepEqual(repaired.development, { trainingDays: 0, arenaVictories: 1000000, arenaDefeats: 0 });
+});

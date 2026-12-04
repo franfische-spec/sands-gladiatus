@@ -1100,7 +1100,72 @@ const LudusCore = (() => {
     const biography = typeof source.biography === 'string' && source.biography.trim()
       ? source.biography.slice(0,240)
       : (source.name || 'This fighter') + ' came to the ludus from ' + identity.origin.toLowerCase() + ' as ' + identity.socialStatus.toLowerCase() + '. ' + identity.experience + '.';
-    return { identity, personality: normalizedPersonality, motivations: savedMotivations.length ? savedMotivations : generatedMotivations, biography };
+    const savedDevelopment = source.development && typeof source.development === 'object' ? source.development : {};
+    const development = Object.fromEntries(['trainingDays', 'arenaVictories', 'arenaDefeats'].map((key) => {
+      const value = Number(savedDevelopment[key]);
+      return [key, Math.max(0, Math.min(1000000, Math.floor(Number.isFinite(value) ? value : 0)))];
+    }));
+    return { identity, personality: normalizedPersonality, motivations: savedMotivations.length ? savedMotivations : generatedMotivations, biography, development };
+  }
+
+  function applyGladiatorEvent(fighter, eventId, amount = 1) {
+    if (!fighter || typeof fighter !== 'object') return { motivationChanges: [], traitChanges: [] };
+    const parsedAmount = Number(amount);
+    const count = Math.max(0, Math.min(10, Math.floor(Number.isFinite(parsedAmount) ? parsedAmount : 1)));
+    if (!count) return { motivationChanges: [], traitChanges: [] };
+    const progressByEvent = {
+      training_day: { legacy: 1, authority: 1 },
+      arena_victory: { glory: 8, recognition: 7, rivalry: 6, legacy: 5, wealth: 2 },
+      arena_defeat: { survival: 8, revenge: 6, freedom: 2 },
+      freedom_granted: { freedom: 30, legacy: 8, recognition: 4 }
+    };
+    const weights = progressByEvent[eventId] || {};
+    const motivationChanges = [];
+    if (Array.isArray(fighter.motivations)) {
+      for (const motivation of fighter.motivations) {
+        if (!motivation || motivation.status !== 'active') continue;
+        const gain = (weights[motivation.id] || 0) * count;
+        if (!gain) continue;
+        const previous = Math.max(0, Math.min(100, Number(motivation.progress) || 0));
+        motivation.progress = Math.min(100, previous + gain);
+        if (motivation.progress >= 100) motivation.status = 'fulfilled';
+        motivationChanges.push({ id: motivation.id, gained: motivation.progress - previous, progress: motivation.progress, status: motivation.status });
+      }
+    }
+    if (!fighter.personality || typeof fighter.personality !== 'object') {
+      fighter.personality = Object.fromEntries(PERSONALITY_FIELDS.map((key) => [key, 50]));
+    }
+    if (!fighter.development || typeof fighter.development !== 'object') {
+      fighter.development = { trainingDays: 0, arenaVictories: 0, arenaDefeats: 0 };
+    }
+    const development = fighter.development;
+    const previousCount = (key) => Math.max(0, Math.min(1000000, Math.floor(Number(development[key]) || 0)));
+    const addTrait = (key, delta) => {
+      const previous = Math.max(0, Math.min(100, Number(fighter.personality[key]) || 0));
+      fighter.personality[key] = Math.max(0, Math.min(100, previous + delta));
+      if (fighter.personality[key] !== previous) traitChanges.push({ id: key, from: previous, to: fighter.personality[key] });
+    };
+    const traitChanges = [];
+    if (eventId === 'training_day') {
+      const before = previousCount('trainingDays');
+      const after = Math.min(1000000, before + count);
+      development.trainingDays = after;
+      const milestones = Math.floor(after / 14) - Math.floor(before / 14);
+      if (milestones) addTrait('discipline', milestones);
+    } else if (eventId === 'arena_victory') {
+      const before = previousCount('arenaVictories');
+      const after = Math.min(1000000, before + count);
+      development.arenaVictories = after;
+      const milestones = Math.floor(after / 3) - Math.floor(before / 3);
+      if (milestones) { addTrait('pride', milestones); addTrait('ambition', milestones); }
+    } else if (eventId === 'arena_defeat') {
+      const before = previousCount('arenaDefeats');
+      const after = Math.min(1000000, before + count);
+      development.arenaDefeats = after;
+      const milestones = Math.floor(after / 3) - Math.floor(before / 3);
+      if (milestones) { addTrait('courage', -milestones); addTrait('patience', milestones); }
+    }
+    return { motivationChanges, traitChanges };
   }
 
   return Object.freeze({
@@ -1109,6 +1174,7 @@ const LudusCore = (() => {
     PERSONALITY_FIELDS,
     MOTIVATIONS,
     createGladiatorProfile,
+    applyGladiatorEvent,
     REGIONS,
     POLITICAL_OFFICES,
     POLITICAL_ISSUES,

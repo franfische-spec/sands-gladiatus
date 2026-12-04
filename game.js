@@ -585,7 +585,7 @@
       <div class="roster-toolbar panel"><label>FIGHTING SCHOOL<select id="roster-filter"><option value="all" ${state.rosterFilter === 'all' ? 'selected' : ''}>All schools</option>${Object.values(CLASSES).map((combatClass) => `<option value="${combatClass.id}" ${state.rosterFilter === combatClass.id ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select></label><label>ORDER BY<select id="roster-sort"><option value="level" ${state.rosterSort === 'level' ? 'selected' : ''}>Highest level</option><option value="health" ${state.rosterSort === 'health' ? 'selected' : ''}>Health</option><option value="name" ${state.rosterSort === 'name' ? 'selected' : ''}>Name</option><option value="class" ${state.rosterSort === 'class' ? 'selected' : ''}>School</option></select></label></div>
       <div class="cards-grid">${living.map((fighter) => `<article class="gladiator-card"><div class="card-art ${fighter.classId}-card-art"><span class="level-badge">LEVEL ${fighter.level}</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear)}</span></div><div class="card-body">
           <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
-          <div class="personality-readout"><span>AGE <b>${fighter.identity.age}</b></span><span>ORIGIN <b>${esc(fighter.identity.origin)}</b></span><span>DRIVE <b>${esc((window.LudusCore.MOTIVATIONS.find((item) => item.id === fighter.motivations[0]?.id) || { label: 'Unknown' }).label)}</b></span><span>TEMPERAMENT <b>${esc(window.LudusCore.PERSONALITY_FIELDS.slice().sort((a, b) => fighter.personality[b] - fighter.personality[a]).slice(0, 3).map((key) => key.replace(/([A-Z])/g, ' $1').toUpperCase() + ' ' + fighter.personality[key]).join(' · '))}</b></span></div>
+          <div class="personality-readout"><span>AGE <b>${fighter.identity.age}</b></span><span>ORIGIN <b>${esc(fighter.identity.origin)}</b></span><span>DRIVE <b>${esc((window.LudusCore.MOTIVATIONS.find((item) => item.id === fighter.motivations[0]?.id) || { label: 'Unknown' }).label)} · ${Math.round(fighter.motivations[0]?.progress || 0)}%</b></span><span>TEMPERAMENT <b>${esc(window.LudusCore.PERSONALITY_FIELDS.slice().sort((a, b) => fighter.personality[b] - fighter.personality[a]).slice(0, 3).map((key) => key.replace(/([A-Z])/g, ' $1').toUpperCase() + ' ' + fighter.personality[key]).join(' · '))}</b></span></div>
           <p class="biography-note">${esc(fighter.biography)}</p>
           ${(fighter.bonds || []).length ? `<div class="social-note">${fighter.bonds.slice().sort((a, b) => Math.abs(b.affinity) - Math.abs(a.affinity)).slice(0, 2).map((bond) => { const partner = state.fighters.find((entry) => entry.id === bond.partnerId); return partner ? `<span class="social-${bond.affinity >= 0 ? 'friend' : 'rival'}">${bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE'} · ${esc(partner.name)}</span>` : ''; }).join('') }</div>` : ''}
           <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
@@ -1063,6 +1063,7 @@
         : { experience: 0, recovery: 0, practiceInterval: 3, morale: 0 };
       // Stable temperament affects daily effort modestly; Doctore lessons remain additive.
       grantFighterXp(fighter, dailyTrainingExperience(fighter, experience + lesson.experience));
+      window.LudusCore.applyGladiatorEvent(fighter, 'training_day');
       fighter.hp = Math.min(fighter.maxHp, fighter.hp + recovery + lesson.recovery);
       fighter.practiceDays = (fighter.practiceDays || 0) + 1;
       if (fighter.injured > 0) fighter.injured = remainingInjuryDays(fighter.injured, state.upgrades);
@@ -1221,6 +1222,9 @@
   function finishRun(won, message, recordLoss = true) {
     const fighter = fighterById(state.run.fighterId);
     if (fighter) {
+      const completedBouts = Math.max(0, Math.floor(Number(state.run.wins) || 0));
+      if (completedBouts) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', completedBouts);
+      if (!won) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
       const record = fighter.record.split('–').map(Number);
       fighter.record = `${record[0] + state.run.wins}–${record[1] + (!won && recordLoss ? 1 : 0)}`;
       if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
