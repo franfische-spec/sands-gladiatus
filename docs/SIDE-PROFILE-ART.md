@@ -37,3 +37,8 @@ Feints now have their own six-frame pose strip: a short deceptive arm extension,
 ## Spatial team arena and distance
 
 Team bouts now place both formations on a shared arena stage above the tactical command cards. Every fighter is positioned independently, carries a live health bar and action pose, and remains visible after falling. Enemy placement reacts to the simulation's four real range bands (close, engaged, long and extreme), so advancing and retreating are reflected spatially rather than only in the combat log.
+
+
+## Formation movement
+
+Team arena presentation also retains each completed player order. A fighter ordered to advance shifts forward on the stage; a retreat order shifts them back and leaves a visible movement cue. These presentation changes use the same resolved orders as the combat simulator and do not add or remove gameplay movement on their own.
