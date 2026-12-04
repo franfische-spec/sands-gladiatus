@@ -1,6 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Core = require('../game-core.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 
 test('rival houses have persistent identities, distinct home regions and personal rosters', () => {
   const rivals = Core.createRivalHouses({ week: 1, year: 1, playerRenown: 0 });
