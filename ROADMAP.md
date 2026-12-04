@@ -118,15 +118,18 @@ Tracking:
 
 ## Cross-system progression — Skill trees, specializations, and balance
 
-- [x] Audit the complete progression ecosystem: Lanista skills, all 16 fighting-school/class skill trees (80 nodes), individual gladiator techniques and passive abilities, Doctore/instructor specializations, weapon proficiencies, and cross-school mastery; document effect coverage, unlocks, progression pacing, and balance risks.
-- [ ] Expand and deepen each tree with distinct identities, meaningful build paths, situational strengths, and trade-offs; avoid trees that are only linear stat increases or cosmetic choices.
-- [x] Correct the tree inventory: 16 schools currently expose five nodes each (80 existing nodes); the older 15-tree / 75-node count was stale.
-- [ ] Extend each school from five nodes to nine while preserving every current node ID and save value: a level-2 foundation plus two four-node specializations gated at levels 4, 6, 8, and 10.
-- [ ] Introduce a small deterministic vocabulary of conditional school passives (tempo, stamina doctrine, counters, control, footwork, weapon handling, and team support) with explicit event/log feedback and hard caps.
+- [x] Audit the complete progression ecosystem: Lanista skills, all 16 fighting-school/class skill trees, individual gladiator techniques and passive abilities, Doctore/instructor specializations, weapon proficiencies, and cross-school mastery; document effect coverage, unlocks, progression pacing, and balance risks. The original 80-node inventory has since been expanded to 350 school nodes.
+- [x] Expand and deepen each tree with distinct identities, meaningful build paths, situational strengths, trade-offs, and deeper combat doctrines; keep both specialization paths viable.
+- [x] Correct the tree inventory: 16 schools existed at the 80-node baseline; the progression expansion now contains exactly 350 unique nodes.
+- [x] Extend all 16 schools while preserving every original node ID and save value: one level-2 foundation, two long specialization paths through levels 22, and symmetrical level-24 capstones in seven schools.
+- [x] Introduce a bounded deterministic vocabulary of school passives that change tempo, stamina costs/recovery, parry, riposte, evasion, pressure, balance damage, guard penetration, reach, criticals, and weapon-family output; preserve caps and event/log feedback.
 - [ ] Expand Lanista progression into distinct command, household/personnel, and influence/patronage choices with mutually meaningful trade-offs.
 - [ ] Deepen Doctore specialization through focused lesson plans, teaching identity, instructor capacity, and limited technique transfer; integrate existing mentorship and veteran instructors.
 - [ ] Preview complete specialization paths and future node costs before commitment; evaluate a costly, limited retraining option that preserves career history.
 - [ ] Add repeatable progression-balance simulations across all 16 schools, both paths, novice/mid/late builds, weapons, combat formats, weather, and mentorship states.
+- [x] Expand the school catalogue to exactly 350 unique nodes across all 16 schools: 16 shared roots, two 10-node paths per school, and 14 level-24 capstones distributed symmetrically across seven schools.
+- [x] Make rewards improve at every deeper specialization tier: attribute gains rise from +1 to +4, package scaling rises from 1.0× to 2.4×, and later tiers combine additional combat effects rather than replacing earlier bonuses.
+- [x] Connect the new passive channels to live combat behavior, autonomous AI decisions, and visible riposte reactions; all 350 nodes are covered by deterministic structure/effect tests.
 - Tracking: [Cross-system progression expansion and balance design](docs/DESIGN-CROSS-SYSTEM-PROGRESSION-EXPANSION.md)
 - [ ] Review unlock levels, skill-point income, prerequisites, rank caps, and the opportunity cost of each choice across early, mid, and late campaigns.
 - [ ] Balance synergies and counterweights between skills, attributes, equipment, weapon families, personality, bonds, arena formats, and team roles; no single build or school should dominate every encounter.
