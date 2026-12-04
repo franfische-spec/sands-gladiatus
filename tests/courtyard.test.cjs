@@ -81,10 +81,21 @@ test('reciprocal high-trust bonds create paired drills for both friends', () => 
 test('reciprocal strained bonds produce supervised rivalry drills', () => {
   const a = fighter('a', { bonds: [{ partnerId: 'b', affinity: -58, kind: 'rival', trust: 24, respect: 54, resentment: 82 }] });
   const b = fighter('b', { bonds: [{ partnerId: 'a', affinity: -58, kind: 'rival', trust: 24, respect: 54, resentment: 82 }] });
-  const routines = byId(Core.resolveCourtyardRoutines([a, b], 10, 'clear', 'doctore'));
+  const routines = byId(Core.resolveCourtyardRoutines([a, b], 10, 'clear', null));
   assert.equal(routines.a.routine, 'rivalry_drill');
   assert.equal(routines.b.routine, 'rivalry_drill');
-  assert.match(routines.a.detail, /supervised rivalry drill/i);
+  assert.match(routines.a.detail, /trading measured bouts/i);
+});
+
+
+test('a present Doctore is named as the supervisor of rivalry sparring', () => {
+  const teacher = fighter('doctore');
+  const a = fighter('a', { bonds: [{ partnerId: 'b', affinity: -58, kind: 'rival', trust: 24, respect: 54, resentment: 82 }] });
+  const b = fighter('b', { bonds: [{ partnerId: 'a', affinity: -58, kind: 'rival', trust: 24, respect: 54, resentment: 82 }] });
+  const routines = byId(Core.resolveCourtyardRoutines([teacher, a, b], 10, 'clear', 'doctore'));
+  assert.equal(routines.doctore.routine, 'teaching');
+  assert.equal(routines.a.routine, 'rivalry_drill');
+  assert.match(routines.a.detail, /Doctore.*watchful eye/i);
 });
 
 test('active motivations and personality alter the visible solo activity', () => {
