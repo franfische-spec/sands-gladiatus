@@ -1074,6 +1074,11 @@
       window.LudusCore.applyGladiatorEvent(fighter, 'training_day');
       fighter.hp = Math.min(fighter.maxHp, fighter.hp + recovery + lesson.recovery);
       fighter.practiceDays = (fighter.practiceDays || 0) + 1;
+      // A Doctore's influence becomes a relationship only through sustained instruction.
+      if (teacher && fighter.practiceDays % 7 === 0) {
+        const mentorship = window.LudusCore.applyBondEvent(teacher, fighter, 'mentorship', state.day);
+        if (mentorship) log(`${teacher.name}'s steady instruction has deepened the bond with ${fighter.name}.`);
+      }
       if (fighter.injured > 0) fighter.injured = remainingInjuryDays(fighter.injured, state.upgrades);
       if (fighter.practiceDays % lesson.practiceInterval === 0) improveFighterStat(fighter, fighter.focus);
     }
