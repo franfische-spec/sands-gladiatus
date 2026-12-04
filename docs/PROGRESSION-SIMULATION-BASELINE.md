@@ -73,3 +73,23 @@ The mixed-school mentorship cohort assumes a level-10 instructor whose school is
 ## Next simulation pass
 
 Add cash-flow and roster survival, including grain upkeep, recruitment and barracks capacity, arena income, manual training costs, injuries/downtime, Doctore retirement/legacy bonuses, bond modifiers, and a realistic school distribution. Then compare native specializations and borrowed passives across seeded combat contexts.
+
+## Household upkeep and injury stress matrix
+
+The JSON output now includes `householdEconomyMatrix`: 45 cohorts across 52/104/260 weeks, 2/6/8/10/12 active fighters, and three infrastructure profiles. This uses live `dailyGrain`, `dailyKitchenProvision`, `maxRosterCapacity`, `remainingInjuryDays`, and `UPGRADES` costs.
+
+- **Bare:** no Granary, Kitchen, Barracks, or training upgrades.
+- **Ration:** Granary II and Kitchen III, isolating food infrastructure.
+- **Full:** the ration package plus Barracks III and maximum training facilities.
+
+The model starts with 100 food, excludes arena income and family upkeep, and treats a 10-day injury as a single illustrative interruption. It reports daily consumption/production, net food flow, food-stock exhaustion, roster-capacity validity, total upgrade investment, and estimated base XP lost to injury. It deliberately does not claim a cash-flow forecast because the campaign's bout rewards and market prices are event-dependent.
+
+### New balance finding
+
+At Granary II, ordinary fighter upkeep is zero. Kitchen III then adds six food per day, so the combined package produces a surplus before family upkeep. A bare six-fighter house with 100 food exhausts that stock in eight days. This is a significant economic breakpoint and deserves seeded campaign testing before changing prices or effects.
+
+### Injury downtime
+
+A 10-day injury becomes 9 daily ticks at Medicus 0 and 8 ticks at Medicus II. At a base 8 XP per day, that is 72 versus 64 base XP lost. Actual losses vary with Doctore, weather, personality, bonds, and the fighter's schedule.
+
+The next pass should ingest representative denarii and grain-market outcomes from real seeded campaign runs. Until then, treat this as an operating-pressure model, not a full profitability model.
