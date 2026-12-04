@@ -49,7 +49,8 @@ Tracking:
 - [x] Model trust, respect, resentment, admiration, and obligation on the existing bond record; keep rivalry represented by affinity/kind.
 - [x] Record bounded recent event provenance and reciprocal relationship changes.
 - [x] Connect sustained Doctore mentorship to trust, respect, admiration, and obligation; expose trust/respect in the roster.
-- [x] Let trusted or strained active bonds modestly influence daily training effort.\n- [ ] Connect bonds to shared arena outcomes, morale, and selected combat situations.
+- [x] Let trusted or strained active bonds modestly influence daily training effort.
+- [ ] Connect bonds to shared arena outcomes, morale, and selected combat situations.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
 - [ ] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems.
@@ -63,7 +64,17 @@ Tracking:
 - [ ] Evolve rival schools, politics, economy, religion, and historical eras.
 - [ ] Stress-test long simulations and save migration.
 
-## P6 — Commercial readiness
+## P6 — Living seasons, weather, and adaptive audio
+- [ ] Add a visible four-season cycle (spring, summer, autumn, winter) to the campaign calendar and ludus/city/arena presentation.
+- [ ] Design weather states (rain, snow, heat, mud, wind) with readable, balanced tactical consequences.
+- [ ] Add weather-aware arena presentation and encounters, including snow, rain, and mud.
+- [ ] Define a seasonal ambient-lofi direction for management and ludus scenes.
+- [ ] Define a heavier, more aggressive combat music identity with adaptive intensity layers.
+- [ ] Implement seamless music state transitions, accessibility controls, and audio settings.
+- [ ] Ensure all music is original or properly licensed; document provenance and usage rights.
+- Tracking: [Seasonal world, weather, and adaptive music issue](undefined)
+
+## P7 — Commercial readiness
 - [ ] Accessibility, localization, performance, and UX polish.
 - [ ] Verify Windows installer and portable builds on Windows runners.
 - [ ] Add release automation, versioning, crash diagnostics, and player-facing documentation.
