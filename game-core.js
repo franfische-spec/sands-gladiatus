@@ -1607,8 +1607,18 @@ const LudusCore = (() => {
       clampChariot(cart);
     };
     if (chariotState) {
-      const playerDriver = players.find((fighter) => fighter.id === chariotState.players.driverId) || players[0];
-      const enemyDriver = opponents.find((enemy) => enemy.id === chariotState.enemies.driverId) || opponents[0];
+      let playerDriver = players.find((fighter) => fighter.id === chariotState.players.driverId) || players[0];
+      let enemyDriver = opponents.find((enemy) => enemy.id === chariotState.enemies.driverId) || opponents[0];
+      if (!playerDriver || playerDriver.hp <= 0) {
+        playerDriver = players.find((fighter) => fighter.hp > 0 && !fighter.fallen) || null;
+        chariotState.players.driverId = playerDriver ? playerDriver.id : null;
+        if (playerDriver) chariotLog.push(playerDriver.name + ' takes the reins after the previous driver falls.');
+      }
+      if (!enemyDriver || enemyDriver.hp <= 0) {
+        enemyDriver = opponents.find((enemy) => enemy.hp > 0) || null;
+        chariotState.enemies.driverId = enemyDriver ? enemyDriver.id : null;
+        if (enemyDriver) chariotLog.push(enemyDriver.name + ' takes control of the opposing reins.');
+      }
       const driverAction = playerActions && playerActions[playerDriver && playerDriver.id];
       const requestedManeuver = typeof driverAction === 'string' ? driverAction : driverAction && driverAction.move;
       const validManeuvers = ['steer', 'charge', 'brake', 'right-chariot'];
