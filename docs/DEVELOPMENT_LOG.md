@@ -240,3 +240,16 @@ This is the first systemic layer of social life, not the final personality simul
 - Added data-driven arena formats for 1v1, 2v2, 3v3, 5v5, and 3v1 champion hunts, plus a team validator that rejects invalid sizes, duplicates, dead/wounded/fallen/freed/executed fighters, and optionally the assigned Doctore.
 - The arena format definitions are a foundation only; team combat is not yet integrated into the live arena loop.
 - GitHub Actions passed **91/91 tests on Ubuntu and 91/91 on Windows**. Windows installer/portable packaging is running at run 47260608733.
+
+
+## Expanded arena catalogue and visible ludus construction (2026-12-04)
+
+- Expanded the data-driven arena catalogue to every side pairing from 1v1 through 5v5, including asymmetric matchups such as 5v4, 4v5, 2v3, 3v2, 4v1, and 1v4.
+- Added bounded custom match definitions up to 8 combatants per side, including explicit single-opponent boss cards.
+- Strengthened team roster validation: exact team sizes, unique participants, living/healthy fighters only, and exclusion of the assigned Doctore.
+- Added four functional estate facilities: Thermae (+2 daily recovery HP per level), expanded barracks (+2 roster capacity per level), communal kitchen (+2 food portions per day per level), and stables (arena entry fee reduced by 1 denarius per level, minimum 2).
+- Added legacy-save defaults and normalization for new facility levels.
+- The Estate screen now displays all facilities as illustrated building cards with current levels, effects, and direct expansion actions; the management screen also shows building artwork and effect summaries.
+- GitHub Actions: **95/95 tests passed on Ubuntu and 95/95 on Windows** at commit `a65484398bfdcce006785b3466caa77885edabed`. Windows packaging for that exact revision is still running at workflow run 47261058197.
+- Important remaining gap: the live arena still uses the original 1v1 resolver. Team lineup UI, simultaneous team rounds, target selection, allied/enemy AI, boss phases, per-fighter consequences, and team save/load are not yet implemented. The expanded format catalogue is not being presented as playable combat.
+- Visual validation note: source-level UI and responsive CSS changes are committed; no manual in-game screenshot/browser visual QA has been performed in this pass.
