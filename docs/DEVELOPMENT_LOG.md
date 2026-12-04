@@ -605,3 +605,10 @@ This is the first systemic layer of social life, not the final personality simul
 - Added spatial regression checks for unique bounded positions, mirrored symmetry, separation between teammates, and the central reserve slot.
 - Large teams now use a taller tactical stage and compact fighter/readout scale, with a dedicated narrow-screen layout so 4v4 and 5v5 remain readable.
 - Hardened default opponent equipment selection for class definitions that do not expose an equipment-class list.
+
+
+## Arena formation metadata (2026-12-04)
+
+- The tactical stage now exposes its current deployment pattern as semantic metadata: single champion, paired lanes, triangle, diamond, or vanguard with central reserve.
+- This follows the actual player/enemy roster size and provides a stable hook for future formation-specific tactical effects or stage treatments without coupling them to CSS guesses.
+- Added regression coverage for the formation labels.
