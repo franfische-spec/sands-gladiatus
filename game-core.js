@@ -1051,7 +1051,7 @@ const LudusCore = (() => {
     const primary = availableGoals.splice(Math.floor(random() * availableGoals.length), 1)[0];
     const secondary = availableGoals.splice(Math.floor(random() * availableGoals.length), 1)[0];
     const day = Math.max(1, Math.floor(Number(recruitmentDay) || 1));
-    const generatedMotivations = goals.map((goal, index) => ({
+    const generatedMotivations = [primary, secondary].map((goal, index) => ({
       id: goal, intensity: Math.round(58 + random() * 28), progress: 0,
       status: 'active', sinceDay: day, priority: index + 1
     }));
