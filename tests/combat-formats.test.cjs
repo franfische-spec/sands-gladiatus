@@ -170,7 +170,7 @@ test('ranged actions require a compatible equipped weapon and cannot fire an emp
   const target = enemy('target', { name: 'Target', hp: 100, maxHp: 100, strength: 1 });
   const invalid = Core.resolveTeamRound([unarmed], [target], { unarmed: { move: 'shoot', targetId: 'target' } }, () => 0.99);
   assert.equal(invalid.players[0].rangedState, null);
-  const empty = fighter('empty', { classId: 'sagittarius', gear: { weapon: 'recurveBow' }, rangedState: { ammo: 0 } });
+  const empty = fighter('empty', { classId: 'sagittarius', gear: { weapon: 'recurvedBow' }, rangedState: { ammo: 0 } });
   const noAmmo = Core.resolveTeamRound([empty], [target], { empty: { move: 'shoot', targetId: 'target' } }, () => 0.99);
   assert.equal(noAmmo.players[0].rangedState.ammo, 0);
   assert.equal(noAmmo.damage.some((hit) => hit.ranged), false);
