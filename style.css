@@ -3141,3 +3141,22 @@ body {
   .app-shell[data-weather="wind"] .ludus-map::after,
   .app-shell[data-weather="heat"] .ludus-map::after { animation:none; }
 }
+
+
+/* Keep the kitchen chimney smoke outside the clipped roof silhouette. */
+.site-kitchen .site-roof::after { content:none; }
+.site-kitchen .site-mark::after {
+  content:"";
+  position:absolute;
+  top:-18px;
+  right:-7px;
+  width:8px;
+  height:17px;
+  border-radius:50%;
+  background:linear-gradient(180deg,transparent,rgba(224,207,177,.5));
+  filter:blur(3px);
+  animation:hearth-smoke 4.8s ease-out infinite;
+}
+@media (prefers-reduced-motion:reduce) {
+  .site-kitchen .site-mark::after { animation:none; }
+}
