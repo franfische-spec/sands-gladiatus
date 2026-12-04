@@ -28,3 +28,17 @@ test('visual motion respects reduced-motion preferences and keyboard focus remai
   assert.match(styles, /@media \(prefers-reduced-motion:reduce\)[\s\S]*\.gladiator-card/);
   assert.match(styles, /button:focus-visible,select:focus-visible,a:focus-visible/);
 });
+
+
+test('visual atmosphere pass 02 adds consistent menu feedback and screen transitions', () => {
+  for (const selector of [
+    '.nav-link::after',
+    '.nav-link.active::after',
+    '#view-root > .view-heading',
+    '#view-root .panel:hover',
+    '#view-root .mode-card:hover:not(:disabled)',
+    '#view-root select:focus'
+  ]) assert.ok(styles.includes(selector), 'missing interface treatment: ' + selector);
+  assert.match(styles, /@keyframes ui-content-arrive/);
+  assert.match(styles, /@media \(prefers-reduced-motion:reduce\)[\s\S]*#view-root > \.view-heading/);
+});
