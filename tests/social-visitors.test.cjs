@@ -48,3 +48,14 @@ test('estate renders audience choices and the visitor panel is responsive', () =
   assert.match(styles, /\.visitor-choices/);
   assert.match(styles, /@media \(max-width: 680px\)/);
 });
+
+test('social choices build persistent group standing that influences future audiences', () => {
+  for (const group of ['merchants', 'senate', 'veterans', 'cult', 'civic', 'arena', 'plebs']) {
+    assert.ok(game.includes(`group:'${group}'`), 'missing social group: ' + group);
+  }
+  assert.match(game, /standing: \{ merchants: 0, senate: 0, veterans: 0, cult: 0, civic: 0, arena: 0, plebs: 0 \}/);
+  assert.match(game, /state\.visitors\.standing\[template\.group\] = Math\.max\(-100, Math\.min\(100/);
+  assert.match(game, /if \(previousStanding >= 25\) state\.politics\.influence \+= 2/);
+  assert.match(game, /if \(previousStanding <= -25\) state\.morale = Math\.max\(0, state\.morale - 2\)/);
+  assert.match(game, /\.social-standing-list/);
+});
