@@ -443,6 +443,74 @@
                 saved.run.playerOrders = Object.fromEntries(Object.entries(saved.run.playerOrders || {}).filter(([id, order]) =>
                   playerIds.includes(id) && order && validSavedMoves.includes(order.move)
                 ).map(([id, order]) => [id, { move: order.move, targetId: enemyIds.has(order.targetId) ? order.targetId : null }]));
+                if (format.variant === 'chariots') {
+                  const defaults = window.LudusCore.createChariotState(playerIds, enemies.map((enemy) => enemy.id));
+                  const savedCarts = saved.run.chariotState && typeof saved.run.chariotState === 'object' ? saved.run.chariotState : {};
+                  const clampVehicle = (value, fallback, maximum = 100) => {
+                    const number = Number(value);
+                    return Math.max(0, Math.min(maximum, Number.isFinite(number) ? number : fallback));
+                  };
+                  const normalizeCart = (base, source, memberIds) => {
+                    const cart = source && typeof source === 'object' ? source : {};
+                    const horseSource = cart.horses && typeof cart.horses === 'object' ? cart.horses : {};
+                    const horseDefaults = base.horses || {};
+                    const savedHorses = Array.isArray(horseSource.horses) && horseSource.horses.length === 2
+                      ? horseSource.horses : horseDefaults.horses;
+                    const horses = savedHorses.map((horse, index) => {
+                      const fallback = horseDefaults.horses[index] || {};
+                      const entry = horse && typeof horse === 'object' ? horse : {};
+                      return {
+                        id: index === 0 ? 'near' : 'off',
+                        name: typeof entry.name === 'string' ? entry.name.slice(0, 48) : fallback.name,
+                        endurance: clampVehicle(entry.endurance, fallback.endurance),
+                        speed: clampVehicle(entry.speed, fallback.speed),
+                        strength: clampVehicle(entry.strength, fallback.strength),
+                        temperament: clampVehicle(entry.temperament, fallback.temperament)
+                      };
+                    });
+                    const average = (key) => Math.round((horses[0][key] + horses[1][key]) / 2);
+                    const driverId = memberIds.includes(cart.driverId) ? cart.driverId : (memberIds[0] || null);
+                    const supportId = memberIds.includes(cart.crew && cart.crew.supportId) && cart.crew.supportId !== driverId
+                      ? cart.crew.supportId : (memberIds.find((id) => id !== driverId) || null);
+                    const crewRole = ['archer', 'shield-guard', 'spotter'].includes(cart.crew && cart.crew.supportRole)
+                      ? cart.crew.supportRole : 'spotter';
+                    const integrity = clampVehicle(cart.integrity, base.integrity);
+                    return {
+                      ...base, ...cart,
+                      integrity,
+                      horseStamina: clampVehicle(cart.horseStamina, base.horseStamina),
+                      handling: clampVehicle(cart.handling, base.handling),
+                      speed: clampVehicle(cart.speed, base.speed, 5),
+                      horses: {
+                        ...horseDefaults, ...horseSource, horses,
+                        endurance: clampVehicle(horseSource.endurance, average('endurance')),
+                        speed: clampVehicle(horseSource.speed, average('speed')),
+                        strength: clampVehicle(horseSource.strength, average('strength')),
+                        temperament: clampVehicle(horseSource.temperament, average('temperament')),
+                        bond: clampVehicle(horseSource.bond, horseDefaults.bond)
+                      },
+                      crew: { ...(base.crew || {}), ...(cart.crew || {}), driverId, supportId, supportRole: crewRole },
+                      driverId,
+                      overturned: Boolean(cart.overturned),
+                      disabled: integrity <= 0
+                    };
+                  };
+                  const tracks = new Set(['packed-sand', 'deep-sand', 'rutted-sand', 'damp-sand']);
+                  const savedTrack = savedCarts.track && typeof savedCarts.track === 'object' && tracks.has(savedCarts.track.id)
+                    ? savedCarts.track : defaults.track;
+                  saved.run.chariotState = {
+                    players: normalizeCart(defaults.players, savedCarts.players, playerIds),
+                    enemies: normalizeCart(defaults.enemies, savedCarts.enemies, enemies.map((enemy) => enemy.id)),
+                    track: {
+                      ...defaults.track, ...savedTrack,
+                      grip: clampVehicle(savedTrack.grip, defaults.track.grip),
+                      firmness: clampVehicle(savedTrack.firmness, defaults.track.firmness),
+                      ruts: clampVehicle(savedTrack.ruts, defaults.track.ruts)
+                    }
+                  };
+                } else {
+                  saved.run.chariotState = null;
+                }
                 saved.run.combatEvents = [];
                 saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
                 saved.run.wins = Math.max(0, Math.floor(Number(saved.run.wins) || 0));
