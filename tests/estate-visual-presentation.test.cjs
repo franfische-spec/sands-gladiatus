@@ -87,3 +87,14 @@ test('new visual templates interpolate live campaign data rather than leaving es
   assert.ok(game.includes('${trainingSeason}'));
   assert.ok(game.includes('${fighter.name}'));
 });
+
+
+test('training-yard banner uses a dedicated self-contained palaestra illustration', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  const scene = fs.readFileSync(path.join(root, 'assets', 'training-yard.svg'), 'utf8');
+  assert.ok(css.includes('url("./assets/training-yard.svg")'));
+  assert.match(scene, /<svg[^>]+viewBox=/);
+  assert.match(scene, /id="sandFloor"/);
+  assert.match(scene, /id="roofTile"/);
+  assert.doesNotMatch(scene, /<script|<image|(?:href|src)=["']https?:\/\//i);
+});

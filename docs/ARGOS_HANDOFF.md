@@ -134,3 +134,5 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - The roster/training/estate visual markup had escaped `${...}` expressions after insertion, which would have rendered literal placeholders instead of live names/classes/sprites.
 - Removed the 27 unintended escapes in commit following `aff4140`.
 - Added a regression test to `tests/estate-visual-presentation.test.cjs` so future visual template work cannot ship with escaped placeholders.
+
+- The training screen now uses its own `assets/training-yard.svg` environment; this avoids reusing the Estate hero as the training background.

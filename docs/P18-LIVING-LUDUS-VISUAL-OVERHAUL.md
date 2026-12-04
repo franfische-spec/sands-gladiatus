@@ -23,3 +23,5 @@ This is the first visible art slice, not a claim that the whole game is graphica
 - Retired and memorial entries keep their original character portrait and identity rather than showing empty grey rectangles.
 - Training begins with a wide palaestra tableau containing up to three actual fighters from the current deterministic courtyard schedule; the Doctore and daily weather/season are reflected in the live scene.
 - No fighter attributes, XP, routine selection, or training costs change in this presentation slice.
+
+- Added `assets/training-yard.svg`: an original covered palaestra with a perspective sand floor, training posts, weapon rack, shield wall, water trough, rear colonnade and sunlight through the roof. The training banner now uses this dedicated scene.

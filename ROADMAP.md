@@ -370,3 +370,5 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Keep training, roster, career and progression rules unchanged; this is presentation bound to current fighter data.
 - [ ] Inspect card art and stage overlays in browser/Electron at narrow, medium and wide layouts; tune portrait framing and text contrast.
 - [ ] Continue with illustrated arena-region environments and larger continuous-combat staging.
+
+- [x] Give the training-yard stage its own illustrated palaestra environment rather than reusing the Estate panorama.

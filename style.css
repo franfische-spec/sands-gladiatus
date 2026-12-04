@@ -4178,3 +4178,5 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   .training-stage-fighter.training-actor-2,.training-stage-fighter.training-actor-3 { display:none; }.training-stage-fighter > span { max-width:96px;padding:2px 5px;font-size:6px; }.training-stage-fighter > small { font-size:6px; }
 }
 @media (prefers-reduced-motion:reduce) { .training-stage-fighter .fighter-sprite { animation:none !important; } }
+
+.training-yard-stage { background-image:linear-gradient(90deg,rgba(14,28,38,.94) 0%,rgba(16,34,45,.76) 36%,rgba(18,37,48,.22) 66%,rgba(18,37,48,.08) 100%),url("./assets/training-yard.svg"); background-position:center,center 56%; }
