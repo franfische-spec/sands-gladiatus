@@ -5101,11 +5101,30 @@ const LudusCore = (() => {
 
   function createArenaState(playerFighters = [], enemies = [], regionId = 'rome') {
     const positions = {};
-    const placeSide = (fighters, side) => (Array.isArray(fighters) ? fighters : []).forEach((fighter, index) => {
-      if (!fighter || typeof fighter.id !== 'string' || !fighter.id) return;
-      const row = index % 3, rank = Math.floor(index / 3);
-      positions[fighter.id] = { x: side === 'players' ? 26 - rank * 8 : 74 + rank * 8, y: [55, 67, 78][row], facing: side === 'players' ? 1 : -1, stance: 'ready', lastMove: 'ready' };
-    });
+    const formations = {
+      1: [{ x: 26, y: 55 }],
+      2: [{ x: 28, y: 43 }, { x: 16, y: 81 }],
+      3: [{ x: 30, y: 38 }, { x: 15, y: 61 }, { x: 30, y: 84 }],
+      4: [{ x: 28, y: 34 }, { x: 14, y: 52 }, { x: 28, y: 70 }, { x: 14, y: 86 }],
+      5: [{ x: 18, y: 32 }, { x: 38, y: 46 }, { x: 18, y: 60 }, { x: 38, y: 74 }, { x: 18, y: 86 }]
+    };
+    const placeSide = (fighters, side) => {
+      const roster = Array.isArray(fighters) ? fighters : [];
+      const slots = formations[Math.max(1, Math.min(5, roster.length))] || formations[1];
+      roster.forEach((fighter, index) => {
+        if (!fighter || typeof fighter.id !== 'string' || !fighter.id) return;
+        const slot = slots[index % slots.length];
+        const rank = Math.floor(index / slots.length);
+        const x = side === 'players' ? slot.x - rank * 5 : 100 - slot.x + rank * 5;
+        positions[fighter.id] = {
+          x: Math.max(6, Math.min(94, x)),
+          y: Math.max(24, Math.min(86, slot.y + rank * 2)),
+          facing: side === 'players' ? 1 : -1,
+          stance: 'ready',
+          lastMove: 'ready'
+        };
+      });
+    };
     placeSide(playerFighters, 'players');
     placeSide(enemies, 'enemies');
     return { version: 1, regionId: typeof regionId === 'string' ? regionId : 'rome', round: 1, positions, previousPositions: {}, lastActions: {}, lastMovedRound: 0, terrain: ARENA_TERRAIN.map((feature) => ({ ...feature })) };
