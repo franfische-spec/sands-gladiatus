@@ -132,3 +132,5 @@ GitHub Actions verification on the imported checkout: **62/62 tests passed on Ub
 - The roster now displays progress for the primary motivation.
 - GitHub Actions on commit 9d6011b7f0a0803f1d9353b995e147b806231326: **71/71 passed on Ubuntu and 71/71 on Windows**.
 - Browser visual inspection and long-run campaign save/load stress tests remain outstanding.
+
+- Added a 500-day simulated campaign stress test; personality, motivations, and development counters remain bounded and survive profile normalization.
