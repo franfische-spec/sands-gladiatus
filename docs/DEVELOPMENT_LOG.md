@@ -426,3 +426,13 @@ This is the first systemic layer of social life, not the final personality simul
 - Keep crisp pixel clusters and readable silhouettes while allowing richer material texture, nuanced color ramps, layered environments, atmospheric lighting, particles, and expressive animation.
 - The overly rigid square-edge/checkerboard styling experiment was not adopted as the new baseline.
 - Future visual work will prioritize consistent character-to-environment scale, a readable play plane, rich but controlled environmental detail, and lighting that adds depth without obscuring the pixel work.
+
+
+## Campaign direction — founding inheritance, rival lanistae, and multi-city estates (2026-12-04)
+- Recorded the intended opening: the player names the protagonist, inherits a modest legacy, and chooses to buy a neglected ludus rather than begin as an established magnate.
+- Defined rival lanistae as persistent characters who own progressing houses, remember the player's actions, visit the estate, negotiate, compete, ally, feud, and can rise or fall independently.
+- Added the future house-to-house diplomacy and intrigue layer: contracts, loans, transfers, sponsorship, alliances, debts, espionage, blackmail, bribery, sabotage, duels, and fictional assassination attempts, all with evidence, discovery, retaliation, and legal/political consequences.
+- Added a multi-city property portfolio spanning ludus compounds, villas, workshops, stables, warehouses, trading businesses, and agricultural estates. Cities must have distinct markets, laws/customs, arena prestige, travel costs, patrons, and rival houses.
+- Defined weekly campaign cadence as seven internal daily simulation steps followed by a meaningful weekly report, instead of asking the player to advance one day at a time.
+- Updated the visual pillar wording to modern pixel art; the former roadmap wording that said 16-bit was inconsistent with the requested art direction.
+- Design specification: `docs/DESIGN-RIVAL-HOUSES-AND-ESTATES.md`.
