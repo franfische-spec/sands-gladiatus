@@ -145,3 +145,8 @@ test('arena pieces use depth-based perspective and face the current opponent', (
   assert.match(styles, /\.arena-piece\.faces-left\.player \.fighter-sprite \.sprite-art/);
   assert.match(styles, /\.arena-piece\.faces-right\.enemy \.fighter-sprite \.sprite-art/);
 });
+
+
+test('the tactical arena exposes a semantic group and stable region metadata', () => {
+  assert.match(game, /data-arena-region="\$\{esc\(regionId\)\}" role="group"/);
+});
