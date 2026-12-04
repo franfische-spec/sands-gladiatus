@@ -77,6 +77,7 @@ The recovered Iteration 07 archive uses Node's built-in test runner. The suite w
 - [Architecture notes](docs/ARCHITECTURE.md)
 - [Save compatibility rules](docs/SAVE-COMPATIBILITY.md)
 - [Gameplay playtest plan](docs/PLAYTEST-PLAN.md)
+- [P6 — Living seasons and weather](docs/P6-SEASONS-WEATHER.md)
 - [Release checklist](docs/RELEASE-CHECKLIST.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
