@@ -374,3 +374,10 @@ This is the first systemic layer of social life, not the final personality simul
 
 - Follow-up validation: Game CI passed on both Ubuntu and Windows runners (128 tests). A correction to the chariot impact attribution test is included in the subsequent validation run; Windows packaging will be rechecked after that run.
 - The opposing cart now reassigns its driver identity between campaign bouts while preserving vehicle wear and horse fatigue. An exhausted team cannot force a charge; the failed order is reported and the horses recover slightly.
+
+## Individual horse teams (2026-12-04)
+
+- Chariot state now generates a deterministic two-horse team for each side. Each horse has endurance, speed, strength, and temperament; the pair also has a bond score.
+- The team's averaged traits affect acceleration, stamina cost, impact force, handling loss, and overturn risk. The profile is stored in the persistent chariot state, so it remains stable through campaign bouts and save/load.
+- The combat UI now exposes each horse's traits and the team's bond, making the chariot's strengths and weaknesses legible rather than hiding them in modifiers.
+- Regression coverage checks deterministic generation and valid trait ranges.
