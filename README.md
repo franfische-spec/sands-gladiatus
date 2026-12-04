@@ -10,11 +10,13 @@ The core is the ludus and its gladiators. Politics, economy, family, religion, a
 
 ## Current repository status
 
-The GitHub repository is being initialized. The Iteration 07 source archive has been recovered and inspected locally, but **the game source has not yet been committed to this repository**. Until the source, assets, tests, and package files are imported and verified from a clean checkout, this repository is not a playable checkout.
+The playable JavaScript/Electron source, assets, documentation and tests are committed to the default `main` branch. The project is in active development; it is not yet a public release or Steam-ready build.
 
-The recovered Iteration 07 archive contains the game modules, Electron shell, interface, assets, documentation, and tests. Its test suite was run from the extracted archive on 2026-12-04: **50 tests passed, 0 failed**. JavaScript syntax checks and package JSON parsing also passed. A deterministic balance audit also exposed substantial advanced-mode class disparities that are tracked for investigation. The Windows executable has not yet been built or smoke-tested.
+The current foundation includes gladiator identity and progression, personality and motivations, relationships and mentorship, injuries and scars, rival houses, political and social events, multi-format arena combat, a weekly campaign calendar, seasonal weather, and an original adaptive procedural soundtrack. The soundtrack is synthesized locally and remains disabled until the player enables it in Options.
 
-The exact archive and per-file hashes are recorded in the [SHA-256 manifest](docs/ITERATION-07-SHA256-MANIFEST.md). Detailed commands and results are in the [verification report](docs/VERIFICATION-REPORT-2026-12-04.md). The immediate blocker is [importing the 23 source files](https://github.com/franfische-spec/sands-gladiatus/issues/5).
+The test suite runs with Node's built-in test runner and GitHub Actions on Ubuntu and Windows. The Windows workflow builds NSIS installer and portable artifacts. See the [P6 seasonal world and audio note](docs/P6-SEASONS-WEATHER.md), [roadmap](ROADMAP.md), and [verification runs](https://github.com/franfische-spec/sands-gladiatus/actions).
+
+The GitHub repository is currently public. Do not commit personal saves, credentials, signing keys, or private release material.
 
 ## Planned game systems in the recovered baseline
 
