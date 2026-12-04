@@ -170,3 +170,20 @@ The current world definition applies 22% bow drift and 8% crossbow drift in wind
 ### Ranged signature techniques
 
 Sagittarius' Piercing Volley and Ballistarius' Crushing Bolt now use the ranged combat path in solo bouts rather than being rejected as melee attacks at range. Each technique consumes one arrow or bolt, respects the bow/crossbow range band and weather drift, and preserves the existing once-per-bout signature-use limit. A crossbow must be loaded before Crushing Bolt can be used; it then enters the normal reload cycle. The solo autonomy policy may choose the native ranged technique once per bout when the existing tactical chooser selects a signature move. The Arena Command control is disabled when the signature shot is out of range, out of ammunition, unloaded, or already used. Borrowed melee techniques remain close-range attacks.
+
+### Post-signature solo-ranged baseline — 2,000 seeds
+
+After Piercing Volley and Crushing Bolt were routed through the actual ranged shot rules, the seeded combat audit was rerun on the scoped integration head. The new clear rates are:
+
+| Profile | Card | Sagittarius | Ballistarius |
+|---|---|---:|---:|
+| Level 1 | Trial | 67.60% | 100.00% |
+| Level 1 | Circuit | 0.10% | 78.65% |
+| Level 1 | Beasts | 0.85% | 99.40% |
+| Level 2 | Trial | 97.70% | 100.00% |
+| Level 2 | Circuit | 2.25% | 99.90% |
+| Level 2 | Beasts | 14.75% | 99.95% |
+
+The new action telemetry confirms signature-use and ammunition costs. In the level-1 Trial, each school used its signature technique 3 times on average (once per eligible opponent). Ballistarius averaged 3.55 ordinary shots and 3.55 reload actions in addition to those special bolts; Sagittarius averaged 13.63 ordinary arrows. The level-1 Beast card showed the contrast clearly: Ballistarius dealt 109.98 damage per run and took 42.57, while Sagittarius dealt 66.06 and took 60.10.
+
+The previous pre-signature baseline above remains as a historical comparison only. This is the correct baseline for issue #19's further tactics and weather experiments. The result suggests that the native ranged signature technique strongly improves Ballistarius, while Sagittarius remains severely underpowered in Circuit and Beast cards. No core damage, class attributes, ammo capacity, enemy defense, or weather modifiers were changed to obtain these results.
