@@ -419,3 +419,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Added distinct architectural silhouettes for the granary, kitchen, baths, armory, medicus, barracks, Doctore quarters, and stables; the kitchen hearth has a restrained glow and two training silhouettes animate in the yard.
 - Kept the original facility cards and their purchase actions intact beneath the map. The spatial view is an additional layer of place-making, not a replacement for management controls.
 - Added regression coverage for all facility definitions, dynamic levels, responsive map styling, and ambient courtyard motion.
+
+## 16-bit courtyard art-direction pass (2026-12-04)
+
+- Refined the spatial ludus map toward a deliberate 16-bit presentation rather than generic modern pixel-art styling.
+- Replaced soft rounded treatment in the courtyard with square architectural edges, stepped roof silhouettes, crisp tile patterns, hard offset shadows, and a compact earth/bronze palette.
+- Applied pixel rendering to the courtyard surface and its architectural details while retaining responsive layout, live facility levels, and existing management actions.
+- Extended the visual packaging regression test to guard the new art-direction markers.
+- This is a first-pass style lock for the courtyard; gladiator sprites, arena scenes, HUD panels, typography, and the wider interface still need to be brought into the same coherent 16-bit language.
+- Automated CI will be run against this revision; no manual browser screenshot review has been performed.
