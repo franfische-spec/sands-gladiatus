@@ -1453,7 +1453,7 @@
     state.run = {
       teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
       modeId: state.selectedMode, regionId: state.selectedRegion, phase: 'combat', control: 'auto',
-      wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, boutsTotal: Math.max(1, getMode(state.selectedMode).enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
+      wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, getMode(state.selectedMode).enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
     state.lastResult = null;
@@ -1472,10 +1472,11 @@
       discipline: Number(fighter.discipline || 0) + (divineEffects.fighterDiscipline || 0),
       lanistaSkills: state.lanista.skills
     }));
-    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1 });
+    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState });
     if (!result.ok) return toast('The arena could not resolve this round. Check both lineups.');
     run.enemies = result.enemies;
     run.arenaWeapons = result.arenaWeapons || [];
+    run.chariotState = result.chariotState || run.chariotState;
     run.specialUsed = result.specialUsed;
     run.lastDamage = result.damage;
     run.playerActions = {};
@@ -1581,6 +1582,9 @@
     const manual = run.control === 'manual';
     const livingEnemies = run.enemies.filter((enemy) => enemy.hp > 0);
     const stageList = Array.from({ length: run.boutsTotal }, (_, index) => `<div class="stage-row ${index < run.wins ? 'cleared' : index === run.wins ? 'current' : ''}"><span class="stage-number">${index < run.wins ? '✓' : index + 1}</span><span><strong>Team wave ${index + 1}</strong><small>${index < run.wins ? 'Cleared' : index === run.wins ? 'Awaiting the next bout' : 'Ahead on the card'}</small></span></div>`).join('');
+    const chariotStatus = run.combatVariant === 'chariots' && run.chariotState
+      ? '<div class="chariot-status"><strong>YOUR CHARIOT</strong><span>Frame ' + run.chariotState.players.integrity + '% · Horse stamina ' + run.chariotState.players.horseStamina + '% · Handling ' + run.chariotState.players.handling + '% · Speed ' + run.chariotState.players.speed + '/5</span><small>' + (run.chariotState.players.overturned ? 'OVERTURNED · DRIVER MUST RIGHT THE CHARIOT' : run.chariotState.players.disabled ? 'DISABLED · CONTINUE ON FOOT' : 'DRIVER: ' + esc((players.find((fighter) => fighter.id === run.chariotState.players.driverId) || {}).name || 'Unknown')) + '</small></div>'
+      : '';
     const variantBanner = run.combatVariant === 'chained'
       ? '<div class="combat-variant-banner chained-banner"><strong>⛓ THE CHAIN GANG</strong><span>Pairs are shackled together. A strike can drag a partner into danger.</span></div>'
       : run.combatVariant === 'chariots'
@@ -1588,7 +1592,9 @@
         : '';
     const playerCards = players.map((fighter) => {
       const action = run.playerActions[fighter.id];
-      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : [])].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) ? 'disabled' : ''}>${move === 'technique' ? 'SIGNATURE' : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move.toUpperCase()}</button>`).join('');
+      const isChariotDriver = run.combatVariant === 'chariots' && run.chariotState && run.chariotState.players.driverId === fighter.id;
+      const chariotOrders = isChariotDriver ? (run.chariotState.players.overturned ? ['right-chariot'] : run.chariotState.players.disabled ? [] : ['steer', 'charge', 'brake']) : [];
+      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : []), ...chariotOrders].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (isChariotDriver && chariotOrders.includes(move) && run.playerActions[fighter.id] && run.playerActions[fighter.id].move !== move) ? 'disabled' : ''}>${move === 'technique' ? 'SIGNATURE' : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move.toUpperCase()}</button>`).join('');
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
       return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}</small>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
     }).join('');
@@ -1598,7 +1604,7 @@
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE ROUND →</button>' : '<span class="autonomy-note">Your gladiators coordinate their next moves.</span>';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · ROUND ${Math.max(1, run.round)}`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}<div class="team-battlefield variant-${run.combatVariant || 'standard'}"><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield variant-${run.combatVariant || 'standard'}"><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side"><div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
@@ -1932,7 +1938,7 @@
       if (!run || !run.teamBattle || run.phase !== 'combat' || run.control !== 'manual') return;
       const fighterId = button.dataset.fighter;
       const move = button.dataset.move;
-      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank'].includes(move) || (move === 'chain-yank' && run.combatVariant !== 'chained')) return;
+      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank', 'steer', 'charge', 'brake', 'right-chariot'].includes(move) || (move === 'chain-yank' && run.combatVariant !== 'chained') || (['steer', 'charge', 'brake', 'right-chariot'].includes(move) && (run.combatVariant !== 'chariots' || !run.chariotState || run.chariotState.players.driverId !== fighterId))) return;
       if (move === 'technique' && run.specialUsed[fighterId]) return toast('That gladiator has already used their signature technique this round.');
       run.playerActions[fighterId] = { move, ...(move === 'pickup' ? { weaponId: (run.arenaWeapons || [])[0] && run.arenaWeapons[0].id } : {}) };
       render();
