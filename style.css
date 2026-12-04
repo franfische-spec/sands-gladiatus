@@ -3941,6 +3941,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   45% {transform:translate(-20px,-1px) scale(1.06);}
   78% {transform:translate(-13px,0) scale(1.08);}
 }
+.team-combatant.combatant-riposting {
+  border-color:#d8b66d;box-shadow:inset 0 0 20px #d8b66d30,0 0 15px #d8b66d38;
+}
+.team-combatant.combatant-riposting .team-combatant-art {
+  animation:team-school-agile calc(.48s * var(--fight-speed)) ease-out;
+}
 .team-combatant.combatant-parrying {
   border-color:#a8ad80;box-shadow:inset 0 0 18px #b7c27920,0 0 12px #b3c0782c;
 }
@@ -3968,6 +3974,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   .fight-scene.player-advance .player-sprite,
   .fight-scene.player-retreat .player-sprite,
   .team-combatant.combatant-parrying .team-combatant-art,
+  .team-combatant.combatant-riposting .team-combatant-art,
   .team-combatant.combatant-disarming .team-combatant-art {animation:none !important;}
 }
 
