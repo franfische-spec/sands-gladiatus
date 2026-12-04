@@ -232,6 +232,32 @@ const LudusCore = (() => {
     }
   };
 
+
+  // Birthrights are inherited from birth; they are not fighting schools or trainable specializations.
+  const BIRTHRIGHTS = Object.freeze({
+    duelist: Object.freeze({
+      id: 'duelist', name: 'Duelist', rarity: 'mythic',
+      description: 'A once-in-a-generation combat prodigy: intelligent, adaptable, and unusually receptive to every school.',
+      stats: Object.freeze({ technique: 1, intelligence: 2, reflexes: 2, perception: 1, agility: 1 }),
+      maxHpBonus: 0
+    }),
+    titan: Object.freeze({
+      id: 'titan', name: 'Titan', rarity: 'legendary',
+      description: 'A colossal natural constitution: immense strength, extraordinary endurance, and almost inhuman resilience.',
+      stats: Object.freeze({ strength: 6, defense: 4, endurance: 6, vitality: 7, agility: -1 }),
+      maxHpBonus: 70
+    })
+  });
+  function getBirthright(id) { return BIRTHRIGHTS[id] || null; }
+  function rollBirthright(random = Math.random, titanUnlocked = false) {
+    const source = typeof random === 'function' ? random : Math.random;
+    const value = Number(source());
+    const roll = Number.isFinite(value) ? Math.max(0, Math.min(0.999999, value)) : 0.5;
+    if (roll < 0.0025) return 'duelist'; // 0.25% of ordinary recruit births.
+    if (titanUnlocked && roll >= 0.0025 && roll < 0.0035) return 'titan'; // 0.10%, after the central Titan falls.
+    return null;
+  }
+
   const REGIONS = {
     rome: {
       id: 'rome',
@@ -3316,7 +3342,8 @@ const LudusCore = (() => {
       ? Math.max(0, Math.floor(Number(acuteInjury.temporaryPenalty) || 0)) : 0;
     const classSkillStatBonus = fighter && (stat === 'perception' || stat === 'reflexes')
       ? (classSkillBonuses(fighter)[stat] || 0) : 0;
-    return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge + classSkillStatBonus - scarPenalty - acutePenalty));
+    const birthrightBonus = getBirthright(fighter && fighter.birthright)?.stats[stat] || 0;
+    return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge + classSkillStatBonus + birthrightBonus - scarPenalty - acutePenalty));
   }
 
   // Severe arena trauma can leave a permanent, legible mark on a fighter's career.
@@ -3628,9 +3655,10 @@ const LudusCore = (() => {
     return CLASSES[id] || CLASSES.murmillo;
   }
 
-  function startingMaxHp(classId) {
+  function startingMaxHp(classId, birthrightId = null) {
     const combatClass = getClass(classId);
-    return Math.max(1, combatClass.stats.maxHp + (combatClass.maxHpBonus || 0));
+    const birthright = getBirthright(birthrightId);
+    return Math.max(1, combatClass.stats.maxHp + (combatClass.maxHpBonus || 0) + (birthright ? birthright.maxHpBonus : 0));
   }
 
   function getRegion(id) {
@@ -4471,6 +4499,7 @@ const LudusCore = (() => {
     const source = fighter && typeof fighter === 'object' ? fighter : {};
     const id = String(source.id || ('glad-' + identitySeed((source.name || 'unknown') + ':' + (source.classId || 'unknown'))));
     const classId = CLASSES[source.classId] ? source.classId : 'murmillo';
+    const birthright = BIRTHRIGHTS[source.birthright] ? source.birthright : null;
     const random = identityRandom(identitySeed(id + '|' + (source.name || '') + '|' + classId + '|' + (source.archetype || '')));
     const archetype = String(source.archetype || 'Unknown background');
     const legacyTrait = String(source.trait || '').toLowerCase();
@@ -4562,7 +4591,7 @@ const LudusCore = (() => {
       const value = Number(savedDevelopment[key]);
       return [key, Math.max(0, Math.min(1000000, Math.floor(Number.isFinite(value) ? value : 0)))];
     }));
-    return { identity, personality: normalizedPersonality, motivations: savedMotivations.length ? savedMotivations : generatedMotivations, biography, development };
+    return { identity, personality: normalizedPersonality, motivations: savedMotivations.length ? savedMotivations : generatedMotivations, biography, development, birthright };
   }
 
   function applyGladiatorEvent(fighter, eventId, amount = 1) {
@@ -4648,7 +4677,8 @@ const LudusCore = (() => {
       grand_melee: { id: 'grand_melee', name: 'Five against five', playerCount: 5, enemyCount: 5, category: 'team', description: 'A full team engagement that tests the depth of a ludus roster.', requiredRenown: 90, rewardMultiplier: 2.4 },
       arena_champion: { id: 'arena_champion', name: 'Champion hunt', playerCount: 3, enemyCount: 1, category: 'boss', boss: true, description: 'Three of your fighters face one renowned arena champion.', requiredRenown: 120, rewardMultiplier: 2.8 },
       chained_pairs: { id: 'chained_pairs', name: 'The Chain Gang', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chained', description: 'Both teams are shackled in pairs. Every blow can drag a linked fighter into danger.', requiredRenown: 65, rewardMultiplier: 2.1 },
-      chariot_pairs: { id: 'chariot_pairs', name: 'Chariot Clash', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chariots', description: 'Two chariots meet at speed. The driver manages reins, momentum, horse stamina, handling and collision risk.', requiredRenown: 100, rewardMultiplier: 2.6 }
+      chariot_pairs: { id: 'chariot_pairs', name: 'Chariot Clash', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chariots', description: 'Two chariots meet at speed. The driver manages reins, momentum, horse stamina, handling and collision risk.', requiredRenown: 100, rewardMultiplier: 2.6 },
+      free_for_all: { id: 'free_for_all', name: 'The Grand Crucible', playerCount: 3, enemyCount: 9, category: 'special', description: 'Three champions face all four rival houses and a central Titan. Every faction fights every other faction until one ludus remains.', requiredRenown: 600, rewardMultiplier: 8 }
     };
     for (let players = 1; players <= 5; players += 1) {
       for (let opponents = 1; opponents <= 5; opponents += 1) {
@@ -5043,6 +5073,105 @@ const LudusCore = (() => {
     const scaled = type === 'crossbow' ? Math.ceil(base * 1.3) : Math.max(1, Math.floor(base * 0.85));
     const drift = Math.max(0, Math.min(0.3, Number(fighter && fighter.weatherRanged && fighter.weatherRanged[type]) || 0));
     return applyWeatherSlip(resolveCritical(scaled + precision, fighter, criticalRoll), fighter, criticalRoll, drift);
+  }
+
+
+  function resolveFreeForAllRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}) {
+    if (!Array.isArray(playerFighters) || !playerFighters.length || !Array.isArray(enemies) || enemies.length < 2) {
+      return { ok: false, reason: 'invalid-factions', players: [], enemies: [], logs: [], damage: [], outcome: 'invalid' };
+    }
+    const rng = typeof random === 'function' ? random : Math.random;
+    const roll = () => {
+      const value = Number(rng());
+      return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
+    };
+    const prepare = (fighter, factionId, isPlayer) => {
+      const enemyClass = getClass(fighter && fighter.classId);
+      const defaultWeapon = enemyClass && Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(fighter.classId));
+      const prepared = {
+        ...fighter,
+        factionId: factionId || (isPlayer ? 'ludus' : 'unknown'),
+        factionName: fighter.factionName || (isPlayer ? 'Your Ludus' : 'Rival House'),
+        gear: fighter && fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : (defaultWeapon ? { weapon: defaultWeapon.id } : {}),
+        skills: Array.isArray(fighter && fighter.skills) ? fighter.skills : [],
+        bonds: Array.isArray(fighter && fighter.bonds) ? fighter.bonds : [],
+        proficiencies: normalizeCombatProficiencies(fighter && fighter.proficiencies),
+        hp: Math.max(0, Number(fighter && fighter.hp) || 0),
+        maxHp: Math.max(1, Number(fighter && fighter.maxHp) || Number(fighter && fighter.hp) || 1),
+        guarding: Boolean(fighter && fighter.guarding)
+      };
+      prepared.defense = fighterDefense(prepared);
+      return prepared;
+    };
+    const players = playerFighters.map((fighter) => prepare(fighter, 'ludus', true));
+    const opponents = enemies.map((enemy) => prepare(enemy, enemy && enemy.factionId, false));
+    const combatants = [...players, ...opponents];
+    const logs = [];
+    const damage = [];
+    const usedSpecials = { ...(specialUsed && typeof specialUsed === 'object' ? specialUsed : {}) };
+    let titanDefeatedByPlayer = false;
+    const order = combatants.filter((fighter) => fighter.hp > 0);
+    for (let index = order.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(roll() * (index + 1));
+      [order[index], order[swap]] = [order[swap], order[index]];
+    }
+    for (const fighter of order) {
+      if (fighter.hp <= 0) continue;
+      const targets = combatants.filter((candidate) => candidate.hp > 0 && candidate.factionId !== fighter.factionId);
+      if (!targets.length) continue;
+      const isPlayer = fighter.factionId === 'ludus';
+      const requested = isPlayer ? playerActions && playerActions[fighter.id] : null;
+      const requestedMove = typeof requested === 'string' ? requested : requested && requested.move;
+      const requestedTarget = requested && typeof requested === 'object' ? requested.targetId : null;
+      let target = targets.find((candidate) => candidate.id === requestedTarget);
+      if (!target) {
+        target = targets.slice().sort((a, b) => {
+          const aScore = a.hp / Math.max(1, a.maxHp) + (a.birthright === 'titan' ? 0.28 : 0) + roll() * 0.18;
+          const bScore = b.hp / Math.max(1, b.maxHp) + (b.birthright === 'titan' ? 0.28 : 0) + roll() * 0.18;
+          return aScore - bScore;
+        })[0];
+      }
+      const selectedMove = ['strike', 'feint', 'technique', 'guard'].includes(requestedMove) ? requestedMove : null;
+      const move = isPlayer && selectedMove
+        ? selectedMove
+        : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
+      const combatClass = getClass(fighter.classId);
+      const skills = classSkillBonuses(fighter);
+      if (move === 'guard') {
+        fighter.guarding = true;
+        const healing = 3 + (combatClass.guardHealing || 0) + skills.healing;
+        fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
+        logs.push(fighter.name + ' braces in the Crucible and recovers ' + healing + ' HP.');
+        continue;
+      }
+      let attack;
+      if (move === 'technique' && !usedSpecials[fighter.id]) {
+        attack = techniqueResult(fighter, target, roll() * 4, roll());
+        usedSpecials[fighter.id] = true;
+      } else {
+        attack = resolvePlayerAttack(fighter, target, move === 'feint' ? 'feint' : 'strike', roll() * 4, roll());
+      }
+      const guardReduction = target.guarding ? Math.max(2, 3 + (getClass(target.classId).guardBonus || 0)) : 0;
+      const dealt = Math.max(0, Math.floor(Number(attack.damage) || 0) - guardReduction);
+      const before = target.hp;
+      target.hp = Math.max(0, target.hp - dealt);
+      damage.push({
+        sourceId: fighter.id, targetId: target.id, amount: dealt,
+        side: isPlayer ? 'players' : 'enemies',
+        sourceFactionId: fighter.factionId, targetFactionId: target.factionId,
+        critical: Boolean(attack.critical), evaded: Boolean(attack.evaded)
+      });
+      logs.push(fighter.name + ' (' + fighter.factionName + ') attacks ' + target.name + ' of ' + target.factionName + ' for ' + dealt + ' damage.'
+        + (attack.critical ? ' Critical hit!' : '') + (guardReduction ? ' Their guard absorbs ' + guardReduction + '.' : ''));
+      if (target.hp <= 0 && before > 0) {
+        logs.push(target.name + ' falls from the Crucible.');
+        if (target.birthright === 'titan' && isPlayer) titanDefeatedByPlayer = true;
+      }
+    }
+    const playerStanding = players.some((fighter) => fighter.hp > 0);
+    const anyoneElseStanding = opponents.some((fighter) => fighter.hp > 0);
+    const outcome = !playerStanding ? 'enemies_win' : !anyoneElseStanding ? 'players_win' : 'ongoing';
+    return { ok: true, players, enemies: opponents, logs, damage, specialUsed: usedSpecials, outcome, titanDefeatedByPlayer };
   }
 
   function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
@@ -5471,6 +5600,9 @@ const LudusCore = (() => {
   return Object.freeze({
     MODES,
     CLASSES,
+    BIRTHRIGHTS,
+    getBirthright,
+    rollBirthright,
     COMBAT_FORMATS,
     createRivalHouses,
     normalizeRivalHouses,
@@ -5480,6 +5612,7 @@ const LudusCore = (() => {
     getCombatFormat,
     createCombatSides,
     resolveTeamRound,
+    resolveFreeForAllRound,
     createRangedState,
     rangedDamage,
     createChariotState,
