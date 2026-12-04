@@ -1480,6 +1480,14 @@ const LudusCore = (() => {
   }
 
 
+  function createChariotState(playerIds = [], enemyIds = []) {
+    const makeCart = (ids) => ({
+      integrity: 100, horseStamina: 100, handling: 60, speed: 0,
+      overturned: false, disabled: false, driverId: Array.isArray(ids) ? ids[0] || null : null
+    });
+    return { players: makeCart(playerIds), enemies: makeCart(enemyIds) };
+  }
+
   function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
     if (!Array.isArray(playerFighters) || !Array.isArray(enemies) || !playerFighters.length || !enemies.length) {
       return { ok: false, reason: 'invalid-teams', players: [], enemies: [], logs: [], outcome: 'invalid' };
@@ -1508,6 +1516,99 @@ const LudusCore = (() => {
     const config = options && typeof options === 'object' ? options : {};
     const arenaWeapons = Array.isArray(config.arenaWeapons) ? config.arenaWeapons.filter((item) => item && getEquipment(item.weaponId) && ['weapon', 'offhandWeapon'].includes(getEquipment(item.weaponId).slot)).map((item) => ({ ...item })) : [];
     const variant = ['chained', 'chariots'].includes(config.variant) ? config.variant : null;
+    const chariotState = variant === 'chariots'
+      ? {
+          players: { ...createChariotState(players.map((fighter) => fighter.id), opponents.map((enemy) => enemy.id)).players, ...(config.chariotState && config.chariotState.players || {}) },
+          enemies: { ...createChariotState(players.map((fighter) => fighter.id), opponents.map((enemy) => enemy.id)).enemies, ...(config.chariotState && config.chariotState.enemies || {}) }
+        }
+      : null;
+    const chariotRound = Math.max(1, Math.floor(Number(config.round) || 1));
+    const chariotLog = [];
+    const clampChariot = (cart) => {
+      cart.integrity = Math.max(0, Math.min(100, Math.floor(Number(cart.integrity) || 0)));
+      cart.horseStamina = Math.max(0, Math.min(100, Math.floor(Number(cart.horseStamina) || 0)));
+      cart.handling = Math.max(0, Math.min(100, Math.floor(Number(cart.handling) || 0)));
+      cart.speed = Math.max(0, Math.min(5, Math.floor(Number(cart.speed) || 0)));
+      cart.disabled = cart.integrity <= 0;
+      if (cart.disabled) cart.speed = 0;
+    };
+    const maneuver = (cart, action, label, targetCart, targetDriver, sourceDriver) => {
+      if (!cart || cart.disabled) return;
+      if (cart.overturned) {
+        if (action === 'right-chariot') {
+          cart.overturned = false;
+          cart.speed = 0;
+          cart.handling = Math.min(100, cart.handling + 10);
+          if (sourceDriver && sourceDriver.hp > 0) sourceDriver.hp = Math.max(0, sourceDriver.hp - 4);
+          chariotLog.push(label + ' rights the overturned chariot; the driver takes 4 damage climbing back aboard.');
+        }
+        return;
+      }
+      if (action === 'steer') {
+        cart.speed = Math.max(0, cart.speed - 1);
+        cart.handling = Math.min(100, cart.handling + 18);
+        cart.horseStamina = Math.max(0, cart.horseStamina - 3);
+        chariotLog.push(label + ' steers wide, sacrificing speed to improve control.');
+      } else if (action === 'brake') {
+        cart.speed = Math.max(0, cart.speed - 2);
+        cart.handling = Math.min(100, cart.handling + 12);
+        cart.horseStamina = Math.min(100, cart.horseStamina + 8);
+        chariotLog.push(label + ' checks the reins and brakes; the horses regain their breath.');
+      } else if (action === 'charge' && cart.horseStamina >= 12) {
+        cart.speed = Math.min(5, cart.speed + 2);
+        cart.horseStamina = Math.max(0, cart.horseStamina - 16);
+        cart.handling = Math.max(0, cart.handling - 10);
+        if (targetCart && !targetCart.disabled && !targetCart.overturned) {
+          const impact = Math.max(4, cart.speed * 5 + Math.floor(cart.handling / 20));
+          targetCart.integrity = Math.max(0, targetCart.integrity - impact);
+          targetCart.handling = Math.max(0, targetCart.handling - 8);
+          if (targetDriver && targetDriver.hp > 0) {
+            const impactDamage = Math.max(2, Math.floor(impact / 4));
+            targetDriver.hp = Math.max(0, targetDriver.hp - impactDamage);
+            chariotLog.push(label + ' crashes into the opposing chariot for ' + impact + ' vehicle damage; ' + targetDriver.name + ' takes ' + impactDamage + ' impact damage.');
+          } else chariotLog.push(label + ' crashes into the opposing chariot for ' + impact + ' vehicle damage.');
+          clampChariot(targetCart);
+          const overturnRisk = 0.04 + cart.speed * 0.025 + Math.max(0, 50 - cart.handling) * 0.002;
+          if (roll() < overturnRisk) {
+            targetCart.overturned = true;
+            targetCart.speed = 0;
+            targetCart.integrity = Math.max(0, targetCart.integrity - 12);
+            if (targetDriver && targetDriver.hp > 0) targetDriver.hp = Math.max(0, targetDriver.hp - 6);
+            chariotLog.push('The impact overturns the opposing chariot! Its driver is thrown from the platform.');
+            clampChariot(targetCart);
+          }
+        } else {
+          chariotLog.push(label + ' surges forward in a charging run, building speed for the next collision.');
+        }
+        const ownRisk = 0.02 + cart.speed * 0.018 + Math.max(0, 35 - cart.handling) * 0.002;
+        if (roll() < ownRisk) {
+          cart.overturned = true;
+          cart.speed = 0;
+          cart.integrity = Math.max(0, cart.integrity - 18);
+          if (sourceDriver && sourceDriver.hp > 0) sourceDriver.hp = Math.max(0, sourceDriver.hp - 8);
+          chariotLog.push(label + ' loses control and overturns! The driver is thrown hard into the sand.');
+        } else chariotLog.push(label + ' drives the chariot into a full-speed charge.');
+      } else {
+        cart.speed = Math.max(0, cart.speed - 1);
+        cart.horseStamina = Math.min(100, cart.horseStamina + 5);
+        cart.handling = Math.min(100, cart.handling + 2);
+      }
+      clampChariot(cart);
+    };
+    if (chariotState) {
+      const playerDriver = players.find((fighter) => fighter.id === chariotState.players.driverId) || players[0];
+      const enemyDriver = opponents.find((enemy) => enemy.id === chariotState.enemies.driverId) || opponents[0];
+      const driverAction = playerActions && playerActions[playerDriver && playerDriver.id];
+      const requestedManeuver = typeof driverAction === 'string' ? driverAction : driverAction && driverAction.move;
+      const validManeuvers = ['steer', 'charge', 'brake', 'right-chariot'];
+      const playerManeuver = validManeuvers.includes(requestedManeuver) ? requestedManeuver : 'hold';
+      const enemyManeuver = chariotRound % 3 === 0 && chariotState.enemies.horseStamina >= 12 ? 'charge' : chariotState.enemies.handling < 30 ? 'steer' : 'hold';
+      maneuver(chariotState.players, playerManeuver, playerDriver ? playerDriver.name : 'The ludus driver', chariotState.enemies, enemyDriver, playerDriver);
+      maneuver(chariotState.enemies, enemyManeuver, enemyDriver ? enemyDriver.name : 'The opposing driver', chariotState.players, playerDriver, enemyDriver);
+      clampChariot(chariotState.players);
+      clampChariot(chariotState.enemies);
+      chariotLog.push('Chariots · Ludus ' + chariotState.players.integrity + '% integrity, horses ' + chariotState.players.horseStamina + '% stamina, speed ' + chariotState.players.speed + '/5' + (chariotState.players.overturned ? ', overturned' : chariotState.players.disabled ? ', disabled' : '') + ' · Opponents ' + chariotState.enemies.integrity + '% integrity, horses ' + chariotState.enemies.horseStamina + '% stamina, speed ' + chariotState.enemies.speed + '/5' + (chariotState.enemies.overturned ? ', overturned' : chariotState.enemies.disabled ? ', disabled' : '') + '.');
+    }
     if (config.crowdWeapons && arenaWeapons.length === 0 && roll() < 0.28) {
       const publicWeapons = Object.values(EQUIPMENT).filter((item) => ['weapon', 'offhandWeapon'].includes(item.slot));
       const tossed = publicWeapons[Math.floor(roll() * publicWeapons.length)];
@@ -1538,6 +1639,10 @@ const LudusCore = (() => {
       const requested = playerActions && playerActions[fighter.id];
       const requestedMove = typeof requested === 'string' ? requested : requested && requested.move;
       const requestedTarget = requested && typeof requested === 'object' ? requested.targetId : null;
+      if (chariotState && fighter.id === chariotState.players.driverId && ['steer', 'charge', 'brake', 'right-chariot'].includes(requestedMove)) {
+        logs.push(fighter.name + ' takes the reins: ' + requestedMove.replace('-', ' ') + '.');
+        continue;
+      }
       const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || livingTargets.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp || a.hp)) - (b.hp / Math.max(1, b.maxHp || b.hp)))[0];
       const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
         ? requestedMove
@@ -1631,11 +1736,11 @@ const LudusCore = (() => {
           chainedTargets.set(fighter.id, target.id);
           if (chainCoordination) dealt += 2;
         }
-        if (variant === 'chariots' && (Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0)) dealt += 2;
+
         target.hp = Math.max(0, target.hp - dealt);
         if (target.hp <= 0) dropWeapons(target, 'fallen');
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
-        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (chainOpening ? ' The target is caught off balance by the taut chain (+2 damage)!' : '') + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? ' The chariot charge crashes through the opposing line!' : ''));
+        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (chainOpening ? ' The target is caught off balance by the taut chain (+2 damage)!' : ''));
         damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
         if (variant === 'chained' && target.hp > 0) {
           const targetIndex = opponents.indexOf(target);
@@ -1674,9 +1779,9 @@ const LudusCore = (() => {
         ? { ...enemy, strength: Math.max(1, Number(enemy.strength) - enemyStrengthPenalty) }
         : enemy;
       const counter = resolveEnemyAttack(weakenedEnemy, target, Boolean(target.guarding), roll() * 4, Number(target.guardBonus) || 0, roll());
-      let received = counter.damage + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? 2 : 0);
+      let received = counter.damage;
       target.hp = Math.max(0, target.hp - received);
-      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : '') + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? ' Their horses surge into a charging impact!' : ''));
+      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : ''));
       damage.push({ sourceId: enemy.id, targetId: target.id, amount: received, side: 'enemies', evaded: counter.evaded });
       if (variant === 'chained') {
         const index = players.indexOf(target);
@@ -1698,7 +1803,8 @@ const LudusCore = (() => {
     }
     for (const enemy of opponents) delete enemy.enemyWeakening;
     const outcome = livingPlayers().length === 0 ? 'enemies_win' : livingEnemies().length === 0 ? 'players_win' : 'ongoing';
-    return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials, arenaWeapons };
+    if (chariotState) logs.unshift(...chariotLog);
+    return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials, arenaWeapons, chariotState };
   }
 
   return Object.freeze({
@@ -1709,6 +1815,7 @@ const LudusCore = (() => {
     getCombatFormat,
     createCombatSides,
     resolveTeamRound,
+    createChariotState,
     PERSONALITY_FIELDS,
     MOTIVATIONS,
     createGladiatorProfile,
