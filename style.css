@@ -2186,3 +2186,16 @@ input:focus,select:focus,textarea:focus { outline:1px solid #8db8b1;border-color
 .veteran-role-actions button { display: grid; gap: .25rem; text-align: left; white-space: normal; }
 .veteran-role-actions button small { color: var(--muted, #b9ae9d); font-size: .66rem; line-height: 1.35; }
 .veteran-card .card-art { background: linear-gradient(145deg, rgba(170,145,100,.25), transparent 60%); }
+
+
+/* Personal mentorship and school knowledge transfer */
+.mentorship-note { margin:.55rem 0 .7rem; padding:.55rem .7rem; border:1px solid rgba(173,139,83,.28); border-radius:7px; background:rgba(102,76,43,.06); }
+.mentorship-note > summary { display:flex; align-items:center; justify-content:space-between; gap:.5rem; color:#cbb48b; cursor:pointer; font:8px var(--mono); letter-spacing:.07em; }
+.mentorship-note > summary b { color:#a9b48a; }
+.mentorship-history { display:grid; gap:.45rem; margin-top:.55rem; }
+.mentorship-entry { display:flex; align-items:center; justify-content:space-between; gap:.55rem; padding:.45rem .5rem; border-left:2px solid #806b48; background:rgba(25,21,17,.55); }
+.mentorship-entry strong,.mentorship-entry small { display:block; }
+.mentorship-entry strong { color:#dac8a9; font:8px/1.4 var(--mono); }
+.mentorship-entry small { margin-top:.15rem; color:#9d927f; font:7px/1.45 var(--mono); }
+.mentorship-entry .mentorship-transfer { color:#aabe8c; text-align:right; }
+.apprenticeship-guide { margin:.65rem 0; padding:.6rem .7rem; border-left:2px solid #8f754c; background:rgba(102,76,43,.07); color:#b8a98f; font:8px/1.6 var(--mono); }

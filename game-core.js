@@ -3715,6 +3715,72 @@ const LudusCore = (() => {
     return Math.min(4, Math.floor((fighterLevel - 1) / 3) + 1);
   }
 
+  function normalizeMentorshipRecord(record, currentDay = 1) {
+    if (!record || typeof record !== 'object' || typeof record.teacherId !== 'string'
+      || !record.teacherId || !CLASSES[record.schoolId]) return null;
+    const dayLimit = Math.max(1, Math.floor(Number(currentDay) || 1));
+    const trainingDays = Math.max(0, Math.min(5000, Math.floor(Number(record.trainingDays) || 0)));
+    const startedDay = Math.max(1, Math.min(dayLimit, Math.floor(Number(record.startedDay) || dayLimit)));
+    const lastDay = Math.max(startedDay, Math.min(dayLimit, Math.floor(Number(record.lastDay) || startedDay)));
+    const completedDayValue = Number(record.completedDay);
+    const transferDayValue = Number(record.transferDay);
+    return {
+      teacherId: record.teacherId.slice(0, 80),
+      teacherName: typeof record.teacherName === 'string' ? record.teacherName.slice(0, 80) : 'Unknown instructor',
+      schoolId: record.schoolId,
+      startedDay,
+      lastDay,
+      trainingDays,
+      milestones: [7, 14, 21].filter((milestone) => trainingDays >= milestone),
+      completedDay: Number.isFinite(completedDayValue) && completedDayValue >= 1
+        ? Math.max(startedDay, Math.min(dayLimit, Math.floor(completedDayValue))) : null,
+      knowledgeTransferred: Boolean(record.knowledgeTransferred),
+      transferDay: Number.isFinite(transferDayValue) && transferDayValue >= 1
+        ? Math.max(startedDay, Math.min(dayLimit, Math.floor(transferDayValue))) : null
+    };
+  }
+
+  function advanceMentorship(record, teacher, student, day, masteredSchools = []) {
+    if (!teacher || !student || typeof teacher.id !== 'string' || typeof student.id !== 'string'
+      || teacher.id === student.id || !CLASSES[teacher.classId] || !CLASSES[student.classId]) return null;
+    const currentDay = Math.max(1, Math.floor(Number(day) || 1));
+    let current = normalizeMentorshipRecord(record, currentDay);
+    if (!current || current.teacherId !== teacher.id || current.schoolId !== teacher.classId) {
+      current = normalizeMentorshipRecord({
+        teacherId: teacher.id, teacherName: teacher.name, schoolId: teacher.classId,
+        startedDay: currentDay, lastDay: currentDay, trainingDays: 0
+      }, currentDay);
+    }
+    const trainingDays = Math.min(5000, current.trainingDays + 1);
+    const teacherMastered = classMasteryRank(teacher.level) >= 4
+      && Array.isArray(masteredSchools) && masteredSchools.includes(teacher.classId);
+    const sameSchool = student.classId === teacher.classId;
+    const alreadyKnowsSchool = Array.isArray(student.taughtSchools) && student.taughtSchools.includes(teacher.classId);
+    const transferGranted = !current.knowledgeTransferred && !alreadyKnowsSchool
+      && !sameSchool && trainingDays >= 21 && teacherMastered;
+    const knowledgeTransferred = current.knowledgeTransferred || alreadyKnowsSchool || transferGranted;
+    const completed = sameSchool ? trainingDays >= 21 : knowledgeTransferred;
+    const milestoneDays = [7, 14, 21];
+    const milestonesReached = milestoneDays.filter((milestone) => trainingDays >= milestone && !current.milestones.includes(milestone));
+    const mentorship = {
+      ...current,
+      teacherName: typeof teacher.name === 'string' ? teacher.name.slice(0, 80) : current.teacherName,
+      lastDay: currentDay,
+      trainingDays,
+      milestones: milestoneDays.filter((milestone) => trainingDays >= milestone),
+      completedDay: current.completedDay || (completed ? currentDay : null),
+      knowledgeTransferred,
+      transferDay: current.transferDay || (transferGranted ? currentDay : null)
+    };
+    return {
+      mentorship,
+      bondDue: trainingDays > 0 && trainingDays % 7 === 0,
+      milestonesReached,
+      transferGranted,
+      sameSchoolCompleted: sameSchool && !current.completedDay && trainingDays >= 21
+    };
+  }
+
   function getMode(id) {
     return MODES[id] || MODES.trial;
   }
@@ -4987,6 +5053,8 @@ const LudusCore = (() => {
     resolvePlayerAttack,
     techniqueResult,
     classMasteryRank,
+    normalizeMentorshipRecord,
+    advanceMentorship,
     getMode,
     createEnemy,
     upgradeCost,

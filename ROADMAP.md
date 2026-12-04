@@ -85,7 +85,7 @@ Tracking:
 - [x] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems; preserve the existing bounded scar/chronicle and Doctore progression systems.
 - [x] Add paid rehabilitation for chronic scars: the scar stays in the career record while its lasting attribute penalty can be treated; Medicus upgrades reduce cost.
 - [x] Expand acute injuries beyond a generic recovery timer, with named wound types, severity, differentiated treatment, temporary combat effects, and delayed chronic-scar risk.
-- [ ] Add individualized mentorship milestones, instructor knowledge transfer, and school-specific technique teaching.
+- [x] Add individualized mentorship milestones, instructor knowledge transfer, and school-specific technique teaching; keep transfers individual and reuse the existing cross-school loadout and skill-point cost.
 - [x] Add irreversible veteran retirement with limited Senior Instructor, Veteran Medicus, and House Envoy roles, preserving career influence and post-arena contributions.
 - [ ] Expand freedom after retirement, legacy events, and the full career chronicle aggregating arena, injuries, mentorship, and veteran service.
 

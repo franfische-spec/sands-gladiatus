@@ -22,7 +22,7 @@
   const {
     MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
-    fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
+    fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
   } = window.LudusCore;
   const Mythology = window.LudusMythology;
@@ -90,7 +90,7 @@
         trait: fighter.trait, ...CLASSES[classId].stats, strength: fighter.stats[0],
         technique: fighter.stats[1], defense: fighter.stats[2], maxHp, hp: maxHp, level: 1, xp: 0,
         gear: baseGear(classId), proficiencies: normalizeCombatProficiencies(), skills: [], skillPoints: 0,
-        focus: 'strength', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0'
+        focus: 'strength', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], mentorships: [], taughtSchools: [], practiceDays: 0, fallen: false, record: '0–0'
       }, 1);
     }),
     run: null, lastResult: null, log: ['A new gladiator school opens its doors in Rome.']
@@ -261,6 +261,13 @@
             }
             : null;
           const acuteInjury = window.LudusCore.normalizeAcuteInjury(fighter.acuteInjury);
+          const mentorships = Array.isArray(fighter.mentorships)
+            ? fighter.mentorships.map((entry) => window.LudusCore.normalizeMentorshipRecord(entry, saved.day)).filter(Boolean).slice(-8)
+            : [];
+          const taughtSchools = [...new Set([
+            ...(Array.isArray(fighter.taughtSchools) ? fighter.taughtSchools : []),
+            ...mentorships.filter((entry) => entry.knowledgeTransferred).map((entry) => entry.schoolId)
+          ])].filter((schoolId) => CLASSES[schoolId] && schoolId !== classId).slice(0, Object.keys(CLASSES).length);
           return {
             ...fighter,
             classId,
@@ -274,6 +281,8 @@
             skillPoints: Math.max(0, Math.floor(Number(fighter.skillPoints) || Math.max(0, (Number(fighter.level) || 1) - 1 - skills.length))),
             injured: Math.max(0, Math.floor(Number(fighter.injured) || 0), acuteInjury ? acuteInjury.daysRemaining : 0),
             acuteInjury,
+            mentorships,
+            taughtSchools,
             scars: Array.isArray(fighter.scars) ? fighter.scars.filter((scar) => scar && typeof scar.id === 'string' && typeof scar.name === 'string' && FIGHTER_STAT_FIELDS.includes(scar.stat)).slice(0, 3).map((scar) => ({ ...scar, rehabilitated: Boolean(scar.rehabilitated) })) : [],
             injuryHistory: Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory.filter((entry) => entry && typeof entry.text === 'string').slice(-12) : [],
             bonds: Array.isArray(fighter.bonds) ? fighter.bonds.filter((bond) => bond && typeof bond.partnerId === 'string').map((bond) => window.LudusCore.normalizeBond(bond)).filter(Boolean).slice(-8) : [],
@@ -293,7 +302,7 @@
           const schoolId = loadout && loadout.schoolId;
           const passiveSkillId = loadout && loadout.passiveSkillId;
           const valid = typeof schoolId === 'string' && schoolId !== fighter.classId
-            && saved.masteredSchools.includes(schoolId)
+            && (saved.masteredSchools.includes(schoolId) || (fighter.taughtSchools || []).includes(schoolId))
             && (CLASS_SKILL_TREES[schoolId] || []).some((skill) => skill.id === passiveSkillId);
           return { ...fighter, crossSchool: valid ? { schoolId, passiveSkillId } : null };
         });
@@ -834,12 +843,13 @@
   }
 
   function renderCrossSchoolPanel(fighter) {
-    const schools = (state.masteredSchools || []).filter((schoolId) => CLASSES[schoolId] && schoolId !== fighter.classId);
+    const schools = [...new Set([...(state.masteredSchools || []), ...(fighter.taughtSchools || [])])].filter((schoolId) => CLASSES[schoolId] && schoolId !== fighter.classId);
     if (!schools.length) return '';
     const options = schools.flatMap((schoolId) => (CLASS_SKILL_TREES[schoolId] || []).map((skill) => {
       const value = schoolId + '|' + skill.id;
       const selected = fighter.crossSchool && fighter.crossSchool.schoolId === schoolId && fighter.crossSchool.passiveSkillId === skill.id;
-      const label = getClass(schoolId).name + ' · ' + getClass(schoolId).technique + ' + ' + skill.name;
+      const source = (fighter.taughtSchools || []).includes(schoolId) && !(state.masteredSchools || []).includes(schoolId) ? ' · MENTOR-TAUGHT' : ' · HOUSE MASTERY';
+      const label = getClass(schoolId).name + ' · ' + getClass(schoolId).technique + ' + ' + skill.name + source;
       return '<option value="' + esc(value) + '" ' + (selected ? 'selected' : '') + '>' + esc(label) + '</option>';
     })).join('');
     const active = fighter.crossSchool && CLASSES[fighter.crossSchool.schoolId]
@@ -849,7 +859,7 @@
       ? '<button class="text-link" data-action="clear-cross-school" data-id="' + esc(fighter.id) + '">REMOVE DISCIPLINE</button>'
       : '';
     return '<details class="cross-school-tree"><summary>FOREIGN DISCIPLINE <b>' + (fighter.crossSchool ? esc(getClass(fighter.crossSchool.schoolId).name) : 'NOT EQUIPPED') + '</b></summary>' +
-      '<p>Study one signature technique and one passive from a school your house has mastered. This costs one fighter skill point.</p>' +
+      '<p>Study one signature technique and one passive from a house-mastered school or a school personally taught by this gladiator’s Doctore. Equipping a discipline costs one fighter skill point.</p>' +
       '<select id="cross-school-loadout-' + esc(fighter.id) + '" aria-label="Choose a cross-school discipline"><option value="">Choose a foreign discipline</option>' + options + '</select>' +
       '<div class="cross-school-actions"><button class="button-secondary" data-action="equip-cross-school" data-id="' + esc(fighter.id) + '" ' + (fighter.skillPoints < 1 ? 'disabled' : '') + '>STUDY · 1 POINT</button>' + clear + '</div>' + active + '</details>';
   }
@@ -859,6 +869,22 @@
     const valid = borrowed && borrowed.schoolId !== fighter.classId && CLASSES[borrowed.schoolId]
       && (CLASS_SKILL_TREES[borrowed.schoolId] || []).some((skill) => skill.id === borrowed.passiveSkillId);
     return getClass(valid ? borrowed.schoolId : fighter.classId);
+  }
+
+  function renderApprenticeshipPanel(fighter) {
+    const records = Array.isArray(fighter.mentorships) ? fighter.mentorships.slice(-4).reverse() : [];
+    if (!records.length) return '';
+    const entries = records.map((entry) => {
+      const school = CLASSES[entry.schoolId];
+      const status = entry.knowledgeTransferred ? 'DISCIPLINE TRANSMITTED'
+        : entry.completedDay ? 'NATIVE SCHOOL APPRENTICESHIP COMPLETE'
+          : entry.trainingDays >= 21 ? 'AWAITING INSTRUCTOR MASTERY'
+            : 'IN TRAINING · ' + Math.min(21, entry.trainingDays) + '/21 DAYS';
+      return '<div class="mentorship-entry"><div><strong>' + esc(entry.teacherName) + ' · ' + esc(school ? school.name : 'Unknown school') + '</strong><small>' + entry.trainingDays + ' DAYS · ' + status + '</small></div>' +
+        (entry.knowledgeTransferred ? '<small class="mentorship-transfer">TAUGHT · ' + esc(school ? school.technique : 'Signature technique') + '</small>' : '') +
+        '</div>';
+    }).join('');
+    return '<details class="mentorship-note"><summary>APPRENTICESHIP HISTORY <b>' + records.length + '</b></summary><div class="mentorship-history">' + entries + '</div></details>';
   }
 
   function renderRoster() {
@@ -879,6 +905,7 @@
           <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
           <div class="personality-readout"><span>AGE <b>${fighter.identity.age}</b></span><span>ORIGIN <b>${esc(fighter.identity.origin)}</b></span><span>DRIVE <b>${esc((window.LudusCore.MOTIVATIONS.find((item) => item.id === fighter.motivations[0]?.id) || { label: 'Unknown' }).label)} · ${Math.round(fighter.motivations[0]?.progress || 0)}%</b></span><span>TEMPERAMENT <b>${esc(window.LudusCore.PERSONALITY_FIELDS.slice().sort((a, b) => fighter.personality[b] - fighter.personality[a]).slice(0, 3).map((key) => key.replace(/([A-Z])/g, ' $1').toUpperCase() + ' ' + fighter.personality[key]).join(' · '))}</b></span></div>
           <p class="biography-note">${esc(fighter.biography)}</p>
+          ${renderApprenticeshipPanel(fighter)}
           ${(fighter.bonds || []).length ? `<div class="social-note">${fighter.bonds.slice().sort((a, b) => Math.abs(b.affinity) - Math.abs(a.affinity)).slice(0, 2).map((bond) => { const partner = state.fighters.find((entry) => entry.id === bond.partnerId); return partner ? `<span class="social-${bond.affinity >= 0 ? 'friend' : 'rival'}">${bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE'} · ${esc(partner.name)} · TRUST ${Math.round(bond.trust ?? 50)} · RESPECT ${Math.round(bond.respect ?? 50)}</span>` : ''; }).join('') }</div>` : ''}
           <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
           <div class="mastery-line"><span>TECHNIQUE RANK ${roman(classMasteryRank(fighter.level))}</span><small>${classMasteryRank(fighter.level) === 4 ? 'MASTERED' : `NEXT AT LEVEL ${classMasteryRank(fighter.level) * 3 + 1}`}</small></div>
@@ -926,6 +953,7 @@
           <p class="contract-note">A fighter who reaches 100 XP advances a level, gains maximum health, and earns a point of house renown.</p>
           <div class="doctore-panel"><div class="section-kicker">THE DOCTORE · TEACHING RANK ${state.doctore.level}</div><p>Appoint a gladiator to leave the active arena roster and teach the rest of the school. Teaching experience earns skill points for a specialized mentor; the instructor needs at least one pupil.</p>
             <label class="setting-row"><span><strong>Instructor</strong><small>${teacher ? `${esc(getClass(teacher.classId).name)} · teaching ${living.length} pupil${living.length === 1 ? '' : 's'}` : 'No gladiator is currently assigned.'}</small></span><select id="doctore-select" ${state.run ? 'disabled' : ''}><option value="">No Doctore</option>${candidates.map((fighter) => `<option value="${esc(fighter.id)}" ${fighter.id === state.doctore.fighterId ? 'selected' : ''}>${esc(fighter.name)} · ${esc(getClass(fighter.classId).name)}</option>`).join('')}</select></label>
+            <p class="apprenticeship-guide">A pupil’s instruction is recorded individually: a first bond after 7 days, school foundations after 14, and — after 21 days — a master Doctore (Technique Rank IV, level 10) can transfer personal access to their school’s signature technique and passive tree. Each pupil must still spend a skill point to equip a foreign discipline.</p>
             <div class="health-line"><div class="meter"><i style="width:${Math.min(100, state.doctore.xp)}%"></i></div><small>${state.doctore.xp}/100 TEACHING XP · ${state.doctore.skillPoints} POINT${state.doctore.skillPoints === 1 ? '' : 'S'}</small></div>
             <div class="skill-node-list">${skillNodes}</div>
           </div></aside></div>`;
@@ -1579,10 +1607,28 @@
       window.LudusCore.applyGladiatorEvent(fighter, 'training_day');
       fighter.hp = Math.min(fighter.maxHp, fighter.hp + recovery + lesson.recovery);
       fighter.practiceDays = (fighter.practiceDays || 0) + 1;
-      // A Doctore's influence becomes a relationship only through sustained instruction.
-      if (teacher && fighter.practiceDays % 7 === 0) {
-        const mentorship = window.LudusCore.applyBondEvent(teacher, fighter, 'mentorship', state.day);
-        if (mentorship) log(`${teacher.name}'s steady instruction has deepened the bond with ${fighter.name}.`);
+      if (teacher) {
+        fighter.mentorships = Array.isArray(fighter.mentorships) ? fighter.mentorships : [];
+        fighter.taughtSchools = Array.isArray(fighter.taughtSchools) ? fighter.taughtSchools : [];
+        const existing = fighter.mentorships.find((entry) => entry && entry.teacherId === teacher.id);
+        const progress = window.LudusCore.advanceMentorship(existing, teacher, fighter, state.day, state.masteredSchools);
+        if (progress) {
+          const index = fighter.mentorships.findIndex((entry) => entry && entry.teacherId === teacher.id);
+          if (index >= 0) fighter.mentorships[index] = progress.mentorship;
+          else fighter.mentorships.push(progress.mentorship);
+          fighter.mentorships = fighter.mentorships.slice(-8);
+          if (progress.milestonesReached.includes(7)) log(teacher.name + ' has established a lasting apprenticeship with ' + fighter.name + '.');
+          if (progress.milestonesReached.includes(14)) log(fighter.name + ' has learned the foundations of the ' + getClass(teacher.classId).name + ' school.');
+          if (progress.sameSchoolCompleted) log(fighter.name + ' completed an intensive native-school apprenticeship under ' + teacher.name + '.');
+          if (progress.transferGranted) {
+            fighter.taughtSchools = [...new Set([...fighter.taughtSchools, teacher.classId])].slice(0, Object.keys(CLASSES).length);
+            log(teacher.name + ' passed the ' + getClass(teacher.classId).technique + ' and personal ' + getClass(teacher.classId).name + ' school curriculum to ' + fighter.name + '. A foreign discipline can now be equipped with one skill point.');
+          }
+          if (progress.bondDue) {
+            const mentorshipBond = window.LudusCore.applyBondEvent(teacher, fighter, 'mentorship', state.day);
+            if (mentorshipBond) log(teacher.name + "'s steady instruction has deepened the bond with " + fighter.name + '.');
+          }
+        }
       }
       if (fighter.injured > 0) recoverFighterInjury(fighter, recoverInjuryDays(fighter.injured));
       if (fighter.practiceDays % lesson.practiceInterval === 0) improveFighterStat(fighter, fighter.focus);
@@ -2512,8 +2558,8 @@
       if (!fighter || !select) return toast('That gladiator is no longer available.');
       const [schoolId, passiveSkillId] = String(select.value || '').split('|');
       const passive = (CLASS_SKILL_TREES[schoolId] || []).find((skill) => skill.id === passiveSkillId);
-      if (!schoolId || !passive || schoolId === fighter.classId || !(state.masteredSchools || []).includes(schoolId)) {
-        return toast('Choose a passive from a different mastered school.');
+      if (!schoolId || !passive || schoolId === fighter.classId || !((state.masteredSchools || []).includes(schoolId) || (fighter.taughtSchools || []).includes(schoolId))) {
+        return toast('Choose a passive from a different mastered or personally taught school.');
       }
       if (fighter.crossSchool && fighter.crossSchool.schoolId === schoolId && fighter.crossSchool.passiveSkillId === passiveSkillId) {
         return toast('That foreign discipline is already equipped.');

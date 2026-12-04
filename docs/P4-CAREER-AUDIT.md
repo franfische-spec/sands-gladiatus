@@ -60,3 +60,13 @@ The acute injury layer now distinguishes recoverable wounds from chronic scars:
 - Legacy saves retain their numeric recovery timer. They are not assigned fabricated wound types; newly acquired wounds use the richer model. The original `fighter.injured` field remains the roster/arena eligibility compatibility field, synchronized with `fighter.acuteInjury`.
 
 The next P4 work remains individualized apprenticeships and technique transfer, followed by freedom, legacy events, and a career chronicle that unifies arena, wounds, scars, mentorship, and veteran service.
+
+
+## Follow-up implementation — individual mentorship and knowledge transfer
+
+- Every gladiator now keeps a bounded apprenticeship history by instructor, including the teacher's fighting school, instruction days, milestones, and transfer date.
+- Instruction milestones are based on days spent with that specific Doctore (not the fighter's lifetime practice counter): the first relationship milestone is at 7 days, school foundations at 14, and full apprenticeship at 21.
+- A Doctore must have reached Technique Rank IV (fighter level 10) and mastered their school before passing its curriculum to a pupil. The transfer is individual: it adds that school to the pupil's personal taught-school list, not the house-wide mastered-school list.
+- A pupil can then use the existing cross-school panel to select one signature technique and one passive from that taught school. Equipping it still costs one fighter skill point and remains subject to the existing one-foreign-discipline loadout limit.
+- Existing Doctore skill specializations continue to provide their daily XP, recovery, practice, and morale effects; mentorship milestones add provenance and school-specific knowledge without duplicating those bonuses.
+- Legacy saves normalize safely with empty mentorship/taught-school collections. Transferred knowledge is retained even if the bounded apprenticeship history is later pruned.
