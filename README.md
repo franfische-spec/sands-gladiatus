@@ -64,7 +64,7 @@ The recovered Electron shell is configured to load local game content, disable N
 
 ## Tests
 
-The recovered Iteration 07 archive uses Node's built-in test runner. The suite was executed from the extracted archive and passed **50/50 tests** on 2026-12-04. Re-run `npm test` after importing the source into this repository. A passing local suite does not establish that the Electron app or Windows installer has been built or tested.
+Run `npm test` with Node.js 22 or later. GitHub Actions checks syntax and executes the full suite on Ubuntu and Windows; the Windows desktop workflow also runs `npm run package:win` and uploads installer/portable artifacts. Test and package status is visible in [GitHub Actions](https://github.com/franfische-spec/sands-gladiatus/actions). A successful unit suite does not replace hands-on browser/Electron playtesting.
 
 ## Documentation
 
