@@ -5571,9 +5571,12 @@ const LudusCore = (() => {
         move = !inBand ? (startingRange > maxBand ? 'advance' : 'retreat')
           : preferredMove === 'guard' ? 'guard'
             : !specialUsed && rangedTechniqueReady && preferredMove === 'technique' ? 'technique'
-              : rangedType === 'crossbow' && !rangedState.loaded
-                ? (rangedState.ammo > 0 ? 'reload' : 'strike')
-                : rangedState.ammo > 0 ? 'shoot' : 'strike';
+              : config.rangedSpacing === true && startingRange === 1 && rangedState.ammo > 0
+                && (rangedType === 'bow' || (rangedType === 'crossbow' && !rangedState.loaded))
+                ? 'retreat'
+                : rangedType === 'crossbow' && !rangedState.loaded
+                  ? (rangedState.ammo > 0 ? 'reload' : 'strike')
+                  : rangedState.ammo > 0 ? 'shoot' : 'strike';
       } else {
         move = startingRange > 1
           ? 'advance'
