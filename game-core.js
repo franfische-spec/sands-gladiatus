@@ -4413,10 +4413,11 @@ const LudusCore = (() => {
     }));
   }
 
-  function chooseAutonomousMove(fighter, enemy, specialUsed = false, lastMove = null) {
+  function chooseAutonomousMove(fighter, enemy, specialUsed = false, lastMove = null, opponentRead = null) {
     const health = fighter.maxHp > 0 ? fighter.hp / fighter.maxHp : 1;
     const intelligence = statValue(fighter, 'intelligence');
     const discipline = statValue(fighter, 'discipline');
+    const adaptability = personalityValue(fighter, 'adaptability');
     const combatClass = getClass(fighter.classId);
     const hasGuardRecovery = (combatClass.guardHealing || 0) + classSkillBonuses(fighter).healing > 0;
     const tacticalAwareness = statValue(fighter, 'reflexes') + discipline >= 10;
@@ -4427,6 +4428,20 @@ const LudusCore = (() => {
     // Guarding restores health, but consecutive guards can create an AI stalemate
     // against low-damage opponents. Force the fighter to re-engage after one guard.
     if (health <= guardThreshold && lastMove !== 'guard') return 'guard';
+    const samples = Math.max(0, Math.floor(Number(opponentRead && opponentRead.samples) || 0));
+    const readable = samples >= 3 && intelligence + statValue(fighter, 'perception') + adaptability * 0.08 >= 9;
+    const repeated = readable ? Math.max(0, Math.floor(Number(opponentRead.streak) || 0)) : 0;
+    const observedMove = readable ? opponentRead.lastMove : null;
+    // Fighters with enough tactical awareness start answering repeated habits:
+    // punish a stationary guard, protect against repeated heavy attacks, and
+    // avoid wasting the same feint into an opponent who has learned to expect it.
+    if (repeated >= 2 && observedMove === 'guard') {
+      if (!specialUsed && (intelligence >= 4 || adaptability >= 65)) return 'technique';
+      return 'strike';
+    }
+    if (repeated >= 2 && observedMove === 'strike' && health < 0.82) return 'guard';
+    if (repeated >= 2 && observedMove === 'feint') return 'strike';
+    if (repeated >= 2 && observedMove === 'technique' && health < 0.9) return 'guard';
     const signatureThreshold = Math.max(0.3, Math.min(0.55, (combatClass.techniqueEarlyThreshold || 0.4)
       + (personalityValue(fighter, 'aggression') - 50) * 0.0008
       + (personalityValue(fighter, 'ambition') - 50) * 0.0004));
@@ -4434,7 +4449,7 @@ const LudusCore = (() => {
     const strike = playerDamage(fighter, enemy, 'strike', 1.5);
     const feint = playerDamage(fighter, enemy, 'feint', 1.5);
     const feintPreference = (personalityValue(fighter, 'patience') - 50) * 0.02
-      + (personalityValue(fighter, 'adaptability') - 50) * 0.01;
+      + (adaptability - 50) * 0.01;
     if ((combatClass.feintBonus || 0) > 0 || feint >= strike + 1 - feintPreference) return 'feint';
     if (health <= 0.2) return 'guard';
     return 'strike';
@@ -5253,6 +5268,26 @@ const LudusCore = (() => {
       track: { ...baseChariotState.track, ...(savedChariotState.track || {}) }
     } : null;
     const workingTempo = { ...(tempoState && typeof tempoState === 'object' ? tempoState : {}) };
+    const priorLearning = workingTempo.learning && typeof workingTempo.learning === 'object' ? workingTempo.learning : {};
+    const learning = {};
+    for (const [observerId, observed] of Object.entries(priorLearning)) {
+      if (!observed || typeof observed !== 'object') continue;
+      learning[observerId] = {};
+      for (const [targetId, record] of Object.entries(observed)) {
+        if (!record || typeof record !== 'object') continue;
+        const moves = {};
+        for (const [moveId, count] of Object.entries(record.moves || {})) {
+          if (typeof moveId === 'string' && Number.isFinite(Number(count))) moves[moveId] = Math.max(0, Math.min(20, Math.floor(Number(count))));
+        }
+        learning[observerId][targetId] = {
+          moves,
+          samples: Math.max(0, Math.min(20, Math.floor(Number(record.samples) || 0))),
+          lastMove: typeof record.lastMove === 'string' ? record.lastMove : null,
+          streak: Math.max(0, Math.min(8, Math.floor(Number(record.streak) || 0)))
+        };
+      }
+    }
+    workingTempo.learning = learning;
     const engagements = { ...(workingTempo.engagements || {}) };
     const events = [];
     const logs = [];
@@ -5329,6 +5364,24 @@ const LudusCore = (() => {
     const alive = (fighter) => fighter.hp > 0 && !fighter.fallen;
     const factionFor = (fighter) => fighter.factionId || (playerIds.has(fighter.id) ? 'ludus' : 'opposition');
     const targetsFor = (fighter) => all.filter((candidate) => alive(candidate) && candidate.id !== fighter.id && factionFor(candidate) !== factionFor(fighter));
+    const observeAction = (actor, move) => {
+      if (!actor || !move) return;
+      for (const observer of all) {
+        if (observer.id === actor.id || factionFor(observer) === factionFor(actor)) continue;
+        if (!learning[observer.id]) learning[observer.id] = {};
+        const memory = learning[observer.id];
+        const prior = memory[actor.id] || { moves: {}, samples: 0, lastMove: null, streak: 0 };
+        if (prior.samples >= 20) {
+          for (const key of Object.keys(prior.moves)) prior.moves[key] = Math.floor(prior.moves[key] / 2);
+          prior.samples = Math.floor(prior.samples / 2);
+        }
+        prior.moves[move] = Math.min(20, (prior.moves[move] || 0) + 1);
+        prior.samples = Math.min(20, prior.samples + 1);
+        prior.streak = prior.lastMove === move ? Math.min(8, prior.streak + 1) : 1;
+        prior.lastMove = move;
+        memory[actor.id] = prior;
+      }
+    };
     const pairKey = (a, b) => [String(a.id), String(b.id)].sort().join('::');
     const getDistance = (a, b) => {
       const key = pairKey(a, b);
@@ -5591,7 +5644,8 @@ const LudusCore = (() => {
       const ownPlayer = playerIds.has(actor.id);
       const manualOrder = ownPlayer ? command && command.move : null;
       const specialAlreadyUsed = Boolean(usedSpecials[actor.id]);
-      let move = manualOrder || chooseAutonomousMove(actor, target, specialAlreadyUsed, actorTempo.lastAction);
+      const opponentRead = learning[actor.id] && learning[actor.id][target.id] ? learning[actor.id][target.id] : null;
+      let move = manualOrder || chooseAutonomousMove(actor, target, specialAlreadyUsed, actorTempo.lastAction, opponentRead);
       if (chained && !manualOrder && !['guard', 'technique'].includes(move)) {
         const targetPair = chainPairKeys.get(target.id);
         const linkedTarget = chainPartners.get(target.id);
@@ -5621,6 +5675,7 @@ const LudusCore = (() => {
             actorTempo.combo = 0;
             actorTempo.lastAction = vehicleMove;
             actorTempo.totalActions += 1;
+            observeAction(actor, vehicleMove);
             events.push({ type: 'chariot-maneuver', actorId: actor.id, targetId: null, move: vehicleMove, side: ownSide });
             continue;
           }
@@ -5875,6 +5930,7 @@ const LudusCore = (() => {
       actorTempo.totalActions += 1;
       actorTempo.lastTargetId = target.id;
       actorTempo.lastAction = move;
+      observeAction(actor, move);
       actorTempo.recovery = Math.max(0.18, (technique ? 0.9 : move === 'feint' ? 0.42 : 0.55) * weapon.weight
         / Math.max(0.48, speedRateFor(actor, actorTempo)) - Math.min(0.22, actorTempo.combo * 0.045));
       if (dealt > 0 && !parried) {
