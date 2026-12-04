@@ -21,6 +21,7 @@ const early = profile === 'early';
 const trained = early || profile === 'trained' || profile === 'equipped';
 const equipped = profile === 'equipped';
 const loadout = arg('--loadout=', 'starter');
+const sidearmsEnabled = arg('--sidearms=', 'false') === 'true';
 if (!['starter', 'unarmed'].includes(loadout)) throw new Error('Unknown loadout: ' + loadout);
 const fighterLevel = early ? 2 : trained ? 4 : 1;
 const weatherId = arg('--weather=', 'clear');
@@ -85,7 +86,10 @@ function createFighter(classId) {
     skills,
     gear: {
       weapon: startingWeapon ? startingWeapon.id : null,
-      offhandWeapon: null,
+      offhandWeapon: sidearmsEnabled
+        ? classId === 'sagittarius' ? 'shortSword'
+          : classId === 'ballistarius' ? 'parryingDagger' : null
+        : null,
       weaponLevel: equipped ? 1 : 0,
       armorLevel: equipped ? 1 : 0
     },
@@ -406,6 +410,7 @@ const report = {
   fighterLevel,
   equipped,
   loadout,
+  sidearmsEnabled,
   schoolLoadouts: Object.fromEntries(schoolIds.map((classId) => {
     const weapon = loadout === 'starter' ? classStartingWeapon(classId) : null;
     return [classId, weapon ? { id: weapon.id, name: weapon.name, weaponType: weapon.weaponType || 'melee' } : null];
