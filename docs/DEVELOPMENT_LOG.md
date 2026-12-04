@@ -551,3 +551,14 @@ This is the first systemic layer of social life, not the final personality simul
 - Extended the estate's existing seasonal palette to the compound walls and added distinct visual treatments for mud, wind, heat, and frost; the established rain and snow overlays remain intact.
 - Added regression coverage for the new props, roof differentiation, weather families, reduced-motion behavior, and the existing daily routine sprites.
 - Presentation-only change: no combat, campaign, economy, progression, or save-state rules were altered. Browser/Electron visual verification remains a separate manual QA item.
+
+
+## Combat arena atmosphere pass — 2026-12-04
+
+- Added a scene atmosphere layer to solo bouts: regional light shafts, a perspective ground glaze, airborne dust, and short sand-grit bursts synchronized to the existing strike, technique, feint, guard, evade, and fall animation classes.
+- Added extra impact shards for ordinary, critical, blocked, and evaded hits; existing damage values, hit timing, and combat resolution remain untouched.
+- Added the same light/ground/dust language to team battles. The environment reacts to the existing striking, hit, and evading combatant classes, while cards remain above the environmental overlays.
+- Added regional lighting direction for Capua, Carthage, and Alexandria; chariot and chained variants receive distinct ground/trail treatments.
+- Preserved pointer transparency, responsive sizing, and reduced-motion fallbacks. The implementation adds presentation markup and CSS only; no simulation state, save schema, or combat resolver was changed.
+- Added regression coverage for solo/team atmosphere markup, action-driven visual selectors, critical/block/evade impact variants, regional treatments, and reduced motion.
+- Browser/Electron visual timing inspection remains outstanding.
