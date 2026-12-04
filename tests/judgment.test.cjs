@@ -50,7 +50,7 @@ test('care, fair shares and confiscation have distinct persistent consequences',
     assert.ok(game.includes(`action === '${action}'`));
     assert.ok(game.includes(`data-action="${action}"`));
   }
-  assert.match(game, /fighter\.injured\s*=\s*Math\.max\(0, fighter\.injured - 1\)/);
+  assert.match(game, /shortenFighterInjury\(fighter, 1\)/);
   assert.match(game, /fighter\.loyalty\s*=\s*Math\.min\(100, \(fighter\.loyalty \?\? 50\) \+ 15\)/);
   assert.match(game, /fighter\.fear\s*=\s*Math\.min\(100, \(fighter\.fear \|\| 0\) \+ 8\)/);
 });

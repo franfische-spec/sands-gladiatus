@@ -66,7 +66,7 @@ test('legacy saves without acute injury metadata remain valid', () => {
   assert.equal(Core.normalizeAcuteInjury(null), null);
   assert.equal(Core.normalizeAcuteInjury({ typeId: 'unknown', daysRemaining: 2 }), null);
   assert.match(game, /normalizeAcuteInjury\(fighter\.acuteInjury\)/);
-  assert.match(game, /fighter\.injured, acuteInjury \? acuteInjury\.daysRemaining : 0/);
+  assert.ok(game.includes('injured: Math.max(0, Math.floor(Number(fighter.injured) || 0), acuteInjury ? acuteInjury.daysRemaining : 0),'));
   assert.match(game, /data-action="treat-injury"/);
   assert.match(game, /recoverFighterInjury\(fighter, recoverInjuryDays/);
 });
