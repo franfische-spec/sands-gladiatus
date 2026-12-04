@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
+    MODES, CLASSES, BIRTHRIGHTS, getBirthright, rollBirthright, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, resolveFreeForAllRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, normalizeCareerHistory, appendCareerEvent, doctoreDailyExperience, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -63,16 +63,17 @@
 
   const baseGear = (classId) => {
     const weapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(classId));
-    return { weapon: weapon ? weapon.id : null, offhandWeapon: null, weaponLevel: 0, armorLevel: 0, head: null, chest: null, shoulders: null, waist: null, legs: null, shield: null };
+    return { weapon: weapon ? weapon.id : null, offhandWeapon: null, weaponLevel: 0, armorLevel: 0, head: null, chest: null, shoulders: null, waist: null, legs: null, shield: classId === 'spartan' ? 'hoplon' : null };
   };
   const profileGladiator = (fighter, day = 1) => ({ ...fighter, ...window.LudusCore.createGladiatorProfile(fighter, day) });
   let autoCombatTimer = null;
   const defaultState = () => ({
     day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
     weeklyAgenda: Array(7).fill('none'),
-    selectedMode: 'trial', selectedRegion: 'rome', selectedCombatFormat: 'duel', selectedTeamIds: [],
+    selectedMode: 'trial', selectedRegion: 'rome', selectedCombatFormat: 'duel', selectedTeamIds: [], selectedTitanTeamIds: [],
     arenaOpportunities: [], selectedArenaOpportunityId: null, masteredSchools: [],
     rivalHouses: createRivalHouses({ week: 1, year: 1, playerRenown: 0 }),
+    titanCrucible: { status: 'locked', attempts: 0, completedDay: null, championId: null },
     upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0, baths: 0, barracks: 0, kitchen: 0, stable: 0 },
     settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false, audioEnabled: false, audioVolume: 35 },
     lanista: { level: 1, xp: 0, skillPoints: 1, skills: {} },
@@ -149,7 +150,7 @@
           ? saved.selectedRegion : 'rome';
         saved.selectedCombatFormat = COMBAT_FORMATS[saved.selectedCombatFormat] ? saved.selectedCombatFormat : 'duel';
         saved.selectedTeamIds = Array.isArray(saved.selectedTeamIds)
-          ? saved.selectedTeamIds.filter((id) => saved.fighters.some((fighter) => fighter.id === id)).slice(0, 8) : [];
+          ? saved.selectedTeamIds.filter((id) => saved.fighters.some((fighter) => fighter.id === id)).slice(0, saved.run.formatId === 'free_for_all' ? 12 : 8) : [];
         saved.arenaOpportunities = Array.isArray(saved.arenaOpportunities) ? saved.arenaOpportunities.filter((offer) =>
           offer && typeof offer.id === 'string' && COMBAT_FORMATS[offer.formatId] && MODES[offer.modeId] && REGIONS[offer.regionId]
         ).slice(0, 4).map((offer) => ({
@@ -163,6 +164,19 @@
         saved.selectedArenaOpportunityId = typeof saved.selectedArenaOpportunityId === 'string' ? saved.selectedArenaOpportunityId : null;
         const rivalCalendar = window.LudusWorld.campaignDate(saved.day);
         saved.rivalHouses = window.LudusCore.normalizeRivalHouses(saved.rivalHouses, { week: rivalCalendar.weekOfYear, year: rivalCalendar.year, playerRenown: Number(saved.renown) || 0 });
+        saved.titanCrucible = { ...defaults.titanCrucible, ...(saved.titanCrucible || {}) };
+        saved.titanCrucible.status = ['locked', 'available', 'defeated'].includes(saved.titanCrucible.status) ? saved.titanCrucible.status : 'locked';
+        saved.titanCrucible.attempts = Math.max(0, Math.min(100, Math.floor(Number(saved.titanCrucible.attempts) || 0)));
+        saved.titanCrucible.completedDay = saved.titanCrucible.status === 'defeated'
+          ? Math.max(1, Math.min(saved.day, Math.floor(Number(saved.titanCrucible.completedDay) || saved.day))) : null;
+        saved.titanCrucible.championId = typeof saved.titanCrucible.championId === 'string' ? saved.titanCrucible.championId.slice(0, 80) : null;
+        if (saved.titanCrucible.status === 'locked' && Number(saved.renown) >= 600
+          && saved.rivalHouses.houses.length === 4
+          && saved.rivalHouses.houses.every((house) => Number(saved.renown) >= Number(house.requiredRenown || 0))) {
+          saved.titanCrucible.status = 'available';
+        }
+        saved.selectedTitanTeamIds = Array.isArray(saved.selectedTitanTeamIds)
+          ? saved.selectedTitanTeamIds.filter((id) => saved.fighters.some((fighter) => fighter && fighter.id === id)).slice(0, 3) : [];
         saved.weeklyAgenda = window.LudusCore.normalizeWeeklyAgenda(saved.weeklyAgenda);
         saved.upgrades = { ...defaults.upgrades, ...saved.upgrades };
         saved.settings = { ...defaults.settings, ...saved.settings };
@@ -280,7 +294,9 @@
           const learnedPaths = [...new Set(knownSkills.filter((skill) => skill.path && skills.includes(skill.id)).map((skill) => skill.path))];
           const schoolPath = learnedPaths.length === 1 ? learnedPaths[0]
             : knownSkills.some((skill) => skill.path === fighter.schoolPath) ? fighter.schoolPath : null;
-          const maxHp = Math.max(startingMaxHp(classId), Math.floor(Number(fighter.maxHp) || startingMaxHp(classId)));
+          const birthrightId = getBirthright(fighter.birthright) ? fighter.birthright : null;
+          const normalizedBaseHp = startingMaxHp(classId, birthrightId);
+          const maxHp = Math.max(normalizedBaseHp, Math.floor(Number(fighter.maxHp) || normalizedBaseHp));
           const hp = Math.max(0, Math.min(maxHp, Math.floor(Number(fighter.hp ?? maxHp) || 0)));
           const retirement = fighter.retired && fighter.retirement && VETERAN_ROLES.some((role) => role.id === fighter.retirement.role)
             ? {
@@ -333,6 +349,7 @@
           return {
             ...fighter,
             classId,
+            birthright: birthrightId,
             proficiencies: normalizeCombatProficiencies(fighter.proficiencies),
             rangedState: window.LudusCore.createRangedState({ ...fighter, classId, gear }),
             ...stats,
@@ -422,7 +439,9 @@
                 saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
                 saved.run.wins = Math.max(0, Math.floor(Number(saved.run.wins) || 0));
                 saved.run.fighterWins = Object.fromEntries(playerIds.map((id) => [id, Math.max(0, Math.floor(Number(saved.run.fighterWins && saved.run.fighterWins[id]) || (saved.run.wins && !saved.run.fighterWins ? saved.run.wins : 0)))]));
-                saved.run.boutsTotal = Math.max(1, Math.min(getMode(saved.run.modeId).enemies.length, Math.floor(Number(saved.run.boutsTotal) || getMode(saved.run.modeId).enemies.length)));
+                saved.run.freeForAll = Boolean(saved.run.freeForAll && saved.run.formatId === 'free_for_all');
+                saved.run.titanDefeatedByPlayer = Boolean(saved.run.titanDefeatedByPlayer);
+                saved.run.boutsTotal = saved.run.freeForAll ? 1 : Math.max(1, Math.min(getMode(saved.run.modeId).enemies.length, Math.floor(Number(saved.run.boutsTotal) || getMode(saved.run.modeId).enemies.length)));
               }
             } else {
               saved.run.specialUsed = Boolean(saved.run.specialUsed);
@@ -1126,7 +1145,7 @@
         </div></article>`).join('')}
         ${state.fighters.filter((fighter) => fighter.retired && fighter.retirement && !fighter.freed && !fighter.fallen && !fighter.executed).map((fighter) => { const role = VETERAN_ROLES.find((entry) => entry.id === fighter.retirement.role); return `<article class="gladiator-card veteran-card"><div class="card-art" style="filter:grayscale(.55);opacity:.8"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>RETIRED · ${esc(role ? role.name.toUpperCase() : 'VETERAN')}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><p class="contract-note">Left arena combat on day ${fighter.retirement.day}. Veteran influence: ${fighter.retirement.influence}/100.</p>${renderCareerChronicle(fighter)}</div></article>`; }).join('')}
         ${state.fighters.filter((fighter) => (fighter.fallen || fighter.freed) && (!fighter.retired || fighter.freed)).map((fighter) => `<article class="gladiator-card"><div class="card-art" style="filter:grayscale(1);opacity:.55"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p>${fighter.freedom ? `<p class="contract-note">Their public influence contributed +${fighter.freedom.renownGain} renown and +${fighter.freedom.politicalInfluenceGain} political influence to the house.</p>` : '<p class="contract-note">Their name is recorded in the house chronicle.</p>'}${renderCareerChronicle(fighter)}</div></article>`).join('')}
-        <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from fifteen fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
+        <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from fifteen fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic && !combatClass.special).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
       </div>`;
   }
 
