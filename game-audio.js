@@ -277,7 +277,7 @@ function createAudioController(host=root){
    }
    return Object.freeze({ok:true,enabled:false,error:null});
   }
-  if(!ensureGraph())return Object.freeze({ok:false,enabled:false,error:lastError});
+  if(!ensureGraph()){enabled=false;return Object.freeze({ok:false,enabled:false,error:lastError});}
   if(suspendTimer!==null){cancel(suspendTimer);suspendTimer=null;}
   rampParam(master.gain,volume,0.7);
   applyState(resolveMusicState(context));
