@@ -439,6 +439,10 @@ test('chained and chariot arena cards apply distinct combat rules', () => {
   const attackers = [{ id: 'e1', name: 'Enemy 1', hp: 40, maxHp: 40, strength: 8, defense: 0 }, { id: 'e2', name: 'Enemy 2', hp: 40, maxHp: 40, strength: 1, defense: 0 }];
   const chained = Core.resolveTeamRound(linked, attackers, { a: 'guard', b: 'guard' }, () => 0.5, {}, { variant: 'chained', round: 2, crowdWeapons: false });
   assert.ok(chained.damage.some((hit) => hit.chained));
+  const coordinated = Core.resolveTeamRound(linked, attackers, {
+    a: { move: 'strike', targetId: 'e1' }, b: { move: 'strike', targetId: 'e1' }
+  }, () => 0.5, {}, { variant: 'chained', round: 2, crowdWeapons: false });
+  assert.ok(coordinated.logs.some((entry) => /synchronizes their strikes for \+2 damage/i.test(entry)));
   const chariot = Core.resolveTeamRound([linked[0]], [{ id: 'cart-foe', name: 'Cart foe', hp: 40, maxHp: 40, strength: 1, defense: 0 }], { a: 'strike' }, () => 0.99, {}, { variant: 'chariots', round: 3, crowdWeapons: false });
   assert.ok(chariot.logs.some((entry) => /chariot charge/i.test(entry)));
   assert.ok(chariot.logs.some((entry) => /horses surge into a charging impact/i.test(entry)));
