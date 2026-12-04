@@ -27,7 +27,8 @@ Tracking:
 - [x] Audit the recruit → train → prepare → fight → recover → manage loop in the imported source.
 - [x] Ensure combat results feed back into injuries, morale, reputation, and finances.
 - [ ] Improve feedback and usability for the core management screens.
-- [ ] Extend team arena cards into multi-bout campaigns and dedicated boss phases (the first playable single-card team encounter is integrated).
+- [x] Extend team arena cards into multi-bout campaigns with between-bout recovery, scaling enemy waves, and per-gladiator participation records.
+- [ ] Add dedicated boss phases and multi-stage boss encounters.
 - [x] Add data-driven arena format definitions for every pairing from 1v1 to 5v5, including uneven sides and custom formats up to 8v8.
 - [x] Add exact team-roster validation and eligibility checks in `game-core.js`.
 - [x] Add visible estate building cards and four functional facilities: thermae, expanded barracks, communal kitchen, and stables.
