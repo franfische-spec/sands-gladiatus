@@ -597,3 +597,11 @@ This is the first systemic layer of social life, not the final personality simul
 - Arena actors now face the target's current side rather than retaining their original team-facing direction. This remains correct when a fighter circles or flanks behind an opponent.
 - Movement interpolation carries the same perspective scale through its wind-up and arrival, so the character does not pop in size while travelling.
 - Added regression checks for depth scaling and dynamic sprite mirroring.
+
+
+## Large-roster arena formations (2026-12-04)
+
+- Replaced repetitive row placement with mirrored formations sized for one through five gladiators: paired flank lanes, a three-person triangle, a four-person diamond, and a five-person line with a central reserve.
+- Added spatial regression checks for unique bounded positions, mirrored symmetry, separation between teammates, and the central reserve slot.
+- Large teams now use a taller tactical stage and compact fighter/readout scale, with a dedicated narrow-screen layout so 4v4 and 5v5 remain readable.
+- Hardened default opponent equipment selection for class definitions that do not expose an equipment-class list.
