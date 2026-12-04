@@ -6728,6 +6728,7 @@ const LudusCore = (() => {
     LANISTA_SKILLS,
     lanistaSkillUnlock,
     CLASS_SKILL_TREES,
+    SCHOOL_TREE_NODE_COUNT,
     getClass,
     startingMaxHp,
     rollWandererEncounter,
