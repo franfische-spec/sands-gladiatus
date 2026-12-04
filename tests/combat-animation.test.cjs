@@ -109,3 +109,11 @@ test('team fights render a shared spatial arena with individually positioned gla
     assert.ok(styles.includes(fragment), 'missing spatial team-stage layer: ' + fragment);
   }
 });
+
+test('team arena enemy positions respond to live combat range bands', () => {
+  assert.match(game, /const rangeBand = Math\.max\(1, Math\.min\(4, Math\.floor\(Number\(fighter\.rangeBand\)/);
+  assert.match(game, /const rangeShift = side === 'enemy'/);
+  assert.match(game, /team-stage-range/);
+  assert.ok(styles.includes('.team-stage-range'));
+  assert.doesNotMatch(styles, /\.team-stage-fighter\.enemy \.fighter-sprite \{ transform:scaleX\(-1\); \}/);
+});
