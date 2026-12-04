@@ -40,13 +40,24 @@ const enemy = {
   beast: false
 };
 
-test('all 16 schools expose nine unique level-gated nodes with supported effects', () => {
+test('all 16 schools expose 350 unique level-gated nodes with supported effects', () => {
   assert.equal(SCHOOL_IDS.length, 16);
   const ids = new Set();
   for (const schoolId of SCHOOL_IDS) {
     const nodes = Core.CLASS_SKILL_TREES[schoolId];
-    assert.equal(nodes.length, 9, schoolId);
-    assert.deepEqual(nodes.map((node) => node.requiredLevel).sort((a, b) => a - b), [2, 4, 4, 6, 6, 8, 8, 10, 10], schoolId);
+    assert.ok([21, 22].includes(nodes.length), schoolId);
+    assert.equal(nodes.filter((node) => !node.path).length, 1, schoolId + ' root');
+    const branches = [...new Set(nodes.filter((node) => node.path).map((node) => node.path))];
+    assert.equal(branches.length, 2, schoolId + ' branches');
+    for (const branch of branches) {
+      const branchNodes = nodes.filter((node) => node.path === branch).sort((a, b) => a.requiredLevel - b.requiredLevel);
+      assert.ok([10, 11].includes(branchNodes.length), schoolId + '/' + branch);
+      assert.deepEqual(branchNodes.map((node) => node.requiredLevel),
+        branchNodes.length === 10 ? [4, 6, 8, 10, 12, 14, 16, 18, 20, 22] : [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24]);
+      for (let index = 1; index < branchNodes.length; index += 1) {
+        assert.equal(branchNodes[index].requiresSkills[0].id, branchNodes[index - 1].id, schoolId + '/' + branch + ' chain');
+      }
+    }
     for (const node of nodes) {
       assert.ok(!ids.has(node.id), 'duplicate school skill id: ' + node.id);
       ids.add(node.id);
@@ -55,7 +66,8 @@ test('all 16 schools expose nine unique level-gated nodes with supported effects
       }
     }
   }
-  assert.equal(ids.size, 144);
+  assert.equal(ids.size, 350);
+  assert.equal(Core.SCHOOL_TREE_NODE_COUNT, 350);
 });
 
 test('fully trained native builds produce finite attacks, techniques, defence and evasion', () => {
@@ -90,7 +102,7 @@ test('every valid foreign-school passive pairing resolves without changing nativ
       }
     }
   }
-  assert.equal(tested, SCHOOL_IDS.length * (SCHOOL_IDS.length - 1) * 9);
+  assert.equal(tested, SCHOOL_IDS.length * 350);
 });
 
 test('maximum Doctore specializations keep each effect in its intended channel', () => {
