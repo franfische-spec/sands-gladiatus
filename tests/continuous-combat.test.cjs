@@ -1,0 +1,182 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Core = require('../game-core.js');
+
+function fighter(id, classId = 'murmillo', overrides = {}) {
+  return {
+    id, name: id, classId,
+    ...Core.getClass(classId).stats,
+    hp: 240, maxHp: 240, injured: 0,
+    gear: {}, skills: [], proficiencies: {},
+    ...overrides
+  };
+}
+
+function enemy(id, classId = 'secutor', overrides = {}) {
+  return {
+    id, name: id, classId,
+    ...Core.getClass(classId).stats,
+    hp: 5000, maxHp: 5000,
+    gear: {}, skills: [], proficiencies: {},
+    ...overrides
+  };
+}
+
+function seededTempo(entries) {
+  return Object.fromEntries(Object.entries(entries).map(([id, overrides]) => [
+    id,
+    {
+      stamina: 100,
+      maxStamina: 100,
+      initiative: 1.5,
+      recovery: 0,
+      balance: 100,
+      combo: 0,
+      guardTime: 0,
+      guardActive: false,
+      pressure: 0,
+      totalActions: 0,
+      ...overrides
+    }
+  ]));
+}
+
+test('continuous arena engine validates combatant lineups', () => {
+  const invalid = Core.resolveContinuousCombatFrame([], [enemy('foe')]);
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.outcome, 'invalid');
+});
+
+test('agility, reflexes and weapon burden change a fighter pace independently', () => {
+  const quick = fighter('quick', 'thraex', { gear: { weapon: 'sica' } });
+  const heavy = fighter('heavy', 'secutor', { gear: { weapon: 'gladius', chest: 'mailCuirass' } });
+  const result = Core.resolveContinuousCombatFrame(
+    [quick], [enemy('foe')],
+    {}, {}, 0.1, () => 0.99
+  );
+  assert.equal(result.ok, true);
+  assert.ok(result.tempo.quick.pace > result.tempo.foe.pace);
+});
+
+test('a persistent attack order can produce consecutive attacks across separate frames', () => {
+  const striker = fighter('striker', 'thraex', {
+    strength: 18, technique: 7, agility: 10, reflexes: 10,
+    gear: { weapon: 'sica' }
+  });
+  const target = enemy('target', 'secutor', { hp: 50000, maxHp: 50000, strength: 1 });
+  let tempo = seededTempo({ striker: {}, target: { initiative: 0 } });
+  let actionCount = 0;
+  let consecutiveHits = 0;
+  for (let frame = 0; frame < 18; frame += 1) {
+    const result = Core.resolveContinuousCombatFrame(
+      [striker], [target], tempo,
+      { striker: { move: 'strike', targetId: 'target' } },
+      0.2, () => 0.99
+    );
+    assert.equal(result.ok, true);
+    tempo = result.tempo;
+    striker.hp = result.players[0].hp;
+    target.hp = result.enemies[0].hp;
+    actionCount = tempo.striker.totalActions;
+    consecutiveHits += result.events.filter((event) => event.actorId === 'striker' && event.type === 'hit').length;
+  }
+  assert.ok(actionCount >= 3, 'fast attacker should act more than once without a round handoff');
+  assert.ok(consecutiveHits >= 3, 'the repeated attack command should remain active');
+  assert.ok(tempo.striker.combo > 0, 'successive hits should build a combo');
+});
+
+test('exhausted fighters are winded and must recover before attacking again', () => {
+  const striker = fighter('striker', 'thraex', { strength: 12, agility: 8, reflexes: 8 });
+  const target = enemy('target', 'murmillo');
+  const tempo = seededTempo({
+    striker: { stamina: 1, initiative: 1.5 },
+    target: { initiative: 0 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [striker], [target], tempo,
+    { striker: { move: 'strike', targetId: 'target' } },
+    0.1, () => 0.99
+  );
+  assert.ok(result.events.some((event) => event.type === 'winded' && event.actorId === 'striker'));
+  assert.equal(result.tempo.striker.lastAction, 'winded');
+  assert.ok(result.tempo.striker.recovery > 0);
+});
+
+test('a prepared guard can parry and interrupt the next attack', () => {
+  const striker = fighter('striker', 'thraex', {
+    strength: 12, technique: 7, agility: 8, reflexes: 8,
+    gear: { weapon: 'sica' }
+  });
+  const defender = fighter('defender', 'murmillo', {
+    agility: 0, reflexes: 0, perception: 0,
+    gear: { weapon: 'gladius', shield: 'scutum' }
+  });
+  const tempo = seededTempo({
+    striker: { initiative: 1.5 },
+    defender: { initiative: 0, guardActive: true, balance: 100 }
+  });
+  const sequence = [0.8, 0.8, 0.0];
+  let cursor = 0;
+  const result = Core.resolveContinuousCombatFrame(
+    [striker], [defender], tempo,
+    { striker: { move: 'strike', targetId: 'defender' } },
+    0.1, () => sequence[Math.min(cursor++, sequence.length - 1)]
+  );
+  assert.ok(result.events.some((event) => event.type === 'parry' && event.actorId === 'defender'));
+  assert.ok(result.tempo.striker.recovery >= 0.75);
+  assert.ok(result.tempo.striker.balance < 100);
+});
+
+test('advancing closes distance without waiting for the opponent to finish a round', () => {
+  const mover = fighter('mover', 'murmillo', { agility: 8, reflexes: 8, gear: { weapon: 'gladius' } });
+  const target = enemy('target', 'secutor', { rangeBand: 3 });
+  const tempo = seededTempo({ mover: {}, target: { initiative: 0 } });
+  const result = Core.resolveContinuousCombatFrame(
+    [mover], [target], tempo,
+    { mover: { move: 'advance', targetId: 'target' } },
+    0.1, () => 0.99
+  );
+  assert.ok(result.events.some((event) => event.type === 'advance'));
+  const key = ['mover', 'target'].sort().join('::');
+  assert.equal(result.tempo.engagements[key].distance, 2);
+});
+
+test('a free-for-all combatant only targets another faction, never its own house', () => {
+  const player = fighter('player', 'thraex', { strength: 12, agility: 8, reflexes: 8 });
+  const houseA = enemy('house-a', 'murmillo', { factionId: 'house-a', strength: 8 });
+  const houseB = enemy('house-b', 'secutor', { factionId: 'house-b', strength: 8 });
+  const titan = enemy('titan', 'scissor', {
+    factionId: 'central_titan', birthright: 'titan', hp: 600, maxHp: 600, strength: 14
+  });
+  const tempo = seededTempo({
+    player: {}, 'house-a': {}, 'house-b': {}, titan: {}
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [player], [houseA, houseB, titan], tempo,
+    { player: { move: 'strike', targetId: 'house-a' } },
+    0.1, () => 0.99, { freeForAll: true }
+  );
+  assert.equal(result.ok, true);
+  assert.ok(result.damage.length > 0);
+  assert.ok(result.damage.every((hit) => hit.sourceFactionId !== hit.targetFactionId));
+});
+
+test('a player final blow on the central Titan is explicitly attributed', () => {
+  const champion = fighter('champion', 'scissor', {
+    strength: 30, technique: 20, agility: 10, reflexes: 10,
+    gear: { weapon: 'scissorBlade' }
+  });
+  const titan = enemy('grand-crucible-central-titan', 'scissor', {
+    factionId: 'central_titan', birthright: 'titan',
+    hp: 1, maxHp: 720, strength: 1
+  });
+  const tempo = seededTempo({ champion: {}, 'grand-crucible-central-titan': { initiative: 0 } });
+  const result = Core.resolveContinuousCombatFrame(
+    [champion], [titan], tempo,
+    { champion: { move: 'strike', targetId: titan.id } },
+    0.1, () => 0.99, { freeForAll: true }
+  );
+  assert.equal(result.outcome, 'players_win');
+  assert.equal(result.titanDefeatedByPlayer, true);
+});
