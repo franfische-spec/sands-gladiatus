@@ -132,3 +132,9 @@
 - Added separately articulated arm/weapon and lead-leg poses for idle, attacks, techniques, guard, impact, dodge and fall.
 - Connected pose rendering to the actual duel animation state and team combat damage/evasion records.
 - Added sprite-level team attack, hit, dodge and fall choreography; expanded regression coverage.
+
+
+## 2026-12-04 — Six-frame gladiator action sequences
+- Generated six-frame sprite strips on demand for idle, guard, strike, technique, impact, dodge and fall states.
+- Connected animation sheets to single duels and team combat, retaining static images outside active combat to keep the interface light.
+- Enemy animation is mirrored so both opponents face one another; reduced-motion settings remain respected.
