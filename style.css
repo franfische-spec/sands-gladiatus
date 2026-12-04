@@ -1118,3 +1118,37 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .fight-scene:not(.sparring-scene) .pixel-sprite { animation: sprite-idle 2.4s ease-in-out infinite; }
 }
+
+
+/* Pixel combat feedback: the whole fighter moves, while impact cues remain restrained. */
+.pixel-sprite { position: relative; }
+.pixel-sprite::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 34%;
+  height: 3px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #f6d58d, #fff0c8, transparent);
+  box-shadow: 0 0 12px rgba(237,190,111,.8);
+  transform: translate(-50%,-50%) rotate(-28deg) scaleX(.15);
+}
+.fight-scene.player-strike .player-sprite::after,
+.fight-scene.enemy-strike .enemy-sprite::after,
+.fight-scene.player-technique .player-sprite::after {
+  animation: pixel-impact .46s ease-out;
+}
+.fight-scene.enemy-hit .enemy-sprite { filter: drop-shadow(0 0 8px rgba(191,65,49,.55)); }
+.fight-scene.player-fall .player-sprite,
+.fight-scene.enemy-fall .enemy-sprite { filter: grayscale(.65) sepia(.18); }
+.fight-scene.player-technique .player-sprite { filter: drop-shadow(0 0 12px rgba(224,174,91,.36)); }
+@keyframes pixel-impact {
+  0% { opacity: 0; transform: translate(-50%,-50%) rotate(-28deg) scaleX(.15); }
+  28% { opacity: 1; transform: translate(-50%,-50%) rotate(-28deg) scaleX(1.2); }
+  100% { opacity: 0; transform: translate(-50%,-50%) rotate(-28deg) scaleX(.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pixel-sprite::after { animation: none !important; }
+}
