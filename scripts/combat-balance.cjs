@@ -25,8 +25,32 @@ if (!['starter', 'unarmed'].includes(loadout)) throw new Error('Unknown loadout:
 const fighterLevel = early ? 2 : trained ? 4 : 1;
 const weatherId = arg('--weather=', 'clear');
 const jsonOutput = process.argv.includes('--json');
+const rangedSpacing = arg('--ranged-spacing=', 'false') === 'true';
+const windBowDriftArg = arg('--wind-bow-drift=', null);
+const windBowDriftOverride = windBowDriftArg === null ? null : Number(windBowDriftArg);
+const windCrossbowDriftArg = arg('--wind-crossbow-drift=', null);
+const windCrossbowDriftOverride = windCrossbowDriftArg === null ? null : Number(windCrossbowDriftArg);
+const schoolsArg = arg('--schools=', '');
+const schoolIds = schoolsArg
+  ? [...new Set(schoolsArg.split(',').map((id) => id.trim()).filter(Boolean))]
+  : Object.keys(Core.CLASSES);
 const MAX_TURNS_PER_BOUT = 100;
 if (!World.WEATHER[weatherId]) throw new Error('Unknown weather: ' + weatherId);
+if (windBowDriftArg !== null && (!Number.isFinite(windBowDriftOverride) || windBowDriftOverride < 0 || windBowDriftOverride > 0.3)) {
+  throw new Error('Wind bow drift must be a number between 0 and 0.3');
+}
+if (windBowDriftArg !== null && weatherId !== 'wind') {
+  throw new Error('Wind bow drift override requires --weather=wind');
+}
+if (windCrossbowDriftArg !== null && (!Number.isFinite(windCrossbowDriftOverride) || windCrossbowDriftOverride < 0 || windCrossbowDriftOverride > 0.3)) {
+  throw new Error('Wind crossbow drift must be a number between 0 and 0.3');
+}
+if (windCrossbowDriftArg !== null && weatherId !== 'wind') {
+  throw new Error('Wind crossbow drift override requires --weather=wind');
+}
+for (const schoolId of schoolIds) {
+  if (!Object.hasOwn(Core.CLASSES, schoolId)) throw new Error('Unknown school: ' + schoolId);
+}
 
 function seededRandom(seed) {
   let value = seed >>> 0;
@@ -107,6 +131,8 @@ function appliedHealing(fighter, amount) {
 function simulateRun(classId, modeId, seed) {
   const random = seededRandom(seed);
   const fighter = World.applyWeatherToCombatant(createFighter(classId), weatherId);
+  if (windBowDriftOverride !== null && fighter.weatherRanged) fighter.weatherRanged.bow = windBowDriftOverride;
+  if (windCrossbowDriftOverride !== null && fighter.weatherRanged) fighter.weatherRanged.crossbow = windCrossbowDriftOverride;
   const mode = Core.getMode(modeId);
   const metrics = createMetrics(mode.enemies.length);
   let boutsWon = 0;
@@ -127,7 +153,7 @@ function simulateRun(classId, modeId, seed) {
       turns += 1;
       stage.turns += 1;
       if (classId === 'sagittarius' || classId === 'ballistarius') {
-        const result = Core.resolveSoloRound(fighter, enemy, null, random, specialUsed, { lastMove });
+        const result = Core.resolveSoloRound(fighter, enemy, null, random, specialUsed, { lastMove, rangedSpacing });
         if (!result.ok) {
           metrics.timedOutBouts += 1;
           break;
@@ -370,17 +396,21 @@ function summarize(modeId, results) {
 const modeIds = ['trial', 'circuit', 'beasts'];
 const report = {
   schemaVersion: 2,
+  rangedSpacing,
+  windBowDrift: weatherId === 'wind' ? (windBowDriftOverride === null ? World.rangedModifier('wind', 'bow') : windBowDriftOverride) : null,
+  windCrossbowDrift: weatherId === 'wind' ? (windCrossbowDriftOverride === null ? World.rangedModifier('wind', 'crossbow') : windCrossbowDriftOverride) : null,
+  schoolIds,
   profile,
   runsPerSchool: runs,
   seedRange: { first: 1, last: runs },
   fighterLevel,
   equipped,
   loadout,
-  schoolLoadouts: Object.fromEntries(Object.keys(Core.CLASSES).map((classId) => {
+  schoolLoadouts: Object.fromEntries(schoolIds.map((classId) => {
     const weapon = loadout === 'starter' ? classStartingWeapon(classId) : null;
     return [classId, weapon ? { id: weapon.id, name: weapon.name, weaponType: weapon.weaponType || 'melee' } : null];
   })),
-  schoolSkills: Object.fromEntries(Object.keys(Core.CLASSES).map((classId) => [
+  schoolSkills: Object.fromEntries(schoolIds.map((classId) => [
     classId,
     (Core.CLASS_SKILL_TREES[classId] || []).filter((skill) => trained && skill.requiredLevel <= fighterLevel).map((skill) => skill.id)
   ])),
@@ -426,7 +456,7 @@ for (const modeId of modeIds) {
   }
 
   report.modes[modeId] = {};
-  for (const classId of Object.keys(Core.CLASSES)) {
+  for (const classId of schoolIds) {
     const results = [];
     for (let index = 0; index < runs; index += 1) {
       results.push(simulateRun(classId, modeId, index + 1));
