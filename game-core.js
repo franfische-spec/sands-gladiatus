@@ -5347,6 +5347,18 @@ const LudusCore = (() => {
       } else if (move === 'guard') {
         guarding = true;
         healing = 3 + (combatClass.guardHealing || 0) + skills.healing;
+        const bondedAllyInNeed = players.find((ally) => {
+          if (ally.id === fighter.id || ally.hp <= 0 || ally.hp > (Number(ally.maxHp) || ally.hp) * 0.6) return false;
+          const bond = (fighter.bonds || []).find((entry) => entry && entry.partnerId === ally.id);
+          const reciprocal = (ally.bonds || []).find((entry) => entry && entry.partnerId === fighter.id);
+          return bond && reciprocal && Number(bond.trust) >= 65 && Number(reciprocal.trust) >= 65
+            && (Number(bond.obligation) >= 15 || Number(bond.affinity) >= 45);
+        });
+        if (bondedAllyInNeed) {
+          healing += 2;
+          guardBonus += 2;
+          logs.push(fighter.name + ' holds a protective guard for bonded companion ' + bondedAllyInNeed.name + '.');
+        }
         fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
         logs.push(fighter.name + ' braces behind their guard and recovers ' + healing + ' HP.');
       } else {
