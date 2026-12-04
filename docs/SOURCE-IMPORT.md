@@ -6,7 +6,8 @@ The GitHub connector can create and update text files, but cannot transfer a bin
 
 1. Download the exact archive from the project's Library: `Blood-and-Laurel-iteration-07(3).zip`.
 2. In the GitHub repository, create the folder `project-source` and upload the archive as `project-source/Blood-and-Laurel-iteration-07.zip`.
-3. The `Import recovered Iteration 07 source` workflow will verify the archive SHA-256 and all 23 file hashes, then commit the original source and assets to their intended paths.
+3. The `Import recovered Iteration 07 source` workflow verifies the archive SHA-256 and all 23 file hashes, then commits the original source and assets to their intended paths.
+4. The same workflow then runs syntax checks, all Node regression tests, and the deterministic combat audit on both Ubuntu and Windows. A separate Windows job builds the NSIS installer and portable executable and uploads them as a downloadable Actions artifact.
 
 The archive SHA-256 must equal:
 
@@ -14,8 +15,10 @@ The archive SHA-256 must equal:
 
 The importer is deliberately strict: it rejects unexpected files, changed bytes, unsafe paths, and attempts to overwrite different existing files. It preserves the repository's improved README and active Windows workflow by placing the archive versions under `docs/`.
 
-After the importer commits, the cross-platform test workflow and Windows packaging workflow will run against the real repository source. Their results and artifacts can then be inspected and corrected in subsequent commits.
+After this one-time upload, source changes pushed directly to `main` will trigger the normal cross-platform test workflow and Windows packaging workflow.
 
 ## Why the upload is needed
 
 The recovered ZIP is stored in ChatGPT's Library, not in GitHub. The GitHub integration can create Git blobs and commits, but its available file-writing operations accept text content rather than a local binary file handle. This one-time upload bridges that boundary without inventing source code or weakening integrity checks.
+
+This is the only manual step needed to bootstrap the complete project source into the repository.
