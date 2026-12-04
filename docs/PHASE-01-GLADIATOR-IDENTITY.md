@@ -121,3 +121,14 @@ GitHub Actions verification on the imported checkout: **62/62 tests passed on Ub
 - Added focused regression coverage for distinct autonomous choices, neutral/missing personality fallbacks, and bounded training effort.
 - GitHub Actions on Ubuntu and Windows passed **64/64 tests** on commit bd268fbf91676f726462846010c370ef344be49f.
 - Windows installer packaging still needs to be rerun against this newer gameplay-hook commit; the previously successful hosted build predates these hooks.
+
+
+## Implementation log — event-driven motivation and gradual development (2026-12-04)
+
+- Motivation progress now responds to arena victories/defeats, daily training, freedom, family reunification, fair bonuses, medical care, shared winnings, confiscation, torture, and execution.
+- Progress applies only to matching active goals, is capped at 100, and marks a goal fulfilled without rerolling it.
+- Stable personality changes require accumulated experience: every 14 training days can improve discipline; every three arena victories can improve pride/ambition; every three defeats can reduce courage and improve patience. All traits remain clamped to 0–100.
+- Added persistent, normalized development counters so progression survives legacy save migration and reloads.
+- The roster now displays progress for the primary motivation.
+- GitHub Actions on commit 9d6011b7f0a0803f1d9353b995e147b806231326: **71/71 passed on Ubuntu and 71/71 on Windows**.
+- Browser visual inspection and long-run campaign save/load stress tests remain outstanding.
