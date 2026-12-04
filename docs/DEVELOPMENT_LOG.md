@@ -489,3 +489,36 @@ This is the first systemic layer of social life, not the final personality simul
 - Added a live gladiator loadout preview to each smithy offer so the player can inspect the candidate item on the selected fighter before buying.
 - Rotating regional market stock now has the larger armory pool to draw from.
 - Updated the CI regression expectations for the modern bow/crossbow renderer, and added catalogue-to-visual mapping, compatibility, stat and market-preview tests.
+
+
+## P8 — Autonomous combat diagnostics (2026-12-04)
+
+- Began the investigation into extreme school win-rate spreads in House Trial, Champion's Circuit, and Beast Hunt before making further raw-stat balance changes.
+- Expanded the deterministic audit to report move selection, signature-technique frequency, effective damage by action, guard mitigation, applied healing sources, enemy evasions/weather slips, weakening, bout-stage attrition, deaths, and 100-turn unresolved bouts.
+- Added a schema-level deterministic regression test and a dedicated GitHub Actions workflow that runs 2,000 seeded baseline and early-progression simulations and archives text/JSON artifacts.
+- The new workflow output is the source of truth for P8; earlier clear-rate tables remain explicitly marked as historical until refreshed from the imported repository.
+
+
+## P8 audit profile correction (2026-12-04)
+
+- The first P8 instrumented artifact used an unarmed fixture. Code review found this did not match new recruits, which receive a class-specific starting weapon via the game's `baseGear` helper; it also left Sagittarius bow-damage and Ballistarius crossbow-damage skill bonuses inactive.
+- Corrected the audit to use each school's actual starting weapon, without armor items or upgrades, for the authoritative baseline and early-progression reports. The unarmed profile remains selectable for controlled intrinsic comparisons.
+- Reduced CI audit duplication: each 2,000-seed profile now runs once and its JSON telemetry artifact is archived.
+- Single-fighter arena modes still use the strike/feint/guard/technique action path. Team combat's ranged range-band and finite-ammunition model is separate and is not claimed as covered by the single-fighter audit.
+
+
+## P8 — corrected starter-weapon results (2026-12-04)
+
+- Completed the authoritative P8 baseline and level-2 early-progression audit at 2,000 deterministic seeds per school, using each school's actual base-game starting weapon and no armor items or upgrades.
+- House Trial cleared at 100% for all 15 schools. Champion's Circuit ranged from 18.6% (Sagittarius) to 100% (multiple schools) at level 1; Beast Hunt ranged from 14.4% (Murmillo) to 100% (multiple schools).
+- The first P8 artifact used an unarmed fixture and is not the authoritative balance baseline. The harness now uses the same starting-weapon selection as the game's new-recruit `baseGear` helper. The unarmed switch remains available for controlled comparison.
+- Murmillo's Beast Hunt failure is concentrated in the third beast: both level 1 and level 2 clear only 14.4%. Its level-2 +1 defense skill does not cross the beast effective-defense floor breakpoint (floor(5 × 0.65) and floor(6 × 0.65) both equal 3).
+- Sagittarius remains the main Circuit outlier (18.6% level 1; 49.5% level 2). The single-fighter arena action path does not use the team-round range-band/ammunition logic; its default bow is present, but solo bouts remain a strike/feint/guard/technique duel.
+- Ballistarius reaches 99.9–100% in the two later modes with its default crossbow. The solo path applies its weapon damage without the team-round ranged reload/range model, so this is a strong candidate for a mode/engine integration issue rather than proof that raw stats are correct.
+- No fighter stats or arena enemy values were changed as part of P8. Follow-up balancing should wait until the single-combat ranged path and beast damage/recovery breakpoint have been addressed or explicitly accepted as design constraints.
+
+
+## P8 telemetry transparency (2026-12-04)
+
+- Added the eligible class-skill IDs to the JSON report and a regression test verifying Sagittarius' `sagittarius-quick-nock` is paired with its bow and Ballistarius' `ballistarius-heavy-bolt` with its crossbow at level 2.
+- This makes the standardized loadout/skill pairing explicit in each artifact, instead of asking reviewers to infer it from the profile or source.
