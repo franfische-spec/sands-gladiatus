@@ -371,6 +371,7 @@ function summarize(modeId, results) {
 const modeIds = ['trial', 'circuit', 'beasts'];
 const report = {
   schemaVersion: 2,
+  rangedSpacing,
   profile,
   runsPerSchool: runs,
   seedRange: { first: 1, last: runs },
