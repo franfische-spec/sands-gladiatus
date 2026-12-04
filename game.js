@@ -1841,9 +1841,6 @@
         state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
         state.morale = Math.max(0, state.morale - 18);
         state.renown = Math.max(0, state.renown - 5);
-        const record = String(fighter.record || '0–0').split('–').map(Number);
-        fighter.record = (Number(record[0]) || 0) + (teamBattle ? Number(run.fighterWins && run.fighterWins[fighter.id]) || 0 : run.wins)
-          + '–' + ((Number(record[1]) || 0) + 1);
         recordCareerEvent(fighter, 'fallen', 'Fell in the arena after ' + (teamBattle ? 'the team melee' : run.wins + ' bout victories') + '.');
         log(fighter.name + ' has fallen in the arena. The ludus mourns a lost champion.');
       }
@@ -2022,40 +2019,36 @@
         });
         state.rivalHouses.history = state.rivalHouses.history.slice(0, 24);
         finishRun(false, 'The Grand Crucible swallows your formation. The surviving rival houses leave with the glory; the Titan remains an undefeated centrepiece.');
-      } else {
-        finishRun(false, teamBattle
-          ? 'The opposing formation overwhelms your team. The survivors are carried back to the ludus.'
-          : run.enemy.name + ' defeats your champion after ' + run.clock.toFixed(1) + ' seconds of continuous combat.');
+      } else if (teamBattle) {
+        finishRun(false, 'The opposing formation overwhelms your team. The survivors are carried back to the ludus.');
+      }
+      if (!teamBattle) {
+        const fallen = fighterById(run.fighterId);
+        if (fallen) {
+          if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fallen, 'arena_victory', run.wins);
+          const record = String(fallen.record || '0–0').split('–').map(Number);
+          fallen.record = (Number(record[0]) || 0) + run.wins + '–' + ((Number(record[1]) || 0) + 1);
+          state.lastResult = { won: false, message: fallen.name + ' fell in the arena. The house mourns a brave fighter.' };
+          log(state.lastResult.message);
+          run.message = fallen.name + ' has fallen after ' + run.clock.toFixed(1) + ' seconds of continuous combat.';
+          run.phase = 'death';
+          run.animation = 'player-fall';
+          render();
+          window.setTimeout(() => {
+            if (state.run !== run) return;
+            state.run = null;
+            render();
+            toast(state.lastResult.message);
+          }, motionDelay(950, 300));
+        }
       }
       return;
     }
 
-    if (!teamBattle && fighterById(run.fighterId)?.hp <= 0) {
-      const fallen = fighterById(run.fighterId);
-      if (fallen) {
-        if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fallen, 'arena_victory', run.wins);
-        const rememberedPartners = [...new Set((fallen.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
-        for (const partnerId of rememberedPartners) {
-          const partner = state.fighters.find((entry) => entry.id === partnerId && !entry.fallen && !entry.freed && !entry.executed);
-          if (partner) window.LudusCore.applyBondEvent(fallen, partner, 'partner_death', state.day);
-        }
-        fallen.fallen = true;
-        state.lastResult = { won: false, message: fallen.name + ' fell in the arena. The house mourns a brave fighter.' };
-        log(state.lastResult.message);
-        run.phase = 'death';
-        run.animation = 'player-fall';
-        render();
-        window.setTimeout(() => {
-          if (state.run !== run) return;
-          state.run = null;
-          render();
-          toast(state.lastResult.message);
-        }, motionDelay(950, 300));
-        return;
-      }
-    }
-
-    render();
+    const shouldRefresh = events.length > 0 || Math.floor((run.clock || 0) * 2) > Math.floor((Number(run.uiRefreshClock) || 0) * 2);
+    run.uiRefreshClock = run.clock || 0;
+    if (shouldRefresh) render();
+    else scheduleAutoCombat();
   }
 
   function scheduleAutoCombat() {
