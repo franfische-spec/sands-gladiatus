@@ -3314,7 +3314,7 @@
       const action = (run.playerOrders && run.playerOrders[fighter.id]) || run.playerActions[fighter.id];
       const techniqueClass = activeTechniqueSchool(fighter);
       const isChariotDriver = run.combatVariant === 'chariots' && run.chariotState && run.chariotState.players.driverId === fighter.id;
-      const chariotOrders = isChariotDriver ? (run.chariotState.players.overturned ? ['right-chariot'] : run.chariotState.players.disabled ? [] : ['steer', 'charge', 'brake']) : [];
+      const chariotOrders = isChariotDriver ? (run.chariotState.players.disabled ? [] : run.chariotState.players.overturned ? ['right-chariot'] : ['steer', 'charge', 'brake']) : [];
       const rangedWeapon = EQUIPMENT[fighter.gear && fighter.gear.weapon];
       const rangedState = fighter.rangedState || window.LudusCore.createRangedState(fighter);
       const isRanged = rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType);
