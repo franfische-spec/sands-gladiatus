@@ -99,3 +99,23 @@ test('autonomous bonded combatants follow a trusted ally target when no target i
   assert.ok(result.events.some((event) => event.type === 'bond-assist' && event.actorId === 'leader' && event.targetId === 'marked'));
   assert.ok(result.damage.some((hit) => hit.sourceId === 'leader' && hit.targetId === 'marked'));
 });
+
+test('a single ally pressure opening can be consumed only once', () => {
+  const first = fighter('first', 'thraex', { strength: 18, agility: 10, reflexes: 10,
+    technique: 10, bonds: [bond('supporter')] });
+  const second = fighter('second', 'murmillo', { strength: 18, agility: 10, reflexes: 10,
+    technique: 10, bonds: [bond('supporter')] });
+  const supporter = fighter('supporter', 'secutor', {
+    bonds: [bond('first'), bond('second')]
+  });
+  const foe = enemy('foe');
+  const result = Core.resolveContinuousCombatFrame(
+    [first, second, supporter], [foe],
+    tempo({ first: { initiative: 1.5 }, second: { initiative: 1.4 },
+      supporter: { lastTargetId: 'foe' }, foe: {} }),
+    { first: { move: 'strike' }, second: { move: 'strike' } },
+    0.1, () => 0.99
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.events.filter((event) => event.type === 'bond-assist').length, 1);
+});
