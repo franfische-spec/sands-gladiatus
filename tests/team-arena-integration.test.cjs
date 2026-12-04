@@ -16,14 +16,21 @@ test('weekly arena invitations route team formats into live team runs without re
   assert.match(game, /id="arena-fighter"/);
 });
 
-test('standard team arena uses continuous initiative while specialist variants retain their dedicated resolver', () => {
+test('standard and chained team arena fights use continuous initiative while chariots retain their dedicated resolver', () => {
   assert.match(game, /resolveContinuousCombatFrame\(/);
   assert.match(game, /run\.control === 'manual'[\s\S]*?run\.playerOrders/);
   assert.match(game, /data-action="team-set-action"/);
   assert.match(game, /data-target-fighter=/);
-  assert.match(game, /if \(action === 'team-resolve-round'\) return state\.run && \['chained', 'chariots'\]\.includes\(state\.run\.combatVariant\) \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\);/);
+  assert.match(game, /if \(action === 'team-resolve-round'\) return state\.run && state\.run\.combatVariant === 'chariots' \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\);/);
   assert.match(game, /specializedVariant \? 1050 : 200/);
-  assert.match(game, /resolveTeamRound\(combatFighters, run\.enemies, run\.playerActions/);
+  assert.match(game, /resolveTeamRound\(combatFighters, run\.enemies, run\.playerActions/);\n  assert.match(game, /const specializedVariant = Boolean\(run\.teamBattle && run\.combatVariant === 'chariots'\)/);
+});
+
+test('chained pair fights expose live continuous tempo while chariots retain the specialist resolver', () => {
+  assert.match(game, /const specializedVariant = Boolean\(run\.teamBattle && run\.combatVariant === 'chariots'\)/);
+  assert.match(game, /state\.run\.combatVariant === 'chariots' \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\)/);
+  assert.doesNotMatch(styles, /\.team-battlefield\.variant-chained \.combat-tempo/);
+  assert.match(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
 });
 
 test('team arena consequences feed fighter careers, scars, injuries, rewards and bonds', () => {
