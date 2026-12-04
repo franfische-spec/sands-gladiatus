@@ -100,3 +100,12 @@ test('player feints have a dedicated deceptive pose sequence', () => {
   assert.match(spriteSource, /animationFormat:'six-frame-articulated-v1'/);
   assert.ok(styles.includes('.animated-combat-sprite.pose-feint .sprite-sheet-art'));
 });
+
+test('team fights render a shared spatial arena with individually positioned gladiators', () => {
+  assert.match(game, /const stageFighter = \(fighter, index, side, count\)/);
+  assert.match(game, /const teamArenaStage =/);
+  assert.match(game, /\$\{teamArenaStage\}<div class="team-side">/);
+  for (const fragment of ['.team-arena-stage {','.team-stage-fighter {','.team-stage-ground {','.team-stage-health {']) {
+    assert.ok(styles.includes(fragment), 'missing spatial team-stage layer: ' + fragment);
+  }
+});
