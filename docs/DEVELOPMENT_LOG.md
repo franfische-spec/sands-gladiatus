@@ -8,7 +8,7 @@
 - Added a visible audience panel to the estate screen, including the visitor's concern, time remaining, both choices, and recent dealings. Responsive styling is included.
 - Added backward-compatible save normalization for the active visitor, visit schedule, hosted count, and bounded history.
 - Added six regression tests for visit cadence/expiry, Roman visitor variety, choice validation/effects, save migration, estate UI, and persistent social standing.
-- Verification: the initial visitor implementation passed **113/113 tests on Ubuntu**. The expanded social-standing implementation passed **114/114 tests on Ubuntu** on commit `6156da19e18ed10dd0051d29ac27868e2c2cdb28`; Windows verification is still running.
+- Verification: the initial visitor implementation passed **113/113 tests on Ubuntu**. The expanded social-standing implementation passed **114/114 tests on Ubuntu and 114/114 on Windows** on commit `6156da19e18ed10dd0051d29ac27868e2c2cdb28`.
 - Next social layer: persistent contacts and factions, political office/stance-specific audiences, obligations, negotiation checks, and multi-visit story arcs.
 
 ## Live team arena integration — 2026-12-04
