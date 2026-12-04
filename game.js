@@ -1077,7 +1077,7 @@
 
   function renderRelationshipHistory(fighter) {
     const bonds = (Array.isArray(fighter.bonds) ? fighter.bonds : [])
-      .map((bond) => ({ bond: window.LudusCore.normalizeBond(bond), partner: state.fighters.find((entry) => entry.id === bond.partnerId) }))
+      .map((bond) => ({ bond: window.LudusCore.normalizeBond(bond), partner: bond && state.fighters.find((entry) => entry.id === bond.partnerId) }))
       .filter((entry) => entry.bond && entry.partner)
       .sort((a, b) => Math.abs(b.bond.affinity) - Math.abs(a.bond.affinity) || b.bond.lastDay - a.bond.lastDay);
     if (!bonds.length) return '';
@@ -1095,7 +1095,7 @@
   function applyBondEventToKnownPartners(fighter, eventId) {
     const partnerIds = [...new Set((fighter.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
     for (const partnerId of partnerIds) {
-      const partner = state.fighters.find((entry) => entry.id === partnerId && entry.id !== fighter.id);
+      const partner = state.fighters.find((entry) => entry.id === partnerId && entry.id !== fighter.id && !entry.fallen && !entry.freed && !entry.executed);
       if (partner) window.LudusCore.applyBondEvent(fighter, partner, eventId, state.day);
     }
   }
