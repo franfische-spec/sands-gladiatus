@@ -153,3 +153,28 @@ test('development counters survive profile normalization and are clamped', () =>
   const repaired = Core.createGladiatorProfile(recruit({ development: { trainingDays: -5, arenaVictories: 99999999 } }), 12);
   assert.deepEqual(repaired.development, { trainingDays: 0, arenaVictories: 1000000, arenaDefeats: 0 });
 });
+
+test('management choices advance the motivations they meaningfully affect', () => {
+  const fighter = { motivations: [
+    { id: 'protection', progress: 0, status: 'active' },
+    { id: 'wealth', progress: 0, status: 'active' },
+    { id: 'revenge', progress: 0, status: 'active' },
+    { id: 'freedom', progress: 0, status: 'active' }
+  ] };
+  Core.applyGladiatorEvent(fighter, 'medicus_care');
+  Core.applyGladiatorEvent(fighter, 'fair_bonus');
+  Core.applyGladiatorEvent(fighter, 'confiscate_savings');
+  assert.equal(fighter.motivations.find((m) => m.id === 'protection').progress, 15);
+  assert.equal(fighter.motivations.find((m) => m.id === 'wealth').progress, 12);
+  assert.equal(fighter.motivations.find((m) => m.id === 'revenge').progress, 12);
+  assert.equal(fighter.motivations.find((m) => m.id === 'freedom').progress, 4);
+});
+
+test('partial personality data receives neutral values before gradual evolution', () => {
+  const fighter = { personality: { courage: 80 }, development: { arenaVictories: 2 } };
+  Core.applyGladiatorEvent(fighter, 'arena_victory');
+  assert.equal(fighter.personality.courage, 80);
+  assert.equal(fighter.personality.pride, 51);
+  assert.equal(fighter.personality.ambition, 51);
+  assert.equal(fighter.personality.patience, 50);
+});

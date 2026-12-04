@@ -714,6 +714,7 @@
       if (state.denarii < 55) return toast('You need 55 denarii to purchase their family’s freedom.');
       state.denarii -= 55;
       fighter.familyReunited = true;
+      window.LudusCore.applyGladiatorEvent(fighter, 'reunite_family');
       fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 25);
       state.judgment.familyHouseholds += 1;
       state.judgment.mercy += 10;
@@ -723,6 +724,7 @@
       toast('Their family is free. The villa’s daily upkeep has increased.');
     } else if (action === 'free-fighter') {
       if (state.run && state.run.fighterId === fighter.id) return toast('A fighter in an active arena run cannot be released.');
+      window.LudusCore.applyGladiatorEvent(fighter, 'freedom_granted');
       fighter.freed = true;
       fighter.loyalty = 100;
       state.judgment.mercy += 15;
@@ -733,6 +735,7 @@
     } else if (action === 'fair-bonus') {
       if (state.denarii < 15) return toast('You need 15 denarii for a fair bonus.');
       state.denarii -= 15;
+      window.LudusCore.applyGladiatorEvent(fighter, 'fair_bonus');
       fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 12);
       state.morale = Math.min(100, state.morale + 2);
       recordJudgment(`${fighter.name} received a fair bonus for service to the house.`);
@@ -742,6 +745,7 @@
       if (state.denarii < 12) return toast('You need 12 denarii to pay the medicus.');
       if (fighter.hp >= fighter.maxHp && fighter.injured <= 0) return toast('This fighter does not need treatment.');
       state.denarii -= 12;
+      window.LudusCore.applyGladiatorEvent(fighter, 'medicus_care');
       fighter.hp = Math.min(fighter.maxHp, fighter.hp + 14);
       fighter.injured = Math.max(0, fighter.injured - 1);
       fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 8);
@@ -752,6 +756,7 @@
     } else if (action === 'share-purse') {
       if (state.denarii < 20) return toast('You need 20 denarii to share the purse.');
       state.denarii -= 20;
+      window.LudusCore.applyGladiatorEvent(fighter, 'share_purse');
       fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 15);
       state.morale = Math.min(100, state.morale + 3);
       state.judgment.mercy += 4;
@@ -759,6 +764,7 @@
       toast('The share was paid. Trust increased.');
     } else if (action === 'confiscate-savings') {
       state.denarii += 12;
+      window.LudusCore.applyGladiatorEvent(fighter, 'confiscate_savings');
       fighter.fear = Math.min(100, (fighter.fear || 0) + 8);
       fighter.loyalty = Math.max(0, (fighter.loyalty ?? 50) - 12);
       state.judgment.cruelty += 5;
@@ -767,6 +773,7 @@
       recordJudgment(`${fighter.name} had their savings confiscated by the lanista. The house gained coin at the cost of trust.`);
       toast('The savings were confiscated. Loyalty fell.');
     } else if (action === 'torture-fighter') {
+      window.LudusCore.applyGladiatorEvent(fighter, 'torture');
       fighter.fear = Math.min(100, (fighter.fear || 0) + 30);
       fighter.loyalty = Math.max(0, (fighter.loyalty ?? 50) - 25);
       state.judgment.cruelty += 12;
@@ -777,6 +784,7 @@
     } else if (action === 'execute-fighter') {
       if (state.run && state.run.fighterId === fighter.id) return toast('You cannot execute a gladiator while they are in the arena.');
       if (!window.confirm(`Execute ${fighter.name}? This decision is irreversible.`)) return;
+      window.LudusCore.applyGladiatorEvent(fighter, 'execution');
       fighter.fallen = true;
       fighter.executed = true;
       fighter.hp = 0;

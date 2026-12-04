@@ -1117,7 +1117,14 @@ const LudusCore = (() => {
       training_day: { legacy: 1, authority: 1 },
       arena_victory: { glory: 8, recognition: 7, rivalry: 6, legacy: 5, wealth: 2 },
       arena_defeat: { survival: 8, revenge: 6, freedom: 2 },
-      freedom_granted: { freedom: 30, legacy: 8, recognition: 4 }
+      freedom_granted: { freedom: 30, legacy: 8, recognition: 4 },
+      reunite_family: { protection: 12, legacy: 6 },
+      fair_bonus: { wealth: 12, recognition: 6 },
+      medicus_care: { protection: 15, survival: 8 },
+      share_purse: { wealth: 15, recognition: 8 },
+      confiscate_savings: { revenge: 12, freedom: 4, survival: 3 },
+      torture: { revenge: 15, survival: 8, freedom: 6 },
+      execution: { revenge: 20, survival: 15, freedom: 8 }
     };
     const weights = progressByEvent[eventId] || {};
     const motivationChanges = [];
@@ -1134,6 +1141,11 @@ const LudusCore = (() => {
     }
     if (!fighter.personality || typeof fighter.personality !== 'object') {
       fighter.personality = Object.fromEntries(PERSONALITY_FIELDS.map((key) => [key, 50]));
+    } else {
+      for (const key of PERSONALITY_FIELDS) {
+        const value = Number(fighter.personality[key]);
+        fighter.personality[key] = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 50));
+      }
     }
     if (!fighter.development || typeof fighter.development !== 'object') {
       fighter.development = { trainingDays: 0, arenaVictories: 0, arenaDefeats: 0 };
@@ -1141,7 +1153,7 @@ const LudusCore = (() => {
     const development = fighter.development;
     const previousCount = (key) => Math.max(0, Math.min(1000000, Math.floor(Number(development[key]) || 0)));
     const addTrait = (key, delta) => {
-      const previous = Math.max(0, Math.min(100, Number(fighter.personality[key]) || 0));
+      const previous = Math.max(0, Math.min(100, Number.isFinite(Number(fighter.personality[key])) ? Number(fighter.personality[key]) : 50));
       fighter.personality[key] = Math.max(0, Math.min(100, previous + delta));
       if (fighter.personality[key] !== previous) traitChanges.push({ id: key, from: previous, to: fighter.personality[key] });
     };
