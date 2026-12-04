@@ -82,3 +82,20 @@ test('continuous combat expires a partner opening after four seconds', () => {
   );
   assert.equal(result.events.some((event) => event.type === 'bond-assist'), false);
 });
+
+test('autonomous bonded combatants follow a trusted ally target when no target is ordered', () => {
+  const leader = fighter('leader', 'thraex', { strength: 18, agility: 10, reflexes: 10,
+    technique: 10, bonds: [bond('ally')] });
+  const ally = fighter('ally', 'murmillo', { bonds: [bond('leader')] });
+  const marked = enemy('marked');
+  const other = enemy('other');
+  const result = Core.resolveContinuousCombatFrame(
+    [leader, ally], [marked, other],
+    tempo({ leader: { initiative: 1.5 }, ally: { lastTargetId: 'marked' }, marked: {}, other: {} }),
+    { leader: { move: 'strike' } },
+    0.1, () => 0.99
+  );
+  assert.equal(result.ok, true);
+  assert.ok(result.events.some((event) => event.type === 'bond-assist' && event.actorId === 'leader' && event.targetId === 'marked'));
+  assert.ok(result.damage.some((hit) => hit.sourceId === 'leader' && hit.targetId === 'marked'));
+});
