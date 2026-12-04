@@ -1024,13 +1024,30 @@
       </section>`;
   }
 
-  function renderArenaCrowd() {
+  function renderArenaCrowd(fighter = null, run = state.run) {
+    const activeFighter = fighter || (run && !run.teamBattle ? fighterById(run.fighterId) : null);
+    const mode = getMode((run && run.modeId) || state.selectedMode);
+    const region = getRegion((run && run.regionId) || state.selectedRegion);
+    let mood = 'expectant';
+    if (run) {
+      if (run.phase === 'between') mood = 'roaring';
+      else if (run.phase === 'death' || run.animation === 'player-fall') mood = 'stunned';
+      else if (run.animation && run.animation.includes('enemy-strike')) mood = 'anxious';
+      else if (run.animation === 'player-strike' || run.animation === 'player-technique') mood = 'cheering';
+      else if (run.phase === 'combat') mood = 'tense';
+    } else if (state.lastResult) {
+      mood = state.lastResult.won ? 'roaring' : 'disappointed';
+    }
+    const charismaFervor = Math.round(crowdFavor(activeFighter) * 10);
+    const boutScale = Math.min(2, Math.floor(Math.max(0, (mode.enemies || []).length - 1) / 2));
+    const regionalScale = Math.round(Math.max(0, (region.reward || 1) - 1) * 1.5);
+    const fervor = Math.min(3, charismaFervor + boutScale + regionalScale);
     const rows = [
       { name: 'upper', count: 25 },
       { name: 'middle', count: 31 },
       { name: 'lower', count: 37 }
     ];
-    return `<div class="arena-crowd" aria-hidden="true">
+    return `<div class="arena-crowd crowd-${mood} crowd-fervor-${fervor}" style="--crowd-fervor:${fervor}" aria-hidden="true">
       <div class="arena-velarium"></div>
       <div class="arena-arches"></div>
       <div class="arena-crowd-seats">${rows.map((row, rowIndex) => `<div class="crowd-row crowd-row-${row.name}">${Array.from({ length: row.count }, (_, index) => {
@@ -1074,7 +1091,7 @@
     const result = state.lastResult ? `<div class="result-banner ${state.lastResult.won ? '' : 'loss'}">${esc(state.lastResult.message)}</div>` : '';
     return `${heading('THE AMPHITHEATRE', `The sands of ${esc(region.name)}`, `${esc(region.epithet)} · ${esc(region.description)}`, 'THE CITY IS WATCHING')}
       ${result}<div class="arena-layout"><section class="panel arena-main"><div class="arena-scene sparring-scene arena-${region.id}" ${arenaStyle}>
-        ${renderArenaCrowd()}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><div class="sparring-caption">LIVE SPARRING · ${esc(getClass(sparringFighter.classId).name)} VS ${esc(sparringEnemy.name)}</div>
+        ${renderArenaCrowd(sparringFighter, null)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><div class="sparring-caption">LIVE SPARRING · ${esc(getClass(sparringFighter.classId).name)} VS ${esc(sparringEnemy.name)}</div>
         <div class="combatant sparring-player"><div class="combat-icon">${fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id)}</div><strong>Your champion</strong><small>${esc(getClass(sparringFighter.classId).name)} · ${esc(getClass(sparringFighter.classId).technique)}</small></div>
         <span class="versus">VS</span>        <div class="combatant enemy sparring-enemy"><div class="combat-icon">${fighterSprite('enemy', sparringEnemy.classId || 'secutor', false, {}, sparringEnemy.id || sparringEnemy.name)}</div><strong>${esc(sparringEnemy.name)}</strong><small>${esc(sparringEnemy.style)}</small></div>
         <div class="sparring-impact" aria-hidden="true">✦</div></div>
@@ -1136,7 +1153,7 @@
       ? `<span class="blood-splash ${run.bloodBurst}" aria-hidden="true"></span>`
       : '';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd()}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(evasionChance(fighter) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(evasionChance(fighter) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
         <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
         ${bloodStains}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>

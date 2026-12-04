@@ -1813,9 +1813,67 @@ input:focus,select:focus,textarea:focus { outline:1px solid #8db8b1;border-color
   35% { transform:translateY(-2px) rotate(-2deg); }
   70% { transform:translateY(1px) rotate(2deg); }
 }
+.arena-crowd { --crowd-lift:1px; }
+.crowd-fervor-1 { --crowd-lift:2px; }
+.crowd-fervor-2 { --crowd-lift:3px; }
+.crowd-fervor-3 { --crowd-lift:4px; }
+.crowd-cheering .spectator {
+  animation-name:crowd-cheer;
+  animation-duration:calc(1.7s - var(--crowd-fervor) * .12s);
+}
+.crowd-roaring .spectator {
+  animation-name:crowd-roar;
+  animation-duration:calc(1.45s - var(--crowd-fervor) * .12s);
+  filter:brightness(calc(1 + var(--crowd-fervor) * .07));
+}
+.crowd-roaring .spectator::after,.crowd-cheering .spectator::after {
+  top:-10%; height:72%; opacity:1; transform:rotate(-34deg);
+}
+.crowd-anxious .spectator {
+  animation-name:crowd-anxious;
+  animation-duration:calc(.78s - var(--crowd-fervor) * .04s);
+}
+.crowd-tense .spectator {
+  animation-name:crowd-tense;
+  animation-duration:1.7s;
+}
+.crowd-stunned .spectator {
+  animation:none; transform:translateY(2px) rotate(-3deg); opacity:.58;
+}
+.crowd-disappointed .spectator {
+  animation-name:crowd-disappointed; animation-duration:2.5s; opacity:.68;
+}
+.crowd-roaring .arena-banner,.crowd-cheering .arena-banner {
+  animation:banner-celebrate 1.25s ease-in-out infinite;
+}
+@keyframes crowd-roar {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  22% { transform:translateY(calc(var(--crowd-lift) * -1)) rotate(-5deg); }
+  48% { transform:translateY(0) rotate(4deg); }
+  72% { transform:translateY(calc(var(--crowd-lift) * -.7)) rotate(-3deg); }
+}
+@keyframes crowd-anxious {
+  0%,100% { transform:translate(0,0) rotate(0deg); }
+  25% { transform:translate(-1px,-1px) rotate(-3deg); }
+  50% { transform:translate(1px,0) rotate(3deg); }
+  75% { transform:translate(-1px,1px) rotate(-2deg); }
+}
+@keyframes crowd-tense {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  50% { transform:translateY(-1px) rotate(1deg); }
+}
+@keyframes crowd-disappointed {
+  0%,100% { transform:translateY(1px) rotate(2deg); }
+  50% { transform:translateY(3px) rotate(5deg); }
+}
+@keyframes banner-celebrate {
+  0%,100% { transform:skewY(0deg); }
+  50% { transform:skewY(-5deg) translateX(1px); }
+}
+.spectator.pose-3::after { top:4%; transform:rotate(24deg); }
 .sparring-scene .combatant,.fight-scene .combatant,.sparring-scene .versus,.fight-scene .versus { z-index:3; }
 .arena-torch { z-index:3; }
-@media (prefers-reduced-motion:reduce) { .spectator { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .spectator,.arena-banner { animation:none !important; } }
 @media(max-width:700px) {
   .arena-crowd { height:48%; }
   .arena-velarium { left:3%;right:3%; }
