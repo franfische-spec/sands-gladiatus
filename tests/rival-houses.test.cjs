@@ -38,6 +38,17 @@ test('rival simulation is deterministic, bounded and advances at most once per c
   assert.ok(first.state.houses.every((house) => house.history.length <= 8 && house.roster.length <= 7));
 });
 
+test('rival relationship values are initialized and neutral zero survives save normalization', () => {
+  const initial = Core.createRivalHouses({ playerRenown: 40 });
+  assert.equal(initial.houses.find((house) => house.id === 'ashen_gate').relationship, -4);
+  const neutral = {
+    ...initial,
+    houses: initial.houses.map((house) => house.id === 'ashen_gate' ? { ...house, relationship: 0 } : house)
+  };
+  const normalized = Core.normalizeRivalHouses(neutral, { playerRenown: 40 });
+  assert.equal(normalized.houses.find((house) => house.id === 'ashen_gate').relationship, 0);
+});
+
 test('legacy or malformed rival saves normalize into known bounded house profiles', () => {
   const initial = Core.createRivalHouses({ week: 5, year: 2, playerRenown: 60 });
   const dirty = { ...initial, houses: [{ id: 'ashen_gate', denarii: -200, morale: 900, rivalry: 999, roster: [{ id:'ashen_gate-fighter-1', level:1000, hp:9999 }] }], history: Array.from({ length: 40 }, (_, i) => ({ weekKey:'2-' + i, houseId:'ashen_gate', text:'event ' + i })) };

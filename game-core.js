@@ -4039,7 +4039,7 @@ const LudusCore = (() => {
           ambition: blueprint.ambition, motto: blueprint.motto, requiredRenown: region ? region.requiredRenown : 0,
           unlocked: Boolean(region && renown >= region.requiredRenown),
           denarii: blueprint.denarii, renown: blueprint.renown, morale: blueprint.morale,
-          respect: blueprint.respect, rivalry: blueprint.rivalry, staff: blueprint.staff,
+          relationship: -4, respect: blueprint.respect, rivalry: blueprint.rivalry, staff: blueprint.staff,
           wins: 0, losses: 0, lastAction: 'The house prepares its gladiators for the coming season.',
           roster: blueprint.roster.map((fighter, index) => ({
             id: blueprint.id + '-fighter-' + (index + 1), name: fighter[0], classId: fighter[1],
@@ -4099,6 +4099,7 @@ const LudusCore = (() => {
         denarii: Math.max(0, Math.min(1000000, Math.floor(Number(source.denarii) || 0))),
         renown: Math.max(0, Math.min(1000000, Math.floor(Number(source.renown) || base.renown))),
         morale: Math.max(0, Math.min(100, Math.floor(Number(source.morale) || 0))),
+        relationship: Math.max(-100, Math.min(100, Math.floor(Number.isFinite(Number(source.relationship)) ? Number(source.relationship) : Number(base.relationship) || -4))),
         respect: Math.max(-100, Math.min(100, Math.floor(Number(source.respect) || 0))),
         rivalry: Math.max(0, Math.min(100, Math.floor(Number(source.rivalry) || 0))),
         staff: Math.max(0, Math.min(12, Math.floor(Number(source.staff) || 0))),
