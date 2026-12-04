@@ -1539,7 +1539,7 @@ const LudusCore = (() => {
       const requestedMove = typeof requested === 'string' ? requested : requested && requested.move;
       const requestedTarget = requested && typeof requested === 'object' ? requested.targetId : null;
       const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || livingTargets.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp || a.hp)) - (b.hp / Math.max(1, b.maxHp || b.hp)))[0];
-      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank'].includes(requestedMove)
+      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
         ? requestedMove
         : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
       const combatClass = getClass(fighter.classId);
