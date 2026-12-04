@@ -600,6 +600,20 @@ const LudusCore = (() => {
     }));
   }
 
+  // Ten visible mastery ranks: every ten proficiency points unlock another rank.
+  function combatMasteryRank(fighter, category) {
+    if (!COMBAT_PROFICIENCIES.includes(category)) return 0;
+    return Math.floor(normalizeCombatProficiencies(fighter && fighter.proficiencies)[category] / 10);
+  }
+
+  function fighterWeaponMasteryCategory(fighter) {
+    const mainWeapon = getEquipment(fighter && fighter.gear && fighter.gear.weapon);
+    return mainWeapon && mainWeapon.weaponType === 'bow' ? 'bow'
+      : mainWeapon && mainWeapon.weaponType === 'crossbow' ? 'crossbow'
+        : mainWeapon && mainWeapon.weaponType === 'spear' ? 'spear'
+          : !mainWeapon ? 'unarmed' : 'sword';
+  }
+
   function gainCombatProficiency(fighter, category, amount = 1) {
     if (!fighter || !COMBAT_PROFICIENCIES.includes(category)) return null;
     fighter.proficiencies = normalizeCombatProficiencies(fighter.proficiencies);
@@ -894,9 +908,13 @@ const LudusCore = (() => {
   function classSkillBonuses(fighter) {
     const skills = new Set(Array.isArray(fighter.skills) ? fighter.skills : []);
     const bonuses = { damage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0 };
+    // Weapon mastery deepens learned class techniques as well as raw attack damage.
+    // A fully mastered discipline can add up to 100% to the effects of trained skills.
+    const mastery = combatMasteryRank(fighter, fighterWeaponMasteryCategory(fighter));
+    const skillScale = 1 + mastery * 0.1;
     for (const skill of CLASS_SKILL_TREES[fighter.classId] || []) {
       if (!skills.has(skill.id)) continue;
-      for (const [effect, value] of Object.entries(skill.bonus)) bonuses[effect] += value;
+      for (const [effect, value] of Object.entries(skill.bonus)) bonuses[effect] += Math.floor(value * skillScale);
     }
     return bonuses;
   }
@@ -919,16 +937,13 @@ const LudusCore = (() => {
     const proficiencies = normalizeCombatProficiencies(fighter.proficiencies);
     const mainWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
     const offhandWeapon = getEquipment(fighter.gear && fighter.gear.offhandWeapon);
-    const weaponCategory = mainWeapon && mainWeapon.weaponType === 'bow' ? 'bow'
-      : mainWeapon && mainWeapon.weaponType === 'crossbow' ? 'crossbow'
-        : mainWeapon && mainWeapon.weaponType === 'spear' ? 'spear'
-          : !mainWeapon ? 'unarmed' : 'sword';
-    const weaponMasteryBonus = Math.floor(proficiencies[weaponCategory] / 20);
+    const weaponCategory = fighterWeaponMasteryCategory(fighter);
+    const weaponMasteryBonus = combatMasteryRank(fighter, weaponCategory);
     const unarmedBonus = !mainWeapon ? weaponMasteryBonus : 0;
     const dualWieldBonus = offhandWeapon && canEquip(fighter, offhandWeapon.id)
       && ['dimachaerus', 'samurai'].includes(fighter.classId)
       && ['dual', 'sidearm'].includes(offhandWeapon.weaponType)
-      ? Math.floor(proficiencies.dualWield / 25) : 0;
+      ? combatMasteryRank(fighter, 'dualWield') : 0;
     const damageBonus = classSkills.damage + lanistaBonus + targetBonus + equipment.damage + unarmedBonus
       + (mainWeapon ? weaponMasteryBonus : 0) + dualWieldBonus;
     if (move === 'feint') {
@@ -1594,6 +1609,7 @@ const LudusCore = (() => {
     GEAR,
     EQUIPMENT,
     COMBAT_PROFICIENCIES,
+    combatMasteryRank,
     normalizeCombatProficiencies,
     gainCombatProficiency,
     disarmAttempt,
