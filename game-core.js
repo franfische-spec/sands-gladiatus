@@ -4175,7 +4175,7 @@ const LudusCore = (() => {
           ? 'Working through paired footwork with ' + pair.second.name + '.'
           : teacher
             ? 'Testing each other under ' + teacher.name + '’s watchful eye against ' + pair.second.name + '.'
-            : 'Testing each other in a supervised rivalry drill against ' + pair.second.name + '.',
+            : 'Trading measured bouts against ' + pair.second.name + '.',
         partnerId: pair.second.id,
         teacherId: teacher ? teacher.id : null
       });
@@ -4185,7 +4185,7 @@ const LudusCore = (() => {
           ? 'Working through paired footwork with ' + pair.first.name + '.'
           : teacher
             ? 'Testing each other under ' + teacher.name + '’s watchful eye against ' + pair.first.name + '.'
-            : 'Testing each other in a supervised rivalry drill against ' + pair.first.name + '.',
+            : 'Trading measured bouts against ' + pair.first.name + '.',
         partnerId: pair.first.id,
         teacherId: teacher ? teacher.id : null
       });
