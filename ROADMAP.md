@@ -51,7 +51,8 @@ Tracking:
 - [x] Record bounded recent event provenance and reciprocal relationship changes.
 - [x] Connect sustained Doctore mentorship to trust, respect, admiration, and obligation; expose trust/respect in the roster.
 - [x] Let trusted or strained active bonds modestly influence daily training effort.
-- [ ] Connect bonds to shared arena outcomes, morale, and selected combat situations.
+- [x] Connect bonds to shared arena victories and partner deaths; trusted active partners coordinate in team combat, while a death affects bonded survivors and household morale.
+- [ ] Expand bond-driven morale and combat effects beyond these first arena hooks, and add a richer personal relationship-history UI.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
 - [ ] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems.
