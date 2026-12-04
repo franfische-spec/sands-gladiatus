@@ -51,3 +51,16 @@ Other class passives are routed through the existing shared accumulator and cons
 
 
 The repeatable matrix test covers all 15 native schools, all 45 nodes, and all 630 valid combinations of native school × foreign school × borrowed passive. It also checks maximum-rank Doctore effect channels, native attack/technique outputs, defence, evasion, and the facility-based daily fighter XP ceiling.
+
+
+## Lanista progression — connected branches
+
+The Lanista tree now has three entry disciplines and connected follow-up choices:
+
+- **Command:** Arena Command is the root; Arena Tactician and Field Commander require it, and Field Medic requires Field Commander I.
+- **Influence:** Patron Network is the root; Voice of the Crowd requires Patron Network I.
+- **Household:** Clever Quartermaster is the root; House Steward requires Quartermaster I.
+
+These are purchase prerequisites in addition to the existing Lanista-level gates. The same pure unlock resolver controls both the page and purchase handler, so a disabled UI node cannot be purchased by bypassing the interface. Missing prerequisites are shown in the relevant skill card.
+
+Legacy campaign ranks are normalized and retained as before. The new prerequisite rules apply to future rank investments; they do not remove skills from existing saves or reset their point totals.

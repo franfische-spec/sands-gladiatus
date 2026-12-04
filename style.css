@@ -538,6 +538,9 @@ body::before {
 .lanista-skill { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto; gap: 9px; align-items: center; padding: 12px; border-bottom: 1px solid #ffffff0a; }
 .lanista-skill:last-child { border-bottom: 0; }
 .lanista-skill.learned { background: #78603818; }
+.lanista-skill.locked { background: #00000016; }
+.lanista-skill.locked .skill-rank { color: var(--dim); border-color: var(--line); }
+.lanista-skill.locked .skill-copy small { display: block; margin-top: 4px; color: var(--gold-dim); font: 7px var(--mono); letter-spacing: .06em; }
 .skill-rank { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #6c583e; color: var(--gold-bright); font: 9px var(--mono); }
 .skill-copy h3 { margin: 0 0 4px; font: 600 12px var(--serif); }
 .skill-copy p, .skill-copy small { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.4; }
