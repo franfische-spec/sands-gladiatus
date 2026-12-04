@@ -230,3 +230,12 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Give chariot and chained encounters their own track/ground treatment without changing their combat rules.
 - [x] Keep all added effects decorative, pointer-transparent, responsive, and compatible with reduced-motion settings.
 - [ ] Manually inspect action timing and visual layering in browser and packaged Electron, including narrow layouts and every arena region.
+
+
+## P14 — Fighting-school choreography and crowd response
+- [x] Carry active and opposing school identities into solo arena scenes and team combatant cards.
+- [x] Give shield, agile, reach/ranged, and heavy schools distinct attack body mechanics while preserving each weapon's existing choreography.
+- [x] Add school-specific team-card strike, evasion, and bracing reactions that remain readable at compact card scale.
+- [x] Make the crowd acknowledge clean evasions and forceful exchanges in both solo and team combat.
+- [x] Preserve responsive and reduced-motion behavior; all changes remain presentation-only.
+- [ ] Validate the new animation timing and visual overlap in browser and packaged Electron across every arena region.
