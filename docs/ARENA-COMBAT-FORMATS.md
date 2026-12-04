@@ -46,12 +46,13 @@ Implemented and committed:
 - Data-driven format catalogue for all 1v1–5v5 pairings, including asymmetrical teams.
 - Bounded custom format creation up to 8v8.
 - Exact team-roster validation and eligibility checks.
+- A pure multi-combatant round resolver that handles player actions, autonomous actions, target choice, guard, signature techniques, enemy retaliation, victory/defeat states, and a small trusted-partner coordination bonus.
 - Visible estate building grid with facility levels, descriptions, and direct expansion actions.
 - Four new functional facilities and legacy-save defaults.
 - Automated tests for uneven formats, custom formats, boss designation, and facility effects.
 
 Not yet implemented:
-- Live multi-combatant turn resolution and animations.
+- Wiring the team round resolver into the live arena state machine and animations.
 - Multi-select team lineup and target selection UI.
 - Ally/enemy AI, team formations, boss phases, per-combatant injuries/deaths, and team rewards.
 - Long-run multi-team save/load testing.
