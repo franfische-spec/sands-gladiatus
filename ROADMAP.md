@@ -1,5 +1,8 @@
 # Roadmap — Blood & Laurel
 
+
+
+- [x] Add deterministic 52/104/260-week progression simulator for 2/6/12 pupils at starting and max training facilities; document baseline XP economy. See `scripts/progression-simulation.cjs` and `docs/PROGRESSION-SIMULATION-BASELINE.md`.
 ## Design pillar — A living ludus with a distinct identity
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
