@@ -564,3 +564,13 @@ This is the first systemic layer of social life, not the final personality simul
 - Kept legacy callers of the core team resolver on their established range-band behavior unless they explicitly pass an arena state. This preserves older tests/integrations while live encounters opt into spatial mode.
 - Old active encounters acquire safe default positions through arena-state normalization. Existing fighters with no equipment remain unarmed; only generated opponents missing a weapon receive a class-appropriate default.
 - Added regression tests for arena geometry, bounded positions, movement actions, terrain bonuses, adaptive memory, ranged/melee reach and rendered stage integration. Browser/Electron visual playtesting and hand-authored articulated frames remain outstanding.
+
+
+## Arena action choreography — strikes, guards and footwork (2026-12-04)
+
+- Added explicit action and stance fields to live arena positions so both sides' attacks, feints, techniques, shots, guards, reloads and movement are represented by the same resolved action state.
+- Added distinct procedural pose beats for strike wind-up/contact/recovery, feints, heavy techniques, shots, guard bracing and crossbow reloads. Movement now throws a short-lived sand puff at the fighter's feet.
+- Action labels and tactical experience remain readable directly on the arena stage; the team and solo renderers both use the same status source.
+- Action and travel traces return to a neutral stance after their visual window, preventing old reactions from replaying on later screen refreshes.
+- All added movement cues have OS and in-game reduced-motion fallbacks. The underlying combat decisions remain deterministic apart from the existing combat RNG; animation itself does not consume game RNG or affect damage.
+- Added regression coverage for action-state plumbing, pose selectors, sand effects and motion preferences. Browser/Electron visual playtesting is still required.
