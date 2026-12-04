@@ -2698,13 +2698,38 @@
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
       return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(fighter.id)}"><div class="team-combatant-art">${fighterSprite('player', fighter.classId, fighter.hp < fighter.maxHp || fighter.injured > 0, fighter.gear, fighter.id, poseForTeamMember(fighter.id))}</div><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}${isChariotDriver ? ' · CHARIOT DRIVER' : ''}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}${rangedState ? ` · ${rangedState.ammo} ${rangedState.weaponType === 'crossbow' ? 'BOLTS' : 'ARROWS'}${rangedState.weaponType === 'crossbow' && !rangedState.loaded ? ' · UNLOADED' : ''}` : ''}</small>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
     }).join('');
+
+    const stageFighter = (fighter, index, side, count) => {
+      const left = side === 'player'
+        ? (count === 1 ? 25 : 11 + index * (28 / Math.max(1, count - 1)))
+        : (count === 1 ? 75 : 89 - index * (28 / Math.max(1, count - 1)));
+      const classId = fighter.classId || 'secutor';
+      const wounded = fighter.hp < fighter.maxHp || Number(fighter.injured) > 0;
+      const pose = poseForTeamMember(fighter.id);
+      return `<div class="team-stage-fighter ${side} ${pose !== 'idle' ? 'pose-' + pose : ''} ${combatantImpactClass(fighter.id)} ${fighter.hp <= 0 ? 'fallen' : ''}" style="left:${left.toFixed(2)}%" title="${esc(fighter.name)}">
+        ${fighterSprite(side === 'player' ? 'player' : 'enemy', classId, wounded, fighter.gear || {}, fighter.id || fighter.name, pose)}
+        <span class="team-stage-name">${esc(fighter.name.split(' ')[0])}</span>
+        <span class="team-stage-health"><i style="width:${Math.max(0, Math.round(fighter.hp / Math.max(1, fighter.maxHp) * 100))}%"></i></span>
+      </div>`;
+    };
+    const teamArenaStage = `<div class="team-arena-stage" aria-label="Live team battlefield">
+      <div class="team-stage-sunlight"></div>
+      <div class="team-stage-stands"></div>
+      <div class="team-stage-ground"><i></i><i></i><i></i></div>
+      <span class="team-stage-side-label team-stage-side-player">LUDUS</span>
+      <span class="team-stage-side-label team-stage-side-enemy">OPPONENTS</span>
+      <span class="team-stage-center-mark">✦</span>
+      ${players.map((fighter, index) => stageFighter(fighter, index, 'player', players.length)).join('')}
+      ${run.enemies.map((enemy, index) => stageFighter(enemy, index, 'enemy', run.enemies.length)).join('')}
+      <div class="team-stage-dust"></div>
+    </div>`;
     const enemyCards = run.enemies.map((enemy) => `<article class="team-combatant enemy ${enemy.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(enemy.id)}"><div class="team-combatant-art">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name, poseForTeamMember(enemy.id))}</div><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.boss ? `BOSS · PHASE ${enemy.bossPhase || 1}` : enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP · ${['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, (enemy.rangeBand || 1) - 1))]} RANGE${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small></article>`).join('');
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE ROUND →</button>' : '<span class="autonomy-note">Your gladiators coordinate their next moves.</span>';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · ROUND ${Math.max(1, run.round)}`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div>${teamArenaStage}<div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
