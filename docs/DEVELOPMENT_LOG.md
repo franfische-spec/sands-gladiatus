@@ -505,3 +505,14 @@ This is the first systemic layer of social life, not the final personality simul
 - Corrected the audit to use each school's actual starting weapon, without armor items or upgrades, for the authoritative baseline and early-progression reports. The unarmed profile remains selectable for controlled intrinsic comparisons.
 - Reduced CI audit duplication: each 2,000-seed profile now runs once and its JSON telemetry artifact is archived.
 - Single-fighter arena modes still use the strike/feint/guard/technique action path. Team combat's ranged range-band and finite-ammunition model is separate and is not claimed as covered by the single-fighter audit.
+
+
+## P8 — corrected starter-weapon results (2026-12-04)
+
+- Completed the authoritative P8 baseline and level-2 early-progression audit at 2,000 deterministic seeds per school, using each school's actual base-game starting weapon and no armor items or upgrades.
+- House Trial cleared at 100% for all 15 schools. Champion's Circuit ranged from 18.6% (Sagittarius) to 100% (multiple schools) at level 1; Beast Hunt ranged from 14.4% (Murmillo) to 100% (multiple schools).
+- The first P8 artifact used an unarmed fixture and is not the authoritative balance baseline. The harness now uses the same starting-weapon selection as the game's new-recruit `baseGear` helper. The unarmed switch remains available for controlled comparison.
+- Murmillo's Beast Hunt failure is concentrated in the third beast: both level 1 and level 2 clear only 14.4%. Its level-2 +1 defense skill does not cross the beast effective-defense floor breakpoint (floor(5 × 0.65) and floor(6 × 0.65) both equal 3).
+- Sagittarius remains the main Circuit outlier (18.6% level 1; 49.5% level 2). The single-fighter arena action path does not use the team-round range-band/ammunition logic; its default bow is present, but solo bouts remain a strike/feint/guard/technique duel.
+- Ballistarius reaches 99.9–100% in the two later modes with its default crossbow. The solo path applies its weapon damage without the team-round ranged reload/range model, so this is a strong candidate for a mode/engine integration issue rather than proof that raw stats are correct.
+- No fighter stats or arena enemy values were changed as part of P8. Follow-up balancing should wait until the single-combat ranged path and beast damage/recovery breakpoint have been addressed or explicitly accepted as design constraints.
