@@ -5,6 +5,8 @@
 ### Added
 - Recovered and inspected the Iteration 07 source archive; documented its 23-file inventory and test baseline.
 - Added a SHA-256 manifest for the archive and all 23 extracted files to make the pending repository import verifiable.
+- Added a strict importer that checks the archive hash, every extracted file hash, expected inventory, safe paths, and overwrite conflicts.
+- Added a GitHub workflow that imports the archive after a one-time upload, runs cross-platform tests, and builds Windows installer/portable artifacts.
 - Added a verification report covering regression tests, static checks, deterministic combat audit results, and current environment limitations.
 - Added architecture notes, save-compatibility rules, a playtest plan, and a release checklist.
 - Added contribution guidance, a security policy, issue/PR templates, and a generated-artifact-focused `.gitignore`.
@@ -18,17 +20,18 @@
 - `package.json` and `package-lock.json` parsed successfully.
 - Existing Windows workflow parsed as YAML.
 - Seeded combat audit produced identical output on two consecutive runs.
+- Importer logic was exercised locally: all 23 archive files passed hash/inventory checks; a second run correctly made no changes; conflicting root README/workflow files were preserved.
 - Tests and syntax checks ran against the recovered archive, not against a clean GitHub checkout.
 
 ### Findings requiring action
 - Advanced arena balance is highly uneven in the level-1/no-equipment autonomous smoke test; see the verification report and issue #4.
-- Electron runtime and Windows packages remain unverified because dependencies are not installed in the current environment.
+- Electron runtime and Windows packages remain unverified until the hosted Windows job runs.
 
 ### Still pending
-- Import all 23 source files into this repository.
-- Verify file hashes and run CI from a clean GitHub checkout.
+- One-time upload of the verified archive to the repository's `project-source/` folder.
+- Confirm source import and CI from a clean GitHub checkout.
 - Verify browser and Electron runtime behavior.
-- Produce and smoke-test Windows installer and portable executable.
+- Inspect Windows installer and portable executable artifacts.
 
 ## Iteration 07 (recovered local baseline)
 - Initial visual polish and responsive UI improvements.
