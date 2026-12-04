@@ -86,5 +86,10 @@ test('estate renders a spatial ludus map with every facility and live levels', (
   }
   assert.match(css, /\.ludus-map\s*\{/);
   assert.match(css, /\.ludus-yard\s*\{/);
+  assert.match(game, /yard-figure figure-three/);
+  assert.match(game, /yard-pennant/);
   assert.match(css, /yard-drill/);
+  assert.match(css, /hearth-smoke/);
+  assert.match(css, /pennant-breathe/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
