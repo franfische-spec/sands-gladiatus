@@ -3160,7 +3160,8 @@
       toast(result.error || 'Audio could not be resumed on this device.');
       render();
     } else {
-      render();
+      const audioStatus = $('#audio-status');
+      if (audioStatus) audioStatus.textContent = 'SCORE ACTIVE · ADAPTING TO THE CURRENT SCENE';
     }
   }
 
