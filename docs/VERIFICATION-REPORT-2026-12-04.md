@@ -135,3 +135,11 @@ GitHub Actions on Ubuntu passed **62/62 tests** on the imported checkout after t
 - Weekly Doctore mentorship builds relationship dimensions gradually; active strong bonds add 4% daily training effort and severe distrust/resentment applies a 4% drag.
 - Current regression suite: **82 passed, 0 failed on Ubuntu; 82 passed, 0 failed on Windows**.
 - Windows desktop packaging for the relationship gameplay revision is running at https://github.com/franfische-spec/sands-gladiatus/actions/runs/47260026964; artifact upload is not yet confirmed.
+
+
+## Arena format and partner-death integration — 2026-12-04
+
+- Added 1v1, 2v2, 3v3, 5v5, and 3v1 champion format definitions with exact-size team validation, eligibility filtering, duplicate prevention, HP/injury checks, and optional Doctore exclusion.
+- Respect and resentment influence discipline; a gladiator's death records a reciprocal partner-death event for surviving bonds.
+- Latest regression suite: **91 passed, 0 failed on Ubuntu; 91 passed, 0 failed on Windows**.
+- Windows desktop packaging for this revision is running at https://github.com/franfische-spec/sands-gladiatus/actions/runs/47260608733; artifact upload is not yet confirmed.
