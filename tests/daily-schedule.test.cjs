@@ -14,7 +14,11 @@ const routine = (fighterName, overrides = {}) => ({
 });
 
 test('the four-part timetable is deterministic and does not mutate its inputs', () => {
-  const routines = [routine('Marcus'), routine('Livia')];
+  const routines = [
+    routine('Gaius', { routine: 'teaching', label: 'Leading the drill' }),
+    routine('Marcus'),
+    routine('Livia')
+  ];
   const before = structuredClone(routines);
   const options = { upgrades: { kitchen: 1, stable: 1, medicus: 1, armory: 1, baths: 1 }, doctoreName: 'Gaius', veteranMedicusName: '' };
   const first = Core.resolveCourtyardDaySchedule(routines, options);

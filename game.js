@@ -2076,15 +2076,15 @@
     const grainSpent = Math.max(0, dailyGrain(roster.length, state.upgrades, state.lanista.skills) + roster.length * (divineEffects.grainUse || 0) + (state.judgment.familyUpkeep || 0));
     const orderFoodAffordable = houseOrder.extraFood === 0 || state.food >= grainSpent + houseOrder.extraFood;
     const totalGrainSpent = grainSpent + (orderFoodAffordable ? houseOrder.extraFood : 0);
+    const supperPostponed = houseOrder.extraFood > 0 && !orderFoodAffordable;
+    if (supperPostponed) {
+      log('The planned household supper was postponed because the stores could not cover its extra ration.');
+    }
     if (state.food >= totalGrainSpent) {
       state.food -= totalGrainSpent;
       const inspiration = teacher ? doctoreEffects(state.doctore.skills).morale : 0;
       state.morale = Math.min(100, state.morale + 2 + inspiration + (orderFoodAffordable ? houseOrder.moraleBonus : 0));
-      if (houseOrder.id !== 'none' && houseOrder.extraFood > 0 && !orderFoodAffordable) {
-        log('The planned household supper was postponed because the stores could not cover its extra ration.');
-      } else if (houseOrder.id !== 'none') {
-        log(houseOrder.result);
-      }
+      if (houseOrder.id !== 'none' && !supperPostponed) log(houseOrder.result);
     } else {
       state.food = 0;
       state.morale = Math.max(0, state.morale - 12);

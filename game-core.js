@@ -4326,16 +4326,14 @@ const LudusCore = (() => {
     }
     add('dawn', 'Gladiators', 'Wash, eat and prepare their equipment before the first lesson.', 'Barracks');
 
-    if (doctoreName) {
-      add('morning', 'Doctore · ' + doctoreName, 'Leads the first instruction and reviews the apprentices.', 'Palæstra');
-    }
     const visibleActivities = activities.slice(0, 4);
     for (const activity of visibleActivities) {
       const name = String(activity && activity.fighterName || 'Gladiator').slice(0, 80);
+      const role = activity && activity.routine === 'teaching' && doctoreName ? 'Doctore · ' + doctoreName : name;
       const label = String(activity && activity.label || 'School practice').slice(0, 60);
       const detail = String(activity && activity.detail || 'Practises the school curriculum.').slice(0, 180);
       const location = String(activity && activity.location || 'yard').replace(/_/g, ' ').slice(0, 40);
-      add('morning', name, label + ' · ' + detail, location);
+      add('morning', role, label + ' · ' + detail, location);
     }
     if (activities.length > visibleActivities.length) {
       add('morning', 'Remaining pupils', (activities.length - visibleActivities.length) + ' more gladiators follow their individual routine.', 'Training yard');
