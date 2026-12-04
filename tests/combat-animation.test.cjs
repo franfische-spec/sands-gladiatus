@@ -56,7 +56,7 @@ test('side-profile arena pass adds continuous guard footwork and visible attack 
 
 
 test('live duel and team events select articulated arm and lead-leg poses', () => {
-  assert.match(game, /pose = 'idle'/);
+  assert.match(game, /pose = null/);
   assert.match(game, /poseForTeamMember/);
   assert.match(game, /run\.animation === 'player-technique' \? 'technique'/);
   assert.match(game, /run\.animation === 'enemy-strike' \? 'attack'/);
