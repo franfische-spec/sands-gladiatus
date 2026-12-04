@@ -655,15 +655,23 @@
         const cost = upgradeCost(state.upgrades, id);
         const effect = id === 'medicus'
           ? `Daily recovery: +${dailyRecovery(state.upgrades, state.lanista.skills)} HP · between-bout healing improved`
-          : id === 'trainingYard'
-            ? `Daily practice: +${dailyExperience(state.upgrades)} XP per living fighter`
-            : id === 'granary'
-              ? `Daily grain: ${dailyFood} portions for ${roster.length} fighters`
-              : id === 'armory'
-                ? `Personal gear: ${state.upgrades.armory * 10}% lower forge costs`
-                : `Daily experience: +${dailyExperience(state.upgrades)} XP per fighter`;
-        const icon = { medicus: '✚', trainingYard: '✦', granary: '▤', armory: '⚒', doctore: '⚔' }[id];
-        return `<article class="panel upgrade-card"><div class="upgrade-icon">${icon}</div>
+          : id === 'baths'
+            ? `Thermae: +${(state.upgrades.baths || 0) * 2} daily recovery HP`
+            : id === 'trainingYard'
+              ? `Daily practice: +${dailyExperience(state.upgrades)} XP per living fighter`
+              : id === 'doctore'
+                ? `Doctore lessons: +${dailyExperience(state.upgrades)} daily XP per fighter`
+                : id === 'granary'
+                  ? `Daily grain: ${dailyFood} portions for ${roster.length} fighters`
+                  : id === 'kitchen'
+                    ? `Daily provisions: +${dailyKitchenProvision(state.upgrades)} food portions`
+                    : id === 'barracks'
+                      ? `Roster capacity: ${maxRosterCapacity(state.upgrades)} active gladiators`
+                      : id === 'stable'
+                        ? `Arena entry: ${arenaEntryCost(state.upgrades)} denarii per run`
+                        : `Personal gear: ${state.upgrades.armory * 10}% lower forge costs`;
+        const icon = { medicus: '✚', trainingYard: '✦', granary: '▤', armory: '⚒', doctore: '⚔', baths: '♨', barracks: '⌂', kitchen: '♨', stable: '♞' }[id];
+        return `<article class="panel upgrade-card"><div class="upgrade-visual building-${id}" aria-hidden="true"><span>${icon}</span><i></i></div><div class="upgrade-icon">${icon}</div>
           <div class="section-kicker">FACILITY · LEVEL ${level}/${upgrade.maxLevel}</div><h2>${esc(upgrade.name)}</h2><p>${esc(upgrade.description)}</p>
           <div class="upgrade-effect">${esc(effect)}</div><div class="upgrade-footer"><span>${cost === null ? 'MAX LEVEL' : `NEXT LEVEL · ${cost} ◈`}</span>
           <button class="button-primary" data-action="buy-upgrade" data-upgrade="${id}" ${cost === null || state.denarii < cost ? 'disabled' : ''}>${cost === null ? 'FULLY BUILT' : 'INVEST IN FACILITY'}</button></div></article>`;
