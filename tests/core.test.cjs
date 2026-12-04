@@ -619,3 +619,40 @@ test('protective bond guard requires reciprocal trust and a genuinely wounded al
   assert.equal(result.logs.some((entry) => /protective guard for bonded companion/.test(entry)), false);
   assert.deepEqual(result.bondEvents, []);
 });
+
+test('relationship save migration removes orphaned and duplicate edges and repairs one-sided records', () => {
+  const fighters = [
+    { id: 'a', bonds: [
+      { partnerId: 'b', affinity: 62, kind: 'friend', lastDay: 12, events: 4, history: [{ type: 'shared_victory', day: 12, delta: 5 }] },
+      { partnerId: 'b', affinity: 10, lastDay: 8, events: 2 },
+      { partnerId: 'ghost', affinity: 90, lastDay: 15, events: 8 },
+      { partnerId: 'a', affinity: 99, lastDay: 15, events: 8 }
+    ] },
+    { id: 'b', bonds: [] },
+    { id: 'c', bonds: [{ partnerId: 'a', affinity: -20, lastDay: 11, events: 3 }] }
+  ];
+  const restored = Core.normalizeBondRoster(fighters, 20);
+  const a = restored.find((fighter) => fighter.id === 'a');
+  const b = restored.find((fighter) => fighter.id === 'b');
+  const c = restored.find((fighter) => fighter.id === 'c');
+  assert.deepEqual(a.bonds.map((bond) => bond.partnerId), ['b', 'c']);
+  assert.equal(a.bonds.find((bond) => bond.partnerId === 'b').affinity, 62);
+  assert.equal(b.bonds.find((bond) => bond.partnerId === 'a').affinity, 62);
+  assert.equal(c.bonds.find((bond) => bond.partnerId === 'a').affinity, -20);
+  assert.equal(a.bonds.some((bond) => bond.partnerId === 'ghost' || bond.partnerId === 'a'), false);
+  assert.equal(Core.normalizeBondRoster(restored, 20).length, 3);
+});
+
+test('relationship save migration bounds every restored bond list to eight entries', () => {
+  const fighters = Array.from({ length: 11 }, (_, index) => ({
+    id: 'fighter-' + index,
+    bonds: Array.from({ length: 10 }, (_, partner) => ({
+      partnerId: 'fighter-' + ((index + partner + 1) % 11),
+      affinity: partner,
+      lastDay: partner + 1,
+      events: partner
+    }))
+  }));
+  const restored = Core.normalizeBondRoster(fighters, 30);
+  for (const fighter of restored) assert.ok(fighter.bonds.length <= 8);
+});
