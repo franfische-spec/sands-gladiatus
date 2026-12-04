@@ -4030,3 +4030,28 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   .team-combatant.combatant-chariot-driving .team-combatant-art,
   .team-combatant.combatant-chariot-overturned .team-combatant-art {animation:none !important;}
 }
+
+
+/* Household legacy: adoptive family, earned champion rewards and permanent memorials. */
+.household-legacy-panel { margin: 18px 0; padding: 18px; }
+.legacy-family-section,.legacy-hall-section { display:grid; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(183,151,99,.22); }
+.legacy-family-section h3,.legacy-hall-section h3 { margin:0; color:#e2cda5; font:600 12px var(--mono); letter-spacing:.06em; text-transform:uppercase; }
+.legacy-family-section > p,.legacy-hall-section > p,.legacy-hall-project p,.legacy-hall-built p { margin:0; max-width:850px; color:#a99b86; font-size:10px; line-height:1.65; }
+.legacy-family-candidate,.legacy-champion-row,.legacy-family-row,.legacy-monument-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:11px 12px; border:1px solid rgba(173,139,83,.2); border-radius:7px; background:rgba(12,10,8,.28); }
+.legacy-family-candidate > div,.legacy-champion-row > div:first-child,.legacy-family-row > span,.legacy-monument-row > span { display:grid; gap:4px; min-width:0; }
+.legacy-family-candidate strong,.legacy-champion-row strong,.legacy-family-row strong,.legacy-monument-row strong { color:#e1d2b7; font-size:11px; }
+.legacy-family-candidate small,.legacy-champion-row small,.legacy-family-row small,.legacy-monument-row small { color:#9d8c70; font:8px var(--mono); letter-spacing:.04em; }
+.legacy-family-candidate p,.legacy-monument-row p { margin:2px 0 0; color:#a99b86; font-size:9px; line-height:1.5; }
+.legacy-family-candidate button { flex:0 0 auto; }
+.legacy-champion-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:5px 10px; }
+.legacy-champion-actions button { padding:4px 0; }
+.legacy-hall-project,.legacy-hall-built { display:grid; gap:8px; padding:13px; border:1px solid rgba(173,139,83,.32); border-radius:8px; background:linear-gradient(145deg,rgba(75,57,33,.24),rgba(16,14,11,.4)); }
+.legacy-hall-project > strong,.legacy-hall-built > strong { color:#e6cc98; font:600 11px var(--mono); letter-spacing:.07em; }
+.legacy-monument-row { align-items:flex-start; justify-content:flex-start; }
+.site-hall .site-roof { background:linear-gradient(145deg,#89714c,#493c2c); }
+.site-hall .site-mark { color:#f0d7a2; }
+@media (max-width:700px) {
+  .household-legacy-panel { padding:13px; }
+  .legacy-family-candidate,.legacy-champion-row { align-items:flex-start; flex-direction:column; }
+  .legacy-champion-actions { justify-content:flex-start; }
+}
