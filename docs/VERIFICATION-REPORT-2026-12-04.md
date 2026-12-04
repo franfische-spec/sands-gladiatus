@@ -94,3 +94,5 @@ Local verification after these changes: `node --test tests/*.test.cjs` — **61 
 The initial Windows packaging attempt generated both NSIS and portable executables but failed afterward because electron-builder attempted an implicit GitHub release publish without `GH_TOKEN`. The `package:win` script now explicitly uses `--publish never`; a fresh Windows build is running to verify artifact upload without release publishing.
 
 The roster profile readout was extended to display the three strongest personality dimensions. The focused local regression suite now passes **61/61**.
+
+GitHub Actions on Ubuntu passed **62/62 tests** on the imported checkout after the motivation-pool and roster temperament changes. A Windows packaging run at commit `56c4dcc` successfully produced and uploaded the Windows x64 artifact after disabling implicit publishing; a newer Windows run is in progress for the latest game changes.

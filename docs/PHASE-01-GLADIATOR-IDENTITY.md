@@ -109,3 +109,5 @@ Still pending: event-driven motivation progress, gradual personality change, tra
 Additional generation check: a 120-fighter same-school sample confirms stable unique identities, varied primary motivations, and a spread of personality values. Motivation selection is class-informed but randomized deterministically per fighter, avoiding identical goal pairs for every member of a school.
 
 The roster now also displays the three strongest personality dimensions as a concise temperament readout, alongside age, origin, and the primary motivation.
+
+GitHub Actions verification on the imported checkout: **62/62 tests passed on Ubuntu** (including the packaging no-auto-publish guard and the 120-fighter generation sample). Windows test and packaging jobs are being rerun against the latest profile changes.

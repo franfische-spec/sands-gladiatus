@@ -44,3 +44,5 @@
 - Fixed Windows packaging to use `--publish never`, preventing electron-builder from requiring a release token when the workflow only needs build artifacts.
 
 - Gladiator roster cards now surface the three strongest personality dimensions as a concise temperament readout.
+
+- GitHub Actions verification: **62/62 tests passed on Ubuntu** after the latest identity and packaging changes.

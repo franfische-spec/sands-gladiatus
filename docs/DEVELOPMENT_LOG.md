@@ -166,3 +166,5 @@ This is the first systemic layer of social life, not the final personality simul
 - Added a 120-fighter same-school generation sample to verify that class-informed motivation pools still produce varied, deterministic individuals.
 
 - Updated the roster card to surface the three strongest personality dimensions as a readable temperament summary.
+
+- GitHub Actions on Ubuntu passed **62/62** tests on the imported checkout after the motivation-pool and roster temperament changes.
