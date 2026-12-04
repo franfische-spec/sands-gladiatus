@@ -456,6 +456,11 @@ test('chained and chariot arena cards apply distinct combat rules', () => {
   assert.ok(chariot.damage.some((hit) => hit.chariotImpact && hit.side === 'enemies'));
   const cooldown = Core.resolveTeamRound([linked[0]], [{ id: 'cart-foe-2', name: 'Cart foe', hp: 40, maxHp: 40, strength: 1, defense: 0 }], { a: 'strike' }, () => 0.99, {}, { variant: 'chariots', round: 2, crowdWeapons: false });
   assert.equal(cooldown.logs.some((entry) => /crashes into the opposing chariot/i.test(entry)), false);
+  const horseProfile = Core.createChariotState(['a', 'b'], ['e1', 'e2']);
+  const repeatHorseProfile = Core.createChariotState(['a', 'b'], ['e1', 'e2']);
+  assert.deepEqual(horseProfile.players.horses, repeatHorseProfile.players.horses);
+  assert.ok(horseProfile.players.horses.horses.every((horse) => ['endurance', 'speed', 'strength', 'temperament'].every((key) => horse[key] >= 35 && horse[key] <= 95)));
+  assert.ok(horseProfile.players.horses.bond >= 45 && horseProfile.players.horses.bond <= 95);
   const driven = Core.resolveTeamRound(linked, attackers, {
     a: { move: 'charge' }, b: { move: 'guard' }
   }, () => 0.99, {}, { variant: 'chariots', round: 1, crowdWeapons: false, chariotState: Core.createChariotState(['a', 'b'], ['e1', 'e2']) });
