@@ -117,3 +117,12 @@ test('team arena enemy positions respond to live combat range bands', () => {
   assert.ok(styles.includes('.team-stage-range'));
   assert.doesNotMatch(styles, /\.team-stage-fighter\.enemy \.fighter-sprite \{ transform:scaleX\(-1\); \}/);
 });
+
+test('team battlefield records and visualizes player advance and retreat orders', () => {
+  assert.match(game, /run\.lastActions = \{ \...\(run\.playerActions \|\| \{\}\) \}/);
+  assert.match(game, /lastMove === 'advance' \? 9 : lastMove === 'retreat' \? -8/);
+  assert.match(game, /moved-forward/);
+  assert.match(game, /moved-back/);
+  assert.ok(styles.includes('@keyframes team-stage-step-forward'));
+  assert.ok(styles.includes('@keyframes team-stage-step-back'));
+});
