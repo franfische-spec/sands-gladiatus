@@ -135,4 +135,5 @@ Tracking:
 - [x] Include the sprite renderer in Electron desktop packaging and test its load order.
 - [ ] Port the ZIP's bundled typefaces and full original sprite refinements once binary assets can be transferred intact.
 - [ ] Add animated arena crowd, spectators, environmental details, and more expressive combat hit/defense reactions.
-- [ ] Build a spatial ludus courtyard with visible facilities and ambient activity.
+- [x] Build a spatial ludus courtyard with visible facilities and ambient activity.
+- [ ] Add more expressive arena crowd motion, spectator reactions, and environmental feedback across regions.
