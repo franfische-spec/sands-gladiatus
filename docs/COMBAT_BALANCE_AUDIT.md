@@ -130,3 +130,11 @@ At P8 head \`7581366ff905f7c582a822701bfab5c2f003c1d6\`:
 - the starter-weapon combat diagnostics completed successfully for two 2,000-seed profiles and uploaded the JSON reports.
 
 The audit validates the harness and reproducibility. It does not certify final class balance or replace manual game testing.
+
+## Solo ranged integration follow-up — 2026-12-04
+
+The single-fighter arena now delegates each round to `Core.resolveSoloRound`, which wraps the same range/ammunition/reload/weather logic used by `resolveTeamRound`. The P8 seeded audit now uses this shared resolver for Sagittarius and Ballistarius rather than the old custom melee-only simulation. The other schools retain their existing audit path in this change to keep the investigation focused.
+
+Ranged telemetry includes shot, reload, advance, retreat, and sidearm action counts; per-action damage; incoming damage; enemy attacks and evasions; stage completion; and full-card clear rates. The audit still uses 2,000 deterministic seeds per school/profile and the same Trial, Circuit, and Beasts cards.
+
+The first audit run is in progress on PR #18. Do not compare its new ranged numbers directly to the old P8 Sagittarius/Ballistarius rates as if they were a balance-only change: those old rates omitted the ranged cadence and range rules entirely. The new report is the first measurement of those schools under the actual solo ranged rules.
