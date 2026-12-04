@@ -4113,7 +4113,7 @@ const LudusCore = (() => {
     const history = Array.isArray(saved.history) ? saved.history.filter((entry) => entry && typeof entry.weekKey === 'string' && typeof entry.houseId === 'string' && typeof entry.text === 'string').slice(0, 24).map((entry) => ({
       weekKey: entry.weekKey.slice(0, 24), houseId: entry.houseId.slice(0, 40), text: entry.text.slice(0, 180)
     })) : [];
-    const lastSimulatedWeekKey = /^\\d{1,4}-\\d{1,2}$/.test(saved.lastSimulatedWeekKey || '') ? saved.lastSimulatedWeekKey : defaults.lastSimulatedWeekKey;
+    const lastSimulatedWeekKey = /^\d{1,4}-\d{1,2}$/.test(saved.lastSimulatedWeekKey || '') ? saved.lastSimulatedWeekKey : defaults.lastSimulatedWeekKey;
     return { schemaVersion: 1, lastSimulatedWeekKey, houses, history };
   }
 

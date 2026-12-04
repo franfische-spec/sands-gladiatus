@@ -52,7 +52,7 @@ test('team combat layout has responsive formation and target-control styling', (
 test('team formats run through every wave with inter-bout recovery and a final purse', () => {
   assert.match(game, /boutsTotal: Math\.max\(1, mode\.enemies\.length\)/);
   assert.match(game, /if \(run\.wins >= run\.boutsTotal\)/);
-  assert.match(game, /createTeamOpponents\(format, run\.modeId, run\.regionId, run\.wins\)/);
+  assert.match(game, /createTeamOpponents\(format, run\.modeId, run\.regionId, run\.wins, rivalHouseById\(run\.rivalHouseId\)\)/);
   assert.match(game, /betweenBoutHealing\(fighter\.maxHp, mode\.id, state\.upgrades\)/);
   assert.match(game, /const waveScale = 1 \+ Math\.max\(0, boutIndex\) \* 0\.1/);
   assert.match(game, /CLAIM CHAMPION'S PURSE/);
