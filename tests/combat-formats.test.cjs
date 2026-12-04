@@ -217,3 +217,15 @@ test('crossbow users can retreat out of melee range before firing again', () => 
   const shot = Core.resolveTeamRound(retreat.players, retreat.enemies, { crossbowman: { move: 'shoot', targetId: 'target' } }, () => 0.99);
   assert.equal(shot.damage.some((hit) => hit.ranged), true);
 });
+
+
+test('bow precision scales with perception while crossbow bolts penetrate armor', () => {
+  const target = enemy('armored', { hp: 100, maxHp: 100, defense: 5 });
+  const noviceArcher = fighter('novice', { classId: 'sagittarius', strength: 7, perception: 4, gear: { weapon: 'recurvedBow' } });
+  const keenArcher = fighter('keen', { classId: 'sagittarius', strength: 7, perception: 10, gear: { weapon: 'recurvedBow' } });
+  assert.ok(Core.rangedDamage(keenArcher, target, 0, 1).damage > Core.rangedDamage(noviceArcher, target, 0, 1).damage);
+  const crossbowman = fighter('bolt', { classId: 'ballistarius', strength: 10, gear: { weapon: 'crossbow' } });
+  const armoredShot = Core.rangedDamage(crossbowman, target, 0, 1).damage;
+  const ordinaryMelee = Core.playerDamage(crossbowman, target, 'strike', 0);
+  assert.ok(armoredShot > ordinaryMelee, 'crossbow shot should retain its heavy hit and armor penetration');
+});
