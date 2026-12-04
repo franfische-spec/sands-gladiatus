@@ -10,6 +10,8 @@ on:
       - 'game.js'
       - 'game-core.js'
       - 'game-mythology.js'
+      - 'game-sprites.js'
+      - 'style.css'
       - 'desktop/**'
       - 'assets/**'
 
