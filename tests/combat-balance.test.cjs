@@ -37,6 +37,8 @@ test('combat diagnostics are deterministic and expose per-school action and dama
   assert.ok(crossbowman.actionCountsPerRun.shoot > 4, 'crossbow should be resupplied between opponents');
   assert.ok(crossbowman.actionCountsPerRun.reload > 3, 'crossbow reload cadence should repeat after each resupply');
   assert.ok(crossbowman.damage.dealtByActionPerRun.shoot > 0);
+  assert.ok(archer.actionCountsPerRun.technique > 0, 'Sagittarius should use Piercing Volley once per eligible bout');
+  assert.ok(crossbowman.actionCountsPerRun.technique > 0, 'Ballistarius should use Crushing Bolt once per eligible bout');
 
   assert.deepEqual(Object.keys(first.modes), ['trial', 'circuit', 'beasts']);
 
