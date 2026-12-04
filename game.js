@@ -1070,7 +1070,8 @@
         ? doctoreEffects(state.doctore.skills, teacher.classId, fighter.classId)
         : { experience: 0, recovery: 0, practiceInterval: 3, morale: 0 };
       // Stable temperament affects daily effort modestly; Doctore lessons remain additive.
-      grantFighterXp(fighter, dailyTrainingExperience(fighter, experience + lesson.experience));
+      const bondEffort = window.LudusCore.bondTrainingMultiplier(fighter, roster);
+      grantFighterXp(fighter, dailyTrainingExperience(fighter, (experience + lesson.experience) * bondEffort));
       window.LudusCore.applyGladiatorEvent(fighter, 'training_day');
       fighter.hp = Math.min(fighter.maxHp, fighter.hp + recovery + lesson.recovery);
       fighter.practiceDays = (fighter.practiceDays || 0) + 1;
