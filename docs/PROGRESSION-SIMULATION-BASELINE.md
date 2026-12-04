@@ -60,7 +60,7 @@ Schoolmaster's XP bonus is conditional, not universal. The policy matrix reports
 - **Same-school:** every pupil matches the instructor and receives the Schoolmaster bonus.
 - **Mixed-school:** pupils do not match and receive only Patient Teacher's universal bonus.
 
-The mentorship cohort assumes a level-10 instructor whose school is already mastered. The live `advanceMentorship` helper transfers that foreign-school knowledge after 21 daily mentorship ticks. The transfer is reported separately from XP: it does not grant free class skill points, and each pupil still needs to spend a point to equip a foreign passive.
+The mixed-school mentorship cohort assumes a level-10 instructor whose school is already mastered. The live `advanceMentorship` helper transfers that foreign-school knowledge after 21 daily mentorship ticks; same-school cohorts complete native-school instruction without a foreign-school transfer. The transfer is reported separately from XP: it does not grant free class skill points, and each pupil still needs to spend a point to equip a foreign passive.
 
 ## Balance implications — do not change values yet
 
