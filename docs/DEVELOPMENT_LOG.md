@@ -395,7 +395,7 @@ This is the first systemic layer of social life, not the final personality simul
 
 - Added finite ammunition to bows and crossbows. Bows begin with six arrows and can fire each round; crossbows begin with four bolts, hit harder, and require a separate reload action after each shot.
 - Ammunition and crossbow loaded state persist on the gladiator between team-combat rounds and are normalized when loading a save.
-- Added four readable range bands: close, engaged, long, and extreme. Bows can fire from close through long range; crossbows can fire from close through extreme range, with a stronger hit and slower reload.
+- Added four readable range bands: close, engaged, long, and extreme. Bows can fire from close through long range; crossbows can fire from close through extreme range, with a stronger hit and slower reload. Bow damage gains a modest perception-based precision bonus; heavy crossbow bolts ignore two points of armor.
 - Melee fighters must advance before striking at distance. Fighters can retreat to create a ranged opening; opponents close distance when they can.
 - The team arena HUD exposes ammunition, range, fire/reload, advance, and retreat orders.
 - Added regression coverage for ammunition persistence, crossbow cadence, range limits, melee approach, retreat windows, and save migration.
