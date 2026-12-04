@@ -1304,3 +1304,36 @@ body {
 .site-stable::after { top:37%; left:22%; width:56%; height:19%; border:2px solid #b68b55; border-top-width:4px; background:repeating-linear-gradient(90deg,#302318 0 8px,#a47a49 8px 10px); box-shadow:none; }
 @keyframes hearth-glow { from { opacity:.72; } to { opacity:1; filter:drop-shadow(0 0 11px #f7a34d); } }
 @media (prefers-reduced-motion:reduce) { .site-kitchen .site-mark { animation:none; } }
+
+
+/* Courtyard life: a working household beyond the static building silhouettes. */
+.site-kitchen .site-roof::after {
+  content:"";
+  position:absolute;
+  left:66%;
+  top:-25px;
+  width:10px;
+  height:26px;
+  border-radius:50%;
+  background:linear-gradient(180deg,transparent,rgba(224,207,177,.38));
+  filter:blur(3px);
+  animation:hearth-smoke 4.8s ease-out infinite;
+}
+.site-kitchen .site-roof { position:absolute; z-index:1; top:7px; left:12%; width:76%; height:48%; pointer-events:none; }
+.yard-figure.figure-three { left:58%; bottom:31%; width:6px; height:15px; transform:rotate(-8deg); animation-delay:-.7s; }
+.yard-figure.figure-three::after { content:""; position:absolute; top:7px; left:5px; width:12px; height:2px; background:#b18a57; transform:rotate(-32deg); transform-origin:left; }
+.yard-pennant { position:absolute; z-index:1; top:12%; right:19%; width:2px; height:30%; background:#4b3321; transform:rotate(8deg); transform-origin:top; }
+.yard-pennant::after { content:""; position:absolute; top:2px; left:2px; width:13px; height:17px; background:linear-gradient(135deg,#8d3540 0 48%,#d0a66b 49% 55%,#6f2b35 56%); clip-path:polygon(0 0,100% 0,82% 50%,100% 100%,0 100%); transform-origin:left top; animation:pennant-breathe 2.6s ease-in-out infinite alternate; }
+.ludus-map { background-size:auto,auto,auto; }
+@keyframes hearth-smoke {
+  0% { opacity:0; transform:translate(0,8px) scale(.65); }
+  35% { opacity:.55; }
+  100% { opacity:0; transform:translate(8px,-25px) scale(1.35); }
+}
+@keyframes pennant-breathe {
+  from { transform:skewY(3deg) scaleX(.92); }
+  to { transform:skewY(-5deg) scaleX(1.08); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .site-kitchen .site-roof::after,.yard-pennant::after { animation:none; }
+}
