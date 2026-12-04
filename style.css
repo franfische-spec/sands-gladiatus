@@ -3833,3 +3833,19 @@ body {
 }
 .team-stage-fighter.enemy .team-stage-range { color:#edb2a4; }
 .team-stage-fighter .sprite-sheet-art { image-rendering:pixelated; }
+
+.team-stage-fighter.player.moved-forward .fighter-sprite {
+  animation:team-stage-step-forward .28s ease-out;
+}
+.team-stage-fighter.player.moved-back .fighter-sprite {
+  animation:team-stage-step-back .28s ease-out;
+}
+@keyframes team-stage-step-forward {
+  from { transform:translateX(-12px); }
+  to { transform:translateX(0); }
+}
+@keyframes team-stage-step-back {
+  from { transform:translateX(12px); }
+  to { transform:translateX(0); }
+}
+.team-stage-range.player-range { color:#c9dfbb; }
