@@ -6157,6 +6157,8 @@ const LudusCore = (() => {
       const fatigueRatio = targetTempo.stamina / Math.max(1, targetTempo.maxStamina);
       const evadeChanceNow = Math.min(0.36, evasionChance(target) * (0.45 + fatigueRatio * 0.7) * (targetTempo.balance / 100));
       if (roll() < evadeChanceNow) {
+        actorTempo.lastTargetId = null;
+        actorTempo.lastTargetClock = 0;
         actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost * 0.38);
         actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
         actorTempo.recovery = Math.max(0.5, 0.62 / Math.max(0.48, speedRateFor(actor, actorTempo)));
@@ -6241,8 +6243,8 @@ const LudusCore = (() => {
       actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost);
       actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
       actorTempo.totalActions += 1;
-      actorTempo.lastTargetId = target.id;
-      actorTempo.lastTargetClock = chainClock;
+      actorTempo.lastTargetId = dealt > 0 ? target.id : null;
+      actorTempo.lastTargetClock = dealt > 0 ? chainClock : 0;
       actorTempo.lastAction = move;
       observeAction(actor, move);
       actorTempo.recovery = Math.max(0.18, (technique ? 0.9 : move === 'feint' ? 0.42 : 0.55) * weapon.weight
