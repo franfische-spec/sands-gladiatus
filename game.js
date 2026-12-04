@@ -225,6 +225,7 @@
                 saved.run.specialUsed = saved.run.specialUsed && typeof saved.run.specialUsed === 'object' ? { ...saved.run.specialUsed } : {};
                 saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
                 saved.run.wins = Math.max(0, Math.floor(Number(saved.run.wins) || 0));
+                saved.run.boutsTotal = Math.max(1, Math.min(getMode(saved.run.modeId).enemies.length, Math.floor(Number(saved.run.boutsTotal) || getMode(saved.run.modeId).enemies.length)));
               }
             } else {
               saved.run.specialUsed = Boolean(saved.run.specialUsed);
@@ -1305,6 +1306,26 @@
     render();
   }
 
+  function createTeamOpponents(format, modeId, regionId, boutIndex = 0) {
+    const poolSize = Math.max(1, getMode(modeId).enemies.length);
+    const waveScale = 1 + Math.max(0, boutIndex) * 0.1;
+    return Array.from({ length: format.enemyCount }, (_, index) => {
+      const templateIndex = (boutIndex * format.enemyCount + index) % poolSize;
+      const enemy = createEnemy(modeId, templateIndex, regionId);
+      if (!enemy) return null;
+      const maxHp = Math.max(1, Math.round((Number(enemy.maxHp) || Number(enemy.hp) || 1) * waveScale));
+      return {
+        ...enemy,
+        id: `arena-${state.day}-${boutIndex + 1}-${index + 1}-${Math.random().toString(36).slice(2, 8)}`,
+        name: `${enemy.name} · ${boutIndex + 1}.${index + 1}`,
+        maxHp,
+        hp: maxHp,
+        strength: Math.max(1, Math.round((Number(enemy.strength) || 1) * (1 + boutIndex * 0.07))),
+        defense: Math.max(0, Math.round((Number(enemy.defense) || 0) * (1 + boutIndex * 0.05)))
+      };
+    }).filter(Boolean);
+  }
+
   function startTeamRun(format) {
     const entryCost = arenaEntryCost(state.upgrades);
     if (state.denarii < entryCost) return toast(`The arena entry fee is ${entryCost} denarii.`);
@@ -1313,23 +1334,14 @@
     const selected = state.selectedTeamIds.filter((id) => ready.some((fighter) => fighter.id === id));
     if (selected.length !== format.playerCount) return toast(`Select exactly ${format.playerCount} healthy gladiators for this match.`);
     const players = selected.map(fighterById);
-    const enemyPoolSize = Math.max(1, getMode(state.selectedMode).enemies.length);
-    const enemies = Array.from({ length: format.enemyCount }, (_, index) => {
-      const enemy = createEnemy(state.selectedMode, index % enemyPoolSize, state.selectedRegion);
-      if (!enemy) return null;
-      return {
-        ...enemy,
-        id: `arena-${state.day}-${index + 1}-${Math.random().toString(36).slice(2, 8)}`,
-        name: index >= enemyPoolSize ? `${enemy.name} · ${index + 1}` : enemy.name
-      };
-    }).filter(Boolean);
+    const enemies = createTeamOpponents(format, state.selectedMode, state.selectedRegion, 0);
     const sides = createCombatSides(format.id, players, enemies, { doctoreId: state.doctore.fighterId });
     if (!sides.ok) return toast('The chosen teams are not eligible for this arena card.');
     state.denarii -= entryCost;
     state.run = {
       teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
       modeId: state.selectedMode, regionId: state.selectedRegion, phase: 'combat', control: 'auto',
-      wins: 0, playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
+      wins: 0, boutsTotal: Math.max(1, getMode(state.selectedMode).enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
     state.lastResult = null;
@@ -1399,10 +1411,10 @@
     }
     run.message = result.logs.join(' ');
     if (result.outcome === 'players_win') {
-      run.wins = 1;
+      run.wins += 1;
       state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
-      const reward = Math.round(boutReward(run.modeId, 1, run.regionId, state.lanista.skills, fighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
-      const renown = Math.round(boutRenown(run.modeId, 1, run.regionId, state.lanista.skills, fighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+      const reward = Math.round(boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, fighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+      const renown = Math.round(boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, fighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
       state.denarii += reward;
       state.renown += renown;
       for (const fighter of fighters) {
@@ -1413,7 +1425,7 @@
         for (let j = i + 1; j < fighters.length; j += 1) window.LudusCore.applyBondEvent(fighters[i], fighters[j], 'shared_victory', state.day);
       }
       run.phase = 'between';
-      run.message += ` The enemy line breaks. Your gladiators hold the sand; the ludus earns ${reward} denarii.`;
+      run.message += ` Wave ${run.wins}/${run.boutsTotal} cleared. Your gladiators hold the sand; the ludus earns ${reward} denarii.`;
     } else if (result.outcome === 'enemies_win') {
       finishRun(false, `The enemy line overwhelms your team after ${run.round - 1} rounds. The survivors are carried back to the ludus.`);
       return;
@@ -1438,9 +1450,9 @@
     const enemyCards = run.enemies.map((enemy) => `<article class="team-combatant enemy ${enemy.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP</small></article>`).join('');
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
-      ? '<button class="button-primary" data-action="next-bout">CLAIM TEAM VICTORY →</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>'
+      ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE ROUND →</button>' : '<span class="autonomy-note">Your gladiators coordinate their next moves.</span>';
-    return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, `TEAM BOUT · ROUND ${Math.max(1, run.round)} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
+    return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, ` ${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · ROUND ${Math.max(1, run.round)}`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
       <div class="arena-layout"><section class="panel arena-main"><div class="team-battlefield"><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side"><div class="section-kicker">ARENA TACTICS</div><h2>Hold the line</h2><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this battle remain part of your ludus history.</div></aside></div>`;
   }
@@ -1489,10 +1501,33 @@
     if (!run || run.phase !== 'between') return;
     if (run.teamBattle) {
       const format = getCombatFormat(run.formatId);
-      const reward = Math.round(boutReward(run.modeId, 1, run.regionId, state.lanista.skills, fighterById(run.playerIds[0])) * format.rewardMultiplier);
-      state.denarii += reward;
-      grantLanistaXp(18);
-      finishRun(true, `Victory in the ${format.name} arena! ${run.playerIds.length} gladiators fought as one. The ludus earns ${reward} denarii.`);
+      const mode = getMode(run.modeId);
+      const region = getRegion(run.regionId);
+      if (run.wins >= run.boutsTotal) {
+        const purse = Math.round(mode.championPurse * region.reward * format.rewardMultiplier);
+        const renown = Math.round(35 * mode.renownMultiplier * region.reward * format.rewardMultiplier);
+        state.denarii += purse;
+        state.renown += renown;
+        state.wins += 1;
+        grantLanistaXp(25);
+        finishRun(true, `A perfect team campaign! Your ${format.name} formation conquered all ${run.boutsTotal} bouts. The ludus claims ${purse} denarii and ${renown} renown.`);
+        return;
+      }
+      const recovered = [];
+      for (const id of run.playerIds) {
+        const fighter = fighterById(id);
+        if (!fighter || fighter.fallen || fighter.hp <= 0) continue;
+        const healing = betweenBoutHealing(fighter.maxHp, mode.id, state.upgrades);
+        fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
+        if (healing > 0) recovered.push(`${fighter.name} +${healing} HP`);
+      }
+      run.enemies = createTeamOpponents(format, run.modeId, run.regionId, run.wins);
+      run.phase = 'combat';
+      run.round = 1;
+      run.playerActions = {};
+      run.specialUsed = {};
+      run.message = `The next arena wave approaches. ${run.wins}/${run.boutsTotal} bouts cleared. ${recovered.length ? recovered.join(', ') + ' recover between bouts.' : 'The surviving gladiators press on without respite.'}`;
+      render();
       return;
     }
     const mode = getMode(run.modeId);
