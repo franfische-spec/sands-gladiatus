@@ -979,6 +979,18 @@ const LudusCore = (() => {
     return Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 50;
   }
 
+  function bondTrainingMultiplier(fighter, roster) {
+    if (!fighter || !Array.isArray(fighter.bonds) || !Array.isArray(roster)) return 1;
+    const activeIds = new Set(roster.filter((entry) => entry && !entry.fallen && !entry.freed && !entry.executed).map((entry) => entry.id));
+    const relevant = fighter.bonds.filter((bond) => bond && activeIds.has(bond.partnerId));
+    if (!relevant.length) return 1;
+    const cooperative = relevant.some((bond) => Number(bond.trust) >= 70 && Number(bond.respect) >= 70 && Number(bond.resentment) < 60);
+    const strained = relevant.some((bond) => Number(bond.trust) < 25 || Number(bond.resentment) >= 75);
+    if (cooperative && !strained) return 1.04;
+    if (strained && !cooperative) return 0.96;
+    return 1;
+  }
+
   function dailyTrainingExperience(fighter, baseExperience) {
     const base = Math.max(0, Number(baseExperience) || 0);
     const effort = 1 + (personalityValue(fighter, 'discipline') - 50) * 0.001
@@ -1311,6 +1323,7 @@ const LudusCore = (() => {
     resolveEnemyAttack,
     chooseAutonomousMove,
     dailyTrainingExperience,
+    bondTrainingMultiplier,
     hasManualControl,
     boutReward,
     boutRenown
