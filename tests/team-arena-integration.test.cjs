@@ -92,5 +92,5 @@ test('champion encounters escalate through three persistent health-triggered pha
 test('team arena save migration preserves ranged orders and clamps enemy range bands', () => {
   assert.match(game, /rangedState: window\.LudusCore\.createRangedState\(/);
   assert.match(game, /rangeBand: Math\.max\(1, Math\.min\(4/);
-  assert.match(game, /'shoot', 'reload', 'advance', 'retreat'\]\)\.includes\(action\.move\)/);
+  assert.match(game, /'shoot', 'reload', 'advance', 'retreat'\]\.includes\(action\.move\)/);
 });
