@@ -40,13 +40,13 @@ const enemy = {
   beast: false
 };
 
-test('all 16 schools expose three unique level-gated nodes with supported effects', () => {
+test('all 16 schools expose nine unique level-gated nodes with supported effects', () => {
   assert.equal(SCHOOL_IDS.length, 16);
   const ids = new Set();
   for (const schoolId of SCHOOL_IDS) {
     const nodes = Core.CLASS_SKILL_TREES[schoolId];
-    assert.equal(nodes.length, 5, schoolId);
-    assert.deepEqual(nodes.map((node) => node.requiredLevel).sort((a, b) => a - b), [2, 4, 4, 6, 6], schoolId);
+    assert.equal(nodes.length, 9, schoolId);
+    assert.deepEqual(nodes.map((node) => node.requiredLevel).sort((a, b) => a - b), [2, 4, 4, 6, 6, 8, 8, 10, 10], schoolId);
     for (const node of nodes) {
       assert.ok(!ids.has(node.id), 'duplicate school skill id: ' + node.id);
       ids.add(node.id);
@@ -55,7 +55,7 @@ test('all 16 schools expose three unique level-gated nodes with supported effect
       }
     }
   }
-  assert.equal(ids.size, 80);
+  assert.equal(ids.size, 144);
 });
 
 test('fully trained native builds produce finite attacks, techniques, defence and evasion', () => {
@@ -90,7 +90,7 @@ test('every valid foreign-school passive pairing resolves without changing nativ
       }
     }
   }
-  assert.equal(tested, SCHOOL_IDS.length * (SCHOOL_IDS.length - 1) * 5);
+  assert.equal(tested, SCHOOL_IDS.length * (SCHOOL_IDS.length - 1) * 9);
 });
 
 test('maximum Doctore specializations keep each effect in its intended channel', () => {
