@@ -3641,3 +3641,34 @@ body {
   .team-combatant.combatant-evading .fighter-sprite.pixel-sprite,
   .team-combatant.fallen .fighter-sprite.pixel-sprite { animation:none !important; }
 }
+
+
+/* School-specific signature tells: techniques should read differently before the damage number appears. */
+.fight-scene.player-technique .retiarius-sprite::after {
+  width:94px;height:76px;top:18%;right:-22px;
+  border:2px dashed #b9e2d6;border-left-color:transparent;
+  border-bottom-color:transparent;border-radius:50%;
+}
+.fight-scene.player-technique .hoplomachus-sprite::after {
+  width:112px;height:8px;top:39%;right:-36px;
+  border:0;border-top:3px solid #e9e3c5;border-radius:0;
+}
+.fight-scene.player-technique .scissor-sprite::after {
+  width:82px;height:64px;top:25%;right:-17px;
+  border:3px solid #b9d0d0;border-left-color:transparent;
+  border-bottom-color:transparent;border-radius:50%;
+}
+.fight-scene.player-technique .pugilist-sprite::after {
+  width:42px;height:42px;top:31%;right:0;
+  border:2px solid #f2ce91;border-radius:50%;
+  box-shadow:0 0 16px #efba70aa;
+}
+.fight-scene.player-technique .thraex-sprite::after {
+  width:90px;height:34px;top:24%;right:-12px;
+  border:0;border-top:4px solid #f1dfbd;border-radius:50%;
+  transform:rotate(-38deg);
+}
+.fight-scene.player-technique .murmillo-sprite::after,
+.fight-scene.player-technique .provocator-sprite::after {
+  box-shadow:0 0 0 2px #d7b87855,0 0 14px #d7b87888;
+}
