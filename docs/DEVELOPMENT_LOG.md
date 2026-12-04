@@ -612,3 +612,10 @@ This is the first systemic layer of social life, not the final personality simul
 - The tactical stage now exposes its current deployment pattern as semantic metadata: single champion, paired lanes, triangle, diamond, or vanguard with central reserve.
 - This follows the actual player/enemy roster size and provides a stable hook for future formation-specific tactical effects or stage treatments without coupling them to CSS guesses.
 - Added regression coverage for the formation labels.
+
+
+## Formation markers on the arena floor (2026-12-04)
+
+- Added a compact arena plaque identifying the current deployment at a glance: duel, paired lanes, triangle, diamond, or central reserve.
+- The plaque uses the exact same roster-derived formation value exposed by the stage's accessible label and metadata, avoiding a second visual-only source of truth.
+- Added regression coverage for the rendered formation marker.
