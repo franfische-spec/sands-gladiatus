@@ -563,6 +563,10 @@ test('expanded market catalogue offers the new items through rotating stock', ()
   const ids=['spatha','falcata','pugio','ironHasta','pilum','barbedTrident','shortCompositeBow','yewLongbow','siegeCrossbow','ironGalea','featheredGalea','leatherHood','muscleCuirass','mailCuirass','reinforcedLinen','manica','scaleMantle','armoredManica','lamellarPteruges','chainPteruges','ironGreaves','paddedGreaves','scaleGreaves','hoplon','ovalScutum','reinforcedParmula','ironScutum'];
   for(const id of ids) assert.ok(Core.EQUIPMENT[id], 'missing armory entry ' + id);
   const catalogue=Object.values(Core.EQUIPMENT);
-  assert.equal(catalogue.length,55);
+  assert.equal(catalogue.length,220);
   assert.ok(catalogue.every(item=>item.cost>0 && item.classes.length>0 && Object.keys(item.modifiers).length>0));
+  const schools=Object.keys(Core.CLASSES);
+  assert.ok(schools.every(school=>catalogue.some(item=>item.classes.includes(school))), 'every gladiator school must have suitable equipment');
+  const stock=Core.marketStock(12,'rome',42);
+  assert.ok(stock.offers.length>=8 && stock.offers.every(offer=>Core.EQUIPMENT[offer.id]), 'rotating market stock must draw valid catalogue entries');
 });
