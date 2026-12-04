@@ -2,6 +2,8 @@
 
 ## Design pillar — A living ludus with a distinct identity
 
+> Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
+
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
 - [ ] Establish a coherent modern pixel-art art direction: grounded Roman atmosphere, expressive high-detail pixel characters and environments, readable silhouettes, nuanced color ramps, layered lighting, restrained ornament, and a memorable palette.
