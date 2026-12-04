@@ -53,3 +53,23 @@ test('side-profile arena pass adds continuous guard footwork and visible attack 
     'prefers-reduced-motion:reduce'
   ]) assert.ok(styles.includes(fragment), 'missing profile combat motion: ' + fragment);
 });
+
+
+test('live duel and team events select articulated arm and lead-leg poses', () => {
+  assert.match(game, /pose = 'idle'/);
+  assert.match(game, /poseForTeamMember/);
+  assert.match(game, /run\.animation === 'player-technique' \? 'technique'/);
+  assert.match(game, /run\.animation === 'enemy-strike' \? 'attack'/);
+  const spriteSource = fs.readFileSync(path.join(__dirname, '..', 'game-side-sprites.js'), 'utf8');
+  assert.match(spriteSource, /c\.rotate\(armAngle\)/);
+  assert.match(spriteSource, /c\.rotate\(legAngle\)/);
+  assert.match(spriteSource, /options\.pose\|\|'idle'/);
+});
+test('team combatant pose states animate the actual sprite, not only its card', () => {
+  for (const fragment of [
+    '.team-combatant.combatant-striking .fighter-sprite.pixel-sprite',
+    '.team-combatant.combatant-hit .fighter-sprite.pixel-sprite',
+    '.team-combatant.combatant-evading .fighter-sprite.pixel-sprite',
+    '.team-combatant.fallen .fighter-sprite.pixel-sprite'
+  ]) assert.ok(styles.includes(fragment), 'missing sprite-level team pose: ' + fragment);
+});
