@@ -2620,6 +2620,14 @@
         log(`${fighter.name} has fallen in the team arena. The ludus mourns a lost champion.`);
       }
     }
+    for (const event of result.bondEvents || []) {
+      const protector = fighters.find((fighter) => fighter.id === event.sourceId);
+      const companion = fighters.find((fighter) => fighter.id === event.partnerId);
+      if (protector && companion && event.eventId === 'arena_rescue') {
+        const applied = window.LudusCore.applyBondEvent(protector, companion, event.eventId, state.day);
+        if (applied) log(protector.name + ' risked their own safety to protect ' + companion.name + '. Their bond has deepened.');
+      }
+    }
     for (const fallen of newlyFallen) {
       const partnerIds = [...new Set((fallen.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
       for (const partnerId of partnerIds) {
