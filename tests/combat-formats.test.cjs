@@ -188,9 +188,12 @@ test('bow and crossbow weapons use different effective range bands', () => {
   const closeShot = Core.resolveTeamRound(shot.players, shot.enemies, { archer: { move: 'shoot', targetId: 'target' } }, () => 0.99);
   assert.equal(closeShot.damage.some((hit) => hit.ranged), true);
   const crossbowman = fighter('crossbowman', { classId: 'ballistarius', strength: 6, technique: 7, gear: { weapon: 'crossbow' } });
-  const tooClose = Core.resolveTeamRound([crossbowman], [enemy('near', { hp: 100, maxHp: 100, strength: 1, rangeBand: 1 })], { crossbowman: { move: 'shoot', targetId: 'near' } }, () => 0.99);
-  assert.equal(tooClose.damage.some((hit) => hit.ranged), false);
-  assert.match(tooClose.logs.join(' '), /cannot bring the crossbow to bear/);
+  const extreme = Core.resolveTeamRound([crossbowman], [enemy('far', { hp: 100, maxHp: 100, strength: 1, rangeBand: 4 })], { crossbowman: { move: 'shoot', targetId: 'far' } }, () => 0.99);
+  assert.equal(extreme.damage.some((hit) => hit.ranged && hit.projectile === 'crossbow'), true);
+  const bowman = fighter('bowman', { classId: 'sagittarius', strength: 6, technique: 6, gear: { weapon: 'recurvedBow' } });
+  const outOfRange = Core.resolveTeamRound([bowman], [enemy('farther', { hp: 100, maxHp: 100, strength: 1, rangeBand: 4 })], { bowman: { move: 'shoot', targetId: 'farther' } }, () => 0.99);
+  assert.equal(outOfRange.damage.some((hit) => hit.ranged), false);
+  assert.match(outOfRange.logs.join(' '), /cannot bring the bow to bear/);
 });
 
 test('melee fighters must advance before striking at a distance and enemies close in', () => {
