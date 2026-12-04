@@ -1588,7 +1588,7 @@
         : '';
     const playerCards = players.map((fighter) => {
       const action = run.playerActions[fighter.id];
-      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...(run.arenaWeapons || []).length ? ['pickup'] : []].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) ? 'disabled' : ''}>${move === 'technique' ? 'SIGNATURE' : move === 'pickup' ? 'PICK UP ARMS' : move.toUpperCase()}</button>`).join('');
+      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : [])].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) ? 'disabled' : ''}>${move === 'technique' ? 'SIGNATURE' : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move.toUpperCase()}</button>`).join('');
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
       return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}</small>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
     }).join('');
@@ -1932,7 +1932,7 @@
       if (!run || !run.teamBattle || run.phase !== 'combat' || run.control !== 'manual') return;
       const fighterId = button.dataset.fighter;
       const move = button.dataset.move;
-      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup'].includes(move)) return;
+      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank'].includes(move) || (move === 'chain-yank' && run.combatVariant !== 'chained')) return;
       if (move === 'technique' && run.specialUsed[fighterId]) return toast('That gladiator has already used their signature technique this round.');
       run.playerActions[fighterId] = { move, ...(move === 'pickup' ? { weaponId: (run.arenaWeapons || [])[0] && run.arenaWeapons[0].id } : {}) };
       render();
