@@ -15,12 +15,14 @@ test('weekly arena invitations route team formats into live team runs without re
   assert.match(game, /id="arena-fighter"/);
 });
 
-test('team arena resolves autonomous and player-commanded rounds through the shared core resolver', () => {
-  assert.match(game, /resolveTeamRound\(combatFighters, run\.enemies, run\.playerActions/);
+test('standard team arena uses continuous initiative while specialist variants retain their dedicated resolver', () => {
+  assert.match(game, /resolveContinuousCombatFrame\(/);
+  assert.match(game, /run\.control === 'manual'[\s\S]*?run\.playerOrders/);
   assert.match(game, /data-action="team-set-action"/);
   assert.match(game, /data-target-fighter=/);
-  assert.match(game, /data-action="team-resolve-round"/);
-  assert.match(game, /if \(run\.teamBattle\) return resolveTeamBout\(\);/);
+  assert.match(game, /if \(action === 'team-resolve-round'\) return state\.run && \['chained', 'chariots'\]\.includes\(state\.run\.combatVariant\) \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\);/);
+  assert.match(game, /specializedVariant \? 1050 : 200/);
+  assert.match(game, /resolveTeamRound\(combatFighters, run\.enemies, run\.playerActions/);
 });
 
 test('team arena consequences feed fighter careers, scars, injuries, rewards and bonds', () => {
