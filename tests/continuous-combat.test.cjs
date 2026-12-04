@@ -209,3 +209,41 @@ test('a persistent team order honors its selected target instead of auto-retarge
     'the engine must not replace a valid manual target with an automatic one'
   );
 });
+
+
+test('spear reach allows a controlled strike from the longer engagement band', () => {
+  const lancer = fighter('lancer', 'hoplomachus', {
+    strength: 12, technique: 8, agility: 6, reflexes: 6,
+    gear: { weapon: 'hasta' }
+  });
+  const target = enemy('target', 'secutor', { hp: 50000, maxHp: 50000, rangeBand: 2 });
+  const tempo = seededTempo({ lancer: {}, target: { initiative: 0 } });
+  const result = Core.resolveContinuousCombatFrame(
+    [lancer], [target], tempo,
+    { lancer: { move: 'strike', targetId: 'target' } },
+    0.1, () => 0.99
+  );
+  assert.equal(result.tempo.engagements[['lancer', 'target'].sort().join('::')].distance, 2);
+  assert.ok(result.events.some((event) => event.actorId === 'lancer' && event.type === 'hit'));
+});
+
+test('enemy attacks apply guard reduction once, through the shared enemy damage resolver', () => {
+  const attacker = enemy('attacker', 'secutor', { strength: 16, factionId: 'opposition' });
+  const defender = fighter('defender', 'murmillo', {
+    defense: 8, endurance: 9, strength: 8,
+    gear: { weapon: 'gladius', shield: 'scutum' }
+  });
+  const guardBonus = (Core.getClass(defender.classId).guardBonus || 0) + Core.classSkillBonuses(defender).guardBonus;
+  const expected = Core.resolveEnemyAttack(attacker, defender, true, 3.96, guardBonus, 1).damage;
+  const tempo = seededTempo({
+    defender: { initiative: 0, guardActive: true, guardTime: 1 },
+    attacker: { initiative: 1.5 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [defender], [attacker], tempo, {},
+    0.1, () => 0.99
+  );
+  const hit = result.damage.find((entry) => entry.sourceId === 'attacker' && entry.targetId === 'defender');
+  assert.ok(hit);
+  assert.equal(hit.amount, Math.max(0, Math.floor(expected)));
+});
