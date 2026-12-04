@@ -1508,6 +1508,16 @@ const LudusCore = (() => {
         }
         const bondedAlly = fighter.bonds.some((bond) => livingPlayers().some((ally) => ally.id === bond.partnerId && ally.id !== fighter.id)
           && Number(bond.trust) >= 70 && Number(bond.respect) >= 70 && Number(bond.resentment) < 60);
+        const mainWeapon = fighter.gear && fighter.gear.weapon ? EQUIPMENT[fighter.gear.weapon] : null;
+        const secondaryWeapon = fighter.gear && fighter.gear.offhandWeapon ? EQUIPMENT[fighter.gear.offhandWeapon] : null;
+        const weaponType = mainWeapon && mainWeapon.weaponType;
+        const proficiency = weaponType === 'bow' ? 'bow'
+          : weaponType === 'crossbow' ? 'crossbow'
+            : weaponType === 'spear' ? 'spear'
+              : secondaryWeapon && ['dual', 'sidearm'].includes(secondaryWeapon.weaponType) && ['dimachaerus', 'samurai'].includes(fighter.classId) ? 'dualWield'
+                : !mainWeapon && fighter.classId === 'pugilist' ? 'unarmed' : 'sword';
+        gainCombatProficiency(fighter, proficiency, 1);
+        if (secondaryWeapon && proficiency !== 'dualWield') gainCombatProficiency(fighter, 'dualWield', 0.25);
         dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0));
         target.hp = Math.max(0, target.hp - dealt);
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
