@@ -44,3 +44,15 @@ test('the Grand Crucible is a three-versus-nine independent-faction event', () =
   assert.match(game, /state\.titanCrucible\.status = 'defeated'/);
   assert.match(game, /state\.titanCrucible\.status === 'defeated'/);
 });
+
+
+test('birthright remains separate from class and Titan has a larger visual silhouette', () => {
+  const game = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'game.js'), 'utf8');
+  const sprites = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'game-sprites.js'), 'utf8');
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'style.css'), 'utf8');
+  assert.match(game, /birthright: birthrightId/);
+  assert.match(game, /birthright-\$\{birthrightId\}-sprite/);
+  assert.match(sprites, /options\.birthright === 'titan'/);
+  assert.match(sprites, /c\.scale\(1\.15, 1\.14\)/);
+  assert.match(css, /\.ffa-titan-center \.birthright-titan-sprite/);
+});
