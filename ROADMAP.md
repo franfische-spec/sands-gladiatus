@@ -1,13 +1,22 @@
 # Roadmap — Blood & Laurel
 
 ## P0 — Establish a reproducible playable baseline
-- [x] Recover and inventory the Iteration 07 archive.
+- [x] Recover and inventory the Iteration 07 archive (23 files).
 - [x] Run the archive's existing tests: 50 passed, 0 failed.
+- [x] Run syntax checks for all JavaScript/CommonJS files and validate package manifests.
+- [x] Run the deterministic combat-balance smoke audit twice and record the baseline.
+- [x] Record archive and per-file SHA-256 hashes for integrity verification.
 - [ ] Import all 23 Iteration 07 files into this repository.
 - [ ] Verify file integrity against the recovered archive.
 - [ ] Run tests from a clean GitHub checkout.
 - [ ] Verify browser launch and Electron packaging in a supported environment.
-- [ ] Document save format, architecture, and build prerequisites.
+- [ ] Verify the Windows installer and portable executable on a Windows runner.
+
+Tracking:
+- [Verification report](docs/VERIFICATION-REPORT-2026-12-04.md)
+- [SHA-256 manifest](docs/ITERATION-07-SHA256-MANIFEST.md)
+- [Source import blocker](https://github.com/franfische-spec/sands-gladiatus/issues/5)
+- [Combat balance investigation](https://github.com/franfische-spec/sands-gladiatus/issues/4)
 
 ## P1 — Core ludus gameplay
 - [ ] Audit the recruit → train → prepare → fight → recover → manage loop in the imported source.
