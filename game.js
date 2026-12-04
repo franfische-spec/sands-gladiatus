@@ -2297,10 +2297,12 @@
     const activeFighters = fighters.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
     if (!activeFighters.length) return finishRun(false, 'Your ludus has no gladiators left standing.', true);
     const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
+    const teacher = activeDoctore();
     const combatFighters = fighters.map((fighter) => ({
       ...fighter,
       discipline: Number(fighter.discipline || 0) + (divineEffects.fighterDiscipline || 0),
-      lanistaSkills: state.lanista.skills
+      lanistaSkills: state.lanista.skills,
+      doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
     }));
     const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState });
     if (!result.ok) return toast('The arena could not resolve this round. Check both lineups.');
@@ -2583,7 +2585,13 @@
     if (!autonomous && run.control !== 'manual') return toast('Your gladiator is fighting autonomously. Unlock Arena Command to issue commands.');
     const fighter = fighterById(run.fighterId);
     const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
-    const combatFighter = { ...fighter, discipline: fighter.discipline + (divineEffects.fighterDiscipline || 0), lanistaSkills: state.lanista.skills };
+    const teacher = activeDoctore();
+    const combatFighter = {
+      ...fighter,
+      discipline: fighter.discipline + (divineEffects.fighterDiscipline || 0),
+      lanistaSkills: state.lanista.skills,
+      doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
+    };
     const enemy = run.enemy;
     if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
     if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');

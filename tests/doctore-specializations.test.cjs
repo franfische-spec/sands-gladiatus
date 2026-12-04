@@ -1,0 +1,59 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Core = require('../game-core.js');
+const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+
+function fighter(overrides = {}) {
+  return {
+    id: 'doctore-pupil',
+    name: 'Training Pupil',
+    classId: 'murmillo',
+    level: 4,
+    strength: 5,
+    technique: 5,
+    defense: 4,
+    agility: 4,
+    luck: 3,
+    reflexes: 4,
+    intelligence: 3,
+    endurance: 3,
+    vitality: 3,
+    perception: 3,
+    discipline: 3,
+    gear: { weapon: null, offhandWeapon: null },
+    proficiencies: Core.normalizeCombatProficiencies(),
+    skills: [],
+    ...overrides
+  };
+}
+
+test('Patient Teacher remains training XP while Tactical Lessons grants combat technique damage', () => {
+  const effects = Core.doctoreEffects({
+    patientTeacher: 2,
+    tacticalLessons: 3,
+    schoolmaster: 1
+  }, 'murmillo', 'murmillo');
+  assert.equal(effects.experience, 6);
+  assert.equal(effects.techniqueDamage, 3);
+  const otherSchool = Core.doctoreEffects({ patientTeacher: 2, schoolmaster: 3, tacticalLessons: 1 }, 'murmillo', 'retiarius');
+  assert.equal(otherSchool.experience, 4);
+  assert.equal(otherSchool.techniqueDamage, 1);
+});
+
+test('Tactical Lessons strengthens an active pupil but does not apply to an unassigned fighter', () => {
+  const pupil = fighter({ doctoreSkills: { tacticalLessons: 2 } });
+  const unassigned = fighter();
+  assert.equal(Core.classSkillBonuses(pupil).techniqueDamage, 2);
+  assert.equal(Core.classSkillBonuses(unassigned).techniqueDamage, 0);
+  const enemy = { id: 'test-enemy', hp: 40, maxHp: 40, strength: 3, defense: 2, beast: false };
+  const taughtTechnique = Core.techniqueResult(pupil, enemy, 1, 1);
+  const normalTechnique = Core.techniqueResult(unassigned, enemy, 1, 1);
+  assert.equal(taughtTechnique.damage - normalTechnique.damage, 2);
+});
+
+test('the Doctore cannot teach their own combatant a pupil-only tactical bonus', () => {
+  assert.match(game, /doctoreSkills: teacher && teacher\.id !== fighter\.id \? state\.doctore\.skills : \{\}/);
+  assert.match(game, /name: 'Tactical Lessons'[\s\S]*?signature technique while this Doctore is assigned/);
+});
