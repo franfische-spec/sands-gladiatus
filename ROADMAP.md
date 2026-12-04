@@ -57,6 +57,15 @@ Tracking:
 
 ## Household legacy — adoption, rewards, and the Hall of Champions
 
+**First playable slice added on `feat/household-legacy-adoption-honors-07`:**
+- [x] Persist adoptive household ties separately from formal adoption; active gladiators can accept a household/foster-son bond without losing legal status or arena career, while formal adoption is reserved for freed fighters.
+- [x] Gate adoption on a bounded trust-versus-fear willingness check, record accepted ties in the household chronicle and fighter career history, and migrate old saves safely.
+- [x] Add one-time champion honours: a personal purse, a laurel title, and a protected retirement fund. Rewards require a proven career and do not inflate combat stats.
+- [x] Add an optional Hall of Champions landmark, unlocked at 100 renown and 300 denarii, with separately commissioned plaques, busts, or statues for eligible living and fallen champions.
+- [x] Preserve monument inscriptions, fighter identity, school, record, fate, commission type, and day in save data; show the built hall on the estate map.
+
+The remaining items below are still planned: richer family-tree and succession UI, explicit reactions from relatives and rival houses, motivation-specific reward preferences, patron sponsorship, multi-wing curation, annual remembrance, and more detailed memorial visits.
+
 - [x] Define adoption as a persistent family/legacy decision: distinguish household or foster bonds from formal adoption, account for the gladiator's wishes and status, and preserve their identity and career.
 - [x] Define meaningful rewards for gladiators and greater honors for champions, including material rewards, privileges, titles, freedom/manumission, retirement support, and household recognition—with costs and social consequences.
 - [x] Design an optional physical Hall of Champions that commemorates living and fallen champions with individually commissioned statues, busts, plaques, inscriptions, and curated memorial wings.
