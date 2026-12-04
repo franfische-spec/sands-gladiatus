@@ -56,7 +56,8 @@ This is intentionally a small first step. It makes stable personality observable
 
 - Wire shared arena events, rescues, betrayals, medical care, fair rewards, and partner death into their actual campaign event sources (the event primitives exist; most are not yet called by gameplay).
 - Let bonds affect contextual morale and selected combat situations without stacking raw-stat bonuses.
-- Expand roster UI to show selected relationship history and more dimensions without overcrowding the cards.
+- [x] Expand roster UI with a compact, collapsible relationship history: five dimensions plus the four most recent shared events for each of the three strongest active bonds.
+- Continue connecting actual gameplay sources for rescue, betrayal, medical care, fair rewards and shared victories; event primitives alone are not enough.
 - Add long-run reciprocal-bond stress tests and real campaign save/load fixtures.
 - Run and inspect the latest Ubuntu/Windows CI for the current implementation before marking this slice verified.
 
