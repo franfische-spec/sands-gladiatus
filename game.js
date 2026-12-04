@@ -2997,6 +2997,7 @@
     if (move === 'shoot' && gap > profile.maxRange) move = 'advance';
     if (move === 'shoot' && gap < profile.minRange) move = 'retreat';
     if (move === 'shoot' && rangedStateOf(fighter) && rangedStateOf(fighter).weaponType === 'crossbow' && !rangedStateOf(fighter).loaded) move = 'reload';
+    run.lastMove = move;
     const combatClass = getClass(combatFighter.classId);
     const classBonuses = classSkillBonuses(combatFighter);
     let damageDealt = 0;
@@ -3113,7 +3114,8 @@
         ? enemyGap > enemyProfile.maxRange ? 'advance'
           : enemyGap < enemyProfile.minRange ? 'retreat'
             : enemyPlan.action !== 'hold' ? enemyPlan.action
-              : enemyProfile.type === 'crossbow' && !rangedStateOf(enemy)?.loaded ? 'reload' : 'shoot'
+              : (rangedStateOf(enemy)?.ammo || 0) <= 0 ? 'guard'
+                : enemyProfile.type === 'crossbow' && !rangedStateOf(enemy)?.loaded ? 'reload' : 'shoot'
         : enemyGap > enemyProfile.reach ? 'advance'
           : enemyPlan.action !== 'hold' ? enemyPlan.action
             : chooseAutonomousMove(weakenedEnemy, combatFighter, Boolean(run.enemyTechniqueUsed), run.enemyLastMove || null);
