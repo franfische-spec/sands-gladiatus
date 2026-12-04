@@ -72,6 +72,7 @@ The recovered Iteration 07 archive uses Node's built-in test runner. The suite w
 - [Phase 01 — Gladiator identity](docs/PHASE-01-GLADIATOR-IDENTITY.md)
 - [Recovered baseline inventory](docs/ITERATION-07-BASELINE.md)
 - [SHA-256 source manifest](docs/ITERATION-07-SHA256-MANIFEST.md)
+- [One-time source import instructions](docs/SOURCE-IMPORT.md)
 - [Verification report](docs/VERIFICATION-REPORT-2026-12-04.md)
 - [Architecture notes](docs/ARCHITECTURE.md)
 - [Save compatibility rules](docs/SAVE-COMPATIBILITY.md)
