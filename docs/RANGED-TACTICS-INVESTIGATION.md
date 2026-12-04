@@ -88,3 +88,29 @@ The sweep now isolates both weapons:
 - Both default and experimental spacing arms are retained for diagnostic comparison only.
 
 The next reports must be rerun after the native ranged signature-technique correction. Until then, the figures above remain preliminary evidence, not a recommendation to change shipped values.
+
+## Current signature-enabled baseline — 2,000 seeds
+
+The current PR #18 core now routes Piercing Volley and Crushing Bolt through the actual ranged shot rules. The baseline after this correction is:
+
+| Profile | Card | Sagittarius | Ballistarius |
+|---|---|---:|---:|
+| Level 1 | Trial | 67.60% | 100.00% |
+| Level 1 | Circuit | 0.10% | 78.65% |
+| Level 1 | Beasts | 0.85% | 99.40% |
+| Level 2 | Trial | 97.70% | 100.00% |
+| Level 2 | Circuit | 2.25% | 99.90% |
+| Level 2 | Beasts | 14.75% | 99.95% |
+
+This changes the diagnosis materially: Ballistarius benefits strongly from the native Crushing Bolt, while Sagittarius remains the dominant weak school on Circuit and Beasts. The pre-signature sweep above is retained only as evidence of the no-cost retreat exploit and first-order wind sensitivity; its drift percentages are not the final basis for tuning.
+
+## Current-core paired sweep
+
+The research-v2 branch is based on the signature-enabled solo combat implementation. It varies:
+- bow drift independently at 22%, 18%, 15%, 12%, 10% and 8%;
+- crossbow drift independently at 8%, 6%, 4% and 2%;
+- default autonomy versus the diagnostic-only spacing experiment.
+
+The paired workflow uses identical seed numbers for each comparison and runs both level-1 baseline and level-2 early progression. The latest workflow is `47401518779`; it includes the newest CLI validation tests and will upload both JSON reports as a 30-day artifact. The earlier v2 attempt `47400880946` is still running on its earlier test revision and should not be used as the final report.
+
+No live drift values or AI tactics have been changed. The repeated-retreat policy remains explicitly rejected: its apparent high clear rate is a no-cost exploit under the current distance model. The next decision must be based on default-autonomy results from this current-core sweep, and must account for both Sagittarius and Ballistarius independently.
