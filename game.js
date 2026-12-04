@@ -1465,7 +1465,7 @@
       }).join(' + ');
       return `<div class="skill-node ${rank ? 'learned' : ''} ${!unlock.available ? 'locked' : ''}"><span><strong>${esc(skill.name)} · ${rank}/${skill.maxRank}</strong><small>${esc(skill.description)}</small>${missingText ? `<small class="skill-prerequisite">REQUIRES ${esc(missingText)}</small>` : ''}</span><button class="button-secondary" data-action="buy-doctore-skill" data-skill="${skill.id}" ${canBuy ? '' : 'disabled'}>${rank >= skill.maxRank ? 'MASTERED' : canBuy ? '1 POINT' : 'LOCKED'}</button></div>`;
     }).join('');
-    return `${heading('THE TRAINING YARD', 'Sharpen the blade', 'Focused drills improve attributes; each fighting style adds its own signature technique.', \`${living.length} PUPILS · <strong>${state.denarii} ◈</strong>\`)}
+    return `${heading('THE TRAINING YARD', 'Sharpen the blade', 'Focused drills improve attributes; each fighting style adds its own signature technique.', living.length + ' PUPILS · <strong>' + state.denarii + ' ◈</strong>')}
       <section class="training-yard-stage season-${trainingSeason} weather-${trainingWeather}">
         <div class="training-stage-copy"><div class="section-kicker">PALÆSTRA · DAY ${roman(state.day)}</div><h2>The yard is alive.</h2><p>Every drill, lesson and rivalry leaves its mark. The figures here are your actual pupils, following today's household routine.</p><div class="training-stage-details"><span>${living.length} ACTIVE PUPILS</span><span>${teacher ? 'DOCTORE · ' + esc(teacher.name) : 'SELF-DIRECTED DRILLS'}</span></div></div>
         <div class="training-stage-figures">${trainingFigures || '<div class="training-stage-empty">THE YARD AWAITS ITS FIRST PUPIL</div>'}</div>
