@@ -40,7 +40,7 @@ test('career integration records arena, injury, mentorship, retirement and freed
 test('freedom releases a former veteran role and rewards earned post-ludus influence', () => {
   assert.match(game, /function veteranForRole\(roleId\)[\s\S]*?!fighter\.freed/);
   assert.match(game, /function veteranRoleTaken\(roleId, exceptFighterId = null\)[\s\S]*?!fighter\.freed/);
-  assert.match(game, /fighter\.freedom = \{ day: state\.day, influence, formerRole, renownGain, politicalInfluenceGain \}/);
+  assert.match(game, /fighter\.freedom = \{ day: state\.day, influence, formerRole, renownGain, politicalInfluenceGain, visits: 0, lastVisitDay: 0, nextVisitDay: state\.day \+ 35 \}/);
   assert.match(game, /state\.renown \+= renownGain/);
   assert.match(game, /state\.politics\.influence = Math\.min/);
 });
