@@ -361,3 +361,12 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [ ] Capture and inspect the new estate screen in browser and packaged Electron at desktop, tablet and compact widths; tune sprite scale, scene composition and contrast after visual playtesting.
 - [ ] Extend this illustrated presentation language to the gladiator roster, training yard and arena with larger character art, scene-specific backgrounds and more visible action staging.
 - [ ] Replace remaining text-first management views with visual environments without obscuring their management information.
+
+
+### P19 — Roster and training visual identity
+- [x] Expand active roster portraits into full-height school-specific character stages with equipment silhouettes, identity labels, condition state and rank.
+- [x] Preserve the same fighter portrait across veteran retirement and memorial cards so campaign history remains visually legible.
+- [x] Add a training-yard scene banner populated from the existing deterministic daily courtyard routines and actual pupil sprites.
+- [x] Keep training, roster, career and progression rules unchanged; this is presentation bound to current fighter data.
+- [ ] Inspect card art and stage overlays in browser/Electron at narrow, medium and wide layouts; tune portrait framing and text contrast.
+- [ ] Continue with illustrated arena-region environments and larger continuous-combat staging.

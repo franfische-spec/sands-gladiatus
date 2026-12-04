@@ -56,3 +56,25 @@ test('estate visuals remain responsive and respect reduced-motion settings', () 
   assert.ok(css.includes('.hero-stage-fighter .fighter-sprite { animation:none !important; }'));
   assert.ok(css.includes('.ludus-map {'));
 });
+
+
+test('roster keeps full visual identity for active, veteran and memorial gladiators', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.ok(game.includes('class="card-art roster-portrait-stage'));
+  assert.ok(game.includes("fighterSprite('player', fighter.classId"));
+  assert.ok(game.includes('roster-portrait-footer'));
+  assert.ok(css.includes('.roster-portrait-stage'));
+  assert.ok(css.includes('.gladiator-card .roster-portrait-stage .fighter-portrait .pixel-sprite'));
+});
+
+test('training yard tableau uses live daily routines and actual pupils', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.ok(game.includes('const trainingRoutines = window.LudusCore.resolveCourtyardRoutines'));
+  assert.ok(game.includes('class="training-yard-stage season-'));
+  assert.ok(game.includes('class="training-stage-figures"'));
+  assert.ok(game.includes('const trainingFigures = trainingRoutines.map'));
+  assert.ok(css.includes('.training-yard-stage'));
+  assert.ok(css.includes('.training-stage-fighter .fighter-sprite'));
+});

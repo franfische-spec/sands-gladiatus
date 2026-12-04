@@ -4127,3 +4127,54 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
 .ludus-map { min-height:0;aspect-ratio:1.1;grid-template-rows:repeat(3,minmax(86px,1fr));gap:5px;padding:20px 10px 23px;border-width:4px; }.ludus-site { padding:5px 3px 5px; }.site-mark { top:5px;left:5px;width:21px;height:21px;font-size:12px; }.ludus-site strong { font-size:9px; }.ludus-site small { font-size:6px;letter-spacing:.04em; }.ludus-yard strong { font-size:8px; }.ludus-yard small { font-size:5px; }.ludus-map-caption { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { .hero-stage-fighter .fighter-sprite { animation:none !important; } }
+
+
+/* P19 · Gladiator portraits and an inhabited training-yard scene. */
+.cards-grid { grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:16px;align-items:start; }
+.gladiator-card { position:relative;border-radius:5px;background:linear-gradient(155deg,#223746,#172834);border-color:#40596b;box-shadow:0 10px 22px rgba(3,10,15,.24); }
+.gladiator-card:hover { border-color:#9a845c;box-shadow:0 14px 28px rgba(3,10,15,.34),0 0 0 1px rgba(211,183,124,.14);transform:translateY(-2px);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+.card-art.roster-portrait-stage { height:224px;overflow:hidden;isolation:isolate;border-bottom:1px solid rgba(218,196,151,.42);background:radial-gradient(ellipse at 50% 98%,rgba(221,190,132,.4),transparent 49%),linear-gradient(180deg,#314d60 0%,#1e3445 55%,#152735 100%); }
+.card-art.roster-portrait-stage::before { display:none; }
+.card-art.roster-portrait-stage::after { content:"";position:absolute;z-index:0;left:8%;right:8%;bottom:10px;height:30%;border-top:2px solid rgba(225,205,164,.25);background:repeating-linear-gradient(90deg,transparent 0 16px,rgba(219,203,170,.08) 16px 18px);transform:perspective(180px) rotateX(24deg);transform-origin:bottom; }
+.roster-portrait-stage .fighter-portrait { position:absolute;z-index:2;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;width:154px;height:194px;overflow:visible;filter:drop-shadow(0 10px 7px rgba(4,10,14,.5)); }
+.gladiator-card .roster-portrait-stage .fighter-portrait .pixel-sprite { display:flex;width:148px;height:184px;max-width:none;transform:scale(1.12);transform-origin:center bottom; }
+.roster-portrait-stage .fighter-portrait .sprite-art { width:100%;height:100%;object-fit:contain;image-rendering:pixelated; }
+.roster-portrait-school { position:absolute;z-index:4;top:12px;left:12px;padding:5px 8px;border:1px solid rgba(220,197,145,.42);border-radius:2px;background:rgba(13,28,39,.82);color:#e7d2a5;font:8px var(--mono);letter-spacing:.13em;box-shadow:0 3px 9px rgba(3,10,14,.24); }
+.roster-portrait-stage .level-badge { z-index:4;right:12px;top:12px;border-color:rgba(225,201,150,.55);background:rgba(13,28,39,.76);color:#eed39b; }
+.roster-portrait-footer { position:absolute;z-index:5;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:24px 12px 8px;background:linear-gradient(0deg,rgba(9,20,29,.94),rgba(9,20,29,0));pointer-events:none; }
+.roster-portrait-footer strong { overflow:hidden;color:#f3e5c6;font:600 11px var(--serif);text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 4px #08121b; }
+.roster-portrait-footer small { flex:0 0 auto;color:#d6bd89;font:7px var(--mono);letter-spacing:.07em;text-align:right;text-shadow:0 2px 4px #08121b; }
+.roster-portrait-stage.portrait-wounded .fighter-portrait { filter:grayscale(.25) drop-shadow(0 10px 7px rgba(4,10,14,.5)); }
+.roster-portrait-stage.veteran-portrait .fighter-portrait { filter:sepia(.2) saturate(.72) drop-shadow(0 10px 7px rgba(4,10,14,.5)); }
+.roster-portrait-stage.memorial-portrait { background:radial-gradient(ellipse at 50% 90%,#a78b68 0,#3e4140 49%,#1a2934 100%); }
+.roster-portrait-stage.memorial-portrait .fighter-portrait { filter:grayscale(1) opacity(.72) drop-shadow(0 10px 7px rgba(4,10,14,.5)); }
+@media (prefers-reduced-motion:reduce) { .gladiator-card:hover { transform:none; } }
+
+.training-yard-stage { position:relative;display:flex;align-items:center;min-height:286px;margin:0 0 18px;overflow:hidden;border:1px solid #61798a;border-radius:5px;background:linear-gradient(90deg,rgba(14,28,38,.96) 0%,rgba(16,34,45,.86) 36%,rgba(18,37,48,.36) 63%,rgba(18,37,48,.12) 100%),url("./assets/ludus-vista.svg") 57% 52% / cover no-repeat;box-shadow:0 14px 28px rgba(3,10,15,.28),inset 0 1px rgba(235,216,178,.14); }
+.training-yard-stage::after { content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(9,19,27,.4),transparent 42%),radial-gradient(ellipse at 70% 25%,rgba(236,191,123,.14),transparent 36%); }
+.training-stage-copy { position:relative;z-index:3;width:44%;min-width:265px;padding:25px 28px;color:#eee2c7; }
+.training-stage-copy .section-kicker { color:#dfc187; }.training-stage-copy h2 { margin:7px 0 8px;color:#f2e5c8;font:600 clamp(23px,2.4vw,32px) var(--serif); }
+.training-stage-copy p { max-width:360px;margin:0;color:#c3ced0;font-size:10px;line-height:1.6; }
+.training-stage-details { display:flex;flex-wrap:wrap;gap:6px;margin-top:15px; }.training-stage-details span { padding:5px 7px;border:1px solid rgba(224,198,145,.34);background:rgba(14,28,37,.78);color:#ead4a6;font:7px var(--mono);letter-spacing:.08em; }
+.training-stage-figures { position:absolute;z-index:2;inset:0 1% 0 43%;display:flex;align-items:flex-end;justify-content:center;gap:clamp(0px,2vw,28px); }
+.training-stage-fighter { position:relative;display:flex;flex:0 1 166px;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;padding-bottom:24px;filter:drop-shadow(0 9px 8px rgba(4,11,15,.56)); }
+.training-stage-fighter.training-actor-2 { transform:scale(.9);transform-origin:center bottom; }.training-stage-fighter.training-actor-3 { transform:scale(.82);transform-origin:center bottom;margin-left:-18px; }
+.training-stage-fighter .fighter-sprite { width:100%;height:208px;min-height:0;display:flex;align-items:flex-end;justify-content:center;animation:hero-idle 2.7s ease-in-out infinite alternate; }
+.training-stage-fighter.training-actor-2 .fighter-sprite { animation-delay:-.8s; }.training-stage-fighter.training-actor-3 .fighter-sprite { animation-delay:-1.7s; }
+.training-stage-fighter .sprite-art { display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated; }
+.training-stage-fighter > span { max-width:95%;overflow:hidden;padding:3px 8px;border:1px solid rgba(224,198,145,.5);background:rgba(14,28,37,.88);color:#f2e5c8;font:8px var(--mono);text-overflow:ellipsis;white-space:nowrap; }
+.training-stage-fighter > small { margin-top:4px;color:#ebd09b;font:7px var(--mono);letter-spacing:.12em;text-shadow:0 2px 6px #0a1720; }
+.training-stage-empty { align-self:center;padding:12px 16px;border:1px solid rgba(224,198,145,.4);background:rgba(14,28,37,.8);color:#f0ddb4;font:9px var(--mono);letter-spacing:.1em; }
+.training-yard-stage.season-spring { border-color:#8ca99a; }.training-yard-stage.season-summer { border-color:#c59c62; }.training-yard-stage.season-autumn { border-color:#ad795d; }.training-yard-stage.season-winter { border-color:#91a9ba; }
+.training-yard-stage.weather-rain::after,.training-yard-stage.weather-snow::after,.training-yard-stage.weather-frost::after { background:linear-gradient(90deg,rgba(26,46,59,.28),rgba(93,117,128,.18)); }
+@media (max-width:900px) { .training-stage-copy { width:45%;padding:20px; }.training-stage-figures { left:44%; }.training-stage-fighter { flex-basis:135px; }.training-stage-fighter .fighter-sprite { height:178px; } }
+@media (max-width:680px) {
+  .cards-grid { grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px; }.card-art.roster-portrait-stage { height:194px; }
+  .roster-portrait-stage .fighter-portrait { width:136px;height:168px; }.gladiator-card .roster-portrait-stage .fighter-portrait .pixel-sprite { width:132px;height:160px; }
+  .roster-portrait-footer { padding:21px 8px 6px; }.roster-portrait-footer strong { font-size:9px; }.roster-portrait-footer small { font-size:6px; }
+  .training-yard-stage { min-height:260px;background-position:60% center; }.training-stage-copy { width:56%;min-width:0;padding:18px 14px 18px 18px; }
+  .training-stage-copy h2 { font-size:21px; }.training-stage-copy p { font-size:9px;line-height:1.45; }
+  .training-stage-figures { left:47%;right:0;gap:0;justify-content:flex-end; }.training-stage-fighter { flex-basis:105px;padding-bottom:24px; }.training-stage-fighter .fighter-sprite { height:142px; }
+  .training-stage-fighter.training-actor-2,.training-stage-fighter.training-actor-3 { display:none; }.training-stage-fighter > span { max-width:96px;padding:2px 5px;font-size:6px; }.training-stage-fighter > small { font-size:6px; }
+}
+@media (prefers-reduced-motion:reduce) { .training-stage-fighter .fighter-sprite { animation:none !important; } }

@@ -16,3 +16,10 @@ The estate's first impression still relied on a gradient banner, CSS pseudo-buil
 ## Remaining visual work
 
 This is the first visible art slice, not a claim that the whole game is graphically complete. Next priorities are the roster, training yard and arena, followed by visual spaces for remaining text-heavy management views. Manual browser/Electron inspection remains outstanding.
+
+
+## Follow-up — roster and training scenes
+- Active roster cards now use a taller school-specific portrait plate with the live pixel sprite, name, school, level, equipment silhouette, and a small condition label.
+- Retired and memorial entries keep their original character portrait and identity rather than showing empty grey rectangles.
+- Training begins with a wide palaestra tableau containing up to three actual fighters from the current deterministic courtyard schedule; the Doctore and daily weather/season are reflected in the live scene.
+- No fighter attributes, XP, routine selection, or training costs change in this presentation slice.

@@ -122,3 +122,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - This P18 slice delivers an original Roman panorama in the Estate hero, live roster sprites staged in the scene, and an illustrated compound plan. Facility state remains bound to the save.
 - After the Estate slice, extend the same standard to roster, training and arena screens. Browser/Electron visual QA remains required; do not claim screenshots or manual playtesting that were not performed.
 - Branch/PR order remains unchanged: resolve PR #24 before integrating PR #25; do not merge autonomously.
+
+
+## Visual presentation follow-up — roster and training
+- On top of the P18 Estate work, roster cards are expanded to larger live pixel sprites and archive portraits retain retired/fallen fighter identity. Training adds a live tableau from the current courtyard routine data.
+- This is presentation only and does not change progression, daily scheduling or combat rules.
+- P18 Game CI on commit 74ec5683 passed **369/369** tests on Ubuntu and **369/369** on Windows; the remaining build and simulation audits were still running when this note was created.
