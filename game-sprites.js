@@ -566,18 +566,41 @@ const LudusSprites = (() => {
       drawBlade(101,94,120,40,'fallback');
     }
 
-    // Off-hand items are visible even when sheathed for an archer/crossbowman.
+    // Off-hand weapons have their own silhouettes, not a shared generic dagger.
     if(loadout.offhandWeapon){
       const off=loadout.offhandWeapon.style;
-      if(['twin-daggers','wakizashi'].includes(off)){
-        line(37,102,21,120,leather,4);line(35,99,17,113,off==='wakizashi'?'#c6d4d6':lightSteel,3);
-        poly([[14,112],[9,101],[7,94],[18,104]],lightSteel,dark,1);
-      }else{
-        poly([[83,111],[94,107],[101,125],[88,131]],leather,dark,2);
-        line(87,118,104,98,weaponTrim,2);line(89,115,105,92,lightSteel,1);
+      const offTrim=trim('offhandWeapon');
+      if(off==='short-sword'){
+        line(39,107,29,120,leather,5);
+        line(34,111,43,103,offTrim,4);
+        poly([[42,103],[34,99],[29,96],[39,108]],kit.metal,dark,1);
+        poly([[30,117],[25,105],[15,80],[20,78],[34,103]],'#c6d4d6',dark,2);
+        line(26,99,18,82,'#f4f0df',1);
+      }else if(off==='parrying-dagger'){
+        line(39,108,29,120,leather,5);
+        line(33,112,43,103,offTrim,4);
+        // Broad swept guard and a narrow triangular point distinguish the parrying blade.
+        c.beginPath();c.moveTo(27,106);c.quadraticCurveTo(19,96,25,88);c.quadraticCurveTo(28,98,35,102);c.strokeStyle=offTrim;c.lineWidth=3;c.stroke();
+        poly([[31,106],[25,96],[17,82],[22,80],[33,96]],'#cbd6d2',dark,2);
+        line(27,94,20,83,'#f5f1e3',1);
+      }else if(off==='twin-daggers'){
+        line(38,109,29,121,leather,4);
+        line(34,112,42,105,offTrim,3);
+        poly([[31,111],[24,99],[11,80],[16,78],[31,96]],'#cbd6d2',dark,2);
+        line(27,101,14,81,'#f4f0df',1);
+        line(40,111,32,121,leather,4);
+        line(37,114,44,108,offTrim,3);
+        poly([[36,113],[40,99],[50,82],[54,85],[46,104]],'#aebfc2',dark,2);
+        line(42,102,51,85,'#f4f0df',1);
+      }else if(off==='wakizashi'){
+        line(39,108,29,120,leather,5);
+        line(34,112,43,103,offTrim,4);
+        c.beginPath();c.moveTo(31,108);c.quadraticCurveTo(18,91,14,76);c.quadraticCurveTo(24,88,38,101);c.closePath();
+        c.fillStyle='#c6d4d6';c.fill();c.strokeStyle=dark;c.lineWidth=2;c.stroke();
+        line(27,95,16,78,'#f7f3e8',1);
       }
-      rect(84,112,8,3,trim('offhandWeapon'));
-      if(loadout.offhandWeapon.rarity==='rare')ellipse(89,110,3,3,'#e7c36c',dark,1);
+      rect(32,113,7,3,offTrim);
+      if(loadout.offhandWeapon.rarity==='rare')ellipse(35,110,3,3,'#e7c36c',dark,1);
     }
 
     // Equipped-slot material finish: rare items catch a coloured highlight; upgraded
