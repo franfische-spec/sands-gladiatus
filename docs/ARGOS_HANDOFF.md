@@ -88,7 +88,7 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Root cause: a stale source assertion expected `const target = ...`, while the continuous resolver correctly declares `let target = ...` because it may replace the target with a trusted ally's recent focus. The implementation behavior was not the failing assertion; the test's expected declaration was stale.
 - Corrected only the assertion in `tests/team-arena-integration.test.cjs` to match the mutable target binding. Commit: `ab840d5d1fa8b61bb622483db99e5187e1077c9f`.
 - Previous Windows run: [47435641181](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47435641181) — 357/358 tests passed; installer/portable packaging skipped after the test failure.
-- Game CI and other workflows were still queued/in progress for the previous head when this checkpoint was written. New CI for `ab840d5` must complete before claiming green; do not treat the previous runs as validation of the corrected commit.
+- Fresh validation for corrected code head `ab840d5d1fa8b61bb622483db99e5187e1077c9f`: Game CI Ubuntu syntax + tests passed; Windows syntax + tests passed. The separate Windows installer/portable build is still running, and artifact upload has not started. Combat diagnostics are still running; weather audit remains queued. Runs: [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47436049643), [Windows build](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47436049796), [Combat diagnostics](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47436049881), [Weather audit](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47436049841). Do not mark the full validation batch green until all four complete.
 
 ## Immediate next actions
 
