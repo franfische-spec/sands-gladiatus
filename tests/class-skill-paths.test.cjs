@@ -5,21 +5,22 @@ const fs = require('node:fs');
 const path = require('node:path');
 const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 
-test('all 16 schools have one shared root and two four-step specialization paths', () => {
+test('all 16 schools have one shared root and two deep specialization paths', () => {
   const ids = Object.keys(Core.CLASS_SKILL_TREES);
   assert.equal(ids.length, 16);
   const all = new Set();
   for (const schoolId of ids) {
     const tree = Core.CLASS_SKILL_TREES[schoolId];
-    assert.equal(tree.length, 9, schoolId);
+    assert.ok([21, 22].includes(tree.length), schoolId);
     const roots = tree.filter((skill) => !skill.path);
     const paths = [...new Set(tree.filter((skill) => skill.path).map((skill) => skill.path))];
     assert.equal(roots.length, 1, schoolId + ' shared root');
     assert.equal(paths.length, 2, schoolId + ' paths');
     for (const pathId of paths) {
       const nodes = tree.filter((skill) => skill.path === pathId);
-      assert.equal(nodes.length, 4, schoolId + '/' + pathId);
-      assert.deepEqual(nodes.map((node) => node.requiredLevel).sort((a, b) => a - b), [4, 6, 8, 10]);
+      assert.ok([10, 11].includes(nodes.length), schoolId + '/' + pathId);
+      assert.deepEqual(nodes.map((node) => node.requiredLevel).sort((a, b) => a - b),
+        nodes.length === 10 ? [4, 6, 8, 10, 12, 14, 16, 18, 20, 22] : [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24]);
       assert.equal(nodes[0].requiresSkills[0].id, roots[0].id);
       for (let index = 1; index < nodes.length; index += 1) {
         assert.equal(nodes[index].requiresSkills[0].id, nodes[index - 1].id, schoolId + '/' + pathId + ' chain at level ' + nodes[index].requiredLevel);
@@ -36,7 +37,8 @@ test('all 16 schools have one shared root and two four-step specialization paths
       }
     }
   }
-  assert.equal(all.size, 144);
+  assert.equal(all.size, 350);
+  assert.equal(Core.SCHOOL_TREE_NODE_COUNT, 350);
 });
 
 test('a gladiator can choose one specialization and cannot purchase the other', () => {
@@ -51,13 +53,14 @@ test('a gladiator can choose one specialization and cannot purchase the other', 
   const committed = { ...base, skills: [...base.skills, branchA.id], schoolPath: branchA.path };
   assert.equal(Core.classSkillUnlock(committed, branchA.id).available, true);
   assert.equal(Core.classSkillUnlock(committed, branchB.id).reason, 'path');
-  const branchA6 = tree.find((skill) => skill.path === branchA.path && skill.requiredLevel === 6);
-  const branchA8 = tree.find((skill) => skill.path === branchA.path && skill.requiredLevel === 8);
-  const capstoneA = tree.find((skill) => skill.path === branchA.path && skill.requiredLevel === 10);
-  const capstoneB = tree.find((skill) => skill.path === branchB.path && skill.requiredLevel === 10);
-  assert.equal(Core.classSkillUnlock(committed, branchA6.id).available, true);
-  assert.equal(Core.classSkillUnlock(committed, capstoneA.id).reason, 'prerequisite');
-  const deepened = { ...committed, skills: [...committed.skills, branchA6.id, branchA8.id] };
+  const branchANodes = tree.filter((skill) => skill.path === branchA.path).sort((a, b) => a.requiredLevel - b.requiredLevel);
+  const capstoneA = branchANodes[branchANodes.length - 1];
+  const capstoneB = tree.filter((skill) => skill.path === branchB.path).sort((a, b) => a.requiredLevel - b.requiredLevel).at(-1);
+  let deepened = committed;
+  for (const node of branchANodes.slice(1)) {
+    assert.equal(Core.classSkillUnlock(deepened, node.id).available, true, 'branch node ' + node.requiredLevel);
+    deepened = { ...deepened, skills: [...deepened.skills, node.id] };
+  }
   assert.equal(Core.classSkillUnlock(deepened, capstoneA.id).available, true);
   assert.equal(Core.classSkillUnlock(base, capstoneB.id).reason, 'prerequisite');
 });
@@ -86,7 +89,7 @@ test('every school independently allows both first specializations before commit
   for (const [schoolId, tree] of Object.entries(Core.CLASS_SKILL_TREES)) {
     const root = tree.find((skill) => !skill.path);
     const paths = [...new Set(tree.filter((skill) => skill.path).map((skill) => skill.path))];
-    const base = { classId: schoolId, level: 10, skills: [root.id], schoolPath: null };
+    const base = { classId: schoolId, level: 24, skills: [root.id], schoolPath: null };
     for (const pathId of paths) {
       const firstNode = tree.find((skill) => skill.path === pathId && skill.requiredLevel === 4);
       assert.equal(Core.classSkillUnlock(base, firstNode.id).available, true, schoolId + '/' + pathId);
