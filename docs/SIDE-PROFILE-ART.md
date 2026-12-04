@@ -27,3 +27,8 @@ Combat rendering now uses procedural six-frame strips generated on demand from s
 ## Arena preview and team falls
 
 The live sparring preview on the arena selection screen now uses the looping idle sprite strip for both champions, rather than a still illustration. Team combat pose selection explicitly switches defeated fighters to the six-frame fall sequence, in addition to the existing hit, strike and dodge reactions.
+
+
+## Dedicated feint sequence
+
+Feints now have their own six-frame pose strip: a short deceptive arm extension, a changed lead-foot angle, then a visible recovery. It is not reusing the direct-strike frames, so the move reads differently in both single and team visual language where explicitly selected.
