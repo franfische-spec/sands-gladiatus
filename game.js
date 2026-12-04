@@ -3215,6 +3215,9 @@
         (event.type === 'chain-yank' && (event.targetId === id || event.linkedTargetId === id))
         || (event.type === 'chain-spill' && event.targetId === id)
       );
+      const chariotActing = combatMoments.some((event) => event.type === 'chariot-maneuver' && event.actorId === id);
+      const chariotHit = combatMoments.some((event) => event.type === 'chariot-collision' && event.targetId === id);
+      const chariotOverturned = combatMoments.some((event) => event.type === 'chariot-overturn' && event.targetId === id);
       return [
         dealt ? 'combatant-striking' : '',
         received ? 'combatant-hit' : '',
@@ -3223,7 +3226,10 @@
         staggered ? 'combatant-staggered' : '',
         disarming ? 'combatant-disarming' : '',
         disarmed ? 'combatant-disarmed' : '',
-        chainDragged ? 'combatant-chain-dragged' : ''
+        chainDragged ? 'combatant-chain-dragged' : '',
+        chariotActing ? 'combatant-chariot-driving' : '',
+        chariotHit ? 'combatant-chariot-hit' : '',
+        chariotOverturned ? 'combatant-chariot-overturned' : ''
       ].filter(Boolean).join(' ');
     };
     const stageList = Array.from({ length: run.boutsTotal }, (_, index) => `<div class="stage-row ${index < run.wins ? 'cleared' : index === run.wins ? 'current' : ''}"><span class="stage-number">${index < run.wins ? '✓' : index + 1}</span><span><strong>Team wave ${index + 1}</strong><small>${index < run.wins ? 'Cleared' : index === run.wins ? 'Awaiting the next bout' : 'Ahead on the card'}</small></span></div>`).join('');
