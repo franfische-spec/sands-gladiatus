@@ -11,7 +11,7 @@ test('all 16 schools have one shared root and two deep specialization paths', ()
   const all = new Set();
   for (const schoolId of ids) {
     const tree = Core.CLASS_SKILL_TREES[schoolId];
-    assert.ok([21, 22].includes(tree.length), schoolId);
+    assert.ok([21, 23].includes(tree.length), schoolId);
     const roots = tree.filter((skill) => !skill.path);
     const paths = [...new Set(tree.filter((skill) => skill.path).map((skill) => skill.path))];
     assert.equal(roots.length, 1, schoolId + ' shared root');
