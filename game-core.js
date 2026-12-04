@@ -1362,6 +1362,93 @@ const LudusCore = (() => {
     return { ok: true, format, players: uniquePlayers, enemies: uniqueEnemies, activePlayerIds: uniquePlayers.map((fighter) => fighter.id), activeEnemyIds: uniqueEnemies.map((enemy) => enemy.id) };
   }
 
+
+  function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}) {
+    if (!Array.isArray(playerFighters) || !Array.isArray(enemies) || !playerFighters.length || !enemies.length) {
+      return { ok: false, reason: 'invalid-teams', players: [], enemies: [], logs: [], outcome: 'invalid' };
+    }
+    const roll = () => {
+      const value = Number(random());
+      return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
+    };
+    const players = playerFighters.map((fighter) => ({ ...fighter, hp: Math.max(0, Number(fighter.hp) || 0), bonds: Array.isArray(fighter.bonds) ? fighter.bonds : [] }));
+    const opponents = enemies.map((enemy) => ({ ...enemy, hp: Math.max(0, Number(enemy.hp) || 0) }));
+    const logs = [];
+    const damage = [];
+    const usedSpecials = { ...specialUsed };
+    const livingPlayers = () => players.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
+    const livingEnemies = () => opponents.filter((enemy) => enemy.hp > 0);
+    const playerIds = new Set(players.map((fighter) => fighter.id));
+
+    for (const fighter of players) {
+      if (fighter.hp <= 0 || fighter.fallen || !livingEnemies().length) continue;
+      const livingTargets = livingEnemies();
+      const requested = playerActions && playerActions[fighter.id];
+      const requestedMove = typeof requested === 'string' ? requested : requested && requested.move;
+      const requestedTarget = requested && typeof requested === 'object' ? requested.targetId : null;
+      const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || livingTargets.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp || a.hp)) - (b.hp / Math.max(1, b.maxHp || b.hp)))[0];
+      const move = ['strike', 'feint', 'technique', 'guard'].includes(requestedMove)
+        ? requestedMove
+        : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
+      const combatClass = getClass(fighter.classId);
+      const skills = classSkillBonuses(fighter);
+      let guarding = false;
+      let guardBonus = (combatClass.guardBonus || 0) + skills.guardBonus;
+      let healing = 0;
+      let weaken = 0;
+      let dealt = 0;
+      if (move === 'guard') {
+        guarding = true;
+        healing = 3 + (combatClass.guardHealing || 0) + skills.healing;
+        fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
+        logs.push(fighter.name + ' braces behind their guard and recovers ' + healing + ' HP.');
+      } else {
+        let attack;
+        if (move === 'technique' && !usedSpecials[fighter.id]) {
+          attack = techniqueResult(fighter, target, roll() * 4, roll());
+          usedSpecials[fighter.id] = true;
+          healing = attack.healing || 0;
+          guardBonus += attack.guardBonus || 0;
+          guarding = (attack.guardBonus || 0) > 0;
+          weaken = attack.weaken || 0;
+        } else {
+          attack = resolvePlayerAttack(fighter, target, move === 'feint' ? 'feint' : 'strike', roll() * 4, roll());
+        }
+        const bondedAlly = fighter.bonds.some((bond) => playerIds.has(bond.partnerId) && bond.partnerId !== fighter.id
+          && Number(bond.trust) >= 70 && Number(bond.respect) >= 70 && Number(bond.resentment) < 60);
+        dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0));
+        target.hp = Math.max(0, target.hp - dealt);
+        if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
+        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : ''));
+        damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
+      }
+      fighter.guarding = guarding;
+      fighter.guardBonus = guardBonus;
+      fighter.enemyWeakening = weaken;
+    }
+
+    for (const enemy of opponents) {
+      if (enemy.hp <= 0 || !livingPlayers().length) continue;
+      const targets = livingPlayers();
+      const target = targets[Math.min(targets.length - 1, Math.floor(roll() * targets.length))];
+      const weakenedEnemy = enemy.enemyWeakening
+        ? { ...enemy, strength: Math.max(1, Number(enemy.strength) - enemy.enemyWeakening) }
+        : enemy;
+      const counter = resolveEnemyAttack(weakenedEnemy, target, Boolean(target.guarding), roll() * 4, Number(target.guardBonus) || 0, roll());
+      target.hp = Math.max(0, target.hp - counter.damage);
+      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + counter.damage + ' damage.' + (counter.evaded ? ' The blow is evaded.' : ''));
+      damage.push({ sourceId: enemy.id, targetId: target.id, amount: counter.damage, side: 'enemies', evaded: counter.evaded });
+    }
+
+    for (const fighter of players) {
+      delete fighter.guarding;
+      delete fighter.guardBonus;
+      delete fighter.enemyWeakening;
+    }
+    const outcome = livingPlayers().length === 0 ? 'enemies_win' : livingEnemies().length === 0 ? 'players_win' : 'ongoing';
+    return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials };
+  }
+
   return Object.freeze({
     MODES,
     CLASSES,
@@ -1369,6 +1456,7 @@ const LudusCore = (() => {
     createCustomCombatFormat,
     getCombatFormat,
     createCombatSides,
+    resolveTeamRound,
     PERSONALITY_FIELDS,
     MOTIVATIONS,
     createGladiatorProfile,
