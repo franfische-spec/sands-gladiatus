@@ -1364,10 +1364,25 @@
       fighter.hp = Math.max(0, Math.min(fighter.maxHp, updated.hp));
       const received = damageByTarget.get(fighter.id) || 0;
       if (received >= 3) fighter.injured = Math.max(fighter.injured || 0, received >= 8 ? 3 : received >= 5 ? 2 : 1);
+      if (received >= 5) {
+        fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
+        fighter.injuryHistory.push({ day: state.day, text: `The opposing team dealt ${received} damage in one round; ${fighter.injured} days of recovery followed.` });
+        fighter.injuryHistory = fighter.injuryHistory.slice(-12);
+      }
       if (fighter.hp <= 0 && !fighter.fallen) {
         fighter.fallen = true;
         window.LudusCore.applyGladiatorEvent(fighter, 'arena_death', 1);
         log(`${fighter.name} has fallen in the team arena.`);
+      } else if (received > 0 && (!Array.isArray(fighter.scars) || fighter.scars.length < 3)) {
+        const scar = createScar(received, fighter.vitality, Math.random(), Math.random());
+        if (scar) {
+          scar.day = state.day;
+          fighter.scars = [...(fighter.scars || []), scar].slice(0, 3);
+          fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
+          fighter.injuryHistory.push({ day: state.day, text: `Permanent scar: ${scar.name}. ${scar.detail}` });
+          fighter.injuryHistory = fighter.injuryHistory.slice(-12);
+          log(`${fighter.name} bears a permanent scar: ${scar.name}.`);
+        }
       }
     }
     run.message = result.logs.join(' ');
