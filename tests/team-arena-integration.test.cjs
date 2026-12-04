@@ -46,3 +46,19 @@ test('team combat layout has responsive formation and target-control styling', (
   assert.match(styles, /\.team-target-picker/);
   assert.match(styles, /@media \(max-width: 680px\)/);
 });
+
+test('team formats run through every wave with inter-bout recovery and a final purse', () => {
+  assert.match(game, /boutsTotal: Math\.max\(1, getMode\(state\.selectedMode\)\.enemies\.length\)/);
+  assert.match(game, /if \(run\.wins >= run\.boutsTotal\)/);
+  assert.match(game, /createTeamOpponents\(format, run\.modeId, run\.regionId, run\.wins\)/);
+  assert.match(game, /betweenBoutHealing\(fighter\.maxHp, mode\.id, state\.upgrades\)/);
+  assert.match(game, /const waveScale = 1 \+ Math\.max\(0, boutIndex\) \* 0\.1/);
+  assert.match(game, /CLAIM CHAMPION'S PURSE/);
+});
+
+test('team casualties create persistent household and campaign consequences', () => {
+  assert.match(game, /state\.morale = Math\.max\(0, state\.morale - 18\)/);
+  assert.match(game, /state\.renown = Math\.max\(0, state\.renown - 5\)/);
+  assert.match(game, /fighter\.fallen \|\| \(!won && recordLoss\)/);
+  assert.match(game, /partner_death/);
+});
