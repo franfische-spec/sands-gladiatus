@@ -3476,6 +3476,14 @@ const LudusCore = (() => {
     return Math.max(1, Math.ceil(gear.costs[level] * discount * (getRegion(regionId).marketMultiplier || 1)));
   }
 
+  function crossSchoolDiscipline(fighter) {
+    const loadout = fighter && fighter.crossSchool;
+    if (!loadout || typeof loadout.schoolId !== 'string' || loadout.schoolId === fighter.classId) return null;
+    if (!CLASSES[loadout.schoolId]) return null;
+    const skill = (CLASS_SKILL_TREES[loadout.schoolId] || []).find((entry) => entry.id === loadout.passiveSkillId);
+    return skill ? { schoolId: loadout.schoolId, skill } : null;
+  }
+
   function classSkillBonuses(fighter) {
     const skills = new Set(Array.isArray(fighter.skills) ? fighter.skills : []);
     const bonuses = { damage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0 };
@@ -3486,6 +3494,10 @@ const LudusCore = (() => {
     for (const skill of CLASS_SKILL_TREES[fighter.classId] || []) {
       if (!skills.has(skill.id)) continue;
       for (const [effect, value] of Object.entries(skill.bonus)) bonuses[effect] += Math.floor(value * skillScale);
+    }
+    const borrowed = crossSchoolDiscipline(fighter);
+    if (borrowed) {
+      for (const [effect, value] of Object.entries(borrowed.skill.bonus)) bonuses[effect] += Math.floor(value * skillScale);
     }
     return bonuses;
   }
@@ -3531,7 +3543,8 @@ const LudusCore = (() => {
   }
 
   function techniqueResult(fighter, enemy, randomRoll, criticalRoll = 1) {
-    const combatClass = getClass(fighter.classId);
+    const borrowed = crossSchoolDiscipline(fighter);
+    const combatClass = getClass(borrowed ? borrowed.schoolId : fighter.classId);
     const normal = playerDamage(fighter, enemy, combatClass.id === 'retiarius' ? 'feint' : 'strike', randomRoll);
     const mastery = classMasteryRank(fighter.level) - 1;
     const result = { damage: normal, healing: 0, guardBonus: 0, weaken: 0, name: 'Signature technique' };
@@ -4848,6 +4861,7 @@ const LudusCore = (() => {
     criticalChance,
     evasionChance,
     classSkillBonuses,
+    crossSchoolDiscipline,
     fighterDefense,
     statValue,
     createScar,
