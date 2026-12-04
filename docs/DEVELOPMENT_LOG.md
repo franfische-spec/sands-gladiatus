@@ -189,3 +189,6 @@ This is the first systemic layer of social life, not the final personality simul
 - Primary motivation progress is visible in the roster.
 - GitHub Actions: **71/71 passed on Ubuntu and 71/71 on Windows** at commit 9d6011b7f0a0803f1d9353b995e147b806231326.
 - Next: long-run save/load fixtures, historical background variety, and browser UI inspection before closing Phase 01.
+
+- Added a 500-day development stress test verifying bounded personality, completed motivation state, and profile normalization round-trip.
+- GitHub Actions: **72/72 passed on Ubuntu and 72/72 on Windows** at commit ca7b6d48e5709b883f0d2be17a1f734c955c61af.
