@@ -589,3 +589,11 @@ This is the first systemic layer of social life, not the final personality simul
 - Reused the region palettes already defined for Pompeii, Ravenna, Nemausus, Tarraco, Antioch and Pergamum, and supplied dedicated arena washes for Rome, Capua, Carthage and Alexandria.
 - Restored the existing Capua and Alexandria crowd/arch geometry inside the new stage, and gave Carthage its own maritime arches and velarium treatment.
 - Regional appearance remains presentation-only; fighter positions, terrain effects, AI choices and balance are unchanged.
+
+
+## Arena perspective and facing refinement (2026-12-04)
+
+- Added depth-based actor scaling so fighters near the front of the sand read larger than combatants farther upstage, with z-order continuing to follow their vertical position.
+- Arena actors now face the target's current side rather than retaining their original team-facing direction. This remains correct when a fighter circles or flanks behind an opponent.
+- Movement interpolation carries the same perspective scale through its wind-up and arrival, so the character does not pop in size while travelling.
+- Added regression checks for depth scaling and dynamic sprite mirroring.
