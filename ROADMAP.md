@@ -43,6 +43,18 @@ Tracking:
 - [Iteration 07 source provenance and hash reconciliation — issue #5 (keep open)](https://github.com/franfische-spec/sands-gladiatus/issues/5)
 - [Combat balance investigation](https://github.com/franfische-spec/sands-gladiatus/issues/4)
 
+## Estate development — Ludus, villa, and grounds
+
+- [x] Expand the estate design beyond the current core facilities into optional martial, care, housing, craft, animal, logistics, administration, security, commercial, residential, cultural, and productive-land branches.
+- [x] Separate the working ludus, the lanista's private/social villa, and the surrounding productive grounds as distinct development layers; keep the public arena entirely separate from the estate map.
+- [x] Define specialization identities, visible construction rules, land/staff/upkeep trade-offs, contextual unlocks, and a staged first playable slice.
+- [ ] Build a data-driven facility catalog and save-safe estate state while preserving all existing upgrade IDs and effects.
+- [ ] Add optional construction projects, land parcels, footprint previews, staffing, materials, upkeep, repairs, and weekly operation.
+- [ ] Add the first playable optional facilities across martial training, care, craft, villa/social, and productive-ground categories.
+- [ ] Render built and upgraded structures as physical changes to the ludus/villa map; unbuilt facilities must not appear.
+- [ ] Connect villa and estate development to visitors, patrons, household events, rival houses, and long-term legacy without duplicating fighter skill-tree progression.
+- Tracking: [Ludus, villa, and optional estate development design](docs/DESIGN-LUDUS-VILLA-EXPANSIONS.md)
+
 ## P1 — Core ludus gameplay
 - [x] Replace the permanent arena format matrix with a compact weekly docket of three selectable fight invitations.
 - [x] Add a distinct one-bout Pits engagement alongside multi-bout public arena cards and featured games.
