@@ -407,6 +407,20 @@ test('fallen enemy weapons and crowd-thrown arms remain available for pickup', (
   assert.equal(second.arenaWeapons.length, 0);
 });
 
+test('fallen fighters drop both primary and secondary weapons', () => {
+  const doomed = fighter('dimachaerus', {
+    id: 'doomed', name: 'Doomed', hp: 1, maxHp: 40,
+    gear: { weapon: 'twinBlades', offhandWeapon: 'twinDagger' }
+  });
+  const foe = { id: 'executioner', name: 'Executioner', hp: 40, maxHp: 40, strength: 8, defense: 0 };
+  const result = Core.resolveTeamRound([doomed], [foe], { doomed: 'guard' }, () => 0.99, {}, { crowdWeapons: false });
+  assert.equal(result.outcome, 'enemies_win');
+  assert.ok(result.arenaWeapons.some((item) => item.weaponId === 'twinBlades'));
+  assert.ok(result.arenaWeapons.some((item) => item.weaponId === 'twinDagger'));
+  assert.equal(result.players[0].gear.weapon, undefined);
+  assert.equal(result.players[0].gear.offhandWeapon, undefined);
+});
+
 test('the crowd can throw a usable weapon into the arena', () => {
   const fighterOne = fighter('murmillo', { id: 'crowd-looter', name: 'Crowd Looter', hp: 40, maxHp: 40, gear: {} });
   const foe = { id: 'crowd-foe', name: 'Crowd Foe', hp: 40, maxHp: 40, strength: 1, defense: 0 };
@@ -425,6 +439,6 @@ test('chained and chariot arena cards apply distinct combat rules', () => {
   const attackers = [{ id: 'e1', name: 'Enemy 1', hp: 40, maxHp: 40, strength: 8, defense: 0 }, { id: 'e2', name: 'Enemy 2', hp: 40, maxHp: 40, strength: 1, defense: 0 }];
   const chained = Core.resolveTeamRound(linked, attackers, { a: 'guard', b: 'guard' }, () => 0.5, {}, { variant: 'chained', round: 2, crowdWeapons: false });
   assert.ok(chained.damage.some((hit) => hit.chained));
-  const chariot = Core.resolveTeamRound([linked[0]], [{ id: 'cart-foe', name: 'Cart foe', hp: 40, maxHp: 40, strength: 1, defense: 0 }], { a: 'strike' }, () => 0.99, {}, { variant: 'chariots', round: 1, crowdWeapons: false });
+  const chariot = Core.resolveTeamRound([linked[0]], [{ id: 'cart-foe', name: 'Cart foe', hp: 40, maxHp: 40, strength: 1, defense: 0 }], { a: 'strike' }, () => 0.99, {}, { variant: 'chariots', round: 3, crowdWeapons: false });
   assert.ok(chariot.logs.some((entry) => /chariot charge/i.test(entry)));
 });
