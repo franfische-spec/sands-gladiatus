@@ -1608,8 +1608,8 @@
           renderArenaCrowd(sparringFighter, null) + weatherLayer(venueWeather) +
           '<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div>' +
           '<div class="sparring-caption">LIVE SPARRING · ' + esc(getClass(sparringFighter.classId).name) + ' VS ' + esc(sparringEnemy.name) + '</div>' +
-          '<div class="combatant sparring-player"><div class="combat-icon">' + fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id) + '</div><strong>Your champion</strong><small>' + esc(getClass(sparringFighter.classId).name) + ' · ' + esc(getClass(sparringFighter.classId).technique) + '</small></div>' +
-          '<span class="versus">VS</span><div class="combatant enemy sparring-enemy"><div class="combat-icon">' + fighterSprite('enemy', sparringEnemy.classId || 'secutor', false, {}, sparringEnemy.id || sparringEnemy.name) + '</div><strong>' + esc(sparringEnemy.name) + '</strong><small>' + esc(sparringEnemy.style) + '</small></div>' +
+          '<div class="combatant sparring-player"><div class="combat-icon">' + fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id, 'idle') + '</div><strong>Your champion</strong><small>' + esc(getClass(sparringFighter.classId).name) + ' · ' + esc(getClass(sparringFighter.classId).technique) + '</small></div>' +
+          '<span class="versus">VS</span><div class="combatant enemy sparring-enemy"><div class="combat-icon">' + fighterSprite('enemy', sparringEnemy.classId || 'secutor', false, {}, sparringEnemy.id || sparringEnemy.name, 'idle') + '</div><strong>' + esc(sparringEnemy.name) + '</strong><small>' + esc(sparringEnemy.style) + '</small></div>' +
           '<div class="sparring-impact" aria-hidden="true">✦</div></div>' +
         '<div class="opportunity-board-head"><div><div class="section-kicker">THIS WEEK · THE CITY IS OFFERING</div><h2>' + openCount + ' of ' + offers.length + ' opportunities remaining</h2></div><span class="opportunity-week">WEEK ' + calendar.weekOfYear + '</span></div>' +
         '<div class="opportunity-grid">' + cards + '</div>' +
@@ -2660,6 +2660,9 @@
     const livingEnemies = run.enemies.filter((enemy) => enemy.hp > 0);
     const impactRecords = Array.isArray(run.lastDamage) ? run.lastDamage : [];
     const poseForTeamMember = (id) => {
+      const fallen = players.some((fighter) => fighter.id === id && fighter.hp <= 0)
+        || run.enemies.some((enemy) => enemy.id === id && enemy.hp <= 0);
+      if (fallen) return 'fall';
       const evaded = impactRecords.some((hit) => hit.targetId === id && hit.evaded);
       if (evaded) return 'dodge';
       const received = impactRecords.some((hit) => hit.targetId === id && Number(hit.amount) > 0);
