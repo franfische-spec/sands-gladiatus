@@ -10,15 +10,15 @@ The core is the ludus and its gladiators. Politics, economy, family, religion, a
 
 ## Current repository status
 
-The playable JavaScript/Electron source, assets, documentation and tests are committed to the default `main` branch. The project is in active development; it is not yet a public release or Steam-ready build.
+The playable JavaScript/Electron source, assets, documentation and tests are committed to the default `main` branch. The current visual milestone is version **0.2.1**: true side-profile gladiators, six-frame combat sprite sequences, action-specific weapon and limb poses, and a navigable 1,500-entry procedural character archive. The project remains in active development; it is not yet a Steam-ready release.
 
-The current foundation includes gladiator identity and progression, personality and motivations, relationships and mentorship, injuries and scars, rival houses, political and social events, multi-format arena combat, a weekly campaign calendar, seasonal weather, and an original adaptive procedural soundtrack. The soundtrack is synthesized locally and remains disabled until the player enables it in Options.
+The current foundation includes gladiator identity and progression, personality and motivations, relationships and mentorship, injuries and scars, rival houses, political and social events, multi-format arena combat, a weekly campaign calendar, seasonal weather, and an original adaptive procedural soundtrack. The soundtrack is synthesized locally and remains disabled until the player enables it in Options. Active combat now renders six-frame articulated sprite strips for guard, attack, special technique, hit, dodge and fall states; opponents face inward across the arena.
 
 The test suite runs with Node's built-in test runner and GitHub Actions on Ubuntu and Windows. The Windows workflow builds NSIS installer and portable artifacts. See the [P6 seasonal world and audio note](docs/P6-SEASONS-WEATHER.md), [roadmap](ROADMAP.md), and [verification runs](https://github.com/franfische-spec/sands-gladiatus/actions).
 
 The GitHub repository is currently public. Do not commit personal saves, credentials, signing keys, or private release material.
 
-## Planned game systems in the recovered baseline
+## Systems represented in the current codebase
 
 - **Arena modes:** House Trial, Champion's Circuit, and Beast Hunt, with different opponents, recovery rules, and rewards.
 - **Regional circuits:** Rome, Capua, Pompeii, Ravenna, Carthage, Nemausus, Tarraco, Alexandria, Antioch, and Pergamum; regions affect stakes, rivals, and market prices.
@@ -34,11 +34,11 @@ The GitHub repository is currently public. Do not commit personal saves, credent
 - **Optional fantasy encounters:** rare Samurai and Norse Raider recruits, explicitly marked as alternate-fantasy content.
 - **Desktop presentation:** Electron packaging, local assets, reduced-motion options, animation controls, blood intensity, and roster filters.
 
-These are descriptions of the recovered local baseline, not claims that the files are already present in this GitHub checkout.
+The repository contains the playable implementations and supporting tests for these systems; see the roadmap and verification report for what remains incomplete or awaiting hands-on balance and visual QA.
 
 ## Build the installable game
 
-The recovered baseline requires Node.js 22 or later and npm. Once its source files have been imported into the repository, the intended commands are:
+To run the current desktop build from a fresh clone, install Node.js 22 or later, then run:
 
 ```powershell
 npm ci
@@ -50,7 +50,7 @@ Windows installer and portable artifacts are configured to be written to `releas
 
 ## Browser development preview
 
-The browser build is for development, not the intended release format. Once the source is present, open `index.html` in a current desktop browser or serve the repository root over HTTP:
+The browser build is for development, not the intended release format. From the repository root, open `index.html` in a current desktop browser or serve the repository root over HTTP. The character archive is also available at [`sprite-gallery.html`](sprite-gallery.html), and is linked from the in-game sidebar:
 
 ```powershell
 python -m http.server 8000
@@ -61,6 +61,10 @@ Then open `http://localhost:8000`. Browser saves are separate from the installed
 ## Desktop security and packaging
 
 The recovered Electron shell is configured to load local game content, disable Node integration, enable context isolation and sandboxing, block external navigation, and apply a restrictive content security policy. The release packages do not include Steamworks SDK integration, an AppID, SteamPipe depots, store metadata, or signed binaries. Those require publisher-owned Steamworks access and a separate release process.
+
+## Visual archive
+
+The [`Character Archive`](sprite-gallery.html) exposes 1,500 stable character variants across gladiator schools, citizens, soldiers, guards, attendants, merchants, doctors, politicians and nobles. It is generated from reusable sprite archetypes and seeded visual variations rather than storing 1,500 duplicate image files. The art direction and renderer are documented in [Side-profile character art](docs/SIDE-PROFILE-ART.md).
 
 ## Tests
 
