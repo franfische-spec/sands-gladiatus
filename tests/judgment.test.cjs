@@ -22,8 +22,10 @@ test('family reunification has an upfront cost, recurring upkeep, and villa inco
   assert.match(game, /saved\.judgment\.familyUpkeep/);
 });
 
-test('freed and executed fighters leave the active roster but remain in the chronicle', () => {
-  assert.match(game, /filter\(\(fighter\) => !fighter\.fallen && !fighter\.freed\)/);
+test('freed, retired and executed fighters leave the active roster but remain in the chronicle', () => {
+  assert.match(game, /filter\(\(fighter\) => !fighter\.fallen && !fighter\.freed(?: && !fighter\.[a-zA-Z]+)*\)/);
+  assert.match(game, /!fighter\.retired/);
+  assert.match(game, /fighter\.retired && fighter\.retirement/);
   assert.match(game, /fighter\.freed \? 'FREED' : fighter\.executed \? 'EXECUTED'/);
   assert.match(game, /fighter\.executed = true/);
 });
