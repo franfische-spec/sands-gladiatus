@@ -47,6 +47,7 @@ test('team action selection clears old hit reactions before the next exchange', 
 test('solo ranged arena exposes ammunition, range, reload, movement and sidearm commands', () => {
   assert.match(game, /LudusCore\.resolveSoloRound/);
   assert.match(game, /data-move="shoot"/);
+  assert.match(game, /rangedType === 'bow' && rangeBand > 3/);
   assert.match(game, /data-move="reload"/);
   assert.match(game, /data-move="advance"/);
   assert.match(game, /data-move="retreat"/);
