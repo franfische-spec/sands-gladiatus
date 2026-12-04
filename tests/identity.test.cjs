@@ -357,4 +357,6 @@ test('roster exposes an expandable personal relationship history without crowdin
   assert.match(game, /applyBondEventToKnownPartners\(fighter, 'fair_reward'\)/);
   assert.match(game, /applyBondEventToKnownPartners\(fighter, 'medicus_care'\)/);
   assert.match(game, /applyBondEventToKnownPartners\(fighter, 'betrayal'\)/);
+  assert.match(game, /for \(const event of result\.bondEvents \|\| \[\]\)/);
+  assert.match(game, /applyBondEvent\(protector, companion, event\.eventId, state\.day\)/);
 });
