@@ -138,3 +138,8 @@
 - Generated six-frame sprite strips on demand for idle, guard, strike, technique, impact, dodge and fall states.
 - Connected animation sheets to single duels and team combat, retaining static images outside active combat to keep the interface light.
 - Enemy animation is mirrored so both opponents face one another; reduced-motion settings remain respected.
+
+
+## 2026-12-04 — Arena preview and team fall animation
+- Activated looping idle sprite strips in the arena-selection sparring preview so players can see the new art in-game before entering a bout.
+- Team combat now selects the proper fall strip when a fighter reaches zero HP.
