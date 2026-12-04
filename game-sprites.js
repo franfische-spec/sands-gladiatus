@@ -200,7 +200,7 @@ const LudusSprites = (() => {
     };
     const dark='#171b24', leather='#493126', leatherHi='#946746';
     const steel='#c2d0d1', lightSteel='#edf0e7';
-    const weapon=loadout.weapon ? loadout.weapon.style : kit.weapon;
+    const weapon=gear && gear.weapon === '__disarmed__' ? 'none' : loadout.weapon ? loadout.weapon.style : kit.weapon;
     const shield=loadout.shield ? loadout.shield.style : kit.shield;
     const weaponTrim=trim('weapon');
     const armorTrim=loadout.chest ? trim('chest') : kit.metal;
