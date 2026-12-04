@@ -462,7 +462,7 @@ test('solo exhausted ranged fighters transition to an equipped sidearm without l
   assert.deepEqual(result.fighter.gear, archer.gear);
   assert.equal(result.fighter.rangedState.ammo, 0);
   assert.equal(result.fighter.proficiencies.sword, 1);
-  assert.ok(result.logs.some((entry) => /strikes for/i.test(entry)));
+  assert.ok(result.logs.some((entry) => /draws .* and strikes/i.test(entry)));
 });
 
 test('solo ranged actions reject invalid commands and cannot reload a bow', () => {
@@ -474,6 +474,15 @@ test('solo ranged actions reject invalid commands and cannot reload a bow', () =
   const reload = Core.resolveSoloRound(archer, foe, 'reload', () => 0.99);
   assert.equal(reload.fighter.rangedState.ammo, 6);
   assert.ok(reload.logs.some((entry) => /cannot reload/i.test(entry)));
+});
+
+test('solo ranged shots respect deterministic weather drift', () => {
+  const archer = fighter('sagittarius', { gear: { weapon: 'recurvedBow' } });
+  const target = { hp: 60, maxHp: 60, defense: 1 };
+  const clearShot = Core.rangedDamage({ ...archer, weatherRanged: { bow: 0 } }, target, 0, 0.99);
+  const stormShot = Core.rangedDamage({ ...archer, weatherRanged: { bow: 0.3 } }, target, 0, 0.1);
+  assert.equal(stormShot.slipped, true);
+  assert.ok(stormShot.damage < clearShot.damage);
 });
 
 test('solo sidearm requests fail safely when no compatible sidearm is equipped', () => {
