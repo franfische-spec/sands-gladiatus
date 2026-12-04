@@ -1711,9 +1711,14 @@
     const paletteStyle = (regionPalette.sky && regionPalette.sand)
       ? `--arena-stage-sky:${regionPalette.sky};--arena-stage-sand:${regionPalette.sand};`
       : '';
-    const largeRoster = Math.max((players || []).length, (enemies || []).length) >= 4;
+    const rosterSize = Math.max((players || []).length, (enemies || []).length);
+    const largeRoster = rosterSize >= 4;
+    const formation = rosterSize >= 5 ? 'vanguard-reserve'
+      : rosterSize === 4 ? 'diamond'
+        : rosterSize === 3 ? 'triangle'
+          : rosterSize === 2 ? 'paired-lanes' : 'single-champion';
     const stageClasses = [team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage', regionClass, largeRoster ? 'large-arena-rosters' : ''].filter(Boolean).join(' ');
-    return `<div class="${stageClasses}" data-arena-region="${esc(regionId)}" role="group" style="${paletteStyle}" aria-label="${esc(region.name)} arena floor and live fighter positions">
+    return `<div class="${stageClasses}" data-arena-region="${esc(regionId)}" data-arena-formation="${formation}" role="group" style="${paletteStyle}" aria-label="${esc(region.name)} arena floor and live fighter positions">
       ${renderArenaCrowd((players || [])[0] || fighterById(run.fighterId), run)}${weatherLayer(runWeather(run))}
       <div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span>
       <div class="arena-stage-boundary"></div><div class="arena-stage-ring ring-outer"></div><div class="arena-stage-ring ring-inner"></div>
