@@ -51,6 +51,7 @@ test('solo ranged arena exposes ammunition, range, reload, movement and sidearm 
 });
 
 test('solo ranged kits are resupplied between opponents, not during a bout', () => {
+  assert.match(game, /const startingWeapon = getEquipment\(fighter\.gear && fighter\.gear\.weapon\)/);
   assert.match(game, /const resuppliedRangedKit = Boolean/);
   assert.match(game, /if \(resuppliedRangedKit\) fighter\.rangedState = null/);
   assert.match(game, /fresh quiver or bolt case/);
