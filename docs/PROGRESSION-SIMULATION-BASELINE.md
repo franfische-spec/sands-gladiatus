@@ -1,50 +1,75 @@
-# Progression simulation — deterministic baseline
+# Progression simulation — economy-aware baseline
 
-Generated from the live progression helpers in `game-core.js` by `scripts/progression-simulation.cjs`.
-
-## Scope and assumptions
-
-- 52, 104, and 260 campaign weeks; 2, 6, and 12 pupils; starting and maximum training facilities (18 cohorts).
-- Seven daily ticks per campaign week.
-- Fighter XP uses `dailyExperience` at neutral personality and excludes events, mentorship, combat rewards, downtime, and deaths.
-- Lanista receives the existing 3 XP per day (21 per week).
-- Doctore XP uses `doctoreDailyExperience`, with no Doctore skill-rank XP bonus or retired-instructor bonus. The helper caps counted pupils at 11.
-- This is an XP-economy ceiling/floor model, not a campaign survival or affordability simulation. It does not model purchases, recruitment, injuries, school transfers, or player allocation decisions.
-
-## Key findings
-
-| System | Starting facilities | Maximum training facilities |
-|---|---:|---:|
-| Fighter XP per week | 56 | 182 |
-| Fighter weeks to level 10 / school mastery | 17 | 5 |
-| Lanista XP per week | 21 | 21 |
-| Lanista weeks to reach 18 total points (including the starting point) | 81 | 81 |
-
-Doctore teaching pace is roster-sensitive and independent of facility upgrades:
-
-| Pupils | Daily XP | Weekly XP | Weeks to 18 points |
-|---:|---:|---:|---:|
-| 2 | 2 | 14 | 129 |
-| 6 | 3 | 21 | 86 |
-| 12 (11 counted) | 4 | 28 | 65 |
-
-At 52 weeks, the model yields 11 Lanista points including the starting point. Doctore earns 7, 10, or 14 points with 2, 6, or 12 pupils respectively. Fighter skill points vary sharply with facility investment: 29 per fighter at starting facilities and 94 at maximum training facilities.
-
-## Interpretation and next balance questions
-
-1. **Training facilities dominate fighter mastery timing.** Moving from no upgrades to both level 3 facilities cuts the modelled time to level 10 from 17 to 5 weeks. This is a large acceleration and should be evaluated against the cost curve and campaign resource economy before changing XP values.
-2. **Doctore progression is slower in small houses.** At two pupils, full 18-point specialization takes about 129 weeks; at 12 pupils it takes 65 weeks. The roster scaling is meaningful, but a small-house campaign may not reach deep specialization in a 52-week run.
-3. **Lanista growth is linear and roster-independent.** At 21 XP per week, 17 additional points take 81 weeks. The starting point means 18 total available points arrive earlier than 18 new points.
-4. **This model intentionally excludes Doctore skill investment feedback.** Patient Teacher and Schoolmaster add pupil XP; their value compounds with roster size and school match. A second pass should model rank allocation as an explicit policy, not assume maximum ranks from day one.
-5. **No skill values were changed.** This is a reproducible baseline to compare against a later economy-aware simulation and combat build results.
-
-## Reproduction
-
-Run:
+The reproducible model lives in `scripts/progression-simulation.cjs`. Run it with:
 
 ```sh
 node scripts/progression-simulation.cjs
 node --test tests/progression-simulation.test.cjs
 ```
 
-The script emits the full 18-cohort JSON matrix. The tests assert that its inputs remain tied to the current core progression functions.
+The output contains two matrices:
+- **Baseline matrix:** 18 cohorts covering 52, 104, and 260 weeks; 2, 6, and 12 active pupils; starting and maximum training facilities.
+- **Policy matrix:** 72 cohorts adding two Doctore skill-investment policies and same-school versus mixed-school pupils.
+
+## Rules taken from the game
+
+The simulator calls the live functions in `game-core.js`, rather than reimplementing balance constants:
+- Fighter XP: `dailyExperience` and `dailyTrainingExperience`.
+- Doctore XP: `doctoreDailyExperience`, using active pupils (the instructor is excluded).
+- Doctore skill ranks: `doctoreSkillUnlock` and `doctoreEffects`.
+- Foreign-school instruction: `advanceMentorship`.
+- Facility prices: `UPGRADES` cost arrays.
+
+It models seven daily ticks per week. Personality is neutral, bonds are absent, and no weather, temporary events, manual drills, combat rewards, injuries, downtime, deaths, recruitment, or cash-flow constraints are applied. Doctore XP is awarded after pupil training each day, so a newly earned skill rank affects the next day's lesson, matching the live daily loop.
+
+## Facility investment
+
+The maximum training package costs **805 denarii** before discounts:
+- Training yard III: 305 denarii total.
+- Doctore quarters III: 500 denarii total.
+
+Together they add **18 daily XP per pupil** (12 from the training yard and 6 from Doctore quarters). At six pupils, that is 108 extra XP per day or 39,312 extra XP over 52 weeks. This is a gross XP comparison, not a return-on-investment forecast: campaign income, food costs, recruitment, and alternative uses of denarii are deliberately excluded.
+
+| Pupils | Extra XP / day | Extra XP / 52 weeks | Denarii per 1,000 extra XP |
+|---:|---:|---:|---:|
+| 2 | 36 | 13,104 | 61.43 |
+| 6 | 108 | 39,312 | 20.48 |
+| 12 | 216 | 78,624 | 10.24 |
+
+The larger house receives much more XP from the same fixed facility investment. That is an economy-scale effect worth checking against how quickly a player can afford barracks and training upgrades.
+
+## Doctore specialization policies
+
+The model compares two explicit spending priorities:
+
+1. **Training specialist:** Patient Teacher ranks I–III, then Schoolmaster ranks I–III. This costs six Doctore skill points. At full investment, Patient Teacher adds +6 daily XP to every pupil; Schoolmaster adds another +6 daily XP only to pupils in the instructor's school.
+2. **Combat specialist:** Drillmaster I–III, Tactical Lessons I–III, then Conditioning I–III. This costs nine points and yields +3 signature-technique damage, +6 daily recovery, and daily precision practice. It deliberately adds no training XP.
+
+The 52-week Doctore XP economy is:
+| Pupils | Doctore XP / week | Skill points earned in 52 weeks | Training package complete |
+|---:|---:|---:|---|
+| 2 | 14 | 7 | Around week 43 |
+| 6 | 21 | 10 | Around week 29 |
+| 12 | 28 | 14 | Around week 22 |
+
+This exposes a real trade-off: a small school can complete the six-point training package within a year, but cannot fully fund the nine-point combat package in the same period. Larger schools can fund either path sooner. The Doctore does not earn skill points from pupil XP; their own teaching XP is a separate progression track.
+
+## School match and mentorship
+
+Schoolmaster's XP bonus is conditional, not universal. The policy matrix reports both:
+- **Same-school:** every pupil matches the instructor and receives the Schoolmaster bonus.
+- **Mixed-school:** pupils do not match and receive only Patient Teacher's universal bonus.
+
+The mentorship cohort assumes a level-10 instructor whose school is already mastered. The live `advanceMentorship` helper transfers that foreign-school knowledge after 21 daily mentorship ticks. The transfer is reported separately from XP: it does not grant free class skill points, and each pupil still needs to spend a point to equip a foreign passive.
+
+## Balance implications — do not change values yet
+
+1. **Training facilities compound quickly.** Their fixed cost benefits every pupil every day. Test the actual campaign cash-flow and roster-capacity path before reducing XP or increasing prices.
+2. **Schoolmaster is powerful but conditional.** Its value depends on how many pupils share the Doctore's school. A single-school roster and a mixed roster should not be balanced as if they receive the same bonus.
+3. **Doctore skill investment creates a meaningful fork.** Training-first accelerates levels and class-skill points; combat-first improves technique damage, recovery, and focused practice. The two packages should be compared in seeded combat and long-run roster simulations before tuning.
+4. **Mentorship is a knowledge unlock, not an XP multiplier.** Its main value is access to foreign-school passives and a long-term identity choice.
+5. **No live skill or XP values were changed.** This model establishes comparable, deterministic evidence before balance edits.
+
+## Next simulation pass
+
+Add cash-flow and roster survival, including grain upkeep, recruitment and barracks capacity, arena income, manual training costs, injuries/downtime, Doctore retirement/legacy bonuses, bond modifiers, and a realistic school distribution. Then compare native specializations and borrowed passives across seeded combat contexts.
