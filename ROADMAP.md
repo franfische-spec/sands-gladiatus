@@ -39,9 +39,9 @@ Tracking:
 
 ## P3 — Relationships and shared history (Phase 02)
 - [x] Audit existing friendship/rivalry behavior and decide what needs extension.
-- [ ] Model trust, respect, rivalry, resentment, admiration, and obligation without duplicating existing bonds.
-- [ ] Record event provenance and relationship changes.
-- [ ] Make relationships affect training, morale, and selected combat situations.
+- [x] Model trust, respect, resentment, admiration, and obligation on the existing bond record; keep rivalry represented by affinity/kind.
+- [x] Record bounded recent event provenance and reciprocal relationship changes.
+- [x] Connect sustained Doctore mentorship to trust, respect, admiration, and obligation; expose trust/respect in the roster.\n- [ ] Connect bonds to shared arena outcomes, morale, and selected combat situations.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
 - [ ] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems.
