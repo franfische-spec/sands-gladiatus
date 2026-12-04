@@ -44,7 +44,7 @@ function snapshot(weeks, rosterSize, facility) {
       xp: lanistaXp,
       level: levelAt(lanistaXp),
       skillPoints: 1 + pointsAt(lanistaXp),
-      weeksTo18EarnedPoints: weeksToReach(21, 1700)
+      weeksTo18TotalPoints: weeksToReach(21, 1700)
     },
     doctore: {
       dailyXp: doctoreDailyXp,
