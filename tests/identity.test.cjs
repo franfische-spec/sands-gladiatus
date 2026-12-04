@@ -160,6 +160,29 @@ test('weekly Doctore mentorship is wired into the daily training loop', () => {
   assert.match(game, /steady instruction has deepened the bond/);
 });
 
+test('relationship trust and resentment create small contextual training modifiers', () => {
+  const partner = { id: 'partner' };
+  const cooperative = { id: 'student', bonds: [
+    { partnerId: 'partner', trust: 80, respect: 78, resentment: 12 }
+  ] };
+  const strained = { id: 'student-2', bonds: [
+    { partnerId: 'partner', trust: 18, respect: 40, resentment: 82 }
+  ] };
+  const roster = [cooperative, strained, partner];
+  assert.equal(Core.bondTrainingMultiplier(cooperative, roster), 1.04);
+  assert.equal(Core.bondTrainingMultiplier(strained, roster), 0.96);
+  assert.equal(Core.bondTrainingMultiplier({ id: 'legacy' }, roster), 1);
+  assert.equal(Core.bondTrainingMultiplier(cooperative, [cooperative]), 1);
+  assert.equal(Core.bondTrainingMultiplier(null, roster), 1);
+});
+
+test('daily training consumes the contextual bond multiplier before personality effort', () => {
+  const fs = require('node:fs');
+  const game = fs.readFileSync(require.resolve('../game.js'), 'utf8');
+  assert.match(game, /bondTrainingMultiplier\(fighter, roster\)/);
+  assert.match(game, /dailyTrainingExperience\(fighter, \(experience \+ lesson\.experience\) \* bondEffort\)/);
+});
+
 test('autonomous combat reads courage and aggression while preserving a neutral fallback', () => {
   const enemy = { hp: 17, maxHp: 40, defense: 0 };
   const base = { classId: 'scissor', hp: 21, maxHp: 50, intelligence: 3, discipline: 4, reflexes: 4,
