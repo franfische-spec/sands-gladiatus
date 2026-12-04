@@ -3298,3 +3298,20 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
   text-shadow:0 1px 2px #080807;
   pointer-events:none;
 }
+
+
+@media(max-width:420px) {
+  .arena-stage-formation {
+    top:7px;right:7px;
+    max-width:58%;
+    padding:4px 6px;
+    font-size:6px;
+    letter-spacing:.08em;
+  }
+  .arena-stage-axis-note {
+    left:3%;right:3%;
+    gap:4px;
+    font-size:5px;
+    letter-spacing:.06em;
+  }
+}
