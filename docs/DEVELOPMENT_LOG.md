@@ -497,3 +497,11 @@ This is the first systemic layer of social life, not the final personality simul
 - Expanded the deterministic audit to report move selection, signature-technique frequency, effective damage by action, guard mitigation, applied healing sources, enemy evasions/weather slips, weakening, bout-stage attrition, deaths, and 100-turn unresolved bouts.
 - Added a schema-level deterministic regression test and a dedicated GitHub Actions workflow that runs 2,000 seeded baseline and early-progression simulations and archives text/JSON artifacts.
 - The new workflow output is the source of truth for P8; earlier clear-rate tables remain explicitly marked as historical until refreshed from the imported repository.
+
+
+## P8 audit profile correction (2026-12-04)
+
+- The first P8 instrumented artifact used an unarmed fixture. Code review found this did not match new recruits, which receive a class-specific starting weapon via the game's `baseGear` helper; it also left Sagittarius bow-damage and Ballistarius crossbow-damage skill bonuses inactive.
+- Corrected the audit to use each school's actual starting weapon, without armor items or upgrades, for the authoritative baseline and early-progression reports. The unarmed profile remains selectable for controlled intrinsic comparisons.
+- Reduced CI audit duplication: each 2,000-seed profile now runs once and its JSON telemetry artifact is archived.
+- Single-fighter arena modes still use the strike/feint/guard/technique action path. Team combat's ranged range-band and finite-ammunition model is separate and is not claimed as covered by the single-fighter audit.

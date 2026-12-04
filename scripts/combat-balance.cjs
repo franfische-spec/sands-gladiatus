@@ -20,6 +20,8 @@ if (!validProfiles.includes(profile)) throw new Error('Unknown profile: ' + prof
 const early = profile === 'early';
 const trained = early || profile === 'trained' || profile === 'equipped';
 const equipped = profile === 'equipped';
+const loadout = arg('--loadout=', 'starter');
+if (!['starter', 'unarmed'].includes(loadout)) throw new Error('Unknown loadout: ' + loadout);
 const fighterLevel = early ? 2 : trained ? 4 : 1;
 const weatherId = arg('--weather=', 'clear');
 const jsonOutput = process.argv.includes('--json');
@@ -39,8 +41,13 @@ function round(value, digits = 4) {
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }
 
+function classStartingWeapon(classId) {
+  return Object.values(Core.EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(classId)) || null;
+}
+
 function createFighter(classId) {
   const school = Core.getClass(classId);
+  const startingWeapon = loadout === 'starter' ? classStartingWeapon(classId) : null;
   const skills = (Core.CLASS_SKILL_TREES[classId] || [])
     .filter((skill) => trained && skill.requiredLevel <= fighterLevel)
     .map((skill) => skill.id);
@@ -51,7 +58,12 @@ function createFighter(classId) {
     hp: Core.startingMaxHp(classId),
     maxHp: Core.startingMaxHp(classId),
     skills,
-    gear: equipped ? { weaponLevel: 1, armorLevel: 1 } : {},
+    gear: {
+      weapon: startingWeapon ? startingWeapon.id : null,
+      offhandWeapon: null,
+      weaponLevel: equipped ? 1 : 0,
+      armorLevel: equipped ? 1 : 0
+    },
     lanistaSkills: {}
   };
 }
@@ -319,6 +331,11 @@ const report = {
   seedRange: { first: 1, last: runs },
   fighterLevel,
   equipped,
+  loadout,
+  schoolLoadouts: Object.fromEntries(Object.keys(Core.CLASSES).map((classId) => {
+    const weapon = loadout === 'starter' ? classStartingWeapon(classId) : null;
+    return [classId, weapon ? { id: weapon.id, name: weapon.name, weaponType: weapon.weaponType || 'melee' } : null];
+  })),
   region: 'rome',
   weather: weatherId,
   enemyProfiles: {},
@@ -347,9 +364,10 @@ if (!jsonOutput) {
     : early ? 'level 2 · eligible class skills · no gear'
       : trained ? 'level 4 · eligible class skills · no gear'
         : 'level 1 · no gear/upgrades';
+  const loadoutDescription = loadout === 'starter' ? 'class starting weapon · no armor items' : 'unarmed';
   console.log((early ? 'Early progression' : trained ? 'Trained' : 'Baseline')
     + ' autonomous audit · ' + runs.toLocaleString('en-US') + ' seeded runs per school · '
-    + levelDescription + ' · Rome · weather: ' + weatherId);
+    + levelDescription + ' · ' + loadoutDescription + ' · Rome · weather: ' + weatherId);
 }
 
 for (const modeId of modeIds) {

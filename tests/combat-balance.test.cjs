@@ -25,6 +25,9 @@ test('combat diagnostics are deterministic and expose per-school action and dama
   assert.equal(first.schemaVersion, 2);
   assert.equal(first.runsPerSchool, 100);
   assert.equal(first.fighterLevel, 1);
+  assert.equal(first.loadout, 'starter');
+  assert.equal(first.schoolLoadouts.sagittarius.weaponType, 'bow');
+  assert.equal(first.schoolLoadouts.ballistarius.weaponType, 'crossbow');
   assert.deepEqual(Object.keys(first.modes), ['trial', 'circuit', 'beasts']);
 
   for (const modeId of Object.keys(first.modes)) {
@@ -46,12 +49,12 @@ test('combat diagnostics are deterministic and expose per-school action and dama
 });
 
 test('audit rejects unsupported profiles and weather states', () => {
-  for (const argument of ['--profile=unknown', '--weather=monsoon']) {
+  for (const argument of ['--profile=unknown', '--weather=monsoon', '--loadout=unknown']) {
     const result = spawnSync(process.execPath, [script, '--runs=100', argument, '--json'], {
       encoding: 'utf8',
       timeout: 120000
     });
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Unknown (profile|weather)/);
+    assert.match(result.stderr, /Unknown (profile|weather|loadout)/);
   }
 });

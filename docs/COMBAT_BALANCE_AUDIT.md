@@ -3,12 +3,12 @@
 
 ## Method
 
-`scripts/combat-balance.cjs` runs deterministic seeded autonomous bouts using the shared `game-core.js` combat rules and autonomous move selector. It models guard and technique healing, weakening, post-bout healing, inter-bout recovery, and weather effects. It does not render animation, model human decision-making, or simulate every campaign/UI modifier. All standard comparisons use Rome.
+`scripts/combat-balance.cjs` runs deterministic seeded autonomous bouts using the shared `game-core.js` combat rules and autonomous move selector. Fresh P8 reports use each school's actual starting weapon (the same class-based weapon selection as the new-recruit `baseGear` helper), but no armor items, sidearm, weapon/armor upgrades, or lanista bonuses. An optional `--loadout=unarmed` profile remains available for intrinsic unarmed comparisons. The harness models guard and technique healing, weakening, post-bout healing, inter-bout recovery, and weather effects. It does not render animation, model human decision-making, or simulate every campaign/UI modifier. All standard comparisons use Rome.
 
 Profiles:
 
-- **Baseline:** level 1, no skills, gear or lanista bonuses.
-- **Early progression:** level 2, eligible class skills, no gear. This approximates the first progression window around the 100-renown Circuit unlock.
+- **Baseline:** level 1, no skills or lanista bonuses, class starting weapon only.
+- **Early progression:** level 2, eligible class skills, class starting weapon only. This approximates the first progression window around the 100-renown Circuit unlock.
 - **Trained:** level 4, eligible class skills, no gear.
 - **Equipped:** level 4, eligible class skills, and the existing +1 weapon-training damage / +1 armor-training defense fixture.
 
@@ -26,17 +26,17 @@ Guard mitigation is estimated by resolving a paired unguarded counter with the s
 Use:
 
 ```sh
-node scripts/combat-balance.cjs --profile=baseline --runs=2000
-node scripts/combat-balance.cjs --profile=early --runs=2000 --json
+node scripts/combat-balance.cjs --profile=baseline --loadout=starter --runs=2000
+node scripts/combat-balance.cjs --profile=early --loadout=starter --runs=2000 --json
 ```
 
-The `Combat diagnostics` GitHub Actions workflow runs both 2,000-seed profiles and uploads the text and JSON reports as a build artifact. The regular game CI also runs the deterministic schema and telemetry regression tests. The separate weather-balance workflow continues to exercise the six non-clear weather states.
+The `Combat diagnostics` GitHub Actions workflow runs both 2,000-seed profiles once each and uploads the JSON telemetry reports as a build artifact. The default text view is available when running the script locally. The regular game CI also runs the deterministic schema and telemetry regression tests. The separate weather-balance workflow continues to exercise the six non-clear weather states.
 
-## Historical early-progression clear rates
+## Fresh P8 results
 
-The values below are retained as historical audit output from the earlier version of the harness; they are not presented as the fresh P8 measurements. The P8 workflow artifact is the source of truth for the newly instrumented run.
+The latest P8 workflow artifact is the source of truth for the newly instrumented run. Results below will be refreshed from the class-starting-weapon reports; unarmed audit outputs are not mixed into these tables.
 
-1,000 runs per class, level 2, eligible class skills, no gear, Rome.
+2,000 runs per class, Rome, clear weather.
 
 | School | Champion's Circuit | Beast Hunt |
 |---|---:|---:|
@@ -58,8 +58,8 @@ The values below are retained as historical audit output from the earlier versio
 - House Trial was cleared by every level-1 school in the earlier baseline. This remains a low-stakes entry-card reference, not a validated final difficulty target.
 - Earlier early-progression Circuit results were much less polarized than the level-1 baseline, but the spread was still wide. New diagnostics should explain the gap through action selection, class technique usage, damage, recovery, and stage attrition before base stats are changed.
 - Beast Hunt should retain a clear anti-beast specialist identity. However, near-zero survivability for a school is severe enough to require investigation rather than being dismissed as a matchup.
-- The level-4 equipped profile previously cleared the Circuit almost universally. Later progression and gear may flatten challenge; test higher regions, upgraded facilities, and several gear tiers before changing enemy scaling.
-- These are autonomous-only figures. Manual Arena Command can produce different results and still needs hands-on playtesting.
+- The level-4 equipped unarmed profile from the earlier harness cleared the Circuit almost universally. Later progression and gear may flatten challenge; test higher regions, upgraded facilities, and several gear tiers before changing enemy scaling.
+- These are autonomous-only figures. Manual Arena Command can produce different results and still needs hands-on playtesting. Solo Trial/Circuit/Beast Hunt use the single-fighter `fight()` action path (strike, feint, guard, technique); ranged weapon/ammunition/range-band resolution is in the team-round system, so the report should not be read as a test of ranged team-combat performance.
 
 ## Balance principles
 
