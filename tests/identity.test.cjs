@@ -325,7 +325,7 @@ test('a fallen gladiator records earned victories and a death event without coun
 test('arena death records all bouts won before the fatal bout', () => {
   const fs = require('node:fs');
   const game = fs.readFileSync(require.resolve('../game.js'), 'utf8');
-  assert.match(game, /record\[0\] \+ run\.wins/);
+  assert.match(game, /\(Number\(record\[0\]\) \|\| 0\) \+ run\.wins/);
 });
 
 test('respect and resentment shape discipline without replacing affinity-based rivalry', () => {
@@ -343,6 +343,6 @@ test('respect and resentment shape discipline without replacing affinity-based r
 test('a gladiator death records a reciprocal partner-death relationship event', () => {
   const fs = require('node:fs');
   const game = fs.readFileSync(require.resolve('../game.js'), 'utf8');
-  assert.match(game, /applyBondEvent\(fighter, partner, 'partner_death', state\.day\)/);
+  assert.match(game, /applyBondEvent\(fallen, partner, 'partner_death', state\.day\)/);
   assert.match(game, /partnerIds/);
 });
