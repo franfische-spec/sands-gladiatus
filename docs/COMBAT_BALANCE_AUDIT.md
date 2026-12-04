@@ -137,13 +137,13 @@ The single-fighter arena now delegates each round to `Core.resolveSoloRound`, wh
 
 Ranged telemetry includes shot, reload, advance, retreat, and sidearm action counts; per-action damage; incoming damage; enemy attacks and evasions; stage completion; and full-card clear rates. The audit still uses 2,000 deterministic seeds per school/profile and the same Trial, Circuit, and Beasts cards.
 
-The first audit run is in progress on PR #18. Do not compare its new ranged numbers directly to the old P8 Sagittarius/Ballistarius rates as if they were a balance-only change: those old rates omitted the ranged cadence and range rules entirely. The new report is the first measurement of those schools under the actual solo ranged rules.
+The audit is now complete on the clean PR #18 integration head, using 2,000 deterministic seeds per school in both level-1 and level-2 profiles. Do not compare its new ranged numbers directly to the old P8 Sagittarius/Ballistarius rates as if they were a balance-only change: those old rates omitted the ranged cadence and range rules entirely. This is the first valid measurement of those schools under the actual solo ranged rules.
 
 A solo card is a sequence of separate bouts, so the armory now restores the bow's six-arrow magazine or the crossbow's four-bolt magazine **between opponents**, alongside the existing between-bout recovery. Ammunition remains finite within each bout; a fighter who exhausts it must use an equipped sidearm at close range or fall back to close combat. This resupply rule is deliberately solo-only in this PR; team-wave ammunition behavior is unchanged.
 
 ### First valid solo-ranged clear-weather baseline — 2,000 seeds
 
-The updated P8 audit completed on commit `113f92627a555a37c8f44557f7b5e144d3c2a1b1`. Full-card clear rates under the shared solo ranged resolver:
+The updated P8 audit completed in PR #18's `Combat diagnostics` workflow run `47398274909` for the final scoped integration head. Full-card clear rates under the shared solo ranged resolver:
 
 | Profile | Card | Sagittarius | Ballistarius |
 |---|---|---:|---:|
@@ -154,7 +154,7 @@ The updated P8 audit completed on commit `113f92627a555a37c8f44557f7b5e144d3c2a1
 | Level 2 | Circuit | 2.20% | 96.65% |
 | Level 2 | Beasts | 18.90% | 100.00% |
 
-The audit confirms the new cadence is actually being exercised: Sagittarius averaged 16.82 bow shots per level-1 Trial card (no reload action); Ballistarius averaged 7.44 crossbow shots and 4.44 reload turns. The same cards are now run with a fresh magazine between opponents, while ammunition remains finite within each bout.
+The audit confirms the new cadence is actually being exercised: Sagittarius averaged 16.82 bow shots per level-1 Trial card (no reload action), with 5.89 HP remaining on average; Ballistarius averaged 7.44 crossbow shots and 4.44 reload turns, with 28.84 HP remaining. On the level-1 Beast card, Sagittarius averaged 12.19 shots and 71.35 damage per run, versus 7.03 shots, 4.21 reloads, and 108.27 damage for Ballistarius. The same cards are run with a fresh magazine between opponents, while ammunition remains finite within each bout.
 
 This is the first valid solo ranged baseline; prior P8 Sagittarius/Ballistarius rates were produced by a melee-only simulator and must not be used for comparison. The result exposes a substantial Sagittarius underperformance in the Circuit and Beasts cards, especially at level 1. No bow damage, arrow capacity, enemy defense, or class stat values have been changed. The follow-up investigation is tracked separately in issue #19 so this integration PR remains focused. Six-weather diagnostics and manual Arena Command testing remain required.
 
