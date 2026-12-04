@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### P6 — Living seasons and weather
+- Added a deterministic seven-state weekly weather model derived from the 52-week seasonal calendar, including regional climate adjustments and mud caused by consecutive spring/autumn rain.
+- Corrected the calendar's `weekOfSeason` value to count weeks 1–13 within the active season.
+- Added bounded weather effects for footing, evasion and ranged drift, plus weekly training/recovery modifiers and facility countermeasures.
+- Fixed each arena run's weather at entry and kept weather combat tags transient for save compatibility.
+- Added seasonal/weekly weather presentation to the ludus, macellum, arena docket and combat views, including forecasts and reduced-motion-aware CSS layers.
+- Added deterministic weather and season regression tests, and a `--weather=<id>` option to the combat-balance audit.
+- Adaptive audio remains unimplemented and is still tracked under issue #6; weather balance certification and packaged-game playtesting remain pending.
+
+
 ### Added
 - Implemented the first Phase 01 gladiator identity slice: deterministic persistent profiles, nine bounded personality dimensions, two motivations, concise biography, and roster presentation. Existing and legacy saves are normalized without duplicating loyalty, fear, bonds, scars, or mentorship.
 - Recovered and inspected the Iteration 07 source archive; documented its 23-file inventory and test baseline.
