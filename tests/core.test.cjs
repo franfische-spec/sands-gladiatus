@@ -657,4 +657,10 @@ test('relationship save migration bounds every restored bond list to eight entri
   }));
   const restored = Core.normalizeBondRoster(fighters, 30);
   for (const fighter of restored) assert.ok(fighter.bonds.length <= 8);
+  for (const fighter of restored) {
+    for (const bond of fighter.bonds) {
+      const partner = restored.find((entry) => entry.id === bond.partnerId);
+      assert.ok(partner && partner.bonds.some((entry) => entry.partnerId === fighter.id));
+    }
+  }
 });
