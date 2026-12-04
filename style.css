@@ -2716,3 +2716,169 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
   .gladiator-card { box-shadow:0 5px 14px #07111d66; }
   .gladiator-card .card-art::after { background:linear-gradient(180deg,#09172608 42%,#0b1b2b99 100%); }
 }
+
+
+/* Visual atmosphere pass 02 — tactile navigation, clearer hierarchy, and restrained screen motion. */
+:root {
+  --motion-fast: 150ms;
+  --motion-ui: 230ms;
+  --motion-enter: 360ms;
+  --ease-ui: cubic-bezier(.2,.72,.24,1);
+  --gold-halo: 0 0 0 1px #d9b36a44, 0 8px 24px #080d1480;
+}
+.topbar {
+  background:linear-gradient(105deg,#201a15 0%,#1d1915 48%,#282016 100%);
+  box-shadow:0 8px 26px #090c1040;
+}
+.brand-mark {
+  box-shadow:inset 0 0 0 3px #d3a75e0b,0 0 18px #d3a75e12;
+  transition:transform var(--motion-ui) var(--ease-ui),box-shadow var(--motion-ui) ease;
+}
+.brand:hover .brand-mark {
+  transform:rotate(45deg) scale(1.06);
+  box-shadow:inset 0 0 0 3px #d3a75e18,0 0 22px #d3a75e2c;
+}
+.top-resources .resource {
+  padding:7px 10px;
+  border:1px solid transparent;
+  border-radius:3px;
+  transition:background var(--motion-ui) ease,border-color var(--motion-ui) ease,transform var(--motion-ui) var(--ease-ui);
+}
+.top-resources .resource:hover {
+  transform:translateY(-2px);
+  border-color:#d3a75e2a;
+  background:linear-gradient(145deg,#d3a75e12,#d3a75e03);
+}
+.day-button {
+  position:relative;
+  overflow:hidden;
+  box-shadow:inset 0 1px #f6d99b26,0 4px 14px #090c1044;
+  transition:transform var(--motion-fast) var(--ease-ui),background var(--motion-ui) ease,border-color var(--motion-ui) ease,box-shadow var(--motion-ui) ease;
+}
+.day-button::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(110deg,transparent 20%,#f6d99b18 48%,transparent 72%);
+  transform:translateX(-120%);
+  transition:transform 650ms var(--ease-ui);
+}
+.day-button:hover::before { transform:translateX(120%); }
+.day-button:hover { transform:translateY(-1px);box-shadow:inset 0 1px #f6d99b36,0 7px 18px #090c1066; }
+.main-nav { gap:6px; }
+.nav-link {
+  position:relative;
+  overflow:hidden;
+  min-height:43px;
+  border-radius:3px;
+  transition:background var(--motion-ui) ease,border-color var(--motion-ui) ease,color var(--motion-ui) ease,transform var(--motion-ui) var(--ease-ui),box-shadow var(--motion-ui) ease;
+}
+.nav-link::after {
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  width:2px;
+  background:linear-gradient(180deg,#f1d99a,#b67c3e);
+  opacity:0;
+  transform:scaleY(.35);
+  transition:opacity var(--motion-ui) ease,transform var(--motion-ui) var(--ease-ui);
+}
+.nav-link.active::after { opacity:1;transform:scaleY(1); }
+.nav-link.active { box-shadow:inset 0 1px #f4d79b16,0 5px 16px #070b1044; }
+.nav-link > span { transition:color var(--motion-ui) ease,transform var(--motion-ui) var(--ease-ui); }
+.nav-link:hover > span { transform:translateY(-1px) scale(1.08); }
+#view-root { min-width:0; }
+#view-root > .view-heading { animation:ui-heading-arrive var(--motion-enter) var(--ease-ui) both; }
+#view-root > .hero,
+#view-root > .overview-grid,
+#view-root > .cards-grid,
+#view-root > .training-layout,
+#view-root > .arena-layout,
+#view-root > .panel,
+#view-root > .management-layout {
+  animation:ui-content-arrive var(--motion-enter) var(--ease-ui) both;
+}
+#view-root .panel,
+#view-root .gladiator-card,
+#view-root .training-aside,
+#view-root .mode-card,
+#view-root .region-card {
+  transition:transform var(--motion-ui) var(--ease-ui),border-color var(--motion-ui) ease,box-shadow var(--motion-ui) ease,background-color var(--motion-ui) ease;
+}
+#view-root .panel {
+  box-shadow:0 9px 24px #080d142e,inset 0 1px #f2d8a20a;
+}
+#view-root .panel:hover {
+  border-color:#8b704c;
+  box-shadow:0 13px 30px #080d1450,inset 0 1px #f2d8a21a;
+}
+#view-root .panel-head {
+  background:linear-gradient(100deg,#d6aa6210,transparent 72%);
+}
+#view-root .mode-card:hover:not(:disabled),
+#view-root .region-card:hover:not(:disabled) {
+  transform:translateY(-3px);
+  box-shadow:0 9px 20px #080d145c,inset 0 1px #f2d8a21a;
+}
+#view-root .mode-card.selected,
+#view-root .region-card.selected {
+  box-shadow:inset 0 0 0 1px #d6ad68,0 0 0 1px #d6ad6828,0 8px 22px #080d1450;
+}
+#view-root .button-primary,
+#view-root .button-secondary,
+#view-root .button-danger,
+#view-root button:not(.nav-link):not(.day-button):not(.reset-button):not(.text-link) {
+  transition:transform var(--motion-fast) var(--ease-ui),filter var(--motion-fast) ease,box-shadow var(--motion-ui) ease,border-color var(--motion-ui) ease,background var(--motion-ui) ease;
+}
+#view-root .button-primary:hover:not(:disabled),
+#view-root .button-secondary:hover:not(:disabled),
+#view-root .button-danger:hover:not(:disabled) {
+  transform:translateY(-1px);
+  box-shadow:0 5px 14px #080d1455;
+}
+#view-root button:active:not(:disabled),
+.topbar button:active:not(:disabled) { transform:translateY(1px) scale(.99); }
+#view-root select,
+#view-root input,
+#view-root textarea {
+  transition:border-color var(--motion-ui) ease,box-shadow var(--motion-ui) ease,background var(--motion-ui) ease;
+}
+#view-root select:hover,
+#view-root input:hover,
+#view-root textarea:hover { border-color:#826b4b; }
+#view-root select:focus,
+#view-root input:focus,
+#view-root textarea:focus {
+  border-color:#d4ad6b;
+  box-shadow:0 0 0 3px #d4ad6b20;
+}
+@keyframes ui-heading-arrive {
+  from { opacity:0;transform:translateY(8px); }
+  to { opacity:1;transform:translateY(0); }
+}
+@keyframes ui-content-arrive {
+  from { opacity:0;transform:translateY(10px); }
+  to { opacity:1;transform:translateY(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #view-root > .view-heading,
+  #view-root > .hero,
+  #view-root > .overview-grid,
+  #view-root > .cards-grid,
+  #view-root > .training-layout,
+  #view-root > .arena-layout,
+  #view-root > .panel,
+  #view-root > .management-layout { animation:none!important; }
+  .brand-mark,.top-resources .resource,.day-button,.nav-link,
+  #view-root .panel,#view-root .gladiator-card,#view-root .training-aside,
+  #view-root .mode-card,#view-root .region-card { transition:none!important; }
+  .brand:hover .brand-mark,.top-resources .resource:hover,.day-button:hover,
+  .nav-link:hover > span,#view-root .mode-card:hover:not(:disabled),
+  #view-root .region-card:hover:not(:disabled),
+  #view-root .button-primary:hover:not(:disabled),
+  #view-root .button-secondary:hover:not(:disabled),
+  #view-root .button-danger:hover:not(:disabled) { transform:none!important; }
+}
