@@ -97,8 +97,8 @@ test('two optional fantasy outsider schools have distinct, bounded combat identi
   assert.match(norse.style, /axe-and-shield/i);
   assert.ok(samurai.stats.technique > samurai.stats.defense);
   assert.ok(norse.stats.strength > norse.stats.agility);
-  assert.equal(Core.CLASS_SKILL_TREES.samurai.length, 22);
-  assert.equal(Core.CLASS_SKILL_TREES.norse_raider.length, 22);
+  assert.equal(Core.CLASS_SKILL_TREES.samurai.length, 21);
+  assert.equal(Core.CLASS_SKILL_TREES.norse_raider.length, 21);
   assert.equal(Core.getEquipment('foreignKatana').classes.includes('samurai'), true);
   assert.equal(Core.getEquipment('northernAxe').classes.includes('norse_raider'), true);
   assert.equal(Core.canEquip(fighter('samurai'), 'foreignKatana'), true);
