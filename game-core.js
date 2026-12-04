@@ -583,7 +583,7 @@ const LudusCore = (() => {
       const item = getEquipment(equipmentId);
       if (!item || item.slot !== slot || !canEquip(fighter, equipmentId)) continue;
       const scale = slot === 'offhandWeapon' ? 0.5 : 1;
-      for (const [stat, value] of Object.entries(item.modifiers)) bonuses[stat] += Math.trunc(value * scale);
+      for (const [stat, value] of Object.entries(item.modifiers)) bonuses[stat] += stat === 'damage' && slot === 'offhandWeapon' ? Math.ceil(value * scale) : Math.trunc(value * scale);
     }
     bonuses.damage += Math.max(0, Math.floor(Number(gear.weaponLevel) || 0));
     bonuses.defense += Math.max(0, Math.floor(Number(gear.armorLevel) || 0));
