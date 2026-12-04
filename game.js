@@ -2579,6 +2579,100 @@
     render();
   }
 
+
+  function updateTitanCrucibleAvailability() {
+    state.titanCrucible = state.titanCrucible || { status: 'locked', attempts: 0, completedDay: null, championId: null };
+    if (state.titanCrucible.status === 'locked') {
+      const houses = state.rivalHouses && state.rivalHouses.houses || [];
+      if (state.renown >= 600 && houses.length === 4
+        && houses.every((house) => state.renown >= Number(house.requiredRenown || 0))) {
+        state.titanCrucible.status = 'available';
+        log('An invitation sealed in bronze arrives: all four rival houses will enter the Grand Crucible, where a Titan waits at the centre.');
+      }
+    }
+    return state.titanCrucible.status;
+  }
+
+  function startTitanCrucible() {
+    if (state.run) return toast('Finish the current arena engagement before entering the Grand Crucible.');
+    if (updateTitanCrucibleAvailability() !== 'available') return toast('The Grand Crucible is either still sealed or already conquered.');
+    const entryCost = 450;
+    if (state.denarii < entryCost) return toast('The Grand Crucible requires a 450 denarii entry offering.');
+    const eligible = availableFighters().filter((fighter) =>
+      fighter && fighter.id !== state.doctore.fighterId && fighter.hp > 0 && fighter.injured <= 0
+      && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired
+    );
+    const selected = (state.selectedTitanTeamIds || []).filter((id) => eligible.some((fighter) => fighter.id === id));
+    if (selected.length !== 3) return toast('Choose exactly three healthy gladiators for the Grand Crucible.');
+    const houses = (state.rivalHouses && state.rivalHouses.houses || []).filter((house) =>
+      house && Array.isArray(house.roster) && house.roster.length >= 2 && state.renown >= Number(house.requiredRenown || 0)
+    );
+    if (houses.length !== 4) return toast('All four rival houses must be present before the Crucible can open.');
+    const playerFighters = selected.map(fighterById);
+    const opponents = [];
+    for (const house of houses) {
+      const houseRosterIndexes = [0, Math.min(2, house.roster.length - 1)];
+      for (const rosterIndex of houseRosterIndexes) {
+        const opponent = createRivalArenaOpponent(house, rosterIndex, 'rome', 0);
+        if (!opponent) continue;
+        opponents.push({ ...opponent, factionId: house.id, factionName: house.name, rivalHouseId: house.id });
+      }
+    }
+    const titan = {
+      id: 'grand-crucible-central-titan',
+      name: 'The Titan of the Crucible',
+      classId: 'scissor',
+      birthright: 'titan',
+      factionId: 'central_titan',
+      factionName: 'The Titan',
+      style: 'CENTRAL CHAMPION · THE LAST COLOSSUS',
+      boss: true,
+      bossPhase: 1,
+      strength: 19, technique: 11, defense: 17, agility: 5, luck: 5,
+      reflexes: 8, intelligence: 8, endurance: 21, vitality: 22,
+      perception: 9, discipline: 12, charisma: 10,
+      maxHp: 720, hp: 720,
+      gear: { ...baseGear('scissor'), weapon: 'scissorBlade' },
+      skills: [], bonds: [], proficiencies: normalizeCombatProficiencies(),
+      rangeBand: 1
+    };
+    opponents.push(titan);
+    const format = getCombatFormat('free_for_all');
+    const sides = createCombatSides(format.id, playerFighters, opponents, { doctoreId: state.doctore.fighterId });
+    if (!sides.ok) return toast('The Crucible roster is incomplete; every house must field two fighters beside the Titan.');
+    state.denarii -= entryCost;
+    state.titanCrucible.attempts = Math.min(100, (Number(state.titanCrucible.attempts) || 0) + 1);
+    state.titanCrucible.lastAttemptDay = state.day;
+    state.run = {
+      teamBattle: true,
+      freeForAll: true,
+      specialEvent: 'titan_crucible',
+      formatId: format.id,
+      playerIds: sides.activePlayerIds,
+      enemies: sides.enemies,
+      modeId: 'trial',
+      regionId: 'rome',
+      weatherId: arenaWeather('rome').id,
+      phase: 'combat',
+      control: hasManualControl(state.lanista.skills) ? 'manual' : 'auto',
+      wins: 0,
+      fighterWins: {},
+      arenaWeapons: [],
+      combatVariant: null,
+      boutsTotal: 1,
+      playerActions: {},
+      specialUsed: {},
+      titanDefeatedByPlayer: false,
+      message: 'THE GRAND CRUCIBLE OPENS. Four rival houses turn on one another as the Titan waits in the centre. Survive, and land the final blow on the colossus yourself.',
+      animating: false,
+      round: 1,
+      lastDamage: []
+    };
+    state.lastResult = null;
+    log('Three champions entered the Grand Crucible. The four rival houses and the central Titan have joined the same blood-soaked melee.');
+    render();
+  }
+
   function resolveTeamBout() {
     const run = state.run;
     if (!run || !run.teamBattle || run.phase !== 'combat' || run.animating) return;
