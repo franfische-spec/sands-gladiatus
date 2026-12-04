@@ -3971,11 +3971,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   .team-combatant.combatant-disarming .team-combatant-art {animation:none !important;}
 }
 
-/* Chariot encounters still use their dedicated round resolver and expose
-   horse stamina/handling separately until their vehicle clock is migrated. */
-.team-battlefield.variant-chariots .combat-tempo {
-  display: none;
-}
+/* Chariot status remains a separate readout for horses, handling and cart integrity;
+   fighter tempo meters are still driven by the continuous combat clock. */
 
 .team-combatant.combatant-disarmed {
   border-color:#aab1a0;background:linear-gradient(135deg,#282e2b,#1e201d);
