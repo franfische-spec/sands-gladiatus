@@ -4254,6 +4254,125 @@ const LudusCore = (() => {
     });
   }
 
+
+  const DAILY_HOUSE_ORDER_META = Object.freeze({
+    none: Object.freeze({
+      id: 'none', label: 'Ordinary rhythm', effect: 'No special intervention.',
+      experienceMultiplier: 1, recoveryBonus: 0, moraleBonus: 0, extraFood: 0,
+      result: 'The household followed its ordinary daily rhythm.'
+    }),
+    supervised_drill: Object.freeze({
+      id: 'supervised_drill', label: 'Supervised drill', effect: '+15% training experience for this day.',
+      experienceMultiplier: 1.15, recoveryBonus: 0, moraleBonus: 0, extraFood: 0,
+      result: 'The lanista ordered an additional supervised drill. Training was more focused.'
+    }),
+    recovery_watch: Object.freeze({
+      id: 'recovery_watch', label: 'Recovery watch', effect: '+3 HP recovery for this day.',
+      experienceMultiplier: 1, recoveryBonus: 3, moraleBonus: 0, extraFood: 0,
+      result: 'The lanista gave the Medicus priority over the day. Recovery improved.'
+    }),
+    household_supper: Object.freeze({
+      id: 'household_supper', label: 'Household supper', effect: '+5 morale; costs 2 extra food if stores allow.',
+      experienceMultiplier: 1, recoveryBonus: 0, moraleBonus: 5, extraFood: 2,
+      result: 'The household shared a fuller evening meal. Spirits rose.'
+    })
+  });
+  const DAILY_HOUSE_ORDER_IDS = Object.freeze(['none', 'supervised_drill', 'recovery_watch', 'household_supper']);
+
+  function normalizeWeeklyAgenda(value) {
+    const source = Array.isArray(value) ? value : [];
+    return Array.from({ length: 7 }, (_, index) =>
+      Object.prototype.hasOwnProperty.call(DAILY_HOUSE_ORDER_META, source[index]) ? source[index] : 'none'
+    );
+  }
+
+  function resolveDailyHouseOrder(orderId) {
+    const meta = DAILY_HOUSE_ORDER_META[orderId] || DAILY_HOUSE_ORDER_META.none;
+    return { ...meta };
+  }
+
+  function nextDailyHouseOrder(orderId) {
+    const current = DAILY_HOUSE_ORDER_IDS.indexOf(orderId);
+    return DAILY_HOUSE_ORDER_IDS[(current + 1 + DAILY_HOUSE_ORDER_IDS.length) % DAILY_HOUSE_ORDER_IDS.length];
+  }
+
+  /**
+   * Returns a descriptive four-part timetable. Staff entries are household-role
+   * abstractions driven by built facilities and veteran appointments; no new
+   * named NPCs or simulation ticks are created by this presentation layer.
+   */
+  function resolveCourtyardDaySchedule(routines, options = {}) {
+    const activities = Array.isArray(routines) ? routines : [];
+    const upgrades = options && options.upgrades && typeof options.upgrades === 'object' ? options.upgrades : {};
+    const level = (id) => Math.max(0, Math.min(5, Math.floor(Number(upgrades[id]) || 0)));
+    const doctoreName = typeof options.doctoreName === 'string' ? options.doctoreName.trim().slice(0, 80) : '';
+    const veteranMedicusName = typeof options.veteranMedicusName === 'string' ? options.veteranMedicusName.trim().slice(0, 80) : '';
+    const parts = [
+      { id: 'dawn', label: 'Dawn', window: 'First light', entries: [] },
+      { id: 'morning', label: 'Morning', window: 'The first exercises', entries: [] },
+      { id: 'afternoon', label: 'Afternoon', window: 'Care and maintenance', entries: [] },
+      { id: 'evening', label: 'Evening', window: 'After the last drill', entries: [] }
+    ];
+    const add = (partId, role, detail, location) => {
+      const part = parts.find((entry) => entry.id === partId);
+      if (part) part.entries.push(Object.freeze({ role, detail, location }));
+    };
+
+    add('dawn', level('kitchen') > 0 ? 'Kitchen hands' : 'Household attendants',
+      level('kitchen') > 0 ? 'Measure grain and prepare the morning ration.' : 'Open the barracks and prepare the household for the day.',
+      level('kitchen') > 0 ? 'Kitchen' : 'Barracks');
+    if (level('stable') > 0) {
+      add('dawn', 'Stable hands', 'Water, brush and settle the horses before the yard opens.', 'Stables');
+    }
+    add('dawn', 'Gladiators', 'Wash, eat and prepare their equipment before the first lesson.', 'Barracks');
+
+    if (doctoreName) {
+      add('morning', 'Doctore · ' + doctoreName, 'Leads the first instruction and reviews the apprentices.', 'Palæstra');
+    }
+    const visibleActivities = activities.slice(0, 4);
+    for (const activity of visibleActivities) {
+      const name = String(activity && activity.fighterName || 'Gladiator').slice(0, 80);
+      const label = String(activity && activity.label || 'School practice').slice(0, 60);
+      const detail = String(activity && activity.detail || 'Practises the school curriculum.').slice(0, 180);
+      const location = String(activity && activity.location || 'yard').replace(/_/g, ' ').slice(0, 40);
+      add('morning', name, label + ' · ' + detail, location);
+    }
+    if (activities.length > visibleActivities.length) {
+      add('morning', 'Remaining pupils', (activities.length - visibleActivities.length) + ' more gladiators follow their individual routine.', 'Training yard');
+    }
+    if (!activities.length) {
+      add('morning', 'The palæstra', 'The yard is quiet until the household recruits or appoints an instructor.', 'Training yard');
+    }
+
+    if (level('medicus') > 0 || veteranMedicusName) {
+      add('afternoon', veteranMedicusName ? 'Veteran Medicus · ' + veteranMedicusName : 'Medicus staff',
+        'Examine wounds, supervise rehabilitation and prepare treatment for the next day.', 'Medicus');
+    }
+    if (level('armory') > 0) {
+      add('afternoon', 'Armory hands', 'Check straps, sharpen edges and return the school’s equipment to its racks.', 'Armory');
+    }
+    if (level('stable') > 0) {
+      add('afternoon', 'Stable hands', 'Exercise the horses and inspect harnesses after the morning work.', 'Stables');
+    }
+    if (parts[2].entries.length === 0) {
+      add('afternoon', 'Household attendants', 'Sweep the sand, reset the practice posts and prepare the barracks.', 'Training yard');
+    }
+
+    if (level('kitchen') > 0) {
+      add('evening', 'Kitchen hands', 'Serve the evening ration and account for the remaining stores.', 'Kitchen');
+    } else {
+      add('evening', 'Household attendants', 'Distribute the evening ration and close the stores.', 'Barracks');
+    }
+    if (level('baths') > 0) {
+      add('evening', 'Thermae attendants', 'Prepare the baths for cooling down and ordinary recovery.', 'Thermae');
+    }
+    add('evening', 'The household', 'Gladiators return to the barracks; friendships and old rivalries continue away from the sand.', 'Barracks');
+
+    return parts.map((part) => Object.freeze({
+      id: part.id, label: part.label, window: part.window, entries: Object.freeze(part.entries.slice())
+    }));
+  }
+
   function chooseAutonomousMove(fighter, enemy, specialUsed = false, lastMove = null) {
     const health = fighter.maxHp > 0 ? fighter.hp / fighter.maxHp : 1;
     const intelligence = statValue(fighter, 'intelligence');
@@ -5448,6 +5567,11 @@ const LudusCore = (() => {
     dailyTrainingExperience,
     bondTrainingMultiplier,
     resolveCourtyardRoutines,
+    resolveCourtyardDaySchedule,
+    DAILY_HOUSE_ORDER_IDS,
+    normalizeWeeklyAgenda,
+    resolveDailyHouseOrder,
+    nextDailyHouseOrder,
     hasManualControl,
     boutReward,
     boutRenown

@@ -69,6 +69,7 @@
   let autoCombatTimer = null;
   const defaultState = () => ({
     day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
+    weeklyAgenda: Array(7).fill('none'),
     selectedMode: 'trial', selectedRegion: 'rome', selectedCombatFormat: 'duel', selectedTeamIds: [],
     arenaOpportunities: [], selectedArenaOpportunityId: null, masteredSchools: [],
     rivalHouses: createRivalHouses({ week: 1, year: 1, playerRenown: 0 }),
@@ -162,6 +163,7 @@
         saved.selectedArenaOpportunityId = typeof saved.selectedArenaOpportunityId === 'string' ? saved.selectedArenaOpportunityId : null;
         const rivalCalendar = window.LudusWorld.campaignDate(saved.day);
         saved.rivalHouses = window.LudusCore.normalizeRivalHouses(saved.rivalHouses, { week: rivalCalendar.weekOfYear, year: rivalCalendar.year, playerRenown: Number(saved.renown) || 0 });
+        saved.weeklyAgenda = window.LudusCore.normalizeWeeklyAgenda(saved.weeklyAgenda);
         saved.upgrades = { ...defaults.upgrades, ...saved.upgrades };
         saved.settings = { ...defaults.settings, ...saved.settings };
         saved.settings.reducedMotion = Boolean(saved.settings.reducedMotion);
@@ -940,6 +942,13 @@
     const yardLevel = state.upgrades.trainingYard || 0;
     const yardWeather = window.LudusWorld.weatherForDay(state.day).id;
     const courtyardRoutines = window.LudusCore.resolveCourtyardRoutines(state.fighters, state.day, yardWeather, state.doctore.fighterId);
+    const appointedDoctore = activeDoctore();
+    const veteranMedicus = veteranForRole('medicus');
+    const daySchedule = window.LudusCore.resolveCourtyardDaySchedule(courtyardRoutines, {
+      upgrades: state.upgrades,
+      doctoreName: appointedDoctore ? appointedDoctore.name : '',
+      veteranMedicusName: veteranMedicus ? veteranMedicus.name : ''
+    });
     const routineLocations = {
       yard: 'TRAINING YARD', covered_yard: 'COVERED YARD', portico: 'PORTICO',
       shade: 'SHADED ARCADE', armory: 'ARMORY', medicus: 'MEDICUS',
@@ -965,6 +974,12 @@
       return `<article class="courtyard-routine tone-${esc(activity.tone)}"><span class="courtyard-routine-symbol" aria-hidden="true">${routineSymbols[activity.routine] || '◈'}</span><span class="courtyard-routine-copy"><strong>${esc(activity.fighterName)}</strong><small>${esc(activity.detail)}${mentorNote}</small></span><span class="courtyard-routine-place">${esc(location)}</span></article>`;
     }).join('');
     const remainingRoutines = Math.max(0, courtyardRoutines.length - 6);
+    const dayScheduleHtml = daySchedule.map((part) => `<article class="courtyard-daypart"><header><strong>${esc(part.label)}</strong><small>${esc(part.window)}</small></header><div>${part.entries.map((entry) => `<div class="courtyard-daypart-entry"><b>${esc(entry.role)}</b><span>${esc(entry.detail)}</span><small>${esc(entry.location)}</small></div>`).join('')}</div></article>`).join('');
+    const weeklyAgenda = window.LudusCore.normalizeWeeklyAgenda(state.weeklyAgenda);
+    const weeklyAgendaHtml = weeklyAgenda.map((orderId, index) => {
+      const order = window.LudusCore.resolveDailyHouseOrder(orderId);
+      return `<article class="courtyard-agenda-day"><div><small>DAY ${roman(index + 1)}</small><strong>${esc(order.label)}</strong><span>${esc(order.effect)}</span></div><button class="button-secondary" data-action="cycle-house-order" data-offset="${index}" aria-label="Change the lanista's order for day ${index + 1}">CHANGE</button></article>`;
+    }).join('');
     const courtyardWeatherNote = yardWeather === 'clear'
       ? 'The sand is dry and the yard is open.'
       : window.LudusWorld.WEATHER[yardWeather].summary;
@@ -976,6 +991,8 @@
         <section class="courtyard-life" aria-label="Today's courtyard routines"><div class="courtyard-life-heading"><span><span class="section-kicker">DAY ${roman(state.day)} · THE HOUSEHOLD IN MOTION</span><strong>Today's routine</strong></span><small>${esc(courtyardWeatherNote)}</small></div>
           <div class="courtyard-routine-list">${courtyardSchedule || '<div class="courtyard-routine-empty">The yard is quiet. Recruit or appoint an instructor to begin the day’s work.</div>'}</div>
           ${remainingRoutines ? '<div class="courtyard-more">+ ' + remainingRoutines + ' more household routine' + (remainingRoutines === 1 ? '' : 's') + ' in progress</div>' : ''}
+          <div class="courtyard-dayparts" aria-label="The household's daily timetable"><div class="courtyard-subheading"><span class="section-kicker">FROM FIRST LIGHT TO NIGHTFALL</span><strong>The daily timetable</strong></div><div class="courtyard-daypart-grid">${dayScheduleHtml}</div><small class="courtyard-schedule-note">Staff roles appear when the matching facility or veteran post exists. They are household routines, not additional simulation characters.</small></div>
+          <div class="courtyard-agenda"><div class="courtyard-subheading"><span class="section-kicker">THE LANISTA'S HAND</span><strong>Plan the next seven days</strong></div><p>Choose one special order for each simulated day. All seven days still resolve together when you close the week.</p><div class="courtyard-agenda-grid">${weeklyAgendaHtml}</div></div>
         </section></section>
       <section class="estate-grounds panel"><div class="panel-head"><div><div class="section-kicker">THE COMPOUND · YOUR PROPERTY</div><h2>Life inside the ludus</h2></div><small>FACILITIES & EXPANSIONS</small></div>
      <div class="estate-building-grid">${Object.entries(UPGRADES).map(([id, upgrade]) => {
@@ -1964,8 +1981,9 @@
     return '<section class="panel legacy-encounter-panel"><div class="visitor-banner"><div class="legacy-encounter-mark">✦</div><div><div class="section-kicker">A FAMILIAR FACE RETURNS · ' + Math.max(0, visit.expiresDay - state.day + 1) + ' DAYS REMAINING</div><h2>' + esc(visitor.name) + '</h2><strong>' + esc(title) + ' · FORMER GLADIATOR</strong></div></div><p class="visitor-concern">They have come back to see what became of the house they once called home. Their visit is one of a handful they will make beyond the arena.</p><div class="legacy-encounter-choices">' + choices + '</div>' + (history ? '<div class="legacy-visit-history">' + history + '</div>' : '') + '</section>';
   }
 
-  function simulateCampaignDay() {
+  function simulateCampaignDay(orderId = 'none') {
     state.day += 1;
+    const houseOrder = window.LudusCore.resolveDailyHouseOrder(orderId);
     processSocialVisitors();
     processLegacyEncounters();
     if (!state.rareRecruitOffer) {
@@ -1987,8 +2005,8 @@
     // campaign day whose weekly weather the player saw before pressing "advance".
     const dayWeather = window.LudusWorld.weatherForDay(Math.max(1, state.day - 1));
     const conditions = window.LudusWorld.weeklyConditions(dayWeather, state.upgrades);
-    const recovery = Math.max(0, dailyRecovery(state.upgrades, state.lanista.skills) + (divineEffects.recovery || 0) + medicusBonus + conditions.recovery);
-    const experience = Math.max(0, Math.round(dailyExperience(state.upgrades) * (1 + (divineEffects.trainingXp || 0)) * conditions.training));
+    const recovery = Math.max(0, dailyRecovery(state.upgrades, state.lanista.skills) + (divineEffects.recovery || 0) + medicusBonus + conditions.recovery + houseOrder.recoveryBonus);
+    const experience = Math.max(0, Math.round(dailyExperience(state.upgrades) * (1 + (divineEffects.trainingXp || 0)) * conditions.training * houseOrder.experienceMultiplier));
     const teacher = activeDoctore();
     const students = roster.filter((fighter) => !teacher || fighter.id !== teacher.id);
     for (const fighter of roster) {
@@ -2056,10 +2074,17 @@
     grantLanistaXp(3);
     state.food += dailyKitchenProvision(state.upgrades);
     const grainSpent = Math.max(0, dailyGrain(roster.length, state.upgrades, state.lanista.skills) + roster.length * (divineEffects.grainUse || 0) + (state.judgment.familyUpkeep || 0));
-    if (state.food >= grainSpent) {
-      state.food -= grainSpent;
+    const orderFoodAffordable = houseOrder.extraFood === 0 || state.food >= grainSpent + houseOrder.extraFood;
+    const totalGrainSpent = grainSpent + (orderFoodAffordable ? houseOrder.extraFood : 0);
+    if (state.food >= totalGrainSpent) {
+      state.food -= totalGrainSpent;
       const inspiration = teacher ? doctoreEffects(state.doctore.skills).morale : 0;
-      state.morale = Math.min(100, state.morale + 2 + inspiration);
+      state.morale = Math.min(100, state.morale + 2 + inspiration + (orderFoodAffordable ? houseOrder.moraleBonus : 0));
+      if (houseOrder.id !== 'none' && houseOrder.extraFood > 0 && !orderFoodAffordable) {
+        log('The planned household supper was postponed because the stores could not cover its extra ration.');
+      } else if (houseOrder.id !== 'none') {
+        log(houseOrder.result);
+      }
     } else {
       state.food = 0;
       state.morale = Math.max(0, state.morale - 12);
@@ -2076,13 +2101,15 @@
   function advanceWeek() {
     if (state.run) return toast('Finish or leave the arena run before closing the week.');
     const startingCalendar = window.LudusWorld.campaignDate(state.day);
+    const plannedAgenda = window.LudusCore.normalizeWeeklyAgenda(state.weeklyAgenda);
     let totalRecovery = 0;
     let totalExperience = 0;
     for (let offset = 0; offset < 7; offset += 1) {
-      const result = simulateCampaignDay();
+      const result = simulateCampaignDay(plannedAgenda[offset]);
       totalRecovery += result.recovery;
       totalExperience += result.experience;
     }
+    state.weeklyAgenda = Array(7).fill('none');
     const endingCalendar = window.LudusWorld.campaignDate(state.day);
     const rivalProgress = window.LudusCore.advanceRivalHouses(state.rivalHouses, { week: endingCalendar.weekOfYear, year: endingCalendar.year, playerRenown: state.renown });
     state.rivalHouses = rivalProgress.state;
@@ -3023,6 +3050,17 @@
     if (action === 'recruit') return recruit();
     if (action === 'recruit-wanderer') return recruitWanderer();
     if (action === 'decline-wanderer') return declineWanderer();
+    if (action === 'cycle-house-order') {
+      if (state.run) return toast('Finish or leave the arena run before planning household orders.');
+      const offset = Number(button.dataset.offset);
+      if (!Number.isInteger(offset) || offset < 0 || offset > 6) return;
+      const agenda = window.LudusCore.normalizeWeeklyAgenda(state.weeklyAgenda);
+      agenda[offset] = window.LudusCore.nextDailyHouseOrder(agenda[offset]);
+      state.weeklyAgenda = agenda;
+      save();
+      render();
+      return;
+    }
     if (action === 'buy-grain') {
       if (state.denarii < 10) return toast('Not enough denarii to buy grain.');
       state.denarii -= 10;
