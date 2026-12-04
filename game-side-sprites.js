@@ -181,7 +181,7 @@
   function renderSheet(options={}) {
     if(typeof document==='undefined') return render(options);
     const pose=POSE_FRAMES[options.pose] ? options.pose : 'idle';
-    const key=JSON.stringify(['side-sheet-v1',pose,options.classId,options.seed,options.rival,options.wounded,options.gear||{},options.equipmentCatalog||{}]);
+    const key=JSON.stringify(['side-sheet-v1',pose,options.classId,options.seed,options.rival,options.wounded,options.gear||{},options.weaponLevel,options.armorLevel]);
     const cache=renderSheet.cache||(renderSheet.cache=new Map());
     if(cache.has(key)) return cache.get(key);
     const frames=POSE_FRAMES[pose];
