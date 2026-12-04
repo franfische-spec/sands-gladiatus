@@ -1815,7 +1815,7 @@
     };
     const result = resolveContinuousCombatFrame(
       combatFighters, enemies, tempoState, playerOrders, 0.2, Math.random,
-      { freeForAll: Boolean(run.freeForAll), combatVariant: run.combatVariant || null }
+      { freeForAll: Boolean(run.freeForAll), combatVariant: run.combatVariant || null, chariotState: run.chariotState || null }
     );
     if (!result.ok) return toast('The arena simulation could not advance. Check both fighting lines.');
     run.combatTempo = result.tempo;
@@ -1823,6 +1823,7 @@
     run.combatEvents = (Array.isArray(result.events) ? result.events : []).slice(-14);
     run.lastDamage = result.damage || [];
     run.specialUsed = teamBattle ? result.specialUsed : Boolean(result.specialUsed && result.specialUsed[run.fighterId]);
+    run.chariotState = result.chariotState || run.chariotState || null;
     run.titanDefeatedByPlayer = Boolean(run.titanDefeatedByPlayer || result.titanDefeatedByPlayer);
     run.playerOrders = playerOrders;
     if (teamBattle) {
@@ -2086,14 +2087,11 @@
       return;
     }
     if (run.phase !== 'combat') return;
-    const specializedVariant = Boolean(run.teamBattle && run.combatVariant === 'chariots');
-    if (specializedVariant && run.control === 'manual') return;
     autoCombatTimer = window.setTimeout(() => {
       autoCombatTimer = null;
       if (state.run !== run || run.phase !== 'combat') return;
-      if (specializedVariant) resolveTeamBout();
-      else advanceContinuousRunFrame();
-    }, specializedVariant ? 1050 : 200);
+      advanceContinuousRunFrame();
+    }, 200);
   }
 
   function setView(view) {
@@ -3246,7 +3244,7 @@
       const rangedState = fighter.rangedState || window.LudusCore.createRangedState(fighter);
       const isRanged = rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType);
       const rangedMoves = isRanged ? (rangedWeapon.weaponType === 'crossbow' ? [rangedState && rangedState.loaded ? 'shoot' : 'reload'] : ['shoot']) : [];
-      const choices = (run.combatVariant === 'chariots' ? ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'steer', 'charge', 'brake', ...chariotOrders] : run.combatVariant === 'chained' ? ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', 'chain-yank'] : ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat']).map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) || (isChariotDriver && chariotOrders.includes(move) && action && action.move !== move) ? 'disabled' : ''}>${move === 'technique' ? esc(techniqueClass.technique) : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
+      const choices = (run.combatVariant === 'chariots' ? ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'steer', 'charge', 'brake', ...chariotOrders] : run.combatVariant === 'chained' ? ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', 'chain-yank'] : ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat']).map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) ? 'disabled' : ''}>${move === 'technique' ? esc(techniqueClass.technique) : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
       const selectedTargetId = action && action.targetId && livingEnemies.some((enemy) => enemy.id === action.targetId) ? action.targetId : livingEnemies[0] && livingEnemies[0].id;
       const selectedDistance = selectedTargetId ? engagementDistance(fighter.id, selectedTargetId) : '—';
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
@@ -3271,7 +3269,7 @@
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
-      : run.combatVariant === 'chariots' && manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE MANEUVER →</button>' : manual ? '<span class="autonomy-note">Your orders remain active while the whole arena keeps moving.</span>' : '<span class="autonomy-note">Your gladiators act independently, adapting their rhythm and recovery.</span>';
+      : manual ? '<span class="autonomy-note">Your orders remain active while the whole arena keeps moving.</span>' : '<span class="autonomy-note">Your gladiators act independently, adapting their rhythm and recovery.</span>';
     return `${heading('THE AMPHITHEATRE', run.freeForAll ? 'The Grand Crucible' : `${esc(region.name)} · ${esc(format.name)}`, run.freeForAll ? `FREE-FOR-ALL · LIVE MELEE · FOUR RIVAL HOUSES · THE CENTRAL TITAN` : `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · LIVE FIGHT`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
       <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id} ${run.freeForAll ? 'free-for-all-battlefield' : ''}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div>${run.freeForAll ? titanCenterCard : '<div class="team-versus">VS</div>'}<div class="team-side enemy-side"><div class="section-kicker">${run.freeForAll ? 'FOUR RIVAL HOUSES · NO ALLIANCES' : 'THE OPPOSING LINE'}</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Every fighter moves on an independent tempo. Agility, reflexes, weapon weight, stamina, balance and recovery decide who can seize the next opening.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
@@ -3649,7 +3647,7 @@
       render();
       return;
     }
-    if (action === 'team-resolve-round') return state.run && state.run.combatVariant === 'chariots' ? resolveTeamBout() : advanceContinuousRunFrame();
+    if (action === 'team-resolve-round') return advanceContinuousRunFrame();
     if (action === 'start-run') return startRun();
     if (action === 'fight') return fight(button.dataset.move);
     if (action === 'toggle-control') return toggleCombatControl();
