@@ -295,32 +295,58 @@ h1 { margin: 5px 0 4px; font: 600 32px var(--serif); letter-spacing: -.5px; }
 .fight-scene.arena-capua:not(.sparring-scene) { background: linear-gradient(180deg, #2d2521 0%, #4f392e 53%, #805a38 54%, #b1814e 100%); }
 .fight-scene.arena-carthage:not(.sparring-scene) { background: linear-gradient(180deg, #173235 0%, #2b4946 53%, #705236 54%, #a56d43 100%); }
 .fight-scene.arena-alexandria:not(.sparring-scene) { background: linear-gradient(180deg, #242b45 0%, #3b4056 53%, #785737 54%, #c08b52 100%); }
-.fight-scene.player-strike .player-sprite { animation: lunge-right calc(.48s * var(--fight-speed)) cubic-bezier(.2,.8,.2,1); }
-.fight-scene.player-feint .player-sprite { animation: feint-dash calc(.5s * var(--fight-speed)) ease-in-out; }
-.fight-scene.player-technique .player-sprite { animation: technique-lunge calc(.8s * var(--fight-speed)) cubic-bezier(.15,.8,.25,1); }
+/* Combat choreography: wind-up, contact, recoil and recovery are separate beats. */
+.fight-scene.player-strike,.fight-scene.enemy-strike { animation: arena-camera-hit calc(.34s * var(--fight-speed)) ease-out; }
+.fight-scene.player-technique { animation: arena-heavy-hit calc(.5s * var(--fight-speed)) ease-out; }
+.fight-scene.player-strike .player-sprite { animation: lunge-right calc(.66s * var(--fight-speed)) cubic-bezier(.18,.82,.22,1); }
+.fight-scene.player-feint .player-sprite { animation: feint-dash calc(.62s * var(--fight-speed)) cubic-bezier(.2,.7,.25,1); }
+.fight-scene.player-technique .player-sprite { animation: technique-lunge calc(.92s * var(--fight-speed)) cubic-bezier(.14,.82,.22,1); }
 .fight-scene.player-technique .sparring-impact { opacity: 1; animation: technique-impact calc(.8s * var(--fight-speed)) ease-out; }
-.fight-scene.guard .player-sprite { animation: brace calc(.48s * var(--fight-speed)) ease-out; }
-.fight-scene.enemy-strike .enemy-sprite { animation: lunge-left calc(.48s * var(--fight-speed)) cubic-bezier(.2,.8,.2,1); }
-.fight-scene.enemy-strike .player-sprite { animation: recoil calc(.45s * var(--fight-speed)) ease-out; }
-.fight-scene.enemy-strike.guarded .player-sprite { animation: brace calc(.48s * var(--fight-speed)) ease-out; }
-.fight-scene.enemy-hit .enemy-sprite { animation: recoil calc(.4s * var(--fight-speed)) ease-out; }
-.fight-scene.enemy-fall .enemy-sprite { animation: fighter-fall calc(.8s * var(--fight-speed)) ease-in forwards; }
-.fight-scene.player-fall .player-sprite { animation: fighter-fall calc(.9s * var(--fight-speed)) ease-in forwards; }
+.fight-scene.guard .player-sprite { animation: brace calc(.62s * var(--fight-speed)) ease-out; }
+.fight-scene.enemy-strike .enemy-sprite { animation: lunge-left calc(.66s * var(--fight-speed)) cubic-bezier(.18,.82,.22,1); }
+.fight-scene.enemy-strike .player-sprite { animation: recoil calc(.54s * var(--fight-speed)) ease-out; }
+.fight-scene.enemy-strike.guarded .player-sprite { animation: brace calc(.58s * var(--fight-speed)) ease-out; }
+.fight-scene.enemy-strike.evaded .player-sprite { animation: evade-step calc(.55s * var(--fight-speed)) ease-out; }
+.fight-scene.player-strike .enemy-sprite,.fight-scene.player-technique .enemy-sprite { animation: target-hit calc(.48s * var(--fight-speed)) ease-out; }
+.fight-scene.player-feint .enemy-sprite { animation: feint-stagger calc(.42s * var(--fight-speed)) ease-out; }
+.fight-scene.enemy-hit .enemy-sprite { animation: target-hit calc(.48s * var(--fight-speed)) ease-out; }
+.fight-scene.enemy-fall .enemy-sprite { animation: fighter-fall calc(.86s * var(--fight-speed)) ease-in forwards; }
+.fight-scene.player-fall .player-sprite { animation: fighter-fall calc(.96s * var(--fight-speed)) ease-in forwards; }
 .fight-scene.player-strike .player-sprite .sprite-weapon,
 .fight-scene.player-feint .player-sprite .sprite-weapon,
 .fight-scene.player-technique .player-sprite .sprite-weapon,
-.fight-scene.enemy-strike .enemy-sprite .sprite-weapon { animation: sword-swing calc(.42s * var(--fight-speed)) ease-in-out; }
-.fight-scene.guard .player-sprite .sprite-shield { animation: shield-flash calc(.42s * var(--fight-speed)) ease-out; }
-.fight-scene.player-technique .retiarius-sprite .net-guard { animation: net-snap calc(.7s * var(--fight-speed)) ease-out; transform-box: fill-box; transform-origin: 50% 50%; }
+.fight-scene.enemy-strike .enemy-sprite .sprite-weapon { animation: sword-swing calc(.55s * var(--fight-speed)) cubic-bezier(.2,.7,.25,1); }
+.fight-scene.guard .player-sprite .sprite-shield,
+.fight-scene.enemy-strike.guarded .player-sprite .sprite-shield { animation: shield-flash calc(.58s * var(--fight-speed)) ease-out; }
+.fight-scene.player-technique .retiarius-sprite .net-guard { animation: net-snap calc(.78s * var(--fight-speed)) ease-out; transform-box: fill-box; transform-origin: 50% 50%; }
+.fight-scene.player-fall .arena-crowd { filter:grayscale(.45) brightness(.72); }
+.fight-impact { position:absolute; z-index:5; top:48%; width:66px; height:66px; pointer-events:none; transform:translate(-50%,-50%); }
+.fight-impact.enemy { left:69%; }
+.fight-impact.player { left:31%; }
+.fight-impact i,.fight-impact b { position:absolute; inset:8px; display:block; border:3px solid #ffe7a5; border-radius:50%; box-shadow:0 0 15px #ffbd64,inset 0 0 12px #ffcf7b88; animation:impact-ring calc(.42s * var(--fight-speed)) ease-out forwards; }
+.fight-impact b { inset:18px; border-width:2px; animation-delay:.04s; }
+.fight-impact.critical { transform:translate(-50%,-50%) scale(1.35); filter:brightness(1.3); }
+.fight-impact.critical i,.fight-impact.critical b { border-color:#fff3c1; box-shadow:0 0 24px #ffd16e,0 0 44px #e76a3d88; }
+.fight-impact.block i,.fight-impact.block b { border-color:#b8d5d8; box-shadow:0 0 18px #a9d9e4; }
+.fight-impact.evaded { width:92px; height:22px; }
+.fight-impact.evaded i,.fight-impact.evaded b { inset:8px 0; height:3px; border:0; border-radius:99px; background:linear-gradient(90deg,transparent,#c7e7ec,#fff,transparent); box-shadow:0 0 12px #c7e7ec; animation:near-miss calc(.42s * var(--fight-speed)) ease-out forwards; }
+.fight-scene:not(.sparring-scene) { background:radial-gradient(ellipse at 50% 106%,#e6b66a55,transparent 44%),radial-gradient(ellipse at 50% 16%,#93b5b044,transparent 47%),linear-gradient(180deg,var(--arena-sky,#24383a) 0%,#344545 50%,var(--arena-sand,#8e6942) 51%,#c0925a 100%); box-shadow:inset 0 0 55px #080d12bb,inset 0 -18px 28px #24170d77; }
 .damage-pop { position: absolute; z-index: 3; top: 25%; color: #ffe0ad; font: 700 18px var(--mono); text-shadow: 0 2px 5px #1b100a; animation: damage-float calc(.75s * var(--fight-speed)) ease-out forwards; pointer-events: none; }
 .damage-pop.player { left: 24%; color: #e09a82; }
 .damage-pop.enemy { right: 24%; }
 @keyframes sprite-idle { 0%, 100% { transform: translateY(0) scale(1.1); } 50% { transform: translateY(-3px) scale(1.1); } }
-@keyframes lunge-right { 0%, 100% { transform: translateX(0) rotate(0) scale(1.1); } 38% { transform: translateX(39px) rotate(8deg) scale(1.1); } 68% { transform: translateX(25px) rotate(-4deg) scale(1.1); } }
-@keyframes lunge-left { 0%, 100% { transform: translateX(0) rotate(0) scale(1.1); } 38% { transform: translateX(-39px) rotate(-8deg) scale(1.1); } 68% { transform: translateX(-25px) rotate(4deg) scale(1.1); } }
-@keyframes feint-dash { 0%, 100% { transform: translate(0, 0) scale(1.1); } 35% { transform: translate(18px, -7px) rotate(8deg) scale(1.1); } 70% { transform: translate(38px, 0) rotate(-4deg) scale(1.1); } }
-@keyframes brace { 0%, 100% { transform: translateX(0) scale(1.1); } 35% { transform: translateX(-8px) rotate(-7deg) scale(1.1); } 62% { transform: translateX(-4px) rotate(-3deg) scale(1.1); } }
-@keyframes recoil { 0%, 100% { transform: translateX(0) rotate(0) scale(1.1); } 30% { transform: translateX(12px) rotate(8deg) scale(1.1); } 65% { transform: translateX(-5px) rotate(-4deg) scale(1.1); } }
+@keyframes lunge-right { 0% { transform:translateX(0) translateY(0) rotate(0) scale(1.1); } 16% { transform:translateX(-5px) translateY(5px) rotate(-5deg) scale(1.06,1.02); } 34% { transform:translateX(18px) translateY(-3px) rotate(7deg) scale(1.13,1.08); } 49% { transform:translateX(51px) translateY(1px) rotate(11deg) scale(1.08); } 63% { transform:translateX(34px) translateY(2px) rotate(-5deg) scale(1.1); } 82% { transform:translateX(8px) translateY(0) rotate(2deg) scale(1.1); } 100% { transform:translateX(0) translateY(0) rotate(0) scale(1.1); } }
+@keyframes lunge-left { 0% { transform:translateX(0) translateY(0) rotate(0) scale(1.1); } 16% { transform:translateX(5px) translateY(5px) rotate(5deg) scale(1.06,1.02); } 34% { transform:translateX(-18px) translateY(-3px) rotate(-7deg) scale(1.13,1.08); } 49% { transform:translateX(-51px) translateY(1px) rotate(-11deg) scale(1.08); } 63% { transform:translateX(-34px) translateY(2px) rotate(5deg) scale(1.1); } 82% { transform:translateX(-8px) translateY(0) rotate(-2deg) scale(1.1); } 100% { transform:translateX(0) translateY(0) rotate(0) scale(1.1); } }
+@keyframes feint-dash { 0%,100% { transform:translate(0,0) scale(1.1); } 18% { transform:translate(-7px,4px) rotate(-6deg) scale(1.06); } 42% { transform:translate(25px,-10px) rotate(12deg) scale(1.14); } 62% { transform:translate(44px,2px) rotate(-6deg) scale(1.1); } 80% { transform:translate(12px,0) rotate(2deg) scale(1.1); } }
+@keyframes brace { 0%,100% { transform:translateX(0) scale(1.1); } 18% { transform:translateX(-5px) translateY(4px) rotate(-5deg) scale(1.06); } 42% { transform:translateX(-12px) rotate(-9deg) scale(1.08); } 66% { transform:translateX(-7px) rotate(-4deg) scale(1.1); } }
+@keyframes recoil { 0%,100% { transform:translateX(0) rotate(0) scale(1.1); } 18% { transform:translateX(4px) rotate(2deg) scale(1.08); } 38% { transform:translateX(17px) translateY(-4px) rotate(11deg) scale(1.12); } 56% { transform:translateX(10px) rotate(-5deg) scale(1.08); } 78% { transform:translateX(-3px) rotate(2deg) scale(1.1); } }
+@keyframes target-hit { 0%,100% { transform:translateX(0) rotate(0) scale(1.1); filter:brightness(1); } 18% { transform:translateX(5px) rotate(2deg) scale(1.08); filter:brightness(1.65) saturate(1.25); } 42% { transform:translateX(19px) translateY(-5px) rotate(12deg) scale(1.12); filter:brightness(1.25); } 65% { transform:translateX(9px) rotate(-5deg) scale(1.08); filter:brightness(1.05); } }
+@keyframes feint-stagger { 0%,100% { transform:translateX(0) rotate(0) scale(1.1); } 30% { transform:translateX(7px) rotate(-4deg) scale(1.08); } 58% { transform:translateX(14px) rotate(7deg) scale(1.1); } }
+@keyframes evade-step { 0%,100% { transform:translateX(0) rotate(0) scale(1.1); } 28% { transform:translateX(-20px) translateY(-8px) rotate(-8deg) scale(1.1); } 60% { transform:translateX(-13px) translateY(1px) rotate(4deg) scale(1.1); } }
+@keyframes arena-camera-hit { 0%,100% { transform:translateX(0); } 22% { transform:translateX(-3px); } 42% { transform:translateX(3px); } 62% { transform:translateX(-1px); } }
+@keyframes arena-heavy-hit { 0%,100% { transform:translateX(0) scale(1); } 25% { transform:translateX(-3px) scale(1.008); } 48% { transform:translateX(4px) scale(.995); } 70% { transform:translateX(-1px); } }
+@keyframes impact-ring { 0% { opacity:0; transform:scale(.25) rotate(-20deg); } 22% { opacity:1; } 100% { opacity:0; transform:scale(1.7) rotate(35deg); } }
+@keyframes near-miss { 0% { opacity:0; transform:translateX(-18px) scaleX(.2); } 30% { opacity:1; } 100% { opacity:0; transform:translateX(25px) scaleX(1.2); } }
 @keyframes fighter-fall { 0% { transform: rotate(0) translateY(0) scale(1.1); } 55% { transform: rotate(26deg) translateY(12px) scale(1.1); } 100% { transform: rotate(76deg) translateY(25px) scale(1.1); opacity: .4; } }
 @keyframes sword-swing { 0%, 100% { transform: rotate(-33deg); } 45% { transform: rotate(58deg) translateX(4px); } }
 @keyframes shield-flash { 0%, 100% { filter: brightness(1); } 40% { filter: brightness(2.2); box-shadow: 0 0 13px #ffe4a0; } }
@@ -933,7 +959,15 @@ body {
 .team-side { display: grid; gap: .65rem; min-width: 0; }
 .team-side > .section-kicker { margin-bottom: .25rem; }
 .team-versus { align-self: center; color: var(--gold, #b99a5b); font-family: var(--display-font, serif); font-size: 1.35rem; font-weight: 800; }
-.team-combatant { min-width: 0; padding: .8rem; border: 1px solid var(--line, rgba(190,160,110,.24)); border-radius: 10px; background: rgba(0,0,0,.2); }
+.team-combatant { position:relative; min-width: 0; padding: .8rem; border: 1px solid var(--line, rgba(190,160,110,.24)); border-radius: 10px; background: rgba(0,0,0,.2); overflow:hidden; }
+.team-combatant.combatant-striking .team-combatant-art { animation:team-card-strike calc(.48s * var(--fight-speed)) cubic-bezier(.2,.8,.2,1); }
+.team-combatant.combatant-hit .team-combatant-art { animation:team-card-hit calc(.46s * var(--fight-speed)) ease-out; }
+.team-combatant.combatant-evading .team-combatant-art { animation:team-card-dodge calc(.44s * var(--fight-speed)) ease-out; }
+.team-combatant.combatant-hit { border-color:#c2745d; box-shadow:inset 0 0 18px #a43f3130,0 0 12px #d66c4430; }
+.team-combatant.combatant-striking { border-color:#c1a06b; }
+@keyframes team-card-strike { 0%,100% { transform:translateX(0); } 38% { transform:translateX(9px) translateY(-3px) scale(1.04); } 60% { transform:translateX(4px); } }
+@keyframes team-card-hit { 0%,100% { transform:translateX(0); filter:brightness(1); } 20% { transform:translateX(-5px); filter:brightness(1.8) saturate(1.3); } 48% { transform:translateX(5px) rotate(2deg); } 72% { transform:translateX(-2px); filter:brightness(1.1); } }
+@keyframes team-card-dodge { 0%,100% { transform:translateX(0); } 35% { transform:translateX(-8px) translateY(-3px) rotate(-3deg); } 70% { transform:translateX(-3px); } }
 .team-combatant.enemy { border-color: rgba(160,80,60,.32); }
 .team-combatant.fallen { opacity: .48; filter: grayscale(.8); }
 .team-combatant-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .6rem; margin-bottom: .5rem; }
