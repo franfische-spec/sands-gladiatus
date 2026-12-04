@@ -109,6 +109,10 @@ test('food upkeep scales with active roster and exposes bare-house depletion tim
   assert.equal(six.dailyConsumption, 12);
   assert.equal(two.daysUntilFoodRunsOut, 25);
   assert.equal(six.daysUntilFoodRunsOut, 8);
+  assert.equal(six.foodShortageDays, 356);
+  assert.equal(six.moraleAfterShortages, 0);
+  assert.equal(six.lowMoraleDays, 350);
+  assert.equal(six.denariiLostToLowMorale, 1050);
 });
 
 test('maximum granary and kitchen eliminate fighter ration costs and create a food surplus', () => {
