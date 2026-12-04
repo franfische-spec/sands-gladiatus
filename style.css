@@ -4004,3 +4004,22 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   .birthright-titan-sprite {transform:scale(1.05);}
   .ffa-titan-center .birthright-titan-sprite {transform:scale(1.12);}
 }
+
+.team-combatant.combatant-chariot-driving {
+  border-color:#b9a16f;
+}
+.team-combatant.combatant-chariot-driving .team-combatant-art {
+  animation:continuous-stagger calc(.36s * var(--fight-speed)) ease-out;
+}
+.team-combatant.combatant-chariot-hit,
+.team-combatant.combatant-chariot-overturned {
+  border-color:#c47d57;
+}
+.team-combatant.combatant-chariot-overturned .team-combatant-art {
+  filter:saturate(.55) brightness(.84);
+  animation:continuous-stagger calc(.58s * var(--fight-speed)) ease-out;
+}
+@media (prefers-reduced-motion:reduce) {
+  .team-combatant.combatant-chariot-driving .team-combatant-art,
+  .team-combatant.combatant-chariot-overturned .team-combatant-art {animation:none !important;}
+}
