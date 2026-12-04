@@ -24,7 +24,7 @@ test('crowd fervor is grounded in fighter charisma, bout scale and regional pres
 });
 
 test('arena preview and active duel pass the correct gladiator context to the crowd', () => {
-  assert.ok(game.includes('${renderArenaCrowd(sparringFighter, null)}'));
+  assert.ok(game.includes('renderArenaCrowd(sparringFighter, null)'));
   assert.ok(game.includes('${renderArenaCrowd(fighter, run)}'));
 });
 

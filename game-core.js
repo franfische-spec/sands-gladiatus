@@ -2,6 +2,7 @@ const LudusCore = (() => {
   const MODES = {
     pit: {
       id: 'pit',
+      requiredRenown: 0,
       name: 'Pits After Dusk',
       summary: 'A single rough bout in a close, unforgiving fighting pit.',
       rule: 'One bout · low entry fee · modest purse and renown',

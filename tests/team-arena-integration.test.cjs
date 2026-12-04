@@ -7,7 +7,8 @@ const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
 
 test('weekly arena invitations route team formats into live team runs without replacing classic duels', () => {
-  assert.match(game, /const format = getCombatFormat\(state\.selectedCombatFormat\);\s*if \(format && format\.id !== 'duel'\) return startTeamRun\(format\);/);
+  assert.match(game, /const opportunity = selectedArenaOpportunity\(\);\s*if \(!opportunity \|\| opportunity\.status !== 'open'\)/);
+  assert.match(game, /if \(format && format\.id !== 'duel'\) return startTeamRun\(format, opportunity\);/);
   assert.match(game, /data-action="select-arena-opportunity"/);
   assert.match(game, /startTeamRun\(format, opportunity\)/);
   assert.match(game, /data-action="toggle-team-fighter"/);
@@ -49,7 +50,7 @@ test('team combat layout has responsive formation and target-control styling', (
 });
 
 test('team formats run through every wave with inter-bout recovery and a final purse', () => {
-  assert.match(game, /boutsTotal: Math\.max\(1, getMode\(state\.selectedMode\)\.enemies\.length\)/);
+  assert.match(game, /boutsTotal: Math\.max\(1, mode\.enemies\.length\)/);
   assert.match(game, /if \(run\.wins >= run\.boutsTotal\)/);
   assert.match(game, /createTeamOpponents\(format, run\.modeId, run\.regionId, run\.wins\)/);
   assert.match(game, /betweenBoutHealing\(fighter\.maxHp, mode\.id, state\.upgrades\)/);
