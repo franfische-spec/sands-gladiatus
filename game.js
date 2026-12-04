@@ -21,7 +21,7 @@
   };
   const {
     MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
-    getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, resolveDailyBond,
+    getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
   } = window.LudusCore;
@@ -29,7 +29,7 @@
   const $ = (selector) => document.querySelector(selector);
   const roman = (number) => ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][number] || String(number);
   const DEFAULT_POLITICAL_POSITIONS = { grain: 'merchantContracts', games: 'measuredLudi', provinces: 'municipalCharters', veterans: 'veteranContracts' };
-  const EQUIPMENT_SLOTS = ['weapon', 'head', 'chest', 'shoulders', 'waist', 'legs', 'shield'];
+  const EQUIPMENT_SLOTS = ['weapon', 'offhandWeapon', 'head', 'chest', 'shoulders', 'waist', 'legs', 'shield'];
   const SOCIAL_VISITORS = [
     { id:'grain_merchant', group:'merchants', title:'Negotiator of the Aventine', concern:'A grain factor offers a private supply contract before prices rise in the city.', names:['Gaius Lartius','Publius Naso','Decimus Fronto'], choices:[
       {id:'secure_grain',label:'Secure the supply',description:'Pay 16 denarii for 14 grain portions and reassure the household.',cost:16,effects:{food:14,morale:5,influence:2,standing:8},result:'You secured grain before the market tightened. The household feels the relief.'},
@@ -56,7 +56,7 @@
 
   const baseGear = (classId) => {
     const weapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(classId));
-    return { weapon: weapon ? weapon.id : null, weaponLevel: 0, armorLevel: 0, head: null, chest: null, shoulders: null, waist: null, legs: null, shield: null };
+    return { weapon: weapon ? weapon.id : null, offhandWeapon: null, weaponLevel: 0, armorLevel: 0, head: null, chest: null, shoulders: null, waist: null, legs: null, shield: null };
   };
   const profileGladiator = (fighter, day = 1) => ({ ...fighter, ...window.LudusCore.createGladiatorProfile(fighter, day) });
   let autoCombatTimer = null;
@@ -82,7 +82,7 @@
         id: `glad-${index + 1}`, name: fighter.name, archetype: fighter.archetype, classId,
         trait: fighter.trait, ...CLASSES[classId].stats, strength: fighter.stats[0],
         technique: fighter.stats[1], defense: fighter.stats[2], maxHp, hp: maxHp, level: 1, xp: 0,
-        gear: baseGear(classId), skills: [], skillPoints: 0,
+        gear: baseGear(classId), proficiencies: normalizeCombatProficiencies(), skills: [], skillPoints: 0,
         focus: 'strength', injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0'
       }, 1);
     }),
@@ -187,7 +187,7 @@
           gear.armorLevel = Math.max(0, Math.min(GEAR.armorLevel.costs.length, Math.floor(Number(legacyGear.armorLevel ?? (typeof legacyGear.armor === 'number' ? legacyGear.armor : 0)) || 0)));
           for (const slot of EQUIPMENT_SLOTS) {
             const equipmentId = slot === 'weapon' && typeof legacyGear.weapon === 'number' ? gear.weapon : legacyGear[slot];
-            if (canEquip({ classId }, equipmentId) && getEquipment(equipmentId).slot === slot) gear[slot] = equipmentId;
+            if (canEquip({ classId, gear }, equipmentId) && getEquipment(equipmentId).slot === slot) gear[slot] = equipmentId;
           }
           const stats = {};
           for (const stat of FIGHTER_STAT_FIELDS) {
@@ -201,6 +201,7 @@
           return {
             ...fighter,
             classId,
+            proficiencies: normalizeCombatProficiencies(fighter.proficiencies),
             ...stats,
             maxHp,
             hp,
@@ -687,7 +688,7 @@
           <div class="card-actions"><button class="button-secondary" data-action="rest" data-id="${fighter.id}" ${fighter.hp >= fighter.maxHp || fighter.injured > 0 ? 'disabled' : ''}>${fighter.injured > 0 ? `RECOVER · ${fighter.injured}D` : 'REST · 5 ◈'}</button><button class="button-primary" data-action="focus-fighter" data-id="${fighter.id}">TRAIN →</button></div>
         </div></article>`).join('')}
         ${state.fighters.filter((fighter) => fighter.fallen || fighter.freed).map((fighter) => `<article class="gladiator-card"><div class="card-art" style="filter:grayscale(1);opacity:.55"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p><p class="contract-note">Their name is recorded in the house chronicle.</p></div></article>`).join('')}
-        <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from ten fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
+        <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from fifteen fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
       </div>`;
   }
 
