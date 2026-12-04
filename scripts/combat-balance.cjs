@@ -413,7 +413,14 @@ const report = {
   sidearmsEnabled,
   schoolLoadouts: Object.fromEntries(schoolIds.map((classId) => {
     const weapon = loadout === 'starter' ? classStartingWeapon(classId) : null;
-    return [classId, weapon ? { id: weapon.id, name: weapon.name, weaponType: weapon.weaponType || 'melee' } : null];
+    const offhand = sidearmsEnabled
+      ? classId === 'sagittarius' ? Core.getEquipment('shortSword')
+        : classId === 'ballistarius' ? Core.getEquipment('parryingDagger') : null
+      : null;
+    return [classId, weapon ? {
+      id: weapon.id, name: weapon.name, weaponType: weapon.weaponType || 'melee',
+      offhandId: offhand && Core.canEquip(createFighter(classId), offhand.id) ? offhand.id : null
+    } : null];
   })),
   schoolSkills: Object.fromEntries(schoolIds.map((classId) => [
     classId,
