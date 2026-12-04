@@ -68,3 +68,17 @@ test('bond support is not granted merely because a friend is alive', () => {
   assert.equal(result.ok, true);
   assert.equal(result.events.some((event) => event.type === 'bond-assist'), false);
 });
+
+test('continuous combat expires a partner opening after four seconds', () => {
+  const leader = fighter('leader', 'thraex', { strength: 18, agility: 10, reflexes: 10,
+    technique: 10, bonds: [bond('ally')] });
+  const ally = fighter('ally', 'murmillo', { bonds: [bond('leader')] });
+  const foe = enemy('foe');
+  const result = Core.resolveContinuousCombatFrame(
+    [leader, ally], [foe],
+    tempo({ leader: { initiative: 1.5 }, ally: { lastTargetId: 'foe', lastTargetClock: 0 }, foe: {} }),
+    { leader: { move: 'strike', targetId: 'foe' } },
+    0.1, () => 0.99
+  );
+  assert.equal(result.events.some((event) => event.type === 'bond-assist'), false);
+});
