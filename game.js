@@ -2408,6 +2408,8 @@
     if (state.renown < Math.max(mode.requiredRenown || 0, region.requiredRenown || 0)) return toast('Your house has not yet earned access to this engagement.');
     state.denarii -= entryCost;
     opportunity.status = 'accepted';
+    const startingWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
+    if (startingWeapon && ['bow', 'crossbow'].includes(startingWeapon.weaponType)) fighter.rangedState = null;
     state.run = {
       fighterId: selected, modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, phase: 'combat', control: 'auto',
       wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 },
