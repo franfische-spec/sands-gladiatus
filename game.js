@@ -1676,6 +1676,7 @@
         if (healing > 0) recovered.push(`${fighter.name} +${healing} HP`);
       }
       run.enemies = createTeamOpponents(format, run.modeId, run.regionId, run.wins);
+      if (run.combatVariant === 'chariots' && run.chariotState && run.enemies[0]) run.chariotState.enemies.driverId = run.enemies[0].id;
       run.phase = 'combat';
       run.round = 1;
       run.playerActions = {};
