@@ -104,3 +104,11 @@ GitHub Actions on Ubuntu passed **62/62 tests** on the imported checkout after t
 - Autonomous combat preferences respond to courage, self-control, aggression, ambition, patience, and adaptability. Player commands are unchanged.
 - Full GitHub Actions regression suite on commit bd268fbf91676f726462846010c370ef344be49f: **64 passed, 0 failed on Ubuntu; 64 passed, 0 failed on Windows**.
 - Syntax checks passed on both CI platforms. The fresh Windows packaging workflow is triggered by the new game-source update; the latest completed Windows installer artifact still corresponds to the preceding identity/UI revision.
+
+
+## Event-driven motivation and personality development — 2026-12-04
+
+- Motivation progress is connected to arena outcomes, training, freedom, family reunification, rewards, medical care, and judgment actions.
+- Personality changes only after accumulated milestones, and persistent development counters are normalized and preserved.
+- Full GitHub Actions regression suite on commit 9d6011b7f0a0803f1d9353b995e147b806231326: **71 passed, 0 failed on Ubuntu; 71 passed, 0 failed on Windows**.
+- The corresponding Windows x64 installer and portable executable build is tracked at https://github.com/franfische-spec/sands-gladiatus/actions/runs/47258856421 and was still running when this report was updated.
