@@ -3,16 +3,31 @@ name: Game CI
 on:
   push:
     branches: [main, master]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'game.js'
+      - 'game-core.js'
+      - 'game-mythology.js'
+      - 'desktop/**'
+      - 'tests/**'
+      - '.github/workflows/ci.yml'
   pull_request:
-  workflow_dispatch:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'game.js'
+      - 'game-core.js'
+      - 'game-mythology.js'
+      - 'desktop/**'
+      - 'tests/**'
+      - '.github/workflows/ci.yml'
 
 permissions:
   contents: read
 
 jobs:
   test:
-    # Skip until the recovered source manifest and lockfile are imported.
-    if: ${{ hashFiles('package.json') != '' && hashFiles('package-lock.json') != '' }}
     name: Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
