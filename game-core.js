@@ -3475,6 +3475,7 @@ const LudusCore = (() => {
 
   function normalizeBondRoster(fighters, day = 1) {
     if (!Array.isArray(fighters)) return [];
+    const currentDay = Math.max(1, Math.floor(Number(day) || 1));
     const byId = new Map(fighters.filter((fighter) => fighter && typeof fighter.id === 'string').map((fighter) => [fighter.id, fighter]));
     const normalized = fighters.map((fighter) => {
       if (!fighter || typeof fighter.id !== 'string') return fighter;
@@ -3483,6 +3484,8 @@ const LudusCore = (() => {
         if (!entry || typeof entry.partnerId !== 'string' || entry.partnerId === fighter.id || !byId.has(entry.partnerId)) continue;
         const bond = normalizeBond(entry, entry.partnerId);
         if (!bond) continue;
+        bond.lastDay = Math.min(currentDay, bond.lastDay);
+        bond.history = bond.history.map((event) => ({ ...event, day: Math.min(currentDay, event.day) }));
         const previous = deduped.get(bond.partnerId);
         if (!previous || bond.lastDay > previous.lastDay || (bond.lastDay === previous.lastDay && bond.events > previous.events)) {
           deduped.set(bond.partnerId, bond);
