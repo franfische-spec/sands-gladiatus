@@ -2831,12 +2831,15 @@
     }
     const fighter = fighterById(run.fighterId);
     fighter.hp = Math.min(fighter.maxHp, fighter.hp + betweenBoutHealing(fighter.maxHp, mode.id, state.upgrades));
+    const rangedWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
+    const resuppliedRangedKit = Boolean(rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType));
+    if (resuppliedRangedKit) fighter.rangedState = null;
     const enemyData = run.rivalHouseId && rivalHouseById(run.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(run.rivalHouseId), run.wins, region.id, run.wins) : createEnemy(mode.id, run.wins, region.id);
     run.enemy = enemyData;
     run.phase = 'combat';
     run.specialUsed = false;
     run.lastMove = null;
-    run.message = `${fighter.name} catches their breath. ${enemyData.name} steps into the sand.`;
+    run.message = `${fighter.name} catches their breath.${resuppliedRangedKit ? ' The armorer issues a fresh quiver or bolt case.' : ''} ${enemyData.name} steps into the sand.`;
     render();
   }
 
