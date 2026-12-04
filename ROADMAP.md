@@ -1,13 +1,16 @@
 # Roadmap — Blood & Laurel
 
 ## P0 — Establish a reproducible playable baseline
-- [ ] Import and verify the complete Iteration 07 source and assets.
-- [ ] Run existing tests from a clean checkout.
+- [x] Recover and inventory the Iteration 07 archive.
+- [x] Run the archive's existing tests: 50 passed, 0 failed.
+- [ ] Import all 23 Iteration 07 files into this repository.
+- [ ] Verify file integrity against the recovered archive.
+- [ ] Run tests from a clean GitHub checkout.
 - [ ] Verify browser launch and Electron packaging in a supported environment.
 - [ ] Document save format, architecture, and build prerequisites.
 
 ## P1 — Core ludus gameplay
-- [ ] Audit and complete the recruit → train → prepare → fight → recover → manage loop.
+- [ ] Audit the recruit → train → prepare → fight → recover → manage loop in the imported source.
 - [ ] Ensure combat results feed back into injuries, morale, reputation, and finances.
 - [ ] Improve feedback and usability for the core management screens.
 
@@ -20,12 +23,14 @@
 - [ ] Present meaningful identity and motivation information in the UI.
 
 ## P3 — Relationships and shared history (Phase 02)
-- [ ] Model trust, respect, rivalry, resentment, admiration, and obligation.
+- [ ] Audit existing friendship/rivalry behavior and decide what needs extension.
+- [ ] Model trust, respect, rivalry, resentment, admiration, and obligation without duplicating existing bonds.
 - [ ] Record event provenance and relationship changes.
 - [ ] Make relationships affect training, morale, and selected combat situations.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
-- [ ] Model injuries with recovery, chronic effects, and treatment.
+- [ ] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems.
+- [ ] Expand injuries with recovery, chronic effects, and treatment where gaps exist.
 - [ ] Add techniques, specialties, instructors, and knowledge transfer.
 - [ ] Support retirement, freedom, veteran roles, and post-ludus influence.
 
@@ -39,3 +44,4 @@
 - [ ] Accessibility, localization, performance, and UX polish.
 - [ ] Verify Windows installer and portable builds on Windows runners.
 - [ ] Add release automation, versioning, crash diagnostics, and player-facing documentation.
+- [ ] Complete Steamworks, signing, store, and distribution requirements before public release claims.
