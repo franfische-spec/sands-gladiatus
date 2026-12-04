@@ -96,3 +96,11 @@ The initial Windows packaging attempt generated both NSIS and portable executabl
 The roster profile readout was extended to display the three strongest personality dimensions. The focused local regression suite now passes **61/61**.
 
 GitHub Actions on Ubuntu passed **62/62 tests** on the imported checkout after the motivation-pool and roster temperament changes. A Windows packaging run at commit `56c4dcc` successfully produced and uploaded the Windows x64 artifact after disabling implicit publishing; a newer Windows run is in progress for the latest game changes.
+
+
+## Personality gameplay hooks — 2026-12-04
+
+- Daily training effort is influenced by discipline and ambition; the multiplier is clamped to a narrow range around neutral, and legacy/missing personality data defaults to neutral.
+- Autonomous combat preferences respond to courage, self-control, aggression, ambition, patience, and adaptability. Player commands are unchanged.
+- Full GitHub Actions regression suite on commit bd268fbf91676f726462846010c370ef344be49f: **64 passed, 0 failed on Ubuntu; 64 passed, 0 failed on Windows**.
+- Syntax checks passed on both CI platforms. The fresh Windows packaging workflow is triggered by the new game-source update; the latest completed Windows installer artifact still corresponds to the preceding identity/UI revision.
