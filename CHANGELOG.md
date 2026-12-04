@@ -5,10 +5,10 @@
 ### Added
 - Recovered and inspected the Iteration 07 source archive; documented its 23-file inventory and test baseline.
 - Expanded the README with the actual baseline feature set and precise release limitations.
-- Added architecture notes, a release checklist, contribution guidance, and a security policy.
-- Added issue templates, a pull request template, and a generated-artifact/security-focused `.gitignore`.
+- Added architecture notes, save-compatibility rules, a playtest plan, and a release checklist.
+- Added contribution guidance, a security policy, issue/PR templates, and a generated-artifact-focused `.gitignore`.
 - Added cross-platform Node test CI, Windows installer/portable build automation, and Dependabot monitoring.
-- Refined the Phase 01 specification to reuse existing loyalty, fear, relationship, scar, chronicle, and Doctore systems rather than duplicating them.
+- Refined Phase 01 to reuse existing loyalty, fear, relationship, scar, chronicle, and Doctore systems rather than duplicating them.
 - Refined the roadmap to distinguish completed archive verification from pending repository import.
 
 ### Verified
