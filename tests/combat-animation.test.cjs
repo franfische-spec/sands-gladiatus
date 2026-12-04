@@ -7,6 +7,7 @@ const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
 
 test('single combat records damage direction and marks critical hits for visual feedback', () => {
+  assert.match(game, /const criticalHit = Boolean\(attack\.critical\)/);
   assert.match(game, /const playerHit = result\.damage\.find/);
   assert.match(game, /target: 'enemy', value: playerHit\.amount/);
   assert.match(game, /target: 'player', value: enemyHit\.amount/);
@@ -23,6 +24,7 @@ test('single-combat animation choreography has wind-up, impact, dodge, recovery 
     '.fight-scene.enemy-strike .player-sprite',
     '.fight-scene.player-technique .arena-sand-dust'
   ]) assert.ok(styles.includes(fragment), 'missing choreography layer: ' + fragment);
+  assert.match(game, /motionDelay\(520, 260\)/);
   assert.match(game, /clearFightAnimation\(run\)/);
 });
 
