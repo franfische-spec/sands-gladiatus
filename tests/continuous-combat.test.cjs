@@ -604,3 +604,81 @@ test('a chariot with no surviving support fighter receives no phantom crew bonus
   assert.equal(result.chariotState.players.crew.supportId, null);
   assert.equal(result.chariotState.players.crew.supportRole, null);
 });
+
+
+test('combat AI learns repeated strikes and raises a guard on a later initiative', () => {
+  let player = fighter('reader-target', 'thraex', {
+    hp: 5000, maxHp: 5000, strength: 2, technique: 2, agility: 2, reflexes: 2
+  });
+  let ai = enemy('adaptive-rival', 'murmillo', {
+    hp: 180, maxHp: 240, intelligence: 10, perception: 10, strength: 2
+  });
+  let tempo = seededTempo({
+    'reader-target': { initiative: 1.5 },
+    'adaptive-rival': { initiative: 0, recovery: 10 }
+  });
+
+  for (let index = 0; index < 4; index += 1) {
+    tempo['reader-target'].initiative = 1.5;
+    tempo['adaptive-rival'].initiative = 0;
+    tempo['adaptive-rival'].recovery = 10;
+    const result = Core.resolveContinuousCombatFrame(
+      [player], [ai], tempo,
+      { 'reader-target': { move: 'strike', targetId: 'adaptive-rival' } },
+      0.1, () => 0.99
+    );
+    tempo = result.tempo;
+    player = result.players[0];
+    ai = result.enemies[0];
+  }
+
+  assert.ok(tempo.learning['adaptive-rival']['reader-target'].samples >= 3);
+  assert.equal(tempo.learning['adaptive-rival']['reader-target'].lastMove, 'strike');
+
+  tempo['reader-target'].initiative = 0;
+  tempo['adaptive-rival'].initiative = 1.5;
+  tempo['adaptive-rival'].recovery = 0;
+  const adapted = Core.resolveContinuousCombatFrame(
+    [player], [ai], tempo, {}, 0.1, () => 0.99
+  );
+  assert.equal(adapted.tempo['adaptive-rival'].lastAction, 'guard');
+  assert.ok(adapted.events.some((event) => event.type === 'guard' && event.actorId === 'adaptive-rival'));
+});
+
+test('combat AI records repeated guards and answers with a technique', () => {
+  let player = fighter('guarding-target', 'murmillo', {
+    hp: 5000, maxHp: 5000, strength: 2, technique: 2, agility: 2, reflexes: 2
+  });
+  let ai = enemy('adaptive-rival', 'secutor', {
+    hp: 5000, maxHp: 5000, intelligence: 10, perception: 10, strength: 8
+  });
+  let tempo = seededTempo({
+    'guarding-target': { initiative: 1.5 },
+    'adaptive-rival': { initiative: 0, recovery: 10 }
+  });
+
+  for (let index = 0; index < 4; index += 1) {
+    tempo['guarding-target'].initiative = 1.5;
+    tempo['adaptive-rival'].initiative = 0;
+    tempo['adaptive-rival'].recovery = 10;
+    const result = Core.resolveContinuousCombatFrame(
+      [player], [ai], tempo,
+      { 'guarding-target': { move: 'guard', targetId: 'adaptive-rival' } },
+      0.1, () => 0.99
+    );
+    tempo = result.tempo;
+    player = result.players[0];
+    ai = result.enemies[0];
+  }
+
+  assert.ok(tempo.learning['adaptive-rival']['guarding-target'].samples >= 3);
+  assert.equal(tempo.learning['adaptive-rival']['guarding-target'].lastMove, 'guard');
+
+  tempo['guarding-target'].initiative = 0;
+  tempo['adaptive-rival'].initiative = 1.5;
+  tempo['adaptive-rival'].recovery = 0;
+  const adapted = Core.resolveContinuousCombatFrame(
+    [player], [ai], tempo, {}, 0.1, () => 0.99
+  );
+  assert.equal(adapted.tempo['adaptive-rival'].lastAction, 'technique');
+});
