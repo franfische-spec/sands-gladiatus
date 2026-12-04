@@ -155,7 +155,8 @@ test('relationship normalization preserves new dimensions and sanitizes malforme
 test('weekly Doctore mentorship is wired into the daily training loop', () => {
   const fs = require('node:fs');
   const game = fs.readFileSync(require.resolve('../game.js'), 'utf8');
-  assert.match(game, /fighter\.practiceDays % 7 === 0/);
+  assert.match(game, /progress\.bondDue/);
+  assert.match(game, /advanceMentorship\(existing, teacher, fighter, state\.day, state\.masteredSchools\)/);
   assert.match(game, /applyBondEvent\(teacher, fighter, 'mentorship', state\.day\)/);
   assert.match(game, /steady instruction has deepened the bond/);
 });
