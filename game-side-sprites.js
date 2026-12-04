@@ -44,8 +44,8 @@
     const ellipse=(x,y,rx,ry,col,stroke=dark)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();}};
     const armor=loadout.chest||loadout.shoulders||loadout.head;
     const pose=options.pose||'idle';
-    const armAngle=({idle:0.025,attack:-0.48,technique:-0.88,guard:-0.58,hit:0.42,dodge:-1.05,fall:0.72})[pose]??0;
-    const legAngle=({idle:0,attack:-0.16,technique:-0.3,guard:0.12,hit:0.2,dodge:-0.52,fall:0.62})[pose]??0;
+    const armAngle=Number.isFinite(options.armAngle)?options.armAngle:(({idle:0.025,attack:-0.48,technique:-0.88,guard:-0.58,hit:0.42,dodge:-1.05,fall:0.72})[pose]??0);
+    const legAngle=Number.isFinite(options.legAngle)?options.legAngle:(({idle:0,attack:-0.16,technique:-0.3,guard:0.12,hit:0.2,dodge:-0.52,fall:0.62})[pose]??0);
     const isCivic=['citizen','merchant','doctor','servant','senator','magistrate','patrician','matron','vestal','slave','lanista'].includes(classId);
     const isPolitician=['senator','magistrate','patrician','lanista'].includes(classId);
     const isSoldier=['guard','legionary','veteran'].includes(classId);
@@ -169,6 +169,33 @@
     if(options.portrait){const crop=document.createElement('canvas');crop.width=52;crop.height=58;const ctx=crop.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,54,7,57,62,0,0,52,58);output=crop;}
     const url=output.toDataURL('image/png');if(cache.size>900)cache.clear();cache.set(key,url);return url;
   }
+  const POSE_FRAMES = Object.freeze({
+    idle:[[0.10,0.00],[-0.04,-0.13],[-0.12,-0.24],[0.04,0.10],[0.14,0.23],[0.04,0.06]],
+    attack:[[0.05,0.05],[-0.20,-0.15],[-0.55,-0.34],[-0.82,-0.52],[-0.42,-0.12],[0.04,0.03]],
+    technique:[[0.12,0.02],[-0.28,-0.16],[-0.68,-0.36],[-1.03,-0.58],[-0.74,-0.28],[-0.12,0.05]],
+    guard:[[-0.15,0.02],[-0.34,0.12],[-0.22,0.05],[-0.36,0.10],[-0.20,0.01],[-0.15,0.02]],
+    hit:[[0.20,0.10],[0.52,0.30],[0.70,0.42],[0.46,0.25],[0.18,0.10],[0.05,0.04]],
+    dodge:[[0.05,0.00],[-0.38,-0.35],[-0.88,-0.65],[-0.72,-0.50],[-0.32,-0.18],[0.02,0.00]],
+    fall:[[0.08,0.05],[0.40,0.26],[0.70,0.62],[1.00,0.82],[1.15,1.00],[1.20,1.00]]
+  });
+  function renderSheet(options={}) {
+    if(typeof document==='undefined') return render(options);
+    const pose=POSE_FRAMES[options.pose] ? options.pose : 'idle';
+    const key=JSON.stringify(['side-sheet-v1',pose,options.classId,options.seed,options.rival,options.wounded,options.gear||{},options.equipmentCatalog||{}]);
+    const cache=renderSheet.cache||(renderSheet.cache=new Map());
+    if(cache.has(key)) return cache.get(key);
+    const frames=POSE_FRAMES[pose];
+    const sheet=document.createElement('canvas'); sheet.width=W*frames.length; sheet.height=H;
+    const context=sheet.getContext('2d'); context.imageSmoothingEnabled=false;
+    frames.forEach(([armAngle,legAngle],index)=>{
+      const frame=paintSide({...options,pose,armAngle,legAngle});
+      context.drawImage(frame,index*W,0,W,H);
+    });
+    const url=sheet.toDataURL('image/png');
+    if(cache.size>300) cache.clear();
+    cache.set(key,url);
+    return url;
+  }
   function gallery(count=1500) {
     const total=Math.max(1,Math.min(1500,Math.floor(Number(count)||1500)));
     return Array.from({length:total},(_,i)=>{
@@ -179,5 +206,5 @@
         palette:variant%palettes.length,appearanceKey:hash(seed+'|'+classId).toString(16)});
     });
   }
-  window.LudusSprites=Object.freeze({...base,render,renderSideProfile:render,gallery,galleryCount:1500,artDirection:'modern-roman-pixel-art-side-profile'});
+  window.LudusSprites=Object.freeze({...base,render,renderSideProfile:render,renderSheet,gallery,galleryCount:1500,artDirection:'modern-roman-pixel-art-side-profile'});
 })();
