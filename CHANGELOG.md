@@ -18,7 +18,7 @@
 ### Verified
 - GitHub source-import workflow committed the verified Iteration 07 source and 23 extracted files to `main`.
 - Imported-checkout Ubuntu CI passed dependency installation, JavaScript syntax checks, the regression suite, and deterministic combat audit.
-- Phase 01 identity slice: `node --test tests/*.test.cjs` passed 60/60 locally; changed JavaScript files passed `node --check`.
+- Phase 01 identity slice: `node --test tests/*.test.cjs` passed 61/61 locally; changed JavaScript files passed `node --check`.
 - Extracted Iteration 07 Node test suite: **50 passed, 0 failed** (2026-12-04).
 - JavaScript syntax checks passed for all game modules, desktop entry, scripts, and tests.
 - `package.json` and `package-lock.json` parsed successfully.
@@ -42,3 +42,5 @@
 - GitHub Actions Windows build workflow.
 - Core combat, judgment, relationships, mythology, and desktop packaging/security tests.
 - Fixed Windows packaging to use `--publish never`, preventing electron-builder from requiring a release token when the workflow only needs build artifacts.
+
+- Gladiator roster cards now surface the three strongest personality dimensions as a concise temperament readout.
