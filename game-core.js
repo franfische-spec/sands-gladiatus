@@ -3354,7 +3354,7 @@ const LudusCore = (() => {
     const acuteInjury = fighter && fighter.acuteInjury;
     const acutePenalty = acuteInjury && Number(acuteInjury.daysRemaining) > 0 && acuteInjury.stat === stat
       ? Math.max(0, Math.floor(Number(acuteInjury.temporaryPenalty) || 0)) : 0;
-    const classSkillStatBonus = fighter && (stat === 'perception' || stat === 'reflexes')
+    const classSkillStatBonus = fighter && FIGHTER_STAT_FIELDS.includes(stat)
       ? (classSkillBonuses(fighter)[stat] || 0) : 0;
     const birthrightBonus = getBirthright(fighter && fighter.birthright)?.stats[stat] || 0;
     return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge + classSkillStatBonus + birthrightBonus - scarPenalty - acutePenalty));
@@ -3707,7 +3707,7 @@ const LudusCore = (() => {
 
   function classSkillBonuses(fighter) {
     const skills = new Set(Array.isArray(fighter.skills) ? fighter.skills : []);
-    const bonuses = { damage: 0, bowDamage: 0, crossbowDamage: 0, unarmedDamage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, perception: 0, reflexes: 0 };
+    const bonuses = { damage: 0, bowDamage: 0, crossbowDamage: 0, unarmedDamage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, strength: 0, technique: 0, agility: 0, luck: 0, reflexes: 0, intelligence: 0, endurance: 0, vitality: 0, perception: 0, discipline: 0, charisma: 0 };
     // Weapon mastery deepens learned class techniques as well as raw attack damage.
     // A fully mastered discipline can add up to 100% to the effects of trained skills.
     const mastery = combatMasteryRank(fighter, fighterSkillMasteryCategory(fighter));
@@ -5258,7 +5258,7 @@ const LudusCore = (() => {
         recovery: Math.max(0, Number(prior.recovery) || 0),
         balance: Math.max(0, Math.min(100, Number.isFinite(Number(prior.balance)) ? Number(prior.balance) : 100)),
         combo: Math.max(0, Math.min(5, Math.floor(Number(prior.combo) || 0))),
-        guardTime: Math.max(0, Number(prior.guardTime) || 0),
+        guardTime: Math.max(0, Number(prior.guardTime) || (prior.guardActive ? 0.35 : 0)),
         guardActive: Boolean(prior.guardActive),
         pressure: Math.max(0, Math.min(100, Number(prior.pressure) || 0)),
         lastAction: typeof prior.lastAction === 'string' ? prior.lastAction : 'idle',
