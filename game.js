@@ -1509,8 +1509,13 @@
     const region = getRegion((run && run.regionId) || state.selectedRegion);
     let mood = 'expectant';
     if (run) {
+      const impacts = Array.isArray(run.lastDamage) ? run.lastDamage.filter((hit) => Number(hit.amount) > 0) : [];
+      const playerPressure = impacts.some((hit) => hit.side === 'players');
+      const enemyPressure = impacts.some((hit) => hit.side === 'enemies');
       if (run.phase === 'between') mood = 'roaring';
       else if (run.phase === 'death' || run.animation === 'player-fall') mood = 'stunned';
+      else if (run.teamBattle && playerPressure) mood = 'cheering';
+      else if (run.teamBattle && enemyPressure) mood = 'anxious';
       else if (run.animation && run.animation.includes('enemy-strike')) mood = 'anxious';
       else if (run.animation === 'player-strike' || run.animation === 'player-technique') mood = 'cheering';
       else if (run.phase === 'combat') mood = 'tense';
