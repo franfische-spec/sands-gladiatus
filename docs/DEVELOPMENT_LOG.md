@@ -1,3 +1,15 @@
+## Roman social circuit and recurring visitors — 2026-12-04
+
+- Added a recurring social-visitor system to the ludus estate. A new audience is scheduled every 7–12 days, and each visitor remains available for three in-game days before departing.
+- Added seven Roman-themed visitor archetypes: grain merchant, senator's emissary, retired centurion, augur, city magistrate/aedile, rival lanista, and wealthy civic patroness.
+- Each visitor brings a distinct concern and two mutually exclusive mediation choices. Outcomes can change denarii, food, household morale, renown, political influence, mercy, gladiator loyalty, and training experience.
+- Choices validate visitor identity and affordability, apply effects once, record a dated outcome, and dismiss the active visitor. Ignored audiences expire and are recorded as missed opportunities.
+- Added a visible audience panel to the estate screen, including the visitor's concern, time remaining, both choices, and recent dealings. Responsive styling is included.
+- Added backward-compatible save normalization for the active visitor, visit schedule, hosted count, and bounded history.
+- Added five regression tests for visit cadence/expiry, Roman visitor variety, choice validation/effects, save migration, and estate UI.
+- Verification: **113/113 tests passed on Ubuntu** for commit `b2f20447f9d7436ce24e037709d9e2dbf1d0ccf4`; Windows runner was still in progress when this entry was written.
+- Next social layer: persistent contacts and factions, political office/stance-specific audiences, obligations, negotiation checks, and multi-visit story arcs.
+
 ## Live team arena integration — 2026-12-04
 
 - Connected the existing multi-combatant resolver to the live arena without replacing the classic 1v1 flow.
