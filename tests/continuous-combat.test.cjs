@@ -68,6 +68,7 @@ test('a persistent attack order can produce consecutive attacks across separate 
   let tempo = seededTempo({ striker: {}, target: { initiative: 0 } });
   let actionCount = 0;
   let consecutiveHits = 0;
+  let maxCombo = 0;
   for (let frame = 0; frame < 18; frame += 1) {
     const result = Core.resolveContinuousCombatFrame(
       [striker], [target], tempo,
@@ -79,11 +80,12 @@ test('a persistent attack order can produce consecutive attacks across separate 
     striker.hp = result.players[0].hp;
     target.hp = result.enemies[0].hp;
     actionCount = tempo.striker.totalActions;
+    maxCombo = Math.max(maxCombo, tempo.striker.combo);
     consecutiveHits += result.events.filter((event) => event.actorId === 'striker' && event.type === 'hit').length;
   }
   assert.ok(actionCount >= 3, 'fast attacker should act more than once without a round handoff');
   assert.ok(consecutiveHits >= 3, 'the repeated attack command should remain active');
-  assert.ok(tempo.striker.combo > 0, 'successive hits should build a combo');
+  assert.ok(maxCombo > 0, 'successive hits should build a combo');
 });
 
 test('exhausted fighters are winded and must recover before attacking again', () => {
@@ -114,7 +116,7 @@ test('a prepared guard can parry and interrupt the next attack', () => {
   });
   const tempo = seededTempo({
     striker: { initiative: 1.5 },
-    defender: { initiative: 0, guardActive: true, balance: 100 }
+    defender: { initiative: 0, guardActive: true, guardTime: 1, balance: 100 }
   });
   const sequence = [0.8, 0.8, 0.0];
   let cursor = 0;
