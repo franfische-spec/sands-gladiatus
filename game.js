@@ -1646,6 +1646,13 @@
     const hasSidearm = Boolean(sidearm && sidearm.weaponType === 'sidearm' && window.LudusCore.canEquip(fighter, sidearm.id));
     const rangeBand = Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || (rangedType ? 2 : 1))));
     const rangeLabel = ['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][rangeBand - 1];
+    const nativeRangedTechnique = Boolean(rangedType && techniqueClass.id === fighter.classId
+      && ((fighter.classId === 'sagittarius' && rangedType === 'bow')
+        || (fighter.classId === 'ballistarius' && rangedType === 'crossbow')));
+    const rangedTechniqueUnavailable = nativeRangedTechnique
+      ? !rangedState || rangedState.ammo <= 0 || rangeBand > (rangedType === 'bow' ? 3 : 4)
+        || (rangedType === 'crossbow' && !rangedState.loaded)
+      : Boolean(rangedType && techniqueClass.id !== fighter.classId && rangeBand > 1);
     const disabled = run.animating ? 'disabled' : '';
     const manualControlUnlocked = hasManualControl(state.lanista.skills);
     const manualControl = run.control === 'manual';
@@ -1654,7 +1661,7 @@
       : run.phase === 'between'
         ? manualControl ? `<button class="button-primary" data-action="next-bout" ${disabled}>${cleared >= mode.enemies.length ? "CLAIM CHAMPION'S PURSE →" : 'NEXT CHALLENGER →'}</button><button class="button-secondary" data-action="end-run" ${disabled}>LEAVE THE SAND</button>` : '<span class="autonomy-note">Your champion chooses when to press the next bout.</span>'
         : manualControl
-          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>${rangedCommands}`
+          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed || rangedTechniqueUnavailable ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>${rangedCommands}`
           : '<span class="autonomy-note">The gladiator is reading the sand and fighting on instinct.</span>';
     const controlBar = run.phase === 'death' ? '' : `<div class="combat-command-bar"><span>${manualControl ? 'DIRECT COMMAND · ARENA COMMAND' : 'AUTONOMOUS FIGHTING'}</span>${manualControlUnlocked
       ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
