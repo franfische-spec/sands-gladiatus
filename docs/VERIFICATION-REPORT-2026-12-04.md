@@ -1,0 +1,77 @@
+# Verification Report — 2026-12-04
+
+## Scope and provenance
+
+All checks in this report were run against the recovered `Blood-and-Laurel-iteration-07(3).zip` archive after extracting it into a clean temporary directory. They were **not** run against a GitHub checkout because the repository currently contains project documentation and automation only; the 23 game/source files have not yet been imported.
+
+Archive inventory: 23 files (game modules, UI, assets, Electron entry, package manifests, five test files, combat audit script, Windows build script, and project documentation).
+
+## Automated regression tests
+
+Command:
+
+```sh
+node --test tests/*.test.cjs
+```
+
+Result: **50 passed, 0 failed, 0 skipped**.
+
+Coverage represented by the current suite:
+- Combat schools, damage bounds, defense, class passives, arena unlocks and modes.
+- Injuries, scars, barracks relationships, rivalry/friendship effects.
+- Judgment choices, family reunification, loyalty/fear and legacy save normalization.
+- Mythology state, offerings, shrines, favor and divine event cadence.
+- Desktop packaging configuration, local assets, and Electron security settings.
+
+## Static checks
+
+- `node --check` passed for every `.js` and `.cjs` file in the archive.
+- `package.json` and `package-lock.json` parsed successfully.
+- The existing Windows Actions workflow parsed as YAML.
+- The combat audit was run twice with identical output, confirming deterministic results for its seeded scenario.
+
+## Combat balance smoke audit
+
+Command:
+
+```sh
+node scripts/combat-balance.cjs
+```
+
+Scenario: 2,000 seeded runs per school, level 1, no equipment or upgrades, Rome, autonomous combat.
+
+| School | Champion's Circuit clear | Beast Hunt clear |
+|---|---:|---:|
+| Murmillo | 2.3% | 0.1% |
+| Retiarius | 82.2% | 95.2% |
+| Thraex | 31.9% | 34.2% |
+| Secutor | 4.5% | 3.8% |
+| Dimachaerus | 36.4% | 52.5% |
+| Hoplomachus | 91.3% | 81.2% |
+| Provocator | 17.8% | 8.9% |
+| Bestiarius | 48.8% | 100.0% |
+| Laquearius | 87.8% | 86.0% |
+| Scissor | 72.3% | 17.7% |
+| Samurai (optional fantasy) | 44.6% | 53.3% |
+| Norse Raider (optional fantasy) | 50.2% | 0.5% |
+
+House Trial clear rate was 100% for all schools in this baseline scenario.
+
+### Interpretation
+
+The advanced-mode spread is a major balance warning, not a final balance verdict. Some class specialization and mode-specific advantages are expected, but near-zero success for several schools alongside 80–100% success for others suggests the autonomous simulation, enemy matchups, or mode scaling may be overfitting class kits. This should be investigated before changing raw stats: inspect enemy profiles, decision priorities, defensive recovery loops, damage mitigation, and the encounter sequence first.
+
+Do not normalize every school to identical performance. Target viable but distinct strategies, with meaningful trade-offs and clear matchup reasons.
+
+## Known environment limitation
+
+The current execution environment cannot resolve external package hosts, and the Electron dependencies are not installed. Therefore no Electron runtime launch, NSIS installer, portable executable, or Windows smoke test is claimed here. The GitHub Windows workflow is intended to perform those checks after the source import.
+
+## Next test priorities
+
+1. Import the exact archive files into GitHub and verify hashes against the archive.
+2. Run the same test and syntax commands from a clean GitHub checkout.
+3. Add the seeded combat audit to CI as a non-blocking report initially.
+4. Add per-mode balance guardrails only after agreed target ranges are defined.
+5. Run Electron packaging on the hosted Windows runner and inspect the produced artifacts.
+6. Add browser/Electron save round-trip fixtures before expanding fighter identity data.
