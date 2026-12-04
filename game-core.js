@@ -4036,6 +4036,224 @@ const LudusCore = (() => {
     return Math.max(0, Math.round(base * Math.max(0.9, Math.min(1.1, effort))));
   }
 
+  const COURTYARD_ROUTINE_META = Object.freeze({
+    recovering: Object.freeze({ label: 'RESTING', shortLabel: 'REST', location: 'medicus', tone: 'rest' }),
+    teaching: Object.freeze({ label: 'LEADING THE DRILL', shortLabel: 'DOCTORE', location: 'yard', tone: 'mentor' }),
+    mentorship: Object.freeze({ label: 'APPRENTICESHIP', shortLabel: 'LESSON', location: 'yard', tone: 'mentor' }),
+    paired_drill: Object.freeze({ label: 'TRUSTED PARTNER DRILL', shortLabel: 'PARTNERS', location: 'yard', tone: 'bond' }),
+    rivalry_drill: Object.freeze({ label: 'RIVAL SPARRING', shortLabel: 'RIVALS', location: 'yard', tone: 'rival' }),
+    forms_drill: Object.freeze({ label: 'DISCIPLINED FORMS', shortLabel: 'FORMS', location: 'yard', tone: 'focus' }),
+    weapon_practice: Object.freeze({ label: 'WEAPON PRACTICE', shortLabel: 'WEAPONS', location: 'armory', tone: 'focus' }),
+    challenge_drill: Object.freeze({ label: 'PERSONAL CHALLENGE', shortLabel: 'CHALLENGE', location: 'yard', tone: 'drive' }),
+    fundamentals: Object.freeze({ label: 'FOUNDATION DRILLS', shortLabel: 'DRILLS', location: 'yard', tone: 'neutral' })
+  });
+
+  const COURTYARD_WEATHER_NOTES = Object.freeze({
+    rain: 'The rain drives footwork practice beneath the covered colonnade.',
+    mud: 'The sand is churned, so the yard keeps to balance drills and equipment care.',
+    wind: 'Dust gusts across the yard; loose kit is checked between exercises.',
+    heat: 'The shade is crowded and the drills are kept measured in the heat.',
+    snow: 'The cold sends the school to sheltered exercises between warm-ups.',
+    frost: 'The stones are slick; the first drills are slow and deliberate.'
+  });
+
+  function courtyardBondScore(bond) {
+    if (!bond || typeof bond !== 'object') return null;
+    const affinity = Math.max(-100, Math.min(100, Number(bond.affinity) || 0));
+    const trust = clampBondValue(bond.trust, 50 + affinity * 0.25);
+    const respect = clampBondValue(bond.respect, 50 + affinity * 0.3);
+    const resentment = clampBondValue(bond.resentment, Math.max(0, -affinity * 0.5), 0);
+    const friendly = (affinity >= 25 || (trust >= 72 && respect >= 70)) && resentment < 60;
+    const rivalry = affinity <= -25 || resentment >= 68 || bond.kind === 'rival';
+    if (!friendly && !rivalry) return null;
+    return {
+      kind: friendly && !rivalry ? 'friend' : 'rival',
+      score: friendly
+        ? affinity + trust * 0.45 + respect * 0.35 - resentment * 0.5
+        : -affinity + resentment * 0.8 + (100 - trust) * 0.25
+    };
+  }
+
+  /*
+   * A presentation-only daily snapshot for the ludus courtyard. It never
+   * mutates fighters, advances the calendar or consumes simulation RNG.
+   * Every assignment is derived from existing injuries, the Doctore,
+   * mentorships, reciprocal bonds, personality and active motivations.
+   */
+  function resolveCourtyardRoutines(fighters, day = 1, weatherId = 'clear', doctoreId = null) {
+    const currentDay = Math.max(1, Math.floor(Number(day) || 1));
+    const weather = ['clear', 'rain', 'mud', 'wind', 'heat', 'snow', 'frost'].includes(weatherId) ? weatherId : 'clear';
+    const roster = Array.isArray(fighters)
+      ? fighters.filter((fighter) => fighter && typeof fighter.id === 'string'
+        && !fighter.fallen && !fighter.freed && !fighter.executed
+        && (!fighter.retired || fighter.id === doctoreId))
+      : [];
+    const byId = new Map(roster.map((fighter) => [fighter.id, fighter]));
+    const assigned = new Map();
+    const active = roster.filter((fighter) => {
+      const maxHp = Math.max(1, Number(fighter.maxHp) || 1);
+      const hp = Math.max(0, Math.min(maxHp, Number(fighter.hp) || 0));
+      return !(Number(fighter.injured) > 0 || hp <= 0 || hp / maxHp < 0.55);
+    });
+
+    for (const fighter of roster) {
+      const maxHp = Math.max(1, Number(fighter.maxHp) || 1);
+      const hp = Math.max(0, Math.min(maxHp, Number(fighter.hp) || 0));
+      if (fighter.injured > 0 || hp <= 0 || hp / maxHp < 0.55) {
+        const detail = fighter.injured > 0
+          ? 'Recovering from an injury before returning to the sand.'
+          : 'Resting until strength returns before the next drill.';
+        assigned.set(fighter.id, { routine: 'recovering', detail, partnerId: null, teacherId: null });
+      }
+    }
+
+    const teacher = byId.get(doctoreId) || null;
+    if (teacher && !assigned.has(teacher.id)) {
+      assigned.set(teacher.id, {
+        routine: 'teaching',
+        detail: 'Demonstrating the ' + (CLASSES[teacher.classId] ? CLASSES[teacher.classId].name : 'school') + ' school to the pupils.',
+        partnerId: null,
+        teacherId: teacher.id
+      });
+    }
+
+    if (teacher) {
+      for (const fighter of active) {
+        if (fighter.id === teacher.id || assigned.has(fighter.id)) continue;
+        const records = Array.isArray(fighter.mentorships) ? fighter.mentorships : [];
+        const record = records
+          .map((item) => normalizeMentorshipRecord(item, currentDay))
+          .filter((item) => item && item.teacherId === teacher.id)
+          .sort((a, b) => b.trainingDays - a.trainingDays)[0];
+        if (!record) continue;
+        const milestone = record.trainingDays >= 21 ? 'The senior lesson continues with advanced technique.' :
+          record.trainingDays >= 14 ? 'The apprentice is learning the foundations of a school.' :
+            record.trainingDays >= 7 ? 'The apprentice is settling into a regular teaching bond.' :
+              'The apprentice is still learning the Doctore’s rhythm.';
+        assigned.set(fighter.id, {
+          routine: 'mentorship',
+          detail: milestone,
+          partnerId: teacher.id,
+          teacherId: teacher.id
+        });
+      }
+    }
+
+    const pairCandidates = [];
+    const seenPairs = new Set();
+    for (const fighter of active) {
+      if (assigned.has(fighter.id)) continue;
+      const bonds = Array.isArray(fighter.bonds) ? fighter.bonds : [];
+      for (const bond of bonds) {
+        const partner = bond && byId.get(bond.partnerId);
+        if (!partner || partner.id === fighter.id || assigned.has(partner.id)) continue;
+        const key = [fighter.id, partner.id].sort().join('|');
+        if (seenPairs.has(key)) continue;
+        const ownScore = courtyardBondScore(bond);
+        const reciprocal = Array.isArray(partner.bonds)
+          ? partner.bonds.find((entry) => entry && entry.partnerId === fighter.id) : null;
+        const otherScore = courtyardBondScore(reciprocal);
+        if (!ownScore || !otherScore || ownScore.kind !== otherScore.kind) continue;
+        seenPairs.add(key);
+        pairCandidates.push({
+          first: fighter.id < partner.id ? fighter : partner,
+          second: fighter.id < partner.id ? partner : fighter,
+          kind: ownScore.kind,
+          score: (ownScore.score + otherScore.score) / 2
+        });
+      }
+    }
+    pairCandidates.sort((a, b) => b.score - a.score
+      || (a.first.id < b.first.id ? -1 : a.first.id > b.first.id ? 1 : 0)
+      || (a.second.id < b.second.id ? -1 : a.second.id > b.second.id ? 1 : 0));
+    for (const pair of pairCandidates) {
+      if (assigned.has(pair.first.id) || assigned.has(pair.second.id)) continue;
+      const routine = pair.kind === 'friend' ? 'paired_drill' : 'rivalry_drill';
+      assigned.set(pair.first.id, {
+        routine,
+        detail: pair.kind === 'friend'
+          ? 'Working through paired footwork with ' + pair.second.name + '.'
+          : teacher
+            ? 'Testing each other under ' + teacher.name + '’s watchful eye against ' + pair.second.name + '.'
+            : 'Trading measured bouts against ' + pair.second.name + '.',
+        partnerId: pair.second.id,
+        teacherId: teacher ? teacher.id : null
+      });
+      assigned.set(pair.second.id, {
+        routine,
+        detail: pair.kind === 'friend'
+          ? 'Working through paired footwork with ' + pair.first.name + '.'
+          : teacher
+            ? 'Testing each other under ' + teacher.name + '’s watchful eye against ' + pair.first.name + '.'
+            : 'Trading measured bouts against ' + pair.first.name + '.',
+        partnerId: pair.first.id,
+        teacherId: teacher ? teacher.id : null
+      });
+    }
+
+    for (const fighter of active) {
+      if (assigned.has(fighter.id)) continue;
+      const personality = fighter.personality || {};
+      const discipline = personalityValue(fighter, 'discipline');
+      const aggression = personalityValue(fighter, 'aggression');
+      const ambition = personalityValue(fighter, 'ambition');
+      const patience = personalityValue(fighter, 'patience');
+      const activeMotivations = Array.isArray(fighter.motivations)
+        ? fighter.motivations.filter((item) => item && item.status === 'active').map((item) => item.id) : [];
+      let routine = 'fundamentals';
+      if (activeMotivations.includes('rivalry') || (ambition >= 78 && aggression >= 62)) routine = 'challenge_drill';
+      else if (discipline >= 72 && patience >= 48) routine = 'forms_drill';
+      else if (patience >= 72 || (personalityValue(fighter, 'selfControl') >= 72 && discipline >= 58)) routine = 'weapon_practice';
+      assigned.set(fighter.id, {
+        routine,
+        detail: routine === 'challenge_drill'
+          ? 'Repeating a demanding sequence to prove a personal point.'
+          : routine === 'forms_drill'
+            ? 'Repeating measured forms until every movement is precise.'
+            : routine === 'weapon_practice'
+              ? 'Working on grip, balance and the feel of the weapon.'
+              : 'Practising the foundational movements of the school.',
+        partnerId: null,
+        teacherId: teacher ? teacher.id : null
+      });
+    }
+
+    return roster.map((fighter) => {
+      const assignment = assigned.get(fighter.id) || { routine: 'fundamentals', detail: 'Waiting for the next lesson.', partnerId: null, teacherId: null };
+      const meta = COURTYARD_ROUTINE_META[assignment.routine] || COURTYARD_ROUTINE_META.fundamentals;
+      let location = meta.location;
+      let detail = assignment.detail;
+      if (assignment.routine === 'recovering') {
+        location = weather === 'heat' ? 'baths' : 'medicus';
+      } else if (weather === 'heat') {
+        location = 'shade';
+        detail += ' The lanista keeps the exercise beneath the shaded arcade.';
+      } else if (weather === 'rain' || weather === 'snow' || weather === 'frost') {
+        location = assignment.routine === 'weapon_practice' ? 'armory' : 'portico';
+        detail += ' The pupils have moved beneath cover.';
+      } else if (weather === 'mud') {
+        location = assignment.routine === 'weapon_practice' ? 'armory' : 'covered_yard';
+        detail += ' The slick ground makes balance work the priority.';
+      } else if (weather === 'wind') {
+        detail += ' Dust blows across the yard between exercises.';
+      }
+      return Object.freeze({
+        fighterId: fighter.id,
+        fighterName: String(fighter.name || 'Gladiator'),
+        classId: CLASSES[fighter.classId] ? fighter.classId : 'murmillo',
+        routine: assignment.routine,
+        label: meta.label,
+        shortLabel: meta.shortLabel,
+        tone: meta.tone,
+        location,
+        detail,
+        partnerId: assignment.partnerId,
+        partnerName: assignment.partnerId && byId.has(assignment.partnerId) ? String(byId.get(assignment.partnerId).name || 'Gladiator') : null,
+        teacherId: assignment.teacherId
+      });
+    });
+  }
+
   function chooseAutonomousMove(fighter, enemy, specialUsed = false, lastMove = null) {
     const health = fighter.maxHp > 0 ? fighter.hp / fighter.maxHp : 1;
     const intelligence = statValue(fighter, 'intelligence');
@@ -5229,6 +5447,7 @@ const LudusCore = (() => {
     chooseAutonomousMove,
     dailyTrainingExperience,
     bondTrainingMultiplier,
+    resolveCourtyardRoutines,
     hasManualControl,
     boutReward,
     boutRenown

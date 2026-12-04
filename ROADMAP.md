@@ -142,6 +142,9 @@ Tracking:
 
 ## P7 — Social circuit, visitors, and Roman mediation
 - [x] Add recurring visits from merchants, senators' emissaries, veterans, augurs, magistrates, rival lanistae, and civic patrons.
+- [x] Bring the courtyard to life with deterministic daily routines derived from injuries, Doctore mentorship, reciprocal relationships, personality, motivations and weather; presentation does not alter training or combat simulation.
+- [ ] Expand courtyard life into a full time-of-day schedule, visible staff/servant routines and optional player-directed daily activities without replacing the existing weekly turn.
+- Tracking: [Living courtyard technical note](docs/P7-LIVING-COURTYARD.md)
 - [x] Give each visitor a Roman-themed concern with mutually exclusive mediation choices and meaningful economic, morale, renown, political-influence, mercy, loyalty, or training outcomes.
 - [x] Make audiences time-limited, space visits across roughly one to two weeks, and preserve decisions/history through save/load.
 - [ ] Expand visitors into persistent named contacts, patronage networks, rivalries, obligations, and recurring story arcs.
