@@ -39,7 +39,11 @@ function resolveMusicState(context={}){
  const season=validSeason(source.season);
  const view=VALID_VIEWS.includes(source.view)?source.view:'estate';
  const run=source.run&&typeof source.run==='object'?source.run:null;
- if(!run){
+ if(!run||view!=='arena'){
+  if(view==='arena'&&source.result&&typeof source.result.won==='boolean'){
+   const scene=source.result.won?'victory':'defeat';
+   return Object.freeze({scene,season,intensity:source.result.won?0.34:0.14,advantage:source.result.won?1:0,phase:'result'});
+  }
   return Object.freeze({scene:view==='arena'?'arena-prep':'management',season,intensity:view==='arena'?0.12:0.04,advantage:0,phase:'idle'});
  }
  const phase=['combat','between','death'].includes(run.phase)?run.phase:'combat';
