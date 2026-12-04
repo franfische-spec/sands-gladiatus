@@ -248,6 +248,14 @@ function simulateHousehold({ weeks, rosterSize, upgrades, lanistaSkills = {}, st
   const dailyConsumption = Core.dailyGrain(rosterSize, upgrades, lanistaSkills) + familyUpkeep;
   const dailyProduction = Core.dailyKitchenProvision(upgrades);
   const netFoodPerDay = dailyProduction - dailyConsumption;
+  const baselineDailyNetFood = -Core.dailyGrain(rosterSize, {}, lanistaSkills);
+  const dailyFoodSavedVsBare = netFoodPerDay - baselineDailyNetFood;
+  const marketGrain = Core.MARKET_ITEMS.grain;
+  const marketGrainCost = Core.marketCost(marketGrain.cost, {}, 'rome', {});
+  const marketGrainPortionCost = marketGrainCost / marketGrain.stock;
+  const dailyDenariiSaved = Math.max(0, dailyFoodSavedVsBare * marketGrainPortionCost);
+  const foodInfrastructureInvestment = upgradeInvestment({ granary: upgrades.granary || 0, kitchen: upgrades.kitchen || 0 });
+  const foodInfrastructurePaybackDays = dailyDenariiSaved > 0 ? Math.ceil(foodInfrastructureInvestment / dailyDenariiSaved) : null;
   const totalDays = weeks * 7;
   const foodAfterCampaign = startingFood + netFoodPerDay * totalDays;
   const daysUntilFoodRunsOut = netFoodPerDay >= 0 ? null : Math.floor(startingFood / -netFoodPerDay);
@@ -260,6 +268,8 @@ function simulateHousehold({ weeks, rosterSize, upgrades, lanistaSkills = {}, st
   return {
     weeks, rosterSize, capacity, capacityValid: rosterSize <= capacity,
     dailyConsumption, dailyProduction, netFoodPerDay, startingFood,
+    dailyFoodSavedVsBare, marketGrainCost, marketGrainStock: marketGrain.stock,
+    dailyDenariiSaved, foodInfrastructureInvestment, foodInfrastructurePaybackDays,
     foodAfterCampaign, daysUntilFoodRunsOut, foodShortageDays,
     moraleAfterShortages, lowMoraleDays, denariiLostToLowMorale: lowMoraleDays * 3,
     investment: upgradeInvestment(upgrades),
