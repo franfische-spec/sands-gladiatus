@@ -1078,3 +1078,43 @@ body {
   .team-combatant-art { height: 66px; }
   .team-combatant-art .fighter-sprite { width: 60px; height: 64px; }
 }
+
+
+/* House portrait plates: each fighting school carries its own heraldic palette. */
+.card-art.murmillo-card-art { background: radial-gradient(ellipse at 50% 105%, #8a3540 0, #43242a 42%, #211d18 78%); }
+.card-art.secutor-card-art { background: radial-gradient(ellipse at 50% 105%, #385779 0, #202e3d 43%, #211d18 78%); }
+.card-art.thraex-card-art { background: radial-gradient(ellipse at 50% 105%, #74304e 0, #382032 43%, #211d18 78%); }
+.card-art.hoplomachus-card-art { background: radial-gradient(ellipse at 50% 105%, #596943 0, #2c3526 43%, #211d18 78%); }
+.card-art.provocator-card-art { background: radial-gradient(ellipse at 50% 105%, #70443c 0, #382522 43%, #211d18 78%); }
+.card-art.retiarius-card-art { background: radial-gradient(ellipse at 50% 105%, #347478 0, #1c3738 43%, #211d18 78%); }
+.card-art.dimachaerus-card-art { background: radial-gradient(ellipse at 50% 105%, #5a4778 0, #30253e 43%, #211d18 78%); }
+.card-art.bestiarius-card-art { background: radial-gradient(ellipse at 50% 105%, #647448 0, #303b28 43%, #211d18 78%); }
+.card-art.laquearius-card-art { background: radial-gradient(ellipse at 50% 105%, #8b623d 0, #453021 43%, #211d18 78%); }
+.card-art.scissor-card-art { background: radial-gradient(ellipse at 50% 105%, #59666b 0, #2b3437 43%, #211d18 78%); }
+.card-art.samurai-card-art { background: radial-gradient(ellipse at 50% 105%, #5a4c79 0, #2b263e 43%, #211d18 78%); }
+.card-art.norse_raider-card-art { background: radial-gradient(ellipse at 50% 105%, #80613d 0, #403021 43%, #211d18 78%); }
+.card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background: repeating-linear-gradient(135deg, transparent 0 13px, rgba(236,205,151,.12) 13px 14px);
+}
+.card-art .fighter-portrait { z-index: 1; }
+.gladiator-card { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.gladiator-card:hover { transform: translateY(-3px); border-color: rgba(211,167,94,.62); box-shadow: 0 14px 30px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.04); }
+.fight-scene:not(.sparring-scene)::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  height: 35%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 100%, rgba(224,173,105,.2), transparent 70%), repeating-linear-gradient(0deg, rgba(50,30,18,.12) 0 1px, transparent 1px 5px);
+}
+.fight-scene:not(.sparring-scene) .combatant,
+.fight-scene:not(.sparring-scene) .versus { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .fight-scene:not(.sparring-scene) .pixel-sprite { animation: sprite-idle 2.4s ease-in-out infinite; }
+}
