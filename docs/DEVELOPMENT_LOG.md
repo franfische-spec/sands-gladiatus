@@ -532,3 +532,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Added visible keyboard focus and explicit reduced-motion handling for the new motion layer.
 - No combat rules, balance values, save data, or gameplay outcomes changed.
 - Automated CSS contract tests cover the new visual hooks. Browser screenshot/playtesting remains a separate validation step.
+
+
+## Visual atmosphere pass 02 — 2026-12-04
+
+- Tightened the visual language across the top bar, resource readouts, week-advance control, and primary navigation.
+- Added a consistent, restrained arrival motion for view headings and major content regions, plus clearer hover/selected/focus feedback for panels, mode and region cards, buttons, and form controls.
+- Kept the existing arena choreography and pixel-art renderer intact; this pass improves interface feel without changing simulation or combat behavior.
+- All newly introduced motion has reduced-motion fallbacks.
+- Added automated CSS contract coverage. Browser playtesting remains pending.
