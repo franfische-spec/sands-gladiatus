@@ -144,3 +144,9 @@ Regression tests cover:
 - guarded and unguarded beast damage.
 
 No raw class defense, beast strength, guard value, or Beast Hunt between-bout recovery has been changed. The seeded 2,000-run school audit and weather matrix must confirm the matchup effects before this is accepted. Manual Arena Command testing remains separate.
+
+### Apples-to-apples verification
+
+The standard audit's `baseline` and `early` profiles are two progression levels on the same code revision; they are not a before/after code comparison. To avoid treating those profile differences as evidence for this fix, the combat-diagnostics workflow now checks out the pull request's exact base commit and runs both base and candidate code at identical baseline and level-2 early profiles, with the same 2,000 seeds and starter loadouts.
+
+The comparison script requires the human-only Trial and Circuit results to remain bit-for-bit identical, and requires Murmillo's overall beast clear rate and third-beast clear rate not to regress in either profile. It uploads all four raw reports so the size and distribution of any beast-matchup changes can be reviewed. This is the relevant seeded comparison for the defense-floor change; the ordinary CI suite and weather matrix remain separate checks.
