@@ -216,7 +216,8 @@
                 saved.run.playerIds = playerIds;
                 saved.run.enemies = enemies.map((enemy) => ({
                   ...enemy, hp: Math.max(0, Math.min(Number(enemy.maxHp) || 1, Math.floor(Number(enemy.hp) || 0))),
-                  maxHp: Math.max(1, Math.floor(Number(enemy.maxHp) || 1))
+                  maxHp: Math.max(1, Math.floor(Number(enemy.maxHp) || 1)),
+                  bossPhase: enemy.boss ? Math.max(1, Math.min(3, Math.floor(Number(enemy.bossPhase) || 1))) : 0
                 }));
                 const enemyIds = new Set(enemies.map((enemy) => enemy.id));
                 saved.run.playerActions = Object.fromEntries(Object.entries(saved.run.playerActions || {}).filter(([id, action]) =>
@@ -1323,6 +1324,7 @@
         name: `${boss ? 'Arena Champion' : enemy.name} · ${boutIndex + 1}.${index + 1}`,
         style: boss ? `CHAMPION · ${enemy.style || 'Elite gladiator'}` : enemy.style,
         boss,
+        bossPhase: boss ? 1 : 0,
         maxHp,
         hp: maxHp,
         strength: Math.max(1, Math.round((Number(enemy.strength) || 1) * (1 + boutIndex * 0.07) * (boss ? 1.25 : 1))),
@@ -1415,7 +1417,28 @@
         if (partner) window.LudusCore.applyBondEvent(fallen, partner, 'partner_death', state.day);
       }
     }
-    run.message = result.logs.join(' ');
+    const bossTransitions = [];
+    for (const enemy of run.enemies) {
+      if (!enemy.boss || enemy.hp <= 0) continue;
+      const healthRatio = enemy.hp / Math.max(1, enemy.maxHp);
+      const targetPhase = healthRatio <= 0.3 ? 3 : healthRatio <= 0.65 ? 2 : 1;
+      const currentPhase = Math.max(1, Math.floor(Number(enemy.bossPhase) || 1));
+      for (let phase = currentPhase + 1; phase <= targetPhase; phase += 1) {
+        enemy.bossPhase = phase;
+        if (phase === 2) {
+          enemy.strength += 2;
+          enemy.defense += 1;
+          enemy.style = 'CHAMPION · BLOODIED RESOLVE';
+          bossTransitions.push(`${enemy.name} enters Bloodied Resolve. Its guard tightens and its attacks grow heavier.`);
+        } else if (phase === 3) {
+          enemy.strength += 3;
+          enemy.defense += 2;
+          enemy.style = 'CHAMPION · LAST STAND';
+          bossTransitions.push(`${enemy.name} enters its Last Stand. The champion fights with desperate force.`);
+        }
+      }
+    }
+    run.message = [result.logs.join(' '), ...bossTransitions].filter(Boolean).join(' ');
     if (result.outcome === 'players_win') {
       run.wins += 1;
       state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
@@ -1455,7 +1478,7 @@
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
       return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}</small>${targetPicker}<div class="team-action-row">${choices}</div><small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
     }).join('');
-    const enemyCards = run.enemies.map((enemy) => `<article class="team-combatant enemy ${enemy.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP</small></article>`).join('');
+    const enemyCards = run.enemies.map((enemy) => `<article class="team-combatant enemy ${enemy.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.boss ? `BOSS · PHASE ${enemy.bossPhase || 1}` : enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP</small></article>`).join('');
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
