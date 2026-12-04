@@ -1109,7 +1109,7 @@
       ${(state.masteredSchools || []).length ? '' : '<div class="cross-school-unlock-note panel">MASTER A SCHOOL · Reach technique rank IV at fighter level 10. Once mastered, other gladiators may study its signature technique and one passive skill.</div>'}
       <div class="roster-toolbar panel"><label>FIGHTING SCHOOL<select id="roster-filter"><option value="all" ${state.rosterFilter === 'all' ? 'selected' : ''}>All schools</option>${Object.values(CLASSES).map((combatClass) => `<option value="${combatClass.id}" ${state.rosterFilter === combatClass.id ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select></label><label>ORDER BY<select id="roster-sort"><option value="level" ${state.rosterSort === 'level' ? 'selected' : ''}>Highest level</option><option value="health" ${state.rosterSort === 'health' ? 'selected' : ''}>Health</option><option value="name" ${state.rosterSort === 'name' ? 'selected' : ''}>Name</option><option value="class" ${state.rosterSort === 'class' ? 'selected' : ''}>School</option></select></label></div>
       <div class="cards-grid">${living.map((fighter) => `<article class="gladiator-card"><div class="card-art ${fighter.classId}-card-art"><span class="level-badge">LEVEL ${fighter.level}</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear, fighter.id)}</span></div><div class="card-body">
-          <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
+          <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p>${fighter.birthright ? '<div class="birthright-mark birthright-' + esc(fighter.birthright) + '">✦ ' + esc(getBirthright(fighter.birthright)?.name || 'BIRTHRIGHT').toUpperCase() + ' · INBORN</div>' : ''}<div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
           <div class="personality-readout"><span>AGE <b>${fighter.identity.age}</b></span><span>ORIGIN <b>${esc(fighter.identity.origin)}</b></span><span>DRIVE <b>${esc((window.LudusCore.MOTIVATIONS.find((item) => item.id === fighter.motivations[0]?.id) || { label: 'Unknown' }).label)} · ${Math.round(fighter.motivations[0]?.progress || 0)}%</b></span><span>TEMPERAMENT <b>${esc(window.LudusCore.PERSONALITY_FIELDS.slice().sort((a, b) => fighter.personality[b] - fighter.personality[a]).slice(0, 3).map((key) => key.replace(/([A-Z])/g, ' $1').toUpperCase() + ' ' + fighter.personality[key]).join(' · '))}</b></span></div>
           <p class="biography-note">${esc(fighter.biography)}</p>
           ${renderCareerChronicle(fighter)}
@@ -1417,7 +1417,7 @@
           : unlock.reason === 'prerequisite' ? 'REQUIRES ' + missingText : '';
         return `<article class="lanista-skill ${rank ? 'learned' : ''} ${!unlock.available ? 'locked' : ''}"><div class="skill-rank">${rank}/${skill.maxRank}</div><div class="skill-copy"><h3>${esc(skill.name)}</h3><p>${esc(skill.effect)}</p>${lockedReason ? `<small>${esc(lockedReason)}</small>` : ''}</div><button class="button-secondary" data-action="buy-lanista-skill" data-skill="${skill.id}" ${canBuy ? '' : 'disabled'}>${rank >= skill.maxRank ? 'MASTERED' : canBuy ? 'INVEST · 1 POINT' : 'LOCKED'}</button></article>`;
       }).join('')}</section>`).join('')}</div>
-      <section class="panel schools-catalog"><div class="panel-head"><h2>Schools of the arena</h2><small>TEN ARENA SCHOOLS · TWO FANTASY OUTSIDERS</small></div><div class="school-catalog-grid">${Object.values(CLASSES).map((combatClass) => `<details class="school-entry"><summary><strong>${esc(combatClass.name)}</strong><small>${esc(combatClass.style)}</small></summary><p>${esc(combatClass.passive)} Signature: ${esc(combatClass.technique)}.</p><div class="school-skill-list">${(CLASS_SKILL_TREES[combatClass.id] || []).map((skill) => `<span><b>LV ${skill.requiredLevel}</b> ${esc(skill.name)} <small>${esc(skill.description)}</small></span>`).join('')}</div></details>`).join('')}</div><div class="contract-note">Each gladiator gains one class-skill point per level. A gladiator reaching technique rank IV at level 10 masters their school for the entire house. Other gladiators may spend a skill point to equip that school’s signature technique and one chosen passive in the Barracks.</div></section>`;
+      <section class="panel schools-catalog"><div class="panel-head"><h2>Schools of the arena</h2><small>TEN ARENA SCHOOLS · TWO FANTASY OUTSIDERS</small></div><div class="school-catalog-grid">${Object.values(CLASSES).map((combatClass) => `<details class="school-entry ${combatClass.special ? 'school-sealed' : ''}"><summary><strong>${esc(combatClass.name)}</strong><small>${combatClass.special ? 'SPECIAL · SEALED' : esc(combatClass.style)}</small></summary><p>${esc(combatClass.special ? combatClass.style + '. Unlock conditions to be defined.' : combatClass.passive)} Signature: ${esc(combatClass.technique)}.</p><div class="school-skill-list">${(CLASS_SKILL_TREES[combatClass.id] || []).map((skill) => `<span><b>LV ${skill.requiredLevel}</b> ${esc(skill.name)} <small>${esc(skill.description)}</small></span>`).join('')}</div></details>`).join('')}</div><div class="contract-note">Each gladiator gains one class-skill point per level. A gladiator reaching technique rank IV at level 10 masters their school for the entire house. Other gladiators may spend a skill point to equip that school’s signature technique and one chosen passive in the Barracks.</div></section>`;
   }
 
   function renderMarket() {
@@ -2194,16 +2194,28 @@
     const classSelect = $('#recruit-class') || $('#market-recruit-class');
     const selectedClass = classSelect ? classSelect.value : null;
     const availableRecruits = recruits.filter((candidate) => !selectedClass || candidate.classId === selectedClass);
+    if (!availableRecruits.length) return toast('That school is sealed from ordinary contracts.');
     const recruitData = availableRecruits[Math.floor(Math.random() * availableRecruits.length)];
+    const birthright = rollBirthright(Math.random, state.titanCrucible && state.titanCrucible.status === 'defeated');
+    const birthrightName = getBirthright(birthright)?.name || null;
+    const recruitMaxHp = startingMaxHp(recruitData.classId, birthright);
     state.denarii -= cost;
     const classStats = getClass(recruitData.classId).stats;
-    const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, practiceSessions: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
-    state.fighters.push(profileGladiator(recruit, state.day));
-    recordCareerEvent(state.fighters[state.fighters.length - 1], 'recruited', 'Signed a new contract with the ludus as a ' + getClass(recruit.classId).name + '.');
+    const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, birthright, maxHp: recruitMaxHp, hp: recruitMaxHp, level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, practiceSessions: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
+    const signedFighter = profileGladiator(recruit, state.day);
+    state.fighters.push(signedFighter);
+    recordCareerEvent(signedFighter, 'recruited', 'Signed a new contract with the ludus as a ' + getClass(recruit.classId).name + '.');
+    if (birthrightName) {
+      const birthrightStory = birthright === 'duelist'
+        ? 'Born with the rare Duelist birthright: a prodigious mind, unusual adaptability, and a natural gift for combat.'
+        : 'Born with the legendary Titan birthright after the Crucible; the body is immense, resilient, and terrifyingly strong.';
+      recordCareerEvent(signedFighter, 'birthright', birthrightStory);
+      log(signedFighter.name + ' was born with the exceedingly rare ' + birthrightName + ' birthright.');
+    }
     grantLanistaXp(10);
     log(`${recruitData.name} signed a contract with your ludus.`);
     render();
-    toast(`${recruitData.name} joins your house.`);
+    toast(birthrightName ? `${recruitData.name} joins your house · BIRTHRIGHT: ${birthrightName}.` : `${recruitData.name} joins your house.`);
   }
 
   function recruitWanderer() {
