@@ -151,5 +151,5 @@ test('market offers render a loadout preview of the selected gladiator', () => {
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   assert.match(game,/const previewGear = selectedFighter \? \{ \.\.\.selectedFighter\.gear, \[item\.slot\]: item\.id \}/);
   assert.match(game,/class="equipment-preview"/);
-  assert.match(css,/\\.equipment-preview\\s*\\{/);
+  assert.match(css,/\.equipment-preview\s*\{/);
 });
