@@ -265,3 +265,20 @@ test('a successful disarm removes the target weapon and records the interrupted 
   assert.equal(result.enemies[0].disarmedWeapon, 'gladius');
   assert.equal(result.enemies[0].gear.weapon, undefined);
 });
+
+
+test('manual team orders leave unassigned allies autonomous instead of freezing them in guard', () => {
+  const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+  const start = game.indexOf('function advanceContinuousRunFrame()');
+  const end = game.indexOf('function scheduleAutoCombat()', start);
+  const frame = game.slice(start, end);
+  assert.match(frame, /const playerOrders = run\.control === 'manual'[\s\S]*?\{\s*\.\.\.\(run\.playerOrders \|\| \{\}\)\s*\}/);
+  assert.doesNotMatch(frame, /if \(!playerOrders\[fighter\.id\]\) playerOrders\[fighter\.id\] = \{ move: 'guard' \}/);
+});
+
+test('a disarmed fighter renderer suppresses the school kit fallback weapon', () => {
+  const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+  const sprites = fs.readFileSync(path.join(__dirname, '..', 'game-sprites.js'), 'utf8');
+  assert.match(game, /gear && gear\.disarmedWeapon \? \{ \.\.\.gear, weapon: '__disarmed__' \}/);
+  assert.match(sprites, /gear && gear\.weapon === '__disarmed__' \? 'none'/);
+});
