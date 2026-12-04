@@ -2658,6 +2658,20 @@
     }
     run.message = [result.logs.join(' '), ...bossTransitions].filter(Boolean).join(' ');
     if (result.outcome === 'players_win') {
+      const victors = fighters.filter((fighter) => fighter.hp > 0 && !fighter.fallen && !fighter.freed && !fighter.executed);
+      let strengthenedBonds = 0;
+      for (let firstIndex = 0; firstIndex < victors.length; firstIndex += 1) {
+        for (let secondIndex = firstIndex + 1; secondIndex < victors.length; secondIndex += 1) {
+          const first = victors[firstIndex];
+          const second = victors[secondIndex];
+          const knowsSecond = (first.bonds || []).some((bond) => bond && bond.partnerId === second.id);
+          const knowsFirst = (second.bonds || []).some((bond) => bond && bond.partnerId === first.id);
+          if (knowsSecond && knowsFirst && window.LudusCore.applyBondEvent(first, second, 'shared_victory', state.day)) {
+            strengthenedBonds += 1;
+          }
+        }
+      }
+      if (strengthenedBonds > 0) log('The team’s shared victory strengthens ' + strengthenedBonds + ' existing bond' + (strengthenedBonds === 1 ? '' : 's') + '.');
       run.wins += 1;
       if (run.rivalHouseId) recordRivalBoutResult(run, true, 'team-' + run.wins);
       state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
