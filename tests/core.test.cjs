@@ -391,6 +391,14 @@ test('fallen enemy weapons and crowd-thrown arms remain available for pickup', (
   assert.equal(second.arenaWeapons.length, 0);
 });
 
+test('the crowd can throw a usable weapon into the arena', () => {
+  const fighterOne = fighter('murmillo', { id: 'crowd-looter', name: 'Crowd Looter', hp: 40, maxHp: 40, gear: {} });
+  const foe = { id: 'crowd-foe', name: 'Crowd Foe', hp: 40, maxHp: 40, strength: 1, defense: 0 };
+  const result = Core.resolveTeamRound([fighterOne], [foe], { 'crowd-looter': 'guard' }, () => 0, {}, { crowdWeapons: true });
+  assert.ok(result.arenaWeapons.length > 0);
+  assert.equal(Core.getEquipment(result.arenaWeapons[0].weaponId).slot === 'weapon' || Core.getEquipment(result.arenaWeapons[0].weaponId).slot === 'offhandWeapon', true);
+});
+
 test('chained and chariot arena cards apply distinct combat rules', () => {
   assert.equal(Core.getCombatFormat('chained_pairs').variant, 'chained');
   assert.equal(Core.getCombatFormat('chariot_pairs').variant, 'chariots');
