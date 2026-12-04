@@ -8,8 +8,10 @@ Blood & Laurel must be more than a mechanically complete management simulator. I
 - [ ] Make the ludus feel inhabited: visible gladiators and staff, training, idle routines, recovery, social encounters, and small ambient moments.
 - [ ] Give important people visual continuity through portraits, equipment, scars, age, reputation, and recognizable combat styles.
 - [x] Make estate buildings feel like distinct physical places in a coherent courtyard, not only upgrade cards or isolated menus (first spatial map pass).
-- [x] Lock the first-pass courtyard art direction to a 16-bit presentation: compact earth/bronze palette, stepped silhouettes, hard pixel shadows, and crisp tile patterns.
+- [ ] Establish the modern pixel-art presentation: high-resolution layered sprites, expressive silhouettes, nuanced material ramps, readable animation, cool stone/marble, heraldic reds, garden greens, and restrained bronze accents.
 - [ ] Build atmosphere through seasonal lighting, weather, ambient sound, music, and meaningful transitions between management and combat.
+- [ ] Show the actual roster living in the courtyard: weapon practice, sparring, strength drills, footwork, instruction, rest, injury recovery, and social moments derived from each fighter's state.
+- [ ] Give all four seasons distinct environmental art, vegetation, lighting, weather, and activity changes; make the campaign calendar advance by weeks rather than asking the player to click through individual days.
 - [ ] Preserve usability: visual richness must support clear information, responsive layouts, accessibility, and fast navigation.
 - [ ] Create memorable systemic moments through relationships, rivalries, injuries, victories, deaths, veteran returns, and inherited equipment.
 - [ ] Integrate the uploaded visual-overhaul work carefully, porting compatible assets and presentation changes onto current `main` without replacing newer gameplay code.
@@ -86,8 +88,22 @@ Tracking:
 - [ ] Evolve rival schools, politics, economy, religion, and historical eras.
 - [ ] Stress-test long simulations and save migration.
 
+## P5A — Rival lanistae, competing houses, and property empire
+- [ ] Introduce named rival lanistae with distinct temperaments, ambitions, finances, reputations, fighting schools, family ties, and memories of the player's conduct.
+- [ ] Simulate rival ludus activity between player turns: recruitment, training, injuries, arena results, financial pressures, expansion, decline, succession, and occasional closure.
+- [ ] Allow rival owners to visit the player's ludus, issue invitations, request audiences, propose contracts, make offers, threaten, seek reconciliation, and react to public events.
+- [ ] Build a persistent relationship model between houses: trust, respect, rivalry, debt, favors, fear, prestige, and political leverage.
+- [ ] Support negotiations and agreements: recruitment transfers, fighter loans, shared events, equipment contracts, sponsorship, property trades, non-aggression pacts, alliances, and betrayals.
+- [ ] Add a fictional intrigue layer with espionage, blackmail, bribery, sabotage, duels, and assassination attempts; every option must have discoverability, evidence, witnesses, legal/political repercussions, retaliation risk, and lasting memory.
+- [ ] Let rival houses compete for arena dates, patrons, recruits, artisans, contracts, land, civic influence, and public favor; outcomes should be systemic rather than scripted victories.
+- [ ] Build a multi-city property portfolio: purchase, sell, lease, inherit, repair, improve, and staff ludus compounds, villas, workshops, stables, warehouses, shops, and agricultural estates.
+- [ ] Give cities distinct market profiles, arena prestige, law/customs, political groups, travel costs, local events, property yields, and rival-house presence.
+- [ ] Make properties persistent strategic locations with staff, upkeep, income, condition, security, local contacts, capacity, and ownership history.
+- [ ] Connect estates and rival houses to family succession, marriages, inheritance disputes, debts, and intergenerational reputation.
+- Tracking: [Rival houses and property empire design](docs/DESIGN-RIVAL-HOUSES-AND-ESTATES.md)
+
 ## P6 — Living seasons, weather, and adaptive audio
-- [ ] Add a visible four-season cycle (spring, summer, autumn, winter) to the campaign calendar and ludus/city/arena presentation.
+- [ ] Add a visible four-season cycle (spring, summer, autumn, winter) to the campaign calendar and ludus/city/arena presentation. Campaign time is planned as one player-facing week per turn, with seven daily simulation steps resolved internally.
 - [ ] Design weather states (rain, snow, heat, mud, wind) with readable, balanced tactical consequences.
 - [ ] Add weather-aware arena presentation and encounters, including snow, rain, and mud.
 - [ ] Define a seasonal ambient-lofi direction for management and ludus scenes.
@@ -101,6 +117,7 @@ Tracking:
 - [x] Give each visitor a Roman-themed concern with mutually exclusive mediation choices and meaningful economic, morale, renown, political-influence, mercy, loyalty, or training outcomes.
 - [x] Make audiences time-limited, space visits across roughly one to two weeks, and preserve decisions/history through save/load.
 - [ ] Expand visitors into persistent named contacts, patronage networks, rivalries, obligations, and recurring story arcs.
+- [ ] Make rival lanista visits the entry point to a full house-to-house relationship system, with persistent history and follow-up consequences.
 - [ ] Connect political stances and office rank to unique visitor opportunities and consequences.
 - [ ] Add visitor-specific follow-up events, negotiation checks, and long-term reputation with social groups.
 
