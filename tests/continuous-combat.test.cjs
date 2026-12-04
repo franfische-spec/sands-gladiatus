@@ -247,3 +247,21 @@ test('enemy attacks apply guard reduction once, through the shared enemy damage 
   assert.ok(hit);
   assert.equal(hit.amount, Math.max(0, Math.floor(expected)));
 });
+
+
+test('a successful disarm removes the target weapon and records the interrupted state', () => {
+  const disarmer = fighter('disarmer', 'thraex', {
+    strength: 12, technique: 10, agility: 10, reflexes: 10,
+    gear: { weapon: 'sica' }
+  });
+  const target = enemy('target', 'secutor', { hp: 50000, maxHp: 50000, gear: {} });
+  const tempo = seededTempo({ disarmer: {}, target: { initiative: 0 } });
+  const result = Core.resolveContinuousCombatFrame(
+    [disarmer], [target], tempo,
+    { disarmer: { move: 'disarm', targetId: 'target' } },
+    0.1, () => 0
+  );
+  assert.ok(result.events.some((event) => event.type === 'disarm' && event.actorId === 'disarmer' && event.targetId === 'target'));
+  assert.equal(result.enemies[0].disarmedWeapon, 'gladius');
+  assert.equal(result.enemies[0].gear.weapon, undefined);
+});
