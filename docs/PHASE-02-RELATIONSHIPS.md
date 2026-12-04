@@ -67,3 +67,13 @@ This is intentionally a small first step. It makes stable personality observable
 - Weekly Doctore mentorship gradually creates a teacher-student bond. Active trusted/respected bonds add 4% daily training effort; severe distrust or resentment applies a 4% drag. Inactive/legacy bonds without relationship data remain neutral.
 - GitHub Actions passed **82/82 tests on Ubuntu and 82/82 on Windows** at the current implementation revision.
 - The Windows x64 installer/portable build for this revision is running separately; artifact upload is not yet confirmed.
+
+
+## Verification update — 2026-12-04
+
+- Respect and resentment now influence discipline while preserving affinity-based friend/rival behavior.
+- A fallen gladiator records a reciprocal partner-death event with surviving bonded fighters.
+- The team-combat foundation defines 1v1, 2v2, 3v3, 5v5, and 3v1 champion formats and validates exact team size, eligibility, duplicate IDs, HP, injuries, and optional Doctore exclusion.
+- The format definitions and roster validator are not a playable team combat engine yet; live team selection, ally AI, target selection, boss phases, and team rewards remain open.
+- GitHub Actions passed **91/91 tests on Ubuntu and 91/91 on Windows** at the current source revision.
+- Windows installer/portable packaging is running separately.
