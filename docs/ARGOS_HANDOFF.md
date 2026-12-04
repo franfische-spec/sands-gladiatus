@@ -12,7 +12,7 @@ Repository: `franfische-spec/sands-gladiatus`
 - Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
 - The chat is not the project record. Update this file and `ROADMAP.md` at each meaningful milestone and before ending a work session.
 
-## Verified CI at this checkpoint
+## Earlier verified CI baseline (before relationship UI/combat follow-ups)
 
 For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 
@@ -95,7 +95,8 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 ## Guardrails / unresolved validation
 
 - PR #25 is a stacked child of PR #24. Integration ordering matters.
-- Current CI is green, but no manual runtime/visual QA has been claimed.
+- CI for latest head `90367617ec242318267ddf3ea92ae360348d18a3` is running; do not mark the current slice green until Game CI, combat diagnostics, weather audit and Windows packaging complete.
+- No manual runtime/visual QA has been claimed.
 - Current adoption threshold and reward/build/monument costs are first playable tuning values, not final balance.
 - Existing source-level tests do not replace full serialized campaign fixtures.
 - Do not mark planned follow-ups complete until implemented and verified in the repository.
