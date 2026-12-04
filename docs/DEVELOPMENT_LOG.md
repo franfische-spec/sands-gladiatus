@@ -325,3 +325,13 @@ This is the first systemic layer of social life, not the final personality simul
 - Matching weapon mastery adds up to +10 direct attack damage at rank 10; dual-wield mastery likewise reaches +10 for eligible paired-weapon specialists.
 - Learned class-skill effects scale with the fighter's matching weapon mastery, up to +100% at full mastery, so attributes, learned techniques and practiced weapon discipline all contribute.
 - Existing saves migrate without data loss; legacy proficiency values retain their meaning.
+
+
+## Arena weapon recovery and special team cards (2026-12-04)
+
+- Team bouts now support weapons thrown from the crowd; these enter the battlefield as recoverable loot.
+- Weapons carried by fallen opponents and fallen allied gladiators are dropped into the arena. Fighters can spend an action to pick up a compatible weapon, and the recovered loadout persists on the gladiator.
+- Added the Chain Gang card: paired fighters are physically linked, so damage can pull their partner into the impact.
+- Added Chariot Clash: mounted teams gain a periodic charge bonus and a small defensive advantage during the charge cycle.
+- The new cards use the existing team combat resolver and save the arena's loose-weapon state between rounds. Existing cards retain their normal rules.
+- Automated regression coverage added for weapon drops, pickup, linked damage and chariot charges. Visual/browser QA remains pending.
