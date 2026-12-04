@@ -555,7 +555,7 @@
     const fighterClass = Object.prototype.hasOwnProperty.call(CLASSES, classId) ? classId : 'murmillo';
     const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(gear && gear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
     if (typeof window !== 'undefined' && window.LudusSprites) {
-      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, gear: gear || {}, rival: side === 'enemy' });
+      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, gear: gear || {}, weaponLevel: gear && gear.weaponLevel || 0, armorLevel: gear && gear.armorLevel || 0, rival: side === 'enemy' });
       return `<div class="fighter-sprite pixel-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><img class="sprite-art pixel-art" src="${src}" alt="" draggable="false"></div>`;
     }
     const helmet = fighterClass === 'samurai'
@@ -703,7 +703,7 @@
           <small class="stat-explainer">AGILITY, REFLEXES + PERCEPTION aid evasion · ENDURANCE strengthens guards · VITALITY adds health · DISCIPLINE steadies autonomous tactics · CHARISMA raises crowd favor.</small>
           <div class="loadout-grid"><div class="section-kicker">PERSONAL LOADOUT · CLASS COMPATIBLE</div>${EQUIPMENT_SLOTS.map((slot) => {
             const item = getEquipment(fighter.gear[slot]);
-            return `<div class="loadout-slot"><span>${esc(slot.toUpperCase())}</span><strong>${item ? esc(item.name) : 'Unissued'}</strong></div>`;
+            return `<div class="loadout-slot ${item ? `rarity-${esc(item.rarity)}` : 'loadout-empty'}" title="${item ? esc(item.description) : 'No equipment issued'}"><span>${esc(slot.toUpperCase())}</span><strong>${item ? esc(item.name) : 'Unissued'}</strong>${item ? `<small>${esc(item.rarity.toUpperCase())} · VISIBLE ON FIGHTER</small>` : ''}</div>`;
           }).join('')}<button class="text-link" data-action="go-market">VISIT THE SMITHY →</button></div>
           <div class="card-actions"><button class="button-secondary" data-action="rest" data-id="${fighter.id}" ${fighter.hp >= fighter.maxHp || fighter.injured > 0 ? 'disabled' : ''}>${fighter.injured > 0 ? `RECOVER · ${fighter.injured}D` : 'REST · 5 ◈'}</button><button class="button-primary" data-action="focus-fighter" data-id="${fighter.id}">TRAIN →</button></div>
         </div></article>`).join('')}

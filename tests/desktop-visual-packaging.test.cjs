@@ -88,3 +88,45 @@ test('estate renders a spatial ludus map with every facility and live levels', (
   assert.match(css, /\.ludus-yard\s*\{/);
   assert.match(css, /yard-drill/);
 });
+
+
+test('equipped items resolve to distinct visible equipment profiles', () => {
+  const sprites = require('../game-sprites.js');
+  const gear = {
+    weapon:'gladius', offhandWeapon:'parryingDagger', head:'galea',
+    chest:'lorica', shoulders:'bronzePauldron', waist:'reinforcedPteruges',
+    legs:'greaves', shield:'scutum', weaponLevel:3, armorLevel:2
+  };
+  const visual = sprites.resolveEquipmentAppearance(gear);
+  assert.equal(visual.weapon.style,'gladius');
+  assert.equal(visual.offhandWeapon.style,'parrying-dagger');
+  assert.equal(visual.head.style,'bronze-galea');
+  assert.equal(visual.chest.style,'scale-cuirass');
+  assert.equal(visual.shoulders.style,'bronze-pauldron');
+  assert.equal(visual.waist.style,'scale-pteruges');
+  assert.equal(visual.legs.style,'bronze-greaves');
+  assert.equal(visual.shield.style,'scutum');
+  assert.equal(visual.weaponLevel,3);
+  assert.equal(visual.armorLevel,2);
+});
+
+test('changing a weapon or armour item changes its silhouette profile and finish', () => {
+  const sprites = require('../game-sprites.js');
+  const gladius = sprites.resolveEquipmentAppearance({weapon:'gladius'}).weapon;
+  const sica = sprites.resolveEquipmentAppearance({weapon:'sica'}).weapon;
+  const bow = sprites.resolveEquipmentAppearance({weapon:'huntingBow'}).weapon;
+  const lorica = sprites.resolveEquipmentAppearance({chest:'lorica'}).chest;
+  const linen = sprites.resolveEquipmentAppearance({chest:'linenCuirass'}).chest;
+  assert.notEqual(gladius.style,sica.style);
+  assert.equal(bow.rarity,'rare');
+  assert.notEqual(lorica.style,linen.style);
+  assert.equal(sprites.size.width,128);
+  assert.equal(sprites.size.height,160);
+});
+
+test('roster loadout cards describe the visible equipment currently worn', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  assert.match(game,/VISIBLE ON FIGHTER/);
+  assert.match(game,/rarity-/);
+  assert.match(game,/weaponLevel: gear && gear\.weaponLevel/);
+});

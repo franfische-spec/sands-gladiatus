@@ -1348,3 +1348,157 @@ body {
 #advance-week{min-width:154px}
 #advance-week>span:first-child{font-size:8px;letter-spacing:.12em}
 #advance-week strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+
+/* Modern pixel-art and equipment-readability pass */
+:root {
+  --ink:#f0eee7; --muted:#b8c4cd; --dim:#8798a8;
+  --bg:#101c2d; --panel:#1b2c40; --line:#50677d;
+  --gold:#d6b06d; --gold-bright:#f0d493; --red:#c45a62; --green:#82b89c;
+}
+body {
+  color:#f0eee7;
+  background:radial-gradient(ellipse at 76% -20%,#527c922e,transparent 43%),
+    radial-gradient(ellipse at 12% 50%,#1e4b5520,transparent 38%),
+    linear-gradient(145deg,#0e1929,#17283c 55%,#101a2a);
+}
+.topbar {
+  background:linear-gradient(100deg,#101d30,#1d3148 54%,#122139);
+  border-bottom-color:#6e879b66;
+  box-shadow:0 8px 28px #07111d88;
+}
+.sidebar {
+  background:linear-gradient(180deg,#14243a,#1a2c42 58%,#101d30);
+  border-right-color:#5e768c88;
+}
+.nav-link { color:#c0cbd2; }
+.nav-link:hover { background:#2b4259;color:#fff3dc; }
+.nav-link.active {
+  color:#f6e1b3;background:linear-gradient(90deg,#633b4a,#293c50);
+  border-left-color:#e8be70;
+}
+.nav-link.active>span { color:#f0c778; }
+.panel,.gladiator-card,.fame-card,.training-card,.training-aside,.vendor-panel,.upgrade-card,.judgment-console {
+  background:linear-gradient(145deg,#22374d,#192a3d 72%);
+  border-color:#526b81;
+}
+.panel-head { border-bottom-color:#607b915e; }
+.panel-head h2,.view-heading h1,.card-title h3,.training-aside h2 { color:#f3efe5; }
+.subtitle,.card-subtitle,.fighter-info small,.panel-head small { color:#bac6ce; }
+.hero {
+  border-color:#b18e67;
+  background:
+    linear-gradient(96deg,rgba(10,24,40,.91),rgba(16,35,53,.56) 52%,rgba(15,29,42,.16)),
+    url("assets/ludus-courtyard-modern.webp") center 52%/cover,
+    linear-gradient(120deg,#25435a,#6b544a);
+  box-shadow:inset 0 0 56px #0b1b2d77,0 14px 30px #07111d88;
+}
+.hero h2 { color:#fff3db;text-shadow:0 2px 14px #0b1725; }
+.hero p { color:#d3dce0;text-shadow:0 1px 5px #0a1522; }
+.hero .section-kicker { color:#f0d18d; }
+.button-primary {
+  color:#fff2dc;border-color:#d5b36f;
+  background:linear-gradient(180deg,#a94f54,#713747);
+  box-shadow:inset 0 1px #ffffff22,0 4px 12px #07111d77;
+}
+.button-primary:hover { background:linear-gradient(180deg,#c05e61,#854252); }
+.button-secondary {
+  color:#e3e9e8;border-color:#7890a3;
+  background:linear-gradient(180deg,#3a5268,#263c53);
+}
+.button-secondary:hover { background:#405c73;border-color:#d3b879; }
+.button-danger { background:#69333c;border-color:#ae5a58; }
+.resource strong,.fighter-info strong,.ledger-line strong { color:#f2eee3; }
+.resource-symbol { color:#e7c17c; }
+.resource:nth-child(2) .resource-symbol { color:#8ec5a7; }
+.resource:nth-child(3) .resource-symbol { color:#9ec4db; }
+.resource small,.heading-meta,.ledger-line,.activity-line { color:#b6c3cb; }
+.fighter-avatar { background:#344d64;border-color:#869cad;color:#f2d28e; }
+.roster-toolbar,.training-card,.mode-card,.region-card {
+  background:linear-gradient(145deg,#263e56,#1a2e43);
+  border-color:#5a7187;
+}
+.mode-card:hover,.region-card:hover:not(:disabled) { background:#38546d;border-color:#d1b073; }
+.mode-card.selected,.region-card.selected {
+  background:linear-gradient(145deg,#4a4350,#293c53);
+  border-color:#e0bd79;
+}
+.training-top select,.select-fighter,.class-select,.market-select,.setting-row select {
+  color:#eff0eb;background:#14273b;border-color:#667f93;
+}
+.arena-scene {
+  border-color:#b99569;
+  background:linear-gradient(180deg,#132a3d25,#18283b20),url("assets/arena-colosseum.svg") center/cover;
+}
+.fighter-sprite { filter:drop-shadow(0 5px 3px #07111dbb) drop-shadow(0 0 9px #b7d6d522); }
+.fighter-sprite .sprite-art,.pixel-sprite .pixel-art {
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+.fighter-sprite .sprite-art { shape-rendering:crispEdges; }
+.card-art {
+  height:150px;
+  overflow:hidden;
+  border-bottom-color:#7893a477;
+  background:radial-gradient(ellipse at 50% 108%,#5d8191 0,#293f56 48%,#1b2c40 83%);
+}
+.card-art::before { color:#dfc58a3b; }
+.card-art.murmillo-card-art { background:radial-gradient(ellipse at 50% 105%,#a44756 0,#452c43 47%,#1a2b40 85%); }
+.card-art.secutor-card-art { background:radial-gradient(ellipse at 50% 105%,#3c6d91 0,#263d58 48%,#172a3f 85%); }
+.card-art.thraex-card-art { background:radial-gradient(ellipse at 50% 105%,#9a4a71 0,#4b294d 48%,#1a2b40 85%); }
+.card-art.hoplomachus-card-art { background:radial-gradient(ellipse at 50% 105%,#789653 0,#344b43 48%,#172a3c 85%); }
+.card-art.provocator-card-art { background:radial-gradient(ellipse at 50% 105%,#af5a4b 0,#4c3345 48%,#182b40 85%); }
+.card-art.retiarius-card-art { background:radial-gradient(ellipse at 50% 105%,#32958e 0,#22535c 48%,#132b40 85%); }
+.card-art.dimachaerus-card-art { background:radial-gradient(ellipse at 50% 105%,#7763a6 0,#382e5b 48%,#17283e 85%); }
+.card-art.bestiarius-card-art { background:radial-gradient(ellipse at 50% 105%,#8d9a57 0,#394c3d 48%,#172b3e 85%); }
+.card-art.laquearius-card-art { background:radial-gradient(ellipse at 50% 105%,#c18352 0,#514034 48%,#1b2b40 85%); }
+.card-art.scissor-card-art { background:radial-gradient(ellipse at 50% 105%,#72868b 0,#344953 48%,#182a3e 85%); }
+.card-art.samurai-card-art { background:radial-gradient(ellipse at 50% 105%,#7470aa 0,#37385f 48%,#182a3e 85%); }
+.card-art.norse_raider-card-art { background:radial-gradient(ellipse at 50% 105%,#a07a4b 0,#514032 48%,#1b2d40 85%); }
+.card-art.sagittarius-card-art { background:radial-gradient(ellipse at 50% 105%,#76a16c 0,#34533f 48%,#172b3f 85%); }
+.card-art.ballistarius-card-art { background:radial-gradient(ellipse at 50% 105%,#6d9a92 0,#2f4e51 48%,#172b3f 85%); }
+.fighter-portrait { bottom:-24px;width:112px;height:144px; }
+.fighter-portrait .fighter-sprite { width:112px;height:140px; }
+.gladiator-card .fighter-portrait .pixel-sprite { width:112px;height:140px;transform:scale(1.02);transform-origin:center bottom; }
+.fight-scene:not(.sparring-scene) .fighter-sprite { width:176px;height:220px; }
+.sparring-scene .fighter-sprite { width:176px;height:220px; }
+.team-combatant-art .fighter-sprite { width:92px;height:116px; }
+.loadout-slot {
+  position:relative;
+  border:1px solid #5c7182;
+  border-left:3px solid #8e9da5;
+  border-radius:3px;
+  background:linear-gradient(120deg,#1b3044,#1a2b3c);
+  padding:7px 9px;
+}
+.loadout-slot strong { color:#ecede7; }
+.loadout-slot>span { color:#9eb0bc; }
+.loadout-slot small { display:block;margin-top:3px;font:7px var(--mono);letter-spacing:.07em;color:#aebdc2; }
+.loadout-slot.rarity-uncommon { border-left-color:#68b9a3; }
+.loadout-slot.rarity-rare { border-left-color:#e5bd68;box-shadow:inset 0 0 15px #d9aa4c12; }
+.loadout-slot.rarity-epic { border-left-color:#bb93e5; }
+.loadout-slot.rarity-legendary { border-left-color:#f1d887;box-shadow:inset 0 0 16px #f1d8871b; }
+.loadout-slot.loadout-empty { opacity:.62; }
+.ludus-map {
+  background:
+    linear-gradient(180deg,#10273a18,#101f32a1),
+    url("assets/ludus-courtyard-modern.webp") center 52%/cover,
+    linear-gradient(135deg,#597a7c,#b09a78);
+  border-color:#9c9d88;
+}
+.ludus-map::before { border-color:#ecdfbe77; }
+.ludus-map-wall { background:linear-gradient(180deg,#d9d5c7,#a9aeab 65%,#606b75); }
+.ludus-site { background:linear-gradient(180deg,#263f56ed,#172b41f2);border-color:#e5d1a477;box-shadow:0 7px 14px #091729b8; }
+.ludus-site strong { color:#f2eadb; }
+.ludus-site small { color:#e4ca91; }
+.ludus-map-gate { background:#1d354b;color:#f1d498;border-color:#e3c58a; }
+.ludus-map-caption { color:#fff1d8;text-shadow:0 2px 6px #0b1828; }
+@media (max-width:680px) {
+  .card-art { height:128px; }
+  .fighter-portrait { width:100px;height:126px; }
+  .fighter-portrait .fighter-sprite,.gladiator-card .fighter-portrait .pixel-sprite { width:100px;height:126px; }
+  .fight-scene:not(.sparring-scene) .fighter-sprite,.sparring-scene .fighter-sprite { width:126px;height:158px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fighter-sprite,.card-art,.ludus-site { animation:none!important;transition:none!important; }
+}

@@ -450,3 +450,14 @@ This is the first systemic layer of social life, not the final personality simul
 ## Weekly chronicle refinement — 2026-12-04
 - Removed repetitive end-of-day diary entries from each weekly turn. The chronicle keeps meaningful events and one weekly closing entry, so routine messages do not overwhelm its short history.
 - Updated the social-visitor regression test for the longer audience window required by weekly player turns.
+
+
+## 2026-12-04 — Equipment has a visible identity
+- Replaced the 84×88 placeholder-like sprite renderer with a 128×160 modern pixel-art renderer and a layered character construction.
+- Every actual equipment ID now resolves to a unique visual profile: weapon types and silhouettes, off-hand sidearms, galea versus padded cap, scale cuirass versus linen protection, bronze pauldron versus padded mantle, leather versus reinforced pteruges, greaves versus wraps, and scutum versus parmula.
+- Rare and uncommon equipment use different metal trims and inlays. Weapon and armour upgrade ranks now add visible workmanship details.
+- Preserved identity-seeded skin/hair variation and school-based silhouettes; wounded and rival states remain supported.
+- Roster loadout slots now expose rarity and explicitly identify that equipped items are visible on the fighter.
+- Rebalanced the interface from a near-monochrome brown wash toward cool stone, navy/slate panels, richer school colours, and visible rarity accents.
+- Added a local courtyard illustration background for the estate and hero presentation.
+- Added regression tests for exact item-to-appearance mapping and visual equipment variants.
