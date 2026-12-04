@@ -581,3 +581,11 @@ This is the first systemic layer of social life, not the final personality simul
 - The amphitheatre crowd now responds to the actual team-combat damage records: successful pressure from the ludus produces a cheer, while enemy damage makes the stands anxious.
 - The crowd state reads the resolver's player/enemy event sides rather than inferring a winner from animation labels, keeping presentation tied to combat outcomes.
 - Added a regression test for both reactions.
+
+
+## Regional arena identity pass (2026-12-04)
+
+- Connected the tactical arena stage to the campaign region ID so the active field inherits the correct venue-specific styling in both duels and team bouts.
+- Reused the region palettes already defined for Pompeii, Ravenna, Nemausus, Tarraco, Antioch and Pergamum, and supplied dedicated arena washes for Rome, Capua, Carthage and Alexandria.
+- Restored the existing Capua and Alexandria crowd/arch geometry inside the new stage, and gave Carthage its own maritime arches and velarium treatment.
+- Regional appearance remains presentation-only; fighter positions, terrain effects, AI choices and balance are unchanged.
