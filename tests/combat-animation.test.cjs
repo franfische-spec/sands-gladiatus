@@ -1,0 +1,41 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+
+test('single combat records damage direction and marks critical hits for visual feedback', () => {
+  assert.match(game, /criticalHit = Boolean\(attack\.critical\)/);
+  assert.match(game, /target: 'enemy', value: damageDealt, critical: criticalHit/);
+  assert.match(game, /target: 'player', value: enemyDamage/);
+  assert.match(game, /const fightImpact = run\.damage/);
+  assert.match(game, /class="fight-impact \$\{run\.damage\.target\}/);
+});
+
+test('single-combat animation choreography has wind-up, impact, dodge, recovery and floor dust', () => {
+  for (const fragment of [
+    '@keyframes lunge-right', '@keyframes target-hit', '@keyframes recoil',
+    '@keyframes evade-step', '@keyframes arena-camera-hit', '@keyframes impact-ring',
+    '@keyframes sand-puff', '@keyframes target-flare',
+    '.fight-scene.player-strike .enemy-sprite',
+    '.fight-scene.enemy-strike .player-sprite',
+    '.fight-scene.player-technique .arena-sand-dust'
+  ]) assert.ok(styles.includes(fragment), 'missing choreography layer: ' + fragment);
+  assert.match(game, /motionDelay\(520, 260\)/);
+});
+
+test('team combat animation follows real attacker, target and evasion events', () => {
+  assert.match(game, /const impactRecords = Array\.isArray\(run\.lastDamage\)/);
+  assert.match(game, /combatantImpactClass\(fighter\.id\)/);
+  assert.match(game, /combatantImpactClass\(enemy\.id\)/);
+  assert.match(styles, /\.team-combatant\.combatant-striking \.team-combatant-art/);
+  assert.match(styles, /\.team-combatant\.combatant-hit \.team-combatant-art/);
+  assert.match(styles, /\.team-combatant\.combatant-evading \.team-combatant-art/);
+});
+
+test('team action selection clears old hit reactions before the next exchange', () => {
+  assert.match(game, /run\.lastDamage = \[\];\s*run\.playerActions\[fighterId\] =/);
+  assert.match(game, /run\.lastDamage = \[\];\s*const recovered = \[\];/);
+});
