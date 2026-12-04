@@ -916,7 +916,9 @@ const LudusCore = (() => {
     const lanistaBonus = (fighter.lanistaSkills || {}).tactician || 0;
     const targetBonus = enemy.beast ? (combatClass.beastBonus || 0) + classSkills.beastDamage : 0;
     const tacticalPierce = Math.floor(Math.max(0, statValue(fighter, 'intelligence') - 3) / 3);
-    const damageBonus = classSkills.damage + lanistaBonus + targetBonus + equipment.damage;
+    const proficiencies = normalizeCombatProficiencies(fighter.proficiencies);
+    const unarmedBonus = !(fighter.gear && fighter.gear.weapon) ? Math.floor(proficiencies.unarmed / 20) : 0;
+    const damageBonus = classSkills.damage + lanistaBonus + targetBonus + equipment.damage + unarmedBonus;
     if (move === 'feint') {
       return Math.max(1, Math.floor(statValue(fighter, 'technique') * 1.7 + roll)
         + (combatClass.feintBonus || 0) + damageBonus - Math.max(0, Math.floor(enemy.defense / 2) - (combatClass.defensePierce || 0) - tacticalPierce));
@@ -1526,7 +1528,7 @@ const LudusCore = (() => {
           : weaponType === 'crossbow' ? 'crossbow'
             : weaponType === 'spear' ? 'spear'
               : secondaryWeapon && ['dual', 'sidearm'].includes(secondaryWeapon.weaponType) && ['dimachaerus', 'samurai'].includes(fighter.classId) ? 'dualWield'
-                : !mainWeapon && fighter.classId === 'pugilist' ? 'unarmed' : 'sword';
+                : !mainWeapon && !secondaryWeapon ? 'unarmed' : 'sword';
         gainCombatProficiency(fighter, proficiency, 1);
         dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0));
         target.hp = Math.max(0, target.hp - dealt);
