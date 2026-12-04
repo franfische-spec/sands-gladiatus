@@ -570,7 +570,7 @@ const LudusCore = (() => {
       { id: 'spartan-iron-agoge', name: 'Iron Agoge', description: '+1 endurance.', requiredLevel: 8, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'spartan-locked-line', rank: 1 }], bonus: { endurance: 1 } },
       { id: 'spartan-wall-of-oaths', name: 'Wall of Oaths', description: '+1 vitality.', requiredLevel: 10, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'spartan-iron-agoge', rank: 1 }], bonus: { vitality: 1 } },
       { id: 'spartan-countermarch', name: 'Countermarch', description: '+1 reflexes and +1 perception.', requiredLevel: 4, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-agoge', rank: 1 }], bonus: { reflexes: 1, perception: 1 } },
-      { id: 'spartan-oath', name: 'Oath of the Three Hundred', description: '+3 signature damage.', requiredLevel: 6, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-countermarch', rank: 1 }], bonus: { techniqueDamage: 3 } }
+      { id: 'spartan-oath', name: 'Oath of the Three Hundred', description: '+3 signature damage.', requiredLevel: 6, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-countermarch', rank: 1 }], bonus: { techniqueDamage: 3 } },
       { id: 'spartan-turning-shield', name: 'Turning Shield', description: '+1 agility.', requiredLevel: 8, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-oath', rank: 1 }], bonus: { agility: 1 } },
       { id: 'spartan-final-command', name: 'Final Command', description: '+1 discipline.', requiredLevel: 10, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-turning-shield', rank: 1 }], bonus: { discipline: 1 } }
     ]
