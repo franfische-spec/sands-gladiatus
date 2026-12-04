@@ -92,3 +92,52 @@ test('fighter mastery and Lanista/Doctore point thresholds remain deterministic'
   assert.equal(starting.doctore.skillPoints, 10);
   assert.equal(Simulation.weeksToReach(0, 100), null);
 });
+
+test('household economy matrix covers 45 long-run roster and infrastructure cohorts', () => {
+  const rows = Simulation.runHouseholdMatrix();
+  assert.equal(rows.length, 45);
+  assert.deepEqual([...new Set(rows.map((row) => row.weeks))], [52, 104, 260]);
+  assert.deepEqual([...new Set(rows.map((row) => row.rosterSize))], [2, 6, 8, 10, 12]);
+  assert.deepEqual([...new Set(rows.map((row) => row.scenario))], ['bare', 'ration', 'full']);
+});
+
+test('food upkeep scales with active roster and exposes bare-house depletion time', () => {
+  const upgrades = Simulation.HOUSEHOLD_SCENARIOS[0].upgrades;
+  const two = Simulation.simulateHousehold({ weeks: 52, rosterSize: 2, upgrades, startingFood: 100 });
+  const six = Simulation.simulateHousehold({ weeks: 52, rosterSize: 6, upgrades, startingFood: 100 });
+  assert.equal(two.dailyConsumption, 4);
+  assert.equal(six.dailyConsumption, 12);
+  assert.equal(two.daysUntilFoodRunsOut, 25);
+  assert.equal(six.daysUntilFoodRunsOut, 8);
+});
+
+test('maximum granary and kitchen eliminate fighter ration costs and create a food surplus', () => {
+  const upgrades = Simulation.HOUSEHOLD_SCENARIOS[1].upgrades;
+  const result = Simulation.simulateHousehold({ weeks: 52, rosterSize: 6, upgrades, startingFood: 0 });
+  assert.equal(result.dailyConsumption, 0);
+  assert.equal(result.dailyProduction, 6);
+  assert.equal(result.netFoodPerDay, 6);
+  assert.equal(result.foodAfterCampaign, 2184);
+});
+
+test('barracks capacity and upgrade investment are derived from live core definitions', () => {
+  const bare = Simulation.simulateHousehold({ weeks: 52, rosterSize: 12, upgrades: Simulation.HOUSEHOLD_SCENARIOS[0].upgrades });
+  const fullUpgrades = Simulation.HOUSEHOLD_SCENARIOS[2].upgrades;
+  const full = Simulation.simulateHousehold({ weeks: 52, rosterSize: 12, upgrades: fullUpgrades });
+  const expectedInvestment = Object.entries(fullUpgrades).reduce((sum, [id, level]) =>
+    sum + Core.UPGRADES[id].costs.slice(0, level).reduce((a, b) => a + b, 0), 0);
+  assert.equal(bare.capacity, 6);
+  assert.equal(bare.capacityValid, false);
+  assert.equal(full.capacity, 12);
+  assert.equal(full.capacityValid, true);
+  assert.equal(full.investment, expectedInvestment);
+});
+
+test('Medicus treatment reduces injury downtime and estimated lost base training XP', () => {
+  const untreated = Simulation.simulateHousehold({ weeks: 52, rosterSize: 6, upgrades: { medicus: 0 }, injuryDays: 10, dailyTrainingXp: 8 });
+  const treated = Simulation.simulateHousehold({ weeks: 52, rosterSize: 6, upgrades: { medicus: 2 }, injuryDays: 10, dailyTrainingXp: 8 });
+  assert.equal(untreated.injury.daysAfterMedicusTreatment, 9);
+  assert.equal(untreated.injury.xpLost, 72);
+  assert.equal(treated.injury.daysAfterMedicusTreatment, 8);
+  assert.equal(treated.injury.xpLost, 64);
+});
