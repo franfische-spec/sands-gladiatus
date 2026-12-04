@@ -85,3 +85,15 @@ test('solo combat offers space-control and ranged decisions to the autonomous op
   assert.match(game, /chooseAutonomousMove\(weakenedEnemy, combatFighter/);
   assert.match(game, /fighter\.combatBrain = normalizeCombatBrain\(updated\.combatBrain/);
 });
+
+
+test('spatial combat offers full movement orders without silently arming unarmed player fighters', () => {
+  assert.match(game, /function prepareArenaCombatant\(fighter, ensureWeapon = false\)/);
+  assert.match(game, /if \(ensureWeapon && !fighter\.gear\.weapon\)/);
+  assert.match(game, /prepareArenaCombatant\(fighter, false\)/);
+  assert.match(game, /prepareArenaCombatant\(enemy, true\)/);
+  assert.match(game, /'advance', 'retreat', 'circle', 'flank', 'cover'/);
+  assert.match(game, /movement\.action !== 'hold' \? movement\.action/);
+  assert.match(game, /run\.soloRound = Math\.min\(10000, arenaRound \+ 1\)/);
+  assert.match(game, /TACTICAL XP/);
+});
