@@ -344,5 +344,5 @@ test('a gladiator death records a reciprocal partner-death relationship event', 
   const fs = require('node:fs');
   const game = fs.readFileSync(require.resolve('../game.js'), 'utf8');
   assert.match(game, /applyBondEvent\(fighter, partner, 'partner_death', state\.day\)/);
-  assert.match(game, /rememberedPartners/);
+  assert.match(game, /partnerIds/);
 });
