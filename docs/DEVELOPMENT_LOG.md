@@ -178,3 +178,14 @@ This is the first systemic layer of social life, not the final personality simul
 - Added regression tests for AI choice changes, missing personality defaults, and training effort bounds.
 - GitHub Actions: **64/64 tests passed on Ubuntu and 64/64 on Windows** at commit bd268fbf91676f726462846010c370ef344be49f.
 - Next: event-driven motivation progress and gradual personality evolution, followed by save/load fixtures and long-run simulations.
+
+
+## Phase 01 — Motivation progression and gradual personality development (2026-12-04)
+
+- Added event-driven motivation progress for arena outcomes, training, freedom, family reunification, rewards, care, and cruel judgments.
+- Motivations progress only when a matching meaningful event occurs; completed goals remain recorded and are not randomly replaced.
+- Added persistent development counters and gradual trait changes at accumulated milestones (14 training days, three victories, or three defeats).
+- Added tests for motivation mapping, completion caps, development counter migration, and bounded personality evolution.
+- Primary motivation progress is visible in the roster.
+- GitHub Actions: **71/71 passed on Ubuntu and 71/71 on Windows** at commit 9d6011b7f0a0803f1d9353b995e147b806231326.
+- Next: long-run save/load fixtures, historical background variety, and browser UI inspection before closing Phase 01.
