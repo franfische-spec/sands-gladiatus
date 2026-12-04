@@ -336,6 +336,10 @@ const report = {
     const weapon = loadout === 'starter' ? classStartingWeapon(classId) : null;
     return [classId, weapon ? { id: weapon.id, name: weapon.name, weaponType: weapon.weaponType || 'melee' } : null];
   })),
+  schoolSkills: Object.fromEntries(Object.keys(Core.CLASSES).map((classId) => [
+    classId,
+    (Core.CLASS_SKILL_TREES[classId] || []).filter((skill) => trained && skill.requiredLevel <= fighterLevel).map((skill) => skill.id)
+  ])),
   region: 'rome',
   weather: weatherId,
   enemyProfiles: {},

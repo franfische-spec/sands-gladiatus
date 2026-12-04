@@ -8,8 +8,8 @@ const path = require('node:path');
 
 const script = path.join(__dirname, '..', 'scripts', 'combat-balance.cjs');
 
-function runAudit() {
-  const result = spawnSync(process.execPath, [script, '--runs=100', '--profile=baseline', '--json'], {
+function runAudit(profile = 'baseline') {
+  const result = spawnSync(process.execPath, [script, '--runs=100', '--profile=' + profile, '--json'], {
     encoding: 'utf8',
     timeout: 120000
   });
@@ -28,6 +28,8 @@ test('combat diagnostics are deterministic and expose per-school action and dama
   assert.equal(first.loadout, 'starter');
   assert.equal(first.schoolLoadouts.sagittarius.weaponType, 'bow');
   assert.equal(first.schoolLoadouts.ballistarius.weaponType, 'crossbow');
+  assert.deepEqual(first.schoolSkills.sagittarius, []);
+  assert.deepEqual(first.schoolSkills.ballistarius, []);
   assert.deepEqual(Object.keys(first.modes), ['trial', 'circuit', 'beasts']);
 
   for (const modeId of Object.keys(first.modes)) {
@@ -46,6 +48,14 @@ test('combat diagnostics are deterministic and expose per-school action and dama
       assert.ok(row.progression.stages.every((stage) => stage.attemptsPerRun >= stage.clearsPerRun));
     }
   }
+});
+
+test('starter weapons expose the correct early bow and crossbow class skills', () => {
+  const early = runAudit('early');
+  assert.deepEqual(early.schoolSkills.sagittarius, ['sagittarius-quick-nock']);
+  assert.deepEqual(early.schoolSkills.ballistarius, ['ballistarius-heavy-bolt']);
+  assert.equal(early.schoolLoadouts.sagittarius.weaponType, 'bow');
+  assert.equal(early.schoolLoadouts.ballistarius.weaponType, 'crossbow');
 });
 
 test('audit rejects unsupported profiles and weather states', () => {

@@ -23,7 +23,8 @@ The JSON report (schema version 2) records:
 - enemy attacks, evasions, weather slips, guarding turns, weakened attacks, and signature-technique frequency;
 - bouts attempted/completed, 100-turn safety-cap timeouts, deaths, and stage-by-stage attrition;
 - the exact weather-adjusted enemy HP, strength, defense, beast flag, and order;
-- the actual school starting weapon ID, name, and weapon type.
+- the actual school starting weapon ID, name, and weapon type;
+- the class-skill IDs available in each standardized progression profile, so weapon-family bonuses can be audited explicitly.
 
 Guard mitigation is estimated by resolving a paired unguarded counter with the same enemy and exact same random rolls. This comparison does not consume RNG and does not change the simulated combat outcome. The harness caps a bout at 100 turns; if both combatants remain alive at the cap, it records an unresolved bout and ends that run rather than advancing to the next opponent.
 

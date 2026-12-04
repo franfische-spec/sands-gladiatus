@@ -516,3 +516,9 @@ This is the first systemic layer of social life, not the final personality simul
 - Sagittarius remains the main Circuit outlier (18.6% level 1; 49.5% level 2). The single-fighter arena action path does not use the team-round range-band/ammunition logic; its default bow is present, but solo bouts remain a strike/feint/guard/technique duel.
 - Ballistarius reaches 99.9–100% in the two later modes with its default crossbow. The solo path applies its weapon damage without the team-round ranged reload/range model, so this is a strong candidate for a mode/engine integration issue rather than proof that raw stats are correct.
 - No fighter stats or arena enemy values were changed as part of P8. Follow-up balancing should wait until the single-combat ranged path and beast damage/recovery breakpoint have been addressed or explicitly accepted as design constraints.
+
+
+## P8 telemetry transparency (2026-12-04)
+
+- Added the eligible class-skill IDs to the JSON report and a regression test verifying Sagittarius' `sagittarius-quick-nock` is paired with its bow and Ballistarius' `ballistarius-heavy-bolt` with its crossbow at level 2.
+- This makes the standardized loadout/skill pairing explicit in each artifact, instead of asking reviewers to infer it from the profile or source.
