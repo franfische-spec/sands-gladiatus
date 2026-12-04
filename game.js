@@ -2086,7 +2086,7 @@
       return;
     }
     if (run.phase !== 'combat') return;
-    const specializedVariant = Boolean(run.teamBattle && ['chained', 'chariots'].includes(run.combatVariant));
+    const specializedVariant = Boolean(run.teamBattle && run.combatVariant === 'chariots');
     if (specializedVariant && run.control === 'manual') return;
     autoCombatTimer = window.setTimeout(() => {
       autoCombatTimer = null;
@@ -3266,7 +3266,7 @@
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
-      : ['chained', 'chariots'].includes(run.combatVariant) && manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE MANEUVER →</button>' : manual ? '<span class="autonomy-note">Your orders remain active while the whole arena keeps moving.</span>' : '<span class="autonomy-note">Your gladiators act independently, adapting their rhythm and recovery.</span>';
+      : run.combatVariant === 'chariots' && manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE MANEUVER →</button>' : manual ? '<span class="autonomy-note">Your orders remain active while the whole arena keeps moving.</span>' : '<span class="autonomy-note">Your gladiators act independently, adapting their rhythm and recovery.</span>';
     return `${heading('THE AMPHITHEATRE', run.freeForAll ? 'The Grand Crucible' : `${esc(region.name)} · ${esc(format.name)}`, run.freeForAll ? `FREE-FOR-ALL · LIVE MELEE · FOUR RIVAL HOUSES · THE CENTRAL TITAN` : `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · LIVE FIGHT`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
       <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id} ${run.freeForAll ? 'free-for-all-battlefield' : ''}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div>${run.freeForAll ? titanCenterCard : '<div class="team-versus">VS</div>'}<div class="team-side enemy-side"><div class="section-kicker">${run.freeForAll ? 'FOUR RIVAL HOUSES · NO ALLIANCES' : 'THE OPPOSING LINE'}</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Every fighter moves on an independent tempo. Agility, reflexes, weapon weight, stamina, balance and recovery decide who can seize the next opening.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
@@ -3644,7 +3644,7 @@
       render();
       return;
     }
-    if (action === 'team-resolve-round') return state.run && ['chained', 'chariots'].includes(state.run.combatVariant) ? resolveTeamBout() : advanceContinuousRunFrame();
+    if (action === 'team-resolve-round') return state.run && state.run.combatVariant === 'chariots' ? resolveTeamBout() : advanceContinuousRunFrame();
     if (action === 'start-run') return startRun();
     if (action === 'fight') return fight(button.dataset.move);
     if (action === 'toggle-control') return toggleCombatControl();
