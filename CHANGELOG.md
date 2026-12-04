@@ -62,3 +62,6 @@
 - Added tests for event mapping, motivation completion, legacy counter repair, and trait bounds.
 - Ubuntu and Windows CI passed **71/71** tests on commit 9d6011b7f0a0803f1d9353b995e147b806231326.
 - The Windows x64 installer/portable build for this gameplay revision is running separately.
+
+- Added a 500-day gladiator development stress test; progression counters, personality, and motivation state survive normalization.
+- Ubuntu and Windows CI passed **72/72** tests on commit ca7b6d48e5709b883f0d2be17a1f734c955c61af.
