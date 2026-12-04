@@ -1536,9 +1536,13 @@ const LudusCore = (() => {
   function rangedDamage(fighter, target, randomRoll, criticalRoll = 1) {
     const weapon = getEquipment(fighter && fighter.gear && fighter.gear.weapon);
     const type = weapon && weapon.weaponType;
-    const base = playerDamage(fighter, target, 'strike', randomRoll);
+    const rangedTarget = type === 'crossbow'
+      ? { ...target, defense: Math.max(0, Number(target.defense || 0) - 2) }
+      : target;
+    const base = playerDamage(fighter, rangedTarget, 'strike', randomRoll);
+    const precision = type === 'bow' ? Math.max(0, Math.floor((statValue(fighter, 'perception') - 4) / 3)) : 0;
     const scaled = type === 'crossbow' ? Math.ceil(base * 1.3) : Math.max(1, Math.floor(base * 0.85));
-    return resolveCritical(scaled, fighter, criticalRoll);
+    return resolveCritical(scaled + precision, fighter, criticalRoll);
   }
 
   function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
