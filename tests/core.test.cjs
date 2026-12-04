@@ -480,7 +480,7 @@ test('solo ranged shots respect deterministic weather drift', () => {
   const archer = fighter('sagittarius', { gear: { weapon: 'recurvedBow' } });
   const target = { hp: 60, maxHp: 60, defense: 1 };
   const clearShot = Core.rangedDamage({ ...archer, weatherRanged: { bow: 0 } }, target, 0, 0.99);
-  const stormShot = Core.rangedDamage({ ...archer, weatherRanged: { bow: 0.3 } }, target, 0, 0.1);
+  const stormShot = Core.rangedDamage({ ...archer, weatherRanged: { bow: 0.3 } }, target, 0, 0.99);
   assert.equal(stormShot.slipped, true);
   assert.ok(stormShot.damage < clearShot.damage);
 });
