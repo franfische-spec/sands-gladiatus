@@ -16,15 +16,16 @@ test('weekly arena invitations route team formats into live team runs without re
   assert.match(game, /id="arena-fighter"/);
 });
 
-test('standard and chained team arena fights use continuous initiative while chariots retain their dedicated resolver', () => {
+test('standard, chained and chariot team fights all use the continuous initiative clock', () => {
   assert.match(game, /resolveContinuousCombatFrame\(/);
   assert.match(game, /run\.control === 'manual'[\s\S]*?run\.playerOrders/);
   assert.match(game, /data-action="team-set-action"/);
   assert.match(game, /data-target-fighter=/);
-  assert.match(game, /if \(action === 'team-resolve-round'\) return state\.run && state\.run\.combatVariant === 'chariots' \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\);/);
-  assert.match(game, /specializedVariant \? 1050 : 200/);
-  assert.match(game, /resolveTeamRound\(combatFighters, run\.enemies, run\.playerActions/);
-  assert.match(game, /const specializedVariant = Boolean\(run\.teamBattle && run\.combatVariant === 'chariots'\)/);
+  assert.match(game, /chariotState: run\.chariotState \|\| null/);
+  assert.match(game, /run\.chariotState = result\.chariotState \|\| run\.chariotState/);
+  assert.match(game, /if \(action === 'team-resolve-round'\) return advanceContinuousRunFrame\(\);/);
+  assert.match(game, /advanceContinuousRunFrame\(\);\s*\}, 200\);/);
+  assert.match(core, /function resolveTeamRound\(/, 'the specialist resolver remains available for legacy combat data');
 });
 
 test('continuous resolver preserves chain yank, pair exposure, spill and coordination state across ticks', () => {
@@ -36,11 +37,12 @@ test('continuous resolver preserves chain yank, pair exposure, spill and coordin
   assert.match(core, /workingTempo\.chainState = chainState/);
 });
 
-test('chained pair fights expose live continuous tempo while chariots retain the specialist resolver', () => {
-  assert.match(game, /const specializedVariant = Boolean\(run\.teamBattle && run\.combatVariant === 'chariots'\)/);
-  assert.match(game, /state\.run\.combatVariant === 'chariots' \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\)/);
+test('chained and chariot formats both expose continuous fighter tempo', () => {
   assert.doesNotMatch(styles, /\.team-battlefield\.variant-chained \.combat-tempo/);
-  assert.match(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
+  assert.doesNotMatch(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
+  assert.match(game, /YOUR CHARIOT/);
+  assert.match(game, /Horse stamina/);
+  assert.match(game, /Handling/);
 });
 
 test('chain-yank and chain-spill events drive team fighter reactions', () => {
@@ -153,9 +155,14 @@ test('team target selection remains attached to the fighter order and is honored
   assert.match(core, /const target = targets\.find\(\(candidate\) => candidate\.id === requestedTarget\)/);
 });
 
-test('specialist round-based variants do not display fabricated continuous stamina and pace', () => {
-  assert.match(styles, /\.team-battlefield\.variant-chained \.combat-tempo/);
-  assert.match(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
+test('continuous chariot state is passed through and retained between frames', () => {
+  assert.match(game, /chariotState: run\.chariotState \|\| null/);
+  assert.match(game, /run\.chariotState = result\.chariotState \|\| run\.chariotState/);
+  assert.match(core, /function performChariotManeuver/);
+  assert.match(core, /type: 'chariot-collision'/);
+  assert.match(core, /type: 'chariot-overturn'/);
+  assert.match(core, /type: 'chariot-right'/);
+  assert.doesNotMatch(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
 });
 
 test('arena career records distinguish fatal defeat from a voluntary early exit', () => {
