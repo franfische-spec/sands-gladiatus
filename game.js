@@ -3213,6 +3213,10 @@
       const staggered = combatMoments.some((event) => event.targetId === id && event.type === 'stagger');
       const disarming = combatMoments.some((event) => event.type === 'disarm' && event.actorId === id);
       const disarmed = combatMoments.some((event) => event.type === 'disarm' && event.targetId === id);
+      const chainDragged = combatMoments.some((event) =>
+        (event.type === 'chain-yank' && (event.targetId === id || event.linkedTargetId === id))
+        || (event.type === 'chain-spill' && event.targetId === id)
+      );
       return [
         dealt ? 'combatant-striking' : '',
         received ? 'combatant-hit' : '',
@@ -3220,7 +3224,8 @@
         parrying ? 'combatant-parrying' : '',
         staggered ? 'combatant-staggered' : '',
         disarming ? 'combatant-disarming' : '',
-        disarmed ? 'combatant-disarmed' : ''
+        disarmed ? 'combatant-disarmed' : '',
+        chainDragged ? 'combatant-chain-dragged' : ''
       ].filter(Boolean).join(' ');
     };
     const stageList = Array.from({ length: run.boutsTotal }, (_, index) => `<div class="stage-row ${index < run.wins ? 'cleared' : index === run.wins ? 'current' : ''}"><span class="stage-number">${index < run.wins ? '✓' : index + 1}</span><span><strong>Team wave ${index + 1}</strong><small>${index < run.wins ? 'Cleared' : index === run.wins ? 'Awaiting the next bout' : 'Ahead on the card'}</small></span></div>`).join('');
