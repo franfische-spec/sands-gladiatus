@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
+    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -63,6 +63,7 @@
   const defaultState = () => ({
     day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
     selectedMode: 'trial', selectedRegion: 'rome', selectedCombatFormat: 'duel', selectedTeamIds: [],
+    arenaOpportunities: [], selectedArenaOpportunityId: null,
     upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0, baths: 0, barracks: 0, kitchen: 0, stable: 0 },
     settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false },
     lanista: { level: 1, xp: 0, skillPoints: 1, skills: {} },
@@ -89,6 +90,40 @@
     run: null, lastResult: null, log: ['A new gladiator school opens its doors in Rome.']
   });
   let state = load();
+  function refreshArenaOpportunities(force = false) {
+    const calendar = window.LudusWorld.campaignDate(state.day);
+    const weekKey = calendar.year + '-' + calendar.weekOfYear;
+    const current = Array.isArray(state.arenaOpportunities) ? state.arenaOpportunities : [];
+    const valid = current.length === 3 && current.every((offer) => offer && offer.weekKey === weekKey);
+    if (force || !valid) {
+      const healthy = availableFighters().filter((fighter) =>
+        fighter && fighter.id !== state.doctore.fighterId && fighter.hp > 0 && !fighter.fallen && !fighter.freed && !fighter.executed && fighter.injured <= 0
+      ).length;
+      state.arenaOpportunities = createWeeklyArenaOpportunities({
+        week: calendar.weekOfYear,
+        year: calendar.year,
+        renown: state.renown,
+        rosterCount: healthy,
+        stableLevel: state.upgrades && state.upgrades.stable
+      });
+      state.selectedArenaOpportunityId = state.arenaOpportunities[0] ? state.arenaOpportunities[0].id : null;
+      return;
+    }
+    const selected = current.find((offer) => offer.id === state.selectedArenaOpportunityId && offer.status === 'open');
+    if (!selected) {
+      const next = current.find((offer) => offer.status === 'open');
+      state.selectedArenaOpportunityId = next ? next.id : null;
+    }
+  }
+
+  function selectedArenaOpportunity() {
+    return (state.arenaOpportunities || []).find((offer) =>
+      offer && offer.id === state.selectedArenaOpportunityId && offer.status === 'open'
+    ) || null;
+  }
+
+  refreshArenaOpportunities();
+
   let activeView = 'estate';
 
   function load() {
@@ -102,6 +137,17 @@
         saved.selectedCombatFormat = COMBAT_FORMATS[saved.selectedCombatFormat] ? saved.selectedCombatFormat : 'duel';
         saved.selectedTeamIds = Array.isArray(saved.selectedTeamIds)
           ? saved.selectedTeamIds.filter((id) => saved.fighters.some((fighter) => fighter.id === id)).slice(0, 8) : [];
+        saved.arenaOpportunities = Array.isArray(saved.arenaOpportunities) ? saved.arenaOpportunities.filter((offer) =>
+          offer && typeof offer.id === 'string' && COMBAT_FORMATS[offer.formatId] && MODES[offer.modeId] && REGIONS[offer.regionId]
+        ).slice(0, 4).map((offer) => ({
+          ...offer,
+          status: ['open', 'accepted', 'completed'].includes(offer.status) ? offer.status : 'open',
+          entryFee: Math.max(1, Math.min(10000, Math.floor(Number(offer.entryFee) || 1))),
+          rewardMultiplier: Math.max(0.25, Math.min(5, Number(offer.rewardMultiplier) || 1)),
+          renownMultiplier: Math.max(0.25, Math.min(5, Number(offer.renownMultiplier) || 1)),
+          weekKey: String(offer.weekKey || '').slice(0, 24)
+        })) : [];
+        saved.selectedArenaOpportunityId = typeof saved.selectedArenaOpportunityId === 'string' ? saved.selectedArenaOpportunityId : null;
         saved.upgrades = { ...defaults.upgrades, ...saved.upgrades };
         saved.settings = { ...defaults.settings, ...saved.settings };
         saved.settings.reducedMotion = Boolean(saved.settings.reducedMotion);
@@ -1062,60 +1108,85 @@
 
   function renderArena() {
     if (state.run) return renderCombat();
+    refreshArenaOpportunities();
     const living = availableFighters();
     const combatants = living.filter((fighter) => fighter.id !== state.doctore.fighterId);
-    const ready = combatants.filter((fighter) => fighter.injured <= 0);
-    const mode = getMode(state.selectedMode);
-    const region = getRegion(state.selectedRegion);
-    const selectedFormat = getCombatFormat(state.selectedCombatFormat);
+    const ready = combatants.filter((fighter) => fighter.injured <= 0 && fighter.hp > 0 && !fighter.freed && !fighter.executed);
+    const offers = state.arenaOpportunities || [];
+    const selectedOffer = selectedArenaOpportunity();
+    const format = selectedOffer ? getCombatFormat(selectedOffer.formatId) : getCombatFormat('duel');
+    const mode = selectedOffer ? getMode(selectedOffer.modeId) : getMode('trial');
+    const region = selectedOffer ? getRegion(selectedOffer.regionId) : getRegion('rome');
     const teamReady = ready.filter((fighter) => fighter.id !== state.doctore.fighterId);
     const selectedTeam = state.selectedTeamIds.filter((id) => teamReady.some((fighter) => fighter.id === id));
-    const seenFormatSizes = new Set();
-    const formatCards = Object.values(COMBAT_FORMATS).filter((format) => {
-      const key = `${format.playerCount}v${format.enemyCount}`;
-      if (seenFormatSizes.has(key)) return false;
-      seenFormatSizes.add(key);
-      return format.playerCount <= 5 && format.enemyCount <= 5;
-    }).map((format) => `<button class="mode-card ${format.id === selectedFormat.id ? 'selected' : ''} ${state.renown >= format.requiredRenown ? '' : 'locked'}" data-action="select-combat-format" data-format="${format.id}" ${state.renown >= format.requiredRenown ? '' : 'disabled'}><span class="mode-rounds">${format.playerCount} GLADIATORS · ${format.enemyCount} FOES</span><strong>${esc(format.name)}</strong><small>${esc(format.description)}</small><span class="mode-rule">${state.renown >= format.requiredRenown ? `REWARD ×${format.rewardMultiplier}` : `UNLOCK AT ${format.requiredRenown} RENOWN`}</span></button>`).join('');
-    const teamPicker = selectedFormat.id === 'duel' ? '' : `<section class="team-lineup"><div class="section-kicker">YOUR LUDUS · SELECT THE LINEUP</div><p>Choose exactly ${selectedFormat.playerCount} healthy gladiator${selectedFormat.playerCount === 1 ? '' : 's'}. The Doctore and injured fighters cannot enter the sand.</p><div class="team-roster-picker">${teamReady.map((fighter) => `<button class="team-roster-choice ${selectedTeam.includes(fighter.id) ? 'selected' : ''}" data-action="toggle-team-fighter" data-id="${esc(fighter.id)}" aria-pressed="${selectedTeam.includes(fighter.id)}" ${selectedTeam.length >= selectedFormat.playerCount && !selectedTeam.includes(fighter.id) ? 'disabled' : ''}><strong>${esc(fighter.name)}</strong><small>${esc(getClass(fighter.classId).name)} · ${fighter.hp}/${fighter.maxHp} HP</small></button>`).join('')}</div><small class="team-selection-count">${selectedTeam.length} / ${selectedFormat.playerCount} SELECTED</small></section>`;
-    const arenaStyle = region.palette ? `style="--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}"` : '';
+    const arenaStyle = region.palette ? 'style="--arena-sky:' + region.palette.sky + ';--arena-sand:' + region.palette.sand + '"' : '';
     const sparringFighter = ready[0] || combatants[0] || living[0] || defaultState().fighters[0];
     const sparringEnemy = createEnemy(mode.id, 0, region.id);
-    const fighterPrompt = ready.length
-      ? `${esc(mode.name)}: ${esc(mode.summary)} Choose a champion and enter the sand.`
-      : living.length && combatants.length === 0
-        ? 'Your only living gladiator is serving as Doctore. Reassign them in the Training Yard to compete.'
-        : living.length
-          ? 'Every eligible fighter is recovering from arena wounds. Advance a day before sending another champion.'
-        : 'No living gladiators remain. Sign a new contract to continue the house.';
-    const result = state.lastResult ? `<div class="result-banner ${state.lastResult.won ? '' : 'loss'}">${esc(state.lastResult.message)}</div>` : '';
-    return `${heading('THE AMPHITHEATRE', `The sands of ${esc(region.name)}`, `${esc(region.epithet)} · ${esc(region.description)}`, 'THE CITY IS WATCHING')}
-      ${result}<div class="arena-layout"><section class="panel arena-main"><div class="arena-scene sparring-scene arena-${region.id}" ${arenaStyle}>
-        ${renderArenaCrowd(sparringFighter, null)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><div class="sparring-caption">LIVE SPARRING · ${esc(getClass(sparringFighter.classId).name)} VS ${esc(sparringEnemy.name)}</div>
-        <div class="combatant sparring-player"><div class="combat-icon">${fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id)}</div><strong>Your champion</strong><small>${esc(getClass(sparringFighter.classId).name)} · ${esc(getClass(sparringFighter.classId).technique)}</small></div>
-        <span class="versus">VS</span>        <div class="combatant enemy sparring-enemy"><div class="combat-icon">${fighterSprite('enemy', sparringEnemy.classId || 'secutor', false, {}, sparringEnemy.id || sparringEnemy.name)}</div><strong>${esc(sparringEnemy.name)}</strong><small>${esc(sparringEnemy.style)}</small></div>
-        <div class="sparring-impact" aria-hidden="true">✦</div></div>
-        <div class="region-grid">${Object.values(REGIONS).map((area) => {
-          const unlocked = isRegionUnlocked(area.id, state.renown);
-          return `<button class="region-card ${area.id === region.id ? 'selected' : ''}" data-action="select-region" data-region="${area.id}" aria-pressed="${area.id === region.id}" ${unlocked ? '' : 'disabled'}>
-            <span>${esc(area.epithet)}</span><strong>${esc(area.name)}</strong><small>${unlocked ? esc(area.description) : `Unlock at ${area.requiredRenown} renown`}</small>
-          </button>`;
-        }).join('')}</div>
-        <div class="mode-grid">${Object.values(MODES).map((scenario) => {
-          const unlocked = state.renown >= (scenario.requiredRenown || 0);
-          return `<button class="mode-card ${scenario.id === mode.id ? 'selected' : ''} ${unlocked ? '' : 'locked'}" data-action="select-mode" data-mode="${scenario.id}" aria-pressed="${scenario.id === mode.id}" ${unlocked ? '' : 'disabled'}>
-          <span class="mode-rounds">${scenario.enemies.length} BOUTS</span><strong>${esc(scenario.name)}</strong><small>${esc(scenario.summary)}</small><span class="mode-rule">${unlocked ? esc(scenario.rule) : `UNLOCK AT ${scenario.requiredRenown} RENOWN`}</span>
-        </button>`;
-        }).join('')}</div>
-        <div class="arena-format-picker"><div class="section-kicker">CHOOSE THE ARENA CARD</div><div class="mode-grid">${formatCards}</div></div>
-        ${teamPicker}
-        <div class="fight-log">${fighterPrompt}</div>
-        <div class="fight-actions"><select class="select-fighter" id="arena-fighter" aria-label="Choose your arena champion" ${ready.length === 0 ? 'disabled' : ''}>${ready.length ? ready.map((fighter) => `<option value="${fighter.id}">${esc(fighter.name)} · ${fighter.hp}/${fighter.maxHp} HP</option>`).join('') : '<option value="">No fighter ready</option>'}</select><button class="button-primary" data-action="start-run" ${ready.length === 0 || state.denarii < arenaEntryCost(state.upgrades) ? 'disabled' : ''}>ENTER THE SAND · ${arenaEntryCost(state.upgrades)} ◈</button></div></section>
-        <aside class="panel arena-side"><div class="section-kicker">${esc(region.name.toUpperCase())} · THE DAY'S CARD</div><h2>${esc(mode.name)}</h2><div class="stage-list">${mode.enemies.map((enemy, index) => {
-          const regionalEnemy = createEnemy(mode.id, index, region.id);
-          return `<div class="stage-row"><span class="stage-number">${index + 1}</span><span><strong>${esc(regionalEnemy.name)}</strong><small>${esc(regionalEnemy.style)}</small></span></div>`;
-        }).join('')}</div>
-          <div class="arena-reward"><strong>ENTRY · ${arenaEntryCost(state.upgrades)} DENARII</strong><br>Win every bout for a ${Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05))}-denarii champion’s purse. Wounds persist after every run.</div></aside></div>`;
+    const cards = offers.map((offer) => {
+      const offerFormat = getCombatFormat(offer.formatId);
+      const offerMode = getMode(offer.modeId);
+      const offerRegion = getRegion(offer.regionId);
+      const selected = selectedOffer && selectedOffer.id === offer.id;
+      const completed = offer.status === 'completed';
+      const accepted = offer.status === 'accepted';
+      const label = offer.kind === 'pits' ? 'THE PITS' : offer.kind === 'featured' ? 'FEATURED GAMES' : 'PUBLIC ARENA';
+      const status = completed ? '<span class="opportunity-status">COMPLETED</span>' : accepted ? '<span class="opportunity-status">UNDERWAY</span>' : '';
+      return '<button class="opportunity-card ' + (selected ? 'selected' : '') + (completed ? ' completed' : '') + '" data-action="select-arena-opportunity" data-opportunity-id="' + esc(offer.id) + '" ' + (offer.status !== 'open' ? 'disabled' : '') + '>' +
+        '<span class="opportunity-kicker">' + label + status + '</span>' +
+        '<strong>' + esc(offer.title) + '</strong>' +
+        '<small>' + esc(offer.host) + '</small>' +
+        '<p>' + esc(offer.description) + '</p>' +
+        '<span class="opportunity-meta">' + offerFormat.playerCount + ' vs ' + offerFormat.enemyCount + ' · ' + offerMode.enemies.length + ' bout' + (offerMode.enemies.length === 1 ? '' : 's') + ' · ' + esc(offerRegion.name) + '</span>' +
+        '<span class="opportunity-footer"><span>ENTRY ' + offer.entryFee + ' ◈</span><b>PURSE ×' + offer.rewardMultiplier.toFixed(2) + '</b></span>' +
+        '</button>';
+    }).join('');
+    const teamPicker = selectedOffer && format.playerCount > 1
+      ? '<section class="team-lineup compact-team-lineup"><div class="section-kicker">YOUR LINEUP · CHOOSE ' + format.playerCount + '</div>' +
+        '<div class="team-roster-picker">' + teamReady.map((fighter) =>
+          '<button class="team-roster-choice ' + (selectedTeam.includes(fighter.id) ? 'selected' : '') + '" data-action="toggle-team-fighter" data-id="' + esc(fighter.id) + '" aria-pressed="' + selectedTeam.includes(fighter.id) + '" ' +
+          (selectedTeam.length >= format.playerCount && !selectedTeam.includes(fighter.id) ? 'disabled' : '') + '><strong>' + esc(fighter.name) + '</strong><small>' + esc(getClass(fighter.classId).name) + ' · ' + fighter.hp + '/' + fighter.maxHp + ' HP</small></button>'
+        ).join('') + '</div><small class="team-selection-count">' + selectedTeam.length + ' / ' + format.playerCount + ' SELECTED</small></section>'
+      : '';
+    const fighterPrompt = !selectedOffer
+      ? 'Choose one of this week’s invitations to prepare your gladiators.'
+      : !ready.length
+        ? 'No healthy gladiator is ready. Your invitations remain open until the week closes.'
+        : format.playerCount > ready.length
+          ? 'This engagement requires ' + format.playerCount + ' healthy gladiators. Your current roster has ' + ready.length + ' ready.'
+          : mode.name + ': ' + mode.summary;
+    const selectedStages = selectedOffer ? mode.enemies.map((enemy, index) => {
+      const regionalEnemy = createEnemy(mode.id, index, region.id);
+      return '<div class="stage-row"><span class="stage-number">' + (index + 1) + '</span><span><strong>' + esc(regionalEnemy.name) + '</strong><small>' + esc(regionalEnemy.style) + '</small></span></div>';
+    }).join('') : '<p class="arena-empty-note">Select an invitation to see its opponents, location and reward.</p>';
+    const canStart = Boolean(selectedOffer && selectedOffer.status === 'open' && ready.length >= format.playerCount &&
+      (format.playerCount === 1 || selectedTeam.length === format.playerCount) && state.denarii >= selectedOffer.entryFee);
+    const result = state.lastResult ? '<div class="result-banner ' + (state.lastResult.won ? '' : 'loss') + '">' + esc(state.lastResult.message) + '</div>' : '';
+    const calendar = window.LudusWorld.campaignDate(state.day);
+    const openCount = offers.filter((offer) => offer.status === 'open').length;
+    return heading('THE AMPHITHEATRE', 'Weekly fight docket', region.epithet + ' · ' + region.description, 'WEEK ' + calendar.weekOfYear + ' · YEAR ' + calendar.year) +
+      result +
+      '<div class="arena-layout"><section class="panel arena-main">' +
+        '<div class="arena-scene sparring-scene arena-' + region.id + '" ' + arenaStyle + '>' +
+          renderArenaCrowd(sparringFighter, null) +
+          '<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div>' +
+          '<div class="sparring-caption">LIVE SPARRING · ' + esc(getClass(sparringFighter.classId).name) + ' VS ' + esc(sparringEnemy.name) + '</div>' +
+          '<div class="combatant sparring-player"><div class="combat-icon">' + fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id) + '</div><strong>Your champion</strong><small>' + esc(getClass(sparringFighter.classId).name) + ' · ' + esc(getClass(sparringFighter.classId).technique) + '</small></div>' +
+          '<span class="versus">VS</span><div class="combatant enemy sparring-enemy"><div class="combat-icon">' + fighterSprite('enemy', sparringEnemy.classId || 'secutor', false, {}, sparringEnemy.id || sparringEnemy.name) + '</div><strong>' + esc(sparringEnemy.name) + '</strong><small>' + esc(sparringEnemy.style) + '</small></div>' +
+          '<div class="sparring-impact" aria-hidden="true">✦</div></div>' +
+        '<div class="opportunity-board-head"><div><div class="section-kicker">THIS WEEK · THE CITY IS OFFERING</div><h2>' + openCount + ' of ' + offers.length + ' opportunities remaining</h2></div><span class="opportunity-week">WEEK ' + calendar.weekOfYear + '</span></div>' +
+        '<div class="opportunity-grid">' + cards + '</div>' +
+        (selectedOffer ? '<section class="selected-engagement"><div class="section-kicker">SELECTED ENGAGEMENT</div><h3>' + esc(selectedOffer.title) + '</h3><p>' + esc(selectedOffer.description) + '</p><div class="engagement-facts"><span>' + format.playerCount + ' GLADIATOR' + (format.playerCount === 1 ? '' : 'S') + ' · ' + format.enemyCount + ' OPPONENT' + (format.enemyCount === 1 ? '' : 'S') + '</span><span>' + esc(region.name) + '</span><span>' + mode.enemies.length + ' BOUT' + (mode.enemies.length === 1 ? '' : 'S') + '</span></div></section>' : '') +
+        teamPicker +
+        '<div class="fight-log">' + esc(fighterPrompt) + '</div>' +
+        '<div class="fight-actions"><select class="select-fighter" id="arena-fighter" aria-label="Choose your arena champion" ' + (!selectedOffer || format.playerCount !== 1 || ready.length === 0 ? 'disabled' : '') + '>' +
+          (ready.length ? ready.map((fighter) => '<option value="' + esc(fighter.id) + '">' + esc(fighter.name) + ' · ' + fighter.hp + '/' + fighter.maxHp + ' HP</option>').join('') : '<option value="">No fighter ready</option>') +
+        '</select><button class="button-primary" data-action="start-run" ' + (canStart ? '' : 'disabled') + '>ACCEPT ENGAGEMENT' + (selectedOffer ? ' · ' + selectedOffer.entryFee + ' ◈' : '') + '</button></div>' +
+      '</section><aside class="panel arena-side">' +
+        '<div class="section-kicker">THE WEEKLY PROGRAMME</div><h2>' + (selectedOffer ? esc(selectedOffer.title) : 'Choose your next fight') + '</h2>' +
+        '<div class="stage-list">' + selectedStages + '</div>' +
+        (selectedOffer ? '<div class="arena-reward"><strong>ENTRY · ' + selectedOffer.entryFee + ' DENARII</strong><br>Potential rewards are adjusted by the event purse and prestige. Injuries and deaths remain permanent campaign consequences.</div>' : '') +
+        '<div class="organize-games-note"><span class="section-kicker">A FUTURE PRIVILEGE</span><strong>Organize our own games</strong><p>As the ludus gains standing and civic influence, you will be able to sponsor spectacles, set the programme, invite rival houses and shape the prizes.</p><small>NOT YET AVAILABLE</small></div>' +
+      '</aside></div>';
   }
 
   function renderCombat() {
@@ -1175,6 +1246,7 @@
     renderHeader();
     const renderers = { estate: renderEstate, roster: renderRoster, training: renderTraining, arena: renderArena, management: renderManagement, market: renderMarket, skills: renderSkills, options: renderOptions, judgment: renderJudgment };
     $('#view-root').innerHTML = renderers[activeView]();
+    document.body.classList.toggle('compact-ui', Boolean(state.settings.compactUi));
     document.querySelectorAll('.nav-link').forEach((button) => button.classList.toggle('active', button.dataset.view === activeView));
     save();
     scheduleAutoCombat();
@@ -1354,7 +1426,8 @@
       totalExperience += result.experience;
     }
     const endingCalendar = window.LudusWorld.campaignDate(state.day);
-    log(`Week ${startingCalendar.weekOfYear} closes. The house advances into week ${endingCalendar.weekOfYear} of year ${endingCalendar.year}.`);
+    refreshArenaOpportunities(true);
+    log(`Week ${startingCalendar.weekOfYear} closes. The house advances into week ${endingCalendar.weekOfYear} of year ${endingCalendar.year}; three new arena invitations arrive.`);
     render();
     toast(`Week ${startingCalendar.weekOfYear} complete. Seven days simulated · ${totalRecovery} recovery HP · ${totalExperience} training XP granted across the week.`);
   }
@@ -1476,20 +1549,30 @@
   }
 
   function startRun() {
-    const format = getCombatFormat(state.selectedCombatFormat);
-    if (format && format.id !== 'duel') return startTeamRun(format);
-    const entryCost = arenaEntryCost(state.upgrades);
-    if (state.denarii < entryCost) return toast(`The arena entry fee is ${entryCost} denarii.`);
-    const ready = availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0);
+    const opportunity = selectedArenaOpportunity();
+    if (!opportunity || opportunity.status !== 'open') return toast('Choose an open weekly engagement before entering the sand.');
+    const format = getCombatFormat(opportunity.formatId);
+    if (format && format.id !== 'duel') return startTeamRun(format, opportunity);
+    const entryCost = opportunity.entryFee;
+    if (state.denarii < entryCost) return toast('You need ' + entryCost + ' denarii for this engagement.');
+    const ready = availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0 && fighter.hp > 0 && !fighter.fallen && !fighter.freed && !fighter.executed);
     if (!ready.length) return toast('Your eligible fighters need time to recover, or your Doctore must be reassigned before entering the arena.');
     const selected = $('#arena-fighter') && $('#arena-fighter').value;
     const fighter = fighterById(selected);
-    if (!fighter || fighter.fallen || fighter.injured > 0 || fighter.id === state.doctore.fighterId) return toast('Choose a healthy champion before entering the arena.');
-    const mode = getMode(state.selectedMode);
-    if (state.renown < (mode.requiredRenown || 0)) return toast(`Earn ${mode.requiredRenown} renown to unlock ${mode.name}.`);
-    if (!isRegionUnlocked(state.selectedRegion, state.renown)) return toast('That arena circuit is not yet open to your house.');
+    if (!fighter || !ready.some((candidate) => candidate.id === fighter.id)) return toast('Choose a healthy champion before entering the arena.');
+    const mode = getMode(opportunity.modeId);
+    const region = getRegion(opportunity.regionId);
+    if (state.renown < Math.max(mode.requiredRenown || 0, region.requiredRenown || 0)) return toast('Your house has not yet earned access to this engagement.');
     state.denarii -= entryCost;
-    state.run = { fighterId: selected, modeId: mode.id, regionId: state.selectedRegion, phase: 'combat', control: 'auto', wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 }, enemy: createEnemy(mode.id, 0, state.selectedRegion), message: 'The gate rises. Your gladiator studies the opening and enters the fight.' };
+    opportunity.status = 'accepted';
+    state.run = {
+      fighterId: selected, modeId: mode.id, regionId: region.id, phase: 'combat', control: 'auto',
+      wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 },
+      enemy: createEnemy(mode.id, 0, region.id),
+      opportunityId: opportunity.id, opportunityRewardMultiplier: opportunity.rewardMultiplier,
+      opportunityRenownMultiplier: opportunity.renownMultiplier,
+      message: 'The gate rises. Your gladiator studies the opening and enters the fight.'
+    };
     state.lastResult = null;
     render();
   }
@@ -1519,22 +1602,28 @@
     }).filter(Boolean);
   }
 
-  function startTeamRun(format) {
-    const entryCost = arenaEntryCost(state.upgrades);
-    if (state.denarii < entryCost) return toast(`The arena entry fee is ${entryCost} denarii.`);
-    if (state.renown < format.requiredRenown) return toast(`Earn ${format.requiredRenown} renown to unlock ${format.name}.`);
+  function startTeamRun(format, opportunity) {
+    if (!opportunity || opportunity.status !== 'open') return toast('Choose an open team engagement first.');
+    const entryCost = opportunity.entryFee;
+    const mode = getMode(opportunity.modeId);
+    const region = getRegion(opportunity.regionId);
+    if (state.denarii < entryCost) return toast('You need ' + entryCost + ' denarii for this engagement.');
+    if (state.renown < Math.max(format.requiredRenown, mode.requiredRenown || 0, region.requiredRenown || 0)) return toast('Your house has not yet earned access to this engagement.');
     const ready = availableFighters().filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0);
     const selected = state.selectedTeamIds.filter((id) => ready.some((fighter) => fighter.id === id));
     if (selected.length !== format.playerCount) return toast(`Select exactly ${format.playerCount} healthy gladiators for this match.`);
     const players = selected.map(fighterById);
-    const enemies = createTeamOpponents(format, state.selectedMode, state.selectedRegion, 0);
+    const enemies = createTeamOpponents(format, mode.id, region.id, 0);
     const sides = createCombatSides(format.id, players, enemies, { doctoreId: state.doctore.fighterId });
     if (!sides.ok) return toast('The chosen teams are not eligible for this arena card.');
     state.denarii -= entryCost;
+    opportunity.status = 'accepted';
     state.run = {
       teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
-      modeId: state.selectedMode, regionId: state.selectedRegion, phase: 'combat', control: 'auto',
-      wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, getMode(state.selectedMode).enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
+      modeId: mode.id, regionId: region.id, opportunityId: opportunity.id,
+      opportunityRewardMultiplier: opportunity.rewardMultiplier, opportunityRenownMultiplier: opportunity.renownMultiplier,
+      phase: 'combat', control: 'auto',
+      wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, mode.enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
     state.lastResult = null;
@@ -1723,6 +1812,14 @@
       if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
     }
     }
+    const completedOpportunityId = state.run && state.run.opportunityId;
+    const completedOpportunity = (state.arenaOpportunities || []).find((offer) => offer.id === completedOpportunityId);
+    if (completedOpportunity) {
+      completedOpportunity.status = 'completed';
+      completedOpportunity.result = won ? 'won' : 'lost';
+      completedOpportunity.completedDay = state.day;
+    }
+    state.selectedArenaOpportunityId = (state.arenaOpportunities || []).find((offer) => offer.status === 'open')?.id || null;
     state.lastResult = { won, message };
     state.run = null;
     log(message);
@@ -1751,8 +1848,8 @@
       if (run.wins >= run.boutsTotal) {
         const champion = run.playerIds.map(fighterById).find((fighter) => fighter && !fighter.fallen);
         const crowdBonus = champion ? crowdFavor(champion) : 0;
-        const purse = Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05) * (1 + crowdBonus) * format.rewardMultiplier);
-        const renown = Math.round(35 * mode.renownMultiplier * region.reward * (1 + (state.lanista.skills.oratory || 0) * 0.05) * (1 + crowdBonus) * format.rewardMultiplier);
+        const purse = Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05) * (1 + crowdBonus) * format.rewardMultiplier * (Number(run.opportunityRewardMultiplier) || 1));
+        const renown = Math.round(35 * mode.renownMultiplier * region.reward * (1 + (state.lanista.skills.oratory || 0) * 0.05) * (1 + crowdBonus) * format.rewardMultiplier * (Number(run.opportunityRenownMultiplier) || 1));
         state.denarii += purse;
         state.renown += renown;
         state.wins += 1;
@@ -1784,8 +1881,8 @@
     if (run.wins >= mode.enemies.length) {
       const fighter = fighterById(run.fighterId);
       const crowdBonus = crowdFavor(fighter);
-      state.denarii += Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05) * (1 + crowdBonus));
-      state.renown += Math.round(35 * mode.renownMultiplier * region.reward * (1 + (state.lanista.skills.oratory || 0) * 0.05) * (1 + crowdBonus));
+      state.denarii += Math.round(mode.championPurse * region.reward * (1 + (state.lanista.skills.patronage || 0) * 0.05) * (1 + crowdBonus) * (Number(run.opportunityRewardMultiplier) || 1));
+      state.renown += Math.round(35 * mode.renownMultiplier * region.reward * (1 + (state.lanista.skills.oratory || 0) * 0.05) * (1 + crowdBonus) * (Number(run.opportunityRenownMultiplier) || 1));
       state.wins += 1;
       if (fighter) grantFighterXp(fighter, 35);
       grantLanistaXp(35);
@@ -2015,6 +2112,21 @@
     if (action === 'buy-lanista-skill') return buyLanistaSkill(button.dataset.skill);
     if (action === 'buy-class-skill') return buyClassSkill(button.dataset.id, button.dataset.skill);
     if (action === 'buy-doctore-skill') return buyDoctoreSkill(button.dataset.skill);
+    if (action === 'select-arena-opportunity') {
+      const offer = (state.arenaOpportunities || []).find((entry) => entry.id === button.dataset.opportunityId && entry.status === 'open');
+      if (!offer) return toast('That weekly opportunity has already passed or been accepted.');
+      const format = getCombatFormat(offer.formatId);
+      state.selectedArenaOpportunityId = offer.id;
+      state.selectedMode = offer.modeId;
+      state.selectedRegion = offer.regionId;
+      state.selectedCombatFormat = format.id;
+      state.selectedTeamIds = availableFighters()
+        .filter((fighter) => fighter.id !== state.doctore.fighterId && fighter.injured <= 0 && fighter.hp > 0 && !fighter.fallen && !fighter.freed && !fighter.executed)
+        .slice(0, format.playerCount).map((fighter) => fighter.id);
+      state.lastResult = null;
+      render();
+      return;
+    }
     if (action === 'select-combat-format') {
       const format = getCombatFormat(button.dataset.format);
       if (!format || state.renown < format.requiredRenown) return;

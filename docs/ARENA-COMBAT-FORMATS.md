@@ -40,6 +40,12 @@ The estate now presents every existing facility as a visible building within the
 
 The original medicus, training yard, granary, armory, and Doctore quarters remain in place. Facility levels are normalized during legacy save loading.
 
+## Weekly arena programme
+
+Each campaign week now presents three persistent invitations: a one-bout backstreet Pit fight, a public arena card, and a featured civic event. The offer determines the venue, opponent format, bout series, entry fee, reward multiplier and prestige multiplier. The player selects an invitation, chooses a healthy champion or exact team lineup, and accepts it; unused invitations expire when the next weekly turn begins. Team sizes expand with renown and the number of healthy gladiators. Stable upgrades reduce entry fees. The old permanent matrix of 1v1, 2v2, 3v3 and asymmetric formats is no longer the primary arena menu.
+
+Organizing the ludus's own games remains a future progression feature and is not currently interactive.
+
 ## Implementation status
 
 Implemented and committed:
@@ -51,10 +57,7 @@ Implemented and committed:
 - Four new functional facilities and legacy-save defaults.
 - Automated tests for uneven formats, custom formats, boss designation, and facility effects.
 
-Not yet implemented:
-- Wiring the team round resolver into the live arena state machine and animations.
-- Multi-select team lineup and target selection UI.
-- Ally/enemy AI, team formations, boss phases, per-combatant injuries/deaths, and team rewards.
-- Long-run multi-team save/load testing.
-
-The existing arena run loop is still single-fighter versus single-enemy. The format catalogue and estate buildings are real code changes, but they must not be described as completed team combat until the engine integration lands.
+Remaining work:
+- Add persistent rival-house rosters and named lanista competition to the weekly event programme.
+- Add the player's own games organiser with budgets, programmes, invitations, prizes and civic consequences.
+- Expand event variety beyond the first three weekly opportunity templates and add long-run campaign playtesting.

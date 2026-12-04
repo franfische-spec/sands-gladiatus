@@ -1,5 +1,18 @@
 const LudusCore = (() => {
   const MODES = {
+    pit: {
+      id: 'pit',
+      name: 'Pits After Dusk',
+      summary: 'A single rough bout in a close, unforgiving fighting pit.',
+      rule: 'One bout · low entry fee · modest purse and renown',
+      recovery: 0,
+      rewardMultiplier: 0.72,
+      renownMultiplier: 0.55,
+      championPurse: 18,
+      enemies: [
+        { name: 'The Pit Regular', style: 'Bare-knuckle brawler', classId: 'pugilist', hp: 34, strength: 5, defense: 1 }
+      ]
+    },
     trial: {
       id: 'trial',
       name: 'House Trial',
@@ -3969,6 +3982,55 @@ const LudusCore = (() => {
     return Object.freeze(Object.fromEntries(Object.entries(formats).map(([id, format]) => [id, Object.freeze(format)])));
   })();
 
+
+  function createWeeklyArenaOpportunities(options = {}) {
+    const week = Math.max(1, Math.floor(Number(options.week) || 1));
+    const year = Math.max(1, Math.floor(Number(options.year) || 1));
+    const renown = Math.max(0, Math.floor(Number(options.renown) || 0));
+    const rosterCount = Math.max(0, Math.min(8, Math.floor(Number(options.rosterCount) || 0)));
+    const stableLevel = Math.max(0, Math.min(5, Math.floor(Number(options.stableLevel) || 0)));
+    const weekKey = year + '-' + week;
+    const unlockedRegions = Object.values(REGIONS).filter((region) => renown >= (region.requiredRenown || 0));
+    const regionAt = (offset) => (unlockedRegions[(week + year + offset) % Math.max(1, unlockedRegions.length)] || REGIONS.rome).id;
+    const bestMode = renown >= 160 ? 'beasts' : renown >= 100 ? 'circuit' : 'trial';
+    let publicFormat = 'duel';
+    if (renown >= 90 && rosterCount >= 5) publicFormat = 'grand_melee';
+    else if (renown >= 45 && rosterCount >= 3) publicFormat = 'triple_melee';
+    else if (renown >= 20 && rosterCount >= 2) publicFormat = 'pairs';
+    let featuredFormat = publicFormat;
+    if (renown >= 120 && rosterCount >= 3) featuredFormat = 'arena_champion';
+    else if (renown >= 65 && rosterCount >= 2) featuredFormat = 'chained_pairs';
+    const event = (suffix, kind, title, host, description, formatId, modeId, regionId, fee, reward, renownReward) => {
+      const format = COMBAT_FORMATS[formatId] || COMBAT_FORMATS.duel;
+      const mode = MODES[modeId] || MODES.trial;
+      const region = REGIONS[regionId] || REGIONS.rome;
+      return {
+        id: 'arena-' + weekKey + '-' + suffix,
+        weekKey,
+        kind,
+        title,
+        host,
+        description,
+        formatId: format.id,
+        modeId: mode.id,
+        regionId: region.id,
+        playerCount: format.playerCount,
+        enemyCount: format.enemyCount,
+        bouts: mode.enemies.length,
+        entryFee: Math.max(1, fee - stableLevel),
+        rewardMultiplier: reward,
+        renownMultiplier: renownReward,
+        requiredRenown: Math.max(format.requiredRenown || 0, mode.requiredRenown || 0, region.requiredRenown || 0),
+        status: 'open'
+      };
+    };
+    return [
+      event('pits', 'pits', 'Pits After Dusk', 'The backstreet promoters', 'A quick, hard-fought contest with little prestige but a purse worth earning. The pit offers no time to recover between rounds.', 'duel', 'pit', 'rome', 2, 0.78, 0.55),
+      event('public', 'public', 'Public Arena Card', 'The city games office', 'A formal engagement with a larger crowd, better pay and a chance to raise the standing of your ludus.', publicFormat, bestMode, regionAt(0), 5, 1.08, 1),
+      event('featured', 'featured', 'Featured Games Invitation', 'A civic patron and local sponsors', 'A high-profile invitation. Greater rewards come with tougher opponents, higher fees and more severe consequences.', featuredFormat, bestMode, regionAt(1), 8, 1.38, 1.25)
+    ];
+  }
+
   function createCustomCombatFormat(playerCount, enemyCount, options = {}) {
     const rawPlayers = Number(playerCount);
     const rawOpponents = Number(enemyCount);
@@ -4513,6 +4575,7 @@ const LudusCore = (() => {
     MODES,
     CLASSES,
     COMBAT_FORMATS,
+    createWeeklyArenaOpportunities,
     createCustomCombatFormat,
     getCombatFormat,
     createCombatSides,

@@ -20,6 +20,15 @@
 - Next social layer: persistent contacts and factions, political office/stance-specific audiences, obligations, negotiation checks, and multi-visit story arcs.
 
 ## Live team arena integration — 2026-12-04
+## Weekly arena programme — 2026-12-04
+
+- Replaced the full-time 1v1–5v5 format matrix on the arena screen with a compact three-card weekly invitation docket.
+- Added a distinct single-bout Pit fight, a public arena card and a featured games invitation.
+- Invitation data now determines the opponent format, bout series, city, entry fee, purse multiplier and prestige multiplier; accepted opportunities are consumed and unclaimed opportunities refresh on the next weekly turn.
+- Team-size offers scale with renown and the healthy roster. Stable upgrades reduce invitation entry fees.
+- Added a non-interactive future milestone for organising the ludus's own games. This is deliberately not presented as a finished feature.
+- Added regression tests for offer count, Pit bout length, progression gates, city unlocks, entry-fee bounds and stable invitation IDs.
+
 
 - Connected the existing multi-combatant resolver to the live arena without replacing the classic 1v1 flow.
 - Added a format selector for the unique team-size pairings from 1v1 through 5v5, including asymmetric cards such as 5v4, 4v5, 2v3, and 3v2. Duplicate aliases are hidden from the selector; the classic duel remains selectable.

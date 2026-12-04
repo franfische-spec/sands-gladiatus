@@ -42,6 +42,10 @@ Tracking:
 - [Combat balance investigation](https://github.com/franfische-spec/sands-gladiatus/issues/4)
 
 ## P1 — Core ludus gameplay
+- [x] Replace the permanent arena format matrix with a compact weekly docket of three selectable fight invitations.
+- [x] Add a distinct one-bout Pits engagement alongside multi-bout public arena cards and featured games.
+- [x] Make event format, location, entry fee, purse and prestige part of each weekly invitation; expire unclaimed offers when the week advances.
+- [x] Add a future-facing organiser milestone for hosting the ludus's own public games (design/UI placeholder only; not yet playable).
 - [x] Audit the recruit → train → prepare → fight → recover → manage loop in the imported source.
 - [x] Ensure combat results feed back into injuries, morale, reputation, and finances.
 - [ ] Improve feedback and usability for the core management screens.

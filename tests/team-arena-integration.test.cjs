@@ -6,9 +6,10 @@ const path = require('node:path');
 const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
 
-test('live arena routes non-duel formats into the team run without replacing classic duels', () => {
+test('weekly arena invitations route team formats into live team runs without replacing classic duels', () => {
   assert.match(game, /const format = getCombatFormat\(state\.selectedCombatFormat\);\s*if \(format && format\.id !== 'duel'\) return startTeamRun\(format\);/);
-  assert.match(game, /data-action="select-combat-format"/);
+  assert.match(game, /data-action="select-arena-opportunity"/);
+  assert.match(game, /startTeamRun\(format, opportunity\)/);
   assert.match(game, /data-action="toggle-team-fighter"/);
   assert.match(game, /id="arena-fighter"/);
 });
