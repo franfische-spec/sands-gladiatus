@@ -3125,3 +3125,12 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
   .arena-piece.is-travelling { animation:none !important; }
 }
 .user-reduced-motion .arena-piece.is-travelling { animation:none !important; }
+
+
+.arena-piece.fallen {
+  opacity:.48;
+  filter:grayscale(.82) brightness(.72) drop-shadow(0 4px 5px rgba(4,7,9,.42));
+}
+.arena-piece.fallen .arena-piece-sprite { transform:rotate(8deg) translateY(5px); }
+.arena-piece.fallen .arena-piece-readout { border-color:rgba(150,82,75,.48); }
+.arena-piece.fallen .arena-piece-readout span { color:#d08c7d; }
