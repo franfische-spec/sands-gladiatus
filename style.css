@@ -928,7 +928,8 @@ body {
 .team-roster-choice.selected { border-color: var(--gold, #b99a5b); background: rgba(185,154,91,.16); }
 .team-roster-choice small, .team-selection-count { color: var(--muted, #aaa); font-size: .75rem; }
 .team-selection-count { display: block; margin-top: .7rem; letter-spacing: .08em; }
-.team-battlefield { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: start; gap: 1rem; padding: 1rem; }
+.team-battlefield { position:relative; isolation:isolate; overflow:hidden; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: start; gap: 1rem; padding: 1rem; }
+.team-side,.team-versus { position:relative; z-index:3; }
 .team-side { display: grid; gap: .65rem; min-width: 0; }
 .team-side > .section-kicker { margin-bottom: .25rem; }
 .team-versus { align-self: center; color: var(--gold, #b99a5b); font-family: var(--display-font, serif); font-size: 1.35rem; font-weight: 800; }
