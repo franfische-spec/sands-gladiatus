@@ -551,3 +551,16 @@ This is the first systemic layer of social life, not the final personality simul
 - Kept existing outer-sprite combat choreography intact: lunges, feints, bracing, recoil, evasion, and falls still animate on the fighter container. Rival mirroring and browser-less renderer fallback remain supported.
 - Added reduced-motion handling for both OS preferences and the in-game reduced-motion class, plus regression coverage for frame data, animation wiring, and the static fallback.
 - This is a presentation-only improvement: no combat values, RNG, save fields, or campaign state changed. Browser/Electron visual playtesting is still required; hand-authored articulated limb frames remain a future art pass.
+
+
+## Spatial arena combat and adaptive opponents (2026-12-04)
+
+- Replaced the static side-by-side presentation in live duels with a shared arena floor. Gladiators now occupy persistent two-axis positions, move through multiple lanes, face their target, and interpolate between previous and new positions.
+- Added movement orders for closing, withdrawal, circling, flanking and seeking cover. Solo combat and team combat use the same spatial state and movement model; team command controls expose the full movement set.
+- Added actual tactical reach based on the equipped weapon, plus arena features with combat effects: colonnade cover reduces incoming ranged damage, firm sand rewards stable melee footing, loose sand disrupts strikes, and rear angles provide a bounded positional bonus.
+- Opponents now make autonomous tactical choices rather than only exchanging attacks. Ranged fighters manage distance and seek shelter; melee fighters approach, guard, feint, circle or flank according to their profile and observed opponent behavior.
+- Added bounded opponent-specific memory and tactical experience to fighters. The AI can recognize repeated pressure or guard habits and adjust its choices; rival-house combatants can retain their learned memory between encounters. Memory is capped to four opponent records and fixed action counters.
+- The arena stage shows live positions, movement state, health, tactical experience, terrain, crowd reactions, weather and torches. Fallen fighters remain visible as defeated bodies rather than disappearing from the shared field.
+- Kept legacy callers of the core team resolver on their established range-band behavior unless they explicitly pass an arena state. This preserves older tests/integrations while live encounters opt into spatial mode.
+- Old active encounters acquire safe default positions through arena-state normalization. Existing fighters with no equipment remain unarmed; only generated opponents missing a weapon receive a class-appropriate default.
+- Added regression tests for arena geometry, bounded positions, movement actions, terrain bonuses, adaptive memory, ranged/melee reach and rendered stage integration. Browser/Electron visual playtesting and hand-authored articulated frames remain outstanding.
