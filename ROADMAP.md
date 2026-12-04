@@ -18,6 +18,23 @@ Blood & Laurel must be more than a mechanically complete management simulator. I
 
 This pillar is not a final polish pass. Visual identity, atmosphere, and moment-to-moment charm should be developed alongside the simulation systems and validated throughout production.
 
+
+## P0.5 — Visible combat and character presentation
+
+- [x] Replace front-facing combat silhouettes with inward-facing side-profile gladiators, with equipment-aware school identities.
+- [x] Add a deterministic 1,500-entry character archive across gladiators, citizens, soldiers, attendants, merchants, doctors, politicians, and nobles.
+- [x] Generate six-frame action strips for idle, guard, direct attack, feint, signature technique, hit reaction, dodge, and fall.
+- [x] Connect action frames to actual single-duel animation states and team combat damage/evasion records.
+- [x] Animate the arena-selection sparring preview instead of leaving the champions as static portraits.
+- [x] Add a shared spatial stage to team bouts, with individual fighter placement, health strips, visible distance bands, and persistent fallen fighters.
+- [x] Reflect player advance/retreat orders as formation movement on the team battlefield.
+- [ ] Add a continuous real-time team movement layer with approach, circling, disengagement, and target switching between action beats.
+- [ ] Expand class- and weapon-specific frames: shield walls, spear thrusts, net casts, bow draw/release, disarms, parries, and chained-weapon motion.
+- [ ] Add arena interactions such as obstacles, boundary pressure, sand hazards, and tactical use of space.
+- [ ] Validate all combat presentation in browser and packaged Electron builds at desktop and narrow resolutions, with reduced-motion enabled and disabled.
+
+Tracking: [Side-profile character art and animation](docs/SIDE-PROFILE-ART.md)
+
 ## P0 — Establish a reproducible playable baseline
 - [x] Recover and inventory the Iteration 07 archive (23 files).
 - [x] Run the archive's existing tests: 50 passed, 0 failed.
