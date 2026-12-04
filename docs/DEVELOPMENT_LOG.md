@@ -522,3 +522,13 @@ This is the first systemic layer of social life, not the final personality simul
 
 - Added the eligible class-skill IDs to the JSON report and a regression test verifying Sagittarius' `sagittarius-quick-nock` is paired with its bow and Ballistarius' `ballistarius-heavy-bolt` with its crossbow at level 2.
 - This makes the standardized loadout/skill pairing explicit in each artifact, instead of asking reviewers to infer it from the profile or source.
+
+
+## Visual atmosphere pass 01 — 2026-12-04
+
+- Began the presentation overhaul alongside the relationship/progression work rather than deferring visual identity to final polish.
+- Added layered depth and a subtle living presence to gladiator roster cards, with school portrait art kept central and legible.
+- Strengthened arena framing and differentiated hit/strike feedback on team combatant cards; gave the fight log a clearer visual anchor.
+- Added visible keyboard focus and explicit reduced-motion handling for the new motion layer.
+- No combat rules, balance values, save data, or gameplay outcomes changed.
+- Automated CSS contract tests cover the new visual hooks. Browser screenshot/playtesting remains a separate validation step.
