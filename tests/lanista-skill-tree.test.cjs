@@ -6,7 +6,10 @@ const path = require('node:path');
 const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 
 test('Lanista roots open each branch and descendants require their stated discipline', () => {
-  for (const id of ['mindControl', 'patronage', 'quartermaster']) assert.equal(Core.lanistaSkillUnlock(id, 1, {}).available, true);
+  assert.equal(Core.lanistaSkillUnlock('mindControl', 1, {}).available, true);
+  assert.equal(Core.lanistaSkillUnlock('patronage', 1, {}).reason, 'level');
+  assert.equal(Core.lanistaSkillUnlock('patronage', 2, {}).available, true);
+  assert.equal(Core.lanistaSkillUnlock('quartermaster', 1, {}).available, true);
   assert.equal(Core.lanistaSkillUnlock('tactician', 1, {}).reason, 'prerequisite');
   assert.equal(Core.lanistaSkillUnlock('fieldcraft', 2, {}).available, false);
   assert.equal(Core.lanistaSkillUnlock('fieldMedic', 2, { mindControl: 1, fieldcraft: 0 }).available, false);
