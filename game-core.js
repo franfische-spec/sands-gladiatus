@@ -639,7 +639,7 @@ const LudusCore = (() => {
       return result >>> 0;
     };
     const chosen = [];
-    for (const slot of ['weapon', 'head', 'chest', 'waist', 'shoulders', 'legs', 'shield']) {
+    for (const slot of ['weapon', 'offhandWeapon', 'head', 'chest', 'waist', 'shoulders', 'legs', 'shield']) {
       const options = pool.filter((item) => item.slot === slot).sort((a, b) => hash(a.id) - hash(b.id));
       if (options.length) chosen.push(options[0]);
     }
