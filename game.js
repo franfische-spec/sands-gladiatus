@@ -1738,7 +1738,7 @@
       }
       if (run.teamBattle) return resolveTeamBout();
       const fighter = fighterById(run.fighterId);
-      if (fighter && run.enemy) fight(chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove), true);
+      if (fighter && run.enemy) fight(null, true);
     }, 1100);
   }
 
