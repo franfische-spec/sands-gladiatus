@@ -7,7 +7,8 @@ Blood & Laurel must be more than a mechanically complete management simulator. I
 - [ ] Establish a coherent art direction: grounded Roman atmosphere, expressive pixel-art characters and environments, readable silhouettes, restrained ornament, and a memorable palette.
 - [ ] Make the ludus feel inhabited: visible gladiators and staff, training, idle routines, recovery, social encounters, and small ambient moments.
 - [ ] Give important people visual continuity through portraits, equipment, scars, age, reputation, and recognizable combat styles.
-- [ ] Make estate buildings feel like distinct physical places in a coherent courtyard, not only upgrade cards or isolated menus.
+- [x] Make estate buildings feel like distinct physical places in a coherent courtyard, not only upgrade cards or isolated menus (first spatial map pass).
+- [x] Lock the first-pass courtyard art direction to a 16-bit presentation: compact earth/bronze palette, stepped silhouettes, hard pixel shadows, and crisp tile patterns.
 - [ ] Build atmosphere through seasonal lighting, weather, ambient sound, music, and meaningful transitions between management and combat.
 - [ ] Preserve usability: visual richness must support clear information, responsive layouts, accessibility, and fast navigation.
 - [ ] Create memorable systemic moments through relationships, rivalries, injuries, victories, deaths, veteran returns, and inherited equipment.
@@ -135,5 +136,4 @@ Tracking:
 - [x] Include the sprite renderer in Electron desktop packaging and test its load order.
 - [ ] Port the ZIP's bundled typefaces and full original sprite refinements once binary assets can be transferred intact.
 - [ ] Add animated arena crowd, spectators, environmental details, and more expressive combat hit/defense reactions.
-- [x] Build a spatial ludus courtyard with visible facilities and ambient activity.
-- [ ] Add more expressive arena crowd motion, spectator reactions, and environmental feedback across regions.
+- [ ] Build a spatial ludus courtyard with visible facilities and ambient activity.
