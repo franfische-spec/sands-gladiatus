@@ -3473,6 +3473,39 @@ const LudusCore = (() => {
     };
   }
 
+  function normalizeBondRoster(fighters, day = 1) {
+    if (!Array.isArray(fighters)) return [];
+    const byId = new Map(fighters.filter((fighter) => fighter && typeof fighter.id === 'string').map((fighter) => [fighter.id, fighter]));
+    const normalized = fighters.map((fighter) => {
+      if (!fighter || typeof fighter.id !== 'string') return fighter;
+      const deduped = new Map();
+      for (const entry of Array.isArray(fighter.bonds) ? fighter.bonds : []) {
+        if (!entry || typeof entry.partnerId !== 'string' || entry.partnerId === fighter.id || !byId.has(entry.partnerId)) continue;
+        const bond = normalizeBond(entry, entry.partnerId);
+        if (!bond) continue;
+        const previous = deduped.get(bond.partnerId);
+        if (!previous || bond.lastDay > previous.lastDay || (bond.lastDay === previous.lastDay && bond.events > previous.events)) {
+          deduped.set(bond.partnerId, bond);
+        }
+      }
+      return { ...fighter, bonds: [...deduped.values()].sort((a, b) => b.lastDay - a.lastDay || b.events - a.events || a.partnerId.localeCompare(b.partnerId)).slice(0, 8) };
+    });
+    const normalizedById = new Map(normalized.filter((fighter) => fighter && typeof fighter.id === 'string').map((fighter) => [fighter.id, fighter]));
+    // Repair one-sided legacy saves without inventing relationships: only mirror an
+    // already-recorded edge, preserving its dimensions and history.
+    for (const fighter of normalized) {
+      if (!fighter || typeof fighter.id !== 'string') continue;
+      for (const bond of fighter.bonds || []) {
+        const partner = normalizedById.get(bond.partnerId);
+        if (!partner || (partner.bonds || []).some((entry) => entry.partnerId === fighter.id)) continue;
+        partner.bonds = [...(partner.bonds || []), normalizeBond({ ...bond, partnerId: fighter.id }, fighter.id)]
+          .sort((a, b) => b.lastDay - a.lastDay || b.events - a.events || a.partnerId.localeCompare(b.partnerId))
+          .slice(0, 8);
+      }
+    }
+    return normalized;
+  }
+
   const BOND_EVENT_EFFECTS = Object.freeze({
     training_respect: { affinity: 8, trust: 2, respect: 5, resentment: -1, admiration: 3, obligation: 1 },
     drill_conflict: { affinity: -8, trust: -2, respect: 0, resentment: 5, admiration: -1, obligation: 0 },
@@ -5553,6 +5586,7 @@ const LudusCore = (() => {
     recoverAcuteInjury,
     resolveDailyBond,
     normalizeBond,
+    normalizeBondRoster,
     applyBondEvent,
     playerDamage,
     resolvePlayerAttack,
