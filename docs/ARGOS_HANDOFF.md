@@ -128,3 +128,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - On top of the P18 Estate work, roster cards are expanded to larger live pixel sprites and archive portraits retain retired/fallen fighter identity. Training adds a live tableau from the current courtyard routine data.
 - This is presentation only and does not change progression, daily scheduling or combat rules.
 - P18 Game CI on commit 74ec5683 passed **369/369** tests on Ubuntu and **369/369** on Windows; the remaining build and simulation audits were still running when this note was created.
+
+
+## Template interpolation correction
+- The roster/training/estate visual markup had escaped `${...}` expressions after insertion, which would have rendered literal placeholders instead of live names/classes/sprites.
+- Removed the 27 unintended escapes in commit following `aff4140`.
+- Added a regression test to `tests/estate-visual-presentation.test.cjs` so future visual template work cannot ship with escaped placeholders.

@@ -78,3 +78,12 @@ test('training yard tableau uses live daily routines and actual pupils', () => {
   assert.ok(css.includes('.training-yard-stage'));
   assert.ok(css.includes('.training-stage-fighter .fighter-sprite'));
 });
+
+
+test('new visual templates interpolate live campaign data rather than leaving escaped placeholders', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  assert.doesNotMatch(game, /\\\$\{/);
+  assert.ok(game.includes('${heroSeason}'));
+  assert.ok(game.includes('${trainingSeason}'));
+  assert.ok(game.includes('${fighter.name}'));
+});
