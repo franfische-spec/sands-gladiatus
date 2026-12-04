@@ -148,3 +148,9 @@
 ## 2026-12-04 — Dedicated feint animation
 - Added a separate six-frame feint pose sequence, distinct from a direct strike and signature technique.
 - Wired the single-combat feint action to its own frame animation and extended the renderer tests.
+
+
+## 2026-12-04 — Spatial team battlefield
+- Added a full-width shared arena stage for team bouts, with individual side-profile sprites, health strips, and persistent fallen positions.
+- Enemy stage position and visible distance label now respond to the combat simulation's live range bands.
+- Kept tactical action controls and detailed status readouts in the roster cards beneath the battlefield.
