@@ -239,3 +239,47 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Make the crowd acknowledge clean evasions and forceful exchanges in both solo and team combat.
 - [x] Preserve responsive and reduced-motion behavior; all changes remain presentation-only.
 - [ ] Validate the new animation timing and visual overlap in browser and packaged Electron across every arena region.
+
+
+
+## P15 — Inborn legacies, the Grand Crucible and sealed schools
+- [x] Separate birthright traits from fighting schools so a gladiator can be a Duelist or Titan and still belong to any martial school.
+- [x] Add the Duelist birthright at a 0.25% ordinary-recruit birth chance, improving intelligence, technique, perception, reflexes and agility.
+- [x] Keep the Titan birthright unavailable until the central Titan is personally slain in the all-house Grand Crucible; only then may it appear in future contracts at 0.10%.
+- [x] Add the one-time Grand Crucible: three of the player's champions, two representatives from each of four rival houses, and a central Titan, all fighting as independent factions.
+- [x] Give the Crucible lasting house consequences, a Titan-Slayer career record, and a reward proportionate to the event's exceptional risk.
+- [x] Add the Spartan as a special sealed school, with a distinct hoplite identity, equipment profile and skill tree. Its player unlock conditions remain intentionally undecided.
+- [ ] Validate the Grand Crucible's balance, event pacing and rival-house aftermath across multiple long campaign saves.
+
+## P16 — Cohesive ludus, villa and arena presentation
+- [x] Refine the global navigation, top bar, headings, panels, buttons, cards, focus treatment and responsive spacing into one visual language.
+- [x] Improve the villa map, courtyard, facility cards and the contrast between the working household and arena-facing surfaces.
+- [x] Give birthright legacies and sealed-school identity a clear visual treatment without replacing existing school and equipment silhouettes.
+- [x] Present the Grand Crucible as a distinct centrepiece event and give its multi-faction battlefield a central Titan stage and grouped rival houses.
+- [ ] Complete browser and packaged Electron visual QA at desktop, tablet and narrow mobile widths; inspect every region and every facility level.
+
+## P17 — Continuous combat, tempo and visible interruption
+- [x] Introduce a continuous time-step combat engine for standard solo bouts, ordinary team battles and the Grand Crucible; combatants accumulate independent initiative and recovery rather than alternating by side.
+- [x] Make action cadence respond to agility, reflexes, technique, injury, equipment burden, weapon weight, stamina, balance and pressure.
+- [x] Add persistent combat intent so a fighter can maintain an attack, guard, feint, advance or retreat while the rest of the arena continues to act.
+- [x] Add stamina costs, fatigue, recovery windows, combo tempo, balance loss, stagger, evasion, guard commitment, parries, disarms and live engagement distance.
+- [x] Feed discrete events into scene choreography, crowd reactions, damage feedback and fighter/enemy combat-state displays.
+- [x] Add deterministic core coverage for speed differences, repeated attacks, exhaustion, parry interruption, movement range, faction targeting and Titan final-blow attribution.
+- [ ] Migrate chained and chariot formats from their compatibility resolver to the continuous engine without losing chain-pull, vehicle handling, horse stamina, collision and overturn mechanics.
+- [ ] Audit weapon wear, guard fatigue, knockdowns, grapples, surrender, morale and bond-driven combat reactions against the continuous simulation.
+- [ ] Balance simulation pacing, stamina recovery and AI intent across all fifteen schools, equipment weights, weather and team sizes.
+- [ ] Verify save/load continuity at arbitrary mid-exchange moments, including orders, stamina, initiative, balance, distance and combat event history.
+- [ ] Complete manual visual QA in browser and packaged Electron; verify that every impact, interruption, disarm, stagger and fall remains readable at different frame rates and reduced-motion settings.
+
+## Special event catalogue — major content expansion
+The goal is a broad, replayable calendar of exceptional spectacles, not a handful of renamed arena cards. Each event must feel mechanically and narratively distinct, and its cost, risk and rewards must be calibrated to its actual challenge.
+
+- [ ] Build a data-driven event framework with event identity, host/faction, venue, entry conditions, time window, lineup rules, special modifiers, stages, branching decisions, failure consequences and reward tables.
+- [ ] Expand the catalogue across distinct families: faction rivalries, multi-house melees, survival gauntlets, elite champion hunts, beast trials, chariot circuits, chained pair contests, ranged exhibitions, night fights, weather trials, regional festivals, patron-sponsored spectacles and rare legendary encounters.
+- [ ] Give each event signature rules and readable arena conditions: changing range, limited visibility, terrain hazards, rotating weapons, fatigue pressure, shifting alliances, environmental threats or unique boss phases.
+- [ ] Introduce event-specific decisions before and during the challenge: choose a lineup, accept a handicap, protect a partner, target a rival, spend supplies, adapt to changing conditions or pursue an optional objective.
+- [ ] Scale entry fees and difficulty to the offered purse; high-risk events must offer meaningful compensation, while failure must have proportionate consequences for injuries, equipment, morale, rival standing and careers.
+- [ ] Create rare rewards beyond currency and renown: named equipment, unique cosmetic marks, titles, school knowledge, birthright clues, permanent rival-house changes, political influence, patrons and historical records.
+- [ ] Add event chains and seasonal arcs where one result changes later invitations, rival lineups, venue conditions, available patrons and event rewards.
+- [ ] Ensure each event has authored identity, clear player-facing rules, distinct AI behavior, at least one meaningful tactical decision, a unique consequence/reward hook and automated coverage before release.
+- [ ] Maintain event diversity and replayability through seeded rotations, regional schedules, rarity tiers, rematches and legendary one-time milestones.
