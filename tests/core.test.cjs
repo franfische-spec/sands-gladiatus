@@ -485,6 +485,19 @@ test('solo ranged shots respect deterministic weather drift', () => {
   assert.ok(stormShot.damage < clearShot.damage);
 });
 
+test('team combat ignores the solo-only sidearm command and retains ranged auto-fire', () => {
+  const archer = fighter('sagittarius', {
+    id: 'team-archer', gear: { weapon: 'recurvedBow', offhandWeapon: 'shortSword' }
+  });
+  const foe = { id: 'team-foe', name: 'Team foe', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 1 };
+  const result = Core.resolveTeamRound([archer], [foe], {
+    'team-archer': { move: 'sidearm', targetId: 'team-foe' }
+  }, () => 0.99, {}, {});
+  assert.equal(result.ok, true);
+  assert.ok(result.logs.some((entry) => /fires an arrow/i.test(entry)));
+  assert.ok(result.logs.every((entry) => !/draws .* sidearm/i.test(entry)));
+});
+
 test('solo sidearm requests fail safely when no compatible sidearm is equipped', () => {
   const archer = fighter('sagittarius', { id: 'no-sidearm', gear: { weapon: 'recurvedBow' } });
   const foe = { id: 'no-sidearm-foe', name: 'Foe', hp: 40, maxHp: 40, strength: 1, defense: 0, rangeBand: 1 };
