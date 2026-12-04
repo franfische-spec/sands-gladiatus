@@ -1,3 +1,16 @@
+## Live team arena integration — 2026-12-04
+
+- Connected the existing multi-combatant resolver to the live arena without replacing the classic 1v1 flow.
+- Added a format selector for the unique team-size pairings from 1v1 through 5v5, including asymmetric cards such as 5v4, 4v5, 2v3, and 3v2. Duplicate aliases are hidden from the selector; the classic duel remains selectable.
+- Added exact-size gladiator lineup selection. Eligibility checks continue to exclude unavailable, wounded, fallen, freed, executed, and Doctore-assigned fighters.
+- Added a playable team-bout screen with individual health, per-gladiator action orders, enemy target selection, autonomous actions for unassigned fighters, and automatic team rounds. Direct orders remain tied to the existing Arena Command lanista skill.
+- Added team outcome integration: fighter XP, denarii, renown, lanista XP, shared-victory relationship events, persistent injuries, injury-history entries, scars, and fallen-gladiator consequences.
+- Enemy lineups scale to larger team sizes by cycling the selected arena scenario's existing enemy templates while assigning unique combatant IDs.
+- Added save/load normalization for active team battles, including lineups, enemy health, selected orders, target IDs, used signature techniques, and round counters. The original single-fighter run migration remains intact.
+- Added responsive styling for format cards, lineup selection, the team battlefield, health states, action controls, and target selectors.
+- The first playable team implementation is a single-card encounter. Multi-bout team campaigns, dedicated boss phases, richer battle animations, and manual in-game visual QA remain open.
+- CI on the integration revision is passing on Ubuntu; Windows verification and the desktop packaging job are still running at the time of this entry.
+
 ## Seasonal world, weather, and adaptive audio backlog (2026-12-04)
 
 - Added a dedicated roadmap phase for four visible seasons: spring, summer, autumn, and winter.
