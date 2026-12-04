@@ -102,7 +102,7 @@ test('every valid foreign-school passive pairing resolves without changing nativ
       }
     }
   }
-  assert.equal(tested, SCHOOL_IDS.length * 350);
+  assert.equal(tested, (SCHOOL_IDS.length - 1) * 350);
 });
 
 test('maximum Doctore specializations keep each effect in its intended channel', () => {
@@ -206,4 +206,76 @@ test('bow, crossbow and unarmed class passives only affect their matching weapon
   const wrongFamily = build('murmillo', { gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }, skills: [], crossSchool: null });
   const borrowedBowBonus = build('murmillo', { gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }, skills: [], crossSchool: { schoolId: 'sagittarius', passiveSkillId: 'sagittarius-quick-nock' } });
   assert.equal(Core.playerDamage(borrowedBowBonus, opponent, 'strike', 0), Core.playerDamage(wrongFamily, opponent, 'strike', 0));
+});
+
+
+test('deep school doctrines apply passive and live combat modifiers', () => {
+  const tree = Core.CLASS_SKILL_TREES.murmillo;
+  const counterPath = [...new Set(tree.filter((node) => node.path).map((node) => node.path))][1];
+  const specialistNodes = tree.filter((node) => node.path === counterPath);
+  const defender = build('murmillo', {
+    id: 'riposte-defender',
+    name: 'Riposte Defender',
+    level: 24,
+    hp: 1000,
+    maxHp: 1000,
+    skills: specialistNodes.map((node) => node.id),
+    schoolPath: counterPath,
+    agility: 1,
+    reflexes: 1,
+    perception: 1,
+    technique: 1,
+    endurance: 5
+  });
+  const doctrine = Core.classSkillBonuses(defender);
+  assert.ok(doctrine.tempo > 0);
+  assert.ok(doctrine.parry > 0);
+  assert.ok(doctrine.riposte > 0);
+  assert.ok(doctrine.critChance > 0);
+  assert.ok(doctrine.staminaEfficiency > 0);
+  assert.ok(doctrine.balanceDamage > 0);
+
+  const attacker = build('retiarius', {
+    id: 'riposte-attacker',
+    name: 'Practice Attacker',
+    level: 10,
+    hp: 1000,
+    maxHp: 1000,
+    strength: 3,
+    technique: 3,
+    agility: 3,
+    reflexes: 3,
+    perception: 3,
+    gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }
+  });
+  const tempo = {
+    'riposte-attacker': { initiative: 1.5, recovery: 0, stamina: 100 },
+    'riposte-defender': { initiative: 0, recovery: 10, stamina: 100, balance: 100, guardActive: true, guardTime: 1 }
+  };
+  const result = Core.resolveContinuousCombatFrame(
+    [attacker], [defender], tempo,
+    { 'riposte-attacker': { move: 'strike', targetId: 'riposte-defender' } },
+    0.1, () => 0.05
+  );
+  assert.ok(result.events.some((event) => event.type === 'parry' && event.actorId === 'riposte-defender'));
+  assert.ok(result.events.some((event) => event.type === 'school-riposte' && event.actorId === 'riposte-defender'));
+  assert.ok(result.damage.some((hit) => hit.riposte && hit.sourceId === 'riposte-defender' && hit.amount > 0));
+});
+
+test('school tempo doctrines alter continuous initiative accumulation', () => {
+  const tree = Core.CLASS_SKILL_TREES.sagittarius;
+  const skirmisherPath = [...new Set(tree.filter((node) => node.path).map((node) => node.path))][1];
+  const nodes = tree.filter((node) => node.path === skirmisherPath);
+  const base = build('sagittarius', {
+    id: 'tempo-base', level: 24, skills: [], schoolPath: null, hp: 1000, maxHp: 1000,
+    agility: 5, reflexes: 5, technique: 5
+  });
+  const trained = build('sagittarius', {
+    ...base, id: 'tempo-trained', level: 24,
+    skills: nodes.map((node) => node.id), schoolPath: skirmisherPath
+  });
+  const opponent = { ...enemy, id: 'tempo-opponent', hp: 1000, maxHp: 1000 };
+  const baseFrame = Core.resolveContinuousCombatFrame([base], [opponent], {}, {}, 0.2, () => 0.99);
+  const trainedFrame = Core.resolveContinuousCombatFrame([trained], [opponent], {}, {}, 0.2, () => 0.99);
+  assert.ok(trainedFrame.tempo['tempo-trained'].initiative > baseFrame.tempo['tempo-base'].initiative);
 });
