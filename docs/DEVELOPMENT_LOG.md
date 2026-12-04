@@ -389,3 +389,13 @@ This is the first systemic layer of social life, not the final personality simul
 - Each chariot event receives a deterministic track surface: packed, deep, rutted, or damp sand. Grip, firmness, and ruts modify acceleration, stamina cost, impact, handling, and overturn risk.
 - Track and crew details are shown in the combat HUD. The surface and horse team remain part of the saved chariot state across bouts.
 - Tests cover stable track generation and crew assignment.
+
+
+## Ranged combat foundation (2026-12-04)
+
+- Added finite ammunition to bows and crossbows. Bows begin with six arrows and can fire each round; crossbows begin with four bolts, hit harder, and require a separate reload action after each shot.
+- Ammunition and crossbow loaded state persist on the gladiator between team-combat rounds and are normalized when loading a save.
+- Added four readable range bands: close, engaged, long, and extreme. Bows can fire from close through long range; crossbows work from engaged through extreme range.
+- Melee fighters must advance before striking at distance. Fighters can retreat to create a ranged opening; opponents close distance when they can.
+- The team arena HUD exposes ammunition, range, fire/reload, advance, and retreat orders.
+- Added regression coverage for ammunition persistence, crossbow cadence, range limits, melee approach, retreat windows, and save migration.
