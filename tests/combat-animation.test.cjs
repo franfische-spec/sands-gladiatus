@@ -129,3 +129,8 @@ test('arena stage inherits its region identity and palette without changing spat
   }
   assert.match(styles, /\.arena-tactical-stage\.arena-carthage \.arena-arches/);
 });
+
+
+test('the live arena stage announces its active venue to assistive technology', () => {
+  assert.match(game, /aria-label="\$\{esc\(region\.name\)\} arena floor and live fighter positions"/);
+});
