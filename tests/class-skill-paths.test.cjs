@@ -5,9 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 
-test('all 15 schools have one shared root and two two-step specialization paths', () => {
+test('all 16 schools have one shared root and two two-step specialization paths', () => {
   const ids = Object.keys(Core.CLASS_SKILL_TREES);
-  assert.equal(ids.length, 15);
+  assert.equal(ids.length, 16);
   const all = new Set();
   for (const schoolId of ids) {
     const tree = Core.CLASS_SKILL_TREES[schoolId];
@@ -34,7 +34,7 @@ test('all 15 schools have one shared root and two two-step specialization paths'
       }
     }
   }
-  assert.equal(all.size, 75);
+  assert.equal(all.size, 80);
 });
 
 test('a gladiator can choose one specialization and cannot purchase the other', () => {
