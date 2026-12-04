@@ -84,6 +84,17 @@ Tracking:
 - [ ] Connect political stances and office rank to unique visitor opportunities and consequences.
 - [ ] Add visitor-specific follow-up events, negotiation checks, and long-term reputation with social groups.
 
+## P9 — Arsenal, combat disciplines, and forge progression
+- [ ] Expand weapon families and armor tiers, including historical and deliberately anachronistic equipment.
+- [ ] Add ranged schools for bows and crossbows, each with ammunition, reload and range rules.
+- [ ] Support secondary sidearms for ranged fighters (short swords, daggers and parrying blades).
+- [ ] Add dual-wield loadouts and a dedicated Dimachaerus progression path.
+- [ ] Add persistent per-fighter weapon proficiencies that improve through relevant use.
+- [ ] Add unarmed combat proficiency, grapples, counters and deterministic disarm attempts.
+- [ ] Connect disarmed weapons to arena state so they can be recovered, picked up or used by either side.
+- [ ] Expand the forge into repair, upgrade, crafting, material and master-smith systems.
+- [ ] Integrate equipment tiers, quality, wear, provenance and legacy weapon histories with the economy and generational system.
+
 ## P8 — Commercial readiness
 - [ ] Accessibility, localization, performance, and UX polish.
 - [ ] Verify Windows installer and portable builds on Windows runners.
