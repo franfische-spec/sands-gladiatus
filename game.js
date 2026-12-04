@@ -1768,22 +1768,316 @@
     scheduleAutoCombat();
   }
 
+
+  function advanceContinuousRunFrame() {
+    const run = state.run;
+    if (!run || run.phase !== 'combat' || run.animating || !run.continuousCombat) return;
+    const teamBattle = Boolean(run.teamBattle);
+    const fighters = teamBattle ? run.playerIds.map(fighterById).filter(Boolean) : [fighterById(run.fighterId)].filter(Boolean);
+    const activeFighters = fighters.filter((fighter) => fighter && fighter.hp > 0 && !fighter.fallen);
+    if (!activeFighters.length) return finishRun(false, 'Your gladiators have no one left standing.', true);
+    const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
+    const teacher = activeDoctore();
+    const combatFighters = fighters.map((fighter) => withWeather({
+      ...fighter,
+      discipline: Number(fighter.discipline || 0) + (divineEffects.fighterDiscipline || 0),
+      lanistaSkills: state.lanista.skills,
+      doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
+    }, run));
+    const enemies = teamBattle ? run.enemies.map((enemy) => withWeather(enemy, run)) : [withWeather(run.enemy, run)];
+    const playerOrders = run.control === 'manual'
+      ? { ...(run.playerOrders || {}) }
+      : {};
+    if (run.control === 'manual') {
+      for (const fighter of fighters) {
+        if (!playerOrders[fighter.id]) playerOrders[fighter.id] = { move: 'guard' };
+      }
+    }
+    const tempoState = {
+      ...(run.combatTempo || {}),
+      specialUsed: teamBattle
+        ? { ...(run.specialUsed || {}) }
+        : { [run.fighterId]: Boolean(run.specialUsed) }
+    };
+    const result = resolveContinuousCombatFrame(
+      combatFighters, enemies, tempoState, playerOrders, 0.2, Math.random,
+      { freeForAll: Boolean(run.freeForAll), combatVariant: run.combatVariant || null }
+    );
+    if (!result.ok) return toast('The arena simulation could not advance. Check both fighting lines.');
+    run.combatTempo = result.tempo;
+    run.clock = result.clock;
+    run.combatEvents = (Array.isArray(result.events) ? result.events : []).slice(-14);
+    run.lastDamage = result.damage || [];
+    run.specialUsed = teamBattle ? result.specialUsed : Boolean(result.specialUsed && result.specialUsed[run.fighterId]);
+    run.titanDefeatedByPlayer = Boolean(run.titanDefeatedByPlayer || result.titanDefeatedByPlayer);
+    run.playerOrders = playerOrders;
+    if (teamBattle) {
+      run.enemies = result.enemies;
+    } else {
+      run.enemy = result.enemies[0];
+      run.damage = null;
+    }
+
+    const receivedByPlayer = new Map();
+    for (const hit of result.damage || []) {
+      if (fighters.some((fighter) => fighter.id === hit.targetId)) {
+        receivedByPlayer.set(hit.targetId, (receivedByPlayer.get(hit.targetId) || 0) + Number(hit.amount || 0));
+      }
+    }
+    const newlyFallen = [];
+    for (const updated of result.players) {
+      const fighter = fighterById(updated.id);
+      if (!fighter) continue;
+      fighter.hp = Math.max(0, Math.min(fighter.maxHp, updated.hp));
+      fighter.proficiencies = normalizeCombatProficiencies(updated.proficiencies);
+      fighter.rangedState = updated.rangedState ? { ...updated.rangedState } : null;
+      fighter.gear = updated.gear && typeof updated.gear === 'object' ? { ...updated.gear } : fighter.gear;
+      const received = receivedByPlayer.get(fighter.id) || 0;
+      if (received >= 4 && fighter.hp > 0) receiveAcuteInjury(fighter, received);
+      if (fighter.hp <= 0 && !fighter.fallen) {
+        fighter.fallen = true;
+        newlyFallen.push(fighter);
+        window.LudusCore.applyGladiatorEvent(fighter, 'arena_death', teamBattle ? 1 : run.wins + 1);
+        state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
+        state.morale = Math.max(0, state.morale - 18);
+        state.renown = Math.max(0, state.renown - 5);
+        const record = String(fighter.record || '0–0').split('–').map(Number);
+        fighter.record = (Number(record[0]) || 0) + (teamBattle ? Number(run.fighterWins && run.fighterWins[fighter.id]) || 0 : run.wins)
+          + '–' + ((Number(record[1]) || 0) + 1);
+        recordCareerEvent(fighter, 'fallen', 'Fell in the arena after ' + (teamBattle ? 'the team melee' : run.wins + ' bout victories') + '.');
+        log(fighter.name + ' has fallen in the arena. The ludus mourns a lost champion.');
+      }
+    }
+    for (const fallen of newlyFallen) {
+      const partnerIds = [...new Set((fallen.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
+      for (const partnerId of partnerIds) {
+        const partner = fighters.find((fighter) => fighter.id === partnerId && !fighter.fallen && !fighter.freed && !fighter.executed);
+        if (partner) window.LudusCore.applyBondEvent(fallen, partner, 'partner_death', state.day);
+      }
+    }
+
+    const events = result.events || [];
+    const latestEvent = events[events.length - 1];
+    if (latestEvent && !teamBattle) {
+      const playerId = run.fighterId;
+      const lastDamage = (result.damage || []).filter((hit) => hit.targetId === latestEvent.targetId).slice(-1)[0];
+      if (latestEvent.actorId === playerId) {
+        run.animation = latestEvent.type === 'technique-hit' ? 'player-technique'
+          : latestEvent.type === 'feint-hit' ? 'player-feint'
+            : latestEvent.type === 'advance' ? 'player-advance'
+              : latestEvent.type === 'retreat' ? 'player-retreat' : 'player-strike';
+      } else if (latestEvent.targetId === playerId) {
+        run.animation = latestEvent.type === 'parry' ? 'guard'
+          : latestEvent.type === 'evade' ? 'enemy-strike evaded'
+            : latestEvent.type === 'stagger' ? 'player-hit' : 'enemy-strike';
+      }
+      const hit = (result.damage || []).slice(-1)[0];
+      if (hit) run.damage = {
+        target: hit.targetId === playerId ? 'player' : 'enemy',
+        value: Number(hit.amount) || 0,
+        critical: Boolean(hit.critical),
+        evaded: Boolean(hit.evaded),
+        parried: Boolean(hit.parried)
+      };
+      if (hit && hit.amount > 0) {
+        const side = hit.targetId === playerId ? 'player' : 'enemy';
+        run.bloodMarks = run.bloodMarks || { player: 0, enemy: 0 };
+        run.bloodMarks[side] = Math.min(5, Number(run.bloodMarks[side] || 0) + 1);
+        run.bloodBurst = side;
+      }
+    }
+    run.message = result.logs.length
+      ? result.logs.slice(-3).join(' ')
+      : run.message || 'The gladiators circle, measuring distance and waiting for the next opening.';
+
+    if (result.outcome === 'players_win') {
+      if (teamBattle && run.freeForAll) {
+        const recordHouseConsequences = (playerWon) => {
+          for (const house of (state.rivalHouses && state.rivalHouses.houses) || []) {
+            const members = run.enemies.filter((enemy) => enemy && enemy.rivalHouseId === house.id && enemy.rivalFighterId);
+            if (!members.length) continue;
+            let knockedOut = 0;
+            for (const enemy of members) {
+              const rivalFighter = house.roster.find((entry) => entry.id === enemy.rivalFighterId);
+              if (!rivalFighter) continue;
+              const ratio = Math.max(0, Math.min(1, Number(enemy.hp) / Math.max(1, Number(enemy.maxHp) || 1)));
+              rivalFighter.hp = Math.max(1, Math.round(rivalFighter.maxHp * (ratio > 0 ? ratio : 0.22)));
+              if (enemy.hp <= 0) {
+                knockedOut += 1;
+                rivalFighter.losses = Math.max(0, Number(rivalFighter.losses) || 0) + 1;
+                rivalFighter.injuredWeeks = Math.max(Number(rivalFighter.injuredWeeks) || 0, 2);
+              }
+            }
+            if (knockedOut) house.losses = Math.max(0, Number(house.losses) || 0) + knockedOut;
+            house.morale = Math.max(0, Math.min(100, Number(house.morale) + (playerWon ? -10 : -4)));
+            const eventText = playerWon
+              ? 'The Grand Crucible ended with your house standing. Their champions were carried from the sand.'
+              : 'The Grand Crucible cost the house fighters and prestige; the survivors are recovering.';
+            house.lastAction = eventText;
+            house.history.unshift(eventText);
+            house.history = house.history.slice(0, 8);
+          }
+          state.rivalHouses.history.unshift({
+            weekKey: 'W' + window.LudusWorld.campaignDate(state.day).weekOfYear,
+            houseId: 'grand_crucible',
+            text: playerWon ? 'Your house survived the Grand Crucible and personally slew its central Titan.' : 'The Grand Crucible claimed fighters from every house; the Titan remains undefeated by your ludus.'
+          });
+          state.rivalHouses.history = state.rivalHouses.history.slice(0, 24);
+        };
+        if (!run.titanDefeatedByPlayer) {
+          recordHouseConsequences(false);
+          finishRun(false, 'The other factions have fallen, but the Titan was slain by a rival house. Your ludus survived the Crucible, yet has not earned the Titan-Slayer mark.');
+          return;
+        }
+        const survivors = activeFighters.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
+        const champion = survivors.slice().sort((a, b) =>
+          (b.hp / Math.max(1, b.maxHp)) - (a.hp / Math.max(1, a.maxHp))
+        )[0] || survivors[0];
+        recordHouseConsequences(true);
+        state.titanCrucible.status = 'defeated';
+        state.titanCrucible.completedDay = state.day;
+        state.titanCrucible.championId = champion ? champion.id : null;
+        state.denarii += 3500;
+        state.renown += 650;
+        state.morale = Math.min(100, state.morale + 20);
+        state.wins += 1;
+        for (const fighter of survivors) {
+          grantFighterXp(fighter, 160);
+          run.fighterWins[fighter.id] = Math.max(0, Number(run.fighterWins[fighter.id]) || 0) + 1;
+        }
+        for (let i = 0; i < survivors.length; i += 1) {
+          for (let j = i + 1; j < survivors.length; j += 1) {
+            window.LudusCore.applyBondEvent(survivors[i], survivors[j], 'shared_victory', state.day);
+          }
+        }
+        if (champion) {
+          champion.trait = 'Titan-Slayer';
+          recordCareerEvent(champion, 'legendary_victory', 'Personally slew the Titan at the centre of the Grand Crucible and became the first champion of the united houses.');
+        }
+        for (const fighter of survivors) {
+          if (fighter !== champion) recordCareerEvent(fighter, 'legendary_victory', 'Survived the Grand Crucible and fought beside the gladiator who personally slew the Titan.');
+        }
+        grantLanistaXp(120);
+        state.mythology = Mythology.recordActions(state.mythology, ['honorable_victory', 'arena_champion'], state.day);
+        finishRun(true, 'THE TITAN HAS FALLEN. Your ludus outlasted all four rival houses and struck the final blow on the central colossus. The house claims 3,500 denarii, 650 renown, +20 morale, a permanent Titan-Slayer champion, and the rare Titan birthright is now possible in future contracts.');
+        return;
+      }
+      if (teamBattle) {
+        run.wins += 1;
+        if (run.rivalHouseId) recordRivalBoutResult(run, true, 'team-' + run.wins);
+        state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
+        const reward = Math.round(boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, activeFighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+        const renown = Math.round(boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, activeFighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+        state.denarii += reward;
+        state.renown += renown;
+        const survivors = activeFighters.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
+        for (const fighter of survivors) {
+          grantFighterXp(fighter, 25);
+          run.fighterWins[fighter.id] = Math.max(0, Number(run.fighterWins[fighter.id]) || 0) + 1;
+        }
+        grantLanistaXp(12);
+        for (let i = 0; i < survivors.length; i += 1) {
+          for (let j = i + 1; j < survivors.length; j += 1) {
+            window.LudusCore.applyBondEvent(survivors[i], survivors[j], 'shared_victory', state.day);
+          }
+        }
+        run.phase = 'between';
+        run.message += ' The opposing line breaks. Your ludus earns ' + reward + ' denarii and ' + renown + ' renown.';
+      } else {
+        const fighter = fighterById(run.fighterId);
+        if (!fighter) return finishRun(false, 'Your champion can no longer be found in the arena.', false);
+        run.wins += 1;
+        if (run.rivalHouseId) recordRivalBoutResult(run, true, 'single-' + run.wins);
+        state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
+        state.denarii += boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
+        state.renown += boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
+        grantFighterXp(fighter, 25);
+        grantLanistaXp(12);
+        fighter.hp = Math.min(fighter.maxHp, fighter.hp + 4);
+        run.phase = 'between';
+        run.message += ' ' + run.enemy.name + ' falls. The crowd hails your champion.';
+      }
+    } else if (result.outcome === 'enemies_win') {
+      if (teamBattle && run.freeForAll) {
+        for (const house of (state.rivalHouses && state.rivalHouses.houses) || []) {
+          const members = run.enemies.filter((enemy) => enemy && enemy.rivalHouseId === house.id && enemy.rivalFighterId);
+          for (const enemy of members) {
+            const rivalFighter = house.roster.find((entry) => entry.id === enemy.rivalFighterId);
+            if (!rivalFighter) continue;
+            const ratio = Math.max(0, Math.min(1, Number(enemy.hp) / Math.max(1, Number(enemy.maxHp) || 1)));
+            rivalFighter.hp = Math.max(1, Math.round(rivalFighter.maxHp * (ratio > 0 ? ratio : 0.22)));
+            if (enemy.hp <= 0) {
+              rivalFighter.losses = Math.max(0, Number(rivalFighter.losses) || 0) + 1;
+              rivalFighter.injuredWeeks = Math.max(Number(rivalFighter.injuredWeeks) || 0, 2);
+            }
+          }
+          house.morale = Math.max(0, house.morale - 4);
+          house.history.unshift('The Grand Crucible cost the house fighters and prestige; surviving gladiators are recovering.');
+          house.history = house.history.slice(0, 8);
+        }
+        state.rivalHouses.history.unshift({
+          weekKey: 'W' + window.LudusWorld.campaignDate(state.day).weekOfYear,
+          houseId: 'grand_crucible',
+          text: 'The Grand Crucible claimed fighters from every house; the Titan remains undefeated by your ludus.'
+        });
+        state.rivalHouses.history = state.rivalHouses.history.slice(0, 24);
+        finishRun(false, 'The Grand Crucible swallows your formation. The surviving rival houses leave with the glory; the Titan remains an undefeated centrepiece.');
+      } else {
+        finishRun(false, teamBattle
+          ? 'The opposing formation overwhelms your team. The survivors are carried back to the ludus.'
+          : run.enemy.name + ' defeats your champion after ' + run.clock.toFixed(1) + ' seconds of continuous combat.');
+      }
+      return;
+    }
+
+    if (!teamBattle && fighterById(run.fighterId)?.hp <= 0) {
+      const fallen = fighterById(run.fighterId);
+      if (fallen) {
+        if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fallen, 'arena_victory', run.wins);
+        const rememberedPartners = [...new Set((fallen.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
+        for (const partnerId of rememberedPartners) {
+          const partner = state.fighters.find((entry) => entry.id === partnerId && !entry.fallen && !entry.freed && !entry.executed);
+          if (partner) window.LudusCore.applyBondEvent(fallen, partner, 'partner_death', state.day);
+        }
+        fallen.fallen = true;
+        state.lastResult = { won: false, message: fallen.name + ' fell in the arena. The house mourns a brave fighter.' };
+        log(state.lastResult.message);
+        run.phase = 'death';
+        run.animation = 'player-fall';
+        render();
+        window.setTimeout(() => {
+          if (state.run !== run) return;
+          state.run = null;
+          render();
+          toast(state.lastResult.message);
+        }, motionDelay(950, 300));
+        return;
+      }
+    }
+
+    render();
+  }
+
   function scheduleAutoCombat() {
     if (autoCombatTimer !== null) window.clearTimeout(autoCombatTimer);
     autoCombatTimer = null;
     const run = state.run;
-    if (activeView !== 'arena' || !run || run.control !== 'auto' || run.animating || run.phase === 'death') return;
+    if (activeView !== 'arena' || !run || run.animating || run.phase === 'death') return;
+    if (run.phase === 'between') {
+      if (run.control === 'auto') {
+        autoCombatTimer = window.setTimeout(() => {
+          autoCombatTimer = null;
+          if (state.run === run && run.phase === 'between' && run.control === 'auto') nextBout();
+        }, 1200);
+      }
+      return;
+    }
+    if (run.phase !== 'combat') return;
     autoCombatTimer = window.setTimeout(() => {
       autoCombatTimer = null;
-      if (state.run !== run || run.control !== 'auto' || run.animating) return;
-      if (run.phase === 'between') {
-        nextBout();
-        return;
-      }
-      if (run.teamBattle) return resolveTeamBout();
-      const fighter = fighterById(run.fighterId);
-      if (fighter && run.enemy) fight(chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove), true);
-    }, 1100);
+      if (state.run !== run || run.phase !== 'combat') return;
+      advanceContinuousRunFrame();
+    }, 200);
   }
 
   function setView(view) {
@@ -1795,8 +2089,11 @@
     const run = state.run;
     if (!run || run.animating || !hasManualControl(state.lanista.skills)) return;
     run.control = run.control === 'manual' ? 'auto' : 'manual';
+    if (run.control === 'manual' && !run.teamBattle && !run.playerOrders?.[run.fighterId]) {
+      run.playerOrders = { ...(run.playerOrders || {}), [run.fighterId]: { move: 'guard' } };
+    }
     run.message = run.control === 'manual'
-      ? 'Arena Command is active. Choose a command for your champion.'
+      ? 'Arena Command is active. Choose a stance or repeated action; the other fighters keep moving.'
       : 'Your champion returns to autonomous combat.';
     render();
   }
