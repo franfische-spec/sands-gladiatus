@@ -33,7 +33,8 @@ Tracking:
 - [x] Add gradual, event-driven personality change with bounded rates.
 - [x] Add deterministic generation, bounds, malformed-data, and legacy normalization tests.
 - [x] Present age, origin, primary motivation, and biography in the roster UI.
-- [ ] Add real campaign save/load fixtures and long-run evolution tests.
+- [ ] Add real campaign save/load fixtures.
+- [x] Add a 500-day long-run evolution stress test.
 
 ## P3 — Relationships and shared history (Phase 02)
 - [ ] Audit existing friendship/rivalry behavior and decide what needs extension.
