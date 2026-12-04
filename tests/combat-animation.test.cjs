@@ -79,7 +79,7 @@ test('team combatant pose states animate the actual sprite, not only its card', 
 test('combatants use six-frame sprite sheets for all action states', () => {
   assert.match(game, /renderSheet\(spriteOptions\)/);
   assert.match(game, /animated-combat-sprite pose-\$\{pose\}/);
-  for (const pose of ['idle','guard','attack','technique','hit','dodge','fall']) {
+  for (const pose of ['idle','guard','attack','feint','technique','hit','dodge','fall']) {
     assert.ok(styles.includes('.animated-combat-sprite.pose-' + pose), 'missing frame animation for ' + pose);
   }
   assert.match(styles, /background-size:600% 100%/);
@@ -91,4 +91,12 @@ test('arena selection sparring preview uses live idle frame strips', () => {
   assert.match(game, /fighterSprite\('enemy', sparringEnemy\.classId[\s\S]{0,180}'idle'\)/);
   assert.match(game, /const fallen = players\.some/);
   assert.match(game, /if \(fallen\) return 'fall'/);
+});
+
+test('player feints have a dedicated deceptive pose sequence', () => {
+  assert.match(game, /run\.animation === 'player-feint' \? 'feint'/);
+  const spriteSource = fs.readFileSync(path.join(__dirname, '..', 'game-side-sprites.js'), 'utf8');
+  assert.match(spriteSource, /feint:\[\[0\.04,0\.00\]/);
+  assert.match(spriteSource, /animationFormat:'six-frame-articulated-v1'/);
+  assert.ok(styles.includes('.animated-combat-sprite.pose-feint .sprite-sheet-art'));
 });
