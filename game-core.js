@@ -5233,6 +5233,38 @@ const LudusCore = (() => {
     const logs = [];
     const damage = [];
     const usedSpecials = { ...(workingTempo.specialUsed || {}) };
+    const chained = config.combatVariant === 'chained';
+    const priorChainState = workingTempo.chainState && typeof workingTempo.chainState === 'object' ? workingTempo.chainState : {};
+    const chainState = chained ? {
+      exposedPairs: { ...(priorChainState.exposedPairs || {}) },
+      pairTargets: { ...(priorChainState.pairTargets || {}) }
+    } : null;
+    const chainPartners = new Map();
+    const chainPairKeys = new Map();
+    if (chained) {
+      const registerPairs = (members, side) => {
+        for (let index = 0; index + 1 < members.length; index += 2) {
+          const left = members[index];
+          const right = members[index + 1];
+          const key = side + ':' + Math.floor(index / 2);
+          chainPartners.set(left.id, right);
+          chainPartners.set(right.id, left);
+          chainPairKeys.set(left.id, key);
+          chainPairKeys.set(right.id, key);
+        }
+      };
+      registerPairs(players, 'players');
+      registerPairs(opponents, 'opponents');
+    }
+    const chainClock = Math.max(0, Number(workingTempo.clock) || 0) + dt;
+    if (chainState) {
+      for (const [key, expiry] of Object.entries(chainState.exposedPairs)) {
+        if (!Number.isFinite(Number(expiry)) || Number(expiry) <= chainClock) delete chainState.exposedPairs[key];
+      }
+      for (const [key, value] of Object.entries(chainState.pairTargets)) {
+        if (!value || !Number.isFinite(Number(value.expiresAt)) || Number(value.expiresAt) <= chainClock) delete chainState.pairTargets[key];
+      }
+    }
     const actionFor = (fighter) => {
       const value = orders && orders[fighter.id];
       return typeof value === 'string' ? { move: value } : value && typeof value === 'object' ? value : null;
@@ -5283,6 +5315,28 @@ const LudusCore = (() => {
     };
     const setDistance = (a, b, value) => {
       engagements[pairKey(a, b)] = { distance: Math.max(1, Math.min(4, Number(value) || 1)) };
+    };
+    const applyChainedSpill = (source, target, amount, sourceSide) => {
+      if (!chained || amount <= 0 || !alive(target)) return;
+      const linked = chainPartners.get(target.id);
+      if (!linked || !alive(linked)) return;
+      const spill = Math.max(1, Math.floor(amount * 0.2));
+      const before = linked.hp;
+      linked.hp = Math.max(0, linked.hp - spill);
+      const linkedTempo = workingTempo[linked.id];
+      if (linkedTempo) {
+        linkedTempo.balance = Math.max(0, linkedTempo.balance - Math.min(24, spill * 2));
+        linkedTempo.pressure = Math.min(100, linkedTempo.pressure + spill);
+        if (linkedTempo.balance < 24) linkedTempo.recovery = Math.max(linkedTempo.recovery, 0.32);
+      }
+      damage.push({
+        sourceId: source.id, targetId: linked.id, amount: spill, side: sourceSide,
+        sourceFactionId: factionFor(source), targetFactionId: factionFor(linked),
+        chained: true, linkedFrom: target.id
+      });
+      events.push({ type: 'chain-spill', actorId: source.id, targetId: linked.id, linkedFrom: target.id, amount: spill });
+      logs.push('The chain drags ' + linked.name + ' into the impact for ' + spill + ' damage.');
+      if (linked.hp <= 0 && before > 0) events.push({ type: 'fall', actorId: source.id, targetId: linked.id, amount: spill, chained: true });
     };
     const speedRateFor = (fighter, tempo) => {
       const equipment = equipmentBonuses(fighter);
@@ -5340,7 +5394,13 @@ const LudusCore = (() => {
       const manualOrder = ownPlayer ? command && command.move : null;
       const specialAlreadyUsed = Boolean(usedSpecials[actor.id]);
       let move = manualOrder || chooseAutonomousMove(actor, target, specialAlreadyUsed, actorTempo.lastAction);
-      if (!['strike', 'feint', 'technique', 'guard', 'advance', 'retreat', 'disarm', 'shoot', 'reload'].includes(move)) move = 'strike';
+      if (!['strike', 'feint', 'technique', 'guard', 'advance', 'retreat', 'disarm', 'shoot', 'reload', 'chain-yank'].includes(move)) move = 'strike';
+      if (move === 'chain-yank') {
+        const targetPair = chainPairKeys.get(target.id);
+        const linkedTarget = chainPartners.get(target.id);
+        if (!chained || !targetPair || !linkedTarget || !alive(linkedTarget)
+          || Number(chainState.exposedPairs[targetPair]) > chainClock) move = 'strike';
+      }
       if (move === 'technique' && specialAlreadyUsed) move = 'strike';
       const weapon = weaponProfile(actor);
       const distance = getDistance(actor, target);
@@ -5366,6 +5426,30 @@ const LudusCore = (() => {
         move = 'advance';
       }
 
+      if (move === 'chain-yank' && chained) {
+        const targetPair = chainPairKeys.get(target.id);
+        const linkedTarget = chainPartners.get(target.id);
+        if (targetPair && linkedTarget && alive(linkedTarget)) {
+          chainState.exposedPairs[targetPair] = chainClock + 4;
+          for (const exposed of [target, linkedTarget]) {
+            const exposedTempo = workingTempo[exposed.id];
+            exposedTempo.balance = Math.max(0, exposedTempo.balance - 22);
+            exposedTempo.pressure = Math.min(100, exposedTempo.pressure + 8);
+            exposedTempo.initiative = Math.max(0, exposedTempo.initiative - 0.12);
+            exposedTempo.recovery = Math.max(exposedTempo.recovery, 0.28);
+          }
+          actorTempo.stamina = Math.max(0, actorTempo.stamina - 9 * weapon.weight);
+          actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+          actorTempo.recovery = Math.max(0.48, 0.58 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+          actorTempo.combo = 0;
+          actorTempo.lastAction = 'chain-yank';
+          actorTempo.lastTargetId = target.id;
+          actorTempo.totalActions += 1;
+          events.push({ type: 'chain-yank', actorId: actor.id, targetId: target.id, linkedTargetId: linkedTarget.id, duration: 4 });
+          logs.push(actor.name + ' hauls the chain taut, pulling ' + target.name + ' and ' + linkedTarget.name + ' off balance. The next allied strike against either gains +2 damage.');
+          continue;
+        }
+      }
       if (move === 'guard') {
         actorTempo.guardActive = true;
         actorTempo.guardTime = 0.95;
@@ -5528,7 +5612,25 @@ const LudusCore = (() => {
           + guardBonus * 0.025 + targetTempo.balance * 0.0012 - actorTempo.pressure * 0.0008))
         : 0;
       const parried = holdingGuard && roll() < parryChance;
-      const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction);
+      const targetPairKey = chained ? chainPairKeys.get(target.id) : null;
+      const actorPairKey = chained ? chainPairKeys.get(actor.id) : null;
+      const exposedOpening = Boolean(chained && ownPlayer && targetPairKey
+        && Number(chainState.exposedPairs[targetPairKey]) > chainClock);
+      const priorPairTarget = actorPairKey ? chainState.pairTargets[actorPairKey] : null;
+      const coordinatedStrike = Boolean(chained && priorPairTarget
+        && priorPairTarget.partnerId === actor.id
+        && priorPairTarget.targetId === target.id
+        && Number(priorPairTarget.expiresAt) > chainClock);
+      const chainBonus = (exposedOpening ? 2 : 0) + (coordinatedStrike ? 2 : 0);
+      const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction) + chainBonus;
+      if (dealt > 0 && exposedOpening) delete chainState.exposedPairs[targetPairKey];
+      if (dealt > 0 && coordinatedStrike) delete chainState.pairTargets[actorPairKey];
+      if (chained && actorPairKey) {
+        const chainPartner = chainPartners.get(actor.id);
+        if (chainPartner) chainState.pairTargets[actorPairKey] = {
+          targetId: target.id, partnerId: chainPartner.id, expiresAt: chainClock + 3.5
+        };
+      }
       const targetHpBefore = target.hp;
       target.hp = Math.max(0, target.hp - dealt);
       if (techniqueEffects && Number(techniqueEffects.healing) > 0) actor.hp = Math.min(actor.maxHp, actor.hp + Math.floor(techniqueEffects.healing));
@@ -5567,7 +5669,21 @@ const LudusCore = (() => {
           logs.push(target.name + ' parries and interrupts ' + actor.name + ' before the next attack.');
         }
       }
-      damage.push({ sourceId: actor.id, targetId: target.id, amount: dealt, side: ownPlayer ? 'players' : 'enemies', sourceFactionId: factionFor(actor), targetFactionId: factionFor(target), critical: Boolean(attack.critical), parried, guarded: holdingGuard });
+      damage.push({
+        sourceId: actor.id, targetId: target.id, amount: dealt, side: ownPlayer ? 'players' : 'enemies',
+        sourceFactionId: factionFor(actor), targetFactionId: factionFor(target),
+        critical: Boolean(attack.critical), parried, guarded: holdingGuard,
+        chainOpening: dealt > 0 && exposedOpening, chainCoordination: dealt > 0 && coordinatedStrike
+      });
+      if (dealt > 0) applyChainedSpill(actor, target, dealt, ownPlayer ? 'players' : 'enemies');
+      if (dealt > 0 && exposedOpening) {
+        events.push({ type: 'chain-opening', actorId: actor.id, targetId: target.id, amount: 2 });
+        logs.push('The taut chain leaves ' + target.name + ' exposed to a coordinated follow-up (+2 damage).');
+      }
+      if (dealt > 0 && coordinatedStrike) {
+        events.push({ type: 'chain-coordination', actorId: actor.id, targetId: target.id, amount: 2 });
+        logs.push(actor.name + ' and their chained partner synchronize the attack (+2 damage).');
+      }
       const eventType = parried ? 'parried' : holdingGuard && dealt === 0 ? 'blocked' : move === 'feint' ? 'feint-hit' : technique ? 'technique-hit' : 'hit';
       events.push({ type: eventType, actorId: actor.id, targetId: target.id, amount: dealt, critical: Boolean(attack.critical), combo: actorTempo.combo, stamina: Math.round(actorTempo.stamina) });
       if (dealt > 0) logs.push(actor.name + ' ' + (move === 'feint' ? 'feints into' : 'strikes') + ' ' + target.name + ' for ' + dealt + ' damage.'
@@ -5583,6 +5699,8 @@ const LudusCore = (() => {
     const titanDefeatedByPlayer = events.some((event) => event.type === 'fall' && event.targetId === 'grand-crucible-central-titan' && playerIds.has(event.actorId));
     workingTempo.engagements = engagements;
     workingTempo.specialUsed = usedSpecials;
+    workingTempo.clock = chainClock;
+    if (chained) workingTempo.chainState = chainState;
     return {
       ok: true,
       players,
@@ -5594,7 +5712,7 @@ const LudusCore = (() => {
       outcome,
       titanDefeatedByPlayer,
       specialUsed: usedSpecials,
-      clock: Math.max(0, Number(workingTempo.clock) || 0) + dt
+      clock: chainClock
     };
   }
 
