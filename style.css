@@ -3781,7 +3781,6 @@ body {
   width:100%;height:clamp(112px,15vw,168px);
   transform-origin:center bottom;filter:drop-shadow(0 8px 6px #10131a99);
 }
-.team-stage-fighter.enemy .fighter-sprite { transform:scaleX(-1); }
 .team-stage-fighter.pose-attack .fighter-sprite,
 .team-stage-fighter.combatant-striking .fighter-sprite {
   animation:profile-weapon-cut calc(.46s * var(--fight-speed)) cubic-bezier(.2,.7,.25,1);
@@ -3826,3 +3825,11 @@ body {
   .team-stage-fighter {transition:none;}
   .team-stage-fighter .fighter-sprite {animation:none!important;}
 }
+
+.team-stage-range {
+  margin-top:2px;color:#e3b4a3;
+  font:700 7px var(--mono);letter-spacing:.12em;
+  text-shadow:0 1px 3px #0a1018;
+}
+.team-stage-fighter.enemy .team-stage-range { color:#edb2a4; }
+.team-stage-fighter .sprite-sheet-art { image-rendering:pixelated; }
