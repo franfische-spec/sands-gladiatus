@@ -59,3 +59,11 @@ This is intentionally a small first step. It makes stable personality observable
 - Expand roster UI to show selected relationship history and more dimensions without overcrowding the cards.
 - Add long-run reciprocal-bond stress tests and real campaign save/load fixtures.
 - Run and inspect the latest Ubuntu/Windows CI for the current implementation before marking this slice verified.
+
+
+## Verification update — 2026-12-04
+
+- The relationship layer now includes bounded trust, respect, resentment, admiration, and obligation; six-entry event provenance; legacy migration; reciprocal event updates; and trust/respect roster readouts.
+- Weekly Doctore mentorship gradually creates a teacher-student bond. Active trusted/respected bonds add 4% daily training effort; severe distrust or resentment applies a 4% drag. Inactive/legacy bonds without relationship data remain neutral.
+- GitHub Actions passed **82/82 tests on Ubuntu and 82/82 on Windows** at the current implementation revision.
+- The Windows x64 installer/portable build for this revision is running separately; artifact upload is not yet confirmed.
