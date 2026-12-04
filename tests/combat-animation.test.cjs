@@ -53,7 +53,7 @@ test('arena pixel sprites use deterministic four-pose breathing sheets without c
   assert.equal(sprites.renderSheet({ seed: 'node-test' }), '', 'sheet rendering must remain safe without a browser canvas');
   assert.match(game, /LudusSprites\.renderSheet/);
   assert.match(game, /class="sprite-art pixel-art sprite-sheet-art"/);
-  assert.match(game, /fighterSprite\('player', fighter\.classId, fighter\.injured > 0 \|\| fighter\.hp < fighter\.maxHp, fighter\.gear, fighter\.id, true\)/);
+  assert.match(game, /const sprite = fighterSprite\(side === 'enemies' \? 'enemy' : 'player', fighter\.classId \|\| 'secutor', wounded, fighter\.gear \|\| \{\}, fighter\.id \|\| fighter\.name, true\)/);
   assert.match(styles, /\.sprite-sheet-art\s*\{/);
   assert.match(styles, /background-size:\s*400% 100%/);
   assert.match(styles, /@keyframes sprite-sheet-breathe/);
@@ -68,7 +68,7 @@ test('solo and team combat render a shared arena stage with terrain and live tac
     'arenaDistance(arenaState, fighter.id, enemy.id)',
     'moveArenaCombatant(arenaState, fighter, enemy, move, arenaRound)',
     'chooseArenaMovement(weakenedEnemy, combatFighter, arenaState,',
-    'recordArenaObservation(fighter, enemy.id, enemyMove)',
+    'recordArenaObservation(fighter, enemy.id, enemyMove ===',
     'createArenaState(players, sides.enemies, region.id)'
   ]) assert.ok(game.includes(fragment), 'missing arena integration: ' + fragment);
   assert.match(game, /arena-tactical-stage/);
