@@ -420,7 +420,7 @@ test('solo crossbow autonomy alternates a heavy bolt with a reload round', () =>
   });
   const foe = { id: 'crossbow-foe', name: 'Crossbow foe', hp: 80, maxHp: 80, strength: 1, defense: 0, rangeBand: 2 };
   const shot = Core.resolveSoloRound(crossbowman, foe, null, () => 0.99);
-  assert.equal(shot.usedMove, null);
+  assert.equal(shot.usedMove, 'shoot');
   assert.equal(shot.fighter.rangedState.ammo, 3);
   assert.equal(shot.fighter.rangedState.loaded, false);
   assert.equal(shot.enemy.rangeBand, 1);
@@ -474,6 +474,15 @@ test('solo ranged actions reject invalid commands and cannot reload a bow', () =
   const reload = Core.resolveSoloRound(archer, foe, 'reload', () => 0.99);
   assert.equal(reload.fighter.rangedState.ammo, 6);
   assert.ok(reload.logs.some((entry) => /cannot reload/i.test(entry)));
+});
+
+test('solo sidearm requests fail safely when no compatible sidearm is equipped', () => {
+  const archer = fighter('sagittarius', { id: 'no-sidearm', gear: { weapon: 'recurvedBow' } });
+  const foe = { id: 'no-sidearm-foe', name: 'Foe', hp: 40, maxHp: 40, strength: 1, defense: 0, rangeBand: 1 };
+  const result = Core.resolveSoloRound(archer, foe, 'sidearm', () => 0.99);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'no-sidearm');
+  assert.equal(result.outcome, 'invalid');
 });
 
 test('solo ranged saves clamp legacy ammunition and preserve crossbow loaded state', () => {
