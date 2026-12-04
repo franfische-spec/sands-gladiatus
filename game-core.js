@@ -1293,7 +1293,7 @@ const LudusCore = (() => {
     };
     for (let players = 1; players <= 5; players += 1) {
       for (let opponents = 1; opponents <= 5; opponents += 1) {
-        if (players === opponents || (players === 1 && opponents === 1)) continue;
+        if (players === 1 && opponents === 1) continue;
         const id = 'teams_' + players + 'v' + opponents;
         const total = players + opponents;
         formats[id] = {
@@ -1313,9 +1313,11 @@ const LudusCore = (() => {
   })();
 
   function createCustomCombatFormat(playerCount, enemyCount, options = {}) {
-    const players = Math.floor(Number(playerCount));
-    const opponents = Math.floor(Number(enemyCount));
-    if (!Number.isInteger(players) || !Number.isInteger(opponents) || players < 1 || opponents < 1 || players > 8 || opponents > 8) return null;
+    const rawPlayers = Number(playerCount);
+    const rawOpponents = Number(enemyCount);
+    const players = Math.floor(rawPlayers);
+    const opponents = Math.floor(rawOpponents);
+    if (!Number.isInteger(rawPlayers) || !Number.isInteger(rawOpponents) || players < 1 || opponents < 1 || players > 8 || opponents > 8) return null;
     const boss = Boolean(options.boss) && opponents === 1;
     const id = 'custom_' + players + 'v' + opponents + (boss ? '_boss' : '');
     return Object.freeze({
