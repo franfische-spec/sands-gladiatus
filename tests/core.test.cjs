@@ -439,6 +439,12 @@ test('chained and chariot arena cards apply distinct combat rules', () => {
   const attackers = [{ id: 'e1', name: 'Enemy 1', hp: 40, maxHp: 40, strength: 8, defense: 0 }, { id: 'e2', name: 'Enemy 2', hp: 40, maxHp: 40, strength: 1, defense: 0 }];
   const chained = Core.resolveTeamRound(linked, attackers, { a: 'guard', b: 'guard' }, () => 0.5, {}, { variant: 'chained', round: 2, crowdWeapons: false });
   assert.ok(chained.damage.some((hit) => hit.chained));
+  const setup = Core.resolveTeamRound(linked, attackers, {
+    a: { move: 'chain-yank', targetId: 'enemy-a' },
+    b: { move: 'strike', targetId: 'enemy-a' }
+  }, () => 0.5, {}, { variant: 'chained', round: 2, crowdWeapons: false });
+  assert.ok(setup.logs.some((entry) => /hauls the chain taut/i.test(entry)));
+  assert.ok(setup.logs.some((entry) => /caught off balance by the taut chain/i.test(entry)));
   const coordinated = Core.resolveTeamRound(linked, attackers, {
     a: { move: 'strike', targetId: 'e1' }, b: { move: 'strike', targetId: 'e1' }
   }, () => 0.5, {}, { variant: 'chained', round: 2, crowdWeapons: false });
