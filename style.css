@@ -1289,3 +1289,18 @@ body {
   .figure-two { animation-delay:-1.2s; }
 }
 @keyframes yard-drill { from { translate:0 0; } to { translate:0 -3px; } }
+
+
+/* Architectural tells keep the eight service buildings legible at a glance. */
+.site-granary::before { background:repeating-linear-gradient(90deg,#a98a5d 0 5px,#6c5133 5px 9px); }
+.site-kitchen::before { background:linear-gradient(180deg,#8b6340,#563820 70%); }
+.site-kitchen .site-mark { color:#ffb65e; filter:drop-shadow(0 0 7px #e88c3c); animation:hearth-glow 2.1s ease-in-out infinite alternate; }
+.site-baths::before { top:2px; left:20%; right:20%; height:54%; border-radius:50% 50% 0 0; clip-path:none; background:radial-gradient(ellipse at 50% 5%,#b99c73 0 12%,#806446 13% 54%,#4a3828 56%); }
+.site-armory::before { background:repeating-linear-gradient(90deg,#81705a 0 7px,#3e3025 7px 11px); }
+.site-medicus::before { background:linear-gradient(180deg,#a28b68,#5d4934 65%); }
+.site-barracks::before { background:repeating-linear-gradient(90deg,#8b6c47 0 12px,#4c3928 12px 17px); }
+.site-doctore::before { background:linear-gradient(180deg,#9b7950,#4c3928 72%); }
+.site-stable::before { background:repeating-linear-gradient(90deg,#8b6841 0 9px,#3e3023 9px 13px); }
+.site-stable::after { top:37%; left:22%; width:56%; height:19%; border:2px solid #b68b55; border-top-width:4px; background:repeating-linear-gradient(90deg,#302318 0 8px,#a47a49 8px 10px); box-shadow:none; }
+@keyframes hearth-glow { from { opacity:.72; } to { opacity:1; filter:drop-shadow(0 0 11px #f7a34d); } }
+@media (prefers-reduced-motion:reduce) { .site-kitchen .site-mark { animation:none; } }
