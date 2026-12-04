@@ -1624,10 +1624,26 @@
       '</aside></div>';
   }
 
+  function ensureSoloRangedState(run, fighter) {
+    if (!run || run.teamBattle || !fighter) return;
+    if (!Object.prototype.hasOwnProperty.call(run, 'rangedState')) {
+      run.rangedState = window.LudusCore.createRangedState({ ...fighter, rangedState: null });
+    } else if (run.rangedState) {
+      run.rangedState = window.LudusCore.createRangedState({ ...fighter, rangedState: run.rangedState });
+    }
+    if (!Number.isFinite(Number(run.rangeBand))) run.rangeBand = run.rangedState ? 2 : 1;
+    run.rangeBand = Math.max(1, Math.min(4, Math.floor(Number(run.rangeBand) || 1)));
+  }
+
+  function soloRangeLabel(rangeBand) {
+    return ['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, (Number(rangeBand) || 1) - 1))];
+  }
+
   function renderCombat() {
     const run = state.run;
     if (run && run.teamBattle) return renderTeamCombat();
     const fighter = fighterById(run.fighterId);
+    ensureSoloRangedState(run, fighter);
     if (!fighter || (fighter.fallen && run.phase !== 'death')) {
       state.run = null;
       return renderArena();
@@ -1642,11 +1658,25 @@
     const disabled = run.animating ? 'disabled' : '';
     const manualControlUnlocked = hasManualControl(state.lanista.skills);
     const manualControl = run.control === 'manual';
+    const meleeOutOfRange = run.rangeBand > 1;
+    const meleeDisabled = disabled || meleeOutOfRange ? 'disabled' : '';
+    const rangedState = run.rangedState;
+    const rangedReadout = rangedState
+      ? '<small class="combat-readout ranged-readout">' + rangedState.weaponType.toUpperCase() + ' · ' + soloRangeLabel(run.rangeBand)
+        + ' RANGE · ' + rangedState.ammo + ' ' + (rangedState.weaponType === 'crossbow' ? 'BOLTS' : 'ARROWS')
+        + (rangedState.weaponType === 'crossbow' ? (rangedState.loaded ? ' · LOADED' : ' · RELOAD') : '') + '</small>'
+      : '';
+    const rangedButtons = rangedState
+      ? '<button class="button-primary" data-action="fight" data-move="shoot" ' + (disabled || rangedState.ammo <= 0 || (rangedState.weaponType === 'crossbow' && !rangedState.loaded) || run.rangeBand > (rangedState.weaponType === 'crossbow' ? 4 : 3) ? 'disabled' : '') + '>SHOOT</button>'
+        + '<button class="button-secondary" data-action="fight" data-move="reload" ' + (disabled || rangedState.weaponType !== 'crossbow' || rangedState.loaded || rangedState.ammo <= 0 ? 'disabled' : '') + '>RELOAD</button>'
+        + '<button class="button-secondary" data-action="fight" data-move="advance" ' + (disabled || run.rangeBand <= 1 ? 'disabled' : '') + '>ADVANCE</button>'
+        + '<button class="button-secondary" data-action="fight" data-move="retreat" ' + (disabled || run.rangeBand >= 4 ? 'disabled' : '') + '>RETREAT</button>'
+      : '';
     const phaseButtons = run.phase === 'death' ? ''
       : run.phase === 'between'
         ? manualControl ? `<button class="button-primary" data-action="next-bout" ${disabled}>${cleared >= mode.enemies.length ? "CLAIM CHAMPION'S PURSE →" : 'NEXT CHALLENGER →'}</button><button class="button-secondary" data-action="end-run" ${disabled}>LEAVE THE SAND</button>` : '<span class="autonomy-note">Your champion chooses when to press the next bout.</span>'
         : manualControl
-          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
+          ? `${rangedButtons}<button class="button-primary" data-action="fight" data-move="strike" ${meleeDisabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${meleeDisabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${meleeDisabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
           : '<span class="autonomy-note">The gladiator is reading the sand and fighting on instinct.</span>';
     const controlBar = run.phase === 'death' ? '' : `<div class="combat-command-bar"><span>${manualControl ? 'DIRECT COMMAND · ARENA COMMAND' : 'AUTONOMOUS FIGHTING'}</span>${manualControlUnlocked
       ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
@@ -1668,7 +1698,7 @@
           ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
           : '';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small>${rangedReadout}<small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
         <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
         ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
@@ -1738,7 +1768,12 @@
       }
       if (run.teamBattle) return resolveTeamBout();
       const fighter = fighterById(run.fighterId);
-      if (fighter && run.enemy) fight(chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove), true);
+      if (fighter && run.enemy) {
+        ensureSoloRangedState(run, fighter);
+        fight(window.LudusCore.chooseSoloAutonomousMove(
+          withWeather(fighter, run), run.enemy, run.rangeBand, run.specialUsed, run.lastMove, run.rangedState
+        ), true);
+      }
     }, 1100);
   }
 
@@ -2400,9 +2435,11 @@
     if (state.renown < Math.max(mode.requiredRenown || 0, region.requiredRenown || 0)) return toast('Your house has not yet earned access to this engagement.');
     state.denarii -= entryCost;
     opportunity.status = 'accepted';
+    const initialRangedState = window.LudusCore.createRangedState({ ...fighter, rangedState: null });
     state.run = {
       fighterId: selected, modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, phase: 'combat', control: 'auto',
       wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 },
+      rangedState: initialRangedState, rangeBand: initialRangedState ? 2 : 1,
       enemy: opportunity.rivalHouseId && rivalHouseById(opportunity.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(opportunity.rivalHouseId), 0, region.id, 0) : createEnemy(mode.id, 0, region.id),
       rivalHouseId: opportunity.rivalHouseId || null,
       opportunityId: opportunity.id, opportunityRewardMultiplier: opportunity.rewardMultiplier,
@@ -2825,6 +2862,8 @@
     fighter.hp = Math.min(fighter.maxHp, fighter.hp + betweenBoutHealing(fighter.maxHp, mode.id, state.upgrades));
     const enemyData = run.rivalHouseId && rivalHouseById(run.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(run.rivalHouseId), run.wins, region.id, run.wins) : createEnemy(mode.id, run.wins, region.id);
     run.enemy = enemyData;
+    run.rangedState = window.LudusCore.createRangedState({ ...fighter, rangedState: null });
+    run.rangeBand = run.rangedState ? 2 : 1;
     run.phase = 'combat';
     run.specialUsed = false;
     run.lastMove = null;
@@ -2846,12 +2885,15 @@
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
     }, run);
     const enemy = run.enemy;
+    ensureSoloRangedState(run, fighter);
     if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
     if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');
+    const rangedMoves = ['shoot', 'reload', 'advance', 'retreat'];
+    if (!['strike', 'guard', 'feint', 'technique', ...rangedMoves].includes(move)) return toast('Choose a valid combat action.');
+    if (['strike', 'feint', 'technique'].includes(move) && run.rangeBand > 1) return toast('Too far to reach with a melee action. Shoot or advance first.');
     run.lastMove = move;
     run.damage = null;
     run.bloodBurst = null;
-    if (!['strike', 'guard', 'feint', 'technique'].includes(move)) return toast('Choose a valid combat action.');
     const combatClass = getClass(combatFighter.classId);
     const classBonuses = classSkillBonuses(combatFighter);
     let damageDealt = 0;
@@ -2862,8 +2904,39 @@
     let healing = 0;
     let weaken = 0;
     run.animating = true;
-    if (move === 'strike') {
-      const attack = resolvePlayerAttack(combatFighter, enemy, 'strike', Math.random() * 4, Math.random());
+    if (rangedMoves.includes(move)) {
+      const action = window.LudusCore.resolveSoloRangedAction(
+        combatFighter, enemy, move, run.rangeBand, run.rangedState, Math.random() * 4, Math.random()
+      );
+      if (!action.ok) {
+        run.animating = false;
+        const reasons = {
+          'out-of-range': 'That target is beyond this weapon’s effective range.',
+          'needs-reload': 'The crossbow must be reloaded before another shot.',
+          'empty-quiver': 'No ammunition remains for this weapon.',
+          'already-loaded': 'The crossbow is already loaded.',
+          'not-crossbow': 'Only a crossbow can be reloaded.',
+          'maximum-range': 'There is no room to retreat farther.',
+          'already-close': 'The opponent is already within close reach.'
+        };
+        return toast(reasons[action.reason] || 'That ranged action is not available.');
+      }
+      run.rangeBand = action.rangeBand;
+      run.rangedState = action.rangedState;
+      if (action.fighter && action.fighter.proficiencies) fighter.proficiencies = action.fighter.proficiencies;
+      damageDealt = action.damage || 0;
+      criticalHit = Boolean(action.critical);
+      playerMessage = action.message || (move === 'advance'
+        ? fighter.name + ' advances to ' + soloRangeLabel(run.rangeBand).toLowerCase() + ' range.'
+        : move === 'retreat'
+          ? fighter.name + ' retreats to ' + soloRangeLabel(run.rangeBand).toLowerCase() + ' range.'
+          : move === 'reload' ? fighter.name + ' reloads and steadies the crossbow.'
+            : fighter.name + ' adjusts position.');
+      run.animation = move === 'shoot' ? 'player-strike' : move === 'reload' ? 'guard' : 'idle';
+    } else if (move === 'strike') {
+      const attackFighter = run.rangedState ? window.LudusCore.soloMeleeProfile(combatFighter) : combatFighter;
+      if (run.rangedState) window.LudusCore.gainCombatProficiency(fighter, attackFighter.gear.offhandWeapon ? 'sword' : 'unarmed', 1);
+      const attack = resolvePlayerAttack(attackFighter, enemy, 'strike', Math.random() * 4, Math.random());
       damageDealt = attack.damage;
       criticalHit = Boolean(attack.critical);
       playerMessage = `${fighter.name} strikes for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}${attack.slipped ? ' The footing gives way and the blow only glances.' : ''}`;
@@ -2875,7 +2948,9 @@
       playerMessage = `${fighter.name} braces behind their guard and recovers ${guardHealing} HP.`;
       run.animation = 'guard';
     } else if (move === 'technique') {
-      const technique = techniqueResult(combatFighter, enemy, Math.random() * 4, Math.random());
+      const attackFighter = run.rangedState ? window.LudusCore.soloMeleeProfile(combatFighter) : combatFighter;
+      if (run.rangedState) window.LudusCore.gainCombatProficiency(fighter, attackFighter.gear.offhandWeapon ? 'sword' : 'unarmed', 1);
+      const technique = techniqueResult(attackFighter, enemy, Math.random() * 4, Math.random());
       damageDealt = technique.damage;
       criticalHit = Boolean(technique.critical);
       healing = technique.healing;
@@ -2885,8 +2960,10 @@
       run.specialUsed = true;
       playerMessage = `${fighter.name} uses ${technique.name} for ${damageDealt} damage.${technique.critical ? ' A critical blow!' : ''}${technique.slipped ? ' The footing gives way mid-technique.' : ''}`;
       run.animation = 'player-technique';
-    } else {
-      const attack = resolvePlayerAttack(combatFighter, enemy, 'feint', Math.random() * 4, Math.random());
+    } else if (move === 'feint') {
+      const attackFighter = run.rangedState ? window.LudusCore.soloMeleeProfile(combatFighter) : combatFighter;
+      if (run.rangedState) window.LudusCore.gainCombatProficiency(fighter, attackFighter.gear.offhandWeapon ? 'sword' : 'unarmed', 1);
+      const attack = resolvePlayerAttack(attackFighter, enemy, 'feint', Math.random() * 4, Math.random());
       damageDealt = attack.damage;
       criticalHit = Boolean(attack.critical);
       playerMessage = `${fighter.name} feints past the guard for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}${attack.slipped ? ' The footing gives way and the blow only glances.' : ''}`;
@@ -2927,6 +3004,25 @@
     render();
     window.setTimeout(() => {
       if (state.run !== run || run.phase !== 'combat') return;
+      if (move === 'retreat') {
+        run.pendingResolution = false;
+        run.enemyWeakening = 0;
+        run.message = playerMessage + ' ' + enemy.name + ' holds back for a beat as the distance opens.';
+        run.animation = 'idle';
+        render();
+        clearFightAnimation(run);
+        return;
+      }
+      if (run.rangeBand > 1) {
+        run.rangeBand = Math.max(1, run.rangeBand - 1);
+        run.pendingResolution = false;
+        run.enemyWeakening = 0;
+        run.message = playerMessage + ' ' + enemy.name + ' advances to ' + soloRangeLabel(run.rangeBand).toLowerCase() + ' range.';
+        run.animation = 'enemy-advance';
+        render();
+        clearFightAnimation(run);
+        return;
+      }
       const weakenedEnemy = withWeather(run.enemyWeakening
         ? { ...enemy, strength: Math.max(1, enemy.strength - run.enemyWeakening) }
         : enemy, run);

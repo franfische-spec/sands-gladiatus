@@ -262,6 +262,72 @@ test('repeated barracks encounters deepen the same relationship into a lasting r
   assert.equal(Core.statValue(first, 'discipline'), first.discipline - 1);
 });
 
+
+test('solo ranged duels enforce bow range, finite arrows, movement and close-combat fallback', () => {
+  const archer = fighter('sagittarius', {
+    name: 'Archer',
+    gear: { weapon: 'recurvedBow', offhandWeapon: 'shortSword', weaponLevel: 2 },
+    proficiencies: {}
+  });
+  const target = { name: 'Target', hp: 50, maxHp: 50, strength: 1, defense: 0 };
+  const initial = Core.createRangedState({ ...archer, rangedState: null });
+  assert.deepEqual(initial, { weaponType: 'bow', ammo: 6, loaded: true, reserve: 0 });
+  assert.equal(Core.resolveSoloRangedAction(archer, target, 'shoot', 4, initial, 0, 1).reason, 'out-of-range');
+  const shot = Core.resolveSoloRangedAction(archer, target, 'shoot', 3, initial, 0, 1);
+  assert.equal(shot.ok, true);
+  assert.equal(shot.rangedState.ammo, 5);
+  assert.equal(shot.fighter.proficiencies.bow, 1);
+  assert.equal(Core.resolveSoloRangedAction(archer, target, 'retreat', 4, initial).reason, 'maximum-range');
+  assert.equal(Core.resolveSoloRangedAction(archer, target, 'advance', 1, initial).reason, 'already-close');
+  assert.equal(Core.resolveSoloRangedAction(archer, target, 'retreat', 2, initial).rangeBand, 3);
+  assert.equal(Core.resolveSoloRangedAction(archer, target, 'advance', 3, initial).rangeBand, 2);
+  const melee = Core.soloMeleeProfile(archer);
+  assert.equal(melee.gear.weapon, null);
+  assert.equal(melee.gear.offhandWeapon, 'shortSword');
+  assert.equal(melee.gear.weaponLevel, 0);
+  assert.ok(Core.playerDamage(melee, target, 'strike', 0) < Core.playerDamage(archer, target, 'strike', 0));
+  assert.equal(Core.chooseSoloAutonomousMove(archer, target, 2, false, null, initial), 'shoot');
+  assert.equal(Core.chooseSoloAutonomousMove(archer, target, 4, false, null, initial), 'advance');
+  const empty = { ...initial, ammo: 0 };
+  assert.equal(Core.chooseSoloAutonomousMove(archer, target, 1, false, null, empty), 'strike');
+});
+
+test('solo crossbow duels require a reload action between each bolt', () => {
+  const crossbowman = fighter('ballistarius', {
+    name: 'Crossbowman',
+    gear: { weapon: 'crossbow' },
+    proficiencies: {}
+  });
+  const target = { name: 'Target', hp: 80, maxHp: 80, strength: 1, defense: 2 };
+  const initial = Core.createRangedState({ ...crossbowman, rangedState: null });
+  const first = Core.resolveSoloRangedAction(crossbowman, target, 'shoot', 2, initial, 0, 1);
+  assert.equal(first.ok, true);
+  assert.equal(first.rangedState.ammo, 3);
+  assert.equal(first.rangedState.loaded, false);
+  assert.equal(Core.resolveSoloRangedAction(crossbowman, target, 'shoot', 2, first.rangedState, 0, 1).reason, 'needs-reload');
+  const reload = Core.resolveSoloRangedAction(crossbowman, target, 'reload', 2, first.rangedState);
+  assert.equal(reload.ok, true);
+  assert.equal(reload.rangedState.loaded, true);
+  const second = Core.resolveSoloRangedAction(crossbowman, target, 'shoot', 2, reload.rangedState, 0, 1);
+  assert.equal(second.ok, true);
+  assert.equal(second.rangedState.ammo, 2);
+  assert.equal(second.rangedState.loaded, false);
+  assert.equal(Core.resolveSoloRangedAction(crossbowman, target, 'reload', 1, { ...second.rangedState, ammo: 0 }).reason, 'empty-quiver');
+  assert.equal(Core.chooseSoloAutonomousMove(crossbowman, target, 2, false, null, first.rangedState), 'reload');
+});
+
+test('ranged sidearms remain usable after the bow or crossbow runs dry', () => {
+  const archer = fighter('sagittarius', {
+    gear: { weapon: 'recurvedBow', offhandWeapon: 'shortSword' },
+    proficiencies: {}
+  });
+  const melee = Core.soloMeleeProfile(archer);
+  assert.equal(Core.canEquip({ classId: 'sagittarius', gear: { weapon: null } }, 'shortSword'), true);
+  assert.ok(Core.equipmentBonuses(melee).damage > 0);
+  assert.equal(Core.chooseSoloAutonomousMove(archer, { hp: 80, maxHp: 80 }, 1, false, null, { weaponType: 'bow', ammo: 0, loaded: true }), 'strike');
+});
+
+
 test('ranged schools can equip bows or crossbows with a legal secondary sidearm', () => {
   const archer = fighter('sagittarius', { gear: { weapon: 'recurvedBow', offhandWeapon: 'shortSword' } });
   const crossbowman = fighter('ballistarius', { gear: { weapon: 'crossbow', offhandWeapon: 'parryingDagger' } });

@@ -3177,7 +3177,7 @@ const LudusCore = (() => {
     if (!item || !fighter || !item.classes.includes(fighter.classId)) return false;
     if (item.slot === 'offhandWeapon') {
       const main = getEquipment(fighter.gear && fighter.gear.weapon);
-      if (!main) return false;
+      if (!main) return ['sagittarius', 'ballistarius'].includes(fighter.classId) && item.weaponType === 'sidearm';
       if (main.weaponType === 'bow' || main.weaponType === 'crossbow') {
         return ['sagittarius', 'ballistarius'].includes(fighter.classId) && item.weaponType === 'sidearm';
       }
@@ -3192,7 +3192,8 @@ const LudusCore = (() => {
     for (const [slot, equipmentId] of Object.entries(gear)) {
       const item = getEquipment(equipmentId);
       if (!item || item.slot !== slot || !canEquip(fighter, equipmentId)) continue;
-      const scale = slot === 'offhandWeapon' ? 0.5 : 1;
+      const unpairedSidearm = slot === 'offhandWeapon' && !gear.weapon && item.weaponType === 'sidearm';
+      const scale = slot === 'offhandWeapon' && !unpairedSidearm ? 0.5 : 1;
       for (const [stat, value] of Object.entries(item.modifiers)) bonuses[stat] += stat === 'damage' && slot === 'offhandWeapon' ? Math.ceil(value * scale) : Math.trunc(value * scale);
     }
     bonuses.damage += Math.max(0, Math.floor(Number(gear.weaponLevel) || 0));
@@ -5045,6 +5046,103 @@ const LudusCore = (() => {
     return applyWeatherSlip(resolveCritical(scaled + precision, fighter, criticalRoll), fighter, criticalRoll, drift);
   }
 
+
+  function soloMeleeProfile(fighter) {
+    if (!fighter || !fighter.gear) return fighter;
+    const mainWeapon = getEquipment(fighter.gear.weapon);
+    if (!mainWeapon || !['bow', 'crossbow'].includes(mainWeapon.weaponType)) return fighter;
+    const offhand = getEquipment(fighter.gear.offhandWeapon);
+    const sidearm = offhand && offhand.weaponType === 'sidearm' && canEquip(fighter, offhand.id)
+      ? offhand.id
+      : null;
+    return {
+      ...fighter,
+      gear: {
+        ...fighter.gear,
+        weapon: null,
+        offhandWeapon: sidearm,
+        weaponLevel: 0
+      },
+      rangedState: null
+    };
+  }
+
+  function soloRangeMaximum(weaponType) {
+    return weaponType === 'crossbow' ? 4 : weaponType === 'bow' ? 3 : 1;
+  }
+
+  function resolveSoloRangedAction(fighter, target, action, rangeBand, rangedState, randomRoll = 0, criticalRoll = 1) {
+    if (!fighter || !target) return { ok: false, reason: 'invalid-combatants' };
+    const band = Math.max(1, Math.min(4, Math.floor(Number(rangeBand) || 1)));
+    const ranged = createRangedState({ ...fighter, rangedState });
+    if (!ranged) return { ok: false, reason: 'not-ranged' };
+
+    if (action === 'advance') {
+      if (band <= 1) return { ok: false, reason: 'already-close', rangeBand: band, rangedState: ranged };
+      return { ok: true, action, rangeBand: band - 1, rangedState: ranged, damage: 0 };
+    }
+    if (action === 'retreat') {
+      if (band >= 4) return { ok: false, reason: 'maximum-range', rangeBand: band, rangedState: ranged };
+      return { ok: true, action, rangeBand: band + 1, rangedState: ranged, damage: 0 };
+    }
+    if (action === 'reload') {
+      if (ranged.weaponType !== 'crossbow') return { ok: false, reason: 'not-crossbow', rangeBand: band, rangedState: ranged };
+      if (ranged.loaded) return { ok: false, reason: 'already-loaded', rangeBand: band, rangedState: ranged };
+      if (ranged.ammo <= 0) return { ok: false, reason: 'empty-quiver', rangeBand: band, rangedState: ranged };
+      return {
+        ok: true, action, rangeBand: band,
+        rangedState: { ...ranged, loaded: true },
+        damage: 0,
+        message: fighter.name + ' reloads the crossbow. ' + ranged.ammo + ' bolt(s) remain.'
+      };
+    }
+    if (action === 'shoot') {
+      if (band > soloRangeMaximum(ranged.weaponType)) {
+        return { ok: false, reason: 'out-of-range', rangeBand: band, rangedState: ranged };
+      }
+      if (ranged.ammo <= 0) return { ok: false, reason: 'empty-quiver', rangeBand: band, rangedState: ranged };
+      if (ranged.weaponType === 'crossbow' && !ranged.loaded) {
+        return { ok: false, reason: 'needs-reload', rangeBand: band, rangedState: ranged };
+      }
+      const shot = rangedDamage(fighter, target, randomRoll, criticalRoll);
+      const updatedFighter = { ...fighter, proficiencies: normalizeCombatProficiencies(fighter.proficiencies) };
+      gainCombatProficiency(updatedFighter, ranged.weaponType, 1);
+      return {
+        ok: true, action, rangeBand: band,
+        rangedState: {
+          ...ranged,
+          ammo: Math.max(0, ranged.ammo - 1),
+          loaded: ranged.weaponType === 'crossbow' ? false : true
+        },
+        fighter: updatedFighter,
+        damage: shot.damage,
+        critical: Boolean(shot.critical),
+        slipped: Boolean(shot.slipped),
+        projectile: ranged.weaponType,
+        message: fighter.name + ' fires ' + (ranged.weaponType === 'crossbow' ? 'a heavy bolt' : 'an arrow')
+          + ' at ' + target.name + ' for ' + shot.damage + ' damage.'
+      };
+    }
+    return { ok: false, reason: 'invalid-ranged-action', rangeBand: band, rangedState: ranged };
+  }
+
+  function chooseSoloAutonomousMove(fighter, enemy, rangeBand, specialUsed = false, lastMove = null, rangedState = null) {
+    const band = Math.max(1, Math.min(4, Math.floor(Number(rangeBand) || 1)));
+    const ranged = createRangedState({ ...fighter, rangedState });
+    if (!ranged) return band > 1 ? 'advance' : chooseAutonomousMove(fighter, enemy, specialUsed, lastMove);
+    if (band > soloRangeMaximum(ranged.weaponType)) return 'advance';
+    if (ranged.ammo > 0) {
+      if (ranged.weaponType === 'crossbow' && !ranged.loaded) return 'reload';
+      if (band === 1 && !specialUsed) {
+        const closeMove = chooseAutonomousMove(soloMeleeProfile(fighter), enemy, false, lastMove);
+        if (closeMove === 'technique') return closeMove;
+      }
+      return 'shoot';
+    }
+    if (band > 1) return 'advance';
+    return chooseAutonomousMove(soloMeleeProfile(fighter), enemy, specialUsed, lastMove);
+  }
+
   function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
     if (!Array.isArray(playerFighters) || !Array.isArray(enemies) || !playerFighters.length || !enemies.length) {
       return { ok: false, reason: 'invalid-teams', players: [], enemies: [], logs: [], outcome: 'invalid' };
@@ -5482,6 +5580,9 @@ const LudusCore = (() => {
     resolveTeamRound,
     createRangedState,
     rangedDamage,
+    soloMeleeProfile,
+    resolveSoloRangedAction,
+    chooseSoloAutonomousMove,
     createChariotState,
     PERSONALITY_FIELDS,
     MOTIVATIONS,
