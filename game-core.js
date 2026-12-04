@@ -5187,6 +5187,365 @@ const LudusCore = (() => {
     return { ok: true, players, enemies: opponents, logs, damage, specialUsed: usedSpecials, outcome, titanDefeatedByPlayer };
   }
 
+
+  /*
+   * Continuous arena simulation. Time advances in short frames rather than
+   * alternating team rounds. Every fighter owns initiative, recovery,
+   * stamina, balance and combo state; a faster fighter can act again while
+   * a slower opponent is still recovering.
+   */
+  function resolveContinuousCombatFrame(playerFighters, enemies, tempoState = {}, orders = {}, deltaSeconds = 0.2, random = Math.random, options = {}) {
+    if (!Array.isArray(playerFighters) || !Array.isArray(enemies) || !playerFighters.length || !enemies.length) {
+      return { ok: false, reason: 'invalid-combatants', players: [], enemies: [], tempo: {}, events: [], logs: [], damage: [], outcome: 'invalid' };
+    }
+    const rng = typeof random === 'function' ? random : Math.random;
+    const roll = () => {
+      const value = Number(rng());
+      return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
+    };
+    const dt = Math.max(0.05, Math.min(0.4, Number(deltaSeconds) || 0.2));
+    const config = options && typeof options === 'object' ? options : {};
+    const players = playerFighters.map((fighter) => ({
+      ...fighter,
+      hp: Math.max(0, Number(fighter.hp) || 0),
+      maxHp: Math.max(1, Number(fighter.maxHp) || Number(fighter.hp) || 1),
+      gear: fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : {},
+      bonds: Array.isArray(fighter.bonds) ? fighter.bonds : [],
+      rangedState: fighter.rangedState || createRangedState(fighter)
+    }));
+    const opponents = enemies.map((enemy) => {
+      const enemyClass = getClass(enemy && enemy.classId);
+      const defaultWeapon = enemyClass && Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(enemy.classId));
+      return {
+        ...enemy,
+        hp: Math.max(0, Number(enemy.hp) || 0),
+        maxHp: Math.max(1, Number(enemy.maxHp) || Number(enemy.hp) || 1),
+        gear: enemy.gear && typeof enemy.gear === 'object' ? { ...enemy.gear } : (defaultWeapon ? { weapon: defaultWeapon.id } : {}),
+        bonds: Array.isArray(enemy.bonds) ? enemy.bonds : [],
+        rangedState: enemy.rangedState || createRangedState(enemy)
+      };
+    });
+    const all = [...players, ...opponents];
+    const playerIds = new Set(players.map((fighter) => fighter.id));
+    const workingTempo = { ...(tempoState && typeof tempoState === 'object' ? tempoState : {}) };
+    const engagements = { ...(workingTempo.engagements || {}) };
+    const events = [];
+    const logs = [];
+    const damage = [];
+    const usedSpecials = { ...(workingTempo.specialUsed || {}) };
+    const actionFor = (fighter) => {
+      const value = orders && orders[fighter.id];
+      return typeof value === 'string' ? { move: value } : value && typeof value === 'object' ? value : null;
+    };
+    const weaponProfile = (fighter) => {
+      const weapon = getEquipment(fighter.gear && fighter.gear.weapon);
+      const family = weapon && weapon.weaponType;
+      const weight = family === 'crossbow' ? 1.32 : family === 'spear' ? 1.08
+        : family === 'bow' ? 0.94 : family === 'unarmed' ? 0.78
+          : fighter.classId === 'scissor' ? 1.2
+            : ['murmillo', 'secutor', 'provocator', 'spartan', 'norse_raider'].includes(fighter.classId) ? 1.1 : 1;
+      return { weapon, family, weight };
+    };
+    const getTempo = (fighter) => {
+      const prior = workingTempo[fighter.id] && typeof workingTempo[fighter.id] === 'object' ? workingTempo[fighter.id] : {};
+      const endurance = Math.max(1, statValue(fighter, 'endurance'));
+      const maxStamina = Math.max(70, 64 + endurance * 5 + statValue(fighter, 'vitality') * 1.5);
+      const stamina = Number.isFinite(Number(prior.stamina)) ? Math.max(0, Math.min(maxStamina, Number(prior.stamina))) : maxStamina;
+      const tempo = {
+        stamina,
+        maxStamina,
+        initiative: Math.max(0, Math.min(1.5, Number(prior.initiative) || 0)),
+        recovery: Math.max(0, Number(prior.recovery) || 0),
+        balance: Math.max(0, Math.min(100, Number.isFinite(Number(prior.balance)) ? Number(prior.balance) : 100)),
+        combo: Math.max(0, Math.min(5, Math.floor(Number(prior.combo) || 0))),
+        guardTime: Math.max(0, Number(prior.guardTime) || 0),
+        guardActive: Boolean(prior.guardActive),
+        pressure: Math.max(0, Math.min(100, Number(prior.pressure) || 0)),
+        lastAction: typeof prior.lastAction === 'string' ? prior.lastAction : 'idle',
+        totalActions: Math.max(0, Math.floor(Number(prior.totalActions) || 0)),
+        lastTargetId: typeof prior.lastTargetId === 'string' ? prior.lastTargetId : null
+      };
+      workingTempo[fighter.id] = tempo;
+      return tempo;
+    };
+    all.forEach(getTempo);
+    const alive = (fighter) => fighter.hp > 0 && !fighter.fallen;
+    const factionFor = (fighter) => fighter.factionId || (playerIds.has(fighter.id) ? 'ludus' : 'opposition');
+    const targetsFor = (fighter) => all.filter((candidate) => alive(candidate) && candidate.id !== fighter.id && factionFor(candidate) !== factionFor(fighter));
+    const pairKey = (a, b) => [String(a.id), String(b.id)].sort().join('::');
+    const getDistance = (a, b) => {
+      const key = pairKey(a, b);
+      const prior = engagements[key];
+      if (prior && Number.isFinite(Number(prior.distance))) return Math.max(1, Math.min(4, Number(prior.distance)));
+      const initial = Math.max(1, Math.min(4, Number(b.rangeBand) || Number(a.rangeBand) || 1));
+      engagements[key] = { distance: initial };
+      return initial;
+    };
+    const setDistance = (a, b, value) => {
+      engagements[pairKey(a, b)] = { distance: Math.max(1, Math.min(4, Number(value) || 1)) };
+    };
+    const speedRateFor = (fighter, tempo) => {
+      const equipment = equipmentBonuses(fighter);
+      const profile = weaponProfile(fighter);
+      const fatigue = 1 - Math.max(0, 65 - tempo.stamina) * 0.0048;
+      const injury = fighter.acuteInjury && Number(fighter.acuteInjury.daysRemaining) > 0 ? 0.88 : 1;
+      const burden = Math.max(0, -Number(equipment.agility || 0)) * 0.025;
+      const skill = 0.62 + statValue(fighter, 'agility') * 0.052
+        + statValue(fighter, 'reflexes') * 0.031
+        + statValue(fighter, 'technique') * 0.014;
+      const birthright = fighter.birthright === 'duelist' ? 0.11 : fighter.birthright === 'titan' ? -0.08 : 0;
+      return Math.max(0.48, Math.min(1.65, (skill + birthright - profile.weight * 0.12 - burden) * fatigue * injury));
+    };
+
+    // Regeneration and initiative accumulate simultaneously for both sides.
+    for (const fighter of all) {
+      if (!alive(fighter)) continue;
+      const tempo = workingTempo[fighter.id];
+      const action = actionFor(fighter);
+      const wantsGuard = action && action.move === 'guard';
+      tempo.recovery = Math.max(0, tempo.recovery - dt);
+      tempo.guardTime = Math.max(0, tempo.guardTime - dt);
+      if (!wantsGuard && tempo.guardTime <= 0) tempo.guardActive = false;
+      const endurance = statValue(fighter, 'endurance');
+      const restRate = 1.6 + endurance * 0.15 + (tempo.guardActive ? -0.4 : 0);
+      tempo.stamina = Math.min(tempo.maxStamina, tempo.stamina + Math.max(0.5, restRate) * dt);
+      tempo.balance = Math.min(100, tempo.balance + (2.8 + statValue(fighter, 'discipline') * 0.12) * dt);
+      tempo.pressure = Math.max(0, tempo.pressure - 3.5 * dt);
+      if (wantsGuard) {
+        tempo.guardActive = true;
+        tempo.guardTime = Math.max(tempo.guardTime, 0.35);
+        tempo.stamina = Math.max(0, tempo.stamina - 1.8 * dt);
+      }
+      tempo.initiative = Math.min(1.5, tempo.initiative + speedRateFor(fighter, tempo) * dt);
+    }
+
+    const ready = all.filter((fighter) => alive(fighter) && workingTempo[fighter.id].recovery <= 0
+      && workingTempo[fighter.id].initiative >= 1);
+    ready.sort((a, b) => workingTempo[b.id].initiative - workingTempo[a.id].initiative);
+    for (const actor of ready) {
+      if (!alive(actor)) continue;
+      const actorTempo = workingTempo[actor.id];
+      const targets = targetsFor(actor);
+      if (!targets.length) continue;
+      const command = actionFor(actor);
+      const requestedTarget = command && command.targetId;
+      const target = targets.find((candidate) => candidate.id === requestedTarget)
+        || targets.slice().sort((a, b) => {
+          const scoreA = a.hp / Math.max(1, a.maxHp) + (a.boss ? -0.2 : 0) + (a.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
+          const scoreB = b.hp / Math.max(1, b.maxHp) + (b.boss ? -0.2 : 0) + (b.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
+          return scoreA - scoreB;
+        })[0];
+      const ownPlayer = playerIds.has(actor.id);
+      const manualOrder = ownPlayer ? command && command.move : null;
+      const specialAlreadyUsed = Boolean(usedSpecials[actor.id]);
+      let move = manualOrder || chooseAutonomousMove(actor, target, specialAlreadyUsed, actorTempo.lastAction);
+      if (!['strike', 'feint', 'technique', 'guard', 'advance', 'retreat', 'disarm', 'shoot', 'reload'].includes(move)) move = 'strike';
+      if (move === 'technique' && specialAlreadyUsed) move = 'strike';
+      const weapon = weaponProfile(actor);
+      const distance = getDistance(actor, target);
+      const rangedMax = weapon.family === 'crossbow' ? 4 : weapon.family === 'bow' ? 3 : 1;
+
+      if (move === 'guard') {
+        actorTempo.guardActive = true;
+        actorTempo.guardTime = 0.95;
+        actorTempo.combo = 0;
+        actorTempo.lastAction = 'guard';
+        actorTempo.totalActions += 1;
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(actorTempo.recovery, 0.24 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+        events.push({ type: 'guard', actorId: actor.id, targetId: target.id, stamina: Math.round(actorTempo.stamina) });
+        logs.push(actor.name + ' settles into a committed guard, waiting for an opening.');
+        continue;
+      }
+      if (move === 'advance' || (!rangedMax || distance > rangedMax) && weapon.family !== 'bow' && weapon.family !== 'crossbow') {
+        const nextDistance = Math.max(1, distance - 1);
+        setDistance(actor, target, nextDistance);
+        actorTempo.guardActive = false;
+        actorTempo.stamina = Math.max(0, actorTempo.stamina - 2.4);
+        actorTempo.combo = 0;
+        actorTempo.lastAction = 'advance';
+        actorTempo.totalActions += 1;
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(0.2, 0.32 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+        events.push({ type: 'advance', actorId: actor.id, targetId: target.id, distance: nextDistance });
+        logs.push(actor.name + ' advances, cutting the distance to ' + target.name + '.');
+        continue;
+      }
+      if (move === 'retreat') {
+        setDistance(actor, target, Math.min(4, distance + 1));
+        actorTempo.stamina = Math.max(0, actorTempo.stamina - 1.8);
+        actorTempo.combo = 0;
+        actorTempo.lastAction = 'retreat';
+        actorTempo.totalActions += 1;
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(0.22, 0.34 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+        events.push({ type: 'retreat', actorId: actor.id, targetId: target.id, distance: Math.min(4, distance + 1) });
+        logs.push(actor.name + ' yields ground and resets the fighting distance.');
+        continue;
+      }
+      if (move === 'shoot' || move === 'reload') {
+        const rangedState = actor.rangedState || createRangedState(actor);
+        if (move === 'reload') {
+          const reload = rangedState.weaponType === 'crossbow';
+          if (reload && rangedState.ammo > 0) {
+            rangedState.loaded = true;
+            actor.rangedState = rangedState;
+            actorTempo.stamina = Math.max(0, actorTempo.stamina - 4);
+            actorTempo.recovery = 0.55;
+            actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+            actorTempo.combo = 0;
+            actorTempo.lastAction = 'reload';
+            actorTempo.totalActions += 1;
+            events.push({ type: 'reload', actorId: actor.id, targetId: target.id });
+            logs.push(actor.name + ' reloads their crossbow while watching the opponent.');
+            continue;
+          }
+          move = 'strike';
+        } else if (rangedState.ammo > 0 && distance <= rangedMax) {
+          const shot = rangedDamage(actor, target, roll() * 4, roll());
+          const evaded = roll() < Math.min(0.3, evasionChance(target) * (workingTempo[target.id].stamina / workingTempo[target.id].maxStamina));
+          const dealt = evaded ? 0 : Math.max(0, Math.floor(shot.damage) - (workingTempo[target.id].guardActive ? 3 : 0));
+          target.hp = Math.max(0, target.hp - dealt);
+          rangedState.ammo = Math.max(0, rangedState.ammo - 1);
+          if (rangedState.weaponType === 'crossbow') rangedState.loaded = false;
+          actor.rangedState = rangedState;
+          actorTempo.stamina = Math.max(0, actorTempo.stamina - 11);
+          actorTempo.recovery = Math.max(0.48, 0.8 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+          actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+          actorTempo.combo = dealt > 0 ? actorTempo.combo + 1 : 0;
+          actorTempo.lastAction = 'shoot';
+          actorTempo.totalActions += 1;
+          if (dealt > 0) {
+            workingTempo[target.id].balance = Math.max(0, workingTempo[target.id].balance - Math.min(30, dealt * 1.8));
+            workingTempo[target.id].pressure = Math.min(100, workingTempo[target.id].pressure + dealt * 1.1);
+          }
+          damage.push({ sourceId: actor.id, targetId: target.id, amount: dealt, side: ownPlayer ? 'players' : 'enemies', evaded, ranged: true, critical: Boolean(shot.critical) });
+          events.push({ type: evaded ? 'evade' : 'ranged-hit', actorId: actor.id, targetId: target.id, amount: dealt, critical: Boolean(shot.critical) });
+          logs.push(evaded ? target.name + ' slips the incoming shot.' : actor.name + ' lands a ranged hit on ' + target.name + ' for ' + dealt + ' damage.');
+          continue;
+        }
+      }
+
+      const technique = move === 'technique';
+      const attackMove = move === 'feint' ? 'feint' : 'strike';
+      const baseCost = technique ? 22 : move === 'feint' ? 8.5 : 11;
+      const comboCost = Math.max(0, actorTempo.combo) * 2.2;
+      const staminaCost = baseCost * weapon.weight + comboCost;
+      if (actorTempo.stamina < staminaCost + 2) {
+        actorTempo.combo = 0;
+        actorTempo.recovery = Math.max(0.65, actorTempo.recovery);
+        actorTempo.lastAction = 'winded';
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        events.push({ type: 'winded', actorId: actor.id, stamina: Math.round(actorTempo.stamina) });
+        logs.push(actor.name + ' runs out of breath and has to disengage for a moment.');
+        continue;
+      }
+
+      const targetTempo = workingTempo[target.id];
+      const defenderCommand = actionFor(target);
+      const holdingGuard = targetTempo.guardActive || (defenderCommand && defenderCommand.move === 'guard');
+      const fatigueRatio = targetTempo.stamina / Math.max(1, targetTempo.maxStamina);
+      const evadeChanceNow = Math.min(0.32, evasionChance(target) * (0.45 + fatigueRatio * 0.7) * (targetTempo.balance / 100));
+      if (roll() < evadeChanceNow) {
+        actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost * 0.38);
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(0.5, 0.62 / Math.max(0.48, speedRateFor(actor, actorTempo)));
+        actorTempo.combo = 0;
+        actorTempo.balance = Math.max(0, actorTempo.balance - 13);
+        targetTempo.initiative = Math.min(1.5, targetTempo.initiative + 0.22);
+        targetTempo.balance = Math.min(100, targetTempo.balance + 5);
+        targetTempo.guardActive = false;
+        targetTempo.pressure = Math.max(0, targetTempo.pressure - 5);
+        events.push({ type: 'evade', actorId: actor.id, targetId: target.id, amount: 0 });
+        logs.push(target.name + ' slips the strike with sharp footwork; ' + actor.name + ' overextends.');
+        continue;
+      }
+
+      let attack;
+      if (technique) {
+        attack = techniqueResult(actor, target, roll() * 4, roll());
+        usedSpecials[actor.id] = true;
+      } else if (ownPlayer) {
+        attack = resolvePlayerAttack(actor, target, attackMove, roll() * 4, roll());
+      } else {
+        const enemyStrengthPenalty = Number(actor.enemyWeakening) || 0;
+        const weakened = enemyStrengthPenalty > 0 ? { ...actor, strength: Math.max(1, Number(actor.strength) - enemyStrengthPenalty) } : actor;
+        const result = resolveEnemyAttack(weakened, target, holdingGuard, roll() * 4,
+          holdingGuard ? (getClass(target.classId).guardBonus || 0) + classSkillBonuses(target).guardBonus : 0, 1);
+        attack = { damage: result.damage, critical: roll() < criticalChance(actor), slipped: Boolean(result.slipped) };
+      }
+      const rawDamage = Math.max(0, Math.floor(Number(attack.damage) || 0));
+      const guardBonus = holdingGuard ? (getClass(target.classId).guardBonus || 0) + classSkillBonuses(target).guardBonus : 0;
+      const guardReduction = holdingGuard
+        ? Math.max(2, 2 + Math.floor(statValue(target, 'endurance') / 3) + guardBonus)
+        : 0;
+      const parryChance = holdingGuard
+        ? Math.max(0.035, Math.min(0.42, 0.04 + (statValue(target, 'technique') + statValue(target, 'reflexes')) * 0.012
+          + guardBonus * 0.025 + targetTempo.balance * 0.0012 - actorTempo.pressure * 0.0008))
+        : 0;
+      const parried = holdingGuard && roll() < parryChance;
+      const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction);
+      target.hp = Math.max(0, target.hp - dealt);
+      actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost);
+      actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+      actorTempo.totalActions += 1;
+      actorTempo.lastTargetId = target.id;
+      actorTempo.lastAction = move;
+      actorTempo.recovery = Math.max(0.18, (technique ? 0.9 : move === 'feint' ? 0.42 : 0.55) * weapon.weight
+        / Math.max(0.48, speedRateFor(actor, actorTempo)) - Math.min(0.22, actorTempo.combo * 0.045));
+      if (dealt > 0 && !parried) {
+        actorTempo.combo = Math.min(5, actorTempo.combo + 1);
+        actorTempo.pressure = Math.min(100, actorTempo.pressure + 5);
+        targetTempo.balance = Math.max(0, targetTempo.balance - Math.min(48, dealt * 2.2 + statValue(actor, 'strength') * 0.8));
+        targetTempo.pressure = Math.min(100, targetTempo.pressure + dealt * 1.4);
+        targetTempo.guardActive = false;
+        targetTempo.guardTime = 0;
+        if (targetTempo.balance < 24) {
+          targetTempo.recovery = Math.max(targetTempo.recovery, 0.5);
+          targetTempo.initiative = Math.max(0, targetTempo.initiative - 0.25);
+          events.push({ type: 'stagger', actorId: actor.id, targetId: target.id, amount: dealt });
+          logs.push(target.name + ' staggers under the impact and loses their footing.');
+        }
+      } else {
+        actorTempo.combo = 0;
+        targetTempo.balance = Math.min(100, targetTempo.balance + 3);
+        if (parried) {
+          actorTempo.recovery = Math.max(actorTempo.recovery, 0.75);
+          actorTempo.balance = Math.max(0, actorTempo.balance - 22);
+          events.push({ type: 'parry', actorId: target.id, targetId: actor.id, amount: 0 });
+          logs.push(target.name + ' parries and interrupts ' + actor.name + ' before the next attack.');
+        }
+      }
+      damage.push({ sourceId: actor.id, targetId: target.id, amount: dealt, side: ownPlayer ? 'players' : 'enemies', critical: Boolean(attack.critical), parried, guarded: holdingGuard });
+      const eventType = parried ? 'parried' : holdingGuard && dealt === 0 ? 'blocked' : move === 'feint' ? 'feint-hit' : technique ? 'technique-hit' : 'hit';
+      events.push({ type: eventType, actorId: actor.id, targetId: target.id, amount: dealt, critical: Boolean(attack.critical), combo: actorTempo.combo, stamina: Math.round(actorTempo.stamina) });
+      if (dealt > 0) logs.push(actor.name + ' ' + (move === 'feint' ? 'feints into' : 'strikes') + ' ' + target.name + ' for ' + dealt + ' damage.'
+        + (attack.critical ? ' Critical impact!' : '') + (holdingGuard ? ' Their guard absorbs ' + guardReduction + '.' : ''));
+      if (target.hp <= 0 && alive(target)) {
+        // Kept for consumers to distinguish the finishing blow in the event feed.
+        events.push({ type: 'fall', actorId: actor.id, targetId: target.id, amount: dealt });
+      }
+    }
+
+    const playerStanding = players.filter(alive);
+    const opponentStanding = opponents.filter(alive);
+    const outcome = !playerStanding.length ? 'enemies_win' : !opponentStanding.length ? 'players_win' : 'ongoing';
+    workingTempo.engagements = engagements;
+    workingTempo.specialUsed = usedSpecials;
+    return {
+      ok: true,
+      players,
+      enemies: opponents,
+      tempo: workingTempo,
+      events,
+      logs,
+      damage,
+      outcome,
+      specialUsed: usedSpecials,
+      clock: Math.max(0, Number(workingTempo.clock) || 0) + dt
+    };
+  }
+
   function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
     if (!Array.isArray(playerFighters) || !Array.isArray(enemies) || !playerFighters.length || !enemies.length) {
       return { ok: false, reason: 'invalid-teams', players: [], enemies: [], logs: [], outcome: 'invalid' };
@@ -5626,6 +5985,7 @@ const LudusCore = (() => {
     createCombatSides,
     resolveTeamRound,
     resolveFreeForAllRound,
+    resolveContinuousCombatFrame,
     createRangedState,
     rangedDamage,
     createChariotState,
