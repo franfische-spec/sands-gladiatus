@@ -3,7 +3,13 @@
  * Rendering is deterministic per fighter identity and loadout.
  */
 const LudusSprites = (() => {
-  const W = 128, H = 160, cache = new Map();
+  const W = 128, H = 160, cache = new Map(), sheetCache = new Map();
+  const ANIMATION_POSES = Object.freeze([
+    Object.freeze({scaleX:1, scaleY:1, rotation:0, offsetY:0}),
+    Object.freeze({scaleX:1.008, scaleY:.994, rotation:-.012, offsetY:-1}),
+    Object.freeze({scaleX:.995, scaleY:1.008, rotation:.006, offsetY:-2}),
+    Object.freeze({scaleX:1.006, scaleY:.996, rotation:.012, offsetY:-1})
+  ]);
 
   const KITS = Object.freeze({
     murmillo:     { cloth:'#9a3448', shade:'#512738', light:'#d16b68', metal:'#b88e55', helmet:'crest', shield:'scutum', weapon:'gladius', build:'heavy' },
@@ -796,12 +802,46 @@ const LudusSprites = (() => {
     return canvas;
   }
 
-  function render(options = {}) {
-    if(typeof document==='undefined')return '';
-    const key=JSON.stringify([
+  function cacheKey(options = {}) {
+    return JSON.stringify([
       options.classId,options.seed,options.rival,options.wounded,options.portrait,
       options.gear || {},options.weaponLevel,options.armorLevel
     ]);
+  }
+
+  function animationPhase(seed = 'fighter') {
+    return hash(String(seed || 'fighter')) % 1300;
+  }
+
+  function renderSheet(options = {}) {
+    if(typeof document==='undefined')return '';
+    const key=cacheKey(options);
+    if(sheetCache.has(key))return sheetCache.get(key);
+    const base=paint(options);
+    const sheet=document.createElement('canvas');
+    sheet.width=W*ANIMATION_POSES.length;
+    sheet.height=H;
+    const ctx=sheet.getContext('2d');
+    ctx.imageSmoothingEnabled=false;
+    ANIMATION_POSES.forEach((pose,index) => {
+      const frameX=index*W;
+      ctx.save();
+      ctx.translate(frameX+W/2,H-4+pose.offsetY);
+      ctx.rotate(pose.rotation);
+      ctx.scale(pose.scaleX,pose.scaleY);
+      ctx.translate(-(frameX+W/2),-(H-4));
+      ctx.drawImage(base,frameX,0);
+      ctx.restore();
+    });
+    const url=sheet.toDataURL('image/png');
+    if(sheetCache.size>300)sheetCache.clear();
+    sheetCache.set(key,url);
+    return url;
+  }
+
+  function render(options = {}) {
+    if(typeof document==='undefined')return '';
+    const key=cacheKey(options);
     if(cache.has(key))return cache.get(key);
     const canvas=paint(options);
     let output=canvas;
@@ -817,7 +857,8 @@ const LudusSprites = (() => {
   }
 
   return Object.freeze({
-    render, KITS, EQUIPMENT_VISUALS, resolveEquipmentAppearance,
+    render, renderSheet, animationPhase, animationPoses:ANIMATION_POSES,
+    KITS, EQUIPMENT_VISUALS, resolveEquipmentAppearance,
     size:Object.freeze({width:W,height:H})
   });
 })();
