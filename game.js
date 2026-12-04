@@ -1153,7 +1153,7 @@
       ? `<span class="blood-splash ${run.bloodBurst}" aria-hidden="true"></span>`
       : '';
     const fightImpact = run.damage
-      ? \`<span class="fight-impact \${run.damage.target} \${run.damage.critical ? 'critical' : ''}" aria-hidden="true"><i></i><b></b></span>\`
+      ? `<span class="fight-impact ${run.damage.target} ${run.damage.critical ? 'critical' : ''}" aria-hidden="true"><i></i><b></b></span>`
       : run.animation && run.animation.includes('evaded')
         ? '<span class="fight-impact player evaded" aria-hidden="true"><i></i><b></b></span>'
         : run.animation === 'guard'
