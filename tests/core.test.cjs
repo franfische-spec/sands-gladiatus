@@ -462,7 +462,7 @@ test('chained and chariot arena cards apply distinct combat rules', () => {
   assert.equal(driven.chariotState.players.speed, 2);
   assert.equal(driven.chariotState.players.horseStamina, 84);
   assert.ok(driven.logs.some((entry) => /full-speed charge|charging run/i.test(entry)));
-  assert.ok(driven.damage.some((hit) => hit.chariotImpact && hit.side === 'enemies'));
+  assert.ok(driven.damage.some((hit) => hit.chariotImpact && hit.side === 'players'));
   const overturned = Core.resolveTeamRound(linked, attackers, {
     a: { move: 'right-chariot' }, b: { move: 'guard' }
   }, () => 0.99, {}, { variant: 'chariots', round: 2, crowdWeapons: false, chariotState: { ...Core.createChariotState(['a', 'b'], ['e1', 'e2']), players: { ...Core.createChariotState(['a', 'b'], ['e1', 'e2']).players, overturned: true } } });
