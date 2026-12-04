@@ -461,3 +461,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Rebalanced the interface from a near-monochrome brown wash toward cool stone, navy/slate panels, richer school colours, and visible rarity accents.
 - Added a local courtyard illustration background for the estate and hero presentation.
 - Added regression tests for exact item-to-appearance mapping and visual equipment variants.
+
+
+## 2026-12-04 — Expanded armory and item previews
+- Expanded the equipment catalogue from 28 to 55 entries with 27 new weapons, helmets, torso pieces, arm guards, hip armour, greaves and shields.
+- Added meaningful stat trade-offs: short/composite bows favour mobility, the yew war bow and windlass arbalest favour power, reinforced linen trades some protection for agility, mail and muscle cuirasses provide heavier coverage, and the new shields split between speed and defence.
+- Each new equipment ID maps to a dedicated visual identity. The renderer draws visibly different silhouettes/material treatments for the new weapon, helmet, cuirass, shoulder, waist, leg and shield variants.
+- Added a live gladiator loadout preview to each smithy offer so the player can inspect the candidate item on the selected fighter before buying.
+- Rotating regional market stock now has the larger armory pool to draw from.
+- Updated the CI regression expectations for the modern bow/crossbow renderer, and added catalogue-to-visual mapping, compatibility, stat and market-preview tests.

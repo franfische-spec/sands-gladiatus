@@ -502,3 +502,67 @@ test('chained and chariot arena cards apply distinct combat rules', () => {
   assert.equal(replacement.chariotState.enemies.driverId, 'e2');
   assert.ok(replacement.logs.some((entry) => /takes the reins/i.test(entry)));
 });
+
+
+test('expanded armory entries are compatible, stat-distinct and affect the intended attributes', () => {
+  const cases = [
+    ['murmillo','spatha',['damage','perception']],
+    ['thraex','falcata',['damage','strength']],
+    ['retiarius','pugio',['agility','reflexes']],
+    ['hoplomachus','ironHasta',['damage','strength']],
+    ['secutor','pilum',['damage','technique']],
+    ['retiarius','barbedTrident',['damage','strength']],
+    ['sagittarius','shortCompositeBow',['agility','perception']],
+    ['sagittarius','yewLongbow',['damage','perception']],
+    ['ballistarius','siegeCrossbow',['damage','strength']],
+    ['murmillo','ironGalea',['defense','reflexes']],
+    ['murmillo','featheredGalea',['charisma','perception']],
+    ['bestiarius','leatherHood',['agility','defense']],
+    ['murmillo','muscleCuirass',['defense','endurance']],
+    ['secutor','mailCuirass',['defense','reflexes']],
+    ['thraex','reinforcedLinen',['agility','defense']],
+    ['murmillo','manica',['defense','agility']],
+    ['murmillo','scaleMantle',['defense','endurance']],
+    ['murmillo','armoredManica',['defense','strength']],
+    ['murmillo','lamellarPteruges',['defense','agility']],
+    ['murmillo','chainPteruges',['defense','endurance']],
+    ['murmillo','ironGreaves',['defense','agility']],
+    ['sagittarius','paddedGreaves',['agility','endurance']],
+    ['hoplomachus','scaleGreaves',['defense','reflexes']],
+    ['hoplomachus','hoplon',['defense','reflexes']],
+    ['bestiarius','ovalScutum',['defense','perception']],
+    ['thraex','reinforcedParmula',['defense','reflexes']],
+    ['murmillo','ironScutum',['defense','strength']]
+  ];
+  for (const [school,id,stats] of cases) {
+    const item=Core.getEquipment(id);
+    assert.ok(item, 'missing equipment ' + id);
+    assert.equal(Core.canEquip(fighter(school),id),true,id + ' should fit ' + school);
+    assert.equal(item.slot, item.id==='hoplon' || item.id==='ovalScutum' || item.id==='reinforcedParmula' || item.id==='ironScutum' ? 'shield' : item.slot);
+    const equipped=fighter(school,{gear:{[item.slot]:id}});
+    const bonuses=Core.equipmentBonuses(equipped);
+    for(const stat of stats) assert.notEqual(bonuses[stat]||0,0,id + ' should affect ' + stat);
+  }
+});
+
+test('expanded equipment has independent weapon families and armour weights', () => {
+  const fast=Core.equipmentBonuses(fighter('sagittarius',{gear:{weapon:'shortCompositeBow'}}));
+  const heavy=Core.equipmentBonuses(fighter('sagittarius',{gear:{weapon:'yewLongbow'}}));
+  assert.ok(fast.agility>heavy.agility);
+  assert.ok(heavy.damage>fast.damage);
+  const light=Core.equipmentBonuses(fighter('murmillo',{gear:{chest:'reinforcedLinen'}}));
+  const heavyArmor=Core.equipmentBonuses(fighter('murmillo',{gear:{chest:'mailCuirass'}}));
+  assert.ok(heavyArmor.defense>light.defense);
+  assert.ok(light.agility>heavyArmor.agility);
+  const lightShield=Core.equipmentBonuses(fighter('thraex',{gear:{shield:'reinforcedParmula'}}));
+  const heavyShield=Core.equipmentBonuses(fighter('murmillo',{gear:{shield:'ironScutum'}}));
+  assert.ok(heavyShield.defense>lightShield.defense);
+});
+
+test('expanded market catalogue offers the new items through rotating stock', () => {
+  const ids=['spatha','falcata','pugio','ironHasta','pilum','barbedTrident','shortCompositeBow','yewLongbow','siegeCrossbow','ironGalea','featheredGalea','leatherHood','muscleCuirass','mailCuirass','reinforcedLinen','manica','scaleMantle','armoredManica','lamellarPteruges','chainPteruges','ironGreaves','paddedGreaves','scaleGreaves','hoplon','ovalScutum','reinforcedParmula','ironScutum'];
+  for(const id of ids) assert.ok(Core.EQUIPMENT[id], 'missing armory entry ' + id);
+  const catalogue=Object.values(Core.EQUIPMENT);
+  assert.equal(catalogue.length,55);
+  assert.ok(catalogue.every(item=>item.cost>0 && item.classes.length>0 && Object.keys(item.modifiers).length>0));
+});

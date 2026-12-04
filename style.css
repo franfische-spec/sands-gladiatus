@@ -1502,3 +1502,47 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .fighter-sprite,.card-art,.ludus-site { animation:none!important;transition:none!important; }
 }
+
+
+/* Equipment catalogue: preview the exact visual change before buying. */
+.equipment-offer {
+  display:grid;
+  grid-template-columns:82px minmax(0,1fr);
+  align-items:center;
+  gap:12px;
+  padding:11px;
+  background:linear-gradient(145deg,#243c52,#172a3e);
+  border:1px solid #60788d;
+  border-radius:4px;
+}
+.equipment-preview {
+  display:grid;
+  place-items:end center;
+  align-self:stretch;
+  min-height:118px;
+  overflow:hidden;
+  border:1px solid #7990a055;
+  border-radius:3px;
+  background:radial-gradient(ellipse at 50% 100%,#80959a55,#263e53 68%,#172b40);
+}
+.equipment-preview .fighter-sprite {
+  width:80px;
+  height:112px;
+  margin-bottom:-5px;
+  animation:none;
+}
+.equipment-preview .fighter-sprite .sprite-art {
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+.equipment-offer-copy { min-width:0; }
+.equipment-offer-copy h3 { margin:.35rem 0;color:#f2eee5; }
+.equipment-offer-copy p { margin:.35rem 0 .55rem;color:#c5d0d3; }
+.equipment-offer-copy small { display:block;margin:.3rem 0 .65rem;color:#e1c88f;line-height:1.5; }
+.equipment-offer.incompatible .equipment-preview { filter:grayscale(.8);opacity:.56; }
+.equipment-tag { color:#e6c885; }
+@media(max-width:580px) {
+  .equipment-offer { grid-template-columns:66px minmax(0,1fr);gap:9px;padding:8px; }
+  .equipment-preview { min-height:106px; }
+  .equipment-preview .fighter-sprite { width:66px;height:96px; }
+}

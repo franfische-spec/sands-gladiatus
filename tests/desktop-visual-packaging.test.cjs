@@ -61,8 +61,8 @@ test('pixel-art renderer is loaded before the game and bundled for desktop', () 
   assert.ok(html.indexOf('game-sprites.js') < html.indexOf('game.js'));
   assert.ok(pkg.build.files.includes('game-sprites.js'));
   assert.match(sprites, /window\.LudusSprites\s*=\s*LudusSprites/);
-  assert.match(sprites, /sagittarius:.*weapon:'bow'/);
-  assert.match(sprites, /ballistarius:.*weapon:'crossbow'/);
+  assert.match(sprites, /sagittarius:.*weapon:'composite-bow'/);
+  assert.match(sprites, /ballistarius:.*weapon:'cranequin'/);
   assert.match(game, /window\.LudusSprites\.render/);
   assert.match(game, /team-combatant-art/);
   assert.match(css, /assets\/arena-colosseum\.svg/);
@@ -129,4 +129,27 @@ test('roster loadout cards describe the visible equipment currently worn', () =>
   assert.match(game,/VISIBLE ON FIGHTER/);
   assert.match(game,/rarity-/);
   assert.match(game,/weaponLevel: gear && gear\.weaponLevel/);
+});
+
+
+test('every catalogue item has a distinct equipment appearance definition', () => {
+  const Core = require('../game-core.js');
+  const sprites = require('../game-sprites.js');
+  const catalogueIds=Object.keys(Core.EQUIPMENT).sort();
+  const visualIds=Object.keys(sprites.EQUIPMENT_VISUALS).sort();
+  assert.deepEqual(visualIds,catalogueIds);
+  for(const [id,item] of Object.entries(Core.EQUIPMENT)) {
+    const visual=sprites.resolveEquipmentAppearance({[item.slot]:id})[item.slot];
+    assert.ok(visual,id + ' is missing a visible appearance');
+    assert.equal(visual.id,id);
+    assert.equal(visual.slot,item.slot);
+  }
+});
+
+test('market offers render a loadout preview of the selected gladiator', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(game,/const previewGear = selectedFighter \? \{ \.\.\.selectedFighter\.gear, \[item\.slot\]: item\.id \}/);
+  assert.match(game,/class="equipment-preview"/);
+  assert.match(css,/\\.equipment-preview\\s*\\{/);
 });

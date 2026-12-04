@@ -18,8 +18,8 @@ const LudusSprites = (() => {
     scissor:      { cloth:'#60727b', shade:'#35444e', light:'#9aadb1', metal:'#a6b8b8', helmet:'closed', shield:'none', weapon:'scissorBlade', build:'heavy' },
     samurai:      { cloth:'#52528b', shade:'#292d55', light:'#898bd0', metal:'#caa969', helmet:'kabuto', shield:'none', weapon:'foreignKatana', build:'lean' },
     norse_raider: { cloth:'#967044', shade:'#55402d', light:'#c6a06b', metal:'#aeb3ae', helmet:'nasal', shield:'round', weapon:'northernAxe', build:'heavy' },
-    sagittarius:  { cloth:'#55865b', shade:'#2c503d', light:'#8fc38b', metal:'#bda56e', helmet:'none', shield:'none', weapon:'recurvedBow', build:'lean' },
-    ballistarius: { cloth:'#5d817c', shade:'#304e50', light:'#9dbbb0', metal:'#b8bdab', helmet:'nasal', shield:'none', weapon:'crossbow', build:'heavy' }
+    sagittarius:  { cloth:'#55865b', shade:'#2c503d', light:'#8fc38b', metal:'#bda56e', helmet:'none', shield:'none', weapon:'composite-bow', build:'lean' },
+    ballistarius: { cloth:'#5d817c', shade:'#304e50', light:'#9dbbb0', metal:'#b8bdab', helmet:'nasal', shield:'none', weapon:'cranequin', build:'heavy' }
   });
 
   const EQUIPMENT_VISUALS = Object.freeze({
@@ -50,7 +50,35 @@ const LudusSprites = (() => {
     greaves:{slot:'legs',style:'bronze-greaves',rarity:'uncommon'},
     leatherGreaves:{slot:'legs',style:'leather-wraps',rarity:'common'},
     scutum:{slot:'shield',style:'scutum',rarity:'uncommon'},
-    parmula:{slot:'shield',style:'parmula',rarity:'common'}
+    parmula:{slot:'shield',style:'parmula',rarity:'common'},
+
+    spatha:{slot:'weapon',style:'spatha',rarity:'uncommon'},
+    falcata:{slot:'weapon',style:'falcata',rarity:'rare'},
+    pugio:{slot:'weapon',style:'pugio',rarity:'uncommon'},
+    ironHasta:{slot:'weapon',style:'iron-hasta',rarity:'uncommon'},
+    pilum:{slot:'weapon',style:'pilum',rarity:'uncommon'},
+    barbedTrident:{slot:'weapon',style:'reinforced-trident',rarity:'rare'},
+    shortCompositeBow:{slot:'weapon',style:'short-composite-bow',rarity:'rare'},
+    yewLongbow:{slot:'weapon',style:'yew-longbow',rarity:'rare'},
+    siegeCrossbow:{slot:'weapon',style:'siege-crossbow',rarity:'rare'},
+    ironGalea:{slot:'head',style:'iron-galea',rarity:'uncommon'},
+    featheredGalea:{slot:'head',style:'feathered-galea',rarity:'rare'},
+    leatherHood:{slot:'head',style:'hunter-hood',rarity:'common'},
+    muscleCuirass:{slot:'chest',style:'muscle-cuirass',rarity:'rare'},
+    mailCuirass:{slot:'chest',style:'mail-shirt',rarity:'rare'},
+    reinforcedLinen:{slot:'chest',style:'reinforced-linothorax',rarity:'uncommon'},
+    manica:{slot:'shoulders',style:'bronze-manica',rarity:'uncommon'},
+    scaleMantle:{slot:'shoulders',style:'scale-mantle',rarity:'rare'},
+    armoredManica:{slot:'shoulders',style:'iron-manica',rarity:'rare'},
+    lamellarPteruges:{slot:'waist',style:'lamellar-pteruges',rarity:'rare'},
+    chainPteruges:{slot:'waist',style:'chain-pteruges',rarity:'rare'},
+    ironGreaves:{slot:'legs',style:'iron-greaves',rarity:'rare'},
+    paddedGreaves:{slot:'legs',style:'padded-greaves',rarity:'uncommon'},
+    scaleGreaves:{slot:'legs',style:'scale-greaves',rarity:'rare'},
+    hoplon:{slot:'shield',style:'hoplon',rarity:'rare'},
+    ovalScutum:{slot:'shield',style:'oval-scutum',rarity:'uncommon'},
+    reinforcedParmula:{slot:'shield',style:'reinforced-parmula',rarity:'uncommon'},
+    ironScutum:{slot:'shield',style:'iron-scutum',rarity:'rare'},
   });
 
   const RARITY_TRIMS = Object.freeze({
@@ -184,6 +212,24 @@ const LudusSprites = (() => {
     } else if(loadout.legs && loadout.legs.id==='leatherGreaves'){
       for(let y=119;y<143;y+=6){line(42,y,55,y+4,'#b9865e',3);line(72,y+3,86,y-1,'#b9865e',3);}
       line(43,117,55,120,kit.metal,2); line(74,118,86,116,kit.metal,2);
+    } else if(loadout.legs && loadout.legs.id==='ironGreaves'){
+      poly([[40,113],[58,115],[56,149],[43,151],[37,139]],'#394c5b',dark,3);
+      poly([[44,117],[54,119],[52,144],[44,146]],'#718b98',null,0);
+      line(40,120,56,122,'#d2a96b',3);line(40,132,54,134,'#8da1a6',2);
+      rivets(43,117,3,5,'#e5c17b');line(44,145,53,145,'#d8c08a',2);
+      poly([[70,113],[90,112],[94,141],[80,151],[69,140]],'#394c5b',dark,3);
+      poly([[75,117],[86,115],[90,140],[80,146]],'#718b98',null,0);
+      line(72,120,89,119,'#d2a96b',3);line(74,132,89,130,'#8da1a6',2);rivets(77,117,3,5,'#e5c17b');
+    } else if(loadout.legs && loadout.legs.id==='paddedGreaves'){
+      poly([[42,115],[58,118],[54,145],[44,149],[39,139]],'#796b62',dark,2);
+      poly([[72,115],[88,113],[91,141],[80,149],[71,141]],'#796b62',dark,2);
+      for(let y=119;y<143;y+=5){line(41,y,56,y+3,'#d2b991',2);line(73,y+2,88,y-1,'#d2b991',2);}
+      line(42,146,54,147,kit.light,2);line(75,146,87,144,kit.light,2);
+    } else if(loadout.legs && loadout.legs.id==='scaleGreaves'){
+      poly([[41,115],[57,116],[54,147],[44,150],[38,138]],'#647f81',dark,2);
+      poly([[72,115],[89,113],[91,140],[80,149],[72,140]],'#647f81',dark,2);
+      for(let row=0;row<4;row+=1){const y=119+row*6;poly([[43,y],[55,y+1],[53,y+6],[44,y+5]],row%2?'#b8c6b6':'#819b98',dark,1);poly([[74,y],[87,y-1],[88,y+5],[76,y+6]],row%2?'#b8c6b6':'#819b98',dark,1);}
+      line(42,118,55,119,trim('legs'),2);line(74,118,88,116,trim('legs'),2);
     } else {
       poly([[43,117],[55,119],[51,141],[45,144],[40,136]],kit.metal,dark,1);
       poly([[74,117],[85,115],[88,138],[79,143],[74,135]],kit.metal,dark,1);
@@ -191,7 +237,15 @@ const LudusSprites = (() => {
 
     // Pteruges: common leather strips versus reinforced overlapping scale tabs.
     if(loadout.waist){
-      if(loadout.waist.id==='reinforcedPteruges'){
+      if(loadout.waist.id==='lamellarPteruges' || loadout.waist.id==='chainPteruges'){
+        poly([[40,108],[88,108],[85,132],[76,134],[70,129],[64,137],[57,130],[49,136],[43,129]],loadout.waist.id==='lamellarPteruges'?'#637c84':'#554b4c',dark,2);
+        if(loadout.waist.id==='lamellarPteruges'){
+          for(let row=0;row<3;row+=1)for(let col=0;col<6;col+=1){const x=44+col*7+(row%2?2:0),y=110+row*7;poly([[x,y],[x+6,y],[x+5,y+6],[x,y+5]],(row+col)%2?'#b6c5bd':'#7e9698',dark,1);rect(x+2,y+2,2,1,trim('waist'));}
+        }else{
+          for(let x=44;x<89;x+=5){for(let y=111;y<131;y+=5){ellipse(x+(y%2),y,2,2,'#b6b0a4',dark,1);}}
+          for(let i=0;i<7;i+=1){const x=43+i*6;line(x,112,x+1,133,'#8a684e',2);}
+        }
+      } else if(loadout.waist.id==='reinforcedPteruges'){
         poly([[40,108],[88,108],[85,133],[76,130],[71,136],[64,130],[57,136],[51,129],[44,132]],'#657b7e',dark,2);
         for(let row=0;row<2;row+=1)for(let col=0;col<6;col+=1){
           const x=45+col*7+(row%2?2:0),y=112+row*10;
@@ -233,6 +287,23 @@ const LudusSprites = (() => {
       }
       line(48,70,80,71,trim('chest'),2); line(51,94,77,95,trim('chest'),2);
       rivets(49,65,4,8,trim('chest'));
+    }else if(loadout.chest && loadout.chest.id==='muscleCuirass'){
+      poly([[46,61],[54,53],[78,54],[87,64],[83,96],[75,105],[51,103],[42,92]],'#95744c',dark,3);
+      poly([[51,62],[57,58],[74,59],[81,67],[78,90],[72,99],[55,98],[48,88]],'#c5a46a',null,0);
+      poly([[55,61],[64,58],[73,61],[74,76],[64,84],[53,75]],'#e0c48d',dark,1);
+      line(50,76,79,76,'#6c513d',2);line(54,91,76,91,'#ead39a',2);
+      rivets(49,65,4,8,trim('chest'));ellipse(65,78,4,5,'#d7b978',dark,1);
+    }else if(loadout.chest && loadout.chest.id==='mailCuirass'){
+      poly([[46,61],[54,55],[79,56],[87,65],[84,97],[76,106],[50,103],[42,92]],'#45545d',dark,3);
+      for(let y=62;y<101;y+=4)for(let x=49;x<81;x+=5){ellipse(x+(y%2?2:0),y,2,2,(x+y)%2?'#cad1ca':'#879da2',dark,1);}
+      line(47,64,82,66,trim('chest'),2);line(49,98,78,100,trim('chest'),2);
+      poly([[47,62],[55,56],[79,57],[85,65]],'#9babb0',dark,1);
+    }else if(loadout.chest && loadout.chest.id==='reinforcedLinen'){
+      poly([[46,61],[54,55],[78,56],[86,65],[82,96],[75,104],[51,102],[42,91]],'#9b8b68',dark,2);
+      poly([[50,63],[57,59],[75,60],[81,67],[78,92],[72,99],[54,97],[48,88]],'#d8c8a5',null,0);
+      for(let row=0;row<4;row+=1){const y=65+row*8;line(49,y,80,y+2,row%2?'#736a55':'#f0e2c4',3);line(52,y+3,77,y+4,'#ad966f',1);}
+      poly([[48,63],[43,71],[48,88],[54,82]],'#c7b48d',dark,1);poly([[81,63],[88,70],[82,88],[77,82]],'#c7b48d',dark,1);
+      rivets(53,63,4,7,trim('chest'));
     }else if(loadout.chest && loadout.chest.id==='linenCuirass'){
       poly([[47,61],[55,55],[77,56],[85,64],[82,94],[75,105],[52,102],[43,91]],'#d7c8a7',dark,2);
       poly([[51,64],[57,59],[74,60],[81,66],[78,91],[72,100],[55,98],[48,89]],'#ae9b7b',null,0);
@@ -250,6 +321,15 @@ const LudusSprites = (() => {
       poly([[80,60],[89,61],[95,69],[90,77],[83,75],[78,68]],'#e0bd7b',null,0);
       rivets(81,63,3,5,trim('shoulders'));
       line(79,70,92,73,'#735038',2);
+    }else if(loadout.shoulders && loadout.shoulders.id==='manica'){
+      poly([[79,57],[92,59],[101,72],[96,91],[86,91],[78,80]],'#9b754e',dark,3);
+      for(let i=0;i<5;i+=1){const y=62+i*6;line(82,y,97,y+3,'#e0c18a',3);line(82,y+2,96,y+5,'#604a39',1);rivets(86,y,2,5,trim('shoulders'));}
+    }else if(loadout.shoulders && loadout.shoulders.id==='scaleMantle'){
+      poly([[40,56],[53,52],[77,52],[93,60],[92,78],[77,74],[59,75],[43,70]],'#505f63',dark,2);
+      for(let row=0;row<3;row+=1)for(let col=0;col<7;col+=1){const x=44+col*7+(row%2?2:0),y=56+row*6;poly([[x,y],[x+7,y+2],[x+5,y+7],[x,y+6]],(row+col)%2?'#d0c3a1':'#849b9e',dark,1);rect(x+2,y+2,2,1,trim('shoulders'));}
+    }else if(loadout.shoulders && loadout.shoulders.id==='armoredManica'){
+      poly([[77,55],[94,59],[103,77],[98,96],[85,91],[76,77]],'#424e5a',dark,3);
+      for(let i=0;i<6;i+=1){const y=58+i*6;poly([[80,y],[94,y+3],[96,y+8],[82,y+5]],'#a2b0af',dark,1);line(81,y+2,94,y+5,'#e3c28a',2);rivets(84,y+1,2,5,'#e4c27b');}
     }else if(loadout.shoulders && loadout.shoulders.id==='paddedMantle'){
       poly([[40,57],[53,53],[76,53],[92,61],[88,74],[74,69],[59,71],[44,69]],'#6e5c55',dark,2);
       for(let x=47;x<88;x+=7){line(x,58,x-2,68,'#d7b98e',2);rect(x,58,2,2,trim('shoulders'));}
@@ -286,6 +366,24 @@ const LudusSprites = (() => {
       poly([[62,24],[68,24],[67,45],[64,49]],'#c7d1c9',dark,1);
       if(kit.helmet==='crest'||kit.helmet==='high')poly([[58,10],[61,2],[71,0],[78,9],[73,13]],'#a43b49',dark,1);
       rivets(50,20,4,7,trim('head'));
+    }else if(headItem==='ironGalea'){
+      poly([[44,30],[45,13],[55,5],[76,5],[87,18],[84,39],[78,47],[50,43]],'#414f5a',dark,3);
+      poly([[50,17],[57,10],[75,10],[81,19],[76,24],[53,23]],'#9eafb1',null,0);
+      rect(49,28,35,7,'#202e39');rect(54,30,7,3,'#c9d6d5');rect(72,30,7,3,'#c9d6d5');
+      poly([[48,29],[55,33],[54,53],[47,48]],'#64767c',dark,2);poly([[79,29],[86,29],[84,51],[77,53]],'#64767c',dark,2);
+      poly([[62,23],[69,23],[69,49],[65,54],[62,49]],'#d0d8d2',dark,1);rivets(49,20,5,7,trim('head'));
+      line(48,37,83,37,trim('head'),2);
+    }else if(headItem==='featheredGalea'){
+      poly([[46,28],[48,15],[56,7],[76,7],[84,18],[82,33],[76,39],[51,37]],'#9b7141',dark,3);
+      poly([[51,18],[58,12],[74,12],[80,19],[75,24],[53,23]],'#e4c783',null,0);
+      poly([[54,9],[52,0],[57,4],[61,-6],[64,2],[70,-5],[71,5],[78,-1],[76,12]],'#a94750',dark,1);
+      rect(49,29,33,4,'#273544');rect(54,30,7,2,'#d8e0d8');rect(72,30,6,2,'#d8e0d8');
+      line(52,37,80,38,trim('head'),2);rivets(51,20,4,7);
+    }else if(headItem==='leatherHood'){
+      poly([[45,32],[48,15],[58,7],[76,8],[86,22],[82,43],[74,51],[51,44]],'#463a37',dark,3);
+      poly([[51,19],[58,13],[75,14],[80,22],[75,29],[53,28]],'#846348',null,0);
+      poly([[47,29],[54,33],[56,51],[48,47]],'#5b493e',dark,2);poly([[77,31],[84,29],[82,49],[76,51]],'#5b493e',dark,2);
+      line(50,31,82,34,'#d4bc8c',2);rect(59,12,12,3,'#b08a5f');
     }else if(headItem==='leatherCap'){
       poly([[48,28],[49,17],[58,10],[74,10],[82,18],[81,30],[74,35],[53,34]],'#654b3c',dark,2);
       poly([[52,20],[58,14],[73,14],[78,20],[72,24],[55,24]],'#a77a52',null,0);
@@ -325,6 +423,27 @@ const LudusSprites = (() => {
       poly([[19,85],[29,85],[31,105],[24,111],[17,104]],'#c39a5a',dark,1);
       ellipse(24,97,4,6,'#f0d08b',dark,1);rivets(11,70,1,1);rivets(35,70,1,1);
       if(random(7)>.4){poly([[17,71],[24,66],[31,71],[24,78]],'#e4c36d',dark,1);}
+    }else if(shield==='hoplon'){
+      ellipse(24,98,21,27,'#493a31',dark,3);ellipse(24,98,18,24,'#b38c4e','#e5d0a0',2);
+      ellipse(24,98,14,20,'#5c6e70',dark,1);ellipse(24,98,5,8,'#e0c17b',dark,2);
+      for(let i=0;i<8;i+=1){const a=Math.PI*2*i/8;ellipse(24+15*Math.cos(a),98+20*Math.sin(a),2,2,'#f0d9a1',dark,1);}
+    }else if(shield==='oval-scutum'){
+      poly([[8,61],[37,65],[42,78],[39,123],[29,138],[12,130],[5,115]],'#4d4037',dark,3);
+      poly([[12,66],[33,69],[37,81],[34,120],[28,131],[15,125],[9,114]],'#5c7180','#d5be87',2);
+      line(23,68,22,130,'#e1c58c',2);line(12,83,35,84,kit.light,2);line(12,113,34,114,'#2d4756',2);
+      ellipse(23,99,5,8,'#c1a36c',dark,1);rivets(13,73,3,8,trim('shield'));
+    }else if(shield==='reinforced-parmula'){
+      poly([[11,73],[35,67],[48,79],[44,113],[31,125],[14,115],[8,91]],'#564c40',dark,3);
+      poly([[15,77],[34,72],[43,81],[40,109],[30,119],[18,110],[13,92]],'#687d77','#e1ca96',3);
+      line(16,83,40,80,trim('shield'),3);line(17,107,39,105,trim('shield'),3);
+      for(let i=0;i<4;i+=1)ellipse(17+i*7,77+(i%2)*2,2,2,'#edd9a5',dark,1);
+      ellipse(29,96,5,7,'#d3b675',dark,1);
+    }else if(shield==='iron-scutum'){
+      poly([[5,59],[38,60],[44,74],[40,126],[33,139],[12,132],[4,119]],'#293d49',dark,4);
+      poly([[10,64],[34,65],[39,77],[35,121],[30,132],[15,126],[8,116]],'#52636c','#b6c7c8',3);
+      line(23,65,22,130,'#d2a96b',4);line(11,77,37,78,'#d7e0d8',3);line(10,115,35,117,'#d7e0d8',3);
+      poly([[18,88],[30,86],[32,109],[24,115],[16,107]],'#9baeb0',dark,2);
+      ellipse(24,99,4,7,'#e1c17a',dark,1);rivets(10,70,4,8,trim('shield'));
     }else if(shield==='parmula'){
       poly([[12,75],[34,68],[47,79],[43,113],[31,124],[15,114],[9,91]],'#765b43',dark,3);
       poly([[16,78],[33,73],[42,81],[39,109],[30,118],[18,110],[13,91]],'#637b67','#dfc891',2);
@@ -354,7 +473,42 @@ const LudusSprites = (() => {
       if(weaponLevel>=2)ellipse(x1+1,y1-4,3,3,rareColor,dark,1);
       if(weaponLevel>=3){line(x1+3,y1-5,x2+4,y2-4,'#f2dc9b',1);ellipse(x2+3,y2-2,3,3,'#f2dc9b',dark,1);}
     };
-    if(weapon==='gladius'||weapon==='gladius' || weapon==='short-sword'){
+    if(weapon==='spatha'){
+      drawBlade(101,98,120,28,'spatha');
+      poly([[115,32],[120,15],[126,4],[125,39],[119,48]],'#d4ddda',dark,1);
+      line(99,95,111,103,leather,5);line(99,92,110,100,weaponTrim,2);
+    }else if(weapon==='falcata'){
+      line(100,96,112,105,leather,5);
+      c.beginPath();c.moveTo(111,105);c.quadraticCurveTo(123,82,116,65);c.quadraticCurveTo(131,52,133,34);c.quadraticCurveTo(133,22,127,17);c.quadraticCurveTo(125,49,108,61);c.quadraticCurveTo(102,79,111,105);c.closePath();c.fillStyle='#b6c9c8';c.fill();c.strokeStyle=dark;c.lineWidth=2;c.stroke();line(115,94,126,39,weaponTrim,2);
+    }else if(weapon==='pugio'){
+      line(102,99,115,106,leather,4);poly([[112,104],[118,87],[126,49],[125,39],[117,47],[108,88]],'#c4d0cc',dark,2);
+      line(116,54,112,88,'#f1eee0',1);poly([[107,96],[119,96],[119,101],[107,101]],weaponTrim,dark,1);
+    }else if(weapon==='iron-hasta'||weapon==='pilum'||weapon==='reinforced-trident'){
+      line(104,147,118,17,weapon==='pilum'?'#665248':leatherHi,weapon==='pilum'?5:4);
+      if(weapon==='reinforced-trident'){
+        poly([[111,30],[118,5],[124,29],[120,33],[118,19],[115,34]],'#d2dcda',dark,2);
+        line(118,18,106,1,'#e0e5df',2);line(118,18,130,1,'#e0e5df',2);line(106,1,108,16,weaponTrim,2);line(130,1,128,16,weaponTrim,2);
+        ellipse(118,29,3,3,weaponTrim,dark,1);
+      }else if(weapon==='pilum'){
+        poly([[115,29],[119,5],[123,28],[120,41],[117,41]],'#aebdc0',dark,2);line(119,31,119,84,'#c3d0ce',2);rect(115,35,8,7,weaponTrim);
+        line(104,63,120,63,'#a17a4d',3);
+      }else{
+        poly([[110,30],[118,4],[126,30],[121,27],[118,14],[115,28]],'#d4dcd9',dark,2);line(118,9,118,28,lightSteel,2);line(112,24,124,25,weaponTrim,2);
+      }
+    }else if(weapon==='short-composite-bow'||weapon==='yew-longbow'){
+      const height=weapon==='yew-longbow'?54:37;
+      c.strokeStyle=weapon==='yew-longbow'?'#c9a56d':weaponTrim;c.lineWidth=weapon==='yew-longbow'?5:4;
+      c.beginPath();c.moveTo(27,80-height);c.quadraticCurveTo(4,80,28,80+height);c.stroke();
+      line(27,80-height,28,80+height,'#e7dec6',1);
+      if(weapon==='yew-longbow'){line(22,35,22,125,'#9a6a45',2);line(16,42,16,118,weaponTrim,2);}
+      else{line(22,50,30,65,'#eee0c0',2);line(23,97,30,111,'#eee0c0',2);rect(22,77,8,4,'#c2a06a');}
+    }else if(weapon==='siege-crossbow'){
+      line(101,98,112,105,leather,4);
+      poly([[85,66],[126,66],[130,83],[85,83]],'#4a5153',dark,3);line(86,69,126,69,'#d5dfd9',2);
+      line(91,67,80,47,weaponTrim,3);line(126,68,137,47,weaponTrim,3);
+      line(80,47,137,47,'#d5dfd9',3);line(107,75,120,75,leatherHi,4);rect(106,74,8,10,'#aebdc0');
+      line(112,67,112,54,'#e9e1d2',2);line(112,54,112,48,'#bac9cb',1);
+    }else if(weapon==='gladius' || weapon==='short-sword'){
       drawBlade(101,94,120,40,'straight');
       poly([[116,44],[120,32],[124,23],[124,48],[119,54]],lightSteel,dark,1);
     }else if(weapon==='sica'){
