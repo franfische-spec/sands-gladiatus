@@ -1337,3 +1337,14 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .site-kitchen .site-roof::after,.yard-pennant::after { animation:none; }
 }
+
+/* Weekly calendar and seasonal status accents */
+.app-shell[data-season="spring"] .season-strip{border-bottom-color:#719b7880}
+.app-shell[data-season="summer"] .season-strip{border-bottom-color:#d0ad6b99}
+.app-shell[data-season="autumn"] .season-strip{border-bottom-color:#b17b5299}
+.app-shell[data-season="winter"] .season-strip{border-bottom-color:#8daebe99}
+.app-shell[data-weather="rain"] .season-strip{background:linear-gradient(90deg,#627c8b18,#344c6012)}
+.app-shell[data-weather="snow"] .season-strip,.app-shell[data-weather="frost"] .season-strip{background:linear-gradient(90deg,#dce8ef16,#829aaa08)}
+#advance-week{min-width:154px}
+#advance-week>span:first-child{font-size:8px;letter-spacing:.12em}
+#advance-week strong{white-space:nowrap;font-variant-numeric:tabular-nums}

@@ -45,6 +45,7 @@ Tracking:
 - [x] Audit the recruit → train → prepare → fight → recover → manage loop in the imported source.
 - [x] Ensure combat results feed back into injuries, morale, reputation, and finances.
 - [ ] Improve feedback and usability for the core management screens.
+- [x] Replace day-by-day player advancement with one weekly turn that resolves seven daily simulation steps internally, retaining daily timestamps and weekly reports.
 - [x] Extend team arena cards into multi-bout campaigns with between-bout recovery, scaling enemy waves, and per-gladiator participation records.
 - [x] Add three-stage champion encounters with health-triggered phases, escalating strength/defense, and persistent phase state.
 - [x] Add data-driven arena format definitions for every pairing from 1v1 to 5v5, including uneven sides and custom formats up to 8v8.
@@ -103,7 +104,9 @@ Tracking:
 - Tracking: [Rival houses and property empire design](docs/DESIGN-RIVAL-HOUSES-AND-ESTATES.md)
 
 ## P6 — Living seasons, weather, and adaptive audio
-- [ ] Add a visible four-season cycle (spring, summer, autumn, winter) to the campaign calendar and ludus/city/arena presentation. Campaign time is planned as one player-facing week per turn, with seven daily simulation steps resolved internally.
+- [x] Add a 52-week campaign calendar with 13 weeks per season; all seasonal transitions align with weekly turns.
+- [x] Replace day-by-day player advancement with one weekly turn that resolves seven daily simulation steps internally.
+- [ ] Expand the visible four-season cycle (spring, summer, autumn, winter) across ludus, city, and arena presentation.
 - [ ] Design weather states (rain, snow, heat, mud, wind) with readable, balanced tactical consequences.
 - [ ] Add weather-aware arena presentation and encounters, including snow, rain, and mud.
 - [ ] Define a seasonal ambient-lofi direction for management and ludus scenes.

@@ -135,7 +135,7 @@
         const activeVisitor = saved.visitors.active;
         const visitorTemplate = activeVisitor && SOCIAL_VISITORS.find((entry) => entry.id === activeVisitor.templateId);
         saved.visitors.active = visitorTemplate && typeof activeVisitor.name === 'string'
-          ? { id: String(activeVisitor.id || '').slice(0, 80), templateId: visitorTemplate.id, name: activeVisitor.name.slice(0, 80), arrivalDay: Math.max(1, Math.floor(Number(activeVisitor.arrivalDay) || saved.day)), expiresDay: Math.max(saved.day, Math.floor(Number(activeVisitor.expiresDay) || saved.day + 2)) }
+          ? { id: String(activeVisitor.id || '').slice(0, 80), templateId: visitorTemplate.id, name: activeVisitor.name.slice(0, 80), arrivalDay: Math.max(1, Math.floor(Number(activeVisitor.arrivalDay) || saved.day)), expiresDay: Math.max(saved.day + 7, Math.floor(Number(activeVisitor.expiresDay) || saved.day + 13)) }
           : null;
         saved.mythology = Mythology.normalize(saved.mythology);
         for (const item of Object.keys(saved.inventory)) saved.inventory[item] = Math.max(0, Math.floor(Number(saved.inventory[item]) || 0));
@@ -517,18 +517,24 @@
       <div class="resource"><span class="resource-symbol">✿</span><span><strong>${state.food}</strong><small>GRAIN STORES</small></span></div>
       <div class="resource"><span class="resource-symbol">♧</span><span><strong>${state.morale}%</strong><small>HOUSE MORALE</small></span></div>
       <div class="resource lanista-resource"><span class="resource-symbol">♜</span><span><strong>LV ${state.lanista.level}</strong><small>LANISTA · ${state.lanista.skillPoints} POINT${state.lanista.skillPoints === 1 ? '' : 'S'}</small></span></div>`;
-    $('#day-label').textContent = `DAY ${roman(state.day)}`;
-    $('#advance-day').disabled = Boolean(state.run);
-    $('#advance-day').title = state.run ? 'Complete or leave the active arena run before advancing the day.' : 'Advance the ludus by one day.';
-    $('#footer-day').textContent = `DAY ${roman(state.day)} · ${state.wins} ARENA ${state.wins === 1 ? 'VICTORY' : 'VICTORIES'}`;
+    const calendar = window.LudusWorld.campaignDate(state.day);
+    const weather = window.LudusWorld.weatherForWeek(calendar.weekOfYear, calendar.seasonIndex);
+    const shell = document.querySelector('.app-shell');
+    shell.dataset.season = calendar.season;
+    shell.dataset.weather = weather.id;
+    document.documentElement.dataset.season = calendar.season;
+    document.documentElement.dataset.weather = weather.id;
+    $('#day-label').textContent = `WEEK ${roman(calendar.weekOfYear)} / 52`;
+    $('#advance-week').disabled = Boolean(state.run);
+    $('#advance-week').title = state.run ? 'Complete or leave the active arena run before advancing the week.' : 'Resolve seven days of training, recovery, household upkeep, visitors and world events.';
+    $('#footer-day').textContent = `YEAR ${roman(calendar.year)} · WEEK ${roman(calendar.weekOfYear)} · ${state.wins} ARENA ${state.wins === 1 ? 'VICTORY' : 'VICTORIES'}`;
     $('#roster-count').textContent = availableFighters().length;
     $('#renown-label').textContent = state.renown;
     $('#renown-fill').style.width = `${Math.min(100, (state.renown % 100))}%`;
     $('#renown-next').textContent = `${100 - (state.renown % 100)} renown to next house rank`;
     $('#arena-alert').hidden = !(state.run && state.run.phase === 'combat');
-    const season = Math.floor((state.day - 1) / 7) + 1;
-    $('#season-label').textContent = `SEASON ${roman(season)} · ${['MARTIUS', 'APRILIS', 'MAIUS', 'IUNIUS'][((season - 1) % 4)]}`;
-    $('#weather-label').textContent = state.day % 5 === 0 ? '☂ RAIN OVER THE CITY' : '☼ CLEAR SKIES';
+    $('#season-label').textContent = `YEAR ${roman(calendar.year)} · ${calendar.seasonLabel} · WEEK ${calendar.weekOfSeason}/13`;
+    $('#weather-label').textContent = `${weather.icon} ${weather.label}`;
   }
 
   function heading(kicker, title, subtitle, meta = '') {
@@ -1161,7 +1167,7 @@
   function createSocialVisitor() {
     const template = SOCIAL_VISITORS[Math.floor(Math.random() * SOCIAL_VISITORS.length)];
     const name = template.names[Math.floor(Math.random() * template.names.length)];
-    const visitor = { id: `visitor-${state.day}-${Math.random().toString(36).slice(2, 8)}`, templateId: template.id, name, arrivalDay: state.day, expiresDay: state.day + 2 };
+    const visitor = { id: `visitor-${state.day}-${Math.random().toString(36).slice(2, 8)}`, templateId: template.id, name, arrivalDay: state.day, expiresDay: state.day + 13 };
     state.visitors.active = visitor;
     state.visitors.nextVisitDay = state.day + 7 + Math.floor(Math.random() * 6);
     log(`${name}, ${template.title.toLowerCase()}, has arrived at the ludus with a matter for the lanista.`);
@@ -1223,8 +1229,7 @@
     return `<section class="panel visitor-panel"><div class="visitor-banner"><div class="visitor-emblem">✦</div><div><div class="section-kicker">A VISITOR SEEKS AN AUDIENCE · ${remaining} DAY${remaining === 1 ? '' : 'S'} REMAINING</div><h2>${esc(visitor.name)}</h2><strong>${esc(template.title)}</strong></div></div><p class="visitor-concern">${esc(template.concern)}</p><div class="visitor-choices">${choices}</div><div class="social-standing-list">${standing}</div>${history ? `<div class="visitor-history"><div class="section-kicker">RECENT DEALINGS</div>${history}</div>` : ''}</section>`;
   }
 
-  function advanceDay() {
-    if (state.run) return toast('Finish or leave the arena run before advancing the day.');
+  function simulateCampaignDay() {
     state.day += 1;
     processSocialVisitors();
     if (!state.rareRecruitOffer) {
@@ -1286,9 +1291,24 @@
       state.denarii = Math.max(0, state.denarii - 3);
       log('Low morale is hurting the house purse.');
     }
-    log(`Day ${roman(state.day)} begins. The fighters recover and return to their drills.`);
+    log(`Day ${roman(state.day)}: the household completes its drills, care, and daily upkeep.`);
+    return { recovery, experience };
+  }
+
+  function advanceWeek() {
+    if (state.run) return toast('Finish or leave the arena run before closing the week.');
+    const startingCalendar = window.LudusWorld.campaignDate(state.day);
+    let totalRecovery = 0;
+    let totalExperience = 0;
+    for (let offset = 0; offset < 7; offset += 1) {
+      const result = simulateCampaignDay();
+      totalRecovery += result.recovery;
+      totalExperience += result.experience;
+    }
+    const endingCalendar = window.LudusWorld.campaignDate(state.day);
+    log(`Week ${startingCalendar.weekOfYear} closes. The house advances into week ${endingCalendar.weekOfYear} of year ${endingCalendar.year}.`);
     render();
-    toast(`Day ${roman(state.day)} begins. Fighters recover +${recovery} HP and gain ${experience} XP.`);
+    toast(`Week ${startingCalendar.weekOfYear} complete. Seven days simulated · ${totalRecovery} recovery HP · ${totalExperience} training XP granted across the week.`);
   }
 
   function recruit() {
@@ -2019,7 +2039,7 @@
     const action = event.target.closest('[data-action]');
     if (action) handleAction(action);
   });
-  $('#advance-day').addEventListener('click', advanceDay);
+  $('#advance-week').addEventListener('click', advanceWeek);
   $('#reset-game').addEventListener('click', () => {
     if (state.settings.confirmReset && !window.confirm('Abandon this ludus and erase its local save?')) return;
     state = defaultState();

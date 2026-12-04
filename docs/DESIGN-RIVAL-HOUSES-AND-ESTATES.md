@@ -51,7 +51,7 @@ Travel between cities should consume time and resources and create opportunities
 
 ## Weekly campaign rhythm
 
-The player-facing campaign cadence is weekly, not a daily click loop. Each turn represents seven in-world days simulated internally. The weekly report should summarize:
+The player-facing campaign cadence is weekly, not a daily click loop. Each turn represents seven in-world days simulated internally. Each season lasts 13 weeks, and a campaign year lasts 52 weeks (364 simulated days). The weekly report should summarize:
 - Fighter training, mastery progress, injuries, recovery, morale, relationships, and notable personal events.
 - Household food, wages, upkeep, property income, debt, repairs, and market changes.
 - Visitor audiences, rival-house moves, offers, rumors, contracts, and civic developments.

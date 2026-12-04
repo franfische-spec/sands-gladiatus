@@ -436,3 +436,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Defined weekly campaign cadence as seven internal daily simulation steps followed by a meaningful weekly report, instead of asking the player to advance one day at a time.
 - Updated the visual pillar wording to modern pixel art; the former roadmap wording that said 16-bit was inconsistent with the requested art direction.
 - Design specification: `docs/DESIGN-RIVAL-HOUSES-AND-ESTATES.md`.
+
+
+## Weekly campaign cadence and four-season calendar — 2026-12-04
+- Replaced the player-facing day advance with a **Close the Week** action. One turn simulates seven in-world days internally, preserving daily training, recovery, injuries, morale, upkeep, market refresh, social bonds and visitor scheduling.
+- The weekly report totals recovery and training XP; the chronicle retains individual day-level events and timestamps.
+- Added a 52-week campaign year: 13 weeks each for spring, summer, autumn and winter. Seasonal transitions align exactly with weekly turns; one campaign year is 364 simulated days.
+- Weather is deterministic per week and season. Current season and weather are exposed on the app shell for future environmental presentation.
+- Extended visitor windows so an audience remains available for a complete player-facing week; old saves receive a safe minimum window.
+- Added tests for weekly boundaries, season alignment, year rollover, deterministic weather, weekly advancement, seven-day simulation and visitor expiry.

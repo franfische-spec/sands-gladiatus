@@ -31,7 +31,8 @@
       "game-mythology.js",
       "game-sprites.js",
       "desktop/**/*",
-      "assets/**/*"
+      "assets/**/*",
+      "game-world.js"
     ],
     "directories": {
       "output": "release"
