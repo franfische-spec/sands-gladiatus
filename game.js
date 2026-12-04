@@ -473,8 +473,9 @@
                     const driverId = memberIds.includes(cart.driverId) ? cart.driverId : (memberIds[0] || null);
                     const supportId = memberIds.includes(cart.crew && cart.crew.supportId) && cart.crew.supportId !== driverId
                       ? cart.crew.supportId : (memberIds.find((id) => id !== driverId) || null);
-                    const crewRole = ['archer', 'shield-guard', 'spotter'].includes(cart.crew && cart.crew.supportRole)
-                      ? cart.crew.supportRole : 'spotter';
+                    const crewRole = supportId
+                      ? (['archer', 'shield-guard', 'spotter'].includes(cart.crew && cart.crew.supportRole) ? cart.crew.supportRole : 'spotter')
+                      : null;
                     const integrity = clampVehicle(cart.integrity, base.integrity);
                     return {
                       ...base, ...cart,
