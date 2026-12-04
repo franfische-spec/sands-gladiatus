@@ -99,3 +99,10 @@ This is intentionally a small first step. It makes stable personality observable
 - On a team-arena win, surviving participants receive the `shared_victory` bond event only with teammates for whom a reciprocal relationship already exists.
 - The hook deliberately does not create new ties between every member of the squad. A single bout can strengthen several existing bonds, with one event per surviving pair.
 - Added a campaign wiring assertion for reciprocal-only shared-victory updates.
+
+## Save/load relationship integrity — 2026-12-04
+
+- Campaign restoration now runs `normalizeBondRoster` after fighter records have been normalized.
+- It drops self-links and references to fighter IDs that no longer exist, deduplicates repeated partner records, clamps affinity/dimensions/history, caps each list at eight, and bounds event dates to the saved campaign day.
+- If an old save contains a one-sided relationship edge, the loader repairs the reciprocal record from that already-existing edge. It never invents a relationship between fighters who had no recorded connection.
+- Added regression coverage for orphan IDs, self-links, duplicate records, reciprocal repair, future-dated history, and the eight-link limit.
