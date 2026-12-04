@@ -178,3 +178,10 @@ test('the tactical stage displays a concise formation marker for players and spe
   assert.match(game, /\$\{formationStamp\}/);
   assert.match(styles, /\.arena-stage-formation\s*\{/);
 });
+
+
+test('arena formation marker and axis labels remain compact on narrow screens', () => {
+  assert.match(styles, /@media\(max-width:420px\)[\s\S]*\.arena-stage-formation/);
+  assert.match(styles, /@media\(max-width:420px\)[\s\S]*\.arena-stage-axis-note/);
+  assert.match(styles, /\.arena-stage-formation\s*\{/);
+});
