@@ -735,11 +735,17 @@ const LudusCore = (() => {
     }
   }
 
+  // Seven schools receive a level-24 capstone in both specializations.
+  // This keeps the two paths equally deep within a school while holding the
+  // global catalogue at exactly 350 nodes.
   const SPECIALIZATION_APEX = [
-    ['murmillo', 0], ['retiarius', 1], ['thraex', 0], ['secutor', 1],
-    ['dimachaerus', 0], ['hoplomachus', 1], ['provocator', 0], ['bestiarius', 1],
-    ['laquearius', 0], ['scissor', 1], ['samurai', 0], ['norse_raider', 1],
-    ['sagittarius', 0], ['ballistarius', 1]
+    ['murmillo', 0], ['murmillo', 1],
+    ['retiarius', 0], ['retiarius', 1],
+    ['thraex', 0], ['thraex', 1],
+    ['hoplomachus', 0], ['hoplomachus', 1],
+    ['bestiarius', 0], ['bestiarius', 1],
+    ['sagittarius', 0], ['sagittarius', 1],
+    ['pugilist', 0], ['pugilist', 1]
   ];
   for (const [schoolId, pathIndex] of SPECIALIZATION_APEX) {
     const tree = CLASS_SKILL_TREES[schoolId];
