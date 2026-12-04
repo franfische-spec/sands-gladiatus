@@ -1528,21 +1528,30 @@
     const activeFighter = fighter || (run && !run.teamBattle ? fighterById(run.fighterId) : null);
     const mode = getMode((run && run.modeId) || state.selectedMode);
     const region = getRegion((run && run.regionId) || state.selectedRegion);
-    const teamImpacts = run && run.teamBattle && Array.isArray(run.lastDamage) ? run.lastDamage : [];
+    const teamImpacts = run && Array.isArray(run.lastDamage) ? run.lastDamage : [];
+    const combatMoments = run && Array.isArray(run.combatEvents) ? run.combatEvents : [];
     const cleanEvasion = Boolean(run && (
-      (run.animation && run.animation.includes('evaded')) || teamImpacts.some((hit) => hit && hit.evaded)
+      (run.animation && run.animation.includes('evaded'))
+      || teamImpacts.some((hit) => hit && hit.evaded)
+      || combatMoments.some((event) => event && event.type === 'evade')
     ));
+    const cleanParry = combatMoments.some((event) => event && event.type === 'parry');
     const decisiveImpact = Boolean(run && (
-      (run.damage && run.damage.critical) || teamImpacts.some((hit) => hit && Number(hit.amount) >= 8)
+      (run.damage && run.damage.critical)
+      || teamImpacts.some((hit) => hit && (hit.critical || Number(hit.amount) >= 8))
+      || combatMoments.some((event) => event && event.critical)
     ));
+    const crowdImpact = teamImpacts.some((hit) => hit && Number(hit.amount) > 0)
+      || combatMoments.some((event) => event && ['hit', 'technique-hit', 'feint-hit', 'ranged-hit', 'stagger', 'fall'].includes(event.type));
     let mood = 'expectant';
     if (run) {
       if (run.phase === 'between') mood = 'roaring';
       else if (run.phase === 'death' || run.animation === 'player-fall') mood = 'stunned';
+      else if (cleanParry) mood = 'roaring';
       else if (cleanEvasion) mood = 'cheering';
       else if (decisiveImpact) mood = 'roaring';
       else if (run.animation && run.animation.includes('enemy-strike')) mood = 'anxious';
-      else if (run.animation === 'player-strike' || run.animation === 'player-technique' || teamImpacts.some((hit) => hit && Number(hit.amount) > 0)) mood = 'cheering';
+      else if (run.animation === 'player-strike' || run.animation === 'player-technique' || crowdImpact) mood = 'cheering';
       else if (run.phase === 'combat') mood = 'tense';
     } else if (state.lastResult) {
       mood = state.lastResult.won ? 'roaring' : 'disappointed';
@@ -1690,7 +1699,7 @@
       : run.phase === 'between'
         ? manualControl ? `<button class="button-primary" data-action="next-bout" ${disabled}>${cleared >= mode.enemies.length ? "CLAIM CHAMPION'S PURSE →" : 'NEXT CHALLENGER →'}</button><button class="button-secondary" data-action="end-run" ${disabled}>LEAVE THE SAND</button>` : '<span class="autonomy-note">Your champion chooses when to press the next bout.</span>'
         : manualControl
-          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>PRESS ATTACK</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>HOLD GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-secondary" data-action="fight" data-move="advance" ${disabled}>ADVANCE</button><button class="button-secondary" data-action="fight" data-move="retreat" ${disabled}>RETREAT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
+          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>PRESS ATTACK</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>HOLD GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-secondary" data-action="fight" data-move="disarm" ${disabled}>DISARM</button><button class="button-secondary" data-action="fight" data-move="advance" ${disabled}>ADVANCE</button><button class="button-secondary" data-action="fight" data-move="retreat" ${disabled}>RETREAT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
           : '<span class="autonomy-note">The gladiator is reading the sand and fighting on instinct.</span>';
     const controlBar = run.phase === 'death' ? '' : `<div class="combat-command-bar"><span>${manualControl ? 'DIRECT COMMAND · ARENA COMMAND' : 'AUTONOMOUS FIGHTING'}</span>${manualControlUnlocked
       ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
@@ -1712,8 +1721,8 @@
           ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
           : '';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · LIVE · ${run.clock ? run.clock.toFixed(1) + 's' : '0.0s'} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} school-${fighter.classId} foe-school-${enemy.classId || 'secutor'} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-fight-atmosphere" aria-hidden="true"><i class="arena-fight-light"></i><i class="arena-fight-track"></i><i class="arena-fight-dust"></i></div><div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><div class="combat-tempo solo-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1,run.combatTempo[fighter.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina : 100)}% · ${run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
-        <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} school-${fighter.classId} foe-school-${enemy.classId || 'secutor'} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-fight-atmosphere" aria-hidden="true"><i class="arena-fight-light"></i><i class="arena-fight-track"></i><i class="arena-fight-dust"></i></div><div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><div class="combat-tempo solo-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1,run.combatTempo[fighter.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1, run.combatTempo[fighter.id].maxStamina) : 1))}% · ${run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
+        <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small><div class="combat-tempo enemy-tempo"><div class="tempo-meter"><i style="width:${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}% · ${run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div></div>
         ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
         <aside class="panel arena-side">${weatherBriefing(weather, region.name, true)}<div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
@@ -1861,12 +1870,15 @@
       if (latestEvent.actorId === playerId) {
         run.animation = latestEvent.type === 'technique-hit' ? 'player-technique'
           : latestEvent.type === 'feint-hit' ? 'player-feint'
-            : latestEvent.type === 'advance' ? 'player-advance'
-              : latestEvent.type === 'retreat' ? 'player-retreat' : 'player-strike';
+            : latestEvent.type === 'disarm' ? 'player-disarm'
+              : latestEvent.type === 'advance' ? 'player-advance'
+                : latestEvent.type === 'retreat' ? 'player-retreat' : 'player-strike';
       } else if (latestEvent.targetId === playerId) {
         run.animation = latestEvent.type === 'parry' ? 'guard'
           : latestEvent.type === 'evade' ? 'enemy-strike evaded'
             : latestEvent.type === 'stagger' ? 'player-hit' : 'enemy-strike';
+      } else if (latestEvent.type === 'stagger') {
+        run.animation = 'enemy-stagger';
       }
       const hit = (result.damage || []).slice(-1)[0];
       if (hit) run.damage = {
@@ -3175,11 +3187,25 @@
     const manual = run.control === 'manual';
     const livingEnemies = run.enemies.filter((enemy) => enemy.hp > 0);
     const impactRecords = Array.isArray(run.lastDamage) ? run.lastDamage : [];
+    const combatMoments = Array.isArray(run.combatEvents) ? run.combatEvents : [];
     const combatantImpactClass = (id) => {
-      const dealt = impactRecords.some((hit) => hit.sourceId === id && Number(hit.amount) > 0);
-      const received = impactRecords.some((hit) => hit.targetId === id && Number(hit.amount) > 0);
-      const evaded = impactRecords.some((hit) => hit.targetId === id && hit.evaded);
-      return [dealt ? 'combatant-striking' : '', received ? 'combatant-hit' : '', evaded ? 'combatant-evading' : ''].filter(Boolean).join(' ');
+      const dealt = impactRecords.some((hit) => hit.sourceId === id && Number(hit.amount) > 0)
+        || combatMoments.some((event) => event.actorId === id && ['hit', 'technique-hit', 'feint-hit', 'ranged-hit'].includes(event.type));
+      const received = impactRecords.some((hit) => hit.targetId === id && Number(hit.amount) > 0)
+        || combatMoments.some((event) => event.targetId === id && ['hit', 'technique-hit', 'feint-hit', 'stagger', 'fall'].includes(event.type));
+      const evaded = impactRecords.some((hit) => hit.targetId === id && hit.evaded)
+        || combatMoments.some((event) => event.targetId === id && event.type === 'evade');
+      const parrying = combatMoments.some((event) => event.actorId === id && event.type === 'parry');
+      const staggered = combatMoments.some((event) => event.targetId === id && event.type === 'stagger');
+      const disarmed = combatMoments.some((event) => event.type === 'disarm' && event.actorId === id);
+      return [
+        dealt ? 'combatant-striking' : '',
+        received ? 'combatant-hit' : '',
+        evaded ? 'combatant-evading' : '',
+        parrying ? 'combatant-parrying' : '',
+        staggered ? 'combatant-staggered' : '',
+        disarmed ? 'combatant-disarming' : ''
+      ].filter(Boolean).join(' ');
     };
     const stageList = Array.from({ length: run.boutsTotal }, (_, index) => `<div class="stage-row ${index < run.wins ? 'cleared' : index === run.wins ? 'current' : ''}"><span class="stage-number">${index < run.wins ? '✓' : index + 1}</span><span><strong>Team wave ${index + 1}</strong><small>${index < run.wins ? 'Cleared' : index === run.wins ? 'Awaiting the next bout' : 'Ahead on the card'}</small></span></div>`).join('');
     const chariotStatus = run.combatVariant === 'chariots' && run.chariotState
@@ -3203,7 +3229,7 @@
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
       return `<article class="team-combatant school-${fighter.classId} ${fighter.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(fighter.id)}"><div class="team-combatant-art">${fighterSprite('player', fighter.classId, fighter.hp < fighter.maxHp || fighter.injured > 0, fighter.gear, fighter.id)}</div><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}${isChariotDriver ? ' · CHARIOT DRIVER' : ''}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}${rangedState ? ` · ${rangedState.ammo} ${rangedState.weaponType === 'crossbow' ? 'BOLTS' : 'ARROWS'}${rangedState.weaponType === 'crossbow' && !rangedState.loaded ? ' · UNLOADED' : ''}` : ''}</small><div class="combat-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1,run.combatTempo[fighter.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina : 100)}% · ${run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].recovery > 0.05 ? 'RECOVERING' : 'READY'} · COMBO ×${run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].combo : 0}</small></div>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
     }).join('');
-    const renderEnemyCard = (enemy) => `<article class="team-combatant enemy school-${enemy.classId || 'secutor'} ${enemy.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(enemy.id)}"><div class="team-combatant-art">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.boss ? `BOSS · PHASE ${enemy.bossPhase || 1}` : enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP · ${['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, (enemy.rangeBand || 1) - 1))]} RANGE${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small><div class="combat-tempo enemy-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1,run.combatTempo[enemy.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina : 100)}% · ${run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div></article>`;
+    const renderEnemyCard = (enemy) => `<article class="team-combatant enemy school-${enemy.classId || 'secutor'} ${enemy.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(enemy.id)}"><div class="team-combatant-art">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.boss ? `BOSS · PHASE ${enemy.bossPhase || 1}` : enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP · ${['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, (enemy.rangeBand || 1) - 1))]} RANGE${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small><div class="combat-tempo enemy-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1,run.combatTempo[enemy.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}% · ${run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div></article>`;
     const titanEnemy = run.freeForAll ? run.enemies.find((enemy) => enemy.birthright === 'titan' && enemy.factionId === 'central_titan') : null;
     const titanCenterCard = titanEnemy
       ? '<div class="ffa-titan-center"><div class="section-kicker">THE COLOSSUS · CENTRE OF THE SAND</div>' + renderEnemyCard(titanEnemy) + '</div>'
@@ -3380,7 +3406,7 @@
     const run = state.run;
     if (!run || run.phase !== 'combat' || run.animating) return;
     if (!autonomous && run.control !== 'manual') return toast('Unlock Arena Command before issuing direct orders.');
-    if (!['strike', 'guard', 'feint', 'technique', 'advance', 'retreat'].includes(move)) return toast('Choose a valid combat intent.');
+    if (!['strike', 'guard', 'feint', 'technique', 'advance', 'retreat', 'disarm'].includes(move)) return toast('Choose a valid combat intent.');
     const fighter = fighterById(run.fighterId);
     if (!fighter) return;
     if (move === 'technique' && run.specialUsed) return toast('This fighter has already spent their signature technique in this bout.');
@@ -3398,7 +3424,9 @@
             ? fighter.name + ' prepares their signature technique.'
             : move === 'advance'
               ? fighter.name + ' moves forward to close the distance.'
-              : fighter.name + ' gives ground to reset the range.';
+              : move === 'retreat'
+                ? fighter.name + ' gives ground to reset the range.'
+                : fighter.name + ' seeks to break the opponent’s weapon grip.';
     render();
   }
 
