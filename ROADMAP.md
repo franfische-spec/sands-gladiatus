@@ -30,7 +30,7 @@ Tracking:
 - [x] Inspect current fighter data model and save format.
 - [x] Add persistent identity, background, personality traits, and motivations compatibly (initial profile layer).
 - [x] Connect bounded personality effects to daily training effort and autonomous combat choices (courage, aggression, patience, adaptability).
-- [ ] Add gradual, event-driven personality change with bounded rates.
+- [x] Add gradual, event-driven personality change with bounded rates.
 - [x] Add deterministic generation, bounds, malformed-data, and legacy normalization tests.
 - [x] Present age, origin, primary motivation, and biography in the roster UI.
 - [ ] Add real campaign save/load fixtures and long-run evolution tests.
