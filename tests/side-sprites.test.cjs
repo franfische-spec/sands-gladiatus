@@ -13,7 +13,7 @@ test('side-profile renderer preserves base API and publishes the archive', () =>
   assert.equal(typeof sprites.renderSheet, 'function');
   assert.equal(sprites.poseFrameCount, 6);
   assert.equal(sprites.animationFormat, 'six-frame-articulated-v1');
-  assert.deepEqual(Array.from(sprites.poseNames), ['idle','attack','technique','guard','hit','dodge','fall']);
+  assert.deepEqual(Array.from(sprites.poseNames), ['idle','attack','feint','technique','guard','hit','dodge','fall']);
   assert.equal(sprites.galleryCount, 1500);
   assert.equal(sprites.artDirection, 'modern-roman-pixel-art-side-profile');
 });
@@ -48,7 +48,7 @@ test('renderer produces distinct cached image poses for live combat actions', ()
   const mockWindow={LudusSprites:mockBase};
   vm.runInNewContext(source,{window:mockWindow,document:{createElement:makeCanvas}});
   const renderer=mockWindow.LudusSprites;
-  const poses=['idle','attack','technique','guard','hit','dodge','fall'];
+  const poses=['idle','attack','feint','technique','guard','hit','dodge','fall'];
   const images=poses.map(pose=>renderer.render({classId:'murmillo',seed:'pose-test',pose}));
   assert.equal(new Set(images).size,poses.length);
   assert.ok(actions.some(action=>action.startsWith('rotate:')));
