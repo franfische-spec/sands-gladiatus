@@ -254,7 +254,7 @@ test('a successful disarm removes the target weapon and records the interrupted 
     strength: 12, technique: 10, agility: 10, reflexes: 10,
     gear: { weapon: 'sica' }
   });
-  const target = enemy('target', 'secutor', { hp: 50000, maxHp: 50000, gear: {} });
+  const target = enemy('target', 'secutor', { hp: 50000, maxHp: 50000, gear: { weapon: 'gladius' } });
   const tempo = seededTempo({ disarmer: {}, target: { initiative: 0 } });
   const result = Core.resolveContinuousCombatFrame(
     [disarmer], [target], tempo,
