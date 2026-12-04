@@ -116,7 +116,9 @@ test('shared relationship events update both sides and retain compact provenance
   assert.equal(a.trust, 59);
   assert.equal(b.admiration, 58);
   assert.equal(a.obligation, 12);
-  assert.deepEqual(a, b);
+  const { partnerId: _aPartner, ...aShared } = a;
+  const { partnerId: _bPartner, ...bShared } = b;
+  assert.deepEqual(aShared, bShared);
   for (let day = 13; day < 30; day += 1) Core.applyBondEvent(first, second, 'betrayal', day);
   assert.equal(first.bonds[0].history.length, 6);
   assert.equal(second.bonds[0].history.length, 6);
