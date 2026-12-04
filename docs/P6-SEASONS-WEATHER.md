@@ -125,3 +125,5 @@ The current campaign calendar has days and weeks, but no hour-of-day or daypart 
 - Old active runs without a valid weather ID derive their venue weather from the current campaign week.
 - Weather tags (`weatherSlip`, `weatherEvasion`, `weatherRanged`) are transient and must not be stored on persistent gladiators or team opponents.
 - No existing fighter attributes, personality, bonds, injuries, scar history or mentorship fields are replaced.
+- The settings object gains optional `audioEnabled` (boolean) and `audioVolume` (integer 0–100). Older saves normalize to `false` and `35`, so they never unexpectedly start playing music.
+- The procedural score has no external audio files and persists no generated buffers, listening history or audio-device data.
