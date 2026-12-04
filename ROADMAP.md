@@ -28,7 +28,9 @@ Tracking:
 - [x] Ensure combat results feed back into injuries, morale, reputation, and finances.
 - [ ] Improve feedback and usability for the core management screens.
 - [ ] Replace the single-combat run loop with a team encounter engine supporting 1v1, 2v2, 3v3, 5v5, and 3v1 boss bouts.
-- [x] Add data-driven arena format definitions and validated team-roster construction in `game-core.js`.
+- [x] Add data-driven arena format definitions for every pairing from 1v1 to 5v5, including uneven sides and custom formats up to 8v8.
+- [x] Add exact team-roster validation and eligibility checks in `game-core.js`.
+- [x] Add visible estate building cards and four functional facilities: thermae, expanded barracks, communal kitchen, and stables.
 - [ ] Integrate team selection, target selection, ally AI, boss phases, team casualties, rewards, and save/load into the live arena loop.
 
 ## P2 — Gladiator identity (Phase 01)
