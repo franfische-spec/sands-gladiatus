@@ -1,0 +1,35 @@
+name: Weather balance audit
+
+on:
+  pull_request:
+    paths:
+      - 'game-core.js'
+      - 'game-world.js'
+      - 'scripts/combat-balance.cjs'
+      - 'scripts/weather-balance.cjs'
+      - '.github/workflows/weather-balance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Balance · ${{ matrix.weather }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        weather: [rain, mud, wind, heat, snow, frost]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Compare weather with clear skies
+        run: node scripts/weather-balance.cjs --profile=trained --runs=1500 --weather=${{ matrix.weather }}
