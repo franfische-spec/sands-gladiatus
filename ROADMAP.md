@@ -86,13 +86,14 @@ Tracking:
 - [ ] Add visitor-specific follow-up events, negotiation checks, and long-term reputation with social groups.
 
 ## P9 — Arsenal, combat disciplines, and forge progression
+- [x] Add arena weapon drops, crowd-thrown weapons, pickup actions, and persistent recovered equipment.
 - [ ] Expand weapon families and armor tiers, including historical and deliberately anachronistic equipment.
-- [ ] Add ranged schools for bows and crossbows, each with ammunition, reload and range rules.
-- [ ] Support secondary sidearms for ranged fighters (short swords, daggers and parrying blades).
-- [ ] Add dual-wield loadouts and a dedicated Dimachaerus progression path.
-- [ ] Add persistent per-fighter weapon proficiencies that improve through relevant use.
-- [ ] Add unarmed combat proficiency, grapples, counters and deterministic disarm attempts.
-- [ ] Connect disarmed weapons to arena state so they can be recovered, picked up or used by either side.
+- [ ] Complete ranged schools for bows and crossbows with ammunition, reload, distance bands and projectile-specific effects (weapon categories and sidearms exist).
+- [x] Support secondary sidearms for ranged fighters (short swords, daggers and parrying blades).
+- [x] Add dual-wield loadouts and Dimachaerus/Samurai mastery progression.
+- [x] Add persistent per-fighter weapon proficiencies that improve through relevant use, with ten mastery ranks and bounded live-combat gains.
+- [x] Add unarmed combat proficiency and deterministic disarm attempts; grapples and counters remain open.
+- [x] Connect disarmed/fallen weapons to arena state so compatible weapons can be recovered and used by either side; persist recovered loadouts.
 - [ ] Expand the forge into repair, upgrade, crafting, material and master-smith systems.
 - [ ] Integrate equipment tiers, quality, wear, provenance and legacy weapon histories with the economy and generational system.
 
