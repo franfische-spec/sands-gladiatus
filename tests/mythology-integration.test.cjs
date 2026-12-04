@@ -66,7 +66,7 @@ test('continuous autonomous combat carries last action into independent AI tempo
   const game = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'game.js'), 'utf8');
   const core = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'game-core.js'), 'utf8');
   assert.match(core, /chooseAutonomousMove\(actor, target, specialAlreadyUsed, actorTempo\.lastAction\)/);
-  assert.match(core, /tempo\.lastAction = move/);
+  assert.match(core, /actorTempo\.lastAction = move/);
   assert.match(game, /run\.lastMove = null/);
   assert.match(game, /run\.lastMove = move/);
   assert.match(game, /resolveContinuousCombatFrame\(/);
