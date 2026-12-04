@@ -128,7 +128,8 @@ Tracking:
 - [x] Show the four-season cycle across the ludus, macellum and arena, including a season panel and regional seasonal banner.
 - [x] Add deterministic weekly weather (clear, rain, mud, wind, heat, snow, frost), regional climate bends, forecast and readable briefings.
 - [x] Integrate bounded weather effects into combat, ranged attacks, training and recovery; weather is fixed when an arena run begins.
-- [ ] Run the full seeded balance matrix for every weather, school and arena mode; adjust effects from measured results before sign-off.
+- [x] Add a reproducible paired seeded weather-balance audit and CI matrix (six weather states, 1,500 trained-profile runs per school/mode, compared with clear skies).
+- [ ] Pass and review the full seeded balance matrix for every weather, school and arena mode; adjust effects from measured results before sign-off.
 - [ ] Playtest seasonal/weather visuals and behavior in browser and packaged Electron builds, including reduced-motion and narrow layouts.
 - [ ] Define a seasonal ambient-lofi direction for management and ludus scenes.
 - [ ] Define a heavier, more aggressive combat music identity with adaptive intensity layers.
