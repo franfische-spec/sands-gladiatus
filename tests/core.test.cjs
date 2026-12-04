@@ -322,4 +322,5 @@ test('live team rounds permanently train the weapon discipline actually used', (
   });
   const paired = Core.resolveTeamRound([dual], [foe], { dual: 'strike' }, () => 0.99);
   assert.equal(paired.players[0].proficiencies.dualWield, 1);
+  assert.equal(Number.isInteger(paired.players[0].proficiencies.dualWield), true);
 });
