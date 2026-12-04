@@ -47,6 +47,7 @@ test('team action selection clears old hit reactions before the next exchange', 
 test('solo ranged arena exposes ammunition, range, reload, movement and sidearm commands', () => {
   assert.match(game, /LudusCore\.resolveSoloRound/);
   assert.match(game, /data-move="shoot"/);
+  assert.match(game, /rangedTechniqueUnavailable/);
   assert.match(game, /rangedType === 'bow' && rangeBand > 3/);
   assert.match(game, /data-move="reload"/);
   assert.match(game, /data-move="advance"/);
@@ -60,4 +61,11 @@ test('solo ranged kits are resupplied between opponents, not during a bout', () 
   assert.match(game, /const resuppliedRangedKit = Boolean/);
   assert.match(game, /if \(resuppliedRangedKit\) fighter\.rangedState = null/);
   assert.match(game, /fresh quiver or bolt case/);
+});
+
+test('solo ranged signature-technique controls respect ammunition, range and one-use state', () => {
+  assert.match(game, /nativeRangedTechnique/);
+  assert.match(game, /rangedState\.ammo <= 0/);
+  assert.match(game, /rangedType === 'crossbow' && !rangedState\.loaded/);
+  assert.match(game, /run\.specialUsed \|\| rangedTechniqueUnavailable/);
 });
