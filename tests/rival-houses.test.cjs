@@ -59,3 +59,14 @@ test('weekly invitations can be hosted by a real unlocked rival house and retain
   const locked = Core.createWeeklyArenaOpportunities({ week: 3, year: 1, renown: 10, rosterCount: 3, rivalHouses: rivals.houses });
   assert.equal(locked.find((offer) => offer.kind === 'featured').rivalHouseId, undefined);
 });
+
+
+test('rival arena opponents feed persistent fighter injuries, career records and house morale', () => {
+  assert.match(game, /function recordRivalBoutResult\(run, playerWon, encounterKey\)/);
+  assert.match(game, /fighter\.losses = Math\.max\(0, Number\(fighter\.losses\) \|\| 0\) \+ 1/);
+  assert.match(game, /fighter\.injuredWeeks = Math\.max\(1, Number\(fighter\.injuredWeeks\) \|\| 0\)/);
+  assert.match(game, /house\.losses = Math\.max\(0, Number\(house\.losses\) \|\| 0\) \+ 1/);
+  assert.match(game, /run\.rivalBoutRecords\.includes\(encounterKey\)/);
+  assert.match(game, /recordRivalBoutResult\(run, true, 'single-' \+ run\.wins\)/);
+  assert.match(game, /recordRivalBoutResult\(run, true, 'team-' \+ run\.wins\)/);
+});

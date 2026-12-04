@@ -284,6 +284,8 @@
         if (saved.run) {
           if (saved.run.phase === 'death') saved.run = null;
           else {
+            saved.run.rivalHouseId = saved.rivalHouses.houses.some((house) => house.id === saved.run.rivalHouseId) ? saved.run.rivalHouseId : null;
+            saved.run.rivalBoutRecords = Array.isArray(saved.run.rivalBoutRecords) ? saved.run.rivalBoutRecords.filter((key) => typeof key === 'string').slice(-12) : [];
             saved.run.modeId = MODES[saved.run.modeId] ? saved.run.modeId : saved.selectedMode;
             saved.run.regionId = REGIONS[saved.run.regionId] && isRegionUnlocked(saved.run.regionId, Number(saved.renown) || 0)
               ? saved.run.regionId : saved.selectedRegion;
@@ -1637,6 +1639,47 @@
     return (state.rivalHouses && state.rivalHouses.houses || []).find((house) => house && house.id === id) || null;
   }
 
+  function recordRivalBoutResult(run, playerWon, encounterKey) {
+    if (!run || !run.rivalHouseId || !encounterKey) return;
+    run.rivalBoutRecords = Array.isArray(run.rivalBoutRecords) ? run.rivalBoutRecords : [];
+    if (run.rivalBoutRecords.includes(encounterKey)) return;
+    const house = rivalHouseById(run.rivalHouseId);
+    if (!house) return;
+    const enemies = run.teamBattle ? (run.enemies || []) : (run.enemy ? [run.enemy] : []);
+    const seen = new Set();
+    for (const enemy of enemies) {
+      const fighterId = enemy && enemy.rivalFighterId;
+      if (!fighterId || seen.has(fighterId)) continue;
+      seen.add(fighterId);
+      const fighter = house.roster.find((entry) => entry.id === fighterId);
+      if (!fighter) continue;
+      if (playerWon) {
+        fighter.losses = Math.max(0, Number(fighter.losses) || 0) + 1;
+        fighter.injuredWeeks = Math.max(1, Number(fighter.injuredWeeks) || 0);
+        fighter.hp = Math.max(1, Math.round(fighter.maxHp * 0.55));
+      } else {
+        fighter.wins = Math.max(0, Number(fighter.wins) || 0) + 1;
+        const ratio = Math.max(0.2, Math.min(1, Number(enemy.hp) / Math.max(1, Number(enemy.maxHp) || 1)));
+        fighter.hp = Math.max(1, Math.min(fighter.maxHp, Math.round(fighter.maxHp * ratio)));
+        if (ratio < 0.45) fighter.injuredWeeks = Math.max(1, Number(fighter.injuredWeeks) || 0);
+      }
+    }
+    if (playerWon) {
+      house.losses = Math.max(0, Number(house.losses) || 0) + 1;
+      house.morale = Math.max(0, house.morale - 3);
+      house.lastAction = 'Their arena fighters returned injured after a public defeat against your ludus.';
+      house.history.unshift('Their fighters lost a public contest against your house and returned with injuries.');
+    } else {
+      house.wins = Math.max(0, Number(house.wins) || 0) + 1;
+      house.morale = Math.min(100, house.morale + 2);
+      house.lastAction = 'Their gladiators held the sand against your house and returned with a hard-earned victory.';
+      house.history.unshift('Their fighters defeated your champions in a public contest.');
+    }
+    house.history = house.history.slice(0, 8);
+    run.rivalBoutRecords.push(encounterKey);
+    run.rivalBoutRecords = run.rivalBoutRecords.slice(-12);
+  }
+
   function createRivalArenaOpponent(house, fighterIndex, regionId, boutIndex = 0) {
     if (!house || !Array.isArray(house.roster) || !house.roster.length) return null;
     const availableRoster = house.roster.filter((fighter) => Number(fighter.injuredWeeks || 0) <= 0 && Number(fighter.hp) > 0);
@@ -1809,6 +1852,7 @@
     run.message = [result.logs.join(' '), ...bossTransitions].filter(Boolean).join(' ');
     if (result.outcome === 'players_win') {
       run.wins += 1;
+      if (run.rivalHouseId) recordRivalBoutResult(run, true, 'team-' + run.wins);
       state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
       const reward = Math.round(boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, activeFighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
       const renown = Math.round(boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, activeFighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
@@ -1878,6 +1922,11 @@
   }
 
   function finishRun(won, message, recordLoss = true) {
+    if (state.run && !won && recordLoss && state.run.phase !== 'between' && state.run.rivalHouseId) {
+      const run = state.run;
+      const key = (run.teamBattle ? 'team-' : 'single-') + 'loss-' + (Number(run.wins) + 1);
+      recordRivalBoutResult(run, false, key);
+    }
     if (state.run && state.run.teamBattle) {
       const participants = state.run.playerIds.map(fighterById).filter(Boolean);
       for (const fighter of participants) {
@@ -2076,6 +2125,7 @@
     if (enemy.hp === 0) {
       run.pendingResolution = false;
       run.wins += 1;
+      if (run.rivalHouseId) recordRivalBoutResult(run, true, 'single-' + run.wins);
       state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
       state.denarii += boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
       state.renown += boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
