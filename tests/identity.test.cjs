@@ -178,3 +178,22 @@ test('partial personality data receives neutral values before gradual evolution'
   assert.equal(fighter.personality.ambition, 51);
   assert.equal(fighter.personality.patience, 50);
 });
+
+test('five-hundred-day gladiator development stays bounded and survives profile normalization', () => {
+  const original = recruit({ id: 'long-run-001', name: 'Long Run Veteran' });
+  const profile = Core.createGladiatorProfile(original, 1);
+  const fighter = { ...original, ...profile };
+  for (let day = 1; day <= 500; day += 1) {
+    Core.applyGladiatorEvent(fighter, 'training_day');
+    if (day % 5 === 0) Core.applyGladiatorEvent(fighter, 'arena_victory', 2);
+    if (day % 10 === 0) Core.applyGladiatorEvent(fighter, 'arena_defeat');
+  }
+  for (const key of Core.PERSONALITY_FIELDS) {
+    assert.ok(fighter.personality[key] >= 0 && fighter.personality[key] <= 100, key);
+  }
+  assert.deepEqual(fighter.development, { trainingDays: 500, arenaVictories: 200, arenaDefeats: 50 });
+  const reloaded = Core.createGladiatorProfile(fighter, 1);
+  assert.deepEqual(reloaded.development, fighter.development);
+  assert.deepEqual(reloaded.personality, fighter.personality);
+  assert.deepEqual(reloaded.motivations, fighter.motivations);
+});
