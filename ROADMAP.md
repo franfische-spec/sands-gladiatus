@@ -4,7 +4,7 @@
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
-- [ ] Establish a coherent art direction: grounded Roman atmosphere, expressive pixel-art characters and environments, readable silhouettes, restrained ornament, and a memorable palette.
+- [ ] Establish a coherent modern pixel-art art direction: grounded Roman atmosphere, expressive high-detail pixel characters and environments, readable silhouettes, nuanced color ramps, layered lighting, restrained ornament, and a memorable palette.
 - [ ] Make the ludus feel inhabited: visible gladiators and staff, training, idle routines, recovery, social encounters, and small ambient moments.
 - [ ] Give important people visual continuity through portraits, equipment, scars, age, reputation, and recognizable combat styles.
 - [x] Make estate buildings feel like distinct physical places in a coherent courtyard, not only upgrade cards or isolated menus (first spatial map pass).
