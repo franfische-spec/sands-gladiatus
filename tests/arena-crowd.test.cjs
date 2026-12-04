@@ -39,7 +39,7 @@ test('crowd moods have distinct visible animation states and respect reduced mot
 });
 
 test('team battles share the animated crowd backdrop without covering combat controls', () => {
-  assert.ok(game.includes('\${renderArenaCrowd(players[0], run)}'));
-  assert.match(styles, /\\.team-battlefield \\{ position:relative; isolation:isolate; overflow:hidden;/);
-  assert.match(styles, /\\.team-side,\\.team-versus \\{ position:relative; z-index:3; \\}/);
+  assert.ok(game.includes('renderArenaCrowd(players[0], run)'));
+  assert.ok(styles.includes('.team-battlefield { position:relative; isolation:isolate; overflow:hidden;'));
+  assert.ok(styles.includes('.team-side,.team-versus { position:relative; z-index:3; }'));
 });
