@@ -410,3 +410,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Added school-colored portrait plates, restrained idle motion, arena dust/lighting treatment, and responsive combat-card art.
 - Added the renderer to Electron's packaged file list and regression checks for script order, ranged-school sprite kits, and local arena art.
 - The ZIP's font binaries and original full-resolution sprite module have not been copied byte-for-byte yet; this pass is a compatible port of the visual direction, not a wholesale replacement of the live game files.
+
+
+## Ludus courtyard visual pass (2026-12-04)
+
+- Added a bird's-eye estate composition above the existing facility upgrade cards. The map lays out the eight service buildings around a central palaestra and reads live facility levels from the current save.
+- Built the map from responsive CSS and semantic game markup so it does not add image dependencies or alter save data.
+- Added distinct architectural silhouettes for the granary, kitchen, baths, armory, medicus, barracks, Doctore quarters, and stables; the kitchen hearth has a restrained glow and two training silhouettes animate in the yard.
+- Kept the original facility cards and their purchase actions intact beneath the map. The spatial view is an additional layer of place-making, not a replacement for management controls.
+- Added regression coverage for all facility definitions, dynamic levels, responsive map styling, and ambient courtyard motion.
