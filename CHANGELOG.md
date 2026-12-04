@@ -80,3 +80,11 @@
 - Sustained Doctore instruction now creates mentorship bonds; strong/strained active bonds modestly influence daily training effort.
 - Ubuntu and Windows CI passed **82/82** tests on the current implementation revision.
 - Windows x64 packaging for this relationship revision is running.
+
+
+## 2026-12-04 — Arena format foundation
+
+- Added data-driven definitions for 1v1, 2v2, 3v3, 5v5, and 3v1 champion formats.
+- Added exact-size team validation, eligibility filtering, duplicate prevention, dead/wounded fighter rejection, and optional Doctore exclusion.
+- Added relationship consequences for partner death and respect/resentment-based discipline.
+- Ubuntu and Windows CI passed **91/91** tests; Windows desktop packaging is running.
