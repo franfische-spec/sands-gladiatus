@@ -76,7 +76,7 @@ test('continuous combat expires a partner opening after four seconds', () => {
   const foe = enemy('foe');
   const result = Core.resolveContinuousCombatFrame(
     [leader, ally], [foe],
-    tempo({ leader: { initiative: 1.5 }, ally: { lastTargetId: 'foe', lastTargetClock: 0 }, foe: {} }),
+    { ...tempo({ leader: { initiative: 1.5 }, ally: { lastTargetId: 'foe', lastTargetClock: 0 }, foe: {} }), clock: 5 },
     { leader: { move: 'strike', targetId: 'foe' } },
     0.1, () => 0.99
   );
