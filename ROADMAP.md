@@ -272,7 +272,7 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Migrate chained pair encounters to continuous time, preserving chain-yank exposure, partner coordination, linked damage spill, balance disruption and persistent pair state.
 - [x] Migrate chariot drivers to independent continuous initiative while preserving horse handling, stamina, track grip/ruts, collision damage, overturn risk, crew roles, and recovery/righting maneuvers.
 - [ ] Audit weapon wear, guard fatigue, knockdowns, grapples, surrender, morale and bond-driven combat reactions against the continuous simulation.
-- [ ] Balance simulation pacing, stamina recovery and AI intent across all fifteen schools, equipment weights, weather and team sizes.
+- [ ] Balance simulation pacing, stamina recovery and AI intent across all sixteen schools, equipment weights, weather and team sizes.
 - [ ] Verify save/load continuity at arbitrary mid-exchange moments, including orders, stamina, initiative, balance, distance and combat event history.
 - [ ] Complete manual visual QA in browser and packaged Electron; verify that every impact, interruption, disarm, stagger and fall remains readable at different frame rates and reduced-motion settings.
 
