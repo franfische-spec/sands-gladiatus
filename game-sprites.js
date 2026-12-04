@@ -175,7 +175,7 @@ const LudusSprites = (() => {
 
     // Ground shadow and a rear-mounted bow/quiver, when the school carries one.
     ellipse(64,155,27,3,'#09111d99');
-    if(weapon==='composite-bow'||weapon==='longbow'||weapon==='recurvedBow'||weapon==='bow'){
+    if(weapon==='composite-bow'||weapon==='short-composite-bow'||weapon==='yew-longbow'||weapon==='longbow'||weapon==='recurvedBow'||weapon==='bow'){
       c.strokeStyle=weaponTrim;c.lineWidth=4;c.beginPath();c.ellipse(27,79,18,43,-.1,-1.05,1.05);c.stroke();
       line(29,39,30,119,lightSteel,1);
       poly([[35,37],[42,28],[46,37],[41,51]],leatherHi,dark,1);

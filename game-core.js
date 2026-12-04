@@ -605,7 +605,7 @@ const LudusCore = (() => {
   }
 
   function equipmentBonuses(fighter) {
-    const bonuses = { damage: 0, defense: 0, agility: 0, luck: 0, reflexes: 0, intelligence: 0, strength: 0, technique: 0, perception: 0 };
+    const bonuses = { damage: 0, defense: 0, agility: 0, luck: 0, reflexes: 0, intelligence: 0, strength: 0, technique: 0, perception: 0, endurance: 0, vitality: 0, discipline: 0, charisma: 0 };
     const gear = fighter && fighter.gear || {};
     for (const [slot, equipmentId] of Object.entries(gear)) {
       const item = getEquipment(equipmentId);
