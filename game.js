@@ -360,6 +360,7 @@
             retired: Boolean(retirement), retirement
           };
         }).map((fighter) => profileGladiator(fighter, fighter.recruitmentDay || saved.day || 1));
+        saved.fighters = window.LudusCore.normalizeBondRoster(saved.fighters, saved.day);
         const rememberedMasteries = Array.isArray(saved.masteredSchools) ? saved.masteredSchools.filter((schoolId) => CLASSES[schoolId]) : [];
         const earnedMasteries = saved.fighters.filter((fighter) => classMasteryRank(fighter.level) >= 4).map((fighter) => fighter.classId);
         saved.masteredSchools = [...new Set([...rememberedMasteries, ...earnedMasteries])];
