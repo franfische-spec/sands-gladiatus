@@ -5924,12 +5924,21 @@ const LudusCore = (() => {
       if (!targets.length) continue;
       const command = actionFor(actor);
       const requestedTarget = command && command.targetId;
-      const target = targets.find((candidate) => candidate.id === requestedTarget)
-        || targets.slice().sort((a, b) => {
-          const scoreA = a.hp / Math.max(1, a.maxHp) + (a.boss ? -0.2 : 0) + (a.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
-          const scoreB = b.hp / Math.max(1, b.maxHp) + (b.boss ? -0.2 : 0) + (b.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
-          return scoreA - scoreB;
-        })[0];
+      const explicitTarget = targets.find((candidate) => candidate.id === requestedTarget);
+      const bondedFocus = !explicitTarget ? all.filter((ally) => ally.id !== actor.id && alive(ally)
+        && factionFor(ally) === factionFor(actor) && workingTempo[ally.id].lastTargetId
+        && chainClock - workingTempo[ally.id].lastTargetClock <= 4).map((ally) => {
+        const bond = actor.bonds.find((entry) => entry && entry.partnerId === ally.id);
+        const reciprocal = ally.bonds.find((entry) => entry && entry.partnerId === actor.id);
+        const support = bondCombatSupportBonus(bond, reciprocal, ally.hp / Math.max(1, ally.maxHp));
+        return { target: targets.find((candidate) => candidate.id === workingTempo[ally.id].lastTargetId), support };
+      }).filter((entry) => entry.target && entry.support > 0)
+        .sort((a, b) => b.support - a.support)[0]?.target : null;
+      const target = explicitTarget || bondedFocus || targets.slice().sort((a, b) => {
+        const scoreA = a.hp / Math.max(1, a.maxHp) + (a.boss ? -0.2 : 0) + (a.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
+        const scoreB = b.hp / Math.max(1, b.maxHp) + (b.boss ? -0.2 : 0) + (b.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
+        return scoreA - scoreB;
+      })[0];
       const ownPlayer = playerIds.has(actor.id);
       const manualOrder = ownPlayer ? command && command.move : null;
       const specialAlreadyUsed = Boolean(usedSpecials[actor.id]);
