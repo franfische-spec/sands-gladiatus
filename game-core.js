@@ -5269,6 +5269,7 @@ const LudusCore = (() => {
     const damage = [];
     const usedSpecials = { ...specialUsed };
     const config = options && typeof options === 'object' ? options : {};
+    const spatialCombat = Boolean(config.arenaState && typeof config.arenaState === 'object');
     const arenaState = normalizeArenaState(config.arenaState, players, opponents, config.regionId || 'rome');
     const arenaWeapons = Array.isArray(config.arenaWeapons) ? config.arenaWeapons.filter((item) => item && getEquipment(item.weaponId) && ['weapon', 'offhandWeapon'].includes(getEquipment(item.weaponId).slot)).map((item) => ({ ...item })) : [];
     const variant = ['chained', 'chariots'].includes(config.variant) ? config.variant : null;
@@ -5446,7 +5447,9 @@ const LudusCore = (() => {
         logs.push(fighter.name + ' takes the reins: ' + requestedMove.replace('-', ' ') + '.');
         continue;
       }
-      const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || livingTargets.slice().sort((a, b) => arenaDistance(arenaState, fighter.id, a.id) - arenaDistance(arenaState, fighter.id, b.id))[0];
+      const target = livingTargets.find((enemy) => enemy.id === requestedTarget) || (spatialCombat
+        ? livingTargets.slice().sort((a, b) => arenaDistance(arenaState, fighter.id, a.id) - arenaDistance(arenaState, fighter.id, b.id))[0]
+        : livingTargets.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp || a.hp)) - (b.hp / Math.max(1, b.maxHp || b.hp)))[0]);
       const ranged = fighter.rangedState;
       const rangedWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
       const rangedType = rangedWeapon && rangedWeapon.weaponType;
@@ -5454,20 +5457,27 @@ const LudusCore = (() => {
       const inRangedBand = rangedType === 'bow' ? target.rangeBand >= 1 && target.rangeBand <= 3 : rangedType === 'crossbow' ? target.rangeBand >= 1 && target.rangeBand <= 4 : false;
       const arenaGap = arenaDistance(arenaState, fighter.id, target.id);
       const movementPlan = chooseArenaMovement(fighter, target, arenaState, 'auto', chariotRound);
-      const autoRangedMove = rangedType
-        ? arenaGap > arenaWeaponProfile(fighter).maxRange ? 'advance'
-          : arenaGap < arenaWeaponProfile(fighter).minRange ? 'retreat'
+      const autoRangedMove = spatialCombat
+        ? rangedType
+          ? arenaGap > arenaWeaponProfile(fighter).maxRange ? 'advance'
+            : arenaGap < arenaWeaponProfile(fighter).minRange ? 'retreat'
+              : movementPlan.action !== 'hold' ? movementPlan.action
+                : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
+                  : ranged.ammo > 0 ? 'shoot' : 'strike'
+          : arenaGap > arenaWeaponProfile(fighter).reach ? 'advance'
             : movementPlan.action !== 'hold' ? movementPlan.action
-              : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
-                : ranged.ammo > 0 ? 'shoot' : 'strike'
-        : arenaGap > arenaWeaponProfile(fighter).reach ? 'advance'
-          : movementPlan.action !== 'hold' ? movementPlan.action
-            : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
-      let move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', ...ARENA_ACTIONS].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
+              : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null)
+        : rangedType
+          ? !inRangedBand ? (target.rangeBand > maxRangedBand ? 'advance' : 'retreat')
+            : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
+              : ranged.ammo > 0 ? 'shoot' : 'strike'
+          : target.rangeBand > 1 ? 'advance' : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
+      const permittedArenaActions = spatialCombat ? ARENA_ACTIONS : ['advance', 'retreat'];
+      let move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', ...permittedArenaActions].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
         ? requestedMove : autoRangedMove;
-      if (!rangedType && !ARENA_ACTIONS.includes(move) && arenaGap > arenaWeaponProfile(fighter).reach) move = 'advance';
-      if (rangedType && ['shoot', 'strike', 'feint', 'technique'].includes(move) && arenaGap > arenaWeaponProfile(fighter).maxRange) move = 'advance';
-      if (rangedType && ['shoot', 'strike', 'feint', 'technique'].includes(move) && arenaGap < arenaWeaponProfile(fighter).minRange) move = 'retreat';
+      if (spatialCombat && !rangedType && !ARENA_ACTIONS.includes(move) && arenaGap > arenaWeaponProfile(fighter).reach) move = 'advance';
+      if (spatialCombat && rangedType && ['shoot', 'strike', 'feint', 'technique'].includes(move) && arenaGap > arenaWeaponProfile(fighter).maxRange) move = 'advance';
+      if (spatialCombat && rangedType && ['shoot', 'strike', 'feint', 'technique'].includes(move) && arenaGap < arenaWeaponProfile(fighter).minRange) move = 'retreat';
       const combatClass = getClass(fighter.classId);
       const skills = classSkillBonuses(fighter);
       let guarding = false;
@@ -5519,7 +5529,7 @@ const LudusCore = (() => {
         gainCombatProficiency(fighter, 'disarm', 1);
         if (disarm.success) logs.push(fighter.name + ' wrenches the ' + disarm.weaponId + ' from ' + target.name + '’s grasp.');
         else logs.push(fighter.name + ' attempts to disarm ' + target.name + (disarm.reason === 'no-weapon' ? ', but the opponent carries no weapon.' : ' but the opponent keeps their weapon.'));
-      } else if (ARENA_ACTIONS.includes(move)) {
+      } else if (spatialCombat && ARENA_ACTIONS.includes(move)) {
         const movement = moveArenaCombatant(arenaState, fighter, target, move, chariotRound);
         if (movement && movement.changed) {
           const text = { advance: 'closes the gap', retreat: 'gives ground', circle: 'circles to change the angle', flank: 'moves around the guard', cover: 'moves into the colonnade' }[move];
@@ -5527,6 +5537,13 @@ const LudusCore = (() => {
         } else logs.push(fighter.name + ' holds position against ' + target.name + '.');
         recordArenaObservation(target, fighter.id, move);
         retreatedTargets.add(target.id);
+      } else if (!spatialCombat && move === 'advance') {
+        target.rangeBand = Math.max(1, target.rangeBand - 1);
+        logs.push(fighter.name + ' advances toward ' + target.name + ', closing to ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
+      } else if (!spatialCombat && move === 'retreat') {
+        target.rangeBand = Math.min(4, target.rangeBand + 1);
+        retreatedTargets.add(target.id);
+        logs.push(fighter.name + ' gives ground against ' + target.name + ', opening to ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
       } else if (move === 'reload') {
         if (!ranged || ranged.weaponType !== 'crossbow' || ranged.loaded || ranged.ammo <= 0) {
           logs.push(fighter.name + ' cannot reload: the crossbow is already loaded or its bolt case is empty.');
@@ -5536,14 +5553,16 @@ const LudusCore = (() => {
         }
       } else if (move === 'shoot') {
         const profile = arenaWeaponProfile(fighter);
-        const validBand = ranged && arenaGap >= profile.minRange && arenaGap <= profile.maxRange;
+        const validBand = spatialCombat
+          ? ranged && arenaGap >= profile.minRange && arenaGap <= profile.maxRange
+          : ranged && (ranged.weaponType === 'bow' ? target.rangeBand <= 3 : target.rangeBand >= 1 && target.rangeBand <= 4);
         if (!validBand) {
           logs.push(fighter.name + ' cannot bring the ' + (ranged && ranged.weaponType === 'crossbow' ? 'crossbow' : 'bow') + ' to bear at ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
         } else if (!ranged || ranged.ammo <= 0 || (ranged.weaponType === 'crossbow' && !ranged.loaded)) {
           logs.push(fighter.name + ' has no loaded projectile and must prepare another shot.');
         } else {
           const shot = rangedDamage(fighter, target, roll() * 4, roll());
-          const positionModifier = arenaCombatModifier(arenaState, fighter.id, target.id, true);
+          const positionModifier = spatialCombat ? arenaCombatModifier(arenaState, fighter.id, target.id, true) : { damageBonus: 0, damageReduction: 0, note: '' };
           dealt = Math.max(1, shot.damage - positionModifier.damageReduction + positionModifier.damageBonus);
           ranged.ammo -= 1;
           if (ranged.weaponType === 'crossbow') ranged.loaded = false;
@@ -5559,10 +5578,14 @@ const LudusCore = (() => {
         fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
         logs.push(fighter.name + ' braces behind their guard and recovers ' + healing + ' HP.');
       } else {
-        if (arenaGap > arenaWeaponProfile(fighter).reach) {
-          const movement = moveArenaCombatant(arenaState, fighter, target, 'advance', chariotRound);
-          logs.push(fighter.name + ' cannot reach ' + target.name + ' yet and advances across the sand' + (movement && movement.terrain ? ' toward ' + movement.terrain.label.toLowerCase() : '') + '.');
-          recordArenaObservation(target, fighter.id, 'advance');
+        if ((spatialCombat && arenaGap > arenaWeaponProfile(fighter).reach) || (!spatialCombat && target.rangeBand > 1)) {
+          if (spatialCombat) {
+            const movement = moveArenaCombatant(arenaState, fighter, target, 'advance', chariotRound);
+            logs.push(fighter.name + ' cannot reach ' + target.name + ' yet and advances across the sand' + (movement && movement.terrain ? ' toward ' + movement.terrain.label.toLowerCase() : '') + '.');
+            recordArenaObservation(target, fighter.id, 'advance');
+          } else {
+            logs.push(fighter.name + ' cannot reach ' + target.name + ' from ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range. Advance first.');
+          }
           continue;
         }
         let attack;
@@ -5587,7 +5610,7 @@ const LudusCore = (() => {
               : secondaryWeapon && ['dual', 'sidearm'].includes(secondaryWeapon.weaponType) && ['dimachaerus', 'samurai'].includes(fighter.classId) ? 'dualWield'
                 : !mainWeapon && !secondaryWeapon ? 'unarmed' : 'sword';
         gainCombatProficiency(fighter, proficiency, 1);
-        const positionModifier = arenaCombatModifier(arenaState, fighter.id, target.id, false);
+        const positionModifier = spatialCombat ? arenaCombatModifier(arenaState, fighter.id, target.id, false) : { damageBonus: 0, damageReduction: 0, note: '' };
         dealt = Math.max(0, attack.damage + (bondedAlly ? 1 : 0) + positionModifier.damageBonus - positionModifier.damageReduction);
         const chainOpening = variant === 'chained' && chainedExposed.has(target.id);
         if (chainOpening) {
@@ -5619,7 +5642,7 @@ const LudusCore = (() => {
           }
         }
       }
-      if (!ARENA_ACTIONS.includes(move)) recordArenaObservation(target, fighter.id, move);
+      if (spatialCombat && !ARENA_ACTIONS.includes(move)) recordArenaObservation(target, fighter.id, move);
       fighter.guarding = guarding;
       fighter.guardBonus = guardBonus;
       if (weaken) target.enemyWeakening = Math.max(Number(target.enemyWeakening) || 0, weaken);
@@ -5640,6 +5663,38 @@ const LudusCore = (() => {
         }
       }
       const targets = livingPlayers();
+      if (!spatialCombat) {
+        const target = targets[Math.min(targets.length - 1, Math.floor(roll() * targets.length))];
+        if (!target) continue;
+        if (enemy.rangeBand > 1) {
+          if (!retreatedTargets.has(enemy.id)) enemy.rangeBand = Math.max(1, enemy.rangeBand - 1);
+          logs.push(retreatedTargets.has(enemy.id)
+            ? enemy.name + ' cannot close the gap before the round ends (' + ['close', 'engaged', 'long', 'extreme'][enemy.rangeBand - 1] + ' range).'
+            : enemy.name + ' advances to close the distance (' + ['close', 'engaged', 'long', 'extreme'][enemy.rangeBand - 1] + ' range).');
+          continue;
+        }
+        const enemyStrengthPenalty = (Number(enemy.enemyWeakening) || 0) + (enemy.disarmedWeapon ? 2 : 0);
+        const weakenedEnemy = enemyStrengthPenalty > 0
+          ? { ...enemy, strength: Math.max(1, Number(enemy.strength) - enemyStrengthPenalty) }
+          : enemy;
+        const counter = resolveEnemyAttack(weakenedEnemy, target, Boolean(target.guarding), roll() * 4, Number(target.guardBonus) || 0, roll());
+        const received = counter.damage;
+        target.hp = Math.max(0, target.hp - received);
+        logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : '') + (counter.slipped ? ' They lose their footing mid-swing.' : ''));
+        damage.push({ sourceId: enemy.id, targetId: target.id, amount: received, side: 'enemies', evaded: counter.evaded });
+        if (variant === 'chained') {
+          const index = players.indexOf(target);
+          const linked = players.find((ally) => ally.hp > 0 && players.indexOf(ally) !== index && Math.floor(players.indexOf(ally) / 2) === Math.floor(index / 2));
+          if (linked && received > 0) {
+            const spill = Math.max(1, Math.floor(received * 0.2));
+            linked.hp = Math.max(0, linked.hp - spill);
+            logs.push('The chain drags ' + linked.name + ' into the impact for ' + spill + ' damage.');
+            damage.push({ sourceId: enemy.id, targetId: linked.id, amount: spill, side: 'enemies', chained: true });
+          }
+        }
+        if (target.hp <= 0) dropWeapons(target, 'fallen');
+        continue;
+      }
       const target = targets.slice().sort((a, b) => arenaDistance(arenaState, enemy.id, a.id) - arenaDistance(arenaState, enemy.id, b.id))[0];
       if (!target) continue;
       const enemyGap = arenaDistance(arenaState, enemy.id, target.id);
@@ -5703,7 +5758,7 @@ const LudusCore = (() => {
         counter.evaded = Boolean(attack.evaded);
         counter.slipped = Boolean(attack.slipped);
       }
-      const modifier = arenaCombatModifier(arenaState, enemy.id, target.id, false);
+      const modifier = spatialCombat ? arenaCombatModifier(arenaState, enemy.id, target.id, false) : { damageBonus: 0, damageReduction: 0, note: '' };
       received = Math.max(0, received + modifier.damageBonus - modifier.damageReduction - (target.guarding ? Math.floor(Number(target.guardBonus) || 0) : 0));
       target.hp = Math.max(0, target.hp - received);
       logs.push(enemy.name + ' ' + (enemyMove === 'technique' ? 'lands a signature technique on ' : 'attacks ') + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : '') + (counter.slipped ? ' The footing breaks mid-swing.' : '') + (modifier.note ? ' Positional edge: ' + modifier.note + '.' : ''));
@@ -5730,13 +5785,15 @@ const LudusCore = (() => {
     }
     for (const enemy of opponents) delete enemy.enemyWeakening;
     const outcome = livingPlayers().length === 0 ? 'enemies_win' : livingEnemies().length === 0 ? 'players_win' : 'ongoing';
-    for (const enemy of opponents) {
-      const closest = livingPlayers().reduce((best, fighter) => Math.min(best, arenaDistance(arenaState, enemy.id, fighter.id)), Infinity);
-      enemy.rangeBand = closest <= 19 ? 1 : closest <= 34 ? 2 : closest <= 52 ? 3 : 4;
+    if (spatialCombat) {
+      for (const enemy of opponents) {
+        const closest = livingPlayers().reduce((best, fighter) => Math.min(best, arenaDistance(arenaState, enemy.id, fighter.id)), Infinity);
+        enemy.rangeBand = closest <= 19 ? 1 : closest <= 34 ? 2 : closest <= 52 ? 3 : 4;
+      }
+      arenaState.round = Math.min(10000, arenaState.round + 1);
     }
-    arenaState.round = Math.min(10000, arenaState.round + 1);
     if (chariotState) logs.unshift(...chariotLog);
-    return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials, arenaWeapons, chariotState, arenaState };
+    return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials, arenaWeapons, chariotState, arenaState: spatialCombat ? arenaState : undefined };
   }
 
   return Object.freeze({
