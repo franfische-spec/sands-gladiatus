@@ -628,8 +628,13 @@ const LudusCore = (() => {
     const second = others[secondIndex];
     if (!first || !second) return null;
 
-    // The supplied final roll chooses friendship/respect or rivalry.
-    const positive = Number(outcomeRoll) < 0.72;
+    // Sociability and self-control shape how likely a shared drill becomes respect rather than conflict.
+    // This changes the social outcome, not the existing bond scale or its persistence rules.
+    const socialTendency = (personalityValue(first, 'sociability') + personalityValue(second, 'sociability')) / 2;
+    const restraint = (personalityValue(first, 'selfControl') + personalityValue(second, 'selfControl')) / 2;
+    const positiveChance = Math.max(0.58, Math.min(0.86,
+      0.72 + (socialTendency - 50) * 0.002 + (restraint - 50) * 0.001));
+    const positive = Number(outcomeRoll) < positiveChance;
     const delta = positive ? 8 : -8;
     const text = positive
       ? `${first.name} shared a quiet training lesson with ${second.name}. Respect is growing between them.`
