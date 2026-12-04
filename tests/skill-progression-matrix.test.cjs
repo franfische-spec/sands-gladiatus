@@ -68,6 +68,12 @@ test('all 16 schools expose 350 unique level-gated nodes with supported effects'
   }
   assert.equal(ids.size, 350);
   assert.equal(Core.SCHOOL_TREE_NODE_COUNT, 350);
+  const extendedNodes = SCHOOL_IDS.flatMap((schoolId) => Core.CLASS_SKILL_TREES[schoolId].filter((node) => node.requiredLevel >= 12));
+  assert.equal(extendedNodes.length, 206);
+  for (const node of extendedNodes) {
+    assert.ok(Object.keys(node.bonus).length >= 3, node.id + ' must combine at least three effects');
+    assert.ok(node.description.includes(';'), node.id + ' must explain multiple effects');
+  }
 });
 
 test('fully trained native builds produce finite attacks, techniques, defence and evasion', () => {
