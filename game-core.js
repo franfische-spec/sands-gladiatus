@@ -581,6 +581,168 @@ const LudusCore = (() => {
     'endurance', 'vitality', 'perception', 'discipline', 'charisma'
   ]);
 
+
+  // Deep school specializations. Existing nine-node trees and all old skill IDs stay intact;
+  // the two school doctrines add their own ten- or eleven-node branch extensions.
+  const SPECIALIZATION_SUFFIXES = [
+    { id: 'veteran-footwork', label: 'Veteran Footwork' },
+    { id: 'tempered-rhythm', label: 'Tempered Rhythm' },
+    { id: 'master-measure', label: 'Master Measure' },
+    { id: 'unbroken-stance', label: 'Unbroken Stance' },
+    { id: 'grand-doctrine', label: 'Grand Doctrine' },
+    { id: 'perfected-form', label: 'Perfected Form' },
+    { id: 'apex-discipline', label: 'Apex Discipline' }
+  ];
+  const SPECIALIZATION_PACKAGES = {
+    guard: { staminaRecovery: 2, guardBonus: 1 },
+    counter: { parry: 2, riposte: 1 },
+    stamina: { staminaEfficiency: 2, staminaRecovery: 1 },
+    control: { balanceDamage: 2, pressure: 2 },
+    tempo: { tempo: 2, evasion: 1 },
+    pierce: { guardPierce: 2, reach: 1 },
+    precision: { critChance: 2, critDamage: 1 },
+    mobility: { evasion: 2, tempo: 1 },
+    power: { damage: 1, pressure: 2 },
+    technique: { techniqueDamage: 2, techniqueEfficiency: 1 },
+    disarm: { disarm: 2, weaken: 1 },
+    riposte: { riposte: 2, parry: 1 },
+    pressure: { pressure: 3, balanceDamage: 1 },
+    beast: { beastDamage: 2, critDamage: 1 },
+    bow: { bowDamage: 2, critChance: 1 },
+    crossbow: { crossbowDamage: 2, guardPierce: 1 },
+    grapple: { disarm: 2, balanceDamage: 2 },
+    deflect: { parry: 1, evasion: 2 },
+    discipline: { tempo: 1, staminaRecovery: 2 },
+    endurance: { staminaRecovery: 2, staminaEfficiency: 1 }
+  };
+  const SPECIALIZATION_PROFILES = {
+    bastion: { packages: ['guard', 'counter', 'endurance', 'control', 'tempo', 'stamina', 'riposte'], stats: ['endurance', 'vitality', 'defense', 'discipline', 'strength', 'endurance', 'vitality'] },
+    counter: { packages: ['counter', 'precision', 'tempo', 'riposte', 'stamina', 'control', 'precision'], stats: ['reflexes', 'technique', 'perception', 'discipline', 'agility', 'technique', 'perception'] },
+    entangler: { packages: ['control', 'disarm', 'pressure', 'tempo', 'pierce', 'technique', 'riposte'], stats: ['technique', 'perception', 'intelligence', 'reflexes', 'discipline', 'agility', 'technique'] },
+    harrier: { packages: ['mobility', 'tempo', 'stamina', 'precision', 'pierce', 'counter', 'mobility'], stats: ['agility', 'reflexes', 'perception', 'technique', 'endurance', 'agility', 'reflexes'] },
+    duelist: { packages: ['precision', 'counter', 'tempo', 'control', 'technique', 'stamina', 'riposte'], stats: ['technique', 'perception', 'reflexes', 'intelligence', 'agility', 'technique', 'luck'] },
+    aggressor: { packages: ['power', 'control', 'tempo', 'pierce', 'pressure', 'stamina', 'precision'], stats: ['strength', 'agility', 'technique', 'endurance', 'discipline', 'strength', 'luck'] },
+    pursuer: { packages: ['mobility', 'tempo', 'power', 'reach', 'stamina', 'control', 'precision'], stats: ['agility', 'strength', 'reflexes', 'perception', 'endurance', 'strength', 'technique'] },
+    lancer: { packages: ['pierce', 'precision', 'tempo', 'control', 'technique', 'stamina', 'power'], stats: ['perception', 'technique', 'strength', 'reflexes', 'discipline', 'agility', 'luck'] },
+    formation: { packages: ['guard', 'endurance', 'counter', 'discipline', 'control', 'stamina', 'riposte'], stats: ['endurance', 'vitality', 'discipline', 'defense', 'strength', 'endurance', 'vitality'] },
+    dervish: { packages: ['mobility', 'tempo', 'precision', 'counter', 'stamina', 'control', 'riposte'], stats: ['agility', 'reflexes', 'technique', 'perception', 'endurance', 'agility', 'luck'] },
+    riposte: { packages: ['counter', 'riposte', 'precision', 'stamina', 'tempo', 'deflect', 'control'], stats: ['reflexes', 'technique', 'perception', 'discipline', 'agility', 'technique', 'luck'] },
+    pressure: { packages: ['power', 'control', 'pierce', 'stamina', 'tempo', 'precision', 'riposte'], stats: ['strength', 'endurance', 'technique', 'discipline', 'agility', 'strength', 'luck'] },
+    beastHunter: { packages: ['beast', 'control', 'guard', 'precision', 'tempo', 'stamina', 'power'], stats: ['strength', 'perception', 'endurance', 'technique', 'discipline', 'agility', 'luck'] },
+    tracker: { packages: ['precision', 'tempo', 'mobility', 'control', 'pierce', 'stamina', 'counter'], stats: ['perception', 'intelligence', 'reflexes', 'agility', 'technique', 'discipline', 'luck'] },
+    trapper: { packages: ['disarm', 'control', 'pierce', 'tempo', 'stamina', 'counter', 'precision'], stats: ['intelligence', 'perception', 'technique', 'reflexes', 'discipline', 'agility', 'luck'] },
+    lasso: { packages: ['grapple', 'disarm', 'control', 'stamina', 'tempo', 'riposte', 'precision'], stats: ['strength', 'technique', 'endurance', 'reflexes', 'discipline', 'perception', 'agility'] },
+    armored: { packages: ['guard', 'endurance', 'counter', 'stamina', 'control', 'tempo', 'riposte'], stats: ['endurance', 'vitality', 'defense', 'strength', 'discipline', 'endurance', 'vitality'] },
+    severer: { packages: ['power', 'control', 'precision', 'pierce', 'tempo', 'stamina', 'riposte'], stats: ['strength', 'technique', 'agility', 'perception', 'endurance', 'strength', 'luck'] },
+    measuredBlade: { packages: ['precision', 'counter', 'tempo', 'riposte', 'stamina', 'control', 'deflect'], stats: ['technique', 'perception', 'reflexes', 'discipline', 'agility', 'technique', 'luck'] },
+    fencer: { packages: ['mobility', 'tempo', 'counter', 'precision', 'stamina', 'riposte', 'deflect'], stats: ['agility', 'reflexes', 'perception', 'technique', 'endurance', 'agility', 'luck'] },
+    seaVeteran: { packages: ['endurance', 'guard', 'stamina', 'counter', 'pressure', 'tempo', 'riposte'], stats: ['endurance', 'vitality', 'strength', 'defense', 'discipline', 'endurance', 'vitality'] },
+    raider: { packages: ['power', 'mobility', 'pressure', 'tempo', 'precision', 'stamina', 'control'], stats: ['strength', 'agility', 'endurance', 'technique', 'reflexes', 'strength', 'luck'] },
+    deadeye: { packages: ['bow', 'precision', 'tempo', 'pierce', 'stamina', 'control', 'riposte'], stats: ['perception', 'technique', 'intelligence', 'reflexes', 'agility', 'perception', 'luck'] },
+    skirmisher: { packages: ['mobility', 'tempo', 'bow', 'stamina', 'precision', 'control', 'deflect'], stats: ['agility', 'reflexes', 'perception', 'endurance', 'intelligence', 'agility', 'discipline'] },
+    siegeEngineer: { packages: ['crossbow', 'precision', 'stamina', 'pierce', 'tempo', 'power', 'control'], stats: ['strength', 'perception', 'technique', 'endurance', 'discipline', 'strength', 'luck'] },
+    crewmaster: { packages: ['crossbow', 'discipline', 'guard', 'stamina', 'tempo', 'counter', 'precision'], stats: ['discipline', 'perception', 'endurance', 'reflexes', 'intelligence', 'technique', 'luck'] },
+    grappler: { packages: ['grapple', 'control', 'counter', 'stamina', 'pressure', 'tempo', 'riposte'], stats: ['strength', 'technique', 'endurance', 'reflexes', 'discipline', 'strength', 'agility'] },
+    boxer: { packages: ['deflect', 'mobility', 'counter', 'tempo', 'precision', 'stamina', 'riposte'], stats: ['agility', 'reflexes', 'technique', 'perception', 'endurance', 'agility', 'luck'] },
+    countermarch: { packages: ['formation', 'counter', 'tempo', 'stamina', 'control', 'precision', 'riposte'], stats: ['discipline', 'reflexes', 'perception', 'endurance', 'technique', 'agility', 'vitality'] }
+  };
+  const SCHOOL_SPECIALIZATION_DOCTRINES = {
+    murmillo: [['Bastion of the Scutum', 'bastion'], ['Measured Reprisal', 'counter']],
+    retiarius: [['Master of the Mesh', 'entangler'], ['Tidal Harrier', 'harrier']],
+    thraex: [['Sica Duelist', 'duelist'], ['Hooked Aggressor', 'aggressor']],
+    secutor: [['Relentless Pursuit', 'pursuer'], ['Iron Bastion', 'bastion']],
+    dimachaerus: [['Twinblade Cadence', 'duelist'], ['Whirling Dervish', 'dervish']],
+    hoplomachus: [['Shield Phalanx', 'formation'], ['Spear Lancer', 'lancer']],
+    provocator: [['Patient Riposte', 'riposte'], ['Pressure Duel', 'pressure']],
+    bestiarius: [['Beast Breaker', 'beastHunter'], ['Spoor Tracker', 'tracker']],
+    laquearius: [['Trap Geometry', 'trapper'], ['Binding Hand', 'lasso']],
+    scissor: [['Armored Executioner', 'armored'], ['Severing Art', 'severer']],
+    samurai: [['Measured Blade', 'measuredBlade'], ['Empty Distance', 'fencer']],
+    norse_raider: [['Sea-Hardened Veteran', 'seaVeteran'], ['Raider Fury', 'raider']],
+    sagittarius: [['Deadeye Discipline', 'deadeye'], ['Skirmisher Craft', 'skirmisher']],
+    ballistarius: [['Siege Engineer', 'siegeEngineer'], ['Crewmaster Doctrine', 'crewmaster']],
+    pugilist: [['Grappling Craft', 'grappler'], ['Ring Boxer', 'boxer']],
+    spartan: [['Phalanx Oath', 'formation'], ['Spartan Countermarch', 'countermarch']]
+  };
+  const SPECIALIZATION_STAT_LABELS = {
+    strength: 'strength', technique: 'technique', agility: 'agility', defense: 'defence',
+    luck: 'luck', reflexes: 'reflexes', intelligence: 'intelligence', endurance: 'endurance',
+    vitality: 'vitality', perception: 'perception', discipline: 'discipline', charisma: 'charisma'
+  };
+  const SPECIALIZATION_EFFECT_LABELS = {
+    damage: 'strike damage', bowDamage: 'bow damage', crossbowDamage: 'crossbow damage',
+    unarmedDamage: 'unarmed damage', techniqueDamage: 'signature damage', guardBonus: 'guard strength',
+    healing: 'signature healing', weaken: 'weakening power', beastDamage: 'damage against beasts',
+    disarm: 'disarm rating', tempo: 'initiative cadence', staminaEfficiency: 'attack stamina efficiency',
+    staminaRecovery: 'stamina recovery', techniqueEfficiency: 'signature stamina efficiency',
+    parry: 'parry skill', evasion: 'evasion skill', riposte: 'riposte damage',
+    balanceDamage: 'balance damage', pressure: 'pressure on impact', guardPierce: 'guard penetration',
+    reach: 'melee reach', critChance: 'critical chance', critDamage: 'critical impact'
+  };
+  const describeSpecializationNode = (bonus) => Object.entries(bonus).map(([effect, value]) => {
+    if (SPECIALIZATION_STAT_LABELS[effect]) return '+' + value + ' ' + SPECIALIZATION_STAT_LABELS[effect];
+    const label = SPECIALIZATION_EFFECT_LABELS[effect] || effect;
+    return '+' + value + ' ' + label;
+  }).join('; ');
+
+  for (const [schoolId, doctrines] of Object.entries(SCHOOL_SPECIALIZATION_DOCTRINES)) {
+    const tree = CLASS_SKILL_TREES[schoolId];
+    if (!Array.isArray(tree) || doctrines.length !== 2) throw new Error('Invalid school specialization setup: ' + schoolId);
+    const schoolIndex = Object.keys(SCHOOL_SPECIALIZATION_DOCTRINES).indexOf(schoolId);
+    const extraPathIndex = schoolIndex < 14 ? (schoolIndex % 2) : -1;
+    for (let pathIndex = 0; pathIndex < 2; pathIndex += 1) {
+      const [doctrineName, profileId] = doctrines[pathIndex];
+      const profile = SPECIALIZATION_PROFILES[profileId];
+      const pathNodes = tree.filter((skill) => skill.path && skill.path === [...new Set(tree.filter((entry) => entry.path).map((entry) => entry.path))][pathIndex])
+        .sort((a, b) => a.requiredLevel - b.requiredLevel);
+      if (!profile || pathNodes.length !== 4 || pathNodes[pathNodes.length - 1].requiredLevel !== 10) {
+        throw new Error('Unexpected base school tree: ' + schoolId + '/' + doctrineName);
+      }
+      const count = pathIndex === extraPathIndex ? 7 : 6;
+      let predecessorId = pathNodes[pathNodes.length - 1].id;
+      for (let index = 0; index < count; index += 1) {
+        const level = 12 + index * 2;
+        const suffix = SPECIALIZATION_SUFFIXES[index];
+        const packageId = profile.packages[index];
+        const bonus = { [profile.stats[index]]: index === 0 || index === 5 ? 2 : 1, ...SPECIALIZATION_PACKAGES[packageId] };
+        const id = schoolId + '-' + pathNodes[0].path + '-' + suffix.id;
+        const node = {
+          id, name: doctrineName + ' · ' + suffix.label,
+          description: describeSpecializationNode(bonus) + '.',
+          requiredLevel: level, path: pathNodes[0].path, pathName: pathNodes[0].pathName,
+          requiresSkills: [{ id: predecessorId, rank: 1 }], bonus
+        };
+        tree.push(node);
+        predecessorId = id;
+      }
+    }
+  }
+
+  const SPECIALIZATION_APEX = [
+    ['murmillo', 0], ['retiarius', 1], ['thraex', 0], ['secutor', 1],
+    ['dimachaerus', 0], ['hoplomachus', 1], ['provocator', 0], ['bestiarius', 1],
+    ['laquearius', 0], ['scissor', 1], ['samurai', 0], ['norse_raider', 1],
+    ['sagittarius', 0], ['ballistarius', 1]
+  ];
+  for (const [schoolId, pathIndex] of SPECIALIZATION_APEX) {
+    const tree = CLASS_SKILL_TREES[schoolId];
+    const pathId = [...new Set(tree.filter((entry) => entry.path).map((entry) => entry.path))][pathIndex];
+    const pathNodes = tree.filter((entry) => entry.path === pathId).sort((a, b) => a.requiredLevel - b.requiredLevel);
+    const profileId = SCHOOL_SPECIALIZATION_DOCTRINES[schoolId][pathIndex][1];
+    const profile = SPECIALIZATION_PROFILES[profileId];
+    const bonus = { [profile.stats[6]]: 2, ...SPECIALIZATION_PACKAGES[profile.packages[6]] };
+    const suffix = SPECIALIZATION_SUFFIXES[6];
+    const id = schoolId + '-' + pathId + '-' + suffix.id;
+    tree.push({
+      id, name: SCHOOL_SPECIALIZATION_DOCTRINES[schoolId][pathIndex][0] + ' · ' + suffix.label,
+      description: describeSpecializationNode(bonus) + '.',
+      requiredLevel: 24, path: pathId, pathName: pathNodes[0].pathName,
+      requiresSkills: [{ id: pathNodes[pathNodes.length - 1].id, rank: 1 }], bonus
+    });
+  }
+  const SCHOOL_TREE_NODE_COUNT = Object.values(CLASS_SKILL_TREES).reduce((total, tree) => total + tree.length, 0);
+  if (SCHOOL_TREE_NODE_COUNT !== 350) throw new Error('Expected exactly 350 school specialization nodes; found ' + SCHOOL_TREE_NODE_COUNT);
+
   const DOCTORE_SKILLS = Object.freeze([
     { id: 'patientTeacher', name: 'Patient Teacher', maxRank: 3, description: 'Each rank grants every pupil +2 training XP per day.' },
     { id: 'drillmaster', name: 'Drillmaster', maxRank: 3, description: 'Rank I accelerates focused drills; ranks II–III add precision practice every second session, with rank III training daily.' },
@@ -3656,19 +3818,25 @@ const LudusCore = (() => {
   }
 
   function criticalChance(fighter) {
-    return Math.min(0.24, 0.04 + Math.max(0, statValue(fighter, 'luck') - 3) * 0.025);
+    const doctrine = classSkillBonuses(fighter);
+    return Math.min(0.29, 0.04 + Math.max(0, statValue(fighter, 'luck') - 3) * 0.025
+      + Math.min(0.05, doctrine.critChance * 0.005));
   }
 
   function evasionChance(fighter) {
     const agility = statValue(fighter, 'agility');
     const reflexes = statValue(fighter, 'reflexes');
     const perception = statValue(fighter, 'perception');
-    return Math.min(0.28, 0.01 + Math.max(0, agility - 3) * 0.022 + Math.max(0, reflexes - 3) * 0.015 + Math.max(0, perception - 3) * 0.008);
+    const doctrine = classSkillBonuses(fighter);
+    return Math.min(0.32, 0.01 + Math.max(0, agility - 3) * 0.022 + Math.max(0, reflexes - 3) * 0.015
+      + Math.max(0, perception - 3) * 0.008 + Math.min(0.04, doctrine.evasion * 0.006));
   }
 
   function resolveCritical(damage, fighter, criticalRoll) {
+    const doctrine = classSkillBonuses(fighter);
+    const multiplier = 1.5 + Math.min(0.25, doctrine.critDamage * 0.02);
     const critical = Number(criticalRoll) >= 0 && Number(criticalRoll) < criticalChance(fighter);
-    return { damage: critical ? Math.ceil(damage * 1.5) : damage, critical };
+    return { damage: critical ? Math.ceil(damage * multiplier) : damage, critical };
   }
 
   // P6 weather uses the upper end of rolls; criticals/evasion use the lower end.
@@ -3771,7 +3939,7 @@ const LudusCore = (() => {
 
   function classSkillBonuses(fighter) {
     const skills = new Set(Array.isArray(fighter.skills) ? fighter.skills : []);
-    const bonuses = { damage: 0, bowDamage: 0, crossbowDamage: 0, unarmedDamage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, strength: 0, technique: 0, agility: 0, luck: 0, reflexes: 0, intelligence: 0, endurance: 0, vitality: 0, perception: 0, discipline: 0, charisma: 0 };
+    const bonuses = { damage: 0, bowDamage: 0, crossbowDamage: 0, unarmedDamage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, strength: 0, technique: 0, agility: 0, luck: 0, reflexes: 0, intelligence: 0, endurance: 0, vitality: 0, perception: 0, discipline: 0, charisma: 0, tempo: 0, staminaEfficiency: 0, staminaRecovery: 0, techniqueEfficiency: 0, parry: 0, evasion: 0, riposte: 0, balanceDamage: 0, pressure: 0, guardPierce: 0, reach: 0, critChance: 0, critDamage: 0 };
     // Weapon mastery deepens learned class techniques as well as raw attack damage.
     // A fully mastered discipline can add up to 100% to the effects of trained skills.
     const mastery = combatMasteryRank(fighter, fighterSkillMasteryCategory(fighter));
@@ -5651,7 +5819,8 @@ const LudusCore = (() => {
         + statValue(fighter, 'reflexes') * 0.031
         + statValue(fighter, 'technique') * 0.014;
       const birthright = fighter.birthright === 'duelist' ? 0.11 : fighter.birthright === 'titan' ? -0.08 : 0;
-      return Math.max(0.48, Math.min(1.65, (skill + birthright - profile.weight * 0.12 - burden) * fatigue * injury));
+      const doctrineTempo = 1 + Math.min(0.16, classSkillBonuses(fighter).tempo * 0.01);
+      return Math.max(0.48, Math.min(1.78, (skill + birthright - profile.weight * 0.12 - burden) * fatigue * injury * doctrineTempo));
     };
 
     // Carts coast and recover continuously between each driver's independent maneuvers.
@@ -5676,7 +5845,7 @@ const LudusCore = (() => {
       tempo.guardTime = Math.max(0, tempo.guardTime - dt);
       if (!wantsGuard && tempo.guardTime <= 0) tempo.guardActive = false;
       const endurance = statValue(fighter, 'endurance');
-      const restRate = 1.6 + endurance * 0.15 + (tempo.guardActive ? -0.4 : 0);
+      const restRate = 1.6 + endurance * 0.15 + Math.min(2.5, classSkillBonuses(fighter).staminaRecovery * 0.12) + (tempo.guardActive ? -0.4 : 0);
       tempo.stamina = Math.min(tempo.maxStamina, tempo.stamina + Math.max(0.5, restRate) * dt);
       tempo.balance = Math.min(100, tempo.balance + (2.8 + statValue(fighter, 'discipline') * 0.12) * dt);
       tempo.pressure = Math.max(0, tempo.pressure - 3.5 * dt);
@@ -5754,7 +5923,8 @@ const LudusCore = (() => {
       if (move === 'technique' && specialAlreadyUsed) move = 'strike';
       const weapon = weaponProfile(actor);
       const distance = getDistance(actor, target);
-      const rangedMax = weapon.family === 'crossbow' ? 4 : weapon.family === 'bow' ? 3 : weapon.family === 'spear' ? 2 : 1;
+      const doctrineReach = weapon.family === 'bow' || weapon.family === 'crossbow' ? 0 : Math.min(1, Math.floor(classSkillBonuses(actor).reach / 5));
+      const rangedMax = Math.min(4, (weapon.family === 'crossbow' ? 4 : weapon.family === 'bow' ? 3 : weapon.family === 'spear' ? 2 : 1) + doctrineReach);
       const targetTempo = workingTempo[target.id];
       if (!manualOrder && !['guard', 'technique'].includes(move) && weapon.family !== 'bow' && weapon.family !== 'crossbow') {
         const staminaRatio = actorTempo.stamina / Math.max(1, actorTempo.maxStamina);
@@ -5788,7 +5958,7 @@ const LudusCore = (() => {
             exposedTempo.initiative = Math.max(0, exposedTempo.initiative - 0.12);
             exposedTempo.recovery = Math.max(exposedTempo.recovery, 0.28);
           }
-          actorTempo.stamina = Math.max(0, actorTempo.stamina - 9 * weapon.weight);
+          actorTempo.stamina = Math.max(0, actorTempo.stamina - 9 * weapon.weight * (1 - Math.min(0.18, classSkillBonuses(actor).staminaEfficiency * 0.01)));
           actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
           actorTempo.recovery = Math.max(0.48, 0.58 / Math.max(0.5, speedRateFor(actor, actorTempo)));
           actorTempo.combo = 0;
@@ -5912,7 +6082,10 @@ const LudusCore = (() => {
       const attackMove = move === 'feint' ? 'feint' : 'strike';
       const baseCost = technique ? 22 : move === 'feint' ? 8.5 : 11;
       const comboCost = Math.max(0, actorTempo.combo) * 2.2;
-      const staminaCost = baseCost * weapon.weight + comboCost;
+      const actorDoctrine = classSkillBonuses(actor);
+      const staminaEfficiency = Math.min(0.18, actorDoctrine.staminaEfficiency * 0.01);
+      const techniqueEfficiency = technique ? Math.min(0.12, actorDoctrine.techniqueEfficiency * 0.01) : 0;
+      const staminaCost = (baseCost * weapon.weight + comboCost) * (1 - staminaEfficiency - techniqueEfficiency);
       if (actorTempo.stamina < staminaCost + 2) {
         actorTempo.combo = 0;
         actorTempo.recovery = Math.max(0.65, actorTempo.recovery);
@@ -5926,7 +6099,7 @@ const LudusCore = (() => {
       const defenderCommand = actionFor(target);
       const holdingGuard = targetTempo.guardActive || (defenderCommand && defenderCommand.move === 'guard');
       const fatigueRatio = targetTempo.stamina / Math.max(1, targetTempo.maxStamina);
-      const evadeChanceNow = Math.min(0.32, evasionChance(target) * (0.45 + fatigueRatio * 0.7) * (targetTempo.balance / 100));
+      const evadeChanceNow = Math.min(0.36, evasionChance(target) * (0.45 + fatigueRatio * 0.7) * (targetTempo.balance / 100));
       if (roll() < evadeChanceNow) {
         actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost * 0.38);
         actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
@@ -5961,12 +6134,14 @@ const LudusCore = (() => {
       }
       const rawDamage = Math.max(0, Math.floor(Number(attack.damage) || 0));
       const guardBonus = holdingGuard ? (getClass(target.classId).guardBonus || 0) + classSkillBonuses(target).guardBonus : 0;
+      const guardPierce = Math.min(5, Math.floor(actorDoctrine.guardPierce * 0.5));
       const guardReduction = holdingGuard && ownPlayer
-        ? Math.max(2, 2 + Math.floor(statValue(target, 'endurance') / 3) + guardBonus)
+        ? Math.max(0, Math.max(2, 2 + Math.floor(statValue(target, 'endurance') / 3) + guardBonus) - guardPierce)
         : 0;
       const parryChance = holdingGuard
         ? Math.max(0.035, Math.min(0.42, 0.04 + (statValue(target, 'technique') + statValue(target, 'reflexes')) * 0.012
-          + guardBonus * 0.025 + targetTempo.balance * 0.0012 - actorTempo.pressure * 0.0008))
+          + guardBonus * 0.025 + Math.min(0.08, classSkillBonuses(target).parry * 0.008)
+          + targetTempo.balance * 0.0012 - actorTempo.pressure * 0.0008))
         : 0;
       const parried = holdingGuard && roll() < parryChance;
       const targetPairKey = chained ? chainPairKeys.get(target.id) : null;
@@ -6007,8 +6182,9 @@ const LudusCore = (() => {
       if (dealt > 0 && !parried) {
         actorTempo.combo = Math.min(5, actorTempo.combo + 1);
         actorTempo.pressure = Math.min(100, actorTempo.pressure + 5);
-        targetTempo.balance = Math.max(0, targetTempo.balance - Math.min(48, dealt * 2.2 + statValue(actor, 'strength') * 0.8));
-        targetTempo.pressure = Math.min(100, targetTempo.pressure + dealt * 1.4);
+        targetTempo.balance = Math.max(0, targetTempo.balance - Math.min(48,
+          dealt * 2.2 + statValue(actor, 'strength') * 0.8 + Math.min(18, actorDoctrine.balanceDamage * 1.5)));
+        targetTempo.pressure = Math.min(100, targetTempo.pressure + dealt * 1.4 + Math.min(18, actorDoctrine.pressure * 0.9));
         targetTempo.guardActive = false;
         targetTempo.guardTime = 0;
         if (targetTempo.balance < 24) {
@@ -6025,6 +6201,19 @@ const LudusCore = (() => {
           actorTempo.balance = Math.max(0, actorTempo.balance - 22);
           events.push({ type: 'parry', actorId: target.id, targetId: actor.id, amount: 0 });
           logs.push(target.name + ' parries and interrupts ' + actor.name + ' before the next attack.');
+          const riposteDamage = Math.min(8, Math.floor(classSkillBonuses(target).riposte * 0.6));
+          if (riposteDamage > 0 && alive(actor)) {
+            const beforeRiposte = actor.hp;
+            actor.hp = Math.max(0, actor.hp - riposteDamage);
+            damage.push({
+              sourceId: target.id, targetId: actor.id, amount: riposteDamage,
+              side: ownPlayer ? 'enemies' : 'players',
+              sourceFactionId: factionFor(target), targetFactionId: factionFor(actor), riposte: true
+            });
+            events.push({ type: 'school-riposte', actorId: target.id, targetId: actor.id, amount: riposteDamage });
+            logs.push(target.name + ' answers with a trained riposte for ' + riposteDamage + ' damage.');
+            if (actor.hp <= 0 && beforeRiposte > 0) events.push({ type: 'fall', actorId: target.id, targetId: actor.id, amount: riposteDamage, riposte: true });
+          }
         }
       }
       damage.push({
