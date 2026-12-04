@@ -584,3 +584,36 @@ test('scar rehabilitation preserves the visible scar but removes its chronic sta
   assert.equal(Core.statValue({ ...unit, scars: [treated] }, 'agility'), unit.agility);
   assert.equal(Core.rehabilitateScar(treated, 25), null);
 });
+
+test('a trusted gladiator can guard more effectively when a bonded ally is wounded', () => {
+  const guarder = fighter('murmillo', {
+    id: 'guarder', name: 'Acastus', hp: 25, maxHp: 40,
+    bonds: [{ partnerId: 'ally', affinity: 50, trust: 75, obligation: 20 }]
+  });
+  const ally = fighter('secutor', {
+    id: 'ally', name: 'Varro', hp: 20, maxHp: 40,
+    bonds: [{ partnerId: 'guarder', affinity: 50, trust: 75, obligation: 20 }]
+  });
+  const enemy = { id: 'foe', name: 'Arena foe', hp: 80, maxHp: 80, strength: 1, defense: 0 };
+  const result = Core.resolveTeamRound([guarder, ally], [enemy], {
+    guarder: 'guard', ally: 'guard'
+  }, () => 0.99);
+  assert.ok(result.logs.some((entry) => /Acastus holds a protective guard for bonded companion Varro/.test(entry)));
+  assert.ok(result.logs.some((entry) => /Acastus braces behind their guard and recovers 7 HP/.test(entry)));
+});
+
+test('protective bond guard requires reciprocal trust and a genuinely wounded ally', () => {
+  const guarder = fighter('murmillo', {
+    id: 'guarder', name: 'Acastus', hp: 25, maxHp: 40,
+    bonds: [{ partnerId: 'ally', affinity: 50, trust: 75, obligation: 20 }]
+  });
+  const ally = fighter('secutor', {
+    id: 'ally', name: 'Varro', hp: 35, maxHp: 40,
+    bonds: [{ partnerId: 'guarder', affinity: 50, trust: 75, obligation: 20 }]
+  });
+  const enemy = { id: 'foe', name: 'Arena foe', hp: 80, maxHp: 80, strength: 1, defense: 0 };
+  const result = Core.resolveTeamRound([guarder, ally], [enemy], {
+    guarder: 'guard', ally: 'guard'
+  }, () => 0.99);
+  assert.equal(result.logs.some((entry) => /protective guard for bonded companion/.test(entry)), false);
+});
