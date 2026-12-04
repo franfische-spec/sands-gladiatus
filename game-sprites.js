@@ -23,7 +23,7 @@ const LudusSprites = (() => {
     pugilist:     { cloth:'#a16d3e', shade:'#513c2d', light:'#d2a36a', metal:'#c7a46f', helmet:'open', shield:'none', weapon:'cestus', build:'lean' }
   });
 
-  const EQUIPMENT_VISUALS = Object.freeze({
+  const BASE_EQUIPMENT_VISUALS = {
     gladius:{slot:'weapon',style:'gladius',rarity:'common'},
     trident:{slot:'weapon',style:'trident',rarity:'common'},
     sica:{slot:'weapon',style:'sica',rarity:'common'},
@@ -80,6 +80,23 @@ const LudusSprites = (() => {
     ovalScutum:{slot:'shield',style:'oval-scutum',rarity:'uncommon'},
     reinforcedParmula:{slot:'shield',style:'reinforced-parmula',rarity:'uncommon'},
     ironScutum:{slot:'shield',style:'iron-scutum',rarity:'rare'},
+  };
+
+  // The core catalogue is authoritative for every newly added equipment appearance.
+  // Node tests load the same core module; the browser uses its already-loaded global.
+  const CORE_EQUIPMENT_CATALOG = typeof window !== 'undefined' && window.LudusCore
+    ? window.LudusCore.EQUIPMENT
+    : (typeof require === 'function' ? require('./game-core.js').EQUIPMENT : {});
+  const EQUIPMENT_VISUALS = Object.freeze({
+    ...BASE_EQUIPMENT_VISUALS,
+    ...Object.fromEntries(Object.entries(CORE_EQUIPMENT_CATALOG).filter(([id, item]) =>
+      !Object.prototype.hasOwnProperty.call(BASE_EQUIPMENT_VISUALS, id) && item && item.visualStyle
+    ).map(([id, item]) => [id, {
+      slot: item.slot,
+      style: item.visualStyle + '::' + id,
+      family: item.visualStyle,
+      rarity: item.rarity || 'common'
+    }]))
   });
 
   const RARITY_TRIMS = Object.freeze({
@@ -110,10 +127,10 @@ const LudusSprites = (() => {
   function resolveEquipmentAppearance(gear = {}, catalog = {}) {
     const resolve = (slot) => {
       const id = gear && typeof gear[slot] === 'string' ? gear[slot] : null;
-      const definition = id && catalog && catalog[id];
+      const definition = id && ((catalog && catalog[id]) || CORE_EQUIPMENT_CATALOG[id]);
       const visual = id ? (EQUIPMENT_VISUALS[id] || (definition && definition.visualStyle
-        ? {slot: definition.slot, style: definition.visualStyle, rarity: definition.rarity || 'common'} : null)) : null;
-      return visual ? Object.freeze({id, ...visual}) : null;
+        ? {slot: definition.slot, style: definition.visualStyle, family: definition.visualStyle, rarity: definition.rarity || 'common'} : null)) : null;
+      return visual ? Object.freeze({id, ...visual, style: visual.family || visual.style}) : null;
     };
     return Object.freeze({
       weapon: resolve('weapon'),
