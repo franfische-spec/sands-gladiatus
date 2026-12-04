@@ -593,6 +593,15 @@ const LudusCore = (() => {
     { id: 'perfected-form', label: 'Perfected Form' },
     { id: 'apex-discipline', label: 'Apex Discipline' }
   ];
+  const SPECIALIZATION_TIER_REWARDS = [
+    { level: 12, attribute: 1, packageScale: 1.0, extraEffects: {} },
+    { level: 14, attribute: 1, packageScale: 1.2, extraEffects: { staminaRecovery: 1 } },
+    { level: 16, attribute: 1, packageScale: 1.4, extraEffects: { tempo: 1, evasion: 1 } },
+    { level: 18, attribute: 2, packageScale: 1.6, extraEffects: { pressure: 1, parry: 1 } },
+    { level: 20, attribute: 2, packageScale: 1.8, extraEffects: { riposte: 2, critChance: 1, guardPierce: 1 } },
+    { level: 22, attribute: 3, packageScale: 2.1, extraEffects: { balanceDamage: 2, staminaEfficiency: 2, techniqueEfficiency: 2 } },
+    { level: 24, attribute: 4, packageScale: 2.4, extraEffects: { damage: 2, critDamage: 2, staminaRecovery: 3, reach: 2 } }
+  ];
   const SPECIALIZATION_PACKAGES = {
     guard: { staminaRecovery: 2, guardBonus: 1 },
     counter: { parry: 2, riposte: 1 },
@@ -704,7 +713,15 @@ const LudusCore = (() => {
         const level = 12 + index * 2;
         const suffix = SPECIALIZATION_SUFFIXES[index];
         const packageId = profile.packages[index];
-        const bonus = { [profile.stats[index]]: index === 0 || index === 5 ? 2 : 1, ...SPECIALIZATION_PACKAGES[packageId] };
+        const rewardTier = SPECIALIZATION_TIER_REWARDS[index];
+        const scaledPackage = Object.fromEntries(Object.entries(SPECIALIZATION_PACKAGES[packageId]).map(([effect, value]) =>
+          [effect, Math.max(1, Math.round(value * rewardTier.packageScale))]
+        ));
+        const bonus = {
+          [profile.stats[index]]: rewardTier.attribute,
+          ...scaledPackage,
+          ...rewardTier.extraEffects
+        };
         const id = schoolId + '-' + pathNodes[0].path + '-' + suffix.id;
         const node = {
           id, name: doctrineName + ' · ' + suffix.label,
@@ -730,7 +747,15 @@ const LudusCore = (() => {
     const pathNodes = tree.filter((entry) => entry.path === pathId).sort((a, b) => a.requiredLevel - b.requiredLevel);
     const profileId = SCHOOL_SPECIALIZATION_DOCTRINES[schoolId][pathIndex][1];
     const profile = SPECIALIZATION_PROFILES[profileId];
-    const bonus = { [profile.stats[6]]: 2, ...SPECIALIZATION_PACKAGES[profile.packages[6]] };
+    const apexTier = SPECIALIZATION_TIER_REWARDS[6];
+    const apexPackage = Object.fromEntries(Object.entries(SPECIALIZATION_PACKAGES[profile.packages[6]]).map(([effect, value]) =>
+      [effect, Math.max(1, Math.round(value * apexTier.packageScale))]
+    ));
+    const bonus = {
+      [profile.stats[6]]: apexTier.attribute,
+      ...apexPackage,
+      ...apexTier.extraEffects
+    };
     const suffix = SPECIALIZATION_SUFFIXES[6];
     const id = schoolId + '-' + pathId + '-' + suffix.id;
     tree.push({
