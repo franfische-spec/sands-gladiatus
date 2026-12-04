@@ -12,7 +12,7 @@ The core is the ludus and its gladiators. Politics, economy, family, religion, a
 
 The GitHub repository is being initialized. The Iteration 07 source archive has been recovered and inspected locally, but **the game source has not yet been committed to this repository**. Until the source, assets, tests, and package files are imported and verified from a clean checkout, this repository is not a playable checkout.
 
-The recovered Iteration 07 archive contains the game modules, Electron shell, interface, assets, documentation, and tests. Its test suite was run from the extracted archive on 2026-12-04: **50 tests passed, 0 failed**. The Windows executable has not yet been built or smoke-tested.
+The recovered Iteration 07 archive contains the game modules, Electron shell, interface, assets, documentation, and tests. Its test suite was run from the extracted archive on 2026-12-04: **50 tests passed, 0 failed**. JavaScript syntax checks and package JSON parsing also passed. The Windows executable has not yet been built or smoke-tested.
 
 ## Planned game systems in the recovered baseline
 
@@ -70,6 +70,8 @@ The recovered Iteration 07 archive uses Node's built-in test runner. The suite w
 - [Phase 01 — Gladiator identity](docs/PHASE-01-GLADIATOR-IDENTITY.md)
 - [Recovered baseline inventory](docs/ITERATION-07-BASELINE.md)
 - [Architecture notes](docs/ARCHITECTURE.md)
+- [Save compatibility rules](docs/SAVE-COMPATIBILITY.md)
+- [Gameplay playtest plan](docs/PLAYTEST-PLAN.md)
 - [Release checklist](docs/RELEASE-CHECKLIST.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
