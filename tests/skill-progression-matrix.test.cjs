@@ -159,3 +159,15 @@ test('paired-weapon passive scaling does not double-count the direct Dual Wield 
   // Ten points from the direct Dual Wield mastery rank plus two from the doubled school passive.
   assert.equal(damageGain, 12);
 });
+
+
+test('Doctore teaching XP uses diminishing returns across small and expanded rosters', () => {
+  assert.equal(Core.doctoreDailyExperience(0), 0);
+  assert.equal(Core.doctoreDailyExperience(1), 6);
+  assert.equal(Core.doctoreDailyExperience(2), 6);
+  assert.equal(Core.doctoreDailyExperience(3), 7);
+  assert.equal(Core.doctoreDailyExperience(11), 11);
+  assert.equal(Core.doctoreDailyExperience(11, 2), 13);
+  assert.equal(Math.ceil(1800 / Core.doctoreDailyExperience(11)), 164);
+  assert.equal(Math.ceil(1800 / Core.doctoreDailyExperience(2)), 300);
+});

@@ -502,6 +502,14 @@ const LudusCore = (() => {
     }
   ]);
 
+  function doctoreDailyExperience(studentCount, legacyTeachingBonus = 0) {
+    const pupils = Math.max(0, Math.min(11, Math.floor(Number(studentCount) || 0)));
+    if (pupils === 0) return 0;
+    const veteranBonus = Math.max(0, Math.min(2, Math.floor(Number(legacyTeachingBonus) || 0)));
+    // A wider school adds teaching prestige, but the value of each extra pupil tapers off.
+    return 6 + Math.min(5, Math.floor((pupils - 1) / 2)) + veteranBonus;
+  }
+
   function doctoreEffects(skills = {}, teacherClassId = null, studentClassId = null) {
     const rank = (id) => Math.max(0, Math.min(3, Math.floor(Number(skills[id]) || 0)));
     const patientTeacher = rank('patientTeacher');
@@ -5074,6 +5082,7 @@ const LudusCore = (() => {
     canEquip,
     equipmentBonuses,
     doctoreEffects,
+    doctoreDailyExperience,
     politicalPlatformSupport,
     politicalEffects,
     crowdFavor,
