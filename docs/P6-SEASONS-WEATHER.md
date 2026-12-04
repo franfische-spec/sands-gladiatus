@@ -56,6 +56,14 @@ Current chance values are intentionally modest and surfaced through weather brie
 
 This avoids extra combat RNG calls and keeps historical saves compatible.
 
+### 3.2 Automated balance audit
+
+`scripts/combat-balance.cjs` supports `--json` output so the deterministic simulation can be consumed by CI without parsing display tables. `scripts/weather-balance.cjs` pairs each weather scenario with a clear-sky baseline using the same seeds and compares trained-profile clear rates across every school in Trial, Champion's Circuit and Beast Hunt.
+
+The `Weather balance audit` workflow runs six parallel jobs (rain, mud, wind, heat, snow, frost), each with 1,500 seeded runs per school and mode. Its current acceptance thresholds are a mean absolute clear-rate change no greater than 5 percentage points per mode and no individual school change greater than 15 percentage points. A failing job is a balance investigation signal, not a reason to weaken the threshold automatically.
+
+The first CI run for this audit is still pending. Do not describe the weather modifiers as balance-certified until all six jobs pass and any measured outliers have been reviewed.
+
 ## 4. Weekly management consequences
 
 The weekly weather affects daily training yield and recovery:
