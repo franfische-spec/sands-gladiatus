@@ -6,11 +6,21 @@
 ## Goal
 Make gladiators distinct, persistent people whose backgrounds, temperaments, and goals produce observable differences in training, discipline, tactical tendencies, and long-term development. This system must strengthen the ludus gameplay loop, not displace it.
 
+## Existing systems to preserve
+The recovered Iteration 07 baseline already contains several systems that Phase 01 must extend rather than duplicate:
+- Persistent barracks friendships and rivalries, including discipline effects.
+- Individual loyalty and fear values, including moral-event consequences.
+- Persistent scars and a short injury chronicle.
+- A Doctore career with teaching specializations and pupil development.
+- A house chronicle that retains fighters who leave or die.
+
+Before implementation, map these fields and their update paths. Do not create a second loyalty meter, duplicate relationship graph, duplicate injury log, or competing mentorship model. Personality should explain stable tendencies; existing loyalty/fear and relationship values should continue to represent their own game states.
+
 ## Data model proposal
 Keep the model compact and serializable. Exact field names and integration points must be adapted after inspecting the existing fighter model and save format.
 
 - `identity`: stable ID, name, age/birth year, origin, social/legal background, prior occupation or experience.
-- `personality`: bounded traits (0–100), generated with archetype-informed distributions rather than independent uniform rolls.
+- `personality`: bounded enduring traits (0–100), generated with archetype-informed distributions rather than independent uniform rolls.
 - `motivations`: one primary and optionally one secondary goal, each with intensity, progress signals, and current status.
 - `temperamentState`: short-lived emotional/context state kept separate from enduring personality.
 - `biography`: concise background plus references to significant events; avoid duplicating the full event log.
@@ -23,12 +33,13 @@ Use a small set of interpretable dimensions, each with gameplay hooks:
 - Discipline: consistency in following training and orders.
 - Aggression: preference for initiative and high-risk opportunities.
 - Patience: willingness to wait, conserve energy, and follow a plan.
-- Loyalty: tendency to honor bonds and commitments (relationship system will later refine this).
 - Sociability: ease of forming and maintaining social bonds.
 - Self-control: resistance to provocation and impulsive decisions.
 - Adaptability: ability to adjust tactics and training to new conditions.
 
-Traits should be tendencies, not deterministic labels. Situational context, training, injuries, morale, and player orders can override them.
+**Loyalty is intentionally not listed as a new personality meter:** integrate with the existing loyalty state and relationship system. Personality may influence how loyalty changes or how commitments are interpreted, but must not create a competing value.
+
+Traits should be tendencies, not deterministic labels. Situational context, training, injuries, morale, existing relationships, and player orders can override them.
 
 ## Motivation model
 Possible goals include survival, freedom, wealth, glory, revenge, protecting another person, recognition, defeating a rival, authority, and leaving a legacy. Motivations need progress signals and should change only after meaningful events or sustained unmet/fulfilled goals. Do not reroll motivations every day or month.
@@ -41,13 +52,14 @@ Possible goals include survival, freedom, wealth, glory, revenge, protecting ano
 - Use seeded randomness where the existing architecture permits reproducible tests.
 
 ## Evolution rules
-Personality changes gradually, with caps and resistance to single-event swings. Significant experiences can shift traits: repeated humiliation may increase resentment-related responses; surviving danger may increase confidence; bereavement may reduce sociability; sustained acclaim may increase pride. Relationship-specific emotions belong in Phase 02 and should not be conflated with stable personality.
+Personality changes gradually, with caps and resistance to single-event swings. Significant experiences can shift traits: repeated humiliation may increase resentment-related responses; surviving danger may increase confidence; bereavement may reduce sociability; sustained acclaim may increase pride. Relationship-specific emotions belong to the existing bond system and must not be conflated with stable personality.
 
 ## Gameplay integration
 - Training: discipline and ambition influence consistency and effort; patience and adaptability affect learning preferences.
 - Combat AI: courage, aggression, patience, and adaptability influence risk and tactical selection within the combat system's existing constraints.
 - Management: motivations influence reactions to conditions, rewards, punishments, and opportunities.
-- Morale and events: personality shapes the response to events but does not replace the morale system.
+- Morale and events: personality shapes the response to events but does not replace morale, loyalty, fear, or relationship systems.
+- Doctore/mentorship: use existing teaching progression as a source of meaningful experience; do not build a parallel instructor system.
 - UI: show a readable profile and motivations; keep exact hidden values optional if uncertainty is part of the intended design.
 
 ## Persistence and compatibility
@@ -63,11 +75,12 @@ Inspect the actual save structure first. Add defaults/migration for older saves.
 7. Verify save/load round-trip preserves identity, traits, and motivations.
 8. Verify legacy saves receive safe defaults and remain loadable.
 9. Verify no systematic free-stat advantage is granted by a personality archetype.
-10. Run the full existing regression suite.
+10. Verify existing loyalty, fear, friendship, rivalry, scars, chronicle, and Doctore progression remain intact and are not duplicated.
+11. Run the full existing regression suite.
 
 ## Implementation sequence
-1. Audit existing fighter objects, combat decision code, training logic, save/load, and UI.
-2. Write a concise integration plan naming exact existing files/functions.
+1. Audit existing fighter objects, combat decision code, training logic, save/load, UI, and the systems listed above.
+2. Write a concise integration plan naming exact existing files/functions and existing fields to reuse.
 3. Implement identity generation and normalization first.
 4. Add personality hooks to one existing gameplay loop at a time.
 5. Add motivation progress and event-driven evolution.
@@ -75,4 +88,4 @@ Inspect the actual save structure first. Add defaults/migration for older saves.
 7. Add tests, run the full suite, and document measured results.
 
 ## Out of scope for Phase 01
-Relationships and rivalries, full event chronology, injury consequences, mentorship, retirement, and dynastic legacy are later phases. Phase 01 should expose clean extension points without implementing those systems prematurely.
+A complete expanded relationship model, full event chronology, new injury model, new mentorship model, retirement, and dynastic legacy are later phases. Existing baseline implementations of relationships, injuries/scars, and Doctore mentorship must be preserved and can be extended in their respective phases.
