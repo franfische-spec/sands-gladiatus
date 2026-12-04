@@ -698,7 +698,7 @@ const LudusCore = (() => {
       if (!profile || pathNodes.length !== 4 || pathNodes[pathNodes.length - 1].requiredLevel !== 10) {
         throw new Error('Unexpected base school tree: ' + schoolId + '/' + doctrineName);
       }
-      const count = pathIndex === extraPathIndex ? 7 : 6;
+      const count = 6;
       let predecessorId = pathNodes[pathNodes.length - 1].id;
       for (let index = 0; index < count; index += 1) {
         const level = 12 + index * 2;
