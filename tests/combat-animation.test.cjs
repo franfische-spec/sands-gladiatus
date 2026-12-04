@@ -59,3 +59,29 @@ test('arena pixel sprites use deterministic four-pose breathing sheets without c
   assert.match(styles, /@keyframes sprite-sheet-breathe/);
   assert.match(styles, /prefers-reduced-motion:\s*reduce[\s\S]*\.sprite-sheet-art/);
 });
+
+
+test('solo and team combat render a shared arena stage with terrain and live tactical pieces', () => {
+  for (const fragment of [
+    'function ensureRunArenaState',
+    'function renderArenaStage',
+    'arenaDistance(arenaState, fighter.id, enemy.id)',
+    'moveArenaCombatant(arenaState, fighter, enemy, move, arenaRound)',
+    'chooseArenaMovement(weakenedEnemy, combatFighter, arenaState,',
+    'recordArenaObservation(fighter, enemy.id, enemyMove)',
+    'createArenaState(players, sides.enemies, region.id)'
+  ]) assert.ok(game.includes(fragment), 'missing arena integration: ' + fragment);
+  assert.match(game, /arena-tactical-stage/);
+  assert.match(game, /team-arena-stage/);
+  assert.match(styles, /\.arena-tactical-stage\s*\{/);
+  assert.match(styles, /\.arena-feature\.feature-cover/);
+  assert.match(styles, /@keyframes arena-piece-travel/);
+  assert.match(styles, /prefers-reduced-motion:\s*reduce[\s\S]*\.arena-piece\.is-travelling/);
+});
+
+test('solo combat offers space-control and ranged decisions to the autonomous opponent', () => {
+  assert.match(game, /movementButtons = \['advance', 'retreat', 'circle', 'flank', 'cover'\]/);
+  assert.match(game, /enemyMove = enemyProfile\.ranged/);
+  assert.match(game, /chooseAutonomousMove\(weakenedEnemy, combatFighter/);
+  assert.match(game, /fighter\.combatBrain = normalizeCombatBrain\(updated\.combatBrain/);
+});
