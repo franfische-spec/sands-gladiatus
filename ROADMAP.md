@@ -137,6 +137,7 @@ Tracking:
 - [x] Implement scene-aware fades between management, arena preparation, combat, victory and defeat, with saved enable/volume controls and tab-visibility suspension.
 - [x] Generate the score locally with the Web Audio API; no third-party recordings, streamed tracks or external music assets are used.
 - [ ] Playtest the procedural mix on browser and packaged Electron builds, with headphones/speakers, muted volume, system audio restrictions and repeated long sessions.
+- [ ] Add dawn/day/evening/night musical variation if a persistent time-of-day clock is introduced to the campaign.
 - Tracking: [Seasonal world, weather, and adaptive music issue](https://github.com/franfische-spec/sands-gladiatus/issues/6) · [P6 technical note](docs/P6-SEASONS-WEATHER.md)
 
 ## P7 — Social circuit, visitors, and Roman mediation
