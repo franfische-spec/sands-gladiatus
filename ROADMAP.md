@@ -88,7 +88,8 @@ Tracking:
 - [ ] Expand bond-driven morale and combat effects beyond these first arena hooks, and add a richer personal relationship-history UI.
   - [x] Add a per-gladiator relationship-history view with partner status, all five bond dimensions, and recent shared events.
   - [x] Connect fair rewards, medicus care, and coercive judgment actions to reciprocal bond events; add a conditional protective Guard effect for trusted, reciprocal bonds.
-  - [ ] Connect explicit arena rescues/protection and broader household morale consequences; expand long-run save/load stress coverage.
+  - [x] Connect explicit arena rescue/protection events and shared victories to persistent reciprocal bond history without creating arbitrary squad-wide ties.
+  - [ ] Expand broader household morale consequences and long-run save/load stress coverage.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
 - [x] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems; preserve the existing bounded scar/chronicle and Doctore progression systems.
