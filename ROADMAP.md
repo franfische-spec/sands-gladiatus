@@ -123,16 +123,18 @@ Tracking:
 - Tracking: [Rival houses and property empire design](docs/DESIGN-RIVAL-HOUSES-AND-ESTATES.md)
 
 ## P6 — Living seasons, weather, and adaptive audio
-- [x] Add a 52-week campaign calendar with 13 weeks per season; all seasonal transitions align with weekly turns.
+- [x] Add a 52-week campaign calendar with 13 weeks per season; all seasonal transitions align with weekly turns, and `weekOfSeason` reports weeks 1–13 correctly.
 - [x] Replace day-by-day player advancement with one weekly turn that resolves seven daily simulation steps internally.
-- [ ] Expand the visible four-season cycle (spring, summer, autumn, winter) across ludus, city, and arena presentation.
-- [ ] Design weather states (rain, snow, heat, mud, wind) with readable, balanced tactical consequences.
-- [ ] Add weather-aware arena presentation and encounters, including snow, rain, and mud.
+- [x] Show the four-season cycle across the ludus, macellum and arena, including a season panel and regional seasonal banner.
+- [x] Add deterministic weekly weather (clear, rain, mud, wind, heat, snow, frost), regional climate bends, forecast and readable briefings.
+- [x] Integrate bounded weather effects into combat, ranged attacks, training and recovery; weather is fixed when an arena run begins.
+- [ ] Run the full seeded balance matrix for every weather, school and arena mode; adjust effects from measured results before sign-off.
+- [ ] Playtest seasonal/weather visuals and behavior in browser and packaged Electron builds, including reduced-motion and narrow layouts.
 - [ ] Define a seasonal ambient-lofi direction for management and ludus scenes.
 - [ ] Define a heavier, more aggressive combat music identity with adaptive intensity layers.
 - [ ] Implement seamless music state transitions, accessibility controls, and audio settings.
 - [ ] Ensure all music is original or properly licensed; document provenance and usage rights.
-- Tracking: [Seasonal world, weather, and adaptive music issue](https://github.com/franfische-spec/sands-gladiatus/issues/6)
+- Tracking: [Seasonal world, weather, and adaptive music issue](https://github.com/franfische-spec/sands-gladiatus/issues/6) · [P6 technical note](docs/P6-SEASONS-WEATHER.md)
 
 ## P7 — Social circuit, visitors, and Roman mediation
 - [x] Add recurring visits from merchants, senators' emissaries, veterans, augurs, magistrates, rival lanistae, and civic patrons.
