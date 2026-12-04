@@ -160,3 +160,11 @@ test('large team arenas compact their actor scale and preserve a taller battlefi
   assert.match(styles, /\.team-arena-stage\.large-arena-rosters \.arena-piece\s*\{\s*width:clamp\(72px,10\.5%,112px\)/);
   assert.match(styles, /@media\(max-width:700px\)[\s\S]*\.team-arena-stage\.large-arena-rosters/);
 });
+
+
+test('arena stage identifies the deployment formation for future tactical presentation', () => {
+  assert.match(game, /const formation = rosterSize >= 5 \? 'vanguard-reserve'/);
+  assert.match(game, /rosterSize === 4 \? 'diamond'/);
+  assert.match(game, /rosterSize === 3 \? 'triangle'/);
+  assert.match(game, /data-arena-formation="\$\{formation\}"/);
+});
