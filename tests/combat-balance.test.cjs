@@ -32,10 +32,10 @@ test('combat diagnostics are deterministic and expose per-school action and dama
   assert.deepEqual(first.schoolSkills.ballistarius, []);
   const archer = first.modes.trial.sagittarius;
   const crossbowman = first.modes.trial.ballistarius;
-  assert.ok(archer.actionCountsPerRun.shoot > 0);
+  assert.ok(archer.actionCountsPerRun.shoot > 6, 'bow should be resupplied between opponents');
   assert.equal(archer.actionCountsPerRun.reload, 0);
-  assert.ok(crossbowman.actionCountsPerRun.shoot > 0);
-  assert.ok(crossbowman.actionCountsPerRun.reload > 0);
+  assert.ok(crossbowman.actionCountsPerRun.shoot > 4, 'crossbow should be resupplied between opponents');
+  assert.ok(crossbowman.actionCountsPerRun.reload > 3, 'crossbow reload cadence should repeat after each resupply');
   assert.ok(crossbowman.damage.dealtByActionPerRun.shoot > 0);
 
   assert.deepEqual(Object.keys(first.modes), ['trial', 'circuit', 'beasts']);
