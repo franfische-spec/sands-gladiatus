@@ -3528,3 +3528,66 @@ body {
 .fighter-sprite.pixel-sprite.enemy-sprite .sprite-art { transform: scaleX(-1); }
 .fight-scene .combatant .combat-icon { height: 198px; }
 .sparring-scene .fighter-sprite.pixel-sprite { width: 154px; height: 180px; }
+
+
+/* Arena motion pass — give profile fighters a living guard stance between exchanges. */
+@keyframes profile-guard-breath {
+  0%,100% { transform:translate3d(0,0,0) rotate(0) scale(1.04); }
+  24% { transform:translate3d(0,-3px,0) rotate(-1deg) scale(1.045); }
+  52% { transform:translate3d(1px,1px,0) rotate(1deg) scale(1.025); }
+  76% { transform:translate3d(-1px,-1px,0) rotate(-.5deg) scale(1.04); }
+}
+@keyframes profile-footwork-player {
+  0%,100% { transform:translate3d(0,0,0) scale(1.04); }
+  18% { transform:translate3d(5px,-2px,0) rotate(1deg) scale(1.05); }
+  42% { transform:translate3d(12px,0,0) scale(1.06); }
+  66% { transform:translate3d(4px,-3px,0) rotate(-1deg) scale(1.04); }
+}
+@keyframes profile-footwork-enemy {
+  0%,100% { transform:translate3d(0,0,0) scale(1.04); }
+  18% { transform:translate3d(-5px,-2px,0) rotate(-1deg) scale(1.05); }
+  42% { transform:translate3d(-12px,0,0) scale(1.06); }
+  66% { transform:translate3d(-4px,-3px,0) rotate(1deg) scale(1.04); }
+}
+@keyframes profile-slash-flash {
+  0% { opacity:0; transform:translate(0,8px) rotate(-24deg) scaleX(.12); }
+  28% { opacity:.95; transform:translate(13px,-4px) rotate(-24deg) scaleX(1); }
+  100% { opacity:0; transform:translate(30px,-12px) rotate(-24deg) scaleX(1.35); }
+}
+@keyframes profile-dust-step {
+  0%,100% { opacity:0; transform:translate(-50%,0) scale(.5); }
+  40% { opacity:.55; transform:translate(-50%,-2px) scale(1); }
+}
+.fight-scene:not(.sparring-scene) .combat-icon { height:220px; align-items:end; }
+.fight-scene:not(.sparring-scene) .fighter-sprite.pixel-sprite {
+  width:clamp(132px,15vw,178px); height:204px; position:relative;
+  filter:drop-shadow(0 8px 5px #080b0d88);
+}
+.fight-scene.idle .player-sprite { animation:profile-footwork-player 3.1s ease-in-out infinite; }
+.fight-scene.idle .enemy-sprite { animation:profile-footwork-enemy 3.35s ease-in-out -1.4s infinite; }
+.fight-scene.player-strike .player-sprite,
+.fight-scene.player-technique .player-sprite,
+.fight-scene.player-feint .player-sprite,
+.fight-scene.enemy-strike .enemy-sprite { z-index:5; }
+.fight-scene.player-strike .player-sprite::after,
+.fight-scene.player-technique .player-sprite::after,
+.fight-scene.enemy-strike .enemy-sprite::after {
+  content:""; position:absolute; z-index:4; width:76px; height:25px;
+  top:32%; right:-18px; pointer-events:none; opacity:0;
+  border-top:3px solid #f5e3b3; border-radius:50%;
+  filter:drop-shadow(0 0 5px #f4c77c);
+  animation:profile-slash-flash calc(.48s * var(--fight-speed)) ease-out;
+}
+.fight-scene.enemy-strike .enemy-sprite::after { right:auto; left:-18px; transform-origin:right center; }
+.fight-scene .combatant { transition:filter .2s ease; }
+.fight-scene.player-strike .player-sprite,
+.fight-scene.enemy-strike .enemy-sprite { filter:drop-shadow(0 10px 8px #080b0d99) brightness(1.08); }
+.fight-scene .combatant .combat-icon::after {
+  content:""; position:absolute; bottom:23px; left:50%; width:88px; height:13px;
+  border-radius:50%; background:#080b0d55; filter:blur(5px); transform:translateX(-50%);
+}
+.fight-scene .combatant { align-self:end; }
+@media (prefers-reduced-motion:reduce) {
+  .fight-scene.idle .player-sprite,.fight-scene.idle .enemy-sprite { animation:none !important; }
+  .fight-scene .fighter-sprite::after { animation:none !important; }
+}
