@@ -41,7 +41,7 @@ function snapshot(weeks, rosterSize, facility) {
       weeksToSchoolMasteryLevel10: weeksToReach(dailyFighterXp * 7, 900)
     },
     lanista: {
-      xp,
+      xp: lanistaXp,
       level: levelAt(lanistaXp),
       skillPoints: 1 + pointsAt(lanistaXp),
       weeksTo18EarnedPoints: weeksToReach(21, 1700)
@@ -49,7 +49,7 @@ function snapshot(weeks, rosterSize, facility) {
     doctore: {
       dailyXp: doctoreDailyXp,
       xpPerWeek: doctoreWeeklyXp,
-      xp,
+      xp: doctoreXp,
       level: levelAt(doctoreXp),
       skillPoints: pointsAt(doctoreXp),
       weeksTo18SkillPoints: weeksToReach(doctoreWeeklyXp, 1800)
