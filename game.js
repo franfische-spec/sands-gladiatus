@@ -1857,7 +1857,7 @@
     for (const fallen of newlyFallen) {
       const partnerIds = [...new Set((fallen.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
       for (const partnerId of partnerIds) {
-        const partner = fighters.find((fighter) => fighter.id === partnerId && !fighter.fallen && !fighter.freed && !fighter.executed);
+        const partner = state.fighters.find((fighter) => fighter.id === partnerId && !fighter.fallen && !fighter.freed && !fighter.executed);
         if (partner) window.LudusCore.applyBondEvent(fallen, partner, 'partner_death', state.day);
       }
     }
