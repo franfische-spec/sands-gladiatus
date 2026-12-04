@@ -70,8 +70,8 @@ function createFighter(classId) {
 
 function createMetrics(enemyCount) {
   return {
-    actions: { guard: 0, technique: 0, feint: 0, strike: 0 },
-    damageByAction: { guard: 0, technique: 0, feint: 0, strike: 0 },
+    actions: { guard: 0, technique: 0, feint: 0, strike: 0, shoot: 0, reload: 0, advance: 0, retreat: 0, sidearm: 0 },
+    damageByAction: { guard: 0, technique: 0, feint: 0, strike: 0, shoot: 0, reload: 0, advance: 0, retreat: 0, sidearm: 0 },
     totalDamageDealt: 0,
     overkillDamage: 0,
     totalDamageTaken: 0,
@@ -114,7 +114,7 @@ function simulateRun(classId, modeId, seed) {
 
   for (let index = 0; index < mode.enemies.length; index += 1) {
     if (fighter.hp <= 0) break;
-    const enemy = World.applyWeatherToCombatant(Core.createEnemy(modeId, index, 'rome'), weatherId);
+    let enemy = World.applyWeatherToCombatant(Core.createEnemy(modeId, index, 'rome'), weatherId);
     const stage = metrics.stages[index];
     stage.attempts += 1;
     metrics.boutsAttempted += 1;
@@ -125,6 +125,47 @@ function simulateRun(classId, modeId, seed) {
       boutTurns += 1;
       turns += 1;
       stage.turns += 1;
+      if (classId === 'sagittarius' || classId === 'ballistarius') {
+        const result = Core.resolveSoloRound(fighter, enemy, null, random, specialUsed, { lastMove });
+        if (!result.ok) {
+          metrics.timedOutBouts += 1;
+          break;
+        }
+        const move = result.usedMove || 'strike';
+        lastMove = move;
+        specialUsed = result.specialUsed;
+        metrics.actions[move] = (metrics.actions[move] || 0) + 1;
+        const dealt = result.damage
+          .filter((hit) => hit.side === 'players')
+          .reduce((sum, hit) => sum + Math.max(0, hit.amount), 0);
+        const received = result.damage
+          .filter((hit) => hit.side === 'enemies' && hit.targetId === fighter.id)
+          .reduce((sum, hit) => sum + Math.max(0, hit.amount), 0);
+        metrics.damageByAction[move] = (metrics.damageByAction[move] || 0) + dealt;
+        metrics.totalDamageDealt += dealt;
+        metrics.totalDamageTaken += received;
+        metrics.enemyAttacks += result.damage.filter((hit) => hit.side === 'enemies' && hit.targetId === fighter.id).length;
+        metrics.evasions += result.damage.filter((hit) => hit.side === 'enemies' && hit.targetId === fighter.id && hit.evaded).length;
+        if (result.logs.some((entry) => /footing|weather drags/i.test(entry))) metrics.weatherSlips += 1;
+        stage.damageDealt += dealt;
+        stage.damageTaken += received;
+        fighter.hp = result.fighter.hp;
+        fighter.rangedState = result.fighter.rangedState ? { ...result.fighter.rangedState } : null;
+        fighter.proficiencies = result.fighter.proficiencies;
+        fighter.gear = result.fighter.gear;
+        enemy = result.enemy;
+        if (result.outcome === 'players_win') {
+          boutsWon += 1;
+          metrics.boutsCompleted += 1;
+          stage.completed += 1;
+          metrics.postBoutHealing += appliedHealing(fighter, 4);
+          break;
+        }
+        if (fighter.hp <= 0) break;
+        if (boutTurns >= MAX_TURNS_PER_BOUT && enemy.hp > 0) metrics.timedOutBouts += 1;
+        continue;
+      }
+
       const move = Core.chooseAutonomousMove(fighter, enemy, specialUsed, lastMove);
       lastMove = move;
       const combatClass = Core.getClass(classId);
@@ -258,7 +299,7 @@ function summarize(modeId, results) {
   }
 
   const actionTotal = Object.values(totals.actions).reduce((sum, value) => sum + value, 0);
-  const playerActions = actionTotal - totals.actions.guard;
+  const playerActions = actionTotal - totals.actions.guard - totals.actions.reload - totals.actions.advance - totals.actions.retreat;
   const average = (value) => round(value / runsCount);
   const actionCountsPerRun = Object.fromEntries(
     Object.entries(totals.actions).map(([key, value]) => [key, average(value)])
