@@ -101,7 +101,7 @@ test('personality influences daily training effort within a strict ten-percent c
 test('patient and adaptable gladiators are more willing to feint when its value is close', () => {
   const fighter = { classId: 'murmillo', hp: 50, maxHp: 50, intelligence: 1, discipline: 1, reflexes: 1,
     strength: 6, technique: 3, defense: 4, agility: 3, perception: 4, gear: {}, skills: [] };
-  const enemy = { hp: 100, maxHp: 100, defense: 0 };
+  const enemy = { hp: 100, maxHp: 100, defense: 1 };
   const neutral = Core.chooseAutonomousMove({ ...fighter }, enemy, true);
   const patient = Core.chooseAutonomousMove({ ...fighter,
     personality: { patience: 100, adaptability: 100 } }, enemy, true);
