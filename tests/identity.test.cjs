@@ -75,6 +75,22 @@ test('roster profile presents generated personality alongside identity and motiv
   assert.match(game, /fighter\.motivations\[0\]/);
 });
 
+test('sociability and self-control shape barracks encounter outcomes without changing bond rules', () => {
+  const make = (id, sociability, selfControl) => ({
+    id, name: id, personality: { sociability, selfControl }, bonds: []
+  });
+  const sociable = [make('a', 100, 100), make('b', 100, 100)];
+  const guarded = [make('c', 0, 0), make('d', 0, 0)];
+  const positive = Core.resolveDailyBond(sociable, 4, 0, 0, 0, 0.8);
+  const negative = Core.resolveDailyBond(guarded, 4, 0, 0, 0, 0.8);
+  assert.equal(positive.positive, true);
+  assert.equal(negative.positive, false);
+  assert.equal(sociable[0].bonds[0].affinity, 8);
+  assert.equal(guarded[0].bonds[0].affinity, -8);
+  assert.equal(sociable[0].bonds[0].partnerId, 'b');
+  assert.equal(guarded[0].bonds[0].partnerId, 'd');
+});
+
 test('autonomous combat reads courage and aggression while preserving a neutral fallback', () => {
   const enemy = { hp: 17, maxHp: 40, defense: 0 };
   const base = { classId: 'scissor', hp: 21, maxHp: 50, intelligence: 3, discipline: 4, reflexes: 4,
