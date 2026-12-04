@@ -5557,16 +5557,25 @@ const LudusCore = (() => {
         const inBand = rangedType === 'bow'
           ? startingRange >= 1 && startingRange <= 3
           : startingRange >= 1 && startingRange <= 4;
+        const borrowedTechnique = crossSchoolDiscipline(fighter);
+        const rangedTechniqueSchool = !borrowedTechnique
+          && ((fighter.classId === 'sagittarius' && rangedType === 'bow')
+            || (fighter.classId === 'ballistarius' && rangedType === 'crossbow'));
+        const rangedTechniqueReady = rangedTechniqueSchool && inBand && rangedState.ammo > 0
+          && (rangedType !== 'crossbow' || rangedState.loaded);
+        const preferredMove = chooseAutonomousMove(fighter, enemy, Boolean(specialUsed), config.lastMove || null);
         move = !inBand ? (startingRange > maxBand ? 'advance' : 'retreat')
-          : rangedType === 'crossbow' && !rangedState.loaded
-            ? (rangedState.ammo > 0 ? 'reload' : 'strike')
-            : rangedState.ammo > 0 ? 'shoot' : 'strike';
+          : preferredMove === 'guard' ? 'guard'
+            : !specialUsed && rangedTechniqueReady && preferredMove === 'technique' ? 'technique'
+              : rangedType === 'crossbow' && !rangedState.loaded
+                ? (rangedState.ammo > 0 ? 'reload' : 'strike')
+                : rangedState.ammo > 0 ? 'shoot' : 'strike';
       } else {
         move = startingRange > 1
           ? 'advance'
           : chooseAutonomousMove(fighter, enemy, Boolean(specialUsed), config.lastMove || null);
       }
-      if (rangedType && rangedState && rangedState.ammo <= 0) {
+      if (rangedType && rangedState && rangedState.ammo <= 0 && !['guard', 'retreat', 'advance'].includes(move)) {
         if (startingRange === 1 && hasSidearm) {
           useSidearm = true;
           move = 'sidearm';
