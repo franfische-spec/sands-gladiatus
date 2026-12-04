@@ -445,7 +445,7 @@ test('solo ranged retreat creates distance and prevents the opponent closing in 
   const result = Core.resolveSoloRound(archer, foe, 'retreat', () => 0.99);
   assert.equal(result.enemy.rangeBand, 2);
   assert.equal(result.damage.some((hit) => hit.side === 'enemies'), false);
-  assert.ok(result.logs.some((entry) => /retreats/i.test(entry)));
+  assert.ok(result.logs.some((entry) => /gives ground/i.test(entry)));
 });
 
 test('solo bow advances into its legal band and rejects an out-of-range manual shot', () => {
