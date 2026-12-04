@@ -350,3 +350,14 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Compare supportive and strained pairs, and cap the entire daily effect at ±1 so relationship count cannot create runaway morale swings.
 - [x] Add deterministic core tests for thresholds, reciprocity, inactive partners, mixed social climates and the daily cap.
 - [ ] Continue connecting rescue, medical care, fair rewards and betrayal to their real campaign event sources; event primitives alone are not enough.
+
+
+## P18 — Illustrated estate and visible world presentation
+- [x] Replace the home-screen text-gradient hero with an original Roman ludus vista, actual roster sprites, and current routine labels.
+- [x] Replace the CSS-only facility blocks and grid-paper surface with a locally bundled illustrated estate plan, service buildings, paths, bath pool, gardens and central palaestra.
+- [x] Preserve live facility identity and levels as readable overlays; keep central-yard sprites bound to the current roster.
+- [x] Expose season and weather as presentation states on the hero scene without changing campaign or combat rules.
+- [x] Keep the artwork self-contained, locally bundled for Electron, responsive, and compatible with reduced-motion settings.
+- [ ] Capture and inspect the new estate screen in browser and packaged Electron at desktop, tablet and compact widths; tune sprite scale, scene composition and contrast after visual playtesting.
+- [ ] Extend this illustrated presentation language to the gladiator roster, training yard and arena with larger character art, scene-specific backgrounds and more visible action staging.
+- [ ] Replace remaining text-first management views with visual environments without obscuring their management information.

@@ -1,0 +1,58 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+
+test('estate vista uses original locally bundled Roman artwork', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  const pkg = require('../package.json');
+  const vista = fs.readFileSync(path.join(root, 'assets', 'ludus-vista.svg'), 'utf8');
+  const plan = fs.readFileSync(path.join(root, 'assets', 'ludus-plan.svg'), 'utf8');
+  assert.ok(css.includes('url("./assets/ludus-vista.svg")'));
+  assert.ok(css.includes('url("./assets/ludus-plan.svg")'));
+  assert.ok(pkg.build.files.includes('assets/**/*'));
+  assert.ok(html.includes('style.css'));
+  for (const [name, svg] of [['vista', vista], ['plan', plan]]) {
+    assert.match(svg, /<svg[^>]+viewBox=/);
+    assert.match(svg, /<title/);
+    assert.doesNotMatch(svg, /<script|<image|(?:href|src)=["']https?:\/\//i, name + ' must remain self-contained and inert');
+  }
+  assert.match(vista, /id="roofTiles"/);
+  assert.match(vista, /id="sky"/);
+  assert.match(plan, /id="paving"/);
+});
+
+test('home scene foreground uses actual roster sprites and current routine labels', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.ok(game.includes('class="hero hero-scene season-'));
+  assert.ok(game.includes('const heroStage = featuredRoutines.slice(0, 2)'));
+  assert.ok(game.includes("fighterSprite('player', fighter.classId"));
+  assert.ok(game.includes('class="hero-stage"'));
+  assert.ok(game.includes('class="hero-vista-caption"'));
+  assert.ok(css.includes('.hero-stage-fighter'));
+  assert.ok(css.includes('.hero-scene.weather-rain'));
+  assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'));
+});
+
+test('the estate map is an illustrated plan with readable facility overlays', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  assert.ok(css.includes('url("./assets/ludus-plan.svg")'));
+  assert.ok(css.includes('.ludus-site::before,.ludus-site::after { display:none; }'));
+  assert.ok(css.includes('background:transparent;'));
+  assert.ok(game.includes('class="ludus-map"'));
+  for (const site of ['granary:', 'kitchen:', 'baths:', 'armory:', 'medicus:', 'barracks:', 'doctore:', 'stable:']) {
+    assert.ok(game.includes(site), 'missing facility: ' + site);
+  }
+});
+
+test('estate visuals remain responsive and respect reduced-motion settings', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.ok(css.includes('@media (max-width:680px)'));
+  assert.ok(css.includes('.hero-stage-fighter .fighter-sprite { animation:none !important; }'));
+  assert.ok(css.includes('.ludus-map {'));
+});

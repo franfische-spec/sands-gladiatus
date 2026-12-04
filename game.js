@@ -1086,6 +1086,16 @@
       challenge_drill: '✹', fundamentals: '◈'
     };
     const featuredRoutines = courtyardRoutines.slice(0, 3);
+    const heroCalendar = window.LudusWorld.campaignDate(state.day);
+    const heroSeason = window.LudusWorld.SEASONS[heroCalendar.seasonIndex].id;
+    const heroStage = featuredRoutines.slice(0, 2).map((activity, index) => {
+      const fighter = fighterById(activity.fighterId);
+      if (!fighter) return '';
+      return `<div class="hero-stage-fighter hero-actor-${index + 1}">
+        ${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear, fighter.id, fighter.birthright)}
+        <span>${esc(fighter.name)}</span><small>${esc(activity.shortLabel)}</small>
+      </div>`;
+    }).join('');
     const yardFighters = featuredRoutines.map((activity, index) => {
       const fighter = fighterById(activity.fighterId);
       if (!fighter) return '';
@@ -1110,8 +1120,13 @@
       ? 'The sand is dry and the yard is open.'
       : window.LudusWorld.WEATHER[yardWeather].summary;
     return `${heading('THE HOUSE', 'A school of your own', 'From dusty barracks to the most feared ludus in Rome.', `HOUSE RANK <strong>${Math.floor(state.renown / 100) + 1}</strong>`)}
-      <section class="hero"><div class="hero-copy"><div class="section-kicker">FORTUNE FAVORS THE BOLD</div><h2>Earn your name in the sand.</h2><p>Train a stable of fighters, keep the household fed, and send your champion into the arena. Every victory builds renown. Every bout could be their last.</p>
-        <div class="hero-actions"><button class="button-primary" data-action="go-arena">${state.run ? 'RETURN TO THE ARENA →' : 'ENTER THE ARENA →'}</button><button class="button-secondary" data-action="go-training">VISIT THE TRAINING YARD</button></div></div></section>
+      <section class="hero hero-scene season-\${heroSeason} weather-\${yardWeather}">
+        <div class="hero-copy"><div class="section-kicker">FORTUNE FAVORS THE BOLD · ROMA</div><h2>Earn your name in the sand.</h2><p>Train a stable of fighters, keep the household fed, and send your champion into the arena. Every victory builds renown. Every bout could be their last.</p>
+          <div class="hero-actions"><button class="button-primary" data-action="go-arena">\${state.run ? 'RETURN TO THE ARENA →' : 'ENTER THE ARENA →'}</button><button class="button-secondary" data-action="go-training">VISIT THE TRAINING YARD</button></div>
+        </div>
+        <div class="hero-stage" aria-hidden="true">\${heroStage || '<div class="hero-stage-empty"><span>PALÆSTRA</span><small>THE YARD AWAITS ITS FIRST CHAMPION</small></div>'}</div>
+        <div class="hero-vista-caption"><span>DOMUS · PALÆSTRA</span><i></i><span>ROMA</span></div>
+      </section>
       ${seasonPanel()}
       <section class="ludus-overview panel"><div class="panel-head"><div><div class="section-kicker">A VIEW OVER YOUR DOMAIN</div><h2>The ludus courtyard</h2></div><small>ROME · YOUR HOUSE</small></div><div class="ludus-map" role="img" aria-label="A bird's-eye view of the ludus: granary, kitchen, baths, armory, medicus, barracks, doctore quarters, stables and central training yard."><div class="ludus-map-wall wall-north"></div><div class="ludus-map-wall wall-south"></div><div class="ludus-map-wall wall-west"></div><div class="ludus-map-wall wall-east"></div>${estateSites}<div class="ludus-yard level-${yardLevel}"><span class="yard-sand"></span><span class="yard-post post-one"></span><span class="yard-post post-two"></span><span class="yard-water-trough" aria-hidden="true"></span><span class="yard-weapon-rack" aria-hidden="true"></span><div class="yard-live-fighters" aria-label="Gladiators training in the courtyard">${yardFighters || '<span class="yard-dummy"></span><span class="yard-figure figure-one"></span><span class="yard-figure figure-two"></span>'}</div><span class="yard-pennant" aria-hidden="true"></span><strong>PALÆSTRA</strong><small>TRAINING YARD · LEVEL ${yardLevel}</small></div><div class="ludus-map-gate">PORTA</div><div class="ludus-map-caption">A working household. Every corner has a purpose.</div></div>
         <section class="courtyard-life" aria-label="Today's courtyard routines"><div class="courtyard-life-heading"><span><span class="section-kicker">DAY ${roman(state.day)} · THE HOUSEHOLD IN MOTION</span><strong>Today's routine</strong></span><small>${esc(courtyardWeatherNote)}</small></div>

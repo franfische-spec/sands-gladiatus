@@ -6,7 +6,7 @@ Repository: `franfische-spec/sands-gladiatus`
 ## Source of truth and working order
 
 - Active implementation branch: `feat/household-legacy-adoption-honors-07`
-- Latest source/test head at this checkpoint: `ab840d5d1fa8b61bb622483db99e5187e1077c9f` (Windows test assertion aligned to the continuous resolver; fresh CI pending)
+- Latest verified source/test head before the current visual slice: `998d60f45894902886394a8ee22abbe24237abba` (relationship-driven daily household morale; all four CI workflows passed).
 - PR #24 — [Birthright legacies, Grand Crucible and continuous combat](https://github.com/franfische-spec/sands-gladiatus/pull/24): open, based on `main`, head `feat/birthright-titan-ffa-events-06`.
 - PR #25 — [Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25): open, based on PR #24's branch `feat/birthright-titan-ffa-events-06`. This is deliberately stacked.
 - Integration order: land/resolve PR #24 before PR #25. Do not retarget or merge the child branch out of order; verify the parent state again before integration.
@@ -108,3 +108,17 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Current adoption threshold and reward/build/monument costs are first playable tuning values, not final balance.
 - Existing source-level tests do not replace full serialized campaign fixtures.
 - Do not mark planned follow-ups complete until implemented and verified in the repository.
+
+
+## Latest verification checkpoint — 2026-12-04, 22:38 UTC
+- Source/test head `998d60f45894902886394a8ee22abbe24237abba`: Game CI [47439284595](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47439284595) passed on Ubuntu and Windows; both platforms passed **365/365 tests**.
+- Windows desktop build [47439284611](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47439284611) passed: tests, NSIS installer, portable executable, and artifact upload.
+- Weather balance audit [47439284600](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47439284600) passed all six weather scenarios.
+- Combat diagnostics [47439284628](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47439284628) passed baseline and early-progression audits and uploaded deterministic reports.
+- PR #24 remains open and unmerged on `main`; PR #25 remains open and unmerged, stacked on PR #24. No merge or retarget has been performed.
+
+## New visual priority
+- User explicitly asked to prioritize visible graphical progress, not only systemic mechanics. Treat the game's first impression and art direction as a top-level priority.
+- This P18 slice delivers an original Roman panorama in the Estate hero, live roster sprites staged in the scene, and an illustrated compound plan. Facility state remains bound to the save.
+- After the Estate slice, extend the same standard to roster, training and arena screens. Browser/Electron visual QA remains required; do not claim screenshots or manual playtesting that were not performed.
+- Branch/PR order remains unchanged: resolve PR #24 before integrating PR #25; do not merge autonomously.

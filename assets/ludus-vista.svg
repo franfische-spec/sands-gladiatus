@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" role="img" aria-labelledby="t d">
+<title id="t">The Ludus at Rome</title><desc id="d">Roman gladiator school at golden hour, stone porticoes, tiled roofs, sand training court and olive gardens.</desc>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#31556a"/><stop offset=".52" stop-color="#8a8b7b"/><stop offset="1" stop-color="#d1a36d"/></linearGradient>
+<linearGradient id="stone" x2="0" y2="1"><stop stop-color="#dfc69a"/><stop offset=".55" stop-color="#a88d68"/><stop offset="1" stop-color="#695744"/></linearGradient>
+<linearGradient id="shade" x2="0" y2="1"><stop stop-color="#b79a71"/><stop offset="1" stop-color="#4a4036"/></linearGradient>
+<linearGradient id="roof" x2=".1" y2="1"><stop stop-color="#bd7650"/><stop offset=".55" stop-color="#85473b"/><stop offset="1" stop-color="#472f30"/></linearGradient>
+<linearGradient id="sand" x2="0" y2="1"><stop stop-color="#e3c28b"/><stop offset="1" stop-color="#a77e52"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#98b8b3"/><stop offset="1" stop-color="#456f72"/></linearGradient>
+<pattern id="roofTiles" width="28" height="16" patternUnits="userSpaceOnUse"><path d="M0 1H28M14 1V15M0 8H28" fill="none" stroke="#e0a078" stroke-opacity=".38" stroke-width="2"/></pattern>
+<pattern id="blocks" width="74" height="28" patternUnits="userSpaceOnUse"><path d="M0 1H74M0 1V28M37 1V28M74 1V28" fill="none" stroke="#594c40" stroke-opacity=".27" stroke-width="2"/></pattern>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1600" height="560" fill="url(#sky)"/><circle cx="1280" cy="112" r="62" fill="#f6d7a0" opacity=".78"/><circle cx="1280" cy="112" r="92" fill="#f6d7a0" opacity=".12"/>
+<path d="M0 270Q180 182 350 250T700 246T1040 232T1350 243T1600 208V390H0Z" fill="#5d766f" opacity=".7"/><path d="M0 315Q220 246 410 296T790 285T1160 294T1600 270V450H0Z" fill="#384f4e" opacity=".76"/>
+<g opacity=".54" fill="#34464a"><path d="M930 272V188H955V159H984V188H1002V272ZM1008 270V205H1030V179H1058V205H1080V270ZM1092 274V184H1117V148H1144V184H1166V274ZM1180 270V209H1208V176H1230V209H1255V270Z"/><path d="M1268 272V202H1290V167H1312V202H1338V272ZM1354 268V216H1375V185H1402V216H1420V268ZM1438 270V191H1463V159H1487V191H1512V270Z" stroke="#cfb58c" stroke-width="5"/></g>
+<path d="M0 348H1600V560H0Z" fill="#554737"/><path d="M0 388H1600V560H0Z" fill="url(#blocks)" opacity=".65"/>
+<!-- West portico -->
+<ellipse cx="360" cy="442" rx="300" ry="38" fill="#201e1c" opacity=".35" filter="url(#shadow)"/>
+<path d="M72 340L300 240L560 339V447H72Z" fill="url(#shade)" stroke="#453a31" stroke-width="6"/>
+<path d="M42 321L298 202L588 321L558 347L300 258L72 351Z" fill="url(#roof)" stroke="#482d2b" stroke-width="7"/><path d="M45 321L298 202L588 321" fill="none" stroke="url(#roofTiles)" stroke-width="36"/><path d="M45 321L298 202L588 321" fill="none" stroke="#d49a6b" stroke-width="4"/><path d="M95 346H525" stroke="#e2c59b" stroke-width="13"/>
+<g fill="#e3caa0" stroke="#77634c" stroke-width="4"><path d="M120 348H148V430H120Z M212 348H240V430H212Z M304 348H332V430H304Z M396 348H424V430H396Z M488 348H516V430H488Z"/></g>
+<g fill="#273c42" opacity=".82"><path d="M151 372Q180 328 209 372V430H151Z M243 372Q272 328 301 372V430H243Z M335 372Q364 328 393 372V430H335Z M427 372Q456 328 485 372V430H427Z"/></g><path d="M84 437H540" stroke="#d5ba8b" stroke-width="10"/>
+<!-- Barracks wing -->
+<ellipse cx="1250" cy="445" rx="310" ry="43" fill="#1c1b1b" opacity=".34" filter="url(#shadow)"/>
+<path d="M1056 326L1272 230L1518 329V447H1056Z" fill="url(#shade)" stroke="#413931" stroke-width="6"/>
+<path d="M1028 307L1272 190L1547 307L1514 337L1273 252L1057 338Z" fill="url(#roof)" stroke="#4c3030" stroke-width="7"/><path d="M1028 307L1272 190L1547 307" stroke="url(#roofTiles)" stroke-width="38" fill="none"/><path d="M1060 345H1515" stroke="#e0c49b" stroke-width="12"/>
+<g fill="#273d43" stroke="#d9c29c" stroke-width="6"><path d="M1092 357Q1120 326 1148 357V432H1092Z M1190 357Q1218 326 1246 357V432H1190Z M1288 357Q1316 326 1344 357V432H1288Z M1386 357Q1414 326 1442 357V432H1386Z M1480 357Q1500 334 1510 357V432H1480Z"/></g><path d="M1070 440H1526" stroke="#dfc69e" stroke-width="12"/>
+<!-- Central palaestra -->
+<ellipse cx="820" cy="430" rx="360" ry="96" fill="#1c1a18" opacity=".35" filter="url(#shadow)"/><ellipse cx="820" cy="413" rx="350" ry="104" fill="#574432" stroke="#d5bc8f" stroke-width="9"/><ellipse cx="820" cy="404" rx="329" ry="88" fill="url(#sand)" stroke="#806044" stroke-width="8"/><ellipse cx="820" cy="404" rx="286" ry="65" fill="none" stroke="#ebd1a0" stroke-width="3" stroke-dasharray="3 9"/><ellipse cx="820" cy="404" rx="228" ry="49" fill="none" stroke="#8f6947" stroke-width="3" stroke-dasharray="8 9"/>
+<g fill="#6b5138" stroke="#e0c49a" stroke-width="3"><path d="M650 382V332H665V382ZM760 360V312H775V360ZM870 358V309H885V358ZM980 382V331H995V382Z"/></g><g fill="none" stroke="#ead4a8" stroke-width="5" opacity=".72"><path d="M641 342Q658 306 675 342M751 322Q768 286 785 322M861 319Q878 283 895 319M971 342Q988 306 1005 342"/></g>
+<g stroke="#513824" stroke-width="6" stroke-linecap="round"><path d="M705 371V420M735 367V416M705 382H735M910 366V419M940 368V419M910 382H940"/></g><g fill="#b18a5b" stroke="#63482e" stroke-width="3"><path d="M694 370L705 355L716 370ZM724 366L735 351L746 366ZM899 365L910 350L921 365ZM929 366L940 351L951 366Z"/></g><path d="M782 454Q820 442 858 454L851 476Q820 484 789 476Z" fill="url(#water)" stroke="#e0cba2" stroke-width="4"/>
+<!-- Gate and bathhouse -->
+<path d="M685 552V492Q685 463 715 463H924Q954 463 954 492V552Z" fill="#3a3430" stroke="#d0b58a" stroke-width="8"/><path d="M733 552V496Q733 480 751 480H888Q906 480 906 496V552Z" fill="#152b35"/><path d="M716 463H923" stroke="#eee0bf" stroke-width="14"/>
+<path d="M1360 230L1452 178L1540 231V296H1360Z" fill="#d0b78e" stroke="#604b39" stroke-width="5"/><path d="M1344 224L1452 166L1557 224L1540 244L1452 197L1360 244Z" fill="#b67a54" stroke="#633d34" stroke-width="4"/><path d="M1393 250Q1452 216 1511 250V291H1393Z" fill="url(#water)" stroke="#e6d3ac" stroke-width="4"/>
+<!-- Standards and olive trees -->
+<g><path d="M585 278V151" stroke="#543b2a" stroke-width="8"/><path d="M590 157H665L651 191L665 225H590Z" fill="#963e42" stroke="#d0a66e" stroke-width="4"/><path d="M1016 282V155" stroke="#543b2a" stroke-width="8"/><path d="M1021 161H1092L1079 194L1092 226H1021Z" fill="#375c66" stroke="#d0a66e" stroke-width="4"/></g>
+<g><g transform="translate(90 455)"><path d="M0 0V-50" stroke="#58402c" stroke-width="12"/><circle cy="-74" r="43" fill="#667e59" stroke="#314a3a" stroke-width="4"/><circle cx="-18" cy="-88" r="25" fill="#81976a"/><circle cx="19" cy="-95" r="25" fill="#506f4d"/></g><g transform="translate(1510 477)"><path d="M0 0V-50" stroke="#58402c" stroke-width="12"/><circle cy="-76" r="46" fill="#5d7856" stroke="#304b39" stroke-width="4"/><circle cx="-20" cy="-88" r="26" fill="#82976b"/><circle cx="22" cy="-99" r="27" fill="#4e6a49"/></g><g transform="translate(580 520)"><path d="M0 0V-32" stroke="#654a2f" stroke-width="9"/><circle cy="-50" r="29" fill="#70875c" stroke="#354b37" stroke-width="4"/></g><g transform="translate(1115 525)"><path d="M0 0V-35" stroke="#654a2f" stroke-width="9"/><circle cy="-52" r="30" fill="#6b865a" stroke="#354b37" stroke-width="4"/></g></g>
+<path d="M0 540H1600" stroke="#d6b884" stroke-width="8" opacity=".5"/><rect width="1600" height="560" fill="url(#blocks)" opacity=".13"/><rect width="1600" height="560" fill="#09151d" opacity=".12"/>
+</svg>
