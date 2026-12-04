@@ -62,7 +62,7 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Corrected the Titan victory path to award shared-victory relationship changes once for every distinct survivor pair, using the same nested-pair logic as the other team victory path.
 - Removed the previous per-fighter “first other ally” lookup, which could duplicate a pair's event, omit other pairs in teams larger than two, and attempt a self-pair event when no ally existed.
 - Added `tests/grand-crucible-relationships.test.cjs` to guard the distinct-pair behavior.
-- Latest source/test commit: `03c4df891a356de91bcb1b9613eaf393216ed87c`. CI for the latest source/test head must be checked before marking it green. The first regression-test attempt selected an earlier Titan-status assignment and failed its branch-scoping assertion; the selector now targets the final occurrence, and a fresh run is required.
+- Latest source/test commit: `03c4df891a356de91bcb1b9613eaf393216ed87c`. Latest verification for source/test head `38e4e6990ecf7e2d3b1389448ce3c3966217abbe`: Game CI Ubuntu passed **351/351** tests; Windows syntax and game-test steps also passed. The Game CI Windows job is completing cleanup. The separate Windows desktop build has passed its game-test step; installer/portable packaging is still in progress. The first regression-test attempt selected an earlier Titan-status assignment and failed its branch-scoping assertion; the selector now targets the final occurrence and Ubuntu confirms the corrected test passes.
 
 ## Parent PR #24 scope (must remain intact)
 
