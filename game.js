@@ -258,7 +258,7 @@
                 }));
                 const enemyIds = new Set(enemies.map((enemy) => enemy.id));
                 saved.run.playerActions = Object.fromEntries(Object.entries(saved.run.playerActions || {}).filter(([id, action]) =>
-                  playerIds.includes(id) && action && ['strike', 'guard', 'feint', 'technique', 'disarm'].includes(action.move)
+                  playerIds.includes(id) && action && ['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup'].includes(action.move)
                 ).map(([id, action]) => [id, { move: action.move, targetId: enemyIds.has(action.targetId) ? action.targetId : null }]));
                 saved.run.specialUsed = saved.run.specialUsed && typeof saved.run.specialUsed === 'object' ? { ...saved.run.specialUsed } : {};
                 saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
@@ -1453,7 +1453,7 @@
     state.run = {
       teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
       modeId: state.selectedMode, regionId: state.selectedRegion, phase: 'combat', control: 'auto',
-      wins: 0, fighterWins: {}, boutsTotal: Math.max(1, getMode(state.selectedMode).enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
+      wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, boutsTotal: Math.max(1, getMode(state.selectedMode).enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
     state.lastResult = null;
@@ -1472,9 +1472,10 @@
       discipline: Number(fighter.discipline || 0) + (divineEffects.fighterDiscipline || 0),
       lanistaSkills: state.lanista.skills
     }));
-    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {});
+    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1 });
     if (!result.ok) return toast('The arena could not resolve this round. Check both lineups.');
     run.enemies = result.enemies;
+    run.arenaWeapons = result.arenaWeapons || [];
     run.specialUsed = result.specialUsed;
     run.lastDamage = result.damage;
     run.playerActions = {};
@@ -1581,9 +1582,9 @@
     const stageList = Array.from({ length: run.boutsTotal }, (_, index) => `<div class="stage-row ${index < run.wins ? 'cleared' : index === run.wins ? 'current' : ''}"><span class="stage-number">${index < run.wins ? '✓' : index + 1}</span><span><strong>Team wave ${index + 1}</strong><small>${index < run.wins ? 'Cleared' : index === run.wins ? 'Awaiting the next bout' : 'Ahead on the card'}</small></span></div>`).join('');
     const playerCards = players.map((fighter) => {
       const action = run.playerActions[fighter.id];
-      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm'].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) ? 'disabled' : ''}>${move === 'technique' ? 'SIGNATURE' : move.toUpperCase()}</button>`).join('');
+      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...(run.arenaWeapons || []).length ? ['pickup'] : []].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) ? 'disabled' : ''}>${move === 'technique' ? 'SIGNATURE' : move === 'pickup' ? 'PICK UP ARMS' : move.toUpperCase()}</button>`).join('');
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
-      return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}</small>${targetPicker}<div class="team-action-row">${choices}</div><small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
+      return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}</small>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
     }).join('');
     const enemyCards = run.enemies.map((enemy) => `<article class="team-combatant enemy ${enemy.hp <= 0 ? 'fallen' : ''}"><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.boss ? `BOSS · PHASE ${enemy.bossPhase || 1}` : enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small></article>`).join('');
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
@@ -1925,9 +1926,9 @@
       if (!run || !run.teamBattle || run.phase !== 'combat' || run.control !== 'manual') return;
       const fighterId = button.dataset.fighter;
       const move = button.dataset.move;
-      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm'].includes(move)) return;
+      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup'].includes(move)) return;
       if (move === 'technique' && run.specialUsed[fighterId]) return toast('That gladiator has already used their signature technique this round.');
-      run.playerActions[fighterId] = { move };
+      run.playerActions[fighterId] = { move, ...(move === 'pickup' ? { weaponId: (run.arenaWeapons || [])[0] && run.arenaWeapons[0].id } : {}) };
       render();
       return;
     }
