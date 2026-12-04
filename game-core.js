@@ -1481,8 +1481,27 @@ const LudusCore = (() => {
 
 
   function createChariotState(playerIds = [], enemyIds = []) {
+    const makeHorseTeam = (ids) => {
+      const identity = Array.isArray(ids) ? ids.join('|') : String(ids || 'unknown');
+      const random = identityRandom(identitySeed('chariot-horses:' + identity));
+      const stat = () => 35 + Math.floor(random() * 61);
+      const horses = [
+        { id: 'near', name: 'Near-side horse', endurance: stat(), speed: stat(), strength: stat(), temperament: stat() },
+        { id: 'off', name: 'Off-side horse', endurance: stat(), speed: stat(), strength: stat(), temperament: stat() }
+      ];
+      const average = (key) => Math.round((horses[0][key] + horses[1][key]) / 2);
+      return {
+        horses,
+        endurance: average('endurance'),
+        speed: average('speed'),
+        strength: average('strength'),
+        temperament: average('temperament'),
+        bond: 45 + Math.floor(random() * 51)
+      };
+    };
     const makeCart = (ids) => ({
       integrity: 100, horseStamina: 100, handling: 60, speed: 0,
+      horses: makeHorseTeam(ids),
       overturned: false, disabled: false, driverId: Array.isArray(ids) ? ids[0] || null : null
     });
     return { players: makeCart(playerIds), enemies: makeCart(enemyIds) };
@@ -1559,11 +1578,14 @@ const LudusCore = (() => {
         cart.horseStamina = Math.min(100, cart.horseStamina + 4);
         chariotLog.push(label + ' cannot charge: the horses are spent and need to recover.');
       } else if (action === 'charge' && cart.horseStamina >= 12) {
-        cart.speed = Math.min(5, cart.speed + 2);
-        cart.horseStamina = Math.max(0, cart.horseStamina - 16);
-        cart.handling = Math.max(0, cart.handling - 10);
+        const horseTeam = cart.horses || { endurance: 50, speed: 50, strength: 50, temperament: 50, bond: 50 };
+        const speedGain = Math.max(1, Math.min(3, 1 + Math.floor(horseTeam.speed / 40)));
+        const staminaCost = Math.max(8, 18 - Math.floor(horseTeam.endurance / 10));
+        cart.speed = Math.min(5, cart.speed + speedGain);
+        cart.horseStamina = Math.max(0, cart.horseStamina - staminaCost);
+        cart.handling = Math.max(0, cart.handling - Math.max(4, 12 - Math.floor(horseTeam.temperament / 15) - Math.floor(horseTeam.bond / 30)));
         if (targetCart && !targetCart.disabled && !targetCart.overturned) {
-          const impact = Math.max(4, cart.speed * 5 + Math.floor(cart.handling / 20));
+          const impact = Math.max(4, cart.speed * 5 + Math.floor(cart.handling / 20) + Math.floor(horseTeam.strength / 25));
           targetCart.integrity = Math.max(0, targetCart.integrity - impact);
           targetCart.handling = Math.max(0, targetCart.handling - 8);
           if (targetDriver && targetDriver.hp > 0) {
@@ -1573,7 +1595,8 @@ const LudusCore = (() => {
             chariotLog.push(label + ' crashes into the opposing chariot for ' + impact + ' vehicle damage; ' + targetDriver.name + ' takes ' + impactDamage + ' impact damage.');
           } else chariotLog.push(label + ' crashes into the opposing chariot for ' + impact + ' vehicle damage.');
           clampChariot(targetCart);
-          const overturnRisk = 0.04 + cart.speed * 0.025 + Math.max(0, 50 - cart.handling) * 0.002;
+          const targetHorses = targetCart.horses || { temperament: 50, bond: 50 };
+          const overturnRisk = Math.max(0.01, 0.04 + cart.speed * 0.025 + Math.max(0, 50 - cart.handling) * 0.002 - Math.floor(targetHorses.temperament / 35) * 0.005 - Math.floor(targetHorses.bond / 25) * 0.004);
           if (roll() < overturnRisk) {
             targetCart.overturned = true;
             targetCart.speed = 0;
@@ -1588,7 +1611,7 @@ const LudusCore = (() => {
         } else {
           chariotLog.push(label + ' surges forward in a charging run, building speed for the next collision.');
         }
-        const ownRisk = 0.02 + cart.speed * 0.018 + Math.max(0, 35 - cart.handling) * 0.002;
+        const ownRisk = Math.max(0.005, 0.02 + cart.speed * 0.018 + Math.max(0, 35 - cart.handling) * 0.002 - Math.floor(horseTeam.temperament / 30) * 0.004 - Math.floor(horseTeam.bond / 25) * 0.003);
         if (roll() < ownRisk) {
           cart.overturned = true;
           cart.speed = 0;
