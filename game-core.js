@@ -939,15 +939,15 @@ const LudusCore = (() => {
   }
 
   function maxRosterCapacity(upgrades = {}) {
-    return 6 + Math.max(0, Math.floor(Number(upgrades.barracks) || 0)) * 2;
+    return 6 + Math.min(3, Math.max(0, Math.floor(Number(upgrades.barracks) || 0))) * 2;
   }
 
   function dailyKitchenProvision(upgrades = {}) {
-    return Math.max(0, Math.floor(Number(upgrades.kitchen) || 0)) * 2;
+    return Math.min(3, Math.max(0, Math.floor(Number(upgrades.kitchen) || 0))) * 2;
   }
 
   function arenaEntryCost(upgrades = {}) {
-    return Math.max(2, 5 - Math.max(0, Math.floor(Number(upgrades.stable) || 0)));
+    return Math.max(2, 5 - Math.min(3, Math.max(0, Math.floor(Number(upgrades.stable) || 0))));
   }
 
   function dailyExperience(upgrades) {
@@ -1318,12 +1318,13 @@ const LudusCore = (() => {
     const players = Math.floor(rawPlayers);
     const opponents = Math.floor(rawOpponents);
     if (!Number.isInteger(rawPlayers) || !Number.isInteger(rawOpponents) || players < 1 || opponents < 1 || players > 8 || opponents > 8) return null;
-    const boss = Boolean(options.boss) && opponents === 1;
+    const config = options && typeof options === 'object' ? options : {};
+    const boss = Boolean(config.boss) && opponents === 1;
     const id = 'custom_' + players + 'v' + opponents + (boss ? '_boss' : '');
     return Object.freeze({
       id, name: (boss ? 'Boss · ' : '') + players + ' vs ' + opponents,
       playerCount: players, enemyCount: opponents, category: boss ? 'boss' : 'custom', boss,
-      description: typeof options.description === 'string' ? options.description : 'A custom arena match with unequal or equal sides.',
+      description: typeof config.description === 'string' ? config.description : 'A custom arena match with unequal or equal sides.',
       requiredRenown: Math.max(0, (players + opponents - 2) * 10 + Math.abs(players - opponents) * 8),
       rewardMultiplier: Math.round((1 + (players + opponents) * 0.12 + Math.abs(players - opponents) * 0.16) * 100) / 100
     });
@@ -1367,8 +1368,9 @@ const LudusCore = (() => {
     if (!Array.isArray(playerFighters) || !Array.isArray(enemies) || !playerFighters.length || !enemies.length) {
       return { ok: false, reason: 'invalid-teams', players: [], enemies: [], logs: [], outcome: 'invalid' };
     }
+    const rng = typeof random === 'function' ? random : Math.random;
     const roll = () => {
-      const value = Number(random());
+      const value = Number(rng());
       return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
     };
     const players = playerFighters.map((fighter) => ({ ...fighter, hp: Math.max(0, Number(fighter.hp) || 0), bonds: Array.isArray(fighter.bonds) ? fighter.bonds : [] }));
@@ -1384,7 +1386,6 @@ const LudusCore = (() => {
     const usedSpecials = { ...specialUsed };
     const livingPlayers = () => players.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
     const livingEnemies = () => opponents.filter((enemy) => enemy.hp > 0);
-    const playerIds = new Set(players.map((fighter) => fighter.id));
 
     for (const fighter of players) {
       if (fighter.hp <= 0 || fighter.fallen || !livingEnemies().length) continue;
