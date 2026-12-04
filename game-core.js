@@ -5592,6 +5592,18 @@ const LudusCore = (() => {
       const manualOrder = ownPlayer ? command && command.move : null;
       const specialAlreadyUsed = Boolean(usedSpecials[actor.id]);
       let move = manualOrder || chooseAutonomousMove(actor, target, specialAlreadyUsed, actorTempo.lastAction);
+      if (chained && !manualOrder && !['guard', 'technique'].includes(move)) {
+        const targetPair = chainPairKeys.get(target.id);
+        const linkedTarget = chainPartners.get(target.id);
+        const pairExposed = targetPair && Number(chainState.exposedPairs[targetPair]) > chainClock;
+        const hasAlly = all.some((ally) => ally.id !== actor.id && alive(ally) && factionFor(ally) === factionFor(actor));
+        const tacticalSense = statValue(actor, 'intelligence') + statValue(actor, 'technique') + statValue(actor, 'discipline');
+        const chainChance = Math.max(0.06, Math.min(0.28, 0.04 + tacticalSense * 0.008));
+        if (targetPair && linkedTarget && alive(linkedTarget) && hasAlly && !pairExposed
+          && actorTempo.stamina / Math.max(1, actorTempo.maxStamina) > 0.38 && roll() < chainChance) {
+          move = 'chain-yank';
+        }
+      }
       if (!['strike', 'feint', 'technique', 'guard', 'advance', 'retreat', 'disarm', 'shoot', 'reload', 'chain-yank', 'steer', 'charge', 'brake', 'right-chariot'].includes(move)) move = 'strike';
       if (chariotState) {
         refreshChariotCrew();
