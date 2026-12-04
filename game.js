@@ -387,6 +387,7 @@
             saved.run.regionId = REGIONS[saved.run.regionId] && isRegionUnlocked(saved.run.regionId, Number(saved.renown) || 0)
               ? saved.run.regionId : saved.selectedRegion;
             saved.run.control = saved.run.control === 'manual' && hasManualControl(saved.lanista.skills) ? 'manual' : 'auto';
+            saved.run.weatherId = typeof saved.run.weatherId === 'string' && window.LudusWorld.WEATHER[saved.run.weatherId] ? saved.run.weatherId : null;
             saved.run.animating = false;
             saved.run.damage = null;
             saved.run.bloodBurst = null;
@@ -787,7 +788,7 @@
       <div class="resource"><span class="resource-symbol">♧</span><span><strong>${state.morale}%</strong><small>HOUSE MORALE</small></span></div>
       <div class="resource lanista-resource"><span class="resource-symbol">♜</span><span><strong>LV ${state.lanista.level}</strong><small>LANISTA · ${state.lanista.skillPoints} POINT${state.lanista.skillPoints === 1 ? '' : 'S'}</small></span></div>`;
     const calendar = window.LudusWorld.campaignDate(state.day);
-    const weather = window.LudusWorld.weatherForWeek(calendar.weekOfYear, calendar.seasonIndex);
+    const weather = window.LudusWorld.weatherForWeek(calendar.weekOfYear, calendar.seasonIndex, calendar.year);
     const shell = document.querySelector('.app-shell');
     shell.dataset.season = calendar.season;
     shell.dataset.weather = weather.id;
@@ -899,6 +900,28 @@
     </svg></div>`;
   }
 
+  // P6: seasonal atmosphere and the week's weather as readable ludus consequences.
+  function seasonPanel() {
+    const World = window.LudusWorld;
+    const calendar = World.campaignDate(state.day);
+    const season = World.SEASONS[calendar.seasonIndex];
+    const weather = World.weatherForWeek(calendar.weekOfYear, calendar.seasonIndex, calendar.year);
+    const conditions = World.weeklyConditions(weather, state.upgrades);
+    const yardNotes = [];
+    if (conditions.training < 1) yardNotes.push('<li class="weather-chip bane">Training yield −' + Math.round((1 - conditions.training) * 100) + '%</li>');
+    if (conditions.recovery < 0) yardNotes.push('<li class="weather-chip bane">Recovery −' + Math.abs(conditions.recovery) + ' HP / day · build the ' + (conditions.mitigatedBy === 'baths' ? 'Thermae' : 'Medicus quarters') + ' to negate</li>');
+    if (conditions.mitigated) yardNotes.push('<li class="weather-chip boon">The ' + (conditions.mitigatedBy === 'baths' ? 'Thermae keep the cold' : 'Medicus quarters keep the heat') + ' from slowing recovery</li>');
+    if (!yardNotes.length) yardNotes.push('<li class="weather-chip neutral">No effect on training or recovery this week</li>');
+    const wheel = World.SEASONS.map((entry, index) => '<span class="season-wheel-segment season-' + entry.id + (index === calendar.seasonIndex ? ' current' : '') + '"><b>' + entry.latin + '</b></span>').join('');
+    const progress = ((calendar.weekOfYear - 0.5) / World.WEEKS_PER_YEAR) * 100;
+    const upcoming = World.forecast(state.day + 7, 4).map((entry) => '<li><span>W' + entry.weekOfYear + '</span><b aria-label="' + esc(entry.weather.label) + '">' + entry.weather.icon + '</b><small>' + esc(entry.weather.short) + '</small></li>').join('');
+    return '<section class="season-panel panel season-' + season.id + ' weather-' + weather.id + '"><div class="season-panel-art" aria-hidden="true"><span class="season-sun"></span><span class="season-hills"></span><span class="season-tree"></span>' + weatherLayer(weather) + '</div>' +
+      '<div class="season-panel-copy"><div class="section-kicker">' + season.latin + ' · WEEK ' + calendar.weekOfSeason + ' OF ' + World.WEEKS_PER_SEASON + ' · YEAR ' + roman(calendar.year) + '</div><h2>' + season.label.charAt(0) + season.label.slice(1).toLowerCase() + ' in the ludus</h2><p>' + esc(season.mood) + '</p>' +
+      '<div class="season-wheel" role="img" aria-label="Campaign year progress: week ' + calendar.weekOfYear + ' of 52">' + wheel + '<i class="season-wheel-marker" style="left:' + progress.toFixed(1) + '%"></i></div>' +
+      '<div class="season-weather"><strong>' + weather.icon + ' ' + esc(weather.label) + '</strong><span>' + esc(weather.summary) + '</span><ul class="weather-chips">' + yardNotes.join('') + '</ul></div>' +
+      '<div class="weather-forecast inline"><span class="section-kicker">AUGURS’ FORECAST</span><ul>' + upcoming + '</ul></div></div></section>';
+  }
+
   function renderEstate() {
     const roster = availableFighters();
     const strongest = roster.slice().sort((a, b) => (b.strength + b.technique + b.defense) - (a.strength + a.technique + a.defense))[0];
@@ -918,6 +941,7 @@
     return `${heading('THE HOUSE', 'A school of your own', 'From dusty barracks to the most feared ludus in Rome.', `HOUSE RANK <strong>${Math.floor(state.renown / 100) + 1}</strong>`)}
       <section class="hero"><div class="hero-copy"><div class="section-kicker">FORTUNE FAVORS THE BOLD</div><h2>Earn your name in the sand.</h2><p>Train a stable of fighters, keep the household fed, and send your champion into the arena. Every victory builds renown. Every bout could be their last.</p>
         <div class="hero-actions"><button class="button-primary" data-action="go-arena">${state.run ? 'RETURN TO THE ARENA →' : 'ENTER THE ARENA →'}</button><button class="button-secondary" data-action="go-training">VISIT THE TRAINING YARD</button></div></div></section>
+      ${seasonPanel()}
       <section class="ludus-overview panel"><div class="panel-head"><div><div class="section-kicker">A VIEW OVER YOUR DOMAIN</div><h2>The ludus courtyard</h2></div><small>ROME · YOUR HOUSE</small></div><div class="ludus-map" role="img" aria-label="A bird's-eye view of the ludus: granary, kitchen, baths, armory, medicus, barracks, doctore quarters, stables and central training yard."><div class="ludus-map-wall wall-north"></div><div class="ludus-map-wall wall-south"></div><div class="ludus-map-wall wall-west"></div><div class="ludus-map-wall wall-east"></div>${estateSites}<div class="ludus-yard level-${yardLevel}"><span class="yard-sand"></span><span class="yard-post post-one"></span><span class="yard-post post-two"></span><div class="yard-live-fighters" aria-label="Gladiators training in the courtyard">${yardFighters || '<span class="yard-dummy"></span><span class="yard-figure figure-one"></span><span class="yard-figure figure-two"></span>'}</div><span class="yard-pennant" aria-hidden="true"></span><strong>PALÆSTRA</strong><small>TRAINING YARD · LEVEL ${yardLevel}</small></div><div class="ludus-map-gate">PORTA</div><div class="ludus-map-caption">A working household. Every corner has a purpose.</div></div></section>
       <section class="estate-grounds panel"><div class="panel-head"><div><div class="section-kicker">THE COMPOUND · YOUR PROPERTY</div><h2>Life inside the ludus</h2></div><small>FACILITIES & EXPANSIONS</small></div>
      <div class="estate-building-grid">${Object.entries(UPGRADES).map(([id, upgrade]) => {
@@ -1355,7 +1379,12 @@
     }).join('');
     const rareOffer = state.rareRecruitOffer;
     const rareRecruitPanel = rareOffer ? `<section class="vendor-panel rare-recruit-vendor"><div class="vendor-sign"><span>✦ · AN IMPOSSIBLE ENCOUNTER · DAY ${roman(rareOffer.discoveredDay)}</span><strong>${esc(rareOffer.epithet)}</strong><small>${esc(rareOffer.origin)}</small></div><div class="section-kicker">UNUSUAL CAPTIVE · ${esc(getClass(rareOffer.classId).name.toUpperCase())}</div><h3>${esc(rareOffer.name)}</h3><p>${esc(rareOffer.description)}</p><p class="contract-note">${esc(getClass(rareOffer.classId).style)}. This recruit belongs to a deliberate fantasy/anachronism layer, not the historical roster.</p><button class="button-primary market-use" data-action="recruit-wanderer" ${state.denarii < rareOffer.cost ? 'disabled' : ''}>RECRUIT · ${rareOffer.cost} ◈</button><button class="button-secondary market-use" data-action="decline-wanderer">LET THE CARAVAN PASS</button></section>` : '';
+    const cityCalendar = window.LudusWorld.campaignDate(state.day);
+    const citySeason = window.LudusWorld.SEASONS[cityCalendar.seasonIndex];
+    const cityWeather = arenaWeather(region.id);
+    const cityLines = { spring: 'Flower sellers crowd the steps and the first ships of the sailing season unload.', summer: 'Awnings shade the stalls; water-sellers shout over the noon heat.', autumn: 'New wine and harvest grain fill the stalls before the roads turn to mud.', winter: 'Braziers glow under the colonnades and the traders bargain hard for warmth.' };
     return `${heading('THE MACELLUM', `Markets of ${esc(region.name)}`, 'Barter for food, medicine, instruction, and the steel that keeps a champion alive.', 'FIVE INDEPENDENT VENDORS')}
+      <section class="city-season-banner season-${citySeason.id} weather-${cityWeather.id}"><div class="city-skyline" aria-hidden="true"><span class="city-roofs"></span><span class="city-awnings"></span>${weatherLayer(cityWeather)}</div><div class="city-season-copy"><span class="section-kicker">${esc(region.name.toUpperCase())} · ${citySeason.latin}</span><strong>${cityWeather.icon} ${esc(cityWeather.label)}</strong><p>${esc(cityLines[citySeason.id])}</p></div></section>
       <div class="market-city-note panel"><span class="market-seal">✦</span><span><strong>${esc(region.epithet)} · local prices</strong><small>City index ${Math.round((region.marketMultiplier || 1) * 100)}% · Quartermaster discount ${quartermasterDiscount}% · stock is fixed until dawn, then rotates.</small></span><b>${effectiveMarketRate}%<small>effective rate</small></b></div>
       <div class="market-grid">
         <section class="vendor-panel macellum"><div class="vendor-sign"><span>01 · GRAIN MERCHANT</span><strong>The Macellum</strong><small>Feed the household before the purse runs dry.</small></div>${offer('grain', 'PROVISIONS', '✣', `${state.food} portions in the granary · +${MARKET_ITEMS.grain.stock} portions`, 'BUY GRAIN')}</section>
@@ -1508,11 +1537,13 @@
     const result = state.lastResult ? '<div class="result-banner ' + (state.lastResult.won ? '' : 'loss') + '">' + esc(state.lastResult.message) + '</div>' : '';
     const calendar = window.LudusWorld.campaignDate(state.day);
     const openCount = offers.filter((offer) => offer.status === 'open').length;
+    const venueWeather = arenaWeather(region.id);
+    const forecastRows = window.LudusWorld.forecast(state.day + 7, 3).map((entry) => '<li><span>WEEK ' + entry.weekOfYear + '</span><b>' + entry.weather.icon + ' ' + esc(entry.weather.label) + '</b></li>').join('');
     return heading('THE AMPHITHEATRE', 'Weekly fight docket', region.epithet + ' · ' + region.description, 'WEEK ' + calendar.weekOfYear + ' · YEAR ' + calendar.year) +
       result +
       '<div class="arena-layout"><section class="panel arena-main">' +
-        '<div class="arena-scene sparring-scene arena-' + region.id + '" ' + arenaStyle + '>' +
-          renderArenaCrowd(sparringFighter, null) +
+        '<div class="arena-scene sparring-scene arena-' + region.id + ' weather-' + venueWeather.id + '" ' + arenaStyle + '>' +
+          renderArenaCrowd(sparringFighter, null) + weatherLayer(venueWeather) +
           '<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div>' +
           '<div class="sparring-caption">LIVE SPARRING · ' + esc(getClass(sparringFighter.classId).name) + ' VS ' + esc(sparringEnemy.name) + '</div>' +
           '<div class="combatant sparring-player"><div class="combat-icon">' + fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id) + '</div><strong>Your champion</strong><small>' + esc(getClass(sparringFighter.classId).name) + ' · ' + esc(getClass(sparringFighter.classId).technique) + '</small></div>' +
@@ -1527,8 +1558,10 @@
           (ready.length ? ready.map((fighter) => '<option value="' + esc(fighter.id) + '">' + esc(fighter.name) + ' · ' + fighter.hp + '/' + fighter.maxHp + ' HP</option>').join('') : '<option value="">No fighter ready</option>') +
         '</select><button class="button-primary" data-action="start-run" ' + (canStart ? '' : 'disabled') + '>ACCEPT ENGAGEMENT' + (selectedOffer ? ' · ' + selectedOffer.entryFee + ' ◈' : '') + '</button></div>' +
       '</section><aside class="panel arena-side">' +
+        (selectedOffer ? weatherBriefing(venueWeather, region.name) : '') +
         '<div class="section-kicker">THE WEEKLY PROGRAMME</div><h2>' + (selectedOffer ? esc(selectedOffer.title) : 'Choose your next fight') + '</h2>' +
         '<div class="stage-list">' + selectedStages + '</div>' +
+        '<div class="weather-forecast"><span class="section-kicker">AUGURS’ FORECAST · ROMA</span><ul>' + forecastRows + '</ul></div>' +
         (selectedOffer ? '<div class="arena-reward"><strong>ENTRY · ' + selectedOffer.entryFee + ' DENARII</strong><br>Potential rewards are adjusted by the event purse and prestige. Injuries and deaths remain permanent campaign consequences.</div>' : '') +
         '<div class="organize-games-note"><span class="section-kicker">A FUTURE PRIVILEGE</span><strong>Organize our own games</strong><p>As the ludus gains standing and civic influence, you will be able to sponsor spectacles, set the programme, invite rival houses and shape the prizes.</p><small>NOT YET AVAILABLE</small></div>' +
       '</aside></div>';
@@ -1546,6 +1579,7 @@
     const cleared = run.wins;
     const mode = getMode(run.modeId);
     const region = getRegion(run.regionId);
+    const weather = runWeather(run);
     const combatClass = getClass(fighter.classId);
     const techniqueClass = activeTechniqueSchool(fighter);
     const disabled = run.animating ? 'disabled' : '';
@@ -1577,11 +1611,11 @@
           ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
           : '';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(evasionChance(fighter) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
         <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
         ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
-        <aside class="panel arena-side"><div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
+        <aside class="panel arena-side">${weatherBriefing(weather, region.name, true)}<div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
           const regionalEnemy = createEnemy(mode.id, index, region.id);
           return `<div class="stage-row ${index < cleared ? 'cleared' : index === cleared ? 'current' : ''}"><span class="stage-number">${index < cleared ? '✓' : index + 1}</span><span><strong>${esc(regionalEnemy.name)}</strong><small>${esc(regionalEnemy.style)}</small></span></div>`;
         }).join('')}</div>
@@ -1874,8 +1908,12 @@
     const veteranMedic = veteranForRole('medicus');
     const medicusBonus = veteranMedic ? 2 + Math.floor((veteranMedic.retirement?.influence || 0) / 60) : 0;
     const recoverInjuryDays = (days) => Math.max(0, remainingInjuryDays(days, state.upgrades) - (veteranMedic ? 1 : 0));
-    const recovery = Math.max(0, dailyRecovery(state.upgrades, state.lanista.skills) + (divineEffects.recovery || 0) + medicusBonus);
-    const experience = Math.max(0, Math.round(dailyExperience(state.upgrades) * (1 + (divineEffects.trainingXp || 0))));
+    // The day counter advances at the start of this step, so state.day - 1 is the
+    // campaign day whose weekly weather the player saw before pressing "advance".
+    const dayWeather = window.LudusWorld.weatherForDay(Math.max(1, state.day - 1));
+    const conditions = window.LudusWorld.weeklyConditions(dayWeather, state.upgrades);
+    const recovery = Math.max(0, dailyRecovery(state.upgrades, state.lanista.skills) + (divineEffects.recovery || 0) + medicusBonus + conditions.recovery);
+    const experience = Math.max(0, Math.round(dailyExperience(state.upgrades) * (1 + (divineEffects.trainingXp || 0)) * conditions.training));
     const teacher = activeDoctore();
     const students = roster.filter((fighter) => !teacher || fighter.id !== teacher.id);
     for (const fighter of roster) {
@@ -1957,7 +1995,7 @@
       state.denarii = Math.max(0, state.denarii - 3);
       log('Low morale is hurting the house purse.');
     }
-    return { recovery, experience };
+    return { recovery, experience, weather: dayWeather.id, conditions };
   }
 
   function advanceWeek() {
@@ -1987,6 +2025,19 @@
       if (firstNews) log(firstNews.text);
     }
     refreshArenaOpportunities(true);
+    const closedWeather = window.LudusWorld.weatherForWeek(startingCalendar.weekOfYear, startingCalendar.seasonIndex, startingCalendar.year);
+    const closedConditions = window.LudusWorld.weeklyConditions(closedWeather, state.upgrades);
+    if (closedWeather.id !== 'clear') {
+      const notes = [];
+      if (closedConditions.training < 1) notes.push(`training yield −${Math.round((1 - closedConditions.training) * 100)}%`);
+      if (closedConditions.recovery < 0) notes.push(`recovery ${closedConditions.recovery} HP per day`);
+      if (closedConditions.mitigated) notes.push(`the ${closedConditions.mitigatedBy === 'baths' ? 'Thermae' : 'Medicus quarters'} spared the fighters`);
+      log(`${closedWeather.label.charAt(0) + closedWeather.label.slice(1).toLowerCase()} marked the week${notes.length ? ': ' + notes.join(', ') : ''}.`);
+    }
+    if (endingCalendar.season !== startingCalendar.season) {
+      const nextSeason = window.LudusWorld.SEASONS[endingCalendar.seasonIndex];
+      log(`${nextSeason.label.charAt(0) + nextSeason.label.slice(1).toLowerCase()} (${nextSeason.latin}) arrives. ${nextSeason.mood}`);
+    }
     log(`Week ${startingCalendar.weekOfYear} closes. The house advances into week ${endingCalendar.weekOfYear} of year ${endingCalendar.year}; three new arena invitations arrive.`);
     render();
     toast(`Week ${startingCalendar.weekOfYear} complete. Seven days simulated · ${totalRecovery} recovery HP · ${totalExperience} training XP granted across the week.`);
@@ -2192,6 +2243,34 @@
     return state.settings.animationSpeed === 'fast' ? fast : normal;
   }
 
+  // P6: venue weather is derived once, then frozen on the run record.
+  function arenaWeather(regionId, day = state.day) {
+    const calendar = window.LudusWorld.campaignDate(day);
+    const base = window.LudusWorld.weatherForWeek(calendar.weekOfYear, calendar.seasonIndex, calendar.year);
+    return window.LudusWorld.weatherForArena(base, regionId, calendar.seasonIndex);
+  }
+
+  function runWeather(run) {
+    if (run && run.weatherId && window.LudusWorld.WEATHER[run.weatherId]) return window.LudusWorld.WEATHER[run.weatherId];
+    return arenaWeather(run && run.regionId || 'rome');
+  }
+
+  function withWeather(combatant, run) {
+    return window.LudusWorld.applyWeatherToCombatant(combatant, runWeather(run));
+  }
+
+  function weatherLayer(weather) {
+    const id = weather && weather.id || 'clear';
+    return '<div class="weather-layer weather-' + id + '" aria-hidden="true"><i class="weather-far"></i><i class="weather-near"></i><i class="weather-ground"></i></div>';
+  }
+
+  function weatherBriefing(weather, regionName, compact = false) {
+    const chips = window.LudusWorld.describeWeather(weather).filter((chip) => chip.group !== 'week');
+    return '<div class="weather-briefing weather-' + weather.id + (compact ? ' compact' : '') + '" role="note"><div class="weather-briefing-head"><span class="weather-glyph" aria-hidden="true">' + weather.icon + '</span><span><span class="section-kicker">ARENA CONDITIONS' + (regionName ? ' · ' + esc(regionName.toUpperCase()) : '') + '</span><strong>' + esc(weather.label) + '</strong></span></div>' +
+      '<p>' + esc(compact ? weather.summary : weather.arena + ' ' + weather.summary) + '</p>' +
+      (chips.length ? '<ul class="weather-chips">' + chips.map((chip) => '<li class="weather-chip ' + chip.tone + '">' + esc(chip.text) + '</li>').join('') + '</ul>' : '') + '</div>';
+  }
+
   function startRun() {
     const opportunity = selectedArenaOpportunity();
     if (!opportunity || opportunity.status !== 'open') return toast('Choose an open weekly engagement before entering the sand.');
@@ -2210,7 +2289,7 @@
     state.denarii -= entryCost;
     opportunity.status = 'accepted';
     state.run = {
-      fighterId: selected, modeId: mode.id, regionId: region.id, phase: 'combat', control: 'auto',
+      fighterId: selected, modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, phase: 'combat', control: 'auto',
       wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 },
       enemy: opportunity.rivalHouseId && rivalHouseById(opportunity.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(opportunity.rivalHouseId), 0, region.id, 0) : createEnemy(mode.id, 0, region.id),
       rivalHouseId: opportunity.rivalHouseId || null,
@@ -2338,7 +2417,7 @@
     opportunity.status = 'accepted';
     state.run = {
       teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
-      modeId: mode.id, regionId: region.id, opportunityId: opportunity.id, rivalHouseId: rivalHouse ? rivalHouse.id : null,
+      modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, opportunityId: opportunity.id, rivalHouseId: rivalHouse ? rivalHouse.id : null,
       opportunityRewardMultiplier: opportunity.rewardMultiplier, opportunityRenownMultiplier: opportunity.renownMultiplier,
       phase: 'combat', control: 'auto',
       wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, mode.enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
@@ -2356,15 +2435,19 @@
     if (!activeFighters.length) return finishRun(false, 'Your ludus has no gladiators left standing.', true);
     const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
     const teacher = activeDoctore();
-    const combatFighters = fighters.map((fighter) => ({
+    const combatFighters = fighters.map((fighter) => withWeather({
       ...fighter,
       discipline: Number(fighter.discipline || 0) + (divineEffects.fighterDiscipline || 0),
       lanistaSkills: state.lanista.skills,
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
-    }));
+    }, run));
+    run.enemies = run.enemies.map((enemy) => withWeather(enemy, run));
     const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState });
     if (!result.ok) return toast('The arena could not resolve this round. Check both lineups.');
-    run.enemies = result.enemies;
+    run.enemies = result.enemies.map((enemy) => {
+      const { weatherId, weatherSlip, weatherEvasion, weatherRanged, ...persistentEnemy } = enemy;
+      return persistentEnemy;
+    });
     run.arenaWeapons = result.arenaWeapons || [];
     run.chariotState = result.chariotState || run.chariotState;
     run.specialUsed = result.specialUsed;
@@ -2493,8 +2576,8 @@
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE ROUND →</button>' : '<span class="autonomy-note">Your gladiators coordinate their next moves.</span>';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · ROUND ${Math.max(1, run.round)}`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield variant-${run.combatVariant || 'standard'}">${renderArenaCrowd(players[0], run)}<div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
-      <aside class="panel arena-side"><div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
   function finishRun(won, message, recordLoss = true) {
@@ -2644,12 +2727,12 @@
     const fighter = fighterById(run.fighterId);
     const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
     const teacher = activeDoctore();
-    const combatFighter = {
+    const combatFighter = withWeather({
       ...fighter,
       discipline: fighter.discipline + (divineEffects.fighterDiscipline || 0),
       lanistaSkills: state.lanista.skills,
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
-    };
+    }, run);
     const enemy = run.enemy;
     if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
     if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');
@@ -2671,7 +2754,7 @@
       const attack = resolvePlayerAttack(combatFighter, enemy, 'strike', Math.random() * 4, Math.random());
       damageDealt = attack.damage;
       criticalHit = Boolean(attack.critical);
-      playerMessage = `${fighter.name} strikes for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}`;
+      playerMessage = `${fighter.name} strikes for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}${attack.slipped ? ' The footing gives way and the blow only glances.' : ''}`;
       run.animation = 'player-strike';
     } else if (move === 'guard') {
       guarding = true;
@@ -2688,13 +2771,13 @@
       weaken = technique.weaken;
       guarding = technique.guardBonus > 0;
       run.specialUsed = true;
-      playerMessage = `${fighter.name} uses ${technique.name} for ${damageDealt} damage.${technique.critical ? ' A critical blow!' : ''}`;
+      playerMessage = `${fighter.name} uses ${technique.name} for ${damageDealt} damage.${technique.critical ? ' A critical blow!' : ''}${technique.slipped ? ' The footing gives way mid-technique.' : ''}`;
       run.animation = 'player-technique';
     } else {
       const attack = resolvePlayerAttack(combatFighter, enemy, 'feint', Math.random() * 4, Math.random());
       damageDealt = attack.damage;
       criticalHit = Boolean(attack.critical);
-      playerMessage = `${fighter.name} feints past the guard for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}`;
+      playerMessage = `${fighter.name} feints past the guard for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}${attack.slipped ? ' The footing gives way and the blow only glances.' : ''}`;
       run.animation = 'player-feint';
       if (combatClass.id === 'laquearius') {
         weaken = 2;
@@ -2732,9 +2815,9 @@
     render();
     window.setTimeout(() => {
       if (state.run !== run || run.phase !== 'combat') return;
-      const weakenedEnemy = run.enemyWeakening
+      const weakenedEnemy = withWeather(run.enemyWeakening
         ? { ...enemy, strength: Math.max(1, enemy.strength - run.enemyWeakening) }
-        : enemy;
+        : enemy, run);
       const counter = resolveEnemyAttack(weakenedEnemy, combatFighter, guarding, Math.random() * 4, guardBonus, Math.random());
       const enemyDamage = counter.damage;
       run.damage = enemyDamage > 0 ? { target: 'player', value: enemyDamage, evaded: Boolean(counter.evaded) } : null;
@@ -2782,7 +2865,7 @@
         : '';
       run.message = counter.evaded
         ? `${playerMessage} ${fighter.name} slips the counter with quick footwork.`
-        : `${playerMessage} ${enemy.name} answers for ${enemyDamage} damage.${injuryMessage}`;
+        : `${playerMessage} ${enemy.name} answers for ${enemyDamage} damage.${counter.slipped ? ' Their footing gives way mid-swing.' : ''}${injuryMessage}`;
       run.animation = counter.evaded ? 'enemy-strike evaded' : guarding ? 'enemy-strike guarded' : 'enemy-strike';
       render();
       clearFightAnimation(run);
