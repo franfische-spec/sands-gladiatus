@@ -3086,153 +3086,27 @@
   function fight(move, autonomous = false) {
     const run = state.run;
     if (!run || run.phase !== 'combat' || run.animating) return;
-    if (!autonomous && run.control !== 'manual') return toast('Your gladiator is fighting autonomously. Unlock Arena Command to issue commands.');
+    if (!autonomous && run.control !== 'manual') return toast('Unlock Arena Command before issuing direct orders.');
+    if (!['strike', 'guard', 'feint', 'technique', 'advance', 'retreat'].includes(move)) return toast('Choose a valid combat intent.');
     const fighter = fighterById(run.fighterId);
-    const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
-    const teacher = activeDoctore();
-    const combatFighter = withWeather({
-      ...fighter,
-      discipline: fighter.discipline + (divineEffects.fighterDiscipline || 0),
-      lanistaSkills: state.lanista.skills,
-      doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
-    }, run);
-    const enemy = run.enemy;
-    if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
-    if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');
+    if (!fighter) return;
+    if (move === 'technique' && run.specialUsed) return toast('This fighter has already spent their signature technique in this bout.');
+    run.continuousCombat = true;
+    run.playerOrders = run.playerOrders && typeof run.playerOrders === 'object' ? run.playerOrders : {};
+    run.playerOrders[fighter.id] = { ...(run.playerOrders[fighter.id] || {}), move };
     run.lastMove = move;
-    run.damage = null;
-    run.bloodBurst = null;
-    if (!['strike', 'guard', 'feint', 'technique'].includes(move)) return toast('Choose a valid combat action.');
-    const combatClass = getClass(combatFighter.classId);
-    const classBonuses = classSkillBonuses(combatFighter);
-    let damageDealt = 0;
-    let criticalHit = false;
-    let playerMessage = '';
-    let guarding = false;
-    let guardBonus = (combatClass.guardBonus || 0) + classBonuses.guardBonus;
-    let healing = 0;
-    let weaken = 0;
-    run.animating = true;
-    if (move === 'strike') {
-      const attack = resolvePlayerAttack(combatFighter, enemy, 'strike', Math.random() * 4, Math.random());
-      damageDealt = attack.damage;
-      criticalHit = Boolean(attack.critical);
-      playerMessage = `${fighter.name} strikes for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}${attack.slipped ? ' The footing gives way and the blow only glances.' : ''}`;
-      run.animation = 'player-strike';
-    } else if (move === 'guard') {
-      guarding = true;
-      const guardHealing = 3 + (combatClass.guardHealing || 0) + classBonuses.healing;
-      fighter.hp = Math.min(fighter.maxHp, fighter.hp + guardHealing);
-      playerMessage = `${fighter.name} braces behind their guard and recovers ${guardHealing} HP.`;
-      run.animation = 'guard';
-    } else if (move === 'technique') {
-      const technique = techniqueResult(combatFighter, enemy, Math.random() * 4, Math.random());
-      damageDealt = technique.damage;
-      criticalHit = Boolean(technique.critical);
-      healing = technique.healing;
-      guardBonus += technique.guardBonus;
-      weaken = technique.weaken;
-      guarding = technique.guardBonus > 0;
-      run.specialUsed = true;
-      playerMessage = `${fighter.name} uses ${technique.name} for ${damageDealt} damage.${technique.critical ? ' A critical blow!' : ''}${technique.slipped ? ' The footing gives way mid-technique.' : ''}`;
-      run.animation = 'player-technique';
-    } else {
-      const attack = resolvePlayerAttack(combatFighter, enemy, 'feint', Math.random() * 4, Math.random());
-      damageDealt = attack.damage;
-      criticalHit = Boolean(attack.critical);
-      playerMessage = `${fighter.name} feints past the guard for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}${attack.slipped ? ' The footing gives way and the blow only glances.' : ''}`;
-      run.animation = 'player-feint';
-      if (combatClass.id === 'laquearius') {
-        weaken = 2;
-        playerMessage += ' The lasso disrupts the counter.';
-      }
-    }
-    if (healing) fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
-    if (weaken) run.enemyWeakening = weaken;
-    enemy.hp = Math.max(0, enemy.hp - damageDealt);
-    if (damageDealt > 0) {
-      run.bloodMarks.enemy = Math.min(5, run.bloodMarks.enemy + 1);
-      run.bloodBurst = 'enemy';
-    }
-    run.damage = damageDealt ? { target: 'enemy', value: damageDealt, critical: criticalHit } : null;
-    run.pendingResolution = true;
-    if (enemy.hp === 0) {
-      run.pendingResolution = false;
-      run.wins += 1;
-      if (run.rivalHouseId) recordRivalBoutResult(run, true, 'single-' + run.wins);
-      state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
-      state.denarii += boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
-      state.renown += boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
-      grantFighterXp(fighter, 25);
-      grantLanistaXp(12);
-      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 4);
-      run.phase = 'between';
-      run.message = `${playerMessage} ${enemy.name} falls! The crowd hails your fighter. Choose to face the next bout or leave with your winnings.`;
-      if (run.wins === getMode(run.modeId).enemies.length) run.message = `${playerMessage} ${enemy.name} falls! You have swept the ${getMode(run.modeId).name}.`;
-      run.animation += ' enemy-fall';
-      render();
-      clearFightAnimation(run);
-      return;
-    }
-    run.message = playerMessage;
+    run.message = move === 'strike'
+      ? fighter.name + ' presses forward, looking to maintain the attack.'
+      : move === 'guard'
+        ? fighter.name + ' commits to a defensive guard and waits for an opening.'
+        : move === 'feint'
+          ? fighter.name + ' begins probing the opponent with feints.'
+          : move === 'technique'
+            ? fighter.name + ' prepares their signature technique.'
+            : move === 'advance'
+              ? fighter.name + ' moves forward to close the distance.'
+              : fighter.name + ' gives ground to reset the range.';
     render();
-    window.setTimeout(() => {
-      if (state.run !== run || run.phase !== 'combat') return;
-      const weakenedEnemy = withWeather(run.enemyWeakening
-        ? { ...enemy, strength: Math.max(1, enemy.strength - run.enemyWeakening) }
-        : enemy, run);
-      const counter = resolveEnemyAttack(weakenedEnemy, combatFighter, guarding, Math.random() * 4, guardBonus, Math.random());
-      const enemyDamage = counter.damage;
-      run.damage = enemyDamage > 0 ? { target: 'player', value: enemyDamage, evaded: Boolean(counter.evaded) } : null;
-      run.enemyWeakening = 0;
-      fighter.hp = Math.max(0, fighter.hp - enemyDamage);
-      if (enemyDamage > 0) {
-        run.bloodMarks.player = Math.min(5, run.bloodMarks.player + 1);
-        run.bloodBurst = 'player';
-      }
-      const previousInjury = fighter.injured;
-      if (enemyDamage >= 3 && fighter.hp > 0) receiveAcuteInjury(fighter, enemyDamage);
-      run.pendingResolution = false;
-      run.damage = enemyDamage ? { target: 'player', value: enemyDamage } : null;
-      if (fighter.hp === 0) {
-        if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', run.wins);
-        window.LudusCore.applyGladiatorEvent(fighter, 'arena_death');
-        const rememberedPartners = [...new Set((fighter.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
-        for (const partnerId of rememberedPartners) {
-          const partner = state.fighters.find((entry) => entry.id === partnerId && !entry.fallen && !entry.freed && !entry.executed);
-          if (partner) window.LudusCore.applyBondEvent(fighter, partner, 'partner_death', state.day);
-        }
-        fighter.fallen = true;
-        state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
-        state.morale = Math.max(0, state.morale - 18);
-        state.renown = Math.max(0, state.renown - 5);
-        run.message = `${playerMessage} ${enemy.name} counters for ${enemyDamage}. ${fighter.name} has fallen in the sand.`;
-        run.animation = 'player-fall';
-        const record = fighter.record.split('–').map(Number);
-        fighter.record = `${record[0] + run.wins}–${record[1] + 1}`;
-        recordCareerEvent(fighter, 'fallen', 'Fell in the arena after ' + run.wins + ' bout victories on the card.');
-        state.lastResult = { won: false, message: `${fighter.name} fell in the arena. The house mourns a brave fighter.` };
-        log(state.lastResult.message);
-        run.phase = 'death';
-        render();
-        window.setTimeout(() => {
-          if (state.run !== run) return;
-          state.run = null;
-          render();
-          toast(state.lastResult.message);
-        }, motionDelay(950, 300));
-        return;
-      }
-      const injuryMessage = fighter.injured > previousInjury
-        ? ` ${fighter.name} is wounded and needs ${fighter.injured} day${fighter.injured === 1 ? '' : 's'} to recover.`
-        : '';
-      run.message = counter.evaded
-        ? `${playerMessage} ${fighter.name} slips the counter with quick footwork.`
-        : `${playerMessage} ${enemy.name} answers for ${enemyDamage} damage.${counter.slipped ? ' Their footing gives way mid-swing.' : ''}${injuryMessage}`;
-      run.animation = counter.evaded ? 'enemy-strike evaded' : guarding ? 'enemy-strike guarded' : 'enemy-strike';
-      render();
-      clearFightAnimation(run);
-    }, motionDelay(520, 260));
   }
 
   function handleAction(button) {
@@ -3421,12 +3295,13 @@
       const move = button.dataset.move;
       if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'steer', 'charge', 'brake', 'right-chariot'].includes(move) || (move === 'chain-yank' && run.combatVariant !== 'chained') || (['steer', 'charge', 'brake', 'right-chariot'].includes(move) && (run.combatVariant !== 'chariots' || !run.chariotState || run.chariotState.players.driverId !== fighterId))) return;
       if (move === 'technique' && run.specialUsed[fighterId]) return toast('That gladiator has already used their signature technique this round.');
-      run.lastDamage = [];
-      run.playerActions[fighterId] = { ...(run.playerActions[fighterId] || {}), move, ...(move === 'pickup' ? { weaponId: (run.arenaWeapons || [])[0] && run.arenaWeapons[0].id } : {}) };
+      run.continuousCombat = true;
+      run.playerOrders = run.playerOrders && typeof run.playerOrders === 'object' ? run.playerOrders : {};
+      run.playerOrders[fighterId] = { ...(run.playerOrders[fighterId] || {}), move };
       render();
       return;
     }
-    if (action === 'team-resolve-round') return resolveTeamBout();
+    if (action === 'team-resolve-round') return advanceContinuousRunFrame();
     if (action === 'start-run') return startRun();
     if (action === 'fight') return fight(button.dataset.move);
     if (action === 'toggle-control') return toggleCombatControl();
@@ -3452,7 +3327,8 @@
       const run = state.run;
       if (run && run.teamBattle && run.control === 'manual' && run.playerIds.includes(control.dataset.targetFighter)) {
         const fighterId = control.dataset.targetFighter;
-        run.playerActions[fighterId] = { ...(run.playerActions[fighterId] || {}), targetId: control.value };
+        run.playerOrders = run.playerOrders && typeof run.playerOrders === 'object' ? run.playerOrders : {};
+        run.playerOrders[fighterId] = { ...(run.playerOrders[fighterId] || {}), targetId: control.value };
         render();
       }
     }
