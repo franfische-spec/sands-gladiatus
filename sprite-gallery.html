@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood & Laurel — Character Archive</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:#171411;color:#e8dcc5}.archive{max-width:1400px;margin:auto;padding:32px 4vw}
+.archive-head{display:flex;justify-content:space-between;align-items:end;gap:20px;border-bottom:1px solid #66543c;padding-bottom:20px;margin-bottom:24px}
+.archive-head h1{font:700 clamp(26px,4vw,42px) Georgia,serif;margin:5px 0}
+.archive-head p{color:#b6a58b;margin:0}.archive-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.archive-tools select,.archive-tools button{background:#29231c;color:#e8dcc5;border:1px solid #786344;padding:10px 13px;border-radius:4px}
+.archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sprite-card{background:linear-gradient(160deg,#34291f,#211d19);border:1px solid #59472f;border-radius:5px;padding:10px;text-align:center;min-height:205px}
+.sprite-card img{width:128px;height:150px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 5px 2px #080b0d88)}
+.sprite-card strong{display:block;font:600 11px Georgia,serif;color:#e7d3ae}.sprite-card small{display:block;color:#9d8c73;font:9px monospace;margin-top:4px}
+.archive-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;color:#b6a58b}
+@media(max-width:600px){.archive-head{display:block}.archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body><main class="archive">
+<header class="archive-head"><div><span class="eyebrow">BLOOD & LAUREL · VISUAL DEVELOPMENT</span><h1>Character Archive</h1><p>1,500 deterministic side-profile character variations · Gladiators, citizens, soldiers and political figures</p></div><a href="index.html">← Return to the ludus</a></header>
+<div class="archive-tools"><select id="category"><option value="all">All characters</option><option value="gladiator">Gladiators</option><option value="civilian">Citizens & attendants</option><option value="soldier">Soldiers & guards</option><option value="politician">Politicians & nobles</option></select><select id="pageSize"><option value="30">30 per page</option><option value="50" selected>50 per page</option><option value="100">100 per page</option></select><button id="prev">← Previous</button><button id="next">Next →</button></div>
+<div id="grid" class="archive-grid" aria-live="polite"></div>
+<footer class="archive-foot"><span id="status">Loading archive…</span><span id="page"></span></footer>
+</main>
+<script src="game-core.js"></script><script src="game-sprites.js"></script><script src="game-side-sprites.js"></script>
+<script>
+(()=>{
+ const all=window.LudusSprites.gallery(1500);let page=0;
+ const grid=document.getElementById('grid'),category=document.getElementById('category'),pageSize=document.getElementById('pageSize');
+ const label=id=>String(id).replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+ function draw(){
+  const filtered=category.value==='all'?all:all.filter(x=>x.category===category.value);
+  const size=Number(pageSize.value),pages=Math.max(1,Math.ceil(filtered.length/size));page=Math.min(page,pages-1);
+  const items=filtered.slice(page*size,(page+1)*size);
+  grid.innerHTML=items.map(item=>'<article class="sprite-card"><img loading="lazy" alt="'+label(item.classId)+' side profile" src="'+window.LudusSprites.render({classId:item.classId,seed:item.seed})+'"><strong>'+label(item.classId)+'</strong><small>'+item.id+' · '+item.category+'</small></article>').join('');
+  document.getElementById('status').textContent=filtered.length.toLocaleString()+' character variants · '+items.length+' shown';
+  document.getElementById('page').textContent='Page '+(page+1)+' / '+pages;
+  document.getElementById('prev').disabled=page===0;document.getElementById('next').disabled=page>=pages-1;
+ }
+ category.addEventListener('change',()=>{page=0;draw()});pageSize.addEventListener('change',()=>{page=0;draw()});
+ document.getElementById('prev').addEventListener('click',()=>{page--;draw()});document.getElementById('next').addEventListener('click',()=>{page++;draw()});draw();
+})();
+</script></body></html>
