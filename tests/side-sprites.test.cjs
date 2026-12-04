@@ -10,6 +10,7 @@ const sprites = window.LudusSprites;
 test('side-profile renderer preserves base API and publishes the archive', () => {
   assert.equal(typeof sprites.render, 'function');
   assert.equal(typeof sprites.renderSideProfile, 'function');
+  assert.equal(typeof sprites.renderSheet, 'function');
   assert.equal(sprites.galleryCount, 1500);
   assert.equal(sprites.artDirection, 'modern-roman-pixel-art-side-profile');
 });
