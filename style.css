@@ -2938,3 +2938,206 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .team-battlefield .arena-crowd { mask-image: none; }
 }
+
+
+/* P12 · Living ludus atmosphere: distinct roofs, training props, and full weather language. */
+.ludus-site .site-roof {
+  position:absolute;
+  z-index:1;
+  top:7px;
+  left:12%;
+  width:76%;
+  height:48%;
+  pointer-events:none;
+  clip-path:polygon(0 30%,50% 0,100% 30%,91% 100%,9% 100%);
+  background:linear-gradient(155deg,#d7c7a0 0%,#899b99 18%,#536b73 58%,#263f50 100%);
+  filter:drop-shadow(0 4px 3px #08172599);
+  opacity:.98;
+}
+.ludus-site .site-roof::before {
+  content:"";
+  position:absolute;
+  left:8%;
+  right:8%;
+  top:27%;
+  height:3px;
+  border-top:1px solid #f0e3c777;
+  border-bottom:1px solid #182e40aa;
+  background:linear-gradient(90deg,#d7c18b,#708d91 52%,#263f50);
+  box-shadow:0 7px 0 -1px #182e40aa,0 14px 0 -1px #182e40aa;
+}
+.ludus-site .site-mark { z-index:2; }
+.site-granary .site-roof { background:linear-gradient(155deg,#e0c18a,#a78352 45%,#5b4934); }
+.site-kitchen .site-roof { background:linear-gradient(155deg,#d4a27c,#9b634d 48%,#563f36); }
+.site-baths .site-roof {
+  clip-path:ellipse(49% 48% at 50% 48%);
+  background:radial-gradient(ellipse at 45% 18%,#e2e2d1 0,#9fb5b3 36%,#526e7b 79%);
+}
+.site-baths .site-roof::before { left:15%;right:15%;top:72%; }
+.site-armory .site-roof { background:linear-gradient(155deg,#aeb9ba,#657a83 48%,#2e4555); }
+.site-medicus .site-roof { background:linear-gradient(155deg,#d7ddc3,#93a88f 46%,#3e665e); }
+.site-barracks .site-roof { background:linear-gradient(155deg,#c7a87b,#8b704f 48%,#3e4e4a); }
+.site-doctore .site-roof { background:linear-gradient(155deg,#d4c7a7,#8c8e83 48%,#4b5b60); }
+.site-stable .site-roof { background:linear-gradient(155deg,#c8aa7e,#8b6a46 48%,#3d4b43); }
+.site-stable .site-roof::before { box-shadow:0 7px 0 -1px #182e40aa,0 14px 0 -1px #182e40aa,0 21px 0 -1px #182e40aa; }
+
+.ludus-yard { isolation:isolate; }
+.yard-live-fighters { z-index:2; }
+.yard-water-trough {
+  position:absolute;
+  z-index:1;
+  left:9%;
+  bottom:19%;
+  width:19%;
+  height:9%;
+  border:2px solid #c0c7b3;
+  border-bottom-width:4px;
+  border-radius:35% 35% 23% 23%;
+  background:linear-gradient(180deg,#b7d0c466 0 20%,#5c8990 23% 66%,#294b54 70%);
+  box-shadow:0 3px 4px #182b2d99,inset 0 2px 2px #eef1d977;
+  transform:rotate(-8deg);
+}
+.yard-water-trough::after {
+  content:"";
+  position:absolute;
+  top:24%;
+  left:14%;
+  right:14%;
+  height:1px;
+  background:#e2e6c9aa;
+  box-shadow:0 3px 5px #a9d0c766;
+}
+.yard-weapon-rack {
+  position:absolute;
+  z-index:1;
+  right:8%;
+  bottom:19%;
+  width:21%;
+  height:20%;
+  border-bottom:3px solid #695239;
+  background:linear-gradient(90deg,transparent 0 12%,#795c3d 13% 19%,transparent 20% 80%,#795c3d 81% 87%,transparent 88%);
+  filter:drop-shadow(0 2px 2px #17272999);
+}
+.yard-weapon-rack::before {
+  content:"";
+  position:absolute;
+  top:12%;
+  left:4%;
+  right:4%;
+  height:3px;
+  border-top:1px solid #d4bb8d;
+  background:#775c3e;
+  box-shadow:0 4px 0 -1px #382f26;
+}
+.yard-weapon-rack::after {
+  content:"";
+  position:absolute;
+  left:24%;
+  top:-4%;
+  width:2px;
+  height:82%;
+  background:#bac0b0;
+  box-shadow:8px 4px 0 #8b9b9b,16px -2px 0 #d0b985;
+  transform:rotate(8deg);
+  transform-origin:bottom;
+}
+.yard-live-fighter::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  bottom:8%;
+  left:31%;
+  width:38%;
+  height:7%;
+  border-radius:50%;
+  background:#0c1c23a6;
+  filter:blur(1px);
+  animation:yard-contact-shadow 2.3s ease-in-out infinite alternate;
+}
+.yard-live-fighter.actor-2::before { animation-delay:-.9s; }
+.yard-live-fighter.actor-3::before { animation-delay:-1.5s; }
+@keyframes yard-contact-shadow {
+  from { transform:scaleX(.88);opacity:.52; }
+  to { transform:scaleX(1.12);opacity:.8; }
+}
+
+/* Seasonal materials reach the architecture as well as the central sand. */
+.app-shell[data-season="spring"] .ludus-map-wall {
+  background:linear-gradient(180deg,#d3dfca,#91a99c 65%,#4b7067);
+}
+.app-shell[data-season="spring"] .ludus-site {
+  box-shadow:0 7px 14px #081827b8,inset 0 2px #d6e3c966;
+}
+.app-shell[data-season="summer"] .ludus-site {
+  box-shadow:0 8px 16px #081827c9,inset 0 2px #f4db9d88;
+}
+.app-shell[data-season="autumn"] .ludus-site {
+  border-color:#c6a47c99;
+  box-shadow:0 7px 14px #081827c9,inset 0 2px #ddbd8a77;
+}
+.app-shell[data-season="winter"] .ludus-map-wall {
+  background:linear-gradient(180deg,#eef0e8,#bac9c7 65%,#728b9a);
+}
+.app-shell[data-season="winter"] .ludus-site .site-roof {
+  filter:drop-shadow(0 4px 4px #081725aa) brightness(1.12);
+}
+
+/* The same map reacts to every active weather family, not only rain and snow. */
+.app-shell[data-weather="mud"] .ludus-map::after {
+  content:"";
+  position:absolute;
+  z-index:3;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 48% 86%,#5a493c55,transparent 43%),
+    linear-gradient(165deg,transparent 38%,#1c37444c 68%,#d1c0a233 100%);
+  mix-blend-mode:multiply;
+}
+.app-shell[data-weather="wind"] .ludus-map::after {
+  content:"";
+  position:absolute;
+  z-index:3;
+  inset:0;
+  pointer-events:none;
+  background:repeating-linear-gradient(168deg,transparent 0 31px,#e2d6bb26 32px 33px,transparent 34px 61px);
+  mix-blend-mode:screen;
+  animation:courtyard-wind-drift 2.6s linear infinite;
+}
+.app-shell[data-weather="heat"] .ludus-map::after {
+  content:"";
+  position:absolute;
+  z-index:3;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,#f2d59b1c,#f2bd6a0c 46%,transparent 78%);
+  mix-blend-mode:screen;
+  animation:courtyard-heat-haze 4s ease-in-out infinite alternate;
+}
+.app-shell[data-weather="frost"] .ludus-map::after {
+  content:"";
+  position:absolute;
+  z-index:3;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 14% 26%,#eaf4f599 0 1px,transparent 2px),
+    radial-gradient(circle at 72% 68%,#eaf4f577 0 1px,transparent 2px),
+    linear-gradient(145deg,#d9e6ee1c,transparent 60%);
+  background-size:83px 77px,107px 91px,auto;
+}
+@keyframes courtyard-wind-drift { to { background-position:44px 0; } }
+@keyframes courtyard-heat-haze {
+  from { opacity:.38; }
+  to { opacity:.78; }
+}
+@media (max-width:680px) {
+  .yard-water-trough { left:7%;width:17%;height:8%; }
+  .yard-weapon-rack { right:6%;width:19%;height:17%; }
+  .ludus-site .site-roof { left:8%;width:84%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .yard-live-fighter::before { animation:none; }
+  .app-shell[data-weather="wind"] .ludus-map::after,
+  .app-shell[data-weather="heat"] .ludus-map::after { animation:none; }
+}
