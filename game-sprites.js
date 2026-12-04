@@ -19,7 +19,8 @@ const LudusSprites = (() => {
     samurai:      { cloth:'#52528b', shade:'#292d55', light:'#898bd0', metal:'#caa969', helmet:'kabuto', shield:'none', weapon:'foreignKatana', build:'lean' },
     norse_raider: { cloth:'#967044', shade:'#55402d', light:'#c6a06b', metal:'#aeb3ae', helmet:'nasal', shield:'round', weapon:'northernAxe', build:'heavy' },
     sagittarius:  { cloth:'#55865b', shade:'#2c503d', light:'#8fc38b', metal:'#bda56e', helmet:'none', shield:'none', weapon:'composite-bow', build:'lean' },
-    ballistarius: { cloth:'#5d817c', shade:'#304e50', light:'#9dbbb0', metal:'#b8bdab', helmet:'nasal', shield:'none', weapon:'cranequin', build:'heavy' }
+    ballistarius: { cloth:'#5d817c', shade:'#304e50', light:'#9dbbb0', metal:'#b8bdab', helmet:'nasal', shield:'none', weapon:'cranequin', build:'heavy' },
+    pugilist:     { cloth:'#a16d3e', shade:'#513c2d', light:'#d2a36a', metal:'#c7a46f', helmet:'open', shield:'none', weapon:'cestus', build:'lean' }
   });
 
   const EQUIPMENT_VISUALS = Object.freeze({
@@ -106,10 +107,12 @@ const LudusSprites = (() => {
     return h >>> 0;
   };
 
-  function resolveEquipmentAppearance(gear = {}) {
+  function resolveEquipmentAppearance(gear = {}, catalog = {}) {
     const resolve = (slot) => {
       const id = gear && typeof gear[slot] === 'string' ? gear[slot] : null;
-      const visual = id ? EQUIPMENT_VISUALS[id] : null;
+      const definition = id && catalog && catalog[id];
+      const visual = id ? (EQUIPMENT_VISUALS[id] || (definition && definition.visualStyle
+        ? {slot: definition.slot, style: definition.visualStyle, rarity: definition.rarity || 'common'} : null)) : null;
       return visual ? Object.freeze({id, ...visual}) : null;
     };
     return Object.freeze({
@@ -129,7 +132,7 @@ const LudusSprites = (() => {
   function paint(options = {}) {
     const kit = KITS[options.classId] || KITS.murmillo;
     const gear = options.gear || {};
-    const loadout = resolveEquipmentAppearance(gear);
+    const loadout = resolveEquipmentAppearance(gear, options.equipmentCatalog || {});
     const seed = hash(String(options.seed || options.classId || 'fighter') + '|' + options.classId);
     const random = (n) => {
       const value = Math.sin((seed % 100000) + n * 127.1) * 43758.5453;
@@ -164,6 +167,18 @@ const LudusSprites = (() => {
     const trim = (slot) => {
       const item=loadout[slot];
       return item ? (RARITY_TRIMS[item.rarity] || RARITY_TRIMS.common) : kit.metal;
+    };
+    const paletteFor = (item) => {
+      const palettes = [
+        {base:'#596a73', hi:'#aebfc0', edge:'#d6c28e', shade:'#34444c'},
+        {base:'#8b6847', hi:'#c6a06c', edge:'#e2c88e', shade:'#59402f'},
+        {base:'#526a5b', hi:'#9eaf87', edge:'#d5c08a', shade:'#33483d'},
+        {base:'#6e5361', hi:'#b78b93', edge:'#e1c49a', shade:'#483745'},
+        {base:'#7a7770', hi:'#c3c0b3', edge:'#e2d5ad', shade:'#4c5151'},
+        {base:'#79513e', hi:'#bd8960', edge:'#e4c08b', shade:'#4a342b'},
+        {base:'#4e626f', hi:'#9eafb6', edge:'#d9c18a', shade:'#303d4a'}
+      ];
+      return palettes[hash(item && item.id || 'armour') % palettes.length];
     };
     const dark='#171b24', leather='#493126', leatherHi='#946746';
     const steel='#c2d0d1', lightSteel='#edf0e7';
@@ -230,6 +245,21 @@ const LudusSprites = (() => {
       poly([[72,115],[89,113],[91,140],[80,149],[72,140]],'#647f81',dark,2);
       for(let row=0;row<4;row+=1){const y=119+row*6;poly([[43,y],[55,y+1],[53,y+6],[44,y+5]],row%2?'#b8c6b6':'#819b98',dark,1);poly([[74,y],[87,y-1],[88,y+5],[76,y+6]],row%2?'#b8c6b6':'#819b98',dark,1);}
       line(42,118,55,119,trim('legs'),2);line(74,118,88,116,trim('legs'),2);
+    } else if(loadout.legs && loadout.legs.style && loadout.legs.style.startsWith('legs-')){
+      const p=paletteFor(loadout.legs);
+      poly([[41,115],[57,116],[54,147],[44,150],[38,138]],p.base,dark,2);
+      poly([[72,115],[89,113],[91,140],[80,149],[72,140]],p.base,dark,2);
+      if(loadout.legs.style.includes('scale')){
+        for(let row=0;row<4;row+=1){const y=118+row*6;poly([[43,y],[55,y+1],[53,y+6],[44,y+5]],row%2?p.hi:p.base,dark,1);poly([[74,y],[87,y-1],[88,y+5],[76,y+6]],row%2?p.hi:p.base,dark,1);}
+      }else if(loadout.legs.style.includes('mail')){
+        for(let y=119;y<144;y+=5)for(let x=43;x<56;x+=5)ellipse(x+(y%2),y,2,2,p.hi,dark,1);
+        for(let y=119;y<144;y+=5)for(let x=75;x<89;x+=5)ellipse(x+(y%2),y,2,2,p.hi,dark,1);
+      }else if(loadout.legs.style.includes('quilted')||loadout.legs.style.includes('wrap')){
+        for(let y=120;y<144;y+=5){line(42,y,55,y+3,p.hi,2);line(74,y+3,88,y,p.hi,2);}
+      }else{
+        line(43,121,55,123,p.edge,2);line(42,133,54,135,p.hi,2);line(75,121,88,119,p.edge,2);line(76,133,89,131,p.hi,2);rivets(45,119,3,4,p.edge);rivets(77,118,3,4,p.edge);
+      }
+      line(42,146,54,147,p.edge,2);line(75,146,87,144,p.edge,2);
     } else {
       poly([[43,117],[55,119],[51,141],[45,144],[40,136]],kit.metal,dark,1);
       poly([[74,117],[85,115],[88,138],[79,143],[74,135]],kit.metal,dark,1);
@@ -251,6 +281,18 @@ const LudusSprites = (() => {
           const x=45+col*7+(row%2?2:0),y=112+row*10;
           poly([[x,y],[x+6,y+1],[x+5,y+8],[x,y+7]],(row+col)%2?'#b7c5bf':'#758e92',dark,1);
           rect(x+2,y+2,2,1,trim('waist'));
+        }
+      }else if(loadout.waist.style && loadout.waist.style.startsWith('waist-')){
+        const p=paletteFor(loadout.waist);
+        poly([[40,108],[88,108],[85,133],[76,136],[70,130],[64,138],[57,131],[49,136],[43,130]],p.base,dark,2);
+        if(loadout.waist.style.includes('lamellar')||loadout.waist.style.includes('scale')||loadout.waist.style.includes('tasset')){
+          for(let row=0;row<3;row+=1)for(let col=0;col<6;col+=1){const x=44+col*7+(row%2?2:0),y=110+row*7;poly([[x,y],[x+6,y],[x+5,y+6],[x,y+5]],(row+col)%2?p.hi:p.base,dark,1);rect(x+2,y+2,2,1,p.edge);}
+        }else if(loadout.waist.style.includes('mail')){
+          for(let y=111;y<132;y+=5)for(let x=44;x<88;x+=5)ellipse(x+(y%2),y,2,2,p.hi,dark,1);
+        }else if(loadout.waist.style.includes('quilted')||loadout.waist.style.includes('linen')){
+          for(let y=112;y<131;y+=6){line(43,y,86,y+2,p.hi,2);line(45,y+3,84,y+5,p.shade,1);}
+        }else{
+          for(let x=44;x<88;x+=6){line(x,111,x-1,132,p.hi,2);line(x+2,115,x+1,127,p.edge,1);}
         }
       }else{
         for(let i=0;i<7;i+=1){
@@ -310,6 +352,30 @@ const LudusSprites = (() => {
       for(let row=0;row<5;row+=1){const y=66+row*6;line(49,y,80,y+2,row%2?'#eee2c6':'#7e715e',2);}
       line(51,61,76,100,trim('chest'),2); line(80,63,52,98,trim('chest'),2);
       for(let i=0;i<4;i+=1)rect(61,68+i*7,3,2,'#4c4140');
+    }else if(loadout.chest && loadout.chest.style && loadout.chest.style.startsWith('chest-')){
+      const p=paletteFor(loadout.chest), style=loadout.chest.style;
+      poly([[46,61],[54,55],[78,56],[86,65],[82,96],[75,104],[51,102],[42,91]],p.shade,dark,3);
+      poly([[50,63],[57,59],[75,60],[81,67],[78,92],[72,99],[54,97],[48,88]],p.base,null,0);
+      if(style.includes('mail')){
+        for(let y=64;y<97;y+=4)for(let x=50;x<80;x+=5)ellipse(x+(y%2?2:0),y,2,2,p.hi,dark,1);
+        line(48,65,82,67,p.edge,2);line(49,96,77,98,p.edge,2);
+      }else if(style.includes('scale')||style.includes('lamellar')||style.includes('segmentata')){
+        for(let row=0;row<5;row+=1)for(let col=0;col<4;col+=1){const x=50+col*8+(row%2?3:0),y=64+row*6;poly([[x,y],[x+7,y+1],[x+6,y+6],[x+1,y+5]],(row+col)%2?p.hi:p.base,dark,1);rect(x+2,y+2,2,1,p.edge);}
+        if(style.includes('segmentata'))for(let y=65;y<94;y+=8)line(48,y,82,y+2,p.edge,2);
+      }else if(style.includes('linen')||style.includes('laminate')){
+        for(let y=66;y<96;y+=6){line(49,y,80,y+2,p.hi,3);line(52,y+3,77,y+4,p.shade,1);}
+        poly([[48,63],[43,71],[48,88],[54,82]],p.hi,dark,1);poly([[81,63],[88,70],[82,88],[77,82]],p.hi,dark,1);
+      }else if(style.includes('quilted')||style.includes('leather')||style.includes('hide')){
+        for(let y=66;y<96;y+=7){line(49,y,80,y+2,p.edge,1);line(50,y+3,79,y+4,p.hi,2);}
+        line(50,65,77,98,p.edge,1);line(80,65,53,98,p.edge,1);
+      }else if(style.includes('muscle')||style.includes('ribbed')){
+        poly([[54,62],[64,59],[75,63],[76,78],[64,86],[52,76]],p.hi,dark,1);line(50,77,79,77,p.edge,2);ellipse(64,79,4,5,p.edge,dark,1);
+        for(let y=67;y<96;y+=8)line(49,y,80,y+2,p.shade,2);
+      }else{
+        for(let y=66;y<96;y+=7)line(49,y,80,y+2,p.edge,2);
+        rivets(52,64,4,7,p.hi);
+      }
+      line(47,64,82,66,p.edge,2);rivets(49,65,4,8,p.edge);
     }else{
       poly([[48,62],[56,58],[76,59],[83,66],[80,91],[73,101],[53,99],[46,90]],'#5f7076',dark,2);
       line(51,67,78,68,'#aab8b3',2); line(49,77,79,78,'#354b55',2); line(52,88,76,89,'#aab8b3',2);
@@ -333,6 +399,19 @@ const LudusSprites = (() => {
     }else if(loadout.shoulders && loadout.shoulders.id==='paddedMantle'){
       poly([[40,57],[53,53],[76,53],[92,61],[88,74],[74,69],[59,71],[44,69]],'#6e5c55',dark,2);
       for(let x=47;x<88;x+=7){line(x,58,x-2,68,'#d7b98e',2);rect(x,58,2,2,trim('shoulders'));}
+    }
+    if(loadout.shoulders && loadout.shoulders.style && loadout.shoulders.style.startsWith('shoulder-')){
+      const p=paletteFor(loadout.shoulders), style=loadout.shoulders.style;
+      if(style.includes('mantle')||style.includes('scale')||style.includes('mail')||style.includes('linen')||style.includes('hide')){
+        poly([[40,56],[53,52],[77,52],[94,61],[91,77],[76,73],[59,75],[43,70]],p.base,dark,2);
+        if(style.includes('mail')){for(let y=58;y<75;y+=4)for(let x=45;x<90;x+=6)ellipse(x+(y%2),y,2,2,p.hi,dark,1);}
+        else if(style.includes('scale')){for(let row=0;row<3;row+=1)for(let col=0;col<7;col+=1){const x=44+col*7+(row%2?2:0),y=56+row*6;poly([[x,y],[x+7,y+2],[x+5,y+7],[x,y+6]],(row+col)%2?p.hi:p.base,dark,1);}}
+        else for(let x=46;x<90;x+=7)line(x,58,x-2,72,p.edge,2);
+      }else{
+        poly([[77,55],[94,58],[103,76],[97,94],[84,89],[75,74]],p.base,dark,3);
+        poly([[80,59],[91,62],[98,76],[92,88],[84,84],[78,72]],p.hi,null,0);
+        for(let y=61;y<87;y+=6){line(80,y,96,y+3,p.edge,2);rivets(83,y,2,6,p.edge);}
+      }
     }
 
     // Extra visible engraving and inlay from armory upgrades.
@@ -389,6 +468,29 @@ const LudusSprites = (() => {
       poly([[52,20],[58,14],[73,14],[78,20],[72,24],[55,24]],'#a77a52',null,0);
       line(50,28,80,29,'#d1b37c',2); line(58,13,72,13,'#d1b37c',1);
       rect(55,34,4,9,'#614433'); rect(73,33,4,10,'#614433');
+    }else if(headItem && loadout.head.style && loadout.head.style.startsWith('helmet-')){
+      const p=paletteFor(loadout.head), style=loadout.head.style;
+      if(style.includes('hood')||style.includes('coif')||style.includes('cap')){
+        poly([[45,32],[48,15],[58,7],[76,8],[86,22],[82,43],[74,51],[51,44]],p.shade,dark,3);
+        poly([[51,20],[58,13],[75,14],[80,22],[75,29],[53,28]],p.base,null,0);
+        line(50,31,82,34,p.edge,2);line(53,39,78,42,p.hi,2);
+      }else{
+        const top=style.includes('conical')?0:style.includes('phrygian')?4:7;
+        poly([[44,30],[46,15],[55,top],[76,top+1],[87,18],[84,38],[77,45],[50,42]],p.base,dark,3);
+        poly([[50,18],[58,11],[75,12],[81,20],[76,25],[53,24]],p.hi,null,0);
+        if(style.includes('closed')||style.includes('mask')||style.includes('iron')){
+          rect(49,28,35,7,'#202e39');rect(54,30,7,3,p.edge);rect(72,30,7,3,p.edge);
+          poly([[48,29],[55,33],[54,53],[47,48]],p.shade,dark,2);poly([[79,29],[86,29],[84,51],[77,53]],p.shade,dark,2);
+        }else if(style.includes('nasal')){
+          line(64,22,67,50,p.edge,3);line(49,31,82,32,p.edge,2);
+        }else{
+          line(48,27,83,27,p.edge,2);line(51,35,80,36,p.shade,2);
+        }
+        if(style.includes('crest'))poly([[56,12],[59,2],[69,0],[79,10],[73,15]],'#a94750',dark,1);
+        if(style.includes('phrygian'))poly([[71,10],[85,-1],[83,18],[77,24]],p.hi,dark,1);
+        if(style.includes('conical'))poly([[55,15],[64,-7],[76,15],[71,18],[64,4],[60,18]],p.edge,dark,1);
+        rivets(50,20,4,7,p.edge);
+      }
     }else if(kit.helmet!=='none' && kit.helmet!=='open'){
       if(kit.helmet==='crest'){
         poly([[46,28],[47,15],[55,7],[74,7],[84,17],[82,34],[76,39],[52,37]],kit.metal,dark,3);
@@ -461,6 +563,31 @@ const LudusSprites = (() => {
     }else if(shield==='lasso'){
       c.strokeStyle='#cfb17b';c.lineWidth=3;c.beginPath();c.ellipse(25,84,14,20,-.25,0,Math.PI*2);c.stroke();
       line(25,102,44,130,leatherHi,3);
+    }else if(shield && shield.startsWith('shield-')){
+      const p=paletteFor(loadout.shield), style=shield;
+      if(style.includes('buckler')){
+        ellipse(26,98,15,18,p.shade,dark,3);ellipse(26,98,12,15,p.base,p.edge,2);ellipse(26,98,5,7,p.hi,dark,1);
+        for(let i=0;i<6;i+=1){const a=Math.PI*2*i/6;ellipse(26+10*Math.cos(a),98+12*Math.sin(a),1.5,1.5,p.edge,dark,1);}
+      }else if(style.includes('round')){
+        ellipse(25,98,20,25,p.shade,dark,3);ellipse(25,98,17,22,p.base,p.edge,2);ellipse(25,98,6,8,p.hi,dark,1);
+        for(let i=0;i<8;i+=1){const a=Math.PI*2*i/8;line(25+7*Math.cos(a),98+8*Math.sin(a),25+16*Math.cos(a),98+19*Math.sin(a),p.edge,1);}
+      }else if(style.includes('wicker')){
+        poly([[9,69],[38,66],[43,81],[39,120],[29,133],[12,126],[6,112]],p.base,dark,2);
+        for(let y=75;y<124;y+=6)line(9,y,40,y+2,p.hi,2);for(let x=13;x<41;x+=6)line(x,69,x-2,128,p.edge,1);
+      }else if(style.includes('oval')){
+        poly([[8,62],[37,65],[42,79],[38,123],[29,137],[12,129],[6,115]],p.shade,dark,3);
+        poly([[12,67],[34,70],[38,82],[34,120],[28,130],[15,124],[10,114]],p.base,p.edge,2);
+        line(23,68,22,130,p.edge,3);line(12,85,36,86,p.hi,2);ellipse(23,99,5,7,p.hi,dark,1);
+      }else if(style.includes('net')){
+        poly([[10,67],[40,67],[42,125],[12,130]],p.shade,dark,2);
+        for(let y=73;y<126;y+=8)line(11,y,41,y+2,p.hi,1);for(let x=15;x<42;x+=7)line(x,69,x-1,128,p.edge,1);
+        ellipse(25,98,4,5,p.hi,dark,1);
+      }else{
+        poly([[5,59],[38,60],[44,74],[40,126],[33,139],[12,132],[4,119]],p.shade,dark,4);
+        poly([[10,64],[34,65],[39,77],[35,121],[30,132],[15,126],[8,116]],p.base,p.edge,3);
+        line(23,65,22,130,p.edge,4);line(11,77,37,78,p.hi,3);line(10,115,35,117,p.hi,3);
+        ellipse(24,99,5,7,p.hi,dark,1);rivets(10,70,4,8,p.edge);
+      }
     }
 
     // Main hand weapon: shape, length, balance and quality are item-specific.
@@ -548,6 +675,34 @@ const LudusSprites = (() => {
       poly([[115,43],[119,13],[129,10],[127,39],[119,50],[112,46]],'#b9c9c8',dark,2);
       poly([[119,16],[128,12],[126,35],[120,42]],'#e4e9e1',null,0);
       line(110,46,125,42,weaponTrim,2);
+    }else if(weapon==='falx'||weapon==='kopis'||weapon==='khopesh'){
+      line(101,97,112,105,leather,5);
+      c.beginPath();c.moveTo(111,104);c.quadraticCurveTo(121,78,116,63);c.quadraticCurveTo(128,45,130,20);c.quadraticCurveTo(136,43,124,68);c.quadraticCurveTo(123,92,111,104);c.closePath();
+      c.fillStyle=weapon==='khopesh'?'#b9a77c':'#c2d0cf';c.fill();c.strokeStyle=dark;c.lineWidth=2;c.stroke();line(116,93,127,36,weaponTrim,2);
+      if(weapon==='khopesh')line(125,27,133,18,weaponTrim,3);
+    }else if(weapon==='mace'||weapon==='hammer'||weapon==='club'){
+      line(105,109,119,28,leatherHi,5);
+      if(weapon==='mace'){
+        ellipse(121,22,9,10,'#596a73',dark,2);for(let i=0;i<6;i+=1){const a=Math.PI*2*i/6;line(121,22,121+12*Math.cos(a),22+12*Math.sin(a),lightSteel,2);}
+      }else if(weapon==='hammer'){
+        poly([[106,22],[132,22],[134,35],[105,35]],'#74858a',dark,3);poly([[106,24],[117,24],[117,33],[106,33]],'#d4dcda',null,0);
+      }else{
+        poly([[110,22],[128,18],[132,34],[124,39],[110,34]],'#846044',dark,2);line(112,27,126,31,weaponTrim,2);
+      }
+    }else if(weapon==='pike'||weapon==='lance'||weapon==='javelin'){
+      line(105,151,119,10,weapon==='pike'?'#78604b':leatherHi,weapon==='pike'?5:3);
+      poly([[111,29],[119,2],[127,29],[122,25],[119,13],[116,26]],'#c6d1d0',dark,2);line(119,8,119,29,lightSteel,1);
+      if(weapon==='javelin')line(111,35,126,35,weaponTrim,2);
+    }else if(weapon==='sling'){
+      line(100,95,111,104,leather,4);c.strokeStyle=weaponTrim;c.lineWidth=3;c.beginPath();c.moveTo(108,101);c.quadraticCurveTo(129,78,119,50);c.stroke();
+      line(110,102,127,48,'#dfd3ae',1);ellipse(120,48,3,3,'#747f84',dark,1);
+    }else if(weapon==='cestus'||weapon==='cestus-heavy'||weapon==='hand-wraps'){
+      const heavyCestus=weapon==='cestus-heavy';
+      poly([[29,84],[41,82],[47,94],[43,105],[31,103],[26,94]],heavyCestus?'#62564d':'#8c5e43',dark,2);
+      poly([[91,83],[103,86],[108,97],[102,106],[90,102],[86,93]],heavyCestus?'#62564d':'#8c5e43',dark,2);
+      for(let i=0;i<3;i+=1){line(29,88+i*4,43,91+i*4,weaponTrim,2);line(91,90+i*4,105,93+i*4,weaponTrim,2);}
+      if(heavyCestus){for(let i=0;i<3;i+=1)ellipse(34+i*4,89+i%2*3,2,2,'#c7cdd0',dark,1);for(let i=0;i<3;i+=1)ellipse(94+i*4,91+i%2*3,2,2,'#c7cdd0',dark,1);}
+      else{line(31,102,43,106,'#d6b17a',2);line(93,103,104,106,'#d6b17a',2);}
     }else if(weapon==='cranequin'){
       line(99,98,108,107,leather,4);
       line(87,75,127,76,'#b9c9c8',5);line(90,73,124,73,lightSteel,2);
@@ -598,6 +753,9 @@ const LudusSprites = (() => {
         c.beginPath();c.moveTo(31,108);c.quadraticCurveTo(18,91,14,76);c.quadraticCurveTo(24,88,38,101);c.closePath();
         c.fillStyle='#c6d4d6';c.fill();c.strokeStyle=dark;c.lineWidth=2;c.stroke();
         line(27,95,16,78,'#f7f3e8',1);
+      }else{
+        line(39,108,29,120,leather,5);line(34,112,43,103,offTrim,4);
+        poly([[31,106],[25,95],[16,80],[21,78],[34,97]],'#c6d4d6',dark,2);line(26,95,18,81,'#f7f3e8',1);
       }
       rect(32,113,7,3,offTrim);
       if(loadout.offhandWeapon.rarity==='rare')ellipse(35,110,3,3,'#e7c36c',dark,1);
