@@ -136,3 +136,16 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Added a regression test to `tests/estate-visual-presentation.test.cjs` so future visual template work cannot ship with escaped placeholders.
 
 - The training screen now uses its own `assets/training-yard.svg` environment; this avoids reusing the Estate hero as the training background.
+
+
+## Visual progression checkpoint — 2026-12-04
+- Latest branch head before this documentation checkpoint: `50cb99ecd5d9b8db25d5e6d3a72c59e85b5778d1`.
+- The P18/P19 visual slice replaces the old gradient-only Estate hero with an original Roman panorama and the CSS-only property map with a locally bundled illustrated plan. Actual roster fighters are staged from the day's existing courtyard routine.
+- Roster cards now use larger live sprites and retain portraits for veterans and memorial entries. The Training Yard has its own illustrated palaestra backdrop (`assets/training-yard.svg`) and stages up to three real fighters from `resolveCourtyardRoutines`.
+- New artwork is self-contained local SVG; Electron already packages `assets/**/*`. No new simulation, save fields, economy, XP or combat rules were introduced.
+- Visual regression coverage checks asset integrity, no remote content, responsive styling, reduced motion, live sprite integration, no escaped template placeholders and the dedicated training-yard environment.
+- PR #25 remains open and unmerged; PR #24 remains the required parent integration. Current PR #25 head: `50cb99ecd5d9b8db25d5e6d3a72c59e85b5778d1`, base: `feat/birthright-titan-ffa-events-06`.
+- Workflow state for this exact code head at checkpoint: `Windows desktop build` in_progress (47444891628); `Weather balance audit` in_progress (47444891512); `Combat diagnostics` in_progress (47444891547); `Game CI` completed / success (47444891526).
+- Last complete test/build/audit batch on code head `32253ba8d60b3395064036edef424b7a08df56d4`: Game CI=success (47444113077); Combat diagnostics=success (47444113174); Weather balance audit=success (47444113052); Windows desktop build=success (47444113092).
+- Manual browser/Electron visual QA and screenshot review remain outstanding. Do not claim that layout has been visually inspected until it has.
+- Next visual target: apply the same environment/character-art quality to the continuous arena scene, with region-specific art, larger live fighter staging and visible movement/impact cues. Keep battle simulation rules unchanged unless a separately tested gameplay issue requires a fix.
