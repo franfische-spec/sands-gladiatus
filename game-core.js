@@ -1565,6 +1565,7 @@ const LudusCore = (() => {
           if (targetDriver && targetDriver.hp > 0) {
             const impactDamage = Math.max(2, Math.floor(impact / 4));
             targetDriver.hp = Math.max(0, targetDriver.hp - impactDamage);
+            damage.push({ sourceId: sourceDriver && sourceDriver.id || 'chariot', targetId: targetDriver.id, amount: impactDamage, side: cart === chariotState.players ? 'players' : 'enemies', chariotImpact: true });
             chariotLog.push(label + ' crashes into the opposing chariot for ' + impact + ' vehicle damage; ' + targetDriver.name + ' takes ' + impactDamage + ' impact damage.');
           } else chariotLog.push(label + ' crashes into the opposing chariot for ' + impact + ' vehicle damage.');
           clampChariot(targetCart);
@@ -1573,7 +1574,10 @@ const LudusCore = (() => {
             targetCart.overturned = true;
             targetCart.speed = 0;
             targetCart.integrity = Math.max(0, targetCart.integrity - 12);
-            if (targetDriver && targetDriver.hp > 0) targetDriver.hp = Math.max(0, targetDriver.hp - 6);
+            if (targetDriver && targetDriver.hp > 0) {
+              targetDriver.hp = Math.max(0, targetDriver.hp - 6);
+              damage.push({ sourceId: sourceDriver && sourceDriver.id || 'chariot', targetId: targetDriver.id, amount: 6, side: cart === chariotState.players ? 'players' : 'enemies', chariotImpact: true });
+            }
             chariotLog.push('The impact overturns the opposing chariot! Its driver is thrown from the platform.');
             clampChariot(targetCart);
           }
@@ -1585,7 +1589,10 @@ const LudusCore = (() => {
           cart.overturned = true;
           cart.speed = 0;
           cart.integrity = Math.max(0, cart.integrity - 18);
-          if (sourceDriver && sourceDriver.hp > 0) sourceDriver.hp = Math.max(0, sourceDriver.hp - 8);
+          if (sourceDriver && sourceDriver.hp > 0) {
+            sourceDriver.hp = Math.max(0, sourceDriver.hp - 8);
+            damage.push({ sourceId: 'chariot-overturn', targetId: sourceDriver.id, amount: 8, side: cart === chariotState.players ? 'enemies' : 'players', chariotImpact: true });
+          }
           chariotLog.push(label + ' loses control and overturns! The driver is thrown hard into the sand.');
         } else chariotLog.push(label + ' drives the chariot into a full-speed charge.');
       } else {
