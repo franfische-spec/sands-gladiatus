@@ -47,7 +47,7 @@ test('a gladiator can choose one specialization and cannot purchase the other', 
   const paths = [...new Set(tree.filter((skill) => skill.path).map((skill) => skill.path))];
   const branchA = tree.find((skill) => skill.path === paths[0] && skill.requiredLevel === 4);
   const branchB = tree.find((skill) => skill.path === paths[1] && skill.requiredLevel === 4);
-  const base = { id: 'test', classId: 'murmillo', level: 10, skills: [root.id], schoolPath: null };
+  const base = { id: 'test', classId: 'murmillo', level: 24, skills: [root.id], schoolPath: null };
   assert.equal(Core.classSkillUnlock(base, branchA.id).available, true);
   assert.equal(Core.classSkillUnlock(base, branchB.id).available, true);
   const committed = { ...base, skills: [...base.skills, branchA.id], schoolPath: branchA.path };
