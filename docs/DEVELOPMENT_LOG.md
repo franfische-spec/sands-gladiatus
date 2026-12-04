@@ -351,3 +351,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Added a cooldown regression assertion proving that round 2 does not trigger a charge, and coverage for both teams' charge messages.
 - Chain Gang pairs now gain +2 damage when both linked allies attack the same opponent in sequence during a round; the combat log calls out the coordinated strike. The existing chain-spill danger remains active.
 - Added regression coverage for coordinated pair attacks. Automated CI is running for this revision; results are not yet confirmed.
+
+
+## Tactical linked-chain control (2026-12-04)
+
+- Added a manual **Yank Chain** order to the Chain Gang team card.
+- The action spends the gladiator's turn to pull a linked enemy pair off balance; the next allied strike against either exposed opponent gains +2 damage.
+- The opening is consumed by the first follow-up hit, so players must coordinate order and target selection rather than receiving a passive damage bonus.
+- The order is only accepted for the chained arena variant; ordinary bouts retain their existing action set.
+- Added a regression test for setup, exposure, and follow-up damage. Game CI passed on the test commit; the final guard-only commit is queued for CI.
