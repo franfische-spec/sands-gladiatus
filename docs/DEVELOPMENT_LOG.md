@@ -252,7 +252,7 @@ This is the first systemic layer of social life, not the final personality simul
 - Added a small training-effort effect for active bonds: +4% for strong trust/respect and -4% for severe distrust/resentment. Legacy or inactive-partner bonds remain neutral.
 - Added deterministic tests for migration, reciprocity, bounded event history, household loyalty/fear isolation, mentorship, and contextual training.
 - GitHub Actions: **82/82 tests passed on Ubuntu and 82/82 on Windows** at the current implementation revision.
-- Remaining: connect bonds to shared arena events, partner death, morale, and selected combat situations; expand history UI; run long-term reciprocal-bond and real save/load stress tests.
+- Remaining: expand bond-driven morale and combat effects beyond the first shared-victory/partner-death/team-coordination hooks; add a richer personal relationship-history UI; run long-term reciprocal-bond and real save/load stress tests.
 
 
 ## Arena format foundation and relationship consequences (2026-12-04)
