@@ -1717,8 +1717,15 @@
       : rosterSize === 4 ? 'diamond'
         : rosterSize === 3 ? 'triangle'
           : rosterSize === 2 ? 'paired-lanes' : 'single-champion';
+    const formationLabel = ({
+      'vanguard-reserve': 'five-fighter formation with central reserve',
+      diamond: 'diamond team formation',
+      triangle: 'triangular team formation',
+      'paired-lanes': 'paired combat lanes',
+      'single-champion': 'single champion formation'
+    })[formation];
     const stageClasses = [team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage', regionClass, largeRoster ? 'large-arena-rosters' : ''].filter(Boolean).join(' ');
-    return `<div class="${stageClasses}" data-arena-region="${esc(regionId)}" data-arena-formation="${formation}" role="group" style="${paletteStyle}" aria-label="${esc(region.name)} arena floor and live fighter positions">
+    return `<div class="${stageClasses}" data-arena-region="${esc(regionId)}" data-arena-formation="${formation}" role="group" style="${paletteStyle}" aria-label="${esc(region.name)} arena · ${formationLabel} · live fighter positions">
       ${renderArenaCrowd((players || [])[0] || fighterById(run.fighterId), run)}${weatherLayer(runWeather(run))}
       <div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span>
       <div class="arena-stage-boundary"></div><div class="arena-stage-ring ring-outer"></div><div class="arena-stage-ring ring-inner"></div>
