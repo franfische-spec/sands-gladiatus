@@ -182,3 +182,30 @@ test('a player final blow on the central Titan is explicitly attributed', () => 
   assert.equal(result.outcome, 'players_win');
   assert.equal(result.titanDefeatedByPlayer, true);
 });
+
+test('a persistent team order honors its selected target instead of auto-retargeting', () => {
+  const player = fighter('player', 'thraex', {
+    strength: 18, technique: 7, agility: 10, reflexes: 10,
+    gear: { weapon: 'sica' }
+  });
+  const first = enemy('first', 'murmillo');
+  const selected = enemy('selected', 'secutor');
+  const tempo = seededTempo({
+    player: { initiative: 1.5 },
+    first: { initiative: 0 },
+    selected: { initiative: 0 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [player], [first, selected], tempo,
+    { player: { move: 'strike', targetId: 'selected' } },
+    0.1, () => 0.99
+  );
+  assert.ok(
+    result.damage.some((hit) => hit.sourceId === 'player' && hit.targetId === 'selected'),
+    'the player fighter should strike the selected opponent'
+  );
+  assert.ok(
+    !result.damage.some((hit) => hit.sourceId === 'player' && hit.targetId === 'first'),
+    'the engine must not replace a valid manual target with an automatic one'
+  );
+});
