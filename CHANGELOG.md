@@ -72,3 +72,11 @@
 - Existing reciprocal friendship/rivalry encounters now respond to gladiator sociability and self-control while retaining the current bond model and discipline effects.
 - The relationship audit and design are recorded in docs/PHASE-02-RELATIONSHIPS.md.
 - Ubuntu and Windows CI passed **75/75** tests on commit 836ee2931fbe12c3e77855d1afc368da6367f0c5.
+
+
+## 2026-12-04 — Relationship system foundation
+
+- Extended reciprocal gladiator bonds with trust, respect, resentment, admiration, obligation, and recent event history while preserving affinity-based friendship/rivalry and legacy save compatibility.
+- Sustained Doctore instruction now creates mentorship bonds; strong/strained active bonds modestly influence daily training effort.
+- Ubuntu and Windows CI passed **82/82** tests on the current implementation revision.
+- Windows x64 packaging for this relationship revision is running.
