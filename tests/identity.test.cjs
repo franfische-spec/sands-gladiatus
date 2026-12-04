@@ -197,3 +197,18 @@ test('five-hundred-day gladiator development stays bounded and survives profile 
   assert.deepEqual(reloaded.personality, fighter.personality);
   assert.deepEqual(reloaded.motivations, fighter.motivations);
 });
+
+test('a fallen gladiator records earned victories and a death event without counting survival', () => {
+  const fighter = { motivations: [
+    { id: 'revenge', progress: 0, status: 'active' },
+    { id: 'legacy', progress: 0, status: 'active' },
+    { id: 'survival', progress: 0, status: 'active' }
+  ], personality: { courage: 50, patience: 50 }, development: { arenaVictories: 0, arenaDefeats: 0, trainingDays: 0 } };
+  Core.applyGladiatorEvent(fighter, 'arena_victory', 2);
+  Core.applyGladiatorEvent(fighter, 'arena_death');
+  assert.equal(fighter.motivations.find((m) => m.id === 'revenge').progress, 22);
+  assert.equal(fighter.motivations.find((m) => m.id === 'legacy').progress, 18);
+  assert.equal(fighter.motivations.find((m) => m.id === 'survival').progress, 0);
+  assert.equal(fighter.development.arenaVictories, 2);
+  assert.equal(fighter.development.arenaDefeats, 0);
+});

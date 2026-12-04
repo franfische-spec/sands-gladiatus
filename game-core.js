@@ -1117,6 +1117,7 @@ const LudusCore = (() => {
       training_day: { legacy: 1, authority: 1 },
       arena_victory: { glory: 8, recognition: 7, rivalry: 6, legacy: 5, wealth: 2 },
       arena_defeat: { survival: 8, revenge: 6, freedom: 2 },
+      arena_death: { revenge: 10, legacy: 8, freedom: 6 },
       freedom_granted: { freedom: 30, legacy: 8, recognition: 4 },
       reunite_family: { protection: 12, legacy: 6 },
       fair_bonus: { wealth: 12, recognition: 6 },

@@ -1397,6 +1397,8 @@
       run.pendingResolution = false;
       run.damage = enemyDamage ? { target: 'player', value: enemyDamage } : null;
       if (fighter.hp === 0) {
+        if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', run.wins);
+        window.LudusCore.applyGladiatorEvent(fighter, 'arena_death');
         fighter.fallen = true;
         state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
         state.morale = Math.max(0, state.morale - 18);
