@@ -133,7 +133,7 @@ test('arena stage inherits its region identity and palette without changing spat
 
 
 test('the live arena stage announces its active venue to assistive technology', () => {
-  assert.match(game, /aria-label="\$\{esc\(region\.name\)\} arena floor and live fighter positions"/);
+  assert.match(game, /aria-label="\$\{esc\(region\.name\)\} arena · \$\{formationLabel\} · live fighter positions"/);
 });
 
 
