@@ -2,7 +2,7 @@
 
 ## Audit baseline
 
-The current implementation has **16 fighting schools and 80 school nodes** (five per school), not the 15 trees / 75 nodes stated in an older roadmap note. Each school currently has one root node and two mutually exclusive paths, with the final existing nodes gated at fighter level 6.
+The original implementation baseline was **16 fighting schools and 80 nodes** (five per school). The deep specialization expansion now contains **350 unique school nodes** across the same 16 schools. Every school has one shared root and two mutually exclusive paths; both paths reach level 22, while seven schools have a level-24 capstone on both branches.
 
 The current progression layers are:
 - **Fighter school trees:** one skill point per fighter level; one root technique followed by a permanent choice between two school paths. Existing learned skill IDs and schoolPath are persistent save data and must remain stable.
@@ -33,18 +33,34 @@ The current progression layers are:
 7. **Doctore progression is mostly passive.** Instructors should have recognizable teaching doctrines and conditions for transferring knowledge, preparing teams, or improving school-specific practice.
 8. **Balance is not yet matrix-driven.** We need comparable builds across all 16 schools, each path, representative weapon sets, experience levels, team formats, and weather/arena contexts.
 
-## Target school-tree architecture
+## Expanded 350-node school-tree architecture
 
-Retain the current node IDs, effects, order, and save semantics. Extend each school from five nodes to nine as the first deepening pass:
-- One foundational node at level 2.
-- Two distinct paths, each containing four nodes at levels 4, 6, 8, and 10.
-- Each branch should contain a recognizable martial doctrine, with situational strengths and deliberate weaknesses.
-- Level 8 should deepen the chosen doctrine; level 10 should be a signature capstone that rewards specialization without making the school universally dominant.
-- Keep exactly one path commitment per fighter unless a later, explicitly designed retraining system is purchased.
-- Make each node description explain its actual mechanical effect and, where useful, the situation in which it matters.
-- Do not use identical bonus packages across schools. Similar tactical roles are acceptable, but their conditions, counters, and trade-offs should differ.
+Preserve every original skill identifier, learned `fighter.skills` value, path commitment, and save meaning. The current catalogue is exactly 350 unique nodes:
+- 16 shared foundations at level 2.
+- Every school has two distinct, mutually exclusive paths with ten nodes apiece at levels 4, 6, 8, 10, 12, 14, 16, 18, 20, and 22.
+- Seven schools have a level-24 capstone on **both** branches. This keeps the two paths equally deep within each school while holding the catalogue to 350 nodes; the other nine schools complete their path at level 22.
+- Each branch has a recognizable martial doctrine, situational strengths, deliberate weaknesses, and multiple effects that change both attributes and how the fighter behaves in combat.
+- A fighter commits to one path when learning its first branch node. The opposite path remains unavailable unless a future, deliberately costly retraining system is added.
+- Every node description names its actual attribute and combat effects. The player can preview the entire branch and its requirements before committing.
+- School packages must be distinct. Similar tactical roles are acceptable, but their triggers, counters, weapon synergy, and trade-offs differ.
 
 Possible doctrine patterns include shield endurance versus counter-pressure; net control versus mobile harassment; measured duelling versus relentless pursuit; spear spacing versus formation anchoring; beast control versus tracking; heavy crossbow discipline versus mobile crew coordination; grappling control versus evasive boxing; and Spartan formation discipline versus counter-march pressure. These are examples, not mandatory labels.
+
+## Reward curve by specialization depth
+
+The deep nodes do not repeat the same +1 reward. Each successive tier combines stronger attribute gains with an increasingly potent package of combat effects:
+
+| Node level | Attribute gain | Combat package scale | Additional doctrine effects |
+|---:|---:|---:|---|
+| 12 | +1 | 1.0× | Initial deep specialization |
+| 14 | +1 | 1.2× | Stamina recovery |
+| 16 | +1 | 1.4× | Initiative tempo and evasion |
+| 18 | +2 | 1.6× | Pressure, parry and guard penetration |
+| 20 | +2 | 1.8× | Riposte, critical chance and guard penetration |
+| 22 | +3 | 2.1× | Balance damage and stamina efficiencies |
+| 24 | +4 | 2.4× | Stronger direct damage, critical impact, recovery and reach |
+
+Bonus sources are merged additively, so a tier effect never overwrites a matching effect from its school's package. Combat values remain subject to hard caps: for example, initiative, stamina efficiency, evasion, guard penetration, reach, critical chance, balance damage, and riposte damage cannot grow without limit. The matrix tests require each node's combined reward score to exceed the preceding tier in the same branch.
 
 ## Tactical passive-effect framework
 
@@ -104,9 +120,9 @@ Track win rate, average fight duration, damage dealt/taken, stamina spent, knock
 ## Implementation sequence
 
 1. Correct the inventory/count and document the baseline without changing existing skill identifiers.
-2. Add the first level-8 and level-10 branch nodes to a representative set of contrasting schools; verify UI, saving, unlock logic, and combat effects.
-3. Add a bounded conditional-modifier framework with deterministic unit tests and event/log attribution.
-4. Complete the same expansion across the remaining schools, using school-specific effects and matchup counterplay.
+2. [x] Extend all 16 schools to 350 nodes total with branch-specific effects and late-game rewards.
+3. [x] Add a bounded conditional-modifier framework with deterministic tests and event/log attribution for tempo, stamina, evasion, parry/riposte, pressure, balance, guard penetration, reach, and criticals.
+4. [x] Validate one-path commitment, all prerequisites, legacy paths, unique node IDs, and progressively stronger rewards at each deep tier.
 5. Deepen Lanista and Doctore branches with distinct active choices and operational trade-offs.
 6. Add a clear path preview and evaluate a costly respecialization service.
 7. Build and run the repeatable progression/balance matrix; tune XP and skill point pacing only from those results.
