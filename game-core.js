@@ -5103,10 +5103,10 @@ const LudusCore = (() => {
     const positions = {};
     const formations = {
       1: [{ x: 26, y: 55 }],
-      2: [{ x: 28, y: 43 }, { x: 16, y: 81 }],
-      3: [{ x: 30, y: 38 }, { x: 15, y: 61 }, { x: 30, y: 84 }],
-      4: [{ x: 28, y: 34 }, { x: 14, y: 52 }, { x: 28, y: 70 }, { x: 14, y: 86 }],
-      5: [{ x: 18, y: 32 }, { x: 38, y: 46 }, { x: 18, y: 60 }, { x: 38, y: 74 }, { x: 18, y: 86 }]
+      2: [{ x: 26, y: 55 }, { x: 14, y: 86 }],
+      3: [{ x: 16, y: 55 }, { x: 36, y: 55 }, { x: 26, y: 86 }],
+      4: [{ x: 14, y: 55 }, { x: 34, y: 55 }, { x: 24, y: 86 }, { x: 44, y: 86 }],
+      5: [{ x: 14, y: 55 }, { x: 34, y: 55 }, { x: 14, y: 86 }, { x: 34, y: 86 }, { x: 24, y: 70 }]
     };
     const placeSide = (fighters, side) => {
       const roster = Array.isArray(fighters) ? fighters : [];
