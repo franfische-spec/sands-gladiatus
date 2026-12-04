@@ -25,7 +25,7 @@ test('team arena consequences feed fighter careers, scars, injuries, rewards and
   for (const fragment of [
     "applyGladiatorEvent(fighter, 'arena_death', 1)",
     "applyBondEvent(fallen, partner, 'partner_death', state.day)",
-    "applyBondEvent(fighters[i], fighters[j], 'shared_victory', state.day)",
+    "applyBondEvent(activeFighters[i], activeFighters[j], 'shared_victory', state.day)",
     'fighter.injuryHistory.push',
     'fighter.scars =',
     'state.denarii += reward',
