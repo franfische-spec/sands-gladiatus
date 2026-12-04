@@ -132,10 +132,11 @@ Tracking:
 - [x] Pass the six-weather seeded balance matrix: 1,500 trained-profile runs per school/mode/weather; mean absolute and worst-school changes stayed within 5 pp and 15 pp limits respectively.
 - [ ] Playtest weather/season effects with varied equipment, cross-school mastery, campaign conditions and player-controlled combat before final sign-off.
 - [ ] Playtest seasonal/weather visuals and behavior in browser and packaged Electron builds, including reduced-motion and narrow layouts.
-- [ ] Define a seasonal ambient-lofi direction for management and ludus scenes.
-- [ ] Define a heavier, more aggressive combat music identity with adaptive intensity layers.
-- [ ] Implement seamless music state transitions, accessibility controls, and audio settings.
-- [ ] Ensure all music is original or properly licensed; document provenance and usage rights.
+- [x] Define a seasonal ambient direction for management and ludus scenes using original synthesized pads, plucks, bass and restrained vinyl-like texture.
+- [x] Define a heavier combat identity with low percussion, layered harmonic tension and intensity driven by fighter health, injuries, boss presence and advantage.
+- [x] Implement scene-aware fades between management, arena preparation, combat, victory and defeat, with saved enable/volume controls and tab-visibility suspension.
+- [x] Generate the score locally with the Web Audio API; no third-party recordings, streamed tracks or external music assets are used.
+- [ ] Playtest the procedural mix on browser and packaged Electron builds, with headphones/speakers, muted volume, system audio restrictions and repeated long sessions.
 - Tracking: [Seasonal world, weather, and adaptive music issue](https://github.com/franfische-spec/sands-gladiatus/issues/6) · [P6 technical note](docs/P6-SEASONS-WEATHER.md)
 
 ## P7 — Social circuit, visitors, and Roman mediation
