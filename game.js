@@ -1222,7 +1222,7 @@
         ['purse', 'PERSONAL PURSE · 30 ◈', 30],
         ['laurel', 'LAUREL HONOR · 60 ◈', 60],
         ['retirement', 'RETIREMENT FUND · 100 ◈', 100]
-      ].map(([kind, label, cost]) => '<button class="text-link" data-action="champion-reward" data-id="' + esc(fighter.id) + '" data-reward="' + kind + '"' + (hasReward(kind) || state.denarii < cost || state.run ? ' disabled' : '') + '>' + (hasReward(kind) ? kind.toUpperCase() + ' AWARDED' : label) + '</button>').join('');
+      ].map(([kind, label, cost]) => '<button class="text-link" data-action="champion-reward" data-id="' + esc(fighter.id) + '" data-reward="' + kind + '"' + (hasReward(kind) || state.denarii < cost || state.run || fighter.fallen || fighter.executed ? ' disabled' : '') + '>' + (hasReward(kind) ? kind.toUpperCase() + ' AWARDED' : label) + '</button>').join('');
       const memorialButtons = ['plaque', 'bust', 'statue'].map((kind) => {
         const cost = ({ plaque: 45, bust: 110, statue: 240 })[kind];
         return '<button class="text-link" data-action="commission-monument" data-id="' + esc(fighter.id) + '" data-kind="' + kind + '"' + (!hall.built || alreadyHonored || state.denarii < cost ? ' disabled' : '') + '>' + kind.toUpperCase() + ' · ' + cost + ' ◈</button>';
