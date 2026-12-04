@@ -2882,3 +2882,32 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
   #view-root .button-secondary:hover:not(:disabled),
   #view-root .button-danger:hover:not(:disabled) { transform:none!important; }
 }
+
+
+/* Arena pixel-sprite animation: four identity-seeded breathing poses.
+   The sprite art remains crisp; the outer fighter node still owns combat choreography. */
+.sprite-sheet-art {
+  background-image:var(--sprite-sheet);
+  background-repeat:no-repeat;
+  background-position:0 0;
+  background-size:400% 100%;
+  image-rendering:pixelated;
+  animation:sprite-sheet-breathe 1.24s steps(4,end) infinite;
+  animation-delay:var(--sprite-phase,0ms);
+  will-change:background-position;
+}
+@keyframes sprite-sheet-breathe {
+  from { background-position:0 0; }
+  to { background-position:100% 0; }
+}
+.user-reduced-motion .sprite-sheet-art {
+  animation:none !important;
+  background-position:0 0 !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  .sprite-sheet-art {
+    animation:none !important;
+    background-position:0 0 !important;
+    will-change:auto;
+  }
+}
