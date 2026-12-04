@@ -330,6 +330,10 @@ h1 { margin: 5px 0 4px; font: 600 32px var(--serif); letter-spacing: -.5px; }
 .fight-impact.block i,.fight-impact.block b { border-color:#b8d5d8; box-shadow:0 0 18px #a9d9e4; }
 .fight-impact.evaded { width:92px; height:22px; }
 .fight-impact.evaded i,.fight-impact.evaded b { inset:8px 0; height:3px; border:0; border-radius:99px; background:linear-gradient(90deg,transparent,#c7e7ec,#fff,transparent); box-shadow:0 0 12px #c7e7ec; animation:near-miss calc(.42s * var(--fight-speed)) ease-out forwards; }
+.arena-sand-dust { position:absolute; z-index:2; left:50%; bottom:10%; width:44%; height:16%; border-radius:50%; background:radial-gradient(ellipse at 50% 50%,#e4c18a66 0,rgba(199,157,103,.2) 34%,transparent 72%); opacity:0; transform:translateX(-50%) scale(.5); pointer-events:none; }
+.fight-scene.player-strike .arena-sand-dust,.fight-scene.enemy-strike .arena-sand-dust,.fight-scene.player-technique .arena-sand-dust { animation:sand-puff calc(.62s * var(--fight-speed)) ease-out; }
+.fight-scene.player-strike .combatant.enemy .combat-icon,.fight-scene.player-technique .combatant.enemy .combat-icon { animation:target-flare calc(.48s * var(--fight-speed)) ease-out; }
+.fight-scene.enemy-strike .combatant:not(.enemy) .combat-icon { animation:target-flare calc(.48s * var(--fight-speed)) ease-out; }
 .fight-scene:not(.sparring-scene) { background:radial-gradient(ellipse at 50% 106%,#e6b66a55,transparent 44%),radial-gradient(ellipse at 50% 16%,#93b5b044,transparent 47%),linear-gradient(180deg,var(--arena-sky,#24383a) 0%,#344545 50%,var(--arena-sand,#8e6942) 51%,#c0925a 100%); box-shadow:inset 0 0 55px #080d12bb,inset 0 -18px 28px #24170d77; }
 .damage-pop { position: absolute; z-index: 3; top: 25%; color: #ffe0ad; font: 700 18px var(--mono); text-shadow: 0 2px 5px #1b100a; animation: damage-float calc(.75s * var(--fight-speed)) ease-out forwards; pointer-events: none; }
 .damage-pop.player { left: 24%; color: #e09a82; }
@@ -347,6 +351,8 @@ h1 { margin: 5px 0 4px; font: 600 32px var(--serif); letter-spacing: -.5px; }
 @keyframes arena-heavy-hit { 0%,100% { transform:translateX(0) scale(1); } 25% { transform:translateX(-3px) scale(1.008); } 48% { transform:translateX(4px) scale(.995); } 70% { transform:translateX(-1px); } }
 @keyframes impact-ring { 0% { opacity:0; transform:scale(.25) rotate(-20deg); } 22% { opacity:1; } 100% { opacity:0; transform:scale(1.7) rotate(35deg); } }
 @keyframes near-miss { 0% { opacity:0; transform:translateX(-18px) scaleX(.2); } 30% { opacity:1; } 100% { opacity:0; transform:translateX(25px) scaleX(1.2); } }
+@keyframes sand-puff { 0% { opacity:0; transform:translateX(-50%) scale(.45); } 26% { opacity:.8; } 100% { opacity:0; transform:translateX(-50%) scale(1.4); } }
+@keyframes target-flare { 0%,100% { filter:brightness(1); } 18% { filter:brightness(1.75); } 52% { filter:brightness(1.2); } }
 @keyframes fighter-fall { 0% { transform: rotate(0) translateY(0) scale(1.1); } 55% { transform: rotate(26deg) translateY(12px) scale(1.1); } 100% { transform: rotate(76deg) translateY(25px) scale(1.1); opacity: .4; } }
 @keyframes sword-swing { 0%, 100% { transform: rotate(-33deg); } 45% { transform: rotate(58deg) translateX(4px); } }
 @keyframes shield-flash { 0%, 100% { filter: brightness(1); } 40% { filter: brightness(2.2); box-shadow: 0 0 13px #ffe4a0; } }
