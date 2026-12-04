@@ -5131,7 +5131,7 @@ const LudusCore = (() => {
       previousPositions[id] = { x: Math.max(6, Math.min(94, Number(point.x))), y: Math.max(24, Math.min(86, Number(point.y))) };
     }
     const lastActions = Object.fromEntries(Object.entries(source.lastActions || {}).filter(([id, action]) => positions[id] && ARENA_OBSERVED_MOVES.includes(action)));
-    return { version: 1, regionId: typeof source.regionId === 'string' ? source.regionId : defaults.regionId, round: Math.max(1, Math.min(10000, Math.floor(Number(source.round) || 1)), positions, previousPositions, lastActions, lastMovedRound: Math.max(0, Math.floor(Number(source.lastMovedRound) || 0)), terrain: defaults.terrain };
+    return { version: 1, regionId: typeof source.regionId === 'string' ? source.regionId : defaults.regionId, round: Math.max(1, Math.min(10000, Math.floor(Number(source.round) || 1))), positions, previousPositions, lastActions, lastMovedRound: Math.max(0, Math.floor(Number(source.lastMovedRound) || 0)), terrain: defaults.terrain };
   }
 
   function arenaDistance(arenaState, firstId, secondId) {
