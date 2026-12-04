@@ -1640,10 +1640,10 @@
     return state;
   }
 
-  function prepareArenaCombatant(fighter) {
+  function prepareArenaCombatant(fighter, ensureWeapon = false) {
     if (!fighter) return fighter;
     fighter.gear = fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : {};
-    if (!fighter.gear.weapon) {
+    if (ensureWeapon && !fighter.gear.weapon) {
       const defaultWeapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(fighter.classId));
       if (defaultWeapon) fighter.gear.weapon = defaultWeapon.id;
     }
@@ -1829,8 +1829,8 @@
       if (run.teamBattle) return resolveTeamBout();
       const fighter = fighterById(run.fighterId);
       if (fighter && run.enemy) {
-        prepareArenaCombatant(fighter);
-        prepareArenaCombatant(run.enemy);
+        prepareArenaCombatant(fighter, false);
+        prepareArenaCombatant(run.enemy, true);
         const arena = ensureRunArenaState(run, [fighter], [run.enemy]);
         const gap = arenaDistance(arena, fighter.id, run.enemy.id);
         const profile = arenaWeaponProfile(fighter);
@@ -2516,8 +2516,8 @@
       opportunityRenownMultiplier: opportunity.renownMultiplier,
       message: 'The gate rises. Your gladiator studies the opening and enters the fight.'
     };
-    prepareArenaCombatant(fighter);
-    prepareArenaCombatant(state.run.enemy);
+    prepareArenaCombatant(fighter, false);
+    prepareArenaCombatant(state.run.enemy, true);
     state.run.arenaState = createArenaState([fighter], [state.run.enemy], region.id);
     state.lastResult = null;
     render();
@@ -2646,8 +2646,8 @@
       wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, mode.enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
-    players.forEach(prepareArenaCombatant);
-    sides.enemies.forEach(prepareArenaCombatant);
+    players.forEach((fighter) => prepareArenaCombatant(fighter, false));
+    sides.enemies.forEach((enemy) => prepareArenaCombatant(enemy, true));
     state.run.arenaState = createArenaState(players, sides.enemies, region.id);
     state.lastResult = null;
     render();
@@ -2759,6 +2759,12 @@
       return;
     }
     render();
+    window.setTimeout(() => {
+      if (state.run !== run || !run.arenaState || run.arenaState.round !== run.round) return;
+      run.arenaState.previousPositions = {};
+      run.arenaState.lastActions = {};
+      save();
+    }, 850);
   }
 
   function renderTeamCombat() {
@@ -2795,7 +2801,7 @@
       const rangedState = fighter.rangedState || window.LudusCore.createRangedState(fighter);
       const isRanged = rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType);
       const rangedMoves = isRanged ? (rangedWeapon.weaponType === 'crossbow' ? [rangedState && rangedState.loaded ? 'shoot' : 'reload'] : ['shoot']) : [];
-      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : []), ...chariotOrders].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) || (isChariotDriver && chariotOrders.includes(move) && run.playerActions[fighter.id] && run.playerActions[fighter.id].move !== move) ? 'disabled' : ''}>${move === 'technique' ? esc(techniqueClass.technique) : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
+      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', 'circle', 'flank', 'cover', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : []), ...chariotOrders].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) || (isChariotDriver && chariotOrders.includes(move) && run.playerActions[fighter.id] && run.playerActions[fighter.id].move !== move) ? 'disabled' : ''}>${move === 'technique' ? esc(techniqueClass.technique) : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
       return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(fighter.id)}"><div class="team-combatant-art">${fighterSprite('player', fighter.classId, fighter.hp < fighter.maxHp || fighter.injured > 0, fighter.gear, fighter.id, true)}</div><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}${isChariotDriver ? ' · CHARIOT DRIVER' : ''}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}${rangedState ? ` · ${rangedState.ammo} ${rangedState.weaponType === 'crossbow' ? 'BOLTS' : 'ARROWS'}${rangedState.weaponType === 'crossbow' && !rangedState.loaded ? ' · UNLOADED' : ''}` : ''}</small>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
     }).join('');
@@ -2917,8 +2923,8 @@
         if (healing > 0) recovered.push(`${fighter.name} +${healing} HP`);
       }
       run.enemies = createTeamOpponents(format, run.modeId, run.regionId, run.wins, rivalHouseById(run.rivalHouseId));
-      run.playerIds.map(fighterById).filter(Boolean).forEach(prepareArenaCombatant);
-      run.enemies.forEach(prepareArenaCombatant);
+      run.playerIds.map(fighterById).filter(Boolean).forEach((fighter) => prepareArenaCombatant(fighter, false));
+      run.enemies.forEach((enemy) => prepareArenaCombatant(enemy, true));
       run.arenaState = createArenaState(run.playerIds.map(fighterById).filter(Boolean), run.enemies, run.regionId);
       if (run.combatVariant === 'chariots' && run.chariotState && run.enemies[0]) run.chariotState.enemies.driverId = run.enemies[0].id;
       run.phase = 'combat';
@@ -2945,8 +2951,11 @@
     const fighter = fighterById(run.fighterId);
     fighter.hp = Math.min(fighter.maxHp, fighter.hp + betweenBoutHealing(fighter.maxHp, mode.id, state.upgrades));
     const enemyData = run.rivalHouseId && rivalHouseById(run.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(run.rivalHouseId), run.wins, region.id, run.wins) : createEnemy(mode.id, run.wins, region.id);
-    run.enemy = prepareArenaCombatant(enemyData);
-    prepareArenaCombatant(fighter);
+    run.enemy = prepareArenaCombatant(enemyData, true);
+    prepareArenaCombatant(fighter, false);
+    run.enemyTechniqueUsed = false;
+    run.enemyLastMove = null;
+    run.soloRound = 1;
     run.arenaState = createArenaState([fighter], [run.enemy], run.regionId);
     run.phase = 'combat';
     run.specialUsed = false;
@@ -2969,8 +2978,8 @@
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
     }, run);
     const enemy = run.enemy;
-    prepareArenaCombatant(fighter);
-    prepareArenaCombatant(enemy);
+    prepareArenaCombatant(fighter, false);
+    prepareArenaCombatant(enemy, true);
     const arenaState = ensureRunArenaState(run, [fighter], [enemy]);
     const arenaRound = Math.max(1, Number(run.soloRound || run.wins + 1));
     if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
@@ -3001,7 +3010,6 @@
       const movementLabel = { advance: 'closes the distance', retreat: 'gives ground', circle: 'circles to seek a new angle', flank: 'moves around the opponent’s guard', cover: 'moves toward the colonnade for cover' }[move];
       playerMessage = movement && movement.changed ? `${fighter.name} ${movementLabel}.` : `${fighter.name} holds the ground.`;
       run.animation = 'player-move';
-      recordArenaObservation(enemy, fighter.id, move);
     } else if (move === 'reload') {
       const ranged = rangedStateOf(fighter);
       if (!ranged || ranged.weaponType !== 'crossbow' || ranged.loaded || ranged.ammo <= 0) return toast('There is no unloaded crossbow with ammunition to reload.');
@@ -3131,6 +3139,7 @@
           const shot = rangedDamage(weakenedEnemy, combatFighter, Math.random() * 4, Math.random());
           const modifier = arenaCombatModifier(arenaState, enemy.id, fighter.id, true);
           enemyDamage = Math.max(1, shot.damage - modifier.damageReduction + modifier.damageBonus);
+          if (guarding) enemyDamage = Math.max(0, enemyDamage - Math.floor(guardBonus));
           ranged.ammo -= 1;
           if (ranged.weaponType === 'crossbow') ranged.loaded = false;
           enemy.rangedState = ranged;
@@ -3155,6 +3164,7 @@
         else enemyMessage = `${enemy.name} answers for ${enemyDamage} damage.`;
       }
       run.enemyLastMove = enemyMove;
+      run.soloRound = Math.min(10000, arenaRound + 1);
       recordArenaObservation(fighter, enemy.id, enemyMove === 'shoot' ? 'shoot' : enemyMove);
       run.damage = enemyDamage > 0 ? { target: 'player', value: enemyDamage, evaded: Boolean(counter.evaded) } : null;
       run.enemyWeakening = 0;
