@@ -1,0 +1,51 @@
+# Phase 02 — Relationships and shared history
+
+## Existing system audit
+
+The imported game already has a reciprocal barracks-bond system in `game-core.js`:
+
+- Each fighter stores bonds by stable `partnerId`, not array position.
+- Each bond stores bounded `affinity` (-100 to 100), `kind` (acquaintance/friend/rival), `lastDay`, and an event count.
+- Bonds are reciprocal, limited to eight active entries per fighter, and cleaned up when a partner leaves the active roster.
+- Daily barracks encounters are deterministic when supplied rolls are injected. The encounter trigger is 22%; the baseline positive outcome is 72%.
+- Positive friendship at affinity 45 or above adds +1 discipline; rivalry at -45 or below applies -1 discipline.
+- Loyalty and fear are separate fighter-to-household relationships and must not be copied into individual bonds.
+
+## First integration slice
+
+Sociability and self-control now shape the probability that a shared drill becomes respect rather than conflict. The probability is bounded to 58–86%; the existing affinity scale, event frequency, persistence, and discipline effects remain unchanged.
+
+This is intentionally a small first step. It makes stable personality observable in the social simulation without introducing a parallel relationship system.
+
+## Design decisions for the next slice
+
+1. Keep `affinity` as the overall relationship valence and preserve `kind` as the readable acquaintance/friend/rival classification. Do not add a second rivalry score.
+2. Extend each bond with distinct bounded dimensions:
+   - `trust`: confidence that the other gladiator will not betray or abandon them.
+   - `respect`: recognition of skill, discipline, courage, and conduct.
+   - `resentment`: accumulated grievance from cruelty, betrayal, humiliation, or unfair treatment.
+   - `admiration`: positive regard earned through achievement, sacrifice, or mentorship.
+   - `obligation`: a remembered debt or promise that may motivate future help.
+3. Do not duplicate `loyalty` (relationship to the ludus/lanista) or `fear` (coercive response to the house).
+4. Add bounded, compact event provenance to bonds: event type, day, and a small delta. Retain only a short recent history and keep the aggregate event count.
+5. Feed meaningful shared events into the same bond records: paired training, arena cooperation or rivalry, rescue, medical care, fair rewards, betrayal, cruel judgments, and a partner's death.
+6. Let trust, respect, admiration, resentment, and obligation affect a small number of legible outcomes: training cooperation, morale responses, willingness to assist, and selected arena matchups. Avoid stacking large raw-stat bonuses.
+7. Preserve deterministic tests, old-save defaults, reciprocal updates, inactive-partner cleanup, and the eight-bond cap.
+
+## Acceptance tests
+
+- Legacy bonds migrate to sensible bounded relationship dimensions without changing affinity, kind, or partner identity.
+- Positive and negative events update the correct dimensions and remain reciprocal.
+- A single event cannot cause an extreme relationship swing; repeated events accumulate gradually.
+- A relationship event never changes household loyalty or fear unless the event explicitly targets the household.
+- Friendship, rivalry, and all new dimensions remain bounded under long-run simulations.
+- Training and combat effects are small, contextual, and tested against neutral legacy bonds.
+- Existing tests and save compatibility remain intact.
+
+## Remaining work
+
+- Implement normalized relationship dimensions and migration.
+- Add event-driven relationship updates from shared training, arena, and judgment actions.
+- Connect relationship dimensions to a small set of training/morale/combat outcomes.
+- Expand roster UI to show meaningful ties and recent shared history.
+- Add long-run reciprocal-bond stress tests.
