@@ -1327,6 +1327,42 @@
     return '<details class="career-chronicle"><summary>CAREER CHRONICLE <b>' + events.length + ' RECENT · ' + esc(record) + '</b></summary><div class="career-chronicle-body"><div class="career-chronicle-meta">' + status + (fighter.retirement ? ' · FORMER ' + esc((VETERAN_ROLES.find((role) => role.id === fighter.retirement.role) || {}).name || 'VETERAN') : '') + ' · AGE ' + Math.max(0, Number(fighter.identity && fighter.identity.age) || 0) + '</div>' + departure + '<div class="career-event-list">' + eventRows + '</div></div></details>';
   }
 
+  function renderRelationshipHistory(fighter) {
+    const bonds = (fighter.bonds || []).map((bond) => ({
+      bond,
+      partner: state.fighters.find((entry) => entry.id === bond.partnerId)
+    })).filter((entry) => entry.partner)
+      .sort((a, b) => Math.abs(b.bond.affinity) - Math.abs(a.bond.affinity)).slice(0, 3);
+    if (!bonds.length) return '';
+    const eventNames = {
+      training_respect: 'Shared training',
+      drill_conflict: 'Training conflict',
+      shared_victory: 'Shared victory',
+      arena_rescue: 'Arena rescue',
+      betrayal: 'Betrayal',
+      partner_death: 'Partner fell',
+      fair_reward: 'Fair reward',
+      medicus_care: 'Medical care',
+      mentorship: 'Mentorship'
+    };
+    const dimensions = [
+      ['trust', 'TRUST'], ['respect', 'RESPECT'], ['resentment', 'RESENTMENT'],
+      ['admiration', 'ADMIRATION'], ['obligation', 'OBLIGATION']
+    ];
+    const rows = bonds.map(({ bond, partner }) => {
+      const classification = bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE';
+      const metrics = dimensions.map(([key, label]) =>
+        '<span><small>' + label + '</small><b>' + Math.round(bond[key] ?? 0) + '</b></span>'
+      ).join('');
+      const history = (bond.history || []).slice().reverse().slice(0, 4).map((event) => {
+        const delta = Number(event.delta) || 0;
+        return '<li><span>' + esc(eventNames[event.type] || 'Shared event') + '</span><small>DAY ' + Math.max(1, Math.floor(Number(event.day) || 1)) + ' · ' + (delta > 0 ? '+' : '') + delta + ' AFFINITY</small></li>';
+      }).join('');
+      return '<article class="relationship-entry"><div class="relationship-entry-head"><strong>' + esc(partner.name) + '</strong><small>' + classification + ' · ' + bond.events + ' EVENTS</small></div><div class="relationship-metrics">' + metrics + '</div><ul class="relationship-events">' + (history || '<li><span>No shared history recorded yet</span></li>') + '</ul></article>';
+    }).join('');
+    return '<details class="relationship-history"><summary>RELATIONSHIP HISTORY <b>' + bonds.length + ' BONDS</b></summary><div class="relationship-list">' + rows + '</div></details>';
+  }
+
   function renderRoster() {
     const fighters = availableFighters();
     const combatReadyCount = fighters.filter((fighter) => fighter.id !== state.doctore.fighterId).length;
@@ -1347,7 +1383,7 @@
           <p class="biography-note">${esc(fighter.biography)}</p>
           ${renderCareerChronicle(fighter)}
           ${renderApprenticeshipPanel(fighter)}
-          ${(fighter.bonds || []).length ? `<div class="social-note">${fighter.bonds.slice().sort((a, b) => Math.abs(b.affinity) - Math.abs(a.affinity)).slice(0, 2).map((bond) => { const partner = state.fighters.find((entry) => entry.id === bond.partnerId); return partner ? `<span class="social-${bond.affinity >= 0 ? 'friend' : 'rival'}">${bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE'} · ${esc(partner.name)} · TRUST ${Math.round(bond.trust ?? 50)} · RESPECT ${Math.round(bond.respect ?? 50)}</span>` : ''; }).join('') }</div>` : ''}
+          ${renderRelationshipHistory(fighter)}
           <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
           <div class="mastery-line"><span>TECHNIQUE RANK ${roman(classMasteryRank(fighter.level))}</span><small>${classMasteryRank(fighter.level) === 4 ? 'MASTERED' : `NEXT AT LEVEL ${classMasteryRank(fighter.level) * 3 + 1}`}</small></div>
           <div class="mastery-line"><span>COMBAT PROFICIENCIES</span><small>${Object.entries(normalizeCombatProficiencies(fighter.proficiencies)).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, value]) => `${key.toUpperCase()} ${Math.floor(value / 10)}/10`).join(' · ') || 'UNTRAINED'}</small></div>
