@@ -4163,7 +4163,9 @@ const LudusCore = (() => {
         });
       }
     }
-    pairCandidates.sort((a, b) => b.score - a.score || a.first.id.localeCompare(b.first.id) || a.second.id.localeCompare(b.second.id));
+    pairCandidates.sort((a, b) => b.score - a.score
+      || (a.first.id < b.first.id ? -1 : a.first.id > b.first.id ? 1 : 0)
+      || (a.second.id < b.second.id ? -1 : a.second.id > b.second.id ? 1 : 0));
     for (const pair of pairCandidates) {
       if (assigned.has(pair.first.id) || assigned.has(pair.second.id)) continue;
       const routine = pair.kind === 'friend' ? 'paired_drill' : 'rivalry_drill';
@@ -4171,7 +4173,9 @@ const LudusCore = (() => {
         routine,
         detail: pair.kind === 'friend'
           ? 'Working through paired footwork with ' + pair.second.name + '.'
-          : 'Testing each other under a Doctore’s watchful eye against ' + pair.second.name + '.',
+          : teacher
+            ? 'Testing each other under ' + teacher.name + '’s watchful eye against ' + pair.second.name + '.'
+            : 'Testing each other in a supervised rivalry drill against ' + pair.second.name + '.',
         partnerId: pair.second.id,
         teacherId: teacher ? teacher.id : null
       });
@@ -4179,7 +4183,9 @@ const LudusCore = (() => {
         routine,
         detail: pair.kind === 'friend'
           ? 'Working through paired footwork with ' + pair.first.name + '.'
-          : 'Testing each other under a Doctore’s watchful eye against ' + pair.first.name + '.',
+          : teacher
+            ? 'Testing each other under ' + teacher.name + '’s watchful eye against ' + pair.first.name + '.'
+            : 'Testing each other in a supervised rivalry drill against ' + pair.first.name + '.',
         partnerId: pair.first.id,
         teacherId: teacher ? teacher.id : null
       });
