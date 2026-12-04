@@ -9,6 +9,7 @@ on:
       - 'game.js'
       - 'game-core.js'
       - 'game-mythology.js'
+      - 'game-sprites.js'
       - 'desktop/**'
       - 'tests/**'
   pull_request:
@@ -47,6 +48,7 @@ jobs:
           node --check game.js
           node --check game-core.js
           node --check game-mythology.js
+          node --check game-sprites.js
           node --check desktop/main.cjs
       - name: Run game tests
         run: npm test
