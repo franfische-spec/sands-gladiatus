@@ -5701,6 +5701,7 @@ const LudusCore = (() => {
       const enemyProfile = arenaWeaponProfile(enemy);
       const enemyMovement = chooseArenaMovement(enemy, target, arenaState, 'auto', chariotRound);
       let enemyMove = chooseAutonomousMove(enemy, target, Boolean(usedSpecials[enemy.id]), enemy.lastMove || null);
+      if (enemyProfile.ranged && enemy.rangedState && enemy.rangedState.ammo <= 0) enemyMove = 'guard';
       if (enemyGap > enemyProfile.maxRange || (!enemyProfile.ranged && enemyGap > enemyProfile.reach)) enemyMove = 'advance';
       else if (enemyProfile.ranged && enemyGap < enemyProfile.minRange) enemyMove = 'retreat';
       else if (enemyMovement.action !== 'hold' && enemyMovement.action !== 'advance') enemyMove = enemyMovement.action;
