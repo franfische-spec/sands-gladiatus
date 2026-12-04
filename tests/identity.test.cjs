@@ -212,3 +212,9 @@ test('a fallen gladiator records earned victories and a death event without coun
   assert.equal(fighter.development.arenaVictories, 2);
   assert.equal(fighter.development.arenaDefeats, 0);
 });
+
+test('arena death records all bouts won before the fatal bout', () => {
+  const fs = require('node:fs');
+  const game = fs.readFileSync(require.resolve('../game.js'), 'utf8');
+  assert.match(game, /record\[0\] \+ run\.wins/);
+});

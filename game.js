@@ -1406,7 +1406,7 @@
         run.message = `${playerMessage} ${enemy.name} counters for ${enemyDamage}. ${fighter.name} has fallen in the sand.`;
         run.animation = 'player-fall';
         const record = fighter.record.split('–').map(Number);
-        fighter.record = `${record[0]}–${record[1] + 1}`;
+        fighter.record = `${record[0] + run.wins}–${record[1] + 1}`;
         state.lastResult = { won: false, message: `${fighter.name} fell in the arena. The house mourns a brave fighter.` };
         log(state.lastResult.message);
         run.phase = 'death';
