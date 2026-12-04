@@ -39,3 +39,17 @@ test('team action selection clears old hit reactions before the next exchange', 
   assert.match(game, /run\.lastDamage = \[\];\s*run\.playerActions\[fighterId\] =/);
   assert.match(game, /run\.lastDamage = \[\];\s*const recovered = \[\];/);
 });
+
+
+test('side-profile arena pass adds continuous guard footwork and visible attack slash feedback', () => {
+  for (const fragment of [
+    '@keyframes profile-footwork-player',
+    '@keyframes profile-footwork-enemy',
+    '@keyframes profile-slash-flash',
+    '.fight-scene.idle .player-sprite',
+    '.fight-scene.idle .enemy-sprite',
+    '.fight-scene.player-strike .player-sprite::after',
+    '.fight-scene.enemy-strike .enemy-sprite::after',
+    'prefers-reduced-motion:reduce'
+  ]) assert.ok(styles.includes(fragment), 'missing profile combat motion: ' + fragment);
+});
