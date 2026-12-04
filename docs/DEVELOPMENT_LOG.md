@@ -1,3 +1,11 @@
+## Seasonal world, weather, and adaptive audio backlog (2026-12-04)
+
+- Added a dedicated roadmap phase for four visible seasons: spring, summer, autumn, and winter.
+- Added weather design scope for rain, snow, heat, mud, and wind, with tactical effects that remain readable, balanced, and subordinate to gladiator/ludus gameplay.
+- Recorded the proposed musical identity: seasonal ambient lofi for management and the ludus; a heavier, more aggressive, rhythmically driven combat counterpart with adaptive intensity layers.
+- Added requirements for seamless transitions, audio accessibility/settings, and original or properly licensed music with documented provenance.
+- Tracking issue: https://github.com/franfische-spec/sands-gladiatus/issues/6
+
 # Development log
 
 ## Baseline audit — 2026-12-03
