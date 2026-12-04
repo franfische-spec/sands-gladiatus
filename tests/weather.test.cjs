@@ -66,6 +66,8 @@ test('school weight and combat modifiers remain bounded and symmetrical', () => 
   assert.equal(World.combatModifiers('heat', { defense: 4 }).slip, 0.08);
   assert.equal(World.combatModifiers('heat', { defense: 2 }).slip, 0);
   assert.equal(World.combatModifiers('heat', { beast: true }).slip, 0.05);
+  assert.equal(World.combatModifiers('heat', { classId: 'sagittarius' }).evasion, 0.01);
+  assert.equal(World.combatModifiers('heat', { classId: 'secutor' }).slip, 0.07);
   assert.equal(World.combatModifiers('mud', { classId: 'secutor' }).slip, 0.03);
   assert.equal(World.combatModifiers('rain', { beast: true }).slip, 0.06);
 });
@@ -76,7 +78,7 @@ test('combat tags are copies, and bow and crossbow drift use separate channels',
   assert.notEqual(tagged, fighter);
   assert.equal(fighter.weatherSlip, undefined);
   assert.equal(tagged.weatherId, 'wind');
-  assert.equal(tagged.weatherRanged.bow, 0.22);
+  assert.equal(tagged.weatherRanged.bow, 0.12);
   assert.equal(tagged.weatherRanged.crossbow, 0.08);
   assert.equal(World.rangedModifier('rain', 'bow'), 0.12);
   assert.equal(World.rangedModifier('clear', 'bow'), 0);
@@ -100,7 +102,7 @@ test('weather descriptions expose understandable, stable effect chips', () => {
   assert.ok(mud.some((chip) => chip.group === 'light' && chip.kind === 'slip'));
   assert.ok(mud.some((chip) => chip.group === 'week' && chip.kind === 'training'));
   const wind = World.describeWeather('wind');
-  assert.ok(wind.some((chip) => chip.kind === 'bow' && chip.value === 0.22));
+  assert.ok(wind.some((chip) => chip.kind === 'bow' && chip.value === 0.12));
 });
 
 test('weather slip reuses the top of an existing attack roll without altering clear combat', () => {
