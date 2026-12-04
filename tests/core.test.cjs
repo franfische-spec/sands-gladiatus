@@ -480,7 +480,7 @@ test('chained and chariot arena cards apply distinct combat rules', () => {
   assert.ok(exhausted.logs.some((entry) => /horses are spent/i.test(entry)));
   const replacementState = Core.createChariotState(['a', 'b'], ['e1', 'e2']);
   const replacement = Core.resolveTeamRound(
-    [linked[0], { ...linked[1], hp: 40 }],
+    [{ ...linked[0], hp: 0 }, { ...linked[1], hp: 40 }],
     [{ ...attackers[0], hp: 0 }, attackers[1]],
     { b: { move: 'steer' } },
     () => 0.99,
