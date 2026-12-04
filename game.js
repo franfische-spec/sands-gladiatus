@@ -202,6 +202,7 @@
             ...fighter,
             classId,
             proficiencies: normalizeCombatProficiencies(fighter.proficiencies),
+            rangedState: window.LudusCore.createRangedState({ ...fighter, classId, gear }),
             ...stats,
             maxHp,
             hp,
@@ -254,11 +255,12 @@
                 saved.run.enemies = enemies.map((enemy) => ({
                   ...enemy, hp: Math.max(0, Math.min(Number(enemy.maxHp) || 1, Math.floor(Number(enemy.hp) || 0))),
                   maxHp: Math.max(1, Math.floor(Number(enemy.maxHp) || 1)),
-                  bossPhase: enemy.boss ? Math.max(1, Math.min(3, Math.floor(Number(enemy.bossPhase) || 1))) : 0
+                  bossPhase: enemy.boss ? Math.max(1, Math.min(3, Math.floor(Number(enemy.bossPhase) || 1))) : 0,
+                  rangeBand: Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || 1)))
                 }));
                 const enemyIds = new Set(enemies.map((enemy) => enemy.id));
                 saved.run.playerActions = Object.fromEntries(Object.entries(saved.run.playerActions || {}).filter(([id, action]) =>
-                  playerIds.includes(id) && action && ['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup'].includes(action.move)
+                  playerIds.includes(id) && action && ['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'shoot', 'reload', 'advance', 'retreat'].includes(action.move)
                 ).map(([id, action]) => [id, { move: action.move, targetId: enemyIds.has(action.targetId) ? action.targetId : null }]));
                 saved.run.specialUsed = saved.run.specialUsed && typeof saved.run.specialUsed === 'object' ? { ...saved.run.specialUsed } : {};
                 saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
