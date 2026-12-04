@@ -25,11 +25,14 @@ Build a deep, replayable gladiator-school management simulator. The ludus and gl
 - Local artwork and application icon are bundled under `assets/`.
 - Five Node test files cover core/combat, judgment, mythology, integration, and desktop packaging/security.
 - The extracted archive's test suite was executed on 2026-12-04: **50 passed, 0 failed**.
+- The archive is committed to `project-source/`, and the verified importer committed the recovered source files to `main`.
+- GitHub Actions on Ubuntu has passed dependency installation, syntax checks, regression tests, and deterministic combat audit for the imported checkout.
 - A deterministic combat audit found substantial class disparities in advanced arena modes; see the verification report and issue #4.
-- A Windows Actions workflow is configured, but no Windows executable or real Electron runtime test has yet been verified.
+- Windows cross-platform tests and installer/portable packaging are tracked by GitHub Actions; do not claim a Windows artifact until verified.
+- Phase 01 has begun: new and legacy gladiators receive persistent, deterministic identity, personality, and motivation profiles with a roster readout. These traits do not yet alter combat or training decisions.
 
 ## Repository and source-import status
-The 23-file source archive has been recovered and its archive SHA-256 and all file hashes are recorded in `docs/ITERATION-07-SHA256-MANIFEST.md`. The importer and GitHub Actions bootstrap workflow are committed. **The binary archive itself still needs to be uploaded once** to `project-source/Blood-and-Laurel-iteration-07.zip`; after that, the workflow will verify and commit the source, run cross-platform tests, and build Windows artifacts. Do not call the GitHub checkout playable until that workflow succeeds and the source is present. See `docs/SOURCE-IMPORT.md`.
+The 23-file source archive is committed at `project-source/Blood-and-Laurel-iteration-07.zip`. The importer verified its archive hash and all 23 file hashes, then committed the recovered source into the repository root while preserving repository documentation and workflows. Ubuntu CI has passed on the imported checkout. Windows tests and packaging must be checked separately before claiming a verified desktop build. See `docs/SOURCE-IMPORT.md` and the latest GitHub Actions run.
 
 ## Working protocol
 - Inspect repository contents before every implementation phase.

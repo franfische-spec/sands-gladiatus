@@ -1,7 +1,7 @@
 # Phase 01 — Gladiator Identity, Personality, and Motivation
 
-**Status:** Specification drafted; not yet implemented in game code.
-**Dependency:** Import and inspect the Iteration 07 source before implementation.
+**Status:** In progress. Initial persistent profile layer implemented; behavior integration and long-term evolution remain pending.
+**Dependency:** Iteration 07 source is imported and inspected.
 
 ## Goal
 Make gladiators distinct, persistent people whose backgrounds, temperaments, and goals produce observable differences in training, discipline, tactical tendencies, and long-term development. This system must strengthen the ludus gameplay loop, not displace it.
@@ -89,3 +89,18 @@ Inspect the actual save structure first. Add defaults/migration for older saves.
 
 ## Out of scope for Phase 01
 A complete expanded relationship model, full event chronology, new injury model, new mentorship model, retirement, and dynastic legacy are later phases. Existing baseline implementations of relationships, injuries/scars, and Doctore mentorship must be preserved and can be extended in their respective phases.
+
+## Implementation log — first slice
+
+Implemented after the Iteration 07 source import:
+- `LudusCore.createGladiatorProfile` creates a stable profile from a fighter's stable ID, name, school, background, and existing legacy trait. The same fighter input produces the same generated profile.
+- Identity records age, origin, social/legal background, prior experience, and recruitment day. Uncertain historical details are marked as uncertain rather than fabricated.
+- Nine bounded personality dimensions are generated with small class/stat and legacy-trait influences. They are descriptive tendencies only at this stage; no free combat-stat bonuses are granted.
+- Two distinct motivations are assigned from ten possible goals, with intensity, progress, status, priority, and start day fields.
+- Existing profiles are normalized and retained; legacy fighters receive profiles during save loading. New standard and rare recruits receive profiles immediately.
+- The roster surfaces age, origin, primary motivation, and a concise biography.
+- Added focused deterministic, bounds, migration, malformed-data, and no-stat-inflation tests.
+
+Verification on the recovered source workspace: `node --test tests/*.test.cjs` passed **59/59**; `node --check` passed for changed JavaScript files. This does not verify a real browser session or Windows package.
+
+Still pending: event-driven motivation progress, gradual personality change, training/combat AI hooks, richer historical background generation, real campaign save fixtures, and browser UI inspection. Existing loyalty, fear, bonds, scars, injury history, and Doctore systems remain separate and are not duplicated.

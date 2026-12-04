@@ -75,3 +75,17 @@ The current execution environment cannot resolve external package hosts, and the
 4. Add per-mode balance guardrails only after agreed target ranges are defined.
 5. Run Electron packaging on the hosted Windows runner and inspect the produced artifacts.
 6. Add browser/Electron save round-trip fixtures before expanding fighter identity data.
+
+
+## Repository import and first identity implementation update
+
+The verified archive was uploaded to `project-source/Blood-and-Laurel-iteration-07.zip`. GitHub Actions run `47256166307` executed the strict importer successfully and committed the 23 recovered source files. The Ubuntu job passed locked dependency installation, JavaScript syntax checks, the regression suite, and the deterministic combat audit. Windows cross-platform tests and Windows packaging were not yet verified at the time of the import report; no Windows installer or portable executable is claimed here.
+
+The first Phase 01 identity implementation was subsequently added:
+- deterministic stable identity profile (age, origin, social/legal background, prior experience, recruitment day);
+- nine bounded personality dimensions, influenced modestly by class stats and legacy temperament labels;
+- two persistent motivations with intensity, progress, status, priority, and start day;
+- backward-compatible normalization for legacy fighters and malformed/partial profile data;
+- roster display of age, origin, primary motivation, and biography.
+
+Local verification after these changes: `node --test tests/*.test.cjs` — **59 passed, 0 failed**; `node --check game.js` and `node --check game-core.js` passed. The identity changes were committed to GitHub in commit `cd585fc8f15082c619400c558170079a79dbdbd4`. They do not yet affect combat or training behavior.

@@ -150,3 +150,15 @@ This is the first systemic layer of social life, not the final personality simul
 - This Linux environment cannot perform a true Windows-machine smoke test; any generated Windows installer must still be opened on the user's PC before claiming end-to-end Windows verification.
 - Added `BUILD-WINDOWS.bat` for a one-step local Windows build (dependency install, tests, NSIS installer and portable EXE).
 - Added a GitHub Actions Windows x64 workflow. Once this source is pushed to the repository, it can build both EXEs on a hosted Windows runner and attach them as a 30-day artifact, avoiding the need for a local Node/Electron toolchain just to produce the binaries.
+
+
+## Phase 01 — Gladiator identity first slice (2026-12-04)
+
+- Added deterministic, stable fighter profiles in the core rules module. Profiles store age, origin, social/legal background, prior experience, and recruitment day.
+- Added nine bounded personality dimensions. Existing class attributes and legacy temperament labels provide small descriptive influences; personality does not grant direct combat-stat bonuses.
+- Added two persistent motivations per gladiator from ten possible goals, with intensity, progress, status, priority, and start day.
+- Integrated profile generation for starting fighters, standard recruits, and rare recruits. Legacy saves receive profiles during fighter normalization while valid saved profile data is retained.
+- Added roster readouts for age, origin, primary motivation, and concise biography.
+- Added deterministic generation, bounds, legacy normalization, malformed-data, and no-stat-inflation tests.
+- Verification: `node --test tests/*.test.cjs` passes 59/59; `node --check game.js` and `node --check game-core.js` pass.
+- Scope boundary: personality and motivation values are stored and displayed but do not yet influence training or combat. Event-driven evolution and behavior hooks are next; browser runtime and Windows packaging remain separately unverified.

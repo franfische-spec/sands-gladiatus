@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Implemented the first Phase 01 gladiator identity slice: deterministic persistent profiles, nine bounded personality dimensions, two motivations, concise biography, and roster presentation. Existing and legacy saves are normalized without duplicating loyalty, fear, bonds, scars, or mentorship.
 - Recovered and inspected the Iteration 07 source archive; documented its 23-file inventory and test baseline.
 - Added a SHA-256 manifest for the archive and all 23 extracted files to make the pending repository import verifiable.
 - Added a strict importer that checks the archive hash, every extracted file hash, expected inventory, safe paths, and overwrite conflicts.
@@ -15,6 +16,9 @@
 - Opened [source import blocker #5](https://github.com/franfische-spec/sands-gladiatus/issues/5) and [combat balance investigation #4](https://github.com/franfische-spec/sands-gladiatus/issues/4).
 
 ### Verified
+- GitHub source-import workflow committed the verified Iteration 07 source and 23 extracted files to `main`.
+- Imported-checkout Ubuntu CI passed dependency installation, JavaScript syntax checks, the regression suite, and deterministic combat audit.
+- Phase 01 identity slice: `node --test tests/*.test.cjs` passed 59/59 locally; changed JavaScript files passed `node --check`.
 - Extracted Iteration 07 Node test suite: **50 passed, 0 failed** (2026-12-04).
 - JavaScript syntax checks passed for all game modules, desktop entry, scripts, and tests.
 - `package.json` and `package-lock.json` parsed successfully.
@@ -28,10 +32,9 @@
 - Electron runtime and Windows packages remain unverified until the hosted Windows job runs.
 
 ### Still pending
-- One-time upload of the verified archive to the repository's `project-source/` folder.
-- Confirm source import and CI from a clean GitHub checkout.
+- Confirm Windows cross-platform tests and inspect Windows installer/portable artifacts.
 - Verify browser and Electron runtime behavior.
-- Inspect Windows installer and portable executable artifacts.
+- Extend Phase 01 with event-driven motivation progress, gradual personality evolution, and carefully bounded training/combat hooks.
 
 ## Iteration 07 (recovered local baseline)
 - Initial visual polish and responsive UI improvements.

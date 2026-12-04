@@ -8,9 +8,10 @@
 - [x] Record archive and per-file SHA-256 hashes for integrity verification.
 - [x] Add a strict, hash-verified importer and a GitHub workflow for the one-time source bootstrap.
 - [x] Add automated post-import checks for Ubuntu/Windows and a Windows packaging job.
-- [ ] Upload the verified archive once to `project-source/Blood-and-Laurel-iteration-07.zip`.
-- [ ] Confirm the importer commits all 23 source files without overwriting repository documentation.
-- [ ] Confirm CI passes from the GitHub checkout.
+- [x] Upload the verified archive once to `project-source/Blood-and-Laurel-iteration-07.zip`.
+- [x] Confirm the importer commits all 23 source files without overwriting repository documentation.
+- [x] Confirm Ubuntu CI passes from the GitHub checkout.
+- [ ] Confirm Windows cross-platform tests pass from the GitHub checkout.
 - [ ] Inspect the Windows installer and portable executable artifacts.
 
 Tracking:
@@ -26,12 +27,13 @@ Tracking:
 - [ ] Improve feedback and usability for the core management screens.
 
 ## P2 — Gladiator identity (Phase 01)
-- [ ] Inspect current fighter data model and save format.
-- [ ] Add persistent identity, background, personality traits, and motivations compatibly.
+- [x] Inspect current fighter data model and save format.
+- [x] Add persistent identity, background, personality traits, and motivations compatibly (initial profile layer).
 - [ ] Make traits influence training, risk-taking, discipline, and combat decisions.
 - [ ] Add gradual, event-driven personality change with bounded rates.
-- [ ] Add generation balance tests and persistence tests.
-- [ ] Present meaningful identity and motivation information in the UI.
+- [x] Add deterministic generation, bounds, malformed-data, and legacy normalization tests.
+- [x] Present age, origin, primary motivation, and biography in the roster UI.
+- [ ] Add real campaign save/load fixtures and long-run evolution tests.
 
 ## P3 — Relationships and shared history (Phase 02)
 - [ ] Audit existing friendship/rivalry behavior and decide what needs extension.
