@@ -67,8 +67,8 @@ test('legacy saves derive a path from already learned branch skills', () => {
 });
 
 test('the roster UI and purchase handler use the same school-path resolver', () => {
-  assert.match(game, /classSkillUnlock(fighter, skillId)/);
-  assert.match(game, /classSkillUnlock(fighter, skill.id)/);
+  assert.ok(game.includes('classSkillUnlock(fighter, skillId)'));
+  assert.ok(game.includes('classSkillUnlock(fighter, skill.id)'));
   assert.match(game, /fighter.schoolPath = skill.path/);
   assert.match(game, /PATH COMMITTED/);
   assert.match(game, /CHOOSE ONE SPECIALIZATION AT LEVEL 4/);
