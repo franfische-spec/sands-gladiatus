@@ -54,7 +54,7 @@ This is intentionally a small first step. It makes stable personality observable
 
 ## Remaining work
 
-- Team-combat protective Guard now emits an explicit `arena_rescue` event, and the campaign applies it to both persistent fighter records. Fair rewards, medicus care, betrayal from confiscation/torture, arena rescue, and partner death update existing reciprocal bonds; shared-victory wiring remains open.
+- Team-combat protective Guard now emits an explicit `arena_rescue` event, and the campaign applies it to both persistent fighter records. Surviving bonded teammates also receive a `shared_victory` event after a team win. Fair rewards, medicus care, betrayal from confiscation/torture, arena rescue, shared victory, and partner death update existing reciprocal bonds.
 - Expand contextual morale effects and selected combat situations without stacking raw-stat bonuses. A reciprocal, trusted bond now grants a small protective guard/healing benefit only when a companion is genuinely wounded and the fighter chooses Guard.
 - Expand relationship coverage beyond the first two compact roster readouts. An expandable per-fighter history now lists every known partner, relationship status, all five dimensions, and the six most recent events; keep the card summary compact.
 - Add long-run reciprocal-bond stress tests and real campaign save/load fixtures.
@@ -92,3 +92,10 @@ This is intentionally a small first step. It makes stable personality observable
 - Team combat now returns structured `bondEvents` when a reciprocal, trusted fighter chooses Guard to protect a genuinely wounded companion.
 - The campaign consumes the event and applies `arena_rescue` to both persistent fighters, so the combat effect also becomes visible in their relationship histories after the bout.
 - Added core assertions for event emission and negative-case absence, plus campaign wiring assertions. Final CI for the newest commit is pending.
+
+
+## Shared team victory — 2026-12-04
+
+- On a team-arena win, surviving participants receive the `shared_victory` bond event only with teammates for whom a reciprocal relationship already exists.
+- The hook deliberately does not create new ties between every member of the squad. A single bout can strengthen several existing bonds, with one event per surviving pair.
+- Added a campaign wiring assertion for reciprocal-only shared-victory updates.
