@@ -380,6 +380,21 @@ test('combat mastery has ten ranks and scales learned class skills alongside att
 });
 
 
+test('mastery scales signature techniques once, not twice', () => {
+  const novice = fighter('ballistarius', {
+    level: 6, gear: { weapon: 'crossbow', offhandWeapon: 'parryingDagger' },
+    skills: ['ballistarius-piercing-shot'], proficiencies: { crossbow: 0 }
+  });
+  const master = fighter('ballistarius', {
+    level: 6, gear: { weapon: 'crossbow', offhandWeapon: 'parryingDagger' },
+    skills: ['ballistarius-piercing-shot'], proficiencies: { crossbow: 100 }
+  });
+  const target = { id: 'dummy', hp: 100, maxHp: 100, defense: 0 };
+  const noviceTechnique = Core.techniqueResult(novice, target, 0, 1);
+  const masterTechnique = Core.techniqueResult(master, target, 0, 1);
+  assert.equal(masterTechnique.damage - noviceTechnique.damage, 13);
+});
+
 test('fallen enemy weapons and crowd-thrown arms remain available for pickup', () => {
   const fighterOne = fighter('murmillo', { id: 'looter', name: 'Looter', hp: 40, maxHp: 40, strength: 20, gear: { weapon: 'gladius' } });
   const enemy = { id: 'foe', name: 'Foe', classId: 'secutor', hp: 1, maxHp: 1, strength: 1, defense: 0, gear: { weapon: 'gladius' } };
