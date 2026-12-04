@@ -185,7 +185,7 @@ function createAudioController(host=root){
   const profile=SEASONAL_AUDIO[lastSeason||'spring'];
   const now=currentTime()+0.025;
   if(kind==='victory'){
-   [0,4,7,12].forEach((step,index)=>playNote(profile.root*Math.pow(2,profile.scale[step]/12),now+index*0.13,1.6,0.018,'sine'));
+   [0,4,7,12].forEach((semitone,index)=>playNote(profile.root*Math.pow(2,semitone/12),now+index*0.13,1.6,0.018,'sine'));
   }else if(kind==='defeat'){
    [0,3,6].forEach((step,index)=>playNote(profile.root*0.5*Math.pow(2,step/12),now+index*0.18,2.2,0.021,'triangle'));
   }else if(kind==='combat'){
