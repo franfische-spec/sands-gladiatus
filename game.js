@@ -3370,6 +3370,22 @@
       render();
       return;
     }
+    if (action === 'toggle-titan-fighter') {
+      if (state.run) return;
+      const eligible = availableFighters().filter((fighter) =>
+        fighter && fighter.id !== state.doctore.fighterId && fighter.hp > 0 && fighter.injured <= 0
+        && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired
+      );
+      const id = button.dataset.id;
+      if (!eligible.some((fighter) => fighter.id === id)) return;
+      const selected = new Set(state.selectedTitanTeamIds || []);
+      if (selected.has(id)) selected.delete(id);
+      else if (selected.size < 3) selected.add(id);
+      state.selectedTitanTeamIds = [...selected];
+      render();
+      return;
+    }
+    if (action === 'start-titan-crucible') return startTitanCrucible();
     if (action === 'toggle-team-fighter') {
       const format = getCombatFormat(state.selectedCombatFormat);
       const id = button.dataset.id;
