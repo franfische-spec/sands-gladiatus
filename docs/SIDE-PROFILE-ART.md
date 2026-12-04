@@ -32,3 +32,8 @@ The live sparring preview on the arena selection screen now uses the looping idl
 ## Dedicated feint sequence
 
 Feints now have their own six-frame pose strip: a short deceptive arm extension, a changed lead-foot angle, then a visible recovery. It is not reusing the direct-strike frames, so the move reads differently in both single and team visual language where explicitly selected.
+
+
+## Spatial team arena and distance
+
+Team bouts now place both formations on a shared arena stage above the tactical command cards. Every fighter is positioned independently, carries a live health bar and action pose, and remains visible after falling. Enemy placement reacts to the simulation's four real range bands (close, engaged, long and extreme), so advancing and retreating are reflected spatially rather than only in the combat log.
