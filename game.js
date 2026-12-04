@@ -199,16 +199,41 @@
             saved.run.modeId = MODES[saved.run.modeId] ? saved.run.modeId : saved.selectedMode;
             saved.run.regionId = REGIONS[saved.run.regionId] && isRegionUnlocked(saved.run.regionId, Number(saved.renown) || 0)
               ? saved.run.regionId : saved.selectedRegion;
-            saved.run.specialUsed = Boolean(saved.run.specialUsed);
             saved.run.control = saved.run.control === 'manual' && hasManualControl(saved.lanista.skills) ? 'manual' : 'auto';
             saved.run.animating = false;
-            saved.run.animation = saved.run.enemy && saved.run.enemy.hp <= 0 ? 'enemy-fall' : 'idle';
             saved.run.damage = null;
             saved.run.bloodBurst = null;
-            saved.run.bloodMarks = {
-              player: Math.min(5, Math.max(0, Math.floor(Number(saved.run.bloodMarks && saved.run.bloodMarks.player) || 0))),
-              enemy: Math.min(5, Math.max(0, Math.floor(Number(saved.run.bloodMarks && saved.run.bloodMarks.enemy) || 0)))
-            };
+            if (saved.run.teamBattle) {
+              const format = getCombatFormat(saved.run.formatId);
+              const playerIds = Array.isArray(saved.run.playerIds)
+                ? [...new Set(saved.run.playerIds.filter((id) => saved.fighters.some((fighter) => fighter.id === id)))].slice(0, 8) : [];
+              const enemies = Array.isArray(saved.run.enemies)
+                ? saved.run.enemies.filter((enemy) => enemy && typeof enemy.id === 'string' && Number.isFinite(Number(enemy.hp)) && Number.isFinite(Number(enemy.maxHp))).slice(0, 8) : [];
+              if (format.id === 'duel' || playerIds.length !== format.playerCount || enemies.length !== format.enemyCount) {
+                saved.run = null;
+              } else {
+                saved.run.formatId = format.id;
+                saved.run.playerIds = playerIds;
+                saved.run.enemies = enemies.map((enemy) => ({
+                  ...enemy, hp: Math.max(0, Math.min(Number(enemy.maxHp) || 1, Math.floor(Number(enemy.hp) || 0))),
+                  maxHp: Math.max(1, Math.floor(Number(enemy.maxHp) || 1))
+                }));
+                const enemyIds = new Set(enemies.map((enemy) => enemy.id));
+                saved.run.playerActions = Object.fromEntries(Object.entries(saved.run.playerActions || {}).filter(([id, action]) =>
+                  playerIds.includes(id) && action && ['strike', 'guard', 'feint', 'technique'].includes(action.move)
+                ).map(([id, action]) => [id, { move: action.move, targetId: enemyIds.has(action.targetId) ? action.targetId : null }]));
+                saved.run.specialUsed = saved.run.specialUsed && typeof saved.run.specialUsed === 'object' ? { ...saved.run.specialUsed } : {};
+                saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
+                saved.run.wins = Math.max(0, Math.floor(Number(saved.run.wins) || 0));
+              }
+            } else {
+              saved.run.specialUsed = Boolean(saved.run.specialUsed);
+              saved.run.animation = saved.run.enemy && saved.run.enemy.hp <= 0 ? 'enemy-fall' : 'idle';
+              saved.run.bloodMarks = {
+                player: Math.min(5, Math.max(0, Math.floor(Number(saved.run.bloodMarks && saved.run.bloodMarks.player) || 0))),
+                enemy: Math.min(5, Math.max(0, Math.floor(Number(saved.run.bloodMarks && saved.run.bloodMarks.enemy) || 0)))
+              };
+            }
           }
         }
         return saved;
