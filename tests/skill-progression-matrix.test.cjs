@@ -228,9 +228,9 @@ test('deep school doctrines apply passive and live combat modifiers', () => {
     skills: specialistNodes.map((node) => node.id),
     schoolPath: counterPath,
     agility: 1,
-    reflexes: 1,
+    reflexes: 20,
     perception: 1,
-    technique: 1,
+    technique: 20,
     endurance: 5
   });
   const doctrine = Core.classSkillBonuses(defender);
@@ -261,7 +261,7 @@ test('deep school doctrines apply passive and live combat modifiers', () => {
   const result = Core.resolveContinuousCombatFrame(
     [attacker], [defender], tempo,
     { 'riposte-attacker': { move: 'strike', targetId: 'riposte-defender' } },
-    0.1, () => 0.05
+    0.1, () => 0.39
   );
   assert.ok(result.events.some((event) => event.type === 'parry' && event.actorId === 'riposte-defender'));
   assert.ok(result.events.some((event) => event.type === 'school-riposte' && event.actorId === 'riposte-defender'));
