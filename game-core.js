@@ -4651,10 +4651,13 @@ const LudusCore = (() => {
     const discipline = statValue(fighter, 'discipline');
     const adaptability = personalityValue(fighter, 'adaptability');
     const combatClass = getClass(fighter.classId);
-    const hasGuardRecovery = (combatClass.guardHealing || 0) + classSkillBonuses(fighter).healing > 0;
+    const doctrine = classSkillBonuses(fighter);
+    const hasGuardRecovery = (combatClass.guardHealing || 0) + doctrine.healing > 0 || doctrine.staminaRecovery >= 3;
     const tacticalAwareness = statValue(fighter, 'reflexes') + discipline >= 10;
     const baseGuardThreshold = hasGuardRecovery ? 0.48 : tacticalAwareness ? 0.44 : 0.38;
-    const guardThreshold = Math.max(0.3, Math.min(0.56, baseGuardThreshold
+    const defensiveDoctrine = Math.min(0.08, doctrine.parry * 0.002 + doctrine.riposte * 0.003);
+    const mobileDoctrine = Math.min(0.035, doctrine.tempo * 0.0015 + doctrine.evasion * 0.001);
+    const guardThreshold = Math.max(0.3, Math.min(0.6, baseGuardThreshold + defensiveDoctrine - mobileDoctrine
       + (50 - personalityValue(fighter, 'courage')) * 0.001
       + (50 - personalityValue(fighter, 'selfControl')) * 0.0004));
     // Guarding restores health, but consecutive guards can create an AI stalemate
@@ -4674,7 +4677,8 @@ const LudusCore = (() => {
     if (repeated >= 2 && observedMove === 'strike' && health < 0.82) return 'guard';
     if (repeated >= 2 && observedMove === 'feint') return 'strike';
     if (repeated >= 2 && observedMove === 'technique' && health < 0.9) return 'guard';
-    const signatureThreshold = Math.max(0.3, Math.min(0.55, (combatClass.techniqueEarlyThreshold || 0.4)
+    const signatureThreshold = Math.max(0.3, Math.min(0.62, (combatClass.techniqueEarlyThreshold || 0.4)
+      + Math.min(0.07, doctrine.tempo * 0.002 + doctrine.critChance * 0.003 + doctrine.techniqueEfficiency * 0.002)
       + (personalityValue(fighter, 'aggression') - 50) * 0.0008
       + (personalityValue(fighter, 'ambition') - 50) * 0.0004));
     if (!specialUsed && (intelligence >= 5 || enemy.hp / Math.max(1, enemy.maxHp) <= signatureThreshold || health <= 0.55)) return 'technique';
