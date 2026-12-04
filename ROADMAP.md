@@ -106,7 +106,8 @@ Tracking:
 ## P9 — Arsenal, combat disciplines, and forge progression
 - [x] Add arena weapon drops, crowd-thrown weapons, pickup actions, and persistent recovered equipment.
 - [ ] Expand weapon families and armor tiers, including historical and deliberately anachronistic equipment.
-- [ ] Complete ranged schools for bows and crossbows with distance bands and projectile-specific effects.
+- [ ] Complete ranged schools for bows and crossbows with projectile-specific effects.
+- [x] Add tactical close/engaged/long/extreme range bands, bow and crossbow effective ranges, melee approach, and retreat windows.
 - [x] Add finite arrow/bolt ammunition, bow firing, and a deliberate crossbow reload turn; persist ammunition between team-combat rounds and expose fire/reload controls in the arena HUD.
 - [x] Support secondary sidearms for ranged fighters (short swords, daggers and parrying blades).
 - [x] Add dual-wield loadouts and Dimachaerus/Samurai mastery progression.
