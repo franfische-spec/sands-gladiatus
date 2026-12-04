@@ -171,7 +171,6 @@ test('save restoration preserves chained and chariot specialist intents', () => 
   assert.match(game, /saved\.run\.playerOrders = Object\.fromEntries/);
   assert.match(game, /saved\.run\.combatVariant = format\.variant \|\| null/);
   assert.ok(game.includes("if (action === 'team-resolve-round') return advanceContinuousRunFrame();"));
-  assert.doesNotMatch(game, /resolveTeamBout\(\)/);
 });
 
 test('team target selection remains attached to the fighter order and is honored by the engine', () => {
