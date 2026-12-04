@@ -1260,7 +1260,7 @@
     const fighter = fighterById(fighterId);
     const rewards = { purse: { cost: 30, value: 25, title: 'Personal purse', text: 'A private purse was placed in their keeping.' }, laurel: { cost: 60, value: 0, title: 'Laureate', text: 'A laurel honour recognized their service and victories.' }, retirement: { cost: 100, value: 100, title: 'Retirement fund', text: 'A protected retirement fund was set aside in their name.' } };
     const reward = rewards[rewardKind];
-    if (!fighter || !isChampionCandidate(fighter) || !reward) return toast('Only a proven champion can receive this honour.');
+    if (!fighter || fighter.fallen || fighter.executed || !isChampionCandidate(fighter) || !reward) return toast('Only a living proven champion can receive this honour.');
     if ((state.legacy.honors || []).some((entry) => entry.fighterId === fighter.id && entry.kind === rewardKind)) return toast('That honour has already been granted to this champion.');
     if (state.denarii < reward.cost) return toast('The house cannot afford this honour.');
     state.denarii -= reward.cost;
