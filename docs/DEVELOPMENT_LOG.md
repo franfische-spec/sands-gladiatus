@@ -202,3 +202,11 @@ This is the first systemic layer of social life, not the final personality simul
 - Added a deterministic regression test for high- and low-sociability pairs.
 - GitHub Actions passed **75/75 tests on Ubuntu and 75/75 on Windows** at commit 836ee2931fbe12c3e77855d1afc368da6367f0c5.
 - Next: extend the same bond record with trust, respect, resentment, admiration, and obligation without duplicating affinity-based rivalry, loyalty, or fear.
+
+
+## P1 — Core ludus loop audit (2026-12-04)
+
+- Audited recruitment, daily training, equipment, arena entry, autonomous/manual combat, bout rewards, recovery, injuries/scars, judgment, and household management.
+- Confirmed bout victories feed denarii, renown, fighter/lanista XP, and between-bout recovery; incoming blows feed injury days and permanent scars; fallen gladiators affect household morale and renown.
+- Fixed the fallen-fighter career record so victories earned earlier in the same run are preserved alongside the death.
+- Core loop audit and combat consequence wiring are checked off; usability/feedback improvements to the management screens remain open.
