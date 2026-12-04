@@ -58,3 +58,28 @@ test('the Doctore cannot teach their own combatant a pupil-only tactical bonus',
   assert.match(game, /doctoreSkills: teacher && teacher\.id !== fighter\.id \? state\.doctore\.skills : \{\}/);
   assert.match(coreSource, /id: 'tacticalLessons'[\s\S]*?signature technique while this Doctore is assigned/);
 });
+
+
+test('Drillmaster ranks have distinct cadence and precision milestones', () => {
+  const untrained = Core.doctoreEffects({ drillmaster: 0 });
+  const rankOne = Core.doctoreEffects({ drillmaster: 1 });
+  const rankTwo = Core.doctoreEffects({ drillmaster: 2 });
+  const rankThree = Core.doctoreEffects({ drillmaster: 3 });
+  assert.equal(untrained.practiceInterval, 3);
+  assert.equal(untrained.practiceBonusEvery, 0);
+  assert.equal(rankOne.practiceInterval, 2);
+  assert.equal(rankOne.practiceBonusEvery, 3);
+  assert.equal(rankTwo.practiceInterval, 2);
+  assert.equal(rankTwo.practiceBonusEvery, 2);
+  assert.equal(rankThree.practiceInterval, 1);
+  assert.equal(rankThree.practiceBonusEvery, 2);
+});
+
+test('focused practice persists its session counter and applies bounded precision gains', () => {
+  assert.match(game, /practiceSessions: Math\.max\(0, Math\.floor\(Number\(fighter\.practiceSessions\) \|\| 0\)\)/);
+  assert.match(game, /fighter\.practiceSessions = Math\.max\(0, Math\.floor\(Number\(fighter\.practiceSessions\) \|\| 0\)\) \+ 1/);
+  assert.match(game, /fighter\.practiceSessions % precisionEvery === 0 \? 1 : 0/);
+  assert.match(game, /function improveFighterStat\(fighter, stat, amount = 1\)/);
+  assert.match(game, /const gain = Math\.min\(requested, Math\.max\(0, 30 - current\)\)/);
+  assert.match(game, /fighter\.maxHp \+= gain \* 2/);
+});

@@ -93,7 +93,7 @@
         gear: baseGear(classId), proficiencies: normalizeCombatProficiencies(), skills: [], skillPoints: 0,
         focus: 'strength', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], mentorships: [], taughtSchools: [],
         careerHistory: [{ id: 'recruited-1-' + index, type: 'recruited', day: 1, text: 'Joined the new ludus as a contracted gladiator.' }],
-        practiceDays: 0, fallen: false, record: '0–0'
+        practiceDays: 0, practiceSessions: 0, fallen: false, record: '0–0'
       }, 1);
     }),
     run: null, lastResult: null, log: ['A new gladiator school opens its doors in Rome.']
@@ -342,6 +342,7 @@
             injuryHistory: Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory.filter((entry) => entry && typeof entry.text === 'string').slice(-12) : [],
             bonds: Array.isArray(fighter.bonds) ? fighter.bonds.filter((bond) => bond && typeof bond.partnerId === 'string').map((bond) => window.LudusCore.normalizeBond(bond)).filter(Boolean).slice(-8) : [],
             practiceDays: Math.max(0, Math.floor(Number(fighter.practiceDays) || 0)),
+            practiceSessions: Math.max(0, Math.floor(Number(fighter.practiceSessions) || 0)),
             focus: FIGHTER_STAT_FIELDS.includes(fighter.focus) ? fighter.focus : 'strength',
             loyalty: Math.max(0, Math.min(100, Math.floor(Number(fighter.loyalty ?? 50) || 0))),
             fear: Math.max(0, Math.min(100, Math.floor(Number(fighter.fear) || 0))),
@@ -710,12 +711,16 @@
     return currentMarketPrice(35);
   }
 
-  function improveFighterStat(fighter, stat) {
-    if (!fighter || !FIGHTER_STAT_FIELDS.includes(stat) || fighter[stat] >= 30) return false;
-    fighter[stat] += 1;
+  function improveFighterStat(fighter, stat, amount = 1) {
+    if (!fighter || !FIGHTER_STAT_FIELDS.includes(stat)) return false;
+    const requested = Math.max(1, Math.min(3, Math.floor(Number(amount) || 1)));
+    const current = Math.max(0, Math.floor(Number(fighter[stat]) || 0));
+    const gain = Math.min(requested, Math.max(0, 30 - current));
+    if (gain <= 0) return false;
+    fighter[stat] = current + gain;
     if (stat === 'vitality') {
-      fighter.maxHp += 2;
-      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 2);
+      fighter.maxHp += gain * 2;
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + gain * 2);
     }
     return true;
   }
@@ -1833,7 +1838,7 @@
       }
       const lesson = teacher
         ? doctoreEffects(state.doctore.skills, teacher.classId, fighter.classId)
-        : { experience: 0, recovery: 0, practiceInterval: 3, morale: 0 };
+        : { experience: 0, recovery: 0, practiceInterval: 3, practiceBonusEvery: 0, morale: 0 };
       // Stable temperament affects daily effort modestly; Doctore lessons remain additive.
       const bondEffort = window.LudusCore.bondTrainingMultiplier(fighter, roster);
       grantFighterXp(fighter, dailyTrainingExperience(fighter, (experience + lesson.experience) * bondEffort));
@@ -1874,7 +1879,12 @@
         }
       }
       if (fighter.injured > 0) recoverFighterInjury(fighter, recoverInjuryDays(fighter.injured));
-      if (fighter.practiceDays % lesson.practiceInterval === 0) improveFighterStat(fighter, fighter.focus);
+      if (fighter.practiceDays % lesson.practiceInterval === 0) {
+        fighter.practiceSessions = Math.max(0, Math.floor(Number(fighter.practiceSessions) || 0)) + 1;
+        const precisionEvery = Math.max(0, Math.floor(Number(lesson.practiceBonusEvery) || 0));
+        const precisionBonus = precisionEvery > 0 && fighter.practiceSessions % precisionEvery === 0 ? 1 : 0;
+        improveFighterStat(fighter, fighter.focus, 1 + precisionBonus);
+      }
     }
     const socialEvent = resolveDailyBond(roster, state.day, Math.random(), Math.random(), Math.random(), Math.random());
     if (socialEvent) log(socialEvent.text);
@@ -1958,7 +1968,7 @@
     const recruitData = availableRecruits[Math.floor(Math.random() * availableRecruits.length)];
     state.denarii -= cost;
     const classStats = getClass(recruitData.classId).stats;
-    const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
+    const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, practiceSessions: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
     state.fighters.push(profileGladiator(recruit, state.day));
     recordCareerEvent(state.fighters[state.fighters.length - 1], 'recruited', 'Signed a new contract with the ludus as a ' + getClass(recruit.classId).name + '.');
     grantLanistaXp(10);
@@ -1982,7 +1992,7 @@
       classId: offer.classId, trait: offer.trait, ...combatClass.stats,
       maxHp: startingMaxHp(offer.classId), hp: startingMaxHp(offer.classId), level: 1, xp: 0,
       gear: baseGear(offer.classId), skills: [], skillPoints: 0, focus: 'technique',
-      injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', exoticOrigin: offer.origin,
+      injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, practiceSessions: 0, fallen: false, record: '0–0', exoticOrigin: offer.origin,
       recruitmentDay: state.day
     };
     state.fighters.push(profileGladiator(fighter, state.day));

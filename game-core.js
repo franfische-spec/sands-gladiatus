@@ -449,7 +449,7 @@ const LudusCore = (() => {
 
   const DOCTORE_SKILLS = Object.freeze([
     { id: 'patientTeacher', name: 'Patient Teacher', maxRank: 3, description: 'Each rank grants every pupil +2 training XP per day.' },
-    { id: 'drillmaster', name: 'Drillmaster', maxRank: 3, description: 'Ranks 1 and 3 shorten focused attribute practice intervals.' },
+    { id: 'drillmaster', name: 'Drillmaster', maxRank: 3, description: 'Rank I accelerates focused drills; ranks II–III add precision practice every second session, with rank III training daily.' },
     { id: 'conditioning', name: 'Conditioning', maxRank: 3, description: 'Each rank restores +2 HP to every pupil per day.' },
     { id: 'tacticalLessons', name: 'Tactical Lessons', maxRank: 3, description: 'Each rank adds +1 damage to every pupil’s signature technique while this Doctore is assigned.' },
     { id: 'schoolmaster', name: 'Schoolmaster', maxRank: 3, description: 'Each rank grants matching-school pupils +2 additional daily XP.' },
@@ -522,7 +522,8 @@ const LudusCore = (() => {
     return {
       experience: patientTeacher * 2 + (sameSchool ? schoolmaster * 2 : 0),
       recovery: conditioning * 2,
-      practiceInterval: Math.max(1, 3 - Math.ceil(drillmaster / 2)),
+      practiceInterval: drillmaster >= 3 ? 1 : drillmaster >= 1 ? 2 : 3,
+      practiceBonusEvery: drillmaster >= 2 ? 2 : drillmaster === 1 ? 3 : 0,
       morale: inspiration,
       techniqueDamage: tacticalLessons
     };
