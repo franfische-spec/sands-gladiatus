@@ -43,6 +43,30 @@ Tracking:
 - [Iteration 07 source provenance and hash reconciliation — issue #5 (keep open)](https://github.com/franfische-spec/sands-gladiatus/issues/5)
 - [Combat balance investigation](https://github.com/franfische-spec/sands-gladiatus/issues/4)
 
+## Estate development — Ludus, villa, and grounds
+
+- [x] Expand the estate design beyond the current core facilities into optional martial, care, housing, craft, animal, logistics, administration, security, commercial, residential, cultural, and productive-land branches.
+- [x] Separate the working ludus, the lanista's private/social villa, and the surrounding productive grounds as distinct development layers; keep the public arena entirely separate from the estate map.
+- [x] Define specialization identities, visible construction rules, land/staff/upkeep trade-offs, contextual unlocks, and a staged first playable slice.
+- [ ] Build a data-driven facility catalog and save-safe estate state while preserving all existing upgrade IDs and effects.
+- [ ] Add optional construction projects, land parcels, footprint previews, staffing, materials, upkeep, repairs, and weekly operation.
+- [ ] Add the first playable optional facilities across martial training, care, craft, villa/social, and productive-ground categories.
+- [ ] Render built and upgraded structures as physical changes to the ludus/villa map; unbuilt facilities must not appear.
+- [ ] Connect villa and estate development to visitors, patrons, household events, rival houses, and long-term legacy without duplicating fighter skill-tree progression.
+- Tracking: [Ludus, villa, and optional estate development design](docs/DESIGN-LUDUS-VILLA-EXPANSIONS.md)
+
+## Household legacy — adoption, rewards, and the Hall of Champions
+
+- [x] Define adoption as a persistent family/legacy decision: distinguish household or foster bonds from formal adoption, account for the gladiator's wishes and status, and preserve their identity and career.
+- [x] Define meaningful rewards for gladiators and greater honors for champions, including material rewards, privileges, titles, freedom/manumission, retirement support, and household recognition—with costs and social consequences.
+- [x] Design an optional physical Hall of Champions that commemorates living and fallen champions with individually commissioned statues, busts, plaques, inscriptions, and curated memorial wings.
+- [ ] Implement save-safe household/family relationships and a family chronicle, including consent, adoptive ties, succession implications, and reactions from existing relatives and houses.
+- [ ] Implement a reward and honors framework driven by meaningful career achievements, personal motivations, service, and campaign context; avoid repetitive reward farming and combat-stat inflation.
+- [ ] Add the optional Hall of Champions as a buildable estate landmark with staged construction, costs/materials, placement, and persistent memorial records.
+- [ ] Allow the player to commission and curate monuments for qualified living champions and fallen champions; preserve retired/deceased fighter records beyond the active roster.
+- [ ] Connect adoption, honors, and memorial visits to household routines, visitors, relationships, annual remembrance, and long-term legacy events.
+- Tracking: [Ludus, villa, adoption, honors, and memorial development design](docs/DESIGN-LUDUS-VILLA-EXPANSIONS.md)
+
 ## P1 — Core ludus gameplay
 - [x] Replace the permanent arena format matrix with a compact weekly docket of three selectable fight invitations.
 - [x] Add a distinct one-bout Pits engagement alongside multi-bout public arena cards and featured games.
@@ -94,8 +118,19 @@ Tracking:
 
 ## Cross-system progression — Skill trees, specializations, and balance
 
-- [x] Audit the complete progression ecosystem: Lanista skills, all 15 fighting-school/class skill trees (75 nodes), individual gladiator techniques and passive abilities, Doctore/instructor specializations, weapon proficiencies, and cross-school mastery; document effect coverage, unlocks, progression pacing, and balance risks.
-- [ ] Expand and deepen each tree with distinct identities, meaningful build paths, situational strengths, and trade-offs; avoid trees that are only linear stat increases or cosmetic choices.
+- [x] Audit the complete progression ecosystem: Lanista skills, all 16 fighting-school/class skill trees, individual gladiator techniques and passive abilities, Doctore/instructor specializations, weapon proficiencies, and cross-school mastery; document effect coverage, unlocks, progression pacing, and balance risks. The original 80-node inventory has since been expanded to 350 school nodes.
+- [x] Expand and deepen each tree with distinct identities, meaningful build paths, situational strengths, trade-offs, and deeper combat doctrines; keep both specialization paths viable.
+- [x] Correct the tree inventory: 16 schools existed at the 80-node baseline; the progression expansion now contains exactly 350 unique nodes.
+- [x] Extend all 16 schools while preserving every original node ID and save value: one level-2 foundation, two long specialization paths through levels 22, and symmetrical level-24 capstones in seven schools.
+- [x] Introduce a bounded deterministic vocabulary of school passives that change tempo, stamina costs/recovery, parry, riposte, evasion, pressure, balance damage, guard penetration, reach, criticals, and weapon-family output; preserve caps and event/log feedback.
+- [ ] Expand Lanista progression into distinct command, household/personnel, and influence/patronage choices with mutually meaningful trade-offs.
+- [ ] Deepen Doctore specialization through focused lesson plans, teaching identity, instructor capacity, and limited technique transfer; integrate existing mentorship and veteran instructors.
+- [ ] Preview complete specialization paths and future node costs before commitment; evaluate a costly, limited retraining option that preserves career history.
+- [ ] Add repeatable progression-balance simulations across all 16 schools, both paths, novice/mid/late builds, weapons, combat formats, weather, and mentorship states.
+- [x] Expand the school catalogue to exactly 350 unique nodes across all 16 schools: 16 shared roots, two 10-node paths per school, and 14 level-24 capstones distributed symmetrically across seven schools.
+- [x] Make rewards improve at every deeper specialization tier: attribute gains rise from +1 to +4, package scaling rises from 1.0× to 2.4×, and later tiers combine additional combat effects rather than replacing earlier bonuses.
+- [x] Connect the new passive channels to live combat behavior, autonomous AI decisions, and visible riposte reactions; all 350 nodes are covered by deterministic structure/effect tests.
+- Tracking: [Cross-system progression expansion and balance design](docs/DESIGN-CROSS-SYSTEM-PROGRESSION-EXPANSION.md)
 - [ ] Review unlock levels, skill-point income, prerequisites, rank caps, and the opportunity cost of each choice across early, mid, and late campaigns.
 - [ ] Balance synergies and counterweights between skills, attributes, equipment, weapon families, personality, bonds, arena formats, and team roles; no single build or school should dominate every encounter.
 - [ ] Give mentorship and veteran instructors a clear role in teaching, preserving, or unlocking selected techniques without making existing class mastery and cross-school mastery redundant.
@@ -178,6 +213,7 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [ ] Give every school a coherent martial identity: preferred distance, rhythm, defensive doctrine, offensive openings, signature sequences, counters, weaknesses, and ways to adapt when disarmed or forced outside its comfort zone.
 - [ ] Make weapons and armor interact through reach, weight, balance, speed, handling, penetration, protection, durability, and matchup-specific trade-offs; avoid a single universally optimal loadout.
 - [ ] Expand combat AI from choosing isolated moves into reading situations: evaluate health, fatigue, range, equipment, enemy habits, ally positions, personality, training, and arena objectives; allow opponents to learn or adapt without hidden stat cheating.
+- [x] Add the first bounded, save-persistent opponent-action memory: combatants observe opposing move patterns and streaks across frames, including attacks, guards, movement, ranged actions, disarms and chariot maneuvers; tactically capable fighters counter repeated guard/strike/feint/technique habits without hidden stat changes.
 - [ ] Deepen team tactics with formations, roles, coordinated openings, screening, flanking, target calls, protection of vulnerable allies, partner synergy, and counterplay against enemy formations.
 - [ ] Connect wounds, pain, shock, bleeding where appropriate, stagger, disarm, morale, fear, surrender, and recovery to clear rules and tactical decisions; distinguish temporary combat states from persistent career injuries.
 - [ ] Make arena conditions matter: footing, sand, mud, weather, light, obstacles, boundaries, crowd pressure, and regional arena layouts should create tactical variation rather than arbitrary stat modifiers.
@@ -230,3 +266,61 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Give chariot and chained encounters their own track/ground treatment without changing their combat rules.
 - [x] Keep all added effects decorative, pointer-transparent, responsive, and compatible with reduced-motion settings.
 - [ ] Manually inspect action timing and visual layering in browser and packaged Electron, including narrow layouts and every arena region.
+
+
+## P14 — Fighting-school choreography and crowd response
+- [x] Carry active and opposing school identities into solo arena scenes and team combatant cards.
+- [x] Give shield, agile, reach/ranged, and heavy schools distinct attack body mechanics while preserving each weapon's existing choreography.
+- [x] Add school-specific team-card strike, evasion, and bracing reactions that remain readable at compact card scale.
+- [x] Make the crowd acknowledge clean evasions and forceful exchanges in both solo and team combat.
+- [x] Preserve responsive and reduced-motion behavior; all changes remain presentation-only.
+- [ ] Validate the new animation timing and visual overlap in browser and packaged Electron across every arena region.
+
+
+
+## P15 — Inborn legacies, the Grand Crucible and sealed schools
+- [x] Separate birthright traits from fighting schools so a gladiator can be a Duelist or Titan and still belong to any martial school.
+- [x] Add the Duelist birthright at a 0.25% ordinary-recruit birth chance, improving intelligence, technique, perception, reflexes and agility.
+- [x] Keep the Titan birthright unavailable until the central Titan is personally slain in the all-house Grand Crucible; only then may it appear in future contracts at 0.10%.
+- [x] Add the one-time Grand Crucible: three of the player's champions, two representatives from each of four rival houses, and a central Titan, all fighting as independent factions.
+- [x] Give the Crucible lasting house consequences, a Titan-Slayer career record, and a reward proportionate to the event's exceptional risk.
+- [x] Add the Spartan as a special sealed school, with a distinct hoplite identity, equipment profile and skill tree. Its player unlock conditions remain intentionally undecided.
+- [ ] Validate the Grand Crucible's balance, event pacing and rival-house aftermath across multiple long campaign saves.
+
+## P16 — Cohesive ludus, villa and arena presentation
+- [x] Refine the global navigation, top bar, headings, panels, buttons, cards, focus treatment and responsive spacing into one visual language.
+- [x] Improve the villa map, courtyard, facility cards and the contrast between the working household and arena-facing surfaces.
+- [x] Give birthright legacies and sealed-school identity a clear visual treatment without replacing existing school and equipment silhouettes.
+- [x] Present the Grand Crucible as a distinct centrepiece event and give its multi-faction battlefield a central Titan stage and grouped rival houses.
+- [ ] Complete browser and packaged Electron visual QA at desktop, tablet and narrow mobile widths; inspect every region and every facility level.
+
+## P17 — Continuous combat, tempo and visible interruption
+- [x] Introduce a continuous time-step combat engine for standard solo bouts, ordinary team battles and the Grand Crucible; combatants accumulate independent initiative and recovery rather than alternating by side.
+- [x] Make action cadence respond to agility, reflexes, technique, injury, equipment burden, weapon weight, stamina, balance and pressure.
+- [x] Add persistent combat intent so a fighter can maintain an attack, guard, feint, advance or retreat while the rest of the arena continues to act.
+- [x] Add stamina costs, fatigue, recovery windows, combo tempo, balance loss, stagger, evasion, guard commitment, parries, disarms and live engagement distance.
+- [x] Feed discrete events into scene choreography, crowd reactions, damage feedback and fighter/enemy combat-state displays.
+- [x] Add deterministic core coverage for speed differences, repeated attacks, exhaustion, parry interruption, movement range, faction targeting and Titan final-blow attribution.
+- [x] Preserve the full nine-opponent Grand Crucible lineup on save restoration and normalize persistent solo/team orders, target IDs, and chained/chariot specialist actions.
+- [x] Honor manually selected team targets and allow the displayed advance/retreat intents to reach the resolver.
+- [x] Keep fatal falls in the career record while treating voluntary withdrawal as distinct from a recorded defeat.
+- [x] Keep fighter stamina/pace indicators on the continuous clock while exposing horse stamina, handling, integrity, speed, track and crew state as separate chariot telemetry.
+- [x] Migrate chained pair encounters to continuous time, preserving chain-yank exposure, partner coordination, linked damage spill, balance disruption and persistent pair state.
+- [x] Migrate chariot drivers to independent continuous initiative while preserving horse handling, stamina, track grip/ruts, collision damage, overturn risk, crew roles, and recovery/righting maneuvers.
+- [ ] Audit weapon wear, guard fatigue, knockdowns, grapples, surrender, morale and bond-driven combat reactions against the continuous simulation.
+- [ ] Balance simulation pacing, stamina recovery and AI intent across all sixteen schools, equipment weights, weather and team sizes.
+- [ ] Verify save/load continuity at arbitrary mid-exchange moments, including orders, stamina, initiative, balance, distance and combat event history.
+- [ ] Complete manual visual QA in browser and packaged Electron; verify that every impact, interruption, disarm, stagger and fall remains readable at different frame rates and reduced-motion settings.
+
+## Special event catalogue — major content expansion
+The goal is a broad, replayable calendar of exceptional spectacles, not a handful of renamed arena cards. Each event must feel mechanically and narratively distinct, and its cost, risk and rewards must be calibrated to its actual challenge.
+
+- [ ] Build a data-driven event framework with event identity, host/faction, venue, entry conditions, time window, lineup rules, special modifiers, stages, branching decisions, failure consequences and reward tables.
+- [ ] Expand the catalogue across distinct families: faction rivalries, multi-house melees, survival gauntlets, elite champion hunts, beast trials, chariot circuits, chained pair contests, ranged exhibitions, night fights, weather trials, regional festivals, patron-sponsored spectacles and rare legendary encounters.
+- [ ] Give each event signature rules and readable arena conditions: changing range, limited visibility, terrain hazards, rotating weapons, fatigue pressure, shifting alliances, environmental threats or unique boss phases.
+- [ ] Introduce event-specific decisions before and during the challenge: choose a lineup, accept a handicap, protect a partner, target a rival, spend supplies, adapt to changing conditions or pursue an optional objective.
+- [ ] Scale entry fees and difficulty to the offered purse; high-risk events must offer meaningful compensation, while failure must have proportionate consequences for injuries, equipment, morale, rival standing and careers.
+- [ ] Create rare rewards beyond currency and renown: named equipment, unique cosmetic marks, titles, school knowledge, birthright clues, permanent rival-house changes, political influence, patrons and historical records.
+- [ ] Add event chains and seasonal arcs where one result changes later invitations, rival lineups, venue conditions, available patrons and event rewards.
+- [ ] Ensure each event has authored identity, clear player-facing rules, distinct AI behavior, at least one meaningful tactical decision, a unique consequence/reward hook and automated coverage before release.
+- [ ] Maintain event diversity and replayability through seeded rotations, regional schedules, rarity tiers, rematches and legendary one-time milestones.

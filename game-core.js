@@ -229,8 +229,41 @@ const LudusCore = (() => {
       id: 'pugilist', name: 'Pugilist', style: 'Unarmed grappler and disarm specialist',
       stats: { strength: 6, technique: 7, defense: 4, agility: 6, luck: 4, reflexes: 7, intelligence: 5, endurance: 7, vitality: 6, perception: 6, discipline: 6, charisma: 5, maxHp: 45 },
       passive: 'Empty-hand mastery: improved unarmed strikes, clinches and disarms.', technique: 'Disarming Clinch', attackBonus: 0, defenseBonus: 0
+    },
+    spartan: {
+      id: 'spartan', name: 'Spartan', special: true, recruitable: false, unlockStatus: 'sealed',
+      style: 'Elite hoplite and shield-wall champion',
+      stats: { strength: 7, technique: 6, defense: 8, agility: 4, luck: 4, reflexes: 6, intelligence: 7, endurance: 9, vitality: 8, perception: 6, discipline: 10, charisma: 7, maxHp: 54 },
+      passive: 'Agoge discipline: exceptional guard, formation training, and unwavering composure under pressure.',
+      technique: 'Phalanx Oath', attackBonus: 1, defenseBonus: 2, guardBonus: 2, guardHealing: 2, techniqueEarlyThreshold: 0.9
     }
   };
+
+
+  // Birthrights are inherited from birth; they are not fighting schools or trainable specializations.
+  const BIRTHRIGHTS = Object.freeze({
+    duelist: Object.freeze({
+      id: 'duelist', name: 'Duelist', rarity: 'mythic',
+      description: 'A once-in-a-generation combat prodigy: intelligent, adaptable, and unusually receptive to every school.',
+      stats: Object.freeze({ technique: 1, intelligence: 2, reflexes: 2, perception: 1, agility: 1 }),
+      maxHpBonus: 0
+    }),
+    titan: Object.freeze({
+      id: 'titan', name: 'Titan', rarity: 'legendary',
+      description: 'A colossal natural constitution: immense strength, extraordinary endurance, and almost inhuman resilience.',
+      stats: Object.freeze({ strength: 6, defense: 4, endurance: 6, vitality: 7, agility: -1 }),
+      maxHpBonus: 70
+    })
+  });
+  function getBirthright(id) { return BIRTHRIGHTS[id] || null; }
+  function rollBirthright(random = Math.random, titanUnlocked = false) {
+    const source = typeof random === 'function' ? random : Math.random;
+    const value = Number(source());
+    const roll = Number.isFinite(value) ? Math.max(0, Math.min(0.999999, value)) : 0.5;
+    if (roll < 0.0025) return 'duelist'; // 0.25% of ordinary recruit births.
+    if (titanUnlocked && roll >= 0.0025 && roll < 0.0035) return 'titan'; // 0.10%, after the central Titan falls.
+    return null;
+  }
 
   const REGIONS = {
     rome: {
@@ -369,106 +402,177 @@ const LudusCore = (() => {
       { id: 'murmillo-iron-wall', name: 'Iron Wall', description: '+1 defense.', requiredLevel: 2, bonus: { defense: 1 } },
       { id: 'murmillo-shield-catch', name: 'Shield Catch', description: '+2 guard strength.', requiredLevel: 4, path: 'bulwark', pathName: 'Bulwark', requiresSkills: [{ id: 'murmillo-iron-wall', rank: 1 }], bonus: { guardBonus: 2 } },
       { id: 'murmillo-second-wind', name: 'Second Wind', description: '+2 technique healing.', requiredLevel: 6, path: 'bulwark', pathName: 'Bulwark', requiresSkills: [{ id: 'murmillo-shield-catch', rank: 1 }], bonus: { healing: 2 } },
+      { id: 'murmillo-steel-breath', name: 'Steel Breath', description: '+1 endurance.', requiredLevel: 8, path: 'bulwark', pathName: 'Bulwark', requiresSkills: [{ id: 'murmillo-second-wind', rank: 1 }], bonus: { endurance: 1 } },
+      { id: 'murmillo-bastion-heart', name: 'Bastion Heart', description: '+1 vitality.', requiredLevel: 10, path: 'bulwark', pathName: 'Bulwark', requiresSkills: [{ id: 'murmillo-steel-breath', rank: 1 }], bonus: { vitality: 1 } },
       { id: 'murmillo-shield-bash', name: 'Shield Bash', description: '+1 strike damage.', requiredLevel: 4, path: 'counterguard', pathName: 'Counterguard', requiresSkills: [{ id: 'murmillo-iron-wall', rank: 1 }], bonus: { damage: 1 } },
       { id: 'murmillo-unbroken-riposte', name: 'Unbroken Riposte', description: '+2 signature damage.', requiredLevel: 6, path: 'counterguard', pathName: 'Counterguard', requiresSkills: [{ id: 'murmillo-shield-bash', rank: 1 }], bonus: { techniqueDamage: 2 } },
+      { id: 'murmillo-shoulder-counter', name: 'Shoulder Counter', description: '+1 reflexes.', requiredLevel: 8, path: 'counterguard', pathName: 'Counterguard', requiresSkills: [{ id: 'murmillo-unbroken-riposte', rank: 1 }], bonus: { reflexes: 1 } },
+      { id: 'murmillo-iron-reply', name: 'Iron Reply', description: '+1 technique.', requiredLevel: 10, path: 'counterguard', pathName: 'Counterguard', requiresSkills: [{ id: 'murmillo-shoulder-counter', rank: 1 }], bonus: { technique: 1 } }
     ],
     retiarius: [
       { id: 'retiarius-barbed-net', name: 'Barbed Net', description: '+2 signature damage.', requiredLevel: 2, bonus: { techniqueDamage: 2 } },
       { id: 'retiarius-quick-step', name: 'Quick Step', description: '+1 defense.', requiredLevel: 4, path: 'entangler', pathName: 'Entangler', requiresSkills: [{ id: 'retiarius-barbed-net', rank: 1 }], bonus: { defense: 1 } },
       { id: 'retiarius-entangle', name: 'Weighted Mesh', description: '+2 weakening strength.', requiredLevel: 6, path: 'entangler', pathName: 'Entangler', requiresSkills: [{ id: 'retiarius-quick-step', rank: 1 }], bonus: { weaken: 2 } },
+      { id: 'retiarius-tighten-the-net', name: 'Tighten the Net', description: '+1 discipline.', requiredLevel: 8, path: 'entangler', pathName: 'Entangler', requiresSkills: [{ id: 'retiarius-entangle', rank: 1 }], bonus: { discipline: 1 } },
+      { id: 'retiarius-web-of-steel', name: 'Web of Steel', description: '+1 perception.', requiredLevel: 10, path: 'entangler', pathName: 'Entangler', requiresSkills: [{ id: 'retiarius-tighten-the-net', rank: 1 }], bonus: { perception: 1 } },
       { id: 'retiarius-hooking-line', name: 'Hooking Line', description: '+4 disarm rating.', requiredLevel: 4, path: 'harrier', pathName: 'Harrier', requiresSkills: [{ id: 'retiarius-barbed-net', rank: 1 }], bonus: { disarm: 4 } },
       { id: 'retiarius-tidal-feint', name: 'Tidal Feint', description: '+1 reflexes.', requiredLevel: 6, path: 'harrier', pathName: 'Harrier', requiresSkills: [{ id: 'retiarius-hooking-line', rank: 1 }], bonus: { reflexes: 1 } },
+      { id: 'retiarius-flowing-line', name: 'Flowing Line', description: '+1 agility.', requiredLevel: 8, path: 'harrier', pathName: 'Harrier', requiresSkills: [{ id: 'retiarius-tidal-feint', rank: 1 }], bonus: { agility: 1 } },
+      { id: 'retiarius-untouchable-step', name: 'Untouchable Step', description: '+1 reflexes.', requiredLevel: 10, path: 'harrier', pathName: 'Harrier', requiresSkills: [{ id: 'retiarius-flowing-line', rank: 1 }], bonus: { reflexes: 1 } }
     ],
     thraex: [
       { id: 'thraex-sica-edge', name: 'Sica Edge', description: '+1 strike damage.', requiredLevel: 2, bonus: { damage: 1 } },
       { id: 'thraex-high-guard', name: 'High Guard', description: '+1 defense.', requiredLevel: 4, path: 'duelist', pathName: 'Duelist', requiresSkills: [{ id: 'thraex-sica-edge', rank: 1 }], bonus: { defense: 1 } },
       { id: 'thraex-flurry', name: 'Flurry Drill', description: '+2 signature damage.', requiredLevel: 6, path: 'duelist', pathName: 'Duelist', requiresSkills: [{ id: 'thraex-high-guard', rank: 1 }], bonus: { techniqueDamage: 2 } },
+      { id: 'thraex-measured-cut', name: 'Measured Cut', description: '+1 perception.', requiredLevel: 8, path: 'duelist', pathName: 'Duelist', requiresSkills: [{ id: 'thraex-flurry', rank: 1 }], bonus: { perception: 1 } },
+      { id: 'thraex-perfect-angle', name: 'Perfect Angle', description: '+1 technique.', requiredLevel: 10, path: 'duelist', pathName: 'Duelist', requiresSkills: [{ id: 'thraex-measured-cut', rank: 1 }], bonus: { technique: 1 } },
       { id: 'thraex-hooked-footwork', name: 'Hooked Footwork', description: '+1 reflexes.', requiredLevel: 4, path: 'aggressor', pathName: 'Aggressor', requiresSkills: [{ id: 'thraex-sica-edge', rank: 1 }], bonus: { reflexes: 1 } },
       { id: 'thraex-sica-pressure', name: 'Sica Pressure', description: '+2 strike damage.', requiredLevel: 6, path: 'aggressor', pathName: 'Aggressor', requiresSkills: [{ id: 'thraex-hooked-footwork', rank: 1 }], bonus: { damage: 2 } },
+      { id: 'thraex-relentless-hunt', name: 'Relentless Hunt', description: '+1 strength.', requiredLevel: 8, path: 'aggressor', pathName: 'Aggressor', requiresSkills: [{ id: 'thraex-sica-pressure', rank: 1 }], bonus: { strength: 1 } },
+      { id: 'thraex-open-flank', name: 'Open Flank', description: '+1 agility.', requiredLevel: 10, path: 'aggressor', pathName: 'Aggressor', requiresSkills: [{ id: 'thraex-relentless-hunt', rank: 1 }], bonus: { agility: 1 } }
     ],
     secutor: [
       { id: 'secutor-iron-helm', name: 'Iron Helm', description: '+2 defense.', requiredLevel: 2, bonus: { defense: 2 } },
       { id: 'secutor-pursuit', name: 'Relentless Pursuit', description: '+1 signature damage.', requiredLevel: 4, path: 'pursuer', pathName: 'Pursuer', requiresSkills: [{ id: 'secutor-iron-helm', rank: 1 }], bonus: { techniqueDamage: 1 } },
       { id: 'secutor-counter', name: 'Counterweight', description: '+2 guard strength.', requiredLevel: 6, path: 'pursuer', pathName: 'Pursuer', requiresSkills: [{ id: 'secutor-pursuit', rank: 1 }], bonus: { guardBonus: 2 } },
+      { id: 'secutor-closing-helm', name: 'Closing Helm', description: '+1 agility.', requiredLevel: 8, path: 'pursuer', pathName: 'Pursuer', requiresSkills: [{ id: 'secutor-counter', rank: 1 }], bonus: { agility: 1 } },
+      { id: 'secutor-final-distance', name: 'Final Distance', description: '+1 strength.', requiredLevel: 10, path: 'pursuer', pathName: 'Pursuer', requiresSkills: [{ id: 'secutor-closing-helm', rank: 1 }], bonus: { strength: 1 } },
       { id: 'secutor-interlocking-guard', name: 'Interlocking Guard', description: '+1 guard strength.', requiredLevel: 4, path: 'bulwark', pathName: 'Bulwark', requiresSkills: [{ id: 'secutor-iron-helm', rank: 1 }], bonus: { guardBonus: 1 } },
       { id: 'secutor-shoulder-press', name: 'Shoulder Press', description: '+2 weakening strength.', requiredLevel: 6, path: 'bulwark', pathName: 'Bulwark', requiresSkills: [{ id: 'secutor-interlocking-guard', rank: 1 }], bonus: { weaken: 2 } },
+      { id: 'secutor-iron-formation', name: 'Iron Formation', description: '+1 vitality.', requiredLevel: 8, path: 'bulwark', pathName: 'Bulwark', requiresSkills: [{ id: 'secutor-shoulder-press', rank: 1 }], bonus: { vitality: 1 } },
+      { id: 'secutor-unbroken-vanguard', name: 'Unbroken Vanguard', description: '+1 endurance.', requiredLevel: 10, path: 'bulwark', pathName: 'Bulwark', requiresSkills: [{ id: 'secutor-iron-formation', rank: 1 }], bonus: { endurance: 1 } }
     ],
     dimachaerus: [
       { id: 'dimachaerus-crosscut', name: 'Crosscut', description: '+2 strike damage.', requiredLevel: 2, bonus: { damage: 2 } },
       { id: 'dimachaerus-flow', name: 'Blade Flow', description: '+2 signature damage.', requiredLevel: 4, path: 'twinblade', pathName: 'Twinblade', requiresSkills: [{ id: 'dimachaerus-crosscut', rank: 1 }], bonus: { techniqueDamage: 2 } },
       { id: 'dimachaerus-deflect', name: 'Deflecting Blades', description: '+1 defense.', requiredLevel: 6, path: 'twinblade', pathName: 'Twinblade', requiresSkills: [{ id: 'dimachaerus-flow', rank: 1 }], bonus: { defense: 1 } },
+      { id: 'dimachaerus-flowing-guard', name: 'Flowing Guard', description: '+1 reflexes.', requiredLevel: 8, path: 'twinblade', pathName: 'Twinblade', requiresSkills: [{ id: 'dimachaerus-deflect', rank: 1 }], bonus: { reflexes: 1 } },
+      { id: 'dimachaerus-dual-rhythm', name: 'Dual Rhythm', description: '+1 agility.', requiredLevel: 10, path: 'twinblade', pathName: 'Twinblade', requiresSkills: [{ id: 'dimachaerus-flowing-guard', rank: 1 }], bonus: { agility: 1 } },
       { id: 'dimachaerus-whirling-step', name: 'Whirling Step', description: '+1 reflexes.', requiredLevel: 4, path: 'dervish', pathName: 'Dervish', requiresSkills: [{ id: 'dimachaerus-crosscut', rank: 1 }], bonus: { reflexes: 1 } },
       { id: 'dimachaerus-rending-pair', name: 'Rending Pair', description: '+2 strike damage.', requiredLevel: 6, path: 'dervish', pathName: 'Dervish', requiresSkills: [{ id: 'dimachaerus-whirling-step', rank: 1 }], bonus: { damage: 2 } },
+      { id: 'dimachaerus-whirl-step', name: 'Whirl Step', description: '+1 agility.', requiredLevel: 8, path: 'dervish', pathName: 'Dervish', requiresSkills: [{ id: 'dimachaerus-rending-pair', rank: 1 }], bonus: { agility: 1 } },
+      { id: 'dimachaerus-perfect-storm', name: 'Perfect Storm', description: '+1 technique.', requiredLevel: 10, path: 'dervish', pathName: 'Dervish', requiresSkills: [{ id: 'dimachaerus-whirl-step', rank: 1 }], bonus: { technique: 1 } }
     ],
     hoplomachus: [
       { id: 'hoplomachus-spearhead', name: 'Spearhead', description: '+2 signature damage.', requiredLevel: 2, bonus: { techniqueDamage: 2 } },
       { id: 'hoplomachus-parmula', name: 'Parmula Guard', description: '+1 defense.', requiredLevel: 4, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'hoplomachus-spearhead', rank: 1 }], bonus: { defense: 1 } },
       { id: 'hoplomachus-pinning-thrust', name: 'Pinning Thrust', description: '+2 weakening strength.', requiredLevel: 6, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'hoplomachus-parmula', rank: 1 }], bonus: { weaken: 2 } },
+      { id: 'hoplomachus-locked-shield', name: 'Locked Shield', description: '+1 endurance.', requiredLevel: 8, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'hoplomachus-pinning-thrust', rank: 1 }], bonus: { endurance: 1 } },
+      { id: 'hoplomachus-pillar-line', name: 'Pillar Line', description: '+1 defense.', requiredLevel: 10, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'hoplomachus-locked-shield', rank: 1 }], bonus: { defense: 1 } },
       { id: 'hoplomachus-long-measure', name: 'Long Measure', description: '+1 perception.', requiredLevel: 4, path: 'lancer', pathName: 'Lancer', requiresSkills: [{ id: 'hoplomachus-spearhead', rank: 1 }], bonus: { perception: 1 } },
       { id: 'hoplomachus-impaling-line', name: 'Impaling Line', description: '+2 signature damage.', requiredLevel: 6, path: 'lancer', pathName: 'Lancer', requiresSkills: [{ id: 'hoplomachus-long-measure', rank: 1 }], bonus: { techniqueDamage: 2 } },
+      { id: 'hoplomachus-measured-reach', name: 'Measured Reach', description: '+1 perception.', requiredLevel: 8, path: 'lancer', pathName: 'Lancer', requiresSkills: [{ id: 'hoplomachus-impaling-line', rank: 1 }], bonus: { perception: 1 } },
+      { id: 'hoplomachus-spear-tempo', name: 'Spear Tempo', description: '+1 agility.', requiredLevel: 10, path: 'lancer', pathName: 'Lancer', requiresSkills: [{ id: 'hoplomachus-measured-reach', rank: 1 }], bonus: { agility: 1 } }
     ],
     provocator: [
       { id: 'provocator-pavis', name: 'Pavis Drill', description: '+1 defense.', requiredLevel: 2, bonus: { defense: 1 } },
       { id: 'provocator-riposte', name: 'Riposte', description: '+2 signature damage.', requiredLevel: 4, path: 'riposte', pathName: 'Riposte', requiresSkills: [{ id: 'provocator-pavis', rank: 1 }], bonus: { techniqueDamage: 2 } },
       { id: 'provocator-breath', name: 'Measured Breath', description: '+2 technique healing.', requiredLevel: 6, path: 'riposte', pathName: 'Riposte', requiresSkills: [{ id: 'provocator-riposte', rank: 1 }], bonus: { healing: 2 } },
+      { id: 'provocator-calm-answer', name: 'Calm Answer', description: '+1 discipline.', requiredLevel: 8, path: 'riposte', pathName: 'Riposte', requiresSkills: [{ id: 'provocator-breath', rank: 1 }], bonus: { discipline: 1 } },
+      { id: 'provocator-deadly-patience', name: 'Deadly Patience', description: '+1 perception.', requiredLevel: 10, path: 'riposte', pathName: 'Riposte', requiresSkills: [{ id: 'provocator-calm-answer', rank: 1 }], bonus: { perception: 1 } },
       { id: 'provocator-inside-line', name: 'Inside Line', description: '+2 strike damage.', requiredLevel: 4, path: 'pressure', pathName: 'Pressure', requiresSkills: [{ id: 'provocator-pavis', rank: 1 }], bonus: { damage: 2 } },
       { id: 'provocator-rhythm-break', name: 'Rhythm Break', description: '+2 weakening strength.', requiredLevel: 6, path: 'pressure', pathName: 'Pressure', requiresSkills: [{ id: 'provocator-inside-line', rank: 1 }], bonus: { weaken: 2 } },
+      { id: 'provocator-unbroken-pace', name: 'Unbroken Pace', description: '+1 endurance.', requiredLevel: 8, path: 'pressure', pathName: 'Pressure', requiresSkills: [{ id: 'provocator-rhythm-break', rank: 1 }], bonus: { endurance: 1 } },
+      { id: 'provocator-pressing-line', name: 'Pressing Line', description: '+1 strength.', requiredLevel: 10, path: 'pressure', pathName: 'Pressure', requiresSkills: [{ id: 'provocator-unbroken-pace', rank: 1 }], bonus: { strength: 1 } }
     ],
     bestiarius: [
       { id: 'bestiarius-venabulum', name: 'Venabulum Point', description: '+2 signature damage.', requiredLevel: 2, bonus: { techniqueDamage: 2 } },
       { id: 'bestiarius-beast-lore', name: 'Beast Lore', description: '+2 damage against beasts.', requiredLevel: 4, path: 'beastHunter', pathName: 'Beast Hunter', requiresSkills: [{ id: 'bestiarius-venabulum', rank: 1 }], bonus: { beastDamage: 2 } },
       { id: 'bestiarius-hunter-guard', name: 'Hunter’s Guard', description: '+1 defense.', requiredLevel: 6, path: 'beastHunter', pathName: 'Beast Hunter', requiresSkills: [{ id: 'bestiarius-beast-lore', rank: 1 }], bonus: { defense: 1 } },
+      { id: 'bestiarius-tracker-instinct', name: 'Tracker Instinct', description: '+1 reflexes.', requiredLevel: 8, path: 'beastHunter', pathName: 'Beast Hunter', requiresSkills: [{ id: 'bestiarius-hunter-guard', rank: 1 }], bonus: { reflexes: 1 } },
+      { id: 'bestiarius-final-strike', name: 'Final Strike', description: '+1 strength.', requiredLevel: 10, path: 'beastHunter', pathName: 'Beast Hunter', requiresSkills: [{ id: 'bestiarius-tracker-instinct', rank: 1 }], bonus: { strength: 1 } },
       { id: 'bestiarius-read-the-beast', name: 'Read the Beast', description: '+1 perception.', requiredLevel: 4, path: 'tracker', pathName: 'Tracker', requiresSkills: [{ id: 'bestiarius-venabulum', rank: 1 }], bonus: { perception: 1 } },
       { id: 'bestiarius-crippling-thrust', name: 'Crippling Thrust', description: '+2 weakening strength.', requiredLevel: 6, path: 'tracker', pathName: 'Tracker', requiresSkills: [{ id: 'bestiarius-read-the-beast', rank: 1 }], bonus: { weaken: 2 } },
+      { id: 'bestiarius-scent-of-weakness', name: 'Scent of Weakness', description: '+1 perception.', requiredLevel: 8, path: 'tracker', pathName: 'Tracker', requiresSkills: [{ id: 'bestiarius-crippling-thrust', rank: 1 }], bonus: { perception: 1 } },
+      { id: 'bestiarius-trail-memory', name: 'Trail Memory', description: '+1 intelligence.', requiredLevel: 10, path: 'tracker', pathName: 'Tracker', requiresSkills: [{ id: 'bestiarius-scent-of-weakness', rank: 1 }], bonus: { intelligence: 1 } }
     ],
     laquearius: [
       { id: 'laquearius-snare', name: 'Snare Timing', description: '+2 weakening strength.', requiredLevel: 2, bonus: { weaken: 2 } },
       { id: 'laquearius-draw', name: 'Hook and Draw', description: '+2 signature damage.', requiredLevel: 4, path: 'trapper', pathName: 'Trapper', requiresSkills: [{ id: 'laquearius-snare', rank: 1 }], bonus: { techniqueDamage: 2 } },
       { id: 'laquearius-distance', name: 'Keep Distance', description: '+1 defense.', requiredLevel: 6, path: 'trapper', pathName: 'Trapper', requiresSkills: [{ id: 'laquearius-draw', rank: 1 }], bonus: { defense: 1 } },
+      { id: 'laquearius-set-the-ground', name: 'Set the Ground', description: '+1 intelligence.', requiredLevel: 8, path: 'trapper', pathName: 'Trapper', requiresSkills: [{ id: 'laquearius-distance', rank: 1 }], bonus: { intelligence: 1 } },
+      { id: 'laquearius-snaring-step', name: 'Snaring Step', description: '+1 reflexes.', requiredLevel: 10, path: 'trapper', pathName: 'Trapper', requiresSkills: [{ id: 'laquearius-set-the-ground', rank: 1 }], bonus: { reflexes: 1 } },
       { id: 'laquearius-ankle-bind', name: 'Ankle Bind', description: '+4 disarm rating.', requiredLevel: 4, path: 'lasso', pathName: 'Lasso', requiresSkills: [{ id: 'laquearius-snare', rank: 1 }], bonus: { disarm: 4 } },
       { id: 'laquearius-netted-prey', name: 'Netted Prey', description: '+2 signature damage.', requiredLevel: 6, path: 'lasso', pathName: 'Lasso', requiresSkills: [{ id: 'laquearius-ankle-bind', rank: 1 }], bonus: { techniqueDamage: 2 } },
+      { id: 'laquearius-coiled-strength', name: 'Coiled Strength', description: '+1 strength.', requiredLevel: 8, path: 'lasso', pathName: 'Lasso', requiresSkills: [{ id: 'laquearius-netted-prey', rank: 1 }], bonus: { strength: 1 } },
+      { id: 'laquearius-capturing-eye', name: 'Capturing Eye', description: '+1 perception.', requiredLevel: 10, path: 'lasso', pathName: 'Lasso', requiresSkills: [{ id: 'laquearius-coiled-strength', rank: 1 }], bonus: { perception: 1 } }
     ],
     scissor: [
       { id: 'scissor-crescent', name: 'Crescent Edge', description: '+2 strike damage.', requiredLevel: 2, bonus: { damage: 2 } },
       { id: 'scissor-gauntlet', name: 'Gauntlet Guard', description: '+2 defense.', requiredLevel: 4, path: 'armored', pathName: 'Armored Executioner', requiresSkills: [{ id: 'scissor-crescent', rank: 1 }], bonus: { defense: 2 } },
       { id: 'scissor-sweep', name: 'Low Sweep', description: '+2 signature damage.', requiredLevel: 6, path: 'armored', pathName: 'Armored Executioner', requiresSkills: [{ id: 'scissor-gauntlet', rank: 1 }], bonus: { techniqueDamage: 2 } },
+      { id: 'scissor-iron-shell', name: 'Iron Shell', description: '+1 endurance.', requiredLevel: 8, path: 'armored', pathName: 'Armored Executioner', requiresSkills: [{ id: 'scissor-sweep', rank: 1 }], bonus: { endurance: 1 } },
+      { id: 'scissor-executioner-frame', name: 'Executioner Frame', description: '+1 vitality.', requiredLevel: 10, path: 'armored', pathName: 'Armored Executioner', requiresSkills: [{ id: 'scissor-iron-shell', rank: 1 }], bonus: { vitality: 1 } },
       { id: 'scissor-ankle-sever', name: 'Ankle Sever', description: '+2 weakening strength.', requiredLevel: 4, path: 'severer', pathName: 'Severer', requiresSkills: [{ id: 'scissor-crescent', rank: 1 }], bonus: { weaken: 2 } },
       { id: 'scissor-bloodletting', name: 'Bloodletting', description: '+2 strike damage.', requiredLevel: 6, path: 'severer', pathName: 'Severer', requiresSkills: [{ id: 'scissor-ankle-sever', rank: 1 }], bonus: { damage: 2 } },
+      { id: 'scissor-low-line', name: 'Low Line', description: '+1 agility.', requiredLevel: 8, path: 'severer', pathName: 'Severer', requiresSkills: [{ id: 'scissor-bloodletting', rank: 1 }], bonus: { agility: 1 } },
+      { id: 'scissor-deep-cut', name: 'Deep Cut', description: '+1 technique.', requiredLevel: 10, path: 'severer', pathName: 'Severer', requiresSkills: [{ id: 'scissor-low-line', rank: 1 }], bonus: { technique: 1 } }
     ],
     samurai: [
       { id: 'samurai-quick-draw', name: 'Quick Draw', description: '+2 signature damage.', requiredLevel: 2, bonus: { techniqueDamage: 2 } },
       { id: 'samurai-reading', name: 'Read the Opening', description: '+1 defense and +2 guard strength.', requiredLevel: 4, path: 'measuredBlade', pathName: 'Measured Blade', requiresSkills: [{ id: 'samurai-quick-draw', rank: 1 }], bonus: { defense: 1, guardBonus: 2 } },
       { id: 'samurai-perfect-cut', name: 'Perfect Cut', description: '+2 strike damage.', requiredLevel: 6, path: 'measuredBlade', pathName: 'Measured Blade', requiresSkills: [{ id: 'samurai-reading', rank: 1 }], bonus: { damage: 2 } },
+      { id: 'samurai-single-breath', name: 'Single Breath', description: '+1 perception.', requiredLevel: 8, path: 'measuredBlade', pathName: 'Measured Blade', requiresSkills: [{ id: 'samurai-perfect-cut', rank: 1 }], bonus: { perception: 1 } },
+      { id: 'samurai-perfect-interval', name: 'Perfect Interval', description: '+1 technique.', requiredLevel: 10, path: 'measuredBlade', pathName: 'Measured Blade', requiresSkills: [{ id: 'samurai-single-breath', rank: 1 }], bonus: { technique: 1 } },
       { id: 'samurai-empty-mind', name: 'Empty Mind', description: '+1 reflexes.', requiredLevel: 4, path: 'fencer', pathName: 'Fencer', requiresSkills: [{ id: 'samurai-quick-draw', rank: 1 }], bonus: { reflexes: 1 } },
       { id: 'samurai-hundred-fold', name: 'Hundred-Fold Strike', description: '+2 signature damage.', requiredLevel: 6, path: 'fencer', pathName: 'Fencer', requiresSkills: [{ id: 'samurai-empty-mind', rank: 1 }], bonus: { techniqueDamage: 2 } },
+      { id: 'samurai-empty-distance', name: 'Empty Distance', description: '+1 agility.', requiredLevel: 8, path: 'fencer', pathName: 'Fencer', requiresSkills: [{ id: 'samurai-hundred-fold', rank: 1 }], bonus: { agility: 1 } },
+      { id: 'samurai-unbroken-focus', name: 'Unbroken Focus', description: '+1 reflexes.', requiredLevel: 10, path: 'fencer', pathName: 'Fencer', requiresSkills: [{ id: 'samurai-empty-distance', rank: 1 }], bonus: { reflexes: 1 } }
     ],
     norse_raider: [
       { id: 'norse-raider-cleave', name: 'Axe Cleave', description: '+2 strike damage.', requiredLevel: 2, bonus: { damage: 2 } },
       { id: 'norse-raider-hardiness', name: 'Sea-Hardened', description: '+1 defense and +2 guard strength.', requiredLevel: 4, path: 'seaVeteran', pathName: 'Sea Veteran', requiresSkills: [{ id: 'norse-raider-cleave', rank: 1 }], bonus: { defense: 1, guardBonus: 2 } },
       { id: 'norse-raider-berserk', name: 'Battle Fury', description: '+3 signature damage, but no defensive bonus.', requiredLevel: 6, path: 'seaVeteran', pathName: 'Sea Veteran', requiresSkills: [{ id: 'norse-raider-hardiness', rank: 1 }], bonus: { techniqueDamage: 3 } },
+      { id: 'norse-raider-sea-legs', name: 'Sea Legs', description: '+1 endurance.', requiredLevel: 8, path: 'seaVeteran', pathName: 'Sea Veteran', requiresSkills: [{ id: 'norse-raider-berserk', rank: 1 }], bonus: { endurance: 1 } },
+      { id: 'norse-raider-deep-resolve', name: 'Deep Resolve', description: '+1 vitality.', requiredLevel: 10, path: 'seaVeteran', pathName: 'Sea Veteran', requiresSkills: [{ id: 'norse-raider-sea-legs', rank: 1 }], bonus: { vitality: 1 } },
       { id: 'norse-raider-raiding-footwork', name: 'Raiding Footwork', description: '+1 reflexes.', requiredLevel: 4, path: 'raider', pathName: 'Raider', requiresSkills: [{ id: 'norse-raider-cleave', rank: 1 }], bonus: { reflexes: 1 } },
       { id: 'norse-raider-bone-breaker', name: 'Bone Breaker', description: '+2 strike damage.', requiredLevel: 6, path: 'raider', pathName: 'Raider', requiresSkills: [{ id: 'norse-raider-raiding-footwork', rank: 1 }], bonus: { damage: 2 } },
+      { id: 'norse-raider-fast-raid', name: 'Fast Raid', description: '+1 agility.', requiredLevel: 8, path: 'raider', pathName: 'Raider', requiresSkills: [{ id: 'norse-raider-bone-breaker', rank: 1 }], bonus: { agility: 1 } },
+      { id: 'norse-raider-axe-flow', name: 'Axe Flow', description: '+1 technique.', requiredLevel: 10, path: 'raider', pathName: 'Raider', requiresSkills: [{ id: 'norse-raider-fast-raid', rank: 1 }], bonus: { technique: 1 } }
     ],
     sagittarius: [
       { id: 'sagittarius-quick-nock', name: 'Quick Nock', description: '+2 bow damage.', requiredLevel: 2, bonus: { bowDamage: 2 } },
       { id: 'sagittarius-keen-eye', name: 'Keen Eye', description: '+1 perception.', requiredLevel: 4, path: 'deadeye', pathName: 'Deadeye', requiresSkills: [{ id: 'sagittarius-quick-nock', rank: 1 }], bonus: { perception: 1 } },
       { id: 'sagittarius-volley', name: 'Volley Drill', description: '+3 signature damage.', requiredLevel: 6, path: 'deadeye', pathName: 'Deadeye', requiresSkills: [{ id: 'sagittarius-keen-eye', rank: 1 }], bonus: { techniqueDamage: 3 } },
+      { id: 'sagittarius-long-sight', name: 'Long Sight', description: '+1 perception.', requiredLevel: 8, path: 'deadeye', pathName: 'Deadeye', requiresSkills: [{ id: 'sagittarius-volley', rank: 1 }], bonus: { perception: 1 } },
+      { id: 'sagittarius-still-hand', name: 'Still Hand', description: '+1 reflexes.', requiredLevel: 10, path: 'deadeye', pathName: 'Deadeye', requiresSkills: [{ id: 'sagittarius-long-sight', rank: 1 }], bonus: { reflexes: 1 } },
       { id: 'sagittarius-retreating-shot', name: 'Retreating Shot', description: '+1 defense.', requiredLevel: 4, path: 'skirmisher', pathName: 'Skirmisher', requiresSkills: [{ id: 'sagittarius-quick-nock', rank: 1 }], bonus: { defense: 1 } },
       { id: 'sagittarius-range-finder', name: 'Range Finder', description: '+2 bow damage.', requiredLevel: 6, path: 'skirmisher', pathName: 'Skirmisher', requiresSkills: [{ id: 'sagittarius-retreating-shot', rank: 1 }], bonus: { bowDamage: 2 } },
+      { id: 'sagittarius-moving-mark', name: 'Moving Mark', description: '+1 agility.', requiredLevel: 8, path: 'skirmisher', pathName: 'Skirmisher', requiresSkills: [{ id: 'sagittarius-range-finder', rank: 1 }], bonus: { agility: 1 } },
+      { id: 'sagittarius-fieldcraft', name: 'Fieldcraft', description: '+1 discipline.', requiredLevel: 10, path: 'skirmisher', pathName: 'Skirmisher', requiresSkills: [{ id: 'sagittarius-moving-mark', rank: 1 }], bonus: { discipline: 1 } }
     ],
     ballistarius: [
       { id: 'ballistarius-heavy-bolt', name: 'Heavy Bolt', description: '+2 crossbow damage.', requiredLevel: 2, bonus: { crossbowDamage: 2 } },
       { id: 'ballistarius-steady-stock', name: 'Steady Stock', description: '+1 reflexes.', requiredLevel: 4, path: 'siegeEngineer', pathName: 'Siege Engineer', requiresSkills: [{ id: 'ballistarius-heavy-bolt', rank: 1 }], bonus: { reflexes: 1 } },
       { id: 'ballistarius-piercing-shot', name: 'Piercing Shot', description: '+3 signature damage.', requiredLevel: 6, path: 'siegeEngineer', pathName: 'Siege Engineer', requiresSkills: [{ id: 'ballistarius-steady-stock', rank: 1 }], bonus: { techniqueDamage: 3 } },
+      { id: 'ballistarius-crank-mastery', name: 'Crank Mastery', description: '+1 strength.', requiredLevel: 8, path: 'siegeEngineer', pathName: 'Siege Engineer', requiresSkills: [{ id: 'ballistarius-piercing-shot', rank: 1 }], bonus: { strength: 1 } },
+      { id: 'ballistarius-steady-breath', name: 'Steady Breath', description: '+1 endurance.', requiredLevel: 10, path: 'siegeEngineer', pathName: 'Siege Engineer', requiresSkills: [{ id: 'ballistarius-crank-mastery', rank: 1 }], bonus: { endurance: 1 } },
       { id: 'ballistarius-anchored-frame', name: 'Anchored Frame', description: '+1 defense.', requiredLevel: 4, path: 'crewmaster', pathName: 'Crewmaster', requiresSkills: [{ id: 'ballistarius-heavy-bolt', rank: 1 }], bonus: { defense: 1 } },
       { id: 'ballistarius-splintering-bolt', name: 'Splintering Bolt', description: '+2 crossbow damage.', requiredLevel: 6, path: 'crewmaster', pathName: 'Crewmaster', requiresSkills: [{ id: 'ballistarius-anchored-frame', rank: 1 }], bonus: { crossbowDamage: 2 } },
+      { id: 'ballistarius-powder-eye', name: 'Powder Eye', description: '+1 perception.', requiredLevel: 8, path: 'crewmaster', pathName: 'Crewmaster', requiresSkills: [{ id: 'ballistarius-splintering-bolt', rank: 1 }], bonus: { perception: 1 } },
+      { id: 'ballistarius-crew-focus', name: 'Crew Focus', description: '+1 discipline.', requiredLevel: 10, path: 'crewmaster', pathName: 'Crewmaster', requiresSkills: [{ id: 'ballistarius-powder-eye', rank: 1 }], bonus: { discipline: 1 } }
     ],
     pugilist: [
       { id: 'pugilist-iron-fist', name: 'Iron Fist', description: '+2 unarmed damage.', requiredLevel: 2, bonus: { unarmedDamage: 2 } },
       { id: 'pugilist-wrist-control', name: 'Wrist Control', description: '+8 disarm rating.', requiredLevel: 4, path: 'grappler', pathName: 'Grappler', requiresSkills: [{ id: 'pugilist-iron-fist', rank: 1 }], bonus: { disarm: 8 } },
       { id: 'pugilist-clinch', name: 'Arena Clinch', description: '+3 signature damage.', requiredLevel: 6, path: 'grappler', pathName: 'Grappler', requiresSkills: [{ id: 'pugilist-wrist-control', rank: 1 }], bonus: { techniqueDamage: 3 } },
+      { id: 'pugilist-locking-grip', name: 'Locking Grip', description: '+1 strength.', requiredLevel: 8, path: 'grappler', pathName: 'Grappler', requiresSkills: [{ id: 'pugilist-clinch', rank: 1 }], bonus: { strength: 1 } },
+      { id: 'pugilist-close-control', name: 'Close Control', description: '+1 technique.', requiredLevel: 10, path: 'grappler', pathName: 'Grappler', requiresSkills: [{ id: 'pugilist-locking-grip', rank: 1 }], bonus: { technique: 1 } },
       { id: 'pugilist-body-blow', name: 'Body Blow', description: '+2 weakening strength.', requiredLevel: 4, path: 'boxer', pathName: 'Boxer', requiresSkills: [{ id: 'pugilist-iron-fist', rank: 1 }], bonus: { weaken: 2 } },
       { id: 'pugilist-slip-counter', name: 'Slip Counter', description: '+1 reflexes.', requiredLevel: 6, path: 'boxer', pathName: 'Boxer', requiresSkills: [{ id: 'pugilist-body-blow', rank: 1 }], bonus: { reflexes: 1 } },
+      { id: 'pugilist-light-feet', name: 'Light Feet', description: '+1 agility.', requiredLevel: 8, path: 'boxer', pathName: 'Boxer', requiresSkills: [{ id: 'pugilist-slip-counter', rank: 1 }], bonus: { agility: 1 } },
+      { id: 'pugilist-counter-reading', name: 'Counter Reading', description: '+1 reflexes.', requiredLevel: 10, path: 'boxer', pathName: 'Boxer', requiresSkills: [{ id: 'pugilist-light-feet', rank: 1 }], bonus: { reflexes: 1 } }
+    ],
+    spartan: [
+      { id: 'spartan-agoge', name: 'Agoge Conditioning', description: '+1 endurance and +1 vitality.', requiredLevel: 2, bonus: { endurance: 1, vitality: 1 } },
+      { id: 'spartan-wall', name: 'Shield Wall', description: '+2 guard strength and +1 defense.', requiredLevel: 4, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'spartan-agoge', rank: 1 }], bonus: { guardBonus: 2, defense: 1 } },
+      { id: 'spartan-locked-line', name: 'Locked Line', description: '+2 technique healing.', requiredLevel: 6, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'spartan-wall', rank: 1 }], bonus: { healing: 2 } },
+      { id: 'spartan-iron-agoge', name: 'Iron Agoge', description: '+1 endurance.', requiredLevel: 8, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'spartan-locked-line', rank: 1 }], bonus: { endurance: 1 } },
+      { id: 'spartan-wall-of-oaths', name: 'Wall of Oaths', description: '+1 vitality.', requiredLevel: 10, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'spartan-iron-agoge', rank: 1 }], bonus: { vitality: 1 } },
+      { id: 'spartan-countermarch', name: 'Countermarch', description: '+1 reflexes and +1 perception.', requiredLevel: 4, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-agoge', rank: 1 }], bonus: { reflexes: 1, perception: 1 } },
+      { id: 'spartan-oath', name: 'Oath of the Three Hundred', description: '+3 signature damage.', requiredLevel: 6, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-countermarch', rank: 1 }], bonus: { techniqueDamage: 3 } },
+      { id: 'spartan-turning-shield', name: 'Turning Shield', description: '+1 agility.', requiredLevel: 8, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-oath', rank: 1 }], bonus: { agility: 1 } },
+      { id: 'spartan-final-command', name: 'Final Command', description: '+1 discipline.', requiredLevel: 10, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-turning-shield', rank: 1 }], bonus: { discipline: 1 } }
     ]
   };
 
@@ -476,6 +580,207 @@ const LudusCore = (() => {
     'strength', 'technique', 'defense', 'agility', 'luck', 'reflexes', 'intelligence',
     'endurance', 'vitality', 'perception', 'discipline', 'charisma'
   ]);
+
+
+  // Deep school specializations. Existing nine-node trees and all old skill IDs stay intact;
+  // the two school doctrines add their own ten- or eleven-node branch extensions.
+  const SPECIALIZATION_SUFFIXES = [
+    { id: 'veteran-footwork', label: 'Veteran Footwork' },
+    { id: 'tempered-rhythm', label: 'Tempered Rhythm' },
+    { id: 'master-measure', label: 'Master Measure' },
+    { id: 'unbroken-stance', label: 'Unbroken Stance' },
+    { id: 'grand-doctrine', label: 'Grand Doctrine' },
+    { id: 'perfected-form', label: 'Perfected Form' },
+    { id: 'apex-discipline', label: 'Apex Discipline' }
+  ];
+  const SPECIALIZATION_TIER_REWARDS = [
+    { level: 12, attribute: 1, packageScale: 1.0, extraEffects: {} },
+    { level: 14, attribute: 1, packageScale: 1.2, extraEffects: { staminaRecovery: 2 } },
+    { level: 16, attribute: 1, packageScale: 1.4, extraEffects: { tempo: 2, evasion: 2, critChance: 1 } },
+    { level: 18, attribute: 2, packageScale: 1.6, extraEffects: { pressure: 2, parry: 2, guardPierce: 2, staminaRecovery: 2 } },
+    { level: 20, attribute: 2, packageScale: 1.8, extraEffects: { riposte: 4, critChance: 3, guardPierce: 3, evasion: 2, critDamage: 1 } },
+    { level: 22, attribute: 3, packageScale: 2.1, extraEffects: { balanceDamage: 4, staminaEfficiency: 4, techniqueEfficiency: 4, pressure: 3 } },
+    { level: 24, attribute: 4, packageScale: 2.4, extraEffects: { damage: 3, critDamage: 3, staminaRecovery: 4, reach: 3, guardPierce: 2, riposte: 2 } }
+  ];
+  const SPECIALIZATION_PACKAGES = {
+    guard: { staminaRecovery: 2, guardBonus: 1 },
+    counter: { parry: 2, riposte: 1 },
+    stamina: { staminaEfficiency: 2, staminaRecovery: 1 },
+    control: { balanceDamage: 2, pressure: 2 },
+    tempo: { tempo: 2, evasion: 1 },
+    pierce: { guardPierce: 2, reach: 1 },
+    precision: { critChance: 2, critDamage: 1 },
+    mobility: { evasion: 2, tempo: 1 },
+    power: { damage: 1, pressure: 2 },
+    technique: { techniqueDamage: 2, techniqueEfficiency: 1 },
+    disarm: { disarm: 2, weaken: 1 },
+    riposte: { riposte: 2, parry: 1 },
+    pressure: { pressure: 3, balanceDamage: 1 },
+    beast: { beastDamage: 2, critDamage: 1 },
+    bow: { bowDamage: 2, critChance: 1 },
+    crossbow: { crossbowDamage: 2, guardPierce: 1 },
+    grapple: { disarm: 2, balanceDamage: 2 },
+    deflect: { parry: 1, evasion: 2 },
+    discipline: { tempo: 1, staminaRecovery: 2 },
+    endurance: { staminaRecovery: 2, staminaEfficiency: 1 },
+    reach: { reach: 2, evasion: 1, tempo: 1 },
+    formation: { guardBonus: 2, staminaRecovery: 1, balanceDamage: 1 }
+  };
+  const SPECIALIZATION_PROFILES = {
+    bastion: { packages: ['guard', 'counter', 'endurance', 'control', 'tempo', 'stamina', 'riposte'], stats: ['endurance', 'vitality', 'defense', 'discipline', 'strength', 'endurance', 'vitality'] },
+    counter: { packages: ['counter', 'precision', 'tempo', 'riposte', 'stamina', 'control', 'precision'], stats: ['reflexes', 'technique', 'perception', 'discipline', 'agility', 'technique', 'perception'] },
+    entangler: { packages: ['control', 'disarm', 'pressure', 'tempo', 'pierce', 'technique', 'riposte'], stats: ['technique', 'perception', 'intelligence', 'reflexes', 'discipline', 'agility', 'technique'] },
+    harrier: { packages: ['mobility', 'tempo', 'stamina', 'precision', 'pierce', 'counter', 'mobility'], stats: ['agility', 'reflexes', 'perception', 'technique', 'endurance', 'agility', 'reflexes'] },
+    duelist: { packages: ['precision', 'counter', 'tempo', 'control', 'technique', 'stamina', 'riposte'], stats: ['technique', 'perception', 'reflexes', 'intelligence', 'agility', 'technique', 'luck'] },
+    aggressor: { packages: ['power', 'control', 'tempo', 'pierce', 'pressure', 'stamina', 'precision'], stats: ['strength', 'agility', 'technique', 'endurance', 'discipline', 'strength', 'luck'] },
+    pursuer: { packages: ['mobility', 'tempo', 'power', 'reach', 'stamina', 'control', 'precision'], stats: ['agility', 'strength', 'reflexes', 'perception', 'endurance', 'strength', 'technique'] },
+    lancer: { packages: ['pierce', 'precision', 'tempo', 'control', 'technique', 'stamina', 'power'], stats: ['perception', 'technique', 'strength', 'reflexes', 'discipline', 'agility', 'luck'] },
+    formation: { packages: ['guard', 'endurance', 'counter', 'discipline', 'control', 'stamina', 'riposte'], stats: ['endurance', 'vitality', 'discipline', 'defense', 'strength', 'endurance', 'vitality'] },
+    dervish: { packages: ['mobility', 'tempo', 'precision', 'counter', 'stamina', 'control', 'riposte'], stats: ['agility', 'reflexes', 'technique', 'perception', 'endurance', 'agility', 'luck'] },
+    riposte: { packages: ['counter', 'riposte', 'precision', 'stamina', 'tempo', 'deflect', 'control'], stats: ['reflexes', 'technique', 'perception', 'discipline', 'agility', 'technique', 'luck'] },
+    pressure: { packages: ['power', 'control', 'pierce', 'stamina', 'tempo', 'precision', 'riposte'], stats: ['strength', 'endurance', 'technique', 'discipline', 'agility', 'strength', 'luck'] },
+    beastHunter: { packages: ['beast', 'control', 'guard', 'precision', 'tempo', 'stamina', 'power'], stats: ['strength', 'perception', 'endurance', 'technique', 'discipline', 'agility', 'luck'] },
+    tracker: { packages: ['precision', 'tempo', 'mobility', 'control', 'pierce', 'stamina', 'counter'], stats: ['perception', 'intelligence', 'reflexes', 'agility', 'technique', 'discipline', 'luck'] },
+    trapper: { packages: ['disarm', 'control', 'pierce', 'tempo', 'stamina', 'counter', 'precision'], stats: ['intelligence', 'perception', 'technique', 'reflexes', 'discipline', 'agility', 'luck'] },
+    lasso: { packages: ['grapple', 'disarm', 'control', 'stamina', 'tempo', 'riposte', 'precision'], stats: ['strength', 'technique', 'endurance', 'reflexes', 'discipline', 'perception', 'agility'] },
+    armored: { packages: ['guard', 'endurance', 'counter', 'stamina', 'control', 'tempo', 'riposte'], stats: ['endurance', 'vitality', 'defense', 'strength', 'discipline', 'endurance', 'vitality'] },
+    severer: { packages: ['power', 'control', 'precision', 'pierce', 'tempo', 'stamina', 'riposte'], stats: ['strength', 'technique', 'agility', 'perception', 'endurance', 'strength', 'luck'] },
+    measuredBlade: { packages: ['precision', 'counter', 'tempo', 'riposte', 'stamina', 'control', 'deflect'], stats: ['technique', 'perception', 'reflexes', 'discipline', 'agility', 'technique', 'luck'] },
+    fencer: { packages: ['mobility', 'tempo', 'counter', 'precision', 'stamina', 'riposte', 'deflect'], stats: ['agility', 'reflexes', 'perception', 'technique', 'endurance', 'agility', 'luck'] },
+    seaVeteran: { packages: ['endurance', 'guard', 'stamina', 'counter', 'pressure', 'tempo', 'riposte'], stats: ['endurance', 'vitality', 'strength', 'defense', 'discipline', 'endurance', 'vitality'] },
+    raider: { packages: ['power', 'mobility', 'pressure', 'tempo', 'precision', 'stamina', 'control'], stats: ['strength', 'agility', 'endurance', 'technique', 'reflexes', 'strength', 'luck'] },
+    deadeye: { packages: ['bow', 'precision', 'tempo', 'pierce', 'stamina', 'control', 'riposte'], stats: ['perception', 'technique', 'intelligence', 'reflexes', 'agility', 'perception', 'luck'] },
+    skirmisher: { packages: ['mobility', 'tempo', 'bow', 'stamina', 'precision', 'control', 'deflect'], stats: ['agility', 'reflexes', 'perception', 'endurance', 'intelligence', 'agility', 'discipline'] },
+    siegeEngineer: { packages: ['crossbow', 'precision', 'stamina', 'pierce', 'tempo', 'power', 'control'], stats: ['strength', 'perception', 'technique', 'endurance', 'discipline', 'strength', 'luck'] },
+    crewmaster: { packages: ['crossbow', 'discipline', 'guard', 'stamina', 'tempo', 'counter', 'precision'], stats: ['discipline', 'perception', 'endurance', 'reflexes', 'intelligence', 'technique', 'luck'] },
+    grappler: { packages: ['grapple', 'control', 'counter', 'stamina', 'pressure', 'tempo', 'riposte'], stats: ['strength', 'technique', 'endurance', 'reflexes', 'discipline', 'strength', 'agility'] },
+    boxer: { packages: ['deflect', 'mobility', 'counter', 'tempo', 'precision', 'stamina', 'riposte'], stats: ['agility', 'reflexes', 'technique', 'perception', 'endurance', 'agility', 'luck'] },
+    countermarch: { packages: ['formation', 'counter', 'tempo', 'stamina', 'control', 'precision', 'riposte'], stats: ['discipline', 'reflexes', 'perception', 'endurance', 'technique', 'agility', 'vitality'] }
+  };
+  const SCHOOL_SPECIALIZATION_DOCTRINES = {
+    murmillo: [['Bastion of the Scutum', 'bastion'], ['Measured Reprisal', 'counter']],
+    retiarius: [['Master of the Mesh', 'entangler'], ['Tidal Harrier', 'harrier']],
+    thraex: [['Sica Duelist', 'duelist'], ['Hooked Aggressor', 'aggressor']],
+    secutor: [['Relentless Pursuit', 'pursuer'], ['Iron Bastion', 'bastion']],
+    dimachaerus: [['Twinblade Cadence', 'duelist'], ['Whirling Dervish', 'dervish']],
+    hoplomachus: [['Shield Phalanx', 'formation'], ['Spear Lancer', 'lancer']],
+    provocator: [['Patient Riposte', 'riposte'], ['Pressure Duel', 'pressure']],
+    bestiarius: [['Beast Breaker', 'beastHunter'], ['Spoor Tracker', 'tracker']],
+    laquearius: [['Trap Geometry', 'trapper'], ['Binding Hand', 'lasso']],
+    scissor: [['Armored Executioner', 'armored'], ['Severing Art', 'severer']],
+    samurai: [['Measured Blade', 'measuredBlade'], ['Empty Distance', 'fencer']],
+    norse_raider: [['Sea-Hardened Veteran', 'seaVeteran'], ['Raider Fury', 'raider']],
+    sagittarius: [['Deadeye Discipline', 'deadeye'], ['Skirmisher Craft', 'skirmisher']],
+    ballistarius: [['Siege Engineer', 'siegeEngineer'], ['Crewmaster Doctrine', 'crewmaster']],
+    pugilist: [['Grappling Craft', 'grappler'], ['Ring Boxer', 'boxer']],
+    spartan: [['Phalanx Oath', 'formation'], ['Spartan Countermarch', 'countermarch']]
+  };
+  const SPECIALIZATION_STAT_LABELS = {
+    strength: 'strength', technique: 'technique', agility: 'agility', defense: 'defence',
+    luck: 'luck', reflexes: 'reflexes', intelligence: 'intelligence', endurance: 'endurance',
+    vitality: 'vitality', perception: 'perception', discipline: 'discipline', charisma: 'charisma'
+  };
+  const mergeSpecializationBonuses = (...sources) => sources.reduce((merged, source) => {
+    for (const [effect, value] of Object.entries(source || {})) {
+      merged[effect] = (Number(merged[effect]) || 0) + (Number(value) || 0);
+    }
+    return merged;
+  }, {});
+  const SPECIALIZATION_EFFECT_LABELS = {
+    damage: 'strike damage', bowDamage: 'bow damage', crossbowDamage: 'crossbow damage',
+    unarmedDamage: 'unarmed damage', techniqueDamage: 'signature damage', guardBonus: 'guard strength',
+    healing: 'signature healing', weaken: 'weakening power', beastDamage: 'damage against beasts',
+    disarm: 'disarm rating', tempo: 'initiative cadence', staminaEfficiency: 'attack stamina efficiency',
+    staminaRecovery: 'stamina recovery', techniqueEfficiency: 'signature stamina efficiency',
+    parry: 'parry skill', evasion: 'evasion skill', riposte: 'riposte damage',
+    balanceDamage: 'balance damage', pressure: 'pressure on impact', guardPierce: 'guard penetration',
+    reach: 'melee reach', critChance: 'critical chance', critDamage: 'critical impact'
+  };
+  const describeSpecializationNode = (bonus) => Object.entries(bonus).map(([effect, value]) => {
+    if (SPECIALIZATION_STAT_LABELS[effect]) return '+' + value + ' ' + SPECIALIZATION_STAT_LABELS[effect];
+    const label = SPECIALIZATION_EFFECT_LABELS[effect] || effect;
+    return '+' + value + ' ' + label;
+  }).join('; ');
+
+  for (const [schoolId, doctrines] of Object.entries(SCHOOL_SPECIALIZATION_DOCTRINES)) {
+    const tree = CLASS_SKILL_TREES[schoolId];
+    if (!Array.isArray(tree) || doctrines.length !== 2) throw new Error('Invalid school specialization setup: ' + schoolId);
+    const schoolIndex = Object.keys(SCHOOL_SPECIALIZATION_DOCTRINES).indexOf(schoolId);
+    const extraPathIndex = schoolIndex < 14 ? (schoolIndex % 2) : -1;
+    for (let pathIndex = 0; pathIndex < 2; pathIndex += 1) {
+      const [doctrineName, profileId] = doctrines[pathIndex];
+      const profile = SPECIALIZATION_PROFILES[profileId];
+      const pathNodes = tree.filter((skill) => skill.path && skill.path === [...new Set(tree.filter((entry) => entry.path).map((entry) => entry.path))][pathIndex])
+        .sort((a, b) => a.requiredLevel - b.requiredLevel);
+      if (!profile || pathNodes.length !== 4 || pathNodes[pathNodes.length - 1].requiredLevel !== 10) {
+        throw new Error('Unexpected base school tree: ' + schoolId + '/' + doctrineName);
+      }
+      const count = 6;
+      let predecessorId = pathNodes[pathNodes.length - 1].id;
+      for (let index = 0; index < count; index += 1) {
+        const level = 12 + index * 2;
+        const suffix = SPECIALIZATION_SUFFIXES[index];
+        const packageId = profile.packages[index];
+        const rewardTier = SPECIALIZATION_TIER_REWARDS[index];
+        const scaledPackage = Object.fromEntries(Object.entries(SPECIALIZATION_PACKAGES[packageId]).map(([effect, value]) =>
+          [effect, Math.max(1, Math.round(value * rewardTier.packageScale))]
+        ));
+        const bonus = mergeSpecializationBonuses(
+          { [profile.stats[index]]: rewardTier.attribute },
+          scaledPackage,
+          rewardTier.extraEffects
+        );
+        const id = schoolId + '-' + pathNodes[0].path + '-' + suffix.id;
+        const node = {
+          id, name: doctrineName + ' · ' + suffix.label,
+          description: describeSpecializationNode(bonus) + '.',
+          requiredLevel: level, path: pathNodes[0].path, pathName: pathNodes[0].pathName,
+          requiresSkills: [{ id: predecessorId, rank: 1 }], bonus
+        };
+        tree.push(node);
+        predecessorId = id;
+      }
+    }
+  }
+
+  // Seven schools receive a level-24 capstone in both specializations.
+  // This keeps the two paths equally deep within a school while holding the
+  // global catalogue at exactly 350 nodes.
+  const SPECIALIZATION_APEX = [
+    ['murmillo', 0], ['murmillo', 1],
+    ['retiarius', 0], ['retiarius', 1],
+    ['thraex', 0], ['thraex', 1],
+    ['hoplomachus', 0], ['hoplomachus', 1],
+    ['bestiarius', 0], ['bestiarius', 1],
+    ['sagittarius', 0], ['sagittarius', 1],
+    ['pugilist', 0], ['pugilist', 1]
+  ];
+  for (const [schoolId, pathIndex] of SPECIALIZATION_APEX) {
+    const tree = CLASS_SKILL_TREES[schoolId];
+    const pathId = [...new Set(tree.filter((entry) => entry.path).map((entry) => entry.path))][pathIndex];
+    const pathNodes = tree.filter((entry) => entry.path === pathId).sort((a, b) => a.requiredLevel - b.requiredLevel);
+    const profileId = SCHOOL_SPECIALIZATION_DOCTRINES[schoolId][pathIndex][1];
+    const profile = SPECIALIZATION_PROFILES[profileId];
+    const apexTier = SPECIALIZATION_TIER_REWARDS[6];
+    const apexPackage = Object.fromEntries(Object.entries(SPECIALIZATION_PACKAGES[profile.packages[6]]).map(([effect, value]) =>
+      [effect, Math.max(1, Math.round(value * apexTier.packageScale))]
+    ));
+    const bonus = mergeSpecializationBonuses(
+      { [profile.stats[6]]: apexTier.attribute },
+      apexPackage,
+      apexTier.extraEffects
+    );
+    const suffix = SPECIALIZATION_SUFFIXES[6];
+    const id = schoolId + '-' + pathId + '-' + suffix.id;
+    tree.push({
+      id, name: SCHOOL_SPECIALIZATION_DOCTRINES[schoolId][pathIndex][0] + ' · ' + suffix.label,
+      description: describeSpecializationNode(bonus) + '.',
+      requiredLevel: 24, path: pathId, pathName: pathNodes[0].pathName,
+      requiresSkills: [{ id: pathNodes[pathNodes.length - 1].id, rank: 1 }], bonus
+    });
+  }
+  const SCHOOL_TREE_NODE_COUNT = Object.values(CLASS_SKILL_TREES).reduce((total, tree) => total + tree.length, 0);
+  if (SCHOOL_TREE_NODE_COUNT !== 350) throw new Error('Expected exactly 350 school specialization nodes; found ' + SCHOOL_TREE_NODE_COUNT);
 
   const DOCTORE_SKILLS = Object.freeze([
     { id: 'patientTeacher', name: 'Patient Teacher', maxRank: 3, description: 'Each rank grants every pupil +2 training XP per day.' },
@@ -603,9 +908,9 @@ const LudusCore = (() => {
     twinDagger: { id: 'twinDagger', name: 'Matched fighting daggers', slot: 'offhandWeapon', classes: ['dimachaerus', 'samurai'], cost: 44, rarity: 'uncommon', weaponType: 'dual', modifiers: { damage: 2, agility: 1, defense: -1 }, description: 'A second blade for rapid alternating attacks.' },
     katanaOffhand: { id: 'katanaOffhand', name: 'Short wakizashi', slot: 'offhandWeapon', classes: ['samurai', 'dimachaerus'], cost: 62, rarity: 'rare', weaponType: 'dual', modifiers: { damage: 2, technique: 1, defense: -1 }, description: 'A short companion blade for paired sword forms.' },
     northernAxe: { id: 'northernAxe', name: 'Northern broad axe', slot: 'weapon', classes: ['norse_raider'], cost: 72, rarity: 'rare', modifiers: { damage: 4, agility: -1 }, description: 'A heavy bearded axe that rewards strength over speed. A fantasy-era outsider weapon.' },
-    galea: { id: 'galea', name: 'Bronze galea', slot: 'head', classes: ['murmillo', 'secutor', 'provocator', 'hoplomachus'], cost: 34, rarity: 'common', modifiers: { defense: 1, reflexes: -1 }, description: 'A cheek-guarded helmet; protection narrows awareness.' },
+    galea: { id: 'galea', name: 'Bronze galea', slot: 'head', classes: ['murmillo', 'secutor', 'provocator', 'hoplomachus', 'spartan'], cost: 34, rarity: 'common', modifiers: { defense: 1, reflexes: -1 }, description: 'A cheek-guarded helmet; protection narrows awareness.' },
     leatherCap: { id: 'leatherCap', name: 'Padded leather cap', slot: 'head', classes: ['retiarius', 'thraex', 'dimachaerus', 'bestiarius', 'laquearius', 'scissor', 'samurai', 'norse_raider'], cost: 22, rarity: 'common', modifiers: { defense: 1 }, description: 'Light head protection that keeps a clear field of view.' },
-    lorica: { id: 'lorica', name: 'Bronze-scale cuirass', slot: 'chest', classes: ['murmillo', 'secutor', 'provocator', 'scissor'], cost: 58, rarity: 'uncommon', modifiers: { defense: 2, agility: -1 }, description: 'Reliable torso armor, heavy but resilient.' },
+    lorica: { id: 'lorica', name: 'Bronze-scale cuirass', slot: 'chest', classes: ['murmillo', 'secutor', 'provocator', 'scissor', 'spartan'], cost: 58, rarity: 'uncommon', modifiers: { defense: 2, agility: -1 }, description: 'Reliable torso armor, heavy but resilient.' },
     linenCuirass: { id: 'linenCuirass', name: 'Layered linen cuirass', slot: 'chest', classes: ['retiarius', 'thraex', 'dimachaerus', 'hoplomachus', 'bestiarius', 'laquearius', 'samurai', 'norse_raider'], cost: 42, rarity: 'common', modifiers: { defense: 1, agility: 1 }, description: 'Flexible protection favored by mobile schools.' },
     bronzePauldron: { id: 'bronzePauldron', name: 'Bronze shoulder guard', slot: 'shoulders', classes: ['murmillo', 'secutor', 'provocator', 'scissor'], cost: 31, rarity: 'uncommon', modifiers: { defense: 1, agility: -1 }, description: 'A single reinforced pauldron for the exposed shoulder.' },
     paddedMantle: { id: 'paddedMantle', name: 'Padded shoulder mantle', slot: 'shoulders', classes: ['retiarius', 'thraex', 'dimachaerus', 'hoplomachus', 'bestiarius', 'laquearius', 'samurai', 'norse_raider'], cost: 24, rarity: 'common', modifiers: { defense: 1 }, description: 'A light mantle that softens glancing blows.' },
@@ -620,7 +925,7 @@ const LudusCore = (() => {
     falcata: { id:'falcata', name:'Iberian falcata', slot:'weapon', classes:['thraex','bestiarius','laquearius'], cost:64, rarity:'rare', modifiers:{damage:3,strength:1,technique:-1}, description:'A forward-curved chopping blade that rewards committed attacks over finesse.' },
     pugio: { id:'pugio', name:'Ring-hilt pugio', slot:'weapon', classes:['retiarius','dimachaerus','laquearius','sagittarius','ballistarius'], cost:35, rarity:'uncommon', modifiers:{damage:1,agility:2,reflexes:1,defense:-1}, description:'A compact thrusting dagger. Very quick in close quarters, but offers little reach.' },
     ironHasta: { id:'ironHasta', name:'Iron-leaf hasta', slot:'weapon', weaponType:'spear', classes:['hoplomachus','bestiarius'], cost:59, rarity:'uncommon', modifiers:{damage:3,strength:1,agility:-1}, description:'A reinforced spear with a broad iron leaf-head; forceful, but slower to redirect.' },
-    pilum: { id:'pilum', name:'Weighted pilum', slot:'weapon', weaponType:'spear', classes:['murmillo','secutor','provocator','hoplomachus'], cost:55, rarity:'uncommon', modifiers:{damage:2,technique:1,perception:1}, description:'A balanced military spear with a narrow iron shank, suited to deliberate attacks.' },
+    pilum: { id:'pilum', name:'Weighted pilum', slot:'weapon', weaponType:'spear', classes:['murmillo','secutor','provocator','hoplomachus','spartan'], cost:55, rarity:'uncommon', modifiers:{damage:2,technique:1,perception:1}, description:'A balanced military spear with a narrow iron shank, suited to deliberate attacks.' },
     barbedTrident: { id:'barbedTrident', name:'Three-hook trident', slot:'weapon', weaponType:'spear', classes:['retiarius'], cost:67, rarity:'rare', modifiers:{damage:2,strength:1,agility:-1,perception:1}, description:'A heavier three-pronged head with hooked tips. More punishing on a catch, slower to recover.' },
     shortCompositeBow: { id:'shortCompositeBow', name:'Compact horn bow', slot:'weapon', weaponType:'bow', classes:['sagittarius','bestiarius'], cost:75, rarity:'rare', modifiers:{damage:2,agility:2,perception:1}, description:'A short reflex bow built for quick handling and rapid repositioning.' },
     yewLongbow: { id:'yewLongbow', name:'Yew war bow', slot:'weapon', weaponType:'bow', classes:['sagittarius','bestiarius'], cost:112, rarity:'rare', modifiers:{damage:4,perception:2,agility:-2,strength:1}, description:'A tall, demanding bow with heavy draw weight and excellent accuracy in trained hands.' },
@@ -639,7 +944,7 @@ const LudusCore = (() => {
     ironGreaves: { id:'ironGreaves', name:'Forged iron greaves', slot:'legs', classes:['murmillo','secutor','provocator','hoplomachus','scissor','samurai','norse_raider'], cost:76, rarity:'rare', modifiers:{defense:2,agility:-2,endurance:1}, description:'Thick iron shin plates with raised ridges. Excellent protection, noticeably heavy.' },
     paddedGreaves: { id:'paddedGreaves', name:'Quilted combat chausses', slot:'legs', classes:['retiarius','thraex','dimachaerus','bestiarius','laquearius','sagittarius','ballistarius'], cost:39, rarity:'uncommon', modifiers:{defense:1,agility:1,endurance:1}, description:'Layered quilted wraps absorb glancing blows and preserve footwork.' },
     scaleGreaves: { id:'scaleGreaves', name:'Scale-riveted greaves', slot:'legs', classes:['murmillo','secutor','provocator','hoplomachus','bestiarius','norse_raider'], cost:84, rarity:'rare', modifiers:{defense:2,reflexes:1,agility:-1}, description:'Curved shin guards with overlapping scales and articulated ankle plates.' },
-    hoplon: { id:'hoplon', name:'Argive bronze hoplon', slot:'shield', classes:['hoplomachus','murmillo','secutor'], cost:70, rarity:'rare', modifiers:{defense:2,reflexes:1,agility:-1}, description:'A broad round shield with a bronze boss. Strong coverage while retaining a mobile profile.' },
+    hoplon: { id:'hoplon', name:'Argive bronze hoplon', slot:'shield', classes:['hoplomachus','murmillo','secutor','spartan'], cost:70, rarity:'rare', modifiers:{defense:2,reflexes:1,agility:-1}, description:'A broad round shield with a bronze boss. Strong coverage while retaining a mobile profile.' },
     ovalScutum: { id:'ovalScutum', name:'Auxiliary oval scutum', slot:'shield', classes:['murmillo','secutor','provocator','bestiarius'], cost:63, rarity:'uncommon', modifiers:{defense:2,perception:1,agility:-1}, description:'An elongated oval shield with a curved spine, balancing reach and sightlines.' },
     reinforcedParmula: { id:'reinforcedParmula', name:'Rim-bound parmula', slot:'shield', classes:['thraex','hoplomachus','bestiarius'], cost:54, rarity:'uncommon', modifiers:{defense:1,reflexes:2}, description:'A light duelling shield with a reinforced rim and fast wrist response.' },
     ironScutum: { id:'ironScutum', name:'Iron-ribbed scutum', slot:'shield', classes:['murmillo','secutor','provocator'], cost:94, rarity:'rare', modifiers:{defense:3,agility:-2,strength:1}, description:'A reinforced full-height shield with iron bands and a deep central boss.' }
@@ -3314,9 +3619,10 @@ const LudusCore = (() => {
     const acuteInjury = fighter && fighter.acuteInjury;
     const acutePenalty = acuteInjury && Number(acuteInjury.daysRemaining) > 0 && acuteInjury.stat === stat
       ? Math.max(0, Math.floor(Number(acuteInjury.temporaryPenalty) || 0)) : 0;
-    const classSkillStatBonus = fighter && (stat === 'perception' || stat === 'reflexes')
+    const classSkillStatBonus = fighter && FIGHTER_STAT_FIELDS.includes(stat)
       ? (classSkillBonuses(fighter)[stat] || 0) : 0;
-    return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge + classSkillStatBonus - scarPenalty - acutePenalty));
+    const birthrightBonus = getBirthright(fighter && fighter.birthright)?.stats[stat] || 0;
+    return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge + classSkillStatBonus + birthrightBonus - scarPenalty - acutePenalty));
   }
 
   // Severe arena trauma can leave a permanent, legible mark on a fighter's career.
@@ -3551,19 +3857,25 @@ const LudusCore = (() => {
   }
 
   function criticalChance(fighter) {
-    return Math.min(0.24, 0.04 + Math.max(0, statValue(fighter, 'luck') - 3) * 0.025);
+    const doctrine = classSkillBonuses(fighter);
+    return Math.min(0.29, 0.04 + Math.max(0, statValue(fighter, 'luck') - 3) * 0.025
+      + Math.min(0.05, doctrine.critChance * 0.005));
   }
 
   function evasionChance(fighter) {
     const agility = statValue(fighter, 'agility');
     const reflexes = statValue(fighter, 'reflexes');
     const perception = statValue(fighter, 'perception');
-    return Math.min(0.28, 0.01 + Math.max(0, agility - 3) * 0.022 + Math.max(0, reflexes - 3) * 0.015 + Math.max(0, perception - 3) * 0.008);
+    const doctrine = classSkillBonuses(fighter);
+    return Math.min(0.32, 0.01 + Math.max(0, agility - 3) * 0.022 + Math.max(0, reflexes - 3) * 0.015
+      + Math.max(0, perception - 3) * 0.008 + Math.min(0.04, doctrine.evasion * 0.006));
   }
 
   function resolveCritical(damage, fighter, criticalRoll) {
+    const doctrine = classSkillBonuses(fighter);
+    const multiplier = 1.5 + Math.min(0.25, doctrine.critDamage * 0.02);
     const critical = Number(criticalRoll) >= 0 && Number(criticalRoll) < criticalChance(fighter);
-    return { damage: critical ? Math.ceil(damage * 1.5) : damage, critical };
+    return { damage: critical ? Math.ceil(damage * multiplier) : damage, critical };
   }
 
   // P6 weather uses the upper end of rolls; criticals/evasion use the lower end.
@@ -3628,9 +3940,10 @@ const LudusCore = (() => {
     return CLASSES[id] || CLASSES.murmillo;
   }
 
-  function startingMaxHp(classId) {
+  function startingMaxHp(classId, birthrightId = null) {
     const combatClass = getClass(classId);
-    return Math.max(1, combatClass.stats.maxHp + (combatClass.maxHpBonus || 0));
+    const birthright = getBirthright(birthrightId);
+    return Math.max(1, combatClass.stats.maxHp + (combatClass.maxHpBonus || 0) + (birthright ? birthright.maxHpBonus : 0));
   }
 
   function getRegion(id) {
@@ -3665,7 +3978,7 @@ const LudusCore = (() => {
 
   function classSkillBonuses(fighter) {
     const skills = new Set(Array.isArray(fighter.skills) ? fighter.skills : []);
-    const bonuses = { damage: 0, bowDamage: 0, crossbowDamage: 0, unarmedDamage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, perception: 0, reflexes: 0 };
+    const bonuses = { damage: 0, bowDamage: 0, crossbowDamage: 0, unarmedDamage: 0, defense: 0, techniqueDamage: 0, guardBonus: 0, healing: 0, weaken: 0, beastDamage: 0, disarm: 0, strength: 0, technique: 0, agility: 0, luck: 0, reflexes: 0, intelligence: 0, endurance: 0, vitality: 0, perception: 0, discipline: 0, charisma: 0, tempo: 0, staminaEfficiency: 0, staminaRecovery: 0, techniqueEfficiency: 0, parry: 0, evasion: 0, riposte: 0, balanceDamage: 0, pressure: 0, guardPierce: 0, reach: 0, critChance: 0, critDamage: 0 };
     // Weapon mastery deepens learned class techniques as well as raw attack damage.
     // A fully mastered discipline can add up to 100% to the effects of trained skills.
     const mastery = combatMasteryRank(fighter, fighterSkillMasteryCategory(fighter));
@@ -4371,28 +4684,47 @@ const LudusCore = (() => {
     }));
   }
 
-  function chooseAutonomousMove(fighter, enemy, specialUsed = false, lastMove = null) {
+  function chooseAutonomousMove(fighter, enemy, specialUsed = false, lastMove = null, opponentRead = null) {
     const health = fighter.maxHp > 0 ? fighter.hp / fighter.maxHp : 1;
     const intelligence = statValue(fighter, 'intelligence');
     const discipline = statValue(fighter, 'discipline');
+    const adaptability = personalityValue(fighter, 'adaptability');
     const combatClass = getClass(fighter.classId);
-    const hasGuardRecovery = (combatClass.guardHealing || 0) + classSkillBonuses(fighter).healing > 0;
+    const doctrine = classSkillBonuses(fighter);
+    const hasGuardRecovery = (combatClass.guardHealing || 0) + doctrine.healing > 0 || doctrine.staminaRecovery >= 3;
     const tacticalAwareness = statValue(fighter, 'reflexes') + discipline >= 10;
     const baseGuardThreshold = hasGuardRecovery ? 0.48 : tacticalAwareness ? 0.44 : 0.38;
-    const guardThreshold = Math.max(0.3, Math.min(0.56, baseGuardThreshold
+    const defensiveDoctrine = Math.min(0.08, doctrine.parry * 0.002 + doctrine.riposte * 0.003);
+    const mobileDoctrine = Math.min(0.035, doctrine.tempo * 0.0015 + doctrine.evasion * 0.001);
+    const guardThreshold = Math.max(0.3, Math.min(0.6, baseGuardThreshold + defensiveDoctrine - mobileDoctrine
       + (50 - personalityValue(fighter, 'courage')) * 0.001
       + (50 - personalityValue(fighter, 'selfControl')) * 0.0004));
     // Guarding restores health, but consecutive guards can create an AI stalemate
     // against low-damage opponents. Force the fighter to re-engage after one guard.
     if (health <= guardThreshold && lastMove !== 'guard') return 'guard';
-    const signatureThreshold = Math.max(0.3, Math.min(0.55, (combatClass.techniqueEarlyThreshold || 0.4)
+    const samples = Math.max(0, Math.floor(Number(opponentRead && opponentRead.samples) || 0));
+    const readable = samples >= 3 && intelligence + statValue(fighter, 'perception') + adaptability * 0.08 >= 9;
+    const repeated = readable ? Math.max(0, Math.floor(Number(opponentRead.streak) || 0)) : 0;
+    const observedMove = readable ? opponentRead.lastMove : null;
+    // Fighters with enough tactical awareness start answering repeated habits:
+    // punish a stationary guard, protect against repeated heavy attacks, and
+    // avoid wasting the same feint into an opponent who has learned to expect it.
+    if (repeated >= 2 && observedMove === 'guard') {
+      if (!specialUsed && (intelligence >= 4 || adaptability >= 65)) return 'technique';
+      return 'strike';
+    }
+    if (repeated >= 2 && observedMove === 'strike' && health < 0.82) return 'guard';
+    if (repeated >= 2 && observedMove === 'feint') return 'strike';
+    if (repeated >= 2 && observedMove === 'technique' && health < 0.9) return 'guard';
+    const signatureThreshold = Math.max(0.3, Math.min(0.62, (combatClass.techniqueEarlyThreshold || 0.4)
+      + Math.min(0.07, doctrine.tempo * 0.002 + doctrine.critChance * 0.003 + doctrine.techniqueEfficiency * 0.002)
       + (personalityValue(fighter, 'aggression') - 50) * 0.0008
       + (personalityValue(fighter, 'ambition') - 50) * 0.0004));
     if (!specialUsed && (intelligence >= 5 || enemy.hp / Math.max(1, enemy.maxHp) <= signatureThreshold || health <= 0.55)) return 'technique';
     const strike = playerDamage(fighter, enemy, 'strike', 1.5);
     const feint = playerDamage(fighter, enemy, 'feint', 1.5);
     const feintPreference = (personalityValue(fighter, 'patience') - 50) * 0.02
-      + (personalityValue(fighter, 'adaptability') - 50) * 0.01;
+      + (adaptability - 50) * 0.01;
     if ((combatClass.feintBonus || 0) > 0 || feint >= strike + 1 - feintPreference) return 'feint';
     if (health <= 0.2) return 'guard';
     return 'strike';
@@ -4471,6 +4803,7 @@ const LudusCore = (() => {
     const source = fighter && typeof fighter === 'object' ? fighter : {};
     const id = String(source.id || ('glad-' + identitySeed((source.name || 'unknown') + ':' + (source.classId || 'unknown'))));
     const classId = CLASSES[source.classId] ? source.classId : 'murmillo';
+    const birthright = BIRTHRIGHTS[source.birthright] ? source.birthright : null;
     const random = identityRandom(identitySeed(id + '|' + (source.name || '') + '|' + classId + '|' + (source.archetype || '')));
     const archetype = String(source.archetype || 'Unknown background');
     const legacyTrait = String(source.trait || '').toLowerCase();
@@ -4562,7 +4895,7 @@ const LudusCore = (() => {
       const value = Number(savedDevelopment[key]);
       return [key, Math.max(0, Math.min(1000000, Math.floor(Number.isFinite(value) ? value : 0)))];
     }));
-    return { identity, personality: normalizedPersonality, motivations: savedMotivations.length ? savedMotivations : generatedMotivations, biography, development };
+    return { identity, personality: normalizedPersonality, motivations: savedMotivations.length ? savedMotivations : generatedMotivations, biography, development, birthright };
   }
 
   function applyGladiatorEvent(fighter, eventId, amount = 1) {
@@ -4648,7 +4981,8 @@ const LudusCore = (() => {
       grand_melee: { id: 'grand_melee', name: 'Five against five', playerCount: 5, enemyCount: 5, category: 'team', description: 'A full team engagement that tests the depth of a ludus roster.', requiredRenown: 90, rewardMultiplier: 2.4 },
       arena_champion: { id: 'arena_champion', name: 'Champion hunt', playerCount: 3, enemyCount: 1, category: 'boss', boss: true, description: 'Three of your fighters face one renowned arena champion.', requiredRenown: 120, rewardMultiplier: 2.8 },
       chained_pairs: { id: 'chained_pairs', name: 'The Chain Gang', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chained', description: 'Both teams are shackled in pairs. Every blow can drag a linked fighter into danger.', requiredRenown: 65, rewardMultiplier: 2.1 },
-      chariot_pairs: { id: 'chariot_pairs', name: 'Chariot Clash', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chariots', description: 'Two chariots meet at speed. The driver manages reins, momentum, horse stamina, handling and collision risk.', requiredRenown: 100, rewardMultiplier: 2.6 }
+      chariot_pairs: { id: 'chariot_pairs', name: 'Chariot Clash', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chariots', description: 'Two chariots meet at speed. The driver manages reins, momentum, horse stamina, handling and collision risk.', requiredRenown: 100, rewardMultiplier: 2.6 },
+      free_for_all: { id: 'free_for_all', name: 'The Grand Crucible', playerCount: 3, enemyCount: 9, category: 'special', description: 'Three champions face all four rival houses and a central Titan. Every faction fights every other faction until one ludus remains.', requiredRenown: 600, rewardMultiplier: 8 }
     };
     for (let players = 1; players <= 5; players += 1) {
       for (let opponents = 1; opponents <= 5; opponents += 1) {
@@ -5043,6 +5377,934 @@ const LudusCore = (() => {
     const scaled = type === 'crossbow' ? Math.ceil(base * 1.3) : Math.max(1, Math.floor(base * 0.85));
     const drift = Math.max(0, Math.min(0.3, Number(fighter && fighter.weatherRanged && fighter.weatherRanged[type]) || 0));
     return applyWeatherSlip(resolveCritical(scaled + precision, fighter, criticalRoll), fighter, criticalRoll, drift);
+  }
+
+
+  function resolveFreeForAllRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}) {
+    if (!Array.isArray(playerFighters) || !playerFighters.length || !Array.isArray(enemies) || enemies.length < 2) {
+      return { ok: false, reason: 'invalid-factions', players: [], enemies: [], logs: [], damage: [], outcome: 'invalid' };
+    }
+    const rng = typeof random === 'function' ? random : Math.random;
+    const roll = () => {
+      const value = Number(rng());
+      return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
+    };
+    const prepare = (fighter, factionId, isPlayer) => {
+      const enemyClass = getClass(fighter && fighter.classId);
+      const defaultWeapon = enemyClass && Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(fighter.classId));
+      const prepared = {
+        ...fighter,
+        factionId: factionId || (isPlayer ? 'ludus' : 'unknown'),
+        factionName: fighter.factionName || (isPlayer ? 'Your Ludus' : 'Rival House'),
+        gear: fighter && fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : (defaultWeapon ? { weapon: defaultWeapon.id } : {}),
+        skills: Array.isArray(fighter && fighter.skills) ? fighter.skills : [],
+        bonds: Array.isArray(fighter && fighter.bonds) ? fighter.bonds : [],
+        proficiencies: normalizeCombatProficiencies(fighter && fighter.proficiencies),
+        hp: Math.max(0, Number(fighter && fighter.hp) || 0),
+        maxHp: Math.max(1, Number(fighter && fighter.maxHp) || Number(fighter && fighter.hp) || 1),
+        guarding: Boolean(fighter && fighter.guarding)
+      };
+      prepared.defense = fighterDefense(prepared);
+      return prepared;
+    };
+    const players = playerFighters.map((fighter) => prepare(fighter, 'ludus', true));
+    const opponents = enemies.map((enemy) => prepare(enemy, enemy && enemy.factionId, false));
+    const combatants = [...players, ...opponents];
+    const logs = [];
+    const damage = [];
+    const usedSpecials = { ...(specialUsed && typeof specialUsed === 'object' ? specialUsed : {}) };
+    let titanDefeatedByPlayer = false;
+    const order = combatants.filter((fighter) => fighter.hp > 0);
+    for (let index = order.length - 1; index > 0; index -= 1) {
+      const swap = Math.floor(roll() * (index + 1));
+      [order[index], order[swap]] = [order[swap], order[index]];
+    }
+    for (const fighter of order) {
+      if (fighter.hp <= 0) continue;
+      const targets = combatants.filter((candidate) => candidate.hp > 0 && candidate.factionId !== fighter.factionId);
+      if (!targets.length) continue;
+      const isPlayer = fighter.factionId === 'ludus';
+      const requested = isPlayer ? playerActions && playerActions[fighter.id] : null;
+      const requestedMove = typeof requested === 'string' ? requested : requested && requested.move;
+      const requestedTarget = requested && typeof requested === 'object' ? requested.targetId : null;
+      let target = targets.find((candidate) => candidate.id === requestedTarget);
+      if (!target) {
+        target = targets.map((candidate) => ({
+          candidate,
+          score: candidate.hp / Math.max(1, candidate.maxHp) + (candidate.birthright === 'titan' ? 0.28 : 0) + roll() * 0.18
+        })).sort((a, b) => a.score - b.score)[0].candidate;
+      }
+      const selectedMove = ['strike', 'feint', 'technique', 'guard'].includes(requestedMove) ? requestedMove : null;
+      const move = isPlayer && selectedMove
+        ? selectedMove
+        : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
+      const combatClass = getClass(fighter.classId);
+      const skills = classSkillBonuses(fighter);
+      if (move === 'guard') {
+        fighter.guarding = true;
+        const healing = 3 + (combatClass.guardHealing || 0) + skills.healing;
+        fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
+        logs.push(fighter.name + ' braces in the Crucible and recovers ' + healing + ' HP.');
+        continue;
+      }
+      let attack;
+      if (move === 'technique' && !usedSpecials[fighter.id]) {
+        attack = techniqueResult(fighter, target, roll() * 4, roll());
+        usedSpecials[fighter.id] = true;
+      } else {
+        attack = resolvePlayerAttack(fighter, target, move === 'feint' ? 'feint' : 'strike', roll() * 4, roll());
+      }
+      const guardReduction = target.guarding ? Math.max(2, 3 + (getClass(target.classId).guardBonus || 0)) : 0;
+      const dealt = Math.max(0, Math.floor(Number(attack.damage) || 0) - guardReduction);
+      const before = target.hp;
+      target.hp = Math.max(0, target.hp - dealt);
+      damage.push({
+        sourceId: fighter.id, targetId: target.id, amount: dealt,
+        side: isPlayer ? 'players' : 'enemies',
+        sourceFactionId: fighter.factionId, targetFactionId: target.factionId,
+        critical: Boolean(attack.critical), evaded: Boolean(attack.evaded)
+      });
+      logs.push(fighter.name + ' (' + fighter.factionName + ') attacks ' + target.name + ' of ' + target.factionName + ' for ' + dealt + ' damage.'
+        + (attack.critical ? ' Critical hit!' : '') + (guardReduction ? ' Their guard absorbs ' + guardReduction + '.' : ''));
+      if (target.hp <= 0 && before > 0) {
+        logs.push(target.name + ' falls from the Crucible.');
+        if (target.birthright === 'titan' && isPlayer) titanDefeatedByPlayer = true;
+      }
+    }
+    const playerStanding = players.some((fighter) => fighter.hp > 0);
+    const anyoneElseStanding = opponents.some((fighter) => fighter.hp > 0);
+    const outcome = !playerStanding ? 'enemies_win' : !anyoneElseStanding ? 'players_win' : 'ongoing';
+    return { ok: true, players, enemies: opponents, logs, damage, specialUsed: usedSpecials, outcome, titanDefeatedByPlayer };
+  }
+
+
+  /*
+   * Continuous arena simulation. Time advances in short frames rather than
+   * alternating team rounds. Every fighter owns initiative, recovery,
+   * stamina, balance and combo state; a faster fighter can act again while
+   * a slower opponent is still recovering.
+   */
+  function resolveContinuousCombatFrame(playerFighters, enemies, tempoState = {}, orders = {}, deltaSeconds = 0.2, random = Math.random, options = {}) {
+    if (!Array.isArray(playerFighters) || !Array.isArray(enemies) || !playerFighters.length || !enemies.length) {
+      return { ok: false, reason: 'invalid-combatants', players: [], enemies: [], tempo: {}, events: [], logs: [], damage: [], outcome: 'invalid' };
+    }
+    const rng = typeof random === 'function' ? random : Math.random;
+    const roll = () => {
+      const value = Number(rng());
+      return Math.max(0, Math.min(0.999999, Number.isFinite(value) ? value : 0.5));
+    };
+    const dt = Math.max(0.05, Math.min(0.4, Number(deltaSeconds) || 0.2));
+    const config = options && typeof options === 'object' ? options : {};
+    const players = playerFighters.map((fighter) => ({
+      ...fighter,
+      hp: Math.max(0, Number(fighter.hp) || 0),
+      maxHp: Math.max(1, Number(fighter.maxHp) || Number(fighter.hp) || 1),
+      gear: fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : {},
+      bonds: Array.isArray(fighter.bonds) ? fighter.bonds : [],
+      rangedState: fighter.rangedState || createRangedState(fighter)
+    }));
+    const opponents = enemies.map((enemy) => {
+      const enemyClass = getClass(enemy && enemy.classId);
+      const defaultWeapon = enemyClass && Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(enemy.classId));
+      return {
+        ...enemy,
+        hp: Math.max(0, Number(enemy.hp) || 0),
+        maxHp: Math.max(1, Number(enemy.maxHp) || Number(enemy.hp) || 1),
+        gear: enemy.gear && typeof enemy.gear === 'object' ? { ...enemy.gear } : (defaultWeapon ? { weapon: defaultWeapon.id } : {}),
+        bonds: Array.isArray(enemy.bonds) ? enemy.bonds : [],
+        rangedState: enemy.rangedState || createRangedState(enemy)
+      };
+    });
+    const all = [...players, ...opponents];
+    const playerIds = new Set(players.map((fighter) => fighter.id));
+    const baseChariotState = config.combatVariant === 'chariots'
+      ? createChariotState(players.map((fighter) => fighter.id), opponents.map((enemy) => enemy.id))
+      : null;
+    const savedChariotState = config.chariotState && typeof config.chariotState === 'object' ? config.chariotState : {};
+    const cloneChariotCart = (base, saved) => {
+      const source = saved && typeof saved === 'object' ? saved : {};
+      const horseTeam = source.horses && typeof source.horses === 'object' ? source.horses : base.horses || {};
+      return {
+        ...base,
+        ...source,
+        horses: {
+          ...(base.horses || {}),
+          ...horseTeam,
+          horses: Array.isArray(horseTeam.horses) ? horseTeam.horses.map((horse) => ({ ...horse })) : []
+        },
+        crew: { ...(base.crew || {}), ...(source.crew || {}) }
+      };
+    };
+    const chariotState = baseChariotState ? {
+      ...baseChariotState,
+      ...savedChariotState,
+      players: cloneChariotCart(baseChariotState.players, savedChariotState.players),
+      enemies: cloneChariotCart(baseChariotState.enemies, savedChariotState.enemies),
+      track: { ...baseChariotState.track, ...(savedChariotState.track || {}) }
+    } : null;
+    const workingTempo = { ...(tempoState && typeof tempoState === 'object' ? tempoState : {}) };
+    const priorLearning = workingTempo.learning && typeof workingTempo.learning === 'object' ? workingTempo.learning : {};
+    const learning = {};
+    for (const [observerId, observed] of Object.entries(priorLearning)) {
+      if (!observed || typeof observed !== 'object') continue;
+      learning[observerId] = {};
+      for (const [targetId, record] of Object.entries(observed)) {
+        if (!record || typeof record !== 'object') continue;
+        const moves = {};
+        for (const [moveId, count] of Object.entries(record.moves || {})) {
+          if (typeof moveId === 'string' && Number.isFinite(Number(count))) moves[moveId] = Math.max(0, Math.min(20, Math.floor(Number(count))));
+        }
+        learning[observerId][targetId] = {
+          moves,
+          samples: Math.max(0, Math.min(20, Math.floor(Number(record.samples) || 0))),
+          lastMove: typeof record.lastMove === 'string' ? record.lastMove : null,
+          streak: Math.max(0, Math.min(8, Math.floor(Number(record.streak) || 0)))
+        };
+      }
+    }
+    workingTempo.learning = learning;
+    const engagements = { ...(workingTempo.engagements || {}) };
+    const events = [];
+    const logs = [];
+    const damage = [];
+    const usedSpecials = { ...(workingTempo.specialUsed || {}) };
+    const chained = config.combatVariant === 'chained';
+    const priorChainState = workingTempo.chainState && typeof workingTempo.chainState === 'object' ? workingTempo.chainState : {};
+    const chainState = chained ? {
+      exposedPairs: { ...(priorChainState.exposedPairs || {}) },
+      pairTargets: { ...(priorChainState.pairTargets || {}) }
+    } : null;
+    const chainPartners = new Map();
+    const chainPairKeys = new Map();
+    if (chained) {
+      const registerPairs = (members, side) => {
+        for (let index = 0; index + 1 < members.length; index += 2) {
+          const left = members[index];
+          const right = members[index + 1];
+          const key = side + ':' + Math.floor(index / 2);
+          chainPartners.set(left.id, right);
+          chainPartners.set(right.id, left);
+          chainPairKeys.set(left.id, key);
+          chainPairKeys.set(right.id, key);
+        }
+      };
+      registerPairs(players, 'players');
+      registerPairs(opponents, 'opponents');
+    }
+    const chainClock = Math.max(0, Number(workingTempo.clock) || 0) + dt;
+    if (chainState) {
+      for (const [key, expiry] of Object.entries(chainState.exposedPairs)) {
+        if (!Number.isFinite(Number(expiry)) || Number(expiry) <= chainClock) delete chainState.exposedPairs[key];
+      }
+      for (const [key, value] of Object.entries(chainState.pairTargets)) {
+        if (!value || !Number.isFinite(Number(value.expiresAt)) || Number(value.expiresAt) <= chainClock) delete chainState.pairTargets[key];
+      }
+    }
+    const actionFor = (fighter) => {
+      const value = orders && orders[fighter.id];
+      return typeof value === 'string' ? { move: value } : value && typeof value === 'object' ? value : null;
+    };
+    const weaponProfile = (fighter) => {
+      const weapon = getEquipment(fighter.gear && fighter.gear.weapon);
+      const family = weapon && weapon.weaponType;
+      const weight = family === 'crossbow' ? 1.32 : family === 'spear' ? 1.08
+        : family === 'bow' ? 0.94 : family === 'unarmed' ? 0.78
+          : fighter.classId === 'scissor' ? 1.2
+            : ['murmillo', 'secutor', 'provocator', 'spartan', 'norse_raider'].includes(fighter.classId) ? 1.1 : 1;
+      return { weapon, family, weight };
+    };
+    const getTempo = (fighter) => {
+      const prior = workingTempo[fighter.id] && typeof workingTempo[fighter.id] === 'object' ? workingTempo[fighter.id] : {};
+      const endurance = Math.max(1, statValue(fighter, 'endurance'));
+      const maxStamina = Math.max(70, 64 + endurance * 5 + statValue(fighter, 'vitality') * 1.5);
+      const stamina = Number.isFinite(Number(prior.stamina)) ? Math.max(0, Math.min(maxStamina, Number(prior.stamina))) : maxStamina;
+      const tempo = {
+        stamina,
+        maxStamina,
+        initiative: Math.max(0, Math.min(1.5, Number(prior.initiative) || 0)),
+        recovery: Math.max(0, Number(prior.recovery) || 0),
+        balance: Math.max(0, Math.min(100, Number.isFinite(Number(prior.balance)) ? Number(prior.balance) : 100)),
+        combo: Math.max(0, Math.min(5, Math.floor(Number(prior.combo) || 0))),
+        guardTime: Math.max(0, Number(prior.guardTime) || (prior.guardActive ? 0.35 : 0)),
+        guardActive: Boolean(prior.guardActive),
+        pressure: Math.max(0, Math.min(100, Number(prior.pressure) || 0)),
+        lastAction: typeof prior.lastAction === 'string' ? prior.lastAction : 'idle',
+        totalActions: Math.max(0, Math.floor(Number(prior.totalActions) || 0)),
+        lastTargetId: typeof prior.lastTargetId === 'string' ? prior.lastTargetId : null
+      };
+      workingTempo[fighter.id] = tempo;
+      return tempo;
+    };
+    all.forEach(getTempo);
+    const alive = (fighter) => fighter.hp > 0 && !fighter.fallen;
+    const factionFor = (fighter) => fighter.factionId || (playerIds.has(fighter.id) ? 'ludus' : 'opposition');
+    const targetsFor = (fighter) => all.filter((candidate) => alive(candidate) && candidate.id !== fighter.id && factionFor(candidate) !== factionFor(fighter));
+    const observeAction = (actor, move) => {
+      if (!actor || !move) return;
+      for (const observer of all) {
+        if (observer.id === actor.id || factionFor(observer) === factionFor(actor)) continue;
+        if (!learning[observer.id]) learning[observer.id] = {};
+        const memory = learning[observer.id];
+        const prior = memory[actor.id] || { moves: {}, samples: 0, lastMove: null, streak: 0 };
+        if (prior.samples >= 20) {
+          for (const key of Object.keys(prior.moves)) prior.moves[key] = Math.floor(prior.moves[key] / 2);
+          prior.samples = Math.floor(prior.samples / 2);
+        }
+        prior.moves[move] = Math.min(20, (prior.moves[move] || 0) + 1);
+        prior.samples = Math.min(20, prior.samples + 1);
+        prior.streak = prior.lastMove === move ? Math.min(8, prior.streak + 1) : 1;
+        prior.lastMove = move;
+        memory[actor.id] = prior;
+      }
+    };
+    const pairKey = (a, b) => [String(a.id), String(b.id)].sort().join('::');
+    const getDistance = (a, b) => {
+      const key = pairKey(a, b);
+      const prior = engagements[key];
+      if (prior && Number.isFinite(Number(prior.distance))) return Math.max(1, Math.min(4, Number(prior.distance)));
+      const initial = Math.max(1, Math.min(4, Number(b.rangeBand) || Number(a.rangeBand) || 1));
+      engagements[key] = { distance: initial };
+      return initial;
+    };
+    const setDistance = (a, b, value) => {
+      engagements[pairKey(a, b)] = { distance: Math.max(1, Math.min(4, Number(value) || 1)) };
+    };
+    const applyChainedSpill = (source, target, amount, sourceSide) => {
+      if (!chained || amount <= 0 || !alive(target)) return;
+      const linked = chainPartners.get(target.id);
+      if (!linked || !alive(linked)) return;
+      const spill = Math.max(1, Math.floor(amount * 0.2));
+      const before = linked.hp;
+      linked.hp = Math.max(0, linked.hp - spill);
+      const linkedTempo = workingTempo[linked.id];
+      if (linkedTempo) {
+        linkedTempo.balance = Math.max(0, linkedTempo.balance - Math.min(24, spill * 2));
+        linkedTempo.pressure = Math.min(100, linkedTempo.pressure + spill);
+        if (linkedTempo.balance < 24) linkedTempo.recovery = Math.max(linkedTempo.recovery, 0.32);
+      }
+      damage.push({
+        sourceId: source.id, targetId: linked.id, amount: spill, side: sourceSide,
+        sourceFactionId: factionFor(source), targetFactionId: factionFor(linked),
+        chained: true, linkedFrom: target.id
+      });
+      events.push({ type: 'chain-spill', actorId: source.id, targetId: linked.id, linkedFrom: target.id, amount: spill });
+      logs.push('The chain drags ' + linked.name + ' into the impact for ' + spill + ' damage.');
+      if (linked.hp <= 0 && before > 0) events.push({ type: 'fall', actorId: source.id, targetId: linked.id, amount: spill, chained: true });
+    };
+    const clampChariot = (cart) => {
+      if (!cart) return;
+      cart.integrity = Math.max(0, Math.min(100, Number.isFinite(Number(cart.integrity)) ? Number(cart.integrity) : 100));
+      cart.horseStamina = Math.max(0, Math.min(100, Number.isFinite(Number(cart.horseStamina)) ? Number(cart.horseStamina) : 100));
+      cart.handling = Math.max(0, Math.min(100, Number.isFinite(Number(cart.handling)) ? Number(cart.handling) : 60));
+      cart.speed = Math.max(0, Math.min(5, Number.isFinite(Number(cart.speed)) ? Number(cart.speed) : 0));
+      cart.disabled = cart.integrity <= 0;
+      if (cart.disabled) cart.speed = 0;
+    };
+    const chariotCrewRole = (fighter) => {
+      const weapon = getEquipment(fighter && fighter.gear && fighter.gear.weapon);
+      const type = weapon && weapon.weaponType;
+      if (type === 'bow' || type === 'crossbow') return 'archer';
+      if (['murmillo', 'secutor', 'provocator'].includes(fighter && fighter.classId)) return 'shield-guard';
+      return 'spotter';
+    };
+    const refreshChariotCrew = () => {
+      if (!chariotState) return;
+      for (const side of ['players', 'enemies']) {
+        const members = side === 'players' ? players : opponents;
+        const cart = chariotState[side];
+        let driver = members.find((fighter) => fighter.id === cart.driverId && alive(fighter));
+        if (!driver) {
+          const previous = cart.driverId;
+          driver = members.find(alive) || null;
+          cart.driverId = driver ? driver.id : null;
+          cart.crew = { ...(cart.crew || {}), driverId: cart.driverId };
+          if (driver && previous !== driver.id) {
+            events.push({ type: 'chariot-driver-change', actorId: driver.id, previousDriverId: previous, side });
+            logs.push(driver.name + ' takes the reins after the previous driver falls.');
+          }
+        }
+        const support = members.find((fighter) => fighter.hp > 0 && !fighter.fallen && fighter.id !== cart.driverId) || null;
+        cart.crew = {
+          ...(cart.crew || {}),
+          driverId: cart.driverId,
+          supportId: support ? support.id : null,
+          supportRole: support ? chariotCrewRole(support) : null
+        };
+      }
+    };
+    const chooseChariotManeuver = (cart, targetCart) => {
+      if (!cart || cart.disabled) return null;
+      if (cart.overturned) return 'right-chariot';
+      const track = chariotState.track || {};
+      if (cart.horseStamina < 24) return 'brake';
+      if (cart.handling < 30 || (Number(track.ruts) > 65 && cart.speed >= 2)) return 'steer';
+      if (cart.horseStamina >= 42 && cart.speed < 5 && targetCart && !targetCart.disabled && !targetCart.overturned) return 'charge';
+      return cart.speed > 0 ? 'steer' : 'brake';
+    };
+    const damageChariotDriver = (sourceId, targetDriver, amount, sourceSide, label) => {
+      if (!targetDriver || !alive(targetDriver) || amount <= 0) return;
+      const before = targetDriver.hp;
+      targetDriver.hp = Math.max(0, targetDriver.hp - amount);
+      damage.push({ sourceId, targetId: targetDriver.id, amount, side: sourceSide, chariotImpact: true });
+      if (targetDriver.hp <= 0 && before > 0) {
+        events.push({ type: 'fall', actorId: sourceId, targetId: targetDriver.id, amount, chariotImpact: true });
+      }
+      if (label) logs.push(label);
+    };
+    const performChariotManeuver = (actor, move) => {
+      if (!chariotState) return false;
+      const ownSide = playerIds.has(actor.id) ? 'players' : 'enemies';
+      const targetSide = ownSide === 'players' ? 'enemies' : 'players';
+      const cart = chariotState[ownSide];
+      const targetCart = chariotState[targetSide];
+      if (!cart || cart.driverId !== actor.id || cart.disabled) return false;
+      const targetMembers = targetSide === 'players' ? players : opponents;
+      const targetDriver = targetMembers.find((fighter) => fighter.id === targetCart.driverId && alive(fighter))
+        || targetMembers.find(alive) || null;
+      const horseTeam = cart.horses || { endurance: 50, speed: 50, strength: 50, temperament: 50, bond: 50 };
+      const targetHorses = targetCart.horses || { temperament: 50, bond: 50 };
+      const track = chariotState.track || { id: 'packed-sand', grip: 80, firmness: 80, ruts: 10 };
+      const supportRole = cart.crew && cart.crew.supportRole;
+      if (cart.overturned) {
+        if (move !== 'right-chariot') return false;
+        cart.overturned = false;
+        cart.speed = 0;
+        cart.handling = Math.min(100, cart.handling + 10);
+        damageChariotDriver('chariot-right', actor, 4, 'environment', actor.name + ' rights the overturned chariot and takes 4 damage climbing back aboard.');
+        clampChariot(cart);
+        events.push({ type: 'chariot-right', actorId: actor.id, targetId: actor.id, amount: 4 });
+        return true;
+      }
+      if (move === 'steer') {
+        cart.speed = Math.max(0, cart.speed - 1);
+        const guardAssist = supportRole === 'shield-guard' ? 5 : supportRole === 'spotter' ? 2 : 0;
+        cart.handling = Math.min(100, cart.handling + 18 + guardAssist);
+        cart.horseStamina = Math.max(0, cart.horseStamina - 3);
+        events.push({ type: 'chariot-steer', actorId: actor.id, side: ownSide, speed: cart.speed, handling: cart.handling });
+        logs.push(actor.name + ' steers wide, sacrificing speed to improve control.');
+      } else if (move === 'brake') {
+        cart.speed = Math.max(0, cart.speed - 2);
+        cart.handling = Math.min(100, cart.handling + 12);
+        cart.horseStamina = Math.min(100, cart.horseStamina + 8);
+        events.push({ type: 'chariot-brake', actorId: actor.id, side: ownSide, speed: cart.speed, handling: cart.handling });
+        logs.push(actor.name + ' checks the reins and brakes; the horses regain their breath.');
+      } else if (move === 'charge') {
+        if (cart.horseStamina < 12) {
+          cart.speed = Math.max(0, cart.speed - 1);
+          cart.horseStamina = Math.min(100, cart.horseStamina + 4);
+          events.push({ type: 'chariot-charge-failed', actorId: actor.id, side: ownSide });
+          logs.push(actor.name + ' cannot charge: the horses are spent and need to recover.');
+        } else {
+          const speedGain = Math.max(1, Math.min(3, 1 + Math.floor(horseTeam.speed / 40) - (track.id === 'deep-sand' ? 1 : 0)));
+          const staminaCost = Math.max(8, 18 - Math.floor(horseTeam.endurance / 10) + (track.id === 'deep-sand' ? 3 : 0));
+          cart.speed = Math.min(5, cart.speed + speedGain);
+          cart.horseStamina = Math.max(0, cart.horseStamina - staminaCost);
+          cart.handling = Math.max(0, cart.handling - Math.max(4,
+            12 - Math.floor(horseTeam.temperament / 15) - Math.floor(horseTeam.bond / 30)
+            + (track.ruts > 60 ? 5 : 0) + (track.grip < 45 ? 4 : 0)));
+          events.push({ type: 'chariot-charge', actorId: actor.id, side: ownSide, speed: cart.speed, stamina: cart.horseStamina, handling: cart.handling });
+          if (!targetCart.disabled && !targetCart.overturned) {
+            const supportImpact = supportRole === 'archer' ? 2 : 0;
+            const impact = Math.max(4, cart.speed * 5 + Math.floor(cart.handling / 20)
+              + Math.floor(horseTeam.strength / 25) + Math.floor(track.firmness / 35) + supportImpact);
+            targetCart.integrity = Math.max(0, targetCart.integrity - impact);
+            targetCart.handling = Math.max(0, targetCart.handling - 8);
+            let impactDamage = 0;
+            if (targetDriver) {
+              impactDamage = Math.max(2, Math.floor(impact / 4));
+              damageChariotDriver(actor.id, targetDriver, impactDamage, ownSide,
+                actor.name + ' crashes into the opposing chariot for ' + impact + ' vehicle damage; ' + targetDriver.name + ' takes ' + impactDamage + ' impact damage.');
+            }
+            clampChariot(targetCart);
+            events.push({ type: 'chariot-collision', actorId: actor.id, targetId: targetDriver ? targetDriver.id : null, side: targetSide, vehicleDamage: impact, amount: impactDamage });
+            const overturnRisk = Math.max(0.01, 0.04 + cart.speed * 0.025
+              + Math.max(0, 50 - cart.handling) * 0.002
+              - Math.floor(targetHorses.temperament / 35) * 0.005
+              - Math.floor(targetHorses.bond / 25) * 0.004);
+            if (roll() < overturnRisk) {
+              targetCart.overturned = true;
+              targetCart.speed = 0;
+              targetCart.integrity = Math.max(0, targetCart.integrity - 12);
+              if (targetDriver) damageChariotDriver(actor.id, targetDriver, 6, ownSide,
+                'The impact overturns the opposing chariot! Its driver is thrown from the platform.');
+              clampChariot(targetCart);
+              events.push({ type: 'chariot-overturn', actorId: actor.id, targetId: targetDriver ? targetDriver.id : null, side: targetSide });
+            }
+          } else logs.push(actor.name + ' surges forward in a charging run, building speed for the next collision.');
+          const crewSafety = supportRole === 'shield-guard' ? 0.008 : supportRole === 'spotter' ? 0.004 : 0;
+          const trackRisk = track.id === 'rutted-sand' ? 0.018 : track.id === 'damp-sand' ? 0.022 : track.id === 'deep-sand' ? 0.01 : 0;
+          const ownRisk = Math.max(0.005, 0.02 + cart.speed * 0.018 + Math.max(0, 35 - cart.handling) * 0.002
+            - Math.floor(horseTeam.temperament / 30) * 0.004
+            - Math.floor(horseTeam.bond / 25) * 0.003 - crewSafety + trackRisk);
+          if (roll() < ownRisk) {
+            cart.overturned = true;
+            cart.speed = 0;
+            cart.integrity = Math.max(0, cart.integrity - 18);
+            damageChariotDriver('chariot-overturn', actor, 8, 'environment', actor.name + ' loses control and overturns! The driver is thrown hard into the sand.');
+            clampChariot(cart);
+            events.push({ type: 'chariot-overturn', actorId: actor.id, targetId: actor.id, side: ownSide, selfInflicted: true });
+          } else logs.push(actor.name + ' drives the chariot into a full-speed charge.');
+        }
+      } else {
+        return false;
+      }
+      clampChariot(cart);
+      clampChariot(targetCart);
+      return true;
+    };
+    const speedRateFor = (fighter, tempo) => {
+      const equipment = equipmentBonuses(fighter);
+      const profile = weaponProfile(fighter);
+      const fatigue = 1 - Math.max(0, 65 - tempo.stamina) * 0.0048;
+      const injury = fighter.acuteInjury && Number(fighter.acuteInjury.daysRemaining) > 0 ? 0.88 : 1;
+      const burden = Math.max(0, -Number(equipment.agility || 0)) * 0.025;
+      const skill = 0.62 + statValue(fighter, 'agility') * 0.052
+        + statValue(fighter, 'reflexes') * 0.031
+        + statValue(fighter, 'technique') * 0.014;
+      const birthright = fighter.birthright === 'duelist' ? 0.11 : fighter.birthright === 'titan' ? -0.08 : 0;
+      const doctrineTempo = 1 + Math.min(0.16, classSkillBonuses(fighter).tempo * 0.01);
+      return Math.max(0.48, Math.min(1.78, (skill + birthright - profile.weight * 0.12 - burden) * fatigue * injury * doctrineTempo));
+    };
+
+    // Carts coast and recover continuously between each driver's independent maneuvers.
+    if (chariotState) {
+      refreshChariotCrew();
+      for (const cart of [chariotState.players, chariotState.enemies]) {
+        if (cart.disabled || cart.overturned) continue;
+        cart.speed = Math.max(0, cart.speed - 0.8 * dt);
+        cart.horseStamina = Math.min(100, cart.horseStamina + 1.4 * dt);
+        cart.handling = Math.min(100, cart.handling + 0.8 * dt);
+        clampChariot(cart);
+      }
+    }
+
+    // Regeneration and initiative accumulate simultaneously for both sides.
+    for (const fighter of all) {
+      if (!alive(fighter)) continue;
+      const tempo = workingTempo[fighter.id];
+      const action = actionFor(fighter);
+      const wantsGuard = action && action.move === 'guard';
+      tempo.recovery = Math.max(0, tempo.recovery - dt);
+      tempo.guardTime = Math.max(0, tempo.guardTime - dt);
+      if (!wantsGuard && tempo.guardTime <= 0) tempo.guardActive = false;
+      const endurance = statValue(fighter, 'endurance');
+      const restRate = 1.6 + endurance * 0.15 + Math.min(2.5, classSkillBonuses(fighter).staminaRecovery * 0.12) + (tempo.guardActive ? -0.4 : 0);
+      tempo.stamina = Math.min(tempo.maxStamina, tempo.stamina + Math.max(0.5, restRate) * dt);
+      tempo.balance = Math.min(100, tempo.balance + (2.8 + statValue(fighter, 'discipline') * 0.12) * dt);
+      tempo.pressure = Math.max(0, tempo.pressure - 3.5 * dt);
+      if (wantsGuard) {
+        tempo.guardActive = true;
+        tempo.guardTime = Math.max(tempo.guardTime, 0.35);
+        tempo.stamina = Math.max(0, tempo.stamina - 1.8 * dt);
+      }
+      tempo.pace = speedRateFor(fighter, tempo);
+      tempo.initiative = Math.min(1.5, tempo.initiative + tempo.pace * dt);
+    }
+
+    const ready = all.filter((fighter) => alive(fighter) && workingTempo[fighter.id].recovery <= 0
+      && workingTempo[fighter.id].initiative >= 1);
+    ready.sort((a, b) => workingTempo[b.id].initiative - workingTempo[a.id].initiative);
+    for (const actor of ready) {
+      if (!alive(actor)) continue;
+      const actorTempo = workingTempo[actor.id];
+      const targets = targetsFor(actor);
+      if (!targets.length) continue;
+      const command = actionFor(actor);
+      const requestedTarget = command && command.targetId;
+      const target = targets.find((candidate) => candidate.id === requestedTarget)
+        || targets.slice().sort((a, b) => {
+          const scoreA = a.hp / Math.max(1, a.maxHp) + (a.boss ? -0.2 : 0) + (a.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
+          const scoreB = b.hp / Math.max(1, b.maxHp) + (b.boss ? -0.2 : 0) + (b.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
+          return scoreA - scoreB;
+        })[0];
+      const ownPlayer = playerIds.has(actor.id);
+      const manualOrder = ownPlayer ? command && command.move : null;
+      const specialAlreadyUsed = Boolean(usedSpecials[actor.id]);
+      const opponentRead = learning[actor.id] && learning[actor.id][target.id] ? learning[actor.id][target.id] : null;
+      let move = manualOrder || chooseAutonomousMove(actor, target, specialAlreadyUsed, actorTempo.lastAction, opponentRead);
+      if (chained && !manualOrder && !['guard', 'technique'].includes(move)) {
+        const targetPair = chainPairKeys.get(target.id);
+        const linkedTarget = chainPartners.get(target.id);
+        const pairExposed = targetPair && Number(chainState.exposedPairs[targetPair]) > chainClock;
+        const hasAlly = all.some((ally) => ally.id !== actor.id && alive(ally) && factionFor(ally) === factionFor(actor));
+        const tacticalSense = statValue(actor, 'intelligence') + statValue(actor, 'technique') + statValue(actor, 'discipline');
+        const chainChance = Math.max(0.06, Math.min(0.28, 0.04 + tacticalSense * 0.008));
+        if (targetPair && linkedTarget && alive(linkedTarget) && hasAlly && !pairExposed
+          && actorTempo.stamina / Math.max(1, actorTempo.maxStamina) > 0.38 && roll() < chainChance) {
+          move = 'chain-yank';
+        }
+      }
+      if (!['strike', 'feint', 'technique', 'guard', 'advance', 'retreat', 'disarm', 'shoot', 'reload', 'chain-yank', 'steer', 'charge', 'brake', 'right-chariot'].includes(move)) move = 'strike';
+      if (chariotState) {
+        refreshChariotCrew();
+        const ownSide = ownPlayer ? 'players' : 'enemies';
+        const cart = chariotState[ownSide];
+        if (cart && cart.driverId === actor.id && !cart.disabled) {
+          let vehicleMove = null;
+          if (cart.overturned) vehicleMove = 'right-chariot';
+          else if (['steer', 'charge', 'brake'].includes(manualOrder)) vehicleMove = manualOrder;
+          else if (!manualOrder) vehicleMove = chooseChariotManeuver(cart, chariotState[ownSide === 'players' ? 'enemies' : 'players']);
+          if (vehicleMove && performChariotManeuver(actor, vehicleMove)) {
+            actorTempo.stamina = Math.max(0, actorTempo.stamina - 3.5);
+            actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+            actorTempo.recovery = Math.max(0.3, 0.38 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+            actorTempo.combo = 0;
+            actorTempo.lastAction = vehicleMove;
+            actorTempo.totalActions += 1;
+            observeAction(actor, vehicleMove);
+            events.push({ type: 'chariot-maneuver', actorId: actor.id, targetId: null, move: vehicleMove, side: ownSide });
+            continue;
+          }
+        }
+      }
+      if (move === 'chain-yank') {
+        const targetPair = chainPairKeys.get(target.id);
+        const linkedTarget = chainPartners.get(target.id);
+        if (!chained || !targetPair || !linkedTarget || !alive(linkedTarget)
+          || Number(chainState.exposedPairs[targetPair]) > chainClock) move = 'strike';
+      }
+      if (move === 'technique' && specialAlreadyUsed) move = 'strike';
+      const weapon = weaponProfile(actor);
+      const distance = getDistance(actor, target);
+      const doctrineReach = weapon.family === 'bow' || weapon.family === 'crossbow' ? 0 : Math.min(1, Math.floor(classSkillBonuses(actor).reach / 5));
+      const rangedMax = Math.min(4, (weapon.family === 'crossbow' ? 4 : weapon.family === 'bow' ? 3 : weapon.family === 'spear' ? 2 : 1) + doctrineReach);
+      const targetTempo = workingTempo[target.id];
+      if (!manualOrder && !['guard', 'technique'].includes(move) && weapon.family !== 'bow' && weapon.family !== 'crossbow') {
+        const staminaRatio = actorTempo.stamina / Math.max(1, actorTempo.maxStamina);
+        if (actorTempo.balance < 22) move = distance <= 1 ? 'retreat' : 'guard';
+        else if (staminaRatio < 0.2) move = distance <= 1 ? 'retreat' : 'guard';
+        else if (targetTempo.balance < 20 && distance <= 1) move = 'strike';
+        else if (targetTempo.guardActive && actorTempo.combo > 0 && roll() < 0.24) move = 'feint';
+      }
+      if (move === 'advance' && distance <= 1) move = 'strike';
+      if (!manualOrder && (weapon.family === 'bow' || weapon.family === 'crossbow')) {
+        const rangedState = actor.rangedState || createRangedState(actor);
+        move = distance > rangedMax ? 'advance'
+          : weapon.family === 'crossbow' && (!rangedState.loaded || rangedState.ammo <= 0) ? (rangedState.ammo > 0 ? 'reload' : 'strike')
+            : rangedState.ammo > 0 ? 'shoot' : 'strike';
+      } else if (manualOrder === 'strike' && (weapon.family === 'bow' || weapon.family === 'crossbow')) {
+        move = distance > rangedMax ? 'advance'
+          : weapon.family === 'crossbow' && actor.rangedState && !actor.rangedState.loaded ? 'reload' : 'shoot';
+      } else if (manualOrder === 'shoot' && distance > rangedMax) {
+        move = 'advance';
+      }
+
+      if (move === 'chain-yank' && chained) {
+        const targetPair = chainPairKeys.get(target.id);
+        const linkedTarget = chainPartners.get(target.id);
+        if (targetPair && linkedTarget && alive(linkedTarget)) {
+          chainState.exposedPairs[targetPair] = chainClock + 4;
+          for (const exposed of [target, linkedTarget]) {
+            const exposedTempo = workingTempo[exposed.id];
+            exposedTempo.balance = Math.max(0, exposedTempo.balance - 22);
+            exposedTempo.pressure = Math.min(100, exposedTempo.pressure + 8);
+            exposedTempo.initiative = Math.max(0, exposedTempo.initiative - 0.12);
+            exposedTempo.recovery = Math.max(exposedTempo.recovery, 0.28);
+          }
+          actorTempo.stamina = Math.max(0, actorTempo.stamina - 9 * weapon.weight * (1 - Math.min(0.18, classSkillBonuses(actor).staminaEfficiency * 0.01)));
+          actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+          actorTempo.recovery = Math.max(0.48, 0.58 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+          actorTempo.combo = 0;
+          actorTempo.lastAction = 'chain-yank';
+          actorTempo.lastTargetId = target.id;
+          actorTempo.totalActions += 1;
+          observeAction(actor, 'chain-yank');
+          events.push({ type: 'chain-yank', actorId: actor.id, targetId: target.id, linkedTargetId: linkedTarget.id, duration: 4 });
+          logs.push(actor.name + ' hauls the chain taut, pulling ' + target.name + ' and ' + linkedTarget.name + ' off balance. The next allied strike against either gains +2 damage.');
+          continue;
+        }
+      }
+      if (move === 'guard') {
+        actorTempo.guardActive = true;
+        actorTempo.guardTime = 0.95;
+        actorTempo.combo = 0;
+        actorTempo.lastAction = 'guard';
+        actorTempo.totalActions += 1;
+        observeAction(actor, 'guard');
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(actorTempo.recovery, 0.24 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+        events.push({ type: 'guard', actorId: actor.id, targetId: target.id, stamina: Math.round(actorTempo.stamina) });
+        logs.push(actor.name + ' settles into a committed guard, waiting for an opening.');
+        continue;
+      }
+      if (move === 'advance' || (!rangedMax || distance > rangedMax) && weapon.family !== 'bow' && weapon.family !== 'crossbow') {
+        const nextDistance = Math.max(1, distance - 1);
+        setDistance(actor, target, nextDistance);
+        actorTempo.guardActive = false;
+        actorTempo.stamina = Math.max(0, actorTempo.stamina - 2.4);
+        actorTempo.combo = 0;
+        actorTempo.lastAction = 'advance';
+        actorTempo.totalActions += 1;
+        observeAction(actor, 'advance');
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(0.2, 0.32 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+        events.push({ type: 'advance', actorId: actor.id, targetId: target.id, distance: nextDistance });
+        logs.push(actor.name + ' advances, cutting the distance to ' + target.name + '.');
+        continue;
+      }
+      if (move === 'retreat') {
+        setDistance(actor, target, Math.min(4, distance + 1));
+        actorTempo.stamina = Math.max(0, actorTempo.stamina - 1.8);
+        actorTempo.combo = 0;
+        actorTempo.lastAction = 'retreat';
+        actorTempo.totalActions += 1;
+        observeAction(actor, 'retreat');
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(0.22, 0.34 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+        events.push({ type: 'retreat', actorId: actor.id, targetId: target.id, distance: Math.min(4, distance + 1) });
+        logs.push(actor.name + ' yields ground and resets the fighting distance.');
+        continue;
+      }
+      if (move === 'shoot' && distance > rangedMax) move = 'advance';
+      if (move === 'shoot' || move === 'reload') {
+        const rangedState = actor.rangedState || createRangedState(actor);
+        if (move === 'reload') {
+          const reload = rangedState.weaponType === 'crossbow';
+          if (reload && rangedState.ammo > 0) {
+            rangedState.loaded = true;
+            actor.rangedState = rangedState;
+            actorTempo.stamina = Math.max(0, actorTempo.stamina - 4);
+            actorTempo.recovery = 0.55;
+            actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+            actorTempo.combo = 0;
+            actorTempo.lastAction = 'reload';
+            actorTempo.totalActions += 1;
+            observeAction(actor, 'reload');
+            events.push({ type: 'reload', actorId: actor.id, targetId: target.id });
+            logs.push(actor.name + ' reloads their crossbow while watching the opponent.');
+            continue;
+          }
+          move = 'strike';
+        } else if (rangedState.ammo > 0 && distance <= rangedMax) {
+          const shot = rangedDamage(actor, target, roll() * 4, roll());
+          const evaded = roll() < Math.min(0.3, evasionChance(target) * (workingTempo[target.id].stamina / workingTempo[target.id].maxStamina));
+          const dealt = evaded ? 0 : Math.max(0, Math.floor(shot.damage) - (workingTempo[target.id].guardActive ? 3 : 0));
+          target.hp = Math.max(0, target.hp - dealt);
+          rangedState.ammo = Math.max(0, rangedState.ammo - 1);
+          if (rangedState.weaponType === 'crossbow') rangedState.loaded = false;
+          actor.rangedState = rangedState;
+          actorTempo.stamina = Math.max(0, actorTempo.stamina - 11);
+          actorTempo.recovery = Math.max(0.48, 0.8 / Math.max(0.5, speedRateFor(actor, actorTempo)));
+          actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+          actorTempo.combo = dealt > 0 ? actorTempo.combo + 1 : 0;
+          actorTempo.lastAction = 'shoot';
+          actorTempo.totalActions += 1;
+          observeAction(actor, 'shoot');
+          if (dealt > 0) {
+            workingTempo[target.id].balance = Math.max(0, workingTempo[target.id].balance - Math.min(30, dealt * 1.8));
+            workingTempo[target.id].pressure = Math.min(100, workingTempo[target.id].pressure + dealt * 1.1);
+          }
+          damage.push({ sourceId: actor.id, targetId: target.id, amount: dealt, side: ownPlayer ? 'players' : 'enemies', evaded, ranged: true, critical: Boolean(shot.critical) });
+          events.push({ type: evaded ? 'evade' : 'ranged-hit', actorId: actor.id, targetId: target.id, amount: dealt, critical: Boolean(shot.critical) });
+          logs.push(evaded ? target.name + ' slips the incoming shot.' : actor.name + ' lands a ranged hit on ' + target.name + ' for ' + dealt + ' damage.');
+          continue;
+        }
+      }
+
+      if (move === 'disarm') {
+        const attempt = disarmAttempt(actor, target, roll());
+        actorTempo.stamina = Math.max(0, actorTempo.stamina - 13 * weapon.weight);
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(0.5, 0.62 / Math.max(0.48, speedRateFor(actor, actorTempo)));
+        actorTempo.combo = 0;
+        actorTempo.lastAction = 'disarm';
+        actorTempo.totalActions += 1;
+        observeAction(actor, 'disarm');
+        if (attempt.success) {
+          targetTempo.balance = Math.max(0, targetTempo.balance - 34);
+          targetTempo.recovery = Math.max(targetTempo.recovery, 0.4);
+          events.push({ type: 'disarm', actorId: actor.id, targetId: target.id, weaponId: attempt.weaponId });
+          logs.push(actor.name + ' wrenches ' + getEquipment(attempt.weaponId).name + ' from ' + target.name + ' and sends it skidding across the sand.');
+        } else {
+          events.push({ type: 'disarm-resisted', actorId: actor.id, targetId: target.id });
+          logs.push(actor.name + ' reaches for ' + target.name + '’s weapon, but the grip holds.');
+        }
+        continue;
+      }
+      const technique = move === 'technique';
+      const attackMove = move === 'feint' ? 'feint' : 'strike';
+      const baseCost = technique ? 22 : move === 'feint' ? 8.5 : 11;
+      const comboCost = Math.max(0, actorTempo.combo) * 2.2;
+      const actorDoctrine = classSkillBonuses(actor);
+      const staminaEfficiency = Math.min(0.18, actorDoctrine.staminaEfficiency * 0.01);
+      const techniqueEfficiency = technique ? Math.min(0.12, actorDoctrine.techniqueEfficiency * 0.01) : 0;
+      const staminaCost = (baseCost * weapon.weight + comboCost) * (1 - staminaEfficiency - techniqueEfficiency);
+      if (actorTempo.stamina < staminaCost + 2) {
+        actorTempo.combo = 0;
+        actorTempo.recovery = Math.max(0.65, actorTempo.recovery);
+        actorTempo.lastAction = 'winded';
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        events.push({ type: 'winded', actorId: actor.id, stamina: Math.round(actorTempo.stamina) });
+        logs.push(actor.name + ' runs out of breath and has to disengage for a moment.');
+        continue;
+      }
+
+      const defenderCommand = actionFor(target);
+      const holdingGuard = targetTempo.guardActive || (defenderCommand && defenderCommand.move === 'guard');
+      const fatigueRatio = targetTempo.stamina / Math.max(1, targetTempo.maxStamina);
+      const evadeChanceNow = Math.min(0.36, evasionChance(target) * (0.45 + fatigueRatio * 0.7) * (targetTempo.balance / 100));
+      if (roll() < evadeChanceNow) {
+        actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost * 0.38);
+        actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+        actorTempo.recovery = Math.max(0.5, 0.62 / Math.max(0.48, speedRateFor(actor, actorTempo)));
+        actorTempo.combo = 0;
+        actorTempo.balance = Math.max(0, actorTempo.balance - 13);
+        targetTempo.initiative = Math.min(1.5, targetTempo.initiative + 0.22);
+        targetTempo.balance = Math.min(100, targetTempo.balance + 5);
+        targetTempo.guardActive = false;
+        targetTempo.pressure = Math.max(0, targetTempo.pressure - 5);
+        events.push({ type: 'evade', actorId: actor.id, targetId: target.id, amount: 0 });
+        logs.push(target.name + ' slips the strike with sharp footwork; ' + actor.name + ' overextends.');
+        continue;
+      }
+
+      let attack;
+      let techniqueEffects = null;
+      if (technique) {
+        attack = techniqueResult(actor, target, roll() * 4, roll());
+        techniqueEffects = attack;
+        usedSpecials[actor.id] = true;
+      } else if (ownPlayer) {
+        attack = resolvePlayerAttack(actor, target, attackMove, roll() * 4, roll());
+      } else {
+        const enemyStrengthPenalty = Number(actor.enemyWeakening) || 0;
+        const weakened = enemyStrengthPenalty > 0 ? { ...actor, strength: Math.max(1, Number(actor.strength) - enemyStrengthPenalty) } : actor;
+        const result = resolveEnemyAttack(weakened, target, holdingGuard, roll() * 4,
+          holdingGuard ? (getClass(target.classId).guardBonus || 0) + classSkillBonuses(target).guardBonus : 0, 1);
+        actor.enemyWeakening = 0;
+        const critical = roll() < criticalChance(actor);
+        attack = { damage: critical ? Math.ceil(result.damage * 1.5) : result.damage, critical, slipped: Boolean(result.slipped) };
+      }
+      const rawDamage = Math.max(0, Math.floor(Number(attack.damage) || 0));
+      const guardBonus = holdingGuard ? (getClass(target.classId).guardBonus || 0) + classSkillBonuses(target).guardBonus : 0;
+      const guardPierce = Math.min(5, Math.floor(actorDoctrine.guardPierce * 0.5));
+      const guardReduction = holdingGuard && ownPlayer
+        ? Math.max(0, Math.max(2, 2 + Math.floor(statValue(target, 'endurance') / 3) + guardBonus) - guardPierce)
+        : 0;
+      const parryChance = holdingGuard
+        ? Math.max(0.035, Math.min(0.42, 0.04 + (statValue(target, 'technique') + statValue(target, 'reflexes')) * 0.012
+          + guardBonus * 0.025 + Math.min(0.08, classSkillBonuses(target).parry * 0.008)
+          + targetTempo.balance * 0.0012 - actorTempo.pressure * 0.0008))
+        : 0;
+      const parried = holdingGuard && roll() < parryChance;
+      const targetPairKey = chained ? chainPairKeys.get(target.id) : null;
+      const actorPairKey = chained ? chainPairKeys.get(actor.id) : null;
+      const exposedOpening = Boolean(chained && ownPlayer && targetPairKey
+        && Number(chainState.exposedPairs[targetPairKey]) > chainClock);
+      const priorPairTarget = actorPairKey ? chainState.pairTargets[actorPairKey] : null;
+      const coordinatedStrike = Boolean(chained && priorPairTarget
+        && priorPairTarget.partnerId === actor.id
+        && priorPairTarget.targetId === target.id
+        && Number(priorPairTarget.expiresAt) > chainClock);
+      const chainBonus = (exposedOpening ? 2 : 0) + (coordinatedStrike ? 2 : 0);
+      const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction) + chainBonus;
+      if (dealt > 0 && exposedOpening) delete chainState.exposedPairs[targetPairKey];
+      if (dealt > 0 && coordinatedStrike) delete chainState.pairTargets[actorPairKey];
+      if (chained && actorPairKey) {
+        const chainPartner = chainPartners.get(actor.id);
+        if (chainPartner) chainState.pairTargets[actorPairKey] = {
+          targetId: target.id, partnerId: chainPartner.id, expiresAt: chainClock + 3.5
+        };
+      }
+      const targetHpBefore = target.hp;
+      target.hp = Math.max(0, target.hp - dealt);
+      if (techniqueEffects && Number(techniqueEffects.healing) > 0) actor.hp = Math.min(actor.maxHp, actor.hp + Math.floor(techniqueEffects.healing));
+      if (techniqueEffects && Number(techniqueEffects.guardBonus) > 0) {
+        actorTempo.guardActive = true;
+        actorTempo.guardTime = Math.max(actorTempo.guardTime, 0.7);
+      }
+      if (techniqueEffects && Number(techniqueEffects.weaken) > 0) target.enemyWeakening = Math.max(Number(target.enemyWeakening) || 0, Number(techniqueEffects.weaken));
+      actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost);
+      actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
+      actorTempo.totalActions += 1;
+      actorTempo.lastTargetId = target.id;
+      actorTempo.lastAction = move;
+      observeAction(actor, move);
+      actorTempo.recovery = Math.max(0.18, (technique ? 0.9 : move === 'feint' ? 0.42 : 0.55) * weapon.weight
+        / Math.max(0.48, speedRateFor(actor, actorTempo)) - Math.min(0.22, actorTempo.combo * 0.045));
+      if (dealt > 0 && !parried) {
+        actorTempo.combo = Math.min(5, actorTempo.combo + 1);
+        actorTempo.pressure = Math.min(100, actorTempo.pressure + 5);
+        targetTempo.balance = Math.max(0, targetTempo.balance - Math.min(48,
+          dealt * 2.2 + statValue(actor, 'strength') * 0.8 + Math.min(18, actorDoctrine.balanceDamage * 1.5)));
+        targetTempo.pressure = Math.min(100, targetTempo.pressure + dealt * 1.4 + Math.min(18, actorDoctrine.pressure * 0.9));
+        targetTempo.guardActive = false;
+        targetTempo.guardTime = 0;
+        if (targetTempo.balance < 24) {
+          targetTempo.recovery = Math.max(targetTempo.recovery, 0.5);
+          targetTempo.initiative = Math.max(0, targetTempo.initiative - 0.25);
+          events.push({ type: 'stagger', actorId: actor.id, targetId: target.id, amount: dealt });
+          logs.push(target.name + ' staggers under the impact and loses their footing.');
+        }
+      } else {
+        actorTempo.combo = 0;
+        targetTempo.balance = Math.min(100, targetTempo.balance + 3);
+        if (parried) {
+          actorTempo.recovery = Math.max(actorTempo.recovery, 0.75);
+          actorTempo.balance = Math.max(0, actorTempo.balance - 22);
+          events.push({ type: 'parry', actorId: target.id, targetId: actor.id, amount: 0 });
+          logs.push(target.name + ' parries and interrupts ' + actor.name + ' before the next attack.');
+          const riposteDamage = Math.min(8, Math.floor(classSkillBonuses(target).riposte * 0.6));
+          if (riposteDamage > 0 && alive(actor)) {
+            const beforeRiposte = actor.hp;
+            actor.hp = Math.max(0, actor.hp - riposteDamage);
+            damage.push({
+              sourceId: target.id, targetId: actor.id, amount: riposteDamage,
+              side: ownPlayer ? 'enemies' : 'players',
+              sourceFactionId: factionFor(target), targetFactionId: factionFor(actor), riposte: true
+            });
+            events.push({ type: 'school-riposte', actorId: target.id, targetId: actor.id, amount: riposteDamage });
+            logs.push(target.name + ' answers with a trained riposte for ' + riposteDamage + ' damage.');
+            if (actor.hp <= 0 && beforeRiposte > 0) events.push({ type: 'fall', actorId: target.id, targetId: actor.id, amount: riposteDamage, riposte: true });
+          }
+        }
+      }
+      damage.push({
+        sourceId: actor.id, targetId: target.id, amount: dealt, side: ownPlayer ? 'players' : 'enemies',
+        sourceFactionId: factionFor(actor), targetFactionId: factionFor(target),
+        critical: Boolean(attack.critical), parried, guarded: holdingGuard,
+        chainOpening: dealt > 0 && exposedOpening, chainCoordination: dealt > 0 && coordinatedStrike
+      });
+      if (dealt > 0) applyChainedSpill(actor, target, dealt, ownPlayer ? 'players' : 'enemies');
+      if (dealt > 0 && exposedOpening) {
+        events.push({ type: 'chain-opening', actorId: actor.id, targetId: target.id, amount: 2 });
+        logs.push('The taut chain leaves ' + target.name + ' exposed to a coordinated follow-up (+2 damage).');
+      }
+      if (dealt > 0 && coordinatedStrike) {
+        events.push({ type: 'chain-coordination', actorId: actor.id, targetId: target.id, amount: 2 });
+        logs.push(actor.name + ' and their chained partner synchronize the attack (+2 damage).');
+      }
+      const eventType = parried ? 'parried' : holdingGuard && dealt === 0 ? 'blocked' : move === 'feint' ? 'feint-hit' : technique ? 'technique-hit' : 'hit';
+      events.push({ type: eventType, actorId: actor.id, targetId: target.id, amount: dealt, critical: Boolean(attack.critical), combo: actorTempo.combo, stamina: Math.round(actorTempo.stamina) });
+      if (dealt > 0) logs.push(actor.name + ' ' + (move === 'feint' ? 'feints into' : 'strikes') + ' ' + target.name + ' for ' + dealt + ' damage.'
+        + (attack.critical ? ' Critical impact!' : '') + (holdingGuard ? ' Their guard absorbs ' + guardReduction + '.' : ''));
+      if (target.hp <= 0 && targetHpBefore > 0) {
+        events.push({ type: 'fall', actorId: actor.id, targetId: target.id, amount: dealt });
+      }
+    }
+
+    const playerStanding = players.filter(alive);
+    const opponentStanding = opponents.filter(alive);
+    const outcome = !playerStanding.length ? 'enemies_win' : !opponentStanding.length ? 'players_win' : 'ongoing';
+    const titanDefeatedByPlayer = events.some((event) => event.type === 'fall' && event.targetId === 'grand-crucible-central-titan' && playerIds.has(event.actorId));
+    workingTempo.engagements = engagements;
+    workingTempo.specialUsed = usedSpecials;
+    workingTempo.clock = chainClock;
+    if (chained) workingTempo.chainState = chainState;
+    return {
+      ok: true,
+      players,
+      enemies: opponents,
+      tempo: workingTempo,
+      events,
+      logs,
+      damage,
+      outcome,
+      titanDefeatedByPlayer,
+      specialUsed: usedSpecials,
+      chariotState,
+      clock: chainClock
+    };
   }
 
   function resolveTeamRound(playerFighters, enemies, playerActions = {}, random = Math.random, specialUsed = {}, options = {}) {
@@ -5471,6 +6733,9 @@ const LudusCore = (() => {
   return Object.freeze({
     MODES,
     CLASSES,
+    BIRTHRIGHTS,
+    getBirthright,
+    rollBirthright,
     COMBAT_FORMATS,
     createRivalHouses,
     normalizeRivalHouses,
@@ -5480,6 +6745,8 @@ const LudusCore = (() => {
     getCombatFormat,
     createCombatSides,
     resolveTeamRound,
+    resolveFreeForAllRound,
+    resolveContinuousCombatFrame,
     createRangedState,
     rangedDamage,
     createChariotState,
@@ -5504,6 +6771,7 @@ const LudusCore = (() => {
     LANISTA_SKILLS,
     lanistaSkillUnlock,
     CLASS_SKILL_TREES,
+    SCHOOL_TREE_NODE_COUNT,
     getClass,
     startingMaxHp,
     rollWandererEncounter,

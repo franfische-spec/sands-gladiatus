@@ -7,8 +7,8 @@ const fighter = (classId = 'murmillo', overrides = {}) => ({
   gear: {}, skills: [], ...overrides
 });
 
-test('all twelve combat schools expose complete identities and valid starting stats', () => {
-  assert.equal(Object.keys(Core.CLASSES).length, 15);
+test('all sixteen combat schools expose complete identities and valid starting stats', () => {
+  assert.equal(Object.keys(Core.CLASSES).length, 16);
   for (const [id, school] of Object.entries(Core.CLASSES)) {
     assert.equal(school.id, id);
     assert.ok(school.name && school.style && school.technique);
@@ -97,8 +97,8 @@ test('two optional fantasy outsider schools have distinct, bounded combat identi
   assert.match(norse.style, /axe-and-shield/i);
   assert.ok(samurai.stats.technique > samurai.stats.defense);
   assert.ok(norse.stats.strength > norse.stats.agility);
-  assert.equal(Core.CLASS_SKILL_TREES.samurai.length, 5);
-  assert.equal(Core.CLASS_SKILL_TREES.norse_raider.length, 5);
+  assert.equal(Core.CLASS_SKILL_TREES.samurai.length, 21);
+  assert.equal(Core.CLASS_SKILL_TREES.norse_raider.length, 21);
   assert.equal(Core.getEquipment('foreignKatana').classes.includes('samurai'), true);
   assert.equal(Core.getEquipment('northernAxe').classes.includes('norse_raider'), true);
   assert.equal(Core.canEquip(fighter('samurai'), 'foreignKatana'), true);

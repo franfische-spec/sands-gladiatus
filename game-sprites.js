@@ -20,7 +20,8 @@ const LudusSprites = (() => {
     norse_raider: { cloth:'#967044', shade:'#55402d', light:'#c6a06b', metal:'#aeb3ae', helmet:'nasal', shield:'round', weapon:'northernAxe', build:'heavy' },
     sagittarius:  { cloth:'#55865b', shade:'#2c503d', light:'#8fc38b', metal:'#bda56e', helmet:'none', shield:'none', weapon:'composite-bow', build:'lean' },
     ballistarius: { cloth:'#5d817c', shade:'#304e50', light:'#9dbbb0', metal:'#b8bdab', helmet:'nasal', shield:'none', weapon:'cranequin', build:'heavy' },
-    pugilist:     { cloth:'#a16d3e', shade:'#513c2d', light:'#d2a36a', metal:'#c7a46f', helmet:'open', shield:'none', weapon:'cestus', build:'lean' }
+    pugilist:     { cloth:'#a16d3e', shade:'#513c2d', light:'#d2a36a', metal:'#c7a46f', helmet:'open', shield:'none', weapon:'cestus', build:'lean' },
+    spartan:     { cloth:'#8e2837', shade:'#421d28', light:'#d26b63', metal:'#d0b071', helmet:'crest', shield:'hoplon', weapon:'pilum', build:'heavy' }
   });
 
   const BASE_EQUIPMENT_VISUALS = {
@@ -162,6 +163,11 @@ const LudusSprites = (() => {
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
+    if (options.birthright === 'titan') {
+      c.translate(W * 0.5, H);
+      c.scale(1.15, 1.14);
+      c.translate(-W * 0.5, -H);
+    }
 
     const rect = (x,y,w,h,color) => { c.fillStyle=color; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
     const line = (x1,y1,x2,y2,color,width=2) => {
@@ -199,7 +205,7 @@ const LudusSprites = (() => {
     };
     const dark='#171b24', leather='#493126', leatherHi='#946746';
     const steel='#c2d0d1', lightSteel='#edf0e7';
-    const weapon=loadout.weapon ? loadout.weapon.style : kit.weapon;
+    const weapon=gear && gear.weapon === '__disarmed__' ? 'none' : loadout.weapon ? loadout.weapon.style : kit.weapon;
     const shield=loadout.shield ? loadout.shield.style : kit.shield;
     const weaponTrim=trim('weapon');
     const armorTrim=loadout.chest ? trim('chest') : kit.metal;
@@ -799,7 +805,7 @@ const LudusSprites = (() => {
   function render(options = {}) {
     if(typeof document==='undefined')return '';
     const key=JSON.stringify([
-      options.classId,options.seed,options.rival,options.wounded,options.portrait,
+      options.classId,options.seed,options.rival,options.wounded,options.birthright,options.portrait,
       options.gear || {},options.weaponLevel,options.armorLevel
     ]);
     if(cache.has(key))return cache.get(key);

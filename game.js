@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
+    MODES, CLASSES, BIRTHRIGHTS, getBirthright, rollBirthright, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, resolveFreeForAllRound, resolveContinuousCombatFrame, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, normalizeCareerHistory, appendCareerEvent, doctoreDailyExperience, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -63,16 +63,17 @@
 
   const baseGear = (classId) => {
     const weapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && item.classes.includes(classId));
-    return { weapon: weapon ? weapon.id : null, offhandWeapon: null, weaponLevel: 0, armorLevel: 0, head: null, chest: null, shoulders: null, waist: null, legs: null, shield: null };
+    return { weapon: weapon ? weapon.id : null, offhandWeapon: null, weaponLevel: 0, armorLevel: 0, head: null, chest: null, shoulders: null, waist: null, legs: null, shield: classId === 'spartan' ? 'hoplon' : null };
   };
   const profileGladiator = (fighter, day = 1) => ({ ...fighter, ...window.LudusCore.createGladiatorProfile(fighter, day) });
   let autoCombatTimer = null;
   const defaultState = () => ({
     day: 1, denarii: 75, food: 12, morale: 65, renown: 0, wins: 0,
     weeklyAgenda: Array(7).fill('none'),
-    selectedMode: 'trial', selectedRegion: 'rome', selectedCombatFormat: 'duel', selectedTeamIds: [],
+    selectedMode: 'trial', selectedRegion: 'rome', selectedCombatFormat: 'duel', selectedTeamIds: [], selectedTitanTeamIds: [],
     arenaOpportunities: [], selectedArenaOpportunityId: null, masteredSchools: [],
     rivalHouses: createRivalHouses({ week: 1, year: 1, playerRenown: 0 }),
+    titanCrucible: { status: 'locked', attempts: 0, completedDay: null, championId: null },
     upgrades: { medicus: 0, trainingYard: 0, granary: 0, armory: 0, doctore: 0, baths: 0, barracks: 0, kitchen: 0, stable: 0 },
     settings: { reducedMotion: false, animationSpeed: 'normal', confirmReset: true, theme: 'imperial', bloodEffects: 'full', damageNumbers: true, compactUi: false, audioEnabled: false, audioVolume: 35 },
     lanista: { level: 1, xp: 0, skillPoints: 1, skills: {} },
@@ -149,7 +150,7 @@
           ? saved.selectedRegion : 'rome';
         saved.selectedCombatFormat = COMBAT_FORMATS[saved.selectedCombatFormat] ? saved.selectedCombatFormat : 'duel';
         saved.selectedTeamIds = Array.isArray(saved.selectedTeamIds)
-          ? saved.selectedTeamIds.filter((id) => saved.fighters.some((fighter) => fighter.id === id)).slice(0, 8) : [];
+          ? saved.selectedTeamIds.filter((id) => saved.fighters.some((fighter) => fighter.id === id)).slice(0, saved.run.formatId === 'free_for_all' ? 12 : 8) : [];
         saved.arenaOpportunities = Array.isArray(saved.arenaOpportunities) ? saved.arenaOpportunities.filter((offer) =>
           offer && typeof offer.id === 'string' && COMBAT_FORMATS[offer.formatId] && MODES[offer.modeId] && REGIONS[offer.regionId]
         ).slice(0, 4).map((offer) => ({
@@ -163,6 +164,19 @@
         saved.selectedArenaOpportunityId = typeof saved.selectedArenaOpportunityId === 'string' ? saved.selectedArenaOpportunityId : null;
         const rivalCalendar = window.LudusWorld.campaignDate(saved.day);
         saved.rivalHouses = window.LudusCore.normalizeRivalHouses(saved.rivalHouses, { week: rivalCalendar.weekOfYear, year: rivalCalendar.year, playerRenown: Number(saved.renown) || 0 });
+        saved.titanCrucible = { ...defaults.titanCrucible, ...(saved.titanCrucible || {}) };
+        saved.titanCrucible.status = ['locked', 'available', 'defeated'].includes(saved.titanCrucible.status) ? saved.titanCrucible.status : 'locked';
+        saved.titanCrucible.attempts = Math.max(0, Math.min(100, Math.floor(Number(saved.titanCrucible.attempts) || 0)));
+        saved.titanCrucible.completedDay = saved.titanCrucible.status === 'defeated'
+          ? Math.max(1, Math.min(saved.day, Math.floor(Number(saved.titanCrucible.completedDay) || saved.day))) : null;
+        saved.titanCrucible.championId = typeof saved.titanCrucible.championId === 'string' ? saved.titanCrucible.championId.slice(0, 80) : null;
+        if (saved.titanCrucible.status === 'locked' && Number(saved.renown) >= 600
+          && saved.rivalHouses.houses.length === 4
+          && saved.rivalHouses.houses.every((house) => Number(saved.renown) >= Number(house.requiredRenown || 0))) {
+          saved.titanCrucible.status = 'available';
+        }
+        saved.selectedTitanTeamIds = Array.isArray(saved.selectedTitanTeamIds)
+          ? saved.selectedTitanTeamIds.filter((id) => saved.fighters.some((fighter) => fighter && fighter.id === id)).slice(0, 3) : [];
         saved.weeklyAgenda = window.LudusCore.normalizeWeeklyAgenda(saved.weeklyAgenda);
         saved.upgrades = { ...defaults.upgrades, ...saved.upgrades };
         saved.settings = { ...defaults.settings, ...saved.settings };
@@ -280,7 +294,9 @@
           const learnedPaths = [...new Set(knownSkills.filter((skill) => skill.path && skills.includes(skill.id)).map((skill) => skill.path))];
           const schoolPath = learnedPaths.length === 1 ? learnedPaths[0]
             : knownSkills.some((skill) => skill.path === fighter.schoolPath) ? fighter.schoolPath : null;
-          const maxHp = Math.max(startingMaxHp(classId), Math.floor(Number(fighter.maxHp) || startingMaxHp(classId)));
+          const birthrightId = getBirthright(fighter.birthright) ? fighter.birthright : null;
+          const normalizedBaseHp = startingMaxHp(classId, birthrightId);
+          const maxHp = Math.max(normalizedBaseHp, Math.floor(Number(fighter.maxHp) || normalizedBaseHp));
           const hp = Math.max(0, Math.min(maxHp, Math.floor(Number(fighter.hp ?? maxHp) || 0)));
           const retirement = fighter.retired && fighter.retirement && VETERAN_ROLES.some((role) => role.id === fighter.retirement.role)
             ? {
@@ -333,6 +349,7 @@
           return {
             ...fighter,
             classId,
+            birthright: birthrightId,
             proficiencies: normalizeCombatProficiencies(fighter.proficiencies),
             rangedState: window.LudusCore.createRangedState({ ...fighter, classId, gear }),
             ...stats,
@@ -402,11 +419,12 @@
               const playerIds = Array.isArray(saved.run.playerIds)
                 ? [...new Set(saved.run.playerIds.filter((id) => saved.fighters.some((fighter) => fighter.id === id)))].slice(0, 8) : [];
               const enemies = Array.isArray(saved.run.enemies)
-                ? saved.run.enemies.filter((enemy) => enemy && typeof enemy.id === 'string' && Number.isFinite(Number(enemy.hp)) && Number.isFinite(Number(enemy.maxHp))).slice(0, 8) : [];
+                ? saved.run.enemies.filter((enemy) => enemy && typeof enemy.id === 'string' && Number.isFinite(Number(enemy.hp)) && Number.isFinite(Number(enemy.maxHp))).slice(0, format.enemyCount) : [];
               if (format.id === 'duel' || playerIds.length !== format.playerCount || enemies.length !== format.enemyCount) {
                 saved.run = null;
               } else {
                 saved.run.formatId = format.id;
+                saved.run.combatVariant = format.variant || null;
                 saved.run.playerIds = playerIds;
                 saved.run.enemies = enemies.map((enemy) => ({
                   ...enemy, hp: Math.max(0, Math.min(Number(enemy.maxHp) || 1, Math.floor(Number(enemy.hp) || 0))),
@@ -415,17 +433,105 @@
                   rangeBand: Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || 1)))
                 }));
                 const enemyIds = new Set(enemies.map((enemy) => enemy.id));
+                const validSavedMoves = ['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat', 'steer', 'charge', 'brake', 'right-chariot'];
                 saved.run.playerActions = Object.fromEntries(Object.entries(saved.run.playerActions || {}).filter(([id, action]) =>
-                  playerIds.includes(id) && action && ['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'shoot', 'reload', 'advance', 'retreat'].includes(action.move)
+                  playerIds.includes(id) && action && validSavedMoves.includes(action.move)
                 ).map(([id, action]) => [id, { move: action.move, targetId: enemyIds.has(action.targetId) ? action.targetId : null }]));
                 saved.run.specialUsed = saved.run.specialUsed && typeof saved.run.specialUsed === 'object' ? { ...saved.run.specialUsed } : {};
+                saved.run.continuousCombat = true;
+                saved.run.combatTempo = saved.run.combatTempo && typeof saved.run.combatTempo === 'object' ? saved.run.combatTempo : {};
+                saved.run.playerOrders = Object.fromEntries(Object.entries(saved.run.playerOrders || {}).filter(([id, order]) =>
+                  playerIds.includes(id) && order && validSavedMoves.includes(order.move)
+                ).map(([id, order]) => [id, { move: order.move, targetId: enemyIds.has(order.targetId) ? order.targetId : null }]));
+                if (format.variant === 'chariots') {
+                  const defaults = window.LudusCore.createChariotState(playerIds, enemies.map((enemy) => enemy.id));
+                  const savedCarts = saved.run.chariotState && typeof saved.run.chariotState === 'object' ? saved.run.chariotState : {};
+                  const clampVehicle = (value, fallback, maximum = 100) => {
+                    if (value === null || value === undefined || value === '') return fallback;
+                    const number = Number(value);
+                    return Math.max(0, Math.min(maximum, Number.isFinite(number) ? number : fallback));
+                  };
+                  const normalizeCart = (base, source, memberIds) => {
+                    const cart = source && typeof source === 'object' ? source : {};
+                    const horseSource = cart.horses && typeof cart.horses === 'object' ? cart.horses : {};
+                    const horseDefaults = base.horses || {};
+                    const savedHorses = Array.isArray(horseSource.horses) && horseSource.horses.length === 2
+                      ? horseSource.horses : horseDefaults.horses;
+                    const horses = savedHorses.map((horse, index) => {
+                      const fallback = horseDefaults.horses[index] || {};
+                      const entry = horse && typeof horse === 'object' ? horse : {};
+                      return {
+                        id: index === 0 ? 'near' : 'off',
+                        name: typeof entry.name === 'string' ? entry.name.slice(0, 48) : fallback.name,
+                        endurance: clampVehicle(entry.endurance, fallback.endurance),
+                        speed: clampVehicle(entry.speed, fallback.speed),
+                        strength: clampVehicle(entry.strength, fallback.strength),
+                        temperament: clampVehicle(entry.temperament, fallback.temperament)
+                      };
+                    });
+                    const average = (key) => Math.round((horses[0][key] + horses[1][key]) / 2);
+                    const driverId = memberIds.includes(cart.driverId) ? cart.driverId : (memberIds[0] || null);
+                    const supportId = memberIds.includes(cart.crew && cart.crew.supportId) && cart.crew.supportId !== driverId
+                      ? cart.crew.supportId : (memberIds.find((id) => id !== driverId) || null);
+                    const crewRole = supportId
+                      ? (['archer', 'shield-guard', 'spotter'].includes(cart.crew && cart.crew.supportRole) ? cart.crew.supportRole : 'spotter')
+                      : null;
+                    const integrity = clampVehicle(cart.integrity, base.integrity);
+                    return {
+                      ...base, ...cart,
+                      integrity,
+                      horseStamina: clampVehicle(cart.horseStamina, base.horseStamina),
+                      handling: clampVehicle(cart.handling, base.handling),
+                      speed: clampVehicle(cart.speed, base.speed, 5),
+                      horses: {
+                        ...horseDefaults, ...horseSource, horses,
+                        endurance: clampVehicle(horseSource.endurance, average('endurance')),
+                        speed: clampVehicle(horseSource.speed, average('speed')),
+                        strength: clampVehicle(horseSource.strength, average('strength')),
+                        temperament: clampVehicle(horseSource.temperament, average('temperament')),
+                        bond: clampVehicle(horseSource.bond, horseDefaults.bond)
+                      },
+                      crew: { ...(base.crew || {}), ...(cart.crew || {}), driverId, supportId, supportRole: crewRole },
+                      driverId,
+                      overturned: Boolean(cart.overturned),
+                      disabled: integrity <= 0
+                    };
+                  };
+                  const tracks = new Set(['packed-sand', 'deep-sand', 'rutted-sand', 'damp-sand']);
+                  const savedTrack = savedCarts.track && typeof savedCarts.track === 'object' && tracks.has(savedCarts.track.id)
+                    ? savedCarts.track : defaults.track;
+                  saved.run.chariotState = {
+                    players: normalizeCart(defaults.players, savedCarts.players, playerIds),
+                    enemies: normalizeCart(defaults.enemies, savedCarts.enemies, enemies.map((enemy) => enemy.id)),
+                    track: {
+                      ...defaults.track, ...savedTrack,
+                      grip: clampVehicle(savedTrack.grip, defaults.track.grip),
+                      firmness: clampVehicle(savedTrack.firmness, defaults.track.firmness),
+                      ruts: clampVehicle(savedTrack.ruts, defaults.track.ruts)
+                    }
+                  };
+                } else {
+                  saved.run.chariotState = null;
+                }
+                saved.run.combatEvents = [];
                 saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
                 saved.run.wins = Math.max(0, Math.floor(Number(saved.run.wins) || 0));
                 saved.run.fighterWins = Object.fromEntries(playerIds.map((id) => [id, Math.max(0, Math.floor(Number(saved.run.fighterWins && saved.run.fighterWins[id]) || (saved.run.wins && !saved.run.fighterWins ? saved.run.wins : 0)))]));
-                saved.run.boutsTotal = Math.max(1, Math.min(getMode(saved.run.modeId).enemies.length, Math.floor(Number(saved.run.boutsTotal) || getMode(saved.run.modeId).enemies.length)));
+                saved.run.freeForAll = Boolean(saved.run.freeForAll && saved.run.formatId === 'free_for_all');
+                saved.run.titanDefeatedByPlayer = Boolean(saved.run.titanDefeatedByPlayer);
+                saved.run.boutsTotal = saved.run.freeForAll ? 1 : Math.max(1, Math.min(getMode(saved.run.modeId).enemies.length, Math.floor(Number(saved.run.boutsTotal) || getMode(saved.run.modeId).enemies.length)));
               }
             } else {
               saved.run.specialUsed = Boolean(saved.run.specialUsed);
+              saved.run.continuousCombat = true;
+              saved.run.combatTempo = saved.run.combatTempo && typeof saved.run.combatTempo === 'object' ? saved.run.combatTempo : {};
+              const validSoloMoves = ['strike', 'guard', 'feint', 'technique', 'disarm', 'shoot', 'reload', 'advance', 'retreat'];
+              const soloEnemyId = saved.run.enemy && typeof saved.run.enemy.id === 'string' ? saved.run.enemy.id : null;
+              const soloOrder = saved.run.playerOrders && saved.run.playerOrders[saved.run.fighterId];
+              saved.run.playerOrders = soloOrder && validSoloMoves.includes(soloOrder.move)
+                ? { [saved.run.fighterId]: { move: soloOrder.move, targetId: soloOrder.targetId === soloEnemyId ? soloEnemyId : null } }
+                : {};
+              saved.run.combatEvents = [];
               saved.run.animation = saved.run.enemy && saved.run.enemy.hp <= 0 ? 'enemy-fall' : 'idle';
               saved.run.bloodMarks = {
                 player: Math.min(5, Math.max(0, Math.floor(Number(saved.run.bloodMarks && saved.run.bloodMarks.player) || 0))),
@@ -778,7 +884,7 @@
   function effectiveStat(fighter, stat) {
     if (stat === 'defense') return fighterDefense(fighter);
     const equipment = equipmentBonuses(fighter);
-    const classSkillStatBonus = stat === 'perception' || stat === 'reflexes'
+    const classSkillStatBonus = FIGHTER_STAT_FIELDS.includes(stat)
       ? (classSkillBonuses(fighter)[stat] || 0) : 0;
     return Math.max(0, fighter[stat] + (equipment[stat] || 0) + classSkillStatBonus);
   }
@@ -827,12 +933,13 @@
     </div>`;
   }
 
-  function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}, seed = null) {
+  function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}, seed = null, birthrightId = null) {
     const fighterClass = Object.prototype.hasOwnProperty.call(CLASSES, classId) ? classId : 'murmillo';
-    const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(gear && gear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
+    const visualGear = gear && gear.disarmedWeapon ? { ...gear, weapon: '__disarmed__' } : (gear || {});
+    const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(visualGear && visualGear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
     if (typeof window !== 'undefined' && window.LudusSprites) {
-      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, gear: gear || {}, equipmentCatalog: EQUIPMENT, weaponLevel: gear && gear.weaponLevel || 0, armorLevel: gear && gear.armorLevel || 0, rival: side === 'enemy' });
-      return `<div class="fighter-sprite pixel-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><img class="sprite-art pixel-art" src="${src}" alt="" draggable="false"></div>`;
+      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, birthright: birthrightId, gear: visualGear, equipmentCatalog: EQUIPMENT, weaponLevel: visualGear && visualGear.weaponLevel || 0, armorLevel: visualGear && visualGear.armorLevel || 0, rival: side === 'enemy' });
+      return `<div class="fighter-sprite pixel-sprite ${side}-sprite ${fighterClass}-sprite ${birthrightId ? 'birthright-' + birthrightId + '-sprite' : ''} ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><img class="sprite-art pixel-art" src="${src}" alt="" draggable="false"></div>`;
     }
     const helmet = fighterClass === 'samurai'
       ? `<path class="helmet-shell head-wrap" d="M76 43 Q96 31 116 43 L111 49 Q96 43 81 50Z"/><path class="helmet-detail" d="M78 45 L114 45"/>`
@@ -965,7 +1072,7 @@
       if (!fighter) return '';
       const routineClass = 'routine-' + activity.routine;
       const partnerNote = activity.partnerName ? ' · with ' + activity.partnerName : '';
-      return `<div class="yard-live-fighter actor-${index + 1} ${esc(activity.routine)} ${esc(routineClass)} tone-${esc(activity.tone)}" title="${esc(activity.fighterName)} · ${esc(activity.label)}${esc(partnerNote)}">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear, fighter.id)}<span>${esc(fighter.name.split(' ')[0])}</span><small class="yard-routine-label">${esc(activity.shortLabel)}</small></div>`;
+      return `<div class="yard-live-fighter actor-${index + 1} ${esc(activity.routine)} ${esc(routineClass)} tone-${esc(activity.tone)}" title="${esc(activity.fighterName)} · ${esc(activity.label)}${esc(partnerNote)}">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear, fighter.id, fighter.birthright)}<span>${esc(fighter.name.split(' ')[0])}</span><small class="yard-routine-label">${esc(activity.shortLabel)}</small></div>`;
     }).join('');
     const courtyardSchedule = courtyardRoutines.slice(0, 6).map((activity) => {
       const location = routineLocations[activity.location] || 'THE YARD';
@@ -1089,8 +1196,8 @@
     return `${heading('THE BARRACKS', 'Gladiator roster', 'Commission fighters, inspect their school, and direct every hard-won skill point.', `<strong>${combatReadyCount}</strong> FIGHTERS · ${state.doctore.fighterId ? '1 DOCTORE · ' : ''}${state.fighters.filter((fighter) => fighter.fallen).length} FALLEN`)}
       ${(state.masteredSchools || []).length ? '' : '<div class="cross-school-unlock-note panel">MASTER A SCHOOL · Reach technique rank IV at fighter level 10. Once mastered, other gladiators may study its signature technique and one passive skill.</div>'}
       <div class="roster-toolbar panel"><label>FIGHTING SCHOOL<select id="roster-filter"><option value="all" ${state.rosterFilter === 'all' ? 'selected' : ''}>All schools</option>${Object.values(CLASSES).map((combatClass) => `<option value="${combatClass.id}" ${state.rosterFilter === combatClass.id ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select></label><label>ORDER BY<select id="roster-sort"><option value="level" ${state.rosterSort === 'level' ? 'selected' : ''}>Highest level</option><option value="health" ${state.rosterSort === 'health' ? 'selected' : ''}>Health</option><option value="name" ${state.rosterSort === 'name' ? 'selected' : ''}>Name</option><option value="class" ${state.rosterSort === 'class' ? 'selected' : ''}>School</option></select></label></div>
-      <div class="cards-grid">${living.map((fighter) => `<article class="gladiator-card"><div class="card-art ${fighter.classId}-card-art"><span class="level-badge">LEVEL ${fighter.level}</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear, fighter.id)}</span></div><div class="card-body">
-          <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
+      <div class="cards-grid">${living.map((fighter) => `<article class="gladiator-card"><div class="card-art ${fighter.classId}-card-art"><span class="level-badge">LEVEL ${fighter.level}</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear, fighter.id, fighter.birthright)}</span></div><div class="card-body">
+          <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p>${fighter.birthright ? '<div class="birthright-mark birthright-' + esc(fighter.birthright) + '">✦ ' + esc(getBirthright(fighter.birthright)?.name || 'BIRTHRIGHT').toUpperCase() + ' · INBORN</div>' : ''}<div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
           <div class="personality-readout"><span>AGE <b>${fighter.identity.age}</b></span><span>ORIGIN <b>${esc(fighter.identity.origin)}</b></span><span>DRIVE <b>${esc((window.LudusCore.MOTIVATIONS.find((item) => item.id === fighter.motivations[0]?.id) || { label: 'Unknown' }).label)} · ${Math.round(fighter.motivations[0]?.progress || 0)}%</b></span><span>TEMPERAMENT <b>${esc(window.LudusCore.PERSONALITY_FIELDS.slice().sort((a, b) => fighter.personality[b] - fighter.personality[a]).slice(0, 3).map((key) => key.replace(/([A-Z])/g, ' $1').toUpperCase() + ' ' + fighter.personality[key]).join(' · '))}</b></span></div>
           <p class="biography-note">${esc(fighter.biography)}</p>
           ${renderCareerChronicle(fighter)}
@@ -1099,7 +1206,7 @@
           <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
           <div class="mastery-line"><span>TECHNIQUE RANK ${roman(classMasteryRank(fighter.level))}</span><small>${classMasteryRank(fighter.level) === 4 ? 'MASTERED' : `NEXT AT LEVEL ${classMasteryRank(fighter.level) * 3 + 1}`}</small></div>
           <div class="mastery-line"><span>COMBAT PROFICIENCIES</span><small>${Object.entries(normalizeCombatProficiencies(fighter.proficiencies)).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, value]) => `${key.toUpperCase()} ${Math.floor(value / 10)}/10`).join(' · ') || 'UNTRAINED'}</small></div>
-          <details class="fighter-skill-tree"><summary>CLASS SKILLS <b>${fighter.skillPoints} POINT${fighter.skillPoints === 1 ? '' : 'S'}</b></summary><div class="skill-node-list">${fighter.schoolPath ? `<p class="class-path-status">PATH COMMITTED · ${esc(((CLASS_SKILL_TREES[fighter.classId] || []).find((entry) => entry.path === fighter.schoolPath) || {}).pathName || fighter.schoolPath)}</p>` : '<p class="class-path-status">CORE DISCIPLINE · CHOOSE ONE SPECIALIZATION AT LEVEL 4</p>'}${(CLASS_SKILL_TREES[fighter.classId] || []).map((skill) => {
+          <details class="fighter-skill-tree"><summary>CLASS DOCTRINES <b>${(CLASS_SKILL_TREES[fighter.classId] || []).filter((skill) => fighter.skills.includes(skill.id)).length}/${(CLASS_SKILL_TREES[fighter.classId] || []).length} · ${fighter.skillPoints} SKILL POINTS</b></summary><div class="skill-node-list">${fighter.schoolPath ? `<p class="class-path-status">PATH COMMITTED · ${esc(((CLASS_SKILL_TREES[fighter.classId] || []).find((entry) => entry.path === fighter.schoolPath) || {}).pathName || fighter.schoolPath)}</p>` : '<p class="class-path-status">CORE DISCIPLINE · CHOOSE ONE SPECIALIZATION AT LEVEL 4</p>'}${(CLASS_SKILL_TREES[fighter.classId] || []).slice().sort((a, b) => (a.path || '').localeCompare(b.path || '') || a.requiredLevel - b.requiredLevel).map((skill) => {
             const learned = fighter.skills.includes(skill.id);
             const unlock = classSkillUnlock(fighter, skill.id);
             const canBuy = unlock.available && fighter.skillPoints > 0 && !learned;
@@ -1108,7 +1215,8 @@
               : unlock.reason === 'prerequisite' ? 'REQUIRES ' + missingText
                 : unlock.reason === 'path' ? 'PATH COMMITTED · ' + unlock.selectedPathName.toUpperCase() : '';
             const pathLabel = skill.pathName ? 'PATH · ' + skill.pathName : 'CORE DISCIPLINE';
-            return `<div class="skill-node ${learned ? 'learned' : ''} ${!unlock.available ? 'locked' : ''}"><span><strong>${esc(skill.name)}</strong><small>LV ${skill.requiredLevel} · ${esc(pathLabel)} · ${esc(skill.description)}</small>${lockedText ? `<small class="skill-prerequisite">${esc(lockedText)}</small>` : ''}</span><button class="button-secondary" data-action="buy-class-skill" data-id="${esc(fighter.id)}" data-skill="${skill.id}" ${learned || !canBuy ? 'disabled' : ''}>${learned ? 'LEARNED' : canBuy ? '1 POINT' : 'LOCKED'}</button></div>`;
+            const branchHeading = skill.path && skill.requiredLevel === 4 ? `<p class="class-path-status specialization-branch-heading">SPECIALIZATION · ${esc(skill.pathName || skill.path)}</p>` : '';
+            return `${branchHeading}<div class="skill-node ${learned ? 'learned' : ''} ${!unlock.available ? 'locked' : ''}"><span><strong>${esc(skill.name)}</strong><small>LV ${skill.requiredLevel} · ${esc(pathLabel)} · ${esc(skill.description)}</small>${lockedText ? `<small class="skill-prerequisite">${esc(lockedText)}</small>` : ''}</span><button class="button-secondary" data-action="buy-class-skill" data-id="${esc(fighter.id)}" data-skill="${skill.id}" ${learned || !canBuy ? 'disabled' : ''}>${learned ? 'LEARNED' : canBuy ? '1 POINT' : 'LOCKED'}</button></div>`;
           }).join('')}</div></details>
           ${renderCrossSchoolPanel(fighter)}
           ${fighter.acuteInjury ? `<div class="injury-note"><strong>${esc(fighter.acuteInjury.name.toUpperCase())} · SEVERITY ${roman(fighter.acuteInjury.severity)} · ${fighter.injured}D</strong><small>${esc(fighter.acuteInjury.detail)} ${fighter.acuteInjury.temporaryPenalty ? `Temporary ${fighter.acuteInjury.stat.toUpperCase()} penalty until recovery. ` : ''}${fighter.acuteInjury.severity >= 3 ? 'Untreated severe trauma may leave a permanent scar.' : ''}</small><button class="text-link" data-action="treat-injury" data-id="${esc(fighter.id)}" ${state.denarii < acuteInjuryTreatmentCost(fighter.acuteInjury) ? 'disabled' : ''}>${esc(fighter.acuteInjury.treatmentName.toUpperCase())} · ${acuteInjuryTreatmentCost(fighter.acuteInjury)} ◈</button></div>` : fighter.injured > 0 ? `<div class="injury-note">WOUNDED · ${fighter.injured} DAY${fighter.injured === 1 ? '' : 'S'} TO RECOVER</div>` : ''}
@@ -1126,7 +1234,7 @@
         </div></article>`).join('')}
         ${state.fighters.filter((fighter) => fighter.retired && fighter.retirement && !fighter.freed && !fighter.fallen && !fighter.executed).map((fighter) => { const role = VETERAN_ROLES.find((entry) => entry.id === fighter.retirement.role); return `<article class="gladiator-card veteran-card"><div class="card-art" style="filter:grayscale(.55);opacity:.8"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>RETIRED · ${esc(role ? role.name.toUpperCase() : 'VETERAN')}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><p class="contract-note">Left arena combat on day ${fighter.retirement.day}. Veteran influence: ${fighter.retirement.influence}/100.</p>${renderCareerChronicle(fighter)}</div></article>`; }).join('')}
         ${state.fighters.filter((fighter) => (fighter.fallen || fighter.freed) && (!fighter.retired || fighter.freed)).map((fighter) => `<article class="gladiator-card"><div class="card-art" style="filter:grayscale(1);opacity:.55"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p>${fighter.freedom ? `<p class="contract-note">Their public influence contributed +${fighter.freedom.renownGain} renown and +${fighter.freedom.politicalInfluenceGain} political influence to the house.</p>` : '<p class="contract-note">Their name is recorded in the house chronicle.</p>'}${renderCareerChronicle(fighter)}</div></article>`).join('')}
-        <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from fifteen fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
+        <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from sixteen fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic && !combatClass.special).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
       </div>`;
   }
 
@@ -1398,7 +1506,7 @@
           : unlock.reason === 'prerequisite' ? 'REQUIRES ' + missingText : '';
         return `<article class="lanista-skill ${rank ? 'learned' : ''} ${!unlock.available ? 'locked' : ''}"><div class="skill-rank">${rank}/${skill.maxRank}</div><div class="skill-copy"><h3>${esc(skill.name)}</h3><p>${esc(skill.effect)}</p>${lockedReason ? `<small>${esc(lockedReason)}</small>` : ''}</div><button class="button-secondary" data-action="buy-lanista-skill" data-skill="${skill.id}" ${canBuy ? '' : 'disabled'}>${rank >= skill.maxRank ? 'MASTERED' : canBuy ? 'INVEST · 1 POINT' : 'LOCKED'}</button></article>`;
       }).join('')}</section>`).join('')}</div>
-      <section class="panel schools-catalog"><div class="panel-head"><h2>Schools of the arena</h2><small>TEN ARENA SCHOOLS · TWO FANTASY OUTSIDERS</small></div><div class="school-catalog-grid">${Object.values(CLASSES).map((combatClass) => `<details class="school-entry"><summary><strong>${esc(combatClass.name)}</strong><small>${esc(combatClass.style)}</small></summary><p>${esc(combatClass.passive)} Signature: ${esc(combatClass.technique)}.</p><div class="school-skill-list">${(CLASS_SKILL_TREES[combatClass.id] || []).map((skill) => `<span><b>LV ${skill.requiredLevel}</b> ${esc(skill.name)} <small>${esc(skill.description)}</small></span>`).join('')}</div></details>`).join('')}</div><div class="contract-note">Each gladiator gains one class-skill point per level. A gladiator reaching technique rank IV at level 10 masters their school for the entire house. Other gladiators may spend a skill point to equip that school’s signature technique and one chosen passive in the Barracks.</div></section>`;
+      <section class="panel schools-catalog"><div class="panel-head"><h2>Schools of the arena</h2><small>ARENA SCHOOLS · TWO FANTASY OUTSIDERS · ONE SEALED SPECIAL</small></div><div class="school-catalog-grid">${Object.values(CLASSES).map((combatClass) => `<details class="school-entry ${combatClass.special ? 'school-sealed' : ''}"><summary><strong>${esc(combatClass.name)}</strong><small>${combatClass.special ? 'SPECIAL · SEALED' : esc(combatClass.style)}</small></summary><p>${esc(combatClass.special ? combatClass.style + '. Unlock conditions to be defined.' : combatClass.passive)} Signature: ${esc(combatClass.technique)}.</p><div class="school-skill-list">${(CLASS_SKILL_TREES[combatClass.id] || []).map((skill) => `<span><b>LV ${skill.requiredLevel}</b> ${esc(skill.name)} <small>${esc(skill.description)}</small></span>`).join('')}</div></details>`).join('')}</div><div class="contract-note">Each gladiator gains one class-skill point per level. A gladiator reaching technique rank IV at level 10 masters their school for the entire house. Other gladiators may spend a skill point to equip that school’s signature technique and one chosen passive in the Barracks.</div></section>`;
   }
 
   function renderMarket() {
@@ -1425,7 +1533,7 @@
       const cost = currentMarketPrice(offer.cost, region.id);
       const modifiers = Object.entries(item.modifiers).map(([stat, value]) => `${value > 0 ? '+' : ''}${value} ${stat === 'damage' ? 'DMG' : stat === 'intelligence' ? 'IQ' : stat.toUpperCase()}`).join(' · ');
       const previewGear = selectedFighter ? { ...selectedFighter.gear, [item.slot]: item.id } : null;
-      const previewArt = compatible && previewGear ? fighterSprite('player', selectedFighter.classId, false, previewGear, `${selectedFighter.id}-${item.id}-market`) : '';
+      const previewArt = compatible && previewGear ? fighterSprite('player', selectedFighter.classId, false, previewGear, `${selectedFighter.id}-${item.id}-market`, selectedFighter.birthright) : '';
       return `<article class="equipment-offer ${compatible ? '' : 'incompatible'}"><div class="equipment-preview">${previewArt}</div><div class="equipment-offer-copy"><div class="equipment-tag">${esc(item.slot.toUpperCase())} · ${esc(item.rarity.toUpperCase())}</div><h3>${esc(item.name)}</h3><p>${esc(item.description)}</p><small>${esc(modifiers)}</small><button class="button-primary" data-action="buy-equipment" data-item="${item.id}" ${!compatible || equipped || offer.quantity < 1 || state.denarii < cost ? 'disabled' : ''}>${equipped ? 'EQUIPPED' : !compatible ? 'WRONG SCHOOL' : offer.quantity < 1 ? 'SOLD' : `BUY & EQUIP · ${cost} ◈`}</button></div></article>`;
     }).join('');
     const rareOffer = state.rareRecruitOffer;
@@ -1441,7 +1549,7 @@
         <section class="vendor-panel macellum"><div class="vendor-sign"><span>01 · GRAIN MERCHANT</span><strong>The Macellum</strong><small>Feed the household before the purse runs dry.</small></div>${offer('grain', 'PROVISIONS', '✣', `${state.food} portions in the granary · +${MARKET_ITEMS.grain.stock} portions`, 'BUY GRAIN')}</section>
         <section class="vendor-panel medicus-vendor"><div class="vendor-sign"><span>02 · MEDICUS</span><strong>Salves &amp; linen</strong><small>Patch the living; the arena leaves its mark.</small></div>${offer('salve', 'TREATMENT', '✚', `${state.inventory.salves} salve${state.inventory.salves === 1 ? '' : 's'} in stores`, 'BUY SALVE')}<select id="shop-fighter" class="market-select" aria-label="Choose a fighter for treatment">${fighterOptions}</select><button class="button-secondary market-use" data-action="use-salve" data-id="${selectedFighter ? esc(selectedFighter.id) : ''}" ${!selectedFighter || !state.inventory.salves || (selectedFighter.hp >= selectedFighter.maxHp && selectedFighter.injured <= 0) ? 'disabled' : ''}>TREAT SELECTED FIGHTER</button></section>
         <section class="vendor-panel scribe-vendor"><div class="vendor-sign"><span>03 · DOCTORE</span><strong>Wax &amp; wisdom</strong><small>Study the old drills; carry knowledge into every bout.</small></div>${offer('manual', 'TRAINING', '⌘', `${state.inventory.manuals} tablet${state.inventory.manuals === 1 ? '' : 's'} in stores · +30 XP`, 'BUY TABLETS')}<select id="manual-fighter" class="market-select" aria-label="Choose a fighter for study">${fighterOptions}</select><button class="button-secondary market-use" data-action="study-manual" data-id="${selectedFighter ? esc(selectedFighter.id) : ''}" ${!selectedFighter || !state.inventory.manuals ? 'disabled' : ''}>STUDY WITH SELECTED FIGHTER</button></section>
-        <section class="vendor-panel contract-vendor"><div class="vendor-sign"><span>04 · CONTRACT BROKER</span><strong>New blood</strong><small>Choose the discipline before signing the contract.</small></div><select id="market-recruit-class" class="market-select" aria-label="Choose a contract school" data-recruit-class>${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic).map((combatClass) => `<option value="${combatClass.id}" ${combatClass.id === state.marketRecruitClass ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select><button class="button-primary market-use" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>SIGN CONTRACT · 35 ◈</button></section>
+        <section class="vendor-panel contract-vendor"><div class="vendor-sign"><span>04 · CONTRACT BROKER</span><strong>New blood</strong><small>Choose the discipline before signing the contract.</small></div><select id="market-recruit-class" class="market-select" aria-label="Choose a contract school" data-recruit-class>${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic && !combatClass.special).map((combatClass) => `<option value="${combatClass.id}" ${combatClass.id === state.marketRecruitClass ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select><button class="button-primary market-use" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>SIGN CONTRACT · 35 ◈</button></section>
         ${rareRecruitPanel}<section class="vendor-panel armorer-vendor"><div class="vendor-sign"><span>05 · FABER · DAY ${roman(stock.day)}</span><strong>The Smithy</strong><small>Rotating, class-specific weapons and armor. Unsold stock changes at dawn.</small></div><select id="smith-fighter" class="market-select" aria-label="Choose a fighter for equipment">${fighterOptions}</select><div class="equipment-market-grid">${selectedFighter ? equipmentOffers : '<p class="market-empty">Recruit a living fighter before buying equipment.</p>'}</div></section>
       </div>
       <section class="contract-exchange panel"><div><div class="section-kicker">HOUSE CONTRACTS</div><h2>Fresh blood, a new school.</h2><p>Each contract costs 35 denarii; class skills belong to the fighter who earns them.</p></div><div class="contract-controls"><button class="button-secondary" data-action="go-roster">VIEW ACTIVE ROSTER →</button></div></section>`;
@@ -1501,12 +1609,30 @@
     const activeFighter = fighter || (run && !run.teamBattle ? fighterById(run.fighterId) : null);
     const mode = getMode((run && run.modeId) || state.selectedMode);
     const region = getRegion((run && run.regionId) || state.selectedRegion);
+    const teamImpacts = run && Array.isArray(run.lastDamage) ? run.lastDamage : [];
+    const combatMoments = run && Array.isArray(run.combatEvents) ? run.combatEvents : [];
+    const cleanEvasion = Boolean(run && (
+      (run.animation && run.animation.includes('evaded'))
+      || teamImpacts.some((hit) => hit && hit.evaded)
+      || combatMoments.some((event) => event && event.type === 'evade')
+    ));
+    const cleanParry = combatMoments.some((event) => event && event.type === 'parry');
+    const decisiveImpact = Boolean(run && (
+      (run.damage && run.damage.critical)
+      || teamImpacts.some((hit) => hit && (hit.critical || Number(hit.amount) >= 8))
+      || combatMoments.some((event) => event && event.critical)
+    ));
+    const crowdImpact = teamImpacts.some((hit) => hit && Number(hit.amount) > 0)
+      || combatMoments.some((event) => event && ['hit', 'technique-hit', 'feint-hit', 'ranged-hit', 'stagger', 'fall'].includes(event.type));
     let mood = 'expectant';
     if (run) {
       if (run.phase === 'between') mood = 'roaring';
       else if (run.phase === 'death' || run.animation === 'player-fall') mood = 'stunned';
+      else if (cleanParry) mood = 'roaring';
+      else if (cleanEvasion) mood = 'cheering';
+      else if (decisiveImpact) mood = 'roaring';
       else if (run.animation && run.animation.includes('enemy-strike')) mood = 'anxious';
-      else if (run.animation === 'player-strike' || run.animation === 'player-technique') mood = 'cheering';
+      else if (run.animation === 'player-strike' || run.animation === 'player-technique' || crowdImpact) mood = 'cheering';
       else if (run.phase === 'combat') mood = 'tense';
     } else if (state.lastResult) {
       mood = state.lastResult.won ? 'roaring' : 'disappointed';
@@ -1545,6 +1671,13 @@
     const mode = selectedOffer ? getMode(selectedOffer.modeId) : getMode('trial');
     const region = selectedOffer ? getRegion(selectedOffer.regionId) : getRegion('rome');
     const teamReady = ready.filter((fighter) => fighter.id !== state.doctore.fighterId);
+    const titanStatus = updateTitanCrucibleAvailability();
+    const titanSelected = (state.selectedTitanTeamIds || []).filter((id) => teamReady.some((fighter) => fighter.id === id));
+    const titanCruciblePanel = titanStatus === 'defeated'
+      ? '<section class="titan-crucible-panel titan-crucible-complete"><div class="titan-crucible-crest">✦</div><div class="section-kicker">THE GRAND CRUCIBLE · CONQUERED DAY ' + roman(state.titanCrucible.completedDay || state.day) + '</div><h2>The Titan has fallen</h2><p>Your house endured the all-house melee and personally delivered the final blow. The Titan birthright may now appear in future contracts at an even rarer rate.</p><div class="titan-crucible-reward">TITAN-SLAYER · 3,500 DENARII · 650 RENOWN · +20 MORALE</div></section>'
+      : titanStatus === 'available'
+        ? '<section class="titan-crucible-panel"><div class="titan-crucible-crest">♜</div><div class="titan-crucible-copy"><div class="section-kicker">ONE-TIME LEGENDARY EVENT · ALL FIVE FACTIONS</div><h2>The Grand Crucible</h2><p>Three of your champions enter a free-for-all against two gladiators from each of the four rival houses. A colossal Titan waits alone in the centre. Every house acts independently; alliances are temporary, and the final blow on the Titan must be yours.</p><div class="titan-crucible-reward">ENTRY 450 ◈ · REWARD 3,500 ◈ · 650 RENOWN · TITAN BIRTHRIGHT UNLOCK</div></div><div class="titan-lineup"><div class="section-kicker">CHOOSE THREE CHAMPIONS</div><div class="titan-lineup-grid">' + teamReady.map((fighter) => '<button class="titan-lineup-choice ' + (titanSelected.includes(fighter.id) ? 'selected' : '') + '" data-action="toggle-titan-fighter" data-id="' + esc(fighter.id) + '" aria-pressed="' + titanSelected.includes(fighter.id) + '" ' + (titanSelected.length >= 3 && !titanSelected.includes(fighter.id) ? 'disabled' : '') + '><strong>' + esc(fighter.name) + '</strong><small>' + esc(getClass(fighter.classId).name) + ' · ' + fighter.hp + '/' + fighter.maxHp + ' HP' + (fighter.birthright ? ' · ' + esc(getBirthright(fighter.birthright)?.name || fighter.birthright) : '') + '</small></button>').join('') + '</div><small class="team-selection-count">' + titanSelected.length + ' / 3 SELECTED</small><button class="button-primary" data-action="start-titan-crucible" ' + (titanSelected.length === 3 && teamReady.length >= 3 && state.denarii >= 450 ? '' : 'disabled') + '>ENTER THE GRAND CRUCIBLE · 450 ◈</button></div></section>'
+        : '<section class="titan-crucible-panel titan-crucible-locked"><div class="titan-crucible-crest">♜</div><div class="section-kicker">A LEGEND STILL SEALED</div><h2>The Grand Crucible</h2><p>The four rival houses have not yet agreed to risk their entire fighting strength in one arena. Earn 600 renown and bring every house within reach to receive the bronze invitation.</p><div class="titan-crucible-reward">REQUIRES 600 RENOWN · ALL FOUR RIVAL HOUSES UNLOCKED</div><small>ATTEMPTS SO FAR · ' + (state.titanCrucible.attempts || 0) + '</small></section>';
     const selectedTeam = state.selectedTeamIds.filter((id) => teamReady.some((fighter) => fighter.id === id));
     const arenaStyle = region.palette ? 'style="--arena-sky:' + region.palette.sky + ';--arena-sand:' + region.palette.sand + '"' : '';
     const sparringFighter = ready[0] || combatants[0] || living[0] || defaultState().fighters[0];
@@ -1603,11 +1736,12 @@
           renderArenaCrowd(sparringFighter, null) + weatherLayer(venueWeather) +
           '<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div>' +
           '<div class="sparring-caption">LIVE SPARRING · ' + esc(getClass(sparringFighter.classId).name) + ' VS ' + esc(sparringEnemy.name) + '</div>' +
-          '<div class="combatant sparring-player"><div class="combat-icon">' + fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id) + '</div><strong>Your champion</strong><small>' + esc(getClass(sparringFighter.classId).name) + ' · ' + esc(getClass(sparringFighter.classId).technique) + '</small></div>' +
+          '<div class="combatant sparring-player"><div class="combat-icon">' + fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id, sparringFighter.birthright) + '</div><strong>Your champion</strong><small>' + esc(getClass(sparringFighter.classId).name) + ' · ' + esc(getClass(sparringFighter.classId).technique) + '</small></div>' +
           '<span class="versus">VS</span><div class="combatant enemy sparring-enemy"><div class="combat-icon">' + fighterSprite('enemy', sparringEnemy.classId || 'secutor', false, {}, sparringEnemy.id || sparringEnemy.name) + '</div><strong>' + esc(sparringEnemy.name) + '</strong><small>' + esc(sparringEnemy.style) + '</small></div>' +
           '<div class="sparring-impact" aria-hidden="true">✦</div></div>' +
         '<div class="opportunity-board-head"><div><div class="section-kicker">THIS WEEK · THE CITY IS OFFERING</div><h2>' + openCount + ' of ' + offers.length + ' opportunities remaining</h2></div><span class="opportunity-week">WEEK ' + calendar.weekOfYear + '</span></div>' +
         '<div class="opportunity-grid">' + cards + '</div>' +
+        titanCruciblePanel +
         (selectedOffer ? '<section class="selected-engagement"><div class="section-kicker">SELECTED ENGAGEMENT</div><h3>' + esc(selectedOffer.title) + '</h3><p>' + esc(selectedOffer.description) + '</p><div class="engagement-facts"><span>' + format.playerCount + ' GLADIATOR' + (format.playerCount === 1 ? '' : 'S') + ' · ' + format.enemyCount + ' OPPONENT' + (format.enemyCount === 1 ? '' : 'S') + '</span><span>' + esc(region.name) + '</span><span>' + mode.enemies.length + ' BOUT' + (mode.enemies.length === 1 ? '' : 'S') + '</span></div></section>' : '') +
         teamPicker +
         '<div class="fight-log">' + esc(fighterPrompt) + '</div>' +
@@ -1646,7 +1780,7 @@
       : run.phase === 'between'
         ? manualControl ? `<button class="button-primary" data-action="next-bout" ${disabled}>${cleared >= mode.enemies.length ? "CLAIM CHAMPION'S PURSE →" : 'NEXT CHALLENGER →'}</button><button class="button-secondary" data-action="end-run" ${disabled}>LEAVE THE SAND</button>` : '<span class="autonomy-note">Your champion chooses when to press the next bout.</span>'
         : manualControl
-          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
+          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>PRESS ATTACK</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>HOLD GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-secondary" data-action="fight" data-move="disarm" ${disabled}>DISARM</button><button class="button-secondary" data-action="fight" data-move="advance" ${disabled}>ADVANCE</button><button class="button-secondary" data-action="fight" data-move="retreat" ${disabled}>RETREAT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
           : '<span class="autonomy-note">The gladiator is reading the sand and fighting on instinct.</span>';
     const controlBar = run.phase === 'death' ? '' : `<div class="combat-command-bar"><span>${manualControl ? 'DIRECT COMMAND · ARENA COMMAND' : 'AUTONOMOUS FIGHTING'}</span>${manualControlUnlocked
       ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
@@ -1667,10 +1801,10 @@
         : run.animation === 'guard'
           ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
           : '';
-    return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-fight-atmosphere" aria-hidden="true"><i class="arena-fight-light"></i><i class="arena-fight-track"></i><i class="arena-fight-dust"></i></div><div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
-        <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
-        ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
+    return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · LIVE · ${run.clock ? run.clock.toFixed(1) + 's' : '0.0s'} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} school-${fighter.classId} foe-school-${enemy.classId || 'secutor'} ${fighter.disarmedWeapon ? 'player-disarmed' : ''} ${enemy.disarmedWeapon ? 'enemy-disarmed' : ''} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-fight-atmosphere" aria-hidden="true"><i class="arena-fight-light"></i><i class="arena-fight-track"></i><i class="arena-fight-dust"></i></div><div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, { ...(fighter.gear || {}), disarmedWeapon: fighter.disarmedWeapon }, fighter.id, fighter.birthright)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)}${fighter.birthright ? ' · ' + esc(getBirthright(fighter.birthright)?.name || fighter.birthright).toUpperCase() : ''} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP${fighter.disarmedWeapon ? ' · DISARMED' : ''}</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><div class="combat-tempo solo-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1,run.combatTempo[fighter.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1, run.combatTempo[fighter.id].maxStamina) : 1))}% · PACE ×${(run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].pace || 1).toFixed(2)} · BAL ${Math.round(run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].balance : 100)} · ${run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
+        <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, { ...(enemy.gear || {}), disarmedWeapon: enemy.disarmedWeapon }, enemy.id || enemy.name, enemy.birthright)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small><div class="combat-tempo enemy-tempo"><div class="tempo-meter"><i style="width:${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}% · PACE ×${(run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].pace || 1).toFixed(2)} · BAL ${Math.round(run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].balance : 100)} · ${run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div></div>
+        ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && Number(run.damage.value) > 0 && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
         <aside class="panel arena-side">${weatherBriefing(weather, region.name, true)}<div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
           const regionalEnemy = createEnemy(mode.id, index, region.id);
@@ -1724,22 +1858,312 @@
     scheduleAutoCombat();
   }
 
+
+  function advanceContinuousRunFrame() {
+    const run = state.run;
+    if (!run || run.phase !== 'combat' || run.animating || !run.continuousCombat) return;
+    const teamBattle = Boolean(run.teamBattle);
+    const fighters = teamBattle ? run.playerIds.map(fighterById).filter(Boolean) : [fighterById(run.fighterId)].filter(Boolean);
+    const activeFighters = fighters.filter((fighter) => fighter && fighter.hp > 0 && !fighter.fallen);
+    if (!activeFighters.length) return finishRun(false, 'Your gladiators have no one left standing.', true);
+    const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
+    const teacher = activeDoctore();
+    const combatFighters = fighters.map((fighter) => withWeather({
+      ...fighter,
+      discipline: Number(fighter.discipline || 0) + (divineEffects.fighterDiscipline || 0),
+      lanistaSkills: state.lanista.skills,
+      doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
+    }, run));
+    const enemies = teamBattle ? run.enemies.map((enemy) => withWeather(enemy, run)) : [withWeather(run.enemy, run)];
+    const playerOrders = run.control === 'manual'
+      ? { ...(run.playerOrders || {}) }
+      : {};
+    const tempoState = {
+      ...(run.combatTempo || {}),
+      specialUsed: teamBattle
+        ? { ...(run.specialUsed || {}) }
+        : { [run.fighterId]: Boolean(run.specialUsed) }
+    };
+    const result = resolveContinuousCombatFrame(
+      combatFighters, enemies, tempoState, playerOrders, 0.2, Math.random,
+      { freeForAll: Boolean(run.freeForAll), combatVariant: run.combatVariant || null, chariotState: run.chariotState || null }
+    );
+    if (!result.ok) return toast('The arena simulation could not advance. Check both fighting lines.');
+    run.combatTempo = result.tempo;
+    run.clock = result.clock;
+    run.combatEvents = (Array.isArray(result.events) ? result.events : []).slice(-14);
+    run.lastDamage = result.damage || [];
+    run.specialUsed = teamBattle ? result.specialUsed : Boolean(result.specialUsed && result.specialUsed[run.fighterId]);
+    run.chariotState = result.chariotState || run.chariotState || null;
+    run.titanDefeatedByPlayer = Boolean(run.titanDefeatedByPlayer || result.titanDefeatedByPlayer);
+    run.playerOrders = playerOrders;
+    if (teamBattle) {
+      run.enemies = result.enemies;
+    } else {
+      run.enemy = result.enemies[0];
+      run.damage = null;
+    }
+
+    const receivedByPlayer = new Map();
+    for (const hit of result.damage || []) {
+      if (fighters.some((fighter) => fighter.id === hit.targetId)) {
+        receivedByPlayer.set(hit.targetId, (receivedByPlayer.get(hit.targetId) || 0) + Number(hit.amount || 0));
+      }
+    }
+    const newlyFallen = [];
+    for (const updated of result.players) {
+      const fighter = fighterById(updated.id);
+      if (!fighter) continue;
+      fighter.hp = Math.max(0, Math.min(fighter.maxHp, updated.hp));
+      fighter.proficiencies = normalizeCombatProficiencies(updated.proficiencies);
+      fighter.rangedState = updated.rangedState ? { ...updated.rangedState } : null;
+      fighter.gear = updated.gear && typeof updated.gear === 'object' ? { ...updated.gear } : fighter.gear;
+      fighter.disarmedWeapon = updated.disarmedWeapon || null;
+      const received = receivedByPlayer.get(fighter.id) || 0;
+      if (received >= 4 && fighter.hp > 0) receiveAcuteInjury(fighter, received);
+      if (fighter.hp <= 0 && !fighter.fallen) {
+        fighter.fallen = true;
+        newlyFallen.push(fighter);
+        window.LudusCore.applyGladiatorEvent(fighter, 'arena_death', teamBattle ? 1 : run.wins + 1);
+        state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
+        state.morale = Math.max(0, state.morale - 18);
+        state.renown = Math.max(0, state.renown - 5);
+        recordCareerEvent(fighter, 'fallen', 'Fell in the arena after ' + (teamBattle ? 'the team melee' : run.wins + ' bout victories') + '.');
+        log(fighter.name + ' has fallen in the arena. The ludus mourns a lost champion.');
+      }
+    }
+    for (const fallen of newlyFallen) {
+      const partnerIds = [...new Set((fallen.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
+      for (const partnerId of partnerIds) {
+        const partner = state.fighters.find((fighter) => fighter.id === partnerId && !fighter.fallen && !fighter.freed && !fighter.executed);
+        if (partner) window.LudusCore.applyBondEvent(fallen, partner, 'partner_death', state.day);
+      }
+    }
+
+    const events = result.events || [];
+    const latestEvent = events[events.length - 1];
+    if (latestEvent && !teamBattle) {
+      const playerId = run.fighterId;
+      const lastDamage = (result.damage || []).filter((hit) => hit.targetId === latestEvent.targetId).slice(-1)[0];
+      if (latestEvent.actorId === playerId) {
+        run.animation = latestEvent.type === 'technique-hit' ? 'player-technique'
+          : latestEvent.type === 'feint-hit' ? 'player-feint'
+            : latestEvent.type === 'disarm' ? 'player-disarm'
+              : latestEvent.type === 'advance' ? 'player-advance'
+                : latestEvent.type === 'retreat' ? 'player-retreat' : 'player-strike';
+      } else if (latestEvent.targetId === playerId) {
+        run.animation = latestEvent.type === 'parry' ? 'guard'
+          : latestEvent.type === 'school-riposte' ? 'player-hit'
+            : latestEvent.type === 'evade' ? 'enemy-strike evaded'
+              : latestEvent.type === 'stagger' ? 'player-hit' : 'enemy-strike';
+      } else if (latestEvent.type === 'stagger') {
+        run.animation = 'enemy-stagger';
+      }
+      const hit = (result.damage || []).slice(-1)[0];
+      if (hit) run.damage = {
+        target: hit.targetId === playerId ? 'player' : 'enemy',
+        value: Number(hit.amount) || 0,
+        critical: Boolean(hit.critical),
+        evaded: Boolean(hit.evaded),
+        parried: Boolean(hit.parried)
+      };
+      if (hit && hit.amount > 0) {
+        const side = hit.targetId === playerId ? 'player' : 'enemy';
+        run.bloodMarks = run.bloodMarks || { player: 0, enemy: 0 };
+        run.bloodMarks[side] = Math.min(5, Number(run.bloodMarks[side] || 0) + 1);
+        run.bloodBurst = side;
+      }
+    }
+    run.message = result.logs.length
+      ? result.logs.slice(-3).join(' ')
+      : run.message || 'The gladiators circle, measuring distance and waiting for the next opening.';
+
+    if (result.outcome === 'players_win') {
+      if (teamBattle && run.freeForAll) {
+        const recordHouseConsequences = (playerWon) => {
+          for (const house of (state.rivalHouses && state.rivalHouses.houses) || []) {
+            const members = run.enemies.filter((enemy) => enemy && enemy.rivalHouseId === house.id && enemy.rivalFighterId);
+            if (!members.length) continue;
+            let knockedOut = 0;
+            for (const enemy of members) {
+              const rivalFighter = house.roster.find((entry) => entry.id === enemy.rivalFighterId);
+              if (!rivalFighter) continue;
+              const ratio = Math.max(0, Math.min(1, Number(enemy.hp) / Math.max(1, Number(enemy.maxHp) || 1)));
+              rivalFighter.hp = Math.max(1, Math.round(rivalFighter.maxHp * (ratio > 0 ? ratio : 0.22)));
+              if (enemy.hp <= 0) {
+                knockedOut += 1;
+                rivalFighter.losses = Math.max(0, Number(rivalFighter.losses) || 0) + 1;
+                rivalFighter.injuredWeeks = Math.max(Number(rivalFighter.injuredWeeks) || 0, 2);
+              }
+            }
+            if (knockedOut) house.losses = Math.max(0, Number(house.losses) || 0) + knockedOut;
+            house.morale = Math.max(0, Math.min(100, Number(house.morale) + (playerWon ? -10 : -4)));
+            const eventText = playerWon
+              ? 'The Grand Crucible ended with your house standing. Their champions were carried from the sand.'
+              : 'The Grand Crucible cost the house fighters and prestige; the survivors are recovering.';
+            house.lastAction = eventText;
+            house.history.unshift(eventText);
+            house.history = house.history.slice(0, 8);
+          }
+          state.rivalHouses.history.unshift({
+            weekKey: 'W' + window.LudusWorld.campaignDate(state.day).weekOfYear,
+            houseId: 'grand_crucible',
+            text: playerWon ? 'Your house survived the Grand Crucible and personally slew its central Titan.' : 'The Grand Crucible claimed fighters from every house; the Titan remains undefeated by your ludus.'
+          });
+          state.rivalHouses.history = state.rivalHouses.history.slice(0, 24);
+        };
+        if (!run.titanDefeatedByPlayer) {
+          recordHouseConsequences(false);
+          finishRun(false, 'The other factions have fallen, but the Titan was slain by a rival house. Your ludus survived the Crucible, yet has not earned the Titan-Slayer mark.');
+          return;
+        }
+        const survivors = activeFighters.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
+        const champion = survivors.slice().sort((a, b) =>
+          (b.hp / Math.max(1, b.maxHp)) - (a.hp / Math.max(1, a.maxHp))
+        )[0] || survivors[0];
+        recordHouseConsequences(true);
+        state.titanCrucible.status = 'defeated';
+        state.titanCrucible.completedDay = state.day;
+        state.titanCrucible.championId = champion ? champion.id : null;
+        state.denarii += 3500;
+        state.renown += 650;
+        state.morale = Math.min(100, state.morale + 20);
+        state.wins += 1;
+        for (const fighter of survivors) {
+          grantFighterXp(fighter, 160);
+          run.fighterWins[fighter.id] = Math.max(0, Number(run.fighterWins[fighter.id]) || 0) + 1;
+        }
+        for (let i = 0; i < survivors.length; i += 1) {
+          for (let j = i + 1; j < survivors.length; j += 1) {
+            window.LudusCore.applyBondEvent(survivors[i], survivors[j], 'shared_victory', state.day);
+          }
+        }
+        if (champion) {
+          champion.trait = 'Titan-Slayer';
+          recordCareerEvent(champion, 'legendary_victory', 'Personally slew the Titan at the centre of the Grand Crucible and became the first champion of the united houses.');
+        }
+        for (const fighter of survivors) {
+          if (fighter !== champion) recordCareerEvent(fighter, 'legendary_victory', 'Survived the Grand Crucible and fought beside the gladiator who personally slew the Titan.');
+        }
+        grantLanistaXp(120);
+        state.mythology = Mythology.recordActions(state.mythology, ['honorable_victory', 'arena_champion'], state.day);
+        finishRun(true, 'THE TITAN HAS FALLEN. Your ludus outlasted all four rival houses and struck the final blow on the central colossus. The house claims 3,500 denarii, 650 renown, +20 morale, a permanent Titan-Slayer champion, and the rare Titan birthright is now possible in future contracts.');
+        return;
+      }
+      if (teamBattle) {
+        run.wins += 1;
+        if (run.rivalHouseId) recordRivalBoutResult(run, true, 'team-' + run.wins);
+        state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
+        const reward = Math.round(boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, activeFighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+        const renown = Math.round(boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, activeFighters[0]) * getCombatFormat(run.formatId).rewardMultiplier);
+        state.denarii += reward;
+        state.renown += renown;
+        const survivors = activeFighters.filter((fighter) => fighter.hp > 0 && !fighter.fallen);
+        for (const fighter of survivors) {
+          grantFighterXp(fighter, 25);
+          run.fighterWins[fighter.id] = Math.max(0, Number(run.fighterWins[fighter.id]) || 0) + 1;
+        }
+        grantLanistaXp(12);
+        for (let i = 0; i < survivors.length; i += 1) {
+          for (let j = i + 1; j < survivors.length; j += 1) {
+            window.LudusCore.applyBondEvent(survivors[i], survivors[j], 'shared_victory', state.day);
+          }
+        }
+        run.phase = 'between';
+        run.message += ' The opposing line breaks. Your ludus earns ' + reward + ' denarii and ' + renown + ' renown.';
+      } else {
+        const fighter = fighterById(run.fighterId);
+        if (!fighter) return finishRun(false, 'Your champion can no longer be found in the arena.', false);
+        run.wins += 1;
+        if (run.rivalHouseId) recordRivalBoutResult(run, true, 'single-' + run.wins);
+        state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
+        state.denarii += boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
+        state.renown += boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
+        grantFighterXp(fighter, 25);
+        grantLanistaXp(12);
+        fighter.hp = Math.min(fighter.maxHp, fighter.hp + 4);
+        run.phase = 'between';
+        run.message += ' ' + run.enemy.name + ' falls. The crowd hails your champion.';
+      }
+    } else if (result.outcome === 'enemies_win') {
+      if (teamBattle && run.freeForAll) {
+        for (const house of (state.rivalHouses && state.rivalHouses.houses) || []) {
+          const members = run.enemies.filter((enemy) => enemy && enemy.rivalHouseId === house.id && enemy.rivalFighterId);
+          for (const enemy of members) {
+            const rivalFighter = house.roster.find((entry) => entry.id === enemy.rivalFighterId);
+            if (!rivalFighter) continue;
+            const ratio = Math.max(0, Math.min(1, Number(enemy.hp) / Math.max(1, Number(enemy.maxHp) || 1)));
+            rivalFighter.hp = Math.max(1, Math.round(rivalFighter.maxHp * (ratio > 0 ? ratio : 0.22)));
+            if (enemy.hp <= 0) {
+              rivalFighter.losses = Math.max(0, Number(rivalFighter.losses) || 0) + 1;
+              rivalFighter.injuredWeeks = Math.max(Number(rivalFighter.injuredWeeks) || 0, 2);
+            }
+          }
+          house.morale = Math.max(0, house.morale - 4);
+          house.history.unshift('The Grand Crucible cost the house fighters and prestige; surviving gladiators are recovering.');
+          house.history = house.history.slice(0, 8);
+        }
+        state.rivalHouses.history.unshift({
+          weekKey: 'W' + window.LudusWorld.campaignDate(state.day).weekOfYear,
+          houseId: 'grand_crucible',
+          text: 'The Grand Crucible claimed fighters from every house; the Titan remains undefeated by your ludus.'
+        });
+        state.rivalHouses.history = state.rivalHouses.history.slice(0, 24);
+        finishRun(false, 'The Grand Crucible swallows your formation. The surviving rival houses leave with the glory; the Titan remains an undefeated centrepiece.');
+      } else if (teamBattle) {
+        finishRun(false, 'The opposing formation overwhelms your team. The survivors are carried back to the ludus.');
+      }
+      if (!teamBattle) {
+        const fallen = fighterById(run.fighterId);
+        if (fallen) {
+          if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fallen, 'arena_victory', run.wins);
+          const record = String(fallen.record || '0–0').split('–').map(Number);
+          fallen.record = (Number(record[0]) || 0) + run.wins + '–' + ((Number(record[1]) || 0) + 1);
+          window.LudusCore.applyGladiatorEvent(fallen, 'arena_defeat', 1);
+          recordCareerEvent(fallen, 'arena', 'Completed an arena card: ' + run.wins + ' bout victories, one recorded defeat; fell in the arena.');
+          state.lastResult = { won: false, message: fallen.name + ' fell in the arena. The house mourns a brave fighter.' };
+          log(state.lastResult.message);
+          run.message = fallen.name + ' has fallen after ' + run.clock.toFixed(1) + ' seconds of continuous combat.';
+          run.phase = 'death';
+          run.animation = 'player-fall';
+          render();
+          window.setTimeout(() => {
+            if (state.run !== run) return;
+            state.run = null;
+            render();
+            toast(state.lastResult.message);
+          }, motionDelay(950, 300));
+        }
+      }
+      return;
+    }
+
+    const shouldRefresh = events.length > 0 || Math.floor((run.clock || 0) * 2) > Math.floor((Number(run.uiRefreshClock) || 0) * 2);
+    run.uiRefreshClock = run.clock || 0;
+    if (shouldRefresh) render();
+    else scheduleAutoCombat();
+  }
+
   function scheduleAutoCombat() {
     if (autoCombatTimer !== null) window.clearTimeout(autoCombatTimer);
     autoCombatTimer = null;
     const run = state.run;
-    if (activeView !== 'arena' || !run || run.control !== 'auto' || run.animating || run.phase === 'death') return;
+    if (activeView !== 'arena' || !run || run.animating || run.phase === 'death') return;
+    if (run.phase === 'between') {
+      if (run.control === 'auto') {
+        autoCombatTimer = window.setTimeout(() => {
+          autoCombatTimer = null;
+          if (state.run === run && run.phase === 'between' && run.control === 'auto') nextBout();
+        }, 1200);
+      }
+      return;
+    }
+    if (run.phase !== 'combat') return;
     autoCombatTimer = window.setTimeout(() => {
       autoCombatTimer = null;
-      if (state.run !== run || run.control !== 'auto' || run.animating) return;
-      if (run.phase === 'between') {
-        nextBout();
-        return;
-      }
-      if (run.teamBattle) return resolveTeamBout();
-      const fighter = fighterById(run.fighterId);
-      if (fighter && run.enemy) fight(chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove), true);
-    }, 1100);
+      if (state.run !== run || run.phase !== 'combat') return;
+      advanceContinuousRunFrame();
+    }, 200);
   }
 
   function setView(view) {
@@ -1751,8 +2175,11 @@
     const run = state.run;
     if (!run || run.animating || !hasManualControl(state.lanista.skills)) return;
     run.control = run.control === 'manual' ? 'auto' : 'manual';
+    if (run.control === 'manual' && !run.teamBattle && !run.playerOrders?.[run.fighterId]) {
+      run.playerOrders = { ...(run.playerOrders || {}), [run.fighterId]: { move: 'guard' } };
+    }
     run.message = run.control === 'manual'
-      ? 'Arena Command is active. Choose a command for your champion.'
+      ? 'Arena Command is active. Choose an action; the fighters keep moving while your order remains active.'
       : 'Your champion returns to autonomous combat.';
     render();
   }
@@ -2166,16 +2593,28 @@
     const classSelect = $('#recruit-class') || $('#market-recruit-class');
     const selectedClass = classSelect ? classSelect.value : null;
     const availableRecruits = recruits.filter((candidate) => !selectedClass || candidate.classId === selectedClass);
+    if (!availableRecruits.length) return toast('That school is sealed from ordinary contracts.');
     const recruitData = availableRecruits[Math.floor(Math.random() * availableRecruits.length)];
+    const birthright = rollBirthright(Math.random, state.titanCrucible && state.titanCrucible.status === 'defeated');
+    const birthrightName = getBirthright(birthright)?.name || null;
+    const recruitMaxHp = startingMaxHp(recruitData.classId, birthright);
     state.denarii -= cost;
     const classStats = getClass(recruitData.classId).stats;
-    const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, practiceSessions: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
-    state.fighters.push(profileGladiator(recruit, state.day));
-    recordCareerEvent(state.fighters[state.fighters.length - 1], 'recruited', 'Signed a new contract with the ludus as a ' + getClass(recruit.classId).name + '.');
+    const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, birthright, maxHp: recruitMaxHp, hp: recruitMaxHp, level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, practiceSessions: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
+    const signedFighter = profileGladiator(recruit, state.day);
+    state.fighters.push(signedFighter);
+    recordCareerEvent(signedFighter, 'recruited', 'Signed a new contract with the ludus as a ' + getClass(recruit.classId).name + '.');
+    if (birthrightName) {
+      const birthrightStory = birthright === 'duelist'
+        ? 'Born with the rare Duelist birthright: a prodigious mind, unusual adaptability, and a natural gift for combat.'
+        : 'Born with the legendary Titan birthright after the Crucible; the body is immense, resilient, and terrifyingly strong.';
+      recordCareerEvent(signedFighter, 'birthright', birthrightStory);
+      log(signedFighter.name + ' was born with the exceedingly rare ' + birthrightName + ' birthright.');
+    }
     grantLanistaXp(10);
     log(`${recruitData.name} signed a contract with your ludus.`);
     render();
-    toast(`${recruitData.name} joins your house.`);
+    toast(birthrightName ? `${recruitData.name} joins your house · BIRTHRIGHT: ${birthrightName}.` : `${recruitData.name} joins your house.`);
   }
 
   function recruitWanderer() {
@@ -2401,7 +2840,7 @@
     state.denarii -= entryCost;
     opportunity.status = 'accepted';
     state.run = {
-      fighterId: selected, modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, phase: 'combat', control: 'auto',
+      fighterId: selected, modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, phase: 'combat', control: 'auto', continuousCombat: true, combatTempo: {}, playerOrders: {}, combatEvents: [],
       wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 },
       enemy: opportunity.rivalHouseId && rivalHouseById(opportunity.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(opportunity.rivalHouseId), 0, region.id, 0) : createEnemy(mode.id, 0, region.id),
       rivalHouseId: opportunity.rivalHouseId || null,
@@ -2531,11 +2970,106 @@
       teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
       modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, opportunityId: opportunity.id, rivalHouseId: rivalHouse ? rivalHouse.id : null,
       opportunityRewardMultiplier: opportunity.rewardMultiplier, opportunityRenownMultiplier: opportunity.renownMultiplier,
-      phase: 'combat', control: 'auto',
+      phase: 'combat', control: 'auto', continuousCombat: true, combatTempo: {}, playerOrders: {}, combatEvents: [],
       wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, mode.enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
     state.lastResult = null;
+    render();
+  }
+
+
+  function updateTitanCrucibleAvailability() {
+    state.titanCrucible = state.titanCrucible || { status: 'locked', attempts: 0, completedDay: null, championId: null };
+    if (state.titanCrucible.status === 'locked') {
+      const houses = state.rivalHouses && state.rivalHouses.houses || [];
+      if (state.renown >= 600 && houses.length === 4
+        && houses.every((house) => state.renown >= Number(house.requiredRenown || 0))) {
+        state.titanCrucible.status = 'available';
+        log('An invitation sealed in bronze arrives: all four rival houses will enter the Grand Crucible, where a Titan waits at the centre.');
+      }
+    }
+    return state.titanCrucible.status;
+  }
+
+  function startTitanCrucible() {
+    if (state.run) return toast('Finish the current arena engagement before entering the Grand Crucible.');
+    if (updateTitanCrucibleAvailability() !== 'available') return toast('The Grand Crucible is either still sealed or already conquered.');
+    const entryCost = 450;
+    if (state.denarii < entryCost) return toast('The Grand Crucible requires a 450 denarii entry offering.');
+    const eligible = availableFighters().filter((fighter) =>
+      fighter && fighter.id !== state.doctore.fighterId && fighter.hp > 0 && fighter.injured <= 0
+      && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired
+    );
+    const selected = (state.selectedTitanTeamIds || []).filter((id) => eligible.some((fighter) => fighter.id === id));
+    if (selected.length !== 3) return toast('Choose exactly three healthy gladiators for the Grand Crucible.');
+    const houses = (state.rivalHouses && state.rivalHouses.houses || []).filter((house) =>
+      house && Array.isArray(house.roster) && house.roster.length >= 2 && state.renown >= Number(house.requiredRenown || 0)
+    );
+    if (houses.length !== 4) return toast('All four rival houses must be present before the Crucible can open.');
+    const playerFighters = selected.map(fighterById);
+    const opponents = [];
+    for (const house of houses) {
+      const houseRosterIndexes = [0, Math.min(2, house.roster.length - 1)];
+      for (const rosterIndex of houseRosterIndexes) {
+        const opponent = createRivalArenaOpponent(house, rosterIndex, 'rome', 0);
+        if (!opponent) continue;
+        opponents.push({ ...opponent, factionId: house.id, factionName: house.name, rivalHouseId: house.id });
+      }
+    }
+    const titan = {
+      id: 'grand-crucible-central-titan',
+      name: 'The Titan of the Crucible',
+      classId: 'scissor',
+      birthright: 'titan',
+      factionId: 'central_titan',
+      factionName: 'The Titan',
+      style: 'CENTRAL CHAMPION · THE LAST COLOSSUS',
+      boss: true,
+      bossPhase: 1,
+      strength: 19, technique: 11, defense: 17, agility: 5, luck: 5,
+      reflexes: 8, intelligence: 8, endurance: 21, vitality: 22,
+      perception: 9, discipline: 12, charisma: 10,
+      maxHp: 720, hp: 720,
+      gear: { ...baseGear('scissor'), weapon: 'scissorBlade' },
+      skills: [], bonds: [], proficiencies: normalizeCombatProficiencies(),
+      rangeBand: 1
+    };
+    opponents.push(titan);
+    const format = getCombatFormat('free_for_all');
+    const sides = createCombatSides(format.id, playerFighters, opponents, { doctoreId: state.doctore.fighterId });
+    if (!sides.ok) return toast('The Crucible roster is incomplete; every house must field two fighters beside the Titan.');
+    state.denarii -= entryCost;
+    state.titanCrucible.attempts = Math.min(100, (Number(state.titanCrucible.attempts) || 0) + 1);
+    state.titanCrucible.lastAttemptDay = state.day;
+    state.run = {
+      teamBattle: true,
+      freeForAll: true,
+      specialEvent: 'titan_crucible',
+      formatId: format.id,
+      playerIds: sides.activePlayerIds,
+      enemies: sides.enemies,
+      modeId: 'trial',
+      regionId: 'rome',
+      weatherId: arenaWeather('rome').id,
+      phase: 'combat',
+      control: hasManualControl(state.lanista.skills) ? 'manual' : 'auto',
+      continuousCombat: true, combatTempo: {}, playerOrders: {}, combatEvents: [],
+      wins: 0,
+      fighterWins: {},
+      arenaWeapons: [],
+      combatVariant: null,
+      boutsTotal: 1,
+      playerActions: {},
+      specialUsed: {},
+      titanDefeatedByPlayer: false,
+      message: 'THE GRAND CRUCIBLE OPENS. Four rival houses turn on one another as the Titan waits in the centre. Survive, and land the final blow on the colossus yourself.',
+      animating: false,
+      round: 1,
+      lastDamage: []
+    };
+    state.lastResult = null;
+    log('Three champions entered the Grand Crucible. The four rival houses and the central Titan have joined the same blood-soaked melee.');
     render();
   }
 
@@ -2554,7 +3088,9 @@
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
     }, run));
     run.enemies = run.enemies.map((enemy) => withWeather(enemy, run));
-    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState });
+    const result = run.freeForAll
+      ? resolveFreeForAllRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {})
+      : resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState });
     if (!result.ok) return toast('The arena could not resolve this round. Check both lineups.');
     run.enemies = result.enemies.map((enemy) => {
       const { weatherId, weatherSlip, weatherEvasion, weatherRanged, ...persistentEnemy } = enemy;
@@ -2564,6 +3100,7 @@
     run.chariotState = result.chariotState || run.chariotState;
     run.specialUsed = result.specialUsed;
     run.lastDamage = result.damage;
+    run.titanDefeatedByPlayer = Boolean(run.titanDefeatedByPlayer || result.titanDefeatedByPlayer);
     run.playerActions = {};
     run.round += 1;
     const damageByTarget = new Map();
@@ -2620,6 +3157,80 @@
       }
     }
     run.message = [result.logs.join(' '), ...bossTransitions].filter(Boolean).join(' ');
+    if (run.freeForAll) {
+      const recordHouseConsequences = (playerWon) => {
+        for (const house of (state.rivalHouses && state.rivalHouses.houses) || []) {
+          const members = run.enemies.filter((enemy) => enemy && enemy.rivalHouseId === house.id && enemy.rivalFighterId);
+          if (!members.length) continue;
+          let knockedOut = 0;
+          for (const enemy of members) {
+            const rivalFighter = house.roster.find((entry) => entry.id === enemy.rivalFighterId);
+            if (!rivalFighter) continue;
+            const ratio = Math.max(0, Math.min(1, Number(enemy.hp) / Math.max(1, Number(enemy.maxHp) || 1)));
+            rivalFighter.hp = Math.max(1, Math.round(rivalFighter.maxHp * (ratio > 0 ? ratio : 0.22)));
+            if (enemy.hp <= 0) {
+              knockedOut += 1;
+              rivalFighter.losses = Math.max(0, Number(rivalFighter.losses) || 0) + 1;
+              rivalFighter.injuredWeeks = Math.max(Number(rivalFighter.injuredWeeks) || 0, 2);
+            }
+          }
+          if (knockedOut) house.losses = Math.max(0, Number(house.losses) || 0) + knockedOut;
+          house.morale = Math.max(0, Math.min(100, Number(house.morale) + (playerWon ? -10 : -4)));
+          const eventText = playerWon
+            ? 'The Grand Crucible ended with your house standing. Their champions were carried from the sand.'
+            : 'The Grand Crucible cost the house fighters and prestige; the survivors are recovering.';
+          house.lastAction = eventText;
+          house.history.unshift(eventText);
+          house.history = house.history.slice(0, 8);
+        }
+        state.rivalHouses.history.unshift({
+          weekKey: 'W' + window.LudusWorld.campaignDate(state.day).weekOfYear,
+          houseId: 'grand_crucible',
+          text: playerWon ? 'Your house survived the Grand Crucible and personally slew its central Titan.' : 'The Grand Crucible claimed fighters from every house; the Titan remains undefeated by your ludus.'
+        });
+        state.rivalHouses.history = state.rivalHouses.history.slice(0, 24);
+      };
+
+      if (result.outcome === 'players_win') {
+        if (!run.titanDefeatedByPlayer) {
+          recordHouseConsequences(false);
+          finishRun(false, 'The other factions have fallen, but the Titan was slain by a rival house. You survived the melee, yet the Crucible has not granted your ludus the Titan-Slayer mark.');
+          return;
+        }
+        const champion = activeFighters.slice().sort((a, b) => fighterHealth(b) - fighterHealth(a))[0] || activeFighters[0];
+        recordHouseConsequences(true);
+        state.titanCrucible.status = 'defeated';
+        state.titanCrucible.completedDay = state.day;
+        state.titanCrucible.championId = champion ? champion.id : null;
+        state.denarii += 3500;
+        state.renown += 650;
+        state.morale = Math.min(100, state.morale + 20);
+        state.wins += 1;
+        for (const fighter of activeFighters) {
+          grantFighterXp(fighter, 160);
+          run.fighterWins[fighter.id] = Math.max(0, Number(run.fighterWins[fighter.id]) || 0) + 1;
+          window.LudusCore.applyBondEvent(fighter, activeFighters.find((ally) => ally.id !== fighter.id) || fighter, 'shared_victory', state.day);
+        }
+        if (champion) {
+          champion.trait = 'Titan-Slayer';
+          recordCareerEvent(champion, 'legendary_victory', 'Personally slew the Titan at the centre of the Grand Crucible and became the first champion of the united houses.');
+        }
+        for (const fighter of activeFighters) {
+          if (fighter !== champion) recordCareerEvent(fighter, 'legendary_victory', 'Survived the Grand Crucible and fought beside the gladiator who personally slew the Titan.');
+        }
+        grantLanistaXp(120);
+        state.mythology = Mythology.recordActions(state.mythology, ['honorable_victory', 'arena_champion'], state.day);
+        finishRun(true, 'THE TITAN HAS FALLEN. Your ludus outlasted all four rival houses and struck the final blow on the central colossus. The house claims 3,500 denarii, 650 renown, +20 morale, a permanent Titan-Slayer champion, and the rare Titan birthright is now possible in future contracts.');
+        return;
+      }
+      if (result.outcome === 'enemies_win') {
+        recordHouseConsequences(false);
+        finishRun(false, 'The Grand Crucible swallows your formation. The surviving rival houses leave with the glory; the Titan remains an undefeated centrepiece.');
+        return;
+      }
+      render();
+      return;
+    }
     if (result.outcome === 'players_win') {
       run.wins += 1;
       if (run.rivalHouseId) recordRivalBoutResult(run, true, 'team-' + run.wins);
@@ -2653,12 +3264,47 @@
     const disabled = run.animating ? 'disabled' : '';
     const manual = run.control === 'manual';
     const livingEnemies = run.enemies.filter((enemy) => enemy.hp > 0);
+    const engagementDistance = (left, right) => {
+      const key = [String(left), String(right)].sort().join('::');
+      const distance = run.combatTempo && run.combatTempo.engagements && run.combatTempo.engagements[key]
+        ? Number(run.combatTempo.engagements[key].distance) : null;
+      return Number.isFinite(distance) ? ['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, Math.round(distance) - 1))] : 'MEASURING';
+    };
     const impactRecords = Array.isArray(run.lastDamage) ? run.lastDamage : [];
+    const combatMoments = Array.isArray(run.combatEvents) ? run.combatEvents : [];
     const combatantImpactClass = (id) => {
-      const dealt = impactRecords.some((hit) => hit.sourceId === id && Number(hit.amount) > 0);
-      const received = impactRecords.some((hit) => hit.targetId === id && Number(hit.amount) > 0);
-      const evaded = impactRecords.some((hit) => hit.targetId === id && hit.evaded);
-      return [dealt ? 'combatant-striking' : '', received ? 'combatant-hit' : '', evaded ? 'combatant-evading' : ''].filter(Boolean).join(' ');
+      const dealt = impactRecords.some((hit) => hit.sourceId === id && Number(hit.amount) > 0)
+        || combatMoments.some((event) => event.actorId === id && ['hit', 'technique-hit', 'feint-hit', 'ranged-hit'].includes(event.type));
+      const received = impactRecords.some((hit) => hit.targetId === id && Number(hit.amount) > 0)
+        || combatMoments.some((event) => event.targetId === id && ['hit', 'technique-hit', 'feint-hit', 'stagger', 'fall'].includes(event.type));
+      const evaded = impactRecords.some((hit) => hit.targetId === id && hit.evaded)
+        || combatMoments.some((event) => event.targetId === id && event.type === 'evade');
+      const parrying = combatMoments.some((event) => event.actorId === id && event.type === 'parry');
+      const riposting = combatMoments.some((event) => event.actorId === id && event.type === 'school-riposte');
+      const staggered = combatMoments.some((event) => event.targetId === id && event.type === 'stagger');
+      const disarming = combatMoments.some((event) => event.type === 'disarm' && event.actorId === id);
+      const disarmed = combatMoments.some((event) => event.type === 'disarm' && event.targetId === id);
+      const chainDragged = combatMoments.some((event) =>
+        (event.type === 'chain-yank' && (event.targetId === id || event.linkedTargetId === id))
+        || (event.type === 'chain-spill' && event.targetId === id)
+      );
+      const chariotActing = combatMoments.some((event) => event.type === 'chariot-maneuver' && event.actorId === id);
+      const chariotHit = combatMoments.some((event) => event.type === 'chariot-collision' && event.targetId === id);
+      const chariotOverturned = combatMoments.some((event) => event.type === 'chariot-overturn' && event.targetId === id);
+      return [
+        dealt ? 'combatant-striking' : '',
+        received ? 'combatant-hit' : '',
+        evaded ? 'combatant-evading' : '',
+        parrying ? 'combatant-parrying' : '',
+        riposting ? 'combatant-riposting' : '',
+        staggered ? 'combatant-staggered' : '',
+        disarming ? 'combatant-disarming' : '',
+        disarmed ? 'combatant-disarmed' : '',
+        chainDragged ? 'combatant-chain-dragged' : '',
+        chariotActing ? 'combatant-chariot-driving' : '',
+        chariotHit ? 'combatant-chariot-hit' : '',
+        chariotOverturned ? 'combatant-chariot-overturned' : ''
+      ].filter(Boolean).join(' ');
     };
     const stageList = Array.from({ length: run.boutsTotal }, (_, index) => `<div class="stage-row ${index < run.wins ? 'cleared' : index === run.wins ? 'current' : ''}"><span class="stage-number">${index < run.wins ? '✓' : index + 1}</span><span><strong>Team wave ${index + 1}</strong><small>${index < run.wins ? 'Cleared' : index === run.wins ? 'Awaiting the next bout' : 'Ahead on the card'}</small></span></div>`).join('');
     const chariotStatus = run.combatVariant === 'chariots' && run.chariotState
@@ -2670,26 +3316,43 @@
         ? '<div class="combat-variant-banner chariot-banner"><strong>🐎 CHARIOT CLASH</strong><span>Control the reins, build speed, brake, and risk a collision or overturn. The opposing driver adapts.</span><div class="chariot-silhouette" aria-hidden="true">🐎 🐎 ━━━ 🛞</div></div>'
         : '';
     const playerCards = players.map((fighter) => {
-      const action = run.playerActions[fighter.id];
+      const action = (run.playerOrders && run.playerOrders[fighter.id]) || run.playerActions[fighter.id];
       const techniqueClass = activeTechniqueSchool(fighter);
       const isChariotDriver = run.combatVariant === 'chariots' && run.chariotState && run.chariotState.players.driverId === fighter.id;
-      const chariotOrders = isChariotDriver ? (run.chariotState.players.overturned ? ['right-chariot'] : run.chariotState.players.disabled ? [] : ['steer', 'charge', 'brake']) : [];
+      const chariotOrders = isChariotDriver ? (run.chariotState.players.disabled ? [] : run.chariotState.players.overturned ? ['right-chariot'] : ['steer', 'charge', 'brake']) : [];
       const rangedWeapon = EQUIPMENT[fighter.gear && fighter.gear.weapon];
       const rangedState = fighter.rangedState || window.LudusCore.createRangedState(fighter);
       const isRanged = rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType);
       const rangedMoves = isRanged ? (rangedWeapon.weaponType === 'crossbow' ? [rangedState && rangedState.loaded ? 'shoot' : 'reload'] : ['shoot']) : [];
-      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : []), ...chariotOrders].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) || (isChariotDriver && chariotOrders.includes(move) && run.playerActions[fighter.id] && run.playerActions[fighter.id].move !== move) ? 'disabled' : ''}>${move === 'technique' ? esc(techniqueClass.technique) : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
+      const choices = (run.combatVariant === 'chariots' ? ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, ...chariotOrders] : run.combatVariant === 'chained' ? ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', 'chain-yank'] : ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat']).map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) ? 'disabled' : ''}>${move === 'technique' ? esc(techniqueClass.technique) : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
+      const selectedTargetId = action && action.targetId && livingEnemies.some((enemy) => enemy.id === action.targetId) ? action.targetId : livingEnemies[0] && livingEnemies[0].id;
+      const selectedDistance = selectedTargetId ? engagementDistance(fighter.id, selectedTargetId) : '—';
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
-      return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(fighter.id)}"><div class="team-combatant-art">${fighterSprite('player', fighter.classId, fighter.hp < fighter.maxHp || fighter.injured > 0, fighter.gear, fighter.id)}</div><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}${isChariotDriver ? ' · CHARIOT DRIVER' : ''}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}${rangedState ? ` · ${rangedState.ammo} ${rangedState.weaponType === 'crossbow' ? 'BOLTS' : 'ARROWS'}${rangedState.weaponType === 'crossbow' && !rangedState.loaded ? ' · UNLOADED' : ''}` : ''}</small>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
+      return `<article class="team-combatant school-${fighter.classId} ${fighter.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(fighter.id)}"><div class="team-combatant-art">${fighterSprite('player', fighter.classId, fighter.hp < fighter.maxHp || fighter.injured > 0, fighter.gear, fighter.id, fighter.birthright)}</div><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}${fighter.birthright ? ' · ' + esc(getBirthright(fighter.birthright)?.name || fighter.birthright).toUpperCase() : ''}${isChariotDriver ? ' · CHARIOT DRIVER' : ''}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}${fighter.disarmedWeapon ? ' · DISARMED' : ''}${rangedState ? ` · ${rangedState.ammo} ${rangedState.weaponType === 'crossbow' ? 'BOLTS' : 'ARROWS'}${rangedState.weaponType === 'crossbow' && !rangedState.loaded ? ' · UNLOADED' : ''}` : ''}</small><div class="combat-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1,run.combatTempo[fighter.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1, run.combatTempo[fighter.id].maxStamina) : 1))}% · PACE ×${(run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].pace || 1).toFixed(2)} · BAL ${Math.round(run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].balance : 100)} · ${run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].recovery > 0.05 ? 'RECOVERING' : 'READY'} · COMBO ×${run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].combo : 0}</small></div>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AI INTENT · ADAPTING'} · RANGE ${selectedDistance}</small></article>`;
     }).join('');
-    const enemyCards = run.enemies.map((enemy) => `<article class="team-combatant enemy ${enemy.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(enemy.id)}"><div class="team-combatant-art">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.boss ? `BOSS · PHASE ${enemy.bossPhase || 1}` : enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP · ${['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, (enemy.rangeBand || 1) - 1))]} RANGE${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small></article>`).join('');
+    const renderEnemyCard = (enemy) => `<article class="team-combatant enemy school-${enemy.classId || 'secutor'} ${enemy.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(enemy.id)}"><div class="team-combatant-art">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, { ...(enemy.gear || {}), disarmedWeapon: enemy.disarmedWeapon }, enemy.id || enemy.name)}</div><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.birthright === 'titan' ? 'THE CENTRAL TITAN · COLOSSUS' : enemy.boss ? `BOSS · PHASE ${enemy.bossPhase || 1}` : enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP · ${['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, (enemy.rangeBand || 1) - 1))]} RANGE${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small><div class="combat-tempo enemy-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1,run.combatTempo[enemy.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}% · ${run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div></article>`;
+    const titanEnemy = run.freeForAll ? run.enemies.find((enemy) => enemy.birthright === 'titan' && enemy.factionId === 'central_titan') : null;
+    const titanCenterCard = titanEnemy
+      ? '<div class="ffa-titan-center"><div class="section-kicker">THE COLOSSUS · CENTRE OF THE SAND</div>' + renderEnemyCard(titanEnemy) + '</div>'
+      : '';
+    const ffaGroups = new Map();
+    if (run.freeForAll) {
+      for (const enemy of run.enemies.filter((entry) => entry !== titanEnemy)) {
+        const key = enemy.factionId || 'unknown';
+        if (!ffaGroups.has(key)) ffaGroups.set(key, { name: enemy.factionName || enemy.style || 'Rival house', members: [] });
+        ffaGroups.get(key).members.push(enemy);
+      }
+    }
+    const enemyCards = run.freeForAll
+      ? '<div class="ffa-rival-groups">' + [...ffaGroups.entries()].map(([id, group]) => '<section class="ffa-faction-group" data-faction="' + esc(id) + '"><div class="ffa-faction-heading">' + esc(group.name) + '</div>' + group.members.map(renderEnemyCard).join('') + '</section>').join('') + '</div>'
+      : run.enemies.map(renderEnemyCard).join('');
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
-      : manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE ROUND →</button>' : '<span class="autonomy-note">Your gladiators coordinate their next moves.</span>';
-    return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · ROUND ${Math.max(1, run.round)}`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
-      <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
+      : manual ? '<span class="autonomy-note">Your orders remain active while the whole arena keeps moving.</span>' : '<span class="autonomy-note">Your gladiators act independently, adapting their rhythm and recovery.</span>';
+    return `${heading('THE AMPHITHEATRE', run.freeForAll ? 'The Grand Crucible' : `${esc(region.name)} · ${esc(format.name)}`, run.freeForAll ? `FREE-FOR-ALL · LIVE MELEE · FOUR RIVAL HOUSES · THE CENTRAL TITAN` : `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · LIVE FIGHT`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id} ${run.freeForAll ? 'free-for-all-battlefield' : ''}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div>${run.freeForAll ? titanCenterCard : '<div class="team-versus">VS</div>'}<div class="team-side enemy-side"><div class="section-kicker">${run.freeForAll ? 'FOUR RIVAL HOUSES · NO ALLIANCES' : 'THE OPPOSING LINE'}</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Every fighter moves on an independent tempo. Agility, reflexes, weapon weight, stamina, balance and recovery decide who can seize the next opening.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
   function finishRun(won, message, recordLoss = true) {
@@ -2703,7 +3366,7 @@
       for (const fighter of participants) {
         const fighterWins = Math.max(0, Math.floor(Number(state.run.fighterWins && state.run.fighterWins[fighter.id]) || 0));
         if (fighterWins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', fighterWins);
-        if (!won && !fighter.fallen) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
+        if (!won && recordLoss && !fighter.fallen) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
         const record = String(fighter.record || '0–0').split('–').map(Number);
         fighter.record = `${(record[0] || 0) + fighterWins}–${(record[1] || 0) + (fighter.fallen || (!won && recordLoss) ? 1 : 0)}`;
         if (fighterWins > 0 || (!won && recordLoss) || fighter.fallen) {
@@ -2716,7 +3379,7 @@
       if (fighter) {
       const completedBouts = Math.max(0, Math.floor(Number(state.run.wins) || 0));
       if (completedBouts) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', completedBouts);
-      if (!won) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
+      if (!won && recordLoss && !fighter.fallen) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
       const record = fighter.record.split('–').map(Number);
       fighter.record = `${record[0] + state.run.wins}–${record[1] + (!won && recordLoss ? 1 : 0)}`;
       if (state.run.wins > 0 || (!won && recordLoss) || fighter.fallen) {
@@ -2803,6 +3466,10 @@
       run.phase = 'combat';
       run.round = 1;
       run.playerActions = {};
+      run.playerOrders = {};
+      run.combatTempo = {};
+      run.combatEvents = [];
+      run.continuousCombat = true;
       run.specialUsed = {};
       run.message = `The next arena wave approaches. ${run.wins}/${run.boutsTotal} bouts cleared. ${recovered.length ? recovered.join(', ') + ' recover between bouts.' : 'The surviving gladiators press on without respite.'}`;
       render();
@@ -2828,6 +3495,10 @@
     run.phase = 'combat';
     run.specialUsed = false;
     run.lastMove = null;
+    run.playerOrders = {};
+    run.combatTempo = {};
+    run.combatEvents = [];
+    run.continuousCombat = true;
     run.message = `${fighter.name} catches their breath. ${enemyData.name} steps into the sand.`;
     render();
   }
@@ -2835,153 +3506,29 @@
   function fight(move, autonomous = false) {
     const run = state.run;
     if (!run || run.phase !== 'combat' || run.animating) return;
-    if (!autonomous && run.control !== 'manual') return toast('Your gladiator is fighting autonomously. Unlock Arena Command to issue commands.');
+    if (!autonomous && run.control !== 'manual') return toast('Unlock Arena Command before issuing direct orders.');
+    if (!['strike', 'guard', 'feint', 'technique', 'advance', 'retreat', 'disarm'].includes(move)) return toast('Choose a valid combat intent.');
     const fighter = fighterById(run.fighterId);
-    const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
-    const teacher = activeDoctore();
-    const combatFighter = withWeather({
-      ...fighter,
-      discipline: fighter.discipline + (divineEffects.fighterDiscipline || 0),
-      lanistaSkills: state.lanista.skills,
-      doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
-    }, run);
-    const enemy = run.enemy;
-    if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
-    if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');
+    if (!fighter) return;
+    if (move === 'technique' && run.specialUsed) return toast('This fighter has already spent their signature technique in this bout.');
+    run.continuousCombat = true;
+    run.playerOrders = run.playerOrders && typeof run.playerOrders === 'object' ? run.playerOrders : {};
+    run.playerOrders[fighter.id] = { ...(run.playerOrders[fighter.id] || {}), move };
     run.lastMove = move;
-    run.damage = null;
-    run.bloodBurst = null;
-    if (!['strike', 'guard', 'feint', 'technique'].includes(move)) return toast('Choose a valid combat action.');
-    const combatClass = getClass(combatFighter.classId);
-    const classBonuses = classSkillBonuses(combatFighter);
-    let damageDealt = 0;
-    let criticalHit = false;
-    let playerMessage = '';
-    let guarding = false;
-    let guardBonus = (combatClass.guardBonus || 0) + classBonuses.guardBonus;
-    let healing = 0;
-    let weaken = 0;
-    run.animating = true;
-    if (move === 'strike') {
-      const attack = resolvePlayerAttack(combatFighter, enemy, 'strike', Math.random() * 4, Math.random());
-      damageDealt = attack.damage;
-      criticalHit = Boolean(attack.critical);
-      playerMessage = `${fighter.name} strikes for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}${attack.slipped ? ' The footing gives way and the blow only glances.' : ''}`;
-      run.animation = 'player-strike';
-    } else if (move === 'guard') {
-      guarding = true;
-      const guardHealing = 3 + (combatClass.guardHealing || 0) + classBonuses.healing;
-      fighter.hp = Math.min(fighter.maxHp, fighter.hp + guardHealing);
-      playerMessage = `${fighter.name} braces behind their guard and recovers ${guardHealing} HP.`;
-      run.animation = 'guard';
-    } else if (move === 'technique') {
-      const technique = techniqueResult(combatFighter, enemy, Math.random() * 4, Math.random());
-      damageDealt = technique.damage;
-      criticalHit = Boolean(technique.critical);
-      healing = technique.healing;
-      guardBonus += technique.guardBonus;
-      weaken = technique.weaken;
-      guarding = technique.guardBonus > 0;
-      run.specialUsed = true;
-      playerMessage = `${fighter.name} uses ${technique.name} for ${damageDealt} damage.${technique.critical ? ' A critical blow!' : ''}${technique.slipped ? ' The footing gives way mid-technique.' : ''}`;
-      run.animation = 'player-technique';
-    } else {
-      const attack = resolvePlayerAttack(combatFighter, enemy, 'feint', Math.random() * 4, Math.random());
-      damageDealt = attack.damage;
-      criticalHit = Boolean(attack.critical);
-      playerMessage = `${fighter.name} feints past the guard for ${damageDealt} damage.${attack.critical ? ' A critical blow!' : ''}${attack.slipped ? ' The footing gives way and the blow only glances.' : ''}`;
-      run.animation = 'player-feint';
-      if (combatClass.id === 'laquearius') {
-        weaken = 2;
-        playerMessage += ' The lasso disrupts the counter.';
-      }
-    }
-    if (healing) fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
-    if (weaken) run.enemyWeakening = weaken;
-    enemy.hp = Math.max(0, enemy.hp - damageDealt);
-    if (damageDealt > 0) {
-      run.bloodMarks.enemy = Math.min(5, run.bloodMarks.enemy + 1);
-      run.bloodBurst = 'enemy';
-    }
-    run.damage = damageDealt ? { target: 'enemy', value: damageDealt, critical: criticalHit } : null;
-    run.pendingResolution = true;
-    if (enemy.hp === 0) {
-      run.pendingResolution = false;
-      run.wins += 1;
-      if (run.rivalHouseId) recordRivalBoutResult(run, true, 'single-' + run.wins);
-      state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
-      state.denarii += boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
-      state.renown += boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
-      grantFighterXp(fighter, 25);
-      grantLanistaXp(12);
-      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 4);
-      run.phase = 'between';
-      run.message = `${playerMessage} ${enemy.name} falls! The crowd hails your fighter. Choose to face the next bout or leave with your winnings.`;
-      if (run.wins === getMode(run.modeId).enemies.length) run.message = `${playerMessage} ${enemy.name} falls! You have swept the ${getMode(run.modeId).name}.`;
-      run.animation += ' enemy-fall';
-      render();
-      clearFightAnimation(run);
-      return;
-    }
-    run.message = playerMessage;
+    run.message = move === 'strike'
+      ? fighter.name + ' presses forward, looking to maintain the attack.'
+      : move === 'guard'
+        ? fighter.name + ' commits to a defensive guard and waits for an opening.'
+        : move === 'feint'
+          ? fighter.name + ' begins probing the opponent with feints.'
+          : move === 'technique'
+            ? fighter.name + ' prepares their signature technique.'
+            : move === 'advance'
+              ? fighter.name + ' moves forward to close the distance.'
+              : move === 'retreat'
+                ? fighter.name + ' gives ground to reset the range.'
+                : fighter.name + ' seeks to break the opponent’s weapon grip.';
     render();
-    window.setTimeout(() => {
-      if (state.run !== run || run.phase !== 'combat') return;
-      const weakenedEnemy = withWeather(run.enemyWeakening
-        ? { ...enemy, strength: Math.max(1, enemy.strength - run.enemyWeakening) }
-        : enemy, run);
-      const counter = resolveEnemyAttack(weakenedEnemy, combatFighter, guarding, Math.random() * 4, guardBonus, Math.random());
-      const enemyDamage = counter.damage;
-      run.damage = enemyDamage > 0 ? { target: 'player', value: enemyDamage, evaded: Boolean(counter.evaded) } : null;
-      run.enemyWeakening = 0;
-      fighter.hp = Math.max(0, fighter.hp - enemyDamage);
-      if (enemyDamage > 0) {
-        run.bloodMarks.player = Math.min(5, run.bloodMarks.player + 1);
-        run.bloodBurst = 'player';
-      }
-      const previousInjury = fighter.injured;
-      if (enemyDamage >= 3 && fighter.hp > 0) receiveAcuteInjury(fighter, enemyDamage);
-      run.pendingResolution = false;
-      run.damage = enemyDamage ? { target: 'player', value: enemyDamage } : null;
-      if (fighter.hp === 0) {
-        if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', run.wins);
-        window.LudusCore.applyGladiatorEvent(fighter, 'arena_death');
-        const rememberedPartners = [...new Set((fighter.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
-        for (const partnerId of rememberedPartners) {
-          const partner = state.fighters.find((entry) => entry.id === partnerId && !entry.fallen && !entry.freed && !entry.executed);
-          if (partner) window.LudusCore.applyBondEvent(fighter, partner, 'partner_death', state.day);
-        }
-        fighter.fallen = true;
-        state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
-        state.morale = Math.max(0, state.morale - 18);
-        state.renown = Math.max(0, state.renown - 5);
-        run.message = `${playerMessage} ${enemy.name} counters for ${enemyDamage}. ${fighter.name} has fallen in the sand.`;
-        run.animation = 'player-fall';
-        const record = fighter.record.split('–').map(Number);
-        fighter.record = `${record[0] + run.wins}–${record[1] + 1}`;
-        recordCareerEvent(fighter, 'fallen', 'Fell in the arena after ' + run.wins + ' bout victories on the card.');
-        state.lastResult = { won: false, message: `${fighter.name} fell in the arena. The house mourns a brave fighter.` };
-        log(state.lastResult.message);
-        run.phase = 'death';
-        render();
-        window.setTimeout(() => {
-          if (state.run !== run) return;
-          state.run = null;
-          render();
-          toast(state.lastResult.message);
-        }, motionDelay(950, 300));
-        return;
-      }
-      const injuryMessage = fighter.injured > previousInjury
-        ? ` ${fighter.name} is wounded and needs ${fighter.injured} day${fighter.injured === 1 ? '' : 's'} to recover.`
-        : '';
-      run.message = counter.evaded
-        ? `${playerMessage} ${fighter.name} slips the counter with quick footwork.`
-        : `${playerMessage} ${enemy.name} answers for ${enemyDamage} damage.${counter.slipped ? ' Their footing gives way mid-swing.' : ''}${injuryMessage}`;
-      run.animation = counter.evaded ? 'enemy-strike evaded' : guarding ? 'enemy-strike guarded' : 'enemy-strike';
-      render();
-      clearFightAnimation(run);
-    }, motionDelay(520, 260));
   }
 
   function handleAction(button) {
@@ -3136,6 +3683,22 @@
       render();
       return;
     }
+    if (action === 'toggle-titan-fighter') {
+      if (state.run) return;
+      const eligible = availableFighters().filter((fighter) =>
+        fighter && fighter.id !== state.doctore.fighterId && fighter.hp > 0 && fighter.injured <= 0
+        && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired
+      );
+      const id = button.dataset.id;
+      if (!eligible.some((fighter) => fighter.id === id)) return;
+      const selected = new Set(state.selectedTitanTeamIds || []);
+      if (selected.has(id)) selected.delete(id);
+      else if (selected.size < 3) selected.add(id);
+      state.selectedTitanTeamIds = [...selected];
+      render();
+      return;
+    }
+    if (action === 'start-titan-crucible') return startTitanCrucible();
     if (action === 'toggle-team-fighter') {
       const format = getCombatFormat(state.selectedCombatFormat);
       const id = button.dataset.id;
@@ -3152,14 +3715,19 @@
       if (!run || !run.teamBattle || run.phase !== 'combat' || run.control !== 'manual') return;
       const fighterId = button.dataset.fighter;
       const move = button.dataset.move;
-      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'steer', 'charge', 'brake', 'right-chariot'].includes(move) || (move === 'chain-yank' && run.combatVariant !== 'chained') || (['steer', 'charge', 'brake', 'right-chariot'].includes(move) && (run.combatVariant !== 'chariots' || !run.chariotState || run.chariotState.players.driverId !== fighterId))) return;
+      if (!run.playerIds.includes(fighterId) || !['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat', 'steer', 'charge', 'brake', 'right-chariot'].includes(move) || (move === 'chain-yank' && run.combatVariant !== 'chained') || (['steer', 'charge', 'brake', 'right-chariot'].includes(move) && (run.combatVariant !== 'chariots' || !run.chariotState || run.chariotState.players.driverId !== fighterId))) return;
       if (move === 'technique' && run.specialUsed[fighterId]) return toast('That gladiator has already used their signature technique this round.');
-      run.lastDamage = [];
-      run.playerActions[fighterId] = { move, ...(move === 'pickup' ? { weaponId: (run.arenaWeapons || [])[0] && run.arenaWeapons[0].id } : {}) };
+      run.continuousCombat = true;
+      run.playerOrders = run.playerOrders && typeof run.playerOrders === 'object' ? run.playerOrders : {};
+      run.playerOrders[fighterId] = { ...(run.playerOrders[fighterId] || {}), move };
+      if (run.combatVariant) {
+        run.playerActions = run.playerActions || {};
+        run.playerActions[fighterId] = { ...(run.playerActions[fighterId] || {}), move };
+      }
       render();
       return;
     }
-    if (action === 'team-resolve-round') return resolveTeamBout();
+    if (action === 'team-resolve-round') return advanceContinuousRunFrame();
     if (action === 'start-run') return startRun();
     if (action === 'fight') return fight(button.dataset.move);
     if (action === 'toggle-control') return toggleCombatControl();
@@ -3185,7 +3753,12 @@
       const run = state.run;
       if (run && run.teamBattle && run.control === 'manual' && run.playerIds.includes(control.dataset.targetFighter)) {
         const fighterId = control.dataset.targetFighter;
-        run.playerActions[fighterId] = { ...(run.playerActions[fighterId] || {}), targetId: control.value };
+        run.playerOrders = run.playerOrders && typeof run.playerOrders === 'object' ? run.playerOrders : {};
+        run.playerOrders[fighterId] = { ...(run.playerOrders[fighterId] || {}), targetId: control.value };
+        if (run.combatVariant) {
+          run.playerActions = run.playerActions || {};
+          run.playerActions[fighterId] = { ...(run.playerActions[fighterId] || {}), targetId: control.value };
+        }
         render();
       }
     }

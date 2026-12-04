@@ -1,3 +1,33 @@
+## Autonomous chain tactics — 2026-12-04
+
+- Extended the continuous chained-pair system so autonomous combatants may choose a chain-yank setup when an unexposed enemy pair is in reach, allied support is present, tactical awareness is sufficient and stamina remains above the fatigue threshold.
+- The choice is probabilistic and scales with intelligence, technique and discipline; it uses the same persistent exposure window and follow-up bonus as a player-issued chain yank.
+- Added deterministic regression coverage for a rival-house AI creating a pair opening without a manual order.
+
+## Inborn legacies, Grand Crucible, interface refinement and continuous combat — 2026-12-04
+
+- Added two inherited birthright traits separate from fighting schools: Duelist (0.25% of ordinary recruit births) and the Titan (0.10% only after the central Titan is personally defeated).
+- Added a sealed Spartan school to the class catalogue, with hoplite equipment, silhouette, passive, signature technique and progression tree. No ordinary recruit path or player unlock condition has been assigned yet.
+- Added the one-time Grand Crucible: three player champions, two representatives from each of four rival houses and a central Titan enter as independent factions. The player must survive and personally deliver the Titan's final blow to earn the Titan-Slayer mark and unlock the Titan birthright.
+- Added a Grand Crucible arena presentation with a central boss stage and separately grouped rival houses, plus a full-interface visual refinement across navigation, panels, cards, villa and arena.
+- Added a continuous combat simulation for standard solo, team and FFA encounters. Each fighter accumulates initiative independently; cadence reflects agility, reflexes, technique, weapon burden, injury and fatigue.
+- Added stamina expenditure/recovery, balance, pressure, persistent action intent, combo tempo, guard commitment, parries, evasion, stagger, disarms, range control and interruption windows. A successful attack can be repeated while the fighter can recover and maintain initiative; a clean parry or stagger can break that sequence.
+- Wired automatic and manual combat to the same live simulation clock. Manual orders remain active while opponents and allies continue to act; the UI exposes stamina, pace, balance, recovery state and live range.
+- Added core tests for faster/slower initiative, repeated attacks, exhaustion, parry interruption, distance closure, faction targeting and player attribution of the Titan's final blow.
+- Chained and chariot formats intentionally retain their previous specialist resolver in this pass; their chain mechanics, vehicle handling, horse stamina and collision rules need a dedicated continuous-time migration.
+- No browser/Electron visual QA has been claimed; the roadmap records the remaining visual, balance and save/load audits.
+- Added a major special-event expansion roadmap with a content-quality standard: distinct mechanics, meaningful decisions, proportionate risks/rewards, lasting consequences, unique rewards and replayable seasonal arcs.
+
+## Fighting-school choreography and crowd response — 2026-12-04
+
+- Added active-school and opponent-school identity classes to solo arena scenes, plus school identity classes to allied and opposing team combatant cards.
+- Added four presentation families: shield-led weight transfers (Murmillo, Secutor, Provocator, Bestiarius), agile cuts and low guards (Thraex, Dimachaerus, Laquearius, Samurai), long-reach drives (Hoplomachus, Retiarius, Sagittarius, Ballistarius), and heavy planted strikes (Scissor, Norse Raider, Pugilist).
+- Preserved the existing equipment-specific weapon animation layer; the new movement describes the fighter's footwork and body mechanics rather than replacing weapon silhouettes.
+- Added mirrored choreography for opposing solo and team combatants, along with compact team-card reactions for evasions and braced impacts.
+- Updated crowd response priorities so clean evasions earn a cheer and critical/high-force exchanges create a stronger roar in solo and team bouts.
+- Kept the pass presentation-only: combat resolution, damage values, RNG sequence, saves, progression, and bond rules are unchanged.
+- Added regression coverage for school identity propagation, animation families, crowd reactions, mobile layout, and reduced-motion behavior.
+
 ## Live disarm orders in team combat — 2026-12-04
 
 - Added a direct **DISARM** order to the multi-gladiator combat controls. The order uses the existing technique, agility, unarmed/disarm proficiency, and opponent strength/weapon proficiency contest rather than guaranteeing a strip.
@@ -562,3 +592,77 @@ This is the first systemic layer of social life, not the final personality simul
 - Preserved pointer transparency, responsive sizing, and reduced-motion fallbacks. The implementation adds presentation markup and CSS only; no simulation state, save schema, or combat resolver was changed.
 - Added regression coverage for solo/team atmosphere markup, action-driven visual selectors, critical/block/evade impact variants, regional treatments, and reduced motion.
 - Browser/Electron visual timing inspection remains outstanding.
+
+
+## Continuous combat integration hardening — 2026-12-04
+
+- Corrected the team command validator so the visible **ADVANCE** and **RETREAT** intents are accepted by the team handler and remain usable in the specialist round resolver.
+- Added a deterministic core regression asserting that a valid manually selected team target is honored rather than replaced by autonomous retargeting.
+- Fixed Grand Crucible save restoration: the format's nine opponents (eight house fighters plus the Titan) are retained instead of truncating the roster to eight and discarding the active run.
+- Normalized saved team orders against known combat intents and active fighter/enemy IDs. Preserve chain-yank and chariot steering/charge/brake/righting commands, and restore the specialist resolver from the saved combat format.
+- Added the fatal solo-fall career summary and defeat progression event. A voluntary early withdrawal no longer increments defeat progression when the run is intentionally closed without recording a loss.
+- Chained and chariot team cards display live fighter stamina/pace/balance from the continuous engine; chariot horse stamina, handling, speed and cart integrity remain separate vehicle telemetry.
+- Added integration checks for save restoration, specialist resolver routing, command validation, target persistence, fatal career records, and honest tempo presentation. GitHub Actions was triggered for the updated PR head; final results are pending.
+
+
+## Chained pairs enter continuous combat — 2026-12-04
+
+- Migrated chained team encounters from the alternating round resolver to the same short-frame initiative clock used by ordinary team bouts. Chariot driver actions were subsequently migrated to the same clock in the dedicated vehicle pass below.
+- Preserved each linked pair as a persistent relationship across frames. A chain-yank is now a timed setup action that disrupts both linked opponents' balance and recovery; the next allied strike against either member consumes the opening for +2 damage.
+- Preserved partner coordination: when one fighter attacks a target, their linked partner can follow against that same target for a +2 synchronized-strike bonus within the coordination window.
+- Preserved the chain's spill effect in continuous time: a successful melee impact also transfers 20% of its damage to the target's living partner, with its own damage, balance, pressure, fall and career consequences.
+- Stored chain exposure, partner target memory and the continuous simulation clock in the run's combat tempo state so the mechanic survives arbitrary frame boundaries and save/load.
+- Replaced the chained encounter's manual "resolve maneuver" step with persistent live orders and exposed live stamina/pace/balance indicators. Chariot encounters later received the same persistent command flow and independent driver initiative.
+- Added reduced-motion-safe battlefield reactions for chain-yanked and chain-dragged combatants, plus deterministic tests for pair exposure, setup actions, linked damage spill and coordinated follow-up attacks.
+- The chariot-specific follow-up was completed in the subsequent continuous vehicle pass: driver initiative, handling, horse stamina, track grip/ruts, collision damage, overturn risk, crew roles and righting/recovery maneuvers now run on the live clock.
+
+
+## Chariot drivers enter continuous combat — 2026-12-04
+
+- Migrated chariot team encounters from the alternating round resolver to the shared short-frame initiative clock. Each driver accumulates their own readiness and issues steer, charge, brake or right-chariot maneuvers while every other combatant continues to act.
+- Preserved vehicle-specific state across frames: cart integrity, horse stamina and team traits, handling, speed, track grip/firmness/ruts, crew support role, overturned/disabled state and driver identity.
+- Preserved the original charge calculations and consequences: horse-stat and terrain-dependent acceleration/stamina cost, handling loss, vehicle collision damage, driver impact damage, overturn risk, crew safety modifiers and the 4 HP cost of righting a cart.
+- Added passive cart coasting, horse stamina recovery and handling recovery between driver actions. A driver can continue fighting on foot if their cart is disabled; a fallen driver is replaced by a living crew member.
+- Connected chariot state through the application frame call and saveable run state. The arena now shows live fighter tempo beside separate horse/cart telemetry, and exposes only valid driver maneuvers for the current vehicle state.
+- Added distinct, reduced-motion-safe reactions for chariot driving, collision and overturn events. Added deterministic tests for continuous charging/collision consequences and righting an overturned cart.
+- Both chained and chariot team formats now use persistent commands on the continuous combat clock; the old round resolver remains available for compatibility but is no longer the active team-combat path for those formats.
+- CI is triggered for the updated PR head. Automated results and browser/Electron visual QA remain unverified at this log entry.
+
+
+## Chariot save continuity and driver succession — 2026-12-04
+
+- Hardened save restoration for active chariot encounters. Missing vehicle state is rebuilt deterministically from the saved lineups; saved cart, horse, crew and track values are bounded and normalized.
+- Restored driver and support identities only when they belong to the active lineup. Invalid or missing drivers are replaced with a valid formation member; invalid track IDs fall back to the deterministic venue track.
+- Added deterministic regression coverage for a fallen driver's crew member taking the reins, spent horses refusing a charge and recovering stamina, chariot-state reconstruction during save restoration, and vehicle wear/horse fatigue/track identity persisting across consecutive frames.
+- Removed phantom spotter/shield support bonuses when no living support fighter remains; save restoration now keeps `supportRole` null when the support seat is empty.
+- Chained and chariot team battles now both run through persistent continuous-time commands. The specialist round resolver remains only as a compatibility path; automated CI and manual browser/Electron verification are still pending.
+
+
+## Estate development and household legacy design — 2026-12-04
+
+- Added a broad estate-development design for three distinct layers: the working ludus, the lanista's private/social villa, and the productive grounds. The catalogue covers martial training, care, housing, craft, animals, logistics, administration, security, commerce, residence, culture and land production.
+- Defined optional specialization identities and trade-offs around land, construction, materials, staff, wages, upkeep, seasonality and construction time. Existing facility IDs and their current effects must remain compatible during implementation.
+- Kept the public arena separate from the estate map: the ludus/villa view focuses on the enclosed compound, villa, grounds and only the structures actually built.
+- Added family and legacy design: household/foster bonds versus formal adoption, the gladiator's wishes and status, adoptive succession and family history, differentiated rewards and champion honors, and an optional Hall of Champions.
+- The Hall of Champions is designed to commemorate both living and fallen champions through individually commissioned statues, busts, plaques and inscriptions tied to actual career records. Its footprint and every monument should appear physically in the estate only after construction/commissioning.
+- Added corresponding design and implementation tasks to the roadmap. This is a design milestone; these new estate, adoption, reward and memorial systems are not yet implemented in gameplay.
+
+## Persistent opponent learning — 2026-12-04
+
+- Integrated with the current continuous-combat learning layer rather than replacing it. AI-controlled fighters already maintain bounded per-opponent move histories and repeated-action streaks inside the persistent combat tempo state.
+- Completed observation coverage for defensive and non-attack actions as well as attacks: guard, advance, retreat, chain-yank, reload, shoot, disarm and chariot maneuvers are now recorded for opposing fighters.
+- The existing adaptive selector uses tactical awareness, intelligence and adaptability to answer repeated guard, strike, feint and technique patterns. It does not grant hidden attribute bonuses.
+- Added deterministic regression cases for a rival learning repeated strikes and guarding on a later initiative, and for a rival learning repeated guards and answering with a technique.
+- GitHub Actions was triggered for the updated pull-request head. These tests remain queued/in progress until the workflow reports a result; no pass is claimed here.
+
+
+## 350-node school specialization expansion — 2026-12-04
+
+- Expanded the original 80-node baseline into exactly 350 unique nodes across all 16 fighting schools, preserving all existing skill IDs and schoolPath compatibility.
+- Each school retains its shared level-2 foundation and two mutually exclusive paths. Both paths now continue through level 22; seven schools have level-24 capstones on both branches so neither path is disadvantaged within its own school.
+- Added a rising reward curve to every deep tier: attribute gains rise from +1 to +4 and combat-package scaling rises from 1.0× to 2.4×. Later tiers also add more complementary effects rather than overwriting earlier package values.
+- Deep packages include initiative tempo, stamina efficiency and recovery, technique efficiency, parry, riposte, evasion, balance damage, pressure, guard penetration, reach, critical chance and impact, as well as school/weapon-specific outputs.
+- Connected the effect channels to continuous combat: initiative accumulation, stamina recovery and attack costs, signature costs, melee reach, evasion, parry odds, riposte damage, balance/pressure impact, guard reduction, and critical outcomes. Autonomous AI uses doctrine effects when choosing defensive and signature actions.
+- Added a distinct school-riposte event, damage attribution, combatant reaction class, and reduced-motion-safe animation.
+- Updated the skill-tree UI to report learned-node progress against the complete catalogue and group nodes by specialization path.
+- Added tests for all 350 unique IDs, both-path symmetry within a school, prerequisite chains, legacy path inference, supported effect keys, monotonically stronger deep rewards, live school ripostes, and initiative changes. GitHub Actions still needs to confirm these tests; no CI pass is claimed until the latest head reports green.

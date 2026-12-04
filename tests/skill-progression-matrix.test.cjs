@@ -40,13 +40,24 @@ const enemy = {
   beast: false
 };
 
-test('all 15 schools expose three unique level-gated nodes with supported effects', () => {
-  assert.equal(SCHOOL_IDS.length, 15);
+test('all 16 schools expose 350 unique level-gated nodes with supported effects', () => {
+  assert.equal(SCHOOL_IDS.length, 16);
   const ids = new Set();
   for (const schoolId of SCHOOL_IDS) {
     const nodes = Core.CLASS_SKILL_TREES[schoolId];
-    assert.equal(nodes.length, 5, schoolId);
-    assert.deepEqual(nodes.map((node) => node.requiredLevel).sort((a, b) => a - b), [2, 4, 4, 6, 6], schoolId);
+    assert.ok([21, 23].includes(nodes.length), schoolId);
+    assert.equal(nodes.filter((node) => !node.path).length, 1, schoolId + ' root');
+    const branches = [...new Set(nodes.filter((node) => node.path).map((node) => node.path))];
+    assert.equal(branches.length, 2, schoolId + ' branches');
+    for (const branch of branches) {
+      const branchNodes = nodes.filter((node) => node.path === branch).sort((a, b) => a.requiredLevel - b.requiredLevel);
+      assert.ok([10, 11].includes(branchNodes.length), schoolId + '/' + branch);
+      assert.deepEqual(branchNodes.map((node) => node.requiredLevel),
+        branchNodes.length === 10 ? [4, 6, 8, 10, 12, 14, 16, 18, 20, 22] : [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24]);
+      for (let index = 1; index < branchNodes.length; index += 1) {
+        assert.equal(branchNodes[index].requiresSkills[0].id, branchNodes[index - 1].id, schoolId + '/' + branch + ' chain');
+      }
+    }
     for (const node of nodes) {
       assert.ok(!ids.has(node.id), 'duplicate school skill id: ' + node.id);
       ids.add(node.id);
@@ -55,7 +66,14 @@ test('all 15 schools expose three unique level-gated nodes with supported effect
       }
     }
   }
-  assert.equal(ids.size, 75);
+  assert.equal(ids.size, 350);
+  assert.equal(Core.SCHOOL_TREE_NODE_COUNT, 350);
+  const extendedNodes = SCHOOL_IDS.flatMap((schoolId) => Core.CLASS_SKILL_TREES[schoolId].filter((node) => node.requiredLevel >= 12));
+  assert.equal(extendedNodes.length, 206);
+  for (const node of extendedNodes) {
+    assert.ok(Object.keys(node.bonus).length >= 3, node.id + ' must combine at least three effects');
+    assert.ok(node.description.includes(';'), node.id + ' must explain multiple effects');
+  }
 });
 
 test('fully trained native builds produce finite attacks, techniques, defence and evasion', () => {
@@ -90,7 +108,7 @@ test('every valid foreign-school passive pairing resolves without changing nativ
       }
     }
   }
-  assert.equal(tested, 1050);
+  assert.equal(tested, (SCHOOL_IDS.length - 1) * 350);
 });
 
 test('maximum Doctore specializations keep each effect in its intended channel', () => {
@@ -194,4 +212,76 @@ test('bow, crossbow and unarmed class passives only affect their matching weapon
   const wrongFamily = build('murmillo', { gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }, skills: [], crossSchool: null });
   const borrowedBowBonus = build('murmillo', { gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }, skills: [], crossSchool: { schoolId: 'sagittarius', passiveSkillId: 'sagittarius-quick-nock' } });
   assert.equal(Core.playerDamage(borrowedBowBonus, opponent, 'strike', 0), Core.playerDamage(wrongFamily, opponent, 'strike', 0));
+});
+
+
+test('deep school doctrines apply passive and live combat modifiers', () => {
+  const tree = Core.CLASS_SKILL_TREES.murmillo;
+  const counterPath = [...new Set(tree.filter((node) => node.path).map((node) => node.path))][1];
+  const specialistNodes = tree.filter((node) => node.path === counterPath);
+  const defender = build('murmillo', {
+    id: 'riposte-defender',
+    name: 'Riposte Defender',
+    level: 24,
+    hp: 1000,
+    maxHp: 1000,
+    skills: specialistNodes.map((node) => node.id),
+    schoolPath: counterPath,
+    agility: 1,
+    reflexes: 20,
+    perception: 1,
+    technique: 20,
+    endurance: 5
+  });
+  const doctrine = Core.classSkillBonuses(defender);
+  assert.ok(doctrine.tempo > 0);
+  assert.ok(doctrine.parry > 0);
+  assert.ok(doctrine.riposte > 0);
+  assert.ok(doctrine.critChance > 0);
+  assert.ok(doctrine.staminaEfficiency > 0);
+  assert.ok(doctrine.balanceDamage > 0);
+
+  const attacker = build('retiarius', {
+    id: 'riposte-attacker',
+    name: 'Practice Attacker',
+    level: 10,
+    hp: 1000,
+    maxHp: 1000,
+    strength: 3,
+    technique: 3,
+    agility: 3,
+    reflexes: 3,
+    perception: 3,
+    gear: { weapon: null, offhandWeapon: null, armor: null, shield: null }
+  });
+  const tempo = {
+    'riposte-attacker': { initiative: 1.5, recovery: 0, stamina: 100 },
+    'riposte-defender': { initiative: 0, recovery: 10, stamina: 100, balance: 100, guardActive: true, guardTime: 1 }
+  };
+  const result = Core.resolveContinuousCombatFrame(
+    [attacker], [defender], tempo,
+    { 'riposte-attacker': { move: 'strike', targetId: 'riposte-defender' } },
+    0.1, () => 0.39
+  );
+  assert.ok(result.events.some((event) => event.type === 'parry' && event.actorId === 'riposte-defender'));
+  assert.ok(result.events.some((event) => event.type === 'school-riposte' && event.actorId === 'riposte-defender'));
+  assert.ok(result.damage.some((hit) => hit.riposte && hit.sourceId === 'riposte-defender' && hit.amount > 0));
+});
+
+test('school tempo doctrines alter continuous initiative accumulation', () => {
+  const tree = Core.CLASS_SKILL_TREES.sagittarius;
+  const skirmisherPath = [...new Set(tree.filter((node) => node.path).map((node) => node.path))][1];
+  const nodes = tree.filter((node) => node.path === skirmisherPath);
+  const base = build('sagittarius', {
+    id: 'tempo-base', level: 24, skills: [], schoolPath: null, hp: 1000, maxHp: 1000,
+    agility: 5, reflexes: 5, technique: 5
+  });
+  const trained = build('sagittarius', {
+    ...base, id: 'tempo-trained', level: 24,
+    skills: nodes.map((node) => node.id), schoolPath: skirmisherPath
+  });
+  const opponent = { ...enemy, id: 'tempo-opponent', hp: 1000, maxHp: 1000 };
+  const baseFrame = Core.resolveContinuousCombatFrame([base], [opponent], {}, {}, 0.2, () => 0.99);
+  const trainedFrame = Core.resolveContinuousCombatFrame([trained], [opponent], {}, {}, 0.2, () => 0.99);
+  assert.ok(trainedFrame.tempo['tempo-trained'].initiative > baseFrame.tempo['tempo-base'].initiative);
 });

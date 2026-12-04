@@ -62,9 +62,12 @@ test('rare anachronistic recruits are offered as optional market encounters and 
 });
 
 
-test('autonomous combat carries its last action into AI decisions and resets between bouts', () => {
+test('continuous autonomous combat carries last action into independent AI tempo and resets between bouts', () => {
   const game = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'game.js'), 'utf8');
-  assert.match(game, /chooseAutonomousMove\(fighter, run\.enemy, run\.specialUsed, run\.lastMove\)/);
+  const core = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'game-core.js'), 'utf8');
+  assert.ok(core.includes('chooseAutonomousMove(actor, target, specialAlreadyUsed, actorTempo.lastAction, opponentRead)'));
+  assert.match(core, /actorTempo\.lastAction = move/);
   assert.match(game, /run\.lastMove = null/);
   assert.match(game, /run\.lastMove = move/);
+  assert.match(game, /resolveContinuousCombatFrame\(/);
 });

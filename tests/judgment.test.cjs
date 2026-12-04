@@ -39,7 +39,9 @@ test('fighter loyalty and fear affect combat attributes while neutral saves rema
 
 test('old saves receive bounded moral state and fighter relationship fields', () => {
   assert.match(game, /saved\.judgment\s*=\s*\{\s*\.\.\.defaults\.judgment/);
-  assert.match(game, /const maxHp = Math\.max\(startingMaxHp\(classId\)/);
+  assert.match(game, /const birthrightId = getBirthright\(fighter\.birthright\)/);
+  assert.match(game, /const normalizedBaseHp = startingMaxHp\(classId, birthrightId\)/);
+  assert.match(game, /const maxHp = Math\.max\(normalizedBaseHp/);
   assert.match(game, /loyalty:\s*Math\.max\(0, Math\.min\(100/);
   assert.match(game, /familyReunited:\s*Boolean/);
 });
