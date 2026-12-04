@@ -123,7 +123,8 @@ test('arena stances and action-specific movement cues follow the resolved combat
 test('arena stage inherits its region identity and palette without changing spatial rules', () => {
   assert.match(game, /const regionId = arena\.regionId \|\| run\.regionId \|\| 'rome'/);
   assert.match(game, /--arena-stage-sky:\$\{regionPalette\.sky\}/);
-  assert.match(game, /class="\$\{team \? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage'\} \$\{regionClass\}"/);
+  assert.match(game, /const stageClasses = \[team \? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage', regionClass, largeRoster \? 'large-arena-rosters' : ''\]/);
+  assert.match(game, /class="\$\{stageClasses\}"/);
   for (const region of ['rome', 'capua', 'carthage', 'alexandria', 'pompeii', 'ravenna', 'nemausus', 'tarraco', 'antioch', 'pergamum']) {
     assert.ok(styles.includes('.arena-tactical-stage.arena-' + region), 'missing regional stage palette: ' + region);
   }
