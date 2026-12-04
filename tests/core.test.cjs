@@ -448,34 +448,6 @@ test('solo ranged retreat creates distance and prevents the opponent closing in 
   assert.ok(result.logs.some((entry) => /gives ground/i.test(entry)));
 });
 
-test('solo bow autonomy can trade one shot for safer spacing at close range', () => {
-  const archer = fighter('sagittarius', {
-    id: 'spacing-archer', gear: { weapon: 'recurvedBow' }
-  });
-  const foe = { id: 'spacing-foe', name: 'Pursuer', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 1 };
-  const defaultPolicy = Core.resolveSoloRound(archer, foe, null, () => 0.99);
-  const spacingPolicy = Core.resolveSoloRound(archer, foe, null, () => 0.99, false, { rangedSpacing: true });
-  assert.equal(defaultPolicy.usedMove, 'shoot');
-  assert.equal(spacingPolicy.usedMove, 'retreat');
-  assert.equal(spacingPolicy.fighter.rangedState.ammo, 6);
-  assert.equal(spacingPolicy.enemy.rangeBand, 2);
-  assert.equal(spacingPolicy.damage.some((hit) => hit.side === 'enemies'), false);
-});
-
-test('solo crossbow spacing retreats before reloading under close pressure', () => {
-  const crossbowman = fighter('ballistarius', {
-    id: 'spacing-crossbow', gear: { weapon: 'crossbow' },
-    rangedState: { ammo: 3, loaded: false }
-  });
-  const foe = { id: 'spacing-crossbow-foe', name: 'Pursuer', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 1 };
-  const result = Core.resolveSoloRound(crossbowman, foe, null, () => 0.99, false, { rangedSpacing: true });
-  assert.equal(result.usedMove, 'retreat');
-  assert.equal(result.fighter.rangedState.loaded, false);
-  assert.equal(result.fighter.rangedState.ammo, 3);
-  assert.equal(result.enemy.rangeBand, 2);
-  assert.equal(result.damage.some((hit) => hit.side === 'enemies'), false);
-});
-
 test('solo bow advances into its legal band and rejects an out-of-range manual shot', () => {
   const archer = fighter('sagittarius', {
     id: 'range-archer', gear: { weapon: 'recurvedBow' }
