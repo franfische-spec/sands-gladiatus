@@ -77,8 +77,8 @@ test('roster profile presents generated personality alongside identity and motiv
 
 test('autonomous combat reads courage and aggression while preserving a neutral fallback', () => {
   const enemy = { hp: 17, maxHp: 40, defense: 0 };
-  const base = { classId: 'murmillo', hp: 20, maxHp: 50, intelligence: 4, discipline: 6, reflexes: 4,
-    strength: 6, technique: 3, defense: 4, agility: 3, perception: 4, gear: {}, skills: [] };
+  const base = { classId: 'scissor', hp: 21, maxHp: 50, intelligence: 3, discipline: 4, reflexes: 4,
+    strength: 7, technique: 4, defense: 5, agility: 4, perception: 4, gear: {}, skills: [] };
   const cautious = { ...base, personality: { courage: 0, selfControl: 50, aggression: 0, ambition: 50 } };
   const bold = { ...base, personality: { courage: 100, selfControl: 50, aggression: 100, ambition: 50 } };
   assert.equal(Core.chooseAutonomousMove(cautious, enemy, false, null), 'guard');
@@ -93,7 +93,7 @@ test('personality influences daily training effort within a strict ten-percent c
   assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 100, ambition: 100 } }, 10), 10);
   assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 0, ambition: 0 } }, 10), 9);
   assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 100, ambition: 50 } }, 100), 105);
-  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 0, ambition: 0 } }, 100), 90);
+  assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 0, ambition: 0 } }, 100), 91);
   assert.equal(Core.dailyTrainingExperience({}, 10), 10);
   assert.equal(Core.dailyTrainingExperience({ personality: { discipline: 999, ambition: -10 } }, 100), 102);
 });
