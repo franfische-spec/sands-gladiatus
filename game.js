@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
+    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, createArenaState, normalizeArenaState, arenaDistance, arenaWeaponProfile, chooseArenaMovement, moveArenaCombatant, arenaCombatModifier, recordArenaObservation, createRangedState, rangedDamage, normalizeCombatBrain, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, normalizeCareerHistory, appendCareerEvent, doctoreDailyExperience, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -827,11 +827,17 @@
     </div>`;
   }
 
-  function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}, seed = null) {
+  function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}, seed = null, animated = false) {
     const fighterClass = Object.prototype.hasOwnProperty.call(CLASSES, classId) ? classId : 'murmillo';
     const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(gear && gear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
     if (typeof window !== 'undefined' && window.LudusSprites) {
-      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, gear: gear || {}, equipmentCatalog: EQUIPMENT, weaponLevel: gear && gear.weaponLevel || 0, armorLevel: gear && gear.armorLevel || 0, rival: side === 'enemy' });
+      const renderOptions = { classId: fighterClass, seed: seed || classId, wounded, gear: gear || {}, equipmentCatalog: EQUIPMENT, weaponLevel: gear && gear.weaponLevel || 0, armorLevel: gear && gear.armorLevel || 0, rival: side === 'enemy' };
+      if (animated && typeof window.LudusSprites.renderSheet === 'function') {
+        const sheet = window.LudusSprites.renderSheet(renderOptions);
+        const phase = typeof window.LudusSprites.animationPhase === 'function' ? window.LudusSprites.animationPhase(seed || classId) : 0;
+        return `<div class="fighter-sprite pixel-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><span class="sprite-art pixel-art sprite-sheet-art" style="--sprite-sheet:url('${sheet}');--sprite-phase:-${phase}ms"></span></div>`;
+      }
+      const src = window.LudusSprites.render(renderOptions);
       return `<div class="fighter-sprite pixel-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><img class="sprite-art pixel-art" src="${src}" alt="" draggable="false"></div>`;
     }
     const helmet = fighterClass === 'samurai'
@@ -1503,8 +1509,13 @@
     const region = getRegion((run && run.regionId) || state.selectedRegion);
     let mood = 'expectant';
     if (run) {
+      const impacts = Array.isArray(run.lastDamage) ? run.lastDamage.filter((hit) => Number(hit.amount) > 0) : [];
+      const playerPressure = impacts.some((hit) => hit.side === 'players');
+      const enemyPressure = impacts.some((hit) => hit.side === 'enemies');
       if (run.phase === 'between') mood = 'roaring';
       else if (run.phase === 'death' || run.animation === 'player-fall') mood = 'stunned';
+      else if (run.teamBattle && playerPressure) mood = 'cheering';
+      else if (run.teamBattle && enemyPressure) mood = 'anxious';
       else if (run.animation && run.animation.includes('enemy-strike')) mood = 'anxious';
       else if (run.animation === 'player-strike' || run.animation === 'player-technique') mood = 'cheering';
       else if (run.phase === 'combat') mood = 'tense';
@@ -1603,8 +1614,8 @@
           renderArenaCrowd(sparringFighter, null) + weatherLayer(venueWeather) +
           '<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div>' +
           '<div class="sparring-caption">LIVE SPARRING · ' + esc(getClass(sparringFighter.classId).name) + ' VS ' + esc(sparringEnemy.name) + '</div>' +
-          '<div class="combatant sparring-player"><div class="combat-icon">' + fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id) + '</div><strong>Your champion</strong><small>' + esc(getClass(sparringFighter.classId).name) + ' · ' + esc(getClass(sparringFighter.classId).technique) + '</small></div>' +
-          '<span class="versus">VS</span><div class="combatant enemy sparring-enemy"><div class="combat-icon">' + fighterSprite('enemy', sparringEnemy.classId || 'secutor', false, {}, sparringEnemy.id || sparringEnemy.name) + '</div><strong>' + esc(sparringEnemy.name) + '</strong><small>' + esc(sparringEnemy.style) + '</small></div>' +
+          '<div class="combatant sparring-player"><div class="combat-icon">' + fighterSprite('player', sparringFighter.classId, sparringFighter.injured > 0, sparringFighter.gear, sparringFighter.id, true) + '</div><strong>Your champion</strong><small>' + esc(getClass(sparringFighter.classId).name) + ' · ' + esc(getClass(sparringFighter.classId).technique) + '</small></div>' +
+          '<span class="versus">VS</span><div class="combatant enemy sparring-enemy"><div class="combat-icon">' + fighterSprite('enemy', sparringEnemy.classId || 'secutor', false, {}, sparringEnemy.id || sparringEnemy.name, true) + '</div><strong>' + esc(sparringEnemy.name) + '</strong><small>' + esc(sparringEnemy.style) + '</small></div>' +
           '<div class="sparring-impact" aria-hidden="true">✦</div></div>' +
         '<div class="opportunity-board-head"><div><div class="section-kicker">THIS WEEK · THE CITY IS OFFERING</div><h2>' + openCount + ' of ' + offers.length + ' opportunities remaining</h2></div><span class="opportunity-week">WEEK ' + calendar.weekOfYear + '</span></div>' +
         '<div class="opportunity-grid">' + cards + '</div>' +
@@ -1622,6 +1633,113 @@
         (selectedOffer ? '<div class="arena-reward"><strong>ENTRY · ' + selectedOffer.entryFee + ' DENARII</strong><br>Potential rewards are adjusted by the event purse and prestige. Injuries and deaths remain permanent campaign consequences.</div>' : '') +
         '<div class="organize-games-note"><span class="section-kicker">A FUTURE PRIVILEGE</span><strong>Organize our own games</strong><p>As the ludus gains standing and civic influence, you will be able to sponsor spectacles, set the programme, invite rival houses and shape the prizes.</p><small>NOT YET AVAILABLE</small></div>' +
       '</aside></div>';
+  }
+
+
+
+
+  function rangedStateOf(fighter) {
+    if (!fighter) return null;
+    const state = createRangedState(fighter);
+    if (state) fighter.rangedState = state;
+    return state;
+  }
+
+  function prepareArenaCombatant(fighter, ensureWeapon = false) {
+    if (!fighter) return fighter;
+    fighter.gear = fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : {};
+    if (ensureWeapon && !fighter.gear.weapon) {
+      const defaultWeapon = Object.values(EQUIPMENT).find((item) => item.slot === 'weapon' && Array.isArray(item.classes) && item.classes.includes(fighter.classId));
+      if (defaultWeapon) fighter.gear.weapon = defaultWeapon.id;
+    }
+    fighter.combatBrain = normalizeCombatBrain(fighter.combatBrain);
+    fighter.rangedState = createRangedState(fighter);
+    return fighter;
+  }
+
+  function ensureRunArenaState(run, players = null, enemies = null) {
+    if (!run) return null;
+    const sidePlayers = players || (run.teamBattle
+      ? (run.playerIds || []).map(fighterById).filter(Boolean)
+      : [fighterById(run.fighterId)].filter(Boolean));
+    const sideEnemies = enemies || (run.teamBattle ? (run.enemies || []) : [run.enemy].filter(Boolean));
+    run.arenaState = normalizeArenaState(run.arenaState, sidePlayers, sideEnemies, run.regionId);
+    return run.arenaState;
+  }
+
+  function renderArenaStage(run, players, enemies, team = false) {
+    const arena = ensureRunArenaState(run, players, enemies);
+    if (!arena) return '';
+    const moving = (id) => {
+      const from = arena.previousPositions && arena.previousPositions[id];
+      const action = arena.lastActions && arena.lastActions[id];
+      const active = team
+        ? arena.round === Number(run.round || 1) && Boolean(from)
+        : Boolean(run.animating && from);
+      return active && from ? { from, action } : null;
+    };
+    const terrain = (arena.terrain || []).map((feature) => {
+      const kind = feature.type === 'cover' ? 'feature-cover'
+        : feature.type === 'firm-ground' ? 'feature-firm-ground' : 'feature-loose-sand';
+      return `<span class="arena-feature ${kind}" style="left:${feature.x}%;top:${feature.y}%;--feature-radius:${feature.radius}%" title="${esc(feature.label)}" aria-hidden="true"></span>`;
+    }).join('');
+    const renderActor = (fighter, side) => {
+      if (!fighter) return '';
+      const point = arena.positions[fighter.id];
+      if (!point) return '';
+      const travel = moving(fighter.id);
+      const action = (arena.lastActions && arena.lastActions[fighter.id]) || point.lastMove || 'ready';
+      const classes = ['arena-piece', side === 'enemies' ? 'enemy' : 'player', point.facing < 0 ? 'faces-left' : 'faces-right', fighter.hp <= 0 ? 'fallen' : '', 'action-' + String(action).replace(/[^a-z-]/g, ''), travel ? 'is-travelling' : ''].filter(Boolean).join(' ');
+      const depthScale = Math.max(.78, Math.min(1.2, .78 + ((point.y - 24) / 62) * .42));
+      const style = `left:${point.x}%;top:${point.y}%;--arena-from-x:${travel ? travel.from.x : point.x}%;--arena-from-y:${travel ? travel.from.y : point.y}%;--arena-to-x:${point.x}%;--arena-to-y:${point.y}%;--arena-depth:${Math.round(point.y)};--arena-scale:${depthScale.toFixed(3)}`;
+      const wounded = Number(fighter.hp) < Number(fighter.maxHp) || Number(fighter.injured) > 0;
+      const sprite = fighterSprite(side === 'enemies' ? 'enemy' : 'player', fighter.classId || 'secutor', wounded, fighter.gear || {}, fighter.id || fighter.name, true);
+      const hp = Math.max(0, Math.min(100, Math.round(Number(fighter.hp) / Math.max(1, Number(fighter.maxHp) || 1) * 100)));
+      const tacticalExperience = normalizeCombatBrain(fighter.combatBrain).experience;
+      const label = fighter.hp <= 0 ? 'FALLEN' : ({ advance: 'ADVANCING', retreat: 'WITHDRAWING', circle: 'CIRCLING', flank: 'FLANKING', cover: 'TAKING COVER', shoot: 'FIRING', strike: 'STRIKING', guard: 'GUARDING', technique: 'TECHNIQUE', feint: 'FEINT', disarm: 'DISARMING', 'chain-yank': 'YANKING CHAIN', pickup: 'ARMING', reload: 'RELOADING' })[action] || 'READY';
+      return `<div class="${classes}" data-arena-fighter="${esc(fighter.id)}" style="${style}" aria-label="${esc(fighter.name)} · ${label}">
+        <div class="arena-piece-shadow"></div><div class="arena-piece-sprite">${sprite}</div>
+        <div class="arena-piece-readout"><strong>${esc(fighter.name)}</strong><span>${label}</span><div class="arena-piece-health"><i style="width:${hp}%"></i></div><small>${Math.max(0, Number(fighter.hp) || 0)} / ${Math.max(1, Number(fighter.maxHp) || 1)} HP · TACTICAL XP ${tacticalExperience}</small></div>
+      </div>`;
+    };
+    const playerPieces = (players || []).map((fighter) => renderActor(fighter, 'players')).join('');
+    const enemyPieces = (enemies || []).map((fighter) => renderActor(fighter, 'enemies')).join('');
+    const regionId = arena.regionId || run.regionId || 'rome';
+    const regionClass = 'arena-' + String(regionId).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const region = getRegion(regionId);
+    const regionPalette = region.palette || {};
+    const paletteStyle = (regionPalette.sky && regionPalette.sand)
+      ? `--arena-stage-sky:${regionPalette.sky};--arena-stage-sand:${regionPalette.sand};`
+      : '';
+    const rosterSize = Math.max((players || []).length, (enemies || []).length);
+    const largeRoster = rosterSize >= 4;
+    const formation = rosterSize >= 5 ? 'vanguard-reserve'
+      : rosterSize === 4 ? 'diamond'
+        : rosterSize === 3 ? 'triangle'
+          : rosterSize === 2 ? 'paired-lanes' : 'single-champion';
+    const formationLabel = ({
+      'vanguard-reserve': 'five-fighter formation with central reserve',
+      diamond: 'diamond team formation',
+      triangle: 'triangular team formation',
+      'paired-lanes': 'paired combat lanes',
+      'single-champion': 'single champion formation'
+    })[formation];
+    const formationStamp = ({
+      'vanguard-reserve': 'CENTRAL RESERVE',
+      diamond: 'DIAMOND FORMATION',
+      triangle: 'TRIANGLE FORMATION',
+      'paired-lanes': 'PAIRED LANES',
+      'single-champion': 'DUEL'
+    })[formation];
+    const stageClasses = [team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage', regionClass, largeRoster ? 'large-arena-rosters' : ''].filter(Boolean).join(' ');
+    return `<div class="${stageClasses}" data-arena-region="${esc(regionId)}" data-arena-formation="${formation}" role="group" style="${paletteStyle}" aria-label="${esc(region.name)} arena · ${formationLabel} · live fighter positions">
+      <div class="arena-stage-formation" aria-hidden="true">${formationStamp}</div>
+      ${renderArenaCrowd((players || [])[0] || fighterById(run.fighterId), run)}${weatherLayer(runWeather(run))}
+      <div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span>
+      <div class="arena-stage-boundary"></div><div class="arena-stage-ring ring-outer"></div><div class="arena-stage-ring ring-inner"></div>
+      <div class="arena-stage-center-mark"></div>${terrain}${playerPieces}${enemyPieces}
+      <div class="arena-stage-axis-note"><span>WESTERN COLONNADE</span><span>THE SAND</span><span>EASTERN COLONNADE</span></div>
+    </div>`;
   }
 
   function renderCombat() {
@@ -1642,16 +1760,25 @@
     const disabled = run.animating ? 'disabled' : '';
     const manualControlUnlocked = hasManualControl(state.lanista.skills);
     const manualControl = run.control === 'manual';
+    const rangedState = fighter.rangedState || createRangedState(fighter);
+    const rangedWeapon = EQUIPMENT[fighter.gear && fighter.gear.weapon];
+    const rangedFighter = rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType);
+    const movementButtons = ['advance', 'retreat', 'circle', 'flank', 'cover'].map((move) =>
+      `<button class="button-secondary arena-move-button" data-action="fight" data-move="${move}" ${disabled}>${({ advance: 'CLOSE', retreat: 'WITHDRAW', circle: 'CIRCLE', flank: 'FLANK', cover: 'TAKE COVER' })[move]}</button>`).join('');
+    const rangedButtons = rangedFighter
+      ? `<button class="button-secondary" data-action="fight" data-move="shoot" ${disabled || !rangedState || rangedState.ammo <= 0 || (rangedState.weaponType === 'crossbow' && !rangedState.loaded) ? 'disabled' : ''}>FIRE · ${rangedState ? rangedState.ammo : 0}</button>${rangedState && rangedState.weaponType === 'crossbow' ? `<button class="button-secondary" data-action="fight" data-move="reload" ${disabled || rangedState.loaded || rangedState.ammo <= 0 ? 'disabled' : ''}>RELOAD</button>` : ''}`
+      : '';
     const phaseButtons = run.phase === 'death' ? ''
       : run.phase === 'between'
         ? manualControl ? `<button class="button-primary" data-action="next-bout" ${disabled}>${cleared >= mode.enemies.length ? "CLAIM CHAMPION'S PURSE →" : 'NEXT CHALLENGER →'}</button><button class="button-secondary" data-action="end-run" ${disabled}>LEAVE THE SAND</button>` : '<span class="autonomy-note">Your champion chooses when to press the next bout.</span>'
         : manualControl
-          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
+          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>${rangedButtons}${movementButtons}`
           : '<span class="autonomy-note">The gladiator is reading the sand and fighting on instinct.</span>';
     const controlBar = run.phase === 'death' ? '' : `<div class="combat-command-bar"><span>${manualControl ? 'DIRECT COMMAND · ARENA COMMAND' : 'AUTONOMOUS FIGHTING'}</span>${manualControlUnlocked
       ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
       : '<small>Arena Command is a one-point lanista skill.</small>'}</div>`;
     const foeHp = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * 100));
+    const arenaStage = renderArenaStage(run, [fighter], [enemy], false);
     const bloodMarks = run.bloodMarks || { player: 0, enemy: 0 };
     const bloodStains = state.settings.bloodEffects === 'off' ? '' : ['player', 'enemy'].map((target) => Array.from(
       { length: Math.min(5, Math.max(0, Math.floor(Number(bloodMarks[target]) || 0))) },
@@ -1668,8 +1795,7 @@
           ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
           : '';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
-        <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${arenaStage}
         ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
         <aside class="panel arena-side">${weatherBriefing(weather, region.name, true)}<div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
@@ -1738,7 +1864,25 @@
       }
       if (run.teamBattle) return resolveTeamBout();
       const fighter = fighterById(run.fighterId);
-      if (fighter && run.enemy) fight(chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove), true);
+      if (fighter && run.enemy) {
+        prepareArenaCombatant(fighter, false);
+        prepareArenaCombatant(run.enemy, true);
+        const arena = ensureRunArenaState(run, [fighter], [run.enemy]);
+        const gap = arenaDistance(arena, fighter.id, run.enemy.id);
+        const profile = arenaWeaponProfile(fighter);
+        const ranged = rangedStateOf(fighter);
+        const movement = chooseArenaMovement(fighter, run.enemy, arena, 'auto', Math.max(1, run.soloRound || run.wins + 1));
+        const move = profile.ranged
+          ? gap > profile.maxRange ? 'advance'
+            : gap < profile.minRange ? 'retreat'
+              : movement.action !== 'hold' ? movement.action
+                : ranged && ranged.weaponType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'guard')
+                  : ranged && ranged.ammo > 0 ? 'shoot' : 'guard'
+          : gap > profile.reach ? 'advance'
+            : movement.action !== 'hold' ? movement.action
+              : chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove);
+        fight(move, true);
+      }
     }, 1100);
   }
 
@@ -2409,6 +2553,9 @@
       opportunityRenownMultiplier: opportunity.renownMultiplier,
       message: 'The gate rises. Your gladiator studies the opening and enters the fight.'
     };
+    prepareArenaCombatant(fighter, false);
+    prepareArenaCombatant(state.run.enemy, true);
+    state.run.arenaState = createArenaState([fighter], [state.run.enemy], region.id);
     state.lastResult = null;
     render();
   }
@@ -2431,6 +2578,7 @@
       seen.add(fighterId);
       const fighter = house.roster.find((entry) => entry.id === fighterId);
       if (!fighter) continue;
+      fighter.combatBrain = normalizeCombatBrain(enemy.combatBrain || fighter.combatBrain);
       if (playerWon) {
         fighter.losses = Math.max(0, Number(fighter.losses) || 0) + 1;
         fighter.injuredWeeks = Math.max(1, Number(fighter.injuredWeeks) || 0);
@@ -2535,6 +2683,9 @@
       wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, mode.enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
+    players.forEach((fighter) => prepareArenaCombatant(fighter, false));
+    sides.enemies.forEach((enemy) => prepareArenaCombatant(enemy, true));
+    state.run.arenaState = createArenaState(players, sides.enemies, region.id);
     state.lastResult = null;
     render();
   }
@@ -2554,7 +2705,7 @@
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
     }, run));
     run.enemies = run.enemies.map((enemy) => withWeather(enemy, run));
-    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState });
+    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState, arenaState: run.arenaState, regionId: run.regionId });
     if (!result.ok) return toast('The arena could not resolve this round. Check both lineups.');
     run.enemies = result.enemies.map((enemy) => {
       const { weatherId, weatherSlip, weatherEvasion, weatherRanged, ...persistentEnemy } = enemy;
@@ -2562,6 +2713,7 @@
     });
     run.arenaWeapons = result.arenaWeapons || [];
     run.chariotState = result.chariotState || run.chariotState;
+    run.arenaState = result.arenaState || run.arenaState;
     run.specialUsed = result.specialUsed;
     run.lastDamage = result.damage;
     run.playerActions = {};
@@ -2577,6 +2729,7 @@
       fighter.hp = Math.max(0, Math.min(fighter.maxHp, updated.hp));
       fighter.proficiencies = normalizeCombatProficiencies(updated.proficiencies);
       fighter.rangedState = updated.rangedState ? { ...updated.rangedState } : null;
+      fighter.combatBrain = normalizeCombatBrain(updated.combatBrain || fighter.combatBrain);
       fighter.gear = updated.gear && typeof updated.gear === 'object' ? { ...updated.gear } : fighter.gear;
       if (updated.disarmedWeapon) fighter.disarmedWeapon = updated.disarmedWeapon;
       const received = damageByTarget.get(fighter.id) || 0;
@@ -2643,6 +2796,13 @@
       return;
     }
     render();
+    window.setTimeout(() => {
+      if (state.run !== run || !run.arenaState || run.arenaState.round !== run.round) return;
+      run.arenaState.previousPositions = {};
+      run.arenaState.lastActions = {};
+      Object.values(run.arenaState.positions || {}).forEach((position) => { position.lastMove = 'ready'; position.stance = 'ready'; });
+      save();
+    }, 850);
   }
 
   function renderTeamCombat() {
@@ -2653,6 +2813,7 @@
     const disabled = run.animating ? 'disabled' : '';
     const manual = run.control === 'manual';
     const livingEnemies = run.enemies.filter((enemy) => enemy.hp > 0);
+    const arenaStage = renderArenaStage(run, players, run.enemies, true);
     const impactRecords = Array.isArray(run.lastDamage) ? run.lastDamage : [];
     const combatantImpactClass = (id) => {
       const dealt = impactRecords.some((hit) => hit.sourceId === id && Number(hit.amount) > 0);
@@ -2678,17 +2839,17 @@
       const rangedState = fighter.rangedState || window.LudusCore.createRangedState(fighter);
       const isRanged = rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType);
       const rangedMoves = isRanged ? (rangedWeapon.weaponType === 'crossbow' ? [rangedState && rangedState.loaded ? 'shoot' : 'reload'] : ['shoot']) : [];
-      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : []), ...chariotOrders].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) || (isChariotDriver && chariotOrders.includes(move) && run.playerActions[fighter.id] && run.playerActions[fighter.id].move !== move) ? 'disabled' : ''}>${move === 'technique' ? esc(techniqueClass.technique) : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
+      const choices = ['strike', 'guard', 'feint', 'technique', 'disarm', ...rangedMoves, 'advance', 'retreat', 'circle', 'flank', 'cover', ...(run.arenaWeapons || []).length ? ['pickup'] : [], ...(run.combatVariant === 'chained' ? ['chain-yank'] : []), ...chariotOrders].map((move) => `<button class="button-secondary" data-action="team-set-action" data-fighter="${esc(fighter.id)}" data-move="${move}" ${disabled || !manual || fighter.hp <= 0 || (move === 'technique' && run.specialUsed[fighter.id]) || (move === 'shoot' && rangedState && rangedState.ammo <= 0) || (move === 'reload' && rangedState && rangedState.ammo <= 0) || (isChariotDriver && chariotOrders.includes(move) && run.playerActions[fighter.id] && run.playerActions[fighter.id].move !== move) ? 'disabled' : ''}>${move === 'technique' ? esc(techniqueClass.technique) : move === 'pickup' ? 'PICK UP ARMS' : move === 'chain-yank' ? 'YANK CHAIN' : move === 'right-chariot' ? 'RIGHT CHARIOT' : move === 'shoot' ? 'FIRE' : move === 'reload' ? 'RELOAD' : move === 'advance' ? 'ADVANCE' : move === 'retreat' ? 'RETREAT' : move.toUpperCase()}</button>`).join('');
       const targetPicker = `<label class="team-target-picker">TARGET <select data-target-fighter="${esc(fighter.id)}" ${!manual || fighter.hp <= 0 || !livingEnemies.length ? 'disabled' : ''}>${livingEnemies.map((enemy) => `<option value="${esc(enemy.id)}" ${action && action.targetId === enemy.id ? 'selected' : ''}>${esc(enemy.name)}</option>`).join('')}</select></label>`;
-      return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(fighter.id)}"><div class="team-combatant-art">${fighterSprite('player', fighter.classId, fighter.hp < fighter.maxHp || fighter.injured > 0, fighter.gear, fighter.id)}</div><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}${isChariotDriver ? ' · CHARIOT DRIVER' : ''}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}${rangedState ? ` · ${rangedState.ammo} ${rangedState.weaponType === 'crossbow' ? 'BOLTS' : 'ARROWS'}${rangedState.weaponType === 'crossbow' && !rangedState.loaded ? ' · UNLOADED' : ''}` : ''}</small>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
+      return `<article class="team-combatant ${fighter.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(fighter.id)}"><div class="team-combatant-art">${fighterSprite('player', fighter.classId, fighter.hp < fighter.maxHp || fighter.injured > 0, fighter.gear, fighter.id, true)}</div><div class="team-combatant-heading"><strong>${esc(fighter.name)}</strong><span>LV ${fighter.level} · ${esc(getClass(fighter.classId).name)}${isChariotDriver ? ' · CHARIOT DRIVER' : ''}</span></div><div class="meter"><i style="width:${fighterHealth(fighter)}%"></i></div><small>${fighter.hp}/${fighter.maxHp} HP · ${fighter.injured ? `WOUNDED · ${fighter.injured} DAYS` : 'FIT'}${rangedState ? ` · ${rangedState.ammo} ${rangedState.weaponType === 'crossbow' ? 'BOLTS' : 'ARROWS'}${rangedState.weaponType === 'crossbow' && !rangedState.loaded ? ' · UNLOADED' : ''}` : ''}</small>${targetPicker}<div class="team-action-row">${choices}</div>${(run.arenaWeapons || []).length ? `<small class="arena-loot">ARMS IN THE SAND: ${(run.arenaWeapons || []).map((item) => esc((EQUIPMENT[item.weaponId] || {}).name || item.weaponId)).join(' · ')}</small>` : ''}<small class="team-action-state">${action ? `ORDER: ${esc(action.move.toUpperCase())}` : 'AWAITING ORDER · AUTONOMOUS IF LEFT UNASSIGNED'}</small></article>`;
     }).join('');
-    const enemyCards = run.enemies.map((enemy) => `<article class="team-combatant enemy ${enemy.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(enemy.id)}"><div class="team-combatant-art">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.boss ? `BOSS · PHASE ${enemy.bossPhase || 1}` : enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP · ${['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, (enemy.rangeBand || 1) - 1))]} RANGE${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small></article>`).join('');
+    const enemyCards = run.enemies.map((enemy) => `<article class="team-combatant enemy ${enemy.hp <= 0 ? 'fallen' : ''} ${combatantImpactClass(enemy.id)}"><div class="team-combatant-art">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name, true)}</div><div class="team-combatant-heading"><strong>${esc(enemy.name)}</strong><span>${esc(enemy.boss ? `BOSS · PHASE ${enemy.bossPhase || 1}` : enemy.style || 'Arena opponent')}</span></div><div class="meter"><i style="width:${Math.max(0, Math.round(enemy.hp / Math.max(1, enemy.maxHp) * 100))}%"></i></div><small>${Math.max(0, enemy.hp)}/${enemy.maxHp} HP · ${['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, (enemy.rangeBand || 1) - 1))]} RANGE${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small></article>`).join('');
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE ROUND →</button>' : '<span class="autonomy-note">Your gladiators coordinate their next moves.</span>';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · ROUND ${Math.max(1, run.round)}`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${arenaStage}<div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
@@ -2766,6 +2927,11 @@
       run.animating = false;
       run.damage = null;
       run.bloodBurst = null;
+      if (run.arenaState) {
+        run.arenaState.previousPositions = {};
+        run.arenaState.lastActions = {};
+        Object.values(run.arenaState.positions || {}).forEach((position) => { position.lastMove = 'ready'; position.stance = 'ready'; });
+      }
       render();
     }, motionDelay(1200, 520));
   }
@@ -2799,6 +2965,9 @@
         if (healing > 0) recovered.push(`${fighter.name} +${healing} HP`);
       }
       run.enemies = createTeamOpponents(format, run.modeId, run.regionId, run.wins, rivalHouseById(run.rivalHouseId));
+      run.playerIds.map(fighterById).filter(Boolean).forEach((fighter) => prepareArenaCombatant(fighter, false));
+      run.enemies.forEach((enemy) => prepareArenaCombatant(enemy, true));
+      run.arenaState = createArenaState(run.playerIds.map(fighterById).filter(Boolean), run.enemies, run.regionId);
       if (run.combatVariant === 'chariots' && run.chariotState && run.enemies[0]) run.chariotState.enemies.driverId = run.enemies[0].id;
       run.phase = 'combat';
       run.round = 1;
@@ -2824,7 +2993,12 @@
     const fighter = fighterById(run.fighterId);
     fighter.hp = Math.min(fighter.maxHp, fighter.hp + betweenBoutHealing(fighter.maxHp, mode.id, state.upgrades));
     const enemyData = run.rivalHouseId && rivalHouseById(run.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(run.rivalHouseId), run.wins, region.id, run.wins) : createEnemy(mode.id, run.wins, region.id);
-    run.enemy = enemyData;
+    run.enemy = prepareArenaCombatant(enemyData, true);
+    prepareArenaCombatant(fighter, false);
+    run.enemyTechniqueUsed = false;
+    run.enemyLastMove = null;
+    run.soloRound = 1;
+    run.arenaState = createArenaState([fighter], [run.enemy], run.regionId);
     run.phase = 'combat';
     run.specialUsed = false;
     run.lastMove = null;
@@ -2846,12 +3020,24 @@
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
     }, run);
     const enemy = run.enemy;
+    prepareArenaCombatant(fighter, false);
+    prepareArenaCombatant(enemy, true);
+    const arenaState = ensureRunArenaState(run, [fighter], [enemy]);
+    const arenaRound = Math.max(1, Number(run.soloRound || run.wins + 1));
     if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
     if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');
     run.lastMove = move;
     run.damage = null;
     run.bloodBurst = null;
-    if (!['strike', 'guard', 'feint', 'technique'].includes(move)) return toast('Choose a valid combat action.');
+    const movementActions = ['advance', 'retreat', 'circle', 'flank', 'cover'];
+    if (!['strike', 'guard', 'feint', 'technique', 'shoot', 'reload', ...movementActions].includes(move)) return toast('Choose a valid combat action.');
+    const gap = arenaDistance(arenaState, fighter.id, enemy.id);
+    const profile = arenaWeaponProfile(fighter);
+    if (!movementActions.includes(move) && ['strike', 'feint', 'technique'].includes(move) && !profile.ranged && gap > profile.reach) move = 'advance';
+    if (move === 'shoot' && gap > profile.maxRange) move = 'advance';
+    if (move === 'shoot' && gap < profile.minRange) move = 'retreat';
+    if (move === 'shoot' && rangedStateOf(fighter) && rangedStateOf(fighter).weaponType === 'crossbow' && !rangedStateOf(fighter).loaded) move = 'reload';
+    run.lastMove = move;
     const combatClass = getClass(combatFighter.classId);
     const classBonuses = classSkillBonuses(combatFighter);
     let damageDealt = 0;
@@ -2862,7 +3048,39 @@
     let healing = 0;
     let weaken = 0;
     run.animating = true;
-    if (move === 'strike') {
+    if (arenaState.positions[fighter.id]) {
+      arenaState.positions[fighter.id].lastMove = move;
+      arenaState.positions[fighter.id].stance = move === 'guard' ? 'guarding'
+        : ['strike', 'feint', 'technique', 'shoot'].includes(move) ? 'attacking'
+          : move === 'reload' ? 'ready' : 'moving';
+      arenaState.lastActions[fighter.id] = move;
+    }
+    if (movementActions.includes(move)) {
+      const movement = moveArenaCombatant(arenaState, fighter, enemy, move, arenaRound);
+      const movementLabel = { advance: 'closes the distance', retreat: 'gives ground', circle: 'circles to seek a new angle', flank: 'moves around the opponent’s guard', cover: 'moves toward the colonnade for cover' }[move];
+      playerMessage = movement && movement.changed ? `${fighter.name} ${movementLabel}.` : `${fighter.name} holds the ground.`;
+      run.animation = 'player-move';
+    } else if (move === 'reload') {
+      const ranged = rangedStateOf(fighter);
+      if (!ranged || ranged.weaponType !== 'crossbow' || ranged.loaded || ranged.ammo <= 0) return toast('There is no unloaded crossbow with ammunition to reload.');
+      ranged.loaded = true;
+      fighter.rangedState = ranged;
+      playerMessage = `${fighter.name} cranks and reloads the crossbow.`;
+      run.animation = 'player-guard';
+    } else if (move === 'shoot') {
+      const ranged = rangedStateOf(fighter);
+      if (!ranged || ranged.ammo <= 0 || (ranged.weaponType === 'crossbow' && !ranged.loaded)) return toast('No loaded projectile is ready.');
+      if (gap < profile.minRange || gap > profile.maxRange) return toast('The target is outside the weapon’s effective range.');
+      const shot = rangedDamage(combatFighter, enemy, Math.random() * 4, Math.random());
+      const positionModifier = arenaCombatModifier(arenaState, fighter.id, enemy.id, true);
+      damageDealt = Math.max(1, shot.damage - positionModifier.damageReduction + positionModifier.damageBonus);
+      ranged.ammo -= 1;
+      if (ranged.weaponType === 'crossbow') ranged.loaded = false;
+      fighter.rangedState = ranged;
+      criticalHit = Boolean(shot.critical);
+      playerMessage = `${fighter.name} fires ${ranged.weaponType === 'crossbow' ? 'a heavy bolt' : 'an arrow'} for ${damageDealt} damage.${positionModifier.note ? ' ' + positionModifier.note + '.' : ''}`;
+      run.animation = 'player-strike';
+    } else if (move === 'strike') {
       const attack = resolvePlayerAttack(combatFighter, enemy, 'strike', Math.random() * 4, Math.random());
       damageDealt = attack.damage;
       criticalHit = Boolean(attack.critical);
@@ -2898,6 +3116,12 @@
     }
     if (healing) fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
     if (weaken) run.enemyWeakening = weaken;
+    if (damageDealt > 0 && !['shoot'].includes(move)) {
+      const positionModifier = arenaCombatModifier(arenaState, fighter.id, enemy.id, false);
+      damageDealt = Math.max(1, damageDealt + positionModifier.damageBonus - positionModifier.damageReduction);
+      if (positionModifier.note) playerMessage += ' Positional advantage: ' + positionModifier.note + '.';
+    }
+    recordArenaObservation(enemy, fighter.id, move);
     enemy.hp = Math.max(0, enemy.hp - damageDealt);
     if (damageDealt > 0) {
       run.bloodMarks.enemy = Math.min(5, run.bloodMarks.enemy + 1);
@@ -2930,8 +3154,77 @@
       const weakenedEnemy = withWeather(run.enemyWeakening
         ? { ...enemy, strength: Math.max(1, enemy.strength - run.enemyWeakening) }
         : enemy, run);
-      const counter = resolveEnemyAttack(weakenedEnemy, combatFighter, guarding, Math.random() * 4, guardBonus, Math.random());
-      const enemyDamage = counter.damage;
+      const enemyProfile = arenaWeaponProfile(weakenedEnemy);
+      const enemyGap = arenaDistance(arenaState, enemy.id, fighter.id);
+      const enemyPlan = chooseArenaMovement(weakenedEnemy, combatFighter, arenaState, 'auto', arenaRound);
+      let enemyMove = enemyProfile.ranged
+        ? enemyGap > enemyProfile.maxRange ? 'advance'
+          : enemyGap < enemyProfile.minRange ? 'retreat'
+            : enemyPlan.action !== 'hold' ? enemyPlan.action
+              : (rangedStateOf(enemy)?.ammo || 0) <= 0 ? 'guard'
+                : enemyProfile.type === 'crossbow' && !rangedStateOf(enemy)?.loaded ? 'reload' : 'shoot'
+        : enemyGap > enemyProfile.reach ? 'advance'
+          : enemyPlan.action !== 'hold' ? enemyPlan.action
+            : chooseAutonomousMove(weakenedEnemy, combatFighter, Boolean(run.enemyTechniqueUsed), run.enemyLastMove || null);
+      if (arenaState.positions[enemy.id]) {
+        arenaState.positions[enemy.id].lastMove = enemyMove;
+        arenaState.positions[enemy.id].stance = enemyMove === 'guard' ? 'guarding'
+          : ['strike', 'feint', 'technique', 'shoot'].includes(enemyMove) ? 'attacking'
+            : enemyMove === 'reload' ? 'ready' : 'moving';
+        arenaState.lastActions[enemy.id] = enemyMove;
+      }
+      let enemyDamage = 0;
+      let counter = { damage: 0, evaded: false, slipped: false };
+      let enemyMessage = '';
+      if (movementActions.includes(enemyMove)) {
+        const movement = moveArenaCombatant(arenaState, enemy, fighter, enemyMove, arenaRound);
+        enemyMessage = movement && movement.changed
+          ? `${enemy.name} ${({ advance: 'presses forward', retreat: 'withdraws to range', circle: 'circles for a better angle', flank: 'works around your guard', cover: 'moves toward the colonnade' })[enemyMove]}.`
+          : `${enemy.name} holds position.`;
+      } else if (enemyMove === 'guard') {
+        const recovery = 2 + (getClass(enemy.classId).guardHealing || 0);
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + recovery);
+        enemyMessage = `${enemy.name} reads the exchange and guards, recovering ${recovery} HP.`;
+      } else if (enemyMove === 'reload') {
+        const ranged = rangedStateOf(enemy);
+        if (ranged && ranged.weaponType === 'crossbow' && !ranged.loaded && ranged.ammo > 0) {
+          ranged.loaded = true;
+          enemy.rangedState = ranged;
+          enemyMessage = `${enemy.name} cranks and reloads the crossbow.`;
+        } else enemyMessage = `${enemy.name} searches for another opening.`;
+      } else if (enemyMove === 'shoot' && enemyProfile.ranged) {
+        const ranged = rangedStateOf(enemy);
+        if (ranged && ranged.ammo > 0 && (ranged.weaponType !== 'crossbow' || ranged.loaded)) {
+          const shot = rangedDamage(weakenedEnemy, combatFighter, Math.random() * 4, Math.random());
+          const modifier = arenaCombatModifier(arenaState, enemy.id, fighter.id, true);
+          enemyDamage = Math.max(1, shot.damage - modifier.damageReduction + modifier.damageBonus);
+          if (guarding) enemyDamage = Math.max(0, enemyDamage - Math.floor(guardBonus));
+          ranged.ammo -= 1;
+          if (ranged.weaponType === 'crossbow') ranged.loaded = false;
+          enemy.rangedState = ranged;
+          counter = { damage: enemyDamage, evaded: false, slipped: Boolean(shot.slipped) };
+          enemyMessage = `${enemy.name} fires at ${fighter.name} for ${enemyDamage} damage.${modifier.note ? ' ' + modifier.note + '.' : ''}`;
+        }
+      } else if (enemyMove === 'technique' && !run.enemyTechniqueUsed) {
+        const technique = techniqueResult(weakenedEnemy, combatFighter, Math.random() * 4, Math.random());
+        enemyDamage = Math.max(0, technique.damage);
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + (technique.healing || 0));
+        run.enemyTechniqueUsed = true;
+        counter = { damage: enemyDamage, evaded: false, slipped: Boolean(technique.slipped) };
+        enemyMessage = `${enemy.name} uses ${technique.name} for ${enemyDamage} damage.`;
+      } else {
+        counter = enemyMove === 'feint'
+          ? resolvePlayerAttack(weakenedEnemy, combatFighter, 'feint', Math.random() * 4, Math.random())
+          : resolveEnemyAttack(weakenedEnemy, combatFighter, guarding, Math.random() * 4, guardBonus, Math.random());
+        enemyDamage = counter.damage;
+        const modifier = arenaCombatModifier(arenaState, enemy.id, fighter.id, false);
+        enemyDamage = Math.max(0, enemyDamage + modifier.damageBonus - modifier.damageReduction);
+        if (modifier.note) enemyMessage = `${enemy.name} exploits ${modifier.note} for ${enemyDamage} damage.`;
+        else enemyMessage = `${enemy.name} answers for ${enemyDamage} damage.`;
+      }
+      run.enemyLastMove = enemyMove;
+      run.soloRound = Math.min(10000, arenaRound + 1);
+      recordArenaObservation(fighter, enemy.id, enemyMove === 'shoot' ? 'shoot' : enemyMove);
       run.damage = enemyDamage > 0 ? { target: 'player', value: enemyDamage, evaded: Boolean(counter.evaded) } : null;
       run.enemyWeakening = 0;
       fighter.hp = Math.max(0, fighter.hp - enemyDamage);
@@ -2977,8 +3270,10 @@
         : '';
       run.message = counter.evaded
         ? `${playerMessage} ${fighter.name} slips the counter with quick footwork.`
-        : `${playerMessage} ${enemy.name} answers for ${enemyDamage} damage.${counter.slipped ? ' Their footing gives way mid-swing.' : ''}${injuryMessage}`;
-      run.animation = counter.evaded ? 'enemy-strike evaded' : guarding ? 'enemy-strike guarded' : 'enemy-strike';
+        : `${playerMessage} ${enemyMessage}${counter.slipped ? ' The opponent loses footing mid-action.' : ''}${injuryMessage}`;
+      run.animation = movementActions.includes(enemyMove) ? 'enemy-move'
+        : enemyMove === 'guard' || enemyMove === 'reload' ? 'enemy-guard'
+          : counter.evaded ? 'enemy-strike evaded' : guarding ? 'enemy-strike guarded' : 'enemy-strike';
       render();
       clearFightAnimation(run);
     }, motionDelay(520, 260));

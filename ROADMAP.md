@@ -199,11 +199,24 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 
 
 ## Visual identity and presentation
+- [x] Apply a first atmosphere pass to roster portraits and arena combat feedback: layered card depth, restrained idle presence, impact states, clearer battle log, keyboard focus, and reduced-motion handling (visual playtest still pending).
+- [x] Apply a second interface pass: tactile navigation states, resource hover feedback, consistent control response, screen-entry motion, panel hierarchy, and reduced-motion fallbacks (browser playtest still pending).
 - [x] Integrate the local Roman amphitheatre artwork into the estate hero and arena presentation.
 - [x] Add deterministic identity-seeded pixel-art gladiator sprites, with school-specific silhouettes, colors, and ranged weapon profiles.
 - [x] Show fighter sprites in the roster and team combatant cards; preserve the existing SVG renderer as a compatibility fallback.
 - [x] Add school-colored portrait plates, subtle arena atmosphere, and restrained idle motion.
 - [x] Include the sprite renderer in Electron desktop packaging and test its load order.
 - [ ] Port the ZIP's bundled typefaces and full original sprite refinements once binary assets can be transferred intact.
-- [ ] Add animated arena crowd, spectators, environmental details, and more expressive combat hit/defense reactions.
+- [x] Add deterministic four-pose breathing animation to arena pixel sprites, with identity-based phase offsets and static portrait fallbacks.
+- [ ] Add hand-authored limb/weapon animation frames, richer arena crowd performance, and more expressive impact/defense reactions.
 - [ ] Build a spatial ludus courtyard with visible facilities and ambient activity.
+
+- [x] Render an authored shared arena floor for solo and team fights, with stable multi-lane positions, visible combatants, live health readouts, terrain, crowd, weather, and arena lighting.
+- [x] Resolve actual distance and weapon reach in spatial encounters; opponents and player fighters can close, withdraw, circle, flank, and seek cover.
+- [x] Give terrain and angles tactical meaning: colonnade cover reduces ranged damage, firm footing improves melee impact, loose sand disrupts attacks, and rear angles reward flanking.
+- [x] Add opponent-specific combat memory and bounded tactical experience; fighters learn repeated patterns and adapt guard, feints, positioning, and range management.
+- [ ] Add hand-authored articulated limb/weapon animation sets, more granular footwork and attack recoveries, plus browser/Electron playtesting of the full arena camera and movement.
+- [x] Add action-specific arena pose cues for strikes, feints, techniques, shots, guarding and reloading, plus foot-dust on movement; retain reduced-motion fallbacks.
+- [x] Carry all ten campaign arena identities into the tactical battlefield, including regional palette washes and distinct crowd/arch treatments where the venue supports them.
+- [x] Add depth-aware stage scaling and target-facing sprite orientation so circling and rear-angle movement remain legible in the arena.
+- [x] Deploy team sizes 1–5 in distinct mirrored lanes; compact four- and five-fighter rosters while preserving a dedicated central reserve slot in five-a-side formations.

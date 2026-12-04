@@ -522,3 +522,100 @@ This is the first systemic layer of social life, not the final personality simul
 
 - Added the eligible class-skill IDs to the JSON report and a regression test verifying Sagittarius' `sagittarius-quick-nock` is paired with its bow and Ballistarius' `ballistarius-heavy-bolt` with its crossbow at level 2.
 - This makes the standardized loadout/skill pairing explicit in each artifact, instead of asking reviewers to infer it from the profile or source.
+
+
+## Visual atmosphere pass 01 — 2026-12-04
+
+- Began the presentation overhaul alongside the relationship/progression work rather than deferring visual identity to final polish.
+- Added layered depth and a subtle living presence to gladiator roster cards, with school portrait art kept central and legible.
+- Strengthened arena framing and differentiated hit/strike feedback on team combatant cards; gave the fight log a clearer visual anchor.
+- Added visible keyboard focus and explicit reduced-motion handling for the new motion layer.
+- No combat rules, balance values, save data, or gameplay outcomes changed.
+- Automated CSS contract tests cover the new visual hooks. Browser screenshot/playtesting remains a separate validation step.
+
+
+## Visual atmosphere pass 02 — 2026-12-04
+
+- Tightened the visual language across the top bar, resource readouts, week-advance control, and primary navigation.
+- Added a consistent, restrained arrival motion for view headings and major content regions, plus clearer hover/selected/focus feedback for panels, mode and region cards, buttons, and form controls.
+- Kept the existing arena choreography and pixel-art renderer intact; this pass improves interface feel without changing simulation or combat behavior.
+- All newly introduced motion has reduced-motion fallbacks.
+- Added automated CSS contract coverage. Browser playtesting remains pending.
+
+
+## Arena sprite life — four-pose pixel animation (2026-12-04)
+
+- Added a four-frame procedural breathing sheet to the existing 128×160 equipment-aware sprite renderer. Poses use subtle squash, lift, and lean offsets around a grounded foot pivot so the pixel-art silhouette remains stable.
+- Single duels, sparring previews, and team combatants now use the animated sheet. Roster cards, market previews, and courtyard portraits continue using the original static PNG render path.
+- Each fighter receives a deterministic animation phase from their identity, preventing the entire arena from moving in sync without introducing simulation randomness.
+- Kept existing outer-sprite combat choreography intact: lunges, feints, bracing, recoil, evasion, and falls still animate on the fighter container. Rival mirroring and browser-less renderer fallback remain supported.
+- Added reduced-motion handling for both OS preferences and the in-game reduced-motion class, plus regression coverage for frame data, animation wiring, and the static fallback.
+- This is a presentation-only improvement: no combat values, RNG, save fields, or campaign state changed. Browser/Electron visual playtesting is still required; hand-authored articulated limb frames remain a future art pass.
+
+
+## Spatial arena combat and adaptive opponents (2026-12-04)
+
+- Replaced the static side-by-side presentation in live duels with a shared arena floor. Gladiators now occupy persistent two-axis positions, move through multiple lanes, face their target, and interpolate between previous and new positions.
+- Added movement orders for closing, withdrawal, circling, flanking and seeking cover. Solo combat and team combat use the same spatial state and movement model; team command controls expose the full movement set.
+- Added actual tactical reach based on the equipped weapon, plus arena features with combat effects: colonnade cover reduces incoming ranged damage, firm sand rewards stable melee footing, loose sand disrupts strikes, and rear angles provide a bounded positional bonus.
+- Opponents now make autonomous tactical choices rather than only exchanging attacks. Ranged fighters manage distance and seek shelter; melee fighters approach, guard, feint, circle or flank according to their profile and observed opponent behavior.
+- Added bounded opponent-specific memory and tactical experience to fighters. The AI can recognize repeated pressure or guard habits and adjust its choices; rival-house combatants can retain their learned memory between encounters. Memory is capped to four opponent records and fixed action counters.
+- The arena stage shows live positions, movement state, health, tactical experience, terrain, crowd reactions, weather and torches. Fallen fighters remain visible as defeated bodies rather than disappearing from the shared field.
+- Kept legacy callers of the core team resolver on their established range-band behavior unless they explicitly pass an arena state. This preserves older tests/integrations while live encounters opt into spatial mode.
+- Old active encounters acquire safe default positions through arena-state normalization. Existing fighters with no equipment remain unarmed; only generated opponents missing a weapon receive a class-appropriate default.
+- Added regression tests for arena geometry, bounded positions, movement actions, terrain bonuses, adaptive memory, ranged/melee reach and rendered stage integration. Browser/Electron visual playtesting and hand-authored articulated frames remain outstanding.
+
+
+## Arena action choreography — strikes, guards and footwork (2026-12-04)
+
+- Added explicit action and stance fields to live arena positions so both sides' attacks, feints, techniques, shots, guards, reloads and movement are represented by the same resolved action state.
+- Added distinct procedural pose beats for strike wind-up/contact/recovery, feints, heavy techniques, shots, guard bracing and crossbow reloads. Movement now throws a short-lived sand puff at the fighter's feet.
+- Action labels and tactical experience remain readable directly on the arena stage; the team and solo renderers both use the same status source.
+- Action and travel traces return to a neutral stance after their visual window, preventing old reactions from replaying on later screen refreshes.
+- All added movement cues have OS and in-game reduced-motion fallbacks. The underlying combat decisions remain deterministic apart from the existing combat RNG; animation itself does not consume game RNG or affect damage.
+- Added regression coverage for action-state plumbing, pose selectors, sand effects and motion preferences. Browser/Electron visual playtesting is still required.
+
+
+## Team arena crowd reacts to the exchange (2026-12-04)
+
+- The amphitheatre crowd now responds to the actual team-combat damage records: successful pressure from the ludus produces a cheer, while enemy damage makes the stands anxious.
+- The crowd state reads the resolver's player/enemy event sides rather than inferring a winner from animation labels, keeping presentation tied to combat outcomes.
+- Added a regression test for both reactions.
+
+
+## Regional arena identity pass (2026-12-04)
+
+- Connected the tactical arena stage to the campaign region ID so the active field inherits the correct venue-specific styling in both duels and team bouts.
+- Reused the region palettes already defined for Pompeii, Ravenna, Nemausus, Tarraco, Antioch and Pergamum, and supplied dedicated arena washes for Rome, Capua, Carthage and Alexandria.
+- Restored the existing Capua and Alexandria crowd/arch geometry inside the new stage, and gave Carthage its own maritime arches and velarium treatment.
+- Regional appearance remains presentation-only; fighter positions, terrain effects, AI choices and balance are unchanged.
+
+
+## Arena perspective and facing refinement (2026-12-04)
+
+- Added depth-based actor scaling so fighters near the front of the sand read larger than combatants farther upstage, with z-order continuing to follow their vertical position.
+- Arena actors now face the target's current side rather than retaining their original team-facing direction. This remains correct when a fighter circles or flanks behind an opponent.
+- Movement interpolation carries the same perspective scale through its wind-up and arrival, so the character does not pop in size while travelling.
+- Added regression checks for depth scaling and dynamic sprite mirroring.
+
+
+## Large-roster arena formations (2026-12-04)
+
+- Replaced repetitive row placement with mirrored formations sized for one through five gladiators: paired flank lanes, a three-person triangle, a four-person diamond, and a five-person line with a central reserve.
+- Added spatial regression checks for unique bounded positions, mirrored symmetry, separation between teammates, and the central reserve slot.
+- Large teams now use a taller tactical stage and compact fighter/readout scale, with a dedicated narrow-screen layout so 4v4 and 5v5 remain readable.
+- Hardened default opponent equipment selection for class definitions that do not expose an equipment-class list.
+
+
+## Arena formation metadata (2026-12-04)
+
+- The tactical stage now exposes its current deployment pattern as semantic metadata: single champion, paired lanes, triangle, diamond, or vanguard with central reserve.
+- This follows the actual player/enemy roster size and provides a stable hook for future formation-specific tactical effects or stage treatments without coupling them to CSS guesses.
+- Added regression coverage for the formation labels.
+
+
+## Formation markers on the arena floor (2026-12-04)
+
+- Added a compact arena plaque identifying the current deployment at a glance: duel, paired lanes, triangle, diamond, or central reserve.
+- The plaque uses the exact same roster-derived formation value exposed by the stage's accessible label and metadata, avoiding a second visual-only source of truth.
+- Added regression coverage for the rendered formation marker.
