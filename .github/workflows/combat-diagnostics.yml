@@ -1,0 +1,49 @@
+
+name: Combat diagnostics
+
+on:
+  pull_request:
+    paths:
+      - 'game-core.js'
+      - 'game-world.js'
+      - 'scripts/combat-balance.cjs'
+      - 'tests/combat-balance.test.cjs'
+      - '.github/workflows/combat-diagnostics.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  seeded-audit:
+    name: Seeded school and arena audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run baseline audit
+        run: |
+          node scripts/combat-balance.cjs --profile=baseline --runs=2000 > combat-diagnostics-baseline.txt
+          node scripts/combat-balance.cjs --profile=baseline --runs=2000 --json > combat-diagnostics-baseline.json
+      - name: Run early-progression audit
+        run: |
+          node scripts/combat-balance.cjs --profile=early --runs=2000 > combat-diagnostics-early.txt
+          node scripts/combat-balance.cjs --profile=early --runs=2000 --json > combat-diagnostics-early.json
+      - name: Upload deterministic reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: combat-diagnostics-${{ github.sha }}
+          path: |
+            combat-diagnostics-baseline.txt
+            combat-diagnostics-baseline.json
+            combat-diagnostics-early.txt
+            combat-diagnostics-early.json
+          if-no-files-found: error
+          retention-days: 30

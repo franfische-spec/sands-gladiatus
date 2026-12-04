@@ -489,3 +489,11 @@ This is the first systemic layer of social life, not the final personality simul
 - Added a live gladiator loadout preview to each smithy offer so the player can inspect the candidate item on the selected fighter before buying.
 - Rotating regional market stock now has the larger armory pool to draw from.
 - Updated the CI regression expectations for the modern bow/crossbow renderer, and added catalogue-to-visual mapping, compatibility, stat and market-preview tests.
+
+
+## P8 — Autonomous combat diagnostics (2026-12-04)
+
+- Began the investigation into extreme school win-rate spreads in House Trial, Champion's Circuit, and Beast Hunt before making further raw-stat balance changes.
+- Expanded the deterministic audit to report move selection, signature-technique frequency, effective damage by action, guard mitigation, applied healing sources, enemy evasions/weather slips, weakening, bout-stage attrition, deaths, and 100-turn unresolved bouts.
+- Added a schema-level deterministic regression test and a dedicated GitHub Actions workflow that runs 2,000 seeded baseline and early-progression simulations and archives text/JSON artifacts.
+- The new workflow output is the source of truth for P8; earlier clear-rate tables remain explicitly marked as historical until refreshed from the imported repository.

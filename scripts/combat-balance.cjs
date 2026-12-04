@@ -1,9 +1,11 @@
+
 /*
- * Deterministic combat balance audit.
- * Models autonomous bouts, not animation or UI timing.
- * Use --weather=<id> for a single weather scenario and --json for machine output.
+ * Deterministic autonomous combat balance audit.
+ * Models combat rules and AI choices, not animation or UI timing.
+ * Use --weather=<id>, --profile=<id>, --runs=<count> and --json.
  */
 'use strict';
+
 const Core = require('../game-core.js');
 const World = require('../game-world.js');
 
@@ -13,13 +15,16 @@ const arg = (prefix, fallback) => {
 };
 const runs = Math.max(100, Math.min(20000, Number(arg('--runs=', 2000)) || 2000));
 const profile = arg('--profile=', 'baseline');
+const validProfiles = ['baseline', 'early', 'trained', 'equipped'];
+if (!validProfiles.includes(profile)) throw new Error('Unknown profile: ' + profile);
 const early = profile === 'early';
 const trained = early || profile === 'trained' || profile === 'equipped';
 const equipped = profile === 'equipped';
 const fighterLevel = early ? 2 : trained ? 4 : 1;
 const weatherId = arg('--weather=', 'clear');
 const jsonOutput = process.argv.includes('--json');
-if (!World.WEATHER[weatherId]) throw new Error(`Unknown weather: ${weatherId}`);
+const MAX_TURNS_PER_BOUT = 100;
+if (!World.WEATHER[weatherId]) throw new Error('Unknown weather: ' + weatherId);
 
 function seededRandom(seed) {
   let value = seed >>> 0;
@@ -27,6 +32,11 @@ function seededRandom(seed) {
     value = (1664525 * value + 1013904223) >>> 0;
     return value / 4294967296;
   };
+}
+
+function round(value, digits = 4) {
+  const factor = 10 ** digits;
+  return Math.round((value + Number.EPSILON) * factor) / factor;
 }
 
 function createFighter(classId) {
@@ -46,22 +56,63 @@ function createFighter(classId) {
   };
 }
 
+function createMetrics(enemyCount) {
+  return {
+    actions: { guard: 0, technique: 0, feint: 0, strike: 0 },
+    damageByAction: { guard: 0, technique: 0, feint: 0, strike: 0 },
+    totalDamageDealt: 0,
+    overkillDamage: 0,
+    totalDamageTaken: 0,
+    guardDamagePrevented: 0,
+    enemyAttacks: 0,
+    evasions: 0,
+    weatherSlips: 0,
+    guardingTurns: 0,
+    weakenedEnemyAttacks: 0,
+    weakenPoints: 0,
+    guardHealing: 0,
+    techniqueHealing: 0,
+    postBoutHealing: 0,
+    betweenBoutHealing: 0,
+    boutsAttempted: 0,
+    boutsCompleted: 0,
+    timedOutBouts: 0,
+    fighterDeaths: 0,
+    techniqueNames: {},
+    stages: Array.from({ length: enemyCount }, () => ({
+      attempts: 0, completed: 0, turns: 0, damageDealt: 0, damageTaken: 0
+    }))
+  };
+}
+
+function appliedHealing(fighter, amount) {
+  const before = fighter.hp;
+  fighter.hp = Math.min(fighter.maxHp, fighter.hp + Math.max(0, amount));
+  return fighter.hp - before;
+}
+
 function simulateRun(classId, modeId, seed) {
   const random = seededRandom(seed);
   const fighter = World.applyWeatherToCombatant(createFighter(classId), weatherId);
   const mode = Core.getMode(modeId);
+  const metrics = createMetrics(mode.enemies.length);
   let boutsWon = 0;
   let turns = 0;
   let lastMove = null;
 
   for (let index = 0; index < mode.enemies.length; index += 1) {
+    if (fighter.hp <= 0) break;
     const enemy = World.applyWeatherToCombatant(Core.createEnemy(modeId, index, 'rome'), weatherId);
+    const stage = metrics.stages[index];
+    stage.attempts += 1;
+    metrics.boutsAttempted += 1;
     let specialUsed = false;
     let boutTurns = 0;
 
-    while (enemy.hp > 0 && fighter.hp > 0 && boutTurns < 100) {
+    while (enemy.hp > 0 && fighter.hp > 0 && boutTurns < MAX_TURNS_PER_BOUT) {
       boutTurns += 1;
       turns += 1;
+      stage.turns += 1;
       const move = Core.chooseAutonomousMove(fighter, enemy, specialUsed, lastMove);
       lastMove = move;
       const combatClass = Core.getClass(classId);
@@ -72,6 +123,7 @@ function simulateRun(classId, modeId, seed) {
       let healing = 0;
       let weaken = 0;
 
+      metrics.actions[move] = (metrics.actions[move] || 0) + 1;
       if (move === 'guard') {
         guarding = true;
         healing = 3 + (combatClass.guardHealing || 0) + skills.healing;
@@ -82,91 +134,265 @@ function simulateRun(classId, modeId, seed) {
         guardBonus += technique.guardBonus;
         weaken = technique.weaken;
         guarding = technique.guardBonus > 0;
+        const techniqueName = technique.name || 'Signature technique';
+        metrics.techniqueNames[techniqueName] = (metrics.techniqueNames[techniqueName] || 0) + 1;
         specialUsed = true;
       } else {
         damage = Core.resolvePlayerAttack(fighter, enemy, move, random() * 4, random()).damage;
         if (move === 'feint' && classId === 'laquearius') weaken = 2;
       }
 
-      fighter.hp = Math.min(fighter.maxHp, fighter.hp + healing);
+      if (move === 'guard') metrics.guardHealing += appliedHealing(fighter, healing);
+      else if (move === 'technique') metrics.techniqueHealing += appliedHealing(fighter, healing);
+      else if (healing > 0) appliedHealing(fighter, healing);
+
+      const dealt = Math.min(enemy.hp, Math.max(0, damage));
+      metrics.damageByAction[move] = (metrics.damageByAction[move] || 0) + dealt;
+      metrics.totalDamageDealt += dealt;
+      metrics.overkillDamage += Math.max(0, damage - dealt);
+      stage.damageDealt += dealt;
       enemy.hp = Math.max(0, enemy.hp - damage);
+
       if (enemy.hp === 0) {
         boutsWon += 1;
-        fighter.hp = Math.min(fighter.maxHp, fighter.hp + 4);
+        metrics.boutsCompleted += 1;
+        stage.completed += 1;
+        metrics.postBoutHealing += appliedHealing(fighter, 4);
         break;
       }
 
       const weakenedEnemy = weaken
         ? { ...enemy, strength: Math.max(1, enemy.strength - weaken) }
         : enemy;
+      if (weaken > 0) {
+        metrics.weakenedEnemyAttacks += 1;
+        metrics.weakenPoints += weaken;
+      }
+
+      const counterRoll = random() * 4;
+      const reactionRoll = random();
       const counter = Core.resolveEnemyAttack(
-        weakenedEnemy, fighter, guarding, random() * 4, guardBonus, random()
+        weakenedEnemy, fighter, guarding, counterRoll, guardBonus, reactionRoll
       );
+      // Same rolls isolate the mitigation supplied by guard without consuming RNG.
+      const unguarded = guarding
+        ? Core.resolveEnemyAttack(weakenedEnemy, fighter, false, counterRoll, 0, reactionRoll)
+        : counter;
+      if (guarding) {
+        metrics.guardingTurns += 1;
+        metrics.guardDamagePrevented += Math.max(0, unguarded.damage - counter.damage);
+      }
+      metrics.enemyAttacks += 1;
+      if (counter.evaded) metrics.evasions += 1;
+      if (counter.slipped) metrics.weatherSlips += 1;
+      metrics.totalDamageTaken += counter.damage;
+      stage.damageTaken += counter.damage;
       fighter.hp = Math.max(0, fighter.hp - counter.damage);
     }
 
+    // A safety-capped bout must not silently advance to the next opponent.
+    if (enemy.hp > 0 && fighter.hp > 0 && boutTurns >= MAX_TURNS_PER_BOUT) {
+      metrics.timedOutBouts += 1;
+      break;
+    }
     if (fighter.hp <= 0) break;
     if (index < mode.enemies.length - 1) {
-      fighter.hp = Math.min(fighter.maxHp, fighter.hp + Core.betweenBoutHealing(fighter.maxHp, modeId, {}));
+      const recovery = Core.betweenBoutHealing(fighter.maxHp, modeId, {});
+      metrics.betweenBoutHealing += appliedHealing(fighter, recovery);
       specialUsed = false;
       lastMove = null;
     }
   }
 
-  return { clear: boutsWon === mode.enemies.length, boutsWon, hp: fighter.hp, turns };
+  if (fighter.hp <= 0) metrics.fighterDeaths += 1;
+  return {
+    clear: boutsWon === mode.enemies.length,
+    boutsWon,
+    hp: fighter.hp,
+    turns,
+    metrics
+  };
+}
+
+function summarize(modeId, results) {
+  const runsCount = results.length;
+  const mode = Core.getMode(modeId);
+  const totals = createMetrics(mode.enemies.length);
+  let clears = 0;
+  let bouts = 0;
+  let hp = 0;
+  let turns = 0;
+
+  for (const result of results) {
+    clears += Number(result.clear);
+    bouts += result.boutsWon;
+    hp += result.hp;
+    turns += result.turns;
+    const source = result.metrics;
+    for (const key of Object.keys(totals.actions)) totals.actions[key] += source.actions[key] || 0;
+    for (const key of Object.keys(totals.damageByAction)) totals.damageByAction[key] += source.damageByAction[key] || 0;
+    for (const key of [
+      'totalDamageDealt', 'overkillDamage', 'totalDamageTaken', 'guardDamagePrevented',
+      'enemyAttacks', 'evasions', 'weatherSlips', 'guardingTurns', 'weakenedEnemyAttacks',
+      'weakenPoints', 'guardHealing', 'techniqueHealing', 'postBoutHealing',
+      'betweenBoutHealing', 'boutsAttempted', 'boutsCompleted', 'timedOutBouts', 'fighterDeaths'
+    ]) totals[key] += source[key];
+    for (const [name, count] of Object.entries(source.techniqueNames)) {
+      totals.techniqueNames[name] = (totals.techniqueNames[name] || 0) + count;
+    }
+    source.stages.forEach((stage, index) => {
+      for (const key of Object.keys(stage)) totals.stages[index][key] += stage[key];
+    });
+  }
+
+  const actionTotal = Object.values(totals.actions).reduce((sum, value) => sum + value, 0);
+  const playerActions = actionTotal - totals.actions.guard;
+  const average = (value) => round(value / runsCount);
+  const actionCountsPerRun = Object.fromEntries(
+    Object.entries(totals.actions).map(([key, value]) => [key, average(value)])
+  );
+  const actionShares = Object.fromEntries(
+    Object.entries(totals.actions).map(([key, value]) => [key, actionTotal ? round(value / actionTotal) : 0])
+  );
+  const techniquesPerRun = Object.fromEntries(
+    Object.entries(totals.techniqueNames).map(([name, value]) => [name, average(value)])
+  );
+
+  return {
+    clearRate: round(clears / runsCount),
+    averageBouts: round(bouts / runsCount, 3),
+    averageHp: round(hp / runsCount, 2),
+    averageTurns: round(turns / runsCount, 3),
+    actionCountsPerRun,
+    actionShares,
+    damage: {
+      dealtPerRun: average(totals.totalDamageDealt),
+      overkillPerRun: average(totals.overkillDamage),
+      takenPerRun: average(totals.totalDamageTaken),
+      guardedPreventedPerRun: average(totals.guardDamagePrevented),
+      dealtPerPlayerAction: round(playerActions ? totals.totalDamageDealt / playerActions : 0, 3),
+      takenPerEnemyAttack: round(totals.enemyAttacks ? totals.totalDamageTaken / totals.enemyAttacks : 0, 3),
+      dealtByActionPerRun: Object.fromEntries(
+        Object.entries(totals.damageByAction).map(([key, value]) => [key, average(value)])
+      )
+    },
+    recovery: {
+      guardHealingPerRun: average(totals.guardHealing),
+      techniqueHealingPerRun: average(totals.techniqueHealing),
+      postBoutHealingPerRun: average(totals.postBoutHealing),
+      betweenBoutHealingPerRun: average(totals.betweenBoutHealing)
+    },
+    defense: {
+      enemyAttacksPerRun: average(totals.enemyAttacks),
+      evasionRate: round(totals.enemyAttacks ? totals.evasions / totals.enemyAttacks : 0),
+      evasionsPerRun: average(totals.evasions),
+      weatherSlipsPerRun: average(totals.weatherSlips),
+      guardingTurnsPerRun: average(totals.guardingTurns),
+      weakenedAttacksPerRun: average(totals.weakenedEnemyAttacks),
+      weakenPointsPerRun: average(totals.weakenPoints)
+    },
+    progression: {
+      boutsAttemptedPerRun: average(totals.boutsAttempted),
+      boutsCompletedPerRun: average(totals.boutsCompleted),
+      timedOutBoutsPerRun: average(totals.timedOutBouts),
+      fighterDeathRate: round(totals.fighterDeaths / runsCount),
+      averageTurnsPerAttemptedBout: round(totals.boutsAttempted ? turns / totals.boutsAttempted : 0, 3),
+      stages: totals.stages.map((stage, index) => ({
+        opponent: index + 1,
+        attemptsPerRun: average(stage.attempts),
+        clearsPerRun: average(stage.completed),
+        averageTurnsWhenAttempted: round(stage.attempts ? stage.turns / stage.attempts : 0, 3),
+        damageDealtPerRun: average(stage.damageDealt),
+        damageTakenPerRun: average(stage.damageTaken)
+      }))
+    },
+    techniqueUsesPerRun: average(totals.actions.technique),
+    techniqueNamesPerRun: techniquesPerRun
+  };
 }
 
 const modeIds = ['trial', 'circuit', 'beasts'];
 const report = {
+  schemaVersion: 2,
   profile,
   runsPerSchool: runs,
+  seedRange: { first: 1, last: runs },
   fighterLevel,
   equipped,
   region: 'rome',
   weather: weatherId,
+  enemyProfiles: {},
   modes: {}
 };
 
+for (const modeId of modeIds) {
+  const mode = Core.getMode(modeId);
+  report.enemyProfiles[modeId] = mode.enemies.map((entry, index) => {
+    const enemy = World.applyWeatherToCombatant(Core.createEnemy(modeId, index, 'rome'), weatherId);
+    return {
+      position: index + 1,
+      name: enemy.name,
+      beast: Boolean(enemy.beast),
+      hp: enemy.hp,
+      strength: enemy.strength,
+      defense: enemy.defense,
+      weather: weatherId
+    };
+  });
+}
+
 if (!jsonOutput) {
-  console.log(`${early ? 'Early progression' : trained ? 'Trained' : 'Baseline'} autonomous audit · ${runs.toLocaleString('en-US')} seeded runs per school · ${equipped ? 'level 4 · first two eligible class skills · +1 weapon damage · +1 armor defense' : early ? 'level 2 · first eligible class skill · no gear' : trained ? 'level 4 · first two eligible class skills · no gear' : 'level 1 · no gear/upgrades'} · Rome · weather: ${weatherId}`);
+  const levelDescription = equipped
+    ? 'level 4 · eligible class skills · +1 weapon training · +1 armor training'
+    : early ? 'level 2 · eligible class skills · no gear'
+      : trained ? 'level 4 · eligible class skills · no gear'
+        : 'level 1 · no gear/upgrades';
+  console.log((early ? 'Early progression' : trained ? 'Trained' : 'Baseline')
+    + ' autonomous audit · ' + runs.toLocaleString('en-US') + ' seeded runs per school · '
+    + levelDescription + ' · Rome · weather: ' + weatherId);
 }
 
 for (const modeId of modeIds) {
   const mode = Core.getMode(modeId);
-  if (!jsonOutput) console.log(mode.requiredRenown
-    ? `\n${mode.name} (unlocks at ${mode.requiredRenown} renown)`
-    : `\n${mode.name}`);
-  if (!jsonOutput) console.log('School'.padEnd(17), 'Clear'.padStart(8), 'Bouts/run'.padStart(11), 'HP left'.padStart(10), 'Turns'.padStart(8));
+  if (!jsonOutput) {
+    console.log('\n' + mode.name + (mode.requiredRenown ? ' (unlocks at ' + mode.requiredRenown + ' renown)' : ''));
+    console.log('School'.padEnd(17), 'Clear'.padStart(8), 'Bouts/run'.padStart(11), 'HP left'.padStart(10), 'Turns'.padStart(8));
+  }
 
   report.modes[modeId] = {};
   for (const classId of Object.keys(Core.CLASSES)) {
-    let clears = 0;
-    let bouts = 0;
-    let hp = 0;
-    let turns = 0;
+    const results = [];
     for (let index = 0; index < runs; index += 1) {
-      const result = simulateRun(classId, modeId, index + 1);
-      clears += Number(result.clear);
-      bouts += result.boutsWon;
-      hp += result.hp;
-      turns += result.turns;
+      results.push(simulateRun(classId, modeId, index + 1));
     }
-    const row = {
-      clearRate: clears / runs,
-      averageBouts: bouts / runs,
-      averageHp: hp / runs,
-      averageTurns: turns / runs
-    };
+    const row = summarize(modeId, results);
     report.modes[modeId][classId] = row;
+
     if (!jsonOutput) {
       console.log(
         classId.padEnd(17),
-        `${(row.clearRate * 100).toFixed(1)}%`.padStart(8),
+        (row.clearRate * 100).toFixed(1).padStart(7) + '%',
         row.averageBouts.toFixed(2).padStart(11),
         row.averageHp.toFixed(1).padStart(10),
         row.averageTurns.toFixed(1).padStart(8)
       );
+      console.log('  actions/run: guard ' + row.actionCountsPerRun.guard.toFixed(2)
+        + ' · technique ' + row.actionCountsPerRun.technique.toFixed(2)
+        + ' · feint ' + row.actionCountsPerRun.feint.toFixed(2)
+        + ' · strike ' + row.actionCountsPerRun.strike.toFixed(2));
+      console.log('  damage/run: dealt ' + row.damage.dealtPerRun.toFixed(1)
+        + ' · taken ' + row.damage.takenPerRun.toFixed(1)
+        + ' · guard prevented ' + row.damage.guardedPreventedPerRun.toFixed(1)
+        + ' · healing guard/technique/bout/card '
+        + row.recovery.guardHealingPerRun.toFixed(1) + '/'
+        + row.recovery.techniqueHealingPerRun.toFixed(1) + '/'
+        + row.recovery.postBoutHealingPerRun.toFixed(1) + '/'
+        + row.recovery.betweenBoutHealingPerRun.toFixed(1));
+      console.log('  defense/run: evades ' + row.defense.evasionsPerRun.toFixed(2)
+        + ' · weakened attacks ' + row.defense.weakenedAttacksPerRun.toFixed(2)
+        + ' · timeouts ' + row.progression.timedOutBoutsPerRun.toFixed(3));
     }
   }
 }
+
 if (jsonOutput) console.log(JSON.stringify(report));
