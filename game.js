@@ -1711,7 +1711,9 @@
     const paletteStyle = (regionPalette.sky && regionPalette.sand)
       ? `--arena-stage-sky:${regionPalette.sky};--arena-stage-sand:${regionPalette.sand};`
       : '';
-    return `<div class="${team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage'} ${regionClass}" data-arena-region="${esc(regionId)}" role="group" style="${paletteStyle}" aria-label="${esc(region.name)} arena floor and live fighter positions">
+    const largeRoster = Math.max((players || []).length, (enemies || []).length) >= 4;
+    const stageClasses = [team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage', regionClass, largeRoster ? 'large-arena-rosters' : ''].filter(Boolean).join(' ');
+    return `<div class="${stageClasses}" data-arena-region="${esc(regionId)}" role="group" style="${paletteStyle}" aria-label="${esc(region.name)} arena floor and live fighter positions">
       ${renderArenaCrowd((players || [])[0] || fighterById(run.fighterId), run)}${weatherLayer(runWeather(run))}
       <div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span>
       <div class="arena-stage-boundary"></div><div class="arena-stage-ring ring-outer"></div><div class="arena-stage-ring ring-inner"></div>
