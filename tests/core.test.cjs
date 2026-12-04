@@ -8,7 +8,7 @@ const fighter = (classId = 'murmillo', overrides = {}) => ({
 });
 
 test('all twelve combat schools expose complete identities and valid starting stats', () => {
-  assert.equal(Object.keys(Core.CLASSES).length, 12);
+  assert.equal(Object.keys(Core.CLASSES).length, 15);
   for (const [id, school] of Object.entries(Core.CLASSES)) {
     assert.equal(school.id, id);
     assert.ok(school.name && school.style && school.technique);
@@ -260,4 +260,45 @@ test('repeated barracks encounters deepen the same relationship into a lasting r
   assert.equal(first.bonds[0].affinity, -48);
   assert.equal(first.bonds[0].kind, 'rival');
   assert.equal(Core.statValue(first, 'discipline'), first.discipline - 1);
+});
+
+test('ranged schools can equip bows or crossbows with a legal secondary sidearm', () => {
+  const archer = fighter('sagittarius', { gear: { weapon: 'recurvedBow', offhandWeapon: 'shortSword' } });
+  const crossbowman = fighter('ballistarius', { gear: { weapon: 'crossbow', offhandWeapon: 'parryingDagger' } });
+  assert.equal(Core.canEquip(archer, 'recurvedBow'), true);
+  assert.equal(Core.canEquip(archer, 'shortSword'), true);
+  assert.equal(Core.canEquip(crossbowman, 'crossbow'), true);
+  assert.equal(Core.canEquip(crossbowman, 'parryingDagger'), true);
+  assert.equal(Core.canEquip(fighter('murmillo', { gear: { weapon: 'gladius' } }), 'parryingDagger'), false);
+  assert.ok(Core.equipmentBonuses(archer).damage > Core.equipmentBonuses(fighter('sagittarius', { gear: { weapon: 'recurvedBow' } })).damage);
+});
+
+test('dual-wield schools can equip a paired offhand weapon while other schools cannot', () => {
+  const dimachaerus = fighter('dimachaerus', { gear: { weapon: 'twinBlades', offhandWeapon: 'twinDagger' } });
+  const samurai = fighter('samurai', { gear: { weapon: 'foreignKatana', offhandWeapon: 'katanaOffhand' } });
+  assert.equal(Core.canEquip(dimachaerus, 'twinDagger'), true);
+  assert.equal(Core.canEquip(samurai, 'katanaOffhand'), true);
+  assert.equal(Core.canEquip(fighter('murmillo', { gear: { weapon: 'gladius' } }), 'twinDagger'), false);
+  assert.ok(Core.equipmentBonuses(dimachaerus).damage > Core.equipmentBonuses(fighter('dimachaerus', { gear: { weapon: 'twinBlades' } })).damage);
+});
+
+test('combat proficiencies normalize safely, improve with practice, and remain capped', () => {
+  assert.deepEqual(Core.normalizeCombatProficiencies({ bow: 130, unarmed: -4, sword: '12', unknown: 99 }), {
+    sword: 12, spear: 0, bow: 100, crossbow: 0, dualWield: 0, unarmed: 0, disarm: 0
+  });
+  const unit = fighter('pugilist');
+  assert.equal(Core.gainCombatProficiency(unit, 'unarmed', 7), 5);
+  assert.equal(Core.gainCombatProficiency(unit, 'unarmed', 100), 10);
+  assert.equal(Core.gainCombatProficiency(unit, 'unknown', 2), null);
+});
+
+test('pugilist disarm attempt is deterministic, bounded, and transfers weapon to disarmed state', () => {
+  const attacker = fighter('pugilist', { proficiencies: { unarmed: 100, disarm: 100 }, skills: ['pugilist-wrist-control'] });
+  const defender = fighter('murmillo', { gear: { weapon: 'gladius' }, proficiencies: { sword: 0 } });
+  const result = Core.disarmAttempt(attacker, defender, 0);
+  assert.equal(result.success, true);
+  assert.equal(result.weaponId, 'gladius');
+  assert.equal(defender.gear.weapon, undefined);
+  assert.equal(defender.disarmedWeapon, 'gladius');
+  assert.equal(Core.disarmAttempt(attacker, defender, 0).reason, 'no-weapon');
 });
