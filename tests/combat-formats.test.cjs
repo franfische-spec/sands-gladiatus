@@ -160,7 +160,9 @@ test('crossbows hit harder but require a separate reload action between bolts', 
   const reloaded = Core.resolveTeamRound(shot.players, shot.enemies, { shooter: { move: 'reload', targetId: 'target' } }, () => 0.99);
   assert.equal(reloaded.players[0].rangedState.loaded, true);
   assert.equal(reloaded.players[0].rangedState.ammo, 3);
-  const nextShot = Core.resolveTeamRound(reloaded.players, reloaded.enemies, { shooter: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  const opening = Core.resolveTeamRound(reloaded.players, reloaded.enemies, { shooter: { move: 'retreat', targetId: 'target' } }, () => 0.99);
+  assert.equal(opening.enemies[0].rangeBand, 2);
+  const nextShot = Core.resolveTeamRound(opening.players, opening.enemies, { shooter: { move: 'shoot', targetId: 'target' } }, () => 0.99);
   assert.equal(nextShot.players[0].rangedState.ammo, 2);
   assert.equal(nextShot.players[0].rangedState.loaded, false);
 });
