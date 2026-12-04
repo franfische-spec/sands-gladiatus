@@ -7,3 +7,8 @@
 - Desktop packaging includes the new renderer and archive.
 - Art direction: modern detailed pixel art, Roman materials and silhouettes, clear profile readability, equipment-specific shapes, distinct civic clothing and political regalia.
 - Verification: automated tests are added for gallery count, unique IDs/seeds, category coverage, API compatibility and determinism. Runtime visual QA remains necessary to tune proportions and animation frames.
+
+
+## Combat animation pass
+
+The arena uses distinct looping footwork for each fighter between exchanges, then the existing strike, feint, technique, guard, dodge and fall choreography takes over. Profile sprites are larger in the duel scene, grounded by shadows, and produce a brief directional blade-trail flash on attacks. Reduced-motion settings disable the new looping movement.
