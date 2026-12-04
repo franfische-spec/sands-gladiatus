@@ -39,3 +39,13 @@ test('team action selection clears old hit reactions before the next exchange', 
   assert.match(game, /run\.lastDamage = \[\];\s*run\.playerActions\[fighterId\] =/);
   assert.match(game, /run\.lastDamage = \[\];\s*const recovered = \[\];/);
 });
+
+test('solo ranged arena exposes ammunition, range, reload, movement and sidearm commands', () => {
+  assert.match(game, /LudusCore\.resolveSoloRound/);
+  assert.match(game, /data-move="shoot"/);
+  assert.match(game, /data-move="reload"/);
+  assert.match(game, /data-move="advance"/);
+  assert.match(game, /data-move="retreat"/);
+  assert.match(game, /data-move="sidearm"/);
+  assert.match(game, /ranged-readout/);
+});
