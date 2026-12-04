@@ -360,3 +360,14 @@ This is the first systemic layer of social life, not the final personality simul
 - The opening is consumed by the first follow-up hit, so players must coordinate order and target selection rather than receiving a passive damage bonus.
 - The order is only accepted for the chained arena variant; ordinary bouts retain their existing action set.
 - Added a regression test for setup, exposure, and follow-up damage. Game CI passed on the test commit; the final guard-only commit is queued for CI.
+
+
+## Chariot driving and collision simulation (2026-12-04)
+
+- Replaced the old passive third-round damage modifier with persistent chariot state for both sides: frame integrity, horse stamina, handling, speed, overturn status, disabled status, and a designated driver.
+- The player driver can steer to improve handling, charge to build speed and collide with the opposing cart, brake to reduce speed and recover stamina, or right an overturned chariot.
+- The opposing driver makes simple tactical decisions: charges on the third-round cadence when able, steers when handling is poor, and otherwise conserves momentum and stamina.
+- Collisions damage vehicle integrity and the opposing driver; high-speed, low-control impacts can overturn a cart and throw its driver. Overturn and collision damage enters the existing combat damage/injury pipeline.
+- Vehicle condition is shown during Chariot Clash. A disabled cart no longer charges; combat continues on foot.
+- This is the first simulation layer, not the final chariot feature: dedicated horse attributes, crew roles, terrain, reins/formation animations, and richer collision physics remain future work.
+- Added regression coverage for driver commands, momentum, stamina, collisions, driver damage, and overturn recovery.
