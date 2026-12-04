@@ -316,6 +316,15 @@ test('team combat disarm orders can strip an armed opponent and train unarmed di
   assert.ok(result.logs.some((entry) => /wrenches the gladius/i.test(entry)));
 });
 
+test('unarmed proficiency improves empty-hand damage and is trained by pugilist strikes', () => {
+  const untrained = fighter('pugilist', { gear: {}, proficiencies: Core.normalizeCombatProficiencies() });
+  const veteran = fighter('pugilist', { gear: {}, proficiencies: { unarmed: 100 } });
+  const target = { hp: 50, maxHp: 50, defense: 0 };
+  assert.equal(Core.playerDamage(veteran, target, 'strike', 0) - Core.playerDamage(untrained, target, 'strike', 0), 5);
+  const result = Core.resolveTeamRound([untrained], [{ ...target, id: 'dummy', name: 'Training dummy', strength: 1 }], { [untrained.id]: 'strike' }, () => 0.99);
+  assert.equal(result.players[0].proficiencies.unarmed, 1);
+});
+
 test('live team rounds permanently train the weapon discipline actually used', () => {
   const archer = fighter('sagittarius', {
     id: 'archer', name: 'Archer', hp: 40, maxHp: 40,
