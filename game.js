@@ -20,8 +20,8 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
-    getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, createScar, rehabilitateScar, resolveDailyBond, normalizeCombatProficiencies,
+    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
+    getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
   } = window.LudusCore;
@@ -90,7 +90,7 @@
         trait: fighter.trait, ...CLASSES[classId].stats, strength: fighter.stats[0],
         technique: fighter.stats[1], defense: fighter.stats[2], maxHp, hp: maxHp, level: 1, xp: 0,
         gear: baseGear(classId), proficiencies: normalizeCombatProficiencies(), skills: [], skillPoints: 0,
-        focus: 'strength', injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0'
+        focus: 'strength', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0'
       }, 1);
     }),
     run: null, lastResult: null, log: ['A new gladiator school opens its doors in Rome.']
@@ -260,6 +260,7 @@
               influence: Math.max(1, Math.min(100, Math.floor(Number(fighter.retirement.influence) || 1)))
             }
             : null;
+          const acuteInjury = window.LudusCore.normalizeAcuteInjury(fighter.acuteInjury);
           return {
             ...fighter,
             classId,
@@ -271,7 +272,8 @@
             gear,
             skills,
             skillPoints: Math.max(0, Math.floor(Number(fighter.skillPoints) || Math.max(0, (Number(fighter.level) || 1) - 1 - skills.length))),
-            injured: Math.max(0, Math.floor(Number(fighter.injured) || 0)),
+            injured: Math.max(0, Math.floor(Number(fighter.injured) || 0), acuteInjury ? acuteInjury.daysRemaining : 0),
+            acuteInjury,
             scars: Array.isArray(fighter.scars) ? fighter.scars.filter((scar) => scar && typeof scar.id === 'string' && typeof scar.name === 'string' && FIGHTER_STAT_FIELDS.includes(scar.stat)).slice(0, 3).map((scar) => ({ ...scar, rehabilitated: Boolean(scar.rehabilitated) })) : [],
             injuryHistory: Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory.filter((entry) => entry && typeof entry.text === 'string').slice(-12) : [],
             bonds: Array.isArray(fighter.bonds) ? fighter.bonds.filter((bond) => bond && typeof bond.partnerId === 'string').map((bond) => window.LudusCore.normalizeBond(bond)).filter(Boolean).slice(-8) : [],
@@ -508,6 +510,56 @@
     toast(`${item.name} fitted to ${fighter.name}'s ${item.slot}.`);
   }
 
+  function appendInjuryHistory(fighter, text) {
+    fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
+    fighter.injuryHistory.push({ day: state.day, text });
+    fighter.injuryHistory = fighter.injuryHistory.slice(-12);
+  }
+
+  function recordChronicScar(fighter, scar, woundName = 'an untreated wound') {
+    if (!fighter || !scar) return;
+    fighter.scars = Array.isArray(fighter.scars) ? fighter.scars : [];
+    if (fighter.scars.length >= 3) return;
+    fighter.scars.push({ ...scar, day: scar.day || state.day, healedDay: state.day });
+    appendInjuryHistory(fighter, 'The untreated ' + woundName.toLowerCase() + ' left a permanent scar: ' + scar.name + '. ' + scar.detail);
+    log(fighter.name + ' bears a permanent scar after recovering from ' + woundName.toLowerCase() + '.');
+  }
+
+  function receiveAcuteInjury(fighter, damage) {
+    if (!fighter || fighter.hp <= 0) return null;
+    const incoming = window.LudusCore.createAcuteInjury(damage, fighter.vitality, Math.random(), Math.random(), Math.random(), state.day);
+    if (!incoming) return null;
+    const current = window.LudusCore.normalizeAcuteInjury(fighter.acuteInjury);
+    const merged = window.LudusCore.mergeAcuteInjuries(current, incoming);
+    const legacyDays = current ? 0 : Math.max(0, Math.floor(Number(fighter.injured) || 0));
+    const totalDays = Math.min(6, Math.max(merged.daysRemaining, legacyDays));
+    fighter.acuteInjury = { ...merged, daysRemaining: totalDays };
+    fighter.injured = totalDays;
+    appendInjuryHistory(fighter, 'Suffered ' + merged.name.toLowerCase() + ' (' + merged.severityLabel.toLowerCase() + '); ' + totalDays + ' days of recovery required.');
+    log(fighter.name + ' suffered ' + merged.name.toLowerCase() + ' · ' + merged.severityLabel.toLowerCase() + '.');
+    return fighter.acuteInjury;
+  }
+
+  function recoverFighterInjury(fighter, remainingDays) {
+    if (!fighter) return;
+    const previousDays = Math.max(0, Math.floor(Number(fighter.injured) || 0));
+    const nextDays = Math.max(0, Math.min(previousDays, Math.floor(Number(remainingDays) || 0)));
+    fighter.injured = nextDays;
+    if (!fighter.acuteInjury) return;
+    const woundName = fighter.acuteInjury.name || 'acute wound';
+    const recoveredDays = Math.max(0, previousDays - nextDays);
+    const outcome = window.LudusCore.recoverAcuteInjury(fighter.acuteInjury, recoveredDays);
+    fighter.acuteInjury = outcome.injury;
+    if (outcome.scar) recordChronicScar(fighter, outcome.scar, woundName);
+    if (outcome.recovered) appendInjuryHistory(fighter, 'Recovered from ' + woundName.toLowerCase() + '.');
+  }
+
+  function shortenFighterInjury(fighter, days) {
+    if (!fighter) return;
+    const current = Math.max(0, Math.floor(Number(fighter.injured) || 0));
+    recoverFighterInjury(fighter, Math.max(0, current - Math.max(0, Math.floor(Number(days) || 0))));
+  }
+
   function useSalve(fighterId) {
     if (state.run) return toast('Finish or leave the active arena run before treating a fighter.');
     const fighter = fighterById(fighterId);
@@ -515,7 +567,7 @@
     if (fighter.hp >= fighter.maxHp && fighter.injured <= 0) return toast('This fighter does not need treatment.');
     state.inventory.salves -= 1;
     fighter.hp = Math.min(fighter.maxHp, fighter.hp + 18);
-    fighter.injured = Math.max(0, fighter.injured - 1);
+    shortenFighterInjury(fighter, 1);
     log(`${fighter.name} received a medicus salve.`);
     render();
     toast(`${fighter.name} recovered under the medicus's care.`);
@@ -837,7 +889,7 @@
             return `<div class="skill-node ${learned ? 'learned' : ''}"><span><strong>${esc(skill.name)}</strong><small>LV ${skill.requiredLevel} · ${esc(skill.description)}</small></span><button class="button-secondary" data-action="buy-class-skill" data-id="${esc(fighter.id)}" data-skill="${skill.id}" ${learned || !ready ? 'disabled' : ''}>${learned ? 'LEARNED' : fighter.level < skill.requiredLevel ? 'LOCKED' : '1 POINT'}</button></div>`;
           }).join('')}</div></details>
           ${renderCrossSchoolPanel(fighter)}
-          ${fighter.injured > 0 ? `<div class="injury-note">WOUNDED · ${fighter.injured} DAY${fighter.injured === 1 ? '' : 'S'} TO RECOVER</div>` : ''}
+          ${fighter.acuteInjury ? `<div class="injury-note"><strong>${esc(fighter.acuteInjury.name.toUpperCase())} · SEVERITY ${roman(fighter.acuteInjury.severity)} · ${fighter.injured}D</strong><small>${esc(fighter.acuteInjury.detail)} ${fighter.acuteInjury.temporaryPenalty ? `Temporary ${fighter.acuteInjury.stat.toUpperCase()} penalty until recovery. ` : ''}${fighter.acuteInjury.severity >= 3 ? 'Untreated severe trauma may leave a permanent scar.' : ''}</small><button class="text-link" data-action="treat-injury" data-id="${esc(fighter.id)}" ${state.denarii < acuteInjuryTreatmentCost(fighter.acuteInjury) ? 'disabled' : ''}>${esc(fighter.acuteInjury.treatmentName.toUpperCase())} · ${acuteInjuryTreatmentCost(fighter.acuteInjury)} ◈</button></div>` : fighter.injured > 0 ? `<div class="injury-note">WOUNDED · ${fighter.injured} DAY${fighter.injured === 1 ? '' : 'S'} TO RECOVER</div>` : ''}
           ${(fighter.scars || []).length ? `<details class="scar-note"><summary>SCARS · ${fighter.scars.length}</summary><div class="scar-rehabilitation-list">${fighter.scars.map((scar, index) => `<div class="scar-rehabilitation-row"><span><strong>${esc(scar.name)}</strong><small>${esc(scar.detail)}</small></span>${scar.rehabilitated ? '<small class="rehabilitated-mark">REHABILITATED</small>' : `<button class="text-link" data-action="rehabilitate-scar" data-id="${esc(fighter.id)}" data-scar-index="${index}" ${state.denarii < scarRehabilitationCost() ? 'disabled' : ''}>TREAT · ${scarRehabilitationCost()} ◈</button>`}</div>`).join('')}</div></details>` : ''}
           ${(fighter.injuryHistory || []).length ? `<div class="career-note">LAST WOUND · ${esc(fighter.injuryHistory[fighter.injuryHistory.length - 1].text)}</div>` : ''}
           <div class="health-line"><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp}/${fighter.maxHp} HP</small></div>
@@ -999,7 +1051,7 @@
       state.denarii -= 12;
       window.LudusCore.applyGladiatorEvent(fighter, 'medicus_care');
       fighter.hp = Math.min(fighter.maxHp, fighter.hp + 14);
-      fighter.injured = Math.max(0, fighter.injured - 1);
+      shortenFighterInjury(fighter, 1);
       fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 8);
       state.morale = Math.min(100, state.morale + 2);
       state.judgment.mercy += 3;
@@ -1515,7 +1567,7 @@
     for (const fighter of roster) {
       if (teacher && fighter.id === teacher.id) {
         fighter.hp = Math.min(fighter.maxHp, fighter.hp + recovery);
-        if (fighter.injured > 0) fighter.injured = recoverInjuryDays(fighter.injured);
+        if (fighter.injured > 0) recoverFighterInjury(fighter, recoverInjuryDays(fighter.injured));
         continue;
       }
       const lesson = teacher
@@ -1532,7 +1584,7 @@
         const mentorship = window.LudusCore.applyBondEvent(teacher, fighter, 'mentorship', state.day);
         if (mentorship) log(`${teacher.name}'s steady instruction has deepened the bond with ${fighter.name}.`);
       }
-      if (fighter.injured > 0) fighter.injured = recoverInjuryDays(fighter.injured);
+      if (fighter.injured > 0) recoverFighterInjury(fighter, recoverInjuryDays(fighter.injured));
       if (fighter.practiceDays % lesson.practiceInterval === 0) improveFighterStat(fighter, fighter.focus);
     }
     const socialEvent = resolveDailyBond(roster, state.day, Math.random(), Math.random(), Math.random(), Math.random());
@@ -1617,7 +1669,7 @@
     const recruitData = availableRecruits[Math.floor(Math.random() * availableRecruits.length)];
     state.denarii -= cost;
     const classStats = getClass(recruitData.classId).stats;
-    const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
+    const recruit = { id: `glad-${Date.now()}`, ...classStats, ...recruitData, maxHp: startingMaxHp(recruitData.classId), hp: startingMaxHp(recruitData.classId), level: 1, xp: 0, gear: baseGear(recruitData.classId), skills: [], skillPoints: 0, focus: 'technique', injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', recruitmentDay: state.day };
     state.fighters.push(profileGladiator(recruit, state.day));
     grantLanistaXp(10);
     log(`${recruitData.name} signed a contract with your ludus.`);
@@ -1640,7 +1692,7 @@
       classId: offer.classId, trait: offer.trait, ...combatClass.stats,
       maxHp: startingMaxHp(offer.classId), hp: startingMaxHp(offer.classId), level: 1, xp: 0,
       gear: baseGear(offer.classId), skills: [], skillPoints: 0, focus: 'technique',
-      injured: 0, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', exoticOrigin: offer.origin,
+      injured: 0, acuteInjury: null, scars: [], injuryHistory: [], bonds: [], practiceDays: 0, fallen: false, record: '0–0', exoticOrigin: offer.origin,
       recruitmentDay: state.day
     };
     state.fighters.push(profileGladiator(fighter, state.day));
@@ -1673,6 +1725,36 @@
     log(`${fighter.name} completed ${lesson.label.toLowerCase()} drills.`);
     render();
     toast(`${fighter.name} gains +1 ${lesson.label.toLowerCase()}.`);
+  }
+
+  function acuteInjuryTreatmentCost(injury) {
+    const family = injury && ACUTE_INJURY_TYPES.find((entry) => entry.id === injury.typeId);
+    if (!family) return 0;
+    return Math.max(5, family.treatmentBaseCost + Math.max(0, Number(injury.severity) - 1) * 4 - Math.max(0, Number(state.upgrades.medicus) || 0) * 2);
+  }
+
+  function treatFighterInjury(fighterId) {
+    if (state.run) return toast('Finish or leave the active arena bout before treating an acute wound.');
+    const fighter = fighterById(fighterId);
+    if (!fighter || fighter.fallen || fighter.freed || fighter.executed || fighter.retired || !fighter.acuteInjury) {
+      return toast('Choose an active gladiator with a recorded acute injury.');
+    }
+    const wound = fighter.acuteInjury;
+    const family = ACUTE_INJURY_TYPES.find((entry) => entry.id === wound.typeId);
+    const cost = acuteInjuryTreatmentCost(wound);
+    if (!family) return toast('The medicus cannot identify this wound in the current save.');
+    if (state.denarii < cost) return toast('You need ' + cost + ' denarii for ' + family.treatmentName.toLowerCase() + '.');
+    const treated = window.LudusCore.treatAcuteInjury(wound, family.treatmentId);
+    if (!treated) return toast('That treatment is not appropriate for this wound.');
+    state.denarii -= cost;
+    fighter.acuteInjury = treated.daysRemaining > 0 ? treated : null;
+    fighter.injured = treated.daysRemaining;
+    fighter.hp = Math.min(fighter.maxHp, fighter.hp + 4 + wound.severity * 3);
+    fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 3);
+    appendInjuryHistory(fighter, 'The medicus applied ' + family.treatmentName.toLowerCase() + ' to ' + wound.name.toLowerCase() + '. Recovery was accelerated and chronic scarring risk was prevented.');
+    log(fighter.name + ' received specialized care for ' + wound.name.toLowerCase() + '.');
+    render();
+    toast(family.treatmentName + ' completed. ' + (fighter.injured ? fighter.injured + ' recovery day remains.' : 'The wound has healed.'));
   }
 
   function scarRehabilitationCost() {
@@ -1949,12 +2031,7 @@
       fighter.gear = updated.gear && typeof updated.gear === 'object' ? { ...updated.gear } : fighter.gear;
       if (updated.disarmedWeapon) fighter.disarmedWeapon = updated.disarmedWeapon;
       const received = damageByTarget.get(fighter.id) || 0;
-      if (received >= 3) fighter.injured = Math.max(fighter.injured || 0, received >= 8 ? 3 : received >= 5 ? 2 : 1);
-      if (received >= 5) {
-        fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
-        fighter.injuryHistory.push({ day: state.day, text: `The opposing team dealt ${received} damage in one round; ${fighter.injured} days of recovery followed.` });
-        fighter.injuryHistory = fighter.injuryHistory.slice(-12);
-      }
+      if (received >= 3 && fighter.hp > 0) receiveAcuteInjury(fighter, received);
       if (fighter.hp <= 0 && !fighter.fallen) {
         fighter.fallen = true;
         newlyFallen.push(fighter);
@@ -1963,16 +2040,6 @@
         state.morale = Math.max(0, state.morale - 18);
         state.renown = Math.max(0, state.renown - 5);
         log(`${fighter.name} has fallen in the team arena. The ludus mourns a lost champion.`);
-      } else if (received > 0 && (!Array.isArray(fighter.scars) || fighter.scars.length < 3)) {
-        const scar = createScar(received, fighter.vitality, Math.random(), Math.random());
-        if (scar) {
-          scar.day = state.day;
-          fighter.scars = [...(fighter.scars || []), scar].slice(0, 3);
-          fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
-          fighter.injuryHistory.push({ day: state.day, text: `Permanent scar: ${scar.name}. ${scar.detail}` });
-          fighter.injuryHistory = fighter.injuryHistory.slice(-12);
-          log(`${fighter.name} bears a permanent scar: ${scar.name}.`);
-        }
       }
     }
     for (const fallen of newlyFallen) {
@@ -2312,24 +2379,7 @@
         run.bloodBurst = 'player';
       }
       const previousInjury = fighter.injured;
-      const injuryDays = enemyDamage >= 8 ? 3 : enemyDamage >= 5 ? 2 : enemyDamage >= 3 ? 1 : 0;
-      fighter.injured = Math.max(fighter.injured, injuryDays);
-      if (enemyDamage >= 5) {
-        fighter.injuryHistory = Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory : [];
-        fighter.injuryHistory.push({ day: state.day, text: `${enemy.name} dealt ${enemyDamage} damage; ${injuryDays ? `${injuryDays} days of recovery` : 'a painful blow'} followed.` });
-        fighter.injuryHistory = fighter.injuryHistory.slice(-12);
-      }
-      if (!fighter.fallen && (!Array.isArray(fighter.scars) || fighter.scars.length < 3)) {
-        const scar = createScar(enemyDamage, fighter.vitality, Math.random(), Math.random());
-        if (scar) {
-          scar.day = state.day;
-          fighter.scars = [...(fighter.scars || []), scar].slice(0, 3);
-          fighter.injuryHistory = fighter.injuryHistory || [];
-          fighter.injuryHistory.push({ day: state.day, text: `Permanent scar: ${scar.name}. ${scar.detail}` });
-          fighter.injuryHistory = fighter.injuryHistory.slice(-12);
-          log(`${fighter.name} bears a permanent scar: ${scar.name}. ${scar.detail}`);
-        }
-      }
+      if (enemyDamage >= 3 && fighter.hp > 0) receiveAcuteInjury(fighter, enemyDamage);
       run.pendingResolution = false;
       run.damage = enemyDamage ? { target: 'player', value: enemyDamage } : null;
       if (fighter.hp === 0) {
@@ -2382,6 +2432,7 @@
     if (action === 'go-skills') return setView('skills');
     if (action === 'retire-veteran') return retireFighter(button.dataset.id, button.dataset.role);
     if (action === 'rehabilitate-scar') return rehabilitateFighterScar(button.dataset.id, Number(button.dataset.scarIndex));
+    if (action === 'treat-injury') return treatFighterInjury(button.dataset.id);
     if (['reunite-family', 'free-fighter', 'fair-bonus', 'medicus-care', 'share-purse', 'confiscate-savings', 'torture-fighter', 'execute-fighter'].includes(action)) return applyJudgment(action, button.dataset.id);
     if (action === 'go-options') return setView('options');
     if (action === 'select-mode') {

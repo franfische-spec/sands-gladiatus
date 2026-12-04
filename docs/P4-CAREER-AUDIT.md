@@ -47,3 +47,16 @@
 - Individual mentorship progress, taught techniques, and a clear student/mentor history.
 - Further veteran roles, freedom after retirement, legacy events, and richer post-ludus influence.
 - A fuller career chronicle aggregating arena record, injuries, scars, mentorship, and retirement.
+
+
+## Follow-up implementation — acute wounds
+
+The acute injury layer now distinguishes recoverable wounds from chronic scars:
+
+- Five named wound families are recorded: laceration, deep contusion, joint sprain, hand trauma, and concussion. Each family has a relevant temporary attribute penalty from moderate severity onward.
+- Severity is determined by damage and sets the initial recovery window. Repeated trauma aggravates the active wound, with a bounded recovery timer.
+- The roster shows the wound, severity, recovery time, temporary effect, and its matching treatment. The medicus offers wound-specific care; Medicus facility levels reduce treatment cost.
+- An untreated severe wound can leave a permanent scar when its recovery completes. Correct specialized treatment accelerates recovery and prevents that wound from becoming a chronic scar. Existing scar rehabilitation remains a separate long-term system.
+- Legacy saves retain their numeric recovery timer. They are not assigned fabricated wound types; newly acquired wounds use the richer model. The original `fighter.injured` field remains the roster/arena eligibility compatibility field, synchronized with `fighter.acuteInjury`.
+
+The next P4 work remains individualized apprenticeships and technique transfer, followed by freedom, legacy events, and a career chronicle that unifies arena, wounds, scars, mentorship, and veteran service.

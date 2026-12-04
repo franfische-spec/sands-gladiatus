@@ -3241,6 +3241,14 @@ const LudusCore = (() => {
     };
   }
 
+  const ACUTE_INJURY_TYPES = Object.freeze([
+    Object.freeze({ id: 'laceration', name: 'Laceration', detail: 'An open cut that needs cleaning and careful dressing.', stat: 'endurance', treatmentId: 'dress', treatmentName: 'Clean & stitch', treatmentBaseCost: 8 }),
+    Object.freeze({ id: 'contusion', name: 'Deep contusion', detail: 'A heavy impact has bruised the muscle and restricted force.', stat: 'strength', treatmentId: 'compress', treatmentName: 'Cold compress', treatmentBaseCost: 8 }),
+    Object.freeze({ id: 'sprain', name: 'Joint sprain', detail: 'A damaged joint makes footwork and balance unreliable.', stat: 'agility', treatmentId: 'splint', treatmentName: 'Set a splint', treatmentBaseCost: 10 }),
+    Object.freeze({ id: 'hand-trauma', name: 'Hand trauma', detail: 'Swelling and damaged tendons make weapon handling difficult.', stat: 'technique', treatmentId: 'immobilize', treatmentName: 'Immobilize hand', treatmentBaseCost: 12 }),
+    Object.freeze({ id: 'concussion', name: 'Concussion', detail: 'A sharp blow has left the fighter dazed and slow to read danger.', stat: 'perception', treatmentId: 'quiet', treatmentName: 'Quiet recovery', treatmentBaseCost: 14 })
+  ]);
+
   function statValue(fighter, stat) {
     const value = Number(fighter && fighter[stat]);
     const base = Number.isFinite(value) ? value : getClass(fighter && fighter.classId).stats[stat] || 3;
@@ -3255,7 +3263,10 @@ const LudusCore = (() => {
       ? (bonds.some((bond) => bond && (Number(bond.respect) >= 70 || Number(bond.affinity) >= 45)) ? 1
         : bonds.some((bond) => bond && (Number(bond.resentment) >= 70 || Number(bond.affinity) <= -45)) ? -1 : 0)
       : 0;
-    return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge - scarPenalty));
+    const acuteInjury = fighter && fighter.acuteInjury;
+    const acutePenalty = acuteInjury && Number(acuteInjury.daysRemaining) > 0 && acuteInjury.stat === stat
+      ? Math.max(0, Math.floor(Number(acuteInjury.temporaryPenalty) || 0)) : 0;
+    return Math.max(0, Math.floor(base + equipment + moraleEdge + bondEdge - scarPenalty - acutePenalty));
   }
 
   // Severe arena trauma can leave a permanent, legible mark on a fighter's career.
@@ -3290,6 +3301,94 @@ const LudusCore = (() => {
 
   // Daily barracks encounters create persistent, reciprocal relationships.
   // Rolls are injected so the social simulation can be tested deterministically.
+  function createAcuteInjury(damage, vitality, typeRoll, scarRoll, scarTypeRoll, day = null) {
+    const hit = Math.max(0, Number(damage) || 0);
+    const vital = Math.max(0, Number(vitality) || 0);
+    const type = Number(typeRoll), scarChanceRoll = Number(scarRoll), scarType = Number(scarTypeRoll);
+    if (hit < 3 || !Number.isFinite(type) || type < 0 || type >= 1
+      || !Number.isFinite(scarChanceRoll) || scarChanceRoll < 0 || scarChanceRoll >= 1
+      || !Number.isFinite(scarType) || scarType < 0 || scarType >= 1) return null;
+    const family = ACUTE_INJURY_TYPES[Math.floor(type * ACUTE_INJURY_TYPES.length)];
+    const severity = hit >= 8 ? 3 : hit >= 5 ? 2 : 1;
+    const createdDay = Math.max(1, Math.floor(Number(day) || 1));
+    return {
+      id: family.id + '-' + createdDay + '-' + Math.floor(type * 1000),
+      typeId: family.id, name: family.name, detail: family.detail, stat: family.stat,
+      severity, severityLabel: ['Unknown', 'Mild', 'Moderate', 'Severe'][severity],
+      daysRemaining: severity, temporaryPenalty: severity >= 2 ? 1 : 0,
+      treatmentId: family.treatmentId, treatmentName: family.treatmentName,
+      damage: hit, vitality: vital, scarDamage: hit, scarVitality: vital,
+      scarRoll: scarChanceRoll, scarTypeRoll: scarType, createdDay,
+      treated: false, aggravations: 0
+    };
+  }
+
+  function normalizeAcuteInjury(injury) {
+    if (!injury || typeof injury !== 'object') return null;
+    const family = ACUTE_INJURY_TYPES.find((entry) => entry.id === injury.typeId);
+    if (!family) return null;
+    const severity = Math.max(1, Math.min(3, Math.floor(Number(injury.severity) || 1)));
+    const daysRemaining = Math.max(0, Math.min(6, Math.floor(Number(injury.daysRemaining) || 0)));
+    if (daysRemaining <= 0) return null;
+    const safeRoll = (value, fallback) => {
+      const number = Number(value);
+      return Number.isFinite(number) && number >= 0 && number < 1 ? number : fallback;
+    };
+    const damage = Math.max(0, Number(injury.damage) || 0), vitality = Math.max(0, Number(injury.vitality) || 0);
+    return {
+      id: typeof injury.id === 'string' ? injury.id.slice(0, 80) : family.id,
+      typeId: family.id, name: family.name, detail: family.detail, stat: family.stat,
+      severity, severityLabel: ['Unknown', 'Mild', 'Moderate', 'Severe'][severity],
+      daysRemaining, temporaryPenalty: severity >= 2 ? 1 : 0,
+      treatmentId: family.treatmentId, treatmentName: family.treatmentName,
+      damage, vitality,
+      scarDamage: Math.max(0, Number(injury.scarDamage ?? damage) || 0),
+      scarVitality: Math.max(0, Number(injury.scarVitality ?? vitality) || 0),
+      scarRoll: safeRoll(injury.scarRoll, 1), scarTypeRoll: safeRoll(injury.scarTypeRoll, 0),
+      createdDay: Math.max(1, Math.floor(Number(injury.createdDay) || 1)),
+      treated: Boolean(injury.treated),
+      aggravations: Math.max(0, Math.min(8, Math.floor(Number(injury.aggravations) || 0)))
+    };
+  }
+
+  function mergeAcuteInjuries(current, incoming) {
+    const left = normalizeAcuteInjury(current), right = normalizeAcuteInjury(incoming);
+    if (!left) return right;
+    if (!right) return left;
+    const primary = right.severity > left.severity ? right : left;
+    const scarSource = right.scarRoll < left.scarRoll ? right : left;
+    return {
+      ...primary,
+      severity: Math.max(left.severity, right.severity),
+      severityLabel: ['Unknown', 'Mild', 'Moderate', 'Severe'][Math.max(left.severity, right.severity)],
+      daysRemaining: Math.min(6, Math.max(left.daysRemaining, right.daysRemaining) + 1),
+      temporaryPenalty: Math.max(left.temporaryPenalty, right.temporaryPenalty),
+      scarDamage: scarSource.scarDamage, scarVitality: scarSource.scarVitality,
+      scarRoll: scarSource.scarRoll, scarTypeRoll: scarSource.scarTypeRoll,
+      createdDay: Math.min(left.createdDay, right.createdDay),
+      treated: left.treated && right.treated,
+      aggravations: Math.min(8, Math.max(left.aggravations, right.aggravations) + 1)
+    };
+  }
+
+  function treatAcuteInjury(injury, treatmentId) {
+    const wound = normalizeAcuteInjury(injury);
+    if (!wound || typeof treatmentId !== 'string' || treatmentId !== wound.treatmentId) return null;
+    const reduction = wound.severity >= 3 ? 2 : 1;
+    return { ...wound, daysRemaining: Math.max(0, wound.daysRemaining - reduction), treated: true };
+  }
+
+  function recoverAcuteInjury(injury, recoveredDays = 1) {
+    const wound = normalizeAcuteInjury(injury);
+    if (!wound) return { injury: null, recovered: false, scar: null };
+    const recovery = Math.max(0, Math.min(6, Math.floor(Number(recoveredDays) || 0)));
+    const daysRemaining = Math.max(0, wound.daysRemaining - recovery);
+    if (daysRemaining > 0) return { injury: { ...wound, daysRemaining }, recovered: false, scar: null };
+    const scarRoll = wound.treated ? Math.max(wound.scarRoll, 0.4) : wound.scarRoll;
+    const scar = createScar(wound.scarDamage, wound.scarVitality, scarRoll, wound.scarTypeRoll);
+    return { injury: null, recovered: true, scar: scar ? { ...scar, day: wound.createdDay } : null };
+  }
+
   const BOND_DIMENSIONS = Object.freeze(['trust', 'respect', 'resentment', 'admiration', 'obligation']);
 
   function clampBondValue(value, fallback = 50) {
@@ -4875,6 +4974,12 @@ const LudusCore = (() => {
     statValue,
     createScar,
     rehabilitateScar,
+    ACUTE_INJURY_TYPES,
+    createAcuteInjury,
+    normalizeAcuteInjury,
+    mergeAcuteInjuries,
+    treatAcuteInjury,
+    recoverAcuteInjury,
     resolveDailyBond,
     normalizeBond,
     applyBondEvent,
