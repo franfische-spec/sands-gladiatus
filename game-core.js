@@ -5272,7 +5272,11 @@ const LudusCore = (() => {
         : target.rangeBand > 1 ? 'advance' : autonomousPreference;
       const move = (['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')) || (requestedMove === 'sidearm' && config.solo === true)
         ? requestedMove : autoRangedMove;
-      const rangedTechniqueMove = move === 'technique' && rangedTechniqueReady;
+      const rangedTechniqueMove = move === 'technique' && rangedTechniqueReady && !usedSpecials[fighter.id];
+      if (move === 'technique' && rangedTechniqueSchool && usedSpecials[fighter.id]) {
+        logs.push(fighter.name + ' has already used their signature technique this bout.');
+        continue;
+      }
       if (move === 'technique' && rangedTechniqueSchool && !rangedTechniqueReady) {
         const reason = !rangedTechniqueInBand ? 'is outside signature-shot range'
           : !ranged || ranged.ammo <= 0 ? 'has no projectile left'
