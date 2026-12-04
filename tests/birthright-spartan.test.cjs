@@ -51,7 +51,7 @@ test('birthright remains separate from class and Titan has a larger visual silho
   const sprites = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'game-sprites.js'), 'utf8');
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'style.css'), 'utf8');
   assert.match(game, /birthright: birthrightId/);
-  assert.ok(game.includes("'birthright-' + birthrightId + '-sprite'));
+  assert.ok(game.includes("'birthright-' + birthrightId + '-sprite"));
   assert.match(sprites, /options\.birthright === 'titan'/);
   assert.match(sprites, /c\.scale\(1\.15, 1\.14\)/);
   assert.match(css, /\.ffa-titan-center \.birthright-titan-sprite/);
