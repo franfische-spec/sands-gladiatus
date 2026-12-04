@@ -522,3 +522,13 @@ This is the first systemic layer of social life, not the final personality simul
 
 - Added the eligible class-skill IDs to the JSON report and a regression test verifying Sagittarius' `sagittarius-quick-nock` is paired with its bow and Ballistarius' `ballistarius-heavy-bolt` with its crossbow at level 2.
 - This makes the standardized loadout/skill pairing explicit in each artifact, instead of asking reviewers to infer it from the profile or source.
+
+
+## Visual atmosphere pass 02 — 2026-12-04
+
+- Added a restrained material/depth pass to the shell, navigation, panels, hero, roster cards, portraits and combat presentation.
+- Added a warmer arena light wash and subtle sand-floor texture while preserving the existing regional stage renderer, animated crowd and combat choreography.
+- Improved hover/press feedback, visible keyboard focus and reduced-motion handling.
+- Kept the pass presentation-only: no combat, economy, save schema or simulation rules were changed.
+- Added CSS regression checks for arena preservation, focus visibility and reduced-motion support.
+- Browser/Electron visual verification remains outstanding; the changes are isolated on feat/visual-atmosphere-pass-02 pending CI and review.
