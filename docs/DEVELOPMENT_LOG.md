@@ -1,3 +1,13 @@
+## Fighting-school choreography and crowd response — 2026-12-04
+
+- Added active-school and opponent-school identity classes to solo arena scenes, plus school identity classes to allied and opposing team combatant cards.
+- Added four presentation families: shield-led weight transfers (Murmillo, Secutor, Provocator, Bestiarius), agile cuts and low guards (Thraex, Dimachaerus, Laquearius, Samurai), long-reach drives (Hoplomachus, Retiarius, Sagittarius, Ballistarius), and heavy planted strikes (Scissor, Norse Raider, Pugilist).
+- Preserved the existing equipment-specific weapon animation layer; the new movement describes the fighter's footwork and body mechanics rather than replacing weapon silhouettes.
+- Added mirrored choreography for opposing solo and team combatants, along with compact team-card reactions for evasions and braced impacts.
+- Updated crowd response priorities so clean evasions earn a cheer and critical/high-force exchanges create a stronger roar in solo and team bouts.
+- Kept the pass presentation-only: combat resolution, damage values, RNG sequence, saves, progression, and bond rules are unchanged.
+- Added regression coverage for school identity propagation, animation families, crowd reactions, mobile layout, and reduced-motion behavior.
+
 ## Live disarm orders in team combat — 2026-12-04
 
 - Added a direct **DISARM** order to the multi-gladiator combat controls. The order uses the existing technique, agility, unarmed/disarm proficiency, and opponent strength/weapon proficiency contest rather than guaranteeing a strip.
