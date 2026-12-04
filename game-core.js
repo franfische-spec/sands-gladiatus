@@ -1749,9 +1749,10 @@ const LudusCore = (() => {
       const ranged = fighter.rangedState;
       const rangedWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
       const rangedType = rangedWeapon && rangedWeapon.weaponType;
+      const maxRangedBand = rangedType === 'crossbow' ? 4 : 3;
       const inRangedBand = rangedType === 'bow' ? target.rangeBand >= 1 && target.rangeBand <= 3 : rangedType === 'crossbow' ? target.rangeBand >= 1 && target.rangeBand <= 4 : false;
       const autoRangedMove = rangedType
-        ? !inRangedBand ? (target.rangeBand < (rangedType === 'crossbow' ? 2 : 1) ? 'retreat' : 'advance')
+        ? !inRangedBand ? (target.rangeBand > maxRangedBand ? 'advance' : 'retreat')
           : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
             : ranged.ammo > 0 ? 'shoot' : 'strike'
         : target.rangeBand > 1 ? 'advance' : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
