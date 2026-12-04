@@ -62,7 +62,7 @@ This avoids extra combat RNG calls and keeps historical saves compatible.
 
 The `Weather balance audit` workflow runs six parallel jobs (rain, mud, wind, heat, snow, frost), each with 1,500 seeded runs per school and mode. Its current acceptance thresholds are a mean absolute clear-rate change no greater than 5 percentage points per mode and no individual school change greater than 15 percentage points. A failing job is a balance investigation signal, not a reason to weaken the threshold automatically.
 
-The first CI run for this audit is still pending. Do not describe the weather modifiers as balance-certified until all six jobs pass and any measured outliers have been reviewed.
+The six-weather matrix passed on 2026-12-04 (1,500 seeded runs per school/mode/weather) in [GitHub Actions run 47316542282](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47316542282). The worst per-school delta in each weather was: rain 2.73 pp, mud 10.67 pp, wind 3.20 pp, heat 11.60 pp, snow 7.73 pp and frost 5.60 pp. All modes remained within both acceptance limits. The largest mean absolute delta was 2.95 pp (mud in Champion's Circuit). These results certify only the tested trained profile and seeded autonomous arena model; they do not replace human playtesting or prove every equipment/build matchup.
 
 ## 4. Weekly management consequences
 
