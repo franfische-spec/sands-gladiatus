@@ -1023,3 +1023,10 @@ body {
 }
 .chariot-status span, .chariot-status small { color: var(--text-secondary); }
 .chariot-status small { flex-basis: 100%; letter-spacing: .08em; }
+
+.chariot-horses {
+  flex-basis: 100%;
+  color: var(--text-secondary);
+  font-size: .72rem;
+  line-height: 1.5;
+}
