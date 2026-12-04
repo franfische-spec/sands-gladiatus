@@ -9,7 +9,9 @@ on:
       - 'game-world.js'
       - 'scripts/combat-balance.cjs'
       - 'scripts/ranged-tactics-weather-sweep.cjs'
+      - 'scripts/solo-sidearm-comparison.cjs'
       - 'tests/ranged-tactics-weather-sweep.test.cjs'
+      - 'tests/solo-sidearm-comparison.test.cjs'
       - 'tests/combat-balance.test.cjs'
       - '.github/workflows/ranged-tactics-sweep.yml'
   pull_request:
@@ -47,6 +49,10 @@ jobs:
         run: node scripts/ranged-tactics-weather-sweep.cjs --runs=1500 --profile=baseline > ranged-tactics-sweep-baseline.json
       - name: Run early progression profile sweep
         run: node scripts/ranged-tactics-weather-sweep.cjs --runs=1500 --profile=early > ranged-tactics-sweep-early.json
+      - name: Run baseline sidearm access comparison
+        run: node scripts/solo-sidearm-comparison.cjs --runs=500 --profile=baseline > solo-sidearm-baseline.json
+      - name: Run early progression sidearm access comparison
+        run: node scripts/solo-sidearm-comparison.cjs --runs=500 --profile=early > solo-sidearm-early.json
       - name: Upload paired sweep reports
         uses: actions/upload-artifact@v4
         with:
@@ -54,5 +60,7 @@ jobs:
           path: |
             ranged-tactics-sweep-baseline.json
             ranged-tactics-sweep-early.json
+            solo-sidearm-baseline.json
+            solo-sidearm-early.json
           if-no-files-found: error
           retention-days: 30
