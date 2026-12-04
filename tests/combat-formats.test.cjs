@@ -101,3 +101,35 @@ test('new ludus facilities have bounded, functional effects', () => {
   assert.equal(Core.dailyRecovery({ baths: 2 }), 12);
   assert.equal(Core.dailyRecovery({ medicus: 1, baths: 1 }, { fieldMedic: 1 }), 16);
 });
+
+test('team round resolver processes multiple fighters and enemies without mutating source saves', () => {
+  const players = [fighter('p1', { name: 'A', strength: 8 }), fighter('p2', { name: 'B', strength: 7 })];
+  const enemies = [enemy('e1', { name: 'X', strength: 3 }), enemy('e2', { name: 'Y', strength: 3 })];
+  const result = Core.resolveTeamRound(players, enemies, { p1: { move: 'strike', targetId: 'e2' }, p2: { move: 'strike', targetId: 'e1' } }, () => 0.99);
+  assert.equal(result.ok, true);
+  assert.equal(result.outcome, 'ongoing');
+  assert.ok(result.enemies[0].hp < enemies[0].hp);
+  assert.ok(result.enemies[1].hp < enemies[1].hp);
+  assert.equal(players[0].hp, 100);
+  assert.equal(enemies[0].hp, 80);
+  assert.equal(result.damage.filter((entry) => entry.side === 'players').length, 2);
+});
+
+test('team round resolver supports guards, autonomous turns and boss outcomes', () => {
+  const player = fighter('p1', { name: 'Champion', hp: 5, maxHp: 100, classId: 'murmillo', strength: 10, technique: 5, defense: 10, vitality: 8, agility: 5, reflexes: 5, intelligence: 4, endurance: 6, discipline: 6 });
+  const boss = enemy('boss', { name: 'Arena champion', hp: 1, maxHp: 1, strength: 3, defense: 0, classId: 'secutor' });
+  const result = Core.resolveTeamRound([player], [boss], { p1: 'strike' }, () => 0.99);
+  assert.equal(result.outcome, 'players_win');
+  assert.equal(result.enemies[0].hp, 0);
+  const invalid = Core.resolveTeamRound([], [boss]);
+  assert.equal(invalid.ok, false);
+});
+
+test('team coordination gives a bounded contextual bonus for trusted living partners', () => {
+  const a = fighter('a', { name: 'A', strength: 6, bonds: [{ partnerId: 'b', trust: 90, respect: 90, resentment: 0 }] });
+  const b = fighter('b', { name: 'B', strength: 6 });
+  const target = enemy('e', { name: 'Target', hp: 100, maxHp: 100, strength: 1, defense: 0 });
+  const coordinated = Core.resolveTeamRound([a, b], [target], { a: 'strike', b: 'strike' }, () => 0.99);
+  const solo = Core.resolveTeamRound([{ ...a, bonds: [] }, { ...b }], [{ ...target }], { a: 'strike', b: 'strike' }, () => 0.99);
+  assert.ok(coordinated.enemies[0].hp < solo.enemies[0].hp);
+});
