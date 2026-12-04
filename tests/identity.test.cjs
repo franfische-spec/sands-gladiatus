@@ -54,3 +54,13 @@ test('partial or malformed profile data is repaired without crashing', () => {
   for(const key of Core.PERSONALITY_FIELDS)assert.ok(p.personality[key]>=0&&p.personality[key]<=100);
   assert.equal(p.motivations.length,2);assert.ok(p.motivations.every(m=>Core.MOTIVATIONS.some(x=>x.id===m.id)));
 });
+
+
+test('a large recruit sample has varied identities and motivations within one school', () => {
+  const profiles = Array.from({ length: 120 }, (_, index) => Core.createGladiatorProfile(recruit({
+    id: 'sample-' + index, name: 'Fighter ' + index
+  }), 1));
+  assert.equal(new Set(profiles.map((profile) => profile.identity.id)).size, 120);
+  assert.ok(new Set(profiles.map((profile) => profile.motivations[0].id)).size >= 3);
+  assert.ok(new Set(profiles.map((profile) => profile.personality.courage)).size > 12);
+});

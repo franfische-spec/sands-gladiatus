@@ -101,6 +101,9 @@ Implemented after the Iteration 07 source import:
 - The roster surfaces age, origin, primary motivation, and a concise biography.
 - Added focused deterministic, bounds, migration, malformed-data, and no-stat-inflation tests.
 
-Verification on the recovered source workspace: `node --test tests/*.test.cjs` passed **59/59**; `node --check` passed for changed JavaScript files. This does not verify a real browser session or Windows package.
+Verification on the recovered source workspace: `node --test tests/*.test.cjs` passed **60/60**; `node --check` passed for changed JavaScript files. This does not verify a real browser session or Windows package.
 
 Still pending: event-driven motivation progress, gradual personality change, training/combat AI hooks, richer historical background generation, real campaign save fixtures, and browser UI inspection. Existing loyalty, fear, bonds, scars, injury history, and Doctore systems remain separate and are not duplicated.
+
+
+Additional generation check: a 120-fighter same-school sample confirms stable unique identities, varied primary motivations, and a spread of personality values. Motivation selection is class-informed but randomized deterministically per fighter, avoiding identical goal pairs for every member of a school.

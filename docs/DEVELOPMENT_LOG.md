@@ -160,5 +160,7 @@ This is the first systemic layer of social life, not the final personality simul
 - Integrated profile generation for starting fighters, standard recruits, and rare recruits. Legacy saves receive profiles during fighter normalization while valid saved profile data is retained.
 - Added roster readouts for age, origin, primary motivation, and concise biography.
 - Added deterministic generation, bounds, legacy normalization, malformed-data, and no-stat-inflation tests.
-- Verification: `node --test tests/*.test.cjs` passes 59/59; `node --check game.js` and `node --check game-core.js` pass.
+- Verification: `node --test tests/*.test.cjs` passes 60/60; `node --check game.js` and `node --check game-core.js` pass.
 - Scope boundary: personality and motivation values are stored and displayed but do not yet influence training or combat. Event-driven evolution and behavior hooks are next; browser runtime and Windows packaging remain separately unverified.
+
+- Added a 120-fighter same-school generation sample to verify that class-informed motivation pools still produce varied, deterministic individuals.

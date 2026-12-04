@@ -1033,12 +1033,23 @@ const LudusCore = (() => {
       adaptability: Math.round(40 + stat('intelligence') * 2 + stat('agility') + random() * 16 - 8 + bias.adaptability)
     };
     for (const key of PERSONALITY_FIELDS) personality[key] = Math.max(0, Math.min(100, personality[key]));
-    const goals = {
-      murmillo: ['protection','legacy'], secutor: ['glory','wealth'], retiarius: ['freedom','recognition'],
-      thraex: ['rivalry','glory'], dimachaerus: ['revenge','glory'], hoplomachus: ['recognition','legacy'],
-      provocator: ['authority','glory'], bestiarius: ['survival','legacy'], laquearius: ['freedom','wealth'],
-      scissor: ['glory','revenge'], samurai: ['legacy','recognition'], norse_raider: ['revenge','wealth']
-    }[classId] || ['survival','freedom'];
+    const motivationPools = {
+      murmillo: ['protection', 'legacy', 'survival', 'freedom', 'authority'],
+      secutor: ['glory', 'wealth', 'recognition', 'rivalry', 'legacy'],
+      retiarius: ['freedom', 'recognition', 'wealth', 'survival', 'revenge'],
+      thraex: ['rivalry', 'glory', 'recognition', 'wealth', 'freedom'],
+      dimachaerus: ['revenge', 'glory', 'survival', 'wealth', 'rivalry'],
+      hoplomachus: ['recognition', 'legacy', 'wealth', 'authority', 'glory'],
+      provocator: ['authority', 'glory', 'rivalry', 'recognition', 'legacy'],
+      bestiarius: ['survival', 'legacy', 'freedom', 'wealth', 'protection'],
+      laquearius: ['freedom', 'wealth', 'recognition', 'survival', 'revenge'],
+      scissor: ['glory', 'revenge', 'rivalry', 'wealth', 'survival'],
+      samurai: ['legacy', 'recognition', 'revenge', 'freedom', 'glory'],
+      norse_raider: ['revenge', 'wealth', 'glory', 'survival', 'freedom']
+    };
+    const availableGoals = (motivationPools[classId] || ['survival', 'freedom']).slice();
+    const primary = availableGoals.splice(Math.floor(random() * availableGoals.length), 1)[0];
+    const secondary = availableGoals.splice(Math.floor(random() * availableGoals.length), 1)[0];
     const day = Math.max(1, Math.floor(Number(recruitmentDay) || 1));
     const generatedMotivations = goals.map((goal, index) => ({
       id: goal, intensity: Math.round(58 + random() * 28), progress: 0,

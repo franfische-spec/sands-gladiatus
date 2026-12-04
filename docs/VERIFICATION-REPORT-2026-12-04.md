@@ -88,4 +88,7 @@ The first Phase 01 identity implementation was subsequently added:
 - backward-compatible normalization for legacy fighters and malformed/partial profile data;
 - roster display of age, origin, primary motivation, and biography.
 
-Local verification after these changes: `node --test tests/*.test.cjs` — **59 passed, 0 failed**; `node --check game.js` and `node --check game-core.js` passed. The identity changes were committed to GitHub in commit `cd585fc8f15082c619400c558170079a79dbdbd4`. They do not yet affect combat or training behavior.
+Local verification after these changes: `node --test tests/*.test.cjs` — **60 passed, 0 failed**; `node --check game.js` and `node --check game-core.js` passed. The identity changes were committed to GitHub in commit `cd585fc8f15082c619400c558170079a79dbdbd4`. They do not yet affect combat or training behavior.
+
+
+The initial Windows packaging attempt generated both NSIS and portable executables but failed afterward because electron-builder attempted an implicit GitHub release publish without `GH_TOKEN`. The `package:win` script now explicitly uses `--publish never`; a fresh Windows build is running to verify artifact upload without release publishing.
