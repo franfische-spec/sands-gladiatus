@@ -86,9 +86,36 @@ The current P6 slice includes:
 
 Visual/browser/Electron playtesting is still required. The current CSS treatment is an initial presentation pass, not a final art or accessibility sign-off.
 
-## 6. Audio status — not implemented in this patch
+## 6. Adaptive procedural audio
 
-The issue also calls for seasonal ambient music, a heavier combat identity, adaptive intensity layers, seamless transitions and accessible audio controls. This branch does **not** add an audio engine, music files or audio settings. No audio provenance is claimed. Track the audio design, implementation and licensing evidence separately under issue #6 before treating P6 as complete.
+The audio slice is implemented in `game-audio.js`. It uses the browser/Electron Web Audio API to synthesize an original score locally; it does not download, stream or bundle third-party recordings. No external music licensing is required for the generated tones, but all future imported samples or tracks must have documented usage rights.
+
+### 6.1 Seasonal management soundscape
+
+Each season has its own root, chord colors, scale, melodic contour and filter profile. The management layer combines soft sustained pads, a restrained bass foundation, sparse bell-like plucks and a very quiet noise texture. Seasonal changes glide between harmony profiles instead of abruptly restarting the music.
+
+### 6.2 Arena and adaptive intensity
+
+The score resolves the current scene into one of five states:
+
+- **Management:** seasonal ambience while outside the arena.
+- **Arena preparation:** the same seasonal palette with a small increase in tension.
+- **Combat:** lower harmonic layers and restrained percussion, with intensity driven by the surviving fighters' health, injuries, round progression, boss presence and relative advantage.
+- **Victory:** a short rising harmonic cue and a lighter return to the ambient bed.
+- **Defeat:** a lower, sparse descending cue.
+
+Team health is aggregated across living participants. The score follows the active view, so opening ledgers or other management screens during a bout returns to the management soundscape. Gain changes use ramps to avoid abrupt cuts.
+
+### 6.3 Controls, privacy and accessibility
+
+- Music is **off by default** and starts only after the player enables it in Options. This respects browser autoplay restrictions and avoids surprising audio on a fresh install.
+- The enable choice and 0–100 master volume are saved in the existing local settings object. Older saves receive muted audio and a conservative 35% volume during normalization.
+- A saved enabled preference resumes after the first player interaction when the app is reopened.
+- Hiding the app suspends audio; returning to it resumes the current scene when the preference remains enabled.
+- The audio engine creates no remote connections and stores no listening data. It does not affect combat RNG, campaign time, or game balance.
+- If Web Audio is unavailable or blocked, the game remains playable and reports the audio limitation without failing startup.
+
+The implementation has automated tests for seasonal profiles, scene mapping, adaptive intensity, volume normalization, explicit activation and unsupported browsers. Real listening tests remain necessary across browser/Electron builds, speakers/headphones, long sessions and devices with different audio policies.
 
 ## 7. Save compatibility
 
