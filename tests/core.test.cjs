@@ -372,6 +372,10 @@ test('combat mastery has ten ranks and scales learned class skills alongside att
   assert.equal(Core.combatMasteryRank(master, 'unarmed'), 10);
   assert.equal(Core.classSkillBonuses(novice).damage, 2);
   assert.equal(Core.classSkillBonuses(master).damage, 4);
+  const wristNovice = fighter('pugilist', { gear: {}, skills: ['pugilist-wrist-control'], proficiencies: { unarmed: 0 } });
+  const wristMaster = fighter('pugilist', { gear: {}, skills: ['pugilist-wrist-control'], proficiencies: { unarmed: 100 } });
+  assert.equal(Core.classSkillBonuses(wristNovice).disarm, 8);
+  assert.equal(Core.classSkillBonuses(wristMaster).disarm, 16);
   assert.equal(Core.combatMasteryRank(master, 'unknown'), 0);
 });
 
