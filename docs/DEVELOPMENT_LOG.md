@@ -633,5 +633,6 @@ This is the first systemic layer of social life, not the final personality simul
 
 - Hardened save restoration for active chariot encounters. Missing vehicle state is rebuilt deterministically from the saved lineups; saved cart, horse, crew and track values are bounded and normalized.
 - Restored driver and support identities only when they belong to the active lineup. Invalid or missing drivers are replaced with a valid formation member; invalid track IDs fall back to the deterministic venue track.
-- Added deterministic regression coverage for a fallen driver's crew member taking the reins, spent horses refusing a charge and recovering stamina, and chariot-state reconstruction during save restoration.
+- Added deterministic regression coverage for a fallen driver's crew member taking the reins, spent horses refusing a charge and recovering stamina, chariot-state reconstruction during save restoration, and vehicle wear/horse fatigue/track identity persisting across consecutive frames.
+- Removed phantom spotter/shield support bonuses when no living support fighter remains; save restoration now keeps `supportRole` null when the support seat is empty.
 - Chained and chariot team battles now both run through persistent continuous-time commands. The specialist round resolver remains only as a compatibility path; automated CI and manual browser/Electron verification are still pending.
