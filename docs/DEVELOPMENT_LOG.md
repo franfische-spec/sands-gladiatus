@@ -399,3 +399,14 @@ This is the first systemic layer of social life, not the final personality simul
 - Melee fighters must advance before striking at distance. Fighters can retreat to create a ranged opening; opponents close distance when they can.
 - The team arena HUD exposes ammunition, range, fire/reload, advance, and retreat orders.
 - Added regression coverage for ammunition persistence, crossbow cadence, range limits, melee approach, retreat windows, and save migration.
+
+
+## Visual identity integration (2026-12-04)
+
+- The ZIP's local Colosseum SVG artwork was already present in the active repository; wired it into the estate hero and arena scene without replacing the current interface.
+- Added `game-sprites.js`, a deterministic pixel-art renderer adapted to the active codebase. Fighter appearance is seeded by identity and fighting school, so portraits remain stable between renders.
+- Added distinct school palettes and equipment silhouettes, including bow and crossbow profiles for Sagittarius and Ballistarius.
+- Integrated sprites into the roster, single-fight scenes, and team-combatant cards. Existing SVG fighter art remains as a fallback if the renderer is unavailable.
+- Added school-colored portrait plates, restrained idle motion, arena dust/lighting treatment, and responsive combat-card art.
+- Added the renderer to Electron's packaged file list and regression checks for script order, ranged-school sprite kits, and local arena art.
+- The ZIP's font binaries and original full-resolution sprite module have not been copied byte-for-byte yet; this pass is a compatible port of the visual direction, not a wholesale replacement of the live game files.
