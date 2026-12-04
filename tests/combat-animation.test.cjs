@@ -134,3 +134,14 @@ test('arena stage inherits its region identity and palette without changing spat
 test('the live arena stage announces its active venue to assistive technology', () => {
   assert.match(game, /aria-label="\$\{esc\(region\.name\)\} arena floor and live fighter positions"/);
 });
+
+
+test('arena pieces use depth-based perspective and face the current opponent', () => {
+  assert.match(game, /point\.facing < 0 \? 'faces-left' : 'faces-right'/);
+  assert.match(game, /const depthScale = Math\.max\(\.78, Math\.min\(1\.2/);
+  assert.match(game, /--arena-scale:\$\{depthScale\.toFixed\(3\)\}/);
+  assert.match(styles, /transform:translate\(-50%,-100%\) scale\(var\(--arena-scale,1\)\)/);
+  assert.match(styles, /scale\(calc\(var\(--arena-scale,1\) \* \.92\)\)/);
+  assert.match(styles, /\.arena-piece\.faces-left\.player \.fighter-sprite \.sprite-art/);
+  assert.match(styles, /\.arena-piece\.faces-right\.enemy \.fighter-sprite \.sprite-art/);
+});
