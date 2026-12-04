@@ -98,3 +98,40 @@ test('team arena save migration preserves ranged orders and clamps enemy range b
   assert.match(game, /rangeBand: Math\.max\(1, Math\.min\(4/);
   assert.match(game, /'shoot', 'reload', 'advance', 'retreat'\]\.includes\(action\.move\)/);
 });
+
+
+test('team manual orders accept advancing and retreating intents shown by the interface', () => {
+  assert.match(game, /'shoot', 'reload', 'advance', 'retreat', 'steer'/);
+  assert.match(game, /'advance', 'retreat', 'steer', 'charge'/);
+  assert.match(game, /if \(move === 'advance'\)/);
+  assert.match(game, /if \(move === 'retreat'\)/);
+});
+
+test('Grand Crucible save restoration preserves all nine enemy combatants', () => {
+  assert.match(game, /slice\(0, format\.enemyCount\)/);
+  assert.match(game, /freeForAll: true/);
+  assert.match(game, /enemyCount: 9/);
+});
+
+test('save restoration preserves chained and chariot specialist intents', () => {
+  assert.match(game, /'chain-yank', 'shoot', 'reload', 'advance', 'retreat', 'steer', 'charge', 'brake', 'right-chariot'/);
+  assert.match(game, /saved\.run\.playerOrders = Object\.fromEntries/);
+  assert.match(game, /saved\.run\.combatVariant = format\.variant \|\| null/);
+  assert.match(game, /specializedVariant \? resolveTeamBout\(\) : advanceContinuousRunFrame\(\)/);
+});
+
+test('team target selection remains attached to the fighter order and is honored by the engine', () => {
+  assert.match(game, /run\.playerOrders\[fighterId\] = \{ \.\.\.\(run\.playerOrders\[fighterId\] \|\| \{\}\), targetId: control\.value \}/);
+  assert.match(game, /const target = targets\.find\(\(candidate\) => candidate\.id === requestedTarget\)/);
+});
+
+test('specialist round-based variants do not display fabricated continuous stamina and pace', () => {
+  assert.match(styles, /\.team-battlefield\.variant-chained \.combat-tempo/);
+  assert.match(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
+});
+
+test('arena career records distinguish fatal defeat from a voluntary early exit', () => {
+  assert.match(game, /applyGladiatorEvent\(fallen, 'arena_defeat', 1\)/);
+  assert.match(game, /recordCareerEvent\(fallen, 'arena', 'Completed an arena card:/);
+  assert.match(game, /if \(!won && recordLoss && !fighter\.fallen\) window\.LudusCore\.applyGladiatorEvent\(fighter, 'arena_defeat', 1\)/);
+});
