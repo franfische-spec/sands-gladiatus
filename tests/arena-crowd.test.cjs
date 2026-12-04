@@ -25,7 +25,9 @@ test('crowd fervor is grounded in fighter charisma, bout scale and regional pres
 
 test('arena preview and active duel pass the correct gladiator context to the crowd', () => {
   assert.ok(game.includes('renderArenaCrowd(sparringFighter, null)'));
-  assert.ok(game.includes('${renderArenaCrowd(fighter, run)}'));
+  assert.ok(game.includes('function renderArenaStage(run, players, enemies, team = false)'));
+  assert.ok(game.includes('renderArenaCrowd((players || [])[0] || fighterById(run.fighterId), run)'));
+  assert.ok(game.includes('renderArenaStage(run, [fighter], [enemy], false)'));
 });
 
 test('crowd moods have distinct visible animation states and respect reduced motion', () => {
@@ -39,7 +41,7 @@ test('crowd moods have distinct visible animation states and respect reduced mot
 });
 
 test('team battles share the animated crowd backdrop without covering combat controls', () => {
-  assert.ok(game.includes('renderArenaCrowd(players[0], run)'));
+  assert.ok(game.includes('renderArenaStage(run, players, run.enemies, true)'));
   assert.ok(styles.includes('.team-battlefield { position:relative; isolation:isolate; overflow:hidden;'));
   assert.ok(styles.includes('.team-side,.team-versus { position:relative; z-index:3; }'));
 });
