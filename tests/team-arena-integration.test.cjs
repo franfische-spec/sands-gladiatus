@@ -53,6 +53,19 @@ test('chain-yank and chain-spill events drive team fighter reactions', () => {
   assert.match(styles, /prefers-reduced-motion:reduce/);
 });
 
+test('continuous chariots keep vehicle controls, driver tempo and impact reactions synchronized', () => {
+  assert.match(game, /chariotState: run\.chariotState \|\| null/);
+  assert.match(game, /run\.chariotState = result\.chariotState \|\| run\.chariotState/);
+  assert.match(game, /run\.chariotState\.players\.overturned \? \['right-chariot'\]/);
+  assert.match(game, /type === 'chariot-maneuver'/);
+  assert.match(game, /type === 'chariot-collision'/);
+  assert.match(game, /combatant-chariot-overturned/);
+  assert.match(core, /const performChariotManeuver = \(actor, move\)/);
+  assert.match(core, /type: 'chariot-overturn'/);
+  assert.match(core, /type: 'chariot-right'/);
+  assert.doesNotMatch(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
+});
+
 test('team arena consequences feed fighter careers, scars, injuries, rewards and bonds', () => {
   for (const fragment of [
     "applyGladiatorEvent(fighter, 'arena_death', 1)",
