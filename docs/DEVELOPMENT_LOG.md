@@ -541,3 +541,13 @@ This is the first systemic layer of social life, not the final personality simul
 - Kept the existing arena choreography and pixel-art renderer intact; this pass improves interface feel without changing simulation or combat behavior.
 - All newly introduced motion has reduced-motion fallbacks.
 - Added automated CSS contract coverage. Browser playtesting remains pending.
+
+
+## Arena sprite life — four-pose pixel animation (2026-12-04)
+
+- Added a four-frame procedural breathing sheet to the existing 128×160 equipment-aware sprite renderer. Poses use subtle squash, lift, and lean offsets around a grounded foot pivot so the pixel-art silhouette remains stable.
+- Single duels, sparring previews, and team combatants now use the animated sheet. Roster cards, market previews, and courtyard portraits continue using the original static PNG render path.
+- Each fighter receives a deterministic animation phase from their identity, preventing the entire arena from moving in sync without introducing simulation randomness.
+- Kept existing outer-sprite combat choreography intact: lunges, feints, bracing, recoil, evasion, and falls still animate on the fighter container. Rival mirroring and browser-less renderer fallback remain supported.
+- Added reduced-motion handling for both OS preferences and the in-game reduced-motion class, plus regression coverage for frame data, animation wiring, and the static fallback.
+- This is a presentation-only improvement: no combat values, RNG, save fields, or campaign state changed. Browser/Electron visual playtesting is still required; hand-authored articulated limb frames remain a future art pass.
