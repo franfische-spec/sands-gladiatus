@@ -20,7 +20,8 @@ const LudusSprites = (() => {
     norse_raider: { cloth:'#967044', shade:'#55402d', light:'#c6a06b', metal:'#aeb3ae', helmet:'nasal', shield:'round', weapon:'northernAxe', build:'heavy' },
     sagittarius:  { cloth:'#55865b', shade:'#2c503d', light:'#8fc38b', metal:'#bda56e', helmet:'none', shield:'none', weapon:'composite-bow', build:'lean' },
     ballistarius: { cloth:'#5d817c', shade:'#304e50', light:'#9dbbb0', metal:'#b8bdab', helmet:'nasal', shield:'none', weapon:'cranequin', build:'heavy' },
-    pugilist:     { cloth:'#a16d3e', shade:'#513c2d', light:'#d2a36a', metal:'#c7a46f', helmet:'open', shield:'none', weapon:'cestus', build:'lean' }
+    pugilist:     { cloth:'#a16d3e', shade:'#513c2d', light:'#d2a36a', metal:'#c7a46f', helmet:'open', shield:'none', weapon:'cestus', build:'lean' },
+    spartan:     { cloth:'#8e2837', shade:'#421d28', light:'#d26b63', metal:'#d0b071', helmet:'crest', shield:'hoplon', weapon:'pilum', build:'heavy' }
   });
 
   const BASE_EQUIPMENT_VISUALS = {
