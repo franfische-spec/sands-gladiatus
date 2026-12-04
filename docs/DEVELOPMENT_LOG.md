@@ -636,3 +636,21 @@ This is the first systemic layer of social life, not the final personality simul
 - Added deterministic regression coverage for a fallen driver's crew member taking the reins, spent horses refusing a charge and recovering stamina, chariot-state reconstruction during save restoration, and vehicle wear/horse fatigue/track identity persisting across consecutive frames.
 - Removed phantom spotter/shield support bonuses when no living support fighter remains; save restoration now keeps `supportRole` null when the support seat is empty.
 - Chained and chariot team battles now both run through persistent continuous-time commands. The specialist round resolver remains only as a compatibility path; automated CI and manual browser/Electron verification are still pending.
+
+
+## Estate development and household legacy design — 2026-12-04
+
+- Added a broad estate-development design for three distinct layers: the working ludus, the lanista's private/social villa, and the productive grounds. The catalogue covers martial training, care, housing, craft, animals, logistics, administration, security, commerce, residence, culture and land production.
+- Defined optional specialization identities and trade-offs around land, construction, materials, staff, wages, upkeep, seasonality and construction time. Existing facility IDs and their current effects must remain compatible during implementation.
+- Kept the public arena separate from the estate map: the ludus/villa view focuses on the enclosed compound, villa, grounds and only the structures actually built.
+- Added family and legacy design: household/foster bonds versus formal adoption, the gladiator's wishes and status, adoptive succession and family history, differentiated rewards and champion honors, and an optional Hall of Champions.
+- The Hall of Champions is designed to commemorate both living and fallen champions through individually commissioned statues, busts, plaques and inscriptions tied to actual career records. Its footprint and every monument should appear physically in the estate only after construction/commissioning.
+- Added corresponding design and implementation tasks to the roadmap. This is a design milestone; these new estate, adoption, reward and memorial systems are not yet implemented in gameplay.
+
+## Persistent opponent learning — 2026-12-04
+
+- Integrated with the current continuous-combat learning layer rather than replacing it. AI-controlled fighters already maintain bounded per-opponent move histories and repeated-action streaks inside the persistent combat tempo state.
+- Completed observation coverage for defensive and non-attack actions as well as attacks: guard, advance, retreat, chain-yank, reload, shoot, disarm and chariot maneuvers are now recorded for opposing fighters.
+- The existing adaptive selector uses tactical awareness, intelligence and adaptability to answer repeated guard, strike, feint and technique patterns. It does not grant hidden attribute bonuses.
+- Added deterministic regression cases for a rival learning repeated strikes and guarding on a later initiative, and for a rival learning repeated guards and answering with a technique.
+- GitHub Actions was triggered for the updated pull-request head. These tests remain queued/in progress until the workflow reports a result; no pass is claimed here.
