@@ -390,3 +390,63 @@ test('chained pair attacks spill damage and let the partner coordinate a follow-
     event.type === 'chain-coordination' && event.actorId === 'second' && event.targetId === 'target'
   ));
 });
+
+
+test('continuous chariot charge advances vehicle momentum and damages the opposing cart', () => {
+  const driver = fighter('driver', 'murmillo', { hp: 240, maxHp: 240 });
+  const crew = fighter('crew', 'sagittarius', { hp: 220, maxHp: 220 });
+  const enemyDriver = enemy('enemy-driver', 'secutor', { hp: 260, maxHp: 260 });
+  const enemyCrew = enemy('enemy-crew', 'thraex', { hp: 220, maxHp: 220 });
+  const chariots = Core.createChariotState(
+    ['driver', 'crew'], ['enemy-driver', 'enemy-crew']
+  );
+  chariots.players.speed = 3;
+  chariots.players.horseStamina = 100;
+  chariots.players.handling = 65;
+  const tempo = seededTempo({
+    driver: { initiative: 1.5 },
+    crew: { initiative: 0 },
+    'enemy-driver': { initiative: 0 },
+    'enemy-crew': { initiative: 0 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [driver, crew], [enemyDriver, enemyCrew], tempo,
+    { driver: { move: 'charge' } },
+    0.1, () => 0.99,
+    { combatVariant: 'chariots', chariotState: chariots }
+  );
+  assert.ok(result.events.some((event) => event.type === 'chariot-maneuver' && event.move === 'charge'));
+  assert.ok(result.events.some((event) => event.type === 'chariot-collision'));
+  assert.ok(result.chariotState.players.speed > 3);
+  assert.ok(result.chariotState.players.horseStamina < 100);
+  assert.ok(result.chariotState.enemies.integrity < 100);
+  assert.ok(result.enemies[0].hp < 260, 'the opposing driver should receive collision damage');
+});
+
+test('a continuous chariot driver can right an overturned cart through a timed action', () => {
+  const driver = fighter('driver', 'murmillo', { hp: 240, maxHp: 240 });
+  const crew = fighter('crew', 'sagittarius', { hp: 220, maxHp: 220 });
+  const enemyDriver = enemy('enemy-driver', 'secutor', { hp: 260, maxHp: 260 });
+  const enemyCrew = enemy('enemy-crew', 'thraex', { hp: 220, maxHp: 220 });
+  const chariots = Core.createChariotState(
+    ['driver', 'crew'], ['enemy-driver', 'enemy-crew']
+  );
+  chariots.players.overturned = true;
+  chariots.players.speed = 0;
+  const tempo = seededTempo({
+    driver: { initiative: 1.5 },
+    crew: { initiative: 0 },
+    'enemy-driver': { initiative: 0 },
+    'enemy-crew': { initiative: 0 }
+  });
+  const result = Core.resolveContinuousCombatFrame(
+    [driver, crew], [enemyDriver, enemyCrew], tempo,
+    { driver: { move: 'right-chariot' } },
+    0.1, () => 0.99,
+    { combatVariant: 'chariots', chariotState: chariots }
+  );
+  assert.ok(result.events.some((event) => event.type === 'chariot-right'));
+  assert.ok(result.events.some((event) => event.type === 'chariot-maneuver' && event.move === 'right-chariot'));
+  assert.equal(result.chariotState.players.overturned, false);
+  assert.equal(result.players[0].hp, 236, 'righting the cart should keep its established 4 HP consequence');
+});
