@@ -1,5 +1,20 @@
 const LudusCore = (() => {
   const MODES = {
+    exhibition: {
+      id: 'exhibition',
+      requiredRenown: 0,
+      name: 'Patron's Exhibition',
+      summary: 'A two-bout showcase arranged by a local patron.',
+      rule: 'Two bouts · moderate entry fee · reputation with local sponsors',
+      recovery: 0.12,
+      rewardMultiplier: 0.9,
+      renownMultiplier: 0.8,
+      championPurse: 30,
+      enemies: [
+        { name: 'The Syrian Falcon', style: 'Retiarius exhibitionist', classId: 'retiarius', hp: 31, strength: 4, defense: 1 },
+        { name: 'Korr of the Danube', style: 'Thraex challenger', classId: 'thraex', hp: 36, strength: 5, defense: 2 }
+      ]
+    },
     pit: {
       id: 'pit',
       requiredRenown: 0,
@@ -16,6 +31,7 @@ const LudusCore = (() => {
     },
     trial: {
       id: 'trial',
+      requiredRenown: 0,
       name: 'House Trial',
       summary: 'A balanced three-bout card against Rome’s rising contenders.',
       rule: '20% recovery between bouts · standard rewards',
@@ -3993,7 +4009,8 @@ const LudusCore = (() => {
     const weekKey = year + '-' + week;
     const unlockedRegions = Object.values(REGIONS).filter((region) => renown >= (region.requiredRenown || 0));
     const regionAt = (offset) => (unlockedRegions[(week + year + offset) % Math.max(1, unlockedRegions.length)] || REGIONS.rome).id;
-    const bestMode = renown >= 160 ? 'beasts' : renown >= 100 ? 'circuit' : 'trial';
+    const publicMode = renown >= 160 ? 'beasts' : renown >= 100 ? 'circuit' : 'trial';
+    const featuredMode = renown >= 160 ? 'beasts' : renown >= 100 ? 'circuit' : 'exhibition';
     let publicFormat = 'duel';
     if (renown >= 90 && rosterCount >= 5) publicFormat = 'grand_melee';
     else if (renown >= 45 && rosterCount >= 3) publicFormat = 'triple_melee';
@@ -4027,8 +4044,8 @@ const LudusCore = (() => {
     };
     return [
       event('pits', 'pits', 'Pits After Dusk', 'The backstreet promoters', 'A quick, hard-fought contest with little prestige but a purse worth earning. The pit offers no time to recover between rounds.', 'duel', 'pit', 'rome', 2, 0.78, 0.55),
-      event('public', 'public', 'Public Arena Card', 'The city games office', 'A formal engagement with a larger crowd, better pay and a chance to raise the standing of your ludus.', publicFormat, bestMode, regionAt(0), 5, 1.08, 1),
-      event('featured', 'featured', 'Featured Games Invitation', 'A civic patron and local sponsors', 'A high-profile invitation. Greater rewards come with tougher opponents, higher fees and more severe consequences.', featuredFormat, bestMode, regionAt(1), 8, 1.38, 1.25)
+      event('public', 'public', 'Public Arena Card', 'The city games office', 'A formal engagement with a larger crowd, better pay and a chance to raise the standing of your ludus.', publicFormat, publicMode, regionAt(0), 5, 1.08, 1),
+      event('featured', 'featured', 'Featured Games Invitation', 'A civic patron and local sponsors', 'A high-profile invitation. Greater rewards come with tougher opponents, higher fees and more severe consequences.', featuredFormat, featuredMode, regionAt(1), 8, 1.38, 1.25)
     ];
   }
 

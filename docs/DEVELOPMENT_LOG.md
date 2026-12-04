@@ -23,7 +23,7 @@
 ## Weekly arena programme — 2026-12-04
 
 - Replaced the full-time 1v1–5v5 format matrix on the arena screen with a compact three-card weekly invitation docket.
-- Added a distinct single-bout Pit fight, a public arena card and a featured games invitation.
+- Added a distinct single-bout Pit fight, a three-bout public arena card and a two-bout patron-sponsored exhibition; higher-prestige invitations scale into the champion and regional circuits.
 - Invitation data now determines the opponent format, bout series, city, entry fee, purse multiplier and prestige multiplier; accepted opportunities are consumed and unclaimed opportunities refresh on the next weekly turn.
 - Team-size offers scale with renown and the healthy roster. Stable upgrades reduce invitation entry fees.
 - Added a non-interactive future milestone for organising the ludus's own games. This is deliberately not presented as a finished feature.

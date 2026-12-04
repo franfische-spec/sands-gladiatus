@@ -42,7 +42,7 @@ The original medicus, training yard, granary, armory, and Doctore quarters remai
 
 ## Weekly arena programme
 
-Each campaign week now presents three persistent invitations: a one-bout backstreet Pit fight, a public arena card, and a featured civic event. The offer determines the venue, opponent format, bout series, entry fee, reward multiplier and prestige multiplier. The player selects an invitation, chooses a healthy champion or exact team lineup, and accepts it; unused invitations expire when the next weekly turn begins. Team sizes expand with renown and the number of healthy gladiators. Stable upgrades reduce entry fees. The old permanent matrix of 1v1, 2v2, 3v3 and asymmetric formats is no longer the primary arena menu.
+Each campaign week now presents three persistent invitations: a one-bout backstreet Pit fight, a three-bout public arena card, and a two-bout patron-sponsored exhibition at early renown (which later scales into a regional featured event). The offer determines the venue, opponent format, bout series, entry fee, reward multiplier and prestige multiplier. The player selects an invitation, chooses a healthy champion or exact team lineup, and accepts it; unused invitations expire when the next weekly turn begins. Team sizes expand with renown and the number of healthy gladiators. Stable upgrades reduce entry fees. The old permanent matrix of 1v1, 2v2, 3v3 and asymmetric formats is no longer the primary arena menu.
 
 Organizing the ludus's own games remains a future progression feature and is not currently interactive.
 

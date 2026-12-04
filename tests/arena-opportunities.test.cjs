@@ -9,6 +9,10 @@ test('every campaign week offers three distinct invitations including a single-b
   assert.equal(offers[0].formatId, 'duel');
   assert.equal(offers[0].modeId, 'pit');
   assert.equal(offers[0].bouts, 1);
+  assert.equal(offers[1].modeId, 'trial');
+  assert.equal(offers[1].bouts, 3);
+  assert.equal(offers[2].modeId, 'exhibition');
+  assert.equal(offers[2].bouts, 2);
   assert.ok(offers.every((offer) => offer.status === 'open' && offer.weekKey === '2-4'));
   assert.equal(new Set(offers.map((offer) => offer.id)).size, 3);
 });
