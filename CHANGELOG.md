@@ -53,3 +53,12 @@
 - Personality now influences daily training effort and autonomous combat preferences without granting raw combat-stat bonuses.
 - Added regression coverage; Ubuntu and Windows CI passed 64/64 tests on commit bd268fbf91676f726462846010c370ef344be49f.
 - Hosted Windows installer packaging succeeded on the preceding identity/UI build; the new gameplay-hook commit is queued for a fresh package verification.
+
+
+## 2026-12-04 — Event-driven gladiator development
+
+- Motivations now respond to arena outcomes, training, freedom, family, rewards, medical care, and moral judgments.
+- Personality changes gradually after accumulated milestones; development counters persist through profile normalization.
+- Added tests for event mapping, motivation completion, legacy counter repair, and trait bounds.
+- Ubuntu and Windows CI passed **71/71** tests on commit 9d6011b7f0a0803f1d9353b995e147b806231326.
+- The Windows x64 installer/portable build for this gameplay revision is running separately.
