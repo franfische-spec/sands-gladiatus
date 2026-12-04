@@ -108,6 +108,7 @@ test('team round resolver processes multiple fighters and enemies without mutati
   const result = Core.resolveTeamRound(players, enemies, { p1: { move: 'strike', targetId: 'e2' }, p2: { move: 'strike', targetId: 'e1' } }, () => 0.99);
   assert.equal(result.ok, true);
   assert.equal(result.outcome, 'ongoing');
+  assert.ok(result.enemies.every((opponent) => Number.isFinite(opponent.hp)));
   assert.ok(result.enemies[0].hp < enemies[0].hp);
   assert.ok(result.enemies[1].hp < enemies[1].hp);
   assert.equal(players[0].hp, 100);
