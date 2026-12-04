@@ -128,7 +128,8 @@ test('roster loadout cards describe the visible equipment currently worn', () =>
   const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
   assert.match(game,/VISIBLE ON FIGHTER/);
   assert.match(game,/rarity-/);
-  assert.match(game,/weaponLevel: gear && gear\.weaponLevel/);
+  assert.match(game,/weaponLevel: visualGear && visualGear\.weaponLevel/);
+  assert.match(game,/armorLevel: visualGear && visualGear\.armorLevel/);
 });
 
 
