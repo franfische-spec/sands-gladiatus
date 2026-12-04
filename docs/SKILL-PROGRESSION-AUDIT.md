@@ -64,3 +64,14 @@ The Lanista tree now has three entry disciplines and connected follow-up choices
 These are purchase prerequisites in addition to the existing Lanista-level gates. The same pure unlock resolver controls both the page and purchase handler, so a disabled UI node cannot be purchased by bypassing the interface. Missing prerequisites are shown in the relevant skill card.
 
 Legacy campaign ranks are normalized and retained as before. The new prerequisite rules apply to future rank investments; they do not remove skills from existing saves or reset their point totals.
+
+
+## Doctore progression — connected specializations
+
+The Doctore's six disciplines now form three short paths, each with a foundational skill and an advanced specialization:
+
+- **Teaching:** Patient Teacher → Schoolmaster.
+- **Combat instruction:** Drillmaster → Tactical Lessons.
+- **Physical care:** Conditioning → Inspiration.
+
+The unlock helper is shared by the Training Yard's skill display and the purchase action. Existing saved ranks remain normalized and are not revoked; new ranks in an advanced specialization require its foundational rank.

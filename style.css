@@ -2245,3 +2245,8 @@ input:focus,select:focus,textarea:focus { outline:1px solid #8db8b1;border-color
   .legacy-encounter-mark { width:28px; height:28px; font-size:15px; }
   .legacy-encounter-choices { grid-template-columns:1fr; }
 }
+
+
+.skill-node.locked { background: #00000012; }
+.skill-node.locked > span { opacity: .72; }
+.skill-prerequisite { display:block; margin-top:3px; color:var(--gold-dim); font:7px var(--mono); letter-spacing:.06em; }

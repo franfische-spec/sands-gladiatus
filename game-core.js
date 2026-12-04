@@ -451,9 +451,9 @@ const LudusCore = (() => {
     { id: 'patientTeacher', name: 'Patient Teacher', maxRank: 3, description: 'Each rank grants every pupil +2 training XP per day.' },
     { id: 'drillmaster', name: 'Drillmaster', maxRank: 3, description: 'Rank I accelerates focused drills; ranks II–III add precision practice every second session, with rank III training daily.' },
     { id: 'conditioning', name: 'Conditioning', maxRank: 3, description: 'Each rank restores +2 HP to every pupil per day.' },
-    { id: 'tacticalLessons', name: 'Tactical Lessons', maxRank: 3, description: 'Each rank adds +1 damage to every pupil’s signature technique while this Doctore is assigned.' },
-    { id: 'schoolmaster', name: 'Schoolmaster', maxRank: 3, description: 'Each rank grants matching-school pupils +2 additional daily XP.' },
-    { id: 'inspiration', name: 'Inspiration', maxRank: 3, description: 'Each rank restores +1 household morale per fed day.' }
+    { id: 'tacticalLessons', name: 'Tactical Lessons', maxRank: 3, requiresSkills: [{ id: 'drillmaster', rank: 1 }], description: 'Each rank adds +1 damage to every pupil’s signature technique while this Doctore is assigned.' },
+    { id: 'schoolmaster', name: 'Schoolmaster', maxRank: 3, requiresSkills: [{ id: 'patientTeacher', rank: 1 }], description: 'Each rank grants matching-school pupils +2 additional daily XP.' },
+    { id: 'inspiration', name: 'Inspiration', maxRank: 3, requiresSkills: [{ id: 'conditioning', rank: 1 }], description: 'Each rank restores +1 household morale per fed day.' }
   ]);
 
   const POLITICAL_OFFICES = Object.freeze([
@@ -3847,6 +3847,15 @@ const LudusCore = (() => {
     return { available: missing.length === 0, reason: missing.length ? 'prerequisite' : null, requiredLevel: skill.requiresLevel, missing };
   }
 
+  function doctoreSkillUnlock(skillId, ranks = {}) {
+    const skill = DOCTORE_SKILLS.find((entry) => entry.id === skillId);
+    if (!skill) return { available: false, reason: 'unknown', missing: [] };
+    const missing = (skill.requiresSkills || []).filter((requirement) =>
+      Math.max(0, Math.floor(Number(ranks && ranks[requirement.id]) || 0)) < requirement.rank
+    );
+    return { available: missing.length === 0, reason: missing.length ? 'prerequisite' : null, missing };
+  }
+
   function getMode(id) {
     return MODES[id] || MODES.trial;
   }
@@ -5095,6 +5104,7 @@ const LudusCore = (() => {
     canEquip,
     equipmentBonuses,
     doctoreEffects,
+    doctoreSkillUnlock,
     doctoreDailyExperience,
     politicalPlatformSupport,
     politicalEffects,

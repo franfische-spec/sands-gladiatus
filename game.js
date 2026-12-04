@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, DOCTORE_SKILLS, getMode, getRegion, createEnemy,
+    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, normalizeCareerHistory, appendCareerEvent, doctoreDailyExperience, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -546,6 +546,14 @@
   function buyDoctoreSkill(skillId) {
     const skill = DOCTORE_SKILLS.find((candidate) => candidate.id === skillId);
     if (!skill || state.doctore.skillPoints < 1 || state.doctore.skills[skillId] >= skill.maxRank) return;
+    const unlock = doctoreSkillUnlock(skillId, state.doctore.skills);
+    if (!unlock.available) {
+      const missing = unlock.missing.map((requirement) => {
+        const prerequisite = DOCTORE_SKILLS.find((entry) => entry.id === requirement.id);
+        return (prerequisite ? prerequisite.name : requirement.id) + ' rank ' + requirement.rank;
+      }).join(', ');
+      return toast('First master: ' + missing + '.');
+    }
     state.doctore.skillPoints -= 1;
     state.doctore.skills[skillId] += 1;
     log(`The Doctore mastered a rank of ${skill.name}.`);
@@ -1036,7 +1044,13 @@
     const candidates = availableFighters().concat(teacher && teacher.retired ? [teacher] : []);
     const skillNodes = DOCTORE_SKILLS.map((skill) => {
       const rank = state.doctore.skills[skill.id] || 0;
-      return `<div class="skill-node ${rank ? 'learned' : ''}"><span><strong>${esc(skill.name)} · ${rank}/${skill.maxRank}</strong><small>${esc(skill.description)}</small></span><button class="button-secondary" data-action="buy-doctore-skill" data-skill="${skill.id}" ${rank >= skill.maxRank || state.doctore.skillPoints < 1 ? 'disabled' : ''}>${rank >= skill.maxRank ? 'MASTERED' : '1 POINT'}</button></div>`;
+      const unlock = doctoreSkillUnlock(skill.id, state.doctore.skills);
+      const canBuy = unlock.available && rank < skill.maxRank && state.doctore.skillPoints > 0;
+      const missingText = unlock.missing.map((requirement) => {
+        const prerequisite = DOCTORE_SKILLS.find((entry) => entry.id === requirement.id);
+        return (prerequisite ? prerequisite.name : requirement.id) + ' ' + requirement.rank;
+      }).join(' + ');
+      return `<div class="skill-node ${rank ? 'learned' : ''} ${!unlock.available ? 'locked' : ''}"><span><strong>${esc(skill.name)} · ${rank}/${skill.maxRank}</strong><small>${esc(skill.description)}</small>${missingText ? `<small class="skill-prerequisite">REQUIRES ${esc(missingText)}</small>` : ''}</span><button class="button-secondary" data-action="buy-doctore-skill" data-skill="${skill.id}" ${canBuy ? '' : 'disabled'}>${rank >= skill.maxRank ? 'MASTERED' : canBuy ? '1 POINT' : 'LOCKED'}</button></div>`;
     }).join('');
     return `${heading('THE TRAINING YARD', 'Sharpen the blade', 'Focused drills improve attributes; each fighting style adds its own signature technique.', `${living.length} PUPILS · <strong>${state.denarii} ◈</strong>`)}
       <div class="training-layout"><section class="panel">${living.length ? Object.entries(TRAINING).map(([key, item]) => `<div class="training-card"><div class="training-top"><strong>${item.label} drills</strong><select aria-label="${item.label} training fighter" data-focus="${key}">${options}</select></div><p>${item.description} Train now for an immediate stat increase, or assign this focus for steady daily practice.</p>

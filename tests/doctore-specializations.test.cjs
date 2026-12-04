@@ -83,3 +83,23 @@ test('focused practice persists its session counter and applies bounded precisio
   assert.match(game, /const gain = Math\.min\(requested, Math\.max\(0, 30 - current\)\)/);
   assert.match(game, /fighter\.maxHp \+= gain \* 2/);
 });
+
+
+test('Doctore specializations form three connected teaching, combat, and care paths', () => {
+  assert.equal(Core.doctoreSkillUnlock('patientTeacher', {}).available, true);
+  assert.equal(Core.doctoreSkillUnlock('drillmaster', {}).available, true);
+  assert.equal(Core.doctoreSkillUnlock('conditioning', {}).available, true);
+  assert.equal(Core.doctoreSkillUnlock('schoolmaster', {}).reason, 'prerequisite');
+  assert.equal(Core.doctoreSkillUnlock('tacticalLessons', {}).reason, 'prerequisite');
+  assert.equal(Core.doctoreSkillUnlock('inspiration', {}).reason, 'prerequisite');
+  assert.equal(Core.doctoreSkillUnlock('schoolmaster', { patientTeacher: 1 }).available, true);
+  assert.equal(Core.doctoreSkillUnlock('tacticalLessons', { drillmaster: 1 }).available, true);
+  assert.equal(Core.doctoreSkillUnlock('inspiration', { conditioning: 1 }).available, true);
+});
+
+test('Doctore purchase and training page share unlock validation while save ranks remain normalized', () => {
+  assert.match(game, /doctoreSkillUnlock\(skillId, state\.doctore\.skills\)/);
+  assert.match(game, /doctoreSkillUnlock\(skill\.id, state\.doctore\.skills\)/);
+  assert.match(game, /saved\.doctore\.skills\[skill\.id\] = Math\.max\(0, Math\.min\(skill\.maxRank/);
+  assert.match(game, /REQUIRES \\?\$\{esc\(missingText\)\\?\}/);
+});
