@@ -117,6 +117,8 @@ Team health is aggregated across living participants. The score follows the acti
 
 The implementation has automated tests for seasonal profiles, scene mapping, adaptive intensity, volume normalization, explicit activation and unsupported browsers. Real listening tests remain necessary across browser/Electron builds, speakers/headphones, long sessions and devices with different audio policies.
 
+The current campaign calendar has days and weeks, but no hour-of-day or daypart clock. The score therefore varies by season and gameplay scene rather than inventing a time-of-day schedule. Dawn/day/evening/night variations should be added only alongside a real persistent world-clock system.
+
 ## 7. Save compatibility
 
 - The only new persistent arena field is optional `run.weatherId`, validated against the known weather IDs when loading.
