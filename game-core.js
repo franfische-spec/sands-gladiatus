@@ -1627,6 +1627,18 @@ const LudusCore = (() => {
 
     for (const enemy of opponents) {
       if (enemy.hp <= 0 || !livingPlayers().length) continue;
+      // Arena loot is contested: opponents can also seize a compatible fallen or crowd-thrown weapon.
+      if ((!enemy.gear || !enemy.gear.weapon) && arenaWeapons.length) {
+        const lootIndex = arenaWeapons.findIndex((item) => {
+          const weapon = getEquipment(item.weaponId);
+          return weapon && weapon.slot === 'weapon' && canEquip(enemy, weapon.id);
+        });
+        if (lootIndex >= 0 && roll() < 0.65) {
+          const loot = arenaWeapons.splice(lootIndex, 1)[0];
+          enemy.gear = { ...(enemy.gear || {}), weapon: loot.weaponId };
+          logs.push(enemy.name + ' snatches ' + getEquipment(loot.weaponId).name + ' from the sand!');
+        }
+      }
       const targets = livingPlayers();
       const target = targets[Math.min(targets.length - 1, Math.floor(roll() * targets.length))];
       const enemyStrengthPenalty = (Number(enemy.enemyWeakening) || 0) + (enemy.disarmedWeapon ? 2 : 0);
