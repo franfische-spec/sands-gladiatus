@@ -731,7 +731,7 @@ const LudusCore = (() => {
     "spear"
   ],
   [
-    "barbedTrident",
+    "threeHookTrident",
     "Three-hook arena trident",
     "weapon",
     "retiarius",
@@ -1364,7 +1364,7 @@ const LudusCore = (() => {
       "agility": 1
     },
     "A compact sidearm with a bronze ring pommel and a narrow point.",
-    "pugio",
+    "parrying-dagger",
     "sidearm"
   ],
   [
