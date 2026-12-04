@@ -13,7 +13,6 @@ on:
       - 'game-world.js'
       - 'game-audio.js'
       - 'index.html'
-      - 'game-world.js'
       - 'style.css'
       - 'desktop/**'
       - 'assets/**'
