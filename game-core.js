@@ -1543,8 +1543,9 @@ const LudusCore = (() => {
       if (enemy.hp <= 0 || !livingPlayers().length) continue;
       const targets = livingPlayers();
       const target = targets[Math.min(targets.length - 1, Math.floor(roll() * targets.length))];
-      const weakenedEnemy = enemy.enemyWeakening
-        ? { ...enemy, strength: Math.max(1, Number(enemy.strength) - enemy.enemyWeakening) }
+      const enemyStrengthPenalty = (Number(enemy.enemyWeakening) || 0) + (enemy.disarmedWeapon ? 2 : 0);
+      const weakenedEnemy = enemyStrengthPenalty > 0
+        ? { ...enemy, strength: Math.max(1, Number(enemy.strength) - enemyStrengthPenalty) }
         : enemy;
       const counter = resolveEnemyAttack(weakenedEnemy, target, Boolean(target.guarding), roll() * 4, Number(target.guardBonus) || 0, roll());
       target.hp = Math.max(0, target.hp - counter.damage);
