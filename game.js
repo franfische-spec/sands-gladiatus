@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, BIRTHRIGHTS, getBirthright, rollBirthright, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, resolveFreeForAllRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
+    MODES, CLASSES, BIRTHRIGHTS, getBirthright, rollBirthright, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, resolveFreeForAllRound, resolveContinuousCombatFrame, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, normalizeCareerHistory, appendCareerEvent, doctoreDailyExperience, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -436,6 +436,10 @@
                   playerIds.includes(id) && action && ['strike', 'guard', 'feint', 'technique', 'disarm', 'pickup', 'shoot', 'reload', 'advance', 'retreat'].includes(action.move)
                 ).map(([id, action]) => [id, { move: action.move, targetId: enemyIds.has(action.targetId) ? action.targetId : null }]));
                 saved.run.specialUsed = saved.run.specialUsed && typeof saved.run.specialUsed === 'object' ? { ...saved.run.specialUsed } : {};
+                saved.run.continuousCombat = true;
+                saved.run.combatTempo = saved.run.combatTempo && typeof saved.run.combatTempo === 'object' ? saved.run.combatTempo : {};
+                saved.run.playerOrders = saved.run.playerOrders && typeof saved.run.playerOrders === 'object' ? saved.run.playerOrders : {};
+                saved.run.combatEvents = [];
                 saved.run.round = Math.max(1, Math.floor(Number(saved.run.round) || 1));
                 saved.run.wins = Math.max(0, Math.floor(Number(saved.run.wins) || 0));
                 saved.run.fighterWins = Object.fromEntries(playerIds.map((id) => [id, Math.max(0, Math.floor(Number(saved.run.fighterWins && saved.run.fighterWins[id]) || (saved.run.wins && !saved.run.fighterWins ? saved.run.wins : 0)))]));
@@ -445,6 +449,10 @@
               }
             } else {
               saved.run.specialUsed = Boolean(saved.run.specialUsed);
+              saved.run.continuousCombat = true;
+              saved.run.combatTempo = saved.run.combatTempo && typeof saved.run.combatTempo === 'object' ? saved.run.combatTempo : {};
+              saved.run.playerOrders = saved.run.playerOrders && typeof saved.run.playerOrders === 'object' ? saved.run.playerOrders : {};
+              saved.run.combatEvents = [];
               saved.run.animation = saved.run.enemy && saved.run.enemy.hp <= 0 ? 'enemy-fall' : 'idle';
               saved.run.bloodMarks = {
                 player: Math.min(5, Math.max(0, Math.floor(Number(saved.run.bloodMarks && saved.run.bloodMarks.player) || 0))),
@@ -2449,7 +2457,7 @@
     state.denarii -= entryCost;
     opportunity.status = 'accepted';
     state.run = {
-      fighterId: selected, modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, phase: 'combat', control: 'auto',
+      fighterId: selected, modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, phase: 'combat', control: 'auto', continuousCombat: true, combatTempo: {}, playerOrders: {}, combatEvents: [],
       wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 },
       enemy: opportunity.rivalHouseId && rivalHouseById(opportunity.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(opportunity.rivalHouseId), 0, region.id, 0) : createEnemy(mode.id, 0, region.id),
       rivalHouseId: opportunity.rivalHouseId || null,
@@ -2579,7 +2587,7 @@
       teamBattle: true, formatId: format.id, playerIds: sides.activePlayerIds, enemies: sides.enemies,
       modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, opportunityId: opportunity.id, rivalHouseId: rivalHouse ? rivalHouse.id : null,
       opportunityRewardMultiplier: opportunity.rewardMultiplier, opportunityRenownMultiplier: opportunity.renownMultiplier,
-      phase: 'combat', control: 'auto',
+      phase: 'combat', control: 'auto', continuousCombat: true, combatTempo: {}, playerOrders: {}, combatEvents: [],
       wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, mode.enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
@@ -2663,6 +2671,7 @@
       weatherId: arenaWeather('rome').id,
       phase: 'combat',
       control: hasManualControl(state.lanista.skills) ? 'manual' : 'auto',
+      continuousCombat: true, combatTempo: {}, playerOrders: {}, combatEvents: [],
       wins: 0,
       fighterWins: {},
       arenaWeapons: [],
@@ -3037,6 +3046,10 @@
       run.phase = 'combat';
       run.round = 1;
       run.playerActions = {};
+      run.playerOrders = {};
+      run.combatTempo = {};
+      run.combatEvents = [];
+      run.continuousCombat = true;
       run.specialUsed = {};
       run.message = `The next arena wave approaches. ${run.wins}/${run.boutsTotal} bouts cleared. ${recovered.length ? recovered.join(', ') + ' recover between bouts.' : 'The surviving gladiators press on without respite.'}`;
       render();
@@ -3062,6 +3075,10 @@
     run.phase = 'combat';
     run.specialUsed = false;
     run.lastMove = null;
+    run.playerOrders = {};
+    run.combatTempo = {};
+    run.combatEvents = [];
+    run.continuousCombat = true;
     run.message = `${fighter.name} catches their breath. ${enemyData.name} steps into the sand.`;
     render();
   }
