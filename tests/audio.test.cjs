@@ -2,6 +2,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Audio = require('../game-audio.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const gameSource = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
 
 class FakeParam {
   constructor(value = 0) { this.value = value; }
@@ -154,6 +159,15 @@ test('the engine does not construct an AudioContext before an explicit enable ac
   assert.equal(controller.status().enabled, false);
   controller.destroy();
   assert.equal(FakeAudioContext.instances, 1);
+});
+
+test('the desktop app loads and packages the audio engine before the game bootstrap', () => {
+  const audioScript = indexHtml.indexOf('<script src="game-audio.js"></script>');
+  const gameScript = indexHtml.indexOf('<script src="game.js"></script>');
+  assert.ok(audioScript >= 0 && gameScript > audioScript, 'game-audio.js must load before game.js');
+  assert.ok(packageJson.build.files.includes('game-audio.js'), 'Electron asar must include the audio engine');
+  assert.ok(gameSource.includes('window.LudusAudio.createAudioController(window)'));
+  assert.ok(gameSource.includes('audioEnabled: false'), 'new saves must remain muted until the player opts in');
 });
 
 test('unsupported Web Audio returns a graceful, non-fatal result', () => {
