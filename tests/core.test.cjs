@@ -374,3 +374,29 @@ test('combat mastery has ten ranks and scales learned class skills alongside att
   assert.equal(Core.classSkillBonuses(master).damage, 4);
   assert.equal(Core.combatMasteryRank(master, 'unknown'), 0);
 });
+
+
+test('fallen enemy weapons and crowd-thrown arms remain available for pickup', () => {
+  const fighterOne = fighter('murmillo', { id: 'looter', name: 'Looter', hp: 40, maxHp: 40, strength: 20, gear: { weapon: 'gladius' } });
+  const enemy = { id: 'foe', name: 'Foe', classId: 'secutor', hp: 1, maxHp: 1, strength: 1, defense: 0, gear: { weapon: 'gladius' } };
+  const first = Core.resolveTeamRound([fighterOne], [enemy], { looter: 'strike' }, () => 0.99, {}, { crowdWeapons: false });
+  assert.ok(first.arenaWeapons.some((item) => item.weaponId === 'gladius'));
+  const looter = { ...first.players[0], gear: {} };
+  const second = Core.resolveTeamRound([looter], [{ id: 'next', name: 'Next foe', hp: 30, maxHp: 30, strength: 1, defense: 0 }], { looter: { move: 'pickup', weaponId: first.arenaWeapons[0].id } }, () => 0.99, {}, { arenaWeapons: first.arenaWeapons, crowdWeapons: false });
+  assert.equal(second.players[0].gear.weapon, 'gladius');
+  assert.equal(second.arenaWeapons.length, 0);
+});
+
+test('chained and chariot arena cards apply distinct combat rules', () => {
+  assert.equal(Core.getCombatFormat('chained_pairs').variant, 'chained');
+  assert.equal(Core.getCombatFormat('chariot_pairs').variant, 'chariots');
+  const linked = [
+    fighter('murmillo', { id: 'a', hp: 40, maxHp: 40, gear: { weapon: 'gladius' } }),
+    fighter('secutor', { id: 'b', hp: 40, maxHp: 40, gear: { weapon: 'gladius' } })
+  ];
+  const attackers = [{ id: 'e1', name: 'Enemy 1', hp: 40, maxHp: 40, strength: 8, defense: 0 }, { id: 'e2', name: 'Enemy 2', hp: 40, maxHp: 40, strength: 1, defense: 0 }];
+  const chained = Core.resolveTeamRound(linked, attackers, { a: 'guard', b: 'guard' }, () => 0.5, {}, { variant: 'chained', round: 2, crowdWeapons: false });
+  assert.ok(chained.damage.some((hit) => hit.chained));
+  const chariot = Core.resolveTeamRound([linked[0]], [{ id: 'cart-foe', name: 'Cart foe', hp: 40, maxHp: 40, strength: 1, defense: 0 }], { a: 'strike' }, () => 0.99, {}, { variant: 'chariots', round: 1, crowdWeapons: false });
+  assert.ok(chariot.logs.some((entry) => /chariot charge/i.test(entry)));
+});
