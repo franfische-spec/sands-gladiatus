@@ -124,6 +124,7 @@ function simulatePolicy(weeks, pupils, facility, policy, schoolMatch = 'same_sch
   let skillPointsSpent = 0;
   const skillRanksAtMilestones = {};
   let mentorshipTransferDay = null;
+  let weeksToMastery = null;
 
   for (let day = 1; day <= totalDays; day += 1) {
     const lesson = Core.doctoreEffects(skills, teacherClass, pupilClass);
@@ -132,6 +133,7 @@ function simulatePolicy(weeks, pupils, facility, policy, schoolMatch = 'same_sch
       baseDailyXp + lesson.experience
     );
     fighterXp += dailyPupilXp;
+    if (weeksToMastery === null && fighterXp >= 900) weeksToMastery = Math.ceil(day / 7);
     lanistaXp += 3;
 
     // In the live loop, Doctore XP is awarded after pupil training; new ranks affect tomorrow.
@@ -177,7 +179,7 @@ function simulatePolicy(weeks, pupils, facility, policy, schoolMatch = 'same_sch
       totalXp: fighterXp,
       level: levelAt(fighterXp),
       skillPointsEarned: Math.floor(fighterXp / 100),
-      weeksToSchoolMasteryLevel10: weeksToReach(baseDailyXp * 7 + finalLesson.experience * 7, 900)
+      weeksToSchoolMasteryLevel10: weeksToMastery
     },
     doctore: {
       dailyXp: dailyDoctoreXp,
