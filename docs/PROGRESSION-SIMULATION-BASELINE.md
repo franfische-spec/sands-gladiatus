@@ -93,3 +93,5 @@ At Granary II, ordinary fighter upkeep is zero. Kitchen III then adds six food p
 A 10-day injury becomes 9 daily ticks at Medicus 0 and 8 ticks at Medicus II. At a base 8 XP per day, that is 72 versus 64 base XP lost. Actual losses vary with Doctore, weather, personality, bonds, and the fighter's schedule.
 
 The next pass should ingest representative denarii and grain-market outcomes from real seeded campaign runs. Until then, treat this as an operating-pressure model, not a full profitability model.
+
+The household matrix also models the campaign's deterministic shortage feedback: each day without sufficient food costs 12 morale; once morale falls below 25, the house loses 3 denarii per day. For a bare six-fighter house starting with 100 food and 100 morale, the model finds eight fully supplied days, then 356 shortage days over the first year, morale falling to zero, and 350 days of the low-morale treasury penalty (1,050 denarii). This is a stress-test projection with no market purchases or arena income, not a prediction that a normal player should starve for a year.
