@@ -1920,3 +1920,144 @@ input:focus,select:focus,textarea:focus { outline:1px solid #8db8b1;border-color
   .arena-velarium { left:3%;right:3%; }
   .spectator { max-width:6px; }
 }
+
+
+/* Regional scale pass: Capua is intimate; Alexandria overwhelms the horizon. */
+.sparring-scene.arena-capua {
+  min-height: 310px;
+  background:
+    radial-gradient(ellipse at 50% 48%,#c29a6840 0 19%,transparent 58%),
+    linear-gradient(180deg,#302a25 0%,#554235 39%,#795335 40%,#b1814e 100%);
+}
+.arena-capua .arena-crowd {
+  left: 12%; right: 12%; width: 76%; height: 43%;
+  margin-inline:auto;
+  border-inline:5px solid #76634c88;
+  border-radius:3px 3px 0 0;
+  box-shadow:0 0 0 5px #211d1888,0 10px 18px #130f0c66;
+}
+.arena-capua .arena-arches {
+  left:8%; right:8%; top:25%; height:38%;
+  border-top-width:4px; border-bottom-width:3px;
+  background:repeating-linear-gradient(90deg,transparent 0 12%,#c5b18a 12.4% 13.8%,transparent 14.2% 25%);
+  opacity:.62;
+}
+.arena-capua .arena-velarium { left:15%; right:15%; top:-43%; height:72%; opacity:.38; }
+.arena-capua .arena-crowd-seats { inset:27% 8% 0; }
+.arena-capua .crowd-row-upper { transform:scaleX(.84); opacity:.56; }
+.arena-capua .crowd-row-middle { transform:scaleX(.96); }
+.arena-capua .crowd-row-lower { transform:scaleX(1.04); }
+.fight-scene.arena-capua:not(.sparring-scene) { min-height:235px; }
+.fight-scene.arena-capua .arena-crowd { height:45%; left:13%; right:13%; }
+
+.sparring-scene.arena-alexandria {
+  min-height:390px;
+  background:
+    radial-gradient(ellipse at 50% 42%,#f1d29b30 0 16%,transparent 62%),
+    linear-gradient(180deg,#242b45 0%,#3b4662 47%,#785737 48%,#c08b52 100%);
+}
+.arena-alexandria .arena-crowd {
+  height:68%; inset:0 0 auto;
+  background:
+    linear-gradient(180deg,#17243a 0%,#364b68 13%,#c1a77d 14%,#344354 17%,transparent 100%),
+    repeating-linear-gradient(90deg,transparent 0 7%,#d7c39a18 7.2% 7.8%,transparent 8% 14%);
+  box-shadow:inset 0 0 35px #0a142b88;
+}
+.arena-alexandria .arena-arches {
+  left:1%; right:1%; top:9%; height:77%;
+  border-top:8px solid #d4c19b;
+  border-bottom:7px solid #a78b63;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 6.8%,#d7c49e 7.1% 8.5%,#6b5b4a 8.8% 9.2%,transparent 9.5% 14%);
+  opacity:.72;
+  filter:drop-shadow(0 3px 5px #101a2a);
+}
+.arena-alexandria .arena-velarium {
+  left:4%; right:4%; top:-38%; height:86%;
+  background:repeating-linear-gradient(90deg,#9d5146 0 7%,#dfc99d 7% 14%,#526f79 14% 21%);
+  opacity:.62;
+}
+.arena-alexandria .arena-crowd-seats { inset:17% 3% 0; }
+.arena-alexandria .crowd-row { height:35%; }
+.arena-alexandria .crowd-row-upper { transform:scaleX(.98); opacity:.76; }
+.arena-alexandria .crowd-row-middle { transform:scaleX(1.08); }
+.arena-alexandria .crowd-row-lower { transform:scaleX(1.18); }
+.arena-alexandria .arena-crowd-rail { height:10px; border-top-width:3px; }
+.fight-scene.arena-alexandria:not(.sparring-scene) { min-height:290px; }
+.fight-scene.arena-alexandria .arena-crowd { height:66%; }
+.fight-scene.arena-alexandria .arena-arches { top:5%; height:86%; }
+
+/* Weapon choreography follows the silhouette and fighting distance of each school. */
+.fight-scene.player-strike .hoplomachus-sprite .sprite-weapon,
+.fight-scene.player-technique .hoplomachus-sprite .sprite-weapon {
+  animation:spear-drive calc(.58s * var(--fight-speed)) cubic-bezier(.18,.82,.22,1);
+}
+.fight-scene.enemy-strike .hoplomachus-sprite .sprite-weapon {
+  animation:spear-check calc(.56s * var(--fight-speed)) ease-out;
+}
+.fight-scene.player-strike .retiarius-sprite .net-guard,
+.fight-scene.player-technique .retiarius-sprite .net-guard {
+  animation:net-cast calc(.76s * var(--fight-speed)) cubic-bezier(.2,.75,.25,1);
+}
+.fight-scene.player-strike .dimachaerus-sprite .offhand-blade,
+.fight-scene.player-technique .dimachaerus-sprite .offhand-blade {
+  animation:second-blade-cut calc(.48s * var(--fight-speed)) ease-out;
+}
+.fight-scene.player-technique .scissor-sprite .sprite-weapon {
+  animation:scissor-slam calc(.7s * var(--fight-speed)) cubic-bezier(.15,.8,.2,1);
+}
+.fight-scene.player-strike .sagittarius-sprite .sprite-weapon,
+.fight-scene.player-technique .sagittarius-sprite .sprite-weapon {
+  animation:bow-release calc(.5s * var(--fight-speed)) ease-out;
+}
+.fight-scene.player-strike .ballistarius-sprite .sprite-weapon,
+.fight-scene.player-technique .ballistarius-sprite .sprite-weapon {
+  animation:crossbow-release calc(.54s * var(--fight-speed)) ease-out;
+}
+@keyframes spear-drive {
+  0%,100% { transform:translate(0,0) rotate(0); }
+  22% { transform:translate(-5px,3px) rotate(-7deg); }
+  48% { transform:translate(19px,-2px) rotate(8deg); }
+  68% { transform:translate(11px,0) rotate(3deg); }
+}
+@keyframes spear-check {
+  0%,100% { transform:translate(0,0) rotate(0); }
+  35% { transform:translate(-10px,0) rotate(-5deg); }
+  65% { transform:translate(-4px,0) rotate(-2deg); }
+}
+@keyframes net-cast {
+  0%,100% { transform:rotate(0) scale(1); opacity:1; }
+  28% { transform:rotate(-12deg) scale(.9); }
+  58% { transform:rotate(22deg) scale(1.18); opacity:.85; }
+  82% { transform:rotate(8deg) scale(1.06); }
+}
+@keyframes second-blade-cut {
+  0%,100% { transform:rotate(0) translate(0,0); }
+  30% { transform:rotate(-18deg) translate(-2px,2px); }
+  58% { transform:rotate(24deg) translate(7px,-3px); }
+  82% { transform:rotate(8deg); }
+}
+@keyframes scissor-slam {
+  0%,100% { transform:rotate(0) translateY(0); }
+  28% { transform:rotate(-10deg) translateY(4px); }
+  54% { transform:rotate(18deg) translateY(-4px); }
+  72% { transform:rotate(8deg) translateY(1px); }
+}
+@keyframes bow-release {
+  0%,100% { transform:scaleX(1) rotate(0); }
+  35% { transform:scaleX(.84) rotate(-8deg); }
+  62% { transform:scaleX(1.12) rotate(7deg); }
+}
+@keyframes crossbow-release {
+  0%,100% { transform:translate(0,0); }
+  32% { transform:translate(-3px,3px) rotate(-4deg); }
+  58% { transform:translate(4px,-1px) rotate(5deg); }
+}
+@media (max-width:700px) {
+  .sparring-scene.arena-capua { min-height:285px; }
+  .sparring-scene.arena-alexandria { min-height:340px; }
+  .arena-alexandria .arena-crowd { height:62%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fight-scene .sprite-weapon,.fight-scene .net-guard,.fight-scene .offhand-blade { animation:none !important; }
+}
