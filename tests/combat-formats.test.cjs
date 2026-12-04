@@ -175,3 +175,38 @@ test('ranged actions require a compatible equipped weapon and cannot fire an emp
   assert.equal(noAmmo.players[0].rangedState.ammo, 0);
   assert.equal(noAmmo.damage.some((hit) => hit.ranged), false);
 });
+
+
+test('bow and crossbow weapons use different effective range bands', () => {
+  const archer = fighter('archer', { classId: 'sagittarius', strength: 6, technique: 6, gear: { weapon: 'recurvedBow' } });
+  const target = enemy('target', { hp: 100, maxHp: 100, strength: 1, rangeBand: 2 });
+  const shot = Core.resolveTeamRound([archer], [target], { archer: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  assert.equal(shot.damage.some((hit) => hit.ranged), true);
+  assert.equal(shot.enemies[0].rangeBand, 1);
+  const closeShot = Core.resolveTeamRound(shot.players, shot.enemies, { archer: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  assert.equal(closeShot.damage.some((hit) => hit.ranged), true);
+  const crossbowman = fighter('crossbowman', { classId: 'ballistarius', strength: 6, technique: 7, gear: { weapon: 'crossbow' } });
+  const tooClose = Core.resolveTeamRound([crossbowman], [enemy('near', { hp: 100, maxHp: 100, strength: 1, rangeBand: 1 })], { crossbowman: { move: 'shoot', targetId: 'near' } }, () => 0.99);
+  assert.equal(tooClose.damage.some((hit) => hit.ranged), false);
+  assert.match(tooClose.logs.join(' '), /cannot bring the crossbow to bear/);
+});
+
+test('melee fighters must advance before striking at a distance and enemies close in', () => {
+  const swordsman = fighter('swordsman', { classId: 'murmillo', strength: 8, gear: { weapon: 'gladius' } });
+  const target = enemy('target', { hp: 100, maxHp: 100, strength: 1, rangeBand: 2 });
+  const first = Core.resolveTeamRound([swordsman], [target], { swordsman: { move: 'strike', targetId: 'target' } }, () => 0.99);
+  assert.equal(first.damage.some((hit) => hit.side === 'players'), false);
+  assert.equal(first.enemies[0].rangeBand, 1);
+  const second = Core.resolveTeamRound([first.players[0]], first.enemies, { swordsman: { move: 'advance', targetId: 'target' } }, () => 0.99);
+  assert.equal(second.enemies[0].rangeBand, 1);
+  assert.match(second.logs.join(' '), /advances toward/);
+});
+
+test('crossbow users can retreat out of melee range before firing again', () => {
+  const crossbowman = fighter('crossbowman', { classId: 'ballistarius', strength: 6, technique: 7, gear: { weapon: 'crossbow' }, rangedState: { ammo: 3, loaded: true } });
+  const target = enemy('target', { hp: 100, maxHp: 100, strength: 1, rangeBand: 1 });
+  const retreat = Core.resolveTeamRound([crossbowman], [target], { crossbowman: { move: 'retreat', targetId: 'target' } }, () => 0.99);
+  assert.equal(retreat.enemies[0].rangeBand, 2);
+  const shot = Core.resolveTeamRound(retreat.players, retreat.enemies, { crossbowman: { move: 'shoot', targetId: 'target' } }, () => 0.99);
+  assert.equal(shot.damage.some((hit) => hit.ranged), true);
+});
