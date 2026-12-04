@@ -184,6 +184,8 @@ function simulatePolicy(weeks, pupils, facility, policy, schoolMatch = 'same_sch
     doctore: {
       dailyXp: dailyDoctoreXp,
       totalXp: skillPointsEarned * 100 + doctoreXp,
+      level: 1 + skillPointsEarned,
+      xpPerWeek: dailyDoctoreXp * 7,
       skillPointsEarned,
       skillPointsSpent,
       unspentSkillPoints: skillPointsEarned - skillPointsSpent,
