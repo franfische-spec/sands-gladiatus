@@ -20,7 +20,7 @@
     charisma: { label: 'Charisma', stat: 'charisma', cost: 12, description: 'Win crowd favor for slightly greater purse and renown.' }
   };
   const {
-    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
+    MODES, CLASSES, REGIONS, COMBAT_FORMATS, getCombatFormat, createRivalHouses, createWeeklyArenaOpportunities, createCombatSides, resolveTeamRound, createArenaState, normalizeArenaState, arenaDistance, arenaWeaponProfile, chooseArenaMovement, moveArenaCombatant, arenaCombatModifier, recordArenaObservation, createRangedState, rangedDamage, normalizeCombatBrain, POLITICAL_OFFICES, POLITICAL_ISSUES, GEAR, EQUIPMENT, FIGHTER_STAT_FIELDS, ACUTE_INJURY_TYPES, UPGRADES, MARKET_ITEMS, LANISTA_SKILLS, lanistaSkillUnlock, CLASS_SKILL_TREES, classSkillUnlock, DOCTORE_SKILLS, doctoreSkillUnlock, getMode, getRegion, createEnemy,
     getClass, startingMaxHp, rollWandererEncounter, isRegionUnlocked, canEquip, getEquipment, equipmentBonuses, marketStock, hasManualControl, chooseAutonomousMove, rehabilitateScar, createAcuteInjury, normalizeAcuteInjury, mergeAcuteInjuries, treatAcuteInjury, resolveDailyBond, normalizeCombatProficiencies,
     fighterDefense, resolvePlayerAttack, techniqueResult, criticalChance, evasionChance, classMasteryRank, classSkillBonuses, doctoreEffects, normalizeMentorshipRecord, advanceMentorship, normalizeCareerHistory, appendCareerEvent, doctoreDailyExperience, politicalPlatformSupport, politicalEffects, crowdFavor, marketCost, upgradeCost,
     dailyRecovery, maxRosterCapacity, dailyKitchenProvision, arenaEntryCost, dailyExperience, remainingInjuryDays, dailyGrain, betweenBoutHealing, resolveEnemyAttack, boutReward, boutRenown
@@ -1630,6 +1630,59 @@
       '</aside></div>';
   }
 
+
+  function ensureRunArenaState(run, players = null, enemies = null) {
+    if (!run) return null;
+    const sidePlayers = players || (run.teamBattle
+      ? (run.playerIds || []).map(fighterById).filter(Boolean)
+      : [fighterById(run.fighterId)].filter(Boolean));
+    const sideEnemies = enemies || (run.teamBattle ? (run.enemies || []) : [run.enemy].filter(Boolean));
+    run.arenaState = normalizeArenaState(run.arenaState, sidePlayers, sideEnemies, run.regionId);
+    return run.arenaState;
+  }
+
+  function renderArenaStage(run, players, enemies, team = false) {
+    const arena = ensureRunArenaState(run, players, enemies);
+    if (!arena) return '';
+    const moving = (id) => {
+      const from = arena.previousPositions && arena.previousPositions[id];
+      const action = arena.lastActions && arena.lastActions[id];
+      const active = team
+        ? arena.round === Number(run.round || 1) && Boolean(from)
+        : Boolean(run.animating && from);
+      return active && from ? { from, action } : null;
+    };
+    const terrain = (arena.terrain || []).map((feature) => {
+      const kind = feature.type === 'cover' ? 'feature-cover'
+        : feature.type === 'firm-ground' ? 'feature-firm-ground' : 'feature-loose-sand';
+      return `<span class="arena-feature ${kind}" style="left:${feature.x}%;top:${feature.y}%;--feature-radius:${feature.radius}%" title="${esc(feature.label)}" aria-hidden="true"></span>`;
+    }).join('');
+    const renderActor = (fighter, side) => {
+      if (!fighter) return '';
+      const point = arena.positions[fighter.id];
+      if (!point || fighter.hp <= 0) return '';
+      const travel = moving(fighter.id);
+      const action = (arena.lastActions && arena.lastActions[fighter.id]) || point.lastMove || 'ready';
+      const classes = ['arena-piece', side === 'enemies' ? 'enemy' : 'player', 'action-' + String(action).replace(/[^a-z-]/g, ''), travel ? 'is-travelling' : ''].filter(Boolean).join(' ');
+      const style = `left:${point.x}%;top:${point.y}%;--arena-from-x:${travel ? travel.from.x : point.x}%;--arena-from-y:${travel ? travel.from.y : point.y}%;--arena-to-x:${point.x}%;--arena-to-y:${point.y}%;--arena-depth:${Math.round(point.y)}`;
+      const wounded = Number(fighter.hp) < Number(fighter.maxHp) || Number(fighter.injured) > 0;
+      const sprite = fighterSprite(side === 'enemies' ? 'enemy' : 'player', fighter.classId || 'secutor', wounded, fighter.gear || {}, fighter.id || fighter.name, true);
+      const hp = Math.max(0, Math.min(100, Math.round(Number(fighter.hp) / Math.max(1, Number(fighter.maxHp) || 1) * 100)));
+      const label = ({ advance: 'ADVANCING', retreat: 'WITHDRAWING', circle: 'CIRCLING', flank: 'FLANKING', cover: 'TAKING COVER', shoot: 'FIRING', guard: 'GUARDING', technique: 'TECHNIQUE', feint: 'FEINT' })[action] || 'READY';
+      return `<div class="${classes}" data-arena-fighter="${esc(fighter.id)}" style="${style}" aria-label="${esc(fighter.name)} · ${label}">
+        <div class="arena-piece-shadow"></div><div class="arena-piece-sprite">${sprite}</div>
+        <div class="arena-piece-readout"><strong>${esc(fighter.name)}</strong><span>${label}</span><div class="arena-piece-health"><i style="width:${hp}%"></i></div><small>${Math.max(0, Number(fighter.hp) || 0)} / ${Math.max(1, Number(fighter.maxHp) || 1)} HP</small></div>
+      </div>`;
+    };
+    const playerPieces = (players || []).map((fighter) => renderActor(fighter, 'players')).join('');
+    const enemyPieces = (enemies || []).map((fighter) => renderActor(fighter, 'enemies')).join('');
+    return `<div class="${team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage'}" aria-label="Arena floor and live fighter positions">
+      <div class="arena-stage-boundary"></div><div class="arena-stage-ring ring-outer"></div><div class="arena-stage-ring ring-inner"></div>
+      <div class="arena-stage-center-mark"></div>${terrain}${playerPieces}${enemyPieces}
+      <div class="arena-stage-axis-note"><span>WESTERN COLONNADE</span><span>THE SAND</span><span>EASTERN COLONNADE</span></div>
+    </div>`;
+  }
+
   function renderCombat() {
     const run = state.run;
     if (run && run.teamBattle) return renderTeamCombat();
@@ -1658,6 +1711,7 @@
       ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
       : '<small>Arena Command is a one-point lanista skill.</small>'}</div>`;
     const foeHp = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * 100));
+    const arenaStage = renderArenaStage(run, [fighter], [enemy], false);
     const bloodMarks = run.bloodMarks || { player: 0, enemy: 0 };
     const bloodStains = state.settings.bloodEffects === 'off' ? '' : ['player', 'enemy'].map((target) => Array.from(
       { length: Math.min(5, Math.max(0, Math.floor(Number(bloodMarks[target]) || 0))) },
@@ -1674,8 +1728,7 @@
           ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
           : '';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear, fighter.id, true)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
-        <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name, true)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span>${arenaStage}
         ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
         <aside class="panel arena-side">${weatherBriefing(weather, region.name, true)}<div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
@@ -2415,6 +2468,7 @@
       opportunityRenownMultiplier: opportunity.renownMultiplier,
       message: 'The gate rises. Your gladiator studies the opening and enters the fight.'
     };
+    state.run.arenaState = createArenaState([fighter], [state.run.enemy], region.id);
     state.lastResult = null;
     render();
   }
@@ -2541,6 +2595,7 @@
       wins: 0, fighterWins: {}, arenaWeapons: [], combatVariant: format.variant || null, chariotState: format.variant === 'chariots' ? window.LudusCore.createChariotState(sides.activePlayerIds, sides.activeEnemyIds) : null, boutsTotal: Math.max(1, mode.enemies.length), playerActions: {}, specialUsed: {}, message: 'The gates rise. Your ludus enters the arena as a single fighting line.',
       animating: false, round: 1, lastDamage: []
     };
+    state.run.arenaState = createArenaState(players, sides.enemies, region.id);
     state.lastResult = null;
     render();
   }
@@ -2560,7 +2615,7 @@
       doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
     }, run));
     run.enemies = run.enemies.map((enemy) => withWeather(enemy, run));
-    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState });
+    const result = resolveTeamRound(combatFighters, run.enemies, run.playerActions || {}, Math.random, run.specialUsed || {}, { arenaWeapons: run.arenaWeapons || [], crowdWeapons: true, variant: run.combatVariant, round: run.round || 1, chariotState: run.chariotState, arenaState: run.arenaState, regionId: run.regionId });
     if (!result.ok) return toast('The arena could not resolve this round. Check both lineups.');
     run.enemies = result.enemies.map((enemy) => {
       const { weatherId, weatherSlip, weatherEvasion, weatherRanged, ...persistentEnemy } = enemy;
@@ -2568,6 +2623,7 @@
     });
     run.arenaWeapons = result.arenaWeapons || [];
     run.chariotState = result.chariotState || run.chariotState;
+    run.arenaState = result.arenaState || run.arenaState;
     run.specialUsed = result.specialUsed;
     run.lastDamage = result.damage;
     run.playerActions = {};
@@ -2583,6 +2639,7 @@
       fighter.hp = Math.max(0, Math.min(fighter.maxHp, updated.hp));
       fighter.proficiencies = normalizeCombatProficiencies(updated.proficiencies);
       fighter.rangedState = updated.rangedState ? { ...updated.rangedState } : null;
+      fighter.combatBrain = normalizeCombatBrain(updated.combatBrain || fighter.combatBrain);
       fighter.gear = updated.gear && typeof updated.gear === 'object' ? { ...updated.gear } : fighter.gear;
       if (updated.disarmedWeapon) fighter.disarmedWeapon = updated.disarmedWeapon;
       const received = damageByTarget.get(fighter.id) || 0;
@@ -2659,6 +2716,7 @@
     const disabled = run.animating ? 'disabled' : '';
     const manual = run.control === 'manual';
     const livingEnemies = run.enemies.filter((enemy) => enemy.hp > 0);
+    const arenaStage = renderArenaStage(run, players.filter((fighter) => fighter.hp > 0), livingEnemies, true);
     const impactRecords = Array.isArray(run.lastDamage) ? run.lastDamage : [];
     const combatantImpactClass = (id) => {
       const dealt = impactRecords.some((hit) => hit.sourceId === id && Number(hit.amount) > 0);
@@ -2694,7 +2752,7 @@
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE ROUND →</button>' : '<span class="autonomy-note">Your gladiators coordinate their next moves.</span>';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · ROUND ${Math.max(1, run.round)}`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}${arenaStage}<div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
@@ -2772,6 +2830,7 @@
       run.animating = false;
       run.damage = null;
       run.bloodBurst = null;
+      if (run.arenaState) { run.arenaState.previousPositions = {}; run.arenaState.lastActions = {}; }
       render();
     }, motionDelay(1200, 520));
   }
