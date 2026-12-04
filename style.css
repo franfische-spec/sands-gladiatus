@@ -3986,6 +3986,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   animation:continuous-stagger calc(.48s * var(--fight-speed)) ease-out;
 }
 .fight-scene.enemy-disarmed .enemy-sprite {filter:saturate(.6) brightness(.92);}
+.fight-scene.player-disarmed .player-sprite {filter:saturate(.58) brightness(.9);}
 @media (prefers-reduced-motion:reduce) {
   .team-combatant.combatant-disarmed .team-combatant-art {animation:none !important;}
 }
