@@ -116,7 +116,8 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Connect sustained Doctore mentorship to trust, respect, admiration, and obligation; expose trust/respect in the roster.
 - [x] Let trusted or strained active bonds modestly influence daily training effort.
 - [x] Connect bonds to shared arena victories and partner deaths; trusted active partners coordinate in team combat, while a death affects bonded survivors and household morale.
-- [ ] Expand bond-driven morale and combat effects beyond these first arena hooks, and add a richer personal relationship-history UI.
+- [ ] Expand bond-driven morale and combat effects beyond these first arena hooks.
+- [x] Add a richer personal relationship-history UI showing trust, respect, resentment, admiration, obligation, and recent event provenance.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
 - [x] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems; preserve the existing bounded scar/chronicle and Doctore progression systems.
