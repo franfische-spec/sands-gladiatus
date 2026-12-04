@@ -89,5 +89,5 @@ test('estate renders a spatial ludus map with every facility and live levels', (
   assert.match(css, /yard-drill/);
   assert.match(css, /16-bit art direction/);
   assert.match(css, /repeating-conic-gradient/);
-  assert.match(css, /image-rendering:\\s*pixelated/);
+  assert.match(css, /image-rendering:\s*pixelated/);
 });
