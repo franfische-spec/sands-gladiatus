@@ -149,6 +149,8 @@ test('food infrastructure payback uses the live Rome grain market offer and upgr
   assert.equal(result.dailyFoodSavedVsBare, 18);
   assert.equal(result.dailyDenariiSaved, expectedDailySaving);
   assert.equal(result.foodInfrastructurePaybackDays, Math.ceil(555 / expectedDailySaving));
+  const withFamilyUpkeep = Simulation.simulateHousehold({ weeks: 52, rosterSize: 6, upgrades, familyUpkeep: 3 });
+  assert.equal(withFamilyUpkeep.dailyFoodSavedVsBare, 18);
 });
 
 test('Medicus treatment reduces injury downtime and estimated lost base training XP', () => {
