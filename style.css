@@ -3509,3 +3509,175 @@ body {
     animation:none !important;
   }
 }
+
+
+/* P14 — School choreography: body mechanics complement each school's weapon silhouette. */
+.fight-scene:is(.school-murmillo,.school-secutor,.school-provocator,.school-bestiarius).player-strike .player-sprite,
+.fight-scene:is(.school-murmillo,.school-secutor,.school-provocator,.school-bestiarius).player-technique .player-sprite {
+  animation:school-shield-drive calc(.72s * var(--fight-speed)) cubic-bezier(.16,.78,.22,1);
+}
+.fight-scene:is(.foe-school-murmillo,.foe-school-secutor,.foe-school-provocator,.foe-school-bestiarius).enemy-strike .enemy-sprite {
+  animation:school-shield-drive-reverse calc(.72s * var(--fight-speed)) cubic-bezier(.16,.78,.22,1);
+}
+.fight-scene:is(.school-thraex,.school-dimachaerus,.school-laquearius,.school-samurai).player-strike .player-sprite,
+.fight-scene:is(.school-thraex,.school-dimachaerus,.school-laquearius,.school-samurai).player-technique .player-sprite {
+  animation:school-agile-cut calc(.64s * var(--fight-speed)) cubic-bezier(.2,.82,.24,1);
+}
+.fight-scene:is(.foe-school-thraex,.foe-school-dimachaerus,.foe-school-laquearius,.foe-school-samurai).enemy-strike .enemy-sprite {
+  animation:school-agile-cut-reverse calc(.64s * var(--fight-speed)) cubic-bezier(.2,.82,.24,1);
+}
+.fight-scene:is(.school-hoplomachus,.school-retiarius,.school-sagittarius,.school-ballistarius).player-strike .player-sprite,
+.fight-scene:is(.school-hoplomachus,.school-retiarius,.school-sagittarius,.school-ballistarius).player-technique .player-sprite {
+  animation:school-reach-drive calc(.78s * var(--fight-speed)) cubic-bezier(.12,.8,.18,1);
+}
+.fight-scene:is(.foe-school-hoplomachus,.foe-school-retiarius,.foe-school-sagittarius,.foe-school-ballistarius).enemy-strike .enemy-sprite {
+  animation:school-reach-drive-reverse calc(.78s * var(--fight-speed)) cubic-bezier(.12,.8,.18,1);
+}
+.fight-scene:is(.school-scissor,.school-norse_raider,.school-pugilist).player-strike .player-sprite,
+.fight-scene:is(.school-scissor,.school-norse_raider,.school-pugilist).player-technique .player-sprite {
+  animation:school-heavy-slam calc(.84s * var(--fight-speed)) cubic-bezier(.14,.82,.2,1);
+}
+.fight-scene:is(.foe-school-scissor,.foe-school-norse_raider,.foe-school-pugilist).enemy-strike .enemy-sprite {
+  animation:school-heavy-slam-reverse calc(.84s * var(--fight-speed)) cubic-bezier(.14,.82,.2,1);
+}
+.fight-scene:is(.school-murmillo,.school-secutor,.school-provocator,.school-bestiarius).guard .player-sprite {
+  animation:school-bulwark-set calc(.58s * var(--fight-speed)) ease-out;
+}
+.fight-scene:is(.school-thraex,.school-dimachaerus,.school-laquearius,.school-samurai).guard .player-sprite {
+  animation:school-low-guard calc(.58s * var(--fight-speed)) ease-out;
+}
+.fight-scene:is(.school-hoplomachus,.school-retiarius,.school-sagittarius,.school-ballistarius).guard .player-sprite {
+  animation:school-long-guard calc(.58s * var(--fight-speed)) ease-out;
+}
+@keyframes school-shield-drive {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  20% { transform:translate(-8px,4px) rotate(-5deg) scale(1.06); }
+  48% { transform:translate(25px,-2px) rotate(5deg) scale(1.13); }
+  68% { transform:translate(13px,1px) rotate(-2deg) scale(1.1); }
+}
+@keyframes school-shield-drive-reverse {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  20% { transform:translate(8px,4px) rotate(5deg) scale(1.06); }
+  48% { transform:translate(-25px,-2px) rotate(-5deg) scale(1.13); }
+  68% { transform:translate(-13px,1px) rotate(2deg) scale(1.1); }
+}
+@keyframes school-agile-cut {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  18% { transform:translate(-12px,5px) rotate(-10deg) scale(1.03,1.08); }
+  43% { transform:translate(34px,-7px) rotate(12deg) scale(1.13,1.04); }
+  62% { transform:translate(18px,1px) rotate(-5deg) scale(1.08); }
+}
+@keyframes school-agile-cut-reverse {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  18% { transform:translate(12px,5px) rotate(10deg) scale(1.03,1.08); }
+  43% { transform:translate(-34px,-7px) rotate(-12deg) scale(1.13,1.04); }
+  62% { transform:translate(-18px,1px) rotate(5deg) scale(1.08); }
+}
+@keyframes school-reach-drive {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  24% { transform:translate(-15px,2px) rotate(-4deg) scale(1.05); }
+  52% { transform:translate(43px,-2px) rotate(4deg) scale(1.12); }
+  72% { transform:translate(24px,0) rotate(1deg) scale(1.08); }
+}
+@keyframes school-reach-drive-reverse {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  24% { transform:translate(15px,2px) rotate(4deg) scale(1.05); }
+  52% { transform:translate(-43px,-2px) rotate(-4deg) scale(1.12); }
+  72% { transform:translate(-24px,0) rotate(-1deg) scale(1.08); }
+}
+@keyframes school-heavy-slam {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  18% { transform:translate(-7px,8px) rotate(-8deg) scale(1.04,.98); }
+  48% { transform:translate(29px,-4px) rotate(9deg) scale(1.16,1.08); }
+  68% { transform:translate(16px,3px) rotate(-4deg) scale(1.08); }
+}
+@keyframes school-heavy-slam-reverse {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  18% { transform:translate(7px,8px) rotate(8deg) scale(1.04,.98); }
+  48% { transform:translate(-29px,-4px) rotate(-9deg) scale(1.16,1.08); }
+  68% { transform:translate(-16px,3px) rotate(4deg) scale(1.08); }
+}
+@keyframes school-bulwark-set {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  28% { transform:translate(-7px,5px) rotate(-8deg) scale(1.05); }
+  58% { transform:translate(-3px,2px) rotate(-3deg) scale(1.07); }
+}
+@keyframes school-low-guard {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  28% { transform:translate(-8px,8px) rotate(-11deg) scale(1.03,.96); }
+  58% { transform:translate(-2px,2px) rotate(-3deg) scale(1.08); }
+}
+@keyframes school-long-guard {
+  0%,100% { transform:translate(0,0) scale(1.1); }
+  28% { transform:translate(-11px,3px) rotate(-5deg) scale(1.04); }
+  58% { transform:translate(-5px,1px) rotate(-2deg) scale(1.08); }
+}
+
+/* Team combatants keep their school identity visible at card scale. */
+.team-combatant:is(.school-murmillo,.school-secutor,.school-provocator,.school-bestiarius).combatant-striking .team-combatant-art {
+  animation:team-school-shield calc(.5s * var(--fight-speed)) ease-out;
+}
+.team-combatant.enemy:is(.school-murmillo,.school-secutor,.school-provocator,.school-bestiarius).combatant-striking .team-combatant-art {
+  animation:team-school-shield-reverse calc(.5s * var(--fight-speed)) ease-out;
+}
+.team-combatant:is(.school-thraex,.school-dimachaerus,.school-laquearius,.school-samurai).combatant-striking .team-combatant-art {
+  animation:team-school-agile calc(.46s * var(--fight-speed)) ease-out;
+}
+.team-combatant.enemy:is(.school-thraex,.school-dimachaerus,.school-laquearius,.school-samurai).combatant-striking .team-combatant-art {
+  animation:team-school-agile-reverse calc(.46s * var(--fight-speed)) ease-out;
+}
+.team-combatant:is(.school-hoplomachus,.school-retiarius,.school-sagittarius,.school-ballistarius).combatant-striking .team-combatant-art {
+  animation:team-school-reach calc(.52s * var(--fight-speed)) ease-out;
+}
+.team-combatant.enemy:is(.school-hoplomachus,.school-retiarius,.school-sagittarius,.school-ballistarius).combatant-striking .team-combatant-art {
+  animation:team-school-reach-reverse calc(.52s * var(--fight-speed)) ease-out;
+}
+.team-combatant:is(.school-scissor,.school-norse_raider,.school-pugilist).combatant-striking .team-combatant-art {
+  animation:team-school-heavy calc(.56s * var(--fight-speed)) ease-out;
+}
+.team-combatant.enemy:is(.school-scissor,.school-norse_raider,.school-pugilist).combatant-striking .team-combatant-art {
+  animation:team-school-heavy-reverse calc(.56s * var(--fight-speed)) ease-out;
+}
+.team-combatant:is(.school-thraex,.school-dimachaerus,.school-laquearius,.school-samurai).combatant-evading .team-combatant-art {
+  animation:team-school-slip calc(.42s * var(--fight-speed)) ease-out;
+}
+.team-combatant:is(.school-murmillo,.school-secutor,.school-provocator,.school-bestiarius).combatant-hit .team-combatant-art {
+  animation:team-school-brace calc(.42s * var(--fight-speed)) ease-out;
+}
+@keyframes team-school-shield { 0%,100%{transform:translateX(0)} 24%{transform:translateX(-4px) translateY(2px)} 55%{transform:translateX(7px) translateY(-2px)} }
+@keyframes team-school-shield-reverse { 0%,100%{transform:translateX(0)} 24%{transform:translateX(4px) translateY(2px)} 55%{transform:translateX(-7px) translateY(-2px)} }
+@keyframes team-school-agile { 0%,100%{transform:translate(0,0) skewX(0)} 30%{transform:translate(-4px,3px) skewX(-4deg)} 62%{transform:translate(6px,-2px) skewX(3deg)} }
+@keyframes team-school-agile-reverse { 0%,100%{transform:translate(0,0) skewX(0)} 30%{transform:translate(4px,3px) skewX(4deg)} 62%{transform:translate(-6px,-2px) skewX(-3deg)} }
+@keyframes team-school-reach { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-5px)} 58%{transform:translateX(9px)} }
+@keyframes team-school-reach-reverse { 0%,100%{transform:translateX(0)} 30%{transform:translateX(5px)} 58%{transform:translateX(-9px)} }
+@keyframes team-school-heavy { 0%,100%{transform:translate(0,0)} 24%{transform:translate(-2px,4px) scale(.97)} 56%{transform:translate(5px,-3px) scale(1.03)} }
+@keyframes team-school-heavy-reverse { 0%,100%{transform:translate(0,0)} 24%{transform:translate(2px,4px) scale(.97)} 56%{transform:translate(-5px,-3px) scale(1.03)} }
+@keyframes team-school-slip { 0%,100%{transform:translate(0,0)} 32%{transform:translate(-6px,-3px) rotate(-3deg)} 70%{transform:translate(-3px,0) rotate(1deg)} }
+@keyframes team-school-brace { 0%,100%{transform:translate(0,0)} 34%{transform:translate(-4px,2px) scale(.98)} 72%{transform:translate(-1px,0)} }
+
+@media (max-width:680px) {
+  .fight-scene:is(.school-hoplomachus,.school-retiarius,.school-sagittarius,.school-ballistarius).player-strike .player-sprite,
+  .fight-scene:is(.foe-school-hoplomachus,.foe-school-retiarius,.foe-school-sagittarius,.foe-school-ballistarius).enemy-strike .enemy-sprite {
+    transform-origin:center bottom;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fight-scene.school-murmillo .player-sprite,.fight-scene.school-secutor .player-sprite,
+  .fight-scene.school-thraex .player-sprite,.fight-scene.school-hoplomachus .player-sprite,
+  .fight-scene.school-retiarius .player-sprite,.fight-scene.school-dimachaerus .player-sprite,
+  .fight-scene.school-bestiarius .player-sprite,.fight-scene.school-laquearius .player-sprite,
+  .fight-scene.school-scissor .player-sprite,.fight-scene.school-sagittarius .player-sprite,
+  .fight-scene.school-ballistarius .player-sprite,.fight-scene.school-pugilist .player-sprite,
+  .fight-scene.foe-school-murmillo .enemy-sprite,.fight-scene.foe-school-secutor .enemy-sprite,
+  .fight-scene.foe-school-thraex .enemy-sprite,.fight-scene.foe-school-hoplomachus .enemy-sprite,
+  .fight-scene.foe-school-retiarius .enemy-sprite,.fight-scene.foe-school-dimachaerus .enemy-sprite,
+  .fight-scene.foe-school-bestiarius .enemy-sprite,.fight-scene.foe-school-laquearius .enemy-sprite,
+  .fight-scene.foe-school-scissor .enemy-sprite,.fight-scene.foe-school-sagittarius .enemy-sprite,
+  .fight-scene.foe-school-ballistarius .enemy-sprite,.fight-scene.foe-school-pugilist .enemy-sprite,
+  .team-combatant.school-murmillo .team-combatant-art,.team-combatant.school-thraex .team-combatant-art,
+  .team-combatant.school-hoplomachus .team-combatant-art,.team-combatant.school-retiarius .team-combatant-art,
+  .team-combatant.school-dimachaerus .team-combatant-art,.team-combatant.school-bestiarius .team-combatant-art,
+  .team-combatant.school-laquearius .team-combatant-art,.team-combatant.school-scissor .team-combatant-art,
+  .team-combatant.school-sagittarius .team-combatant-art,.team-combatant.school-ballistarius .team-combatant-art,
+  .team-combatant.school-pugilist .team-combatant-art { animation:none !important; }
+}
