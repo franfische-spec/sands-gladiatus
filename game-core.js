@@ -1610,7 +1610,7 @@ const LudusCore = (() => {
         target.hp = Math.max(0, target.hp - dealt);
         if (target.hp <= 0) dropWeapons(target, 'fallen');
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
-        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1 ? ' The chariot charge crashes through the opposing line!' : ''));
+        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? ' The chariot charge crashes through the opposing line!' : ''));
         damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
         if (variant === 'chained' && target.hp > 0) {
           const targetIndex = opponents.indexOf(target);
@@ -1649,9 +1649,9 @@ const LudusCore = (() => {
         ? { ...enemy, strength: Math.max(1, Number(enemy.strength) - enemyStrengthPenalty) }
         : enemy;
       const counter = resolveEnemyAttack(weakenedEnemy, target, Boolean(target.guarding), roll() * 4, Number(target.guardBonus) || 0, roll());
-      let received = counter.damage + (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1 ? 2 : 0);
+      let received = counter.damage + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? 2 : 0);
       target.hp = Math.max(0, target.hp - received);
-      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : '') + (variant === 'chariots' && (Number(config.round) || 1) % 3 === 1 ? ' Their horses surge into a charging impact!' : ''));
+      logs.push(enemy.name + ' attacks ' + target.name + ' for ' + received + ' damage.' + (counter.evaded ? ' The blow is evaded.' : '') + (variant === 'chariots' && Math.max(1, Math.floor(Number(config.round) || 1)) % 3 === 0 ? ' Their horses surge into a charging impact!' : ''));
       damage.push({ sourceId: enemy.id, targetId: target.id, amount: received, side: 'enemies', evaded: counter.evaded });
       if (variant === 'chained') {
         const index = players.indexOf(target);
