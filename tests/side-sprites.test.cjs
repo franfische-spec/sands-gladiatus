@@ -70,7 +70,7 @@ test('renderer exposes six-frame strips with distinct action timing', () => {
   const renderer=mockWindow.LudusSprites;
   assert.equal(typeof renderer.renderSheet,'function');
   const poses=['idle','attack','technique','guard','hit','dodge','fall'];
-  const sheets=poses.map(pose=>renderer.renderSheet({classId:'murmillo',seed:'strip-test',pose}));
+  const sheets=poses.map(pose=>{ actions.length=0; return renderer.renderSheet({classId:'murmillo',seed:'strip-test',pose}); });
   assert.equal(new Set(sheets).size,poses.length);
   assert.ok(actions.some(action=>action.startsWith('rotate:')));
   assert.ok(actions.some(action=>action.startsWith('drawImage:')));
