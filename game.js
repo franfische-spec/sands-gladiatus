@@ -1355,6 +1355,7 @@
     run.playerActions = {};
     run.round += 1;
     const damageByTarget = new Map();
+    const newlyFallen = [];
     for (const hit of result.damage) {
       if (hit.side === 'enemies') damageByTarget.set(hit.targetId, (damageByTarget.get(hit.targetId) || 0) + hit.amount);
     }
@@ -1371,8 +1372,12 @@
       }
       if (fighter.hp <= 0 && !fighter.fallen) {
         fighter.fallen = true;
+        newlyFallen.push(fighter);
         window.LudusCore.applyGladiatorEvent(fighter, 'arena_death', 1);
-        log(`${fighter.name} has fallen in the team arena.`);
+        state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
+        state.morale = Math.max(0, state.morale - 18);
+        state.renown = Math.max(0, state.renown - 5);
+        log(`${fighter.name} has fallen in the team arena. The ludus mourns a lost champion.`);
       } else if (received > 0 && (!Array.isArray(fighter.scars) || fighter.scars.length < 3)) {
         const scar = createScar(received, fighter.vitality, Math.random(), Math.random());
         if (scar) {
@@ -1383,6 +1388,13 @@
           fighter.injuryHistory = fighter.injuryHistory.slice(-12);
           log(`${fighter.name} bears a permanent scar: ${scar.name}.`);
         }
+      }
+    }
+    for (const fallen of newlyFallen) {
+      const partnerIds = [...new Set((fallen.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
+      for (const partnerId of partnerIds) {
+        const partner = fighters.find((fighter) => fighter.id === partnerId && !fighter.fallen && !fighter.freed && !fighter.executed);
+        if (partner) window.LudusCore.applyBondEvent(fallen, partner, 'partner_death', state.day);
       }
     }
     run.message = result.logs.join(' ');
@@ -1440,7 +1452,7 @@
         if (state.run.wins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', state.run.wins);
         if (!won) window.LudusCore.applyGladiatorEvent(fighter, 'arena_defeat', 1);
         const record = String(fighter.record || '0–0').split('–').map(Number);
-        fighter.record = `${(record[0] || 0) + state.run.wins}–${(record[1] || 0) + (!won && recordLoss ? 1 : 0)}`;
+        fighter.record = `${(record[0] || 0) + state.run.wins}–${(record[1] || 0) + (fighter.fallen || (!won && recordLoss) ? 1 : 0)}`;
         if (fighter.fallen && state.doctore.fighterId === fighter.id) state.doctore.fighterId = null;
       }
     } else {
