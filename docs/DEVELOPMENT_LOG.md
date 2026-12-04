@@ -343,3 +343,11 @@ This is the first systemic layer of social life, not the final personality simul
 - Chariot charges now trigger on rounds 3, 6, 9, and so on, matching the stated cadence.
 - Fallen fighters drop both equipped weapon slots, allowing secondary weapons to be recovered as well as primary arms.
 - Regression tests cover the single-application mastery bonus, offhand weapon drops, and third-round chariot charge timing.
+
+
+## Chain tactics and chariot cadence validation (2026-12-04)
+
+- Corrected both player-side and opponent-side chariot charge triggers to the same third-round cadence (rounds 3, 6, 9...). The earlier implementation had inconsistent conditions in the combat log and incoming impact path.
+- Added a cooldown regression assertion proving that round 2 does not trigger a charge, and coverage for both teams' charge messages.
+- Chain Gang pairs now gain +2 damage when both linked allies attack the same opponent in sequence during a round; the combat log calls out the coordinated strike. The existing chain-spill danger remains active.
+- Added regression coverage for coordinated pair attacks. Automated CI is running for this revision; results are not yet confirmed.
