@@ -5484,15 +5484,36 @@ const LudusCore = (() => {
     }
     const sidearm = getEquipment(originalGear.offhandWeapon);
     const hasSidearm = Boolean(sidearm && sidearm.weaponType === 'sidearm' && canEquip(fighter, sidearm.id));
+    const startingRange = Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || (rangedType ? 2 : 1))));
+    const config = options && typeof options === 'object' ? options : {};
     let useSidearm = requestedMove === 'sidearm';
     let move = requestedMove || null;
     if (useSidearm && !hasSidearm) {
       return { ok: false, reason: 'no-sidearm', players: [], enemies: [], logs: ['No compatible sidearm is equipped.'], outcome: 'invalid' };
     }
-    const startingRange = Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || (rangedType ? 2 : 1))));
-    if (!move && rangedType && rangedState && rangedState.ammo <= 0) {
-      if (startingRange === 1 && hasSidearm) useSidearm = true;
-      else if (startingRange > 1) move = 'advance';
+    if (!move) {
+      if (rangedType) {
+        const maxBand = rangedType === 'crossbow' ? 4 : 3;
+        const inBand = rangedType === 'bow'
+          ? startingRange >= 1 && startingRange <= 3
+          : startingRange >= 1 && startingRange <= 4;
+        move = !inBand ? (startingRange > maxBand ? 'advance' : 'retreat')
+          : rangedType === 'crossbow' && !rangedState.loaded
+            ? (rangedState.ammo > 0 ? 'reload' : 'strike')
+            : rangedState.ammo > 0 ? 'shoot' : 'strike';
+      } else {
+        move = startingRange > 1
+          ? 'advance'
+          : chooseAutonomousMove(fighter, enemy, Boolean(specialUsed), config.lastMove || null);
+      }
+      if (rangedType && rangedState && rangedState.ammo <= 0) {
+        if (startingRange === 1 && hasSidearm) {
+          useSidearm = true;
+          move = 'strike';
+        } else if (startingRange > 1) {
+          move = 'advance';
+        }
+      }
     }
     const combatant = {
       ...fighter,
@@ -5502,14 +5523,14 @@ const LudusCore = (() => {
     };
     if (useSidearm) move = 'strike';
     const target = { ...enemy, id: enemyId, rangeBand: startingRange };
-    const actions = move ? { [fighterId]: { move, targetId: enemyId } } : {};
+    const actions = { [fighterId]: { move, targetId: enemyId } };
     const result = resolveTeamRound(
       [combatant],
       [target],
       actions,
       random,
       { [fighterId]: Boolean(specialUsed) },
-      { ...(options && typeof options === 'object' ? options : {}), crowdWeapons: false }
+      { ...config, crowdWeapons: false }
     );
     if (!result.ok) return result;
     const updatedFighter = result.players[0];
