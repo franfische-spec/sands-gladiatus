@@ -69,3 +69,11 @@ test('multi-bout campaigns track each gladiator only for waves they survived int
   assert.match(game, /const fighterWins = Math\.max\(0, Math\.floor\(Number\(state\.run\.fighterWins/);
   assert.match(game, /saved\.run\.fighterWins = Object\.fromEntries/);
 });
+
+test('single-opponent champion hunts create visibly distinct tougher arena bosses', () => {
+  assert.match(game, /const boss = Boolean\(format\.boss\) && format\.enemyCount === 1/);
+  assert.match(game, /const bossScale = boss \? 1\.6 : 1/);
+  assert.match(game, /boss \? 1\.25 : 1/);
+  assert.match(game, /boss \? 1\.2 : 1/);
+  assert.match(game, /style: boss \? `CHAMPION/);
+});
