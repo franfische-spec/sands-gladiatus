@@ -229,6 +229,13 @@ const LudusCore = (() => {
       id: 'pugilist', name: 'Pugilist', style: 'Unarmed grappler and disarm specialist',
       stats: { strength: 6, technique: 7, defense: 4, agility: 6, luck: 4, reflexes: 7, intelligence: 5, endurance: 7, vitality: 6, perception: 6, discipline: 6, charisma: 5, maxHp: 45 },
       passive: 'Empty-hand mastery: improved unarmed strikes, clinches and disarms.', technique: 'Disarming Clinch', attackBonus: 0, defenseBonus: 0
+    },
+    spartan: {
+      id: 'spartan', name: 'Spartan', special: true, recruitable: false, unlockStatus: 'sealed',
+      style: 'Elite hoplite and shield-wall champion',
+      stats: { strength: 7, technique: 6, defense: 8, agility: 4, luck: 4, reflexes: 6, intelligence: 7, endurance: 9, vitality: 8, perception: 6, discipline: 10, charisma: 7, maxHp: 54 },
+      passive: 'Agoge discipline: exceptional guard, formation training, and unwavering composure under pressure.',
+      technique: 'Phalanx Oath', attackBonus: 1, defenseBonus: 2, guardBonus: 2, guardHealing: 2, techniqueEarlyThreshold: 0.9
     }
   };
 
@@ -495,6 +502,13 @@ const LudusCore = (() => {
       { id: 'pugilist-clinch', name: 'Arena Clinch', description: '+3 signature damage.', requiredLevel: 6, path: 'grappler', pathName: 'Grappler', requiresSkills: [{ id: 'pugilist-wrist-control', rank: 1 }], bonus: { techniqueDamage: 3 } },
       { id: 'pugilist-body-blow', name: 'Body Blow', description: '+2 weakening strength.', requiredLevel: 4, path: 'boxer', pathName: 'Boxer', requiresSkills: [{ id: 'pugilist-iron-fist', rank: 1 }], bonus: { weaken: 2 } },
       { id: 'pugilist-slip-counter', name: 'Slip Counter', description: '+1 reflexes.', requiredLevel: 6, path: 'boxer', pathName: 'Boxer', requiresSkills: [{ id: 'pugilist-body-blow', rank: 1 }], bonus: { reflexes: 1 } },
+    ],
+    spartan: [
+      { id: 'spartan-agoge', name: 'Agoge Conditioning', description: '+1 endurance and +1 vitality.', requiredLevel: 2, bonus: { endurance: 1, vitality: 1 } },
+      { id: 'spartan-wall', name: 'Shield Wall', description: '+2 guard strength and +1 defense.', requiredLevel: 4, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'spartan-agoge', rank: 1 }], bonus: { guardBonus: 2, defense: 1 } },
+      { id: 'spartan-locked-line', name: 'Locked Line', description: '+2 technique healing.', requiredLevel: 6, path: 'phalanx', pathName: 'Phalanx', requiresSkills: [{ id: 'spartan-wall', rank: 1 }], bonus: { healing: 2 } },
+      { id: 'spartan-countermarch', name: 'Countermarch', description: '+1 reflexes and +1 perception.', requiredLevel: 4, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-agoge', rank: 1 }], bonus: { reflexes: 1, perception: 1 } },
+      { id: 'spartan-oath', name: 'Oath of the Three Hundred', description: '+3 signature damage.', requiredLevel: 6, path: 'countermarch', pathName: 'Countermarch', requiresSkills: [{ id: 'spartan-countermarch', rank: 1 }], bonus: { techniqueDamage: 3 } }
     ]
   };
 
@@ -629,9 +643,9 @@ const LudusCore = (() => {
     twinDagger: { id: 'twinDagger', name: 'Matched fighting daggers', slot: 'offhandWeapon', classes: ['dimachaerus', 'samurai'], cost: 44, rarity: 'uncommon', weaponType: 'dual', modifiers: { damage: 2, agility: 1, defense: -1 }, description: 'A second blade for rapid alternating attacks.' },
     katanaOffhand: { id: 'katanaOffhand', name: 'Short wakizashi', slot: 'offhandWeapon', classes: ['samurai', 'dimachaerus'], cost: 62, rarity: 'rare', weaponType: 'dual', modifiers: { damage: 2, technique: 1, defense: -1 }, description: 'A short companion blade for paired sword forms.' },
     northernAxe: { id: 'northernAxe', name: 'Northern broad axe', slot: 'weapon', classes: ['norse_raider'], cost: 72, rarity: 'rare', modifiers: { damage: 4, agility: -1 }, description: 'A heavy bearded axe that rewards strength over speed. A fantasy-era outsider weapon.' },
-    galea: { id: 'galea', name: 'Bronze galea', slot: 'head', classes: ['murmillo', 'secutor', 'provocator', 'hoplomachus'], cost: 34, rarity: 'common', modifiers: { defense: 1, reflexes: -1 }, description: 'A cheek-guarded helmet; protection narrows awareness.' },
+    galea: { id: 'galea', name: 'Bronze galea', slot: 'head', classes: ['murmillo', 'secutor', 'provocator', 'hoplomachus', 'spartan'], cost: 34, rarity: 'common', modifiers: { defense: 1, reflexes: -1 }, description: 'A cheek-guarded helmet; protection narrows awareness.' },
     leatherCap: { id: 'leatherCap', name: 'Padded leather cap', slot: 'head', classes: ['retiarius', 'thraex', 'dimachaerus', 'bestiarius', 'laquearius', 'scissor', 'samurai', 'norse_raider'], cost: 22, rarity: 'common', modifiers: { defense: 1 }, description: 'Light head protection that keeps a clear field of view.' },
-    lorica: { id: 'lorica', name: 'Bronze-scale cuirass', slot: 'chest', classes: ['murmillo', 'secutor', 'provocator', 'scissor'], cost: 58, rarity: 'uncommon', modifiers: { defense: 2, agility: -1 }, description: 'Reliable torso armor, heavy but resilient.' },
+    lorica: { id: 'lorica', name: 'Bronze-scale cuirass', slot: 'chest', classes: ['murmillo', 'secutor', 'provocator', 'scissor', 'spartan'], cost: 58, rarity: 'uncommon', modifiers: { defense: 2, agility: -1 }, description: 'Reliable torso armor, heavy but resilient.' },
     linenCuirass: { id: 'linenCuirass', name: 'Layered linen cuirass', slot: 'chest', classes: ['retiarius', 'thraex', 'dimachaerus', 'hoplomachus', 'bestiarius', 'laquearius', 'samurai', 'norse_raider'], cost: 42, rarity: 'common', modifiers: { defense: 1, agility: 1 }, description: 'Flexible protection favored by mobile schools.' },
     bronzePauldron: { id: 'bronzePauldron', name: 'Bronze shoulder guard', slot: 'shoulders', classes: ['murmillo', 'secutor', 'provocator', 'scissor'], cost: 31, rarity: 'uncommon', modifiers: { defense: 1, agility: -1 }, description: 'A single reinforced pauldron for the exposed shoulder.' },
     paddedMantle: { id: 'paddedMantle', name: 'Padded shoulder mantle', slot: 'shoulders', classes: ['retiarius', 'thraex', 'dimachaerus', 'hoplomachus', 'bestiarius', 'laquearius', 'samurai', 'norse_raider'], cost: 24, rarity: 'common', modifiers: { defense: 1 }, description: 'A light mantle that softens glancing blows.' },
@@ -646,7 +660,7 @@ const LudusCore = (() => {
     falcata: { id:'falcata', name:'Iberian falcata', slot:'weapon', classes:['thraex','bestiarius','laquearius'], cost:64, rarity:'rare', modifiers:{damage:3,strength:1,technique:-1}, description:'A forward-curved chopping blade that rewards committed attacks over finesse.' },
     pugio: { id:'pugio', name:'Ring-hilt pugio', slot:'weapon', classes:['retiarius','dimachaerus','laquearius','sagittarius','ballistarius'], cost:35, rarity:'uncommon', modifiers:{damage:1,agility:2,reflexes:1,defense:-1}, description:'A compact thrusting dagger. Very quick in close quarters, but offers little reach.' },
     ironHasta: { id:'ironHasta', name:'Iron-leaf hasta', slot:'weapon', weaponType:'spear', classes:['hoplomachus','bestiarius'], cost:59, rarity:'uncommon', modifiers:{damage:3,strength:1,agility:-1}, description:'A reinforced spear with a broad iron leaf-head; forceful, but slower to redirect.' },
-    pilum: { id:'pilum', name:'Weighted pilum', slot:'weapon', weaponType:'spear', classes:['murmillo','secutor','provocator','hoplomachus'], cost:55, rarity:'uncommon', modifiers:{damage:2,technique:1,perception:1}, description:'A balanced military spear with a narrow iron shank, suited to deliberate attacks.' },
+    pilum: { id:'pilum', name:'Weighted pilum', slot:'weapon', weaponType:'spear', classes:['murmillo','secutor','provocator','hoplomachus','spartan'], cost:55, rarity:'uncommon', modifiers:{damage:2,technique:1,perception:1}, description:'A balanced military spear with a narrow iron shank, suited to deliberate attacks.' },
     barbedTrident: { id:'barbedTrident', name:'Three-hook trident', slot:'weapon', weaponType:'spear', classes:['retiarius'], cost:67, rarity:'rare', modifiers:{damage:2,strength:1,agility:-1,perception:1}, description:'A heavier three-pronged head with hooked tips. More punishing on a catch, slower to recover.' },
     shortCompositeBow: { id:'shortCompositeBow', name:'Compact horn bow', slot:'weapon', weaponType:'bow', classes:['sagittarius','bestiarius'], cost:75, rarity:'rare', modifiers:{damage:2,agility:2,perception:1}, description:'A short reflex bow built for quick handling and rapid repositioning.' },
     yewLongbow: { id:'yewLongbow', name:'Yew war bow', slot:'weapon', weaponType:'bow', classes:['sagittarius','bestiarius'], cost:112, rarity:'rare', modifiers:{damage:4,perception:2,agility:-2,strength:1}, description:'A tall, demanding bow with heavy draw weight and excellent accuracy in trained hands.' },
@@ -665,7 +679,7 @@ const LudusCore = (() => {
     ironGreaves: { id:'ironGreaves', name:'Forged iron greaves', slot:'legs', classes:['murmillo','secutor','provocator','hoplomachus','scissor','samurai','norse_raider'], cost:76, rarity:'rare', modifiers:{defense:2,agility:-2,endurance:1}, description:'Thick iron shin plates with raised ridges. Excellent protection, noticeably heavy.' },
     paddedGreaves: { id:'paddedGreaves', name:'Quilted combat chausses', slot:'legs', classes:['retiarius','thraex','dimachaerus','bestiarius','laquearius','sagittarius','ballistarius'], cost:39, rarity:'uncommon', modifiers:{defense:1,agility:1,endurance:1}, description:'Layered quilted wraps absorb glancing blows and preserve footwork.' },
     scaleGreaves: { id:'scaleGreaves', name:'Scale-riveted greaves', slot:'legs', classes:['murmillo','secutor','provocator','hoplomachus','bestiarius','norse_raider'], cost:84, rarity:'rare', modifiers:{defense:2,reflexes:1,agility:-1}, description:'Curved shin guards with overlapping scales and articulated ankle plates.' },
-    hoplon: { id:'hoplon', name:'Argive bronze hoplon', slot:'shield', classes:['hoplomachus','murmillo','secutor'], cost:70, rarity:'rare', modifiers:{defense:2,reflexes:1,agility:-1}, description:'A broad round shield with a bronze boss. Strong coverage while retaining a mobile profile.' },
+    hoplon: { id:'hoplon', name:'Argive bronze hoplon', slot:'shield', classes:['hoplomachus','murmillo','secutor','spartan'], cost:70, rarity:'rare', modifiers:{defense:2,reflexes:1,agility:-1}, description:'A broad round shield with a bronze boss. Strong coverage while retaining a mobile profile.' },
     ovalScutum: { id:'ovalScutum', name:'Auxiliary oval scutum', slot:'shield', classes:['murmillo','secutor','provocator','bestiarius'], cost:63, rarity:'uncommon', modifiers:{defense:2,perception:1,agility:-1}, description:'An elongated oval shield with a curved spine, balancing reach and sightlines.' },
     reinforcedParmula: { id:'reinforcedParmula', name:'Rim-bound parmula', slot:'shield', classes:['thraex','hoplomachus','bestiarius'], cost:54, rarity:'uncommon', modifiers:{defense:1,reflexes:2}, description:'A light duelling shield with a reinforced rim and fast wrist response.' },
     ironScutum: { id:'ironScutum', name:'Iron-ribbed scutum', slot:'shield', classes:['murmillo','secutor','provocator'], cost:94, rarity:'rare', modifiers:{defense:3,agility:-2,strength:1}, description:'A reinforced full-height shield with iron bands and a deep central boss.' }
@@ -5125,11 +5139,10 @@ const LudusCore = (() => {
       const requestedTarget = requested && typeof requested === 'object' ? requested.targetId : null;
       let target = targets.find((candidate) => candidate.id === requestedTarget);
       if (!target) {
-        target = targets.slice().sort((a, b) => {
-          const aScore = a.hp / Math.max(1, a.maxHp) + (a.birthright === 'titan' ? 0.28 : 0) + roll() * 0.18;
-          const bScore = b.hp / Math.max(1, b.maxHp) + (b.birthright === 'titan' ? 0.28 : 0) + roll() * 0.18;
-          return aScore - bScore;
-        })[0];
+        target = targets.map((candidate) => ({
+          candidate,
+          score: candidate.hp / Math.max(1, candidate.maxHp) + (candidate.birthright === 'titan' ? 0.28 : 0) + roll() * 0.18
+        })).sort((a, b) => a.score - b.score)[0].candidate;
       }
       const selectedMove = ['strike', 'feint', 'technique', 'guard'].includes(requestedMove) ? requestedMove : null;
       const move = isPlayer && selectedMove
