@@ -157,3 +157,12 @@ The updated P8 audit completed on commit `113f92627a555a37c8f44557f7b5e144d3c2a1
 The audit confirms the new cadence is actually being exercised: Sagittarius averaged 16.82 bow shots per level-1 Trial card (no reload action); Ballistarius averaged 7.44 crossbow shots and 4.44 reload turns. The same cards are now run with a fresh magazine between opponents, while ammunition remains finite within each bout.
 
 This is the first valid solo ranged baseline; prior P8 Sagittarius/Ballistarius rates were produced by a melee-only simulator and must not be used for comparison. The result exposes a substantial Sagittarius underperformance in the Circuit and Beasts cards, especially at level 1. No bow damage, arrow capacity, enemy defense, or class stat values have been changed. The follow-up investigation is tracked separately in issue #19 so this integration PR remains focused. Six-weather diagnostics and manual Arena Command testing remain required.
+
+### Six-weather ranged sensitivity — 1,500 seeded runs
+
+The first weather matrix using the real solo ranged path passed rain, snow, frost, and mud. It failed the existing worst-school ±15 percentage-point guardrail for heat and wind, concentrated in Sagittarius:
+- Heat: Sagittarius +15.07 pp in Circuit and +11.34 pp in Beasts.
+- Wind: Sagittarius -16.60 pp in Circuit and -25.60 pp in Beasts.
+- Mean absolute school deltas remained 1.05 pp (heat Circuit) and 1.93 pp (wind Beasts), so this is a concentrated ranged-school sensitivity, not a broad system-wide shift.
+
+The current world definition applies 22% bow drift and 8% crossbow drift in wind; heat adds evasion to light schools and slip to opponents. The wind result is consistent with the bow's lower per-shot damage being especially sensitive to drift. Do not change these modifiers in the solo-integration patch: issue #19 tracks the required same-seed parameter sweep and tactics isolation. The weather audit remains a failed acceptance check until that investigation is complete.
