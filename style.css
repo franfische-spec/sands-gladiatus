@@ -3977,3 +3977,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
 .team-battlefield.variant-chariots .combat-tempo {
   display: none;
 }
+
+.team-combatant.combatant-disarmed {
+  border-color:#aab1a0;background:linear-gradient(135deg,#282e2b,#1e201d);
+}
+.team-combatant.combatant-disarmed .team-combatant-art {
+  filter:saturate(.48) brightness(.9);
+  animation:continuous-stagger calc(.48s * var(--fight-speed)) ease-out;
+}
+.fight-scene.enemy-disarmed .enemy-sprite {filter:saturate(.6) brightness(.92);}
+@media (prefers-reduced-motion:reduce) {
+  .team-combatant.combatant-disarmed .team-combatant-art {animation:none !important;}
+}
