@@ -1667,7 +1667,7 @@
     if (audioStatus) {
       if (!state.settings.audioEnabled) audioStatus.textContent = 'SCORE MUTED · ENABLE TO HEAR';
       else if (!audioController.status().supported) audioStatus.textContent = 'AUDIO UNAVAILABLE · WEB AUDIO IS NOT SUPPORTED';
-      else audioStatus.textContent = audioController.status().running ? 'SCORE ACTIVE · ADAPTING TO THE CURRENT SCENE' : 'SCORE ENABLED · WAITING FOR YOUR FIRST INTERACTION';
+      else audioStatus.textContent = audioController.status().error ? 'AUDIO PAUSED · CHECK YOUR DEVICE SETTINGS' : 'SCORE ENABLED · ADAPTING TO THE CURRENT SCENE';
     }
     save();
     scheduleAutoCombat();
