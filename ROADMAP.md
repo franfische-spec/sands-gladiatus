@@ -102,3 +102,5 @@ Tracking:
 - [ ] Verify Windows installer and portable builds on Windows runners.
 - [ ] Add release automation, versioning, crash diagnostics, and player-facing documentation.
 - [ ] Complete Steamworks, signing, store, and distribution requirements before public release claims.
+
+- [x] Add a tactical chain-yank setup order that exposes linked opponents to a coordinated follow-up strike.
