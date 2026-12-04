@@ -66,6 +66,15 @@ test('continuous chariots keep vehicle controls, driver tempo and impact reactio
   assert.doesNotMatch(styles, /\.team-battlefield\.variant-chariots \.combat-tempo/);
 });
 
+test('chariot save restoration rebuilds missing vehicle defaults and validates drivers and track state', () => {
+  assert.match(game, /if \(format\.variant === 'chariots'\)/);
+  assert.match(game, /window\.LudusCore\.createChariotState\(playerIds, enemies\.map\(\(enemy\) => enemy\.id\)\)/);
+  assert.match(game, /const normalizeCart = \(base, source, memberIds\)/);
+  assert.match(game, /const driverId = memberIds\.includes\(cart\.driverId\)/);
+  assert.match(game, /const tracks = new Set\(\['packed-sand', 'deep-sand', 'rutted-sand', 'damp-sand'\]\)/);
+  assert.match(game, /saved\.run\.chariotState = \{/);
+});
+
 test('team arena consequences feed fighter careers, scars, injuries, rewards and bonds', () => {
   for (const fragment of [
     "applyGladiatorEvent(fighter, 'arena_death', 1)",
