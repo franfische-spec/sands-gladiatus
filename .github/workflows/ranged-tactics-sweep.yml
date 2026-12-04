@@ -1,0 +1,57 @@
+name: Ranged tactics research sweep
+
+on:
+  push:
+    branches:
+      - research/ranged-tactics-weather-sweep-v2
+    paths:
+      - 'game-core.js'
+      - 'game-world.js'
+      - 'scripts/combat-balance.cjs'
+      - 'scripts/ranged-tactics-weather-sweep.cjs'
+      - 'tests/ranged-tactics-weather-sweep.test.cjs'
+      - '.github/workflows/ranged-tactics-sweep.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'game-core.js'
+      - 'game-world.js'
+      - 'scripts/combat-balance.cjs'
+      - 'scripts/ranged-tactics-weather-sweep.cjs'
+      - 'tests/ranged-tactics-weather-sweep.test.cjs'
+      - '.github/workflows/ranged-tactics-sweep.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paired-sweep:
+    name: Same-seed ranged tactics and wind drift sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out research source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run full deterministic test suite
+        run: npm test
+      - name: Run baseline profile sweep
+        run: node scripts/ranged-tactics-weather-sweep.cjs --runs=1500 --profile=baseline > ranged-tactics-sweep-baseline.json
+      - name: Run early progression profile sweep
+        run: node scripts/ranged-tactics-weather-sweep.cjs --runs=1500 --profile=early > ranged-tactics-sweep-early.json
+      - name: Upload paired sweep reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: ranged-tactics-weather-sweep-${{ github.sha }}
+          path: |
+            ranged-tactics-sweep-baseline.json
+            ranged-tactics-sweep-early.json
+          if-no-files-found: error
+          retention-days: 30
