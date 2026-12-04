@@ -1953,8 +1953,9 @@
                 : latestEvent.type === 'retreat' ? 'player-retreat' : 'player-strike';
       } else if (latestEvent.targetId === playerId) {
         run.animation = latestEvent.type === 'parry' ? 'guard'
-          : latestEvent.type === 'evade' ? 'enemy-strike evaded'
-            : latestEvent.type === 'stagger' ? 'player-hit' : 'enemy-strike';
+          : latestEvent.type === 'school-riposte' ? 'player-hit'
+            : latestEvent.type === 'evade' ? 'enemy-strike evaded'
+              : latestEvent.type === 'stagger' ? 'player-hit' : 'enemy-strike';
       } else if (latestEvent.type === 'stagger') {
         run.animation = 'enemy-stagger';
       }
@@ -3279,6 +3280,7 @@
       const evaded = impactRecords.some((hit) => hit.targetId === id && hit.evaded)
         || combatMoments.some((event) => event.targetId === id && event.type === 'evade');
       const parrying = combatMoments.some((event) => event.actorId === id && event.type === 'parry');
+      const riposting = combatMoments.some((event) => event.actorId === id && event.type === 'school-riposte');
       const staggered = combatMoments.some((event) => event.targetId === id && event.type === 'stagger');
       const disarming = combatMoments.some((event) => event.type === 'disarm' && event.actorId === id);
       const disarmed = combatMoments.some((event) => event.type === 'disarm' && event.targetId === id);
@@ -3294,6 +3296,7 @@
         received ? 'combatant-hit' : '',
         evaded ? 'combatant-evading' : '',
         parrying ? 'combatant-parrying' : '',
+        riposting ? 'combatant-riposting' : '',
         staggered ? 'combatant-staggered' : '',
         disarming ? 'combatant-disarming' : '',
         disarmed ? 'combatant-disarmed' : '',
