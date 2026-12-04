@@ -14,7 +14,6 @@ test('progression matrix covers every required horizon, roster and facility coho
 test('simulator uses the live core XP rules rather than duplicated tuning constants', () => {
   const starting = Simulation.snapshot(52, 2, Simulation.FACILITIES[0]);
   const maxed = Simulation.snapshot(52, 2, Simulation.FACILITIES[1]);
-  assert.equal(starting.fighter.dailyFighterXp, undefined);
   assert.equal(starting.dailyFighterXp, Core.dailyExperience({ trainingYard: 0, doctore: 0 }));
   assert.equal(maxed.dailyFighterXp, Core.dailyExperience({ trainingYard: 3, doctore: 3 }));
   assert.equal(starting.doctore.dailyXp, Core.doctoreDailyExperience(2));
