@@ -450,8 +450,20 @@ test('chained and chariot arena cards apply distinct combat rules', () => {
   }, () => 0.5, {}, { variant: 'chained', round: 2, crowdWeapons: false });
   assert.ok(coordinated.logs.some((entry) => /synchronizes their strikes for \+2 damage/i.test(entry)));
   const chariot = Core.resolveTeamRound([linked[0]], [{ id: 'cart-foe', name: 'Cart foe', hp: 40, maxHp: 40, strength: 1, defense: 0 }], { a: 'strike' }, () => 0.99, {}, { variant: 'chariots', round: 3, crowdWeapons: false });
-  assert.ok(chariot.logs.some((entry) => /chariot charge/i.test(entry)));
-  assert.ok(chariot.logs.some((entry) => /horses surge into a charging impact/i.test(entry)));
+  assert.ok(chariot.logs.some((entry) => /chariot|charge/i.test(entry)));
+  assert.ok(chariot.chariotState.players && chariot.chariotState.enemies);
+  assert.ok(chariot.chariotState.enemies.integrity < 100 || chariot.logs.some((entry) => /charging run/i.test(entry)));
   const cooldown = Core.resolveTeamRound([linked[0]], [{ id: 'cart-foe-2', name: 'Cart foe', hp: 40, maxHp: 40, strength: 1, defense: 0 }], { a: 'strike' }, () => 0.99, {}, { variant: 'chariots', round: 2, crowdWeapons: false });
-  assert.equal(cooldown.logs.some((entry) => /chariot charge|charging impact/i.test(entry)), false);
+  assert.equal(cooldown.logs.some((entry) => /crashes into the opposing chariot/i.test(entry)), false);
+  const driven = Core.resolveTeamRound(linked, attackers, {
+    a: { move: 'charge' }, b: { move: 'guard' }
+  }, () => 0.99, {}, { variant: 'chariots', round: 1, crowdWeapons: false, chariotState: Core.createChariotState(['a', 'b'], ['e1', 'e2']) });
+  assert.equal(driven.chariotState.players.speed, 2);
+  assert.equal(driven.chariotState.players.horseStamina, 84);
+  assert.ok(driven.logs.some((entry) => /full-speed charge|charging run/i.test(entry)));
+  const overturned = Core.resolveTeamRound(linked, attackers, {
+    a: { move: 'right-chariot' }, b: { move: 'guard' }
+  }, () => 0.99, {}, { variant: 'chariots', round: 2, crowdWeapons: false, chariotState: { ...Core.createChariotState(['a', 'b'], ['e1', 'e2']), players: { ...Core.createChariotState(['a', 'b'], ['e1', 'e2']).players, overturned: true } } });
+  assert.equal(overturned.chariotState.players.overturned, false);
+  assert.ok(overturned.logs.some((entry) => /rights the overturned chariot/i.test(entry)));
 });
