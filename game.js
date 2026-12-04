@@ -171,7 +171,7 @@
             injured: Math.max(0, Math.floor(Number(fighter.injured) || 0)),
             scars: Array.isArray(fighter.scars) ? fighter.scars.filter((scar) => scar && typeof scar.id === 'string' && typeof scar.name === 'string' && FIGHTER_STAT_FIELDS.includes(scar.stat)).slice(0, 3) : [],
             injuryHistory: Array.isArray(fighter.injuryHistory) ? fighter.injuryHistory.filter((entry) => entry && typeof entry.text === 'string').slice(-12) : [],
-            bonds: Array.isArray(fighter.bonds) ? fighter.bonds.filter((bond) => bond && typeof bond.partnerId === 'string').map((bond) => ({ partnerId: bond.partnerId, affinity: Math.max(-100, Math.min(100, Math.floor(Number(bond.affinity) || 0))), kind: ['friend', 'rival', 'acquaintance'].includes(bond.kind) ? bond.kind : 'acquaintance', lastDay: Math.max(1, Math.floor(Number(bond.lastDay) || 1)), events: Math.max(0, Math.floor(Number(bond.events) || 0)) })).slice(-8) : [],
+            bonds: Array.isArray(fighter.bonds) ? fighter.bonds.filter((bond) => bond && typeof bond.partnerId === 'string').map((bond) => window.LudusCore.normalizeBond(bond)).filter(Boolean).slice(-8) : [],
             practiceDays: Math.max(0, Math.floor(Number(fighter.practiceDays) || 0)),
             focus: FIGHTER_STAT_FIELDS.includes(fighter.focus) ? fighter.focus : 'strength',
             loyalty: Math.max(0, Math.min(100, Math.floor(Number(fighter.loyalty ?? 50) || 0))),
