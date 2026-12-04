@@ -302,3 +302,24 @@ test('pugilist disarm attempt is deterministic, bounded, and transfers weapon to
   assert.equal(defender.disarmedWeapon, 'gladius');
   assert.equal(Core.disarmAttempt(attacker, defender, 0).reason, 'no-weapon');
 });
+
+
+test('live team rounds permanently train the weapon discipline actually used', () => {
+  const archer = fighter('sagittarius', {
+    id: 'archer', name: 'Archer', hp: 40, maxHp: 40,
+    gear: { weapon: 'recurvedBow', offhandWeapon: 'shortSword' },
+    proficiencies: Core.normalizeCombatProficiencies()
+  });
+  const foe = { id: 'foe', name: 'Arena foe', hp: 80, maxHp: 80, strength: 1, defense: 0 };
+  const result = Core.resolveTeamRound([archer], [foe], { archer: { move: 'strike', targetId: 'foe' } }, () => 0.99);
+  assert.equal(result.ok, true);
+  assert.equal(result.players[0].proficiencies.bow, 1);
+  assert.equal(result.players[0].proficiencies.dualWield, 0);
+  assert.equal(result.players[0].proficiencies.sword, 0);
+  const dual = fighter('dimachaerus', {
+    id: 'dual', gear: { weapon: 'twinBlades', offhandWeapon: 'twinDagger' },
+    proficiencies: Core.normalizeCombatProficiencies()
+  });
+  const paired = Core.resolveTeamRound([dual], [foe], { dual: 'strike' }, () => 0.99);
+  assert.equal(paired.players[0].proficiencies.dualWield, 1);
+});
