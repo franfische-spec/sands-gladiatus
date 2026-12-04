@@ -5528,7 +5528,7 @@ const LudusCore = (() => {
       if (rangedType && rangedState && rangedState.ammo <= 0) {
         if (startingRange === 1 && hasSidearm) {
           useSidearm = true;
-          move = 'strike';
+          move = 'sidearm';
         } else if (startingRange > 1) {
           move = 'advance';
         }
@@ -5540,7 +5540,7 @@ const LudusCore = (() => {
       gear: originalGear,
       rangedState
     };
-    if (useSidearm) move = 'strike';
+    if (useSidearm) move = 'sidearm';
     const target = { ...enemy, id: enemyId, rangeBand: startingRange };
     const actions = { [fighterId]: { move, targetId: enemyId } };
     const result = resolveTeamRound(
