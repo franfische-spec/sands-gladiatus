@@ -230,6 +230,54 @@ function runAdvancedMatrix() {
   );
 }
 
+const HOUSEHOLD_SCENARIOS = [
+  { id: 'bare', upgrades: { granary: 0, kitchen: 0, barracks: 0, trainingYard: 0, doctore: 0 } },
+  { id: 'ration', upgrades: { granary: 2, kitchen: 3, barracks: 0, trainingYard: 0, doctore: 0 } },
+  { id: 'full', upgrades: { granary: 2, kitchen: 3, barracks: 3, trainingYard: 3, doctore: 3 } }
+];
+
+function upgradeInvestment(upgrades) {
+  return Object.entries(upgrades).reduce((total, [id, level]) => {
+    const definition = Core.UPGRADES[id];
+    return total + (definition ? definition.costs.slice(0, Math.max(0, Math.min(definition.maxLevel, level))).reduce((sum, cost) => sum + cost, 0) : 0);
+  }, 0);
+}
+
+function simulateHousehold({ weeks, rosterSize, upgrades, lanistaSkills = {}, startingFood = 100, familyUpkeep = 0, injuryDays = 0, dailyTrainingXp = null }) {
+  const capacity = Core.maxRosterCapacity(upgrades);
+  const dailyConsumption = Core.dailyGrain(rosterSize, upgrades, lanistaSkills) + familyUpkeep;
+  const dailyProduction = Core.dailyKitchenProvision(upgrades);
+  const netFoodPerDay = dailyProduction - dailyConsumption;
+  const totalDays = weeks * 7;
+  const injuryDaysAfterTreatment = Core.remainingInjuryDays(injuryDays, upgrades);
+  return {
+    weeks, rosterSize, capacity, capacityValid: rosterSize <= capacity,
+    dailyConsumption, dailyProduction, netFoodPerDay, startingFood,
+    foodAfterCampaign: startingFood + netFoodPerDay * totalDays,
+    daysUntilFoodRunsOut: netFoodPerDay >= 0 ? null : Math.floor(startingFood / -netFoodPerDay),
+    investment: upgradeInvestment(upgrades),
+    injury: {
+      initialDays: injuryDays,
+      daysAfterMedicusTreatment: injuryDaysAfterTreatment,
+      xpLost: dailyTrainingXp === null ? null : dailyTrainingXp * injuryDaysAfterTreatment
+    }
+  };
+}
+
+function runHouseholdMatrix() {
+  return [52, 104, 260].flatMap((weeks) =>
+    [2, 6, 8, 10, 12].flatMap((rosterSize) =>
+      HOUSEHOLD_SCENARIOS.map((scenario) => ({
+        scenario: scenario.id,
+        ...simulateHousehold({
+          weeks, rosterSize, upgrades: scenario.upgrades, startingFood: 100,
+          injuryDays: 10, dailyTrainingXp: Core.dailyExperience(scenario.upgrades)
+        })
+      }))
+    )
+  );
+}
+
 if (require.main === module) {
   process.stdout.write(JSON.stringify({
     assumptions: {
@@ -243,12 +291,13 @@ if (require.main === module) {
       exclusions: 'Combat rewards, manual drills, recruitment, deaths, resource income, food upkeep, fighter skill purchases, combat outcome and equipment are not simulated'
     },
     baselineMatrix: runMatrix(),
-    policyMatrix: runAdvancedMatrix()
+    policyMatrix: runAdvancedMatrix(),
+    householdEconomyMatrix: runHouseholdMatrix()
   }, null, 2) + '\n');
 }
 
 module.exports = {
   HORIZONS, ROSTERS, FACILITIES, DOCTORE_POLICIES,
   weeksToReach, snapshot, facilityInvestment, simulatePolicy,
-  runMatrix, runAdvancedMatrix
+  runMatrix, runAdvancedMatrix, HOUSEHOLD_SCENARIOS, upgradeInvestment, simulateHousehold, runHouseholdMatrix
 };
