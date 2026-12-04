@@ -2703,14 +2703,13 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
   .gladiator-card:nth-child(3n) .fighter-portrait .fighter-sprite { animation-delay:-2.8s; }
 }
 @keyframes roster-presence {
-  0%,100% { transform:translateY(0); }
-  50% { transform:translateY(-2px); }
+  0%,100% { translate:0 0; }
+  50% { translate:0 -2px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .gladiator-card,.gladiator-card .fighter-portrait .fighter-sprite,.team-combatant {
     animation:none!important;
     transition:none!important;
-    transform:none!important;
   }
 }
 @media (max-width:680px) {
