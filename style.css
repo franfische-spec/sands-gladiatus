@@ -3662,22 +3662,10 @@ body {
   }
 }
 @media (prefers-reduced-motion:reduce) {
-  .fight-scene.school-murmillo .player-sprite,.fight-scene.school-secutor .player-sprite,
-  .fight-scene.school-thraex .player-sprite,.fight-scene.school-hoplomachus .player-sprite,
-  .fight-scene.school-retiarius .player-sprite,.fight-scene.school-dimachaerus .player-sprite,
-  .fight-scene.school-bestiarius .player-sprite,.fight-scene.school-laquearius .player-sprite,
-  .fight-scene.school-scissor .player-sprite,.fight-scene.school-sagittarius .player-sprite,
-  .fight-scene.school-ballistarius .player-sprite,.fight-scene.school-pugilist .player-sprite,
-  .fight-scene.foe-school-murmillo .enemy-sprite,.fight-scene.foe-school-secutor .enemy-sprite,
-  .fight-scene.foe-school-thraex .enemy-sprite,.fight-scene.foe-school-hoplomachus .enemy-sprite,
-  .fight-scene.foe-school-retiarius .enemy-sprite,.fight-scene.foe-school-dimachaerus .enemy-sprite,
-  .fight-scene.foe-school-bestiarius .enemy-sprite,.fight-scene.foe-school-laquearius .enemy-sprite,
-  .fight-scene.foe-school-scissor .enemy-sprite,.fight-scene.foe-school-sagittarius .enemy-sprite,
-  .fight-scene.foe-school-ballistarius .enemy-sprite,.fight-scene.foe-school-pugilist .enemy-sprite,
-  .team-combatant.school-murmillo .team-combatant-art,.team-combatant.school-thraex .team-combatant-art,
-  .team-combatant.school-hoplomachus .team-combatant-art,.team-combatant.school-retiarius .team-combatant-art,
-  .team-combatant.school-dimachaerus .team-combatant-art,.team-combatant.school-bestiarius .team-combatant-art,
-  .team-combatant.school-laquearius .team-combatant-art,.team-combatant.school-scissor .team-combatant-art,
-  .team-combatant.school-sagittarius .team-combatant-art,.team-combatant.school-ballistarius .team-combatant-art,
-  .team-combatant.school-pugilist .team-combatant-art { animation:none !important; }
+  .fight-scene[class*="school-"] .player-sprite,
+  .fight-scene[class*="foe-school-"] .enemy-sprite,
+  .team-combatant[class*="school-"] .team-combatant-art { animation:none !important; }
 }
+.user-reduced-motion .fight-scene[class*="school-"] .player-sprite,
+.user-reduced-motion .fight-scene[class*="foe-school-"] .enemy-sprite,
+.user-reduced-motion .team-combatant[class*="school-"] .team-combatant-art { animation:none !important; }
