@@ -16,7 +16,9 @@ const LudusSprites = (() => {
     laquearius:{cloth:'#6e4a2c',metal:'#c4924a',helmet:'none',shield:'lasso',weapon:'sica'},
     scissor:{cloth:'#323f45',metal:'#959fa2',helmet:'closed',shield:'none',weapon:'crescent'},
     samurai:{cloth:'#2c2c44',metal:'#c4924a',helmet:'kabuto',shield:'none',weapon:'katana'},
-    norse_raider:{cloth:'#5a4430',metal:'#959fa2',helmet:'nasal',shield:'round',weapon:'axe'}
+    norse_raider:{cloth:'#5a4430',metal:'#959fa2',helmet:'nasal',shield:'round',weapon:'axe'},
+    sagittarius:{cloth:'#45502f',metal:'#c4924a',helmet:'none',shield:'none',weapon:'bow'},
+    ballistarius:{cloth:'#435233',metal:'#959fa2',helmet:'nasal',shield:'none',weapon:'crossbow'}
   };
   const skins=['#e0ad86','#c99266','#a8744e','#8a5c3d','#f0c49c'];
   const hairs=['#1c1410','#3a2416','#5c3418','#8a5a2b','#b48a4a','#6d6560'];
@@ -64,6 +66,8 @@ const LudusSprites = (() => {
     const weaponColor=kit.weapon==='axe'?'#aab2b1':'#d8ddd5';
     if(kit.weapon==='spear'||kit.weapon==='trident'){line(65,57,76,7,'#8b633a',2);line(76,7,73,14,weaponColor,2);if(kit.weapon==='trident'){line(76,7,79,14,weaponColor,1);line(76,7,76,15,weaponColor,1);}}
     else if(kit.weapon==='axe'){line(65,58,76,14,'#8b633a',3);rect(71,11,10,8,weaponColor);}
+    else if(kit.weapon==='bow'){c.strokeStyle='#c99a5c';c.lineWidth=2;c.beginPath();c.arc(68,38,14,-1.2,1.2);c.stroke();line(72,25,72,51,'#e4d1a4',1);line(68,38,82,34,weaponColor,1);}
+    else if(kit.weapon==='crossbow'){line(65,55,77,24,'#8b633a',3);line(68,38,82,34,weaponColor,3);line(75,29,83,39,weaponColor,2);rect(71,36,5,3,'#d0a56b');}
     else {line(65,57,77,22,'#8b633a',3);line(77,22,81,8,weaponColor,3);line(63,55,69,58,'#d8bd7b',2);}
     if(kit.weapon==='dual'){line(18,52,5,28,'#8b633a',2);line(5,28,2,17,weaponColor,2);}
     if(kit.weapon==='crescent'){c.strokeStyle=weaponColor;c.lineWidth=3;c.beginPath();c.arc(69,37,8,-1.2,1.2);c.stroke();}
