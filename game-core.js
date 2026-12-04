@@ -5468,6 +5468,66 @@ const LudusCore = (() => {
     return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials, arenaWeapons, chariotState };
   }
 
+  function resolveSoloRound(fighter, enemy, requestedMove = null, random = Math.random, specialUsed = false, options = {}) {
+    if (!fighter || !enemy || typeof fighter !== 'object' || typeof enemy !== 'object') {
+      return { ok: false, reason: 'invalid-combatants', players: [], enemies: [], logs: [], outcome: 'invalid' };
+    }
+    const fighterId = String(fighter.id || 'solo-fighter');
+    const enemyId = String(enemy.id || 'solo-enemy');
+    const originalGear = fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : {};
+    const mainWeapon = getEquipment(originalGear.weapon);
+    const rangedType = mainWeapon && ['bow', 'crossbow'].includes(mainWeapon.weaponType) ? mainWeapon.weaponType : null;
+    const rangedState = rangedType ? createRangedState(fighter) : null;
+    const allowedMoves = ['strike', 'guard', 'feint', 'technique', 'shoot', 'reload', 'advance', 'retreat', 'sidearm'];
+    if (requestedMove !== null && requestedMove !== undefined && !allowedMoves.includes(requestedMove)) {
+      return { ok: false, reason: 'invalid-action', players: [], enemies: [], logs: ['The requested solo combat action is not valid.'], outcome: 'invalid' };
+    }
+    const sidearm = getEquipment(originalGear.offhandWeapon);
+    const hasSidearm = Boolean(sidearm && sidearm.weaponType === 'sidearm' && canEquip(fighter, sidearm.id));
+    let useSidearm = requestedMove === 'sidearm';
+    let move = requestedMove || null;
+    if (useSidearm && !hasSidearm) {
+      return { ok: false, reason: 'no-sidearm', players: [], enemies: [], logs: ['No compatible sidearm is equipped.'], outcome: 'invalid' };
+    }
+    const startingRange = Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || (rangedType ? 2 : 1))));
+    if (!move && rangedType && rangedState && rangedState.ammo <= 0) {
+      if (startingRange === 1 && hasSidearm) useSidearm = true;
+      else if (startingRange > 1) move = 'advance';
+    }
+    const combatant = {
+      ...fighter,
+      id: fighterId,
+      gear: useSidearm ? { weapon: sidearm.id } : originalGear,
+      rangedState: useSidearm ? null : rangedState
+    };
+    if (useSidearm) move = 'strike';
+    const target = { ...enemy, id: enemyId, rangeBand: startingRange };
+    const actions = move ? { [fighterId]: { move, targetId: enemyId } } : {};
+    const result = resolveTeamRound(
+      [combatant],
+      [target],
+      actions,
+      random,
+      { [fighterId]: Boolean(specialUsed) },
+      { ...(options && typeof options === 'object' ? options : {}), crowdWeapons: false }
+    );
+    if (!result.ok) return result;
+    const updatedFighter = result.players[0];
+    if (useSidearm) {
+      // The sidearm is a per-round combat stance; preserve the equipped ranged
+      // weapon and its finite ammunition state for the next round.
+      updatedFighter.gear = originalGear;
+      updatedFighter.rangedState = rangedState;
+    }
+    return {
+      ...result,
+      fighter: updatedFighter,
+      enemy: result.enemies[0],
+      specialUsed: Boolean(result.specialUsed && result.specialUsed[fighterId]),
+      usedMove: useSidearm ? 'sidearm' : move
+    };
+  }
+
   return Object.freeze({
     MODES,
     CLASSES,
@@ -5480,6 +5540,7 @@ const LudusCore = (() => {
     getCombatFormat,
     createCombatSides,
     resolveTeamRound,
+    resolveSoloRound,
     createRangedState,
     rangedDamage,
     createChariotState,
