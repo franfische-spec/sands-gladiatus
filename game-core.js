@@ -4342,6 +4342,18 @@ const LudusCore = (() => {
     return 1;
   }
 
+  function bondCombatSupportBonus(bond, reciprocal, partnerHpRatio = 1) {
+    if (!bond || !reciprocal || typeof bond !== 'object' || typeof reciprocal !== 'object') return 0;
+    const trust = (clampBondValue(bond.trust) + clampBondValue(reciprocal.trust)) / 2;
+    const respect = (clampBondValue(bond.respect) + clampBondValue(reciprocal.respect)) / 2;
+    const resentment = (clampBondValue(bond.resentment) + clampBondValue(reciprocal.resentment)) / 2;
+    if (trust < 65 || respect < 65 || resentment >= 60) return 0;
+    const admiration = (clampBondValue(bond.admiration) + clampBondValue(reciprocal.admiration)) / 2;
+    const obligation = (clampBondValue(bond.obligation) + clampBondValue(reciprocal.obligation)) / 2;
+    const partnerIsWounded = Number.isFinite(Number(partnerHpRatio)) && Number(partnerHpRatio) <= 0.35;
+    return Math.min(2, 1 + (admiration >= 75 ? 1 : 0) + (obligation >= 80 && partnerIsWounded ? 1 : 0));
+  }
+
   function dailyTrainingExperience(fighter, baseExperience) {
     const base = Math.max(0, Number(baseExperience) || 0);
     const effort = 1 + (personalityValue(fighter, 'discipline') - 50) * 0.001
@@ -6197,7 +6209,13 @@ const LudusCore = (() => {
         && priorPairTarget.targetId === target.id
         && Number(priorPairTarget.expiresAt) > chainClock);
       const chainBonus = (exposedOpening ? 2 : 0) + (coordinatedStrike ? 2 : 0);
-      const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction) + chainBonus;
+      const bondedSupport = ownPlayer ? players.filter((ally) => ally.id !== actor.id && alive(ally)
+        && workingTempo[ally.id].lastTargetId === target.id).reduce((best, ally) => {
+        const bond = actor.bonds.find((entry) => entry && entry.partnerId === ally.id);
+        const reciprocal = ally.bonds.find((entry) => entry && entry.partnerId === actor.id);
+        return Math.max(best, bondCombatSupportBonus(bond, reciprocal, ally.hp / Math.max(1, ally.maxHp)));
+      }, 0) : 0;
+      const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction) + chainBonus + bondedSupport;
       if (dealt > 0 && exposedOpening) delete chainState.exposedPairs[targetPairKey];
       if (dealt > 0 && coordinatedStrike) delete chainState.pairTargets[actorPairKey];
       if (chained && actorPairKey) {
@@ -6208,6 +6226,10 @@ const LudusCore = (() => {
       }
       const targetHpBefore = target.hp;
       target.hp = Math.max(0, target.hp - dealt);
+      if (bondedSupport > 0 && dealt > 0) {
+        events.push({ type: 'bond-assist', actorId: actor.id, targetId: target.id, amount: bondedSupport });
+        logs.push(actor.name + ' follows the opening created by a trusted ally for +' + bondedSupport + ' coordinated damage.');
+      }
       if (techniqueEffects && Number(techniqueEffects.healing) > 0) actor.hp = Math.min(actor.maxHp, actor.hp + Math.floor(techniqueEffects.healing));
       if (techniqueEffects && Number(techniqueEffects.guardBonus) > 0) {
         actorTempo.guardActive = true;
@@ -6832,6 +6854,7 @@ const LudusCore = (() => {
     chooseAutonomousMove,
     dailyTrainingExperience,
     bondTrainingMultiplier,
+    bondCombatSupportBonus,
     resolveCourtyardRoutines,
     resolveCourtyardDaySchedule,
     DAILY_HOUSE_ORDER_IDS,
