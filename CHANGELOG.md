@@ -65,3 +65,10 @@
 
 - Added a 500-day gladiator development stress test; progression counters, personality, and motivation state survive normalization.
 - Ubuntu and Windows CI passed **72/72** tests on commit ca7b6d48e5709b883f0d2be17a1f734c955c61af.
+
+
+## 2026-12-04 — Phase 02 relationship foundation
+
+- Existing reciprocal friendship/rivalry encounters now respond to gladiator sociability and self-control while retaining the current bond model and discipline effects.
+- The relationship audit and design are recorded in docs/PHASE-02-RELATIONSHIPS.md.
+- Ubuntu and Windows CI passed **75/75** tests on commit 836ee2931fbe12c3e77855d1afc368da6367f0c5.
