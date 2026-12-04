@@ -69,4 +69,6 @@ test('pixel-art renderer is loaded before the game and bundled for desktop', () 
   assert.match(css, /pixel-art/);
   assert.match(css, /@keyframes pixel-impact/);
   assert.match(css, /murmillo-card-art/);
+  assert.match(css, /sagittarius-card-art/);
+  assert.match(css, /ballistarius-card-art/);
 });
