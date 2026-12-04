@@ -67,6 +67,7 @@ test('school weight and combat modifiers remain bounded and symmetrical', () => 
   assert.equal(World.combatModifiers('heat', { defense: 2 }).slip, 0);
   assert.equal(World.combatModifiers('heat', { beast: true }).slip, 0.05);
   assert.equal(World.combatModifiers('mud', { classId: 'secutor' }).slip, 0.03);
+  assert.equal(World.combatModifiers('rain', { beast: true }).slip, 0.06);
 });
 
 test('combat tags are copies, and bow and crossbow drift use separate channels', () => {
