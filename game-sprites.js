@@ -163,6 +163,11 @@ const LudusSprites = (() => {
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
+    if (options.birthright === 'titan') {
+      c.translate(W * 0.5, H);
+      c.scale(1.15, 1.14);
+      c.translate(-W * 0.5, -H);
+    }
 
     const rect = (x,y,w,h,color) => { c.fillStyle=color; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
     const line = (x1,y1,x2,y2,color,width=2) => {
@@ -800,7 +805,7 @@ const LudusSprites = (() => {
   function render(options = {}) {
     if(typeof document==='undefined')return '';
     const key=JSON.stringify([
-      options.classId,options.seed,options.rival,options.wounded,options.portrait,
+      options.classId,options.seed,options.rival,options.wounded,options.birthright,options.portrait,
       options.gear || {},options.weaponLevel,options.armorLevel
     ]);
     if(cache.has(key))return cache.get(key);
