@@ -2598,3 +2598,176 @@ html[data-season="winter"] .team-battlefield { --p6-season-wash:#a9c6dd22; }
   .courtyard-daypart-grid { grid-template-columns:1fr; }
   .courtyard-agenda-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* P11 · Visual atmosphere pass 02 — layered materials, depth and tactile feedback */
+:root {
+  --surface-edge: #756044;
+  --surface-glint: #f0d59b;
+  --surface-shadow: #080a0dcc;
+  --focus-ring: #f0c778;
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% -18%, #49352155 0, transparent 48%),
+    radial-gradient(ellipse at 92% 74%, #263b3822 0, transparent 34%),
+    var(--bg);
+}
+.app-shell { position: relative; isolation: isolate; }
+.app-shell::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: .2;
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, #e6c99408 4px, transparent 5px 7px);
+}
+.topbar {
+  position: relative;
+  background: linear-gradient(180deg, #272019 0%, #1d1915 78%);
+  box-shadow: 0 5px 22px #08070655, inset 0 -1px #d6b47712;
+}
+.brand-mark {
+  border-radius: 2px;
+  box-shadow: 0 0 0 3px #6b523018, inset 0 0 14px #d3a75e18, 0 3px 12px #08070666;
+  text-shadow: 0 0 12px #d3a75e66;
+}
+.sidebar {
+  background: linear-gradient(180deg, #211c17 0%, #1b1814 55%, #171512 100%);
+  box-shadow: inset -12px 0 24px #09080722;
+}
+.nav-link { border-radius: 0 3px 3px 0; }
+.nav-link.active {
+  background: linear-gradient(90deg, #59452b55, #2b251e 78%);
+  box-shadow: inset 3px 0 12px #d3a75e12;
+}
+.main-content { position: relative; }
+.view-heading { position: relative; }
+.view-heading::after {
+  width: min(190px, 24%);
+  height: 1px;
+  margin-left: 18px;
+  content: "";
+  background: linear-gradient(90deg, #b88c4b88, transparent);
+}
+.panel, .gladiator-card, .fame-card {
+  border-radius: 4px;
+  box-shadow: 0 8px 22px #08070626, inset 0 1px #fff1;
+}
+.panel-head {
+  background: linear-gradient(90deg, #ffffff05, transparent 72%);
+}
+.hero {
+  border-radius: 4px;
+  box-shadow: inset 0 1px #f2d39b22, inset 0 -24px 50px #0b090833, 0 12px 28px #08070638;
+}
+.hero::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(115deg, transparent 0 58%, #e2b76b0b 58.2% 58.5%, transparent 58.8% 100%);
+}
+.button-primary, .button-secondary, .button-danger {
+  border-radius: 3px;
+  box-shadow: inset 0 1px #ffffff12, 0 2px 5px #08070644;
+}
+.button-primary:active, .button-secondary:active, .button-danger:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px #08070666;
+}
+.cards-grid { align-items: stretch; }
+.gladiator-card {
+  position: relative;
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.card-art {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 100%, #d5a45a30 0, transparent 57%),
+    linear-gradient(180deg, #252b2a 0%, #30271f 58%, #4b3524 100%);
+}
+.card-art::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, #0a111522, transparent 42%, #100b0870);
+}
+.fighter-portrait {
+  filter: drop-shadow(0 5px 7px #08070677);
+}
+.fighter-avatar {
+  box-shadow: inset 0 1px #f1d8a322, 0 3px 8px #08070655;
+}
+.arena-scene {
+  isolation: isolate;
+  border-radius: 4px;
+  box-shadow: inset 0 0 58px #07090bbb, 0 10px 24px #08070644;
+}
+.fight-scene:not(.sparring-scene) {
+  background-image:
+    radial-gradient(ellipse at 50% 104%, #edc07844 0, transparent 48%),
+    linear-gradient(180deg, #172124 0%, #344044 49%, #795735 50%, #b18451 100%);
+}
+.fight-scene:not(.sparring-scene)::after {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 48%;
+  pointer-events: none;
+  content: "";
+  background:
+    radial-gradient(ellipse at 50% 0, #f4c77a25, transparent 65%),
+    repeating-linear-gradient(168deg, transparent 0 19px, #38271916 20px 21px, transparent 22px 39px);
+  mix-blend-mode: soft-light;
+}
+.fight-scene .combatant {
+  filter: drop-shadow(0 7px 8px #08070655);
+}
+.fight-scene .combatant .meter {
+  box-shadow: 0 1px 5px #08070688;
+}
+.arena-banner {
+  text-shadow: 0 2px 5px #090706, 0 0 14px #f0c77833;
+}
+.team-combatant {
+  border-radius: 4px;
+  background: linear-gradient(155deg, #ffffff08, #0000002b 75%), #211d18;
+  box-shadow: inset 0 1px #ffffff0b, 0 4px 12px #08070622;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.team-combatant.combatant-striking {
+  box-shadow: inset 0 0 22px #d5a45a18, 0 0 14px #d5a45a18;
+}
+.team-combatant.combatant-hit {
+  box-shadow: inset 0 0 22px #a43f3130, 0 0 16px #d66c4438;
+}
+:where(button, a, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px #f0c77824;
+}
+:where(button, select, input, textarea):disabled { filter: saturate(.55); }
+@media (hover: hover) and (pointer: fine) {
+  .gladiator-card:hover {
+    transform: translateY(-3px);
+    border-color: #826b49;
+    box-shadow: 0 13px 26px #08070655, inset 0 1px #fff2;
+  }
+  .panel:hover { border-color: #514536; }
+  .nav-link:not(.active):hover { box-shadow: inset 2px 0 #c49b5a55; }
+}
+@media (max-width: 760px) {
+  .view-heading::after { display: none; }
+  .topbar { box-shadow: 0 4px 14px #08070644; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gladiator-card, .team-combatant, .button-primary, .button-secondary, .button-danger {
+    transition: none !important;
+    transform: none !important;
+  }
+}
