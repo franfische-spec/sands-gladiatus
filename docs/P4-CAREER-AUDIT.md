@@ -79,3 +79,12 @@ The next P4 work remains individualized apprenticeships and technique transfer, 
 - The roster and archive now expose a recent-events view for living gladiators, fallen fighters, retired veterans, and the freed. Retired-but-freed veterans appear under FREED rather than continuing to appear as active veterans.
 - Granting freedom records the former veteran role and earned influence. Public reputation converts into a one-time household reward (renown and political influence), while the veteran's former post becomes available again. They remain in the archive, but their service bonuses stop immediately.
 - The remaining P4 work is later-life legacy events and personal post-ludus encounters; this implementation establishes the durable individual history they can build upon.
+
+
+## Follow-up implementation — post-ludus legacy encounters
+
+- Freed gladiators can return to the Estate in a limited series of personal visits. Each former champion has a finite visit allowance (three, or four for exceptional influence), with a spaced 35–49 day return interval.
+- The encounter is persisted and offers two choices shaped by former service: instructor, Medicus, envoy, or a freed champion without a formal veteran role.
+- Instructor visits provide focused training or lanista counsel; Medicus visits replenish remedies or accelerate recovery; envoys renew rival relations or raise public standing; champions can stage an honour exhibition or support the house purse.
+- Unanswered visits expire and are recorded. Accepted decisions update the house and the former gladiator's unified career timeline; active encounters survive reloads.
+- The finite visit count prevents the legacy system from becoming an unlimited reward loop. Older freed saves migrate to a safe post-ludus record without retroactive rewards.

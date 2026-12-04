@@ -88,7 +88,7 @@ Tracking:
 - [x] Add individualized mentorship milestones, instructor knowledge transfer, and school-specific technique teaching; keep transfers individual and reuse the existing cross-school loadout and skill-point cost.
 - [x] Add irreversible veteran retirement with limited Senior Instructor, Veteran Medicus, and House Envoy roles, preserving career influence and post-arena contributions.
 - [x] Expand freedom after retirement, release veteran posts when service ends, reward earned post-ludus influence, and unify arena, injury, mentorship, retirement, and freedom milestones in a persistent career chronicle.
-- [ ] Add later-life legacy events and personal post-ludus encounters for freed champions and former veterans.
+- [x] Add later-life legacy encounters for freed champions and former veterans, with role-specific decisions, bounded return visits, and events recorded in their career chronicle.
 
 ## Cross-system progression — Skill trees, specializations, and balance
 

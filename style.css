@@ -2216,3 +2216,29 @@ input:focus,select:focus,textarea:focus { outline:1px solid #8db8b1;border-color
 .career-event-injury,.career-event-scar,.career-event-fallen { border-left-color:#a35449; }
 .career-event-mentorship,.career-event-knowledge_transfer { border-left-color:#7c9664; }
 .career-event-freedom,.career-event-retirement { border-left-color:#aabe8c; }
+
+
+/* Post-ludus legacy encounters */
+.legacy-encounter-panel { display:grid; grid-template-columns:38px minmax(0,1fr); gap:.8rem; margin:1rem 0; padding:1rem; border:1px solid rgba(168,145,105,.38); background:linear-gradient(120deg,rgba(94,76,48,.14),rgba(28,25,20,.9)); }
+.legacy-encounter-idle { opacity:.9; }
+.legacy-encounter-mark { display:grid; place-items:center; width:34px; height:34px; border:1px solid rgba(174,150,105,.5); border-radius:50%; color:#c9b488; font-size:19px; }
+.legacy-encounter-main h2 { margin:.18rem 0; color:#e0d0b2; font:600 17px var(--serif); }
+.legacy-encounter-main p { color:#b7aa95; font:9px/1.55 var(--mono); }
+.legacy-encounter-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; margin-top:.8rem; }
+.legacy-encounter-choice { display:flex; flex-direction:column; justify-content:space-between; gap:.65rem; padding:.75rem; border:1px solid rgba(155,127,84,.28); background:rgba(16,15,13,.56); }
+.legacy-encounter-choice span { color:#aa936b; font:7px var(--mono); letter-spacing:.08em; }
+.legacy-encounter-choice h3 { margin:.3rem 0; color:#d6c5a6; font:600 12px var(--serif); }
+.legacy-encounter-choice p { margin:.2rem 0 .5rem; color:#a99d89; font:8px/1.5 var(--mono); }
+.legacy-encounter-choice button { align-self:flex-start; }
+.legacy-visit-history { display:grid; gap:.35rem; margin-top:.65rem; }
+.legacy-history-row { display:grid; grid-template-columns:48px minmax(0,1fr); gap:.45rem; padding:.35rem .45rem; border-left:2px solid #8d7853; background:rgba(12,11,10,.45); }
+.legacy-history-row > span { color:#9d8a69; font:7px var(--mono); }
+.legacy-history-row strong,.legacy-history-row small { display:block; }
+.legacy-history-row strong { color:#cdbb9b; font:8px var(--mono); }
+.legacy-history-row small { margin-top:.15rem; color:#998e7c; font:7px/1.45 var(--mono); }
+.career-event-legacy_visit { border-left-color:#a7a17b; }
+@media (max-width:680px) {
+  .legacy-encounter-panel { grid-template-columns:30px minmax(0,1fr); gap:.55rem; padding:.75rem; }
+  .legacy-encounter-mark { width:28px; height:28px; font-size:15px; }
+  .legacy-encounter-choices { grid-template-columns:1fr; }
+}

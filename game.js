@@ -78,6 +78,7 @@
     inventory: { salves: 0, manuals: 0 },
     judgment: { mercy: 0, cruelty: 0, familyHouseholds: 0, familyUpkeep: 0, decisions: [] },
     visitors: { nextVisitDay: 6, active: null, history: [], visitsHosted: 0, standing: { merchants: 0, senate: 0, veterans: 0, cult: 0, civic: 0, arena: 0, plebs: 0 } },
+    legacy: { nextCheckDay: 35, active: null, history: [] },
     mythology: Mythology.defaultState(),
     marketSeed: Math.floor(Math.random() * 0xffffffff),
     markets: {}, rareRecruitOffer: null,
@@ -194,6 +195,23 @@
         saved.visitors.active = visitorTemplate && typeof activeVisitor.name === 'string'
           ? { id: String(activeVisitor.id || '').slice(0, 80), templateId: visitorTemplate.id, name: activeVisitor.name.slice(0, 80), rivalHouseId: saved.rivalHouses.houses.some((house) => house.id === activeVisitor.rivalHouseId) ? activeVisitor.rivalHouseId : null, arrivalDay: Math.max(1, Math.floor(Number(activeVisitor.arrivalDay) || saved.day)), expiresDay: Math.max(saved.day + 7, Math.floor(Number(activeVisitor.expiresDay) || saved.day + 13)) }
           : null;
+        saved.legacy = { ...defaults.legacy, ...(saved.legacy || {}) };
+        saved.legacy.nextCheckDay = Math.max(saved.day + 1, Math.floor(Number(saved.legacy.nextCheckDay) || defaults.legacy.nextCheckDay));
+        saved.legacy.history = Array.isArray(saved.legacy.history)
+          ? saved.legacy.history.filter((entry) => entry && typeof entry.name === 'string' && typeof entry.text === 'string').slice(0, 8)
+          : [];
+        const activeLegacy = saved.legacy.active;
+        const legacyVisitorFighter = activeLegacy && saved.fighters.find((fighter) =>
+          fighter && fighter.id === activeLegacy.fighterId && fighter.freed && !fighter.fallen && !fighter.executed
+        );
+        saved.legacy.active = legacyVisitorFighter
+          ? {
+            id: String(activeLegacy.id || '').slice(0, 100),
+            fighterId: legacyVisitorFighter.id,
+            arrivalDay: Math.max(1, Math.min(saved.day, Math.floor(Number(activeLegacy.arrivalDay) || saved.day))),
+            expiresDay: Math.max(saved.day, Math.min(saved.day + 13, Math.floor(Number(activeLegacy.expiresDay) || saved.day + 13)))
+          }
+          : null;
         saved.mythology = Mythology.normalize(saved.mythology);
         for (const item of Object.keys(saved.inventory)) saved.inventory[item] = Math.max(0, Math.floor(Number(saved.inventory[item]) || 0));
         saved.doctore = { ...defaults.doctore, ...saved.doctore };
@@ -290,13 +308,17 @@
             if (fighter.fallen) legacyEvents.push({ type: 'fallen', day: saved.day, text: 'Fell in the arena; their career is preserved in the house chronicle.' });
             careerHistory = window.LudusCore.normalizeCareerHistory(legacyEvents, saved.day);
           }
-          const freedom = fighter.freed && fighter.freedom && typeof fighter.freedom === 'object'
+          const freedom = fighter.freed
             ? {
-              day: Math.max(1, Math.min(saved.day, Math.floor(Number(fighter.freedom.day) || saved.day))),
-              influence: Math.max(1, Math.min(100, Math.floor(Number(fighter.freedom.influence) || 1))),
-              formerRole: VETERAN_ROLES.some((role) => role.id === fighter.freedom.formerRole) ? fighter.freedom.formerRole : null,
-              renownGain: Math.max(0, Math.min(10, Math.floor(Number(fighter.freedom.renownGain) || 0))),
-              politicalInfluenceGain: Math.max(0, Math.min(10, Math.floor(Number(fighter.freedom.politicalInfluenceGain) || 0)))
+              day: Math.max(1, Math.min(saved.day, Math.floor(Number(fighter.freedom && fighter.freedom.day) || saved.day))),
+              influence: Math.max(1, Math.min(100, Math.floor(Number(fighter.freedom && fighter.freedom.influence) || Number(retirement && retirement.influence) || 1))),
+              formerRole: VETERAN_ROLES.some((role) => role.id === (fighter.freedom && fighter.freedom.formerRole || retirement && retirement.role))
+                ? (fighter.freedom && fighter.freedom.formerRole || retirement.role) : null,
+              renownGain: Math.max(0, Math.min(10, Math.floor(Number(fighter.freedom && fighter.freedom.renownGain) || 0))),
+              politicalInfluenceGain: Math.max(0, Math.min(10, Math.floor(Number(fighter.freedom && fighter.freedom.politicalInfluenceGain) || 0))),
+              visits: Math.max(0, Math.min(4, Math.floor(Number(fighter.freedom && fighter.freedom.visits) || 0))),
+              lastVisitDay: Math.max(0, Math.min(saved.day, Math.floor(Number(fighter.freedom && fighter.freedom.lastVisitDay) || 0))),
+              nextVisitDay: Math.max(saved.day + 1, Math.floor(Number(fighter.freedom && fighter.freedom.nextVisitDay) || saved.day + 35))
             }
             : null;
           return {
@@ -870,6 +892,7 @@
      }).join("")}</div>
      <div class="estate-expansion-note"><span>HOUSE CAPACITY</span><strong>${activeHousehold} / ${capacity} gladiators</strong><span>DAILY PROVISIONS</span><strong>+${dailyKitchenProvision(state.upgrades)} kitchen portions · ${dailyUpkeep} grain upkeep</strong></div></section>
       ${renderSocialVisitors()}
+      ${renderLegacyEncounter()}
    <div class="overview-grid"><section class="panel"><div class="panel-head"><h2>Your Gladiators</h2><button class="text-link" data-action="go-roster">VIEW ROSTER →</button></div>
         <div class="fighter-list">${roster.length ? roster.slice(0, 3).map(fighterRow).join('') : `<div class="empty-state"><strong>The barracks are quiet.</strong>Recruit a fighter to restore the glory of your house.<button class="button-primary empty-action" data-action="recruit">RECRUIT A GLADIATOR · 35 ◈</button></div>`}</div></section>
         <div><section class="panel"><div class="panel-head"><h2>House Ledger</h2><small>DAILY UPKEEP</small></div><div class="ledger">
@@ -1116,7 +1139,7 @@
       const influence = Math.max(1, Math.min(100, Math.floor(Number(fighter.retirement && fighter.retirement.influence) || veteranInfluence(fighter))));
       const renownGain = Math.floor(influence / 25);
       const politicalInfluenceGain = Math.floor(influence / 20);
-      fighter.freedom = { day: state.day, influence, formerRole, renownGain, politicalInfluenceGain };
+      fighter.freedom = { day: state.day, influence, formerRole, renownGain, politicalInfluenceGain, visits: 0, lastVisitDay: 0, nextVisitDay: state.day + 35 };
       fighter.freed = true;
       fighter.loyalty = 100;
       state.judgment.mercy += 15;
@@ -1633,9 +1656,154 @@
     return `<section class="panel visitor-panel"><div class="visitor-banner"><div class="visitor-emblem">✦</div><div><div class="section-kicker">A VISITOR SEEKS AN AUDIENCE · ${remaining} DAY${remaining === 1 ? '' : 'S'} REMAINING</div><h2>${esc(visitor.name)}</h2><strong>${esc(template.title)}</strong></div></div><p class="visitor-concern">${esc(template.concern)}</p><div class="visitor-choices">${choices}</div><div class="social-standing-list">${standing}</div>${history ? `<div class="visitor-history"><div class="section-kicker">RECENT DEALINGS</div>${history}</div>` : ''}</section>`;
   }
 
+  function legacyVisitLimit(fighter) {
+    return fighter && fighter.freedom && Number(fighter.freedom.influence) >= 85 ? 4 : 3;
+  }
+
+  function legacyVisitorChoices(fighter) {
+    const role = fighter && fighter.freedom && fighter.freedom.formerRole;
+    if (role === 'instructor') return [
+      { id: 'legacy-lesson', label: 'Hold a lesson for the pupils', description: 'The former Doctore offers a demanding masterclass to the active roster.', cost: 12, result: 'The retired instructor shared advanced drills with the next generation.' },
+      { id: 'legacy-counsel', label: 'Ask for a lanista’s counsel', description: 'A private conversation sharpens your command of the ludus.', cost: 0, result: 'Their advice strengthened the lanista’s authority and judgement.' }
+    ];
+    if (role === 'medicus') return [
+      { id: 'legacy-remedies', label: 'Restock the medicus', description: 'The veteran brings practical remedies and clean bandages.', cost: 8, result: 'The former Medicus replenished the house medical stores.' },
+      { id: 'legacy-triage', label: 'Request a recovery round', description: 'They inspect the injured and supervise a careful day of recovery.', cost: 0, result: 'The former Medicus helped the wounded recover more quickly.' }
+    ];
+    if (role === 'envoy') return [
+      { id: 'legacy-letters', label: 'Renew the old connections', description: 'The veteran carries letters to the houses that once respected their name.', cost: 8, result: 'Old diplomatic ties were renewed through the veteran’s reputation.' },
+      { id: 'legacy-testimony', label: 'Hear their public testimony', description: 'Their account reminds the circuit what your house has built.', cost: 0, result: 'The veteran’s public testimony raised the house profile.' }
+    ];
+    return [
+      { id: 'legacy-exhibition', label: 'Stage a small honour bout', description: 'The old champion appears as guest of honour, drawing attention to the ludus.', cost: 10, result: 'A modest exhibition celebrated the champion’s name and the house that forged it.' },
+      { id: 'legacy-purse', label: 'Accept their contribution', description: 'They return part of their winnings to support the next generation.', cost: 0, result: 'The freed champion donated a portion of their purse to the ludus.' }
+    ];
+  }
+
+  function processLegacyEncounters() {
+    const active = state.legacy.active;
+    if (active && state.day > active.expiresDay) {
+      const fighter = state.fighters.find((entry) => entry && entry.id === active.fighterId);
+      const title = fighter && fighter.freedom && fighter.freedom.formerRole
+        ? (VETERAN_ROLES.find((role) => role.id === fighter.freedom.formerRole) || {}).name || 'Former veteran'
+        : 'Freed champion';
+      const text = 'Departed without an audience; their post-ludus life continues beyond the house.';
+      state.legacy.history.unshift({ day: state.day, name: fighter ? fighter.name : 'Former gladiator', title, text });
+      state.legacy.history = state.legacy.history.slice(0, 8);
+      if (fighter) recordCareerEvent(fighter, 'legacy_visit', text);
+      state.legacy.active = null;
+      log((fighter ? fighter.name : 'A former gladiator') + ' departed after an unanswered visit.');
+    }
+    if (state.legacy.active || state.day < state.legacy.nextCheckDay) return;
+    state.legacy.nextCheckDay = state.day + 7;
+    if (state.visitors.active) return;
+    const candidates = state.fighters.filter((fighter) =>
+      fighter && fighter.freed && fighter.freedom && !fighter.fallen && !fighter.executed
+      && fighter.freedom.visits < legacyVisitLimit(fighter)
+      && state.day >= fighter.freedom.nextVisitDay
+    ).sort((a, b) => a.freedom.nextVisitDay - b.freedom.nextVisitDay || b.freedom.influence - a.freedom.influence);
+    if (!candidates.length || Math.random() >= 0.55) return;
+    const fighter = candidates[0];
+    const freedom = fighter.freedom;
+    freedom.visits += 1;
+    freedom.lastVisitDay = state.day;
+    freedom.nextVisitDay = state.day + 35 + Math.floor(Math.random() * 15);
+    state.legacy.active = { id: 'legacy-' + fighter.id + '-' + state.day, fighterId: fighter.id, arrivalDay: state.day, expiresDay: state.day + 13 };
+    const role = freedom.formerRole && VETERAN_ROLES.find((entry) => entry.id === freedom.formerRole);
+    log(fighter.name + ', ' + (role ? role.name.toLowerCase() : 'a former champion') + ', has returned to visit the ludus.');
+  }
+
+  function resolveLegacyDecision(visitId, choiceId) {
+    const visit = state.legacy.active;
+    if (!visit || visit.id !== visitId) return toast('This former gladiator is no longer waiting at the ludus.');
+    const fighter = state.fighters.find((entry) => entry && entry.id === visit.fighterId && entry.freed && entry.freedom);
+    if (!fighter) {
+      state.legacy.active = null;
+      render();
+      return toast('The visitor has already continued their journey.');
+    }
+    const choice = legacyVisitorChoices(fighter).find((entry) => entry.id === choiceId);
+    if (!choice) return toast('That legacy encounter is no longer available.');
+    if (state.denarii < choice.cost) return toast('You need ' + choice.cost + ' denarii for this arrangement.');
+    state.denarii -= choice.cost;
+    const influence = Math.max(1, Number(fighter.freedom.influence) || 1);
+    const tier = Math.min(3, Math.floor(influence / 35));
+    if (choiceId === 'legacy-lesson') {
+      const xp = 5 + tier * 2;
+      availableFighters().forEach((student) => grantFighterXp(student, xp));
+      state.morale = Math.min(100, state.morale + 3);
+    } else if (choiceId === 'legacy-counsel') {
+      grantLanistaXp(10 + tier * 3);
+      state.politics.influence = Math.min(999999, state.politics.influence + 1 + tier);
+    } else if (choiceId === 'legacy-remedies') {
+      state.inventory.salves = Math.min(99, state.inventory.salves + 2 + (tier > 1 ? 1 : 0));
+      state.morale = Math.min(100, state.morale + 2);
+    } else if (choiceId === 'legacy-triage') {
+      const patients = state.fighters.filter((entry) => entry && !entry.freed && !entry.fallen && !entry.executed && !entry.retired && entry.injured > 0).slice(0, 3);
+      patients.forEach((patient) => {
+        shortenFighterInjury(patient, 1);
+        patient.hp = Math.min(patient.maxHp, patient.hp + 3 + tier);
+      });
+      state.morale = Math.min(100, state.morale + 2);
+    } else if (choiceId === 'legacy-letters') {
+      (state.rivalHouses && state.rivalHouses.houses || []).filter((house) => house && house.unlocked).forEach((house) => {
+        house.relationship = Math.max(-100, Math.min(100, Number(house.relationship || 0) + 2 + tier));
+        house.respect = Math.max(-100, Math.min(100, Number(house.respect || 0) + 1));
+      });
+      state.politics.influence = Math.min(999999, state.politics.influence + 2 + tier);
+    } else if (choiceId === 'legacy-testimony') {
+      state.renown += 2 + tier;
+      state.morale = Math.min(100, state.morale + 2);
+    } else if (choiceId === 'legacy-exhibition') {
+      state.renown += 3 + tier;
+      state.morale = Math.min(100, state.morale + 3);
+      availableFighters().forEach((student) => grantFighterXp(student, 3 + tier));
+    } else if (choiceId === 'legacy-purse') {
+      state.denarii += 12 + tier * 4;
+      state.food += 4 + tier;
+    }
+    const result = choice.result + ' Their influence (' + influence + '/100) shaped the outcome.';
+    recordCareerEvent(fighter, 'legacy_visit', result);
+    state.legacy.history.unshift({ day: state.day, name: fighter.name, title: fighter.freedom.formerRole
+      ? ((VETERAN_ROLES.find((entry) => entry.id === fighter.freedom.formerRole) || {}).name || 'Former veteran')
+      : 'Freed champion', text: result });
+    state.legacy.history = state.legacy.history.slice(0, 8);
+    state.legacy.active = null;
+    log(fighter.name + ': ' + result);
+    render();
+    toast('The former gladiator’s visit has been recorded in their career.');
+  }
+
+  function renderLegacyEncounter() {
+    const freed = state.fighters.filter((fighter) => fighter && fighter.freed && fighter.freedom && !fighter.fallen && !fighter.executed);
+    const visit = state.legacy.active;
+    const visitor = visit && freed.find((fighter) => fighter.id === visit.fighterId);
+    const history = state.legacy.history.slice(0, 3).map((entry) =>
+      '<div class="legacy-history-row"><span>DAY ' + entry.day + '</span><div><strong>' + esc(entry.name) + '</strong><small>' + esc(entry.title) + ' · ' + esc(entry.text) + '</small></div></div>'
+    ).join('');
+    if (!freed.length && !history) return '';
+    if (!visitor) {
+      const next = freed.reduce((minimum, fighter) => {
+        if (fighter.freedom.visits >= legacyVisitLimit(fighter)) return minimum;
+        return Math.min(minimum, fighter.freedom.nextVisitDay);
+      }, Infinity);
+      const countdown = Number.isFinite(next) ? Math.max(0, next - state.day) : null;
+      return '<section class="panel legacy-encounter-panel legacy-encounter-idle"><div class="legacy-encounter-mark">✦</div><div class="legacy-encounter-main"><div class="section-kicker">OLD NAMES · NEW GENERATIONS</div><h2>The road beyond the ludus</h2><p>' +
+        (countdown === null ? 'Every former champion who wished to return has already made their final visit.' : freed.length + ' freed ' + (freed.length === 1 ? 'gladiator retains' : 'gladiators retain') + ' ties to the house. A familiar face may return in about ' + countdown + ' day' + (countdown === 1 ? '' : 's') + '.') +
+        (history ? '<div class="legacy-visit-history">' + history + '</div>' : '') + '</div></section>';
+    }
+    const role = visitor.freedom.formerRole && VETERAN_ROLES.find((entry) => entry.id === visitor.freedom.formerRole);
+    const title = role ? role.name : 'Freed champion';
+    const choices = legacyVisitorChoices(visitor).map((choice) =>
+      '<article class="legacy-encounter-choice"><div><span>' + (choice.cost ? 'COST · ' + choice.cost + ' DENARII' : 'A PERSONAL REQUEST') + '</span><h3>' + esc(choice.label) + '</h3><p>' + esc(choice.description) + '</p></div><button class="' + (choice.cost ? 'button-primary' : 'button-secondary') + '" data-action="legacy-decision" data-visit="' + esc(visit.id) + '" data-choice="' + esc(choice.id) + '"' + (choice.cost && state.denarii < choice.cost ? ' disabled' : '') + '>' + (choice.cost ? 'AGREE · ' + choice.cost + ' ◈' : 'ACCEPT') + '</button></article>'
+    ).join('');
+    return '<section class="panel legacy-encounter-panel"><div class="visitor-banner"><div class="legacy-encounter-mark">✦</div><div><div class="section-kicker">A FAMILIAR FACE RETURNS · ' + Math.max(0, visit.expiresDay - state.day + 1) + ' DAYS REMAINING</div><h2>' + esc(visitor.name) + '</h2><strong>' + esc(title) + ' · FORMER GLADIATOR</strong></div></div><p class="visitor-concern">They have come back to see what became of the house they once called home. Their visit is one of a handful they will make beyond the arena.</p><div class="legacy-encounter-choices">' + choices + '</div>' + (history ? '<div class="legacy-visit-history">' + history + '</div>' : '') + '</section>';
+  }
+
   function simulateCampaignDay() {
     state.day += 1;
     processSocialVisitors();
+    processLegacyEncounters();
     if (!state.rareRecruitOffer) {
       const wanderer = rollWandererEncounter(state.day, Math.random());
       if (wanderer) {
@@ -2615,6 +2783,7 @@
       return;
     }
     if (action === 'visitor-decision') return resolveVisitorDecision(button.dataset.visitor, button.dataset.choice);
+    if (action === 'legacy-decision') return resolveLegacyDecision(button.dataset.visit, button.dataset.choice);
     if (action === 'recruit') return recruit();
     if (action === 'recruit-wanderer') return recruitWanderer();
     if (action === 'decline-wanderer') return declineWanderer();
