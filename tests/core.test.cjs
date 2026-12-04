@@ -7,8 +7,8 @@ const fighter = (classId = 'murmillo', overrides = {}) => ({
   gear: {}, skills: [], ...overrides
 });
 
-test('all twelve combat schools expose complete identities and valid starting stats', () => {
-  assert.equal(Object.keys(Core.CLASSES).length, 15);
+test('all sixteen combat schools expose complete identities and valid starting stats', () => {
+  assert.equal(Object.keys(Core.CLASSES).length, 16);
   for (const [id, school] of Object.entries(Core.CLASSES)) {
     assert.equal(school.id, id);
     assert.ok(school.name && school.style && school.technique);
