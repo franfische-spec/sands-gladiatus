@@ -268,9 +268,9 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Preserve the full nine-opponent Grand Crucible lineup on save restoration and normalize persistent solo/team orders, target IDs, and chained/chariot specialist actions.
 - [x] Honor manually selected team targets and allow the displayed advance/retreat intents to reach the resolver.
 - [x] Keep fatal falls in the career record while treating voluntary withdrawal as distinct from a recorded defeat.
-- [x] Suppress continuous stamina/pace meters in chained and chariot modes until those specialist resolvers expose equivalent live values; chariot horse stamina remains visible.
+- [x] Keep fighter stamina/pace indicators on the continuous clock while exposing horse stamina, handling, integrity, speed, track and crew state as separate chariot telemetry.
 - [x] Migrate chained pair encounters to continuous time, preserving chain-yank exposure, partner coordination, linked damage spill, balance disruption and persistent pair state.
-- [ ] Migrate chariot formats to continuous time without losing horse handling, stamina, track grip/ruts, collision damage, overturn risk, crew roles, and recovery/righting maneuvers.
+- [x] Migrate chariot drivers to independent continuous initiative while preserving horse handling, stamina, track grip/ruts, collision damage, overturn risk, crew roles, and recovery/righting maneuvers.
 - [ ] Audit weapon wear, guard fatigue, knockdowns, grapples, surrender, morale and bond-driven combat reactions against the continuous simulation.
 - [ ] Balance simulation pacing, stamina recovery and AI intent across all fifteen schools, equipment weights, weather and team sizes.
 - [ ] Verify save/load continuity at arbitrary mid-exchange moments, including orders, stamina, initiative, balance, distance and combat event history.
