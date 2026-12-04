@@ -150,6 +150,14 @@ test('relationship normalization preserves new dimensions and sanitizes malforme
   ]);
 });
 
+test('weekly Doctore mentorship is wired into the daily training loop', () => {
+  const fs = require('node:fs');
+  const game = fs.readFileSync(require.resolve('../game.js'), 'utf8');
+  assert.match(game, /fighter\.practiceDays % 7 === 0/);
+  assert.match(game, /applyBondEvent\(teacher, fighter, 'mentorship', state\.day\)/);
+  assert.match(game, /steady instruction has deepened the bond/);
+});
+
 test('autonomous combat reads courage and aggression while preserving a neutral fallback', () => {
   const enemy = { hp: 17, maxHp: 40, defense: 0 };
   const base = { classId: 'scissor', hp: 21, maxHp: 50, intelligence: 3, discipline: 4, reflexes: 4,
