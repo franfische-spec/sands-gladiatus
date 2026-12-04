@@ -46,3 +46,10 @@
 - Gladiator roster cards now surface the three strongest personality dimensions as a concise temperament readout.
 
 - GitHub Actions verification: **62/62 tests passed on Ubuntu** after the latest identity and packaging changes.
+
+
+## 2026-12-04 — Personality gameplay hooks
+
+- Personality now influences daily training effort and autonomous combat preferences without granting raw combat-stat bonuses.
+- Added regression coverage; Ubuntu and Windows CI passed 64/64 tests on commit bd268fbf91676f726462846010c370ef344be49f.
+- Hosted Windows installer packaging succeeded on the preceding identity/UI build; the new gameplay-hook commit is queued for a fresh package verification.
