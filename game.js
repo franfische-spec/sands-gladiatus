@@ -2569,6 +2569,7 @@
     run.chariotState = result.chariotState || run.chariotState;
     run.specialUsed = result.specialUsed;
     run.lastDamage = result.damage;
+    run.lastActions = { ...(run.playerActions || {}) };
     run.playerActions = {};
     run.round += 1;
     const damageByTarget = new Map();
@@ -2704,16 +2705,20 @@
         ? (count === 1 ? 25 : 11 + index * (28 / Math.max(1, count - 1)))
         : (count === 1 ? 75 : 89 - index * (28 / Math.max(1, count - 1)));
       const rangeBand = Math.max(1, Math.min(4, Math.floor(Number(fighter.rangeBand) || 2)));
-      const rangeShift = side === 'enemy' ? ({ 1: -15, 2: -8, 3: 3, 4: 10 }[rangeBand] || 0) : 0;
+      const lastMove = side === 'player' && run.lastActions && run.lastActions[fighter.id]
+        ? run.lastActions[fighter.id].move : '';
+      const playerAdvanceShift = lastMove === 'advance' ? 9 : lastMove === 'retreat' ? -8 : 0;
+      const rangeShift = side === 'enemy' ? ({ 1: -15, 2: -8, 3: 3, 4: 10 }[rangeBand] || 0) : playerAdvanceShift;
+      const approachClass = lastMove === 'advance' ? 'moved-forward' : lastMove === 'retreat' ? 'moved-back' : '';
       const left = Math.max(7, Math.min(93, formationX + rangeShift));
       const rangeLabel = ['CLOSE','ENGAGED','LONG','EXTREME'][rangeBand - 1];
       const classId = fighter.classId || 'secutor';
       const wounded = fighter.hp < fighter.maxHp || Number(fighter.injured) > 0;
       const pose = poseForTeamMember(fighter.id);
-      return `<div class="team-stage-fighter ${side} ${pose !== 'idle' ? 'pose-' + pose : ''} ${combatantImpactClass(fighter.id)} ${fighter.hp <= 0 ? 'fallen' : ''}" style="left:${left.toFixed(2)}%" title="${esc(fighter.name)}">
+      return `<div class="team-stage-fighter ${side} ${approachClass} ${pose !== 'idle' ? 'pose-' + pose : ''} ${combatantImpactClass(fighter.id)} ${fighter.hp <= 0 ? 'fallen' : ''}" style="left:${left.toFixed(2)}%" title="${esc(fighter.name)}">
         ${fighterSprite(side === 'player' ? 'player' : 'enemy', classId, wounded, fighter.gear || {}, fighter.id || fighter.name, pose)}
         <span class="team-stage-name">${esc(fighter.name.split(' ')[0])}</span>
-        ${side === 'enemy' ? `<span class="team-stage-range">${rangeLabel}</span>` : ''}
+        ${side === 'enemy' ? `<span class="team-stage-range">${rangeLabel}</span>` : lastMove === 'advance' ? '<span class="team-stage-range player-range">ADVANCING</span>' : lastMove === 'retreat' ? '<span class="team-stage-range player-range">FALLING BACK</span>' : ''}
         <span class="team-stage-health"><i style="width:${Math.max(0, Math.round(fighter.hp / Math.max(1, fighter.maxHp) * 100))}%"></i></span>
       </div>`;
     };
