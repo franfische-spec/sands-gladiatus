@@ -207,5 +207,6 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Add school-colored portrait plates, subtle arena atmosphere, and restrained idle motion.
 - [x] Include the sprite renderer in Electron desktop packaging and test its load order.
 - [ ] Port the ZIP's bundled typefaces and full original sprite refinements once binary assets can be transferred intact.
-- [ ] Add animated arena crowd, spectators, environmental details, and more expressive combat hit/defense reactions.
+- [x] Add deterministic four-pose breathing animation to arena pixel sprites, with identity-based phase offsets and static portrait fallbacks.
+- [ ] Add hand-authored limb/weapon animation frames, richer arena crowd performance, and more expressive impact/defense reactions.
 - [ ] Build a spatial ludus courtyard with visible facilities and ambient activity.
