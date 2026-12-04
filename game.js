@@ -1681,15 +1681,15 @@
     const renderActor = (fighter, side) => {
       if (!fighter) return '';
       const point = arena.positions[fighter.id];
-      if (!point || fighter.hp <= 0) return '';
+      if (!point) return '';
       const travel = moving(fighter.id);
       const action = (arena.lastActions && arena.lastActions[fighter.id]) || point.lastMove || 'ready';
-      const classes = ['arena-piece', side === 'enemies' ? 'enemy' : 'player', 'action-' + String(action).replace(/[^a-z-]/g, ''), travel ? 'is-travelling' : ''].filter(Boolean).join(' ');
+      const classes = ['arena-piece', side === 'enemies' ? 'enemy' : 'player', fighter.hp <= 0 ? 'fallen' : '', 'action-' + String(action).replace(/[^a-z-]/g, ''), travel ? 'is-travelling' : ''].filter(Boolean).join(' ');
       const style = `left:${point.x}%;top:${point.y}%;--arena-from-x:${travel ? travel.from.x : point.x}%;--arena-from-y:${travel ? travel.from.y : point.y}%;--arena-to-x:${point.x}%;--arena-to-y:${point.y}%;--arena-depth:${Math.round(point.y)}`;
       const wounded = Number(fighter.hp) < Number(fighter.maxHp) || Number(fighter.injured) > 0;
       const sprite = fighterSprite(side === 'enemies' ? 'enemy' : 'player', fighter.classId || 'secutor', wounded, fighter.gear || {}, fighter.id || fighter.name, true);
       const hp = Math.max(0, Math.min(100, Math.round(Number(fighter.hp) / Math.max(1, Number(fighter.maxHp) || 1) * 100)));
-      const label = ({ advance: 'ADVANCING', retreat: 'WITHDRAWING', circle: 'CIRCLING', flank: 'FLANKING', cover: 'TAKING COVER', shoot: 'FIRING', guard: 'GUARDING', technique: 'TECHNIQUE', feint: 'FEINT' })[action] || 'READY';
+      const label = fighter.hp <= 0 ? 'FALLEN' : ({ advance: 'ADVANCING', retreat: 'WITHDRAWING', circle: 'CIRCLING', flank: 'FLANKING', cover: 'TAKING COVER', shoot: 'FIRING', guard: 'GUARDING', technique: 'TECHNIQUE', feint: 'FEINT' })[action] || 'READY';
       return `<div class="${classes}" data-arena-fighter="${esc(fighter.id)}" style="${style}" aria-label="${esc(fighter.name)} · ${label}">
         <div class="arena-piece-shadow"></div><div class="arena-piece-sprite">${sprite}</div>
         <div class="arena-piece-readout"><strong>${esc(fighter.name)}</strong><span>${label}</span><div class="arena-piece-health"><i style="width:${hp}%"></i></div><small>${Math.max(0, Number(fighter.hp) || 0)} / ${Math.max(1, Number(fighter.maxHp) || 1)} HP</small></div>
@@ -1698,6 +1698,8 @@
     const playerPieces = (players || []).map((fighter) => renderActor(fighter, 'players')).join('');
     const enemyPieces = (enemies || []).map((fighter) => renderActor(fighter, 'enemies')).join('');
     return `<div class="${team ? 'arena-tactical-stage team-arena-stage' : 'arena-tactical-stage'}" aria-label="Arena floor and live fighter positions">
+      ${renderArenaCrowd((players || [])[0] || fighterById(run.fighterId), run)}${weatherLayer(runWeather(run))}
+      <div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span>
       <div class="arena-stage-boundary"></div><div class="arena-stage-ring ring-outer"></div><div class="arena-stage-ring ring-inner"></div>
       <div class="arena-stage-center-mark"></div>${terrain}${playerPieces}${enemyPieces}
       <div class="arena-stage-axis-note"><span>WESTERN COLONNADE</span><span>THE SAND</span><span>EASTERN COLONNADE</span></div>
@@ -1757,7 +1759,7 @@
           ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
           : '';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span>${arenaStage}
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${arenaStage}
         ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
         <aside class="panel arena-side">${weatherBriefing(weather, region.name, true)}<div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
@@ -2767,7 +2769,7 @@
     const disabled = run.animating ? 'disabled' : '';
     const manual = run.control === 'manual';
     const livingEnemies = run.enemies.filter((enemy) => enemy.hp > 0);
-    const arenaStage = renderArenaStage(run, players.filter((fighter) => fighter.hp > 0), livingEnemies, true);
+    const arenaStage = renderArenaStage(run, players, run.enemies, true);
     const impactRecords = Array.isArray(run.lastDamage) ? run.lastDamage : [];
     const combatantImpactClass = (id) => {
       const dealt = impactRecords.some((hit) => hit.sourceId === id && Number(hit.amount) > 0);
@@ -2803,7 +2805,7 @@
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<button class="button-primary" data-action="team-resolve-round">RESOLVE ROUND →</button>' : '<span class="autonomy-note">Your gladiators coordinate their next moves.</span>';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(format.name)}`, `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · ROUND ${Math.max(1, run.round)}`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}${arenaStage}<div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id}">${arenaStage}<div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div><div class="team-versus">VS</div><div class="team-side enemy-side"><div class="section-kicker">THE OPPOSING LINE</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Each gladiator acts once per round. Unassigned fighters choose their own tactics; trusted allies coordinate more effectively.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
