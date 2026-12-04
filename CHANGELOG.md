@@ -9,7 +9,7 @@
 - Fixed each arena run's weather at entry and kept weather combat tags transient for save compatibility.
 - Added seasonal/weekly weather presentation to the ludus, macellum, arena docket and combat views, including forecasts and reduced-motion-aware CSS layers.
 - Added deterministic weather and season regression tests, and a `--weather=<id>` option to the combat-balance audit.
-- Added a paired seeded weather-balance runner and a six-weather GitHub Actions matrix (1,500 trained-profile runs per school/mode, compared against clear skies); measured acceptance results remain pending.
+- Added a paired seeded weather-balance runner and a six-weather GitHub Actions matrix. All six weather states passed 1,500 trained-profile runs per school/mode against clear skies; mean absolute and worst-school deltas stayed within 5 pp and 15 pp limits.
 - Adaptive audio remains unimplemented and is still tracked under issue #6; weather balance certification and packaged-game playtesting remain pending.
 
 
