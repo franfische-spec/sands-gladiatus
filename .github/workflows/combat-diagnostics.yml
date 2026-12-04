@@ -7,6 +7,7 @@ on:
       - 'game-core.js'
       - 'game-world.js'
       - 'scripts/combat-balance.cjs'
+      - 'scripts/compare-ranged-policies.cjs'
       - 'tests/combat-balance.test.cjs'
       - '.github/workflows/combat-diagnostics.yml'
   workflow_dispatch:
@@ -32,6 +33,10 @@ jobs:
         run: node scripts/combat-balance.cjs --profile=baseline --loadout=starter --runs=2000 --json > combat-diagnostics-baseline.json
       - name: Run early-progression audit
         run: node scripts/combat-balance.cjs --profile=early --loadout=starter --runs=2000 --json > combat-diagnostics-early.json
+      - name: Run baseline audit with ranged spacing
+        run: node scripts/combat-balance.cjs --profile=baseline --loadout=starter --runs=2000 --ranged-spacing=true --json > combat-diagnostics-spacing-baseline.json
+      - name: Run early-progression audit with ranged spacing
+        run: node scripts/combat-balance.cjs --profile=early --loadout=starter --runs=2000 --ranged-spacing=true --json > combat-diagnostics-spacing-early.json
       - name: Upload deterministic reports
         uses: actions/upload-artifact@v4
         with:
@@ -39,5 +44,7 @@ jobs:
           path: |
             combat-diagnostics-baseline.json
             combat-diagnostics-early.json
+            combat-diagnostics-spacing-baseline.json
+            combat-diagnostics-spacing-early.json
           if-no-files-found: error
           retention-days: 30
