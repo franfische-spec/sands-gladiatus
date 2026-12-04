@@ -91,6 +91,65 @@ test('sociability and self-control shape barracks encounter outcomes without cha
   assert.equal(guarded[0].bonds[0].partnerId, 'd');
 });
 
+test('legacy bonds migrate to bounded dimensions without changing their established identity', () => {
+  const bond = Core.normalizeBond({ partnerId: 'veteran-2', affinity: -54, kind: 'rival', lastDay: 17, events: 6 });
+  assert.equal(bond.partnerId, 'veteran-2');
+  assert.equal(bond.affinity, -54);
+  assert.equal(bond.kind, 'rival');
+  assert.equal(bond.lastDay, 17);
+  assert.equal(bond.events, 6);
+  assert.equal(bond.trust, 36.5);
+  assert.equal(bond.resentment, 27);
+  for (const key of ['trust', 'respect', 'resentment', 'admiration', 'obligation']) {
+    assert.ok(bond[key] >= 0 && bond[key] <= 100, key);
+  }
+  assert.deepEqual(bond.history, []);
+});
+
+test('shared relationship events update both sides and retain compact provenance', () => {
+  const first = { id: 'first', bonds: [] };
+  const second = { id: 'second', bonds: [] };
+  Core.applyBondEvent(first, second, 'arena_rescue', 12);
+  const a = first.bonds[0], b = second.bonds[0];
+  assert.equal(a.affinity, 12);
+  assert.equal(b.affinity, 12);
+  assert.equal(a.trust, 59);
+  assert.equal(b.admiration, 58);
+  assert.equal(a.obligation, 12);
+  assert.deepEqual(a, b);
+  for (let day = 13; day < 30; day += 1) Core.applyBondEvent(first, second, 'betrayal', day);
+  assert.equal(first.bonds[0].history.length, 6);
+  assert.equal(second.bonds[0].history.length, 6);
+  assert.ok(first.bonds[0].resentment <= 100);
+  assert.ok(first.bonds[0].trust >= 0);
+  assert.equal(first.bonds[0].kind, 'rival');
+});
+
+test('relationship events never mutate household loyalty or fear', () => {
+  const first = { id: 'first', loyalty: 31, fear: 72, bonds: [] };
+  const second = { id: 'second', loyalty: 84, fear: 12, bonds: [] };
+  Core.applyBondEvent(first, second, 'mentorship', 8);
+  assert.equal(first.loyalty, 31);
+  assert.equal(first.fear, 72);
+  assert.equal(second.loyalty, 84);
+  assert.equal(second.fear, 12);
+});
+
+test('relationship normalization preserves new dimensions and sanitizes malformed history', () => {
+  const bond = Core.normalizeBond({ partnerId: 'x', affinity: 45, trust: 120, respect: -4,
+    resentment: 37, admiration: 68, obligation: 14,
+    history: [{ type: 'rescue', day: 9, delta: 12 }, null, { type: 'betrayal', day: -1, delta: -900 }] });
+  assert.equal(bond.trust, 100);
+  assert.equal(bond.respect, 0);
+  assert.equal(bond.resentment, 37);
+  assert.equal(bond.admiration, 68);
+  assert.equal(bond.obligation, 14);
+  assert.deepEqual(bond.history, [
+    { type: 'rescue', day: 9, delta: 12 },
+    { type: 'betrayal', day: 1, delta: -20 }
+  ]);
+});
+
 test('autonomous combat reads courage and aggression while preserving a neutral fallback', () => {
   const enemy = { hp: 17, maxHp: 40, defense: 0 };
   const base = { classId: 'scissor', hp: 21, maxHp: 50, intelligence: 3, discipline: 4, reflexes: 4,
