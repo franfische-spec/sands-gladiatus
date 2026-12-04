@@ -5255,13 +5255,35 @@ const LudusCore = (() => {
       const rangedType = rangedWeapon && rangedWeapon.weaponType;
       const maxRangedBand = rangedType === 'crossbow' ? 4 : 3;
       const inRangedBand = rangedType === 'bow' ? target.rangeBand >= 1 && target.rangeBand <= 3 : rangedType === 'crossbow' ? target.rangeBand >= 1 && target.rangeBand <= 4 : false;
+      const borrowedTechnique = crossSchoolDiscipline(fighter);
+      const rangedTechniqueSchool = config.solo === true && !borrowedTechnique
+        && ((fighter.classId === 'sagittarius' && rangedType === 'bow')
+          || (fighter.classId === 'ballistarius' && rangedType === 'crossbow'));
+      const rangedTechniqueInBand = rangedTechniqueSchool && inRangedBand;
+      const rangedTechniqueReady = rangedTechniqueInBand && ranged && ranged.ammo > 0
+        && (rangedType !== 'crossbow' || ranged.loaded);
+      const autonomousPreference = chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), config.lastMove || null);
       const autoRangedMove = rangedType
         ? !inRangedBand ? (target.rangeBand > maxRangedBand ? 'advance' : 'retreat')
-          : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
-            : ranged.ammo > 0 ? 'shoot' : 'strike'
-        : target.rangeBand > 1 ? 'advance' : chooseAutonomousMove(fighter, target, Boolean(usedSpecials[fighter.id]), null);
-      const move = ['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')
+          : autonomousPreference === 'guard' ? 'guard'
+            : !usedSpecials[fighter.id] && rangedTechniqueReady && autonomousPreference === 'technique' ? 'technique'
+              : rangedType === 'crossbow' && !ranged.loaded ? (ranged.ammo > 0 ? 'reload' : 'strike')
+                : ranged.ammo > 0 ? 'shoot' : 'strike'
+        : target.rangeBand > 1 ? 'advance' : autonomousPreference;
+      const move = (['strike', 'feint', 'technique', 'guard', 'disarm', 'pickup', 'chain-yank', 'shoot', 'reload', 'advance', 'retreat'].includes(requestedMove) && (requestedMove !== 'chain-yank' || variant === 'chained')) || (requestedMove === 'sidearm' && config.solo === true)
         ? requestedMove : autoRangedMove;
+      const rangedTechniqueMove = move === 'technique' && rangedTechniqueReady && !usedSpecials[fighter.id];
+      if (move === 'technique' && rangedTechniqueSchool && usedSpecials[fighter.id]) {
+        logs.push(fighter.name + ' has already used their signature technique this bout.');
+        continue;
+      }
+      if (move === 'technique' && rangedTechniqueSchool && !rangedTechniqueReady) {
+        const reason = !rangedTechniqueInBand ? 'is outside signature-shot range'
+          : !ranged || ranged.ammo <= 0 ? 'has no projectile left'
+            : 'must reload before using the signature shot';
+        logs.push(fighter.name + ' cannot use ' + getClass(fighter.classId).technique + ': ' + reason + '.');
+        continue;
+      }
       const combatClass = getClass(fighter.classId);
       const skills = classSkillBonuses(fighter);
       let guarding = false;
@@ -5344,19 +5366,56 @@ const LudusCore = (() => {
           logs.push(fighter.name + ' fires ' + (ranged.weaponType === 'crossbow' ? 'a heavy bolt' : 'an arrow') + ' at ' + target.name + ' for ' + dealt + ' damage. ' + ranged.ammo + ' projectile(s) remain.' + (ranged.weaponType === 'crossbow' ? ' The crossbow must be cranked before another shot.' : '') + (shot.critical ? ' Critical hit!' : '') + (shot.slipped ? ' The weather drags the shot off line.' : ''));
           damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players', ranged: true, projectile: ranged.weaponType });
         }
+      } else if (move === 'sidearm' && config.solo === true) {
+        const sidearm = getEquipment(fighter.gear && fighter.gear.offhandWeapon);
+        if (!sidearm || sidearm.weaponType !== 'sidearm' || !canEquip(fighter, sidearm.id)) {
+          logs.push(fighter.name + ' has no compatible sidearm ready.');
+        } else if (target.rangeBand > 1) {
+          logs.push(fighter.name + ' cannot reach ' + target.name + ' with the sidearm from ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range.');
+        } else {
+          const sidearmFighter = { ...fighter, gear: { weapon: sidearm.id } };
+          const sidearmBonus = Math.max(0, Math.floor(Number(sidearm.modifiers && sidearm.modifiers.damage) || 0));
+          const criticalRoll = roll();
+          const baseDamage = playerDamage(sidearmFighter, target, 'strike', roll() * 4) + sidearmBonus;
+          const attack = applyWeatherSlip(resolveCritical(baseDamage, sidearmFighter, criticalRoll), sidearmFighter, criticalRoll);
+          dealt = attack.damage;
+          gainCombatProficiency(fighter, 'sword', 1);
+          target.hp = Math.max(0, target.hp - dealt);
+          if (target.hp <= 0) dropWeapons(target, 'fallen');
+          logs.push(fighter.name + ' draws ' + sidearm.name + ' and strikes ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (attack.slipped ? ' The footing spoils the close strike.' : ''));
+          damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players', sidearm: true, critical: attack.critical });
+        }
       } else if (move === 'guard') {
         guarding = true;
         healing = 3 + (combatClass.guardHealing || 0) + skills.healing;
         fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
         logs.push(fighter.name + ' braces behind their guard and recovers ' + healing + ' HP.');
       } else {
-        if (target.rangeBand > 1) {
+        if (target.rangeBand > 1 && !rangedTechniqueMove) {
           logs.push(fighter.name + ' cannot reach ' + target.name + ' with a melee attack from ' + ['close', 'engaged', 'long', 'extreme'][target.rangeBand - 1] + ' range. Advance first.');
           continue;
         }
         let attack;
         if (move === 'technique' && !usedSpecials[fighter.id]) {
-          attack = techniqueResult(fighter, target, roll() * 4, roll());
+          if (rangedTechniqueMove) {
+            const attackRoll = roll() * 4;
+            const criticalRoll = roll();
+            const techniqueBase = techniqueResult(fighter, target, attackRoll, 1);
+            const normalBase = Math.max(1, playerDamage(fighter, target, 'strike', attackRoll));
+            const rangedBase = rangedDamage(fighter, target, attackRoll, 1).damage;
+            const techniqueMultiplier = techniqueBase.damage / normalBase;
+            const critical = resolveCritical(Math.max(1, Math.ceil(rangedBase * techniqueMultiplier)), fighter, criticalRoll);
+            const drift = Math.max(0, Math.min(0.3, Number(fighter.weatherRanged && fighter.weatherRanged[rangedType]) || 0));
+            attack = applyWeatherSlip({
+              ...techniqueBase,
+              damage: critical.damage,
+              critical: critical.critical
+            }, fighter, criticalRoll, drift);
+            ranged.ammo -= 1;
+            if (rangedType === 'crossbow') ranged.loaded = false;
+          } else {
+            attack = techniqueResult(fighter, target, roll() * 4, roll());
+          }
           usedSpecials[fighter.id] = true;
           healing = attack.healing || 0;
           guardBonus += attack.guardBonus || 0;
@@ -5394,8 +5453,13 @@ const LudusCore = (() => {
         target.hp = Math.max(0, target.hp - dealt);
         if (target.hp <= 0) dropWeapons(target, 'fallen');
         if (healing) fighter.hp = Math.min(Number(fighter.maxHp) || fighter.hp, fighter.hp + healing);
-        logs.push(fighter.name + ' uses ' + move + ' against ' + target.name + ' for ' + dealt + ' damage.' + (attack.critical ? ' Critical hit!' : '') + (attack.slipped ? ' The footing gives way and the blow only glances.' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (chainOpening ? ' The target is caught off balance by the taut chain (+2 damage)!' : ''));
-        damage.push({ sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players' });
+        const attackLabel = rangedTechniqueMove ? (attack.name || 'ranged signature shot') : move;
+        const ammunitionNote = rangedTechniqueMove ? ' ' + ranged.ammo + ' projectile(s) remain.' + (rangedType === 'crossbow' ? ' The crossbow must be cranked before another shot.' : '') : '';
+        logs.push(fighter.name + ' uses ' + attackLabel + ' against ' + target.name + ' for ' + dealt + ' damage.' + ammunitionNote + (attack.critical ? ' Critical hit!' : '') + (attack.slipped ? ' The footing gives way and the blow only glances.' : '') + (chainCoordination ? ' The chain pair synchronizes their strikes for +2 damage!' : '') + (chainOpening ? ' The target is caught off balance by the taut chain (+2 damage)!' : ''));
+        damage.push({
+          sourceId: fighter.id, targetId: target.id, amount: dealt, side: 'players',
+          ...(rangedTechniqueMove ? { ranged: true, projectile: rangedType, technique: true, critical: Boolean(attack.critical) } : {})
+        });
         if (variant === 'chained' && target.hp > 0) {
           const targetIndex = opponents.indexOf(target);
           const linked = opponents.find((enemy) => enemy.id !== target.id && enemy.hp > 0 && Math.floor(opponents.indexOf(enemy) / 2) === Math.floor(targetIndex / 2));
@@ -5468,6 +5532,90 @@ const LudusCore = (() => {
     return { ok: true, players, enemies: opponents, logs, damage, outcome, specialUsed: usedSpecials, arenaWeapons, chariotState };
   }
 
+  function resolveSoloRound(fighter, enemy, requestedMove = null, random = Math.random, specialUsed = false, options = {}) {
+    if (!fighter || !enemy || typeof fighter !== 'object' || typeof enemy !== 'object') {
+      return { ok: false, reason: 'invalid-combatants', players: [], enemies: [], logs: [], outcome: 'invalid' };
+    }
+    const fighterId = String(fighter.id || 'solo-fighter');
+    const enemyId = String(enemy.id || 'solo-enemy');
+    const originalGear = fighter.gear && typeof fighter.gear === 'object' ? { ...fighter.gear } : {};
+    const mainWeapon = getEquipment(originalGear.weapon);
+    const rangedType = mainWeapon && ['bow', 'crossbow'].includes(mainWeapon.weaponType) ? mainWeapon.weaponType : null;
+    const rangedState = rangedType ? createRangedState(fighter) : null;
+    const allowedMoves = ['strike', 'guard', 'feint', 'technique', 'shoot', 'reload', 'advance', 'retreat', 'sidearm'];
+    if (requestedMove !== null && requestedMove !== undefined && !allowedMoves.includes(requestedMove)) {
+      return { ok: false, reason: 'invalid-action', players: [], enemies: [], logs: ['The requested solo combat action is not valid.'], outcome: 'invalid' };
+    }
+    const sidearm = getEquipment(originalGear.offhandWeapon);
+    const hasSidearm = Boolean(sidearm && sidearm.weaponType === 'sidearm' && canEquip(fighter, sidearm.id));
+    const startingRange = Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || (rangedType ? 2 : 1))));
+    const config = options && typeof options === 'object' ? options : {};
+    let useSidearm = requestedMove === 'sidearm';
+    let move = requestedMove || null;
+    if (useSidearm && !hasSidearm) {
+      return { ok: false, reason: 'no-sidearm', players: [], enemies: [], logs: ['No compatible sidearm is equipped.'], outcome: 'invalid' };
+    }
+    if (!move) {
+      if (rangedType) {
+        const maxBand = rangedType === 'crossbow' ? 4 : 3;
+        const inBand = rangedType === 'bow'
+          ? startingRange >= 1 && startingRange <= 3
+          : startingRange >= 1 && startingRange <= 4;
+        const borrowedTechnique = crossSchoolDiscipline(fighter);
+        const rangedTechniqueSchool = !borrowedTechnique
+          && ((fighter.classId === 'sagittarius' && rangedType === 'bow')
+            || (fighter.classId === 'ballistarius' && rangedType === 'crossbow'));
+        const rangedTechniqueReady = rangedTechniqueSchool && inBand && rangedState.ammo > 0
+          && (rangedType !== 'crossbow' || rangedState.loaded);
+        const preferredMove = chooseAutonomousMove(fighter, enemy, Boolean(specialUsed), config.lastMove || null);
+        move = !inBand ? (startingRange > maxBand ? 'advance' : 'retreat')
+          : preferredMove === 'guard' ? 'guard'
+            : !specialUsed && rangedTechniqueReady && preferredMove === 'technique' ? 'technique'
+              : rangedType === 'crossbow' && !rangedState.loaded
+                ? (rangedState.ammo > 0 ? 'reload' : 'strike')
+                : rangedState.ammo > 0 ? 'shoot' : 'strike';
+      } else {
+        move = startingRange > 1
+          ? 'advance'
+          : chooseAutonomousMove(fighter, enemy, Boolean(specialUsed), config.lastMove || null);
+      }
+      if (rangedType && rangedState && rangedState.ammo <= 0 && !['guard', 'retreat', 'advance'].includes(move)) {
+        if (startingRange === 1 && hasSidearm) {
+          useSidearm = true;
+          move = 'sidearm';
+        } else if (startingRange > 1) {
+          move = 'advance';
+        }
+      }
+    }
+    const combatant = {
+      ...fighter,
+      id: fighterId,
+      gear: originalGear,
+      rangedState
+    };
+    if (useSidearm) move = 'sidearm';
+    const target = { ...enemy, id: enemyId, rangeBand: startingRange };
+    const actions = { [fighterId]: { move, targetId: enemyId } };
+    const result = resolveTeamRound(
+      [combatant],
+      [target],
+      actions,
+      random,
+      { [fighterId]: Boolean(specialUsed) },
+      { ...config, crowdWeapons: false, solo: true }
+    );
+    if (!result.ok) return result;
+    const updatedFighter = result.players[0];
+    return {
+      ...result,
+      fighter: updatedFighter,
+      enemy: result.enemies[0],
+      specialUsed: Boolean(result.specialUsed && result.specialUsed[fighterId]),
+      usedMove: useSidearm ? 'sidearm' : move
+    };
+  }
+
   return Object.freeze({
     MODES,
     CLASSES,
@@ -5480,6 +5628,7 @@ const LudusCore = (() => {
     getCombatFormat,
     createCombatSides,
     resolveTeamRound,
+    resolveSoloRound,
     createRangedState,
     rangedDamage,
     createChariotState,

@@ -130,3 +130,70 @@ At P8 head \`7581366ff905f7c582a822701bfab5c2f003c1d6\`:
 - the starter-weapon combat diagnostics completed successfully for two 2,000-seed profiles and uploaded the JSON reports.
 
 The audit validates the harness and reproducibility. It does not certify final class balance or replace manual game testing.
+
+## Solo ranged integration follow-up — 2026-12-04
+
+The single-fighter arena now delegates each round to `Core.resolveSoloRound`, which wraps the same range/ammunition/reload/weather logic used by `resolveTeamRound`. The P8 seeded audit now uses this shared resolver for Sagittarius and Ballistarius rather than the old custom melee-only simulation. The other schools retain their existing audit path in this change to keep the investigation focused.
+
+Ranged telemetry includes shot, reload, advance, retreat, and sidearm action counts; per-action damage; incoming damage; enemy attacks and evasions; stage completion; and full-card clear rates. The audit still uses 2,000 deterministic seeds per school/profile and the same Trial, Circuit, and Beasts cards.
+
+The audit is now complete on the clean PR #18 integration head, using 2,000 deterministic seeds per school in both level-1 and level-2 profiles. Do not compare its new ranged numbers directly to the old P8 Sagittarius/Ballistarius rates as if they were a balance-only change: those old rates omitted the ranged cadence and range rules entirely. This is the first valid measurement of those schools under the actual solo ranged rules.
+
+A solo card is a sequence of separate bouts, so the armory now restores the bow's six-arrow magazine or the crossbow's four-bolt magazine **between opponents**, alongside the existing between-bout recovery. Ammunition remains finite within each bout; a fighter who exhausts it must use an equipped sidearm at close range or fall back to close combat. This resupply rule is deliberately solo-only in this PR; team-wave ammunition behavior is unchanged.
+
+### Initial ranged-only baseline before native signature shots — 2,000 seeds (superseded)
+
+The updated P8 audit completed in PR #18's `Combat diagnostics` workflow run `47398274909` for the final scoped integration head. Full-card clear rates under the shared solo ranged resolver:
+
+| Profile | Card | Sagittarius | Ballistarius |
+|---|---|---:|---:|
+| Level 1 | Trial | 50.70% | 100.00% |
+| Level 1 | Circuit | 0.00% | 49.85% |
+| Level 1 | Beasts | 1.45% | 81.45% |
+| Level 2 | Trial | 94.30% | 100.00% |
+| Level 2 | Circuit | 2.20% | 96.65% |
+| Level 2 | Beasts | 18.90% | 100.00% |
+
+The audit confirms the new cadence is actually being exercised: Sagittarius averaged 16.82 bow shots per level-1 Trial card (no reload action), with 5.89 HP remaining on average; Ballistarius averaged 7.44 crossbow shots and 4.44 reload turns, with 28.84 HP remaining. On the level-1 Beast card, Sagittarius averaged 12.19 shots and 71.35 damage per run, versus 7.03 shots, 4.21 reloads, and 108.27 damage for Ballistarius. The same cards are run with a fresh magazine between opponents, while ammunition remains finite within each bout.
+
+This table is the initial measurement after ordinary solo bow/crossbow cadence was integrated but before native ranged signature techniques were correctly routed through ammunition and range rules. The earlier P8 melee-only rates are still invalid, but these values are now historical and must not be treated as the final post-integration balance baseline. It exposed substantial Sagittarius underperformance in Circuit and Beasts and motivated issue #19. No bow damage, arrow capacity, enemy defense, or class stat values were changed. A new 2,000-seed baseline is required after signature-shot support.
+
+### Six-weather ranged sensitivity — 1,500 seeded runs
+
+The first weather matrix using the real solo ranged path passed rain, snow, frost, and mud. It failed the existing worst-school ±15 percentage-point guardrail for heat and wind, concentrated in Sagittarius:
+- Heat: Sagittarius +15.07 pp in Circuit and +11.34 pp in Beasts.
+- Wind: Sagittarius -16.60 pp in Circuit and -25.60 pp in Beasts.
+- Mean absolute school deltas remained 1.05 pp (heat Circuit) and 1.93 pp (wind Beasts), so this is a concentrated ranged-school sensitivity, not a broad system-wide shift.
+
+The current world definition applies 22% bow drift and 8% crossbow drift in wind; heat adds evasion to light schools and slip to opponents. The wind result is consistent with the bow's lower per-shot damage being especially sensitive to drift. Do not change these modifiers in the solo-integration patch: issue #19 tracks the required same-seed parameter sweep and tactics isolation. The weather audit remains a failed acceptance check until that investigation is complete.
+
+### Ranged signature techniques
+
+Sagittarius' Piercing Volley and Ballistarius' Crushing Bolt now use the ranged combat path in solo bouts rather than being rejected as melee attacks at range. Each technique consumes one arrow or bolt, respects the bow/crossbow range band and weather drift, and preserves the existing once-per-bout signature-use limit. A crossbow must be loaded before Crushing Bolt can be used; it then enters the normal reload cycle. The solo autonomy policy may choose the native ranged technique once per bout when the existing tactical chooser selects a signature move. The Arena Command control is disabled when the signature shot is out of range, out of ammunition, unloaded, or already used. Borrowed melee techniques remain close-range attacks.
+
+### Post-signature solo-ranged baseline — 2,000 seeds
+
+After Piercing Volley and Crushing Bolt were routed through the actual ranged shot rules, the seeded combat audit was rerun on the scoped integration head. The new clear rates are:
+
+| Profile | Card | Sagittarius | Ballistarius |
+|---|---|---:|---:|
+| Level 1 | Trial | 67.60% | 100.00% |
+| Level 1 | Circuit | 0.10% | 78.65% |
+| Level 1 | Beasts | 0.85% | 99.40% |
+| Level 2 | Trial | 97.70% | 100.00% |
+| Level 2 | Circuit | 2.25% | 99.90% |
+| Level 2 | Beasts | 14.75% | 99.95% |
+
+The new action telemetry confirms signature-use and ammunition costs. In the level-1 Trial, each school used its signature technique 3 times on average (once per eligible opponent). Ballistarius averaged 3.55 ordinary shots and 3.55 reload actions in addition to those special bolts; Sagittarius averaged 13.63 ordinary arrows. The level-1 Beast card showed the contrast clearly: Ballistarius dealt 109.98 damage per run and took 42.57, while Sagittarius dealt 66.06 and took 60.10.
+
+The previous pre-signature baseline above remains as a historical comparison only. This is the correct baseline for issue #19's further tactics and weather experiments. The result suggests that the native ranged signature technique strongly improves Ballistarius, while Sagittarius remains severely underpowered in Circuit and Beast cards. No core damage, class attributes, ammo capacity, enemy defense, or weather modifiers were changed to obtain these results.
+
+### Post-signature weather sensitivity — 1,500 seeds, trained profile
+
+The latest six-weather audit on PR #18 head `673623e4077f9990843e6669b825fc1dcaac8578` confirms that the weather guardrail failure remains concentrated in Sagittarius:
+- Heat: Circuit mean absolute school delta 1.22 pp; worst school Sagittarius +18.20 pp. Beasts mean absolute delta 0.67 pp; Sagittarius +9.07 pp.
+- Wind: Circuit mean absolute delta 2.05 pp; worst school Sagittarius -20.14 pp. Beasts mean absolute delta 1.86 pp; Sagittarius -26.33 pp.
+- Trial remains effectively neutral (within 0.27 pp for wind and exactly neutral for heat at the reported precision).
+- Rain, snow, frost and mud pass the current guardrail.
+
+The old pre-signature heat/wind deltas earlier in this document are historical and superseded. The global weather modifier values have not been changed. The isolated causes and candidate bow/crossbow drift adjustments are investigated under issue #19.

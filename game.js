@@ -1639,14 +1639,29 @@
     const weather = runWeather(run);
     const combatClass = getClass(fighter.classId);
     const techniqueClass = activeTechniqueSchool(fighter);
+    const rangedWeapon = window.LudusCore.getEquipment(fighter.gear && fighter.gear.weapon);
+    const rangedType = rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType) ? rangedWeapon.weaponType : null;
+    const rangedState = rangedType ? (fighter.rangedState || window.LudusCore.createRangedState(fighter)) : null;
+    const sidearm = window.LudusCore.getEquipment(fighter.gear && fighter.gear.offhandWeapon);
+    const hasSidearm = Boolean(sidearm && sidearm.weaponType === 'sidearm' && window.LudusCore.canEquip(fighter, sidearm.id));
+    const rangeBand = Math.max(1, Math.min(4, Math.floor(Number(enemy.rangeBand) || (rangedType ? 2 : 1))));
+    const rangeLabel = ['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][rangeBand - 1];
+    const nativeRangedTechnique = Boolean(rangedType && techniqueClass.id === fighter.classId
+      && ((fighter.classId === 'sagittarius' && rangedType === 'bow')
+        || (fighter.classId === 'ballistarius' && rangedType === 'crossbow')));
+    const rangedTechniqueUnavailable = nativeRangedTechnique
+      ? !rangedState || rangedState.ammo <= 0 || rangeBand > (rangedType === 'bow' ? 3 : 4)
+        || (rangedType === 'crossbow' && !rangedState.loaded)
+      : Boolean(rangedType && techniqueClass.id !== fighter.classId && rangeBand > 1);
     const disabled = run.animating ? 'disabled' : '';
     const manualControlUnlocked = hasManualControl(state.lanista.skills);
     const manualControl = run.control === 'manual';
+    const rangedCommands = rangedType ? `<button class="button-primary" data-action="fight" data-move="shoot" ${disabled || !rangedState || rangedState.ammo <= 0 || (rangedType === 'crossbow' && !rangedState.loaded) || (rangedType === 'bow' && rangeBand > 3) ? 'disabled' : ''}>FIRE · ${rangedState ? rangedState.ammo : 0}</button>${rangedType === 'crossbow' && rangedState && !rangedState.loaded && rangedState.ammo > 0 ? `<button class="button-secondary" data-action="fight" data-move="reload" ${disabled}>RELOAD</button>` : ''}<button class="button-secondary" data-action="fight" data-move="advance" ${disabled}>ADVANCE</button><button class="button-secondary" data-action="fight" data-move="retreat" ${disabled}>RETREAT</button>${hasSidearm ? `<button class="button-secondary" data-action="fight" data-move="sidearm" ${disabled || rangeBand > 1 ? 'disabled' : ''}>DRAW ${esc(sidearm.name.toUpperCase())}</button>` : ''}` : '';
     const phaseButtons = run.phase === 'death' ? ''
       : run.phase === 'between'
         ? manualControl ? `<button class="button-primary" data-action="next-bout" ${disabled}>${cleared >= mode.enemies.length ? "CLAIM CHAMPION'S PURSE →" : 'NEXT CHALLENGER →'}</button><button class="button-secondary" data-action="end-run" ${disabled}>LEAVE THE SAND</button>` : '<span class="autonomy-note">Your champion chooses when to press the next bout.</span>'
         : manualControl
-          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>`
+          ? `<button class="button-primary" data-action="fight" data-move="strike" ${disabled}>STRIKE</button><button class="button-secondary" data-action="fight" data-move="guard" ${disabled}>GUARD</button><button class="button-secondary" data-action="fight" data-move="feint" ${disabled}>FEINT</button><button class="button-technique" data-action="fight" data-move="technique" ${disabled || run.specialUsed || rangedTechniqueUnavailable ? 'disabled' : ''}>${run.specialUsed ? 'USED THIS BOUT' : `${esc(techniqueClass.technique)} · ${roman(classMasteryRank(fighter.level))}`}</button>${rangedCommands}`
           : '<span class="autonomy-note">The gladiator is reading the sand and fighting on instinct.</span>';
     const controlBar = run.phase === 'death' ? '' : `<div class="combat-command-bar"><span>${manualControl ? 'DIRECT COMMAND · ARENA COMMAND' : 'AUTONOMOUS FIGHTING'}</span>${manualControlUnlocked
       ? `<button class="button-secondary" data-action="toggle-control" ${disabled}>${manualControl ? 'LET THE GLADIATOR FIGHT' : 'TAKE COMMAND'}</button>`
@@ -1668,7 +1683,7 @@
           ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
           : '';
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP</small>${rangedType ? `<small class="combat-readout ranged-readout">${rangeLabel} RANGE · ${rangedType === 'crossbow' ? 'BOLTS' : 'ARROWS'} ${rangedState ? rangedState.ammo : 0}${rangedType === 'crossbow' && rangedState && !rangedState.loaded ? ' · UNLOADED' : ''}</small>` : ''}<small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
         <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, {}, enemy.id || enemy.name)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP</small></div>
         ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
@@ -1738,7 +1753,7 @@
       }
       if (run.teamBattle) return resolveTeamBout();
       const fighter = fighterById(run.fighterId);
-      if (fighter && run.enemy) fight(chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove), true);
+      if (fighter && run.enemy) fight(null, true);
     }, 1100);
   }
 
@@ -2400,6 +2415,8 @@
     if (state.renown < Math.max(mode.requiredRenown || 0, region.requiredRenown || 0)) return toast('Your house has not yet earned access to this engagement.');
     state.denarii -= entryCost;
     opportunity.status = 'accepted';
+    const startingWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
+    if (startingWeapon && ['bow', 'crossbow'].includes(startingWeapon.weaponType)) fighter.rangedState = null;
     state.run = {
       fighterId: selected, modeId: mode.id, regionId: region.id, weatherId: arenaWeather(region.id).id, phase: 'combat', control: 'auto',
       wins: 0, specialUsed: false, lastMove: null, bloodMarks: { player: 0, enemy: 0 },
@@ -2823,16 +2840,34 @@
     }
     const fighter = fighterById(run.fighterId);
     fighter.hp = Math.min(fighter.maxHp, fighter.hp + betweenBoutHealing(fighter.maxHp, mode.id, state.upgrades));
+    const rangedWeapon = getEquipment(fighter.gear && fighter.gear.weapon);
+    const resuppliedRangedKit = Boolean(rangedWeapon && ['bow', 'crossbow'].includes(rangedWeapon.weaponType));
+    if (resuppliedRangedKit) fighter.rangedState = null;
     const enemyData = run.rivalHouseId && rivalHouseById(run.rivalHouseId) ? createRivalArenaOpponent(rivalHouseById(run.rivalHouseId), run.wins, region.id, run.wins) : createEnemy(mode.id, run.wins, region.id);
     run.enemy = enemyData;
     run.phase = 'combat';
     run.specialUsed = false;
     run.lastMove = null;
-    run.message = `${fighter.name} catches their breath. ${enemyData.name} steps into the sand.`;
+    run.message = `${fighter.name} catches their breath.${resuppliedRangedKit ? ' The armorer issues a fresh quiver or bolt case.' : ''} ${enemyData.name} steps into the sand.`;
     render();
   }
 
   function fight(move, autonomous = false) {
+    const run = state.run;
+    if (!run || run.phase !== 'combat' || run.animating) return;
+    const fighter = fighterById(run.fighterId);
+    if (!fighter) return;
+    const weapon = getEquipment(fighter.gear && fighter.gear.weapon);
+    if (weapon && ['bow', 'crossbow'].includes(weapon.weaponType)) {
+      return fightRangedSolo(move, autonomous);
+    }
+    const selectedMove = autonomous
+      ? chooseAutonomousMove(fighter, run.enemy, run.specialUsed, run.lastMove)
+      : move;
+    return fightMelee(selectedMove, autonomous);
+  }
+
+  function fightMelee(move, autonomous = false) {
     const run = state.run;
     if (!run || run.phase !== 'combat' || run.animating) return;
     if (!autonomous && run.control !== 'manual') return toast('Your gladiator is fighting autonomously. Unlock Arena Command to issue commands.');
@@ -2982,6 +3017,135 @@
       render();
       clearFightAnimation(run);
     }, motionDelay(520, 260));
+  }
+
+
+  function fightRangedSolo(move, autonomous = false) {
+    const run = state.run;
+    if (!run || run.phase !== 'combat' || run.animating) return;
+    if (!autonomous && run.control !== 'manual') return toast('Your gladiator is fighting autonomously. Unlock Arena Command to issue commands.');
+    const fighter = fighterById(run.fighterId);
+    const divineEffects = Mythology.getActiveEffects(state.mythology).effects;
+    const teacher = activeDoctore();
+    const combatFighter = withWeather({
+      ...fighter,
+      discipline: fighter.discipline + (divineEffects.fighterDiscipline || 0),
+      lanistaSkills: state.lanista.skills,
+      doctoreSkills: teacher && teacher.id !== fighter.id ? state.doctore.skills : {}
+    }, run);
+    const enemy = withWeather(run.enemy, run);
+    if (!run.bloodMarks) run.bloodMarks = { player: 0, enemy: 0 };
+    if (move === 'technique' && run.specialUsed) return toast('This fighter has already used their signature technique this bout.');
+    run.lastMove = move || run.lastMove || null;
+    run.damage = null;
+    run.bloodBurst = null;
+    run.animating = true;
+    const previousInjury = fighter.injured;
+    const result = window.LudusCore.resolveSoloRound(
+      combatFighter,
+      enemy,
+      autonomous ? null : move,
+      Math.random,
+      run.specialUsed,
+      { lastMove: run.lastMove, crowdWeapons: false }
+    );
+    if (!result.ok) {
+      run.animating = false;
+      return toast(result.reason === 'no-sidearm' ? 'No compatible sidearm is equipped.' : 'Choose a valid combat action.');
+    }
+
+    const updated = result.fighter;
+    fighter.hp = Math.max(0, Math.min(fighter.maxHp, updated.hp));
+    fighter.proficiencies = normalizeCombatProficiencies(updated.proficiencies);
+    fighter.rangedState = updated.rangedState ? { ...updated.rangedState } : null;
+    fighter.gear = updated.gear && typeof updated.gear === 'object' ? { ...updated.gear } : fighter.gear;
+    if (updated.disarmedWeapon) fighter.disarmedWeapon = updated.disarmedWeapon;
+    const { weatherId, weatherSlip, weatherEvasion, weatherRanged, ...persistentEnemy } = result.enemy;
+    run.enemy = persistentEnemy;
+    run.specialUsed = result.specialUsed;
+    run.lastMove = result.usedMove || move || 'strike';
+    run.pendingResolution = false;
+    run.round = Math.max(0, Math.floor(Number(run.round) || 0)) + 1;
+
+    const playerHit = result.damage.find((hit) => hit.side === 'players' && hit.amount > 0);
+    const enemyAttack = result.damage.find((hit) => hit.side === 'enemies' && hit.targetId === fighter.id);
+    const enemyHit = enemyAttack && enemyAttack.amount > 0 ? enemyAttack : null;
+    if (playerHit) run.bloodMarks.enemy = Math.min(5, run.bloodMarks.enemy + 1);
+    if (enemyHit) run.bloodMarks.player = Math.min(5, run.bloodMarks.player + 1);
+    run.bloodBurst = enemyHit ? 'player' : playerHit ? 'enemy' : null;
+    run.damage = enemyHit
+      ? { target: 'player', value: enemyHit.amount, evaded: Boolean(enemyHit.evaded) }
+      : playerHit
+        ? { target: 'enemy', value: playerHit.amount, critical: Boolean(playerHit.critical) }
+        : null;
+
+    const action = result.usedMove || move || 'strike';
+    const playerAnimation = action === 'guard' || action === 'reload' ? 'guard'
+      : action === 'technique' ? 'player-technique'
+        : action === 'feint' ? 'player-feint'
+          : ['shoot', 'sidearm', 'strike'].includes(action) ? 'player-strike' : '';
+    const enemyAnimation = enemyAttack
+      ? enemyAttack.evaded ? 'enemy-strike evaded'
+        : action === 'guard' ? 'enemy-strike guarded' : 'enemy-strike'
+      : '';
+    run.animation = [playerAnimation, enemyAnimation].filter(Boolean).join(' ') || 'idle';
+    const injuryMessage = enemyHit && enemyHit.amount >= 3 && fighter.hp > 0
+      ? (receiveAcuteInjury(fighter, enemyHit.amount), fighter.injured > previousInjury
+        ? ` ${fighter.name} is wounded and needs ${fighter.injured} day${fighter.injured === 1 ? '' : 's'} to recover.`
+        : '')
+      : '';
+    run.message = [result.logs.join(' '), injuryMessage].filter(Boolean).join(' ');
+
+    if (result.outcome === 'players_win') {
+      run.wins += 1;
+      if (run.rivalHouseId) recordRivalBoutResult(run, true, 'single-' + run.wins);
+      state.mythology = Mythology.recordActions(state.mythology, 'honorable_victory', state.day);
+      state.denarii += boutReward(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
+      state.renown += boutRenown(run.modeId, run.wins, run.regionId, state.lanista.skills, fighter);
+      grantFighterXp(fighter, 25);
+      grantLanistaXp(12);
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 4);
+      run.phase = 'between';
+      run.message += ` ${run.enemy.name} falls! The crowd hails your fighter. Choose to face the next bout or leave with your winnings.`;
+      if (run.wins === getMode(run.modeId).enemies.length) run.message = `${result.logs.join(' ')} ${run.enemy.name} falls! You have swept the ${getMode(run.modeId).name}.`;
+      run.animation += ' enemy-fall';
+      render();
+      clearFightAnimation(run);
+      return;
+    }
+
+    if (result.outcome === 'enemies_win' || fighter.hp <= 0) {
+      if (run.wins > 0) window.LudusCore.applyGladiatorEvent(fighter, 'arena_victory', run.wins);
+      window.LudusCore.applyGladiatorEvent(fighter, 'arena_death');
+      const rememberedPartners = [...new Set((fighter.bonds || []).map((bond) => bond && bond.partnerId).filter(Boolean))];
+      for (const partnerId of rememberedPartners) {
+        const partner = state.fighters.find((entry) => entry.id === partnerId && !entry.fallen && !entry.freed && !entry.executed);
+        if (partner) window.LudusCore.applyBondEvent(fighter, partner, 'partner_death', state.day);
+      }
+      fighter.fallen = true;
+      state.mythology = Mythology.recordActions(state.mythology, ['honor_fallen'], state.day);
+      state.morale = Math.max(0, state.morale - 18);
+      state.renown = Math.max(0, state.renown - 5);
+      run.message += ` ${run.enemy.name} claims the bout. ${fighter.name} has fallen in the sand.`;
+      run.animation = 'player-fall';
+      const record = fighter.record.split('–').map(Number);
+      fighter.record = `${record[0] + run.wins}–${record[1] + 1}`;
+      recordCareerEvent(fighter, 'fallen', 'Fell in the arena after ' + run.wins + ' bout victories on the card.');
+      state.lastResult = { won: false, message: `${fighter.name} fell in the arena. The house mourns a brave fighter.` };
+      log(state.lastResult.message);
+      run.phase = 'death';
+      render();
+      window.setTimeout(() => {
+        if (state.run !== run) return;
+        state.run = null;
+        render();
+        toast(state.lastResult.message);
+      }, motionDelay(950, 300));
+      return;
+    }
+
+    render();
+    clearFightAnimation(run);
   }
 
   function handleAction(button) {

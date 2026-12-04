@@ -396,6 +396,217 @@ test('mastery scales signature techniques once, not twice', () => {
   assert.ok(masterTechnique.damage - noviceTechnique.damage <= 19);
 });
 
+test('solo bow rounds use range bands, consume arrows, and let the opponent close distance', () => {
+  const archer = fighter('sagittarius', {
+    id: 'solo-archer', hp: 40, maxHp: 40,
+    gear: { weapon: 'recurvedBow' },
+    proficiencies: Core.normalizeCombatProficiencies()
+  });
+  const foe = { id: 'solo-foe', name: 'Solo foe', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 2 };
+  const result = Core.resolveSoloRound(archer, foe, 'shoot', () => 0.99);
+  assert.equal(result.ok, true);
+  assert.equal(result.fighter.rangedState.ammo, 5);
+  assert.equal(result.fighter.rangedState.loaded, true);
+  assert.equal(result.enemy.rangeBand, 1);
+  assert.ok(result.enemy.hp < foe.hp);
+  assert.ok(result.logs.some((entry) => /fires an arrow/i.test(entry)));
+});
+
+test('solo crossbow autonomy alternates a heavy bolt with a reload round', () => {
+  const crossbowman = fighter('ballistarius', {
+    id: 'solo-crossbow', hp: 40, maxHp: 40,
+    gear: { weapon: 'crossbow' },
+    proficiencies: Core.normalizeCombatProficiencies()
+  });
+  const foe = { id: 'crossbow-foe', name: 'Crossbow foe', hp: 80, maxHp: 80, strength: 1, defense: 0, rangeBand: 2 };
+  const shot = Core.resolveSoloRound(crossbowman, foe, null, () => 0.99, true);
+  assert.equal(shot.usedMove, 'shoot');
+  assert.equal(shot.fighter.rangedState.ammo, 3);
+  assert.equal(shot.fighter.rangedState.loaded, false);
+  assert.equal(shot.enemy.rangeBand, 1);
+  assert.ok(shot.logs.some((entry) => /heavy bolt/i.test(entry)));
+
+  const reload = Core.resolveSoloRound(shot.fighter, shot.enemy, null, () => 0.99, shot.specialUsed);
+  assert.equal(reload.fighter.rangedState.ammo, 3);
+  assert.equal(reload.fighter.rangedState.loaded, true);
+  assert.ok(reload.logs.some((entry) => /cranking and loading/i.test(entry)));
+
+  const secondShot = Core.resolveSoloRound(reload.fighter, reload.enemy, null, () => 0.99, reload.specialUsed);
+  assert.equal(secondShot.fighter.rangedState.ammo, 2);
+  assert.equal(secondShot.fighter.rangedState.loaded, false);
+  assert.ok(secondShot.logs.some((entry) => /heavy bolt/i.test(entry)));
+});
+
+test('Sagittarius Piercing Volley is a ranged special shot that consumes one arrow', () => {
+  const archer = fighter('sagittarius', {
+    id: 'volley-archer', hp: 40, maxHp: 40,
+    gear: { weapon: 'recurvedBow' },
+    proficiencies: Core.normalizeCombatProficiencies()
+  });
+  const foe = { id: 'volley-foe', name: 'Volley target', hp: 70, maxHp: 70, strength: 1, defense: 1, rangeBand: 2 };
+  const result = Core.resolveSoloRound(archer, foe, 'technique', () => 0.99);
+  assert.equal(result.ok, true);
+  assert.equal(result.specialUsed, true);
+  assert.equal(result.fighter.rangedState.ammo, 5);
+  assert.equal(result.enemy.rangeBand, 1);
+  assert.ok(result.enemy.hp < foe.hp);
+  assert.ok(result.damage.some((hit) => hit.ranged && hit.technique && hit.projectile === 'bow'));
+  assert.ok(result.logs.some((entry) => /Piercing Volley/i.test(entry)));
+});
+
+test('Ballistarius Crushing Bolt is a ranged special shot and enters the crossbow reload cycle', () => {
+  const crossbowman = fighter('ballistarius', {
+    id: 'crushing-ballistarius', hp: 40, maxHp: 40,
+    gear: { weapon: 'crossbow' },
+    rangedState: { ammo: 4, loaded: true },
+    proficiencies: Core.normalizeCombatProficiencies()
+  });
+  const foe = { id: 'crushing-foe', name: 'Crushing target', hp: 80, maxHp: 80, strength: 1, defense: 2, rangeBand: 3 };
+  const result = Core.resolveSoloRound(crossbowman, foe, 'technique', () => 0.99);
+  assert.equal(result.ok, true);
+  assert.equal(result.specialUsed, true);
+  assert.equal(result.fighter.rangedState.ammo, 3);
+  assert.equal(result.fighter.rangedState.loaded, false);
+  assert.equal(result.enemy.rangeBand, 2);
+  assert.ok(result.damage.some((hit) => hit.ranged && hit.technique && hit.projectile === 'crossbow'));
+  assert.ok(result.logs.some((entry) => /Crushing Bolt/i.test(entry)));
+});
+
+test('autonomous Sagittarius uses its once-per-bout signature shot before ordinary bow fire', () => {
+  const archer = fighter('sagittarius', {
+    id: 'auto-volley-archer',
+    gear: { weapon: 'recurvedBow' },
+    proficiencies: Core.normalizeCombatProficiencies()
+  });
+  const foe = { id: 'auto-volley-foe', name: 'Target', hp: 60, maxHp: 60, strength: 1, defense: 0, rangeBand: 2 };
+  const first = Core.resolveSoloRound(archer, foe, null, () => 0.99);
+  assert.equal(first.usedMove, 'technique');
+  assert.equal(first.specialUsed, true);
+  assert.equal(first.fighter.rangedState.ammo, 5);
+  const next = Core.resolveSoloRound(first.fighter, first.enemy, null, () => 0.99, first.specialUsed);
+  assert.equal(next.usedMove, 'shoot');
+  assert.equal(next.fighter.rangedState.ammo, 4);
+});
+
+test('ranged signature shots cannot bypass range, projectile or once-per-bout limits', () => {
+  const archer = fighter('sagittarius', {
+    id: 'volley-limits',
+    gear: { weapon: 'recurvedBow' },
+    rangedState: { ammo: 6, loaded: true }
+  });
+  const distant = { id: 'volley-distant', name: 'Distant target', hp: 70, maxHp: 70, strength: 1, defense: 0, rangeBand: 4 };
+  const outOfRange = Core.resolveSoloRound(archer, distant, 'technique', () => 0.99);
+  assert.equal(outOfRange.fighter.rangedState.ammo, 6);
+  assert.equal(outOfRange.specialUsed, false);
+  assert.ok(outOfRange.logs.some((entry) => /outside signature-shot range/i.test(entry)));
+
+  const crossbowman = fighter('ballistarius', {
+    id: 'unloaded-special',
+    gear: { weapon: 'crossbow' },
+    rangedState: { ammo: 3, loaded: false }
+  });
+  const nearby = { id: 'unloaded-target', name: 'Nearby target', hp: 70, maxHp: 70, strength: 1, defense: 0, rangeBand: 2 };
+  const unloaded = Core.resolveSoloRound(crossbowman, nearby, 'technique', () => 0.99);
+  assert.equal(unloaded.fighter.rangedState.ammo, 3);
+  assert.equal(unloaded.fighter.rangedState.loaded, false);
+  assert.equal(unloaded.specialUsed, false);
+  assert.ok(unloaded.logs.some((entry) => /must reload/i.test(entry)));
+
+  const alreadyUsed = Core.resolveSoloRound(archer, { ...nearby, rangeBand: 2 }, 'technique', () => 0.99, true);
+  assert.equal(alreadyUsed.fighter.rangedState.ammo, 6);
+  assert.equal(alreadyUsed.specialUsed, true);
+  assert.ok(alreadyUsed.logs.some((entry) => /already used their signature technique/i.test(entry)));
+  assert.equal(alreadyUsed.damage.some((hit) => hit.side === 'players'), false);
+});
+
+test('solo ranged retreat creates distance and prevents the opponent closing in the same round', () => {
+  const archer = fighter('sagittarius', {
+    id: 'retreat-archer', gear: { weapon: 'recurvedBow' }
+  });
+  const foe = { id: 'retreat-foe', name: 'Pursuer', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 1 };
+  const result = Core.resolveSoloRound(archer, foe, 'retreat', () => 0.99);
+  assert.equal(result.enemy.rangeBand, 2);
+  assert.equal(result.damage.some((hit) => hit.side === 'enemies'), false);
+  assert.ok(result.logs.some((entry) => /gives ground/i.test(entry)));
+});
+
+test('solo bow advances into its legal band and rejects an out-of-range manual shot', () => {
+  const archer = fighter('sagittarius', {
+    id: 'range-archer', gear: { weapon: 'recurvedBow' }
+  });
+  const distant = { id: 'distant-foe', name: 'Distant foe', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 4 };
+  const advance = Core.resolveSoloRound(archer, distant, null, () => 0.99);
+  assert.equal(advance.enemy.rangeBand, 2);
+  assert.ok(advance.logs.some((entry) => /advances toward/i.test(entry)));
+  const invalidShot = Core.resolveSoloRound(archer, distant, 'shoot', () => 0.99);
+  assert.equal(invalidShot.fighter.rangedState.ammo, 6);
+  assert.ok(invalidShot.logs.some((entry) => /cannot bring the bow to bear/i.test(entry)));
+});
+
+test('solo exhausted ranged fighters transition to an equipped sidearm without losing bow ammunition state', () => {
+  const archer = fighter('sagittarius', {
+    id: 'sidearm-archer', gear: { weapon: 'recurvedBow', offhandWeapon: 'shortSword' },
+    rangedState: { ammo: 0, loaded: true },
+    proficiencies: Core.normalizeCombatProficiencies()
+  });
+  const foe = { id: 'sidearm-foe', name: 'Close foe', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 1 };
+  const result = Core.resolveSoloRound(archer, foe, null, () => 0.99);
+  assert.equal(result.usedMove, 'sidearm');
+  assert.deepEqual(result.fighter.gear, archer.gear);
+  assert.equal(result.fighter.rangedState.ammo, 0);
+  assert.equal(result.fighter.proficiencies.sword, 1);
+  assert.ok(result.logs.some((entry) => /draws .* and strikes/i.test(entry)));
+});
+
+test('solo ranged actions reject invalid commands and cannot reload a bow', () => {
+  const archer = fighter('sagittarius', { id: 'invalid-archer', gear: { weapon: 'recurvedBow' } });
+  const foe = { id: 'invalid-foe', name: 'Foe', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 1 };
+  const invalid = Core.resolveSoloRound(archer, foe, 'teleport', () => 0.99);
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.reason, 'invalid-action');
+  const reload = Core.resolveSoloRound(archer, foe, 'reload', () => 0.99);
+  assert.equal(reload.fighter.rangedState.ammo, 6);
+  assert.ok(reload.logs.some((entry) => /cannot reload/i.test(entry)));
+});
+
+test('solo ranged shots respect deterministic weather drift', () => {
+  const archer = fighter('sagittarius', { gear: { weapon: 'recurvedBow' } });
+  const target = { hp: 60, maxHp: 60, defense: 1 };
+  const clearShot = Core.rangedDamage({ ...archer, weatherRanged: { bow: 0 } }, target, 0, 0.99);
+  const stormShot = Core.rangedDamage({ ...archer, weatherRanged: { bow: 0.3 } }, target, 0, 0.99);
+  assert.equal(stormShot.slipped, true);
+  assert.ok(stormShot.damage < clearShot.damage);
+});
+
+test('team combat ignores the solo-only sidearm command and retains ranged auto-fire', () => {
+  const archer = fighter('sagittarius', {
+    id: 'team-archer', gear: { weapon: 'recurvedBow', offhandWeapon: 'shortSword' }
+  });
+  const foe = { id: 'team-foe', name: 'Team foe', hp: 50, maxHp: 50, strength: 1, defense: 0, rangeBand: 1 };
+  const result = Core.resolveTeamRound([archer], [foe], {
+    'team-archer': { move: 'sidearm', targetId: 'team-foe' }
+  }, () => 0.99, {}, {});
+  assert.equal(result.ok, true);
+  assert.ok(result.logs.some((entry) => /fires an arrow/i.test(entry)));
+  assert.ok(result.logs.every((entry) => !/draws .* and strikes/i.test(entry)));
+});
+
+test('solo sidearm requests fail safely when no compatible sidearm is equipped', () => {
+  const archer = fighter('sagittarius', { id: 'no-sidearm', gear: { weapon: 'recurvedBow' } });
+  const foe = { id: 'no-sidearm-foe', name: 'Foe', hp: 40, maxHp: 40, strength: 1, defense: 0, rangeBand: 1 };
+  const result = Core.resolveSoloRound(archer, foe, 'sidearm', () => 0.99);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'no-sidearm');
+  assert.equal(result.outcome, 'invalid');
+});
+
+test('solo ranged saves clamp legacy ammunition and preserve crossbow loaded state', () => {
+  const bow = fighter('sagittarius', { gear: { weapon: 'recurvedBow' }, rangedState: { ammo: 99 } });
+  const crossbow = fighter('ballistarius', { gear: { weapon: 'crossbow' }, rangedState: { ammo: -4, loaded: false } });
+  assert.deepEqual(Core.createRangedState(bow), { weaponType: 'bow', ammo: 6, loaded: true, reserve: 0 });
+  assert.deepEqual(Core.createRangedState(crossbow), { weaponType: 'crossbow', ammo: 0, loaded: false, reserve: 0 });
+});
+
 test('fallen enemy weapons and crowd-thrown arms remain available for pickup', () => {
   const fighterOne = fighter('murmillo', { id: 'looter', name: 'Looter', hp: 40, maxHp: 40, strength: 20, gear: { weapon: 'gladius' } });
   const enemy = { id: 'foe', name: 'Foe', classId: 'secutor', hp: 1, maxHp: 1, strength: 1, defense: 0, gear: { weapon: 'gladius' } };
