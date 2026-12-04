@@ -200,6 +200,7 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 
 ## Visual identity and presentation
 - [x] Apply a first atmosphere pass to roster portraits and arena combat feedback: layered card depth, restrained idle presence, impact states, clearer battle log, keyboard focus, and reduced-motion handling (visual playtest still pending).
+- [x] Apply a second interface pass: tactile navigation states, resource hover feedback, consistent control response, screen-entry motion, panel hierarchy, and reduced-motion fallbacks (browser playtest still pending).
 - [x] Integrate the local Roman amphitheatre artwork into the estate hero and arena presentation.
 - [x] Add deterministic identity-seeded pixel-art gladiator sprites, with school-specific silhouettes, colors, and ranged weapon profiles.
 - [x] Show fighter sprites in the roster and team combatant cards; preserve the existing SVG renderer as a compatibility fallback.
