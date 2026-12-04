@@ -52,6 +52,7 @@ function createFighter(classId) {
     .filter((skill) => trained && skill.requiredLevel <= fighterLevel)
     .map((skill) => skill.id);
   return {
+    id: classId,
     classId,
     ...school.stats,
     level: fighterLevel,
@@ -135,14 +136,16 @@ function simulateRun(classId, modeId, seed) {
         lastMove = move;
         specialUsed = result.specialUsed;
         metrics.actions[move] = (metrics.actions[move] || 0) + 1;
-        const dealt = result.damage
+        const rawDealt = result.damage
           .filter((hit) => hit.side === 'players')
           .reduce((sum, hit) => sum + Math.max(0, hit.amount), 0);
+        const dealt = Math.min(enemy.hp, rawDealt);
         const received = result.damage
           .filter((hit) => hit.side === 'enemies' && hit.targetId === fighter.id)
           .reduce((sum, hit) => sum + Math.max(0, hit.amount), 0);
         metrics.damageByAction[move] = (metrics.damageByAction[move] || 0) + dealt;
         metrics.totalDamageDealt += dealt;
+        metrics.overkillDamage += Math.max(0, rawDealt - enemy.hp);
         metrics.totalDamageTaken += received;
         metrics.enemyAttacks += result.damage.filter((hit) => hit.side === 'enemies' && hit.targetId === fighter.id).length;
         metrics.evasions += result.damage.filter((hit) => hit.side === 'enemies' && hit.targetId === fighter.id && hit.evaded).length;
@@ -162,7 +165,6 @@ function simulateRun(classId, modeId, seed) {
           break;
         }
         if (fighter.hp <= 0) break;
-        if (boutTurns >= MAX_TURNS_PER_BOUT && enemy.hp > 0) metrics.timedOutBouts += 1;
         continue;
       }
 
