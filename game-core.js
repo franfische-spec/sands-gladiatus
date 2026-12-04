@@ -1405,7 +1405,7 @@ const LudusCore = (() => {
       grand_melee: { id: 'grand_melee', name: 'Five against five', playerCount: 5, enemyCount: 5, category: 'team', description: 'A full team engagement that tests the depth of a ludus roster.', requiredRenown: 90, rewardMultiplier: 2.4 },
       arena_champion: { id: 'arena_champion', name: 'Champion hunt', playerCount: 3, enemyCount: 1, category: 'boss', boss: true, description: 'Three of your fighters face one renowned arena champion.', requiredRenown: 120, rewardMultiplier: 2.8 },
       chained_pairs: { id: 'chained_pairs', name: 'The Chain Gang', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chained', description: 'Both teams are shackled in pairs. Every blow can drag a linked fighter into danger.', requiredRenown: 65, rewardMultiplier: 2.1 },
-      chariot_pairs: { id: 'chariot_pairs', name: 'Chariot Clash', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chariots', description: 'Two chariots meet at speed. Every third round brings a devastating charge.', requiredRenown: 100, rewardMultiplier: 2.6 }
+      chariot_pairs: { id: 'chariot_pairs', name: 'Chariot Clash', playerCount: 2, enemyCount: 2, category: 'special', variant: 'chariots', description: 'Two chariots meet at speed. The driver manages reins, momentum, horse stamina, handling and collision risk.', requiredRenown: 100, rewardMultiplier: 2.6 }
     };
     for (let players = 1; players <= 5; players += 1) {
       for (let opponents = 1; opponents <= 5; opponents += 1) {
