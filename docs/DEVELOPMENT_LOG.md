@@ -586,3 +586,14 @@ This is the first systemic layer of social life, not the final personality simul
 - Preserved pointer transparency, responsive sizing, and reduced-motion fallbacks. The implementation adds presentation markup and CSS only; no simulation state, save schema, or combat resolver was changed.
 - Added regression coverage for solo/team atmosphere markup, action-driven visual selectors, critical/block/evade impact variants, regional treatments, and reduced motion.
 - Browser/Electron visual timing inspection remains outstanding.
+
+
+## Continuous combat integration hardening — 2026-12-04
+
+- Corrected the team command validator so the visible **ADVANCE** and **RETREAT** intents are accepted by the team handler and remain usable in the specialist round resolver.
+- Added a deterministic core regression asserting that a valid manually selected team target is honored rather than replaced by autonomous retargeting.
+- Fixed Grand Crucible save restoration: the format's nine opponents (eight house fighters plus the Titan) are retained instead of truncating the roster to eight and discarding the active run.
+- Normalized saved team orders against known combat intents and active fighter/enemy IDs. Preserve chain-yank and chariot steering/charge/brake/righting commands, and restore the specialist resolver from the saved combat format.
+- Added the fatal solo-fall career summary and defeat progression event. A voluntary early withdrawal no longer increments defeat progression when the run is intentionally closed without recording a loss.
+- Chained and chariot team cards no longer display default 100% stamina/pace/balance values from the continuous engine while their specialist resolver is active. Chariot horse stamina remains shown in its own status panel.
+- Added integration checks for save restoration, specialist resolver routing, command validation, target persistence, fatal career records, and honest tempo presentation. GitHub Actions was triggered for the updated PR head; final results are pending.
