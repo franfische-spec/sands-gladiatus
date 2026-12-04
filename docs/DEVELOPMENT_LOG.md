@@ -10,7 +10,7 @@
 - Added responsive styling for format cards, lineup selection, the team battlefield, health states, action controls, and target selectors.
 - Team formats now run through every bout in the selected arena scenario. Each wave brings a new enemy formation with gradually scaling health/strength/defense; surviving gladiators recover between bouts, while deaths and injuries persist. Individual win records and motivation progress count only the waves each gladiator actually participated in.
 - Champion hunts now use a distinct tougher boss profile and three health-triggered phases: Bloodied Resolve at 65% health and Last Stand at 30%. Each phase increases strength/defense and persists through saves; the UI displays the current phase. Richer boss animations and manual in-game visual QA remain open.
-- GitHub Actions passed **107/107 tests on Ubuntu and 107/107 on Windows** at commit `a77e6c2902d6520733c57ea5be6935b7a8979cd8`, including live-arena wiring, multi-bout progression, per-gladiator participation records, save normalization, casualty consequences, and distinct boss profiles. Three-stage boss-phase code and its regression test were added afterward; their CI verification is pending. The hosted Windows desktop packaging job remains in progress.
+- GitHub Actions passed **108/108 tests on Ubuntu and 108/108 on Windows** at commit `d9798f4776fc6f14e7a10619612b1bd0a181bcee`, including live-arena wiring, multi-bout progression, per-gladiator participation records, save normalization, casualty consequences, distinct boss profiles, and all three health-triggered boss phases. The hosted Windows desktop packaging job remains in progress.
 
 ## Seasonal world, weather, and adaptive audio backlog (2026-12-04)
 
