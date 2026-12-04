@@ -4000,6 +4000,190 @@ const LudusCore = (() => {
   })();
 
 
+
+  const RIVAL_HOUSE_BLUEPRINTS = Object.freeze([
+    { id: 'ashen_gate', name: 'The Ashen Gate', owner: 'Sabina Vibia', epithet: 'The patron of Campania', homeRegion: 'pompeii', style: 'Disciplined shield fighters', temperament: 'Measured and pragmatic', ambition: 'Win the Campanian circuit without bankrupting the house', motto: 'The patient blade outlasts the flame', denarii: 185, renown: 92, morale: 72, respect: 18, rivalry: 12, staff: 2,
+      roster: [['Vibius Cato','provocator',4,6,5,5],['Rufia Nassa','thraex',3,5,7,4],['Dento of Nola','murmillo',4,7,4,6],['Tertia Vale','pugilist',3,6,5,7],['Afer the Quiet','secutor',4,6,6,5]] },
+    { id: 'iron_ring', name: 'The Iron Ring', owner: 'Bato of Capua', epithet: 'The old arena’s hard hand', homeRegion: 'capua', style: 'Heavy infantry and close combat', temperament: 'Proud and confrontational', ambition: 'Restore the old supremacy of Capua', motto: 'No retreat from the sand', denarii: 260, renown: 148, morale: 66, respect: 10, rivalry: 25, staff: 3,
+      roster: [['Brennus Var','murmillo',5,7,5,6],['Maro Scaeva','secutor',4,7,5,5],['Galla Ferox','scissor',4,8,4,6],['Naso the Wall','provocator',5,6,7,4],['Sexta Bruta','pugilist',3,7,4,8]] },
+    { id: 'bronze_gull', name: 'The Bronze Gull', owner: 'Aulus Varenus', epithet: 'The harbour’s clever patron', homeRegion: 'ravenna', style: 'Mobile fighters and ranged specialists', temperament: 'Cautious and opportunistic', ambition: 'Control the coastal games and shipping contracts', motto: 'The tide chooses its moment', denarii: 315, renown: 235, morale: 78, respect: 22, rivalry: 8, staff: 4,
+      roster: [['Neria Tideborn','retiarius',5,6,8,7],['Lentulus Reed','hoplomachus',4,6,6,5],['Crispa of Ravenna','sagittarius',4,7,6,8],['Musa Net-Hand','laquearius',3,5,8,7],['Varro Blue-Sash','secutor',4,7,5,6]] },
+    { id: 'royal_lion', name: 'The Royal Lion', owner: 'Leontios of Alexandria', epithet: 'The eastern court favourite', homeRegion: 'alexandria', style: 'Exotic schools and costly spectacles', temperament: 'Cultured and ambitious', ambition: 'Become the most celebrated house east of Rome', motto: 'Glory is a language every city understands', denarii: 520, renown: 430, morale: 81, respect: 30, rivalry: 5, staff: 5,
+      roster: [['Diodoros Flame-Hand','bestiarius',6,8,7,7],['Myrrine of Rhodes','dimachaerus',6,7,9,8],['Pankrates','pugilist',5,9,6,8],['Nikanor Spear-Song','hoplomachus',5,7,8,6],['Cassia Lykos','retiarius',5,6,9,9]] }
+  ]);
+  const RIVAL_RECRUITS = Object.freeze([
+    { name: 'Aulus Celer', classId: 'murmillo' }, { name: 'Sura Quickstep', classId: 'dimachaerus' },
+    { name: 'Titus Naso', classId: 'secutor' }, { name: 'Livia of Nola', classId: 'retiarius' },
+    { name: 'Dama the Bold', classId: 'pugilist' }, { name: 'Gnaeus Longspear', classId: 'hoplomachus' }
+  ]);
+
+  function rivalWeekSeed(weekKey, houseId) {
+    const value = weekKey + ':' + houseId;
+    let hash = 2166136261;
+    for (let index = 0; index < value.length; index += 1) { hash ^= value.charCodeAt(index); hash = Math.imul(hash, 16777619); }
+    return hash >>> 0;
+  }
+
+  function createRivalHouses(options = {}) {
+    const week = Math.max(1, Math.floor(Number(options.week) || 1));
+    const year = Math.max(1, Math.floor(Number(options.year) || 1));
+    const renown = Math.max(0, Math.floor(Number(options.playerRenown ?? options.renown) || 0));
+    return {
+      schemaVersion: 1,
+      lastSimulatedWeekKey: year + '-' + week,
+      houses: RIVAL_HOUSE_BLUEPRINTS.map((blueprint) => {
+        const region = REGIONS[blueprint.homeRegion];
+        return {
+          id: blueprint.id, name: blueprint.name, owner: blueprint.owner, epithet: blueprint.epithet,
+          homeRegion: blueprint.homeRegion, style: blueprint.style, temperament: blueprint.temperament,
+          ambition: blueprint.ambition, motto: blueprint.motto, requiredRenown: region ? region.requiredRenown : 0,
+          unlocked: Boolean(region && renown >= region.requiredRenown),
+          denarii: blueprint.denarii, renown: blueprint.renown, morale: blueprint.morale,
+          respect: blueprint.respect, rivalry: blueprint.rivalry, staff: blueprint.staff,
+          wins: 0, losses: 0, lastAction: 'The house prepares its gladiators for the coming season.',
+          roster: blueprint.roster.map((fighter, index) => ({
+            id: blueprint.id + '-fighter-' + (index + 1), name: fighter[0], classId: fighter[1],
+            level: fighter[2], strength: fighter[3], technique: fighter[4], defense: fighter[5],
+            maxHp: 38 + fighter[2] * 4 + fighter[3], hp: 38 + fighter[2] * 4 + fighter[3],
+            xp: 0, injuredWeeks: 0, wins: 0, losses: 0
+          })),
+          history: ['The house is known for: ' + blueprint.style.toLowerCase() + '.']
+        };
+      }),
+      history: []
+    };
+  }
+
+  function normalizeRivalHouses(saved, options = {}) {
+    const defaults = createRivalHouses(options);
+    if (!saved || typeof saved !== 'object' || !Array.isArray(saved.houses)) return defaults;
+    const savedById = new Map(saved.houses.filter((house) => house && typeof house.id === 'string').map((house) => [house.id, house]));
+    const houses = defaults.houses.map((base) => {
+      const source = savedById.get(base.id);
+      if (!source) return base;
+      const sourceRoster = new Map((Array.isArray(source.roster) ? source.roster : []).filter((fighter) => fighter && typeof fighter.id === 'string').map((fighter) => [fighter.id, fighter]));
+      const roster = base.roster.map((fighter) => {
+        const old = sourceRoster.get(fighter.id);
+        if (!old) return fighter;
+        const level = Math.max(1, Math.min(30, Math.floor(Number(old.level) || fighter.level)));
+        const maxHp = Math.max(1, Math.min(250, Math.floor(Number(old.maxHp) || fighter.maxHp)));
+        return {
+          ...fighter, level, maxHp,
+          strength: Math.max(1, Math.min(30, Math.floor(Number(old.strength) || fighter.strength))),
+          technique: Math.max(1, Math.min(30, Math.floor(Number(old.technique) || fighter.technique))),
+          defense: Math.max(0, Math.min(30, Math.floor(Number(old.defense) || fighter.defense))),
+          hp: Math.max(0, Math.min(maxHp, Math.floor(Number(old.hp ?? maxHp)))),
+          xp: Math.max(0, Math.min(99, Math.floor(Number(old.xp) || 0))),
+          injuredWeeks: Math.max(0, Math.min(8, Math.floor(Number(old.injuredWeeks) || 0))),
+          wins: Math.max(0, Math.floor(Number(old.wins) || 0)),
+          losses: Math.max(0, Math.floor(Number(old.losses) || 0))
+        };
+      });
+      const recruits = (Array.isArray(source.roster) ? source.roster : []).filter((fighter) => fighter && typeof fighter.id === 'string' && fighter.id.startsWith(base.id + '-recruit-')).slice(0, 2).map((fighter) => ({
+        id: fighter.id, name: String(fighter.name || 'Unknown gladiator').slice(0, 60),
+        classId: CLASSES[fighter.classId] ? fighter.classId : 'murmillo',
+        level: Math.max(1, Math.min(30, Math.floor(Number(fighter.level) || 1))),
+        strength: Math.max(1, Math.min(30, Math.floor(Number(fighter.strength) || 3))),
+        technique: Math.max(1, Math.min(30, Math.floor(Number(fighter.technique) || 3))),
+        defense: Math.max(0, Math.min(30, Math.floor(Number(fighter.defense) || 3))),
+        maxHp: Math.max(1, Math.min(250, Math.floor(Number(fighter.maxHp) || 42))),
+        hp: Math.max(0, Math.min(250, Math.floor(Number(fighter.hp ?? fighter.maxHp) || 0))),
+        xp: Math.max(0, Math.min(99, Math.floor(Number(fighter.xp) || 0))),
+        injuredWeeks: Math.max(0, Math.min(8, Math.floor(Number(fighter.injuredWeeks) || 0))),
+        wins: Math.max(0, Math.floor(Number(fighter.wins) || 0)),
+        losses: Math.max(0, Math.floor(Number(fighter.losses) || 0))
+      }));
+      const homeRegion = REGIONS[base.homeRegion];
+      return {
+        ...base,
+        denarii: Math.max(0, Math.min(1000000, Math.floor(Number(source.denarii) || 0))),
+        renown: Math.max(0, Math.min(1000000, Math.floor(Number(source.renown) || base.renown))),
+        morale: Math.max(0, Math.min(100, Math.floor(Number(source.morale) || 0))),
+        respect: Math.max(-100, Math.min(100, Math.floor(Number(source.respect) || 0))),
+        rivalry: Math.max(0, Math.min(100, Math.floor(Number(source.rivalry) || 0))),
+        staff: Math.max(0, Math.min(12, Math.floor(Number(source.staff) || 0))),
+        wins: Math.max(0, Math.floor(Number(source.wins) || 0)),
+        losses: Math.max(0, Math.floor(Number(source.losses) || 0)),
+        unlocked: Boolean(homeRegion && Number(options.playerRenown ?? options.renown ?? 0) >= homeRegion.requiredRenown),
+        roster: [...roster, ...recruits],
+        lastAction: String(source.lastAction || base.lastAction).slice(0, 180),
+        history: Array.isArray(source.history) ? source.history.filter((entry) => typeof entry === 'string').slice(0, 8).map((entry) => entry.slice(0, 180)) : base.history
+      };
+    });
+    const history = Array.isArray(saved.history) ? saved.history.filter((entry) => entry && typeof entry.weekKey === 'string' && typeof entry.houseId === 'string' && typeof entry.text === 'string').slice(0, 24).map((entry) => ({
+      weekKey: entry.weekKey.slice(0, 24), houseId: entry.houseId.slice(0, 40), text: entry.text.slice(0, 180)
+    })) : [];
+    const lastSimulatedWeekKey = /^\\d{1,4}-\\d{1,2}$/.test(saved.lastSimulatedWeekKey || '') ? saved.lastSimulatedWeekKey : defaults.lastSimulatedWeekKey;
+    return { schemaVersion: 1, lastSimulatedWeekKey, houses, history };
+  }
+
+  function advanceRivalHouses(saved, options = {}) {
+    const week = Math.max(1, Math.floor(Number(options.week) || 1));
+    const year = Math.max(1, Math.floor(Number(options.year) || 1));
+    const playerRenown = Math.max(0, Math.floor(Number(options.playerRenown) || 0));
+    const weekKey = year + '-' + week;
+    const next = normalizeRivalHouses(saved, { week, year, playerRenown });
+    if (next.lastSimulatedWeekKey === weekKey) return { state: next, advanced: false, events: [] };
+    const events = [];
+    for (const house of next.houses) {
+      const seed = rivalWeekSeed(weekKey, house.id);
+      const action = seed % 6;
+      const income = 9 + house.roster.length * 2 + Math.floor(house.renown / 120);
+      const upkeep = 6 + house.roster.length * 2 + house.staff;
+      house.denarii = Math.max(0, house.denarii + income - upkeep);
+      for (const fighter of house.roster) {
+        if (fighter.injuredWeeks > 0) {
+          fighter.injuredWeeks -= 1;
+          fighter.hp = Math.min(fighter.maxHp, fighter.hp + Math.max(1, Math.ceil(fighter.maxHp * 0.18)));
+        } else if ((seed + fighter.id.length) % 3 === 0) {
+          fighter.xp += 8;
+          if (fighter.xp >= 100 && fighter.level < 30) {
+            fighter.xp -= 100; fighter.level += 1; fighter.maxHp += 3;
+            fighter.hp = Math.min(fighter.maxHp, fighter.hp + 3);
+          }
+        }
+      }
+      let text;
+      if (action === 0) {
+        const fighter = house.roster[seed % house.roster.length];
+        house.wins += 1; house.renown += 3; house.denarii += 14; house.morale = Math.min(100, house.morale + 3);
+        if (fighter) fighter.wins += 1;
+        text = house.name + ' won a public bout and drew fresh patrons to its gates.';
+      } else if (action === 1) {
+        house.renown += 1; house.morale = Math.min(100, house.morale + 2);
+        text = house.name + ' held an intensive training week and sharpened its fighting line.';
+      } else if (action === 2) {
+        house.denarii += 12; house.renown += 2;
+        text = house.name + ' secured a sponsor and strengthened its standing with local patrons.';
+      } else if (action === 3) {
+        const fighter = house.roster[seed % house.roster.length];
+        house.losses += 1; house.morale = Math.max(0, house.morale - 4);
+        if (fighter) { fighter.losses += 1; fighter.injuredWeeks = Math.max(fighter.injuredWeeks, 1); fighter.hp = Math.max(1, Math.floor(fighter.maxHp * 0.55)); }
+        text = house.name + ' suffered a costly arena setback and must nurse an injured gladiator.';
+      } else if (action === 4) {
+        house.denarii = Math.max(0, house.denarii - 16); house.morale = Math.max(0, house.morale - 2);
+        text = house.name + ' faced a difficult supply bill and postponed a planned improvement.';
+      } else {
+        const candidate = RIVAL_RECRUITS[seed % RIVAL_RECRUITS.length];
+        if (house.roster.length < 7 && house.denarii >= 24) {
+          house.denarii -= 24;
+          const id = house.id + '-recruit-' + weekKey.replace('-', '_');
+          if (!house.roster.some((fighter) => fighter.id === id)) house.roster.push({
+            id, name: candidate.name, classId: candidate.classId, level: 1,
+            strength: 4 + (seed % 3), technique: 4 + ((seed >>> 3) % 3), defense: 3 + ((seed >>> 6) % 3),
+            maxHp: 44, hp: 44, xp: 0, injuredWeeks: 0, wins: 0, losses: 0
+          });
+        }
+        text = house.name + ' signed a new prospect to deepen its roster.';
+      }
+      house.unlocked = playerRenown >= house.requiredRenown;
+      house.lastAction = text; house.history.unshift(text); house.history = house.history.slice(0, 8);
+      events.push({ weekKey, houseId: house.id, text });
+    }
+    next.lastSimulatedWeekKey = weekKey;
+    next.history = [...events, ...next.history].slice(0, 24);
+    return { state: next, advanced: true, events };
+  }
   function createWeeklyArenaOpportunities(options = {}) {
     const week = Math.max(1, Math.floor(Number(options.week) || 1));
     const year = Math.max(1, Math.floor(Number(options.year) || 1));
@@ -4011,6 +4195,8 @@ const LudusCore = (() => {
     const regionAt = (offset) => (unlockedRegions[(week + year + offset) % Math.max(1, unlockedRegions.length)] || REGIONS.rome).id;
     const publicMode = renown >= 160 ? 'beasts' : renown >= 100 ? 'circuit' : 'trial';
     const featuredMode = renown >= 160 ? 'beasts' : renown >= 100 ? 'circuit' : 'exhibition';
+    const eligibleRivals = (Array.isArray(options.rivalHouses) ? options.rivalHouses : []).filter((house) => house && typeof house.id === 'string' && REGIONS[house.homeRegion] && renown >= REGIONS[house.homeRegion].requiredRenown).sort((a, b) => a.id.localeCompare(b.id));
+    const rival = eligibleRivals.length ? eligibleRivals[(week + year) % eligibleRivals.length] : null;
     let publicFormat = 'duel';
     if (renown >= 90 && rosterCount >= 5) publicFormat = 'grand_melee';
     else if (renown >= 45 && rosterCount >= 3) publicFormat = 'triple_melee';
@@ -4045,7 +4231,7 @@ const LudusCore = (() => {
     return [
       event('pits', 'pits', 'Pits After Dusk', 'The backstreet promoters', 'A quick, hard-fought contest with little prestige but a purse worth earning. The pit offers no time to recover between rounds.', 'duel', 'pit', 'rome', 2, 0.78, 0.55),
       event('public', 'public', 'Public Arena Card', 'The city games office', 'A formal engagement with a larger crowd, better pay and a chance to raise the standing of your ludus.', publicFormat, publicMode, regionAt(0), 5, 1.08, 1),
-      event('featured', 'featured', 'Featured Games Invitation', 'A civic patron and local sponsors', 'A high-profile invitation. Greater rewards come with tougher opponents, higher fees and more severe consequences.', featuredFormat, featuredMode, regionAt(1), 8, 1.38, 1.25)
+      (() => { const offer = event('featured', 'featured', rival ? rival.name + ' Challenge' : 'Featured Games Invitation', rival ? rival.owner : 'A civic patron and local sponsors', rival ? rival.owner + ' of ' + rival.name + ' has entered their house in the public programme. Their own gladiators will defend the house colours.' : 'A high-profile invitation. Greater rewards come with tougher opponents, higher fees and more severe consequences.', featuredFormat, featuredMode, rival ? rival.homeRegion : regionAt(1), 8, 1.38, 1.25); if (rival) offer.rivalHouseId = rival.id; return offer; })()
     ];
   }
 
@@ -4593,6 +4779,9 @@ const LudusCore = (() => {
     MODES,
     CLASSES,
     COMBAT_FORMATS,
+    createRivalHouses,
+    normalizeRivalHouses,
+    advanceRivalHouses,
     createWeeklyArenaOpportunities,
     createCustomCombatFormat,
     getCombatFormat,

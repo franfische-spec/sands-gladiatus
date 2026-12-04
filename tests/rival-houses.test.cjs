@@ -1,0 +1,61 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Core = require('../game-core.js');
+
+test('rival houses have persistent identities, distinct home regions and personal rosters', () => {
+  const rivals = Core.createRivalHouses({ week: 1, year: 1, playerRenown: 0 });
+  assert.equal(rivals.houses.length, 4);
+  assert.equal(new Set(rivals.houses.map((house) => house.id)).size, 4);
+  assert.equal(new Set(rivals.houses.map((house) => house.owner)).size, 4);
+  assert.ok(rivals.houses.every((house) => house.roster.length === 5));
+  assert.ok(rivals.houses.every((house) => house.roster.every((fighter) => Core.getClass(fighter.classId))));
+  assert.equal(rivals.houses.filter((house) => house.unlocked).length, 0);
+});
+
+test('reaching a regional renown threshold reveals that city house without erasing its data', () => {
+  const rivals = Core.createRivalHouses({ playerRenown: 0 });
+  const updated = Core.normalizeRivalHouses(rivals, { playerRenown: 30 });
+  assert.equal(updated.houses.find((house) => house.id === 'ashen_gate').unlocked, true);
+  assert.equal(updated.houses.find((house) => house.id === 'ashen_gate').roster.length, 5);
+  assert.equal(updated.houses.find((house) => house.id === 'iron_ring').unlocked, false);
+});
+
+test('rival simulation is deterministic, bounded and advances at most once per campaign week', () => {
+  const initial = Core.createRivalHouses({ week: 1, year: 1, playerRenown: 200 });
+  const first = Core.advanceRivalHouses(initial, { week: 2, year: 1, playerRenown: 200 });
+  const repeat = Core.advanceRivalHouses(first.state, { week: 2, year: 1, playerRenown: 200 });
+  const replay = Core.advanceRivalHouses(initial, { week: 2, year: 1, playerRenown: 200 });
+  assert.equal(first.advanced, true);
+  assert.equal(repeat.advanced, false);
+  assert.deepEqual(first.state, replay.state);
+  assert.deepEqual(repeat.state, first.state);
+  assert.equal(first.events.length, 4);
+  assert.ok(first.state.history.length <= 24);
+  assert.ok(first.state.houses.every((house) => house.denarii >= 0 && house.morale >= 0 && house.morale <= 100));
+  assert.ok(first.state.houses.every((house) => house.history.length <= 8 && house.roster.length <= 7));
+});
+
+test('legacy or malformed rival saves normalize into known bounded house profiles', () => {
+  const initial = Core.createRivalHouses({ week: 5, year: 2, playerRenown: 60 });
+  const dirty = { ...initial, houses: [{ id: 'ashen_gate', denarii: -200, morale: 900, rivalry: 999, roster: [{ id:'ashen_gate-fighter-1', level:1000, hp:9999 }] }], history: Array.from({ length: 40 }, (_, i) => ({ weekKey:'2-' + i, houseId:'ashen_gate', text:'event ' + i })) };
+  const fixed = Core.normalizeRivalHouses(dirty, { week: 5, year: 2, playerRenown: 60 });
+  const house = fixed.houses.find((entry) => entry.id === 'ashen_gate');
+  assert.ok(house.denarii >= 0);
+  assert.equal(house.morale, 100);
+  assert.equal(house.rivalry, 100);
+  assert.equal(house.roster[0].level, 30);
+  assert.equal(house.roster[0].hp, house.roster[0].maxHp);
+  assert.equal(fixed.history.length, 24);
+  assert.equal(fixed.houses.length, 4);
+});
+
+test('weekly invitations can be hosted by a real unlocked rival house and retain its identity', () => {
+  const rivals = Core.createRivalHouses({ playerRenown: 40 });
+  const offers = Core.createWeeklyArenaOpportunities({ week: 3, year: 1, renown: 40, rosterCount: 3, rivalHouses: rivals.houses });
+  const featured = offers.find((offer) => offer.kind === 'featured');
+  assert.equal(featured.rivalHouseId, 'ashen_gate');
+  assert.equal(featured.host, 'Sabina Vibia');
+  assert.equal(featured.regionId, 'pompeii');
+  const locked = Core.createWeeklyArenaOpportunities({ week: 3, year: 1, renown: 10, rosterCount: 3, rivalHouses: rivals.houses });
+  assert.equal(locked.find((offer) => offer.kind === 'featured').rivalHouseId, undefined);
+});
