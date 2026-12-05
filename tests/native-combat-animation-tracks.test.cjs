@@ -86,3 +86,12 @@ test('knockdowns rotate the nearest-neighbour sprite horizontally and restore on
   assert.match(nativeTests, /horizontal knockdown pose/);
   assert.match(nativeTests, /upright sprite transform/);
 });
+
+test('combat keeps weapon-specific riposte and recovery phases visible until their timers expire', () => {
+  const combat = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8');
+  assert.ok(combat.includes('["attack", "riposte", "hit", "evade", "parry", "stagger"]'));
+  assert.ok(combat.includes('["attack", "riposte", "recover", "hit", "evade", "parry", "stagger", "reload"]'));
+  assert.match(nativeTests, /live riposte animation was interrupted before its weapon-specific timing window ended/);
+  assert.match(nativeTests, /expired riposte did not transition into a visible recovery phase/);
+  assert.match(nativeTests, /recovery animation was cut short by the remaining attack cooldown/);
+});
