@@ -68,3 +68,26 @@ test('chariot support remains a full visible crew member riding the same cart as
   assert.match(css, /team-chariot-riders/);
   assert.match(css, /team-chariot-support-rider/);
 });
+
+test('arena footwork effects kick directional sand wakes for team attacks, dodges and hits', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(css, /\.team-arena-token-sprite::before/);
+  assert.match(css, /combatant-striking \.team-arena-token-sprite::before/);
+  assert.match(css, /combatant-evading \.team-arena-token-sprite::before/);
+  assert.match(css, /combatant-hit \.team-arena-token-sprite::before/);
+  assert.match(css, /arena-foot-drive-reverse/);
+  assert.match(css, /@keyframes arena-foot-skid/);
+});
+
+test('solo duel foot contact dust follows attacker and defender movement without covering sprites', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(css, /fight-scene:not\(\.sparring-scene\) \.combat-icon::after/);
+  assert.match(css, /player-strike \.combatant:not\(\.enemy\) \.combat-icon::after/);
+  assert.match(css, /enemy-strike \.combatant:not\(\.enemy\) \.combat-icon::after/);
+  assert.match(css, /\.combat-icon \.fighter-sprite \{ position:relative; z-index:1; \}/);
+});
+
+test('arena footwork dust respects reduced-motion preference', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)[\s\S]*?\.team-arena-token-sprite::before[\s\S]*?animation:none !important/);
+});
