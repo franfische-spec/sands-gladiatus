@@ -1241,6 +1241,7 @@ func _on_assign_arena_order() -> void:
 	arena_status.text = "%s · %s" % [order.to_upper(), str(result.get("fighterId", fighter_id))]
 	if not target_id.is_empty():
 		arena_status.text += " → " + str(_arena_command_target_selector.get_item_text(target_index))
+	arena_log.text = "COMMAND · %s · %s" % [str(_arena_command_actor_selector.get_item_text(actor_index)), order.to_upper()]
 
 func _count_living_actors(actors: Array) -> int:
 	var count := 0
@@ -1259,6 +1260,9 @@ func _arena_side_hud(actors: Array, opponents: Array) -> String:
 				target_name = str(opponent.get("name", "opponent"))
 				break
 		var status := "FALLEN" if int(actor.get("hp", 0)) <= 0 else str(actor.get("phase", "guard")).to_upper()
+		var order := str(actor.get("manualOrder", "autonomous")).to_upper()
+		if order != "AUTONOMOUS":
+			status += " / " + order
 		lines.append("%s  %d/%d HP  ·  %d%% STA  ·  %s  ·  %s" % [
 			str(actor.get("name", "Gladiator")),
 			int(actor.get("hp", 0)),
