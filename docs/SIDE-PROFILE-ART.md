@@ -51,3 +51,8 @@ A new transparent five-cell, 640×160 atlas supplies higher-detail, hand-rendere
 ## Continuous action choreography
 
 The premium school sprites use continuous CSS choreography for guarding, strikes, feints, signature techniques, impacts, dodges and falls. The single-duel fighters lunge toward each other and the shared team stage animates approach and recoil independently of the underlying sprite. These are smooth transform curves rather than a stepped six-frame strip; the reduced-motion preference still disables the continuous movement.
+
+
+## Ten supported school identities
+
+The premium atlas retains five authored base silhouettes. Five additional schools now share the closest matching base anatomy while adding their own weapon treatment and motion language: Provocator (shield-and-riposte), Dimachaerus (dual blades), Scissor (crescent gauntlet), Bestiarius (beast spear) and Laquearius (lasso-and-dagger). Their distinctive trails are event-driven, appear only during active actions, and are suppressed by reduced-motion preferences.
