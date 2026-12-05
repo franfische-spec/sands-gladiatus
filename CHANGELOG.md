@@ -191,3 +191,9 @@
 - Fighters introduced by later combat updates inherit the same 16-school/equipment visual definitions instead of being configured with an empty dictionary.
 - An explicitly supplied non-empty catalogue refreshes the retained snapshot; the active combat simulation and balance are unchanged.
 - Added source-contract regression coverage for late entrants and catalogue refresh. CI verification is pending for this commit.
+
+
+## 2026-12-05 — Fluid authored locomotion cadence
+- Raised the stance-aware approach/retreat animation rate from 0.16–0.22× to 0.58–0.70× the fighter's physique cadence (roughly 13–18 fps at the existing base rates).
+- Kept the four hand-authored 32×40 gait poses and the slower, weapon/physique-specific attack cadence intact; this improves footfall continuity without turning deliberate heavy strikes into frantic motion.
+- Updated Node and Godot native contracts to enforce a fluid locomotion band and reject the old sub-6 fps walk cycle. CI verification pending.
