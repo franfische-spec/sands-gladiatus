@@ -45,6 +45,33 @@ func _run_suite() -> void:
 					failures.append("Pixel template %s frame %d rendered too few pixels." % [school_id, frame_index])
 					break
 
+	var calendar_store = STORE_SCRIPT.new()
+	root.add_child(calendar_store)
+	calendar_store.state = calendar_store.create_new_campaign(database)
+	calendar_store.advance_week(database)
+	if int(calendar_store.state.get("week", 0)) != 2 or int(calendar_store.state.get("day", 0)) != 8:
+		failures.append("The native weekly calendar did not advance exactly seven days.")
+	if str(calendar_store.state.get("season", "")) != "spring":
+		failures.append("The season calculation is wrong for the second campaign week.")
+	if not database.world.get("weather", {}).has(str(calendar_store.state.get("weather", ""))):
+		failures.append("The deterministic weekly weather id is missing from the weather catalogue.")
+	if int(calendar_store.state.get("food", 0)) != 48:
+		failures.append("Weekly food consumption did not apply the base grain requirements.")
+	if int(calendar_store.state.get("roster", [])[0].get("xp", 0)) <= 0:
+		failures.append("Weekly training did not award fighter experience.")
+	calendar_store.state["weather"] = "clear"
+	calendar_store.state["season"] = "summer"
+	var arid_weather: Dictionary = calendar_store.resolve_arena_weather(database, "carthage")
+	if str(arid_weather.get("id", "")) != "heat":
+		failures.append("Arid summer arenas did not convert clear weather into heat.")
+	var mud: Dictionary = database.world.get("weather", {}).get("mud", {})
+	var heavy_modifiers: Dictionary = calendar_store.combat_weather_modifiers({"classId": "murmillo"}, mud)
+	var light_modifiers: Dictionary = calendar_store.combat_weather_modifiers({"classId": "retiarius"}, mud)
+	if not is_equal_approx(float(heavy_modifiers.get("slip", 0.0)), 0.03):
+		failures.append("Mud did not apply the correct heavy-school slip probability.")
+	if not is_equal_approx(float(light_modifiers.get("slip", 0.0)), 0.09):
+		failures.append("Mud did not apply the correct light-school slip probability.")
+
 	var store = STORE_SCRIPT.new()
 	root.add_child(store)
 	store.save_path = "user://godot_native_test_save.json"
