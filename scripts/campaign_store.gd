@@ -320,6 +320,27 @@ func import_legacy_save(json_text: String) -> bool:
 	was_loaded = true
 	return save_campaign()
 
+
+func record_fighter_result(fighter_id: String, won: bool) -> Dictionary:
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		var parts := str(fighter.get("record", "0–0")).replace("–", "-").split("-", false)
+		var wins := maxi(0, int(parts[0]) if parts.size() > 0 and str(parts[0]).is_valid_int() else 0)
+		var losses := maxi(0, int(parts[1]) if parts.size() > 1 and str(parts[1]).is_valid_int() else 0)
+		if won:
+			wins += 1
+		else:
+			losses += 1
+		fighter["record"] = "%d–%d" % [wins, losses]
+		_append_fighter_career_event(fighter, "victory" if won else "defeat", "Won an arena bout." if won else "Lost an arena bout.")
+		roster[index] = fighter
+		state["roster"] = roster
+		return {"ok": true, "wins": wins, "losses": losses, "record": fighter["record"]}
+	return {"ok": false, "reason": "fighter-not-found"}
+
 func award_fighter_experience(fighter_id: String, amount: int) -> Dictionary:
 	var roster: Array = state.get("roster", [])
 	for index in range(roster.size()):
