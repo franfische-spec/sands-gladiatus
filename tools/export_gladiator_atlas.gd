@@ -66,11 +66,12 @@ func _export_atlas() -> void:
 		quit(1)
 		return
 	var locomotion_frames: Array = database.sprites.get("templates", {}).get("locomotionFrames", [])
-	if locomotion_frames.size() != 4:
-		push_error("Locomotion review requires exactly four authored gait frames.")
+	var retreat_frames: Array = database.sprites.get("templates", {}).get("retreatFrames", [])
+	if locomotion_frames.size() != 4 or retreat_frames.size() != 4:
+		push_error("Movement review requires four forward and four retreat gait frames.")
 		quit(1)
 		return
-	var locomotion_error := _export_locomotion_review_atlas(renderer, schools, locomotion_frames)
+	var locomotion_error := _export_locomotion_review_atlas(renderer, schools, locomotion_frames, retreat_frames)
 	if locomotion_error != OK:
 		push_error("Could not export the locomotion review atlas: %s" % error_string(locomotion_error))
 		quit(1)
@@ -109,10 +110,12 @@ func _export_physique_review_atlas(renderer, schools: Array[String], pose_frames
 	])
 	return OK
 
-func _export_locomotion_review_atlas(renderer, schools: Array[String], locomotion_frames: Array) -> int:
-	if locomotion_frames.size() != 4:
+func _export_locomotion_review_atlas(renderer, schools: Array[String], locomotion_frames: Array, retreat_frames: Array) -> int:
+	if locomotion_frames.size() != 4 or retreat_frames.size() != 4:
 		return ERR_INVALID_DATA
-	var atlas_width := CELL_WIDTH * locomotion_frames.size()
+	var movement_frames: Array = locomotion_frames.duplicate()
+	movement_frames.append_array(retreat_frames)
+	var atlas_width := CELL_WIDTH * movement_frames.size()
 	var atlas_height := CELL_HEIGHT * schools.size()
 	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
 	atlas.fill(Color(0, 0, 0, 0))
@@ -126,14 +129,14 @@ func _export_locomotion_review_atlas(renderer, schools: Array[String], locomotio
 			"maxHp": 40,
 			"injured": 0
 		}
-		for gait_index in range(locomotion_frames.size()):
-			var frame: Image = renderer.render_frame(fighter, 0, false, locomotion_frames[gait_index])
+		for gait_index in range(movement_frames.size()):
+			var frame: Image = renderer.render_frame(fighter, 0, false, movement_frames[gait_index])
 			atlas.blit_rect(frame, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(gait_index * CELL_WIDTH, school_index * CELL_HEIGHT))
 	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_LOCOMOTION_PATH))
 	if error != OK:
 		return error
 	print("LOCOMOTION REVIEW ATLAS EXPORTED: %s" % OUTPUT_LOCOMOTION_PATH)
-	print("LOCOMOTION REVIEW: %d×%d px · %d schools · %d gait frames per school · %d cells" % [
-		atlas_width, atlas_height, schools.size(), locomotion_frames.size(), schools.size() * locomotion_frames.size()
+	print("LOCOMOTION REVIEW: %d×%d px · %d schools · %d forward + %d retreat poses per school · %d cells" % [
+		atlas_width, atlas_height, schools.size(), locomotion_frames.size(), retreat_frames.size(), schools.size() * movement_frames.size()
 	])
 	return OK
