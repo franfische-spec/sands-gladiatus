@@ -771,3 +771,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Verify live screenshot, run/input and debugger tools against an actual running Blood & Laurel scene.
 - [ ] Optionally install GDAI locally and validate the fallback connection; never run both editor MCP writers concurrently.
 - [ ] Use Ziva's in-app Playtest Agent for objective-driven combat regressions where the user's plan supports it.
+
+
+## P58 — Impact-weighted combat reactions
+- [x] Route hit, stagger and parry events to the corresponding live fighter in both solo and team bouts.
+- [x] Scale directional recoil emphasis by reaction class while preserving the authored impact poses and whole-pixel rendering.
+- [x] Add Node source contracts and Godot-native displacement assertions.
+- [ ] Review hit/parry/stagger timing and spacing in rendered 1v1, 3v3 and 5v5 captures; tune per weapon and armour weight after visual inspection.
