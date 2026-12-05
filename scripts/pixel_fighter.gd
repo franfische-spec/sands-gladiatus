@@ -95,12 +95,18 @@ func set_combat_pose(pose: String) -> void:
 	_apply_pose_transform()
 	_update_texture()
 
-func set_impact_emphasis(kind: String) -> void:
+func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:
+	var severity_scale := 1.0
+	if damage > 0.0 and max_hp > 0.0:
+		var damage_ratio := clampf(damage / max_hp, 0.0, 1.0)
+		severity_scale = clampf(1.0 + damage_ratio * 0.8, 1.0, 1.25)
+	if critical:
+		severity_scale = maxf(severity_scale, 1.18)
 	match kind:
 		"hit":
-			impact_emphasis = 1.18
+			impact_emphasis = 1.18 * severity_scale
 		"stagger":
-			impact_emphasis = 1.32
+			impact_emphasis = 1.32 * severity_scale
 		"parry":
 			impact_emphasis = 1.12
 		_:
