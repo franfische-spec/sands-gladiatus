@@ -44,7 +44,7 @@ func _run_suite() -> void:
 		pixel_renderer.configure(database.sprites)
 		for school_id in database.school_ids():
 			var sprite_fighter := {"id": "pixel-test-" + school_id, "classId": school_id, "gear": {}, "hp": 40, "maxHp": 40}
-			for frame_index in [0, 10, 17, 20, 23]:
+			for frame_index in range(24):
 				var sprite_image: Image = pixel_renderer.render_frame(sprite_fighter, frame_index)
 				if sprite_image.get_width() != 32 or sprite_image.get_height() != 40:
 					failures.append("Wrong native sprite dimensions for %s." % school_id)
