@@ -429,11 +429,11 @@ func _run_suite() -> void:
 			failures.append("Native hit response did not select its dedicated finite recoil track.")
 		if fighter_view.pose_offset_target.x <= 0.0:
 			failures.append("Native hit recoil did not move backward relative to left-facing orientation.")
-		var base_hit_recoil := fighter_view.pose_offset_target.length()
+		var base_hit_recoil: float = fighter_view.pose_offset_target.length()
 		fighter_view.set_impact_emphasis("hit")
 		if fighter_view.pose_offset_target.length() <= base_hit_recoil:
 			failures.append("Native hit emphasis did not increase the recoil displacement.")
-		var emphasized_hit_recoil := fighter_view.pose_offset_target.length()
+		var emphasized_hit_recoil: float = fighter_view.pose_offset_target.length()
 		fighter_view.set_impact_emphasis("stagger")
 		if fighter_view.pose_offset_target.length() <= emphasized_hit_recoil:
 			failures.append("Native stagger emphasis did not exceed ordinary hit recoil.")
