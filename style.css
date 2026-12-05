@@ -4200,3 +4200,235 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
 @media (max-width:680px) {
   .arena-scene.fight-scene { background-position:center,center 55%; }
 }
+
+
+/* P21 — spatial team arena: live fighters occupy the same continuous battlefield. */
+.team-battlefield {
+  display:block;
+  position:relative;
+  min-height:clamp(500px, 56vw, 650px);
+  padding:0;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid rgba(214,181,125,.42);
+  border-radius:12px;
+  background-color:#30271f;
+  background-image:
+    linear-gradient(180deg,rgba(12,17,19,.12) 0%,rgba(20,18,15,.08) 42%,rgba(18,13,9,.05) 70%,rgba(13,10,8,.38) 100%),
+    url("./assets/arena-colosseum.svg");
+  background-size:cover;
+  background-position:center 58%;
+  box-shadow:inset 0 0 90px rgba(9,7,5,.38),0 14px 34px rgba(0,0,0,.24);
+}
+.team-battlefield::before {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:49% 6% 3%;
+  border:2px solid rgba(244,211,158,.5);
+  border-radius:50%;
+  transform:perspective(850px) rotateX(58deg);
+  box-shadow:0 0 0 10px rgba(34,23,15,.16),inset 0 0 26px rgba(246,211,157,.13);
+  pointer-events:none;
+}
+.team-battlefield::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:36% 0 0;
+  background:radial-gradient(ellipse at 50% 90%,rgba(249,208,142,.2),transparent 58%);
+  pointer-events:none;
+}
+.team-battlefield > .arena-crowd,
+.team-battlefield > .weather-layer {
+  z-index:2;
+}
+.team-fight-atmosphere { z-index:3; }
+.team-arena-stage {
+  position:absolute;
+  z-index:5;
+  inset:42% 2.5% 5%;
+  pointer-events:none;
+  perspective:900px;
+}
+.team-arena-token {
+  position:absolute;
+  top:var(--token-y,50%);
+  left:var(--token-x,50%);
+  z-index:var(--token-z,10);
+  display:flex;
+  width:clamp(86px,11vw,142px);
+  flex-direction:column;
+  align-items:center;
+  gap:0;
+  transform:translate(-50%,-76%) scale(var(--token-scale,1));
+  transform-origin:center bottom;
+  transition:left .46s cubic-bezier(.2,.72,.18,1),top .46s cubic-bezier(.2,.72,.18,1),opacity .22s ease,filter .22s ease;
+  will-change:left,top,transform;
+  backface-visibility:hidden;
+}
+.team-arena-token-sprite {
+  position:relative;
+  display:grid;
+  width:100%;
+  height:clamp(112px,14vw,166px);
+  place-items:end center;
+  filter:drop-shadow(0 9px 5px rgba(8,6,4,.62));
+}
+.team-arena-token-sprite::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  bottom:3px;
+  left:50%;
+  width:72%;
+  height:13px;
+  border-radius:50%;
+  background:rgba(12,8,5,.62);
+  filter:blur(5px);
+  transform:translateX(-50%);
+}
+.team-arena-token .fighter-sprite {
+  width:100%;
+  height:100%;
+  max-width:124px;
+  margin:0;
+  transform-origin:center bottom;
+}
+.team-arena-token.enemy .fighter-sprite,
+.team-arena-token-enemy .fighter-sprite { filter:saturate(.84) contrast(1.08); }
+.team-arena-token.is-titan { width:clamp(130px,16vw,202px); }
+.team-arena-token.is-titan .team-arena-token-sprite { height:clamp(155px,19vw,218px); }
+.team-arena-token.is-titan .fighter-sprite { max-width:176px; }
+.team-arena-token-info {
+  display:grid;
+  width:max-content;
+  min-width:84px;
+  max-width:150px;
+  gap:2px;
+  margin-top:-2px;
+  padding:4px 8px 5px;
+  border:1px solid rgba(220,190,143,.5);
+  border-radius:5px;
+  background:linear-gradient(180deg,rgba(24,19,15,.94),rgba(10,9,8,.92));
+  box-shadow:0 3px 10px rgba(0,0,0,.48);
+  color:#eee0c4;
+  text-align:center;
+}
+.team-arena-token-enemy .team-arena-token-info { border-color:rgba(190,105,82,.65); }
+.team-arena-token-info strong {
+  overflow:hidden;
+  color:#f1dfbd;
+  font:700 10px/1.2 var(--mono,monospace);
+  letter-spacing:.035em;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.team-arena-token-info span {
+  color:#c5b69b;
+  font:8px/1.2 var(--mono,monospace);
+  letter-spacing:.08em;
+}
+.team-arena-token-health {
+  display:block;
+  height:3px;
+  overflow:hidden;
+  border-radius:10px;
+  background:rgba(255,255,255,.14);
+}
+.team-arena-token-health b {
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#82966a,#c2bd75);
+  transition:width .22s ease;
+}
+.team-arena-token-enemy .team-arena-token-health b { background:linear-gradient(90deg,#a64d43,#e08a5a); }
+.team-arena-token.combatant-striking .team-arena-token-sprite { animation:arena-token-lunge calc(.42s * var(--fight-speed,1)) cubic-bezier(.18,.78,.22,1); }
+.team-arena-token-enemy.combatant-striking .team-arena-token-sprite { animation-name:arena-token-lunge-reverse; }
+.team-arena-token.combatant-hit .team-arena-token-sprite { animation:arena-token-impact calc(.4s * var(--fight-speed,1)) ease-out; }
+.team-arena-token.combatant-evading .team-arena-token-sprite { animation:arena-token-dodge calc(.48s * var(--fight-speed,1)) ease-out; }
+.team-arena-token.combatant-parrying .team-arena-token-info { box-shadow:0 0 16px rgba(240,211,145,.56),0 3px 10px rgba(0,0,0,.48); }
+.team-arena-token.fallen { opacity:.56; filter:grayscale(.82) sepia(.15); }
+.team-arena-token.fallen .team-arena-token-sprite { transform:rotate(58deg) scale(.86); transform-origin:50% 88%; }
+@keyframes arena-token-lunge {
+  0%,100% { transform:translateX(0) rotate(0) scale(1); }
+  24% { transform:translateX(13px) rotate(3deg) scale(1.035); }
+  43% { transform:translateX(27px) rotate(7deg) scale(1.06); }
+  61% { transform:translateX(17px) rotate(-3deg) scale(1.02); }
+}
+@keyframes arena-token-lunge-reverse {
+  0%,100% { transform:translateX(0) rotate(0) scale(1); }
+  24% { transform:translateX(-13px) rotate(-3deg) scale(1.035); }
+  43% { transform:translateX(-27px) rotate(-7deg) scale(1.06); }
+  61% { transform:translateX(-17px) rotate(3deg) scale(1.02); }
+}
+@keyframes arena-token-impact {
+  0%,100% { transform:translateX(0) rotate(0); filter:brightness(1); }
+  18% { transform:translateX(-10px) rotate(-6deg); filter:brightness(1.75) saturate(1.45); }
+  42% { transform:translateX(8px) rotate(4deg); filter:brightness(1.18); }
+  68% { transform:translateX(-3px) rotate(-2deg); }
+}
+@keyframes arena-token-dodge {
+  0%,100% { transform:translateX(0) rotate(0); }
+  34% { transform:translateX(-22px) rotate(-7deg) translateY(-5px); }
+  66% { transform:translateX(-12px) rotate(-3deg); }
+}
+.team-formation-controls {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:1rem;
+  margin-top:1rem;
+}
+.team-formation-controls .team-side {
+  min-width:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  gap:.65rem;
+  padding:.9rem;
+  border:1px solid rgba(190,160,110,.23);
+  border-radius:10px;
+  background:linear-gradient(145deg,rgba(35,29,23,.94),rgba(18,17,15,.96));
+}
+.team-formation-controls .team-side > .section-kicker { grid-column:1/-1; }
+.team-formation-controls .team-combatant {
+  display:grid;
+  min-width:0;
+  padding:.65rem;
+  border-radius:7px;
+  background:rgba(0,0,0,.24);
+}
+.team-formation-controls .team-combatant-art { display:none; }
+.team-formation-controls .team-combatant-heading { display:grid; gap:2px; }
+.team-formation-controls .team-combatant-heading strong { font:700 .82rem var(--serif,Georgia,serif); }
+.team-formation-controls .team-combatant-heading span { font-size:.62rem; }
+.team-formation-controls .team-action-row button { flex:1 1 66px; }
+.team-formation-controls .team-versus { display:none; }
+.team-formation-controls.ffa-team-controls { grid-template-columns:minmax(0,.9fr) minmax(210px,.8fr) minmax(0,1.2fr); }
+.team-formation-controls .ffa-titan-center { align-self:start; }
+.team-formation-controls .ffa-titan-center .team-combatant-art { display:none; }
+@media (max-width:900px) {
+  .team-formation-controls .team-side { grid-template-columns:1fr; }
+  .team-formation-controls.ffa-team-controls { grid-template-columns:1fr; }
+}
+@media (max-width:680px) {
+  .team-battlefield { min-height:440px; }
+  .team-arena-stage { inset:45% 1% 4%; }
+  .team-arena-token { width:clamp(68px,16vw,100px); }
+  .team-arena-token-sprite { height:clamp(90px,23vw,126px); }
+  .team-arena-token-info { min-width:70px; padding:3px 5px; }
+  .team-arena-token-info strong { font-size:8px; }
+  .team-formation-controls { grid-template-columns:1fr; }
+  .team-formation-controls .team-side { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .team-arena-token,
+  .team-arena-token *,
+  .team-battlefield::before,
+  .team-battlefield::after {
+    animation:none !important;
+    transition:none !important;
+    scroll-behavior:auto !important;
+  }
+}
