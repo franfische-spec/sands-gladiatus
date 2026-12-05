@@ -67,3 +67,44 @@ test('heavy and lean school builds change silhouette width without changing char
   assert.equal((sprites.match(/c\.scale\(bodyWidth,1\)/g) || []).length, 2);
   assert.match(sprites, /Match armor and shoulder pieces to the underlying fighter's physical build/);
 });
+
+
+test('all gladiator schools can render deterministic 24-frame articulated movement atlases', () => {
+  assert.match(sprites, /MOTION_FRAME_COUNT = 24/);
+  assert.match(sprites, /function renderSequence\(options = \{\}\)/);
+  assert.match(sprites, /sequenceFrame: \(index \+ offset\) % MOTION_FRAME_COUNT/);
+  assert.match(sprites, /motionPath = \[/);
+  for (const channel of ['body','leg','arm','weapon','shield']) {
+    assert.match(sprites, new RegExp(`poseMotion\\[${channel}\\]`));
+  }
+  assert.match(sprites, /sequenceCache\.size >= 64/);
+  assert.match(sprites, /MOTION_RENDER_SCALE = 2/);
+});
+
+test('movement choreography varies by weapon family and preserves a continuous weight shift', () => {
+  assert.match(sprites, /weaponPose === 'thrust'/);
+  assert.match(sprites, /weaponPose === 'heavy'/);
+  assert.match(sprites, /weaponPose === 'ranged'/);
+  assert.match(sprites, /weaponPose === 'unarmed'/);
+  assert.match(sprites, /Math\.sin\(cycle \* 2 \+ 2\.1\)/);
+  assert.match(sprites, /attackWeight/);
+});
+
+test('sprite material lighting adds a warm key, far-side falloff, rim catch and soft foot shadows', () => {
+  assert.match(sprites, /keyLight=c\.createRadialGradient/);
+  assert.match(sprites, /farSideShade=c\.createLinearGradient/);
+  assert.match(sprites, /rimCatch=c\.createLinearGradient/);
+  assert.match(sprites, /groundShadow\s*=\s*c\.createRadialGradient/);
+  assert.match(sprites, /ellipse\(48 \+ shadowShift/);
+});
+
+test('the production fighter markup uses the sequence atlas and CSS has a reduced-motion fallback', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  assert.match(game, /window\.LudusSprites\.renderSequence\(spriteOptions\)/);
+  assert.match(game, /sprite-sequence-art/);
+  assert.match(game, /--fighter-sequence:url/);
+  assert.match(styles, /background-size:2400% 100%/);
+  assert.match(styles, /animation:gladiator-motion-atlas var\(--fighter-motion-duration/);
+  assert.match(styles, /@keyframes gladiator-motion-atlas/);
+  assert.match(styles, /\.fighter-sprite \.sprite-sequence-art \{[\s\S]*?animation:none !important/);
+});

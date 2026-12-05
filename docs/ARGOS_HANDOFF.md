@@ -1,3 +1,13 @@
+# Argos continuation checkpoint — 2026-12-05 (P36 articulated movement pass)
+
+**Latest implementation:** P36 on `feat/household-legacy-adoption-honors-07`. The production canvas renderer now exports a cached 24-frame sprite atlas for every gladiator school and the game uses it for live sprites throughout roster, estate, training and arena views. Each frame blends stance, leg drive, torso lean, attack/recovery, evasion, weapon and shield movement; thrust, heavy, ranged and unarmed schools receive distinct attack mechanics. Lean builds use a faster cadence than heavy builds.
+
+**Lighting and grounding:** the old single flat ground ellipse is replaced by a soft stance-shifting radial contact shadow. Sprite materials now receive a warm upper-left key light, cool far-side falloff and a subtle rim catch, while preserving the existing 3× still-render path and using a 2× atlas optimized for on-screen animation. No combat stats, damage, AI logic, equipment values, hitboxes or simulation timing were changed.
+
+**Accessibility and safeguards:** the 24-frame loop is CSS-stepped at a heavy/lean-specific cadence, uses a bounded 64-entry cache, and is stopped when reduced motion is requested. Automated source regression tests cover the five articulated channels, four weapon families, lighting/shadow passes and the actual game renderer hookup.
+
+**Manual QA remains outstanding:** no browser/Electron screenshots or live frame captures were available in this session. Run the production gallery and capture roster plus Rome/coastal/eastern arena scenes at desktop and compact widths before declaring the new animation visually approved. Check feet and contact shadows, hand/weapon alignment, mirrored enemy facing, and overlap at full team scale. Automated tests alone do not prove the sequence looks correct in-game.
+
 # Argos continuation checkpoint — 2026-12-05 (graphics pass P34)
 
 **Latest implementation:** P34 facial identity and helmet finish added to `game-sprites.js` on `feat/household-legacy-adoption-honors-07`. The face pass now includes seeded moustache/goatee/braided-beard variants for exposed-head fighters. The pass adds brow/eyelid/nose/cheek/mouth planes, seeded micro skin marks, distinct marks for Spartan/Samurai/Norse Raider/Pugilist identities, and fine crown/crest/visor highlights for default helmets. It leaves logical geometry, fighter proportions, equipment stats and combat rules unchanged. Regression tests added to `tests/sprite-render-quality.test.cjs`; see P34 in `ROADMAP.md`.

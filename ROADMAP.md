@@ -511,3 +511,14 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Keep the same body-build transform across exposed anatomy and equipped armour so the silhouette does not split at the chest.
 - [x] Add regression coverage for both build profiles and verify the transform does not scale the vertical axis.
 - [ ] Inspect heavy/lean overlap, shield clearance, weapon-hand alignment and greave contact in browser/Electron captures at roster, solo and team sizes.
+
+
+## P36 — Articulated gladiator movement, directional light and contact shadows
+- [x] Add a deterministic 24-frame movement atlas generated from the production canvas renderer for all 16 gladiator schools.
+- [x] Animate the full articulated pose as one sequence: leg drive, torso weight transfer, weapon-arm follow-through, weapon arc and shield counterbalance.
+- [x] Differentiate thrust, heavy-swing, ranged and unarmed choreography while preserving equipment and school silhouettes.
+- [x] Use faster, lighter movement timing for lean builds and a heavier cadence for heavy builds; 24 frames give the animation a 20–26 fps cadence depending on the build.
+- [x] Replace the flat foot shadow with a soft radial contact shadow that shifts with the stance; add warm key light, far-side falloff and restrained rim lighting across sprite materials.
+- [x] Keep the atlas deterministic, cache-bounded, high-resolution and disabled under reduced-motion preferences.
+- [x] Add source-level regression coverage for every motion channel, weapon family, lighting layer and production renderer integration.
+- [ ] Capture browser and packaged Electron combat scenes to inspect the full sequence at native roster, solo, team, chained, chariot and Titan scales; automated source tests do not replace visual inspection.

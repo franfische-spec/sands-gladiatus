@@ -957,8 +957,12 @@
     const visualGear = gear && gear.disarmedWeapon ? { ...gear, weapon: '__disarmed__' } : (gear || {});
     const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(visualGear && visualGear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
     if (typeof window !== 'undefined' && window.LudusSprites) {
-      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, birthright: birthrightId, gear: visualGear, equipmentCatalog: EQUIPMENT, weaponLevel: visualGear && visualGear.weaponLevel || 0, armorLevel: visualGear && visualGear.armorLevel || 0, rival: side === 'enemy', pose: safePose });
-      return `<div class="fighter-sprite pixel-sprite pose-${safePose} ${side}-sprite ${fighterClass}-sprite ${birthrightId ? 'birthright-' + birthrightId + '-sprite' : ''} ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><img class="sprite-art pixel-art" src="${src}" alt="" draggable="false"></div>`;
+      const spriteOptions = { classId: fighterClass, seed: seed || classId, wounded, birthright: birthrightId, gear: visualGear, equipmentCatalog: EQUIPMENT, weaponLevel: visualGear && visualGear.weaponLevel || 0, armorLevel: visualGear && visualGear.armorLevel || 0, rival: side === 'enemy', pose: safePose };
+      const src = typeof window.LudusSprites.renderSequence === 'function'
+        ? window.LudusSprites.renderSequence(spriteOptions)
+        : window.LudusSprites.render(spriteOptions);
+      const motionDuration = (window.LudusSprites.KITS[fighterClass] || {}).build === 'heavy' ? '1.04s' : '.92s';
+      return `<div class="fighter-sprite pixel-sprite pose-${safePose} ${side}-sprite ${fighterClass}-sprite ${birthrightId ? 'birthright-' + birthrightId + '-sprite' : ''} ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><span class="sprite-art pixel-art sprite-sequence-art" style="--fighter-sequence:url('${src}');--fighter-motion-duration:${motionDuration}" role="presentation"></span></div>`;
     }
     const helmet = fighterClass === 'samurai'
       ? `<path class="helmet-shell head-wrap" d="M76 43 Q96 31 116 43 L111 49 Q96 43 81 50Z"/><path class="helmet-detail" d="M78 45 L114 45"/>`

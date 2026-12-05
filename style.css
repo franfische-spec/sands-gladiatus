@@ -5161,3 +5161,34 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   .fighter-sprite::before,
   .fighter-sprite::after { animation:none !important; }
 }
+
+
+/* P36 — articulated movement atlas, key light and grounded contact shadows. */
+.fighter-sprite .sprite-sequence-art {
+  display:block;
+  width:100%;
+  height:100%;
+  background-image:var(--fighter-sequence);
+  background-repeat:no-repeat;
+  background-position:0 0;
+  background-size:2400% 100%;
+  image-rendering:auto;
+  filter:drop-shadow(0 4px 3px rgba(5,8,12,.24));
+  animation:gladiator-motion-atlas var(--fighter-motion-duration,.96s) steps(24,end) infinite;
+  will-change:background-position;
+}
+@keyframes gladiator-motion-atlas {
+  from { background-position:0 0; }
+  to { background-position:100% 0; }
+}
+.fight-scene .fighter-sprite .sprite-sequence-art,
+.team-arena-token .fighter-sprite .sprite-sequence-art {
+  filter:drop-shadow(0 5px 4px rgba(5,7,9,.36));
+}
+@media (prefers-reduced-motion:reduce) {
+  .fighter-sprite .sprite-sequence-art {
+    animation:none !important;
+    background-position:0 0;
+    will-change:auto;
+  }
+}

@@ -3,7 +3,8 @@
  * Geometry is painted at 3x source resolution; identity and loadout stay deterministic.
  */
 const LudusSprites = (() => {
-  const W = 128, H = 160, RENDER_SCALE = 3, cache = new Map();
+  const W = 128, H = 160, RENDER_SCALE = 3, MOTION_RENDER_SCALE = 2, MOTION_FRAME_COUNT = 24;
+  const cache = new Map(), sequenceCache = new Map();
 
   const KITS = Object.freeze({
     murmillo:     { cloth:'#9a3448', shade:'#512738', light:'#d16b68', metal:'#b88e55', helmet:'crest', shield:'scutum', weapon:'gladius', build:'heavy' },
@@ -160,12 +161,13 @@ const LudusSprites = (() => {
     const hair = HAIR[Math.floor(random(2) * HAIR.length)];
     const heavy = kit.build === 'heavy';
     const bodyWidth = heavy ? 1.04 : .96;
+    const renderScale = options.renderScale === MOTION_RENDER_SCALE ? MOTION_RENDER_SCALE : RENDER_SCALE;
     const canvas = document.createElement('canvas');
-    canvas.width = W * RENDER_SCALE; canvas.height = H * RENDER_SCALE;
+    canvas.width = W * renderScale; canvas.height = H * renderScale;
     const c = canvas.getContext('2d');
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = 'high';
-    c.scale(RENDER_SCALE, RENDER_SCALE);
+    c.scale(renderScale, renderScale);
     if (options.birthright === 'titan') {
       c.translate(W * 0.5, H);
       c.scale(1.15, 1.14);
@@ -244,8 +246,64 @@ const LudusSprites = (() => {
       else if (weaponPose === 'unarmed') { poseMotion.arm -= .18; poseMotion.weapon = 0; poseMotion.body -= .02; poseMotion.leg += .045; }
     }
 
-    // Ground shadow and a rear-mounted bow/quiver, when the school carries one.
-    ellipse(64,155,27,3,'#09111d99');
+    // Blend a deterministic combat loop through stance, load, attack, recovery and evasion.
+    // All 16 schools share the same articulated pivots but retain weapon-family mechanics.
+    if (Number.isInteger(options.sequenceFrame)) {
+      const frameCount = Math.max(1, Number(options.sequenceFrameCount) || MOTION_FRAME_COUNT);
+      const frame = ((options.sequenceFrame % frameCount) + frameCount) % frameCount;
+      const motionPath = [
+        [0,0,0,0,0],
+        [-.045,.04,-.16,-.10,-.30],
+        [-.085,.075,-.32,-.32,-.18],
+        [-.105,.105,-.42,-.52,-.06],
+        [-.135,.13,-.48,-.68,-.02],
+        [-.045,.04,-.16,-.10,-.30],
+        [.155,-.16,.20,.24,.18],
+        [.045,-.03,.08,.06,.03]
+      ];
+      const phase = frame / frameCount * motionPath.length;
+      const segment = Math.floor(phase) % motionPath.length;
+      const blend = phase - Math.floor(phase);
+      const eased = blend * blend * (3 - 2 * blend);
+      const from = motionPath[segment], to = motionPath[(segment + 1) % motionPath.length];
+      const names = ['body','leg','arm','weapon','shield'];
+      names.forEach((name,index) => { poseMotion[name] = from[index] + (to[index] - from[index]) * eased; });
+      const attackWeight = Math.max(0, 1 - Math.abs(phase - 3.5) / 1.5);
+      if (weaponPose === 'thrust') {
+        poseMotion.arm -= .10 * attackWeight; poseMotion.weapon += .28 * attackWeight;
+        poseMotion.body -= .035 * attackWeight; poseMotion.leg += .035 * attackWeight;
+      } else if (weaponPose === 'heavy') {
+        poseMotion.arm -= .08 * attackWeight; poseMotion.weapon -= .16 * attackWeight;
+        poseMotion.body -= .055 * attackWeight; poseMotion.leg += .02 * attackWeight;
+      } else if (weaponPose === 'ranged') {
+        poseMotion.arm += .16 * attackWeight; poseMotion.weapon += .42 * attackWeight;
+        poseMotion.body += .04 * attackWeight; poseMotion.leg -= .03 * attackWeight;
+      } else if (weaponPose === 'unarmed') {
+        poseMotion.arm -= .18 * attackWeight; poseMotion.weapon = 0;
+        poseMotion.body -= .02 * attackWeight; poseMotion.leg += .045 * attackWeight;
+      }
+      const cycle = frame / frameCount * Math.PI * 2;
+      poseMotion.body += Math.sin(cycle * 2) * .018;
+      poseMotion.leg += Math.sin(cycle * 2 + 2.1) * .035;
+      poseMotion.arm += Math.sin(cycle * 2 + 1.15) * .025;
+      poseMotion.weapon += Math.sin(cycle * 2 + .8) * .022;
+      poseMotion.shield += Math.sin(cycle * 2 + 2.7) * .018;
+    }
+
+    // Soft contact shadow shifts with the stance rather than reading as a flat ellipse.
+    const shadowPhase = Number.isInteger(options.sequenceFrame)
+      ? options.sequenceFrame / (Number(options.sequenceFrameCount) || MOTION_FRAME_COUNT) * Math.PI * 2 : 0;
+    const shadowShift = Math.sin(shadowPhase) * 2.1;
+    c.save();
+    const groundShadow = c.createRadialGradient(64 + shadowShift,155,1,64 + shadowShift,155,34);
+    groundShadow.addColorStop(0,'rgba(7,10,15,.66)');
+    groundShadow.addColorStop(.48,'rgba(9,12,17,.38)');
+    groundShadow.addColorStop(1,'rgba(9,12,17,0)');
+    c.fillStyle = groundShadow;
+    c.beginPath(); c.ellipse(64 + shadowShift,155,31 + Math.abs(shadowShift),5,0,0,Math.PI*2); c.fill();
+    c.restore();
+    ellipse(48 + shadowShift * .45,153,6,1.2,'#0b1119a8');
+    ellipse(80 + shadowShift * .45,153,7,1.2,'#0b1119a8');
     if(weapon==='composite-bow'||weapon==='short-composite-bow'||weapon==='yew-longbow'||weapon==='longbow'||weapon==='recurvedBow'||weapon==='bow'){
       c.strokeStyle=weaponTrim;c.lineWidth=4;c.beginPath();c.ellipse(27,79,18,43,-.1,-1.05,1.05);c.stroke();
       line(29,39,30,119,lightSteel,1);
@@ -1025,6 +1083,22 @@ const LudusSprites = (() => {
     surfaceLight.addColorStop(.7,'rgba(12,16,24,.085)');
     surfaceLight.addColorStop(1,'rgba(5,8,14,.25)');
     c.fillStyle=surfaceLight;c.fillRect(0,0,W,H);
+    // Warm upper-left key light, cool far-side falloff and a fine rim catch.
+    const keyLight=c.createRadialGradient(34,22,2,47,48,92);
+    keyLight.addColorStop(0,'rgba(255,232,190,.28)');
+    keyLight.addColorStop(.42,'rgba(255,218,164,.11)');
+    keyLight.addColorStop(1,'rgba(255,218,164,0)');
+    c.globalAlpha=.82;c.fillStyle=keyLight;c.fillRect(0,0,W,H);
+    const farSideShade=c.createLinearGradient(78,0,122,0);
+    farSideShade.addColorStop(0,'rgba(12,17,25,0)');
+    farSideShade.addColorStop(.55,'rgba(12,17,25,.08)');
+    farSideShade.addColorStop(1,'rgba(5,8,15,.25)');
+    c.globalAlpha=.72;c.fillStyle=farSideShade;c.fillRect(0,0,W,H);
+    const rimCatch=c.createLinearGradient(95,25,119,102);
+    rimCatch.addColorStop(0,'rgba(255,238,194,.19)');
+    rimCatch.addColorStop(.48,'rgba(220,199,157,.08)');
+    rimCatch.addColorStop(1,'rgba(220,199,157,0)');
+    c.globalAlpha=.58;c.fillStyle=rimCatch;c.fillRect(0,0,W,H);
     c.globalAlpha=.16;
     for(let i=0;i<30;i+=1){
       const x=44+random(301+i)*43;
@@ -1061,8 +1135,46 @@ const LudusSprites = (() => {
     return url;
   }
 
+  function renderSequence(options = {}) {
+    if (typeof document === 'undefined') return '';
+    const pose = ['strike','riposte','parry','evade','hit','guard'].includes(options.pose) ? options.pose : 'idle';
+    const key = JSON.stringify([
+      options.classId, options.seed, options.rival, options.wounded, options.birthright,
+      pose, options.gear || {}, options.weaponLevel, options.armorLevel, 'motion-atlas-v1'
+    ]);
+    if (sequenceCache.has(key)) return sequenceCache.get(key);
+    const frameWidth = W * MOTION_RENDER_SCALE;
+    const frameHeight = H * MOTION_RENDER_SCALE;
+    const sheet = document.createElement('canvas');
+    sheet.width = frameWidth * MOTION_FRAME_COUNT;
+    sheet.height = frameHeight;
+    const context = sheet.getContext('2d');
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    const poseOffsets = { idle:0, guard:3, parry:5, strike:9, riposte:12, hit:15, evade:18 };
+    const offset = poseOffsets[pose] || 0;
+    for (let index = 0; index < MOTION_FRAME_COUNT; index += 1) {
+      const frame = paint({
+        ...options,
+        pose: 'idle',
+        sequenceFrame: (index + offset) % MOTION_FRAME_COUNT,
+        sequenceFrameCount: MOTION_FRAME_COUNT,
+        renderScale: MOTION_RENDER_SCALE
+      });
+      context.drawImage(frame, index * frameWidth, 0, frameWidth, frameHeight);
+    }
+    const url = sheet.toDataURL('image/png');
+    if (sequenceCache.size >= 64) {
+      const oldest = sequenceCache.keys().next().value;
+      sequenceCache.delete(oldest);
+    }
+    sequenceCache.set(key, url);
+    return url;
+  }
+
   return Object.freeze({
-    render, KITS, EQUIPMENT_VISUALS, resolveEquipmentAppearance,
+    render, renderSequence, KITS, EQUIPMENT_VISUALS, resolveEquipmentAppearance,
+    motion:Object.freeze({frames:MOTION_FRAME_COUNT,renderScale:MOTION_RENDER_SCALE}),
     size:Object.freeze({width:W,height:H,renderScale:RENDER_SCALE,pixelWidth:W*RENDER_SCALE,pixelHeight:H*RENDER_SCALE})
   });
 })();
