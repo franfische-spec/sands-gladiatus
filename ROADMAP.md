@@ -713,3 +713,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Update native pixel-difference tests and movement review export to 8+8 poses.
 - [ ] Inspect exported 16-school movement atlas in runtime scale and tune any gait silhouettes that drag, slide or lose foot contact.
 - [ ] Continue broadening the authored attack/recovery/weapon choreography beyond the existing 24 combat poses.
+
+
+## P52 — Character material readability
+- [x] Add native-resolution facial features to exposed-face schools without drawing eyes through closed helmets.
+- [x] Add restrained family-specific plate, scale, mail and leather finishing pixels.
+- [x] Verify face pixels in Godot and preserve hard-edged nearest-neighbour rendering.
+- [ ] Review the generated all-school atlas at 4× and adjust any detail that clutters the silhouette.
+- [ ] Expand unique ornament, heraldry, scars, and gear-driven visual evolution without making every fighter look identical.
