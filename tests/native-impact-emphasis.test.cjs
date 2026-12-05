@@ -12,7 +12,6 @@ const combat = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd')
 
 test('combat events apply directional emphasis to the actual solo or team fighter', () => {
   assert.match(arena, /func _event_actor_sprite\(battle: Dictionary, actor_id: String, team_mode: bool\)/);
-  assert.match(arena, /target_sprite\.set_impact_emphasis\(kind, impact_damage, impact_max_hp, impact_critical\)/);
   assert.match(arena, /impact_direction = target_sprite\.position - source_sprite\.position/);
   assert.match(arena, /target_sprite\.set_impact_emphasis\(kind, impact_damage, impact_max_hp, impact_critical, impact_direction\)/);
   assert.ok(arena.includes('func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:'));
