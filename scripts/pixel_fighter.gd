@@ -56,6 +56,10 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	for locomotion_index in range(locomotion_frames.size()):
 		var movement_image: Image = renderer.render_frame(fighter_data, 0, rival_tint, locomotion_frames[locomotion_index])
 		textures.append(ImageTexture.create_from_image(movement_image))
+	var retreat_frames: Array = sprite_catalog.get("templates", {}).get("retreatFrames", [])
+	for retreat_index in range(retreat_frames.size()):
+		var retreat_image: Image = renderer.render_frame(fighter_data, 0, rival_tint, retreat_frames[retreat_index])
+		textures.append(ImageTexture.create_from_image(retreat_image))
 	frames_per_second = _base_animation_rate()
 	frame_cursor = 0
 	frame_clock = 0.0
@@ -81,7 +85,7 @@ func set_combat_pose(pose: String) -> void:
 	frame_clock = 0.0
 	frame_cursor = 0
 	animation_frames = _track_for_phase(normalized)
-	animation_loops = normalized in ["idle", "guard", "stagger", "approach"]
+	animation_loops = normalized in ["idle", "guard", "stagger", "approach", "retreat"]
 	_apply_pose_transform()
 	_update_texture()
 
@@ -137,7 +141,7 @@ func _phase_rate_multiplier() -> float:
 		if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
 			return 1.14
 		return 1.0
-	if animation_phase == "approach":
+	if animation_phase in ["approach", "retreat"]:
 		match _stance_id():
 			"mobile":
 				return 0.22
@@ -218,6 +222,8 @@ func _track_for_phase(phase: String) -> Array[int]:
 			return _guard_track()
 		"approach":
 			return [24, 25, 26, 27]
+		"retreat":
+			return [28, 29, 30, 31]
 		"strike":
 			return _weapon_strike_track()
 		"riposte":
@@ -256,6 +262,8 @@ func _pose_motion_target() -> Vector2:
 	match animation_phase:
 		"approach":
 			return Vector2(forward * 0.28, 0.08)
+		"retreat":
+			return Vector2(-forward * 0.22, 0.12)
 		"strike", "riposte":
 			return Vector2(forward * 1.8 * _weapon_lunge_factor(), -0.15)
 		"parry":
