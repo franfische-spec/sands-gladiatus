@@ -73,6 +73,10 @@
     if(style.includes('lasso')||classId==='laquearius'){[[5,-13],[7,-14],[9,-12],[10,-9],[9,-6],[7,-4],[5,-4],[3,-6],[3,-9],[4,-12]].forEach(([px,py],i)=>set(grid,x+px,y+py,i%3?'J':'G'));rasterLine(grid,x,y,x+5,y-8,'l');rasterLine(grid,x+1,y,x+5,y-8,'J');return;}
     if(style.includes('scissor')||classId==='scissor'){[[0,0],[2,-2],[4,-4],[7,-5],[9,-4],[10,-2],[9,0],[7,1],[5,0],[4,-2]].forEach(([px,py],i)=>set(grid,x+px,y+py,i%3?'M':'G'));rasterLine(grid,x,y+1,x-2,y+4,'l');return;}
     if(style.includes('twin')||style.includes('dual')||classId==='dimachaerus'){rasterLine(grid,x,y,x+dx,y+dy,'M');rasterLine(grid,x-1,y,x+dx-1,y+dy,'G');rasterLine(grid,8,21,3+(phase===1?3:0),10,'M');rasterLine(grid,7,21,2+(phase===1?3:0),10,'G');return;}
+    if(style.includes('cestus')||style.includes('gauntlet')||classId==='pugilist'){
+      blit(grid,x-3,y-2,phase===1?['..KKKK..','.KMMGMMK','KMMGGMMK','.KMMMMK.','..KLLK..']:['..KKKK..','.KMMGMMK','KMMNNMMK','.KMMMMK.','..KLLK..']);
+      set(grid,x+3,y-1,'G');set(grid,x+2,y-3,'M');return;
+    }
     rasterLine(grid,x,y,x+dx,y+dy,'M');rasterLine(grid,x-1,y,x+dx-1,y+dy,'G');if(style.includes('sica')||style.includes('falcata')){set(grid,x+dx-1,y+dy-1,'M');set(grid,x+dx,y+dy-2,'G');set(grid,x+dx+1,y+dy-1,'M');}rasterLine(grid,x-2,y+1,x+1,y+1,'L');set(grid,x-2,y,'J');
   }
   function paintFrame(grid,options,frameIndex){
@@ -104,11 +108,13 @@
     blit(grid,17+pose.bodyX+pose.armX,18+pose.bodyY+pose.armY,ARM);
     const handX=19+pose.bodyX+pose.armX,handY=22+pose.bodyY+pose.armY;set(grid,handX,handY,'U');set(grid,handX+1,handY,'S');
     if(!civic)drawWeapon(grid,handX+1,handY,loadout.weapon?loadout.weapon.style:kit.weapon,pose.weaponPhase,classId);
+    if(!civic&&loadout.offhandWeapon&&classId!=='dimachaerus')drawWeapon(grid,8+pose.bodyX,22+pose.bodyY,loadout.offhandWeapon.style,pose.weaponPhase,'offhand');
     else if(classId==='doctor'){rasterLine(grid,handX,handY,handX+5,handY-8,'N');set(grid,handX+5,handY-8,'G');}
     if(loadout.shoulders)blit(grid,17+pose.bodyX,17+pose.bodyY,['..KKKKK.','.KMMGMMK','KMMNNMMK','.KMMMMK.']);
     if(loadout.chest&&String(loadout.chest.style).includes('mail'))for(let y=17;y<=22;y+=2)for(let x=12;x<=20;x+=2)set(grid,x+pose.bodyX,y+pose.bodyY,'G');
     if(loadout.waist)for(let x=11;x<=21;x+=2)set(grid,x+pose.bodyX,24+pose.bodyY,'G');
     if(loadout.weaponLevel)for(let i=0;i<Math.min(3,loadout.weaponLevel);i+=1)set(grid,25+i,34,'G');
+    if(loadout.armorLevel)for(let i=0;i<Math.min(3,loadout.armorLevel);i+=1){set(grid,12+i*3,16,'G');set(grid,13+i*3,17,'G');}
     if(options.wounded){set(grid,16+pose.bodyX,19+pose.bodyY,'X');set(grid,17+pose.bodyX,20+pose.bodyY,'X');set(grid,18+pose.bodyX,21+pose.bodyY,'X');}
     return palette;
   }
