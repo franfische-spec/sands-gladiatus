@@ -233,6 +233,11 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	actor["side"] = side
 	actor["weaponType"] = str(actor.get("weaponType", "melee"))
 	actor["weaponDamage"] = int(actor.get("weaponDamage", 2))
+	var ranged_state: Dictionary = actor.get("rangedState", {}) if actor.get("rangedState", {}) is Dictionary else {}
+	var ranged_capacity := 4 if actor["weaponType"] == "crossbow" else 6 if actor["weaponType"] == "bow" else 0
+	actor["ammoCapacity"] = ranged_capacity
+	actor["ammo"] = clampi(int(ranged_state.get("ammo", actor.get("ammo", ranged_capacity))), 0, ranged_capacity)
+	actor["loaded"] = bool(ranged_state.get("loaded", actor.get("loaded", true))) if actor["weaponType"] == "crossbow" else true
 	actor["initiativeSeed"] = rng.randf()
 	actor["skillBonuses"] = actor.get("skillBonuses", {}) if actor.get("skillBonuses", {}) is Dictionary else {}
 	actor["combatMemory"] = actor.get("combatMemory", {}).duplicate(true) if actor.get("combatMemory", {}) is Dictionary else {}
@@ -275,7 +280,11 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	actor["riposteTime"] = maxf(0.0, float(actor.get("riposteTime", 0.0)) - dt)
 	actor["pressure"] = maxf(0.0, float(actor.get("pressure", 0.0)) - dt * (1.2 + discipline * 0.035))
 	if float(actor["phaseTime"]) <= 0.0:
-		if actor["phase"] in ["attack", "hit", "evade", "parry", "stagger"]:
+		if actor["phase"] == "reload":
+			actor["phase"] = "guard"
+			actor["loaded"] = true
+			_emit("reload-complete", "%s finishes loading the crossbow." % str(actor.get("name", "The gladiator")), str(actor.get("id", "")), str(actor.get("targetId", "")))
+		elif actor["phase"] in ["attack", "hit", "evade", "parry", "stagger"]:
 			actor["phase"] = "recover"
 			actor["phaseTime"] = 0.16 if actor["phase"] == "parry" else 0.24
 		elif actor["phase"] == "recover":
@@ -285,6 +294,14 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	if float(actor.get("phaseTime", 0.0)) > 0.0 and actor["phase"] == "stagger":
 		return
 	var ranged := bool(profile.get("ranged", false))
+	if ranged and int(actor.get("ammo", 0)) <= 0:
+		ranged = false
+		profile["ranged"] = false
+		profile["minimum"] = 35.0
+		profile["maximum"] = BASE_MELEE_RANGE
+		profile["interval"] = 1.02
+		profile["staminaCost"] = 10.0
+		profile["damageScale"] = 0.88
 	var desired_min := float(profile.get("minimum", 35.0))
 	var desired_max := float(profile.get("maximum", BASE_MELEE_RANGE))
 	if manual_order in ["guard", "hold"]:
@@ -337,9 +354,17 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	if float(actor["cooldown"]) > 0.0:
 		var recovery_rate := 1.4 + endurance * 0.2 + float(bonuses.get("staminaRecovery", 0)) * 0.3
 		actor["stamina"] = minf(100.0, float(actor["stamina"]) + dt * recovery_rate)
-		if actor["phase"] not in ["attack", "hit", "evade", "parry", "stagger"]:
+		if actor["phase"] not in ["attack", "hit", "evade", "parry", "stagger", "reload"]:
 			actor["phase"] = "guard"
 			actor["lastMove"] = "guard"
+		return
+	if ranged and str(actor.get("weaponType", "")) == "crossbow" and not bool(actor.get("loaded", true)) and int(actor.get("ammo", 0)) > 0:
+		actor["phase"] = "reload"
+		actor["phaseTime"] = 0.62
+		actor["cooldown"] = 0.62
+		actor["stamina"] = maxf(0.0, float(actor.get("stamina", 0.0)) - 4.0)
+		actor["lastMove"] = "reload"
+		_emit("reload", "%s begins reloading the crossbow." % str(actor.get("name", "The gladiator")), str(actor.get("id", "")), str(target.get("id", "")))
 		return
 	_perform_attack(actor, target, profile, gap)
 
@@ -370,6 +395,10 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	attacker["phaseTime"] = 0.24
 	attacker["attacks"] = int(attacker.get("attacks", 0)) + 1
 	var ranged := bool(profile.get("ranged", false))
+	if ranged:
+		attacker["ammo"] = maxi(0, int(attacker.get("ammo", 0)) - 1)
+		if str(attacker.get("weaponType", "")) == "crossbow":
+			attacker["loaded"] = false
 	var move_name := "shot" if ranged else "strike"
 	attacker["lastMove"] = move_name
 
