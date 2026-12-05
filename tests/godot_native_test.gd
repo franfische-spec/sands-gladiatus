@@ -110,6 +110,33 @@ func _run_suite() -> void:
 	if recovery_store.recovery_blocked:
 		failures.append("Explicit recovery did not unlock native saving.")
 
+	var skill_system_script = load("res://scripts/skill_system.gd")
+	var skill_system = skill_system_script.new()
+	var skill_test_fighter: Dictionary = database.make_fighter("murmillo", "Skill Test", "skill-test-murmillo", 4)
+	var first_node := skill_system.learn_class_skill(skill_test_fighter, database.catalog, "murmillo-iron-wall")
+	if not bool(first_node.get("ok", false)):
+		failures.append("Murmillo foundation skill could not be learned.")
+	if int(skill_test_fighter.get("skillPoints", 0)) != 2:
+		failures.append("Learning a class node did not consume one skill point.")
+	var foundation_bonuses: Dictionary = skill_system.calculate_bonuses(skill_test_fighter, database.catalog)
+	if int(foundation_bonuses.get("defense", 0)) != 1:
+		failures.append("Learned class passive did not produce its defense bonus.")
+	var second_node := skill_system.learn_class_skill(skill_test_fighter, database.catalog, "murmillo-shield-catch")
+	if not bool(second_node.get("ok", false)) or str(skill_test_fighter.get("schoolPath", "")) != "bulwark":
+		failures.append("Specialization path was not committed by the first path node.")
+	var opposite_path := skill_system.learn_class_skill(skill_test_fighter, database.catalog, "murmillo-shield-bash")
+	if bool(opposite_path.get("ok", false)) or str(opposite_path.get("reason", "")) != "path":
+		failures.append("A fighter was allowed to purchase both mutually exclusive specialization paths.")
+	var prereq_fighter: Dictionary = database.make_fighter("murmillo", "Prerequisite Test", "skill-test-prereq", 4)
+	var before_foundation := skill_system.learn_class_skill(prereq_fighter, database.catalog, "murmillo-second-wind")
+	if bool(before_foundation.get("ok", false)) or str(before_foundation.get("reason", "")) != "prerequisite":
+		failures.append("A class specialization was purchasable without its prerequisite.")
+	var level_fighter: Dictionary = database.make_fighter("murmillo", "Level Test", "skill-test-level", 1)
+	level_fighter["skillPoints"] = 1
+	var too_early := skill_system.learn_class_skill(level_fighter, database.catalog, "murmillo-iron-wall")
+	if bool(too_early.get("ok", false)) or str(too_early.get("reason", "")) != "level":
+		failures.append("A class foundation node ignored its required fighter level.")
+
 	var fighter_a: Dictionary = database.make_fighter("murmillo", "Test Murmillo", "test-murmillo", 4)
 	var fighter_b: Dictionary = database.make_fighter("thraex", "Test Thraex", "test-thraex", 4)
 	var first = COMBAT_SCRIPT.new()
