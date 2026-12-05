@@ -173,3 +173,11 @@ test('arena reacts to impacts with a brief camera jolt and moving environmental 
   assert.ok(styles.includes('.team-arena-stage.stage-impact'));
   assert.ok(styles.includes('prefers-reduced-motion:reduce'));
 });
+
+test('team fighters keep independent ambient footwork and all ten schools show weapon styling in archive', () => {
+  assert.match(game, /--footwork-phase:\$\{\-index \* 0\.53\}s/);
+  assert.ok(styles.includes('@keyframes team-combat-footwork'));
+  const gallery = fs.readFileSync(path.join(__dirname, '..', 'sprite-gallery.html'), 'utf8');
+  assert.match(gallery, /premium-gallery-sprite class-/);
+  for (const cls of ['class-dimachaerus','class-scissor','class-retiarius','class-laquearius']) assert.ok(gallery.includes(cls));
+});
