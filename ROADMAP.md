@@ -30,7 +30,8 @@ This pillar is not a final polish pass. Visual identity, atmosphere, and moment-
 - [x] Add a shared spatial stage to team bouts, with individual fighter placement, health strips, visible distance bands, and persistent fallen fighters.
 - [x] Reflect player advance/retreat orders as formation movement on the team battlefield.
 - [ ] Add a continuous real-time team movement layer with approach, circling, disengagement, and target switching between action beats.
-- [ ] Expand class- and weapon-specific frames: shield walls, spear thrusts, net casts, bow draw/release, disarms, parries, and chained-weapon motion.
+- [x] Add weapon-specific animation language for ten schools: shield riposte, dual-blade cuts, crescent-gauntlet sweeps, beast-spear lunges, and lasso casts.
+- [ ] Expand class- and weapon-specific frames beyond shared base silhouettes: dedicated shield walls, spear thrusts, net casts, bow draw/release, disarms, parries, and chained-weapon motion.
 - [ ] Add arena interactions such as obstacles, boundary pressure, sand hazards, and tactical use of space.
 - [ ] Validate all combat presentation in browser and packaged Electron builds at desktop and narrow resolutions, with reduced-motion enabled and disabled.
 
