@@ -1,11 +1,12 @@
-; Blood & Laurels — native Godot runtime
-; Engine target: Godot 4.x
+; Blood & Laurels — Godot 4 native runtime
+; Production baseline: Godot 4.7.2 stable.
 config_version=5
 
 [application]
 config/name="Blood & Laurels"
-config/description="Roman ludus management and real-time gladiatorial combat"
+config/description="A Roman ludus management simulation with continuous gladiatorial combat"
 run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
 window/size/viewport_width=1600
@@ -20,6 +21,8 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
 textures/canvas_textures/default_texture_filter=0
 environment/defaults/default_clear_color=Color(0.055, 0.047, 0.039, 1)
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
 
 [physics]
 2d/default_gravity=980.0
