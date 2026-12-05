@@ -1,0 +1,21 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const simulator = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8');
+const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
+
+test('team movement uses deterministic local separation without losing target progress', () => {
+  assert.match(simulator, /var separation := _separation_force\(actor, direction\)/);
+  assert.match(simulator, /func _separation_force\(actor: Dictionary, heading: Vector2\) -> Vector2:/);
+  assert.match(simulator, /var minimum_gap := 46\.0 if friendly else 26\.0/);
+  assert.match(simulator, /force\.limit_length\(0\.85\)/);
+  assert.match(simulator, /away\.dot\(heading\) < -0\.6/);
+  assert.match(simulator, /var lateral := Vector2\(-heading\.y, heading\.x\)/);
+  assert.match(native, /Native team movement did not separate a gladiator from an overlapping ally/);
+  assert.match(native, /Native team separation prevented a gladiator from advancing/);
+  assert.match(native, /Native team movement did not steer an overlapping fighter into a different lane/);
+});
