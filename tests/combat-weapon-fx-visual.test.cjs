@@ -32,3 +32,12 @@ test('weapon families receive distinct blade, thrust, projectile and pugilist ch
 test('weapon motion respects reduced-motion accessibility settings', () => {
   assert.match(css, /@media \(prefers-reduced-motion:reduce\) \{[\s\S]*?\.fighter-sprite::before,[\s\S]*?\.fighter-sprite::after \{ animation:none !important;/);
 });
+
+test('enemy team weapon trails and rival tint target the actual enemy token class', () => {
+  assert.match(css, /\.team-arena-token-enemy\.fighter-sprite/);
+  assert.match(css, /\.team-arena-token-enemy\.combatant-striking \.fighter-sprite::after/);
+  assert.match(css, /\.team-arena-token-enemy\.combatant-striking \.fighter-sprite:is\(/);
+  assert.match(css, /\.team-arena-token-enemy\.combatant-striking \.fighter-sprite\.pugilist-sprite::after/);
+  assert.doesNotMatch(css, /\.team-arena-token\.enemy/);
+  assert.match(css, /animation-name:weapon-sweep-reverse/);
+});
