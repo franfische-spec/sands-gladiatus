@@ -58,12 +58,30 @@ func _run_suite() -> void:
 					failures.append("Pixel template %s frame %d rendered too few pixels." % [school_id, frame_index])
 					break
 
+		var stance_profiles: Dictionary = {}
+		for school_id in database.school_ids():
+			var school_kit: Dictionary = database.sprites.get("kits", {}).get(school_id, {})
+			var stance_id := str(school_kit.get("stanceProfile", ""))
+			if stance_id not in ["square", "pressing", "bladed", "wide", "mobile", "hunter", "compact", "ranged"]:
+				failures.append("School %s has no valid distinctive stance profile." % school_id)
+			stance_profiles[stance_id] = true
+		if stance_profiles.size() < 6:
+			failures.append("Fighting schools do not have enough distinct stance profiles.")
+
 		var lean_physique: Dictionary = {
 			"id": "physique-comparison", "classId": "pugilist", "physique": "lean",
 			"gear": {"weapon": "__disarmed__"}, "hp": 40, "maxHp": 40
 		}
 		var heavy_physique: Dictionary = lean_physique.duplicate(true)
 		heavy_physique["physique"] = "heavy"
+		var wide_stance: Dictionary = lean_physique.duplicate(true)
+		wide_stance["stanceProfile"] = "wide"
+		var compact_stance: Dictionary = lean_physique.duplicate(true)
+		compact_stance["stanceProfile"] = "compact"
+		var wide_stance_image: Image = pixel_renderer.render_frame(wide_stance, 0)
+		var compact_stance_image: Image = pixel_renderer.render_frame(compact_stance, 0)
+		if _count_different_pixels(wide_stance_image, compact_stance_image, 5, 26, 26, 39) < 4:
+			failures.append("Wide and compact stance profiles did not visibly alter the planted lower-body silhouette.")
 		var lean_image: Image = pixel_renderer.render_frame(lean_physique, 0)
 		var heavy_image: Image = pixel_renderer.render_frame(heavy_physique, 0)
 		var lean_body_pixels := _count_opaque_pixels(lean_image, 14, 26)
