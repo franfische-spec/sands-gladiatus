@@ -1,68 +1,21 @@
-# Side-profile character art — 2026-12-04
+# Side-profile character art — 2026-12-05
 
-- Added `game-side-sprites.js`, loaded after the original equipment-aware renderer. It preserves the existing `LudusSprites` API and equipment catalogue while replacing the fighter silhouette with a right-facing side profile.
-- Combatant images are oriented toward one another: the player faces right and the opponent is mirrored to face left. This is a true profile drawing, not a frontal sprite rotated in CSS.
-- The new `LudusSprites.gallery(1500)` catalog provides 1,500 stable, deterministic character entries across gladiator schools, civilians, soldiers, guards, attendants, doctors, merchants, politicians and nobles. Variants are rendered lazily from their stable seeds to avoid shipping 1,500 redundant PNG files.
-- Added `sprite-gallery.html`, a paginated in-app archive (30/50/100 entries per page) with category filtering.
-- Desktop packaging includes the new renderer and archive.
-- Art direction: modern detailed pixel art, Roman materials and silhouettes, clear profile readability, equipment-specific shapes, distinct civic clothing and political regalia.
-- Verification: automated tests are added for gallery count, unique IDs/seeds, category coverage, API compatibility and determinism. Runtime visual QA remains necessary to tune proportions and animation frames.
+## Native pixel compositor
 
+The active combat renderer is a hand-authored 32×40 raster compositor. It paints one-pixel clusters onto an integer grid and scales that grid with nearest-neighbour rendering. Character silhouettes are built from discrete anatomy, cloth, leather, skin, metal and equipment layers; no SVG polygons, antialiased paths, gradients or fractional joint transforms are used for fighter artwork.
 
-## Combat animation pass
+The palette uses compact three-tone material ramps, a near-black outline and strong negative space. Each school keeps its own helmet profile, armor weight, shield shape and weapon family. The same renderer covers all ten Roman gladiator schools and the larger character archive. Equipped head, chest, shoulder, waist, leg, shield and weapon slots override the corresponding school layer, so the roster loadout is visible in the arena.
 
-The arena uses distinct looping footwork for each fighter between exchanges, then the existing strike, feint, technique, guard, dodge and fall choreography takes over. Profile sprites are larger in the duel scene, grounded by shadows, and produce a brief directional blade-trail flash on attacks. Reduced-motion settings disable the new looping movement.
+## Twenty-four discrete combat compositions
 
+The renderer owns one master 24-frame strip at 768×40 pixels. It is arranged as eight combat clips, each with three authored frames: idle, attack, feint, signature technique, guard, hit reaction, dodge and fall. The frames are composed from whole-pixel translations of the body, head, lead leg, rear leg, shield, arm and weapon. Weapons use discrete pixel shapes and integer raster strokes; they do not rotate through fractional angles.
 
-## Articulated action poses
+The browser selects the relevant three-frame range from the shared sheet using stepped background positions. Idle and guard loop; attacks, feints, techniques, impacts, dodges and falls play once. Reduced-motion settings stop frame changes while retaining the selected raster artwork.
 
-The side-profile renderer now bakes distinct arm/weapon and leading-leg articulation into cached images for idle, attack, technique, guard, hit, dodge and fall poses. Individual duels map the current combat animation to those poses; team bouts derive them from the actual source/target/evasion records. Team fighters also animate at sprite level for strikes, hits, evades and falls rather than moving only their surrounding card.
+## Integration and archive
 
+Single duels, team combat, the sparring preview, roster portraits and the 1,500-entry character archive all use the same renderer. Player and opponent sprites face one another by mirroring the complete raster sheet; the underlying source artwork always faces right. The original combat simulation, timing, equipment data, saves and progression rules are unchanged.
 
-## Six-frame combat sequences
+## Verification still required
 
-Combat rendering now uses procedural six-frame strips generated on demand from separate arm/weapon and lead-leg joint angles. Distinct strips cover idle footwork, guard, attack, special technique, hit reaction, dodge and fall. The browser animates them with stepped background frames; the enemy's strip is mirrored so both fighters face inward. Non-combat portraits and roster cards retain the lighter still renderer.
-
-
-## Arena preview and team falls
-
-The live sparring preview on the arena selection screen now uses the looping idle sprite strip for both champions, rather than a still illustration. Team combat pose selection explicitly switches defeated fighters to the six-frame fall sequence, in addition to the existing hit, strike and dodge reactions.
-
-
-## Dedicated feint sequence
-
-Feints now have their own six-frame pose strip: a short deceptive arm extension, a changed lead-foot angle, then a visible recovery. It is not reusing the direct-strike frames, so the move reads differently in both single and team visual language where explicitly selected.
-
-
-## Spatial team arena and distance
-
-Team bouts now place both formations on a shared arena stage above the tactical command cards. Every fighter is positioned independently, carries a live health bar and action pose, and remains visible after falling. Enemy placement reacts to the simulation's four real range bands (close, engaged, long and extreme), so advancing and retreating are reflected spatially rather than only in the combat log.
-
-
-## Formation movement
-
-Team arena presentation also retains each completed player order. A fighter ordered to advance shifts forward on the stage; a retreat order shifts them back and leaves a visible movement cue. These presentation changes use the same resolved orders as the combat simulator and do not add or remove gameplay movement on their own.
-
-
-## Detailed school-specific sprite atlas
-
-A new transparent five-cell, 640×160 atlas supplies higher-detail, hand-rendered side profiles for Murmillo, Thraex, Retiarius, Secutor and Hoplomachus. The five main schools now render from this atlas in combat, roster previews and the character archive; other character types retain the procedural renderer while the art library expands. The source is packaged from `assets/gladiators/roman-gladiator-atlas.png`.
-
-## Continuous action choreography
-
-The premium school sprites use continuous CSS choreography for guarding, strikes, feints, signature techniques, impacts, dodges and falls. The single-duel fighters lunge toward each other and the shared team stage animates approach and recoil independently of the underlying sprite. These are smooth transform curves rather than a stepped six-frame strip; the reduced-motion preference still disables the continuous movement.
-
-
-## Ten supported school identities
-
-The premium atlas retains five authored base silhouettes. Five additional schools now share the closest matching base anatomy while adding their own weapon treatment and motion language: Provocator (shield-and-riposte), Dimachaerus (dual blades), Scissor (crescent gauntlet), Bestiarius (beast spear) and Laquearius (lasso-and-dagger). Their distinctive trails are event-driven, appear only during active actions, and are suppressed by reduced-motion preferences.
-
-
-## Arena atmosphere and asynchronous team motion
-
-The shared arena now has ambient heat shimmer, drifting sand, subtle per-fighter idle footwork with phase offsets, and a short camera/sand reaction when a team hit resolves. Team actions are staggered from the ordered impact records and remain locked for the exchange animation window; the scene also honors reduced-motion preferences.
-
-
-## Authored arena panorama
-
-The solo duel and shared team battlefield now use the same independent 640×240 colosseum panorama as their deep background layer. The image contains only the arena architecture, banners, crowd and sand; fighters, HUD, lighting overlays, torches, impact dust and combat state remain live game elements above it.
+Automated tests cover native dimensions, all 24 integer-pose compositions, school-specific outputs, equipment-driven differences, 1×1 pixel paint operations, animation clip ranges and desktop packaging. Browser and packaged Electron playtesting remains necessary to tune character scale, silhouettes, frame timing and combat readability across display sizes.
