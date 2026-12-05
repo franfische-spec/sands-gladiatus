@@ -38,6 +38,7 @@
       <label>Combat pose<select id="pose"><option value="idle">Idle / footwork</option><option value="strike">Strike</option><option value="riposte">Riposte</option><option value="parry">Parry</option><option value="evade">Evade</option><option value="hit">Hit / recoil</option><option value="guard">Guard</option></select></label>
       <label>Stage<select id="stage"><option value="sand">Arena sand</option><option value="slate">Cool slate</option><option value="linen">Warm linen</option></select></label>
       <label>Find school<input id="filter" type="search" placeholder="Filter 16 schools"></label>
+      <button id="cycle" type="button" aria-pressed="false">Play choreography</button>
       <button id="scale" type="button" aria-pressed="false">Larger sprites</button>
       <button id="reset" type="button">Reset view</button>
     </div>
@@ -53,7 +54,23 @@
       'use strict';
       const schools = ['murmillo','secutor','thraex','hoplomachus','provocator','retiarius','dimachaerus','bestiarius','laquearius','scissor','samurai','norse_raider','sagittarius','ballistarius','pugilist','spartan'];
       const grid=document.getElementById('grid'),pose=document.getElementById('pose'),stage=document.getElementById('stage'),filter=document.getElementById('filter');
-      const count=document.getElementById('count'),empty=document.getElementById('empty'),scale=document.getElementById('scale');
+      const count=document.getElementById('count'),empty=document.getElementById('empty'),scale=document.getElementById('scale'),cycle=document.getElementById('cycle');
+      const choreography=['idle','strike','riposte','parry','evade','hit','guard'];
+      let cycleTimer=null,cycleIndex=0;
+      function applyPose(selected){
+        for(const card of grid.children){
+          const school=card.dataset.school,art=card.querySelector('img'),tag=card.querySelector('.fighter-head small');
+          if(!art||!tag)continue;
+          art.alt=school+' gladiator, '+selected+' pose';
+          art.src=window.LudusSprites.render({classId:school,seed:'visual-qa-'+school,pose:selected});
+          tag.textContent=selected.toUpperCase();
+        }
+      }
+      function stopCycle(){
+        if(cycleTimer!==null){window.clearInterval(cycleTimer);cycleTimer=null;}
+        cycle.setAttribute('aria-pressed','false');
+        cycle.textContent='Play choreography';
+      }
       function draw(){
         const selected=pose.value;
         grid.replaceChildren();
@@ -78,11 +95,23 @@
         count.textContent=visible+' / '+schools.length+' school silhouettes';
         empty.classList.toggle('show',visible===0);
       }
-      pose.addEventListener('change',draw);
+      pose.addEventListener('change',()=>{stopCycle();draw();});
       stage.addEventListener('change',()=>{document.body.dataset.stage=stage.value;});
       filter.addEventListener('input',filterCards);
+      cycle.addEventListener('click',()=>{
+        if(cycleTimer!==null){stopCycle();return;}
+        if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){cycle.textContent='Motion reduced in system settings';return;}
+        cycleIndex=Math.max(0,choreography.indexOf(pose.value));
+        cycle.setAttribute('aria-pressed','true');cycle.textContent='Pause choreography';
+        cycleTimer=window.setInterval(()=>{
+          cycleIndex=(cycleIndex+1)%choreography.length;
+          pose.value=choreography[cycleIndex];
+          applyPose(pose.value);
+        },420);
+      });
       scale.addEventListener('click',()=>{const active=scale.getAttribute('aria-pressed')!=='true';scale.setAttribute('aria-pressed',String(active));scale.textContent=active?'Normal sprite size':'Larger sprites';for(const card of grid.children)card.dataset.scale=active?'large':'normal';});
-      document.getElementById('reset').addEventListener('click',()=>{pose.value='idle';stage.value='sand';filter.value='';document.body.dataset.stage='sand';scale.setAttribute('aria-pressed','false');scale.textContent='Larger sprites';draw();});
+      document.getElementById('reset').addEventListener('click',()=>{stopCycle();pose.value='idle';stage.value='sand';filter.value='';document.body.dataset.stage='sand';scale.setAttribute('aria-pressed','false');scale.textContent='Larger sprites';draw();});
+      window.addEventListener('pagehide',stopCycle,{once:true});
       draw();
     })();
   </script>
