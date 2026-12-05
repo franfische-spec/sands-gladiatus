@@ -18,6 +18,8 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 	if str(next.get("lastSimulatedWeekKey", "")) == week_key:
 		return {"state": next, "advanced": false, "events": []}
 	var events: Array[Dictionary] = []
+	if not next.get("history", []) is Array:
+		next["history"] = []
 	var houses: Array = next.get("houses", [])
 	for house_index in range(houses.size()):
 		var house: Dictionary = houses[house_index]
@@ -97,7 +99,6 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 					})
 			text_value = str(house.get("name", "A rival house")) + " signed a new prospect to deepen its roster."
 		house["roster"] = roster
-		var home_region := str(house.get("homeRegion", ""))
 		var required_renown := int(house.get("requiredRenown", 0))
 		house["unlocked"] = player_renown >= required_renown
 		house["lastAction"] = text_value
