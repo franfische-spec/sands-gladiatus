@@ -953,29 +953,76 @@ func _on_commission_monument(fighter_id: String, kind: String) -> void:
 	show_view("legacy")
 
 func _on_start_bout() -> void:
-	var roster: Array = campaign.state.get("roster", [])
-	if roster.is_empty():
-		arena_status.text = "Recruit at least one gladiator before entering the arena."
+	if _arena_format_selector == null or _arena_roster_selector == null:
+		arena_status.text = "Choose a deployment before opening the gates."
 		return
-	var player := _prepare_combat_fighter(roster[0])
-	var enemy_source := database.make_fighter("thraex", "The Syrian Falcon", "arena-syrian-falcon", 3)
-	var enemy := _prepare_combat_fighter(enemy_source)
+	var format_index := _arena_format_selector.selected
+	var format_id := str(_arena_format_selector.get_item_metadata(format_index))
+	var required := _arena_format_counts(format_id)
+	if required == Vector2i.ZERO:
+		arena_status.text = "That arena format is not available."
+		return
+	var eligible := _eligible_arena_roster()
+	var selected_indices := _arena_roster_selector.get_selected_items()
+	if selected_indices.size() != required.x:
+		arena_status.text = "This format requires exactly %d of your eligible gladiators." % required.x
+		return
+	var player_team: Array = []
+	for item_index in selected_indices:
+		if item_index < 0 or item_index >= _arena_roster_selector.item_count:
+			continue
+		var fighter_id := str(_arena_roster_selector.get_item_metadata(item_index))
+		for fighter in eligible:
+			if str(fighter.get("id", "")) == fighter_id:
+				player_team.append(_prepare_combat_fighter(fighter))
+				break
+	if player_team.size() != required.x:
+		arena_status.text = "One or more selected fighters are no longer eligible."
+		return
+
+	var enemy_schools: Array[String] = ["thraex", "retiarius", "secutor", "murmillo", "pugilist"]
+	var enemy_names: Array[String] = ["The Syrian Falcon", "Carthage's Red Bear", "The Ashen Spear", "The Copper Jackal", "The Arena Veteran"]
+	var enemy_team: Array = []
+	var week := int(campaign.state.get("week", 1))
+	for index in range(required.y):
+		var school_id := enemy_schools[index % enemy_schools.size()]
+		var name := enemy_names[index % enemy_names.size()] if required.y > 1 else "The Syrian Falcon"
+		var enemy_source: Dictionary = database.make_fighter(
+			school_id,
+			name,
+			"arena-%s-%d-%d" % [format_id, week, index + 1],
+			3 + mini(2, int(campaign.state.get("renown", 0)) / 100)
+		)
+		enemy_team.append(_prepare_combat_fighter(enemy_source))
+
 	var region_id := str(campaign.state.get("selectedRegion", "rome"))
 	var arena_weather: Dictionary = campaign.resolve_arena_weather(database, region_id)
-	var player_weather: Dictionary = campaign.combat_weather_modifiers(player, arena_weather)
-	var enemy_weather: Dictionary = campaign.combat_weather_modifiers(enemy, arena_weather)
-	player["weatherSlip"] = float(player_weather.get("slip", 0.0))
-	player["weatherEvasion"] = float(player_weather.get("evasion", 0.0))
-	player["weatherRanged"] = player_weather.get("ranged", {})
-	enemy["weatherSlip"] = float(enemy_weather.get("slip", 0.0))
-	enemy["weatherEvasion"] = float(enemy_weather.get("evasion", 0.0))
-	enemy["weatherRanged"] = enemy_weather.get("ranged", {})
-	combat.start_bout(player, enemy, int(player.get("visualSeed", 1)) + int(campaign.state.get("week", 1)))
+	for fighter in player_team:
+		_apply_arena_weather(fighter, arena_weather)
+	for fighter in enemy_team:
+		_apply_arena_weather(fighter, arena_weather)
+	var seed_value := int(player_team[0].get("visualSeed", 1)) + week * 7919 + player_team.size() * 101 + enemy_team.size() * 17
+	var start_result: Dictionary = combat.start_team_bout(player_team, enemy_team, seed_value, format_id)
+	if not bool(start_result.get("ok", false)):
+		arena_status.text = "The deployment was rejected: %s." % str(start_result.get("reason", "invalid roster"))
+		return
 	_reward_applied = false
-	arena_stage.setup_fighters(combat.battle["players"][0], combat.battle["enemies"][0], database.sprites)
-	arena_status.text = "THE GATES ARE OPEN · BOTH FIGHTERS ARE MOVING"
-	arena_log.text = str(combat.battle["lastEvent"])
+	var players: Array = combat.battle.get("players", [])
+	var enemies: Array = combat.battle.get("enemies", [])
+	if bool(combat.battle.get("teamBattle", false)):
+		arena_stage.setup_team_fighters(players, enemies, database.sprites)
+	else:
+		arena_stage.setup_fighters(players[0], enemies[0], database.sprites)
+	arena_stage.update_battle(combat.battle)
+	arena_status.text = "THE GATES ARE OPEN · %d AGAINST %d" % [players.size(), enemies.size()]
+	arena_log.text = str(combat.battle.get("lastEvent", "Both sides enter the sand."))
 	_refresh_arena_hud()
+
+func _apply_arena_weather(fighter: Dictionary, arena_weather: Dictionary) -> void:
+	var modifiers: Dictionary = campaign.combat_weather_modifiers(fighter, arena_weather)
+	fighter["weatherSlip"] = float(modifiers.get("slip", 0.0))
+	fighter["weatherEvasion"] = float(modifiers.get("evasion", 0.0))
+	fighter["weatherRanged"] = modifiers.get("ranged", {})
 
 func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var fighter := source.duplicate(true)
@@ -1036,24 +1083,39 @@ func _apply_bout_result() -> void:
 		return
 	_reward_applied = true
 	var outcome := str(combat.battle.get("outcome", "ongoing"))
-	var roster: Array = campaign.state.get("roster", [])
 	var players: Array = combat.battle.get("players", [])
-	if not roster.is_empty() and not players.is_empty():
-		var fighter_id := str(roster[0].get("id", ""))
-		roster[0]["hp"] = int(players[0].get("hp", 0))
-		campaign.state["roster"] = roster
+	var roster: Array = campaign.state.get("roster", [])
+	var participant_ids: Array[String] = []
+	for actor in players:
+		var fighter_id := str(actor.get("id", ""))
+		if fighter_id.is_empty():
+			continue
+		for index in range(roster.size()):
+			if str(roster[index].get("id", "")) != fighter_id:
+				continue
+			var saved_fighter: Dictionary = roster[index]
+			saved_fighter["hp"] = clampi(int(actor.get("hp", 0)), 0, int(saved_fighter.get("maxHp", 1)))
+			roster[index] = saved_fighter
+			participant_ids.append(fighter_id)
+			break
+	campaign.state["roster"] = roster
+	for fighter_id in participant_ids:
 		campaign.record_fighter_result(fighter_id, outcome == "players_win")
 		if outcome == "players_win":
 			campaign.award_fighter_experience(fighter_id, 18)
 	if outcome == "players_win":
 		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + 32
 		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + 8
-		arena_status.text = "VICTORY · 32 DENARII · 8 RENOWN"
-		campaign.state["eventLog"].append("The house won an arena exhibition.")
+		arena_status.text = "VICTORY · %d GLADIATORS · 32 DENARII · 8 RENOWN" % participant_ids.size()
+		campaign.state["eventLog"].append("The house won an arena bout with %d gladiators." % participant_ids.size())
+	elif outcome == "draw":
+		campaign.state["morale"] = maxi(0, int(campaign.state.get("morale", 50)) - 2)
+		arena_status.text = "DRAW · BOTH SIDES LEFT THE SAND EXHAUSTED"
+		campaign.state["eventLog"].append("An arena bout ended without a surviving side.")
 	else:
 		campaign.state["morale"] = maxi(0, int(campaign.state.get("morale", 50)) - 4)
 		arena_status.text = "DEFEAT · THE HOUSE MUST RECOVER"
-		campaign.state["eventLog"].append("The arena exhibition ended in defeat.")
+		campaign.state["eventLog"].append("The arena bout ended in defeat.")
 	campaign.save_campaign()
 	_refresh_header()
 
@@ -1064,17 +1126,56 @@ func _refresh_arena_hud() -> void:
 	var enemies: Array = combat.battle.get("enemies", [])
 	if players.is_empty() or enemies.is_empty():
 		return
-	var player: Dictionary = players[0]
-	var enemy: Dictionary = enemies[0]
-	health_label.text = "%s  %d/%d HP  ·  %d%% STAMINA       VS       %s  %d/%d HP  ·  %d%% STAMINA" % [
-		str(player.get("name", "Player")), int(player.get("hp", 0)), int(player.get("maxHp", 1)), int(player.get("stamina", 0)),
-		str(enemy.get("name", "Opponent")), int(enemy.get("hp", 0)), int(enemy.get("maxHp", 1)), int(enemy.get("stamina", 0))
-	]
 	var events: Array = combat.battle.get("events", [])
 	if not events.is_empty():
 		arena_log.text = str(events.back().get("text", ""))
-	if combat.battle.get("outcome", "ongoing") == "ongoing":
-		arena_status.text = "LIVE COMBAT · %.1f SECONDS" % float(combat.battle.get("elapsed", 0.0))
+	if bool(combat.battle.get("teamBattle", false)):
+		var player_alive := _count_living_actors(players)
+		var enemy_alive := _count_living_actors(enemies)
+		health_label.text = "YOUR HOUSE · %d/%d STANDING\n%s\nOPPOSITION · %d/%d STANDING\n%s" % [
+			player_alive, players.size(), _arena_side_hud(players, enemies),
+			enemy_alive, enemies.size(), _arena_side_hud(enemies, players)
+		]
+		if combat.battle.get("outcome", "ongoing") == "ongoing":
+			arena_status.text = "LIVE TEAM COMBAT · %d vs %d · %.1f SECONDS" % [
+				players.size(), enemies.size(), float(combat.battle.get("elapsed", 0.0))
+			]
+	else:
+		var player: Dictionary = players[0]
+		var enemy: Dictionary = enemies[0]
+		health_label.text = "%s  %d/%d HP  ·  %d%% STAMINA       VS       %s  %d/%d HP  ·  %d%% STAMINA" % [
+			str(player.get("name", "Player")), int(player.get("hp", 0)), int(player.get("maxHp", 1)), int(player.get("stamina", 0)),
+			str(enemy.get("name", "Opponent")), int(enemy.get("hp", 0)), int(enemy.get("maxHp", 1)), int(enemy.get("stamina", 0))
+		]
+		if combat.battle.get("outcome", "ongoing") == "ongoing":
+			arena_status.text = "LIVE DUEL · %.1f SECONDS" % float(combat.battle.get("elapsed", 0.0))
+
+func _count_living_actors(actors: Array) -> int:
+	var count := 0
+	for actor in actors:
+		if int(actor.get("hp", 0)) > 0:
+			count += 1
+	return count
+
+func _arena_side_hud(actors: Array, opponents: Array) -> String:
+	var lines := PackedStringArray()
+	for actor in actors:
+		var target_name := "—"
+		var target_id := str(actor.get("targetId", ""))
+		for opponent in opponents:
+			if str(opponent.get("id", "")) == target_id:
+				target_name = str(opponent.get("name", "opponent"))
+				break
+		var status := "FALLEN" if int(actor.get("hp", 0)) <= 0 else str(actor.get("phase", "guard")).to_upper()
+		lines.append("%s  %d/%d HP  ·  %d%% STA  ·  %s  ·  %s" % [
+			str(actor.get("name", "Gladiator")),
+			int(actor.get("hp", 0)),
+			int(actor.get("maxHp", 1)),
+			int(actor.get("stamina", 0)),
+			status,
+			target_name
+		])
+	return "\n".join(lines)
 
 func _on_advance_week() -> void:
 	campaign.advance_week(database)
