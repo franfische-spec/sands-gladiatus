@@ -34,7 +34,7 @@ test('weapon motion respects reduced-motion accessibility settings', () => {
 });
 
 test('enemy team weapon trails and rival tint target the actual enemy token class', () => {
-  assert.match(css, /\.team-arena-token-enemy\.fighter-sprite/);
+  assert.match(css, /\.team-arena-token-enemy \.fighter-sprite/);
   assert.match(css, /\.team-arena-token-enemy\.combatant-striking \.fighter-sprite::after/);
   assert.match(css, /\.team-arena-token-enemy\.combatant-striking \.fighter-sprite:is\(/);
   assert.match(css, /\.team-arena-token-enemy\.combatant-striking \.fighter-sprite\.pugilist-sprite::after/);
