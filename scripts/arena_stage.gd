@@ -8,6 +8,8 @@ const STONE_LIGHT := Color("#92775a")
 const SAND := Color("#b68b56")
 const SAND_LIGHT := Color("#d2aa70")
 const RED := Color("#6d3537")
+const FRAME_BUDGET_MICROSECONDS := 16667
+const FRAME_BUDGET_REPORT_INTERVAL := 5.0
 
 var player_sprite: PixelFighter
 var enemy_sprite: PixelFighter
@@ -20,6 +22,9 @@ var _enemy_x := 0.0
 var _reduced_motion := false
 var _clock := 0.0
 var _ambient_redraw_clock := 0.0
+var _frame_budget_probe_enabled := OS.is_debug_build()
+var _frame_budget_window_elapsed := 0.0
+var _frame_budget_samples_us := PackedInt64Array()
 var _last_event_count := 0
 var _last_event_sequence := 0
 var _effects: Array[Dictionary] = []
@@ -242,6 +247,20 @@ func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _frame_budget_probe_enabled:
+		_frame_budget_window_elapsed += delta
+		_frame_budget_samples_us.append(maxi(1, int(round(delta * 1000000.0))))
+		if _frame_budget_window_elapsed >= FRAME_BUDGET_REPORT_INTERVAL and _frame_budget_samples_us.size() >= 60:
+			var budget := _frame_budget_snapshot(_frame_budget_samples_us)
+			print("ARENA_FRAME_BUDGET samples=%d p95=%.2fms p99=%.2fms max=%.2fms over_16_67ms=%d" % [
+				int(budget["sample_count"]),
+				float(budget["p95_us"]) / 1000.0,
+				float(budget["p99_us"]) / 1000.0,
+				float(budget["max_us"]) / 1000.0,
+				int(budget["over_budget_frames"])
+			])
+			_frame_budget_samples_us.clear()
+			_frame_budget_window_elapsed = 0.0
 	if not _reduced_motion:
 		_ambient_redraw_clock += delta
 		if _ambient_redraw_clock >= 1.0 / 12.0:
@@ -262,6 +281,26 @@ func _process(delta: float) -> void:
 		if float(effect["life"]) <= 0.0:
 			_effects.remove_at(index)
 	queue_redraw()
+
+func _frame_budget_snapshot(samples: PackedInt64Array) -> Dictionary:
+	if samples.is_empty():
+		return {}
+	var sorted_samples := samples.duplicate()
+	sorted_samples.sort()
+	var last_index := sorted_samples.size() - 1
+	var p95_index := clampi(int(ceil(float(sorted_samples.size()) * 0.95)) - 1, 0, last_index)
+	var p99_index := clampi(int(ceil(float(sorted_samples.size()) * 0.99)) - 1, 0, last_index)
+	var over_budget_frames := 0
+	for frame_time_us in sorted_samples:
+		if frame_time_us > FRAME_BUDGET_MICROSECONDS:
+			over_budget_frames += 1
+	return {
+		"sample_count": sorted_samples.size(),
+		"p95_us": sorted_samples[p95_index],
+		"p99_us": sorted_samples[p99_index],
+		"max_us": sorted_samples[last_index],
+		"over_budget_frames": over_budget_frames
+	}
 
 func _spawn_impact(kind: String) -> void:
 	var midpoint := (_player_x + _enemy_x) * 0.5
