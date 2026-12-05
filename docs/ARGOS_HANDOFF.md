@@ -6,35 +6,37 @@
 
 - Repository: https://github.com/franfische-spec/sands-gladiatus
 - Active working branch: `feat/household-legacy-adoption-honors-07`
-- Current verified HEAD: `00f33312b5413d723bdaa4699b9e3a1f6c939500`
+- Latest implementation/test commit: `580c59a42083bfc81f1c98efa0f6d3f3c0928307` (event-driven articulated poses for solo and team combat).
 - Current working PR: [PR #25 — Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25)
 - PR #25 is **open, unmerged, and mergeable**. It is intentionally stacked on PR #24's branch `feat/birthright-titan-ffa-events-06`. Integrate/resolve PR #24 first; do not merge PR #25 out of order.
 - Push all meaningful implementation, tests, roadmap and handoff updates to the active branch. Do not leave work only in a chat response. After every milestone, update `ROADMAP.md` and this handoff.
 
-## Latest verified validation — HEAD `00f33312b5413d723bdaa4699b9e3a1f6c939500`
+## Latest implementation validation — commit `580c59a42083bfc81f1c98efa0f6d3f3c0928307`
 
-All four workflows completed successfully on this exact HEAD:
+Four GitHub Actions workflows were triggered against this exact implementation/test commit. At the latest status check they were queued or in progress; **do not report them as passed until their conclusions are confirmed**:
 
-- [Game CI #47462001122](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47462001122): Ubuntu **388/388 passed**, Windows **388/388 passed**, zero test failures.
-- [Windows desktop build #47462001079](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47462001079): tests passed; NSIS installer and portable executable built; build artifacts uploaded successfully.
-- [Combat diagnostics #47462001216](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47462001216): baseline and early-progression audits passed; deterministic reports uploaded.
-- [Weather balance audit #47462001067](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47462001067): all six climate scenarios passed (frost, snow, mud, rain, heat, wind).
+- [Game CI #47463935629](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47463935629) — Linux/Windows syntax and test suite.
+- [Windows desktop build #47463935505](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47463935505) — Windows tests, installer and portable executable.
+- [Combat diagnostics #47463935536](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47463935536) — seeded school/arena audit.
+- [Weather balance audit #47463935496](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47463935496) — six climate scenarios.
 
-Earlier failing workflow runs on intermediate commits are superseded by the fixes included in the verified HEAD above. Do not mistake those historical failures for the current branch state.
+The immediately preceding code head `807c815a3419aa6107220ed1df6d72462bf5b260` had a successful Game CI run, but the later solo-pose integration and its regression assertion are included only in `580c59...`; use the newer run above to verify those changes.
 
 ## Visual work included in this checkpoint
 
 - **P21–P22:** live individual fighters on the amphitheatre floor, spatial movement linked to continuous engagement range, chain tethers, two-horse chariot rigs, and both chariot crew members shown riding the same carriage.
-- **P23 — High-definition gladiators:** renderer now exports full figures at 384×480 from the same 128×160 logical geometry (3× raster), creates 3× portrait crops, uses smooth image sampling, and adds a deterministic clipped material-light/grain pass. Equipment identity and fighter determinism are preserved.
-- **P24 — Regional arenas:** all ten playable regions have distinct sky/sand/floor/light palettes; solo and team layouts share the selected region palette; regional light direction/intensity treatments have been added.
-- **P25 — Weapon choreography:** live combat state classes now drive blade arcs, spear thrusts, bow/crossbow projectile trails, pugilist impact rings and target hit/parry flashes. Attacker direction is mirrored. Reduced-motion support is retained.
-- New visual contract tests: `tests/sprite-render-quality.test.cjs`, `tests/regional-arena-visual.test.cjs`, and `tests/combat-weapon-fx-visual.test.cjs`.
+- **P23 — High-definition gladiators:** 384×480 sprite output from 128×160 logical geometry (3× raster), 3× portrait crops, smooth display sampling, and deterministic clipped material-light/grain pass. This improves raster finish but is not a replacement for true 3D or hand-painted art.
+- **P24 — Regional arenas:** all ten playable regions have distinct sky/sand/floor/light palettes; solo and team layouts share the selected region palette.
+- **P25 — Weapon choreography:** live combat classes drive blade arcs, spear thrusts, bow/crossbow projectile trails, pugilist impact rings, and hit/parry flashes.
+- **P26 — Articulated combat poses:** added deterministic rendered poses for strike, riposte, parry, evade, hit/recoil and guard. Weapon arm, weapon and shield are transformed independently in the canvas renderer. The latest resolver events select the correct pose for both sides in solo and team combat, including linked and chariot-rider presentations. No damage, AI or combat timing rules changed.
+- Regression coverage: `tests/combat-articulated-poses.test.cjs`, alongside P23–P25 visual contract tests.
 
 ## Immediate next work
 
-1. **Manual visual QA is still outstanding.** Automated tests and successful packaging are not evidence of what the game looks like on screen. Launch the browser build and packaged Electron build, capture desktop and compact screenshots/clips, and inspect roster portraits, solo fights, team fights, chained matches and chariots. Do not claim this has been done until it actually has.
-2. Tune character scale, visual detail, weapon-trail direction/overlap, arena palette contrast, and composition based on real screenshots. The player's repeated priority is substantially better-looking, fluid, legible combat—not another batch of progression systems.
-3. Continue committing to `feat/household-legacy-adoption-honors-07`; update this checkpoint and `ROADMAP.md` as work proceeds. Keep PR #25 stacked on PR #24 unless the parent branch is integrated and the dependency is deliberately resolved.
+1. Verify all four workflow conclusions for commit `580c59...`; fix any syntax/test/packaging regression and push the fix.
+2. **Manual visual QA is still outstanding.** Launch the browser build and packaged Electron build, capture desktop and compact screenshots/clips, and inspect roster portraits, solo fights, team fights, chained matches and chariots. Do not claim this has been done until it actually has.
+3. Tune pose pivots/angles, character scale, overlap, weapon-trail direction and arena contrast using real captures. The player's priority remains substantially better-looking, fluid, legible combat—not another batch of progression systems.
+4. Continue committing to `feat/household-legacy-adoption-honors-07`. Keep PR #25 stacked on PR #24 unless the parent branch is integrated and the dependency is deliberately resolved.
 
 ## Fresh-session startup instructions
 
