@@ -144,21 +144,21 @@ func _phase_rate_multiplier() -> float:
 	if animation_phase in ["approach", "retreat"]:
 		match _stance_id():
 			"mobile":
-				return 0.22
+				return 0.70
 			"pressing":
-				return 0.20
+				return 0.66
 			"bladed":
-				return 0.19
+				return 0.63
 			"wide":
-				return 0.17
+				return 0.60
 			"hunter":
-				return 0.21
+				return 0.68
 			"compact":
-				return 0.18
+				return 0.62
 			"ranged":
-				return 0.16
+				return 0.58
 			_:
-				return 0.48
+				return 0.65
 	if animation_phase not in ["idle", "guard"]:
 		return 1.0
 	match _stance_id():
