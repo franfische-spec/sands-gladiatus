@@ -274,6 +274,35 @@ func _run_suite() -> void:
 				break
 		if not has_full_body_pose:
 			failures.append("The 24-frame atlas is missing combined torso lean and vertical body movement.")
+		var combat_pose_descriptors: Array = database.sprites.get("templates", {}).get("frames", [])
+		if combat_pose_descriptors.size() == 24:
+			var windup_pose: Dictionary = combat_pose_descriptors[6]
+			var contact_pose: Dictionary = combat_pose_descriptors[10]
+			var committed_pose: Dictionary = combat_pose_descriptors[11]
+			var follow_through_pose: Dictionary = combat_pose_descriptors[13]
+			if int(windup_pose.get("torsoLean", 0)) > -2 or int(committed_pose.get("torsoLean", 0)) < 3:
+				failures.append("The strike choreography does not clearly separate the loaded wind-up from the committed torso drive.")
+			if int(committed_pose.get("weaponArmX", 0)) <= int(windup_pose.get("weaponArmX", 0)) or int(committed_pose.get("weaponArmY", 0)) <= int(windup_pose.get("weaponArmY", 0)):
+				failures.append("The weapon hand does not extend decisively from wind-up into the committed strike.")
+			if int(committed_pose.get("backFootY", 0)) >= 0 or int(committed_pose.get("frontX", 0)) <= int(windup_pose.get("frontX", 0)):
+				failures.append("The committed strike is missing its planted rear-foot drive and forward lead-foot reach.")
+			var choreography_fighter: Dictionary = lean_physique.duplicate(true)
+			choreography_fighter["gear"] = {"weapon": "gladius", "armor": "plate", "helmet": "murmillo"}
+			var windup_image: Image = pixel_renderer.render_frame(choreography_fighter, 0, false, windup_pose)
+			var contact_image: Image = pixel_renderer.render_frame(choreography_fighter, 0, false, contact_pose)
+			var committed_image: Image = pixel_renderer.render_frame(choreography_fighter, 0, false, committed_pose)
+			var follow_through_image: Image = pixel_renderer.render_frame(choreography_fighter, 0, false, follow_through_pose)
+			if _count_different_pixels(windup_image, committed_image, 3, 31, 0, 28) < 18:
+				failures.append("Wind-up and committed strike do not produce sufficiently distinct upper-body and weapon silhouettes.")
+			if _count_different_pixels(windup_image, committed_image, 0, 31, 25, 39) < 4:
+				failures.append("The committed strike does not visibly transfer weight through the legs and feet.")
+			if _count_different_pixels(committed_image, follow_through_image, 3, 31, 0, 30) < 8:
+				failures.append("The strike follow-through collapses into the contact pose instead of showing a separate return arc.")
+			var mirrored_pose: Dictionary = database.sprites.get("poseFrames", [])[11] if database.sprites.get("poseFrames", []).size() > 11 else {}
+			if int(mirrored_pose.get("torsoLean", 0)) != int(committed_pose.get("torsoLean", -99)) or int(mirrored_pose.get("weaponArmX", 0)) != int(committed_pose.get("weaponArmX", -99)):
+				failures.append("Top-level pose descriptors drifted from the native renderer's combat frame catalogue.")
+		else:
+			failures.append("The native combat choreography requires all 24 authored key poses.")
 
 		var locomotion_descriptors: Array = database.sprites.get("templates", {}).get("locomotionFrames", [])
 		if locomotion_descriptors.size() != 8:
