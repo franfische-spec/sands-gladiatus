@@ -7,23 +7,33 @@ const LudusSprites = (() => {
   const PIXEL_ART_VERSION='hand-authored-32x40-4x-v1';
   const cache=new Map(),sequenceCache=new Map(),INK='#191719';
 
+  const STANCE_PROFILES=Object.freeze({
+    square:{rearX:-1,leadX:1,rearY:0,leadY:0,rearKneeBias:0,leadKneeBias:0},
+    pressing:{rearX:-1,leadX:2,rearY:0,leadY:0,rearKneeBias:1,leadKneeBias:0},
+    bladed:{rearX:-2,leadX:1,rearY:1,leadY:-1,rearKneeBias:0,leadKneeBias:0},
+    wide:{rearX:-2,leadX:2,rearY:0,leadY:0,rearKneeBias:0,leadKneeBias:0},
+    mobile:{rearX:-1,leadX:1,rearY:0,leadY:-1,rearKneeBias:0,leadKneeBias:1},
+    hunter:{rearX:-2,leadX:2,rearY:0,leadY:-1,rearKneeBias:1,leadKneeBias:1},
+    compact:{rearX:0,leadX:0,rearY:0,leadY:0,rearKneeBias:1,leadKneeBias:1},
+    ranged:{rearX:-1,leadX:1,rearY:0,leadY:-1,rearKneeBias:0,leadKneeBias:0}
+  });
   const KITS=Object.freeze({
-    murmillo:{cloth:'#71343a',shade:'#3c2329',light:'#a96a5b',metal:'#ad8953',metalShade:'#594a39',metalLight:'#d1b47a',helmet:'crest',shield:'scutum',weapon:'gladius',armor:'segment',build:'heavy'},
-    secutor:{cloth:'#3b5b69',shade:'#243b46',light:'#78939a',metal:'#9ba8a2',metalShade:'#46545a',metalLight:'#d0d1bd',helmet:'closed',shield:'scutum',weapon:'gladius',armor:'scale',build:'heavy'},
-    thraex:{cloth:'#684050',shade:'#3a2939',light:'#a26d83',metal:'#b59a68',metalShade:'#5c4b3d',metalLight:'#d5be89',helmet:'high',shield:'parmula',weapon:'sica',armor:'scale',build:'lean'},
-    hoplomachus:{cloth:'#596440',shade:'#303b2d',light:'#8e9c69',metal:'#b29a68',metalShade:'#554632',metalLight:'#d6c28c',helmet:'attic',shield:'round',weapon:'spear',armor:'leather',build:'lean'},
-    provocator:{cloth:'#773f38',shade:'#43292b',light:'#aa6b58',metal:'#b5a17b',metalShade:'#554a40',metalLight:'#ddd0a9',helmet:'closed',shield:'scutum',weapon:'gladius',armor:'plate',build:'heavy'},
-    retiarius:{cloth:'#356c67',shade:'#214747',light:'#76a193',metal:'#9ca99a',metalShade:'#475552',metalLight:'#d0d0b5',helmet:'none',shield:'net',weapon:'trident',armor:'mesh',build:'lean'},
-    dimachaerus:{cloth:'#514567',shade:'#302b43',light:'#897aa1',metal:'#a89ba9',metalShade:'#504751',metalLight:'#d0c2c9',helmet:'none',shield:'none',weapon:'twin-blades',armor:'leather',build:'lean'},
-    bestiarius:{cloth:'#626b43',shade:'#3b432e',light:'#929a68',metal:'#ac9360',metalShade:'#554735',metalLight:'#d4bd83',helmet:'open',shield:'parmula',weapon:'venabulum',armor:'hide',build:'heavy'},
-    laquearius:{cloth:'#846144',shade:'#4a372b',light:'#b58a61',metal:'#b49d72',metalShade:'#584a36',metalLight:'#d9c492',helmet:'hood',shield:'lasso',weapon:'sica',armor:'leather',build:'lean'},
-    scissor:{cloth:'#515f65',shade:'#303c42',light:'#89999a',metal:'#a3b0a9',metalShade:'#4c585c',metalLight:'#d4d8c8',helmet:'closed',shield:'none',weapon:'scissor',armor:'plate',build:'heavy'},
-    samurai:{cloth:'#514761',shade:'#302d44',light:'#8a7e9b',metal:'#b09a68',metalShade:'#594937',metalLight:'#d5c18c',helmet:'kabuto',shield:'none',weapon:'katana',armor:'lamellar',build:'lean'},
-    norse_raider:{cloth:'#795d3d',shade:'#49382b',light:'#aa8854',metal:'#a5a99e',metalShade:'#4d5551',metalLight:'#d0d0bd',helmet:'nasal',shield:'round',weapon:'axe',armor:'mail',build:'heavy'},
-    sagittarius:{cloth:'#4e694a',shade:'#2f4634',light:'#88966b',metal:'#ad986a',metalShade:'#534832',metalLight:'#d6c28d',helmet:'none',shield:'none',weapon:'composite-bow',armor:'leather',build:'lean'},
-    ballistarius:{cloth:'#506965',shade:'#2e4545',light:'#8b9e92',metal:'#aaad9d',metalShade:'#4e5754',metalLight:'#d3d3c1',helmet:'nasal',shield:'none',weapon:'cranequin',armor:'mail',build:'heavy'},
-    pugilist:{cloth:'#805d3a',shade:'#4b392c',light:'#b18454',metal:'#b79b6c',metalShade:'#594938',metalLight:'#d6c18a',helmet:'open',shield:'none',weapon:'cestus',armor:'none',build:'lean'},
-    spartan:{cloth:'#7b3039',shade:'#421f28',light:'#ae625b',metal:'#c0a46c',metalShade:'#574533',metalLight:'#e0c98d',helmet:'crest',shield:'hoplon',weapon:'spear',armor:'plate',build:'heavy'}
+    murmillo:{cloth:'#71343a',shade:'#3c2329',light:'#a96a5b',metal:'#ad8953',metalShade:'#594a39',metalLight:'#d1b47a',helmet:'crest',shield:'scutum',weapon:'gladius',armor:'segment',build:'heavy',stanceProfile:'square'},
+    secutor:{cloth:'#3b5b69',shade:'#243b46',light:'#78939a',metal:'#9ba8a2',metalShade:'#46545a',metalLight:'#d0d1bd',helmet:'closed',shield:'scutum',weapon:'gladius',armor:'scale',build:'heavy',stanceProfile:'pressing'},
+    thraex:{cloth:'#684050',shade:'#3a2939',light:'#a26d83',metal:'#b59a68',metalShade:'#5c4b3d',metalLight:'#d5be89',helmet:'high',shield:'parmula',weapon:'sica',armor:'scale',build:'lean',stanceProfile:'bladed'},
+    hoplomachus:{cloth:'#596440',shade:'#303b2d',light:'#8e9c69',metal:'#b29a68',metalShade:'#554632',metalLight:'#d6c28c',helmet:'attic',shield:'round',weapon:'spear',armor:'leather',build:'lean',stanceProfile:'wide'},
+    provocator:{cloth:'#773f38',shade:'#43292b',light:'#aa6b58',metal:'#b5a17b',metalShade:'#554a40',metalLight:'#ddd0a9',helmet:'closed',shield:'scutum',weapon:'gladius',armor:'plate',build:'heavy',stanceProfile:'square'},
+    retiarius:{cloth:'#356c67',shade:'#214747',light:'#76a193',metal:'#9ca99a',metalShade:'#475552',metalLight:'#d0d0b5',helmet:'none',shield:'net',weapon:'trident',armor:'mesh',build:'lean',stanceProfile:'mobile'},
+    dimachaerus:{cloth:'#514567',shade:'#302b43',light:'#897aa1',metal:'#a89ba9',metalShade:'#504751',metalLight:'#d0c2c9',helmet:'none',shield:'none',weapon:'twin-blades',armor:'leather',build:'lean',stanceProfile:'mobile'},
+    bestiarius:{cloth:'#626b43',shade:'#3b432e',light:'#929a68',metal:'#ac9360',metalShade:'#554735',metalLight:'#d4bd83',helmet:'open',shield:'parmula',weapon:'venabulum',armor:'hide',build:'heavy',stanceProfile:'hunter'},
+    laquearius:{cloth:'#846144',shade:'#4a372b',light:'#b58a61',metal:'#b49d72',metalShade:'#584a36',metalLight:'#d9c492',helmet:'hood',shield:'lasso',weapon:'sica',armor:'leather',build:'lean',stanceProfile:'mobile'},
+    scissor:{cloth:'#515f65',shade:'#303c42',light:'#89999a',metal:'#a3b0a9',metalShade:'#4c585c',metalLight:'#d4d8c8',helmet:'closed',shield:'none',weapon:'scissor',armor:'plate',build:'heavy',stanceProfile:'compact'},
+    samurai:{cloth:'#514761',shade:'#302d44',light:'#8a7e9b',metal:'#b09a68',metalShade:'#594937',metalLight:'#d5c18c',helmet:'kabuto',shield:'none',weapon:'katana',armor:'lamellar',build:'lean',stanceProfile:'bladed'},
+    norse_raider:{cloth:'#795d3d',shade:'#49382b',light:'#aa8854',metal:'#a5a99e',metalShade:'#4d5551',metalLight:'#d0d0bd',helmet:'nasal',shield:'round',weapon:'axe',armor:'mail',build:'heavy',stanceProfile:'wide'},
+    sagittarius:{cloth:'#4e694a',shade:'#2f4634',light:'#88966b',metal:'#ad986a',metalShade:'#534832',metalLight:'#d6c28d',helmet:'none',shield:'none',weapon:'composite-bow',armor:'leather',build:'lean',stanceProfile:'ranged'},
+    ballistarius:{cloth:'#506965',shade:'#2e4545',light:'#8b9e92',metal:'#aaad9d',metalShade:'#4e5754',metalLight:'#d3d3c1',helmet:'nasal',shield:'none',weapon:'cranequin',armor:'mail',build:'heavy',stanceProfile:'ranged'},
+    pugilist:{cloth:'#805d3a',shade:'#4b392c',light:'#b18454',metal:'#b79b6c',metalShade:'#594938',metalLight:'#d6c18a',helmet:'open',shield:'none',weapon:'cestus',armor:'none',build:'lean',stanceProfile:'compact'},
+    spartan:{cloth:'#7b3039',shade:'#421f28',light:'#ae625b',metal:'#c0a46c',metalShade:'#574533',metalLight:'#e0c98d',helmet:'crest',shield:'hoplon',weapon:'spear',armor:'plate',build:'heavy',stanceProfile:'wide'}
   });
 
   const BASE_EQUIPMENT_VISUALS = {
@@ -425,16 +435,20 @@ const LudusSprites = (() => {
       ?((options.sequenceFrame%MOTION_FRAME_COUNT)+MOTION_FRAME_COUNT)%MOTION_FRAME_COUNT:(POSE_OFFSETS[options.pose]||0);
     const frame=POSE_FRAMES[frameIndex];let data=new Array(W*H).fill(null);const bodyX=frame.body;
 
-    const backKnee=Number(frame.backKnee)||0,frontKnee=Number(frame.frontKnee)||0;
+    const stance=STANCE_PROFILES[kit.stanceProfile]||STANCE_PROFILES.square;
+    const backKnee=Math.max(0,Math.min(2,(Number(frame.backKnee)||0)+stance.rearKneeBias));
+    const frontKnee=Math.max(0,Math.min(2,(Number(frame.frontKnee)||0)+stance.leadKneeBias));
     const backFootY=Number(frame.backFootY)||0,frontFootY=Number(frame.frontFootY)||0;
-    stampBent(data,PIXEL_LAYERS.leg,10+frame.backX,27+frame.backY,palette,-backKnee,backFootY);
-    stampBent(data,mirrored(PIXEL_LAYERS.leg),17+frame.frontX,27+frame.frontY,palette,frontKnee,frontFootY);
+    const backX=frame.backX+stance.rearX,frontX=frame.frontX+stance.leadX;
+    const backY=frame.backY+stance.rearY,frontY=frame.frontY+stance.leadY;
+    stampBent(data,PIXEL_LAYERS.leg,10+backX,27+backY,palette,-backKnee,backFootY);
+    stampBent(data,mirrored(PIXEL_LAYERS.leg),17+frontX,27+frontY,palette,frontKnee,frontFootY);
     const backFootBend=backKnee,frontFootBend=frontKnee;
-    stamp(data,PIXEL_LAYERS.foot,9+frame.backX-backFootBend,36+frame.backY+backFootY,palette);
-    stamp(data,mirrored(PIXEL_LAYERS.foot),17+frame.frontX+frontFootBend,36+frame.frontY+frontFootY,palette);
+    stamp(data,PIXEL_LAYERS.foot,9+backX-backFootBend,36+backY+backFootY,palette);
+    stamp(data,mirrored(PIXEL_LAYERS.foot),17+frontX+frontFootBend,36+frontY+frontFootY,palette);
     if(loadout.legs) {
-      stampBent(data,PIXEL_LAYERS.greave,10+frame.backX,31+frame.backY,palette,-backKnee,backFootY);
-      stampBent(data,mirrored(PIXEL_LAYERS.greave),17+frame.frontX,31+frame.frontY,palette,frontKnee,frontFootY);
+      stampBent(data,PIXEL_LAYERS.greave,10+backX,31+backY,palette,-backKnee,backFootY);
+      stampBent(data,mirrored(PIXEL_LAYERS.greave),17+frontX,31+frontY,palette,frontKnee,frontFootY);
     }
 
     const weaponArmX=Number(frame.weaponArmX)||0,weaponArmY=Number(frame.weaponArmY??frame.armY);
