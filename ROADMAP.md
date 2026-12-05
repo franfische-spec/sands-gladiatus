@@ -251,3 +251,13 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Give chariot and chained encounters their own track/ground treatment without changing their combat rules.
 - [x] Keep all added effects decorative, pointer-transparent, responsive, and compatible with reduced-motion settings.
 - [ ] Manually inspect action timing and visual layering in browser and packaged Electron, including narrow layouts and every arena region.
+
+
+## P14 — Unified pixel-art combat renderer
+- [x] Replace the fixed five-silhouette atlas as the active combat route with one native 32×40 integer-pixel compositor.
+- [x] Build school-specific silhouettes from helmet, chest protection, shield, weapon, tunic and material layers for all ten Roman schools.
+- [x] Make equipped head, chest, shoulders, waist, legs, shield and weapon slots visibly override their matching sprite layer.
+- [x] Replace six-frame angle-driven strips with a 24-frame master sheet: three discrete integer-offset compositions for each of eight action states.
+- [x] Route solo duels, team bouts, sparring preview, roster art and the 1,500-entry archive through the same raster renderer.
+- [ ] Inspect final proportions and silhouettes in browser and packaged Electron at desktop and narrow widths; adjust authored pixel clusters from real screenshots.
+- [ ] Add more authored frames for weapon-specific signature moves after checking each school in live combat.
