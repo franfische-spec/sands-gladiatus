@@ -31,3 +31,7 @@ Thumbs.db
 coverage/
 test-results/
 playwright-report/
+# Local Godot editor agents; never vendor proprietary plugins
+addons/gdai-mcp-plugin-godot/
+addons/ziva_agent/
+gdai_mcp_project_config.json
