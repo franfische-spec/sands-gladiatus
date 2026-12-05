@@ -52,8 +52,7 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	for index in range(frame_count):
 		var image: Image = renderer.render_frame(fighter_data, index, rival_tint)
 		textures.append(ImageTexture.create_from_image(image))
-	var kit: Dictionary = sprite_catalog.get("kits", {}).get(str(fighter_data.get("classId", "murmillo")), {})
-	frames_per_second = 23.0 if str(kit.get("build", "lean")) == "heavy" else 26.0
+	frames_per_second = _base_animation_rate()
 	frame_cursor = 0
 	frame_clock = 0.0
 	pose_offset = Vector2.ZERO
@@ -83,6 +82,24 @@ func set_combat_pose(pose: String) -> void:
 	animation_loops = normalized in ["idle", "guard", "stagger"]
 	_apply_pose_transform()
 	_update_texture()
+
+func _base_animation_rate() -> float:
+	var physique_id := str(fighter_data.get("physique", fighter_data.get("bodyType", fighter_data.get("build", "")))).to_lower()
+	if physique_id.is_empty():
+		var kits: Dictionary = sprite_catalog.get("kits", {})
+		var kit: Dictionary = kits.get(str(fighter_data.get("classId", "murmillo")), {})
+		physique_id = str(kit.get("build", "athletic")).to_lower()
+	match physique_id:
+		"lean", "lithe", "slight":
+			return 26.5
+		"athletic":
+			return 25.0
+		"stocky", "compact":
+			return 23.5
+		"heavy", "powerful", "muscular":
+			return 22.5
+		_:
+			return 25.0
 
 func _stance_id() -> String:
 	var kits: Dictionary = sprite_catalog.get("kits", {})
