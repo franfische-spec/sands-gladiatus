@@ -39,8 +39,8 @@ test('weapon families use different authored strike tracks and attack cadence', 
   assert.match(fighter, /func _weapon_style\(\)/);
   assert.match(fighter, /func _weapon_strike_track\(\)/);
   assert.match(fighter, /func _weapon_riposte_track\(\)/);
-  assert.match(fighter, /"spear":[\s\S]*?return \[6, 7, 8, 10, 11, 12, 13\]/);
-  assert.match(fighter, /"bow":[\s\S]*?return \[6, 7, 8, 12, 13\]/);
+  assert.match(fighter, /style\.contains\("spear"\)[\s\S]*?return \[6, 7, 8, 10, 11, 12, 13\]/);
+  assert.match(fighter, /style\.contains\("bow"\)[\s\S]*?return \[6, 7, 8, 12, 13\]/);
   assert.match(fighter, /style\.contains\("twin"\)[\s\S]*?return \[7, 8, 10, 11, 13, 14\]/);
   assert.match(fighter, /style\.contains\("axe"\)[\s\S]*?return \[6, 7, 8, 9, 10, 11, 12, 13\]/);
   assert.match(fighter, /if animation_phase in \["strike", "riposte"\]/);
