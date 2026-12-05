@@ -168,3 +168,13 @@
 - Native regression coverage checks recognition of an already-observed repeated attack pattern and learning by both sides of an autonomous duel.
 - Godot Native CI run [47543782964](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47543782964) passed project import/boot, native combat/save/renderer tests, Allegro self-tests and atlas validation, and Windows/Linux desktop exports.
 - Artifacts: `blood-and-laurel-godot-desktop` (ID `15942273209`) and `blood-and-laurel-godot-pixel-atlas` (ID `15941953920`). Manual desktop gameplay/visual QA and parity/balance cohorts remain open.
+
+
+## 2026-12-05 — Native ranged ammunition and crossbow reload
+
+- Ported finite ranged ammunition to Godot combat: bows begin with six arrows, crossbows with four bolts, and every shot attempt consumes one projectile.
+- Added a timed crossbow reload state with explicit start/completion events and a short post-load aiming window. When a bow or crossbow runs dry, the fighter transitions into melee engagement instead of continuing to attack at range without ammunition.
+- Added visible ammunition counts to the duel and team HUDs.
+- Added native tests for ammunition initialization/consumption, crossbow reload entry and completion, and reload event emission.
+- Godot Native CI run [47546726431](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47546726431) passed end to end: Godot import/boot, native regression suite, Allegro checks, atlas export/validation, Windows and Linux exports, and artifact uploads.
+- Artifacts: `blood-and-laurel-godot-desktop` (ID `15943955976`, 68 MB) and `blood-and-laurel-godot-pixel-atlas` (ID `15943936386`, 52 KB). Manual desktop visual review remains open.
