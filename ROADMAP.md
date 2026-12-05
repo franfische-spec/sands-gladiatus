@@ -585,7 +585,7 @@ The migration branch now has a Godot 4.7.2 native project, an executable native 
 - [x] Preserve legacy JSON save payloads and backups; prevent damaged saves from being silently overwritten.
 - [x] Add the Allegro Pixel Atlas Lab as a development utility and use it to validate a Godot-exported 768×640 atlas (16 schools × 24 frames).
 - [x] Verify headless Godot import/boot, native tests, Allegro build/self-test, atlas export and Allegro atlas inspection in CI run [47539633992](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47539633992).
-- [ ] Port remaining full combat variants (team/FFA/chained/chariots/horse physics/multi-bout/champion phases), full rival simulation, politics/judgment, mythology events, deeper relationships/mentorship, complete estate construction and adaptive soundtrack.
+- [ ] Port remaining full combat variants (multi-faction FFA/chained bouts/chariots/horse physics/multi-bout/champion phases), politics/judgment, mythology events, deeper relationships/mentorship, complete estate construction and adaptive soundtrack.
 - [ ] Complete semantic save parity for all legacy fields with real legacy fixtures; the untouched source payload is preserved until each remaining data area has a native owner.
 - [ ] Perform manual visual/play QA and validate native Windows/Linux/macOS exports before removing Electron dependencies.
 
@@ -599,8 +599,8 @@ Tracking: `docs/GODOT-MIGRATION.md`.
 - [x] Move fighters in two-dimensional arena coordinates while preserving the existing stamina, balance, cooldown and attack phases.
 - [x] Add seeded fixtures for team outcomes, positions, lane shifts, invalid/duplicate/unavailable fighters and unsupported special variants.
 - [x] Pass Godot Native CI run [47540682218](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47540682218) on code head `33ee896bbc4ae96c1fe1b81083dd4d7016254c85`, including Windows/Linux release exports.
-- [ ] Connect native roster/team selection to the arena UI and stage every actor with readable HUD/target state; the current arena still displays one fighter per side.
-- [ ] Port chained bouts, chariot and horse/crew physics, multi-faction free-for-all, full ranged ammunition/reload, signature actions, bonds and adaptive opponent learning.
+- [x] Connect native roster/team selection to the arena UI and stage every actor with readable HUD/target state (completed in P42).
+- [ ] Port chained bouts, chariot and horse/crew physics, multi-faction free-for-all, signature actions and bonds.
 - [ ] Compare native outcomes against the source resolver using deterministic parity fixtures; do not rebalance during the port.
 
 Tracking: `docs/GODOT-MIGRATION.md`.
@@ -652,3 +652,13 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Pass Godot Native CI run [47543782964](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47543782964), including native tests, Allegro validation, and Windows/Linux release exports.
 - [ ] Compare adaptive responses against the original combat AI in seeded parity cohorts; calibrate school/weapon matchup balance only after measurements.
 - [ ] Visually verify tactical-read feedback and real desktop combat behavior in Windows/Linux builds.
+
+
+## P45 — Native ranged ammunition and crossbow reload cycle
+- [x] Give bows six arrows and crossbows four bolts per bout; track ammunition and loaded state independently on every combat actor.
+- [x] Consume a projectile on every shot attempt, including misses/evades; when ammunition is exhausted, close to melee distance instead of issuing empty ranged attacks.
+- [x] Implement a timed crossbow reload phase, actor-addressable start/completion events, and a short post-load aiming window so the loaded state is visible to combat UI.
+- [x] Display remaining ammunition in both individual-duel and team-bout HUDs.
+- [x] Add native regression fixtures for bow capacity/shot consumption and crossbow capacity, firing, reload phase, reload completion and event emission.
+- [x] Pass Godot Native CI run [47546726431](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47546726431): import/boot, Allegro self-tests, native combat/save/renderer suite, atlas export and validation, Windows/Linux release exports, and artifact uploads.
+- [ ] Manually inspect the reload presentation and ranged spacing in the downloaded desktop builds; the current sprite pose deliberately falls back to guard during reload and does not yet have a bespoke hand-authored reload animation.
