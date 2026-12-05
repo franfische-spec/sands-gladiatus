@@ -442,17 +442,9 @@ func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dicti
 		return
 	var x := 1 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5)) + support_arm_x
 	var y := 16 + int(frame.get("shieldY", 0)) + int(frame.get("bodyY", 0)) + support_arm_y
-	if style == "lasso":
-		_pixel_line(image, x + 5, y + 2, x + 2, y + 5, palette["w"])
-		_pixel_line(image, x + 2, y + 5, x + 2, y + 8, palette["v"])
-		_pixel_line(image, x + 2, y + 8, x + 6, y + 10, palette["w"])
-		_pixel_line(image, x + 6, y + 10, x + 8, y + 7, palette["v"])
-		_pixel_line(image, x + 8, y + 7, x + 6, y + 4, palette["w"])
-		return
 	_stamp(image, shield_art.get(style, shield_art.get("scutum", [])), x, y, palette)
-	if style != "net":
-		_set_pixel_safe(image, x + 4, y + 5, palette["g"])
-		_set_pixel_safe(image, x + 4, y + 6, palette["b"])
+	_set_pixel_safe(image, x + 4, y + 5, palette["g"])
+	_set_pixel_safe(image, x + 4, y + 6, palette["b"])
 
 func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dictionary, level: int) -> void:
 	var kind := "blade"
