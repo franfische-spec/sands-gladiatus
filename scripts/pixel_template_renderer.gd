@@ -105,6 +105,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var shoulder_right_x := shoulder_left_x + shoulder_span - arm_width
 	var leg_left_x := 13 - int(leg_width / 2)
 	var leg_right_x := 20 - int(leg_width / 2)
+	if bool(fighter.get("visualChampion", fighter.get("isChampion", false))):
+		_draw_champion_cape(data, palette, body_x, body_y)
 
 	_stamp_scaled_rows(data, layers.get("leg", []), leg_left_x + back_x, leg_top_y + back_y, palette, leg_width, 0, -back_knee, back_foot_y, leg_height)
 	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), leg_right_x + front_x, leg_top_y + front_y, palette, leg_width, 0, front_knee, front_foot_y, leg_height)
@@ -164,6 +166,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_weapon(data, weapon, palette, frame, clampi(int(gear.get("weaponLevel", 0)), 0, 3))
 	if not loadout.get("offhandWeapon", {}).is_empty():
 		_draw_offhand(data, str(loadout["offhandWeapon"].get("style", "")), palette, frame)
+	_draw_class_signature(data, class_id, palette, body_x, body_y)
 
 	var wounded := bool(fighter.get("visualWounded", false))
 	wounded = wounded or int(fighter.get("injured", 0)) > 0
@@ -181,6 +184,59 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if rival:
 		data = _tint_rival(data)
 	return data
+
+func _draw_champion_cape(image: Image, palette: Dictionary, body_x: int, body_y: int) -> void:
+	var cape_rows := [
+		"Kcc......ccK",
+		".Kcc....ccK.",
+		"..Kcc..ccK..",
+		"...Kc..cK...",
+		"...Kc..cK...",
+		"....K..K...."
+	]
+	_stamp(image, cape_rows, 10 + body_x, 14 + body_y, palette)
+
+func _draw_class_signature(image: Image, class_id: String, palette: Dictionary, body_x: int, body_y: int) -> void:
+	match class_id:
+		"retiarius":
+			var net_x := 7 + body_x
+			var net_y := 11 + body_y
+			_pixel_line(image, net_x, net_y, net_x + 7, net_y + 4, palette["K"])
+			_pixel_line(image, net_x + 7, net_y + 4, net_x + 4, net_y + 12, palette["K"])
+			_pixel_line(image, net_x + 4, net_y + 12, net_x - 2, net_y + 8, palette["K"])
+			_pixel_line(image, net_x - 2, net_y + 8, net_x, net_y, palette["K"])
+			_pixel_line(image, net_x - 1, net_y + 4, net_x + 6, net_y + 9, palette["i"])
+			_pixel_line(image, net_x + 3, net_y + 1, net_x + 1, net_y + 10, palette["i"])
+			_pixel_line(image, net_x + 2, net_y + 2, net_x + 5, net_y + 11, palette["i"])
+			_set_pixel_safe(image, net_x - 2, net_y + 9, palette["K"])
+			_set_pixel_safe(image, net_x - 3, net_y + 11, palette["K"])
+		"laquearius":
+			var loop_points: Array[Vector2i] = [
+				Vector2i(6, 10), Vector2i(9, 11), Vector2i(11, 14), Vector2i(10, 17),
+				Vector2i(7, 19), Vector2i(4, 18), Vector2i(2, 15), Vector2i(3, 12)
+			]
+			for point_index in range(loop_points.size()):
+				var next_point: Vector2i = loop_points[(point_index + 1) % loop_points.size()]
+				_pixel_line(image, loop_points[point_index].x + body_x, loop_points[point_index].y + body_y, next_point.x + body_x, next_point.y + body_y, palette["b"])
+			_pixel_line(image, 10 + body_x, 16 + body_y, 15 + body_x, 20 + body_y, palette["b"])
+			_set_pixel_safe(image, 2 + body_x, 15 + body_y, palette["g"])
+		"dimachaerus":
+			_pixel_line(image, 10 + body_x, 26 + body_y, 4 + body_x, 9 + body_y, palette["K"])
+			_pixel_line(image, 11 + body_x, 25 + body_y, 5 + body_x, 9 + body_y, palette["b"])
+			_pixel_line(image, 3 + body_x, 12 + body_y, 7 + body_x, 10 + body_y, palette["g"])
+		"bestiarius":
+			_pixel_line(image, 8 + body_x, 14 + body_y, 6 + body_x, 11 + body_y, palette["K"])
+			_pixel_line(image, 6 + body_x, 11 + body_y, 10 + body_x, 13 + body_y, palette["u"])
+			_pixel_line(image, 23 + body_x, 13 + body_y, 26 + body_x, 11 + body_y, palette["K"])
+			_pixel_line(image, 26 + body_x, 11 + body_y, 24 + body_x, 15 + body_y, palette["u"])
+			_set_pixel_safe(image, 7 + body_x, 15 + body_y, palette["K"])
+			_set_pixel_safe(image, 25 + body_x, 15 + body_y, palette["K"])
+		"scissor":
+			_stamp(image, ["KKKK.", "KbbgK", "KbbgK", ".KKK."], 5 + body_x, 16 + body_y, palette)
+			_pixel_line(image, 7 + body_x, 24 + body_y, 3 + body_x, 31 + body_y, palette["K"])
+			_pixel_line(image, 8 + body_x, 24 + body_y, 4 + body_x, 31 + body_y, palette["g"])
+		"provocator":
+			_stamp(image, [".KKK.", "KbbgK", "KbbgK", ".KKK."], 21 + body_x, 14 + body_y, palette)
 
 func render_silhouette(fighter: Dictionary, frame_index: int = 0, pose_override: Dictionary = {}) -> Image:
 	var silhouette := render_frame(fighter, frame_index, false, pose_override)
