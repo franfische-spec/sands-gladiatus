@@ -1,7 +1,7 @@
 extends SceneTree
 
 const MAIN_SCRIPT = preload("res://scripts/main.gd")
-const CAPTURE_SIZE := Vector2i(1600, 1000)
+const CAPTURE_SIZE := Vector2i(1440, 810)
 const OUTPUT_DIRECTORY := "res://art/generated/ui-review"
 const OUTPUT_NAMES := [
 	"entry-screen.png",
@@ -138,7 +138,7 @@ func _settle_frames(count: int) -> void:
 func _save_view(file_name: String) -> bool:
 	var image: Image = root.get_texture().get_image()
 	if image.is_empty() or image.get_width() != CAPTURE_SIZE.x or image.get_height() != CAPTURE_SIZE.y:
-		_fail("Viewport returned an empty or incorrectly sized image for %s." % file_name)
+		_fail("Viewport returned an empty or incorrectly sized image for %s: empty=%s actual=%dx%d expected=%dx%d." % [file_name, str(image.is_empty()), image.get_width(), image.get_height(), CAPTURE_SIZE.x, CAPTURE_SIZE.y])
 		return false
 	return _save_image(image, file_name)
 
