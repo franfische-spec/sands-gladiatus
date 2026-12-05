@@ -34,3 +34,12 @@ test('unknown pose values fall back to idle and defeated fighters do not keep at
   assert.match(game, /\['strike','riposte','parry','evade','hit','guard'\]\.includes\(pose\) \? pose : 'idle'/);
   assert.match(game, /if \(Number\(hp\) <= 0\) return 'idle'/);
 });
+
+test('solo duel animation states articulate both fighters using their live arena event', () => {
+  assert.match(game, /const soloAnimation = String\(run\.animation \|\| ''\)/);
+  assert.match(game, /const soloPlayerPose = soloAnimation === 'guard' \? 'guard'/);
+  assert.match(game, /soloAnimation\.includes\('enemy-strike'\)[\s\S]*?return|soloAnimation\.includes\('enemy-strike'\)/);
+  assert.match(game, /soloEnemyPose = soloAnimation\.includes\('enemy-strike'\) \? 'strike'/);
+  assert.match(game, /fighter\.birthright, soloPlayerPose\)/);
+  assert.match(game, /enemy\.birthright, soloEnemyPose\)/);
+});
