@@ -864,3 +864,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Full Godot 4.7.2 / Allegro / atlas export+validation / Windows and Linux builds passed (run 47580041274).
 - [x] Full Godot 4.7.2 / Allegro / atlas export+validation / Windows and Linux builds passed (run 47580041274).
 - [ ] Review actual team-bout flank frequency and balance effects in deterministic long-run combat simulations.
+
+## P69 — Weapon-weighted impact response
+- [x] Carry base weapon damage/type and ranged status through hit, stagger, fall and parry event payloads.
+- [x] Apply distinct visual recoil scales for ranged, unarmed, spear and high-force weapons.
+- [x] Preserve damage-severity/critical scaling and existing hit/stagger/parry baselines.
+- [x] Add native heavy-vs-standard, unarmed-vs-standard and projectile-vs-standard comparisons plus Node contracts.
+- [ ] Review weapon-family impulses across armor/physique silhouettes and tune after native captures.
