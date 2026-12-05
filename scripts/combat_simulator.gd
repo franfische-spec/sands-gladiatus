@@ -167,6 +167,45 @@ func set_paused(value: bool) -> void:
 	if not battle.is_empty():
 		battle["paused"] = value
 
+func set_actor_order(fighter_id: String, order: String, target_id: String = "") -> Dictionary:
+	if battle.is_empty() or battle.get("outcome", "ongoing") != "ongoing":
+		return {"ok": false, "reason": "battle-ended"}
+	if order not in ["autonomous", "advance", "retreat", "guard", "hold"]:
+		return {"ok": false, "reason": "invalid-order"}
+	var found_side := ""
+	var actor_index := -1
+	for side_key in ["players", "enemies"]:
+		var actors: Array = battle.get(side_key, [])
+		for index in range(actors.size()):
+			if str(actors[index].get("id", "")) == fighter_id:
+				found_side = side_key
+				actor_index = index
+				break
+		if actor_index >= 0:
+			break
+	if actor_index < 0:
+		return {"ok": false, "reason": "fighter-not-found"}
+	var opposing_key := "enemies" if found_side == "players" else "players"
+	if not target_id.is_empty():
+		var target_found := false
+		for opponent in battle.get(opposing_key, []):
+			if str(opponent.get("id", "")) == target_id and int(opponent.get("hp", 0)) > 0:
+				target_found = true
+				break
+		if not target_found:
+			return {"ok": false, "reason": "invalid-target"}
+	var actors: Array = battle.get(found_side, [])
+	var actor: Dictionary = actors[actor_index]
+	if int(actor.get("hp", 0)) <= 0:
+		return {"ok": false, "reason": "fighter-defeated"}
+	actor["manualOrder"] = order
+	actor["manualTargetId"] = target_id if not target_id.is_empty() and order != "autonomous" else ""
+	if order == "autonomous":
+		actor["targetId"] = ""
+	actors[actor_index] = actor
+	battle[found_side] = actors
+	return {"ok": true, "fighterId": fighter_id, "order": order, "targetId": str(actor.get("manualTargetId", ""))}
+
 func is_active() -> bool:
 	return not battle.is_empty() and battle.get("outcome", "ongoing") == "ongoing"
 
@@ -189,6 +228,8 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	actor["x"] = start_x
 	actor["y"] = start_y
 	actor["targetId"] = ""
+	actor["manualTargetId"] = ""
+	actor["manualOrder"] = "autonomous"
 	actor["side"] = side
 	actor["weaponType"] = str(actor.get("weaponType", "melee"))
 	actor["weaponDamage"] = int(actor.get("weaponDamage", 2))
@@ -241,6 +282,25 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	var ranged := bool(profile.get("ranged", false))
 	var desired_min := float(profile.get("minimum", 35.0))
 	var desired_max := float(profile.get("maximum", BASE_MELEE_RANGE))
+	var manual_order := str(actor.get("manualOrder", "autonomous"))
+	if manual_order in ["guard", "hold"]:
+		var guard_recovery := 4.5 + endurance * 0.65 + discipline * 0.25
+		actor["stamina"] = minf(100.0, float(actor.get("stamina", 0.0)) + dt * guard_recovery)
+		actor["phase"] = "guard"
+		actor["lastMove"] = manual_order
+		return
+	if manual_order == "retreat":
+		var retreat_distance := maxf(desired_max * 1.45, desired_max + 28.0)
+		if gap < retreat_distance:
+			_move_actor(actor, target, movement_speed * 0.92, dt, false)
+			actor["stamina"] = maxf(0.0, float(actor.get("stamina", 0.0)) - dt * (0.8 + agility * 0.035))
+			actor["phase"] = "evade"
+			actor["lastMove"] = "retreat"
+		else:
+			actor["phase"] = "guard"
+			actor["lastMove"] = "retreat-hold"
+			actor["stamina"] = minf(100.0, float(actor.get("stamina", 0.0)) + dt * (4.5 + endurance * 0.65))
+		return
 	if ranged and gap > desired_max:
 		_move_actor(actor, target, movement_speed, dt, true)
 		actor["stamina"] = maxf(0.0, float(actor["stamina"]) - dt * (1.0 + agility * 0.045))
@@ -402,6 +462,16 @@ func _distance(actor: Dictionary, target: Dictionary) -> float:
 	return actor_position.distance_to(target_position)
 
 func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
+	var manual_target_id := str(actor.get("manualTargetId", ""))
+	if not manual_target_id.is_empty():
+		for candidate_value in candidates:
+			if not (candidate_value is Dictionary):
+				continue
+			var manual_candidate: Dictionary = candidate_value
+			if str(manual_candidate.get("id", "")) == manual_target_id and int(manual_candidate.get("hp", 0)) > 0:
+				actor["targetId"] = manual_target_id
+				return manual_candidate
+		actor["manualTargetId"] = ""
 	var previous_target := str(actor.get("targetId", ""))
 	var best_target: Dictionary = {}
 	var best_score := INF
