@@ -223,7 +223,7 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 			if source_sprite != null:
 				source_sprite.set_impact_emphasis("parry")
 			if target_sprite != null:
-				target_sprite.set_impact_emphasis("hit")
+				target_sprite.set_impact_emphasis("stagger")
 		elif target_sprite != null:
 			target_sprite.set_impact_emphasis(kind)
 		if team_mode:
