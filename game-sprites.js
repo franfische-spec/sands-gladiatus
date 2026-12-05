@@ -548,7 +548,7 @@ const LudusSprites = (() => {
       layers:Object.freeze(['body','skin','tunic','helmet','armor','shield','weapon','offhand','wounds']),
       schools:Object.freeze(Object.keys(SCHOOL_LAYER_MAPS))
     }),
-    templates:Object.freeze({schools:SCHOOL_LAYER_MAPS,frames:POSE_FRAMES,fitSilhouette,scaleSilhouette}),
+    templates:Object.freeze({schools:SCHOOL_LAYER_MAPS,frames:POSE_FRAMES,pixelLayers:PIXEL_LAYERS,armorArt:ARMOUR_ART,helmetArt:HELMET_ART,shieldArt:SHIELD_ART,skinRamps:SKIN_RAMPS,hairRamps:HAIR_RAMPS,fitSilhouette,scaleSilhouette}),
     size:Object.freeze({width:W*SCALE,height:H*SCALE,logicalWidth:W,logicalHeight:H,renderScale:SCALE,pixelWidth:W*SCALE,pixelHeight:H*SCALE})
   });
 })();
