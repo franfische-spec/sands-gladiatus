@@ -62,6 +62,9 @@ test('school signature silhouettes and veteran cosmetics are rendered as indepen
 test('pure-black class silhouette masks are exported and validated as a separate art review', () => {
   assert.match(renderer, /func render_silhouette\(fighter: Dictionary, frame_index: int = 0, pose_override: Dictionary = \{\}\)/);
   assert.match(renderer, /silhouette\.set_pixel\(x, y, INK\)/);
+  assert.match(renderer, /if style in \["none", "net", "lasso"\]:\\n\\t\\treturn/);
+  assert.match(renderer, /A draped mesh bundle rides behind the left shoulder, not as a held shield/);
+  assert.match(renderer, /"retiarius":[\\s\\S]*?"bestiarius"/);
   assert.match(exporter, /gladiator-silhouette-review-atlas-32x40\.png/);
   assert.match(exporter, /renderer\.render_silhouette\(fighter, 0\)/);
   assert.match(exporter, /renderer\.render_silhouette\(fighter, 12\)/);
