@@ -51,7 +51,7 @@ jobs:
           fi
 
       - name: Test native pixel-art silhouette and material contracts
-        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-pixel-detail.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs
+        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-pixel-detail.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs
 
       - name: Run native boot smoke test
         shell: bash
@@ -66,7 +66,7 @@ jobs:
       - name: Build Allegro pixel atlas inspector
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake pkg-config liballegro5-dev
+          sudo apt-get install -y build-essential cmake pkg-config liballegro5-dev xvfb libgl1-mesa-dri
           cmake -S tools/allegro_sprite_lab -B build/allegro_sprite_lab -DCMAKE_BUILD_TYPE=Release
           cmake --build build/allegro_sprite_lab --config Release --parallel 2
 
@@ -86,6 +86,20 @@ jobs:
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-locomotion-review-atlas-32x40.png 32 40
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-silhouette-review-atlas-32x40.png 32 40
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-impact-review-atlas-32x40.png 32 40
+
+      - name: Capture deterministic native 3v3 arena review
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1600x900x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --script res://tools/capture_team_combat_review.gd
+          test -s art/generated/arena-combat-review-3v3.png
+
+      - name: Upload native 3v3 arena capture
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-and-laurel-native-3v3-arena-review
+          path: art/generated/arena-combat-review-3v3.png
 
       - name: Upload native pixel atlases for artistic review
         if: success()
