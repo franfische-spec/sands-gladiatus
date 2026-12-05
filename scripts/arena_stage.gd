@@ -236,16 +236,16 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 		if team_mode:
 			var impact_position := _team_actor_impact_position(target_id, kind, source_id)
 			if impact_position == Vector2.ZERO:
-				_spawn_impact(kind, impact_damage, impact_max_hp, impact_critical)
+				_spawn_impact(kind, impact_damage, impact_max_hp, impact_critical, impact_direction)
 			else:
-				_spawn_impact_at(kind, impact_position, impact_damage, impact_max_hp, impact_critical)
+				_spawn_impact_at(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction)
 		else:
 			var solo_position := _solo_actor_impact_position(target_sprite, kind)
 			if kind == "parry" and source_sprite != null and target_sprite != null:
 				var defender_contact := _solo_actor_impact_position(source_sprite, "hit")
 				var attacker_contact := _solo_actor_impact_position(target_sprite, "hit")
 				solo_position = (defender_contact + attacker_contact) * 0.5
-			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0), impact_damage, impact_max_hp, impact_critical)
+			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0), impact_damage, impact_max_hp, impact_critical, impact_direction)
 
 func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2:
 	if fighter == null or not is_instance_valid(fighter):
@@ -347,18 +347,20 @@ func _frame_budget_snapshot(samples: PackedInt64Array) -> Dictionary:
 		"over_budget_frames": over_budget_frames
 	}
 
-func _spawn_impact(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:
+func _spawn_impact(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:
 	var midpoint := (_player_x + _enemy_x) * 0.5
 	var impact_y := _floor_y - 84.0
 	if kind == "stagger":
 		impact_y = _floor_y - 42.0
 	elif kind == "fall":
 		impact_y = _floor_y - 6.0
-	_spawn_impact_at(kind, Vector2(midpoint, impact_y), damage, max_hp, critical)
+	_spawn_impact_at(kind, Vector2(midpoint, impact_y), damage, max_hp, critical, direction)
 
-func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:
+func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:
 	if _reduced_motion:
 		return
+	var impact_heading := direction.normalized() if direction.length_squared() > 0.001 else Vector2.ZERO
+	var has_directional_heading := impact_heading.length_squared() > 0.001 and kind in ["hit", "stagger", "fall"]
 	var damage_ratio := clampf(damage / max_hp, 0.0, 1.0) if damage > 0.0 and max_hp > 0.0 else 0.0
 	var impact_scale := clampf(1.0 + damage_ratio * 0.65, 1.0, 1.45)
 	if critical:
@@ -393,16 +395,21 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 		count = mini(16, count + int(round((impact_scale - 1.0) * 10.0)) + (2 if critical else 0))
 	for index in range(count):
 		var angle := TAU * float(index) / float(count) + _clock
+		if has_directional_heading:
+			var spread_position := float(index) / maxf(1.0, float(count - 1)) - 0.5
+			angle = impact_heading.angle() + spread_position * 1.9
 		var speed := 20.0 + float((index * 7) % 19)
 		var velocity := Vector2(cos(angle) * speed, sin(angle) * speed - 16.0)
 		var particle_size := 2.0 if index % 3 == 0 else 1.0
+		if has_directional_heading:
+			velocity = Vector2(cos(angle), sin(angle)) * speed
 		if kind == "parry":
 			velocity = Vector2(cos(angle) * (27.0 + float(index % 3) * 5.0), sin(angle) * 25.0 - 5.0)
 			particle_size = 2.0 if index % 2 == 0 else 1.0
-		elif kind == "stagger":
+		elif kind == "stagger" and not has_directional_heading:
 			velocity = Vector2(cos(angle) * (10.0 + float(index % 3) * 4.0), -4.0 - float(index % 3) * 2.0)
 			particle_size = 2.0 if index % 2 == 0 else 3.0
-		elif kind == "fall":
+		elif kind == "fall" and not has_directional_heading:
 			velocity = Vector2(cos(angle) * (15.0 + float(index % 4) * 4.0), -5.0 - absf(sin(angle)) * 12.0)
 			particle_size = 2.0 if index % 2 == 0 else 3.0
 		if kind != "parry":
