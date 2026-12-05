@@ -546,3 +546,4 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - The same 2v2 fixture verifies that a retreat command still increases distance from the target after separation steering; free-for-all tests distinguish same-faction allies from rival factions.
 - Native tests also verify free-for-all separation only treats the same faction as allied spacing partners; nearby rival factions use the smaller opponent gap.
 - Rendered 3v3/5v5 review remains required to tune spacing and avoid lane jitter.
+- Full Godot 4.7.2, Allegro, atlas export/validation and Windows/Linux build CI passed on commit 95f5116d (run 47579051502). Rendered 3v3/5v5 lane stability review remains open.
