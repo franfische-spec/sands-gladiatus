@@ -151,7 +151,7 @@ test('five additional schools expose distinct weapon choreography overlays', () 
   for (const frame of ['@keyframes premium-double-cut','@keyframes premium-scissor-sweep','@keyframes premium-beast-lunge','@keyframes premium-lasso-cast']) {
     assert.ok(styles.includes(frame), 'missing school choreography ' + frame);
   }
-  assert.match(game, /--action-delay:\\$\\{actionDelay\\}ms/);
+  assert.ok(game.includes('--action-delay:${actionDelay}ms'));
   assert.match(game, /run\.animating = true;[\s\S]{0,180}window\.setTimeout/);
 });
 
