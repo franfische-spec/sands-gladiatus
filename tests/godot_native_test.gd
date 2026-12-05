@@ -281,7 +281,7 @@ func _run_suite() -> void:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	if failures.is_empty():
-		print("GODOT TESTS PASSED: data contracts, legacy preservation, save round-trip, deterministic combat.")
+		print("GODOT TESTS PASSED: 16 schools, 350 nodes, pixel poses, safe saves, weather, skills, market, gear, adoption, champion honours, memorials and deterministic combat.")
 		quit(0)
 	else:
 		for failure in failures:
