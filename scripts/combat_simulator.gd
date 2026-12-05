@@ -391,7 +391,7 @@ func _weapon_profile(actor: Dictionary) -> Dictionary:
 	if weapon_type == "bow":
 		return {"ranged": true, "minimum": 82.0, "maximum": 285.0, "reach": 285.0, "interval": 1.18, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 7.0, "damageScale": 1.02, "skillKey": "bowDamage"}
 	if weapon_type == "spear" or class_id in ["hoplomachus", "retiarius", "bestiarius", "spartan"]:
-		return {"ranged": false, "minimum": 42.0, "maximum": 82.0, "reach": 82.0, "interval": 1.15, "strikeDuration": 0.32, "riposteDuration": 0.22, "staminaCost": 11.5, "damageScale": 1.12, "skillKey": "damage"}
+		return {"ranged": false, "minimum": 42.0, "maximum": 82.0, "reach": 82.0, "interval": 1.15, "strikeDuration": 0.36, "riposteDuration": 0.22, "staminaCost": 11.5, "damageScale": 1.12, "skillKey": "damage"}
 	if weapon_type == "unarmed" or class_id == "pugilist":
 		return {"ranged": false, "minimum": 28.0, "maximum": 50.0, "reach": 50.0, "interval": 0.83, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 8.0, "damageScale": 0.90, "skillKey": "unarmedDamage"}
 	if class_id in ["scissor", "norse_raider", "spartan"]:
