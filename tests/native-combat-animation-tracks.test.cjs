@@ -18,7 +18,7 @@ test('native animation follows phase-specific authored sequences instead of loop
   assert.match(fighter, /"fallen":[\s\S]*?return \[43, 44, 45\]/);
   assert.match(fighter, /var impact_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("impactFrames", \[\]\)/);
   assert.match(fighter, /animation_frames = _track_for_phase\(normalized\)/);
-  assert.match(fighter, /animation_loops = normalized in \["idle", "guard", "stagger"\]/);
+  assert.match(fighter, /animation_loops = normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
   assert.doesNotMatch(fighter, /frame_cursor = \(frame_cursor \+ 1\) % textures\.size\(\)/);
 });
 
