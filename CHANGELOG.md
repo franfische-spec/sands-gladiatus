@@ -324,3 +324,8 @@
 - Weapon force metadata is carried through both solo and team impact spawns. Damage severity, critical flash, parry profile, reduced-motion handling and the 240-particle cap remain intact.
 - Added native particle-velocity comparisons and Node source-contract checks for heavy, sword, spear, unarmed and ranged signatures.
 - Full Godot 4.7.2 import/native tests, Allegro validation, production atlas export, artistic-review artifact upload and Windows/Linux desktop exports passed in CI run 47581288303.
+
+## 2026-12-05 — Reproducible 3v3 arena capture
+- Added a deterministic Godot SceneTree capture tool that creates two authored 3-fighter rosters, equips real catalog weapons, runs the native combat simulator and renders the actual ArenaStage at 1440×810.
+- Added nonblank image validation and a CI workflow step using Xvfb + Mesa software OpenGL; the PNG is uploaded as a separate arena-review artifact alongside sprite atlases.
+- The capture is evidence for future composition/effect review, not a claim that 3v3 visual quality or frame-time performance has been approved.
