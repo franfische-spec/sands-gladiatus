@@ -192,3 +192,15 @@ test('detailed gladiator atlas is present in the packaged desktop resources', ()
   const gallery = fs.readFileSync(path.join(root, 'sprite-gallery.html'), 'utf8');
   assert.match(gallery, /premium-gallery-sprite/);
 });
+
+test('five additional school weapon styles ship through the premium art map', () => {
+  const renderer = fs.readFileSync(path.join(root, 'game-side-sprites.js'), 'utf8');
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  for (const school of ['provocator','dimachaerus','scissor','bestiarius','laquearius']) {
+    assert.match(renderer, new RegExp(school + ':'));
+    assert.match(game, new RegExp('trail-' + school));
+  }
+  assert.match(css, /@keyframes premium-double-cut/);
+  assert.match(css, /@keyframes premium-lasso-cast/);
+});
