@@ -287,3 +287,8 @@
 - The default hit/parry/stagger/fall particle counts remain unchanged when no combat metadata is supplied, preserving existing callers and reduced-motion behavior.
 - Added native checks for light/heavy/critical burst growth and source-contract checks for metadata propagation and critical rendering.
 - Capped the live arena particle pool at 240 entries, discarding the oldest particles first to bound crowded team-fight rendering cost.
+
+## 2026-12-05 — Team movement spacing
+- Added deterministic local separation steering to fighter movement. Nearby living allies receive a wider personal-space radius than opponents; fighters sidestep an ally blocking their approach instead of only pushing forward through the same lane.
+- The steering is bounded and additive to the existing target direction, preserving target progress and retreat intent. Free-for-all separation respects faction identity.
+- Added a native overlapping-ally movement regression and a Node source contract.
