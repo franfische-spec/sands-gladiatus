@@ -11,6 +11,8 @@ test('team combat is staged as live fighters on the arena floor, not only oppose
   assert.match(game, /class="team-arena-stage">\$\{arenaTokens\}/);
   assert.match(game, /const arenaPairDistance =/);
   assert.match(game, /const makeArenaToken =/);
+  assert.match(game, /const duelDistanceValue =/);
+  assert.match(game, /--duel-player-offset:/);
   assert.match(game, /--token-x:/);
   assert.match(game, /--token-y:/);
   assert.match(game, /run\.combatTempo\.engagements/);
