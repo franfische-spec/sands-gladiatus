@@ -697,3 +697,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Measure p95/p99 frame time in rendered Windows/Linux builds at 1v1, 3v3 and 5v5; require p95 <= 16.67 ms and no recurring frame-time spikes above budget.
 - [ ] Profile crowd, arena redraw, sprite setup and effects separately; optimize the measured dominant cost before raising visual density.
 - [ ] Establish and publish minimum supported desktop hardware after repeatable stress runs. Do not mark the 60 FPS floor complete from a frame cap or headless CI alone.
+
+
+## P50 — Measure the 60 FPS floor in live arena sessions
+- [x] Add debug-only five-second frame-time telemetry to ArenaStage (p95/p99/max, samples over 16.67 ms).
+- [x] Add deterministic tests for percentile and over-budget calculations; run them in Godot Native CI.
+- [ ] Capture telemetry from rendered Windows and Linux builds in 1v1, 3v3 and 5v5 battles.
+- [ ] Profile and optimize the measured dominant source until p95 stays at or below 16.67 ms and no recurring budget misses remain on the declared minimum hardware.
