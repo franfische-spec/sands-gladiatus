@@ -547,3 +547,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Native tests also verify free-for-all separation only treats the same faction as allied spacing partners; nearby rival factions use the smaller opponent gap.
 - Rendered 3v3/5v5 review remains required to tune spacing and avoid lane jitter.
 - Full Godot 4.7.2, Allegro, atlas export/validation and Windows/Linux build CI passed on commit 95f5116d (run 47579051502). Rendered 3v3/5v5 lane stability review remains open.
+
+## P65 — Directional impact recoil (2026-12-05)
+- Arena event dispatch computes the incoming vector as target sprite position minus source sprite position and passes it into the affected PixelFighter. For parries, the defender's parry emphasis stays unchanged while the attacking target receives the defender-to-attacker recoil vector.
+- PixelFighter stores the normalized impact direction, clears it on phase changes/configuration, and overrides the direction (not magnitude) of hit/stagger/evade pose motion. Existing facing-based behavior remains the fallback when no usable vector is available.
+- Existing damage severity, critical scaling, hit/stagger baselines, and combat outcomes are unchanged. Native test verifies a vertical/lateral hit creates a correspondingly directed recoil; Node contract verifies the arena→fighter handoff.
+- Rendered angled/rear-hit review remains pending.
