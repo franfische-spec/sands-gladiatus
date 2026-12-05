@@ -472,7 +472,7 @@ func _stamp_scaled_rows(image: Image, rows_value: Variant, start_x: int, start_y
 	var knee_start: float = float(mini(4, maxi(1, rows.size() - 1))) / float(source_last_row)
 	var ankle_start: float = float(maxi(0, rows.size() - 3)) / float(source_last_row)
 	for draw_row in range(draw_height):
-		var source_row_index: int = mini(rows.size() - 1, int(floor(float(draw_row * rows.size()) / float(draw_height))))
+		var source_row_index: int = mini(rows.size() - 1, int(round(float(draw_row * source_last_row) / float(output_last_row))))
 		var row := str(rows[source_row_index])
 		var source_width := row.length()
 		if source_width <= 0:
