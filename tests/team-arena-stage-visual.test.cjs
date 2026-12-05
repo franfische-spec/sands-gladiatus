@@ -57,3 +57,14 @@ test('chariot drivers stage a live two-horse rig with wheel, speed, damage and o
   assert.match(css, /team-chariot-track-marks/);
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)/);
 });
+
+test('chariot support remains a full visible crew member riding the same cart as the driver', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(game, /const supportFighter = cart && cart\.crew/);
+  assert.match(game, /if \(isChariotSupport\) return ''/);
+  assert.match(game, /team-chariot-support-rider/);
+  assert.match(game, /CREW · /);
+  assert.match(css, /team-chariot-riders/);
+  assert.match(css, /team-chariot-support-rider/);
+});
