@@ -18,6 +18,7 @@ var _player_x := 0.0
 var _enemy_x := 0.0
 var _reduced_motion := false
 var _clock := 0.0
+var _ambient_redraw_clock := 0.0
 var _last_event_count := 0
 var _last_event_sequence := 0
 var _effects: Array[Dictionary] = []
@@ -234,6 +235,11 @@ func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if not _reduced_motion:
+		_ambient_redraw_clock += delta
+		if _ambient_redraw_clock >= 1.0 / 12.0:
+			_ambient_redraw_clock = fmod(_ambient_redraw_clock, 1.0 / 12.0)
+			queue_redraw()
 	if _effects.is_empty():
 		return
 	for index in range(_effects.size() - 1, -1, -1):
@@ -433,12 +439,21 @@ func _draw_audience_row(w: float, y: float, tier: int) -> void:
 	]
 	var count := 62
 	for person in range(count):
-		var x := 5.0 + float(person) * (w - 10.0) / float(count - 1)
+		var x := roundf(5.0 + float(person) * (w - 10.0) / float(count - 1))
 		var seed := (person * 19 + tier * 31) % crowd_palette.size()
 		var height := 2.0 + float((person + tier) % 3)
-		draw_rect(Rect2(x, y + 8.0 + float((person * 5) % 5), 3.0, height), crowd_palette[seed])
+		var rhythm := _clock * (1.15 + float(person % 5) * 0.09) + float(person * 17 + tier * 29) * 0.13
+		var bob := 0.0 if _reduced_motion else roundf(maxf(0.0, sin(rhythm)) * 1.0)
+		var body_y := roundf(y + 8.0 + float((person * 5) % 5) + bob)
+		draw_rect(Rect2(x, body_y, 3.0, height), crowd_palette[seed])
 		if person % 4 == 0:
-			draw_rect(Rect2(x + 1.0, y + 6.0, 2.0, 2.0), Color("#d3b58a"))
+			draw_rect(Rect2(x + 1.0, body_y - 2.0, 2.0, 2.0), Color("#d3b58a"))
+		# Sparse spectators lift an arm in a staggered cheer; keep the crowd
+		# readable as tiny silhouettes rather than adding noisy high-frequency motion.
+		var cheering := not _reduced_motion and person % 7 == tier % 7 and sin(_clock * 0.72 + float(person * 11 + tier * 7)) > 0.88
+		if cheering:
+			draw_rect(Rect2(x + 3.0, body_y - 4.0, 1.0, 4.0), crowd_palette[seed].lightened(0.18))
+			draw_rect(Rect2(x + 3.0, body_y - 5.0, 2.0, 1.0), Color("#d3b58a"))
 
 func _draw_banner(x: float, y: float, color: Color, mirrored: bool) -> void:
 	draw_rect(Rect2(x - 2, y - 25, 4, 34), Color("#b49a6b"))
