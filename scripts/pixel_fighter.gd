@@ -36,6 +36,9 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(sprite)
 	sprite.flip_h = facing_left
+	sprite.centered = false
+	sprite.position = Vector2.ZERO
+	sprite.rotation = 0.0
 	renderer = RENDERER_SCRIPT.new()
 	renderer.configure(sprite_catalog)
 	textures.clear()
@@ -59,6 +62,7 @@ func set_facing(direction: int) -> void:
 	facing_left = direction < 0
 	if sprite != null:
 		sprite.flip_h = facing_left
+		_apply_pose_transform()
 
 func set_combat_pose(pose: String) -> void:
 	var normalized := pose
@@ -72,7 +76,8 @@ func set_combat_pose(pose: String) -> void:
 	frame_clock = 0.0
 	frame_cursor = 0
 	animation_frames = _track_for_phase(normalized)
-	animation_loops = normalized in ["idle", "guard"]
+	animation_loops = normalized in ["idle", "guard", "stagger"]
+	_apply_pose_transform()
 	_update_texture()
 
 func _track_for_phase(phase: String) -> Array[int]:
@@ -96,11 +101,23 @@ func _track_for_phase(phase: String) -> Array[int]:
 		"evade":
 			return [20, 21, 22, 21, 20, 23]
 		"fallen":
-			return [18, 18, 18, 19]
+			return [17, 18, 18, 18]
 		"reload":
 			return [14, 15, 16, 17, 18, 19]
 		_:
 			return [0, 1, 2, 1, 3, 19]
+
+func _apply_pose_transform() -> void:
+	if sprite == null:
+		return
+	if animation_phase == "fallen":
+		sprite.centered = true
+		sprite.position = Vector2(16.0, 24.0)
+		sprite.rotation = PI * 0.5 if facing_left else -PI * 0.5
+	else:
+		sprite.centered = false
+		sprite.position = Vector2.ZERO
+		sprite.rotation = 0.0
 
 func _process(delta: float) -> void:
 	if textures.is_empty() or animation_frames.is_empty():
