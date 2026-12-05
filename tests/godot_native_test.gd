@@ -110,6 +110,9 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("guard")
 		if fighter_view.sprite.centered or not is_zero_approx(float(fighter_view.sprite.rotation)):
 			failures.append("A recovered fighter did not return to an upright sprite transform.")
+		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
+		if fighter_view.pose_offset != Vector2.ZERO or fighter_view.sprite.position != Vector2.ZERO:
+			failures.append("Reconfigured fighters inherited stale lunge or recoil offsets from a prior bout.")
 		fighter_view.queue_free()
 
 	var calendar_store = STORE_SCRIPT.new()
