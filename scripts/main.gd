@@ -234,7 +234,7 @@ func _build_arena_view() -> void:
 		var players: Array = combat.battle.get("players", [])
 		var enemies: Array = combat.battle.get("enemies", [])
 		if not players.is_empty() and not enemies.is_empty():
-			arena_stage.setup_fighters(players[0], enemies[0], database.sprites.get("kits", {}))
+			arena_stage.setup_fighters(players[0], enemies[0], database.sprites)
 			arena_stage.update_battle(combat.battle)
 			_refresh_arena_hud()
 
@@ -333,7 +333,7 @@ func _on_start_bout() -> void:
 	enemy["weaponType"] = "melee"
 	combat.start_bout(player, enemy, int(player.get("visualSeed", 1)) + int(campaign.state.get("week", 1)))
 	_reward_applied = false
-	arena_stage.setup_fighters(combat.battle["players"][0], combat.battle["enemies"][0], database.sprites.get("kits", {}))
+	arena_stage.setup_fighters(combat.battle["players"][0], combat.battle["enemies"][0], database.sprites)
 	arena_status.text = "THE GATES ARE OPEN · BOTH FIGHTERS ARE MOVING"
 	arena_log.text = str(combat.battle["lastEvent"])
 	_refresh_arena_hud()
