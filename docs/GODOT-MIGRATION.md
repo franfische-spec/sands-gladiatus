@@ -92,3 +92,13 @@ The GDScript combat domain is being extended in a bounded first step beyond isol
 - The original `start_bout()` 1v1 entry point remains as a compatibility wrapper for the current native arena view.
 
 The team-domain increment is not accepted until its new Godot CI run passes. The current arena scene/UI still presents one actor per side. Chained bouts, chariots, free-for-all, horse/crew simulation, ammunition/reload, special move parity, relationship support and adaptive opponent learning remain out of scope for this slice.
+
+
+## Latest verified build — 2026-12-05
+
+- The native rival-house simulation is integrated and tested. It starts from the four source-authentic rival houses, advances once per campaign week with deterministic seeded outcomes, bounds finances/rosters and persists its history.
+- `Rival Houses` now has a native overview showing each house's owner, epithet, region, motto, money, renown, morale, record, doctrine, roster and latest action.
+- Godot export presets now create Windows Desktop and Linux/X11 release builds.
+- **CI run 47540365264 succeeded end to end** on code head `7db4debab4adfc5006400752487d8c2230ccb0b4`: Godot import/boot, all native regression tests, Allegro utility compile/self-test, native sprite-atlas export, Allegro atlas inspection, Windows release export, Linux release export and uploads.
+- Uploaded artifacts: `blood-and-laurel-godot-pixel-atlas` and `blood-and-laurel-godot-desktop`.
+- The desktop artifact contains the Windows EXE and Linux x86_64 binary. This validates automated packaging, not manual launch/play QA. That remains an explicit release gate.
