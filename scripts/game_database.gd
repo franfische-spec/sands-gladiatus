@@ -1,0 +1,104 @@
+extends Node
+class_name GameDatabase
+
+var catalog: Dictionary = {}
+var world: Dictionary = {}
+var mythology: Dictionary = {}
+var sprites: Dictionary = {}
+var audio: Dictionary = {}
+var load_errors: Array[String] = []
+var is_ready: bool = false
+
+func _ready() -> void:
+	load_all()
+
+func load_all() -> bool:
+	load_errors.clear()
+	catalog = _read_json("res://data/catalog.json")
+	world = _read_json("res://data/world.json")
+	mythology = _read_json("res://data/mythology.json")
+	sprites = _read_json("res://data/sprites.json")
+	audio = _read_json("res://data/audio.json")
+	if not load_errors.is_empty():
+		is_ready = false
+		return false
+	var schools: Dictionary = catalog.get("schools", {})
+	var trees: Dictionary = catalog.get("classSkillTrees", {})
+	var school_count := schools.size()
+	var node_count := 0
+	for school_id in trees:
+		var nodes: Array = trees[school_id]
+		node_count += nodes.size()
+		for node in nodes:
+			if not node.has("id") or not node.has("requiredLevel"):
+				load_errors.append("Skill node in %s is missing its stable ID or level." % school_id)
+	if school_count != 16:
+		load_errors.append("Expected 16 fighting schools; found %d." % school_count)
+	if node_count != 350 or int(catalog.get("schoolTreeNodeCount", -1)) != 350:
+		load_errors.append("Expected exactly 350 specialization nodes; found %d." % node_count)
+	if sprites.get("pixelArt", {}).get("width", 0) != 32 or sprites.get("pixelArt", {}).get("height", 0) != 40:
+		load_errors.append("Pixel-art source contract must remain 32×40.")
+	is_ready = load_errors.is_empty()
+	return is_ready
+
+func _read_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		load_errors.append("Missing data file: %s" % path)
+		return {}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		load_errors.append("Could not open data file: %s" % path)
+		return {}
+	var parser := JSON.new()
+	var error := parser.parse(file.get_as_text())
+	if error != OK:
+		load_errors.append("Invalid JSON in %s at line %d: %s" % [path, parser.get_error_line(), parser.get_error_message()])
+		return {}
+	if not parser.data is Dictionary:
+		load_errors.append("Expected a JSON object in %s." % path)
+		return {}
+	return parser.data
+
+func school_ids() -> Array[String]:
+	var result: Array[String] = []
+	for key in catalog.get("schools", {}).keys():
+		result.append(str(key))
+	result.sort()
+	return result
+
+func make_fighter(class_id: String, fighter_name: String, fighter_id: String, level: int = 1) -> Dictionary:
+	var schools: Dictionary = catalog.get("schools", {})
+	var school: Dictionary = schools.get(class_id, schools.get("murmillo", {}))
+	var stats: Dictionary = school.get("stats", {})
+	var max_hp := int(stats.get("maxHp", 40)) + max(0, level - 1) * 2
+	return {
+		"id": fighter_id,
+		"name": fighter_name,
+		"classId": class_id if schools.has(class_id) else "murmillo",
+		"level": max(1, level),
+		"xp": 0,
+		"hp": max_hp,
+		"maxHp": max_hp,
+		"strength": int(stats.get("strength", 4)),
+		"technique": int(stats.get("technique", 4)),
+		"defense": int(stats.get("defense", 3)),
+		"agility": int(stats.get("agility", 4)),
+		"reflexes": int(stats.get("reflexes", 4)),
+		"perception": int(stats.get("perception", 4)),
+		"endurance": int(stats.get("endurance", 4)),
+		"vitality": int(stats.get("vitality", 4)),
+		"discipline": int(stats.get("discipline", 4)),
+		"techniqueName": str(school.get("technique", "Measured Assault")),
+		"bonds": [],
+		"injuries": [],
+		"scars": [],
+		"skillRanks": {},
+		"career": [],
+		"visualSeed": abs(hash(fighter_id)) % 2147483647
+	}
+
+func school_info(class_id: String) -> Dictionary:
+	return catalog.get("schools", {}).get(class_id, {})
+
+func skill_nodes(class_id: String) -> Array:
+	return catalog.get("classSkillTrees", {}).get(class_id, [])
