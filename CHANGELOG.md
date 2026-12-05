@@ -262,3 +262,8 @@
 - Added Ziva-specific visual skill/commands and a disabled-by-default GDAI MCP fallback entry.
 - Excluded local editor-agent plugin folders and local GDAI config from source tracking and desktop exports.
 - Documented user-side installation/connection requirements; editor tools remain pending local setup.
+
+## 2026-12-05 — Team target distribution
+- Added a soft engagement-load penalty to autonomous target scoring so nearby allies spread pressure across viable opponents instead of dogpiling the same fighter.
+- Preserved explicit manual target orders, target-health/pressure priorities, deterministic tie-breaking and free-for-all faction boundaries.
+- Added a deterministic native Godot scenario and Node source contract; rendered team-bout review remains pending.
