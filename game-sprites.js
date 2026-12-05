@@ -222,7 +222,7 @@ const LudusSprites = (() => {
       '#':INK,s:skin[0],m:skin[1],h:skin[2],d:kit.shade,c:kit.cloth,l:kit.light,
       a:kit.metalShade,b:kit.metal,g:kit.metalLight,
       u:'#493126',v:'#795338',w:'#a47a51',
-      i:'#526068',j:'#96a4a4',k:'#d1d4c9,
+      i:'#526068',j:'#96a4a4',k:'#d1d4c9',
       '1':hair[0],'2':hair[1],'3':hair[2],r:'#7e292c',R:'#c34a3e',y:'#dfbd77'
     };
   }

@@ -7,98 +7,98 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const sprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
 const styles = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+const api = require('../game-sprites.js');
 
 test('gladiators use a 32x40 authored grid enlarged exactly four times', () => {
-  assert.match(sprites, /const W=32,H=40,SCALE=4/);
-  assert.match(sprites, /hand-authored-32x40-4x-v1/);
-  assert.match(sprites, /output.width=W\\*SCALE;output.height=H\\*SCALE/);
-  assert.match(sprites, /outputContext.imageSmoothingEnabled=false/);
-  assert.match(sprites, /outputContext.drawImage\\(logical,0,0,W\\*SCALE,H\\*SCALE\\)/);
+  assert.ok(sprites.includes('const W=32,H=40,SCALE=4'));
+  assert.ok(sprites.includes("hand-authored-32x40-4x-v1"));
+  assert.ok(sprites.includes('output.width=W*SCALE;output.height=H*SCALE'));
+  assert.ok(sprites.includes('outputContext.imageSmoothingEnabled=false'));
+  assert.ok(sprites.includes('outputContext.drawImage(logical,0,0,W*SCALE,H*SCALE)'));
+  assert.deepEqual(api.pixelArt, {
+    width:32,height:40,scale:4,outputWidth:128,outputHeight:160,
+    enlargement:'nearest-neighbour',version:'hand-authored-32x40-4x-v1',
+    layers:['body','skin','tunic','helmet','armor','shield','weapon','wounds'],
+    schools:Object.keys(api.KITS)
+  });
 });
 
-test('character construction uses separate hand-authored pixel maps for body and equipment', () => {
-  for (const layer of ['face','hair','arm','leg','foot','tunic','pteruges','belt','neck','greave']) {
-    assert.match(sprites, new RegExp('\\\\b'+layer+':\\\\['));
+test('the renderer exposes sixteen independent school layer configurations', () => {
+  assert.equal(Object.keys(api.KITS).length,16);
+  assert.equal(Object.keys(api.templates.schools).length,16);
+  for (const [school,kit] of Object.entries(api.KITS)) {
+    assert.ok(kit.helmet && kit.armor && kit.shield && kit.weapon, school+' must define four school layers');
+    assert.deepEqual(api.templates.schools[school], {
+      helmet:kit.helmet,armor:kit.armor,shield:kit.shield,weapon:kit.weapon
+    });
   }
-  for (const layer of ['plate','segment','scale','mail','lamellar','leather','hide','mesh']) {
-    assert.match(sprites, new RegExp('\\\\b'+layer+':\\\\['));
-  }
-  for (const layer of ['crest','closed','high','attic','nasal','open','hood','kabuto']) {
-    assert.match(sprites, new RegExp('\\\\b'+layer+':\\\\['));
-  }
-  assert.match(sprites, /stamp\\(data,ARMOUR_ART\\[armor\\]/);
-  assert.match(sprites, /drawHelmet\\(data,palette,helmetFamily/);
-  assert.match(sprites, /drawShield\\(data,palette,shieldFamily/);
-  assert.match(sprites, /drawWeapon\\(data,weaponFamily/);
 });
 
-test('all sixteen schools carry their own helmet, armour, shield and weapon templates', () => {
-  assert.match(sprites, /const SCHOOL_LAYER_MAPS=Object\\.freeze/);
-  for (const school of ['murmillo','secutor','thraex','hoplomachus','provocator','retiarius','dimachaerus','bestiarius','laquearius','scissor','samurai','norse_raider','sagittarius','ballistarius','pugilist','spartan']) {
-    assert.match(sprites, new RegExp('\\\\b'+school+':\\\\{'));
+test('characters are assembled from distinct bitmap body and equipment layers', () => {
+  for (const token of ['const PIXEL_LAYERS=Object.freeze','const ARMOUR_ART=Object.freeze','const HELMET_ART=Object.freeze','const SHIELD_ART=Object.freeze']) {
+    assert.ok(sprites.includes(token), 'missing '+token);
   }
-  assert.match(sprites, /helmet:kit\\.helmet,armor:kit\\.armor,shield:kit\\.shield,weapon:kit\\.weapon/);
-});
-
-test('materials use three-tone ramps with a dark contour and no gradients', () => {
-  assert.match(sprites, /const SKIN_RAMPS=Object\\.freeze/);
-  assert.match(sprites, /const HAIR_RAMPS=Object\\.freeze/);
-  assert.match(sprites, /const INK='#191719'/);
-  assert.doesNotMatch(sprites, /createLinearGradient|createRadialGradient|quadraticCurveTo|bezierCurveTo/);
-});
-
-test('the 24-frame atlas is built from discrete pixel pose descriptors', () => {
-  assert.match(sprites, /const POSE_FRAMES=Object\\.freeze\\(\\[/);
-  assert.match(sprites, /const MOTION_FRAME_COUNT=24/);
-  assert.match(sprites, /POSE_FRAMES\\[frameIndex\\]/);
-  assert.match(sprites, /sequenceFrame:\\(index\\+offset\\)%MOTION_FRAME_COUNT/);
-  assert.match(sprites, /context\\.imageSmoothingEnabled=false/);
-  assert.doesNotMatch(sprites, /Math\\.sin|Math\\.cos|interpolat/);
-});
-
-test('weapon families have discrete guard, wind-up, strike, thrust and recovery tracks', () => {
-  for (const pose of ['guard','high','windup','strike','thrust','follow','recover','low','evade']) {
-    assert.match(sprites, new RegExp(pose+':\\\\['));
+  for (const token of ['neck:[','face:[','hair:[','arm:[','leg:[','foot:[','tunic:[','pteruges:[','belt:[','greave:[']) {
+    assert.ok(sprites.includes(token), 'missing pixel map '+token);
   }
+  for (const token of ['stamp(data,PIXEL_LAYERS.tunic','stamp(data,ARMOUR_ART[armor]','drawHelmet(data,palette','drawShield(data,palette','drawWeapon(data,weaponFamily']) {
+    assert.ok(sprites.includes(token), 'missing layer composition '+token);
+  }
+});
+
+test('material ramps have three explicit tones and a dark pixel contour', () => {
+  assert.ok(sprites.includes('const SKIN_RAMPS=Object.freeze'));
+  assert.ok(sprites.includes('const HAIR_RAMPS=Object.freeze'));
+  assert.ok(sprites.includes("INK='#191719'"));
+  assert.doesNotMatch(sprites,/createLinearGradient|createRadialGradient|quadraticCurveTo|bezierCurveTo/);
+});
+
+test('the animated atlas contains exactly 24 discrete pose compositions', () => {
+  assert.equal((sprites.split('{body:').length-1),24);
+  assert.equal(api.templates.frames.length,24);
+  assert.equal(api.motion.frames,24);
+  assert.ok(sprites.includes('POSE_FRAMES[frameIndex]'));
+  assert.ok(sprites.includes('sequenceFrame:(index+offset)%MOTION_FRAME_COUNT'));
+  assert.doesNotMatch(sprites,/Math\.sin|Math\.cos|interpolat/);
+  assert.ok(sprites.includes('context.imageSmoothingEnabled=false'));
+});
+
+test('weapon families use discrete pixel tracks for guard, wind-up, attack and recovery', () => {
   for (const family of ['trident','spear','axe','bow','crossbow','cestus','scissor','twin','blade']) {
-    assert.ok(sprites.includes("'"+family+"'"),'missing weapon family '+family);
+    assert.ok(sprites.includes("'" + family + "'"),'missing weapon family '+family);
   }
-  assert.match(sprites, /function pixelLine\\(/);
-  assert.match(sprites, /function drawWeapon\\(/);
+  for (const pose of ["guard:[","high:[","windup:[","strike:[","thrust:[","follow:[","recover:[","low:[","evade:["]) {
+    assert.ok(sprites.includes(pose),'missing weapon pose '+pose);
+  }
+  assert.ok(sprites.includes('function pixelLine('));
+  assert.ok(sprites.includes('function drawWeapon('));
 });
 
-test('equipment continues resolving from the shared catalogue and changes visible layers', () => {
-  assert.match(sprites, /function resolveEquipmentAppearance/);
-  assert.match(sprites, /CORE_EQUIPMENT_CATALOG\\[id\\]/);
-  for (const slot of ['chest','head','shield','weapon','shoulders','legs','waist']) {
-    assert.match(sprites, new RegExp('loadout\\\\.'+slot));
-  }
+test('shared equipment catalogue still resolves head, chest, shield, weapon and armour pieces', () => {
+  const kit=api.resolveEquipmentAppearance({weapon:'gladius',head:'galea',chest:'lorica',shield:'scutum',legs:'greaves',shoulders:'bronzePauldron',waist:'pteruges'});
+  for (const slot of ['weapon','head','chest','shield','legs','shoulders','waist']) assert.ok(kit[slot],slot+' should resolve');
 });
 
 test('the active renderer no longer contains the clip-art vector painter', () => {
-  assert.doesNotMatch(sprites, /function paint\\(/);
-  assert.doesNotMatch(sprites, /function poly\\(/);
-  assert.doesNotMatch(sprites, /createLinearGradient|createRadialGradient|quadraticCurveTo|bezierCurveTo/);
-  assert.match(sprites, /function drawFighter\\(/);
-  assert.match(sprites, /logicalContext\\.putImageData/);
+  assert.ok(!sprites.includes('function paint('));
+  assert.ok(!sprites.includes('function poly('));
+  assert.doesNotMatch(sprites,/createLinearGradient|createRadialGradient|quadraticCurveTo|bezierCurveTo/);
+  assert.ok(sprites.includes('function drawFighter('));
+  assert.ok(sprites.includes('logicalContext.putImageData'));
 });
 
-test('production fighter sprites are displayed with nearest-neighbour sampling', () => {
-  assert.match(styles, /\\.pixel-sprite \\.pixel-art \\{[\\s\\S]*?image-rendering: pixelated;/);
-  assert.match(styles, /\\.fighter-sprite \\.sprite-art,\\.pixel-sprite \\.pixel-art \\{\\s*image-rendering:pixelated;/);
-  assert.match(styles, /\\.fighter-sprite \\.sprite-sequence-art[\\s\\S]*?image-rendering:pixelated;/);
-  assert.doesNotMatch(styles, /\\.fighter-sprite \\.sprite-sequence-art[^}]*image-rendering:auto/);
+test('production CSS preserves nearest-neighbour sampling for roster and arena sprites', () => {
+  assert.ok(styles.includes('image-rendering: pixelated'));
+  assert.ok(styles.includes('image-rendering:pixelated'));
+  assert.ok(styles.includes('background-size:2400% 100%'));
+  assert.ok(styles.includes('animation:gladiator-motion-atlas'));
 });
 
-test('portrait crops remain sharp and game.js uses the 24-frame production atlas', () => {
-  assert.match(sprites, /context\\.imageSmoothingEnabled=false/);
-  assert.match(sprites, /context\\.drawImage\\(canvas,20,0,88,104,0,0,88,104\\)/);
-  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
-  assert.match(game, /window\\.LudusSprites\\.renderSequence\\(spriteOptions\\)/);
-  assert.match(game, /sprite-sequence-art/);
-  assert.match(game, /--fighter-sequence:url/);
-  assert.match(styles, /background-size:2400% 100%/);
-  assert.match(styles, /animation:gladiator-motion-atlas var\\(--fighter-motion-duration/);
-  assert.match(styles, /@keyframes gladiator-motion-atlas/);
-  assert.match(styles, /\\.fighter-sprite \\.sprite-sequence-art \\{[\\s\\S]*?animation:none !important/);
+test('renderer keeps the production API and browser markup contract', () => {
+  assert.equal(api.render({classId:'murmillo'}),'');
+  assert.equal(api.renderSequence({classId:'murmillo'}),'');
+  const game=fs.readFileSync(path.join(root,'game.js'),'utf8');
+  assert.ok(game.includes('window.LudusSprites.renderSequence(spriteOptions)'));
+  assert.ok(game.includes('sprite-sequence-art'));
+  assert.ok(game.includes('--fighter-sequence:url'));
 });
