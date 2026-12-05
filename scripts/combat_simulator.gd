@@ -208,12 +208,12 @@ func step(delta_seconds: float) -> Dictionary:
 		return battle
 	var acting_order: Array = []
 	if bool(battle.get("freeForAll", false)):
-		var all_actors: Array = battle.get("allActors", [])
-		for actor in all_actors:
+		var all_actors_for_targets: Array = battle.get("allActors", [])
+		for actor in all_actors_for_targets:
 			if int(actor.get("hp", 0)) <= 0:
 				continue
 			var targets: Array = []
-			for candidate in all_actors:
+			for candidate in all_actors_for_targets:
 				if int(candidate.get("hp", 0)) > 0 and str(candidate.get("factionId", "")) != str(actor.get("factionId", "")):
 					targets.append(candidate)
 			acting_order.append({"actor": actor, "targets": targets})
@@ -242,12 +242,12 @@ func step(delta_seconds: float) -> Dictionary:
 			continue
 		_advance_actor(actor, target, dt)
 	if bool(battle.get("freeForAll", false)):
-		var all_actors: Array = battle.get("allActors", [])
+		var all_actors_for_result: Array = battle.get("allActors", [])
 		var player_faction_id := str(battle.get("playerFactionId", "ludus"))
 		players = []
 		enemies = []
 		var standing_factions: Dictionary = {}
-		for actor in all_actors:
+		for actor in all_actors_for_result:
 			if str(actor.get("factionId", "")) == player_faction_id:
 				players.append(actor)
 			else:
@@ -256,7 +256,7 @@ func step(delta_seconds: float) -> Dictionary:
 				standing_factions[str(actor.get("factionId", ""))] = true
 		var player_survivors := _alive_count(players)
 		var enemy_survivors := _alive_count(enemies)
-		battle["allActors"] = all_actors
+		battle["allActors"] = all_actors_for_result
 		battle["players"] = players
 		battle["enemies"] = enemies
 		battle["playerSurvivors"] = player_survivors
