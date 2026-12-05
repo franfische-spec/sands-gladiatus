@@ -1,7 +1,7 @@
 extends SceneTree
 
 const MAIN_SCRIPT = preload("res://scripts/main.gd")
-const CAPTURE_SIZE := Vector2i(1440, 810)
+const CAPTURE_SIZE := Vector2i(1600, 900)
 const OUTPUT_DIRECTORY := "res://art/generated/ui-review"
 const OUTPUT_NAMES := [
 	"entry-screen.png",
