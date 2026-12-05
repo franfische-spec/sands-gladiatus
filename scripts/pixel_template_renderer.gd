@@ -130,6 +130,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var armor := _armor_family(loadout, kit)
 	if armor_art.has(armor) and armor != "none":
 		_stamp_scaled_rows(data, armor_art[armor], center_x + 1 + body_x, torso_top_y + 2 + body_y, palette, maxi(8, torso_width - 2), torso_lean, 0, 0, maxi(7, torso_height - 6))
+		_draw_armor_finish(data, palette, armor, center_x + 1 + body_x, torso_top_y + 2 + body_y, maxi(8, torso_width - 2), maxi(7, torso_height - 6))
 	if not loadout.get("shoulders", {}).is_empty():
 		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, arm_top_y - 1 + body_y + support_arm_y, palette)
 		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
@@ -162,6 +163,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		elif face_variation == 5:
 			_set_pixel_safe(data, 15 + body_x + arm_lean, 12 + body_y, palette["#"])
 	_draw_helmet(data, palette, helmet, helmet_art, layers, body_x + arm_lean, body_y)
+	_draw_face_details(data, palette, seed, helmet, body_x + arm_lean, body_y)
 	_draw_shield(data, palette, _shield_family(loadout, kit), frame, shield_art, support_arm_x, support_arm_y)
 	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
 	if weapon != "none":
@@ -187,6 +189,56 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if rival:
 		data = _tint_rival(data)
 	return data
+
+
+func _draw_armor_finish(image: Image, palette: Dictionary, armor: String, left: int, top: int, width: int, height: int) -> void:
+	var right := left + width - 1
+	var center := left + int(width / 2)
+	match armor:
+		"plate", "segment":
+			# Small brass rivets and a raised center ridge keep broad metal plates from reading flat.
+			for rivet_x in [left + 2, right - 2]:
+				_set_pixel_safe(image, rivet_x, top + 2, palette["g"])
+				_set_pixel_safe(image, rivet_x, top + 5, palette["b"])
+			_pixel_line(image, center, top + 2, center, top + mini(5, height - 2), palette["g"])
+			_set_pixel_safe(image, center - 1, top + 4, palette["a"])
+			_set_pixel_safe(image, center + 1, top + 4, palette["a"])
+		"scale", "lamellar":
+			# Offset glints catch the upper edge of alternating scales without smoothing the pattern.
+			for column in range(1, width - 1, 3):
+				_set_pixel_safe(image, left + column, top + 2, palette["g"])
+				_set_pixel_safe(image, left + mini(width - 2, column + 1), top + 4, palette["b"])
+		"mail":
+			for column in range(2, width - 1, 3):
+				_set_pixel_safe(image, left + column, top + 3, palette["k"])
+		"leather", "hide":
+			_pixel_line(image, left + 2, top + 2, right - 2, top + height - 2, palette["w"])
+			_set_pixel_safe(image, center, top + int(height / 2), palette["g"])
+			_set_pixel_safe(image, center + 1, top + int(height / 2), palette["b"])
+
+func _draw_face_details(image: Image, palette: Dictionary, seed: int, helmet_style: String, body_x: int = 0, body_y: int = 0) -> void:
+	if helmet_style not in ["none", "open", "hood"]:
+		return
+	var face_x := 11 + body_x
+	var face_y := 4 + body_y
+	# Two one-pixel eyes and brow shadows add expression at the native 32×40 scale.
+	_set_pixel_safe(image, face_x + 3, face_y + 3, palette["u"])
+	_set_pixel_safe(image, face_x + 7, face_y + 3, palette["u"])
+	_set_pixel_safe(image, face_x + 4, face_y + 4, palette["#"])
+	_set_pixel_safe(image, face_x + 7, face_y + 4, palette["#"])
+	_set_pixel_safe(image, face_x + 5, face_y + 5, palette["s"])
+	_set_pixel_safe(image, face_x + 6, face_y + 6, palette["u"])
+	match seed % 4:
+		0:
+			_pixel_line(image, face_x + 4, face_y + 6, face_x + 7, face_y + 7, palette["1"])
+			_set_pixel_safe(image, face_x + 5, face_y + 7, palette["2"])
+		1:
+			_set_pixel_safe(image, face_x + 4, face_y + 6, palette["1"])
+			_set_pixel_safe(image, face_x + 7, face_y + 6, palette["1"])
+		2:
+			_pixel_line(image, face_x + 3, face_y + 5, face_x + 4, face_y + 6, palette["r"])
+		_:
+			_set_pixel_safe(image, face_x + 6, face_y + 7, palette["s"])
 
 func _draw_wear_and_scars(image: Image, fighter: Dictionary, palette: Dictionary, body_x: int, body_y: int) -> void:
 	var scars_array: Array = []
