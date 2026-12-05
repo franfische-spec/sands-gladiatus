@@ -5,7 +5,7 @@ const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 
 const CAPTURE_SIZE := Vector2i(1440, 810)
-const CAPTURE_FRAMES := 360
+const CAPTURE_FRAMES := 140
 const COMBAT_SEED := 20261205
 
 func _initialize() -> void:
@@ -96,7 +96,9 @@ func _capture_team_arena() -> void:
 		quit(1)
 		return
 	var event_count := battle_events.size()
-	print("ARENA_CAPTURE_OK path=%s size=%dx%d frames=%d sim_time=%.2f events=%d impacts=%d varied_samples=%d outcome=%s" % [
+	var players_alive := _count_alive(simulator.battle.get("players", []))
+	var enemies_alive := _count_alive(simulator.battle.get("enemies", []))
+	print("ARENA_CAPTURE_OK path=%s size=%dx%d frames=%d sim_time=%.2f events=%d impacts=%d alive=%d:%d varied_samples=%d outcome=%s" % [
 		output_path,
 		image.get_width(),
 		image.get_height(),
@@ -104,10 +106,29 @@ func _capture_team_arena() -> void:
 		float(simulator.battle.get("elapsed", 0.0)),
 		event_count,
 		impact_events,
+		players_alive,
+		enemies_alive,
 		varied_pixels,
 		str(simulator.battle.get("outcome", "ongoing"))
 	])
+	for actor_value in simulator.battle.get("players", []) + simulator.battle.get("enemies", []):
+		var actor: Dictionary = actor_value
+		print("ARENA_ACTOR id=%s hp=%d phase=%s position=(%.1f,%.1f) target=%s" % [
+			str(actor.get("id", "")),
+			int(actor.get("hp", 0)),
+			str(actor.get("phase", "")),
+			float(actor.get("x", 0.0)),
+			float(actor.get("y", 0.0)),
+			str(actor.get("targetId", ""))
+		])
 	quit(0)
+
+func _count_alive(actors: Array) -> int:
+	var total := 0
+	for actor_value in actors:
+		if actor_value is Dictionary and int(actor_value.get("hp", 0)) > 0:
+			total += 1
+	return total
 
 func _equip_fighter(database: Node, class_id: String, fighter_name: String, fighter_id: String, weapon_id: String) -> Dictionary:
 	var fighter: Dictionary = database.make_fighter(class_id, fighter_name, fighter_id, 4)
