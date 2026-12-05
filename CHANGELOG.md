@@ -173,3 +173,10 @@
 - Ship the detailed five-school transparent gladiator atlas in the browser and Electron packages.
 - Use the atlas in live arena scenes, fighter presentation and the character archive.
 - Add continuous attack, feint, technique, impact, dodge, fall, team approach and recoil motion.
+
+
+## 2026-12-05 — Ten school combat identities and exchange timing
+- Extended premium profile presentation to ten supported gladiator schools, with five additional weapon overlays and individual technique choreography.
+- Added double-cut, crescent sweep, beast-hunter lunge and lasso-cast animation arcs.
+- Team exchanges now sequence fighter action animations by their resolved damage-event order and hold the interface briefly while the exchange plays.
+- Preserved the five authored base silhouettes; additional school mappings are clearly tracked as stylized variants until dedicated character cells are added.
