@@ -233,7 +233,18 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 			else:
 				_spawn_impact_at(kind, impact_position)
 		else:
-			_spawn_impact(kind)
+			var solo_position := _solo_actor_impact_position(target_sprite, kind)
+			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0))
+
+func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2:
+	if fighter == null or not is_instance_valid(fighter):
+		return Vector2.ZERO
+	var local_center := Vector2(64.0, 80.0)
+	if kind == "stagger":
+		local_center.y = 118.0
+	elif kind == "fall":
+		local_center.y = 154.0
+	return fighter.position + local_center
 
 func _event_actor_sprite(battle: Dictionary, actor_id: String, team_mode: bool) -> PixelFighter:
 	if actor_id.is_empty():
