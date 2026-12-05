@@ -18,6 +18,23 @@ test('native animation follows phase-specific authored sequences instead of loop
   assert.doesNotMatch(fighter, /frame_cursor = \(frame_cursor \+ 1\) % textures\.size\(\)/);
 });
 
+test('school stances have different guard rhythms and individual idle cadence', () => {
+  assert.match(fighter, /func _stance_id\(\)/);
+  assert.match(fighter, /func _guard_track\(\)/);
+  assert.match(fighter, /"pressing":[\s\S]*?return \[0, 1, 3, 4, 3, 19\]/);
+  assert.match(fighter, /"bladed":[\s\S]*?return \[23, 0, 19, 1\]/);
+  assert.match(fighter, /"wide":[\s\S]*?return \[2, 0, 3, 19\]/);
+  assert.match(fighter, /"mobile":[\s\S]*?return \[19, 0, 1, 3, 1, 23\]/);
+  assert.match(fighter, /"ranged":[\s\S]*?return \[0, 19, 1\]/);
+  assert.match(fighter, /func _phase_rate_multiplier\(\)/);
+  assert.match(fighter, /"mobile":[\s\S]*?return 1\.12/);
+  assert.match(fighter, /"wide":[\s\S]*?return 0\.90/);
+  assert.match(fighter, /"ranged":[\s\S]*?return 0\.82/);
+  assert.match(nativeTests, /School stance profiles do not produce eight distinct guard rhythms/);
+  assert.match(nativeTests, /Mobile stance guard cadence is not faster than a planted wide stance/);
+  assert.match(nativeTests, /Ranged stance guard cadence is not calmer than a square melee guard/);
+});
+
 test('continuous pose offsets lunge into attacks and recoil in facing-aware directions', () => {
   assert.match(fighter, /func _pose_motion_target\(\)/);
   assert.match(fighter, /"strike", "riposte":[\s\S]*?forward \* 1\.8/);
