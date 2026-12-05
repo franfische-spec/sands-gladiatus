@@ -117,3 +117,6 @@
 - Added exact-size team validation, eligibility filtering, duplicate prevention, dead/wounded fighter rejection, and optional Doctore exclusion.
 - Added relationship consequences for partner death and respect/resentment-based discipline.
 - Ubuntu and Windows CI passed **91/91** tests; Windows desktop packaging is running.
+
+## 2026-12-05 — Godot rival-simulation parser hardening
+- Clarified typed indices in rival-house outcomes and made malformed history/house normalization explicit to keep the new native rival simulation importable.

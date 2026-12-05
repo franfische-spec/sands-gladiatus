@@ -17,8 +17,9 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 	var next: Dictionary = _normalize(saved, base_state, safe_week, safe_year, player_renown)
 	if str(next.get("lastSimulatedWeekKey", "")) == week_key:
 		return {"state": next, "advanced": false, "events": []}
-	var events: Array[Dictionary] = []
-	if not next.get("history", []) is Array:
+	var events: Array = []
+	var saved_history = next.get("history", [])
+	if not (saved_history is Array):
 		next["history"] = []
 	var houses: Array = next.get("houses", [])
 	for house_index in range(houses.size()):
@@ -80,7 +81,8 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 				house["morale"] = maxi(0, int(house.get("morale", 0)) - 2)
 				text_value = str(house.get("name", "A rival house")) + " faced a difficult supply bill and postponed a planned improvement."
 			5:
-				var recruit: Dictionary = RECRUITS[posmod(seed_value, RECRUITS.size())]
+				var recruit_index: int = int(posmod(seed_value, RECRUITS.size()))
+			var recruit: Dictionary = RECRUITS[recruit_index]
 				if roster.size() < 7 and int(house.get("denarii", 0)) >= 24:
 					house["denarii"] = int(house.get("denarii", 0)) - 24
 					var recruit_id := str(house.get("id", "rival")) + "-recruit-" + week_key.replace("-", "_")
@@ -111,7 +113,11 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 		events.append({"weekKey": week_key, "houseId": str(house.get("id", "")), "text": text_value})
 	next["houses"] = houses
 	next["lastSimulatedWeekKey"] = week_key
-	var total_history: Array = events + next.get("history", [])
+	var total_history: Array = []
+	total_history.append_array(events)
+	var previous_history = next.get("history", [])
+	if previous_history is Array:
+		total_history.append_array(previous_history)
 	while total_history.size() > 24:
 		total_history.pop_back()
 	next["history"] = total_history
@@ -119,7 +125,8 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 
 func _normalize(saved: Dictionary, base_state: Dictionary, week: int, year: int, player_renown: int) -> Dictionary:
 	var next: Dictionary = base_state.duplicate(true) if saved.is_empty() else saved.duplicate(true)
-	if not next.get("houses", []) is Array or next.get("houses", []).is_empty():
+	var saved_houses = next.get("houses", [])
+	if not (saved_houses is Array) or saved_houses.is_empty():
 		next = base_state.duplicate(true)
 	var houses: Array = next.get("houses", [])
 	for index in range(houses.size()):
