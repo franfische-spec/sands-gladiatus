@@ -177,3 +177,17 @@ Validated on the native Godot 4.7.2 + Allegro pipeline, CI #211–#215:
 - CI #211–#215 passed, including all 24 poses for all 16 schools, both atlas exports, Allegro validation of production and physique-review atlases, and Windows/Linux desktop exports.
 
 The latest review atlas is from CI #211, run artifact `blood-and-laurel-godot-pixel-atlas`. It confirms that the weight shift is visible in the frame sequence, but it remains deliberately subtle at a 32×40 source resolution. Next improvements should focus on stance-specific planted-foot timing, lateral weight transfer, and clearer school-specific guard/footwork rhythms rather than increasing sprite scale or adding excess particles.
+
+
+## Implementation checkpoint — school-specific guard and footwork identities (2026-12-05)
+
+Validated on the native Godot 4.7.2 + Allegro pipeline, CI #217–#222:
+
+- All 16 schools now carry an explicit visual stance profile in the shared sprite catalogue: square, pressing, bladed, wide, mobile, hunter, compact, or ranged.
+- Profiles alter rear/lead foot spacing, relative foot height, and baseline knee bias using whole-pixel offsets. The 32×40 sprite dimensions and nearest-neighbour scaling remain unchanged.
+- Hoplomachus, Norse raider, and Spartan use wider bases; Thraex and Samurai use bladed stances; Retiarius, Dimachaerus, and Laquearius use mobile bases; Sagittarius and Ballistarius use ranged stances. Other schools use square, pressing, hunter, or compact profiles.
+- The legacy browser sprite catalogue mirrors the same stance assignments and lower-body composition so the native migration does not create a different-looking fighter in the remaining legacy path.
+- Godot-native coverage verifies all schools have valid stance metadata, enough distinct profiles exist, and wide versus compact stances alter the lower-body pixel silhouette. Static coverage checks that the native and legacy catalogs match.
+- CI #217–#222 passed, including native renderer tests, all 24 poses across 16 schools, both atlas exports, Allegro validation, and Windows/Linux desktop exports.
+
+The #219 exported lineup shows that the new stances separate the planted base more clearly, although helmet, armor, and weapon silhouettes still carry more of each school's identity than the guard stance alone. The next pass should strengthen school-specific guard and step timing through the actual 24-frame cycle, and should be judged in a running 1v1 bout before applying the same rhythm to teams.
