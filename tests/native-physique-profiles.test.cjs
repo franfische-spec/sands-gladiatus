@@ -21,7 +21,7 @@ test('native pixel renderer composes four intentionally different physique silho
 });
 
 test('vertical pixel resampling preserves both ends of every contour', () => {
-  assert.match(renderer, /source_row_index: int = mini\(rows\.size\(\) - 1, int\(round\(float\(draw_row \* source_last_row\) \/ float\(output_last_row\)\)\)\)/);
+  assert.ok(renderer.includes('var source_row_index: int = mini(rows.size() - 1, int(round(float(draw_row * source_last_row) / float(output_last_row))))'));
   assert.match(renderer, /target_height: int = 0/);
   assert.match(renderer, /start_y \+ draw_row \+ row_foot_lift/);
 });
