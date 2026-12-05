@@ -225,8 +225,8 @@ func _run_suite() -> void:
 			failures.append("Native approach did not select and loop its dedicated four-frame walking track.")
 		if fighter_view.textures.size() != 28:
 			failures.append("Native sprite view did not preload the four independent locomotion textures.")
-		if fighter_view._phase_rate_multiplier() < 0.40 or fighter_view._phase_rate_multiplier() > 0.60:
-			failures.append("Walking cadence is not slower than the high-frequency combat pose cadence.")
+		if fighter_view._phase_rate_multiplier() < 0.15 or fighter_view._phase_rate_multiplier() > 0.25:
+			failures.append("Walking cadence does not keep a deliberate, weighted four-frame stride.")
 		if fighter_view.pose_offset_target.x <= 0.0:
 			failures.append("Walking pose did not lean in the direction of travel.")
 		fighter_view._process(0.12)
