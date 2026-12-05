@@ -76,6 +76,11 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	var arm_width := int(physique.get("armWidth", 6))
 	var shoulder_span := int(physique.get("shoulderSpan", 20))
 	var leg_width := int(physique.get("legWidth", 6))
+	var torso_height := int(physique.get("torsoHeight", 14))
+	var leg_height := int(physique.get("legHeight", 10))
+	var torso_top_y: int = 27 - torso_height
+	var leg_top_y: int = 37 - leg_height
+	var arm_top_y: int = torso_top_y + 2
 	var center_x := int((GRID_W - torso_width) / 2)
 	var waist_x := int((GRID_W - waist_width) / 2)
 	var shoulder_left_x := int((GRID_W - shoulder_span) / 2)
@@ -83,32 +88,32 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	var leg_left_x := 13 - int(leg_width / 2)
 	var leg_right_x := 20 - int(leg_width / 2)
 
-	_stamp_scaled_rows(data, layers.get("leg", []), leg_left_x + back_x, 27 + back_y, palette, leg_width, 0, -back_knee, back_foot_y)
-	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), leg_right_x + front_x, 27 + front_y, palette, leg_width, 0, front_knee, front_foot_y)
+	_stamp_scaled_rows(data, layers.get("leg", []), leg_left_x + back_x, leg_top_y + back_y, palette, leg_width, 0, -back_knee, back_foot_y, leg_height)
+	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), leg_right_x + front_x, leg_top_y + front_y, palette, leg_width, 0, front_knee, front_foot_y, leg_height)
 	var back_foot_bend := -back_knee
 	var front_foot_bend := front_knee
 	_stamp(data, layers.get("foot", []), leg_left_x - 1 + back_x + back_foot_bend, 36 + back_y + back_foot_y, palette)
 	_stamp(data, _mirrored(layers.get("foot", [])), leg_right_x - 1 + front_x + front_foot_bend, 36 + front_y + front_foot_y, palette)
 	if not loadout.get("legs", {}).is_empty():
-		_stamp_scaled_rows(data, layers.get("greave", []), leg_left_x + back_x, 31 + back_y, palette, leg_width, 0, -back_knee, back_foot_y)
-		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), leg_right_x + front_x, 31 + front_y, palette, leg_width, 0, front_knee, front_foot_y)
+		_stamp_scaled_rows(data, layers.get("greave", []), leg_left_x + back_x, leg_top_y + 4 + back_y, palette, leg_width, 0, -back_knee, back_foot_y)
+		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), leg_right_x + front_x, leg_top_y + 4 + front_y, palette, leg_width, 0, front_knee, front_foot_y)
 
-	_stamp_scaled_rows(data, layers.get("arm", []), shoulder_left_x + body_x + support_arm_x, 15 + support_arm_y + body_y, palette, arm_width, arm_lean)
-	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x + weapon_arm_x, 15 + weapon_arm_y + body_y, palette, arm_width, arm_lean)
+	_stamp_scaled_rows(data, layers.get("arm", []), shoulder_left_x + body_x + support_arm_x, arm_top_y + support_arm_y + body_y, palette, arm_width, arm_lean)
+	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x + weapon_arm_x, arm_top_y + weapon_arm_y + body_y, palette, arm_width, arm_lean)
 	_stamp(data, layers.get("neck", []), 14 + body_x + arm_lean, 10 + body_y, palette)
-	_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, 13 + body_y, palette, torso_width, torso_lean)
+	_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, torso_top_y + body_y, palette, torso_width, torso_lean, 0, 0, torso_height)
 	_stamp_scaled_rows(data, layers.get("belt", []), waist_x + body_x, 24 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.25)))
 	_stamp_scaled_rows(data, layers.get("pteruges", []), center_x + body_x, 26 + body_y, palette, torso_width, int(round(float(torso_lean) * 0.35)))
 
 	var armor := _armor_family(loadout, kit)
 	if armor_art.has(armor) and armor != "none":
-		_stamp_scaled_rows(data, armor_art[armor], center_x + 1 + body_x, 15 + body_y, palette, maxi(8, torso_width - 2), torso_lean)
+		_stamp_scaled_rows(data, armor_art[armor], center_x + 1 + body_x, torso_top_y + 2 + body_y, palette, maxi(8, torso_width - 2), torso_lean, 0, 0, maxi(7, torso_height - 6))
 	if not loadout.get("shoulders", {}).is_empty():
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, 14 + body_y + support_arm_y, palette)
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, 14 + body_y + weapon_arm_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, arm_top_y - 1 + body_y + support_arm_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
 	elif bool(physique.get("shoulderCaps", false)):
-		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, 14 + body_y + support_arm_y, palette)
-		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, 14 + body_y + weapon_arm_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, arm_top_y - 1 + body_y + support_arm_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
 	if not loadout.get("waist", {}).is_empty():
 		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_x + body_x, 26 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.2)))
 	var armor_level := clampi(int(gear.get("armorLevel", 0)), 0, 3)
@@ -163,13 +168,15 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	var physique_id := str(fighter.get("physique", fighter.get("bodyType", fighter.get("build", kit.get("build", "athletic"))))).to_lower()
 	match physique_id:
 		"lean", "lithe", "slight":
-			return {"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false}
+			return {"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 11}
 		"heavy", "powerful", "muscular":
-			return {"torsoWidth": 16, "waistWidth": 15, "armWidth": 7, "shoulderSpan": 24, "legWidth": 7, "shoulderCaps": true}
+			return {"torsoWidth": 17, "waistWidth": 16, "armWidth": 8, "shoulderSpan": 25, "legWidth": 8, "shoulderCaps": true, "torsoHeight": 15, "legHeight": 9}
 		"stocky", "compact":
-			return {"torsoWidth": 15, "waistWidth": 14, "armWidth": 6, "shoulderSpan": 23, "legWidth": 7, "shoulderCaps": true}
+			return {"torsoWidth": 16, "waistWidth": 15, "armWidth": 7, "shoulderSpan": 23, "legWidth": 7, "shoulderCaps": true, "torsoHeight": 14, "legHeight": 9}
+		"athletic":
+			return {"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 21, "legWidth": 6, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 10}
 		_:
-			return {"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 20, "legWidth": 6, "shoulderCaps": false}
+			return {"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 21, "legWidth": 6, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 10}
 
 func _stance_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	var stance_id := str(fighter.get("stanceProfile", kit.get("stanceProfile", "square"))).to_lower()
@@ -452,30 +459,35 @@ func _stamp(image: Image, rows_value: Variant, start_x: int, start_y: int, palet
 				continue
 			_set_pixel_safe(image, start_x + column, start_y + row_index, palette[symbol])
 
-func _stamp_scaled_rows(image: Image, rows_value: Variant, start_x: int, start_y: int, palette: Dictionary, target_width: int, lean: int = 0, knee_bend: int = 0, foot_lift: int = 0) -> void:
+func _stamp_scaled_rows(image: Image, rows_value: Variant, start_x: int, start_y: int, palette: Dictionary, target_width: int, lean: int = 0, knee_bend: int = 0, foot_lift: int = 0, target_height: int = 0) -> void:
 	if not rows_value is Array:
 		return
 	var rows: Array = rows_value
+	if rows.is_empty():
+		return
 	var safe_width := clampi(target_width, 1, GRID_W)
-	var last_row := maxi(1, rows.size() - 1)
-	var knee_row := mini(4, maxi(1, rows.size() - 1))
-	var ankle_row := maxi(0, rows.size() - 3)
-	for row_index in range(rows.size()):
-		var row := str(rows[row_index])
+	var draw_height: int = rows.size() if target_height <= 0 else clampi(target_height, 1, GRID_H)
+	var source_last_row: int = maxi(1, rows.size() - 1)
+	var output_last_row: int = maxi(1, draw_height - 1)
+	var knee_start: float = float(mini(4, maxi(1, rows.size() - 1))) / float(source_last_row)
+	var ankle_start: float = float(maxi(0, rows.size() - 3)) / float(source_last_row)
+	for draw_row in range(draw_height):
+		var source_row_index: int = mini(rows.size() - 1, int(floor(float(draw_row * rows.size()) / float(draw_height))))
+		var row := str(rows[source_row_index])
 		var source_width := row.length()
 		if source_width <= 0:
 			continue
-		var row_progress := float(row_index) / float(last_row)
+		var row_progress := float(draw_row) / float(output_last_row)
 		var row_lean := int(round(float(lean) * (0.5 - row_progress)))
-		var knee_progress := clampf(float(row_index - knee_row) / float(maxi(1, last_row - knee_row)), 0.0, 1.0)
+		var knee_progress := clampf((row_progress - knee_start) / maxf(0.01, 1.0 - knee_start), 0.0, 1.0)
 		var row_knee := int(round(float(knee_bend) * knee_progress))
-		var ankle_progress := clampf(float(row_index - ankle_row) / float(maxi(1, last_row - ankle_row)), 0.0, 1.0)
+		var ankle_progress := clampf((row_progress - ankle_start) / maxf(0.01, 1.0 - ankle_start), 0.0, 1.0)
 		var row_foot_lift := int(round(float(foot_lift) * ankle_progress))
 		for column in range(safe_width):
 			var source_column := mini(source_width - 1, int(floor(float(column * source_width) / float(safe_width))))
 			var symbol := row.substr(source_column, 1)
 			if palette.has(symbol):
-				_set_pixel_safe(image, start_x + row_lean + row_knee + column, start_y + row_index + row_foot_lift, palette[symbol])
+				_set_pixel_safe(image, start_x + row_lean + row_knee + column, start_y + draw_row + row_foot_lift, palette[symbol])
 
 func _pixel_line(image: Image, x0: int, y0: int, x1: int, y1: int, color: Color) -> void:
 	var dx := absi(x1 - x0)
