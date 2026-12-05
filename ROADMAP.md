@@ -571,3 +571,22 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [ ] Port continuous combat and all 16 school visual identities, then management screens and estate systems.
 - [ ] Validate save migration, feature parity, Windows/Linux exports, and runtime QA before removing Electron dependencies or packaging.
 - Tracking: `docs/GODOT-MIGRATION.md`.
+
+
+## Godot 4 native migration checkpoint — 2026-12-05
+
+The migration branch now has a Godot 4.7.2 native project, an executable native management/arena slice, original pixel-template rendering, campaign persistence, a growing set of ported game systems and an Allegro development-time atlas inspection tool. This is a verified incremental port, not yet full gameplay parity.
+
+- [x] Establish the Godot 4.7.2 native project, boot scene, native data loader, campaign store and Control-based management navigation.
+- [x] Extract the current 16-school/350-node/equipment/market/facility/combat-format/world/mythology/audio catalogues into native JSON resources.
+- [x] Port the exact 32×40 school pixel templates, original 24 pose descriptors and equipment material layers into a Godot Image/ImageTexture renderer.
+- [x] Add reusable animated fighter presentation to the arena, roster, training view and ludus courtyard.
+- [x] Add native continuous 1v1 combat, skill purchases/passives, weekly calendar/weather, facility upgrades, market/consumables/equipment purchases, and the first adoption/honours/Hall of Champions actions.
+- [x] Preserve legacy JSON save payloads and backups; prevent damaged saves from being silently overwritten.
+- [x] Add the Allegro Pixel Atlas Lab as a development utility and use it to validate a Godot-exported 768×640 atlas (16 schools × 24 frames).
+- [x] Verify headless Godot import/boot, native tests, Allegro build/self-test, atlas export and Allegro atlas inspection in CI run [47539633992](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47539633992).
+- [ ] Port remaining full combat variants (team/FFA/chained/chariots/horse physics/multi-bout/champion phases), full rival simulation, politics/judgment, mythology events, deeper relationships/mentorship, complete estate construction and adaptive soundtrack.
+- [ ] Complete semantic save parity for all legacy fields with real legacy fixtures; the untouched source payload is preserved until each remaining data area has a native owner.
+- [ ] Perform manual visual/play QA and validate native Windows/Linux/macOS exports before removing Electron dependencies.
+
+Tracking: `docs/GODOT-MIGRATION.md`.
