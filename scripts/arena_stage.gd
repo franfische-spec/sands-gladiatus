@@ -239,16 +239,16 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 		if team_mode:
 			var impact_position := _team_actor_impact_position(target_id, kind, source_id)
 			if impact_position == Vector2.ZERO:
-				_spawn_impact(kind, impact_damage, impact_max_hp, impact_critical, impact_direction)
+				_spawn_impact(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 			else:
-				_spawn_impact_at(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction)
+				_spawn_impact_at(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		else:
 			var solo_position := _solo_actor_impact_position(target_sprite, kind)
 			if kind == "parry" and source_sprite != null and target_sprite != null:
 				var defender_contact := _solo_actor_impact_position(source_sprite, "hit")
 				var attacker_contact := _solo_actor_impact_position(target_sprite, "hit")
 				solo_position = (defender_contact + attacker_contact) * 0.5
-			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0), impact_damage, impact_max_hp, impact_critical, impact_direction)
+			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0), impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 
 func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2:
 	if fighter == null or not is_instance_valid(fighter):
@@ -350,20 +350,37 @@ func _frame_budget_snapshot(samples: PackedInt64Array) -> Dictionary:
 		"over_budget_frames": over_budget_frames
 	}
 
-func _spawn_impact(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:
+func _spawn_impact(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO, weapon_type: String = "melee", weapon_damage: float = 2.0, ranged: bool = false) -> void:
 	var midpoint := (_player_x + _enemy_x) * 0.5
 	var impact_y := _floor_y - 84.0
 	if kind == "stagger":
 		impact_y = _floor_y - 42.0
 	elif kind == "fall":
 		impact_y = _floor_y - 6.0
-	_spawn_impact_at(kind, Vector2(midpoint, impact_y), damage, max_hp, critical, direction)
+	_spawn_impact_at(kind, Vector2(midpoint, impact_y), damage, max_hp, critical, direction, weapon_type, weapon_damage, ranged)
 
-func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:
+func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO, weapon_type: String = "melee", weapon_damage: float = 2.0, ranged: bool = false) -> void:
 	if _reduced_motion:
 		return
 	var impact_heading := direction.normalized() if direction.length_squared() > 0.001 else Vector2.ZERO
 	var has_directional_heading := impact_heading.length_squared() > 0.001 and kind in ["hit", "stagger", "fall"]
+	var spark_spread := 1.9
+	var weapon_spark_scale := 1.0
+	if ranged:
+		spark_spread = 0.82
+		weapon_spark_scale = 0.72
+	elif weapon_type == "unarmed":
+		spark_spread = 1.10
+		weapon_spark_scale = 0.80
+	elif weapon_type == "spear":
+		spark_spread = 0.95
+		weapon_spark_scale = 1.05
+	elif weapon_damage >= 5.0:
+		spark_spread = 2.35
+		weapon_spark_scale = 1.22
+	elif weapon_damage >= 4.0:
+		spark_spread = 2.15
+		weapon_spark_scale = 1.14
 	var damage_ratio := clampf(damage / max_hp, 0.0, 1.0) if damage > 0.0 and max_hp > 0.0 else 0.0
 	var impact_scale := clampf(1.0 + damage_ratio * 0.65, 1.0, 1.45)
 	if critical:
@@ -400,7 +417,7 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 		var angle := TAU * float(index) / float(count) + _clock
 		if has_directional_heading:
 			var spread_position := float(index) / maxf(1.0, float(count - 1)) - 0.5
-			angle = impact_heading.angle() + spread_position * 1.9
+			angle = impact_heading.angle() + spread_position * spark_spread
 		var speed := 20.0 + float((index * 7) % 19)
 		var velocity := Vector2(cos(angle) * speed, sin(angle) * speed - 16.0)
 		var particle_size := 2.0 if index % 3 == 0 else 1.0
@@ -416,8 +433,8 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 			velocity = Vector2(cos(angle) * (15.0 + float(index % 4) * 4.0), -5.0 - absf(sin(angle)) * 12.0)
 			particle_size = 2.0 if index % 2 == 0 else 3.0
 		if kind != "parry":
-			velocity *= impact_scale
-			particle_size = maxf(1.0, roundf(particle_size * impact_scale))
+			velocity *= impact_scale * weapon_spark_scale
+			particle_size = maxf(1.0, roundf(particle_size * impact_scale * weapon_spark_scale))
 		if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:
 			_effects.pop_front()
 		var particle_offset := Vector2(sin(angle) * 12.0, cos(angle) * 8.0)
@@ -434,6 +451,11 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 			"color": colors[index % colors.size()],
 			"size": particle_size,
 			"impactScale": impact_scale,
+			"weaponSparkScale": weapon_spark_scale,
+			"sparkSpread": spark_spread,
+			"weaponType": weapon_type,
+			"weaponDamage": weapon_damage,
+			"ranged": ranged,
 			"critical": critical
 		})
 
