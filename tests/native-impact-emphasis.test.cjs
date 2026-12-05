@@ -45,7 +45,7 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger", 0\.0, 0\.0, false, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged\)/);
   assert.match(arena, /func _solo_actor_impact_position\(fighter: PixelFighter, kind: String\)/);
   assert.match(arena, /_spawn_impact_at\(kind, solo_position/);
-  assert.match(arena, /_spawn_impact_at\(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction\)/);
+  assert.match(arena, /_spawn_impact_at\(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged\)/);
   assert.match(arena, /solo_position = \(defender_contact \+ attacker_contact\) \* 0\.5/);
 });
 
