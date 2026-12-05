@@ -51,6 +51,8 @@ func _draw() -> void:
 	var skin_shadow := Color("#704638")
 	var ink := Color("#191719")
 	var linen := Color("#d5c49e")
+	if facing_left:
+		draw_set_transform(Vector2(32.0, 0.0), 0.0, Vector2(-1.0, 1.0))
 	var leg_motion := 0
 	var torso_motion := 0
 	var arm_motion := 0
@@ -159,10 +161,6 @@ func _draw() -> void:
 	# Pixel highlights and deep contour accents.
 	_block(12 + torso_motion, 12, 1, 3, cloth_light)
 	_block(22 + torso_motion, 15, 1, 3, bronze_light)
-	if facing_left:
-		# Reflect the pixel drawing around the 16 px centre without filtering.
-		# draw_set_transform affects this node only and preserves integer coordinates.
-		draw_set_transform(Vector2(32.0, 0.0), 0.0, Vector2(-1.0, 1.0))
 
 func _block(x: int, y: int, width: int, height: int, color: Color) -> void:
 	var rect := Rect2(Vector2(x, y), Vector2(width, height))
