@@ -13,7 +13,7 @@ const combat = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd')
 test('combat events apply directional emphasis to the actual solo or team fighter', () => {
   assert.match(arena, /func _event_actor_sprite\(battle: Dictionary, actor_id: String, team_mode: bool\)/);
   assert.match(arena, /impact_direction = target_sprite\.position - source_sprite\.position/);
-  assert.match(arena, /target_sprite\.set_impact_emphasis\(kind, impact_damage, impact_max_hp, impact_critical, impact_direction\)/);
+  assert.match(arena, /target_sprite\.set_impact_emphasis\(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged\)/);
   assert.ok(arena.includes('func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:'));
   assert.ok(arena.includes('var has_directional_heading := impact_heading.length_squared() > 0.001 and kind in ["hit", "stagger", "fall"]'));
   assert.ok(arena.includes('angle = impact_heading.angle() + spread_position * 1.9'));
@@ -27,7 +27,7 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.ok(arena.includes('if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:'));
   assert.ok(arena.includes('_effects.pop_front()'));
   assert.match(arena, /source_sprite\.set_impact_emphasis\("parry"\)/);
-  assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger", 0\.0, 0\.0, false, impact_direction\)/);
+  assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger", 0\.0, 0\.0, false, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged\)/);
   assert.match(arena, /func _solo_actor_impact_position\(fighter: PixelFighter, kind: String\)/);
   assert.match(arena, /_spawn_impact_at\(kind, solo_position/);
   assert.match(arena, /_spawn_impact_at\(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction\)/);
@@ -35,21 +35,31 @@ test('combat events apply directional emphasis to the actual solo or team fighte
 });
 
 test('hit, stagger and parry reactions scale the existing whole-pixel recoil', () => {
-  assert.ok(fighter.includes('func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:'));
+  assert.ok(fighter.includes('func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO, weapon_type: String = "melee", weapon_damage: float = 2.0, ranged: bool = false) -> void:'));
   assert.match(fighter, /"hit":\s*\n\s*impact_emphasis = 1\.18 \* severity_scale/);
   assert.match(fighter, /"stagger":\s*\n\s*impact_emphasis = 1\.32 \* severity_scale/);
   assert.match(fighter, /"parry":\s*\n\s*impact_emphasis = 1\.12/);
   assert.match(fighter, /return target \* impact_emphasis/);
   assert.ok(fighter.includes('severity_scale = clampf(1.0 + damage_ratio * 0.8, 1.0, 1.25)'));
+  assert.ok(fighter.includes('if ranged:\n\t\tweapon_force_scale = 0.72'));
+  assert.ok(fighter.includes('elif weapon_type == "unarmed":\n\t\tweapon_force_scale = 0.80'));
+  assert.ok(fighter.includes('elif weapon_damage >= 5.0:\n\t\tweapon_force_scale = 1.14'));
+  assert.ok(fighter.includes('elif weapon_damage >= 4.0:\n\t\tweapon_force_scale = 1.08'));
   assert.ok(fighter.includes('if critical:'));
   assert.ok(combat.includes('"damage": damage'));
   assert.ok(combat.includes('"maxHp": int(defender.get("maxHp", current_hp))'));
   assert.ok(combat.includes('"critical": critical'));
+  assert.ok(combat.includes('"weaponDamage": int(attacker.get("weaponDamage", 2))'));
+  assert.match(combat, /_emit\("parry"[\s\S]*?"weaponDamage": int\(attacker\.get\("weaponDamage", 2\)\)/);
   assert.ok(combat.includes('func _emit(kind: String, message: String, source_id: String = "", target_id: String = "", details: Dictionary = {}) -> void:'));
   assert.ok(combat.includes('for key in details:\n\t\tevent[key] = details[key]'));
   assert.ok(combat.includes(')), impact_details)'));
   assert.match(native, /Higher-damage hits did not produce stronger pixel recoil/);
   assert.match(native, /Critical hits did not receive a stronger recoil response/);
+  assert.match(native, /Heavy weapon impacts did not transfer more recoil/);
+  assert.match(native, /Unarmed impact recoil did not remain lighter/);
+  assert.match(native, /Projectile impact recoil did not remain lighter/);
+  assert.match(native, /Combat hit events did not retain base weapon force metadata/);
   assert.match(native, /Native hit recoil did not follow the actual incoming impact direction/);
   assert.ok(fighter.includes('impact_direction = direction.normalized() if direction.length_squared() > 0.001 else Vector2.ZERO'));
   assert.ok(fighter.includes('target = impact_direction * target.length()'));
