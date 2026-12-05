@@ -181,3 +181,14 @@ test('Electron allows only the local game and sprite archive pages', () => {
   assert.match(css, /\.main-nav a\.nav-link \{ text-decoration:none; \}/);
   assert.doesNotMatch(html, /href="sprite-gallery\.html"[^>]*target="_blank"/);
 });
+
+test('detailed gladiator atlas is present in the packaged desktop resources', () => {
+  const atlasPath = path.join(root, 'assets', 'gladiators', 'roman-gladiator-atlas.png');
+  assert.ok(fs.existsSync(atlasPath), 'missing detailed Roman gladiator atlas');
+  const atlas = fs.readFileSync(atlasPath);
+  assert.equal(atlas.toString('ascii', 1, 4), 'PNG');
+  assert.equal(atlas.readUInt32BE(16), 640);
+  assert.equal(atlas.readUInt32BE(20), 160);
+  const gallery = fs.readFileSync(path.join(root, 'sprite-gallery.html'), 'utf8');
+  assert.match(gallery, /premium-gallery-sprite/);
+});
