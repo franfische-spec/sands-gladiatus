@@ -159,6 +159,11 @@ func _run_suite() -> void:
 		var intact_armor_image: Image = pixel_renderer.render_frame(intact_armor_fighter, 0)
 		if _count_different_pixels(intact_armor_image, damaged_armor_image, 8, 24, 13, 24) < 2:
 			failures.append("Visible armour wear did not create pixel damage on the chest layer.")
+		var detail_templates: Dictionary = database.sprites.get("templates", {})
+		var detail_kit: Dictionary = database.sprites.get("kits", {}).get("provocator", {})
+		var detail_skin_ramps: Array = detail_templates.get("skinRamps", [])
+		var detail_hair_ramps: Array = detail_templates.get("hairRamps", [])
+		var detail_palette: Dictionary = pixel_renderer._material_palette(detail_kit, detail_skin_ramps[0], detail_hair_ramps[0])
 		var face_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 		face_detail_image.fill(Color(0, 0, 0, 0))
 		pixel_renderer._draw_face_details(face_detail_image, detail_palette, 0, "none")
@@ -169,11 +174,6 @@ func _run_suite() -> void:
 		pixel_renderer._draw_face_details(closed_helmet_face, detail_palette, 0, "closed")
 		if _count_different_pixels(face_detail_image, closed_helmet_face, 0, 31, 0, 39) < 2:
 			failures.append("Open-faced and closed-helmet facial detail rules were not kept distinct.")
-		var detail_templates: Dictionary = database.sprites.get("templates", {})
-		var detail_kit: Dictionary = database.sprites.get("kits", {}).get("provocator", {})
-		var detail_skin_ramps: Array = detail_templates.get("skinRamps", [])
-		var detail_hair_ramps: Array = detail_templates.get("hairRamps", [])
-		var detail_palette: Dictionary = pixel_renderer._material_palette(detail_kit, detail_skin_ramps[0], detail_hair_ramps[0])
 		var armor_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 		armor_detail_image.fill(Color(0, 0, 0, 0))
 		pixel_renderer._draw_armor_finish(armor_detail_image, detail_palette, "plate", 10, 12, 10, 8)
