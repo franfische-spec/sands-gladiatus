@@ -144,3 +144,22 @@ This is a preliminary sprite-sheet review, not a substitute for viewing a runnin
 2. Make weapon hand/arm poses follow the weapon's path so the hand does not appear visually detached during a strike.
 3. Reinspect the resulting 24-frame sequences at native scale and in motion before adding more cosmetic content.
 4. Keep impact effects restrained; fighter silhouettes and weapon contact must remain the dominant read.
+
+
+## Implementation checkpoint — grounded stance and independent arm articulation (2026-12-05)
+
+Validated through the native Godot 4.7.2 + Allegro pipeline, CI #207–#209:
+
+- The 24 authored poses now include independent rear-knee and lead-knee bend values. The renderer shifts the lower leg and greave rows by whole pixels after the knee line, and moves the foot with the shin so the fighter keeps contact with the sand.
+- Weapon arm and support arm now have separate x/y offsets per frame. The weapon hand/grip and weapon follow the attacking arm; the shield and off-hand weapon follow the support arm. Shoulder protection follows its corresponding arm rather than drifting away from it.
+- These descriptors are present in the Godot data and mirrored into the legacy sprite metadata. The legacy renderer also applies the separate arm and knee offsets.
+- Shield decoration pixels use bounds-safe writes. The first arm-offset integration exposed an edge case where a shifted shield could move a highlight outside the 32×40 cell; this is corrected and covered by the native boot/render pipeline.
+- Native test coverage now renders every one of the 24 poses for all 16 schools, compares neutral and leaning torso pixels, compares bent and neutral lower-leg pixels, and verifies that weapon-arm and shield-arm motion are independent.
+- The four-physique review atlas is exported separately from production art: 16 schools × 4 physiques × 24 frames. Both production and review atlases are validated with Allegro and uploaded together for inspection.
+- CI #207, #208, and #209 passed. The successful jobs cover Godot script import, headless boot, native gameplay/render tests, Allegro bitmap/alpha validation, both atlas exports, Allegro validation of both atlases, and Windows/Linux desktop exports.
+
+## Review findings and next corrections
+
+- The new comparison atlas makes lean, athletic, stocky, and heavy builds easier to evaluate across all schools. Heavy and stocky silhouettes read more clearly on lightly armored fighters; rigid armor still masks some of the underlying physique variation.
+- The Murmillo attack strip now changes torso lean, knee bend, weapon-arm position, support-arm/shield position, and weapon angle through the wind-up, strike, thrust, and follow-through.
+- Remaining artistic work: strengthen the weight transfer between rear and lead foot, introduce more school-specific stance differences, and inspect real-time 1v1 footage for cadence and contact readability. Sprite-sheet review alone cannot confirm the final in-game feel.
