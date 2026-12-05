@@ -6,6 +6,7 @@ var world: Dictionary = {}
 var mythology: Dictionary = {}
 var sprites: Dictionary = {}
 var audio: Dictionary = {}
+var rivals: Dictionary = {}
 var load_errors: Array[String] = []
 var is_ready: bool = false
 
@@ -19,11 +20,14 @@ func load_all() -> bool:
 	mythology = _read_json("res://data/mythology.json")
 	sprites = _read_json("res://data/sprites.json")
 	audio = _read_json("res://data/audio.json")
+	rivals = _read_json("res://data/rivals.json")
 	if not load_errors.is_empty():
 		is_ready = false
 		return false
 	var schools: Dictionary = catalog.get("schools", {})
 	var trees: Dictionary = catalog.get("classSkillTrees", {})
+	if rivals.get("houses", []).size() != 4:
+		load_errors.append("Expected the four persistent rival houses.")
 	var school_count := schools.size()
 	var node_count := 0
 	for school_id in trees:
