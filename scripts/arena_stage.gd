@@ -223,6 +223,9 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 		var impact_damage := float(event.get("damage", 0.0))
 		var impact_max_hp := float(event.get("maxHp", 0.0))
 		var impact_critical := bool(event.get("critical", false))
+		var impact_weapon_type := str(event.get("weaponType", "melee"))
+		var impact_weapon_damage := float(event.get("weaponDamage", 2.0))
+		var impact_ranged := bool(event.get("ranged", false))
 		var impact_direction := Vector2.ZERO
 		if source_sprite != null and target_sprite != null:
 			impact_direction = target_sprite.position - source_sprite.position
@@ -230,9 +233,9 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 			if source_sprite != null:
 				source_sprite.set_impact_emphasis("parry")
 			if target_sprite != null:
-				target_sprite.set_impact_emphasis("stagger", 0.0, 0.0, false, impact_direction)
+				target_sprite.set_impact_emphasis("stagger", 0.0, 0.0, false, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		elif target_sprite != null:
-			target_sprite.set_impact_emphasis(kind, impact_damage, impact_max_hp, impact_critical, impact_direction)
+			target_sprite.set_impact_emphasis(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		if team_mode:
 			var impact_position := _team_actor_impact_position(target_id, kind, source_id)
 			if impact_position == Vector2.ZERO:
