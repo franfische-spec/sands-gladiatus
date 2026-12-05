@@ -4292,6 +4292,67 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   pointer-events:none;
 }
 .team-arena-token .fighter-sprite { position:relative; z-index:1; }
+
+/* Local contact tells a readable story: warm recoil sparks for a clean hit,
+   cool steel flashes when a parry catches the incoming weapon. */
+.team-combat-impact-fx {
+  --contact-color:#f0a16d;
+  position:absolute;
+  z-index:3;
+  left:50%;
+  top:43%;
+  width:58px;
+  height:58px;
+  color:var(--contact-color);
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 8px color-mix(in srgb,var(--contact-color) 65%,transparent));
+  animation:team-contact-burst calc(.38s * var(--fight-speed,1)) ease-out both;
+}
+.team-combat-impact-fx.hit { --contact-color:#f3a16b; }
+.team-combat-impact-fx.parry { --contact-color:#d7e9e8; }
+.team-combat-impact-fx::before,
+.team-combat-impact-fx::after {
+  content:"";
+  position:absolute;
+  inset:5px;
+  border-radius:50%;
+  pointer-events:none;
+}
+.team-combat-impact-fx::before {
+  background:conic-gradient(from 0deg,
+    transparent 0 8deg,currentColor 9deg 12deg,transparent 13deg 40deg,
+    currentColor 41deg 44deg,transparent 45deg 83deg,
+    currentColor 84deg 88deg,transparent 89deg 128deg,
+    currentColor 129deg 133deg,transparent 134deg 177deg,
+    currentColor 178deg 182deg,transparent 183deg 222deg,
+    currentColor 223deg 227deg,transparent 228deg 267deg,
+    currentColor 268deg 272deg,transparent 273deg 311deg,
+    currentColor 312deg 316deg,transparent 317deg 360deg);
+  mask:radial-gradient(circle,transparent 0 20%,#000 23% 68%,transparent 72%);
+  opacity:.92;
+}
+.team-combat-impact-fx::after {
+  inset:15px;
+  border:2px solid currentColor;
+  box-shadow:0 0 12px currentColor,inset 0 0 8px currentColor;
+  opacity:.85;
+  animation:team-contact-ring calc(.38s * var(--fight-speed,1)) ease-out both;
+}
+@keyframes team-contact-burst {
+  0% { opacity:0; transform:translate(-50%,-50%) scale(.24) rotate(-18deg); }
+  22% { opacity:1; }
+  100% { opacity:0; transform:translate(-50%,-50%) scale(1.32) rotate(34deg); }
+}
+@keyframes team-contact-ring {
+  0% { opacity:.9; transform:scale(.2); }
+  100% { opacity:0; transform:scale(1.7); }
+}
+.team-combat-impact-fx.parry::before { transform:rotate(22deg); }
+@media (prefers-reduced-motion:reduce) {
+  .team-combat-impact-fx,
+  .team-combat-impact-fx::after { animation:none !important; opacity:0 !important; }
+}
 .team-arena-token.combatant-striking .team-arena-token-sprite::before {
   animation:arena-foot-drive calc(.42s * var(--fight-speed,1)) ease-out;
 }
