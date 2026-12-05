@@ -123,6 +123,75 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 	next["history"] = total_history
 	return {"state": next, "advanced": true, "events": events}
 
+func apply_free_for_all_result(saved: Dictionary, battle: Dictionary) -> Dictionary:
+	if not bool(battle.get("freeForAll", false)):
+		return {"ok": false, "reason": "not-free-for-all"}
+	var next: Dictionary = saved.duplicate(true)
+	var houses: Array = next.get("houses", [])
+	var actors: Array = battle.get("allActors", [])
+	var winner_id := str(battle.get("winnerFactionId", ""))
+	if winner_id.is_empty():
+		return {"ok": false, "reason": "missing-winner"}
+	var events: Array[String] = []
+	for house_index in range(houses.size()):
+		var house: Dictionary = houses[house_index]
+		var house_id := str(house.get("id", ""))
+		if house_id.is_empty() or house_id == "ludus":
+			continue
+		var roster: Array = house.get("roster", [])
+		var participated := false
+		for actor in actors:
+			if str(actor.get("factionId", "")) != house_id:
+				continue
+			var source_fighter_id := str(actor.get("sourceFighterId", ""))
+			if source_fighter_id.is_empty():
+				continue
+			for fighter_index in range(roster.size()):
+				var fighter: Dictionary = roster[fighter_index]
+				if str(fighter.get("id", "")) != source_fighter_id:
+					continue
+				participated = true
+				var max_hp := maxi(1, int(fighter.get("maxHp", actor.get("maxHp", 1))))
+				var remaining_hp := clampi(int(actor.get("hp", 0)), 0, max_hp)
+				fighter["hp"] = remaining_hp
+				if remaining_hp <= 0:
+					fighter["injuredWeeks"] = maxi(2, int(fighter.get("injuredWeeks", 0)))
+				else:
+					fighter["injuredWeeks"] = 0
+				if house_id == winner_id:
+					fighter["wins"] = int(fighter.get("wins", 0)) + 1
+				else:
+					fighter["losses"] = int(fighter.get("losses", 0)) + 1
+				roster[fighter_index] = fighter
+				break
+		if not participated:
+			continue
+		house["roster"] = roster
+		if house_id == winner_id:
+			house["wins"] = int(house.get("wins", 0)) + 1
+			house["renown"] = mini(1000000, int(house.get("renown", 0)) + 3)
+			house["denarii"] = mini(1000000, int(house.get("denarii", 0)) + 18)
+			house["morale"] = mini(100, int(house.get("morale", 0)) + 2)
+			house["lastAction"] = "%s won the Grand Crucible and drew new patrons to its gates." % str(house.get("name", "A rival house"))
+			events.append(str(house["lastAction"]))
+		else:
+			house["losses"] = int(house.get("losses", 0)) + 1
+			house["morale"] = maxi(0, int(house.get("morale", 0)) - 3)
+			house["lastAction"] = "%s was eliminated from the Grand Crucible and must tend its wounded." % str(house.get("name", "A rival house"))
+			events.append(str(house["lastAction"]))
+		var history: Array = house.get("history", [])
+		history.push_front(str(house.get("lastAction", "")))
+		while history.size() > 8:
+			history.pop_back()
+		house["history"] = history
+		houses[house_index] = house
+	next["houses"] = houses
+	next["lastGrandCrucible"] = {
+		"winnerFactionId": winner_id,
+		"completedAtWeek": int(next.get("lastSimulatedWeekKey", "").split("-")[1]) if str(next.get("lastSimulatedWeekKey", "")).contains("-") else 1
+	}
+	return {"ok": true, "state": next, "events": events}
+
 func _normalize(saved: Dictionary, base_state: Dictionary, week: int, year: int, player_renown: int) -> Dictionary:
 	var next: Dictionary = base_state.duplicate(true) if saved.is_empty() else saved.duplicate(true)
 	var saved_houses = next.get("houses", [])
