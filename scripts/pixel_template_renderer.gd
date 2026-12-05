@@ -72,8 +72,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 
 	_stamp_scaled_rows(data, layers.get("leg", []), leg_left_x + back_x, 27 + back_y, palette, leg_width, 0, -back_knee)
 	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), leg_right_x + front_x, 27 + front_y, palette, leg_width, 0, front_knee)
-	var back_foot_bend := -int(round(float(back_knee) * 0.5))
-	var front_foot_bend := int(round(float(front_knee) * 0.5))
+	var back_foot_bend := -back_knee
+	var front_foot_bend := front_knee
 	_stamp(data, layers.get("foot", []), leg_left_x - 1 + back_x + back_foot_bend, 36 + back_y, palette)
 	_stamp(data, _mirrored(layers.get("foot", [])), leg_right_x - 1 + front_x + front_foot_bend, 36 + front_y, palette)
 	if not loadout.get("legs", {}).is_empty():
