@@ -55,7 +55,7 @@ test('side-profile arena pass adds continuous guard footwork and visible attack 
 });
 
 
-test('live duel and team events select articulated arm and lead-leg poses', () => {
+test('live duel and team events select discrete integer-pixel action compositions', () => {
   assert.match(game, /pose = null/);
   assert.match(game, /poseForTeamMember/);
   assert.match(game, /run\.animation === 'player-technique' \? 'technique'/);
@@ -63,9 +63,10 @@ test('live duel and team events select articulated arm and lead-leg poses', () =
   assert.match(game, /run\.animation === 'enemy-strike evaded' \? 'dodge'/);
   assert.match(game, /run\.animation === 'enemy-strike guarded' \? 'guard'/);
   const spriteSource = fs.readFileSync(path.join(__dirname, '..', 'game-side-sprites.js'), 'utf8');
-  assert.match(spriteSource, /c\.rotate\(armAngle\)/);
-  assert.match(spriteSource, /c\.rotate\(legAngle\)/);
-  assert.match(spriteSource, /options\.pose\|\|'idle'/);
+  assert.match(spriteSource, /poseCompositions=Object\.freeze/);
+  assert.match(spriteSource, /frame<FRAME_COUNT/);
+  assert.match(spriteSource, /24-frame-integer-pose-atlas-v2/);
+  assert.doesNotMatch(spriteSource, /\.rotate\(/);
 });
 test('team combatant pose states animate the actual sprite, not only its card', () => {
   for (const fragment of [
@@ -170,12 +171,13 @@ test('arena reacts to impacts with a brief camera jolt and moving environmental 
   assert.ok(styles.includes('prefers-reduced-motion:reduce'));
 });
 
-test('team fighters keep independent ambient footwork and all ten schools show weapon styling in archive', () => {
+test('team fighters keep independent ambient footwork and all ten schools use the raster archive', () => {
   assert.match(game, /--footwork-phase:\$\{\-index \* 0\.53\}s/);
   assert.ok(styles.includes('@keyframes team-combat-footwork'));
   const gallery = fs.readFileSync(path.join(__dirname, '..', 'sprite-gallery.html'), 'utf8');
-  assert.match(gallery, /premium-gallery-sprite class-/);
-  for (const cls of ['class-dimachaerus','class-scissor','class-retiarius','class-laquearius']) assert.ok(gallery.includes(cls));
+  assert.match(gallery, /LudusSprites\.render\(\{classId:item\.classId,seed:item\.seed\}\)/);
+  assert.doesNotMatch(gallery, /premium-gallery-sprite/);
+  assert.match(gallery, /gallery\(1500\)/);
 });
 
 test('independent team footwork selector remains a single fighter compound selector', () => {
