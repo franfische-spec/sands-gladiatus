@@ -845,6 +845,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Fan hit, stagger and fall sparks outward around the normalized incoming direction, anchored tightly to the impact point.
 - [x] Preserve radial fallback for directionless callers, parry deflection pattern, damage scaling, reduced motion and 240-particle cap.
 - [x] Add a native velocity-vector regression and Node/CI source contracts.
+- [x] Full Godot 4.7.2 / Allegro / atlas export+validation / Windows and Linux builds passed (run 47579700028).
 - [ ] Review the particle fan at native output scale during 3v3/5v5 exchanges and tune spread by weapon class if needed.
 
 ## P67 — Close-range team footwork
