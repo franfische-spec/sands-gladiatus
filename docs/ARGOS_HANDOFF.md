@@ -1,3 +1,25 @@
+# Argos continuation checkpoint — 2026-12-05 (CI refresh)
+
+**Current verified head:** `3caae870a88be609f3dc02800ff999f1592d4af5` on `feat/household-legacy-adoption-honors-07`, still stacked on PR #24. Do not merge PR #25 ahead of its parent.
+
+All four workflows for this exact head completed successfully:
+- Game CI: [run 47465510960](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47465510960) — success.
+- Windows desktop build: [run 47465510904](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47465510904) — success, including packaging.
+- Combat diagnostics: [run 47465511117](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47465511117) — success.
+- Weather balance audit: [run 47465510898](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47465510898) — success.
+
+P32 anatomy detail and the P31 selector-test correction are included in this head. The current graphic implementation has high-resolution 3× sprite rasterization, five premium base silhouettes mapped to ten school identities, articulated pose rendering, weapon-specific effects, regional arena palettes, and spatial solo/team/chained/chariot staging.
+
+**Important limitation:** no browser/Electron screenshot or frame-capture QA has been performed in this session. Automated CI is green, but it does not establish that the characters look good at actual play scale. Do not claim manual visual QA or make speculative angle/scale changes without captures.
+
+## Immediate graphics-first sequence
+1. Perform hands-on browser and packaged Electron capture at desktop and compact widths: roster, training yard, solo, team, chained and chariot scenes; include Rome, a coastal region and an eastern region.
+2. Inspect anatomy line weight, foot contact, knee/greave alignment, weapon-to-hand contact, sprite overlap, floor depth, dust scale and contact burst placement.
+3. Make one measured visual correction pass from those captures, preserving reduced-motion behavior and deterministic rendering; add regression coverage for each corrected layer.
+4. Only after the visual pass, resume broader gameplay/estate roadmap work. Keep all changes on this active branch and update this handoff plus ROADMAP after each milestone.
+
+---
+
 # Argos handoff — Blood & Laurel
 
 # Argos continuation checkpoint — 2026-12-05
