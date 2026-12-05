@@ -435,3 +435,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Fighter portrait/preview SubViewports now update only while visible when animated, and render exactly once when configured as static. This removes continuous off-screen/static viewport rendering from non-animated previews.
 - Fixed the Node source-contract assertion to match the corrected Godot gait-test diagnostic. The earlier CI failure was an outdated expected message, not a runtime parser or renderer regression.
 - Acceptance budget: p95 frame time <= 16.67 ms in supported desktop builds for 1v1 and full team bouts; verify with a rendered desktop profile. Headless CI validates logic/contracts but cannot certify GPU frame pacing.
+
+
+## P50 — Arena frame-budget telemetry (2026-12-05)
+- Added a debug-build-only arena frame-time sampler. It reports five-second windows with sample count, p95/p99/max frame interval and frames exceeding 16.67 ms.
+- Added deterministic native tests for percentile selection and over-budget counting, plus Node source-contract coverage and CI inclusion.
+- This is the first in-game measurement hook for desktop playtests. Headless CI cannot validate GPU/VSync throughput; use the emitted ARENA_FRAME_BUDGET lines from actual Windows/Linux gameplay to identify bottlenecks before tuning.
