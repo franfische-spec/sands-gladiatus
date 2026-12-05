@@ -528,7 +528,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var guard_bonus := float(defense_bonuses.get("guardBonus", 0))
 	var technique_bonus := float(attack_bonuses.get("techniqueDamage", 0))
 	var weather_evasion := float(defender.get("weatherEvasion", 0.0))
-	var hit_chance := clampf(0.75 + (technique + perception - reflexes - defense) * 0.011 + pressure_bonus * 0.001 - weather_evasion, 0.43, 0.94)
+	var rear_attack_bonus := _rear_attack_bonus(attacker, defender)
+	var hit_chance := clampf(0.75 + (technique + perception - reflexes - defense) * 0.011 + pressure_bonus * 0.001 + rear_attack_bonus - weather_evasion, 0.43, 0.94)
 	var attack_speed := clampf(float(profile.get("interval", 1.0)) - agility * 0.032 - tempo_bonus * 0.035, 0.58, 1.65)
 	var efficiency := clampf(float(attack_bonuses.get("staminaEfficiency", 0)) * 0.035, 0.0, 0.34)
 	var stamina_cost := float(profile.get("staminaCost", 10.0)) * (1.0 - efficiency) + strength * 0.22
@@ -554,6 +555,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	# A guarded fighter can make a timed parry before the attack roll resolves.
 	if not ranged and str(defender.get("phase", "guard")) == "guard" and float(defender.get("stamina", 0.0)) >= 12.0:
 		var parry_chance := clampf(0.055 + float(defender.get("technique", 4)) * 0.012 + float(defender.get("reflexes", 4)) * 0.009 + parry_bonus * 0.004 + float(read_bonus.get("parry", 0.0)), 0.06, 0.48)
+		if rear_attack_bonus > 0.0:
+			parry_chance *= 0.65
 		if rng.randf() < parry_chance:
 			defender["phase"] = "parry"
 			defender["phaseTime"] = 0.22
@@ -621,12 +624,15 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		message += " The wind throws the shot off line."
 	if is_riposte:
 		message += " RIPOSTE."
+	if rear_attack_bonus > 0.0:
+		message += " STRUCK FROM BEHIND."
 	var impact_details: Dictionary = {
 		"damage": damage,
 		"maxHp": int(defender.get("maxHp", current_hp)),
 		"critical": critical,
 		"weaponType": str(attacker.get("weaponType", "melee")),
-		"ranged": ranged
+		"ranged": ranged,
+		"rearAttack": rear_attack_bonus > 0.0
 	}
 	_emit("hit", message, str(attacker.get("id", "")), str(defender.get("id", "")), impact_details)
 	if float(defender["balance"]) < 22.0 and int(defender["hp"]) > 0:
@@ -752,6 +758,14 @@ func _engagement_load(actor: Dictionary, target_id: String) -> int:
 		if str(ally.get("targetId", "")) == target_id:
 			engagement_count += 1
 	return engagement_count
+
+func _rear_attack_bonus(attacker: Dictionary, defender: Dictionary) -> float:
+	var horizontal_offset := float(attacker.get("x", 0.0)) - float(defender.get("x", 0.0))
+	if absf(horizontal_offset) <= 0.001:
+		return 0.0
+	var attacker_side := 1 if horizontal_offset > 0.0 else -1
+	var defender_facing := 1 if int(defender.get("facing", 1)) >= 0 else -1
+	return 0.06 if attacker_side != defender_facing else 0.0
 
 func _apply_close_range_spacing(actor: Dictionary, target: Dictionary, speed: float, dt: float, maximum_reach: float) -> void:
 	var current := Vector2(float(actor.get("x", 0.0)), float(actor.get("y", 0.0)))
