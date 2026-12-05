@@ -951,13 +951,14 @@
     </div>`;
   }
 
-  function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}, seed = null, birthrightId = null) {
+  function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}, seed = null, birthrightId = null, pose = 'idle') {
+    const safePose = ['strike','riposte','parry','evade','hit','guard'].includes(pose) ? pose : 'idle';
     const fighterClass = Object.prototype.hasOwnProperty.call(CLASSES, classId) ? classId : 'murmillo';
     const visualGear = gear && gear.disarmedWeapon ? { ...gear, weapon: '__disarmed__' } : (gear || {});
     const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(visualGear && visualGear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
     if (typeof window !== 'undefined' && window.LudusSprites) {
-      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, birthright: birthrightId, gear: visualGear, equipmentCatalog: EQUIPMENT, weaponLevel: visualGear && visualGear.weaponLevel || 0, armorLevel: visualGear && visualGear.armorLevel || 0, rival: side === 'enemy' });
-      return `<div class="fighter-sprite pixel-sprite ${side}-sprite ${fighterClass}-sprite ${birthrightId ? 'birthright-' + birthrightId + '-sprite' : ''} ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><img class="sprite-art pixel-art" src="${src}" alt="" draggable="false"></div>`;
+      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, birthright: birthrightId, gear: visualGear, equipmentCatalog: EQUIPMENT, weaponLevel: visualGear && visualGear.weaponLevel || 0, armorLevel: visualGear && visualGear.armorLevel || 0, rival: side === 'enemy', pose: safePose });
+      return `<div class="fighter-sprite pixel-sprite pose-${safePose} ${side}-sprite ${fighterClass}-sprite ${birthrightId ? 'birthright-' + birthrightId + '-sprite' : ''} ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><img class="sprite-art pixel-art" src="${src}" alt="" draggable="false"></div>`;
     }
     const helmet = fighterClass === 'samurai'
       ? `<path class="helmet-shell head-wrap" d="M76 43 Q96 31 116 43 L111 49 Q96 43 81 50Z"/><path class="helmet-detail" d="M78 45 L114 45"/>`
@@ -1010,7 +1011,7 @@
       ${gear.head ? '<path class="equip-head" d="M79 42 Q96 23 115 41 M82 50 L109 51"/>' : ''}
       ${gear.shield ? '<path class="equip-shield" d="M16 77 Q39 69 60 82 L57 127 Q39 142 19 126Z"/>' : ''}
     </g>`;
-    return `<div class="fighter-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><svg class="sprite-art" viewBox="0 0 180 220" focusable="false">
+    return `<div class="fighter-sprite pose-${safePose} ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><svg class="sprite-art" viewBox="0 0 180 220" focusable="false">
       <ellipse class="sprite-shadow" cx="92" cy="204" rx="58" ry="9"/>
       <g class="sprite-limbs"><path class="limb" d="M82 124 L69 161 L53 190"/><path class="limb" d="M101 124 L114 160 L143 177"/>
         <path class="limb" d="M78 78 L54 96 L42 119"/><path class="limb weapon-arm" d="M106 78 L128 91 L141 72"/></g>
@@ -3539,6 +3540,17 @@
         chariotOverturned ? 'combatant-chariot-overturned' : ''
       ].filter(Boolean).join(' ');
     };
+    const combatantPose = (impactClass, hp, tempo = {}) => {
+      if (Number(hp) <= 0) return 'idle';
+      if (impactClass.includes('combatant-parrying')) return 'parry';
+      if (impactClass.includes('combatant-riposting')) return 'riposte';
+      if (impactClass.includes('combatant-striking')) return 'strike';
+      if (impactClass.includes('combatant-evading')) return 'evade';
+      if (impactClass.includes('combatant-hit') || impactClass.includes('combatant-staggered')
+        || impactClass.includes('combatant-chain-dragged') || impactClass.includes('combatant-chariot-hit')) return 'hit';
+      if (tempo.guardActive) return 'guard';
+      return 'idle';
+    };
     const stageList = Array.from({ length: run.boutsTotal }, (_, index) => `<div class="stage-row ${index < run.wins ? 'cleared' : index === run.wins ? 'current' : ''}"><span class="stage-number">${index < run.wins ? '✓' : index + 1}</span><span><strong>Team wave ${index + 1}</strong><small>${index < run.wins ? 'Cleared' : index === run.wins ? 'Awaiting the next bout' : 'Ahead on the card'}</small></span></div>`).join('');
     const chariotStatus = run.combatVariant === 'chariots' && run.chariotState
       ? '<div class="chariot-status"><strong>YOUR CHARIOT</strong><span>Frame ' + run.chariotState.players.integrity + '% · Horse stamina ' + run.chariotState.players.horseStamina + '% · Handling ' + run.chariotState.players.handling + '% · Speed ' + run.chariotState.players.speed + '/5</span><span class="chariot-horses">TEAM: ' + ((run.chariotState.players.horses && run.chariotState.players.horses.horses) || []).map((horse) => esc(horse.name) + ' · END ' + horse.endurance + ' / SPD ' + horse.speed + ' / STR ' + horse.strength + ' / TMP ' + horse.temperament).join(' · ') + ' · BOND ' + ((run.chariotState.players.horses && run.chariotState.players.horses.bond) || 50) + '</span><span class="chariot-track">TRACK: ' + esc((run.chariotState.track && run.chariotState.track.name) || 'Unknown') + ' · CREW: ' + esc((run.chariotState.players.crew && run.chariotState.players.crew.supportRole) || 'spotter') + '</span><small>' + (run.chariotState.players.overturned ? 'OVERTURNED · DRIVER MUST RIGHT THE CHARIOT' : run.chariotState.players.disabled ? 'DISABLED · CONTINUE ON FOOT' : 'DRIVER: ' + esc((players.find((fighter) => fighter.id === run.chariotState.players.driverId) || {}).name || 'Unknown')) + '</small></div>'
@@ -3632,13 +3644,16 @@
       const tempo = run.combatTempo && run.combatTempo[fighter.id] || {};
       const stateLabel = hp <= 0 ? 'DOWN' : tempo.guardActive ? 'GUARD' : tempo.recovery > 0.05 ? 'RECOVER' : action ? action.move.toUpperCase() : 'AUTONOMOUS';
       const fighterClass = fighter.classId || 'secutor';
+      const impactClass = combatantImpactClass(fighter.id);
+      const pose = combatantPose(impactClass, hp, tempo);
       const sprite = fighterSprite(
         side === 'player' ? 'player' : 'enemy',
         fighterClass,
         hp < maxHp || Boolean(fighter.injured),
         side === 'enemy' ? { ...(fighter.gear || {}), disarmedWeapon: fighter.disarmedWeapon } : fighter.gear,
         fighter.id || fighter.name,
-        fighter.birthright
+        fighter.birthright,
+        pose
       );
       const name = esc(fighter.name);
       const range = ['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, Math.round(distance) - 1))];
@@ -3651,6 +3666,9 @@
         : null;
       const isChariotSupport = Boolean(supportFighter && supportFighter.id === fighter.id);
       if (isChariotSupport) return '';
+      const supportStateClass = supportFighter ? combatantImpactClass(supportFighter.id) : '';
+      const supportTempo = supportFighter && run.combatTempo && run.combatTempo[supportFighter.id] || {};
+      const supportPose = supportFighter ? combatantPose(supportStateClass, supportFighter.hp, supportTempo) : 'idle';
       const supportSprite = isChariotDriver && supportFighter
         ? fighterSprite(
           side === 'player' ? 'player' : 'enemy',
@@ -3658,10 +3676,10 @@
           supportFighter.hp < supportFighter.maxHp || Boolean(supportFighter.injured),
           side === 'enemy' ? { ...(supportFighter.gear || {}), disarmedWeapon: supportFighter.disarmedWeapon } : supportFighter.gear,
           supportFighter.id,
-          supportFighter.birthright
+          supportFighter.birthright,
+          supportPose
         )
         : '';
-      const supportStateClass = supportFighter ? combatantImpactClass(supportFighter.id) : '';
       const cartSpeed = cart ? Math.max(0, Math.min(5, Number(cart.speed) || 0)) : 0;
       const cartMotion = Math.max(.7, Math.min(1.45, .7 + cartSpeed * .15));
       const chariotRig = isChariotDriver ? `
@@ -3705,7 +3723,7 @@
       const rigClass = isChariotDriver ? 'is-chariot-driver' : '';
       return '<div class="team-arena-token team-arena-token-' + side + ' ' + rigClass + ' ' +
         (hp <= 0 ? 'fallen ' : '') + (isTitan ? 'is-titan ' : '') +
-        combatantImpactClass(fighter.id) +
+        impactClass +
         '" data-fighter-id="' + esc(fighter.id) +
         '" aria-label="' + name + ', ' + rigState + ', ' + range +
         '" style="--token-x:' + x.toFixed(1) + '%;--token-y:' + y.toFixed(1) +
