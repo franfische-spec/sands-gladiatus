@@ -68,8 +68,8 @@ func _export_atlas() -> void:
 		return
 	var locomotion_frames: Array = database.sprites.get("templates", {}).get("locomotionFrames", [])
 	var retreat_frames: Array = database.sprites.get("templates", {}).get("retreatFrames", [])
-	if locomotion_frames.size() != 4 or retreat_frames.size() != 4:
-		push_error("Movement review requires four forward and four retreat gait frames.")
+	if locomotion_frames.size() != 8 or retreat_frames.size() != 8:
+		push_error("Movement review requires eight forward and eight retreat gait frames.")
 		quit(1)
 		return
 	var locomotion_error := _export_locomotion_review_atlas(renderer, schools, locomotion_frames, retreat_frames)
@@ -117,7 +117,7 @@ func _export_physique_review_atlas(renderer, schools: Array[String], pose_frames
 	return OK
 
 func _export_locomotion_review_atlas(renderer, schools: Array[String], locomotion_frames: Array, retreat_frames: Array) -> int:
-	if locomotion_frames.size() != 4 or retreat_frames.size() != 4:
+	if locomotion_frames.size() != 8 or retreat_frames.size() != 8:
 		return ERR_INVALID_DATA
 	var movement_frames: Array = locomotion_frames.duplicate()
 	movement_frames.append_array(retreat_frames)
