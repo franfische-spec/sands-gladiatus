@@ -233,6 +233,22 @@ const LudusSprites = (() => {
     }
   }
   function mirrored(rows) { return rows.map(row=>row.split('').reverse().join('')); }
+  function fitSilhouette(data,targetHeight=32) {
+    let top=H,bottom=-1;
+    for(let y=0;y<H;y+=1) for(let x=0;x<W;x+=1) if(data[y*W+x]) {
+      top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    if(bottom<top) return data.slice();
+    const height=Math.max(1,Math.min(targetHeight,bottom-top+1));
+    const targetBottom=Math.min(bottom,H-2);
+    const targetTop=targetBottom-height+1;
+    const fitted=new Array(W*H).fill(null);
+    for(let y=targetTop;y<=targetBottom;y+=1) {
+      const sourceY=top+Math.round((y-targetTop)*(bottom-top)/Math.max(1,height-1));
+      for(let x=0;x<W;x+=1) fitted[y*W+x]=data[sourceY*W+x]||null;
+    }
+    return fitted;
+  }
   function scaleSilhouette(data,scaleX=1.15,scaleY=1.14) {
     let bottom=-1;
     for(let y=0;y<H;y+=1) for(let x=0;x<W;x+=1) if(data[y*W+x]) bottom=Math.max(bottom,y);
@@ -299,8 +315,16 @@ const LudusSprites = (() => {
     }
   }
   function drawShield(data,palette,style,frame) {
-    if(style==='none'||style==='lasso') return;
+    if(style==='none') return;
     const x=1+frame.body+frame.shieldX,y=16+frame.shieldY;
+    if(style==='lasso') {
+      pixelLine(data,x+5,y+2,x+2,y+5,palette.w);
+      pixelLine(data,x+2,y+5,x+2,y+8,palette.v);
+      pixelLine(data,x+2,y+8,x+6,y+10,palette.w);
+      pixelLine(data,x+6,y+10,x+8,y+7,palette.v);
+      pixelLine(data,x+8,y+7,x+6,y+4,palette.w);
+      return;
+    }
     stamp(data,SHIELD_ART[style]||SHIELD_ART.scutum,x,y,palette);
     if(style!=='net') {
       if(y+5<H&&x+4<W) data[(y+5)*W+x+4]=palette.g;
@@ -436,6 +460,7 @@ const LudusSprites = (() => {
     if(options.wounded) {
       data[17*W+20+bodyX]=palette.R;data[18*W+19+bodyX]=palette.r;data[25*W+13+bodyX]=palette.R;
     }
+    data=fitSilhouette(data,32);
     if (options.birthright === 'titan') {
       data[14*W+9+bodyX]=palette.y;data[14*W+22+bodyX]=palette.y;
       data=scaleSilhouette(data,1.15,1.14);
@@ -519,11 +544,11 @@ const LudusSprites = (() => {
     identity:Object.freeze({physiques:PHYSIQUE_PROFILES,expressions:FACE_VARIANTS}),
     pixelArt:Object.freeze({
       width:W,height:H,scale:SCALE,outputWidth:W*SCALE,outputHeight:H*SCALE,
-      enlargement:'nearest-neighbour',version:PIXEL_ART_VERSION,titanScale:Object.freeze({x:1.15,y:1.14}),
+      enlargement:'nearest-neighbour',version:PIXEL_ART_VERSION,characterHeight:32,titanScale:Object.freeze({x:1.15,y:1.14}),
       layers:Object.freeze(['body','skin','tunic','helmet','armor','shield','weapon','offhand','wounds']),
       schools:Object.freeze(Object.keys(SCHOOL_LAYER_MAPS))
     }),
-    templates:Object.freeze({schools:SCHOOL_LAYER_MAPS,frames:POSE_FRAMES,scaleSilhouette}),
+    templates:Object.freeze({schools:SCHOOL_LAYER_MAPS,frames:POSE_FRAMES,fitSilhouette,scaleSilhouette}),
     size:Object.freeze({width:W*SCALE,height:H*SCALE,logicalWidth:W,logicalHeight:H,renderScale:SCALE,pixelWidth:W*SCALE,pixelHeight:H*SCALE})
   });
 })();

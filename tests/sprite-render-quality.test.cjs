@@ -17,8 +17,9 @@ test('gladiators use a 32x40 authored grid enlarged exactly four times', () => {
   assert.ok(sprites.includes('outputContext.drawImage(logical,0,0,W*SCALE,H*SCALE)'));
   assert.deepEqual(api.pixelArt, {
     width:32,height:40,scale:4,outputWidth:128,outputHeight:160,
-    enlargement:'nearest-neighbour',version:'hand-authored-32x40-4x-v1',
-    layers:['body','skin','tunic','helmet','armor','shield','weapon','wounds'],
+    enlargement:'nearest-neighbour',version:'hand-authored-32x40-4x-v1',characterHeight:32,
+    titanScale:{x:1.15,y:1.14},
+    layers:['body','skin','tunic','helmet','armor','shield','weapon','offhand','wounds'],
     schools:Object.keys(api.KITS)
   });
 });
@@ -41,7 +42,7 @@ test('characters are assembled from distinct bitmap body and equipment layers', 
   for (const token of ['neck:[','face:[','hair:[','arm:[','leg:[','foot:[','tunic:[','pteruges:[','belt:[','greave:[']) {
     assert.ok(sprites.includes(token), 'missing pixel map '+token);
   }
-  for (const token of ['stamp(data,PIXEL_LAYERS.tunic','stamp(data,ARMOUR_ART[armor]','drawHelmet(data,palette','drawShield(data,palette','drawWeapon(data,weaponFamily']) {
+  for (const token of ['stamp(data,PIXEL_LAYERS.tunic','stamp(data,ARMOUR_ART[armor]','drawHelmet(data,palette','drawShield(data,palette','drawWeapon(data,weapon','drawOffhand(data,loadout.offhandWeapon.style']) {
     assert.ok(sprites.includes(token), 'missing layer composition '+token);
   }
 });
@@ -61,6 +62,9 @@ test('the animated atlas contains exactly 24 discrete pose compositions', () => 
   assert.ok(sprites.includes('sequenceFrame:(index+offset)%MOTION_FRAME_COUNT'));
   assert.doesNotMatch(sprites,/Math\.sin|Math\.cos|interpolat/);
   assert.ok(sprites.includes('context.imageSmoothingEnabled=false'));
+  assert.ok(sprites.includes('data=fitSilhouette(data,32)'));
+  assert.ok(sprites.includes('function fitSilhouette(data,targetHeight=32)'));
+  assert.equal(api.pixelArt.characterHeight,32);
 });
 
 test('weapon families use discrete pixel tracks for guard, wind-up, attack and recovery', () => {

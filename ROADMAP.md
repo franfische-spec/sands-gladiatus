@@ -552,7 +552,7 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 
 
 ## P40 — Hand-authored 32 × 40 gladiator pixel sprites
-- [x] Replace rasterized-vector drawing with discrete pixel maps on a true 32 × 40 logical grid, enlarged exactly 4× with nearest-neighbour sampling.
+- [x] Replace rasterized-vector drawing with discrete pixel maps on a true 32 × 40 logical grid, fit the fighter to a 32-pixel contact-anchored silhouette, then enlarge exactly 4× with nearest-neighbour sampling.
 - [x] Compose fighters from independent body/skin, tunic, helmet, armour, shield, weapon and wound layers.
 - [x] Give all 16 schools their own helmet, armour, shield and weapon template combinations while preserving shared equipment-catalogue overrides.
 - [x] Use three-tone ramps and a separate dark contour for skin, cloth, metal, leather and hair; remove vector paths, gradients and smoothing from the active sprite painter.
