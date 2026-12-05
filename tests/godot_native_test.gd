@@ -267,7 +267,7 @@ func _run_suite() -> void:
 				var next_gait_index := (gait_index + 1) % locomotion_images.size()
 				if _count_different_pixels(locomotion_images[gait_index], locomotion_images[next_gait_index], 4, 27, 27, 39) < 3:
 					failures.append("Adjacent locomotion gait frames %d and %d do not visibly change their leg and foot placement." % [gait_index, next_gait_index])
-				if locomotion_images[first_gait_index].get_width() != 32 or locomotion_images[first_gait_index].get_height() != 40:
+				if locomotion_images[gait_index].get_width() != 32 or locomotion_images[gait_index].get_height() != 40:
 					failures.append("Authored locomotion poses must preserve the 32×40 native sprite grid.")
 
 		var retreat_descriptors: Array = database.sprites.get("templates", {}).get("retreatFrames", [])
