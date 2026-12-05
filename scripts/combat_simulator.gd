@@ -756,7 +756,7 @@ func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float,
 	var direction := current.direction_to(destination)
 	if not toward_target:
 		direction = -direction
-	var separation := _separation_force(actor)
+	var separation := _separation_force(actor, direction)
 	var movement := direction + separation
 	if movement.length_squared() > 0.001:
 		direction = movement.normalized()
@@ -764,7 +764,7 @@ func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float,
 	actor["x"] = next_position.x
 	actor["y"] = next_position.y
 
-func _separation_force(actor: Dictionary) -> Vector2:
+func _separation_force(actor: Dictionary, heading: Vector2) -> Vector2:
 	var candidates: Array = []
 	var free_for_all := bool(battle.get("freeForAll", false))
 	if free_for_all:
@@ -792,6 +792,12 @@ func _separation_force(actor: Dictionary) -> Vector2:
 			away = Vector2(0.0, 1.0 if actor_id < other_id else -1.0)
 		else:
 			away /= distance
+		if heading.length_squared() > 0.001 and away.dot(heading) < -0.6:
+			var lateral := Vector2(-heading.y, heading.x)
+			var lateral_sign := 1.0 if actor_id < other_id else -1.0
+			if absf(away.dot(lateral)) > 0.001:
+				lateral_sign = signf(away.dot(lateral))
+			away = (away * 0.2 + lateral * lateral_sign * 0.85).normalized()
 		var penetration := clampf((minimum_gap - distance) / minimum_gap, 0.0, 1.0)
 		force += away * penetration * (0.72 if friendly else 0.32)
 	return force.limit_length(0.85)
