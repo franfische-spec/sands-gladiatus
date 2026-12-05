@@ -60,3 +60,10 @@ test('default school helmets receive restrained material edge and crest detailin
   assert.match(sprites, /kit\.helmet==='kabuto'/);
   assert.match(sprites, /if\(!headItem && kit\.helmet!=='none' && kit\.helmet!=='open'\)/);
 });
+
+test('heavy and lean school builds change silhouette width without changing character height', () => {
+  assert.match(sprites, /const bodyWidth = heavy \? 1\.04 : \.96/);
+  assert.match(sprites, /c\.scale\(heavy \? 1\.025 : \.975,1\)/);
+  assert.equal((sprites.match(/c\.scale\(bodyWidth,1\)/g) || []).length, 2);
+  assert.match(sprites, /Match armor and shoulder pieces to the underlying fighter's physical build/);
+});
