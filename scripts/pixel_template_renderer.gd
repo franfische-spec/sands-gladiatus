@@ -52,6 +52,10 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	var front_x := int(frame.get("frontX", 0))
 	var front_y := int(frame.get("frontY", 0))
 	var arm_y := int(frame.get("armY", 0))
+	var weapon_arm_x := int(frame.get("weaponArmX", 0))
+	var weapon_arm_y := int(frame.get("weaponArmY", arm_y))
+	var support_arm_x := int(frame.get("supportArmX", 0))
+	var support_arm_y := int(frame.get("supportArmY", arm_y))
 	var back_knee := clampi(int(frame.get("backKnee", 0)), 0, 2)
 	var front_knee := clampi(int(frame.get("frontKnee", 0)), 0, 2)
 	var body_y := int(frame.get("bodyY", 0))
@@ -80,8 +84,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 		_stamp_scaled_rows(data, layers.get("greave", []), leg_left_x + back_x, 31 + back_y, palette, leg_width, 0, -back_knee)
 		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), leg_right_x + front_x, 31 + front_y, palette, leg_width, 0, front_knee)
 
-	_stamp_scaled_rows(data, layers.get("arm", []), shoulder_left_x + body_x, 15 + arm_y + body_y, palette, arm_width, arm_lean)
-	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x, 15 + arm_y + body_y, palette, arm_width, arm_lean)
+	_stamp_scaled_rows(data, layers.get("arm", []), shoulder_left_x + body_x + support_arm_x, 15 + support_arm_y + body_y, palette, arm_width, arm_lean)
+	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x + weapon_arm_x, 15 + weapon_arm_y + body_y, palette, arm_width, arm_lean)
 	_stamp(data, layers.get("neck", []), 14 + body_x + arm_lean, 10 + body_y, palette)
 	_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, 13 + body_y, palette, torso_width, torso_lean)
 	_stamp_scaled_rows(data, layers.get("belt", []), waist_x + body_x, 24 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.25)))
@@ -91,11 +95,11 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	if armor_art.has(armor) and armor != "none":
 		_stamp_scaled_rows(data, armor_art[armor], center_x + 1 + body_x, 15 + body_y, palette, maxi(8, torso_width - 2), torso_lean)
 	if not loadout.get("shoulders", {}).is_empty():
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean, 14 + body_y, palette)
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean, 14 + body_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, 14 + body_y + support_arm_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, 14 + body_y + weapon_arm_y, palette)
 	elif bool(physique.get("shoulderCaps", false)):
-		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean, 14 + body_y, palette)
-		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean, 14 + body_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, 14 + body_y + support_arm_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, 14 + body_y + weapon_arm_y, palette)
 	if not loadout.get("waist", {}).is_empty():
 		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_x + body_x, 26 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.2)))
 	var armor_level := clampi(int(gear.get("armorLevel", 0)), 0, 3)
@@ -122,7 +126,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 		elif face_variation == 5:
 			_set_pixel_safe(data, 15 + body_x + arm_lean, 12 + body_y, palette["#"])
 	_draw_helmet(data, palette, helmet, helmet_art, layers, body_x + arm_lean, body_y)
-	_draw_shield(data, palette, _shield_family(loadout, kit), frame, shield_art)
+	_draw_shield(data, palette, _shield_family(loadout, kit), frame, shield_art, support_arm_x, support_arm_y)
 	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
 	if weapon != "none":
 		_draw_weapon(data, weapon, palette, frame, clampi(int(gear.get("weaponLevel", 0)), 0, 3))
@@ -261,11 +265,11 @@ func _draw_helmet(image: Image, palette: Dictionary, style: String, helmet_art: 
 		_set_pixel_safe(image, 12 + body_x, 8 + body_y, palette["b"])
 		_set_pixel_safe(image, 17 + body_x, 8 + body_y, palette["b"])
 
-func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dictionary, shield_art: Dictionary) -> void:
+func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dictionary, shield_art: Dictionary, support_arm_x: int = 0, support_arm_y: int = 0) -> void:
 	if style == "none":
 		return
-	var x := 1 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5))
-	var y := 16 + int(frame.get("shieldY", 0)) + int(frame.get("bodyY", 0))
+	var x := 1 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5)) + support_arm_x
+	var y := 16 + int(frame.get("shieldY", 0)) + int(frame.get("bodyY", 0)) + support_arm_y
 	if style == "lasso":
 		_pixel_line(image, x + 5, y + 2, x + 2, y + 5, palette["w"])
 		_pixel_line(image, x + 2, y + 5, x + 2, y + 8, palette["v"])
@@ -310,8 +314,8 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 		kind = "twin"
 	elif style.contains("lasso") or style.contains("net"):
 		kind = "lasso"
-	var hx := 23 + int(frame.get("body", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5))
-	var hy := 22 + int(frame.get("armY", 0)) + int(frame.get("bodyY", 0))
+	var hx := 23 + int(frame.get("body", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5)) + int(frame.get("weaponArmX", 0))
+	var hy := 22 + int(frame.get("weaponArmY", frame.get("armY", 0))) + int(frame.get("bodyY", 0))
 	var tracks := {
 		"guard": [hx, hy, hx + 4, hy - 11],
 		"high": [hx, hy, hx - 3, hy - 14],
@@ -386,8 +390,8 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 
 func _draw_offhand(image: Image, style: String, palette: Dictionary, frame: Dictionary) -> void:
 	var off := style.split("::")[0]
-	var x := 7 + int(frame.get("body", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5))
-	var y := 23 + int(frame.get("armY", 0)) + int(frame.get("bodyY", 0))
+	var x := 7 + int(frame.get("body", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5)) + int(frame.get("supportArmX", 0))
+	var y := 23 + int(frame.get("supportArmY", frame.get("armY", 0))) + int(frame.get("bodyY", 0))
 	if off == "short-sword":
 		_pixel_line(image, x, y, x - 2, y - 9, palette["u"])
 		_pixel_line(image, x - 1, y - 2, x - 3, y - 10, palette["j"])
