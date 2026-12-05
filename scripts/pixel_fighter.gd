@@ -17,6 +17,7 @@ var pose_offset_target := Vector2.ZERO
 var facing_left := false
 var rival_tint := false
 var impact_emphasis := 1.0
+var impact_direction := Vector2.ZERO
 var frames_per_second := 24.0
 var textures: Array[Texture2D] = []
 
@@ -70,6 +71,7 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	frame_clock = 0.0
 	pose_offset = Vector2.ZERO
 	pose_offset_target = Vector2.ZERO
+	impact_direction = Vector2.ZERO
 	animation_phase = ""
 	set_combat_pose("guard")
 	queue_redraw()
@@ -88,6 +90,7 @@ func set_combat_pose(pose: String) -> void:
 		return
 	animation_phase = normalized
 	impact_emphasis = 1.0
+	impact_direction = Vector2.ZERO
 	frame_clock = 0.0
 	frame_cursor = 0
 	animation_frames = _track_for_phase(normalized)
@@ -95,7 +98,8 @@ func set_combat_pose(pose: String) -> void:
 	_apply_pose_transform()
 	_update_texture()
 
-func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:
+func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:
+	impact_direction = direction.normalized() if direction.length_squared() > 0.001 else Vector2.ZERO
 	var severity_scale := 1.0
 	if damage > 0.0 and max_hp > 0.0:
 		var damage_ratio := clampf(damage / max_hp, 0.0, 1.0)
@@ -305,6 +309,8 @@ func _pose_motion_target() -> Vector2:
 			target = Vector2(-forward * 2.1, 0.65)
 		"evade":
 			target = Vector2(-forward * 2.35, -0.25)
+	if impact_direction.length_squared() > 0.001 and animation_phase in ["hit", "stagger", "evade"]:
+		target = impact_direction * target.length()
 	return target * impact_emphasis
 
 func _apply_pose_transform() -> void:
