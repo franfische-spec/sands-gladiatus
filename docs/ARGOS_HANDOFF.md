@@ -497,3 +497,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Added docs/EDITOR_AGENT_INTEGRATION.md with setup and role boundaries.
 - Gitignored local Ziva/GDAI addon folders and GDAI project config; excluded both agent addons and local GDAI config from Windows/Linux production exports.
 - External tools are not installed or connected by this repository commit. User-side installation, login and MCP handshake are still required.
+
+
+## P58 — Impact-weighted combat reactions (2026-12-05)
+- ArenaStage now resolves event actor IDs to the correct solo or team PixelFighter and applies reaction emphasis on hit, stagger and parry events.
+- PixelFighter scales its facing-aware recoil target: ordinary hit < stagger, with a separate parry emphasis. A new combat phase resets the emphasis so it cannot leak into later actions.
+- Added native Godot assertions for increasing hit/stagger displacement and a Node contract for solo/team event routing.
+- Do not claim visual polish complete until rendered arena captures have been reviewed; CI only verifies code contracts and native displacement behaviour.
