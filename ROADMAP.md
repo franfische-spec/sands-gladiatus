@@ -560,3 +560,14 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Update visual QA and source-contract tests for the 32 × 40 master grid.
 - [ ] Inspect actual browser/Electron captures at roster, solo, team, chained, chariot and Grand Crucible scales; tune pixels, silhouettes, hand grips and school readability from screenshots.
 - No combat formulas, attributes, AI, saves, equipment values or simulation timing changed.
+
+
+## Engine migration — Godot 4 (2026-12-05)
+- [x] Decide Godot 4.x as the target runtime; Electron is no longer the intended shipping runtime.
+- [x] Create isolated branch `migration/godot-4-runtime` from the active gameplay branch so migration work does not disrupt stacked gameplay PRs.
+- [x] Add a native Godot project configuration, boot scene, and migration architecture/compatibility plan.
+- [ ] Install/run Godot 4.x and validate the project on a real Godot runtime; the current environment has not executed the editor or export pipeline.
+- [ ] Port save/data contracts and deterministic domain systems with parity fixtures before replacing the existing gameplay implementation.
+- [ ] Port continuous combat and all 16 school visual identities, then management screens and estate systems.
+- [ ] Validate save migration, feature parity, Windows/Linux exports, and runtime QA before removing Electron dependencies or packaging.
+- Tracking: `docs/GODOT-MIGRATION.md`.
