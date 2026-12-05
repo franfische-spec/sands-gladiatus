@@ -9,7 +9,7 @@ const fighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'ut
 const nativeTests = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
 
 test('native animation follows phase-specific authored sequences instead of looping all atlas frames', () => {
-  assert.match(fighter, /"strike":[\s\S]*?return \[6, 7, 8, 9, 10, 11\]/);
+  assert.match(fighter, /"strike":[\s\S]*?return _weapon_strike_track\(\)/);
   assert.match(fighter, /"recover":[\s\S]*?return \[12, 13, 14, 15, 16, 17\]/);
   assert.match(fighter, /"parry":[\s\S]*?return \[3, 4, 5, 7, 10, 11\]/);
   assert.match(fighter, /"evade":[\s\S]*?return \[20, 21, 22, 21, 20, 23\]/);
