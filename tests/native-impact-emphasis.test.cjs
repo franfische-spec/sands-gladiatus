@@ -23,7 +23,7 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.ok(arena.includes('if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:'));
   assert.ok(arena.includes('_effects.pop_front()'));
   assert.match(arena, /source_sprite\.set_impact_emphasis\("parry"\)/);
-  assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger"\)/);
+  assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger", 0\.0, 0\.0, false, impact_direction\)/);
   assert.match(arena, /func _solo_actor_impact_position\(fighter: PixelFighter, kind: String\)/);
   assert.match(arena, /_spawn_impact_at\(kind, solo_position/);
   assert.match(arena, /solo_position = \(defender_contact \+ attacker_contact\) \* 0\.5/);
