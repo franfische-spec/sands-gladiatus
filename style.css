@@ -3849,3 +3849,149 @@ body {
   to { transform:translateX(0); }
 }
 .team-stage-range.player-range { color:#c9dfbb; }
+
+
+/* Premium hand-painted profile atlas: five detailed silhouettes replace the low-detail procedural figures. */
+.fighter-sprite.premium-fighter-sprite {
+  position:relative;
+  isolation:isolate;
+  overflow:visible;
+  image-rendering:pixelated;
+}
+.fighter-sprite.premium-fighter-sprite .sprite-atlas-art {
+  display:block;
+  width:100%;
+  height:100%;
+  background-image:url("assets/gladiators/roman-gladiator-atlas.png");
+  background-repeat:no-repeat;
+  background-size:500% 100%;
+  background-position:calc(var(--atlas-frame, 0) * 25%) 0;
+  image-rendering:pixelated;
+  filter:drop-shadow(0 6px 5px #080b0dcc);
+}
+.fighter-sprite.premium-fighter-sprite.enemy-sprite .sprite-atlas-art {
+  transform:scaleX(-1);
+}
+.fighter-sprite.premium-fighter-sprite.wounded .sprite-atlas-art {
+  filter:drop-shadow(0 6px 5px #080b0dcc) saturate(.78) brightness(.92);
+}
+
+/* Sub-frame, high refresh-rate choreography. These transforms run continuously between sprite poses. */
+@keyframes premium-guard-breath {
+  0%,100% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+  18% { transform:translate3d(1px,-1px,0) rotate(-.45deg); }
+  43% { transform:translate3d(-1px,0,0) rotate(.35deg) scale(1.006); }
+  70% { transform:translate3d(1px,-1px,0) rotate(-.25deg); }
+}
+@keyframes premium-cut-in {
+  0% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+  14% { transform:translate3d(5px,-2px,0) rotate(-1.4deg); }
+  34% { transform:translate3d(19px,-5px,0) rotate(-2.6deg) scale(1.025); }
+  48% { transform:translate3d(29px,1px,0) rotate(1.7deg) scale(1.04); }
+  63% { transform:translate3d(21px,3px,0) rotate(1deg); }
+  82% { transform:translate3d(7px,0,0) rotate(-.6deg); }
+  100% { transform:translate3d(0,0,0); }
+}
+@keyframes premium-feint {
+  0% { transform:translate3d(0,0,0) rotate(0); }
+  19% { transform:translate3d(9px,-3px,0) rotate(-2deg); }
+  38% { transform:translate3d(22px,0,0) rotate(1deg); }
+  57% { transform:translate3d(13px,2px,0) rotate(2deg); }
+  76% { transform:translate3d(-3px,0,0) rotate(-1deg); }
+  100% { transform:translate3d(0,0,0); }
+}
+@keyframes premium-technique {
+  0% { transform:translate3d(0,0,0) scale(1); }
+  18% { transform:translate3d(8px,-4px,0) rotate(-2deg); }
+  43% { transform:translate3d(34px,-2px,0) rotate(-1deg) scale(1.055); }
+  58% { transform:translate3d(25px,4px,0) rotate(2deg); }
+  78% { transform:translate3d(8px,1px,0) rotate(-1deg); }
+  100% { transform:translate3d(0,0,0); }
+}
+@keyframes premium-impact {
+  0%,100% { transform:translate3d(0,0,0) rotate(0); filter:brightness(1); }
+  14% { transform:translate3d(8px,-2px,0) rotate(2.8deg); filter:brightness(1.55); }
+  32% { transform:translate3d(15px,2px,0) rotate(4deg); }
+  54% { transform:translate3d(5px,1px,0) rotate(-1.8deg); }
+  75% { transform:translate3d(-2px,0,0) rotate(.5deg); filter:brightness(1.04); }
+}
+@keyframes premium-dodge {
+  0%,100% { transform:translate3d(0,0,0) rotate(0); }
+  23% { transform:translate3d(-10px,-8px,0) rotate(-4deg); }
+  48% { transform:translate3d(-17px,-3px,0) rotate(-2deg); }
+  73% { transform:translate3d(-5px,1px,0) rotate(1deg); }
+}
+@keyframes premium-fall {
+  0% { transform:translate3d(0,0,0) rotate(0); }
+  28% { transform:translate3d(4px,2px,0) rotate(8deg); }
+  61% { transform:translate3d(12px,10px,0) rotate(32deg); }
+  100% { transform:translate3d(17px,22px,0) rotate(72deg); opacity:.56; }
+}
+.fighter-sprite.premium-fighter-sprite.pose-idle {
+  animation:premium-guard-breath 2.8s ease-in-out infinite;
+}
+.fighter-sprite.premium-fighter-sprite.pose-attack { animation:premium-cut-in .64s cubic-bezier(.2,.7,.2,1) both; }
+.fighter-sprite.premium-fighter-sprite.pose-feint { animation:premium-feint .48s cubic-bezier(.2,.8,.25,1) both; }
+.fighter-sprite.premium-fighter-sprite.pose-technique { animation:premium-technique .68s cubic-bezier(.18,.78,.24,1) both; }
+.fighter-sprite.premium-fighter-sprite.pose-hit { animation:premium-impact .42s ease-out both; }
+.fighter-sprite.premium-fighter-sprite.pose-dodge { animation:premium-dodge .46s cubic-bezier(.2,.75,.2,1) both; }
+.fighter-sprite.premium-fighter-sprite.pose-fall { animation:premium-fall .64s ease-in both; transform-origin:60% 88%; }
+
+@keyframes duel-player-lunge {
+  0%,100% { transform:translateX(0); }
+  16% { transform:translateX(7px); }
+  38% { transform:translateX(31px); }
+  57% { transform:translateX(25px); }
+  80% { transform:translateX(6px); }
+}
+@keyframes duel-enemy-lunge {
+  0%,100% { transform:translateX(0); }
+  16% { transform:translateX(-7px); }
+  38% { transform:translateX(-31px); }
+  57% { transform:translateX(-25px); }
+  80% { transform:translateX(-6px); }
+}
+.fight-scene.player-strike .player-sprite.premium-fighter-sprite,
+.fight-scene.player-technique .player-sprite.premium-fighter-sprite {
+  animation:duel-player-lunge .64s cubic-bezier(.2,.7,.2,1) both;
+}
+.fight-scene.player-feint .player-sprite.premium-fighter-sprite {
+  animation:premium-feint .48s ease-out both;
+}
+.fight-scene.enemy-strike .enemy-sprite.premium-fighter-sprite {
+  animation:duel-enemy-lunge .64s cubic-bezier(.2,.7,.2,1) both;
+}
+
+@keyframes team-stage-approach-player {
+  0%,100% { transform:translateX(-50%); }
+  28% { transform:translateX(calc(-50% + 10px)) translateY(-3px); }
+  58% { transform:translateX(calc(-50% + 23px)) translateY(-7px); }
+  82% { transform:translateX(calc(-50% + 8px)); }
+}
+@keyframes team-stage-approach-enemy {
+  0%,100% { transform:translateX(-50%); }
+  28% { transform:translateX(calc(-50% - 10px)) translateY(-3px); }
+  58% { transform:translateX(calc(-50% - 23px)) translateY(-7px); }
+  82% { transform:translateX(calc(-50% - 8px)); }
+}
+@keyframes team-stage-recoil-player {
+  0%,100% { transform:translateX(-50%); }
+  16% { transform:translateX(calc(-50% - 7px)) rotate(-2deg); }
+  40% { transform:translateX(calc(-50% - 18px)) rotate(-4deg); }
+  72% { transform:translateX(calc(-50% - 4px)); }
+}
+@keyframes team-stage-recoil-enemy {
+  0%,100% { transform:translateX(-50%); }
+  16% { transform:translateX(calc(-50% + 7px)) rotate(2deg); }
+  40% { transform:translateX(calc(-50% + 18px)) rotate(4deg); }
+  72% { transform:translateX(calc(-50% + 4px)); }
+}
+.team-stage-fighter.player.combatant-striking { animation:team-stage-approach-player .56s cubic-bezier(.2,.7,.2,1) both; }
+.team-stage-fighter.enemy.combatant-striking { animation:team-stage-approach-enemy .56s cubic-bezier(.2,.7,.2,1) both; }
+.team-stage-fighter.player.combatant-hit { animation:team-stage-recoil-player .46s ease-out both; }
+.team-stage-fighter.enemy.combatant-hit { animation:team-stage-recoil-enemy .46s ease-out both; }
+@media(prefers-reduced-motion:reduce) {
+  .fighter-sprite.premium-fighter-sprite,
+  .team-stage-fighter.combatant-striking,
+  .team-stage-fighter.combatant-hit { animation:none!important; }
+}
