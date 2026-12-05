@@ -581,3 +581,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Native regression checks heavy, unarmed and projectile impulse ordering at equal damage plus event metadata retention. Node contract checks simulator→event→arena→fighter routing. Combat damage, hit chance, stamina, cooldown and attack timing are not changed.
 - The same Node test verifies `_prepare_combat_fighter` maps the equipped catalog item's damage modifier and weaponType into the fighter record. Catalog fixtures cover heavy hammer/axe, spear, unarmed cestus, bow and crossbow categories. Full Godot native tests, Allegro, atlas export/validation and Windows/Linux desktop exports passed in CI run 47580714804 (commit 3d612c39).
 - Capture-based review across heavy weapons, spears, fists, bows and crossbows remains required.
+
+## P70 — Weapon-specific impact spark signatures (2026-12-05)
+- Arena spawn helpers now accept weaponType, base weaponDamage and ranged. The event router passes actual equipped weapon metadata through solo/team hit, stagger and fall effect spawning.
+- Directional spark signatures: heavy 5+ damage spreads 2.35 radians / 1.22 force scale; 4 damage spreads 2.15 / 1.14; standard sword remains 1.9 / 1.0; unarmed 1.10 / 0.80; spear 0.95 / 1.05; ranged 0.82 / 0.72. Damage impactScale multiplies weapon spark force. Parry pattern deliberately remains independent.
+- Native test measures first-to-last particle angular span and first-particle speed for sword, heavy, spear, unarmed and ranged impacts; Node contracts verify every profile and metadata route.
+- Capture review is still required to judge effect density in full 3v3/5v5 scenes; code-level comparisons are not a substitute for rendered review.
