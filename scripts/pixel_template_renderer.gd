@@ -52,6 +52,9 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	var front_x := int(frame.get("frontX", 0))
 	var front_y := int(frame.get("frontY", 0))
 	var arm_y := int(frame.get("armY", 0))
+	var body_y := int(frame.get("bodyY", 0))
+	var torso_lean := clampi(int(frame.get("torsoLean", 0)), -3, 3)
+	var arm_lean := int(round(float(torso_lean) * 0.5))
 	var physique := _physique_profile(fighter, kit)
 	var torso_width := int(physique.get("torsoWidth", 14))
 	var waist_width := int(physique.get("waistWidth", 12))
@@ -73,48 +76,48 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 		_stamp_scaled_rows(data, layers.get("greave", []), leg_left_x + back_x, 31 + back_y, palette, leg_width)
 		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), leg_right_x + front_x, 31 + front_y, palette, leg_width)
 
-	_stamp_scaled_rows(data, layers.get("arm", []), shoulder_left_x + body_x, 15 + arm_y, palette, arm_width)
-	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x, 15 + arm_y, palette, arm_width)
-	_stamp(data, layers.get("neck", []), 14 + body_x, 10, palette)
-	_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, 13, palette, torso_width)
-	_stamp_scaled_rows(data, layers.get("belt", []), waist_x + body_x, 24, palette, waist_width)
-	_stamp_scaled_rows(data, layers.get("pteruges", []), center_x + body_x, 26, palette, torso_width)
+	_stamp_scaled_rows(data, layers.get("arm", []), shoulder_left_x + body_x, 15 + arm_y + body_y, palette, arm_width, arm_lean)
+	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x, 15 + arm_y + body_y, palette, arm_width, arm_lean)
+	_stamp(data, layers.get("neck", []), 14 + body_x, 10 + body_y, palette)
+	_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, 13 + body_y, palette, torso_width, torso_lean)
+	_stamp_scaled_rows(data, layers.get("belt", []), waist_x + body_x, 24 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.25)))
+	_stamp_scaled_rows(data, layers.get("pteruges", []), center_x + body_x, 26 + body_y, palette, torso_width, int(round(float(torso_lean) * 0.35)))
 
 	var armor := _armor_family(loadout, kit)
 	if armor_art.has(armor) and armor != "none":
-		_stamp_scaled_rows(data, armor_art[armor], center_x + 1 + body_x, 15, palette, maxi(8, torso_width - 2))
+		_stamp_scaled_rows(data, armor_art[armor], center_x + 1 + body_x, 15 + body_y, palette, maxi(8, torso_width - 2), torso_lean)
 	if not loadout.get("shoulders", {}).is_empty():
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x, 14, palette)
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x, 14, palette)
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x, 14 + body_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x, 14 + body_y, palette)
 	elif bool(physique.get("shoulderCaps", false)):
 		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x, 14, palette)
 		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x, 14, palette)
 	if not loadout.get("waist", {}).is_empty():
-		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_x + body_x, 26, palette, waist_width)
+		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_x + body_x, 26 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.2)))
 	var armor_level := clampi(int(gear.get("armorLevel", 0)), 0, 3)
 	if armor_level > 0:
-		data.set_pixel(14, 24, palette["y"])
+		_set_pixel_safe(data, 14 + body_x, 24 + body_y, palette["y"])
 		if armor_level > 1:
-			data.set_pixel(16, 24, palette["y"])
+			_set_pixel_safe(data, 16 + body_x, 24 + body_y, palette["y"])
 		if armor_level > 2:
-			data.set_pixel(18, 24, palette["y"])
+			_set_pixel_safe(data, 18 + body_x, 24 + body_y, palette["y"])
 
-	_stamp(data, layers.get("face", []), 12 + body_x, 4, palette)
+	_stamp(data, layers.get("face", []), 12 + body_x, 4 + body_y, palette)
 	var helmet := _helmet_family(loadout, kit)
 	if helmet == "none":
-		_stamp(data, layers.get("hair", []), 12 + body_x, 2, palette)
+		_stamp(data, layers.get("hair", []), 12 + body_x, 2 + body_y, palette)
 		var face_variation := (seed >> 9) % 6
 		if face_variation == 1:
-			data.set_pixel(14 + body_x, 10, palette["#"])
+			_set_pixel_safe(data, 14 + body_x, 10 + body_y, palette["#"])
 		elif face_variation == 2:
-			data.set_pixel(16 + body_x, 11, palette["s"])
+			_set_pixel_safe(data, 16 + body_x, 11 + body_y, palette["s"])
 		elif face_variation == 3:
-			data.set_pixel(17 + body_x, 10, palette["h"])
+			_set_pixel_safe(data, 17 + body_x, 10 + body_y, palette["h"])
 		elif face_variation == 4:
-			data.set_pixel(13 + body_x, 11, palette["s"])
+			_set_pixel_safe(data, 13 + body_x, 11 + body_y, palette["s"])
 		elif face_variation == 5:
-			data.set_pixel(15 + body_x, 12, palette["#"])
-	_draw_helmet(data, palette, helmet, helmet_art, layers)
+			_set_pixel_safe(data, 15 + body_x, 12 + body_y, palette["#"])
+	_draw_helmet(data, palette, helmet, helmet_art, layers, body_y)
 	_draw_shield(data, palette, _shield_family(loadout, kit), frame, shield_art)
 	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
 	if weapon != "none":
@@ -126,14 +129,14 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	wounded = wounded or int(fighter.get("injured", 0)) > 0
 	wounded = wounded or int(fighter.get("hp", 1)) < int(fighter.get("maxHp", 1))
 	if wounded:
-		data.set_pixel(20 + body_x, 17, palette["R"])
-		data.set_pixel(19 + body_x, 18, palette["r"])
-		data.set_pixel(13 + body_x, 25, palette["R"])
+		_set_pixel_safe(data, 20 + body_x, 17 + body_y, palette["R"])
+		_set_pixel_safe(data, 19 + body_x, 18 + body_y, palette["r"])
+		_set_pixel_safe(data, 13 + body_x, 25 + body_y, palette["R"])
 
 	data = _fit_silhouette(data, 32)
 	if str(fighter.get("birthright", "")) == "titan":
-		data.set_pixel(9 + body_x, 14, palette["y"])
-		data.set_pixel(22 + body_x, 14, palette["y"])
+		_set_pixel_safe(data, 9 + body_x, 14 + body_y, palette["y"])
+		_set_pixel_safe(data, 22 + body_x, 14 + body_y, palette["y"])
 		data = _scale_silhouette(data, 1.15, 1.14)
 	if rival:
 		data = _tint_rival(data)
@@ -242,23 +245,23 @@ func _weapon_family(loadout: Dictionary, kit: Dictionary) -> String:
 		return str(kit.get("weapon", "gladius"))
 	return str(weapon.get("style", kit.get("weapon", "gladius"))).split("::")[0].to_lower()
 
-func _draw_helmet(image: Image, palette: Dictionary, style: String, helmet_art: Dictionary, layers: Dictionary) -> void:
+func _draw_helmet(image: Image, palette: Dictionary, style: String, helmet_art: Dictionary, layers: Dictionary, body_y: int = 0) -> void:
 	if style == "none":
-		_stamp(image, layers.get("hair", []), 12, 2, palette)
+		_stamp(image, layers.get("hair", []), 12, 2 + body_y, palette)
 		return
-	_stamp(image, helmet_art.get(style, helmet_art.get("crest", [])), 10, 0, palette)
+	_stamp(image, helmet_art.get(style, helmet_art.get("crest", [])), 10, body_y, palette)
 	if style != "hood":
-		image.set_pixel(13, 7, palette["g"])
-		image.set_pixel(14, 7, palette["#"])
-		image.set_pixel(15, 7, palette["g"])
-		image.set_pixel(12, 8, palette["b"])
-		image.set_pixel(17, 8, palette["b"])
+		_set_pixel_safe(image, 13, 7 + body_y, palette["g"])
+		_set_pixel_safe(image, 14, 7 + body_y, palette["#"])
+		_set_pixel_safe(image, 15, 7 + body_y, palette["g"])
+		_set_pixel_safe(image, 12, 8 + body_y, palette["b"])
+		_set_pixel_safe(image, 17, 8 + body_y, palette["b"])
 
 func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dictionary, shield_art: Dictionary) -> void:
 	if style == "none":
 		return
 	var x := 1 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0))
-	var y := 16 + int(frame.get("shieldY", 0))
+	var y := 16 + int(frame.get("shieldY", 0)) + int(frame.get("bodyY", 0))
 	if style == "lasso":
 		_pixel_line(image, x + 5, y + 2, x + 2, y + 5, palette["w"])
 		_pixel_line(image, x + 2, y + 5, x + 2, y + 8, palette["v"])
@@ -304,7 +307,7 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 	elif style.contains("lasso") or style.contains("net"):
 		kind = "lasso"
 	var hx := 23 + int(frame.get("body", 0))
-	var hy := 22 + int(frame.get("armY", 0))
+	var hy := 22 + int(frame.get("armY", 0)) + int(frame.get("bodyY", 0))
 	var tracks := {
 		"guard": [hx, hy, hx + 4, hy - 11],
 		"high": [hx, hy, hx - 3, hy - 14],
@@ -380,7 +383,7 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 func _draw_offhand(image: Image, style: String, palette: Dictionary, frame: Dictionary) -> void:
 	var off := style.split("::")[0]
 	var x := 7 + int(frame.get("body", 0))
-	var y := 23 + int(frame.get("armY", 0))
+	var y := 23 + int(frame.get("armY", 0)) + int(frame.get("bodyY", 0))
 	if off == "short-sword":
 		_pixel_line(image, x, y, x - 2, y - 9, palette["u"])
 		_pixel_line(image, x - 1, y - 2, x - 3, y - 10, palette["j"])
@@ -414,21 +417,24 @@ func _stamp(image: Image, rows_value: Variant, start_x: int, start_y: int, palet
 				continue
 			_set_pixel_safe(image, start_x + column, start_y + row_index, palette[symbol])
 
-func _stamp_scaled_rows(image: Image, rows_value: Variant, start_x: int, start_y: int, palette: Dictionary, target_width: int) -> void:
+func _stamp_scaled_rows(image: Image, rows_value: Variant, start_x: int, start_y: int, palette: Dictionary, target_width: int, lean: int = 0) -> void:
 	if not rows_value is Array:
 		return
 	var rows: Array = rows_value
 	var safe_width := clampi(target_width, 1, GRID_W)
+	var last_row := maxi(1, rows.size() - 1)
 	for row_index in range(rows.size()):
 		var row := str(rows[row_index])
 		var source_width := row.length()
 		if source_width <= 0:
 			continue
+		var row_progress := float(row_index) / float(last_row)
+		var row_lean := int(round(float(lean) * (0.5 - row_progress)))
 		for column in range(safe_width):
 			var source_column := mini(source_width - 1, int(floor(float(column * source_width) / float(safe_width))))
 			var symbol := row.substr(source_column, 1)
 			if palette.has(symbol):
-				_set_pixel_safe(image, start_x + column, start_y + row_index, palette[symbol])
+				_set_pixel_safe(image, start_x + row_lean + column, start_y + row_index, palette[symbol])
 
 func _pixel_line(image: Image, x0: int, y0: int, x1: int, y1: int, color: Color) -> void:
 	var dx := absi(x1 - x0)
