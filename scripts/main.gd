@@ -251,8 +251,8 @@ func _build_skills_view() -> void:
 		var index := _school_selector.item_count
 		_school_selector.add_item(str(school.get("name", school_id)), index)
 		_school_selector.set_item_metadata(index, school_id)
-	_school_selector.item_selected.connect(_on_school_selected)
-	_school_selector.select(0)
+	if not _school_selector.item_selected.is_connected(_on_school_selected):
+		_school_selector.item_selected.connect(_on_school_selected)
 	var total_nodes := 0
 	for school_id in ids:
 		total_nodes += database.skill_nodes(school_id).size()
@@ -265,6 +265,7 @@ func _build_skills_view() -> void:
 	node_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(node_list)
 	if not ids.is_empty():
+		_school_selector.select(0)
 		_render_skill_nodes(ids[0])
 
 func _render_skill_nodes(school_id: String) -> void:
@@ -294,17 +295,29 @@ func _on_school_selected(index: int) -> void:
 	_render_skill_nodes(str(_school_selector.get_item_metadata(index)))
 
 func _build_legacy_view() -> void:
-	_view_container.add_child(_section_heading("HOUSEHOLD & LEGACY", "The arena creates fame. The house decides what it means."))
-	_view_container.add_child(_info_card("ADOPTION", "Household and foster ties should preserve a gladiator's identity, wishes and active career. Formal legal adoption remains a separate status transition.", Color("#4b3a35")))
-	_view_container.add_child(_info_card("HONOURS", "Recognize proven service with a purse, a title, freedom or retirement support. Rewards belong to a career, not a repeatable stat exploit.", Color("#514332")))
-	_view_container.add_child(_info_card("HALL OF CHAMPIONS", "A persistent place for individual plaques, busts and statues. Living champions and the fallen remain part of the house's memory.", Color("#3e4a3e")))
+	_view_container.add_child(_section_heading("HOUSEHOLD & LEGACY", "A persistent chronicle of the people who make a ludus worth remembering."))
+	var legacy: Dictionary = campaign.state.get("legacy", {})
+	var family: Array = legacy.get("family", campaign.state.get("adoptions", []))
+	var honours: Array = legacy.get("honors", campaign.state.get("honours", []))
+	var hall: Dictionary = legacy.get("hall", {})
+	var monuments: Array = hall.get("monuments", campaign.state.get("monuments", []))
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 20)
+	_view_container.add_child(stats)
+	stats.add_child(_metric("HOUSEHOLD TIES", str(family.size())))
+	stats.add_child(_metric("HONOURS", str(honours.size())))
+	stats.add_child(_metric("MEMORIALS", str(monuments.size())))
+	stats.add_child(_metric("HALL", "BUILT" if bool(hall.get("built", campaign.state.get("hallBuilt", false))) else "NOT BUILT"))
+	_view_container.add_child(_info_card("ADOPTION", "Household and foster ties remain distinct from formal legal adoption. Existing family records, consent and fighter references are preserved by the legacy importer.", Color("#4b3a35")))
+	_view_container.add_child(_info_card("HONOURS", "Career honours and champion rewards are retained from the original campaign. Native reward actions are still being ported.", Color("#514332")))
+	_view_container.add_child(_info_card("HALL OF CHAMPIONS", "Construction state and individual memorial records are preserved. The native estate renderer will stage monuments in a later visual pass.", Color("#3e4a3e")))
 	var import_button := _button("IMPORT LEGACY CAMPAIGN JSON", Color("#665136"))
 	import_button.pressed.connect(_on_import_legacy)
 	_view_container.add_child(import_button)
 	if campaign.state.get("legacyImport", {}).is_empty():
-		_view_container.add_child(_label("No legacy campaign imported. The importer preserves the complete original JSON payload for systems not ported yet.", 11, Color("#b8aa91")))
+		_view_container.add_child(_label("No legacy campaign imported. Import your browser/Electron JSON save before continuing an established campaign.", 11, Color("#b8aa91")))
 	else:
-		_view_container.add_child(_label("Legacy payload is preserved inside the native save for the remaining system ports.", 11, Color("#a6bc91")))
+		_view_container.add_child(_label("Legacy payload preserved in the native save and a separate backup. Some old systems remain data-preserved while their native gameplay ports are in progress.", 11, Color("#a6bc91")))
 
 func _on_start_bout() -> void:
 	var roster: Array = campaign.state.get("roster", [])
