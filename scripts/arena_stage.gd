@@ -2,8 +2,6 @@ extends Control
 class_name ArenaStage
 
 const FIGHTER_SCRIPT = preload("res://scripts/pixel_fighter.gd")
-const INK := Color("#171719")
-const MELEE_RANGE := 58.0
 const STONE_DARK := Color("#302b29")
 const STONE := Color("#625348")
 const STONE_LIGHT := Color("#92775a")
@@ -17,9 +15,15 @@ var _floor_y := 0.0
 var _player_x := 0.0
 var _enemy_x := 0.0
 var _reduced_motion := false
+var _clock := 0.0
+var _last_event_count := 0
+var _effects: Array[Dictionary] = []
+var _climate := "temperate"
+var _season := "summer"
+var _weather := "clear"
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(640, 350)
+	custom_minimum_size = Vector2(680, 370)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	player_sprite = FIGHTER_SCRIPT.new()
 	enemy_sprite = FIGHTER_SCRIPT.new()
@@ -27,9 +31,17 @@ func _ready() -> void:
 	add_child(enemy_sprite)
 	player_sprite.visible = false
 	enemy_sprite.visible = false
+	_player_x = size.x * 0.34
+	_enemy_x = size.x * 0.66
 
 func set_reduced_motion(value: bool) -> void:
 	_reduced_motion = value
+
+func set_environment(region_id: String, season_id: String, weather_id: String, world_data: Dictionary) -> void:
+	_climate = str(world_data.get("arenaClimates", {}).get(region_id, "temperate"))
+	_season = season_id
+	_weather = weather_id
+	queue_redraw()
 
 func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictionary) -> void:
 	player_sprite.configure(player, sprite_data, false, false)
@@ -44,6 +56,7 @@ func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictiona
 func clear_fighters() -> void:
 	player_sprite.visible = false
 	enemy_sprite.visible = false
+	_effects.clear()
 	queue_redraw()
 
 func update_battle(battle: Dictionary) -> void:
@@ -55,23 +68,66 @@ func update_battle(battle: Dictionary) -> void:
 		return
 	var player: Dictionary = players[0]
 	var enemy: Dictionary = enemies[0]
-	var target_gap := maxf(58.0, absf(float(enemy.get("x", 760.0)) - float(player.get("x", 260.0))))
+	var target_gap := maxf(50.0, absf(float(enemy.get("x", 760.0)) - float(player.get("x", 260.0))))
 	var center := size.x * 0.5
-	var far_spread := minf(size.x * 0.32, 300.0)
-	var approach_ratio := clampf((target_gap - MELEE_RANGE) / 442.0, 0.0, 1.0)
-	var spread := lerpf(94.0, far_spread, approach_ratio)
+	var far_spread := minf(size.x * 0.33, 305.0)
+	var approach_ratio := clampf((target_gap - 58.0) / 442.0, 0.0, 1.0)
+	var spread := lerpf(88.0, far_spread, approach_ratio)
 	var next_player_x := center - spread
 	var next_enemy_x := center + spread
 	if _reduced_motion:
 		_player_x = next_player_x
 		_enemy_x = next_enemy_x
 	else:
-		_player_x = lerpf(_player_x, next_player_x, 0.35)
-		_enemy_x = lerpf(_enemy_x, next_enemy_x, 0.35)
+		_player_x = lerpf(_player_x, next_player_x, 0.34)
+		_enemy_x = lerpf(_enemy_x, next_enemy_x, 0.34)
 	player_sprite.set_combat_pose(str(player.get("phase", "guard")))
 	enemy_sprite.set_combat_pose(str(enemy.get("phase", "guard")))
+	var events: Array = battle.get("events", [])
+	if events.size() > _last_event_count:
+		for index in range(_last_event_count, events.size()):
+			var event: Dictionary = events[index]
+			var kind := str(event.get("kind", ""))
+			if kind in ["hit", "parry", "stagger", "fall"]:
+				_spawn_impact(kind)
+		_last_event_count = events.size()
 	_layout_fighters()
 	queue_redraw()
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if _effects.is_empty():
+		return
+	for index in range(_effects.size() - 1, -1, -1):
+		var effect: Dictionary = _effects[index]
+		effect["life"] = float(effect.get("life", 0.0)) - delta
+		var position: Vector2 = effect.get("position", Vector2.ZERO)
+		var velocity: Vector2 = effect.get("velocity", Vector2.ZERO)
+		velocity.y += 28.0 * delta
+		position += velocity * delta
+		effect["position"] = position
+		effect["velocity"] = velocity
+		_effects[index] = effect
+		if float(effect["life"]) <= 0.0:
+			_effects.remove_at(index)
+	queue_redraw()
+
+func _spawn_impact(kind: String) -> void:
+	if _reduced_motion:
+		return
+	var midpoint := (_player_x + _enemy_x) * 0.5
+	var colors := [Color("#f1d08a"), Color("#e9a75c"), Color("#d9d1b7"), Color("#a94a3e")]
+	var count := 8 if kind == "hit" else 5
+	for index in range(count):
+		var angle := TAU * float(index) / float(count) + _clock
+		var speed := 20.0 + float((index * 7) % 19)
+		_effects.append({
+			"position": Vector2(midpoint + sin(angle) * 12.0, _floor_y - 84.0 + cos(angle) * 12.0),
+			"velocity": Vector2(cos(angle) * speed, sin(angle) * speed - 16.0),
+			"life": 0.22 + float(index % 3) * 0.08,
+			"color": colors[(index + (1 if kind == "parry" else 0)) % colors.size()],
+			"size": 1.0 if index % 3 == 0 else 2.0
+		})
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_node_ready():
@@ -79,54 +135,220 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 func _layout_fighters() -> void:
-	_floor_y = size.y * 0.79
+	_floor_y = size.y * 0.80
 	if player_sprite:
-		player_sprite.position = Vector2(_player_x - 64.0, _floor_y - 160.0)
+		player_sprite.position = Vector2(roundf(_player_x - 64.0), roundf(_floor_y - 160.0))
 	if enemy_sprite:
-		enemy_sprite.position = Vector2(_enemy_x - 64.0, _floor_y - 160.0)
+		enemy_sprite.position = Vector2(roundf(_enemy_x - 64.0), roundf(_floor_y - 160.0))
 
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#191b1d"))
-	# Late-afternoon sky and distant city silhouette.
-	draw_rect(Rect2(0, 0, w, h * 0.30), Color("#3c3432"))
-	draw_circle(Vector2(w * 0.77, h * 0.17), minf(w, h) * 0.055, Color("#c18b55"))
-	for i in range(9):
-		var bx := float(i) * w / 8.0
-		var bh := h * (0.08 + float((i * 7) % 5) * 0.012)
-		draw_rect(Rect2(bx, h * 0.31 - bh, w / 10.0, bh), Color("#2a2929"))
-	# Amphitheatre seating tiers and repeated masonry arches.
-	for tier in range(5):
-		var y := h * 0.26 + float(tier) * h * 0.065
-		var shade := STONE_DARK if tier % 2 == 0 else STONE
-		draw_rect(Rect2(0, y, w, h * 0.055), shade)
-		draw_line(Vector2(0, y), Vector2(w, y), STONE_LIGHT, 2.0)
-	for i in range(12):
-		var cx := w * 0.035 + float(i) * w * 0.084
-		var radius := h * 0.055
-		draw_arc(Vector2(cx, h * 0.31), radius, PI, TAU, 12, STONE_LIGHT, 2.0, false)
-		draw_rect(Rect2(cx - 2.0, h * 0.31, 4.0, h * 0.20), STONE_DARK)
-	# Railing and arena wall.
-	draw_rect(Rect2(0, h * 0.56, w, h * 0.025), RED)
-	draw_rect(Rect2(0, h * 0.59, w, h * 0.12), STONE_DARK)
-	for i in range(24):
-		var x := float(i) * w / 24.0
-		draw_rect(Rect2(x, h * 0.60, 1.0, h * 0.10), STONE)
-	# Sand floor with layered light.
-	_floor_y = h * 0.79
-	draw_rect(Rect2(0, h * 0.70, w, h * 0.30), SAND)
-	draw_rect(Rect2(0, h * 0.70, w, 3.0), SAND_LIGHT)
-	for i in range(26):
-		var x := float(i) * w / 25.0
-		var y := h * 0.73 + float((i * 13) % 11) * 2.0
-		draw_line(Vector2(x, y), Vector2(minf(w, x + 22.0), y + 3.0), Color("#9b744a"), 1.0)
-	# Contact shadows are anchored to each sprite's current foot position.
+	_draw_sky(w, h)
+	_draw_city(w, h)
+	_draw_amphitheatre(w, h)
+	_draw_track_wall(w, h)
+	_draw_sand_floor(w, h)
+	_draw_contact_shadows()
+	_draw_effects()
+
+func _draw_sky(w: float, h: float) -> void:
+	var sky_top := Color("#252d38")
+	var sky_bottom := Color("#8f6349")
+	if _climate == "arid":
+		sky_top = Color("#30323a")
+		sky_bottom = Color("#bd8051")
+	elif _climate == "marsh":
+		sky_top = Color("#2a3435")
+		sky_bottom = Color("#7e7960")
+	elif _season == "winter":
+		sky_top = Color("#27313b")
+		sky_bottom = Color("#827b75")
+	elif _season == "spring":
+		sky_top = Color("#39434a")
+		sky_bottom = Color("#b58c68")
+	draw_rect(Rect2(0, 0, w, h * 0.32), sky_top)
+	for band in range(5):
+		var t := float(band + 1) / 6.0
+		var color := sky_top.lerp(sky_bottom, t)
+		draw_rect(Rect2(0, h * 0.32 * t, w, h * 0.32 / 6.0 + 1.0), color)
+	var sun_color := Color("#e4b36e") if _weather == "clear" else Color("#9a8e7d")
+	if _weather == "rain":
+		sun_color = Color("#a6a5a0")
+	var sun_position := Vector2(w * 0.78, h * 0.15)
+	draw_circle(sun_position, h * 0.075, Color(sun_color, 0.08))
+	draw_circle(sun_position, h * 0.052, Color(sun_color, 0.16))
+	draw_circle(sun_position, h * 0.032, sun_color)
+	# Long late-afternoon sunrays, subdued so the combat silhouettes remain clear.
+	if _weather == "clear" and _season in ["spring", "summer", "autumn"]:
+		for ray in range(5):
+			var x := w * 0.61 + float(ray) * w * 0.045
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(x, h * 0.23), Vector2(x + 18.0, h * 0.23),
+				Vector2(x - 80.0, h * 0.60), Vector2(x - 96.0, h * 0.60)
+			]), Color(1.0, 0.76, 0.48, 0.035))
+
+func _draw_city(w: float, h: float) -> void:
+	var silhouette := Color("#292b2a")
+	var highlight := Color("#51463b")
+	for building in range(13):
+		var x := float(building) * w / 12.0 - 8.0
+		var height := h * (0.055 + float((building * 7) % 5) * 0.012)
+		draw_rect(Rect2(x, h * 0.31 - height, w / 14.0, height), silhouette)
+		if building % 3 == 0:
+			draw_rect(Rect2(x + 5.0, h * 0.31 - height - 6.0, 3.0, 6.0), highlight)
+	# Distant temple front: pediment, columns, stairs and a small standard.
+	var temple := Vector2(w * 0.39, h * 0.25)
+	draw_colored_polygon(PackedVector2Array([
+		temple + Vector2(-48, 0), temple + Vector2(0, -22), temple + Vector2(48, 0)
+	]), Color("#55483c"))
+	draw_rect(Rect2(temple.x - 44, temple.y, 88, 4), Color("#6b5947"))
+	for column in range(6):
+		var cx := temple.x - 34.0 + float(column) * 13.5
+		draw_rect(Rect2(cx, temple.y + 4, 4, 20), Color("#77634e"))
+		draw_rect(Rect2(cx - 2, temple.y + 22, 8, 3), Color("#534638"))
+	draw_rect(Rect2(temple.x - 50, temple.y + 25, 100, 4), Color("#4c4137"))
+	draw_rect(Rect2(temple.x - 57, temple.y + 29, 114, 3), Color("#393632"))
+
+func _draw_amphitheatre(w: float, h: float) -> void:
+	# Deep seating tiers with a dark upper arcade and warm limestone highlights.
+	for tier in range(6):
+		var y := h * 0.285 + float(tier) * h * 0.056
+		var height := h * 0.052
+		var base := STONE_DARK if tier % 2 == 0 else STONE
+		draw_rect(Rect2(0, y, w, height), base)
+		draw_rect(Rect2(0, y, 2, height), STONE_LIGHT)
+		draw_rect(Rect2(w - 2, y, 2, height), STONE_DARK)
+		draw_line(Vector2(0, y), Vector2(w, y), STONE_LIGHT.darkened(0.15), 1.0)
+		_draw_audience_row(w, y, tier)
+	# Arches and arcade piers on the upper galleries.
+	for row in range(2):
+		var base_y := h * 0.31 + float(row) * h * 0.11
+		for arch in range(11):
+			var cx := w * 0.045 + float(arch) * w * 0.091
+			var radius := h * 0.043
+			draw_arc(Vector2(cx, base_y), radius, PI, TAU, 14, STONE_LIGHT, 3.0, false)
+			draw_rect(Rect2(cx - radius, base_y, 3.0, h * 0.095), STONE_DARK)
+			draw_rect(Rect2(cx + radius - 3.0, base_y, 3.0, h * 0.095), STONE_DARK)
+	# Broad parapet caps make the structure read as stacked masonry.
+	for row in range(3):
+		var y := h * (0.46 + float(row) * 0.055)
+		draw_rect(Rect2(0, y, w, 4), STONE_LIGHT)
+		draw_rect(Rect2(0, y + 4, w, 2), STONE_DARK)
+	# House banners drape from the gallery.
+	_draw_banner(w * 0.10, h * 0.49, Color("#7a3437"), false)
+	_draw_banner(w * 0.90, h * 0.49, Color("#5b6443"), true)
+	_draw_banner(w * 0.50, h * 0.48, Color("#987548"), false)
+
+func _draw_audience_row(w: float, y: float, tier: int) -> void:
+	var crowd_palette := [
+		Color("#b98e67"), Color("#d3b58a"), Color("#6b5550"),
+		Color("#7e6a54"), Color("#8b8d82"), Color("#a06d54"),
+		Color("#4b5150"), Color("#c9c1a9")
+	]
+	var count := 62
+	for person in range(count):
+		var x := 5.0 + float(person) * (w - 10.0) / float(count - 1)
+		var seed := (person * 19 + tier * 31) % crowd_palette.size()
+		var height := 2.0 + float((person + tier) % 3)
+		draw_rect(Rect2(x, y + 8.0 + float((person * 5) % 5), 3.0, height), crowd_palette[seed])
+		if person % 4 == 0:
+			draw_rect(Rect2(x + 1.0, y + 6.0, 2.0, 2.0), Color("#d3b58a"))
+
+func _draw_banner(x: float, y: float, color: Color, mirrored: bool) -> void:
+	draw_rect(Rect2(x - 2, y - 25, 4, 34), Color("#b49a6b"))
+	var direction := -1.0 if mirrored else 1.0
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(x, y - 22), Vector2(x + direction * 22, y - 18),
+		Vector2(x + direction * 21, y + 7), Vector2(x + direction * 11, y + 1),
+		Vector2(x + direction * 2, y + 8)
+	]), color)
+	draw_line(Vector2(x + direction * 3, y - 12), Vector2(x + direction * 17, y - 11), Color("#d4b77c"), 2.0)
+
+func _draw_track_wall(w: float, h: float) -> void:
+	# The red arena rail and the recessed wall separate crowd and combat floor.
+	draw_rect(Rect2(0, h * 0.625, w, h * 0.022), Color("#4a2527"))
+	draw_rect(Rect2(0, h * 0.647, w, h * 0.018), RED)
+	draw_rect(Rect2(0, h * 0.665, w, h * 0.085), STONE_DARK)
+	for i in range(36):
+		var x := float(i) * w / 36.0
+		draw_rect(Rect2(x, h * 0.675, 2, h * 0.065), STONE)
+		if i % 3 == 0:
+			draw_rect(Rect2(x + 2, h * 0.69, 3, 2), STONE_LIGHT)
+	# Torch baskets flicker softly above the sand.
+	for side in [-1.0, 1.0]:
+		var x := w * (0.08 if side < 0 else 0.92)
+		var torch_y := h * 0.61
+		draw_rect(Rect2(x - 2, torch_y, 4, 15), Color("#42332a"))
+		var flame_height := 5.0 + sin(_clock * 9.0 + side) * 2.0
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(x, torch_y - flame_height),
+			Vector2(x + 3, torch_y), Vector2(x - 3, torch_y)
+		]), Color("#efb05c"))
+		draw_circle(Vector2(x, torch_y - 1), 9.0, Color(1.0, 0.58, 0.22, 0.035))
+
+func _draw_sand_floor(w: float, h: float) -> void:
+	_floor_y = h * 0.80
+	var top_y := h * 0.72
+	var sand := Color("#b68b56")
+	var shadow_sand := Color("#896647")
+	var light_sand := Color("#d2aa70")
+	if _weather == "rain":
+		sand = Color("#806f5f")
+		shadow_sand = Color("#5b534a")
+		light_sand = Color("#a0907e")
+	elif _climate == "arid":
+		sand = Color("#c29a61")
+		shadow_sand = Color("#916b45")
+		light_sand = Color("#e0bb7c")
+	elif _season == "winter":
+		sand = Color("#9d866e")
+		shadow_sand = Color("#6e5e50")
+		light_sand = Color("#b8a18a")
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(w * 0.16, top_y), Vector2(w * 0.84, top_y),
+		Vector2(w, h), Vector2(0, h)
+	]), sand)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(w * 0.16, top_y), Vector2(w * 0.84, top_y),
+		Vector2(w * 0.78, top_y + 8), Vector2(w * 0.22, top_y + 8)
+	]), light_sand)
+	# Sand rake lines converge toward the far end to support perspective.
+	for line in range(30):
+		var t := float(line) / 29.0
+		var y := lerpf(top_y + 13.0, h * 0.98, t)
+		var half_width := lerpf(w * 0.30, w * 0.51, t)
+		var x_start := w * 0.5 - half_width
+		for stroke in range(4):
+			var x := x_start + float(stroke) * half_width * 0.45
+			var end_x := minf(w * 0.5 + half_width, x + 16.0 + t * 28.0)
+			draw_line(Vector2(x, y), Vector2(end_x, y + 1.0 + t), Color(shadow_sand, 0.13 + t * 0.10), 1.0)
+	# The worn central circle is a recognizable arena landmark.
+	draw_arc(Vector2(w * 0.5, h * 0.87), w * 0.15, PI, TAU, 36, Color("#886747"), 2.0, false)
+	draw_arc(Vector2(w * 0.5, h * 0.87), w * 0.145, 0.0, PI, 36, Color("#d9b57b"), 1.0, false)
+	# Foreground edge blocks and scuff marks.
+	for block in range(30):
+		var x := float(block) * w / 30.0
+		var width := 3.0 + float(block % 4)
+		draw_rect(Rect2(x, h * 0.993 - float(block % 2) * 2.0, width, 2.0), shadow_sand)
+	# Dust cloud along the ground line.
+	draw_rect(Rect2(0, h * 0.70, w, 1.0), shadow_sand)
+
+func _draw_contact_shadows() -> void:
 	if player_sprite and player_sprite.visible:
-		draw_set_transform(Vector2(_player_x, _floor_y - 4.0))
-		draw_circle(Vector2.ZERO, 15.0, Color(0.15, 0.11, 0.08, 0.32))
+		draw_set_transform(Vector2(_player_x, _floor_y - 3.0))
+		draw_circle(Vector2.ZERO, 23.0, Color(0.13, 0.09, 0.07, 0.29))
+		draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.09, 0.07, 0.19))
 		draw_set_transform(Vector2.ZERO)
 	if enemy_sprite and enemy_sprite.visible:
-		draw_set_transform(Vector2(_enemy_x, _floor_y - 4.0))
-		draw_circle(Vector2.ZERO, 15.0, Color(0.15, 0.11, 0.08, 0.32))
+		draw_set_transform(Vector2(_enemy_x, _floor_y - 3.0))
+		draw_circle(Vector2.ZERO, 23.0, Color(0.13, 0.09, 0.07, 0.29))
+		draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.09, 0.07, 0.19))
 		draw_set_transform(Vector2.ZERO)
+
+func _draw_effects() -> void:
+	for effect in _effects:
+		var position: Vector2 = effect.get("position", Vector2.ZERO)
+		var color: Color = effect.get("color", Color.WHITE)
+		var pixel_size := float(effect.get("size", 2.0))
+		draw_rect(Rect2(roundf(position.x), roundf(position.y), pixel_size, pixel_size), color)
