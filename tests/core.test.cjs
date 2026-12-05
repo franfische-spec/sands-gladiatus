@@ -147,6 +147,50 @@ test('armor has diminishing returns instead of making heavily defended fighters 
 });
 
 
+test('beast armor mitigation has no systematic floor dead zone at the Murmillo Iron Wall breakpoint', () => {
+  const beast = { strength: 8, beast: true };
+  const defenseFive = Core.enemyDamage(beast, 5, false, 2.2, 0);
+  const defenseSix = Core.enemyDamage(beast, 6, false, 2.2, 0);
+  assert.equal(defenseFive, 8);
+  assert.equal(defenseSix, 7);
+  assert.ok(defenseSix < defenseFive);
+});
+
+test('stochastic beast mitigation is monotonic for every fixed roll fraction and defensive value', () => {
+  const beast = { strength: 9, beast: true };
+  for (const fraction of [0, 0.05, 0.2, 0.49, 0.75, 0.99]) {
+    for (let defense = 0; defense < 20; defense += 1) {
+      const before = Core.enemyDamage(beast, defense, false, 2 + fraction, 0);
+      const after = Core.enemyDamage(beast, defense + 1, false, 2 + fraction, 0);
+      assert.ok(after <= before, 'defense ' + defense + ' -> ' + (defense + 1) + ' at roll fraction ' + fraction);
+    }
+  }
+});
+
+test('fractional beast mitigation is unbiased across a uniform roll sample', () => {
+  const beast = { strength: 50, beast: true };
+  for (const defense of [1, 5, 6, 10, 17]) {
+    let effectiveDefenseTotal = 0;
+    const samples = 1000;
+    for (let index = 0; index < samples; index += 1) {
+      const fraction = (index + 0.5) / samples;
+      const damage = Core.enemyDamage(beast, defense, false, fraction, 0);
+      effectiveDefenseTotal += 51 - damage;
+    }
+    const averageEffectiveDefense = effectiveDefenseTotal / samples;
+    assert.ok(Math.abs(averageEffectiveDefense - defense * 0.65) < 0.001);
+  }
+});
+
+test('beast mitigation retains armor bypass and the smaller beast guard value', () => {
+  const beast = { strength: 8, beast: true };
+  const human = { strength: 8, beast: false };
+  assert.equal(Core.enemyDamage(beast, 5, false, 2.2, 0), 8);
+  assert.equal(Core.enemyDamage(beast, 5, true, 2.2, 0), 7);
+  assert.equal(Core.enemyDamage(human, 5, false, 2.2, 0), 7);
+  assert.equal(Core.enemyDamage(human, 5, true, 2.2, 0), 4);
+});
+
 test('advanced arena cards unlock only after the house has earned enough renown', () => {
   assert.equal(Core.getMode('trial').requiredRenown || 0, 0);
   assert.equal(Core.getMode('circuit').requiredRenown, 100);
