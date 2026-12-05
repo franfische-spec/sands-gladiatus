@@ -14,7 +14,8 @@ test('native renderer adds readable face features only where the helmet leaves t
   assert.match(renderer, /face_x \+ 7, face_y \+ 4, palette\["#"\]/);
   assert.match(renderer, /match seed % 4/);
   assert.match(renderer, /_draw_face_details\(data, palette, seed, helmet, body_x \+ arm_lean, body_y\)/);
-  assert.match(native, //Unhelmeted face detail pass did not render two discrete eye pixels//);
+  assert.match(native, /Unhelmeted face detail pass did not render two discrete eye pixels/);
+  assert.match(native, /Open-faced and closed-helmet facial detail rules were not kept distinct/);
 });
 
 test('armour material families receive discrete pixel finishing details', () => {
