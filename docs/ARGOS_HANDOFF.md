@@ -414,3 +414,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - This keeps school stance, body build, weapon family and equipment material lookup consistent for reinforcements/late participants; no combat resolver, timing or balance values changed.
 - Added tests/native-arena-late-entrant-visuals.test.cjs for catalogue retention, fallback and refresh.
 - CI and live visual inspection are pending; do not mark this slice verified until the Godot/Allegro/desktop workflow completes and the late-entry sprites are reviewed at runtime.
+
+
+## P47 — Locomotion cadence correction (2026-12-05)
+- Review found the authored four-frame approach/retreat gait was played at 0.16–0.22× base cadence (roughly 4–6 fps), visibly conflicting with the requested fluid combat feel.
+- Raised stance multipliers to mobile 0.70, hunter 0.68, pressing 0.66, square/default 0.65, bladed 0.63, compact 0.62, wide 0.60 and ranged 0.58. Existing physique base rates remain 22.5–26.5 fps, yielding roughly 13–18 fps.
+- Strike/riposte weapon-family cadence, attack timing, authored 32×40 poses and combat resolver are unchanged.
+- Updated tests/native-locomotion-cycle.test.cjs and tests/godot_native_test.gd. CI/runtime visual verification pending.
