@@ -9,6 +9,7 @@ const fighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 
 const arena = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
 const combat = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8');
+const main = fs.readFileSync(path.join(root, 'scripts', 'main.gd'), 'utf8');
 
 test('combat events apply directional emphasis to the actual solo or team fighter', () => {
   assert.match(arena, /func _event_actor_sprite\(battle: Dictionary, actor_id: String, team_mode: bool\)/);
@@ -53,6 +54,9 @@ test('hit, stagger and parry reactions scale the existing whole-pixel recoil', (
   assert.ok(combat.includes('"maxHp": int(defender.get("maxHp", current_hp))'));
   assert.ok(combat.includes('"critical": critical'));
   assert.ok(combat.includes('"weaponDamage": int(attacker.get("weaponDamage", 2))'));
+  assert.ok(main.includes('fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1))'));
+  assert.ok(main.includes('fighter["weaponType"] = str(weapon.get("weaponType", "melee"))'));
+  assert.ok(main.includes('var weapon_modifiers: Dictionary = weapon.get("modifiers", {})'));
   assert.match(combat, /_emit\("parry"[\s\S]*?"weaponDamage": int\(attacker\.get\("weaponDamage", 2\)\)/);
   assert.ok(combat.includes('func _emit(kind: String, message: String, source_id: String = "", target_id: String = "", details: Dictionary = {}) -> void:'));
   assert.ok(combat.includes('for key in details:\n\t\tevent[key] = details[key]'));
