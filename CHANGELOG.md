@@ -187,3 +187,10 @@
 - Sequence team exchange reactions by resolved hit order and lock commands during the 760 ms visual exchange.
 - Connect guard, feint and signature-technique poses in team combat, not just attack, hit and dodge.
 - Keep the five extra schools explicitly documented as weapon-style variants sharing the nearest authored base silhouette until dedicated atlas cells are commissioned.
+
+
+## 2026-12-05 — Arena atmosphere and independent footwork
+- Add phase-offset idle footwork to each team fighter so formations do not move in sync.
+- Add drifting sunlight/heat shimmer and sand, plus brief camera shake and a dust burst when the team exchange records a hit.
+- Add weapon identity cues for all ten supported school styles and expose the variant treatments in the character archive.
+- Keep all looping atmospheric and footwork motion disabled under reduced-motion settings.
