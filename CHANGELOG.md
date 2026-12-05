@@ -292,3 +292,8 @@
 - Added deterministic local separation steering to fighter movement. Nearby living allies receive a wider personal-space radius than opponents; fighters sidestep an ally blocking their approach instead of only pushing forward through the same lane.
 - The steering is bounded and additive to the existing target direction, preserving target progress and retreat intent. Free-for-all separation respects faction identity.
 - Added a native overlapping-ally movement regression and a Node source contract.
+
+## 2026-12-05 — Directional impact recoil
+- Combat events now derive a normalized push direction from the attacking fighter to the struck fighter and send it through the arena event router.
+- Hit/stagger/evade pose offsets use that incoming vector while preserving their existing recoil magnitude and damage severity; absent/degenerate vectors fall back to the original facing-based pose.
+- Parry reactions keep the defender's parry motion and push the attacker away from the defender. Added a native lateral-hit assertion and Node source-contract coverage.
