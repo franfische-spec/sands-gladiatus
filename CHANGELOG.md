@@ -184,3 +184,10 @@
 - Added native tests for ammunition initialization/consumption, crossbow reload entry and completion, and reload event emission.
 - Godot Native CI run [47546726431](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47546726431) passed end to end: Godot import/boot, native regression suite, Allegro checks, atlas export/validation, Windows and Linux exports, and artifact uploads.
 - Artifacts: `blood-and-laurel-godot-desktop` (ID `15943955976`, 68 MB) and `blood-and-laurel-godot-pixel-atlas` (ID `15943936386`, 52 KB). Manual desktop visual review remains open.
+
+
+## 2026-12-05 — Preserve visual identity for late team-bout entrants
+- ArenaStage now retains a deep snapshot of the selected sprite catalogue when a team bout is deployed.
+- Fighters introduced by later combat updates inherit the same 16-school/equipment visual definitions instead of being configured with an empty dictionary.
+- An explicitly supplied non-empty catalogue refreshes the retained snapshot; the active combat simulation and balance are unchanged.
+- Added source-contract regression coverage for late entrants and catalogue refresh. CI verification is pending for this commit.
