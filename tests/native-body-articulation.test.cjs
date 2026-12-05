@@ -1,0 +1,42 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8');
+const nativeTests = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+const data = require('../data/sprites.json');
+const spriteApi = require('../game-sprites.js');
+
+test('the 24 authored poses include whole-pixel torso lean and vertical body movement', () => {
+  const frames = data.templates.frames;
+  assert.equal(frames.length, 24);
+  assert.ok(frames.some(frame => Number(frame.bodyY) !== 0), 'no bodyY movement in the frame data');
+  assert.ok(frames.some(frame => Math.abs(Number(frame.torsoLean)) >= 2), 'no meaningful torso lean in the frame data');
+  assert.ok(frames.some(frame => Number(frame.bodyY) !== 0 && Math.abs(Number(frame.torsoLean)) >= 2),
+    'no combined lean-and-crouch combat poses');
+  assert.equal(spriteApi.templates.frames.length, frames.length);
+  assert.deepEqual(
+    spriteApi.templates.frames.map(frame => [frame.bodyY || 0, frame.torsoLean || 0]),
+    frames.map(frame => [frame.bodyY || 0, frame.torsoLean || 0]),
+    'legacy pose metadata should stay aligned with the Godot source data'
+  );
+});
+
+test('native composition shears torso layers by discrete pixels and moves the connected upper body', () => {
+  assert.match(renderer, /var body_y := int\(frame\.get\("bodyY", 0\)\)/);
+  assert.match(renderer, /var torso_lean := clampi\(int\(frame\.get\("torsoLean", 0\)\), -3, 3\)/);
+  assert.match(renderer, /layers\.get\("tunic", \[\]\)[\s\S]*?torso_width, torso_lean/);
+  assert.match(renderer, /armor_art\[armor\][\s\S]*?torso_lean/);
+  assert.match(renderer, /layers\.get\("face", \[\]\)[\s\S]*?4 \+ body_y/);
+  assert.match(renderer, /var hy := 22 \+ int\(frame\.get\("armY", 0\)\) \+ int\(frame\.get\("bodyY", 0\)\)/);
+  assert.match(renderer, /func _stamp_scaled_rows\([\s\S]*?lean: int = 0\)/);
+  assert.match(renderer, /var row_lean := int\(round\(float\(lean\) \* \(0\.5 - row_progress\)\)\)/);
+});
+
+test('Godot-native tests compare neutral and leaning render output pixel by pixel', () => {
+  assert.match(nativeTests, /Whole-body lean and crouch descriptors did not visibly alter the torso pixel composition/);
+  assert.match(nativeTests, /_count_different_pixels\(neutral_pose, leaning_pose, 8, 24, 10, 28\)/);
+});
