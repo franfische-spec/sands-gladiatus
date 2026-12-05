@@ -213,6 +213,18 @@ const LudusSprites = (() => {
     const armorTrim=loadout.chest ? trim('chest') : kit.metal;
     const weaponLevel=loadout.weaponLevel, armorLevel=loadout.armorLevel;
 
+    // Combat poses are selected from the live resolver's latest events. Keep them
+    // deterministic: the same fighter, loadout and pose always produce the same art.
+    const pose = ['strike','riposte','parry','evade','hit','guard'].includes(options.pose) ? options.pose : 'idle';
+    const poseMotion = ({
+      strike: { arm: -.42, weapon: -.52, shield: -.06 },
+      riposte: { arm: -.48, weapon: -.68, shield: -.02 },
+      parry: { arm: -.22, weapon: -.14, shield: -.34 },
+      evade: { arm: .20, weapon: .24, shield: .18 },
+      hit: { arm: .30, weapon: .22, shield: .16 },
+      guard: { arm: -.16, weapon: -.10, shield: -.30 }
+    })[pose] || { arm: 0, weapon: 0, shield: 0 };
+
     // Ground shadow and a rear-mounted bow/quiver, when the school carries one.
     ellipse(64,155,27,3,'#09111d99');
     if(weapon==='composite-bow'||weapon==='short-composite-bow'||weapon==='yew-longbow'||weapon==='longbow'||weapon==='recurvedBow'||weapon==='bow'){
@@ -333,14 +345,21 @@ const LudusSprites = (() => {
     // Torso, neck and face; armor layers below change the entire chest silhouette.
     poly([[40,61],[49,52],[78,52],[91,64],[87,99],[77,111],[48,108],[38,96]],skin[1],dark,2);
     poly([[48,59],[55,55],[76,55],[84,62],[82,101],[74,108],[51,104],[44,95]],kit.cloth,dark,2);
+    // The shield arm stays a separate counter-balance while the weapon arm
+    // articulates from the shoulder for attacks, parries, evasions and recoil.
     poly([[42,61],[53,58],[57,69],[49,82],[38,91],[31,85],[35,71]],skin[1],dark,2);
-    poly([[79,58],[90,62],[97,76],[109,87],[103,97],[88,88],[78,74]],skin[1],dark,2);
     poly([[37,72],[48,77],[43,89],[34,91],[30,84]],skin[2],dark,1);
-    poly([[88,72],[98,78],[105,88],[100,93],[91,86]],skin[2],dark,1);
-    line(39,78,47,81,kit.light,2); line(91,77,100,82,kit.light,2);
+    line(39,78,47,81,kit.light,2);
     poly([[32,84],[44,86],[41,98],[31,95]],kit.metal,dark,2);
+    line(33,88,42,91,lightSteel,2);
+    c.save();
+    c.translate(82,66); c.rotate(poseMotion.arm); c.translate(-82,-66);
+    poly([[79,58],[90,62],[97,76],[109,87],[103,97],[88,88],[78,74]],skin[1],dark,2);
+    poly([[88,72],[98,78],[105,88],[100,93],[91,86]],skin[2],dark,1);
+    line(91,77,100,82,kit.light,2);
     poly([[97,84],[106,87],[108,98],[98,100]],kit.metal,dark,2);
-    line(33,88,42,91,lightSteel,2); line(98,89,106,92,lightSteel,2);
+    line(98,89,106,92,lightSteel,2);
+    c.restore();
 
     // Chest armor: item IDs are not mere on/off flags — each has different material,
     // texture, edge trim, and visible construction.
@@ -543,6 +562,7 @@ const LudusSprites = (() => {
     }
 
     // Shield slot: tall scutum and light parmula get different scale and ornament.
+    c.save(); c.translate(26,98); c.rotate(poseMotion.shield); c.translate(-26,-98);
     if(shield==='scutum'){
       poly([[7,61],[37,59],[42,72],[40,126],[34,137],[13,133],[6,120]],'#513c33',dark,3);
       poly([[11,64],[34,63],[38,74],[36,121],[31,130],[16,127],[10,117]],'#7f3946','#d3b57a',2);
@@ -615,7 +635,10 @@ const LudusSprites = (() => {
       }
     }
 
+    c.restore();
+
     // Main hand weapon: shape, length, balance and quality are item-specific.
+    c.save(); c.translate(101,95); c.rotate(poseMotion.weapon); c.translate(-101,-95);
     const drawBlade=(x1,y1,x2,y2,style,rareColor=weaponTrim)=>{
       line(x1,y1,x2,y2,'#4a3028',5);
       line(x1+2,y1-2,x2+2,y2-2,rareColor,3);
@@ -746,6 +769,8 @@ const LudusSprites = (() => {
       drawBlade(101,94,120,40,'fallback');
     }
 
+    c.restore();
+
     // Off-hand weapons have their own silhouettes, not a shared generic dagger.
     if(loadout.offhandWeapon){
       const off=loadout.offhandWeapon.style;
@@ -829,6 +854,7 @@ const LudusSprites = (() => {
     if(typeof document==='undefined')return '';
     const key=JSON.stringify([
       options.classId,options.seed,options.rival,options.wounded,options.birthright,options.portrait,
+      options.pose || 'idle',
       options.gear || {},options.weaponLevel,options.armorLevel
     ]);
     if(cache.has(key))return cache.get(key);
