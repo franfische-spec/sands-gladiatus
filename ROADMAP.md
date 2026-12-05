@@ -846,3 +846,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve radial fallback for directionless callers, parry deflection pattern, damage scaling, reduced motion and 240-particle cap.
 - [x] Add a native velocity-vector regression and Node/CI source contracts.
 - [ ] Review the particle fan at native output scale during 3v3/5v5 exchanges and tune spread by weapon class if needed.
+
+## P67 — Close-range team footwork
+- [x] Apply small lateral ally spacing during in-range melee engagement, not only while approaching.
+- [x] Preserve the assigned attack lane and reject offsets that exceed weapon reach + 6px.
+- [x] Leave attack cadence, cooldown, stamina, damage and target orders unchanged.
+- [x] Add a native 2v2 shoulder-overlap/reach regression and Node/CI contract.
+- [ ] Inspect rendered 3v3/5v5 melee clusters for footwork naturalness, lane drift and combat readability.
