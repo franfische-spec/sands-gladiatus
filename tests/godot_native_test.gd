@@ -644,8 +644,8 @@ func _run_suite() -> void:
 	timing_duelist["maxHp"] = 500
 	timing_target["hp"] = 500
 	timing_target["maxHp"] = 500
-	var timing_start: Dictionary = animation_timing_sim.start_bout(timing_duelist, timing_target, 771204)
-	if not bool(timing_start.get("ok", false)):
+	animation_timing_sim.start_bout(timing_duelist, timing_target, 771204)
+	if not animation_timing_sim.is_active():
 		failures.append("Native animation timing fixture did not start.")
 	else:
 		var timing_attacker: Dictionary = animation_timing_sim.battle.get("players", [])[0]
