@@ -398,3 +398,11 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Render the support gladiator as the second rider on the same cart, retaining that rider's identity, health, school sprite and combat reactions while removing the misleading separate on-foot stage token.
 - [x] Add track-lane/rut atmosphere for chariot layouts and maintain responsive/reduced-motion behavior.
 - [ ] Inspect both variants in browser and packaged Electron; tune horse/body overlap, tether endpoints, scale, dust and turning/overturn readability after visual playtesting.
+
+
+## P23 — High-definition gladiator rendering
+- [x] Raise the fighter renderer from 128×160 to a 3× raster output while preserving its logical canvas and all established sprite proportions.
+- [x] Replace pixel-enlargement sampling with smooth display rendering and high-resolution portrait crops.
+- [x] Add a clipped material-light pass and deterministic fine surface grain to improve metal, leather and cloth readability without flattening the fighter silhouette.
+- [x] Preserve identity/loadout determinism, equipment-specific silhouettes, combat state hooks and all simulation rules.
+- [ ] Inspect the new sprite finish in roster cards, solo combat, team combat, chained pairs and chariot riders at desktop and compact widths; tune the lighting/grain against actual gameplay screenshots.
