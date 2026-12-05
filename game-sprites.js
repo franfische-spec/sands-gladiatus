@@ -348,7 +348,7 @@ const LudusSprites = (() => {
       :/axe|broad-axe|northern/.test(style)?'axe':/bow/.test(style)?'bow'
       :/crossbow|cranequin/.test(style)?'crossbow':/cestus|fist|unarmed/.test(style)?'cestus'
       :/scissor/.test(style)?'scissor':/twin/.test(style)?'twin':/lasso|net/.test(style)?'lasso':'blade';
-    const hx=23+frame.body+(Number(frame.weaponArmX)||0),hy=22+(Number(frame.weaponArmY)||frame.armY)+(Number(frame.bodyY)||0);
+    const hx=23+frame.body+(Number(frame.weaponArmX)||0),hy=22+Number(frame.weaponArmY??frame.armY)+(Number(frame.bodyY)||0);
     const tracks={
       guard:[hx,hy,hx+4,hy-11],high:[hx,hy,hx-3,hy-14],windup:[hx,hy,hx-5,hy-12],
       strike:[hx,hy,hx+7,hy-5],thrust:[hx,hy,31,hy-1],follow:[hx,hy,hx+7,hy+2],
@@ -390,7 +390,7 @@ const LudusSprites = (() => {
   }
   function drawOffhand(data,style,palette,frame) {
     const off=String(style||'').split('::')[0];
-    const x=7+frame.body+(Number(frame.supportArmX)||0),y=23+(Number(frame.supportArmY)||frame.armY)+(Number(frame.bodyY)||0);
+    const x=7+frame.body+(Number(frame.supportArmX)||0),y=23+Number(frame.supportArmY??frame.armY)+(Number(frame.bodyY)||0);
     if(off==='short-sword') {
       pixelLine(data,x,y,x-2,y-9,palette.u);
       pixelLine(data,x-1,y-2,x-3,y-10,palette.j);
@@ -434,8 +434,8 @@ const LudusSprites = (() => {
       stampBent(data,mirrored(PIXEL_LAYERS.greave),17+frame.frontX,31+frame.frontY,palette,frontKnee);
     }
 
-    const weaponArmX=Number(frame.weaponArmX)||0,weaponArmY=Number(frame.weaponArmY)||frame.armY;
-    const supportArmX=Number(frame.supportArmX)||0,supportArmY=Number(frame.supportArmY)||frame.armY;
+    const weaponArmX=Number(frame.weaponArmX)||0,weaponArmY=Number(frame.weaponArmY??frame.armY);
+    const supportArmX=Number(frame.supportArmX)||0,supportArmY=Number(frame.supportArmY??frame.armY);
     stamp(data,PIXEL_LAYERS.arm,7+bodyX+supportArmX,15+supportArmY+(Number(frame.bodyY)||0),palette);
     stamp(data,mirrored(PIXEL_LAYERS.arm),20+bodyX+weaponArmX,15+weaponArmY+(Number(frame.bodyY)||0),palette);
     stamp(data,PIXEL_LAYERS.neck,14+bodyX,10,palette);
