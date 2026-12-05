@@ -6,6 +6,9 @@ const BACKUP_PATH := "user://blood_and_laurel_campaign.backup.json"
 const LEGACY_BACKUP_PATH := "user://blood_and_laurel_legacy_import.json"
 
 var state: Dictionary = {}
+var save_path := SAVE_PATH
+var backup_path := BACKUP_PATH
+var legacy_backup_path := LEGACY_BACKUP_PATH
 var last_error: String = ""
 var was_loaded: bool = false
 
@@ -43,9 +46,9 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 
 func load_campaign() -> bool:
 	last_error = ""
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return false
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(save_path, FileAccess.READ)
 	if file == null:
 		last_error = "The campaign file could not be opened."
 		return false
@@ -63,9 +66,9 @@ func save_campaign() -> bool:
 	if state.is_empty():
 		last_error = "There is no campaign state to save."
 		return false
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.copy_absolute(SAVE_PATH, BACKUP_PATH)
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if FileAccess.file_exists(save_path):
+		DirAccess.copy_absolute(save_path, backup_path)
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
 		last_error = "Could not write the campaign file."
 		return false
@@ -77,6 +80,7 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 	var normalized := source.duplicate(true)
 	normalized["schemaVersion"] = 1
 	normalized["week"] = clampi(int(normalized.get("week", 1)), 1, 52)
+	normalized["day"] = maxi(1, int(normalized.get("day", (int(normalized.get("year", 1)) - 1) * 364 + (int(normalized.get("week", 1)) - 1) * 7 + 1)))
 	normalized["year"] = maxi(1, int(normalized.get("year", 1)))
 	normalized["denarii"] = maxi(0, int(normalized.get("denarii", 0)))
 	normalized["renown"] = maxi(0, int(normalized.get("renown", 0)))
@@ -109,7 +113,7 @@ func import_legacy_save(json_text: String) -> bool:
 		last_error = "That file is not a valid Blood & Laurel JSON save."
 		return false
 	var payload: Dictionary = parser.data
-	var backup := FileAccess.open(LEGACY_BACKUP_PATH, FileAccess.WRITE)
+	var backup := FileAccess.open(legacy_backup_path, FileAccess.WRITE)
 	if backup == null:
 		last_error = "Could not preserve a backup of the imported legacy data."
 		return false
@@ -117,6 +121,19 @@ func import_legacy_save(json_text: String) -> bool:
 	backup.flush()
 	var campaign: Dictionary = payload.get("state", payload)
 	var mapped := _normalize_native_state(campaign)
+	# Preserve exact legacy day while presenting the campaign on the native weekly calendar.
+	var old_day := maxi(1, int(campaign.get("day", 1)))
+	mapped["legacyDay"] = old_day
+	mapped["year"] = int(floor(float(old_day - 1) / 364.0)) + 1
+	mapped["week"] = int(floor(float((old_day - 1) % 364) / 7.0)) + 1
+	for key in ["wins", "upgrades", "settings", "lanista", "doctore", "politics", "inventory",
+		"judgment", "visitors", "legacy", "mythology", "rivalHouses", "titanCrucible",
+		"weeklyAgenda", "arenaOpportunities", "selectedArenaOpportunityId", "selectedMode",
+		"selectedRegion", "selectedCombatFormat", "selectedTeamIds", "selectedTitanTeamIds",
+		"masteredSchools", "markets", "marketSeed", "rareRecruitOffer", "lastResult", "run"]:
+		if campaign.has(key):
+			var value = campaign[key]
+			mapped[key] = value.duplicate(true) if value is Dictionary or value is Array else value
 	# Keep the entire old payload verbatim as structured data so fields not yet
 	# represented by native systems are not thrown away during the port.
 	mapped["legacyImport"] = {
@@ -126,6 +143,9 @@ func import_legacy_save(json_text: String) -> bool:
 	}
 	if campaign.has("fighters") and not campaign.has("roster"):
 		mapped["roster"] = campaign["fighters"].duplicate(true) if campaign["fighters"] is Array else []
+	if campaign.has("log") and campaign["log"] is Array:
+		var old_log: Array = campaign["log"]
+		mapped["eventLog"] = old_log.slice(maxi(0, old_log.size() - 120), old_log.size())
 	state = mapped
 	was_loaded = true
 	return save_campaign()
