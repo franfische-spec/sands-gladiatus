@@ -28,6 +28,18 @@ jobs:
           sudo install -m 0755 /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
           godot --version
 
+      - name: Install Godot export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz \
+            --output /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+
       - name: Import project and parse scripts
         shell: bash
         run: |
@@ -73,6 +85,24 @@ jobs:
         with:
           name: blood-and-laurel-godot-pixel-atlas
           path: art/generated/gladiator-atlas-32x40.png
+
+      - name: Export native Windows and Linux desktop builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/windows artifacts/linux
+          godot --headless --path . --export-release "Windows Desktop" artifacts/windows/Blood-and-Laurel.exe
+          godot --headless --path . --export-release "Linux/X11" artifacts/linux/Blood-and-Laurel.x86_64
+          chmod +x artifacts/linux/Blood-and-Laurel.x86_64
+
+      - name: Upload native desktop builds
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-and-laurel-godot-desktop
+          path: |
+            artifacts/windows/Blood-and-Laurel.exe
+            artifacts/linux/Blood-and-Laurel.x86_64
 
       - name: Upload Godot diagnostics
         if: failure()
