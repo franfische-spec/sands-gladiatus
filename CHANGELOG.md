@@ -219,3 +219,9 @@
 ## 2026-12-05 — Expanded native gladiator locomotion
 - Increased authored forward and retreat footwork from four to eight whole-pixel poses each while preserving the 24-pose combat atlas.
 - Updated runtime animation tracks, native visual-difference assertions and the all-school movement review atlas export.
+
+
+## 2026-12-05 — Character pixel-detail pass
+- Added selective facial detail and deterministic face variation for open-faced fighters.
+- Added material-specific armour rivets, scale highlights, mail glints and leather seams, all on the native pixel grid.
+- Added Godot visual assertions and CI source contracts.
