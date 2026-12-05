@@ -4200,9 +4200,7 @@ body {
   62% { transform:translateX(calc(-50% + 1px)) translateY(-2px) rotate(.35deg); }
   81% { transform:translateX(calc(-50% - 1px)) translateY(0) rotate(-.2deg); }
 }
-.team-stage-fighter:not(.pose-attack):not(.pose-technique):not(.pose-feint)
-:not(.pose-hit):not(.pose-dodge):not(.pose-fall):not(.fallen)
-:not(.combatant-striking):not(.combatant-hit):not(.combatant-evading) {
+.team-stage-fighter:not(.pose-attack):not(.pose-technique):not(.pose-feint):not(.pose-hit):not(.pose-dodge):not(.pose-fall):not(.fallen):not(.combatant-striking):not(.combatant-hit):not(.combatant-evading) {
   animation:team-combat-footwork 3.6s ease-in-out var(--footwork-phase,0s) infinite;
 }
 
@@ -4239,6 +4237,5 @@ body {
   transform:rotate(-8deg);filter:drop-shadow(0 0 4px #e8d6a3);
 }
 @media(prefers-reduced-motion:reduce) {
-  .team-stage-fighter:not(.pose-attack):not(.pose-technique):not(.pose-feint)
-  :not(.pose-hit):not(.pose-dodge):not(.pose-fall) { animation:none!important; }
+  .team-stage-fighter:not(.pose-attack):not(.pose-technique):not(.pose-feint):not(.pose-hit):not(.pose-dodge):not(.pose-fall) { animation:none!important; }
 }
