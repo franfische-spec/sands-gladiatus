@@ -30,6 +30,8 @@ var _selected_skill_fighter_id := ""
 var _selected_skill_school_id := ""
 var _selected_shop_fighter_id := ""
 var _view_container: VBoxContainer
+var _arena_format_selector: OptionButton
+var _arena_roster_selector: ItemList
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -235,11 +237,11 @@ func _build_training_view() -> void:
 		row.add_child(drill)
 
 func _build_arena_view() -> void:
-	_view_container.add_child(_section_heading("THE ARENA", "Continuous time-step combat. Fighters close distance, attack, recover and react without turn boundaries."))
+	_view_container.add_child(_section_heading("THE ARENA", "Continuous combat across the full sand. Every gladiator acts, moves, chooses targets and reacts independently."))
 	var controls := HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 8)
 	_view_container.add_child(controls)
-	var start := _button("BEGIN EXHIBITION", Color("#7b3737"))
+	var start := _button("BEGIN BOUT", Color("#7b3737"))
 	start.pressed.connect(_on_start_bout)
 	controls.add_child(start)
 	var pause := _button("PAUSE / RESUME", Color("#665136"))
@@ -248,6 +250,66 @@ func _build_arena_view() -> void:
 	var quick := _button("QUICK RESOLUTION", Color("#526044"))
 	quick.pressed.connect(_on_quick_resolution)
 	controls.add_child(quick)
+
+	var selection_panel := PanelContainer.new()
+	selection_panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#5c4a35"), 8))
+	_view_container.add_child(selection_panel)
+	var selection_body := VBoxContainer.new()
+	selection_body.add_theme_constant_override("separation", 6)
+	selection_panel.add_child(_with_margin(selection_body, 10, 8))
+	var selection_title := _label("DEPLOYMENT · CHOOSE THE FORMAT AND YOUR FIGHTERS", 11, Color("#c4a16b"), true)
+	selection_body.add_child(selection_title)
+	var selection_row := HBoxContainer.new()
+	selection_row.add_theme_constant_override("separation", 10)
+	selection_body.add_child(selection_row)
+
+	_arena_format_selector = OptionButton.new()
+	_arena_format_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	selection_row.add_child(_arena_format_selector)
+	var eligible := _eligible_arena_roster()
+	var formats := [
+		{"id": "duel", "label": "Duel · 1 vs 1", "players": 1, "enemies": 1},
+		{"id": "pairs", "label": "Pairs · 2 vs 2", "players": 2, "enemies": 2},
+		{"id": "triple_melee", "label": "Three-a-side · 3 vs 3", "players": 3, "enemies": 3},
+		{"id": "grand_melee", "label": "Grand melee · 5 vs 5", "players": 5, "enemies": 5},
+		{"id": "arena_champion", "label": "Champion challenge · 3 vs 1", "players": 3, "enemies": 1},
+		{"id": "teams_2v3", "label": "Outnumbered · 2 vs 3", "players": 2, "enemies": 3}
+	]
+	var first_format := 0
+	for format in formats:
+		if eligible.size() < int(format["players"]):
+			continue
+		var index := _arena_format_selector.item_count
+		_arena_format_selector.add_item(str(format["label"]))
+		_arena_format_selector.set_item_metadata(index, str(format["id"]))
+		if first_format == 0:
+			first_format = index
+	if _arena_format_selector.item_count > 0:
+		_arena_format_selector.select(first_format)
+	_arena_format_selector.item_selected.connect(_on_arena_format_selected)
+
+	_arena_roster_selector = ItemList.new()
+	_arena_roster_selector.custom_minimum_size = Vector2(360, 112)
+	_arena_roster_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_arena_roster_selector.select_mode = ItemList.SELECT_MULTI
+	_arena_roster_selector.max_columns = 1
+	for fighter in eligible:
+		var item_index := _arena_roster_selector.item_count
+		_arena_roster_selector.add_item("%s  ·  %s  ·  %d/%d HP" % [
+			str(fighter.get("name", "Gladiator")),
+			str(fighter.get("classId", "unknown")).to_upper(),
+			int(fighter.get("hp", 0)),
+			int(fighter.get("maxHp", 1))
+		])
+		_arena_roster_selector.set_item_metadata(item_index, str(fighter.get("id", "")))
+	selection_row.add_child(_arena_roster_selector)
+	if not eligible.is_empty():
+		_select_default_arena_roster(1)
+	if eligible.is_empty():
+		selection_body.add_child(_label("No eligible gladiators. Recover injured fighters or recruit a new member of the house.", 11, Color("#c58b72")))
+	else:
+		selection_body.add_child(_label("Select exactly the number of fighters required by the chosen format. Injured, fallen and freed fighters cannot deploy.", 10, Color("#b8aa91")))
+
 	arena_status = _label("The sand is raked. The gates are closed.", 12, Color("#d1bd99"), true)
 	_view_container.add_child(arena_status)
 	arena_stage = ARENA_SCRIPT.new()
@@ -261,7 +323,8 @@ func _build_arena_view() -> void:
 	var weather_id := str(campaign.state.get("weather", "clear"))
 	arena_stage.set_environment(region_id, season_id, weather_id, database.world)
 	_view_container.add_child(arena_stage)
-	health_label = _label("Choose your fighter and begin the bout.", 12, Color("#d6c7a9"))
+	health_label = _label("Choose your deployment and begin the bout.", 12, Color("#d6c7a9"))
+	health_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_view_container.add_child(health_label)
 	arena_log = _label("", 12, Color("#b59c78"))
 	arena_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -270,9 +333,53 @@ func _build_arena_view() -> void:
 		var players: Array = combat.battle.get("players", [])
 		var enemies: Array = combat.battle.get("enemies", [])
 		if not players.is_empty() and not enemies.is_empty():
-			arena_stage.setup_fighters(players[0], enemies[0], database.sprites)
+			if bool(combat.battle.get("teamBattle", false)):
+				arena_stage.setup_team_fighters(players, enemies, database.sprites)
+			else:
+				arena_stage.setup_fighters(players[0], enemies[0], database.sprites)
 			arena_stage.update_battle(combat.battle)
 			_refresh_arena_hud()
+
+func _eligible_arena_roster() -> Array:
+	var eligible: Array = []
+	for fighter in campaign.state.get("roster", []):
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
+			continue
+		if int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", fighter.get("maxHp", 1))) <= 0:
+			continue
+		eligible.append(fighter)
+	return eligible
+
+func _arena_format_counts(format_id: String) -> Vector2i:
+	match format_id:
+		"duel":
+			return Vector2i(1, 1)
+		"pairs":
+			return Vector2i(2, 2)
+		"triple_melee":
+			return Vector2i(3, 3)
+		"grand_melee":
+			return Vector2i(5, 5)
+		"arena_champion":
+			return Vector2i(3, 1)
+		"teams_2v3":
+			return Vector2i(2, 3)
+	return Vector2i.ZERO
+
+func _select_default_arena_roster(required_count: int) -> void:
+	if _arena_roster_selector == null:
+		return
+	_arena_roster_selector.deselect_all()
+	for index in range(mini(required_count, _arena_roster_selector.item_count)):
+		_arena_roster_selector.select(index, true)
+
+func _on_arena_format_selected(index: int) -> void:
+	if _arena_format_selector == null:
+		return
+	var format_id := str(_arena_format_selector.get_item_metadata(index))
+	var counts := _arena_format_counts(format_id)
+	if _arena_roster_selector.get_selected_items().size() != counts.x:
+		_select_default_arena_roster(counts.x)
 
 func _build_skills_view() -> void:
 	_view_container.add_child(_section_heading("SCHOOL DOCTRINES", "Choose a fighter, commit to a specialization path and spend earned skill points."))
