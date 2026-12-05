@@ -168,30 +168,30 @@ const LudusSprites = (() => {
   // All 24 poses are explicit. Art moves by whole-pixel foot/body/shield/weapon
   // offsets; there is no continuous vector tween between two silhouettes.
   const POSE_FRAMES=Object.freeze([
-    {body:0,frontX:0,frontY:0,backX:0,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'},
-    {body:0,frontX:1,frontY:0,backX:-1,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'},
-    {body:1,frontX:1,frontY:-1,backX:-1,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:1,torsoLean:1,backKnee:1,frontKnee:1,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'low'},
-    {body:0,frontX:0,frontY:0,backX:0,backY:0,armY:0,shieldX:-1,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'},
-    {body:-1,frontX:-1,frontY:0,backX:1,backY:0,armY:-1,shieldX:-1,shieldY:0,bodyY:0,torsoLean:-1,backKnee:1,frontKnee:0,weaponArmX:0,weaponArmY:-1,supportArmX:-1,supportArmY:0,weaponPose:'high'},
-    {body:-1,frontX:-1,frontY:-1,backX:1,backY:0,armY:-1,shieldX:-1,shieldY:-1,bodyY:1,torsoLean:-2,backKnee:1,frontKnee:1,weaponArmX:-1,weaponArmY:-2,supportArmX:-1,supportArmY:0,weaponPose:'high'},
-    {body:0,frontX:0,frontY:-1,backX:0,backY:0,armY:-1,shieldX:0,shieldY:-1,bodyY:0,torsoLean:-2,backKnee:2,frontKnee:1,weaponArmX:-1,weaponArmY:-2,supportArmX:-1,supportArmY:-1,weaponPose:'windup'},
-    {body:1,frontX:1,frontY:0,backX:-1,backY:0,armY:0,shieldX:1,shieldY:0,bodyY:0,torsoLean:-2,backKnee:2,frontKnee:1,weaponArmX:0,weaponArmY:-2,supportArmX:0,supportArmY:0,weaponPose:'windup'},
-    {body:1,frontX:2,frontY:0,backX:-1,backY:-1,armY:1,shieldX:1,shieldY:0,bodyY:1,torsoLean:-1,backKnee:2,frontKnee:1,weaponArmX:1,weaponArmY:-1,supportArmX:1,supportArmY:1,weaponPose:'windup'},
-    {body:2,frontX:2,frontY:0,backX:-2,backY:0,armY:1,shieldX:1,shieldY:0,bodyY:1,torsoLean:0,backKnee:2,frontKnee:1,weaponArmX:1,weaponArmY:0,supportArmX:1,supportArmY:1,weaponPose:'windup'},
-    {body:2,frontX:2,frontY:0,backX:-2,backY:0,armY:1,shieldX:1,shieldY:0,bodyY:0,torsoLean:1,backKnee:1,frontKnee:1,weaponArmX:1,weaponArmY:1,supportArmX:1,supportArmY:0,weaponPose:'strike'},
-    {body:2,frontX:3,frontY:-1,backX:-2,backY:1,armY:2,shieldX:2,shieldY:1,bodyY:-1,torsoLean:2,backKnee:1,frontKnee:2,weaponArmX:2,weaponArmY:2,supportArmX:1,supportArmY:-1,weaponPose:'strike'},
-    {body:1,frontX:3,frontY:-1,backX:-2,backY:1,armY:2,shieldX:2,shieldY:1,bodyY:-1,torsoLean:3,backKnee:2,frontKnee:1,weaponArmX:2,weaponArmY:2,supportArmX:1,supportArmY:-1,weaponPose:'thrust'},
-    {body:0,frontX:2,frontY:0,backX:-1,backY:1,armY:1,shieldX:2,shieldY:0,bodyY:0,torsoLean:2,backKnee:1,frontKnee:1,weaponArmX:1,weaponArmY:1,supportArmX:1,supportArmY:0,weaponPose:'follow'},
-    {body:-1,frontX:1,frontY:0,backX:0,backY:0,armY:0,shieldX:1,shieldY:0,bodyY:0,torsoLean:1,backKnee:0,frontKnee:1,weaponArmX:1,weaponArmY:0,supportArmX:0,supportArmY:-1,weaponPose:'follow'},
-    {body:-1,frontX:0,frontY:0,backX:1,backY:0,armY:-1,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,weaponArmX:0,weaponArmY:-1,supportArmX:0,supportArmY:0,weaponPose:'recover'},
-    {body:0,frontX:-1,frontY:0,backX:1,backY:0,armY:-1,shieldX:-1,shieldY:0,bodyY:1,torsoLean:-1,backKnee:0,frontKnee:0,weaponArmX:-1,weaponArmY:-1,supportArmX:-1,supportArmY:0,weaponPose:'recover'},
-    {body:1,frontX:-1,frontY:1,backX:1,backY:0,armY:1,shieldX:-1,shieldY:1,bodyY:1,torsoLean:-1,backKnee:1,frontKnee:1,weaponArmX:-1,weaponArmY:0,supportArmX:-1,supportArmY:1,weaponPose:'recover'},
-    {body:1,frontX:0,frontY:0,backX:0,backY:0,armY:1,shieldX:0,shieldY:1,bodyY:1,torsoLean:0,backKnee:2,frontKnee:2,weaponArmX:0,weaponArmY:1,supportArmX:0,supportArmY:1,weaponPose:'low'},
-    {body:0,frontX:0,frontY:0,backX:0,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'},
-    {body:-1,frontX:-1,frontY:0,backX:1,backY:0,armY:-1,shieldX:-1,shieldY:0,bodyY:0,torsoLean:-1,backKnee:2,frontKnee:1,weaponArmX:-1,weaponArmY:-1,supportArmX:-1,supportArmY:-1,weaponPose:'evade'},
-    {body:-2,frontX:-2,frontY:1,backX:2,backY:0,armY:1,shieldX:-2,shieldY:1,bodyY:1,torsoLean:-2,backKnee:2,frontKnee:2,weaponArmX:-2,weaponArmY:1,supportArmX:-1,supportArmY:1,weaponPose:'evade'},
-    {body:-1,frontX:-1,frontY:0,backX:1,backY:0,armY:0,shieldX:-1,shieldY:0,bodyY:0,torsoLean:-1,backKnee:1,frontKnee:1,weaponArmX:-1,weaponArmY:0,supportArmX:-1,supportArmY:0,weaponPose:'recover'},
-    {body:0,frontX:0,frontY:0,backX:0,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'}
+    {body:0,frontX:0,frontY:0,backX:0,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,backFootY:0,frontFootY:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'},
+    {body:0,frontX:1,frontY:0,backX:-1,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,backFootY:0,frontFootY:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'},
+    {body:1,frontX:1,frontY:-1,backX:-1,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:1,torsoLean:1,backKnee:1,frontKnee:1,backFootY:0,frontFootY:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'low'},
+    {body:0,frontX:0,frontY:0,backX:0,backY:0,armY:0,shieldX:-1,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,backFootY:0,frontFootY:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'},
+    {body:-1,frontX:-1,frontY:0,backX:1,backY:0,armY:-1,shieldX:-1,shieldY:0,bodyY:0,torsoLean:-1,backKnee:1,frontKnee:0,backFootY:0,frontFootY:0,weaponArmX:0,weaponArmY:-1,supportArmX:-1,supportArmY:0,weaponPose:'high'},
+    {body:-1,frontX:-1,frontY:-1,backX:1,backY:0,armY:-1,shieldX:-1,shieldY:-1,bodyY:1,torsoLean:-2,backKnee:1,frontKnee:1,backFootY:0,frontFootY:0,weaponArmX:-1,weaponArmY:-2,supportArmX:-1,supportArmY:0,weaponPose:'high'},
+    {body:0,frontX:0,frontY:-1,backX:0,backY:0,armY:-1,shieldX:0,shieldY:-1,bodyY:0,torsoLean:-2,backKnee:2,frontKnee:1,backFootY:-1,frontFootY:0,weaponArmX:-1,weaponArmY:-2,supportArmX:-1,supportArmY:-1,weaponPose:'windup'},
+    {body:1,frontX:1,frontY:0,backX:-1,backY:0,armY:0,shieldX:1,shieldY:0,bodyY:0,torsoLean:-2,backKnee:2,frontKnee:1,backFootY:-1,frontFootY:0,weaponArmX:0,weaponArmY:-2,supportArmX:0,supportArmY:0,weaponPose:'windup'},
+    {body:1,frontX:2,frontY:0,backX:-1,backY:-1,armY:1,shieldX:1,shieldY:0,bodyY:1,torsoLean:-1,backKnee:2,frontKnee:1,backFootY:-1,frontFootY:-1,weaponArmX:1,weaponArmY:-1,supportArmX:1,supportArmY:1,weaponPose:'windup'},
+    {body:2,frontX:2,frontY:0,backX:-2,backY:0,armY:1,shieldX:1,shieldY:0,bodyY:1,torsoLean:0,backKnee:2,frontKnee:1,backFootY:-1,frontFootY:-1,weaponArmX:1,weaponArmY:0,supportArmX:1,supportArmY:1,weaponPose:'windup'},
+    {body:2,frontX:2,frontY:0,backX:-2,backY:0,armY:1,shieldX:1,shieldY:0,bodyY:0,torsoLean:1,backKnee:1,frontKnee:1,backFootY:-1,frontFootY:0,weaponArmX:1,weaponArmY:1,supportArmX:1,supportArmY:0,weaponPose:'strike'},
+    {body:2,frontX:3,frontY:-1,backX:-2,backY:1,armY:2,shieldX:2,shieldY:1,bodyY:-1,torsoLean:2,backKnee:1,frontKnee:2,backFootY:-1,frontFootY:0,weaponArmX:2,weaponArmY:2,supportArmX:1,supportArmY:-1,weaponPose:'strike'},
+    {body:1,frontX:3,frontY:-1,backX:-2,backY:1,armY:2,shieldX:2,shieldY:1,bodyY:-1,torsoLean:3,backKnee:2,frontKnee:1,backFootY:-1,frontFootY:0,weaponArmX:2,weaponArmY:2,supportArmX:1,supportArmY:-1,weaponPose:'thrust'},
+    {body:0,frontX:2,frontY:0,backX:-1,backY:1,armY:1,shieldX:2,shieldY:0,bodyY:0,torsoLean:2,backKnee:1,frontKnee:1,backFootY:0,frontFootY:-1,weaponArmX:1,weaponArmY:1,supportArmX:1,supportArmY:0,weaponPose:'follow'},
+    {body:-1,frontX:1,frontY:0,backX:0,backY:0,armY:0,shieldX:1,shieldY:0,bodyY:0,torsoLean:1,backKnee:0,frontKnee:1,backFootY:0,frontFootY:-1,weaponArmX:1,weaponArmY:0,supportArmX:0,supportArmY:-1,weaponPose:'follow'},
+    {body:-1,frontX:0,frontY:0,backX:1,backY:0,armY:-1,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,backFootY:0,frontFootY:0,weaponArmX:0,weaponArmY:-1,supportArmX:0,supportArmY:0,weaponPose:'recover'},
+    {body:0,frontX:-1,frontY:0,backX:1,backY:0,armY:-1,shieldX:-1,shieldY:0,bodyY:1,torsoLean:-1,backKnee:0,frontKnee:0,backFootY:-1,frontFootY:0,weaponArmX:-1,weaponArmY:-1,supportArmX:-1,supportArmY:0,weaponPose:'recover'},
+    {body:1,frontX:-1,frontY:1,backX:1,backY:0,armY:1,shieldX:-1,shieldY:1,bodyY:1,torsoLean:-1,backKnee:1,frontKnee:1,backFootY:0,frontFootY:0,weaponArmX:-1,weaponArmY:0,supportArmX:-1,supportArmY:1,weaponPose:'recover'},
+    {body:1,frontX:0,frontY:0,backX:0,backY:0,armY:1,shieldX:0,shieldY:1,bodyY:1,torsoLean:0,backKnee:2,frontKnee:2,backFootY:0,frontFootY:0,weaponArmX:0,weaponArmY:1,supportArmX:0,supportArmY:1,weaponPose:'low'},
+    {body:0,frontX:0,frontY:0,backX:0,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,backFootY:0,frontFootY:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'},
+    {body:-1,frontX:-1,frontY:0,backX:1,backY:0,armY:-1,shieldX:-1,shieldY:0,bodyY:0,torsoLean:-1,backKnee:2,frontKnee:1,backFootY:-1,frontFootY:-1,weaponArmX:-1,weaponArmY:-1,supportArmX:-1,supportArmY:-1,weaponPose:'evade'},
+    {body:-2,frontX:-2,frontY:1,backX:2,backY:0,armY:1,shieldX:-2,shieldY:1,bodyY:1,torsoLean:-2,backKnee:2,frontKnee:2,backFootY:-2,frontFootY:-2,weaponArmX:-2,weaponArmY:1,supportArmX:-1,supportArmY:1,weaponPose:'evade'},
+    {body:-1,frontX:-1,frontY:0,backX:1,backY:0,armY:0,shieldX:-1,shieldY:0,bodyY:0,torsoLean:-1,backKnee:1,frontKnee:1,backFootY:-1,frontFootY:0,weaponArmX:-1,weaponArmY:0,supportArmX:-1,supportArmY:0,weaponPose:'recover'},
+    {body:0,frontX:0,frontY:0,backX:0,backY:0,armY:0,shieldX:0,shieldY:0,bodyY:0,torsoLean:0,backKnee:0,frontKnee:0,backFootY:0,frontFootY:0,weaponArmX:0,weaponArmY:0,supportArmX:0,supportArmY:0,weaponPose:'guard'}
   ]);
   const POSE_OFFSETS=Object.freeze({idle:0,guard:3,parry:7,strike:10,riposte:12,hit:17,evade:20});
 
@@ -232,14 +232,16 @@ const LudusSprites = (() => {
       if(color&&px>=0&&px<W&&py>=0&&py<H) data[py*W+px]=color;
     }
   }
-  function stampBent(data,rows,x,y,palette,bend=0) {
+  function stampBent(data,rows,x,y,palette,bend=0,footLift=0) {
     const kneeRow=Math.min(4,Math.max(1,rows.length-1));
+    const ankleRow=Math.max(0,rows.length-3);
     const lastRow=Math.max(1,rows.length-1);
     for(let row=0;row<rows.length;row+=1) {
       const progress=Math.max(0,Math.min(1,(row-kneeRow)/Math.max(1,lastRow-kneeRow)));
-      const offset=Math.round(bend*progress);
+      const ankleProgress=Math.max(0,Math.min(1,(row-ankleRow)/Math.max(1,lastRow-ankleRow)));
+      const offset=Math.round(bend*progress),lift=Math.round(footLift*ankleProgress);
       for(let col=0;col<rows[row].length;col+=1) {
-        const color=palette[rows[row][col]],px=x+offset+col,py=y+row;
+        const color=palette[rows[row][col]],px=x+offset+col,py=y+row+lift;
         if(color&&px>=0&&px<W&&py>=0&&py<H) data[py*W+px]=color;
       }
     }
@@ -424,14 +426,15 @@ const LudusSprites = (() => {
     const frame=POSE_FRAMES[frameIndex];let data=new Array(W*H).fill(null);const bodyX=frame.body;
 
     const backKnee=Number(frame.backKnee)||0,frontKnee=Number(frame.frontKnee)||0;
-    stampBent(data,PIXEL_LAYERS.leg,10+frame.backX,27+frame.backY,palette,-backKnee);
-    stampBent(data,mirrored(PIXEL_LAYERS.leg),17+frame.frontX,27+frame.frontY,palette,frontKnee);
+    const backFootY=Number(frame.backFootY)||0,frontFootY=Number(frame.frontFootY)||0;
+    stampBent(data,PIXEL_LAYERS.leg,10+frame.backX,27+frame.backY,palette,-backKnee,backFootY);
+    stampBent(data,mirrored(PIXEL_LAYERS.leg),17+frame.frontX,27+frame.frontY,palette,frontKnee,frontFootY);
     const backFootBend=backKnee,frontFootBend=frontKnee;
-    stamp(data,PIXEL_LAYERS.foot,9+frame.backX-backFootBend,36+frame.backY,palette);
-    stamp(data,mirrored(PIXEL_LAYERS.foot),17+frame.frontX+frontFootBend,36+frame.frontY,palette);
+    stamp(data,PIXEL_LAYERS.foot,9+frame.backX-backFootBend,36+frame.backY+backFootY,palette);
+    stamp(data,mirrored(PIXEL_LAYERS.foot),17+frame.frontX+frontFootBend,36+frame.frontY+frontFootY,palette);
     if(loadout.legs) {
-      stampBent(data,PIXEL_LAYERS.greave,10+frame.backX,31+frame.backY,palette,-backKnee);
-      stampBent(data,mirrored(PIXEL_LAYERS.greave),17+frame.frontX,31+frame.frontY,palette,frontKnee);
+      stampBent(data,PIXEL_LAYERS.greave,10+frame.backX,31+frame.backY,palette,-backKnee,backFootY);
+      stampBent(data,mirrored(PIXEL_LAYERS.greave),17+frame.frontX,31+frame.frontY,palette,frontKnee,frontFootY);
     }
 
     const weaponArmX=Number(frame.weaponArmX)||0,weaponArmY=Number(frame.weaponArmY??frame.armY);
