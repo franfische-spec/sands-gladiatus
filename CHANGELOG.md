@@ -225,3 +225,8 @@
 - Added selective facial detail and deterministic face variation for open-faced fighters.
 - Added material-specific armour rivets, scale highlights, mail glints and leather seams, all on the native pixel grid.
 - Added Godot visual assertions and CI source contracts.
+
+
+## 2026-12-05 — Dedicated hit and knockdown animation
+- Added six discrete impact poses and separate hit, stagger and fallen animation tracks without changing the 24-pose combat atlas.
+- Added an all-school impact review atlas and CI validation through Allegro.
