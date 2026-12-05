@@ -740,6 +740,12 @@ func _run_suite() -> void:
 		animation_timing_sim._advance_actor(timing_attacker, timing_defender, 0.05)
 		if str(timing_attacker.get("phase", "")) != "recover":
 			failures.append("The recovery animation was cut short by the remaining attack cooldown.")
+		timing_attacker["manualOrder"] = "retreat"
+		timing_attacker["x"] = 720.0
+		timing_defender["x"] = 760.0
+		animation_timing_sim._advance_actor(timing_attacker, timing_defender, 0.05)
+		if str(timing_attacker.get("phase", "")) != "retreat":
+			failures.append("A sustained manual retreat did not enter its dedicated backpedal phase.")
 	var bow_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "murmillo", "weaponType": "bow"})
 	var crossbow_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "murmillo", "weaponType": "crossbow"})
 	var spear_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "hoplomachus", "weaponType": "spear"})
