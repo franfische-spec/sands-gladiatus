@@ -1,0 +1,56 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+const config = JSON.parse(fs.readFileSync(path.join(root, 'opencode.json'), 'utf8'));
+const skill = fs.readFileSync(path.join(root, '.ziva/skills/blood-laurel-visual-direction/SKILL.md'), 'utf8');
+const integration = fs.readFileSync(path.join(root, 'docs/EDITOR_AGENT_INTEGRATION.md'), 'utf8');
+const ignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
+const presets = fs.readFileSync(path.join(root, 'export_presets.cfg'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+
+test('OpenCode config is valid and GDAI MCP stays off until local installation', () => {
+  assert.equal(config.mcp.servers['gdai-godot'].disabled, true);
+  assert.equal(config.mcp.servers['gdai-godot'].protocol, 'legacy');
+  assert.deepEqual(config.mcp.servers['gdai-godot'].command.slice(0, 2), ['uv', 'run']);
+  assert.ok(config.commands['arena-visual-review']);
+  assert.ok(config.commands['combat-playtest']);
+  assert.ok(config.commands['godot-regression']);
+});
+
+test('root agent rules preserve Godot, Domina-inspired originality and native pixel art', () => {
+  assert.match(agents, /Godot 4\.7\.2/);
+  assert.match(agents, /Never copy Domina sprites/);
+  assert.match(agents, /32×40 pixel grid/);
+  assert.match(agents, /p95 ≤16\.67 ms/);
+  assert.match(agents, /Do not claim a playtest, screenshot, profiler result/);
+});
+
+test('Ziva skill and integration guide establish visual review and safe role boundaries', () => {
+  assert.match(skill, /name: blood-laurel-visual-direction/);
+  assert.match(skill, /native 32×40 pixel compositions/);
+  assert.match(integration, /Do not run both as active editor writers at the same time/);
+  assert.match(integration, /Settings → Models & Providers → Ziva as an MCP server/);
+  assert.match(integration, /ziva-godot/);
+});
+
+test('local proprietary editor addons are ignored and excluded from both desktop exports', () => {
+  for (const value of ['addons/gdai-mcp-plugin-godot/', 'addons/ziva_agent/', 'gdai_mcp_project_config.json']) {
+    assert.ok(ignore.includes(value), 'missing ignore entry: ' + value);
+  }
+  const filters = presets.match(/^exclude_filter="([^"]+)"/gm) || [];
+  assert.equal(filters.length, 2);
+  for (const filter of filters) {
+    assert.match(filter, /gdai-mcp-plugin-godot/);
+    assert.match(filter, /ziva_agent/);
+    assert.match(filter, /gdai_mcp_project_config\.json/);
+  }
+});
+
+test('editor integration contracts are enforced in native Godot CI', () => {
+  assert.match(workflow, /tests\/editor-agent-integrations\.test\.cjs/);
+});
