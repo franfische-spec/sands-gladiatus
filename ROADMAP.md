@@ -379,3 +379,12 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Improve fighter silhouette contrast and text readability without changing action timing, range, stamina or AI.
 - [ ] Extend the environment treatment to team/chained/chariot battle layouts and regional arenas.
 - [ ] Browser/Electron visual QA for sprite overlap, action readability, frame-rate variation and compact screens remains outstanding.
+
+
+## P21 — Spatial team-combat presentation
+- [x] Stage every living team combatant as an individual fighter on the illustrated amphitheatre floor, with school sprite, nameplate, live health and combat state.
+- [x] Derive fighter spacing from the continuous resolver's pairwise engagement distances; use eased positional transitions so approach and retreat follow the actual combat range rather than a turn-based card animation.
+- [x] Drive lunge, impact, evasion, parry and fallen reactions from the existing combat event classes without changing combat resolution, frame cadence, damage or AI.
+- [x] Move detailed orders and per-fighter controls into a separate tactical roster beneath the arena stage; keep the combat field visually dominant.
+- [x] Arrange the Grand Crucible fighters around the central Titan in the same spatial scene.
+- [ ] Inspect normal teams, chained pairs, chariots and the Grand Crucible in browser and packaged Electron; tune sprite scale, overlap, floor depth, and compact layouts after visual playtesting.
