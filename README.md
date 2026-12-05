@@ -18,6 +18,17 @@ The test suite runs with Node's built-in test runner and GitHub Actions on Ubunt
 
 The GitHub repository is currently public. Do not commit personal saves, credentials, signing keys, or private release material.
 
+
+## Godot development tooling
+
+The branch `migration/godot-4-runtime` carries the Godot 4.7.2 runtime migration and native pixel-art renderer. Its editor-agent workflow is documented in [Editor agent integration](docs/EDITOR_AGENT_INTEGRATION.md).
+
+- **OpenCode** is the repository coordinator. The project includes `AGENTS.md`, `opencode.json` and review/playtest/regression commands.
+- **Ziva** is the preferred live Godot companion for scene inspection, screenshots, input-driven playtests and visual concept exploration. Install it into the existing Godot project, then use its dock to add the `ziva-godot` MCP server to OpenCode.
+- **GDAI MCP** is an optional alternative editor MCP. Its OpenCode entry is disabled until the local addon and `uv` are installed.
+
+The editor-agent addons are local development tools: their binaries/config are not committed, and Windows/Linux production exports exclude them. The tools are not active merely because their project configuration is committed; local installation, sign-in and MCP connection are required.
+
 ## Planned game systems in the recovered baseline
 
 - **Arena modes:** House Trial, Champion's Circuit, and Beast Hunt, with different opponents, recovery rules, and rewards.
