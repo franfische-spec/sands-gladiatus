@@ -50,6 +50,9 @@ test('the 24 authored poses bend the rear and lead knees with whole-pixel lower-
     frames.map(frame => [frame.backKnee || 0, frame.frontKnee || 0]),
     'legacy pose metadata must retain the knee-bend descriptors'
   );
+  const legacySprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
+  assert.match(legacySprites, /function stampBent\([\s\S]*?Math\.round\(bend\*progress\)/);
+  assert.match(legacySprites, /stampBent\(data,PIXEL_LAYERS\.leg[\s\S]*?frontKnee\)/);
   assert.match(renderer, /var back_knee := clampi\(int\(frame\.get\("backKnee", 0\)\), 0, 2\)/);
   assert.match(renderer, /var front_knee := clampi\(int\(frame\.get\("frontKnee", 0\)\), 0, 2\)/);
   assert.match(renderer, /var row_knee := int\(round\(float\(knee_bend\) \* knee_progress\)\)/);
