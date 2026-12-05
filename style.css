@@ -4439,7 +4439,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   margin:0;
   transform-origin:center bottom;
 }
-.team-arena-token.enemy .fighter-sprite,
+.team-arena-token-enemy .fighter-sprite,
 .team-arena-token-enemy .fighter-sprite { filter:saturate(.84) contrast(1.08); }
 .team-arena-token.is-titan { width:clamp(130px,16vw,202px); }
 .team-arena-token.is-titan .team-arena-token-sprite { height:clamp(155px,19vw,218px); }
@@ -5052,7 +5052,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
 .fight-scene.player-strike .player-sprite::after {
   animation:weapon-sweep calc(.34s * var(--fight-speed,1)) cubic-bezier(.16,.82,.22,1);
 }
-.team-arena-token.enemy.combatant-striking .fighter-sprite::after,
+.team-arena-token-enemy.combatant-striking .fighter-sprite::after,
 .fight-scene.enemy-strike .enemy-sprite::after {
   right:auto;
   left:-5%;
@@ -5079,7 +5079,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   filter:drop-shadow(0 0 5px #f4d08b);
   animation-name:weapon-thrust;
 }
-.team-arena-token.enemy.combatant-striking .fighter-sprite:is(.hoplomachus-sprite,.bestiarius-sprite,.laquearius-sprite)::after,
+.team-arena-token-enemy.combatant-striking .fighter-sprite:is(.hoplomachus-sprite,.bestiarius-sprite,.laquearius-sprite)::after,
 .fight-scene.enemy-strike .enemy-sprite:is(.hoplomachus-sprite,.bestiarius-sprite,.laquearius-sprite)::after {
   right:auto;
   left:-34%;
@@ -5097,7 +5097,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   clip-path:polygon(0 35%,88% 35%,100% 50%,88% 65%,0 65%);
   animation-name:weapon-projectile;
 }
-.team-arena-token.enemy.combatant-striking .fighter-sprite:is(.sagittarius-sprite,.ballistarius-sprite)::after,
+.team-arena-token-enemy.combatant-striking .fighter-sprite:is(.sagittarius-sprite,.ballistarius-sprite)::after,
 .fight-scene.enemy-strike .enemy-sprite:is(.sagittarius-sprite,.ballistarius-sprite)::after {
   right:auto;
   left:-42%;
@@ -5114,7 +5114,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   background:radial-gradient(circle,transparent 36%,#ffe9bcdd 40% 44%,#e9a85d66 52%,transparent 70%);
   animation-name:weapon-punch-bloom;
 }
-.team-arena-token.enemy.combatant-striking .fighter-sprite.pugilist-sprite::after,
+.team-arena-token-enemy.combatant-striking .fighter-sprite.pugilist-sprite::after,
 .fight-scene.enemy-strike .enemy-sprite.pugilist-sprite::after { right:auto; left:-5%; }
 
 @keyframes weapon-sweep {
