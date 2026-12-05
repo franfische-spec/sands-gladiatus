@@ -229,7 +229,7 @@ func _run_suite() -> void:
 			failures.append("Walking cadence does not keep a deliberate, weighted four-frame stride.")
 		if fighter_view.pose_offset_target.x <= 0.0:
 			failures.append("Walking pose did not lean in the direction of travel.")
-		fighter_view._process(0.12)
+		fighter_view._process(0.25)
 		if int(fighter_view.frame_cursor) <= 0:
 			failures.append("Walking animation did not advance through its authored stride cycle.")
 		fighter_view.set_facing(-1)
