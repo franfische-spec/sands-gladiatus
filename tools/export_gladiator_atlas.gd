@@ -65,7 +65,12 @@ func _export_atlas() -> void:
 		push_error("Could not export the physique review atlas: %s" % error_string(physique_error))
 		quit(1)
 		return
-	var locomotion_error := _export_locomotion_review_atlas(renderer, schools)
+	var locomotion_frames: Array = database.sprites.get("templates", {}).get("locomotionFrames", [])
+	if locomotion_frames.size() != 4:
+		push_error("Locomotion review requires exactly four authored gait frames.")
+		quit(1)
+		return
+	var locomotion_error := _export_locomotion_review_atlas(renderer, schools, locomotion_frames)
 	if locomotion_error != OK:
 		push_error("Could not export the locomotion review atlas: %s" % error_string(locomotion_error))
 		quit(1)
@@ -104,8 +109,7 @@ func _export_physique_review_atlas(renderer, schools: Array[String], pose_frames
 	])
 	return OK
 
-func _export_locomotion_review_atlas(renderer, schools: Array[String]) -> int:
-	var locomotion_frames: Array = DATABASE_SCRIPT.new().sprites.get("templates", {}).get("locomotionFrames", [])
+func _export_locomotion_review_atlas(renderer, schools: Array[String], locomotion_frames: Array) -> int:
 	if locomotion_frames.size() != 4:
 		return ERR_INVALID_DATA
 	var atlas_width := CELL_WIDTH * locomotion_frames.size()
