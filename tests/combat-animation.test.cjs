@@ -163,3 +163,13 @@ test('team combat uses the chosen guard, feint and signature technique poses', (
   assert.ok(styles.includes('.team-stage-fighter.pose-guard .fighter-sprite'));
   assert.ok(styles.includes('.team-stage-fighter.pose-feint .fighter-sprite'));
 });
+
+test('arena reacts to impacts with a brief camera jolt and moving environmental layers', () => {
+  assert.match(game, /const stageHasImpact = impactRecords\.some/);
+  assert.match(game, /team-arena-stage \$\{stageArenaMotion\}/);
+  for (const animation of ['@keyframes team-impact-camera','@keyframes team-sand-impact','@keyframes team-sun-drift','@keyframes solo-arena-jolt']) {
+    assert.ok(styles.includes(animation), 'missing impact atmosphere animation: ' + animation);
+  }
+  assert.ok(styles.includes('.team-arena-stage.stage-impact'));
+  assert.ok(styles.includes('prefers-reduced-motion:reduce'));
+});
