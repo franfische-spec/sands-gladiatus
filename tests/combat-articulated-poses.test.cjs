@@ -53,3 +53,11 @@ test('upper-body lean and weapon family change strike mechanics without changing
   assert.match(sprites, /weaponPose === 'ranged'[\s\S]*?poseMotion\.weapon \+= \.42/);
   assert.match(sprites, /weaponPose === 'unarmed'[\s\S]*?poseMotion\.weapon = 0/);
 });
+
+test('attack, evade and recoil poses shift the lower-body stance around the hips', () => {
+  assert.match(sprites, /strike: \{ body: -\.105, leg: \.105/);
+  assert.match(sprites, /evade: \{ body: \.155, leg: -\.16/);
+  assert.match(sprites, /c\.translate\(64,102\); c\.rotate\(poseMotion\.leg\)/);
+  assert.match(sprites, /poseMotion\.leg \+= \.035/);
+  assert.match(sprites, /poseMotion\.leg -= \.03/);
+});
