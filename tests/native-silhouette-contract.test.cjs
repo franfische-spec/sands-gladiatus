@@ -46,6 +46,18 @@ test('head pixels are slightly larger and material layers distinguish metal, mai
   assert.match(sprites.templates.armorArt.leather.join(''), /[uvw]/);
 });
 
+test('school signature silhouettes and veteran cosmetics are rendered as independent equipment layers', () => {
+  for (const marker of ['"retiarius":', '"laquearius":', '"dimachaerus":', '"bestiarius":', '"scissor":', '"provocator":']) {
+    assert.ok(renderer.includes(marker), `missing class signature ${marker}`);
+  }
+  assert.match(renderer, /func _draw_champion_cape/);
+  assert.match(renderer, /honor_title\.contains\("champion"\)/);
+  assert.match(renderer, /func _draw_wear_and_scars/);
+  assert.match(renderer, /fighter\.get\("scars", \[\]\)/);
+  assert.match(renderer, /fighter\.get\("injuries", \[\]\)/);
+  assert.match(renderer, /visualArmorDamaged/);
+});
+
 test('pure-black class silhouette masks are exported and validated as a separate art review', () => {
   assert.match(renderer, /func render_silhouette\(fighter: Dictionary, frame_index: int = 0, pose_override: Dictionary = \{\}\)/);
   assert.match(renderer, /silhouette\.set_pixel\(x, y, INK\)/);
@@ -53,4 +65,6 @@ test('pure-black class silhouette masks are exported and validated as a separate
   assert.match(exporter, /renderer\.render_silhouette\(fighter, 0\)/);
   assert.match(exporter, /renderer\.render_silhouette\(fighter, 12\)/);
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-silhouette-review-atlas-32x40\.png 32 40/);
+  assert.match(native, /Persistent career scars did not alter the gladiator's visible sprite/);
+  assert.match(native, /Persistent injuries did not add visible bandaging to the fighter/);
 });
