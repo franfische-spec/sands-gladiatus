@@ -18,6 +18,9 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.ok(arena.includes('"impactScale": impact_scale'));
   assert.ok(arena.includes('"critical": critical'));
   assert.ok(arena.includes('if bool(effect.get("critical", false)):'));
+  assert.ok(arena.includes('const MAX_ARENA_EFFECT_PARTICLES := 240'));
+  assert.ok(arena.includes('if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:'));
+  assert.ok(arena.includes('_effects.pop_front()'));
   assert.match(arena, /source_sprite\.set_impact_emphasis\("parry"\)/);
   assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger"\)/);
   assert.match(arena, /func _solo_actor_impact_position\(fighter: PixelFighter, kind: String\)/);
