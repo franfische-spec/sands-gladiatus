@@ -392,6 +392,27 @@ func _run_suite() -> void:
 	if bool(unsupported_variant.get("ok", true)) or str(unsupported_variant.get("reason", "")) != "unsupported-format":
 		failures.append("Native team combat silently accepted an unported chariot variant.")
 
+	var team_stage_script = load("res://scripts/arena_stage.gd")
+	var team_stage: ArenaStage = team_stage_script.new()
+	root.add_child(team_stage)
+	var stage_players: Array = [
+		database.make_fighter("murmillo", "Stage Blue One", "stage-blue-1", 3),
+		database.make_fighter("thraex", "Stage Blue Two", "stage-blue-2", 3),
+		database.make_fighter("secutor", "Stage Blue Three", "stage-blue-3", 3)
+	]
+	var stage_enemies: Array = [
+		database.make_fighter("retiarius", "Stage Red One", "stage-red-1", 3),
+		database.make_fighter("pugilist", "Stage Red Two", "stage-red-2", 3)
+	]
+	var stage_combat = COMBAT_SCRIPT.new()
+	var stage_start: Dictionary = stage_combat.start_team_bout(stage_players, stage_enemies, 88231, "teams_3v2")
+	if not bool(stage_start.get("ok", false)):
+		failures.append("Native team-stage fixture could not start.")
+	else:
+		team_stage.setup_team_fighters(stage_combat.battle.get("players", []), stage_combat.battle.get("enemies", []), database.sprites)
+		if team_stage.staged_actor_count() != 5:
+			failures.append("Native arena stage did not create one visible sprite per team combatant.")
+			
 	for path in [store.save_path, store.backup_path, store.legacy_backup_path,
 		economy_store.save_path, economy_store.backup_path, economy_store.legacy_backup_path,
 		unfunded_store.save_path, unfunded_store.backup_path, unfunded_store.legacy_backup_path,
