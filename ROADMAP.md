@@ -479,3 +479,13 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Keep detail strokes clipped to the underlying anatomical shapes, deterministic, subtle at native arena size and independent of fighter scale.
 - [x] Add source-level regression coverage to the existing high-resolution sprite test suite.
 - [ ] Inspect detail visibility and line weight at roster, duel, team and Titan sizes using real screenshots; manual visual QA remains outstanding.
+
+
+## P33 — Capture-led visual QA and correction pass
+- [ ] Capture browser and packaged Electron scenes at wide desktop and compact widths: roster, training yard, solo, team, chained, chariot and Grand Crucible.
+- [ ] Inspect at least Rome, one coastal arena and one eastern arena; compare fighter scale, floor depth, background contrast and crowd layering.
+- [ ] Measure and correct exposed-skin contour weight, weapon/hand contact, shoulder and hip pivots, knee/greave alignment, planted feet, dust wakes and localized hit/parry bursts from real captures.
+- [ ] Verify left/right-facing weapon FX, chained tether placement, chariot horse/cart overlap, fallen-fighter readability and nameplate/health-bar legibility.
+- [ ] Recheck reduced-motion settings, animation speed controls, deterministic sprite output, narrow layouts and Electron asset packaging.
+- [ ] Add regression tests for every corrected visual layer and record the before/after captures in the visual QA report.
+
