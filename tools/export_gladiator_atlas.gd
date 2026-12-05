@@ -3,6 +3,8 @@ extends SceneTree
 const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
 const RENDERER_SCRIPT = preload("res://scripts/pixel_template_renderer.gd")
 const OUTPUT_PATH := "res://art/generated/gladiator-atlas-32x40.png"
+const OUTPUT_PHYSIQUE_PATH := "res://art/generated/gladiator-physique-review-atlas-32x40.png"
+const PHYSIQUE_PROFILES := ["lean", "athletic", "stocky", "heavy"]
 const CELL_WIDTH := 32
 const CELL_HEIGHT := 40
 
@@ -57,4 +59,41 @@ func _export_atlas() -> void:
 	print("ATLAS: %d×%d px · %d schools · %d frames per school · %d cells" % [
 		atlas_width, atlas_height, schools.size(), pose_frames.size(), schools.size() * pose_frames.size()
 	])
+	var physique_error := _export_physique_review_atlas(renderer, schools, pose_frames, output_directory)
+	if physique_error != OK:
+		push_error("Could not export the physique review atlas: %s" % error_string(physique_error))
+		quit(1)
+		return
 	quit(0)
+
+func _export_physique_review_atlas(renderer, schools: Array[String], pose_frames: Array, output_directory: String) -> int:
+	var atlas_width := CELL_WIDTH * pose_frames.size()
+	var atlas_height := CELL_HEIGHT * schools.size() * PHYSIQUE_PROFILES.size()
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for school_index in range(schools.size()):
+		var school_id := schools[school_index]
+		for physique_index in range(PHYSIQUE_PROFILES.size()):
+			var physique_id: String = PHYSIQUE_PROFILES[physique_index]
+			var fighter := {
+				"id": "physique-review-%s-%s" % [school_id, physique_id],
+				"classId": school_id,
+				"physique": physique_id,
+				"gear": {},
+				"hp": 40,
+				"maxHp": 40,
+				"injured": 0
+			}
+			var row := school_index * PHYSIQUE_PROFILES.size() + physique_index
+			for frame_index in range(pose_frames.size()):
+				var frame: Image = renderer.render_frame(fighter, frame_index, false)
+				atlas.blit_rect(frame, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(frame_index * CELL_WIDTH, row * CELL_HEIGHT))
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_PHYSIQUE_PATH))
+	if error != OK:
+		return error
+	print("PHYSIQUE REVIEW ATLAS EXPORTED: %s" % OUTPUT_PHYSIQUE_PATH)
+	print("PHYSIQUE REVIEW: %d×%d px · %d schools · %d physiques per school · %d cells" % [
+		atlas_width, atlas_height, schools.size(), PHYSIQUE_PROFILES.size(),
+		schools.size() * PHYSIQUE_PROFILES.size() * pose_frames.size()
+	])
+	return OK
