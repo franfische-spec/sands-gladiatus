@@ -235,6 +235,8 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	actor["weaponDamage"] = int(actor.get("weaponDamage", 2))
 	actor["initiativeSeed"] = rng.randf()
 	actor["skillBonuses"] = actor.get("skillBonuses", {}) if actor.get("skillBonuses", {}) is Dictionary else {}
+	actor["combatMemory"] = actor.get("combatMemory", {}).duplicate(true) if actor.get("combatMemory", {}) is Dictionary else {}
+	actor["tacticalExperience"] = maxi(0, int(actor.get("tacticalExperience", 0)))
 	actor["lastMove"] = "guard"
 	return actor
 
@@ -371,9 +373,14 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var move_name := "shot" if ranged else "strike"
 	attacker["lastMove"] = move_name
 
+	# Each defender records the weapon-school pattern it faces. High-awareness fighters
+	# can convert repeated observations into a bounded defensive response.
+	var observed_pattern := _observe_opponent_action(defender, attacker, move_name)
+	var read_bonus := _tactical_read_bonus(defender, attacker, observed_pattern)
+
 	# A guarded fighter can make a timed parry before the attack roll resolves.
 	if not ranged and str(defender.get("phase", "guard")) == "guard" and float(defender.get("stamina", 0.0)) >= 12.0:
-		var parry_chance := clampf(0.055 + float(defender.get("technique", 4)) * 0.012 + float(defender.get("reflexes", 4)) * 0.009 + parry_bonus * 0.004, 0.06, 0.42)
+		var parry_chance := clampf(0.055 + float(defender.get("technique", 4)) * 0.012 + float(defender.get("reflexes", 4)) * 0.009 + parry_bonus * 0.004 + float(read_bonus.get("parry", 0.0)), 0.06, 0.48)
 		if rng.randf() < parry_chance:
 			defender["phase"] = "parry"
 			defender["phaseTime"] = 0.22
@@ -386,7 +393,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 			_emit("parry", "%s turns aside %s's attack and threatens a riposte." % [str(defender["name"]), str(attacker["name"])], str(defender.get("id", "")), str(attacker.get("id", "")))
 			return
 
-	var dodge_chance := clampf(0.015 + (float(defender.get("agility", 4)) + reflexes - defense) * 0.013 + evasion_bonus * 0.004, 0.01, 0.30)
+	var dodge_chance := clampf(0.015 + (float(defender.get("agility", 4)) + reflexes - defense) * 0.013 + evasion_bonus * 0.004 + float(read_bonus.get("dodge", 0.0)), 0.01, 0.38)
 	if rng.randf() > hit_chance or rng.randf() < dodge_chance:
 		defender["phase"] = "evade"
 		defender["phaseTime"] = 0.32
@@ -450,6 +457,54 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	if int(defender["hp"]) <= 0:
 		defender["phase"] = "fallen"
 		_emit("fall", "%s is down." % str(defender["name"]), str(attacker.get("id", "")), str(defender.get("id", "")))
+
+func _opponent_style_key(opponent: Dictionary) -> String:
+	return str(opponent.get("classId", "unknown")) + "|" + str(opponent.get("weaponType", "melee"))
+
+func _observe_opponent_action(observer: Dictionary, opponent: Dictionary, move_name: String) -> Dictionary:
+	var memory: Dictionary = observer.get("combatMemory", {})
+	var style_key := _opponent_style_key(opponent)
+	var pattern: Dictionary = memory.get(style_key, {})
+	var previous_move := str(pattern.get("lastMove", ""))
+	var samples := mini(10000, maxi(0, int(pattern.get("samples", 0))) + 1)
+	var streak := int(pattern.get("streak", 0)) + 1 if previous_move == move_name else 1
+	pattern["samples"] = samples
+	pattern["lastMove"] = move_name
+	pattern["streak"] = mini(1000, streak)
+	pattern["lastSeenAt"] = float(battle.get("elapsed", 0.0))
+	memory[style_key] = pattern
+	observer["combatMemory"] = memory
+	observer["tacticalExperience"] = mini(10000, int(observer.get("tacticalExperience", 0)) + 1)
+	return pattern
+
+func _tactical_read_bonus(observer: Dictionary, opponent: Dictionary, pattern: Dictionary) -> Dictionary:
+	var samples := int(pattern.get("samples", 0))
+	var streak := int(pattern.get("streak", 0))
+	if samples < 3 or streak < 2:
+		return {"parry": 0.0, "dodge": 0.0}
+	var personality: Dictionary = observer.get("personality", {}) if observer.get("personality", {}) is Dictionary else {}
+	var adaptability := clampf(float(personality.get("adaptability", observer.get("adaptability", 50.0))), 0.0, 100.0)
+	var awareness := float(observer.get("intelligence", 4)) + float(observer.get("perception", 4)) + adaptability * 0.08
+	if awareness < 9.0:
+		return {"parry": 0.0, "dodge": 0.0}
+	var experience_factor := clampf(0.65 + float(observer.get("tacticalExperience", 0)) * 0.003, 0.65, 1.0)
+	var awareness_factor := clampf((awareness - 8.0) / 10.0, 0.0, 1.0)
+	var repetition := clampf(float(streak - 1) * 0.025, 0.0, 0.10)
+	var learned_strength := repetition * awareness_factor * experience_factor
+	if not bool(pattern.get("readAnnounced", false)):
+		pattern["readAnnounced"] = true
+		var style_name := str(opponent.get("classId", "opponent")).replace("_", " ")
+		_emit("read", "%s begins reading the repeated %s pattern of %s." % [
+			str(observer.get("name", "The gladiator")), style_name, str(opponent.get("name", "the opponent"))
+		], str(observer.get("id", "")), str(opponent.get("id", "")))
+		var memory: Dictionary = observer.get("combatMemory", {})
+		memory[_opponent_style_key(opponent)] = pattern
+		observer["combatMemory"] = memory
+	if str(pattern.get("lastMove", "")) == "strike":
+		return {"parry": minf(0.09, learned_strength), "dodge": minf(0.045, learned_strength * 0.5)}
+	if str(pattern.get("lastMove", "")) == "shot":
+		return {"parry": 0.0, "dodge": minf(0.10, learned_strength * 1.1)}
+	return {"parry": 0.0, "dodge": minf(0.035, learned_strength * 0.35)}
 
 func _alive_count(actors: Array) -> int:
 	var count := 0
