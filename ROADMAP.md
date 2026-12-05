@@ -406,3 +406,11 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Add a clipped material-light pass and deterministic fine surface grain to improve metal, leather and cloth readability without flattening the fighter silhouette.
 - [x] Preserve identity/loadout determinism, equipment-specific silhouettes, combat state hooks and all simulation rules.
 - [ ] Inspect the new sprite finish in roster cards, solo combat, team combat, chained pairs and chariot riders at desktop and compact widths; tune the lighting/grain against actual gameplay screenshots.
+
+
+## P24 — Regional arena atmosphere
+- [x] Give all ten playable circuits a distinct sky, sand, floor and reflected-light palette.
+- [x] Feed the selected region palette into both solo arenas and team battlefields rather than leaving team combat on one generic floor.
+- [x] Extend dedicated light placement/tint treatments to Pompeii, Ravenna, Nemausus, Tarraco, Antioch and Pergamum.
+- [x] Keep regional atmosphere presentation-only; combat resolution, enemy balance, rewards and weather rules remain unchanged.
+- [ ] Inspect every regional arena in solo and team combat at desktop and compact widths; tune contrast against the high-definition fighter sprites.
