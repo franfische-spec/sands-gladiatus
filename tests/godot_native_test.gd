@@ -1251,6 +1251,25 @@ func _run_suite() -> void:
 		var target_gap_after_retreat: float = target_distribution_test._distance(second_blue, distribution_red[0])
 		if target_gap_after_retreat <= target_gap_before_retreat:
 			failures.append("Native team separation overrode the requested retreat direction.")
+		first_blue["x"] = 500.0
+		first_blue["y"] = 185.0
+		second_blue["x"] = 500.0
+		second_blue["y"] = 185.0
+		distribution_red[0]["x"] = 545.0
+		distribution_red[0]["y"] = 185.0
+		distribution_red[1]["x"] = 760.0
+		distribution_red[1]["y"] = 225.0
+		first_blue["targetId"] = str(distribution_red[0].get("id", ""))
+		second_blue["targetId"] = str(distribution_red[0].get("id", ""))
+		second_blue["cooldown"] = 0.65
+		var close_range_profile: Dictionary = target_distribution_test._weapon_profile(second_blue)
+		var close_range_limit: float = float(close_range_profile.get("maximum", 0.0))
+		target_distribution_test._advance_actor(second_blue, distribution_red[0], 0.12)
+		var close_range_gap: float = target_distribution_test._distance(second_blue, distribution_red[0])
+		if absf(float(second_blue.get("y", 0.0)) - float(first_blue.get("y", 0.0))) < 0.5:
+			failures.append("Native melee engagement failed to create lateral shoulder space between overlapping allies.")
+		if close_range_gap > close_range_limit + 6.0:
+			failures.append("Native melee spacing pushed the fighter outside its assigned weapon reach.")
 
 	var ffa_distribution_test = COMBAT_SCRIPT.new()
 	var distribution_factions: Array = [
