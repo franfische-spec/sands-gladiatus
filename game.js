@@ -3695,6 +3695,7 @@
         '<div class="team-arena-token-sprite">' + chariotRig + sprite + '</div>' +
         '<div class="team-arena-token-info"><strong>' + name + '</strong>' +
         '<span>' + esc(rigState) + ' · ' + range + '</span>' +
+        (isChariotDriver ? '<small class="team-chariot-token-readout">HORSES ' + Math.round(Number(cart.horseStamina) || 0) + '% · FRAME ' + Math.round(Number(cart.integrity) || 0) + '%</small>' : '') +
         '<i class="team-arena-token-health"><b style="width:' + health + '%"></b></i>' +
         '</div></div>';
     };
@@ -3707,12 +3708,18 @@
       for (let index = 0; index + 1 < members.length; index += 2) {
         const left = members[index];
         const right = members[index + 1];
-        const a = arenaTokenPosition(left, side, index, members.length);
-        const b = arenaTokenPosition(right, side, index + 1, members.length);
+        const leftAction = side === 'player'
+          ? ((run.playerOrders && run.playerOrders[left.id]) || (run.playerActions && run.playerActions[left.id]))
+          : null;
+        const rightAction = side === 'player'
+          ? ((run.playerOrders && run.playerOrders[right.id]) || (run.playerActions && run.playerActions[right.id]))
+          : null;
+        const a = arenaTokenPosition(left, side, index, members.length, leftAction);
+        const b = arenaTokenPosition(right, side, index + 1, members.length, rightAction);
         const x1 = a.x * 10;
-        const y1 = a.y * 10;
+        const y1 = Math.max(0, a.y * 10 - 150);
         const x2 = b.x * 10;
-        const y2 = b.y * 10;
+        const y2 = Math.max(0, b.y * 10 - 150);
         const midX = (x1 + x2) / 2;
         const midY = (y1 + y2) / 2;
         const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
