@@ -281,3 +281,8 @@
 - Combat hit, stagger and fall events now carry actual damage, target max HP, critical state, weapon type and ranged/melee context.
 - Fighter recoil scales smoothly with damage relative to maximum health; critical hits get a stronger minimum response. Base hit, stagger and parry multipliers remain intact, and no simulation damage values are changed.
 - Added native tests for light/heavy/critical recoil and event metadata propagation, plus source-contract coverage.
+
+## 2026-12-05 — Damage-weighted impact particles
+- Extended the damage severity metadata to the arena burst: heavier impacts produce more particles with greater spread and larger pixel sparks; critical hits add a distinct ivory-gold cross flash.
+- The default hit/parry/stagger/fall particle counts remain unchanged when no combat metadata is supplied, preserving existing callers and reduced-motion behavior.
+- Added native checks for light/heavy/critical burst growth and source-contract checks for metadata propagation and critical rendering.
