@@ -454,3 +454,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Added visible face details (eyes, brow, nose and deterministic facial-hair/mark variations) only to open-faced, hooded and open-helmet profiles.
 - Added small material-specific finishing passes: plate rivets/ridge, scale highlights, mail glints and leather/hide seams. All marks remain discrete pixels on the existing 32×40 grid.
 - Added native face-pixel assertions and a Node source contract; CI now includes the new detail test.
+
+
+## P53 — Dedicated hit, stagger and knockdown poses (2026-12-05)
+- Added six additional 32×40 authored impact compositions separate from the 24-frame combat atlas and 16 movement frames.
+- Hit, stagger and fallen phases now select dedicated recoil, balance-loss and collapse tracks rather than reusing generic recovery frames.
+- Added a six-pose impact review atlas for all 16 schools, validated by Allegro in CI.
