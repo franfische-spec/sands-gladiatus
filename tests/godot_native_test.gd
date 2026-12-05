@@ -72,6 +72,26 @@ func _run_suite() -> void:
 	if not is_equal_approx(float(light_modifiers.get("slip", 0.0)), 0.09):
 		failures.append("Mud did not apply the correct light-school slip probability.")
 
+	var rival_script = load("res://scripts/rival_simulation.gd")
+	var rival_system_a = rival_script.new()
+	var rival_system_b = rival_script.new()
+	var rival_base: Dictionary = database.rivals.duplicate(true)
+	if rival_base.get("houses", []).size() != 4:
+		failures.append("The original four rival-house profiles were not loaded.")
+	var rivals_a: Dictionary = rival_system_a.advance_week(rival_base, database.rivals, 2, 1, 100).get("state", {})
+	var rivals_b: Dictionary = rival_system_b.advance_week(rival_base, database.rivals, 2, 1, 100).get("state", {})
+	if JSON.stringify(rivals_a) != JSON.stringify(rivals_b):
+		failures.append("Rival-house week simulation is not deterministic.")
+	if str(rivals_a.get("lastSimulatedWeekKey", "")) != "1-2":
+		failures.append("Rival-house simulation did not record its campaign week.")
+	var duplicate_rival_tick: Dictionary = rival_system_a.advance_week(rivals_a, database.rivals, 2, 1, 100)
+	if bool(duplicate_rival_tick.get("advanced", true)):
+		failures.append("Rival houses advanced twice for the same campaign week.")
+	for house in rivals_a.get("houses", []):
+		if int(house.get("denarii", 0)) < 0 or house.get("roster", []).size() > 7:
+			failures.append("A rival house exceeded its financial or roster bounds.")
+			break
+
 	var store = STORE_SCRIPT.new()
 	root.add_child(store)
 	store.save_path = "user://godot_native_test_save.json"
