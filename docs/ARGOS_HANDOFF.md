@@ -421,3 +421,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Raised stance multipliers to mobile 0.70, hunter 0.68, pressing 0.66, square/default 0.65, bladed 0.63, compact 0.62, wide 0.60 and ranged 0.58. Existing physique base rates remain 22.5–26.5 fps, yielding roughly 13–19 fps.
 - Strike/riposte weapon-family cadence, attack timing, authored 32×40 poses and combat resolver are unchanged.
 - Updated tests/native-locomotion-cycle.test.cjs and tests/godot_native_test.gd. CI/runtime visual verification pending.
+
+
+## P48 — 60 FPS runtime target (2026-12-05)
+- Set the Godot runtime presentation cap to 60 FPS and the fixed physics tick rate to 60 Hz.
+- Kept the authored 32×40 nearest-neighbour sprite poses and stance/physique gait cadence distinct from the engine presentation rate; 60 Hz rendering does not magically create 60 unique hand-authored poses.
+- Corrected the locomotion native test timestep from 0.25 s to 0.08 s. The former could complete an entire four-frame loop and return to its initial cursor, falsely reporting that no animation advanced.
+- Added Node and Godot contracts for both 60 FPS settings. Hardware-dependent sustained frame-time performance and visual smoothness still require packaged-runtime profiling.
