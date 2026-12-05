@@ -861,4 +861,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add a bounded +6 percentage-point hit advantage and 0.65 parry multiplier for rear attacks only.
 - [x] Preserve frontal probabilities, damage, critical scaling and weapon cadence.
 - [x] Record rearAttack event metadata and add native mirrored-facing/Node regressions.
+- [x] Full Godot 4.7.2 / Allegro / atlas export+validation / Windows and Linux builds passed (run 47580041274).
 - [ ] Review actual team-bout flank frequency and balance effects in deterministic long-run combat simulations.
