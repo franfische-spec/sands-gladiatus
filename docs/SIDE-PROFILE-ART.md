@@ -19,3 +19,8 @@ Single duels, team combat, the sparring preview, roster portraits and the 1,500-
 ## Verification still required
 
 Automated tests cover native dimensions, all 24 integer-pose compositions, school-specific outputs, equipment-driven differences, 1×1 pixel paint operations, animation clip ranges and desktop packaging. Browser and packaged Electron playtesting remains necessary to tune character scale, silhouettes, frame timing and combat readability across display sizes.
+
+
+## School-specific protection pass — 2026-12-05
+
+Each Roman school now selects a dedicated pixel armor profile rather than only a generic heavy/light toggle. The compositor distinguishes segmented and scale chest pieces, leather and padded protection, Thraex/Hoplomachus chest profiles, the Provocator breastplate, Retiarius shoulder-and-arm manica, Dimachaerus wraps and the Scissor's arm guard. Greave coverage is configured by school and can still be overridden by equipped leg armor. Custom chest equipment replaces the class base layer without changing pose or identity.
