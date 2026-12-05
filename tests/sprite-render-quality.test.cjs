@@ -105,6 +105,54 @@ test('production CSS preserves nearest-neighbour sampling for roster and arena s
   assert.ok(styles.includes('animation:gladiator-motion-atlas'));
 });
 
+test('all sixteen schools render opaque bitmap silhouettes and a 24-frame atlas', () => {
+  const previousDocument = global.document;
+  const canvases = [];
+  class FakeCanvas {
+    constructor() {
+      this.width = 0;
+      this.height = 0;
+      this.pixelData = null;
+      this.drawCalls = [];
+      canvases.push(this);
+    }
+    getContext() {
+      return {
+        createImageData: (width,height) => ({data:new Uint8ClampedArray(width*height*4)}),
+        putImageData: (imageData) => { this.pixelData = imageData.data; },
+        drawImage: (source,...args) => {
+          this.drawCalls.push({source,args});
+          if (source.pixelData) this.pixelData = source.pixelData;
+        }
+      };
+    }
+    toDataURL() {
+      let opaque = 0;
+      if (this.pixelData) for (let i=3;i<this.pixelData.length;i+=4) if (this.pixelData[i]) opaque += 1;
+      return 'fake-png:' + this.width + 'x' + this.height + ':' + opaque;
+    }
+  }
+  global.document = {createElement:() => new FakeCanvas()};
+  try {
+    for (const classId of Object.keys(api.KITS)) {
+      const url = api.render({classId,seed:'pixel-audit-'+classId});
+      assert.match(url,/^fake-png:128x160:[1-9][0-9]*$/,'empty silhouette for '+classId);
+    }
+    const sequenceUrl = api.renderSequence({
+      classId:'murmillo',seed:'pixel-atlas-audit',pose:'strike',
+      gear:{weapon:'gladius',offhandWeapon:'parryingDagger',head:'galea',chest:'lorica',shield:'scutum'}
+    });
+    assert.match(sequenceUrl,/^fake-png:3072x160:[1-9][0-9]*$/);
+    const atlas = canvases.find(canvas=>canvas.width===3072&&canvas.height===160);
+    assert.ok(atlas,'the 24-frame atlas canvas was not created');
+    assert.equal(atlas.drawCalls.length,24,'every atlas cell must be drawn');
+    assert.ok(atlas.drawCalls.every(call=>call.source.width===128&&call.source.height===160));
+  } finally {
+    if (previousDocument === undefined) delete global.document;
+    else global.document = previousDocument;
+  }
+});
+
 test('renderer keeps the production API and browser markup contract', () => {
   assert.equal(api.render({classId:'murmillo'}),'');
   assert.equal(api.renderSequence({classId:'murmillo'}),'');
