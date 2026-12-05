@@ -549,3 +549,14 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Add source-level regression coverage for the low-resolution raster pass, nearest-neighbour upscaling and production rendering rules.
 - [ ] Capture and inspect actual browser/Electron screenshots at roster, solo, team and Grand Crucible scales; automated tests cannot confirm the final artistic read or tune the pixel grid by eye.
 - Combat simulation, statistics, saves, AI, equipment definitions and animation cadence remain unchanged.
+
+
+## P40 — Hand-authored 32 × 40 gladiator pixel sprites
+- [x] Replace rasterized-vector drawing with discrete pixel maps on a true 32 × 40 logical grid, enlarged exactly 4× with nearest-neighbour sampling.
+- [x] Compose fighters from independent body/skin, tunic, helmet, armour, shield, weapon and wound layers.
+- [x] Give all 16 schools their own helmet, armour, shield and weapon template combinations while preserving shared equipment-catalogue overrides.
+- [x] Use three-tone ramps and a separate dark contour for skin, cloth, metal, leather and hair; remove vector paths, gradients and smoothing from the active sprite painter.
+- [x] Replace interpolated body motion with 24 discrete pose compositions using integer foot, stance, shield and weapon offsets, plus weapon-family-specific tracks.
+- [x] Update visual QA and source-contract tests for the 32 × 40 master grid.
+- [ ] Inspect actual browser/Electron captures at roster, solo, team, chained, chariot and Grand Crucible scales; tune pixels, silhouettes, hand grips and school readability from screenshots.
+- No combat formulas, attributes, AI, saves, equipment values or simulation timing changed.

@@ -21,7 +21,7 @@
     .fighter-head strong{font:600 13px Georgia,serif;text-transform:capitalize}.fighter-head small{color:var(--gold);font:9px ui-monospace,monospace}
     .stage{position:relative;display:grid;place-items:center;min-height:270px;overflow:hidden;background:radial-gradient(ellipse at 50% 84%,#8a6238 0,#493321 42%,#211d18 78%)}
     .stage::before{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(180deg,transparent,#130f0c66);border-top:1px solid #d5ae6b22}
-    .stage .sequence-art{position:relative;z-index:1;display:block;width:192px;height:240px;background-image:var(--fighter-sequence);background-repeat:no-repeat;background-position:0 0;background-size:2400% 100%;image-rendering:pixelated;filter:drop-shadow(0 7px 5px #080706aa);animation:gallery-fighter-motion var(--motion-duration,.96s) steps(24,end) infinite;transition:transform .18s ease}
+    .stage .sequence-art{position:relative;z-index:1;display:block;width:160px;height:200px;background-image:var(--fighter-sequence);background-repeat:no-repeat;background-position:0 0;background-size:2400% 100%;image-rendering:pixelated;filter:drop-shadow(0 7px 5px #080706aa);animation:gallery-fighter-motion var(--motion-duration,.96s) steps(24,end) infinite;transition:transform .18s ease}
     @keyframes gallery-fighter-motion{from{background-position:0 0}to{background-position:100% 0}}
     .fighter[data-scale="large"] .stage .sequence-art{transform:scale(1.14)}
     @media(prefers-reduced-motion:reduce){.stage .sequence-art{animation:none!important;background-position:0 0}}
@@ -35,7 +35,7 @@
 </head>
 <body data-stage="sand">
   <header>
-    <div class="brand"><h1>Blood & Laurel · Visual QA</h1><p>Local pixel-art inspection · deterministic renders · no campaign data</p></div>
+    <div class="brand"><h1>Blood & Laurel · Visual QA</h1><p>Hand-authored 32 × 40 pixel sprites · deterministic renders · no campaign data</p></div>
     <div class="controls">
       <label>Combat pose<select id="pose"><option value="idle">Idle / footwork</option><option value="strike">Strike</option><option value="riposte">Riposte</option><option value="parry">Parry</option><option value="evade">Evade</option><option value="hit">Hit / recoil</option><option value="guard">Guard</option></select></label>
       <label>Stage<select id="stage"><option value="sand">Arena sand</option><option value="slate">Cool slate</option><option value="linen">Warm linen</option></select></label>
@@ -47,7 +47,7 @@
     </div>
   </header>
   <main>
-    <div class="summary"><span id="count">16 school silhouettes</span><span>16 distinct schools · 64 × 80 pixel grid · muted Roman palettes · 24-frame atlas · nearest-neighbour upscale</span></div>
+    <div class="summary"><span id="count">16 school silhouettes</span><span>16 school templates · 32 × 40 master grid · three-tone ramps · 24 pose frames · 4× nearest-neighbour upscale</span></div>
     <section class="grid" id="grid" aria-label="Gladiator sprite comparison"></section>
     <div class="empty" id="empty">No schools match that filter.</div>
   </main>
@@ -96,7 +96,7 @@
           const art=document.createElement('span');art.className='sequence-art';art.setAttribute('role','img');
           paintSequence(art,school,selected);
           const foot=document.createElement('div');foot.className='fighter-foot';
-          const dimensions=document.createElement('span');dimensions.textContent='64 × 80 px grid';
+          const dimensions=document.createElement('span');dimensions.textContent='32 × 40 px master';
           const scaleLabel=document.createElement('span');scaleLabel.textContent='IDENTITY ART';foot.append(dimensions,scaleLabel);
           stageBox.append(art);card.append(head,stageBox,foot);grid.append(card);
         }

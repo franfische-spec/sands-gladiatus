@@ -1,3 +1,12 @@
+## P40 — Hand-authored 32 × 40 pixel-art gladiators (2026-12-05)
+- The prior 64 × 80 rasterized-vector experiment is superseded. The active renderer now composes discrete pixel templates on a 32 × 40 logical grid and enlarges them to 128 × 160 with nearest-neighbour sampling (exact 4×).
+- Characters are assembled from independent body/skin, tunic, helmet, armour, shield, weapon and wound layers. All 16 schools have their own helmet/armour/shield/weapon combination; equipped catalogue items override the relevant layer.
+- Materials use three-tone ramps plus a dark contour. The active sprite painter contains no polygon paths, Bezier curves, gradients or smoothing.
+- The 24-frame atlas uses 24 explicit pose descriptors. Feet, stance, torso, shield and weapon positions move in whole logical pixels. Weapon families have different blade, spear, trident, axe, bow, crossbow and unarmed tracks.
+- Existing `render`, `renderSequence`, `KITS`, equipment resolver and browser/CommonJS exports remain compatible with `game.js`.
+- Source-contract tests cover the new bitmap layers and discrete atlas. Browser/Electron captures are still required before artistic sign-off.
+- No battle formulas, hitboxes, stats, fighter attributes, save data, AI, equipment values or simulation timing changed.
+
 ## P39 — Domina-inspired pixel-art gladiator pass (2026-12-05)
 - Replaced smooth 3×/2× vector-style drawing with an actual 64 × 80 raster surface. The existing procedural geometry is painted at half logical scale, then enlarged to the original still/atlas dimensions using nearest-neighbour sampling; this creates true block pixels rather than relying on a CSS filter.
 - Changed school cloth/light/metal palettes to a muted Roman range while preserving class-specific silhouette, helmets, shields, weapons, gear overlays and identity-seeded variation.
