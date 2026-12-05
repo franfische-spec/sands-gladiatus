@@ -187,6 +187,21 @@ func _run_suite() -> void:
 		if not has_full_body_pose:
 			failures.append("The 24-frame atlas is missing combined torso lean and vertical body movement.")
 
+		var locomotion_descriptors: Array = database.sprites.get("templates", {}).get("locomotionFrames", [])
+		if locomotion_descriptors.size() != 4:
+			failures.append("The native pixel catalogue must provide four authored alternating locomotion poses.")
+		var locomotion_images: Array[Image] = []
+		for locomotion_variant in locomotion_descriptors:
+			var locomotion_descriptor: Dictionary = locomotion_variant
+			locomotion_images.append(pixel_renderer.render_frame(lean_physique, 0, false, locomotion_descriptor))
+		if locomotion_images.size() == 4:
+			for first_gait_index in range(locomotion_images.size()):
+				for second_gait_index in range(first_gait_index + 1, locomotion_images.size()):
+					if _count_different_pixels(locomotion_images[first_gait_index], locomotion_images[second_gait_index], 4, 27, 27, 39) < 3:
+						failures.append("Locomotion gait frames %d and %d do not visibly alternate their leg and foot placement." % [first_gait_index, second_gait_index])
+				if locomotion_images[first_gait_index].get_width() != 32 or locomotion_images[first_gait_index].get_height() != 40:
+					failures.append("Authored locomotion poses must preserve the 32×40 native sprite grid.")
+
 		var fighter_view_script = load("res://scripts/pixel_fighter.gd")
 		var fighter_view = fighter_view_script.new()
 		root.add_child(fighter_view)
@@ -205,6 +220,22 @@ func _run_suite() -> void:
 		):
 			failures.append("Visual animation cadence does not become more deliberate as physique mass increases.")
 		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("approach")
+		if fighter_view.animation_frames != [24, 25, 26, 27] or not fighter_view.animation_loops:
+			failures.append("Native approach did not select and loop its dedicated four-frame walking track.")
+		if fighter_view.textures.size() != 28:
+			failures.append("Native sprite view did not preload the four independent locomotion textures.")
+		if fighter_view._phase_rate_multiplier() < 0.40 or fighter_view._phase_rate_multiplier() > 0.60:
+			failures.append("Walking cadence is not slower than the high-frequency combat pose cadence.")
+		if fighter_view.pose_offset_target.x <= 0.0:
+			failures.append("Walking pose did not lean in the direction of travel.")
+		fighter_view._process(0.12)
+		if int(fighter_view.frame_cursor) <= 0:
+			failures.append("Walking animation did not advance through its authored stride cycle.")
+		fighter_view.set_facing(-1)
+		if fighter_view.pose_offset_target.x >= 0.0:
+			failures.append("Walking lean did not reverse for a left-facing gladiator.")
+		fighter_view.set_facing(1)
 		fighter_view.set_combat_pose("attack")
 		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11] or fighter_view.animation_loops:
 			failures.append("Native attack animation did not select its finite wind-up and strike track.")
