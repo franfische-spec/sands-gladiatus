@@ -159,6 +159,7 @@ const LudusSprites = (() => {
     const skin = SKINS[Math.floor(random(1) * SKINS.length)];
     const hair = HAIR[Math.floor(random(2) * HAIR.length)];
     const heavy = kit.build === 'heavy';
+    const bodyWidth = heavy ? 1.04 : .96;
     const canvas = document.createElement('canvas');
     canvas.width = W * RENDER_SCALE; canvas.height = H * RENDER_SCALE;
     const c = canvas.getContext('2d');
@@ -253,7 +254,7 @@ const LudusSprites = (() => {
     }
 
     // Lower body: separate thigh volumes, knees, ankles and sandals.
-    c.save(); c.translate(64,102); c.rotate(poseMotion.leg); c.translate(-64,-102);
+    c.save(); c.translate(64,102); c.rotate(poseMotion.leg); c.scale(heavy ? 1.025 : .975,1); c.translate(-64,-102);
     poly([[45,99],[61,101],[59,123],[54,145],[43,148],[39,137]],skin[1]);
     poly([[68,101],[84,98],[89,121],[84,144],[73,148],[68,126]],skin[1]);
     poly([[46,112],[57,113],[54,144],[45,146],[41,137]],skin[2],dark,1);
@@ -367,7 +368,7 @@ const LudusSprites = (() => {
     }
 
     // Torso, neck and face; armor layers below change the entire chest silhouette.
-    c.save(); c.translate(64,82); c.rotate(poseMotion.body); c.translate(-64,-82);
+    c.save(); c.translate(64,82); c.rotate(poseMotion.body); c.scale(bodyWidth,1); c.translate(-64,-82);
     poly([[40,61],[49,52],[78,52],[91,64],[87,99],[77,111],[48,108],[38,96]],skin[1],dark,2);
     poly([[48,59],[55,55],[76,55],[84,62],[82,101],[74,108],[51,104],[44,95]],kit.cloth,dark,2);
     // The shield arm stays a separate counter-balance while the weapon arm
@@ -425,6 +426,9 @@ const LudusSprites = (() => {
     poly([[97,84],[106,87],[108,98],[98,100]],kit.metal,dark,2);
     line(98,89,106,92,lightSteel,2);
     c.restore();
+
+    // Match armor and shoulder pieces to the underlying fighter's physical build.
+    c.save(); c.translate(64,82); c.scale(bodyWidth,1); c.translate(-64,-82);
 
     // Chest armor: item IDs are not mere on/off flags — each has different material,
     // texture, edge trim, and visible construction.
@@ -529,6 +533,8 @@ const LudusSprites = (() => {
       if(armorLevel>=2){rect(61,82,8,3,'#e1c17a');}
       if(armorLevel>=3){ellipse(65,75,3,3,'#f0d28b',dark,1);}
     }
+
+    c.restore();
 
     // Neck, ears, facial features and seeded hairstyle.
     rect(55,41,17,17,skin[1]); rect(57,43,13,12,skin[0]);
