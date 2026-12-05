@@ -364,6 +364,30 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("attack")
 		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11] or fighter_view.animation_loops:
 			failures.append("Native attack animation did not select its finite wind-up and strike track.")
+		var blade_trail: Dictionary = fighter_view._weapon_trail_profile()
+		if str(blade_trail.get("family", "")) != "blade":
+			failures.append("Sword attacks did not select the distinct curved slash trail.")
+		var spear_trail_actor: Dictionary = lean_physique.duplicate(true)
+		var spear_trail_gear: Dictionary = spear_trail_actor.get("gear", {}).duplicate(true)
+		spear_trail_gear["weapon"] = "hasta"
+		spear_trail_actor["gear"] = spear_trail_gear
+		fighter_view.configure(spear_trail_actor, database.sprites, false, false, 1.0)
+		if str(fighter_view._weapon_trail_profile().get("family", "")) != "thrust":
+			failures.append("Spear attacks did not select the straight thrust trail.")
+		var axe_trail_actor: Dictionary = lean_physique.duplicate(true)
+		var axe_trail_gear: Dictionary = axe_trail_actor.get("gear", {}).duplicate(true)
+		axe_trail_gear["weapon"] = "northernAxe"
+		axe_trail_actor["gear"] = axe_trail_gear
+		fighter_view.configure(axe_trail_actor, database.sprites, false, false, 1.0)
+		if str(fighter_view._weapon_trail_profile().get("family", "")) != "heavy":
+			failures.append("Heavy weapon attacks did not select the committed arc trail.")
+		var dual_trail_actor: Dictionary = lean_physique.duplicate(true)
+		var dual_trail_gear: Dictionary = dual_trail_actor.get("gear", {}).duplicate(true)
+		dual_trail_gear["weapon"] = "twinDagger"
+		dual_trail_actor["gear"] = dual_trail_gear
+		fighter_view.configure(dual_trail_actor, database.sprites, false, false, 1.0)
+		if str(fighter_view._weapon_trail_profile().get("family", "")) != "rapid":
+			failures.append("Dual-blade attacks did not select the paired rapid-cut trails.")
 		if fighter_view.pose_offset_target.x <= 0.0:
 			failures.append("Native attack pose did not request forward lunge motion.")
 		fighter_view._process(0.09)
