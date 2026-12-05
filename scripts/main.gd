@@ -447,8 +447,10 @@ func _on_start_bout() -> void:
 	var weapon := _default_weapon_for(str(player.get("classId", "murmillo")))
 	player["weaponDamage"] = int(weapon.get("modifiers", {}).get("damage", 1)) if not weapon.is_empty() else 1
 	player["weaponType"] = str(weapon.get("weaponType", "melee"))
+	player["skillBonuses"] = skill_system.calculate_bonuses(player, database.catalog)
 	enemy["weaponDamage"] = 2
 	enemy["weaponType"] = "melee"
+	enemy["skillBonuses"] = skill_system.calculate_bonuses(enemy, database.catalog)
 	combat.start_bout(player, enemy, int(player.get("visualSeed", 1)) + int(campaign.state.get("week", 1)))
 	_reward_applied = false
 	arena_stage.setup_fighters(combat.battle["players"][0], combat.battle["enemies"][0], database.sprites)
@@ -496,9 +498,9 @@ func _apply_bout_result() -> void:
 	var players: Array = combat.battle.get("players", [])
 	if not roster.is_empty() and not players.is_empty():
 		roster[0]["hp"] = int(players[0].get("hp", 0))
-		if outcome == "players_win":
-			roster[0]["xp"] = int(roster[0].get("xp", 0)) + 18
 		campaign.state["roster"] = roster
+		if outcome == "players_win":
+			campaign.award_fighter_experience(str(roster[0].get("id", "")), 18)
 	if outcome == "players_win":
 		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + 32
 		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + 8
@@ -554,12 +556,14 @@ func _on_train_fighter(fighter_id: String) -> void:
 	var roster: Array = campaign.state.get("roster", [])
 	for fighter in roster:
 		if str(fighter.get("id", "")) == fighter_id:
-			fighter["xp"] = int(fighter.get("xp", 0)) + 12
-			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4)
-			campaign.state["morale"] = mini(100, int(campaign.state.get("morale", 50)) + 1)
-			campaign.state["eventLog"].append("%s completed a focused drill." % fighter.get("name", "A fighter"))
 			break
-	campaign.state["roster"] = roster
+	campaign.award_fighter_experience(fighter_id, 12)
+	for fighter in campaign.state.get("roster", []):
+		if str(fighter.get("id", "")) == fighter_id:
+			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4)
+			break
+	campaign.state["morale"] = mini(100, int(campaign.state.get("morale", 50)) + 1)
+	campaign.state["eventLog"].append("A focused drill was completed.")
 	campaign.save_campaign()
 	show_view("training")
 
