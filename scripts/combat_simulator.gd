@@ -480,6 +480,9 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 		actor["phase"] = "approach"
 		actor["lastMove"] = "advance"
 		return
+	if not ranged:
+		_apply_close_range_spacing(actor, target, movement_speed, dt, desired_max)
+		gap = _distance(actor, target)
 	if float(actor["stamina"]) < 13.0:
 		var rest_rate := 5.0 + endurance * 0.72 + discipline * 0.24 + float(bonuses.get("staminaRecovery", 0)) * 0.6
 		actor["stamina"] = minf(100.0, float(actor["stamina"]) + dt * rest_rate)
@@ -749,6 +752,23 @@ func _engagement_load(actor: Dictionary, target_id: String) -> int:
 		if str(ally.get("targetId", "")) == target_id:
 			engagement_count += 1
 	return engagement_count
+
+func _apply_close_range_spacing(actor: Dictionary, target: Dictionary, speed: float, dt: float, maximum_reach: float) -> void:
+	var current := Vector2(float(actor.get("x", 0.0)), float(actor.get("y", 0.0)))
+	var target_position := Vector2(float(target.get("x", 0.0)), float(target.get("y", 0.0)))
+	var toward_target := current.direction_to(target_position)
+	if toward_target.length_squared() <= 0.001:
+		return
+	var lateral := Vector2(-toward_target.y, toward_target.x)
+	var separation := _separation_force(actor, toward_target)
+	var lateral_pressure := separation.dot(lateral)
+	if absf(lateral_pressure) <= 0.001:
+		return
+	var next_position := current + lateral * lateral_pressure * speed * dt * 0.16
+	if next_position.distance_to(target_position) > maximum_reach + 6.0:
+		return
+	actor["x"] = next_position.x
+	actor["y"] = next_position.y
 
 func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float, toward_target: bool) -> void:
 	var current := Vector2(float(actor.get("x", 0.0)), float(actor.get("y", 0.0)))
