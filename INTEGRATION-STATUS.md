@@ -1,0 +1,76 @@
+# Integration Status — Blood & Laurel (2026-12-05)
+
+> **Every AI agent or contributor: read this file before starting work.**
+> Add your claim to the "Active work" table before you touch a system, and remove it when your PR is merged or closed.
+
+## Why this file exists
+
+As of 2026-12-05, several agents are working on the repository in parallel, and most of their work is not reaching `main`:
+
+- 6 feature PRs are open (#16, #17, #18, #20, #24, #25), plus 4 Dependabot PRs (#1, #2, #3, #8).
+- 4 of the 6 feature PRs conflict with `main` (`mergeable_state: dirty`): #16, #18, #20, #24.
+- **Two PRs rebuild the same combat system in incompatible ways:**
+  - **#20** (visual atmosphere pass 01) adds a spatial battlefield: two-axis positions, reach, flanking, cover, terrain and combat memory, added to the team resolver.
+  - **#24** (Birthright / Grand Crucible) replaces the round resolver with a continuous time-step engine for *all* arena formats: solo, team, chained, chariot and FFA.
+- **#18** (solo ranged cadence) routes solo bouts *through the round resolver*, which #24 removes as the active path. If #24 lands, #18 has to be reworked on top of the time-step engine.
+- **#25** (household adoption / Hall of Champions) is stacked on #24's branch, so it cannot merge before #24.
+- **#16** (relationships) adds an `arena_rescue` hook inside the team round resolver. That hook has to be ported to whichever combat engine wins.
+
+## PR snapshot
+
+| PR | Topic | Base | Mergeable | CI (as reported in PR) | Depends on / conflicts with |
+|---|---|---|---|---|---|
+| #17 | Beast defense-floor fix | main | **clean** | Ubuntu + Windows tests, seeded audit, six weather jobs and Windows build passed | Independent. Needs a manual Murmillo beast test |
+| #24 | Continuous combat engine, Birthright, Grand Crucible | main | dirty | Was queued | Conflicts with #20 and #18 (combat engine) |
+| #25 | Adoption, honours, Hall of Champions | #24 branch | unstable (CI running) | Tests passed on Ubuntu + Windows; balance and build were running | Requires #24 |
+| #20 | Spatial battlefield and terrain | main | dirty | 303/303 on Ubuntu + Windows | Conflicts with #24 (combat engine) |
+| #18 | Solo ranged cadence | main | dirty | Passed; Sagittarius failed the heat/wind weather threshold | Superseded in approach by #24's engine |
+| #16 | Relationship history and bond hooks | main | dirty | Game CI passed | Its team-combat hook must follow the chosen engine |
+| #1, #2, #3, #8 | Dependabot action bumps | main | — | Check before merging | Independent |
+
+## Recommended merge order (owner decides)
+
+1. **Dependabot #1, #2, #3, #8.** Merge these if their CI is green. The risk is low because they only change workflows.
+2. **#17.** Merge after a manual Arena Command beast run with Murmillo. It is independent of the other PRs.
+3. **Combat-engine direction: DECIDED by the owner on 2026-12-05. #24 is the base.**
+   - **#24's continuous time-step engine is the only active combat engine.** Do not add new features to the old round resolver.
+   - Do **not** merge #20 as-is. Port its *spatial layer* (positions, reach, flanking, cover, terrain and combat memory) as a follow-up PR on top of #24's resolver. Keep #20's purely visual parts (pose cues, dust, regional palettes, formations) if they still apply.
+4. **#24.** Rebase on `main`, resolve the conflicts and re-run CI.
+5. **#25.** Rebase onto `main` once #24 has landed.
+6. **#16.** Rebase, and port the `arena_rescue` protective-guard hook into the time-step engine.
+7. **#18.** Re-implement solo ranged cadence (ammo, reload, signature shots) inside the time-step engine, or close it if #24 already covers it. Track the Sagittarius balance problem in #19.
+
+## Rules to avoid duplicate work
+
+1. **One owner per system at a time.** Before you touch any of the systems below, claim it in the "Active work" table:
+   - Combat engine: `resolve*` and combat code in `game-core.js`
+   - Arena presentation in `game.js` and `style.css`
+   - Save format
+   - Economy
+   - Relationships
+   - Sprites and art
+2. **Branch from the latest `main`, and rebase at least once a day.** Do not let a branch drift for more than about 24 hours.
+3. **Open at most one feature PR per agent at a time.** Get it merged or closed before you start the next one.
+4. **Don't stack PRs on unmerged branches** unless there is no alternative. If you must, say so in the PR title.
+5. **Big rewrites need a short design note in `docs/` and the owner's approval first.** A big rewrite is any change that replaces a resolver, the save format or the UI architecture.
+6. **When your PR merges, update this file**, along with `ROADMAP.md` and `CHANGELOG.md`.
+
+## Active work
+
+| System | Agent / session | Branch / PR | Since |
+|---|---|---|---|
+| Household legacy | (agent working on #25) | `feat/household-legacy-adoption-honors-07` | 2026-12-05 |
+| Sprites and art | Argos (visual identity pass P38, current session) | `feat/household-legacy-adoption-honors-07` / existing PR #25 branch; no second PR opened | 2026-12-05 |
+
+## Open technical debt worth scheduling
+
+- **File size.** `game.js` is about 287 KB, `game-core.js` about 252 KB and `style.css` about 237 KB. Splitting them by system would cut merge conflicts dramatically: for example `combat/`, `economy/`, `relationships/`, `ui/arena/`, `ui/ludus/`. Do this **after** the open PRs are merged, as one coordinated PR with no behavior changes.
+- **Balance.** Issue #4 (win-rate spread) and #19 (Sagittarius) remain open. Re-run the seeded audit once the combat engine is settled, because numbers measured on the old resolver will no longer apply.
+- **Manual smoke test.** Browser and Electron startup, plus the Windows installer and portable build, are still unchecked in ROADMAP P0.
+
+## Argos acknowledgement — 2026-12-05
+
+- This file was read and integrated into the repository during the current session.
+- The current visual identity work (P38) is already on the existing #25 branch. No additional feature PR is being opened while #25 is active.
+- The #24 continuous time-step engine remains the sole combat-engine base. No work should be added to the superseded round resolver; any spatial-combat follow-up must be designed on top of #24.
+- The PR list and CI summary above are the supplied snapshot, not a live status feed. Verify current PR/workflow state before any merge or rebase decision.
