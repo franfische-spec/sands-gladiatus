@@ -215,9 +215,18 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 		var kind := str(event.get("kind", ""))
 		if kind not in ["hit", "parry", "stagger", "fall"]:
 			continue
+		var target_id := str(event.get("targetId", event.get("sourceId", "")))
+		var source_id := str(event.get("sourceId", ""))
+		var target_sprite := _event_actor_sprite(battle, target_id, team_mode)
+		var source_sprite := _event_actor_sprite(battle, source_id, team_mode)
+		if kind == "parry":
+			if source_sprite != null:
+				source_sprite.set_impact_emphasis("parry")
+			if target_sprite != null:
+				target_sprite.set_impact_emphasis("hit")
+		elif target_sprite != null:
+			target_sprite.set_impact_emphasis(kind)
 		if team_mode:
-			var target_id := str(event.get("targetId", event.get("sourceId", "")))
-			var source_id := str(event.get("sourceId", ""))
 			var impact_position := _team_actor_impact_position(target_id, kind, source_id)
 			if impact_position == Vector2.ZERO:
 				_spawn_impact(kind)
@@ -225,6 +234,20 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 				_spawn_impact_at(kind, impact_position)
 		else:
 			_spawn_impact(kind)
+
+func _event_actor_sprite(battle: Dictionary, actor_id: String, team_mode: bool) -> PixelFighter:
+	if actor_id.is_empty():
+		return null
+	if team_mode:
+		var team_sprite = _team_sprites.get(actor_id)
+		return team_sprite if is_instance_valid(team_sprite) else null
+	for actor in battle.get("players", []):
+		if str(actor.get("id", "")) == actor_id:
+			return player_sprite
+	for actor in battle.get("enemies", []):
+		if str(actor.get("id", "")) == actor_id:
+			return enemy_sprite
+	return null
 
 func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_id: String = "") -> Vector2:
 	if not _team_sprites.has(actor_id):
