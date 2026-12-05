@@ -153,3 +153,12 @@ test('five additional schools expose distinct weapon choreography overlays', () 
   assert.match(game, /--action-delay:\\$\\{actionDelay\\}ms/);
   assert.match(game, /run\.animating = true;[\s\S]{0,180}window\.setTimeout/);
 });
+
+test('team combat uses the chosen guard, feint and signature technique poses', () => {
+  assert.match(game, /lastMove === 'guard'\) return 'guard'/);
+  assert.match(game, /lastMove === 'feint'\) return 'feint'/);
+  assert.match(game, /lastMove === 'technique'\) return 'technique'/);
+  assert.match(game, /run\.lastActions && run\.lastActions\[id\]/);
+  assert.ok(styles.includes('.team-stage-fighter.pose-guard .fighter-sprite'));
+  assert.ok(styles.includes('.team-stage-fighter.pose-feint .fighter-sprite'));
+});
