@@ -186,3 +186,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - The team battlefield floor and ambient lighting consume those same region tokens. This closes the gap where solo fights looked region-tinted while team fights shared a generic sand/sky treatment.
 - Pompeii, Ravenna, Nemausus, Tarraco, Antioch and Pergamum also receive dedicated light direction/intensity treatments in both battle layouts.
 - This is presentation-only. No region economy, difficulty, combat or weather values were changed. Visual inspection for every region remains outstanding.
+
+
+## P25 — Weapon-specific combat choreography
+- Existing continuous-combat state classes now trigger visible weapon motion overlays: blade arcs, spear thrusts, bow/crossbow projectile streaks, pugilist impact rings and target hit/parry flashes.
+- Attacker direction is mirrored for the opposing side. The same effects are used in solo and team scenes, and reduced-motion preferences disable the new motion.
+- No combat formulas, event cadence, damage, range, or AI behavior changed. The new visual contract is in `tests/combat-weapon-fx-visual.test.cjs`; actual in-game visual inspection remains outstanding.
