@@ -26,8 +26,10 @@ test('continuous pose offsets lunge into attacks and recoil in facing-aware dire
   assert.match(fighter, /"evade":[\s\S]*?-forward \* 2\.35/);
   assert.match(fighter, /pose_offset = pose_offset\.lerp\(pose_offset_target, motion_blend\)/);
   assert.match(fighter, /sprite\.position = pose_offset/);
+  assert.match(fighter, /pose_offset = Vector2\.ZERO[\s\S]*?pose_offset_target = Vector2\.ZERO/);
   assert.match(nativeTests, /physically lunge toward its opponent/);
   assert.match(nativeTests, /hit recoil did not move backward relative to left-facing orientation/);
+  assert.match(nativeTests, /inherited stale lunge or recoil offsets/);
 });
 
 test('knockdowns rotate the nearest-neighbour sprite horizontally and restore on recovery', () => {
