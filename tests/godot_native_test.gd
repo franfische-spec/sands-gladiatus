@@ -1,0 +1,90 @@
+extends SceneTree
+
+const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
+const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
+const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
+
+func _initialize() -> void:
+	call_deferred("_run_suite")
+
+func _run_suite() -> void:
+	var failures: Array[String] = []
+	var database = DATABASE_SCRIPT.new()
+	root.add_child(database)
+	await process_frame
+	if not database.is_ready:
+		failures.append("Native data catalogue did not load: %s" % str(database.load_errors))
+	else:
+		if database.school_ids().size() != 16:
+			failures.append("Expected 16 fighting schools.")
+		var node_total := 0
+		for school_id in database.school_ids():
+			node_total += database.skill_nodes(school_id).size()
+		if node_total != 350:
+			failures.append("Expected 350 specialization nodes, found %d." % node_total)
+		if database.sprites.get("poseFrames", []).size() != 24:
+			failures.append("Expected the 24-pose sprite descriptor set.")
+		if database.mythology.get("deities", {}).size() != 15:
+			failures.append("Expected 15 deity records.")
+
+	var store = STORE_SCRIPT.new()
+	root.add_child(store)
+	store.save_path = "user://godot_native_test_save.json"
+	store.backup_path = "user://godot_native_test_backup.json"
+	store.legacy_backup_path = "user://godot_native_legacy_backup.json"
+	store.state = store.create_new_campaign(database)
+	var legacy := {
+		"day": 365,
+		"denarii": 920,
+		"renown": 87,
+		"fighters": [{"id": "legacy-1", "name": "Old Champion", "classId": "murmillo", "hp": 27, "maxHp": 40}],
+		"legacy": {"family": [{"id": "adoptive-tie-1"}], "honors": [{"id": "laurel-1"}], "hall": {"built": true, "monuments": [{"id": "memorial-1"}]}},
+		"unportedHouseholdRecords": {"branch": "kept", "entries": [1, 2, 3]}
+	}
+	if not store.import_legacy_save(JSON.stringify(legacy)):
+		failures.append("Legacy import failed: %s" % store.last_error)
+	else:
+		var payload: Dictionary = store.state.get("legacyImport", {}).get("payload", {})
+		if payload.get("unportedHouseholdRecords", {}).get("branch") != "kept":
+			failures.append("Legacy importer discarded unknown fields.")
+		if store.state.get("roster", []).size() != 1:
+			failures.append("Legacy fighters were not mapped into the native roster.")
+		if int(store.state.get("week", 0)) != 1 or int(store.state.get("year", 0)) != 2:
+			failures.append("Legacy day-to-week calendar mapping is incorrect.")
+		if store.state.get("legacy", {}).get("hall", {}).get("monuments", []).size() != 1:
+			failures.append("Legacy Hall of Champions records were not retained.")
+		if not FileAccess.file_exists(store.legacy_backup_path):
+			failures.append("Original legacy JSON backup was not created.")
+		if not store.load_campaign():
+			failures.append("Native save did not reload: %s" % store.last_error)
+		elif store.state.get("legacyImport", {}).get("payload", {}).get("unportedHouseholdRecords", {}).get("branch") != "kept":
+			failures.append("Native round-trip lost the preserved legacy payload.")
+
+	var fighter_a: Dictionary = database.make_fighter("murmillo", "Test Murmillo", "test-murmillo", 4)
+	var fighter_b: Dictionary = database.make_fighter("thraex", "Test Thraex", "test-thraex", 4)
+	var first = COMBAT_SCRIPT.new()
+	var second = COMBAT_SCRIPT.new()
+	first.start_bout(fighter_a, fighter_b, 773311)
+	second.start_bout(fighter_a, fighter_b, 773311)
+	var steps := 0
+	while first.is_active() and steps < 6000:
+		first.step(0.05)
+		second.step(0.05)
+		steps += 1
+	if first.battle.get("outcome", "ongoing") == "ongoing":
+		failures.append("Deterministic bout did not reach an outcome.")
+	if first.battle.get("outcome") != second.battle.get("outcome"):
+		failures.append("Same seed did not reproduce the same combat outcome.")
+	if first.battle.get("players", [])[0].get("hp", -1) < 0 or first.battle.get("enemies", [])[0].get("hp", -1) < 0:
+		failures.append("Combat allowed health to fall below zero.")
+
+	for path in [store.save_path, store.backup_path, store.legacy_backup_path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	if failures.is_empty():
+		print("GODOT TESTS PASSED: data contracts, legacy preservation, save round-trip, deterministic combat.")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		quit(1)
