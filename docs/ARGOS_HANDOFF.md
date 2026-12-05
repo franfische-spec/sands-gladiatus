@@ -460,3 +460,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Added six additional 32×40 authored impact compositions separate from the 24-frame combat atlas and 16 movement frames.
 - Hit, stagger and fallen phases now select dedicated recoil, balance-loss and collapse tracks rather than reusing generic recovery frames.
 - Added a six-pose impact review atlas for all 16 schools, validated by Allegro in CI.
+
+
+## P54 — Native pixel weapon trails (2026-12-05)
+- Added facing-aware, nearest-neighbour weapon trail strokes to the Godot fighter node during strike and riposte frames.
+- Separate silhouettes for curved blades, long thrusts, heavy committed swings, rapid dual cuts and ranged projectiles.
+- Trails are drawn from integer-rounded points, no antialiasing, and only during the active attack window.
+- Added native tests for weapon-family selection and Node contracts; CI includes the new test.
