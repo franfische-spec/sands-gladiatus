@@ -422,6 +422,7 @@ func _run_suite() -> void:
 				failures.append("Native free-for-all admitted a duplicate fighter identity.")
 			ffa_ids[actor_id] = true
 		ffa_first.step(0.05)
+		ffa_second.step(0.05)
 		for actor in ffa_first.battle.get("allActors", []):
 			var target_id := str(actor.get("targetId", ""))
 			if target_id.is_empty():
