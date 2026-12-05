@@ -436,6 +436,7 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 ## P27 — Weapon-aware full-body combat poses
 - [x] Add a restrained upper-body lean to attack, riposte, parry, dodge, recoil and guard poses.
 - [x] Differentiate thrusting weapons, heavy axes/maces, ranged weapons and unarmed strikes with distinct arm, weapon and torso motion profiles.
+- [x] Normalize built-in and camel-case catalogue weapon identifiers so class-default northern axes, spears, bows and fists resolve to the correct motion family.
 - [x] Keep the fighter's seed, class silhouette, equipment appearance and pose deterministic; preserve all combat formulas, action cadence and AI.
 - [x] Add regression coverage for torso pivot and weapon-family motion profiles.
 - [ ] Tune torso pivots, shoulder/weapon contact points and class-specific profiles using actual browser/Electron screenshots; manual visual QA remains outstanding.
