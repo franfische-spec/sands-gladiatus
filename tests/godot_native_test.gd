@@ -1288,6 +1288,22 @@ func _run_suite() -> void:
 		var faction_safe_target: Dictionary = ffa_distribution_test._select_target(ffa_blue, ffa_candidates)
 		if str(faction_safe_target.get("id", "")) != str(ffa_red_one.get("id", "")):
 			failures.append("Native free-for-all incorrectly counted a rival faction's engagement as allied target load.")
+		ffa_red_two["x"] = 755.0
+		ffa_red_two["y"] = 185.0
+		ffa_red_one["x"] = 100.0
+		ffa_red_one["y"] = 100.0
+		ffa_blue["x"] = 720.0
+		ffa_blue["y"] = 185.0
+		ffa_gold["x"] = 1050.0
+		ffa_gold["y"] = 360.0
+		var rival_spacing_force: Vector2 = ffa_distribution_test._separation_force(ffa_red_two, Vector2.RIGHT)
+		if rival_spacing_force.length() > 0.001:
+			failures.append("Free-for-all movement treated a rival faction as a same-side spacing partner.")
+		ffa_red_one["x"] = 720.0
+		ffa_red_one["y"] = 185.0
+		var faction_spacing_force: Vector2 = ffa_distribution_test._separation_force(ffa_red_two, Vector2.RIGHT)
+		if faction_spacing_force.length() <= 0.01:
+			failures.append("Free-for-all movement failed to separate members of the same faction.");
 
 	var spatial_test = COMBAT_SCRIPT.new()
 	var spatial_players: Array = [
