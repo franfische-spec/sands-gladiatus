@@ -32,7 +32,7 @@ test('the pixel renderer accepts a pose override without changing the combat atl
   assert.match(renderer, /pose_override if not pose_override\.is_empty\(\) else frames\[normalized_index\]/);
   assert.match(fighter, /var locomotion_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
   assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, locomotion_frames\[locomotion_index\]\)/);
-  assert.match(fighter, /return \[24, 25, 26, 27\]/);
+  assert.ok(fighter.includes('return [24, 25, 26, 27, 28, 29, 30, 31]'));
   assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
 });
 
@@ -65,7 +65,7 @@ test('approach animation uses a fluid stance-aware cadence rather than a slow-mo
 
 test('Godot native tests compare the rendered lower-body pixels throughout the gait', () => {
   assert.match(native, /var locomotion_descriptors: Array = database\.sprites\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
-  assert.match(native, /Locomotion gait frames %d and %d do not visibly alternate their leg and foot placement/);
+  assert.match(native, /Adjacent locomotion gait frames %d and %d do not visibly change their leg and foot placement/);
   assert.match(native, /Walking animation did not advance at the expected 60 Hz render-step cadence/);
 });
 
