@@ -81,10 +81,21 @@ func make_fighter(class_id: String, fighter_name: String, fighter_id: String, le
 	var school: Dictionary = schools.get(class_id, schools.get("murmillo", {}))
 	var stats: Dictionary = school.get("stats", {})
 	var max_hp: int = int(stats.get("maxHp", 40)) + maxi(0, level - 1) * 2
+	var valid_class_id: String = class_id if schools.has(class_id) else "murmillo"
+	var visual_seed: int = absi(fighter_id.hash()) % 2147483647
+	var sprite_kits: Dictionary = sprites.get("kits", {})
+	var school_kit: Dictionary = sprite_kits.get(valid_class_id, {})
+	var physique: String = str(school_kit.get("build", "athletic"))
+	var physique_roll: int = visual_seed % 100
+	if physique_roll < 12:
+		physique = "athletic"
+	elif physique_roll < 20:
+		physique = "stocky"
 	return {
 		"id": fighter_id,
 		"name": fighter_name,
-		"classId": class_id if schools.has(class_id) else "murmillo",
+		"classId": valid_class_id,
+		"physique": physique,
 		"level": max(1, level),
 		"xp": 0,
 		"hp": max_hp,
@@ -119,7 +130,7 @@ func make_fighter(class_id: String, fighter_name: String, fighter_id: String, le
 		"skillRanks": {},
 		"proficiencies": {},
 		"career": [],
-		"visualSeed": abs(hash(fighter_id)) % 2147483647
+		"visualSeed": visual_seed
 	}
 
 func school_info(class_id: String) -> Dictionary:
