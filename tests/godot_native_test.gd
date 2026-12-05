@@ -319,6 +319,26 @@ func _run_suite() -> void:
 		if not bool(first_start.get("ok", false)) or not bool(second_start.get("ok", false)):
 			failures.append("Native team format %s did not accept its documented roster sizes." % format_id)
 			continue
+		var command_actor_id := str(team_first.battle.get("players", [])[0].get("id", ""))
+		var command_target_id := str(team_first.battle.get("enemies", [])[0].get("id", ""))
+		var first_order: Dictionary = team_first.set_actor_order(command_actor_id, "guard", command_target_id)
+		var second_order: Dictionary = team_second.set_actor_order(command_actor_id, "guard", command_target_id)
+		if not bool(first_order.get("ok", false)) or not bool(second_order.get("ok", false)):
+			failures.append("Native team format %s rejected a valid persistent guard order." % format_id)
+		var invalid_order: Dictionary = team_first.set_actor_order(command_actor_id, "teleport", command_target_id)
+		var invalid_target: Dictionary = team_first.set_actor_order(command_actor_id, "advance", "missing-target")
+		if bool(invalid_order.get("ok", false)) or str(invalid_order.get("reason", "")) != "invalid-order":
+			failures.append("Native team format %s accepted an unsupported individual order." % format_id)
+		if bool(invalid_target.get("ok", false)) or str(invalid_target.get("reason", "")) != "invalid-target":
+			failures.append("Native team format %s accepted a target outside the opposing roster." % format_id)
+		team_first.step(0.05)
+		team_second.step(0.05)
+		var ordered_actor: Dictionary = team_first.battle.get("players", [])[0]
+		var mirrored_ordered_actor: Dictionary = team_second.battle.get("players", [])[0]
+		if str(ordered_actor.get("manualOrder", "")) != "guard" or str(ordered_actor.get("manualTargetId", "")) != command_target_id:
+			failures.append("Native team format %s did not retain its assigned fighter order and target." % format_id)
+		if str(ordered_actor.get("manualOrder", "")) != str(mirrored_ordered_actor.get("manualOrder", "")):
+			failures.append("Native team format %s diverged after mirrored manual orders." % format_id)
 		if not bool(team_first.battle.get("teamBattle", false)):
 			failures.append("Native team format %s was not marked as a team battle." % format_id)
 		if int(team_first.battle.get("playerCount", 0)) != player_count or int(team_first.battle.get("enemyCount", 0)) != enemy_count:
