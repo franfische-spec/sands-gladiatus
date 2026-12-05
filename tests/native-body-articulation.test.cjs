@@ -39,6 +39,24 @@ test('native composition shears torso layers by discrete pixels and moves the co
   assert.match(renderer, /var row_lean := int\(round\(float\(lean\) \* \(0\.5 - row_progress\)\)\)/);
 });
 
+test('the 24 authored poses bend the rear and lead knees with whole-pixel lower-leg offsets', () => {
+  const frames = data.templates.frames;
+  assert.ok(frames.some(frame => Number(frame.backKnee) > 0), 'no rear-leg knee bend authored');
+  assert.ok(frames.some(frame => Number(frame.frontKnee) > 0), 'no lead-leg knee bend authored');
+  assert.ok(frames.some(frame => Number(frame.backKnee) > 0 && Number(frame.frontKnee) > 0),
+    'no two-legged grounded stance authored');
+  assert.deepEqual(
+    spriteApi.templates.frames.map(frame => [frame.backKnee || 0, frame.frontKnee || 0]),
+    frames.map(frame => [frame.backKnee || 0, frame.frontKnee || 0]),
+    'legacy pose metadata must retain the knee-bend descriptors'
+  );
+  assert.match(renderer, /var back_knee := clampi\(int\(frame\.get\("backKnee", 0\)\), 0, 2\)/);
+  assert.match(renderer, /var front_knee := clampi\(int\(frame\.get\("frontKnee", 0\)\), 0, 2\)/);
+  assert.match(renderer, /var row_knee := int\(round\(float\(knee_bend\) \* knee_progress\)\)/);
+  assert.match(renderer, /_mirrored\(layers\.get\("leg", \[\]\)\)[\s\S]*?front_knee/);
+  assert.match(nativeTests, /Rear and lead knee bends did not visibly alter the lower-leg and foot pixel composition/);
+});
+
 test('Godot-native tests compare neutral and leaning render output pixel by pixel', () => {
   assert.match(nativeTests, /Whole-body lean and crouch descriptors did not visibly alter the torso pixel composition/);
   assert.match(nativeTests, /_count_different_pixels\(neutral_pose, leaning_pose, 8, 24, 10, 28\)/);
