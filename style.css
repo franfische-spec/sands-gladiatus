@@ -4432,3 +4432,49 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
     scroll-behavior:auto !important;
   }
 }
+
+
+/* Range-driven solo footwork: combatants close the gap on the live continuous clock. */
+.fight-scene:not(.sparring-scene) .combatant:not(.enemy) {
+  transform:translateX(var(--duel-player-offset,0px));
+  transition:transform .42s cubic-bezier(.2,.72,.18,1);
+  will-change:transform;
+}
+.fight-scene:not(.sparring-scene) .combatant.enemy {
+  transform:translateX(var(--duel-enemy-offset,0px));
+  transition:transform .42s cubic-bezier(.2,.72,.18,1);
+  will-change:transform;
+}
+.fight-scene:not(.sparring-scene) .combat-icon {
+  animation:arena-duel-footwork 3.15s ease-in-out infinite;
+  transform-origin:center bottom;
+}
+.fight-scene:not(.sparring-scene) .combatant.enemy .combat-icon {
+  animation-delay:-1.55s;
+}
+.fight-scene .versus {
+  display:grid;
+  justify-items:center;
+  gap:3px;
+}
+.fight-scene .versus b { font:800 10px var(--mono,monospace); }
+.fight-scene .versus small {
+  padding:2px 5px;
+  border:1px solid rgba(224,190,132,.35);
+  border-radius:3px;
+  background:rgba(22,17,13,.7);
+  color:#e3c58e;
+  font:7px var(--mono,monospace);
+  letter-spacing:.08em;
+}
+@keyframes arena-duel-footwork {
+  0%,100% { transform:translateY(0) translateX(0); }
+  24% { transform:translateY(-2px) translateX(3px); }
+  51% { transform:translateY(0) translateX(0); }
+  77% { transform:translateY(-1px) translateX(-3px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fight-scene:not(.sparring-scene) .combatant {
+    transition:none !important;
+  }
+}
