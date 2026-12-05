@@ -6,24 +6,23 @@
 
 - Repository: https://github.com/franfische-spec/sands-gladiatus
 - Active working branch: `feat/household-legacy-adoption-honors-07`
-- Latest visual implementation/test commit: `6ea467706ab228e2c9e50be1d5f4ab599022c40a` (team and solo arena footwork dust cues plus regression tests).
-- Latest roadmap commit: `32bc159cff35a1e0040b8d2d5f223683c09ccad8`.
+- Latest implementation/test commit: `e617420da14f101453189362ef4cfecefb9e0cf0` (localized, event-gated team hit/parry contact bursts and regression coverage).
+- Previous validated visual test head: `6ea467706ab228e2c9e50be1d5f4ab599022c40a`.
+- Latest roadmap commit: `b024aee36be80ae210fe506946fae09bc9e0ae81`.
 - Current working PR: [PR #25 — Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25)
-- PR #25 is **open, unmerged, and based on PR #24's branch** `feat/birthright-titan-ffa-events-06`. Latest GitHub response: mergeable=true, mergeable_state=unstable (checks pending). Integrate/resolve PR #24 first; do not merge PR #25 out of order.
+- PR #25 is **open, unmerged, and based on PR #24's branch** `feat/birthright-titan-ffa-events-06`. Keep PR #24 as the integration prerequisite; do not merge PR #25 out of order.
 - Push all meaningful implementation, tests, roadmap and handoff updates to the active branch. Do not leave work only in a chat response. After every milestone, update `ROADMAP.md` and this handoff.
 
-## CI status at the latest checkpoint
+## CI status
 
-The implementation immediately before the latest footwork CSS pass, `a9d83d82e4bf45d72d601071df29d139b45b659f`, had Game CI passed on both Ubuntu and Windows and Combat Diagnostics passed. The Windows installer/portable package workflow was still running then.
+For the code/test commit `6ea467706ab228e2c9e50be1d5f4ab599022c40a` (P29), the full Game CI passed on both Ubuntu and Windows:
 
-For the current commit `6ea467706ab228e2c9e50be1d5f4ab599022c40a`, the workflows were just triggered/queued at the last check:
+- [Game CI #47464851076](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464851076) — **both jobs passed**.
+- [Windows desktop build #47464851133](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464851133) — Windows tests had passed and the installer/portable build was in progress at last check.
+- [Combat diagnostics #47464851031](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464851031) — baseline audit passed; early-progression audit still in progress at last check.
+- [Weather balance audit #47464851018](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464851018) — queued at last check.
 
-- [Game CI #47464851076](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464851076) — full Linux/Windows test suite.
-- [Windows desktop build #47464851133](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464851133) — Windows tests and packaged installer/portable executable.
-- [Combat diagnostics #47464851031](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464851031) — seeded school/arena audit.
-- Prior head [Game CI #47464519594](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464519594) passed on both Ubuntu and Windows, and [Combat diagnostics #47464519597](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464519597) passed.
-
-Do not claim current P29 checks passed until the run IDs above complete.
+P30 code/test changes have since been committed as `e617420...`. Confirm a fresh Game CI and desktop build for that exact head before calling P30 validated. Docs/roadmap updates may not trigger workflows themselves; always inspect the actual latest code/test head.
 
 ## Visual work included in this checkpoint
 
@@ -34,15 +33,16 @@ Do not claim current P29 checks passed until the run IDs above complete.
 - **P26 — Articulated combat poses:** deterministic rendered poses for strike, riposte, parry, evade, hit/recoil and guard. Weapon arm, weapon and shield are transformed independently. Live events select poses for both sides in solo and team combat, including linked fights and chariot riders.
 - **P27 — Weapon-aware full-body motion:** upper torso leans into attacks, ripostes, parries, dodges, recoil and guard. Thrusting, heavy, ranged and unarmed weapons receive different arm/weapon/body motion profiles; identifiers are normalized so built-in classes and camel-case catalogue weapons use the proper family.
 - **P28 — Lower-body stance:** a hip-pivot stance transform adds a counter-lean to attacks and defensive reactions. Both skin/foot shapes and equipped greaves share the same transform while waist cloth and pteruges remain anchored.
-- **P29 — Contact shadows and footwork:** layered dust wakes and foot scuffs now respond to team attack/dodge/impact events and solo attacker/defender animations. Opposing fighters trail dust in the opposite direction. Contact shadow remains separate; reduced-motion users do not receive the extra animation.
-- All P26–P29 changes are deterministic and presentation-only; no damage, AI, combat timing, or equipment stats are changed. Regression coverage lives in `tests/combat-articulated-poses.test.cjs` and `tests/team-arena-stage-visual.test.cjs`.
+- **P29 — Contact shadows and footwork:** layered dust wakes and foot scuffs respond to team attack/dodge/impact events and solo attacker/defender animations. Opposing fighters trail dust in the opposite direction. Contact shadow remains separate; reduced-motion users do not receive the extra animation.
+- **P30 — Localized contact effects:** fighters that actually receive a hit/recoil show a warm radial burst; a clean parry shows a cooler steel flash and expanding ring. Effects sit on the fighter's own arena layer, are omitted for unrelated/idle fighters and respect reduced-motion settings.
+- All P26–P30 changes are deterministic and presentation-only; no damage, AI, combat timing, or equipment stats are changed. Regression coverage lives in `tests/combat-articulated-poses.test.cjs` and `tests/team-arena-stage-visual.test.cjs`.
 
 ## Immediate next work
 
-1. Verify Game CI, Windows build, and combat diagnostics for `6ea467...`; fix any test or packaging regression and push the fix.
-2. Verify the outstanding Weather Balance run for the latest code separately if still pending.
+1. Verify the latest Game CI, Windows desktop build, and combat diagnostics for `e617420...`; fix any test or packaging regression and push the fix.
+2. Verify the outstanding Weather Balance run for latest code if it remains pending.
 3. **Manual visual QA is still outstanding.** Launch browser and packaged Electron builds, capture desktop and compact screenshots/clips, and inspect roster portraits, solo fights, team fights, chained matches and chariots. Do not claim this has been done until it actually has.
-4. Tune foot dust scale/placement, foot contact, knee/greave alignment, torso pivots, weapon contact points and class-specific profiles using real captures. The player's priority remains substantially better-looking, fluid, legible combat—not another batch of progression systems.
+4. Tune dust scale/placement, contact burst placement, foot contact, knee/greave alignment, torso pivots and weapon contact points using real captures. The player's priority remains substantially better-looking, fluid, legible combat—not another batch of progression systems.
 5. Continue committing to `feat/household-legacy-adoption-honors-07`. Keep PR #25 stacked on PR #24 unless the parent branch is integrated and the dependency is deliberately resolved.
 
 ## Fresh-session startup instructions
