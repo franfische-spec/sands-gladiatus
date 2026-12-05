@@ -34,7 +34,8 @@ test('both production and physique review atlases are validated and uploaded by 
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-physique-review-atlas-32x40\.png 32 40/);
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-locomotion-review-atlas-32x40\.png 32 40/);
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-silhouette-review-atlas-32x40\.png 32 40/);
-  assert.match(workflow, /art\/generated\/gladiator-atlas-32x40\.png[\s\S]*?art\/generated\/gladiator-physique-review-atlas-32x40\.png[\s\S]*?art\/generated\/gladiator-locomotion-review-atlas-32x40\.png/);
+  assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-impact-review-atlas-32x40\.png 32 40/);
+  assert.match(workflow, /art\/generated\/gladiator-atlas-32x40\.png[\s\S]*?art\/generated\/gladiator-physique-review-atlas-32x40\.png[\s\S]*?art\/generated\/gladiator-locomotion-review-atlas-32x40\.png[\s\S]*?art\/generated\/gladiator-impact-review-atlas-32x40\.png/);
 });
 
 
