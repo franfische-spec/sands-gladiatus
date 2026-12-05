@@ -38,3 +38,21 @@ test('exposed gladiator anatomy receives deterministic muscle and facial contour
   assert.match(sprites, /c\.globalAlpha=\.38/);
   assert.match(sprites, /c\.globalAlpha=\.34/);
 });
+
+test('school identity pass adds layered face planes, skin detail and distinct facial marks', () => {
+  assert.match(sprites, /P34: layered facial planes/);
+  assert.match(sprites, /quadraticCurveTo\(57,26,61,28\)/);
+  assert.match(sprites, /quadraticCurveTo\(65,48,71,46\)/);
+  assert.match(sprites, /schoolId==='spartan'/);
+  assert.match(sprites, /schoolId==='samurai'/);
+  assert.match(sprites, /schoolId==='norse_raider'/);
+  assert.match(sprites, /schoolId==='pugilist'/);
+});
+
+test('default school helmets receive restrained material edge and crest detailing', () => {
+  assert.match(sprites, /helmetHighlight=kit\.light/);
+  assert.match(sprites, /kit\.helmet==='crest'\|\|kit\.helmet==='high'/);
+  assert.match(sprites, /kit\.helmet==='closed'\|\|kit\.helmet==='nasal'/);
+  assert.match(sprites, /kit\.helmet==='kabuto'/);
+  assert.match(sprites, /if\(!headItem && kit\.helmet!=='none' && kit\.helmet!=='open'\)/);
+});
