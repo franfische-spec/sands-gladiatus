@@ -872,10 +872,12 @@ func _apply_bout_result() -> void:
 	var roster: Array = campaign.state.get("roster", [])
 	var players: Array = combat.battle.get("players", [])
 	if not roster.is_empty() and not players.is_empty():
+		var fighter_id := str(roster[0].get("id", ""))
 		roster[0]["hp"] = int(players[0].get("hp", 0))
 		campaign.state["roster"] = roster
+		campaign.record_fighter_result(fighter_id, outcome == "players_win")
 		if outcome == "players_win":
-			campaign.award_fighter_experience(str(roster[0].get("id", "")), 18)
+			campaign.award_fighter_experience(fighter_id, 18)
 	if outcome == "players_win":
 		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + 32
 		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + 8
