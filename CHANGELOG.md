@@ -149,3 +149,12 @@
 - Added Godot regression coverage for 3v2 stage creation/update, 1v1 renderer fallback, deterministic actor-addressable combat events and event sequence monotonicity.
 - Godot Native CI run [47542906378](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47542906378) passed end to end: import/boot, native tests, Allegro self-tests, 384-cell atlas export/validation, and Windows/Linux release exports.
 - Uploaded `blood-and-laurel-godot-desktop` and `blood-and-laurel-godot-pixel-atlas` artifacts. Manual desktop launch and visual capture review remain required.
+
+
+## 2026-12-05 — Persistent individual combat orders
+- Added native commands for autonomous control, advance, retreat, guard and hold, with optional explicit target assignment to a living opposing combatant.
+- Orders persist on each combat actor and change movement intent, spacing or stamina recovery while the continuous simulation proceeds for every other fighter.
+- Invalid orders, unavailable fighters and out-of-roster targets are rejected. Eliminated manual targets are released back to autonomous target selection.
+- Added live arena controls and per-fighter HUD order labels. Regression tests cover valid and invalid commands, target validation, order persistence and deterministic mirrored team simulations.
+- Godot Native CI run [47543250806](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47543250806) passed all steps, including Windows/Linux exports.
+- Artifacts: `blood-and-laurel-godot-desktop` (ID `15941774439`) and `blood-and-laurel-godot-pixel-atlas` (ID `15942388456`). Manual desktop visual QA remains outstanding.
