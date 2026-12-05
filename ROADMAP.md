@@ -801,5 +801,6 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 - [x] Keep the standard sword animation and simulator strike window synchronized through the follow-through (8 authored frames / 0.32s).
 - [x] Preserve weapon-class timing differences: standard sword 0.32s, spear thrust 0.36s.
+- [x] Preserve a compact fast punch/riposte sequence for the unarmed 0.22s timing profile.
 - [ ] Inspect the regenerated 16-school atlas and tune weapon/stance families where a shared pose clips or reads poorly.
 - [ ] Review the full rendered strike → recoil → recovery transition in 1v1, 3v3 and 5v5 captures.
