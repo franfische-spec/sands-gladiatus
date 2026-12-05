@@ -1,5 +1,48 @@
 # Argos handoff — Blood & Laurel
 
+# Argos continuation checkpoint — 2026-12-05
+
+**This section is the current source of truth for a fresh chat/session. Read it before making changes.**
+
+- Repository: https://github.com/franfische-spec/sands-gladiatus
+- Active working branch: `feat/household-legacy-adoption-honors-07`
+- Current verified HEAD: `00f33312b5413d723bdaa4699b9e3a1f6c939500`
+- Current working PR: [PR #25 — Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25)
+- PR #25 is **open, unmerged, and mergeable**. It is intentionally stacked on PR #24's branch `feat/birthright-titan-ffa-events-06`. Integrate/resolve PR #24 first; do not merge PR #25 out of order.
+- Push all meaningful implementation, tests, roadmap and handoff updates to the active branch. Do not leave work only in a chat response. After every milestone, update `ROADMAP.md` and this handoff.
+
+## Latest verified validation — HEAD `00f33312b5413d723bdaa4699b9e3a1f6c939500`
+
+All four workflows completed successfully on this exact HEAD:
+
+- [Game CI #47462001122](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47462001122): Ubuntu **388/388 passed**, Windows **388/388 passed**, zero test failures.
+- [Windows desktop build #47462001079](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47462001079): tests passed; NSIS installer and portable executable built; build artifacts uploaded successfully.
+- [Combat diagnostics #47462001216](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47462001216): baseline and early-progression audits passed; deterministic reports uploaded.
+- [Weather balance audit #47462001067](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47462001067): all six climate scenarios passed (frost, snow, mud, rain, heat, wind).
+
+Earlier failing workflow runs on intermediate commits are superseded by the fixes included in the verified HEAD above. Do not mistake those historical failures for the current branch state.
+
+## Visual work included in this checkpoint
+
+- **P21–P22:** live individual fighters on the amphitheatre floor, spatial movement linked to continuous engagement range, chain tethers, two-horse chariot rigs, and both chariot crew members shown riding the same carriage.
+- **P23 — High-definition gladiators:** renderer now exports full figures at 384×480 from the same 128×160 logical geometry (3× raster), creates 3× portrait crops, uses smooth image sampling, and adds a deterministic clipped material-light/grain pass. Equipment identity and fighter determinism are preserved.
+- **P24 — Regional arenas:** all ten playable regions have distinct sky/sand/floor/light palettes; solo and team layouts share the selected region palette; regional light direction/intensity treatments have been added.
+- **P25 — Weapon choreography:** live combat state classes now drive blade arcs, spear thrusts, bow/crossbow projectile trails, pugilist impact rings and target hit/parry flashes. Attacker direction is mirrored. Reduced-motion support is retained.
+- New visual contract tests: `tests/sprite-render-quality.test.cjs`, `tests/regional-arena-visual.test.cjs`, and `tests/combat-weapon-fx-visual.test.cjs`.
+
+## Immediate next work
+
+1. **Manual visual QA is still outstanding.** Automated tests and successful packaging are not evidence of what the game looks like on screen. Launch the browser build and packaged Electron build, capture desktop and compact screenshots/clips, and inspect roster portraits, solo fights, team fights, chained matches and chariots. Do not claim this has been done until it actually has.
+2. Tune character scale, visual detail, weapon-trail direction/overlap, arena palette contrast, and composition based on real screenshots. The player's repeated priority is substantially better-looking, fluid, legible combat—not another batch of progression systems.
+3. Continue committing to `feat/household-legacy-adoption-honors-07`; update this checkpoint and `ROADMAP.md` as work proceeds. Keep PR #25 stacked on PR #24 unless the parent branch is integrated and the dependency is deliberately resolved.
+
+## Fresh-session startup instructions
+
+Read `docs/ARGOS_HANDOFF.md` and `ROADMAP.md`, verify PR #25's actual current head and workflow status on GitHub, then continue from the remote branch above. Do not ask the user to restate established visual priorities or repeat details already recorded here.
+
+---
+
+
 Last checkpoint: 2026-12-04 (UTC)
 Repository: `franfische-spec/sands-gladiatus`
 
