@@ -1,3 +1,8 @@
+## 2026-12-05 — Target-anchored impact effects
+- Solo hit, stagger and fall particles now originate from the affected gladiator rather than the midpoint of the arena.
+- Parry reactions correctly emphasize the defender's parry and the attacker's stagger.
+- Added contracts for impact ownership and target anchoring. Visual capture review remains pending.
+
 ## 2026-12-05 — Impact-weighted combat reactions
 - Connected battle events to the actual fighter sprite in solo and team arenas.
 - Added stronger directional recoil emphasis for stagger than ordinary hits, with a distinct parry response; authored 32×40 reaction poses remain unchanged.
