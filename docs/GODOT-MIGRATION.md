@@ -44,3 +44,39 @@ The migration branch is cut from `feat/household-legacy-adoption-honors-07`, pre
 - The main scene runs at desktop and resized window dimensions.
 - The boot scene clearly identifies itself as migration foundation art, not final gameplay.
 - The next milestone adds a data-driven native pixel-sprite renderer and a visual QA scene before replacing existing gameplay screens.
+
+
+## Implementation checkpoint — 2026-12-05
+
+### Native systems implemented on `migration/godot-4-runtime`
+
+- Godot 4.7.2 project configuration, native scene boot, management navigation, responsive Control-based screens, save/load and a deliberate recovery mode for damaged campaign files.
+- Native JSON catalogues extracted from the live source of truth: 16 fighting schools, exactly 350 school skill nodes, equipment catalogue, arena formats, regions, facilities, market goods, four seasons, weather, 15 deities and audio metadata.
+- The original hand-authored 32×40 pixel art templates, school-specific materials/equipment layers, and 24 discrete integer-pose descriptors are now composed into Godot Images and ImageTextures. The same renderer is used in arena staging, roster portraits, training-yard figures and estate inhabitants.
+- A Godot export script creates a 768×640 atlas containing 16 school rows × 24 frame columns. The Allegro Pixel Atlas Lab verifies frame-grid alignment, alpha coverage and palette size, and provides an integer zoom visual inspector.
+- Native arena slice: continuous time-step 1v1 movement and combat, ranged weapon spacing, fatigue, parry, riposte, guard, evasion, combo pressure, stagger/balance, critical hits, skill bonuses and regional weather modifiers.
+- Native campaign loop: a 52-week calendar, four seasons, deterministic weekly weather, daily recovery/training approximations, grain/provision consumption, fighter XP, level-ups and skill points.
+- Native progression: school selection, prerequisites, mutually exclusive specialization path commitment, skill-point purchases, and calculation of learned passives used during combat.
+- Native management transactions: facility upgrades, market goods, salves, training tablets, compatible equipment purchases and equipment-derived combat attributes.
+- Native legacy actions: household adoption with loyalty-versus-fear acceptance and formal adoption restricted to freed fighters; one-time champion purse/laurel/retirement honours; Hall of Champions construction; individual plaques, busts and statues; career and win/loss records.
+- A safe legacy importer retains the entire old JSON payload and writes a raw backup before translating the currently understood data. Unreadable native campaigns are not overwritten without an explicit recovery action.
+
+### Validation
+
+- GitHub Actions run **47539633992** passed all jobs on Godot **4.7.2 stable**.
+- The run performed a headless project import and boot, compiled the Allegro utility, ran its bitmap/alpha self-test, ran the native Godot regression suite, exported the 768×640 atlas, validated its 32×40 cell grid with Allegro, and uploaded the atlas artifact.
+- CI atlas report: 384 cells; 97 distinct RGBA colours; 142,338 opaque pixels; 349,182 transparent pixels.
+- Artifact: `blood-and-laurel-godot-pixel-atlas` (GitHub Actions run 47539633992).
+
+### Not yet at parity
+
+This checkpoint is a verified native foundation and a growing playable slice, not a complete port of every legacy feature. The following still require implementation and parity tests before Electron can be removed:
+
+- Full multi-fighter/team combat, free-for-all, chained-pair combat, complete chariot/horse physics and crew roles, multi-bout event cards, champion multi-phase encounters and the full original combat resolver/AI doctrine.
+- Full rival-house simulation and rival interactions, politics/elections/judgment, mythology actions/events/divine effects, Doctore specialization/mentorship, complete relationship history and all bond-driven morale effects.
+- Full estate plot/building construction, staffing/upkeep/repairs, all optional facilities and their visual state transitions.
+- Complete save-schema conversion and semantic parity for every old save field (the importer currently also retains the raw payload so unported fields are not lost).
+- Adaptive procedural soundtrack, complete settings/accessibility behavior, all management screens and comprehensive Windows/Linux/macOS export QA.
+- Manual playtesting and visual inspection at normal desktop and compact resolutions. Headless CI proves project/script execution and deterministic checks; it does not certify the artistic quality of the final game.
+
+Electron dependencies and old web files remain as a temporary reference/compatibility layer on this migration branch. Remove them only after these parity items, legacy save fixtures, native export and manual QA are complete.
