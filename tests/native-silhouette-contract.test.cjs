@@ -20,7 +20,7 @@ test('the 32x40 body profile is narrow, tapered, and longer-legged than the old 
   assert.match(renderer, /"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 14/);
   assert.match(renderer, /"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 11/);
   assert.match(renderer, /profile\["waistWidth"\] = clampi\(int\(profile\["waistWidth"\]\), 6, int\(profile\["torsoWidth"\]\) - 1\)/);
-  assert.match(renderer, /_stamp_scaled_rows\(data, layers\.get\("pteruges", \[\]\), waist_x \+ body_x, 26 \+ body_y, palette, waist_width/);
+  assert.match(renderer, /_stamp_scaled_rows\(data, layers\.get\("pteruges", \[\]\), waist_x \+ body_x, 24 \+ body_y, palette, waist_width/);
 });
 
 test('every fighting school has a dedicated class-specific body silhouette modifier', () => {
