@@ -387,7 +387,11 @@ func _mirrored(rows_value: Variant) -> Array:
 	if not rows_value is Array:
 		return result
 	for row_value in rows_value:
-		result.append(str(row_value).reverse())
+		var source_row := str(row_value)
+		var reversed_row := ""
+		for index in range(source_row.length() - 1, -1, -1):
+			reversed_row += source_row.substr(index, 1)
+		result.append(reversed_row)
 	return result
 
 func _fit_silhouette(source: Image, target_height: int) -> Image:
