@@ -4,6 +4,24 @@ class_name PixelTemplateRenderer
 const GRID_W := 32
 const GRID_H := 40
 const INK := Color("#191719")
+const CLASS_SILHOUETTE_OFFSETS := {
+	"murmillo": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
+	"secutor": {"torsoWidth": 0, "waistWidth": 0, "armWidth": 0, "shoulderSpan": 0, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
+	"thraex": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": -1, "torsoHeight": 0, "legHeight": 1},
+	"hoplomachus": {"torsoWidth": -1, "waistWidth": -1, "armWidth": 0, "shoulderSpan": -1, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
+	"provocator": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
+	"retiarius": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": -1, "legHeight": 2},
+	"dimachaerus": {"torsoWidth": -1, "waistWidth": -1, "armWidth": 0, "shoulderSpan": -1, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
+	"bestiarius": {"torsoWidth": 0, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 1, "legHeight": 0},
+	"laquearius": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": -1, "torsoHeight": 0, "legHeight": 1},
+	"scissor": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 1, "legWidth": 1, "torsoHeight": 0, "legHeight": -1},
+	"samurai": {"torsoWidth": -1, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 0, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
+	"norse_raider": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 1, "legWidth": 1, "torsoHeight": 1, "legHeight": -1},
+	"sagittarius": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": -1, "torsoHeight": 0, "legHeight": 1},
+	"ballistarius": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 0, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
+	"pugilist": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
+	"spartan": {"torsoWidth": 1, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 0, "legHeight": 0}
+}
 
 var sprite_data: Dictionary = {}
 var templates: Dictionary = {}
@@ -103,7 +121,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_stamp(data, layers.get("neck", []), 14 + body_x + arm_lean, 10 + body_y, palette)
 	_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, torso_top_y + body_y, palette, torso_width, torso_lean, 0, 0, torso_height)
 	_stamp_scaled_rows(data, layers.get("belt", []), waist_x + body_x, 24 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.25)))
-	_stamp_scaled_rows(data, layers.get("pteruges", []), center_x + body_x, 26 + body_y, palette, torso_width, int(round(float(torso_lean) * 0.35)))
+	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_x + body_x, 26 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.35)))
 
 	var armor := _armor_family(loadout, kit)
 	if armor_art.has(armor) and armor != "none":
@@ -124,10 +142,10 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		if armor_level > 2:
 			_set_pixel_safe(data, 18 + body_x, 24 + body_y, palette["y"])
 
-	_stamp(data, layers.get("face", []), 12 + body_x + arm_lean, 4 + body_y, palette)
+	_stamp(data, layers.get("face", []), 11 + body_x + arm_lean, 4 + body_y, palette)
 	var helmet := _helmet_family(loadout, kit)
 	if helmet == "none":
-		_stamp(data, layers.get("hair", []), 12 + body_x + arm_lean, 2 + body_y, palette)
+		_stamp(data, layers.get("hair", []), 11 + body_x + arm_lean, 2 + body_y, palette)
 		var face_variation := (seed >> 9) % 6
 		if face_variation == 1:
 			_set_pixel_safe(data, 14 + body_x + arm_lean, 10 + body_y, palette["#"])
@@ -164,19 +182,41 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		data = _tint_rival(data)
 	return data
 
+func render_silhouette(fighter: Dictionary, frame_index: int = 0, pose_override: Dictionary = {}) -> Image:
+	var silhouette := render_frame(fighter, frame_index, false, pose_override)
+	for y in range(GRID_H):
+		for x in range(GRID_W):
+			if silhouette.get_pixel(x, y).a > 0.0:
+				silhouette.set_pixel(x, y, INK)
+	return silhouette
+
 func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	var physique_id := str(fighter.get("physique", fighter.get("bodyType", fighter.get("build", kit.get("build", "athletic"))))).to_lower()
+	var profile: Dictionary = {}
 	match physique_id:
 		"lean", "lithe", "slight":
-			return {"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 11}
+			profile = {"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 14}
 		"heavy", "powerful", "muscular":
-			return {"torsoWidth": 17, "waistWidth": 16, "armWidth": 8, "shoulderSpan": 25, "legWidth": 8, "shoulderCaps": true, "torsoHeight": 15, "legHeight": 9}
+			profile = {"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 11}
 		"stocky", "compact":
-			return {"torsoWidth": 16, "waistWidth": 15, "armWidth": 7, "shoulderSpan": 23, "legWidth": 7, "shoulderCaps": true, "torsoHeight": 14, "legHeight": 9}
+			profile = {"torsoWidth": 11, "waistWidth": 9, "armWidth": 5, "shoulderSpan": 17, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 12}
 		"athletic":
-			return {"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 21, "legWidth": 6, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 10}
+			profile = {"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 13}
 		_:
-			return {"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 21, "legWidth": 6, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 10}
+			profile = {"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 13}
+	var class_id := str(fighter.get("classId", "murmillo"))
+	var class_offsets: Dictionary = CLASS_SILHOUETTE_OFFSETS.get(class_id, {})
+	for dimension in ["torsoWidth", "waistWidth", "armWidth", "shoulderSpan", "legWidth", "torsoHeight", "legHeight"]:
+		profile[dimension] = int(profile.get(dimension, 0)) + int(class_offsets.get(dimension, 0))
+	profile["torsoWidth"] = clampi(int(profile["torsoWidth"]), 8, 13)
+	profile["waistWidth"] = clampi(int(profile["waistWidth"]), 6, int(profile["torsoWidth"]) - 1)
+	profile["armWidth"] = clampi(int(profile["armWidth"]), 3, 6)
+	profile["shoulderSpan"] = clampi(int(profile["shoulderSpan"]), int(profile["torsoWidth"]) + 4, 20)
+	profile["legWidth"] = clampi(int(profile["legWidth"]), 3, 6)
+	profile["torsoHeight"] = clampi(int(profile["torsoHeight"]), 11, 15)
+	profile["legHeight"] = clampi(int(profile["legHeight"]), 10, 16)
+	profile["shoulderCaps"] = class_id in ["bestiarius", "scissor"]
+	return profile
 
 func _stance_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	var stance_id := str(fighter.get("stanceProfile", kit.get("stanceProfile", "square"))).to_lower()
