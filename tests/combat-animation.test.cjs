@@ -142,3 +142,14 @@ test('mapped gladiator schools use the detailed art atlas and smooth continuous 
   ]) assert.ok(styles.includes(fragment), 'missing premium animation feature ' + fragment);
   assert.ok(styles.includes('assets/gladiators/roman-gladiator-atlas.png'));
 });
+
+test('five additional schools expose distinct weapon choreography overlays', () => {
+  for (const school of ['provocator','dimachaerus','scissor','bestiarius','laquearius']) {
+    assert.match(game, new RegExp('trail-' + school));
+  }
+  for (const frame of ['@keyframes premium-double-cut','@keyframes premium-scissor-sweep','@keyframes premium-beast-lunge','@keyframes premium-lasso-cast']) {
+    assert.ok(styles.includes(frame), 'missing school choreography ' + frame);
+  }
+  assert.match(game, /--action-delay:\\$\\{actionDelay\\}ms/);
+  assert.match(game, /run\.animating = true;[\s\S]{0,180}window\.setTimeout/);
+});
