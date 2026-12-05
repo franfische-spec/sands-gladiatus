@@ -828,4 +828,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add lateral sidestep when an ally blocks the movement heading.
 - [x] Preserve forward target progress and retreat heading with capped steering influence.
 - [x] Add native movement regression plus Node/CI contract.
+- [x] Verify free-for-all spacing distinguishes same-faction allies from rival factions.
 - [ ] Review 3v3/5v5 captures for lane stability, flanking readability and unwanted crowd jitter.
