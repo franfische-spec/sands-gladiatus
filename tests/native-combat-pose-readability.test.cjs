@@ -12,6 +12,7 @@ const sprites = JSON.parse(fs.readFileSync(path.join(root, 'data/sprites.json'),
 test('authored combat key poses separate the loaded wind-up, committed strike and follow-through', () => {
   assert.match(fighter, /return \[6, 7, 8, 9, 10, 11, 13, 14\]/);
   assert.match(combat, /"interval": 1\.02, "strikeDuration": 0\.32, "riposteDuration": 0\.25/);
+  assert.match(combat, /"maximum": 82\.0, "reach": 82\.0, "interval": 1\.15, "strikeDuration": 0\.36/);
   const frames = sprites.templates?.frames;
   const publicFrames = sprites.poseFrames;
   assert.equal(frames?.length, 24);
