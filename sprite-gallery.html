@@ -13,7 +13,7 @@ body{background:#171411;color:#e8dcc5}.archive{max-width:1400px;margin:auto;padd
 .archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .sprite-card{background:linear-gradient(160deg,#34291f,#211d19);border:1px solid #59472f;border-radius:5px;padding:10px;text-align:center;min-height:205px}
 .sprite-card img{width:128px;height:150px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 5px 2px #080b0d88)}
-.sprite-card strong{display:block;font:600 11px Georgia,serif;color:#e7d3ae}.sprite-card small{display:block;color:#9d8c73;font:9px monospace;margin-top:4px}
+.premium-gallery-sprite{width:128px;height:150px;margin:0 auto;background-image:url("assets/gladiators/roman-gladiator-atlas.png");background-size:500% 100%;background-position:calc(var(--atlas-frame,0)*25%) 0;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(0 5px 2px #080b0d88)}.sprite-card strong{display:block;font:600 11px Georgia,serif;color:#e7d3ae}.sprite-card small{display:block;color:#9d8c73;font:9px monospace;margin-top:4px}
 .archive-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;color:#b6a58b}
 @media(max-width:600px){.archive-head{display:block}.archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
@@ -33,7 +33,14 @@ body{background:#171411;color:#e8dcc5}.archive{max-width:1400px;margin:auto;padd
   const filtered=category.value==='all'?all:all.filter(x=>x.category===category.value);
   const size=Number(pageSize.value),pages=Math.max(1,Math.ceil(filtered.length/size));page=Math.min(page,pages-1);
   const items=filtered.slice(page*size,(page+1)*size);
-  grid.innerHTML=items.map(item=>'<article class="sprite-card"><img loading="lazy" alt="'+label(item.classId)+' side profile" src="'+window.LudusSprites.render({classId:item.classId,seed:item.seed})+'"><strong>'+label(item.classId)+'</strong><small>'+item.id+' · '+item.category+'</small></article>').join('');
+  grid.innerHTML=items.map(item=>{
+   const premium=window.LudusSprites.premiumArt;
+   const cell=premium&&premium.classCells&&premium.classCells[item.classId];
+   const artwork=Number.isInteger(cell)
+    ? '<div class="premium-gallery-sprite" style="--atlas-frame:'+cell+'" role="img" aria-label="'+label(item.classId)+' detailed side profile"></div>'
+    : '<img loading="lazy" alt="'+label(item.classId)+' side profile" src="'+window.LudusSprites.render({classId:item.classId,seed:item.seed})+'">';
+   return '<article class="sprite-card">'+artwork+'<strong>'+label(item.classId)+'</strong><small>'+item.id+' · '+item.category+'</small></article>';
+  }).join('');
   document.getElementById('status').textContent=filtered.length.toLocaleString()+' character variants · '+items.length+' shown';
   document.getElementById('page').textContent='Page '+(page+1)+' / '+pages;
   document.getElementById('prev').disabled=page===0;document.getElementById('next').disabled=page>=pages-1;
