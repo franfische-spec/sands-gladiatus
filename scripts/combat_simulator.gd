@@ -455,7 +455,7 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 		if gap < retreat_distance:
 			_move_actor(actor, target, movement_speed * 0.92, dt, false)
 			actor["stamina"] = maxf(0.0, float(actor.get("stamina", 0.0)) - dt * (0.8 + agility * 0.035))
-			actor["phase"] = "evade"
+			actor["phase"] = "retreat"
 			actor["lastMove"] = "retreat"
 		else:
 			actor["phase"] = "guard"
@@ -471,7 +471,7 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	if ranged and gap < desired_min:
 		_move_actor(actor, target, movement_speed * 0.72, dt, false)
 		actor["stamina"] = maxf(0.0, float(actor["stamina"]) - dt * 0.6)
-		actor["phase"] = "evade"
+		actor["phase"] = "retreat"
 		actor["lastMove"] = "retreat"
 		return
 	if not ranged and gap > desired_max:
