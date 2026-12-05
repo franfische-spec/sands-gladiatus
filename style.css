@@ -4711,3 +4711,51 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   min-width:108px;
   max-width:180px;
 }
+
+
+/* Both active crew members ride the same physical carriage. */
+.team-chariot-riders {
+  position:absolute;
+  z-index:2;
+  inset:0;
+  pointer-events:none;
+}
+.team-chariot-support-rider {
+  position:absolute;
+  left:29%;
+  bottom:22%;
+  width:38%;
+  height:78%;
+  transform-origin:center bottom;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.72));
+}
+.team-chariot-support-rider .fighter-sprite {
+  width:100%;
+  height:100%;
+  margin:0;
+  animation:sprite-idle 1.9s ease-in-out infinite;
+}
+.team-arena-token-enemy .team-chariot-support-rider {
+  left:auto;
+  right:29%;
+}
+.team-chariot-crew-readout {
+  color:#d8c4a2;
+  font:700 7px/1.2 var(--mono,monospace);
+  letter-spacing:.04em;
+}
+.team-arena-token.is-chariot-driver .fighter-sprite {
+  left:5%;
+  width:38%;
+}
+.team-arena-token-enemy.is-chariot-driver .fighter-sprite {
+  left:auto;
+  right:5%;
+}
+.team-chariot-support-rider.combatant-hit .fighter-sprite,
+.team-chariot-support-rider.combatant-staggered .fighter-sprite {
+  animation:team-card-hit .42s ease-out;
+}
+.team-chariot-support-rider.combatant-evading .fighter-sprite {
+  animation:team-card-dodge .44s ease-out;
+}
