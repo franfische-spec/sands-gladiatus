@@ -255,6 +255,16 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 		kind = "trident"
 	elif style.contains("hasta") or style.contains("spear") or style.contains("pilum") or style.contains("venabulum") or style.contains("iron-hasta"):
 		kind = "spear"
+	elif style.contains("falx"):
+		kind = "falx"
+	elif style.contains("sica"):
+		kind = "curved"
+	elif style.contains("katana"):
+		kind = "katana"
+	elif style.contains("falcata") or style.contains("kopis") or style.contains("khopesh"):
+		kind = "hooked"
+	elif style.contains("mace") or style.contains("hammer") or style.contains("club"):
+		kind = "blunt"
 	elif style.contains("axe") or style.contains("broad-axe") or style.contains("northern"):
 		kind = "axe"
 	elif style.contains("bow"):
@@ -289,7 +299,7 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 	var y1 := int(point[3])
 	var shaft_color: Color = palette["v"] if kind in ["spear", "trident"] else palette["u"]
 	_pixel_line(image, x0, y0, x1, y1, shaft_color)
-	if kind in ["blade", "twin", "scissor"]:
+	if kind in ["blade", "twin", "scissor", "katana", "falx", "curved", "hooked"]:
 		_pixel_line(image, x0 + 1, y0 - 1, x1, y1, palette["j"])
 		_pixel_line(image, x0 + 2, y0 - 1, x1 - 1, y1, palette["k"])
 		_pixel_line(image, x0 - 2, y0 + 1, x0 + 2, y0 - 2, palette["b"])
@@ -297,6 +307,26 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 			_pixel_line(image, hx - 1, hy + 2, hx + 5, hy + 3, palette["a"])
 		if kind == "twin":
 			_pixel_line(image, hx - 6, hy + 1, hx - 2, hy - 8, palette["j"])
+		if kind == "katana":
+			_pixel_line(image, x1 - 1, y1 + 1, x1 + 2, y1 - 3, palette["k"])
+			_pixel_line(image, x1 - 2, y1 + 2, x1 + 1, y1 - 2, palette["j"])
+		if kind == "falx":
+			_pixel_line(image, x1, y1, x1 + 3, y1 - 2, palette["j"])
+			_pixel_line(image, x1 + 3, y1 - 2, x1 + 5, y1 + 1, palette["k"])
+			_pixel_line(image, x1 + 5, y1 + 1, x1 + 2, y1 + 4, palette["j"])
+		if kind == "curved":
+			_pixel_line(image, x1, y1, x1 + 3, y1 - 2, palette["k"])
+			_pixel_line(image, x1 + 3, y1 - 2, x1 + 4, y1 + 1, palette["j"])
+		if kind == "hooked":
+			_pixel_line(image, x1, y1, x1 + 3, y1 - 3, palette["k"])
+			_pixel_line(image, x1 + 3, y1 - 3, x1 + 5, y1 - 1, palette["j"])
+	elif kind == "blunt":
+		_pixel_line(image, x0, y0, x1, y1, palette["u"])
+		_stamp(image, [".KKK.", "KbbbK", "KgggK", ".KbbK"], x1 - 2, y1 - 2, palette)
+		if style.contains("hammer"):
+			_pixel_line(image, x1 - 3, y1 - 2, x1 + 3, y1 - 2, palette["k"])
+		elif style.contains("club"):
+			_pixel_line(image, x1 - 1, y1 - 3, x1 + 2, y1 - 1, palette["b"])
 	elif kind in ["spear", "trident"]:
 		_pixel_line(image, x1 - 1, y1 + 2, x1 + 1, y1 - 2, palette["j"])
 		_pixel_line(image, x1, y1 - 2, x1 + 2, y1 + 2, palette["k"])
