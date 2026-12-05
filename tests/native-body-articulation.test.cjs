@@ -60,6 +60,23 @@ test('the 24 authored poses bend the rear and lead knees with whole-pixel lower-
   assert.match(nativeTests, /Rear and lead knee bends did not visibly alter the lower-leg and foot pixel composition/);
 });
 
+test('school-specific stance profiles alter planted foot spacing and knee bias', () => {
+  const profiles = Object.values(data.kits).map(kit => kit.stanceProfile);
+  assert.ok(profiles.every(profile => ['square','pressing','bladed','wide','mobile','hunter','compact','ranged'].includes(profile)));
+  assert.ok(new Set(profiles).size >= 6, 'schools share too few distinct guard/footwork profiles');
+  assert.equal(spriteApi.KITS.hoplomachus.stanceProfile, 'wide');
+  assert.equal(spriteApi.KITS.spartan.stanceProfile, 'wide');
+  assert.equal(spriteApi.KITS.thraex.stanceProfile, 'bladed');
+  assert.equal(spriteApi.KITS.samurai.stanceProfile, 'bladed');
+  assert.equal(spriteApi.KITS.retiarius.stanceProfile, 'mobile');
+  assert.match(renderer, /func _stance_profile\(fighter: Dictionary, kit: Dictionary\)/);
+  assert.match(renderer, /"wide":[\s\S]*?"rearX": -2, "leadX": 2/);
+  assert.match(renderer, /"bladed":[\s\S]*?"rearY": 1, "leadY": -1/);
+  assert.match(renderer, /back_x \+= int\(stance\.get\("rearX", 0\)\)/);
+  assert.match(renderer, /front_knee = clampi\(front_knee \+ int\(stance\.get\("leadKneeBias", 0\)\), 0, 2\)/);
+  assert.match(nativeTests, /Wide and compact stance profiles did not visibly alter the planted lower-body silhouette/);
+});
+
 test('per-frame foot lifts move the ankle and foot while the other foot remains planted', () => {
   const frames = data.templates.frames;
   assert.ok(frames.some(frame => Number(frame.backFootY) < 0), 'no rear foot lift authored');
