@@ -347,6 +347,7 @@ func _run_suite() -> void:
 			failures.append("Footfall dust anchor did not mirror with the gladiator's facing direction.")
 		fighter_view.set_facing(1)
 		fighter_view.set_combat_pose("retreat")
+		fighter_view.frame_cursor = 2
 		var retreat_dust: Dictionary = fighter_view._footfall_dust_profile()
 		if float(retreat_dust.get("direction", 0.0)) <= 0.0:
 			failures.append("Retreat footfalls did not throw sand in the reverse travel direction.")
