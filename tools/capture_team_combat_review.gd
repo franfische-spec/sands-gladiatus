@@ -51,6 +51,19 @@ func _capture_team_arena() -> void:
 		arena.update_battle(simulator.battle)
 		await process_frame
 
+	var impact_events := 0
+	var battle_events: Array = simulator.battle.get("events", [])
+	for event_value in battle_events:
+		if not (event_value is Dictionary):
+			continue
+		var event: Dictionary = event_value
+		if str(event.get("kind", "")) in ["hit", "stagger", "parry", "fall"]:
+			impact_events += 1
+	if impact_events == 0:
+		push_error("3v3 arena capture did not produce any combat impact events.")
+		quit(1)
+		return
+
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
 	if image.is_empty() or image.get_width() != CAPTURE_SIZE.x or image.get_height() != CAPTURE_SIZE.y:
@@ -82,15 +95,15 @@ func _capture_team_arena() -> void:
 		push_error("Could not write arena combat review image: %s" % error_string(save_error))
 		quit(1)
 		return
-	var battle_events: Array = simulator.battle.get("events", [])
 	var event_count := battle_events.size()
-	print("ARENA_CAPTURE_OK path=%s size=%dx%d frames=%d sim_time=%.2f events=%d varied_samples=%d outcome=%s" % [
+	print("ARENA_CAPTURE_OK path=%s size=%dx%d frames=%d sim_time=%.2f events=%d impacts=%d varied_samples=%d outcome=%s" % [
 		output_path,
 		image.get_width(),
 		image.get_height(),
 		CAPTURE_FRAMES,
 		float(simulator.battle.get("elapsed", 0.0)),
 		event_count,
+		impact_events,
 		varied_pixels,
 		str(simulator.battle.get("outcome", "ongoing"))
 	])
