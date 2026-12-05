@@ -20,7 +20,7 @@ test('the native renderer distinguishes blade, spear, heavy and rapid weapon tra
   for (const family of ['"blade"', '"thrust"', '"heavy"', '"rapid"', '"projectile"']) {
     assert.ok(fighter.includes('{"family": ' + family), 'missing trail family ' + family);
   }
-  assert.match(fighter, /Sword attacks did not select the distinct curved slash trail/);
+  assert.match(native, /Sword attacks did not select the distinct curved slash trail/);
   assert.match(native, /Spear attacks did not select the straight thrust trail/);
   assert.match(native, /Heavy weapon attacks did not select the committed arc trail/);
   assert.match(native, /Dual-blade attacks did not select the paired rapid-cut trails/);
