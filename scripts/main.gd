@@ -32,6 +32,10 @@ var _selected_shop_fighter_id := ""
 var _view_container: VBoxContainer
 var _arena_format_selector: OptionButton
 var _arena_roster_selector: ItemList
+var _arena_command_actor_selector: OptionButton
+var _arena_command_target_selector: OptionButton
+var _arena_command_order_selector: OptionButton
+var _arena_command_apply_button: Button
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -310,6 +314,40 @@ func _build_arena_view() -> void:
 	else:
 		selection_body.add_child(_label("Select exactly the number of fighters required by the chosen format. Injured, fallen and freed fighters cannot deploy.", 10, Color("#b8aa91")))
 
+	var command_panel := PanelContainer.new()
+	command_panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 7))
+	_view_container.add_child(command_panel)
+	var command_body := VBoxContainer.new()
+	command_body.add_theme_constant_override("separation", 5)
+	command_panel.add_child(_with_margin(command_body, 10, 7))
+	command_body.add_child(_label("LIVE ORDERS · COMMAND ONE GLADIATOR WHILE THE REST OF THE ARENA KEEPS MOVING", 10, Color("#c4a16b"), true))
+	var command_row := HBoxContainer.new()
+	command_row.add_theme_constant_override("separation", 8)
+	command_body.add_child(command_row)
+	_arena_command_actor_selector = OptionButton.new()
+	_arena_command_actor_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	command_row.add_child(_arena_command_actor_selector)
+	_arena_command_target_selector = OptionButton.new()
+	_arena_command_target_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	command_row.add_child(_arena_command_target_selector)
+	_arena_command_order_selector = OptionButton.new()
+	_arena_command_order_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for order in [
+		["AUTONOMOUS", "autonomous"],
+		["ADVANCE", "advance"],
+		["RETREAT", "retreat"],
+		["GUARD", "guard"],
+		["HOLD POSITION", "hold"]
+	]:
+		var order_index := _arena_command_order_selector.item_count
+		_arena_command_order_selector.add_item(str(order[0]))
+		_arena_command_order_selector.set_item_metadata(order_index, str(order[1]))
+	_arena_command_order_selector.select(0)
+	command_row.add_child(_arena_command_order_selector)
+	_arena_command_apply_button = _button("ISSUE ORDER", Color("#665136"))
+	_arena_command_apply_button.pressed.connect(_on_assign_arena_order)
+	_arena_command_apply_button.disabled = true
+	command_row.add_child(_arena_command_apply_button)
 	arena_status = _label("The sand is raked. The gates are closed.", 12, Color("#d1bd99"), true)
 	_view_container.add_child(arena_status)
 	arena_stage = ARENA_SCRIPT.new()
@@ -339,6 +377,7 @@ func _build_arena_view() -> void:
 				arena_stage.setup_fighters(players[0], enemies[0], database.sprites)
 			arena_stage.update_battle(combat.battle)
 			_refresh_arena_hud()
+	_refresh_arena_command_controls()
 
 func _eligible_arena_roster() -> Array:
 	var eligible: Array = []
@@ -1020,6 +1059,7 @@ func _on_start_bout() -> void:
 	arena_status.text = "THE GATES ARE OPEN · %d AGAINST %d" % [players.size(), enemies.size()]
 	arena_log.text = str(combat.battle.get("lastEvent", "Both sides enter the sand."))
 	_refresh_arena_hud()
+	_refresh_arena_command_controls()
 
 func _apply_arena_weather(fighter: Dictionary, arena_weather: Dictionary) -> void:
 	var modifiers: Dictionary = campaign.combat_weather_modifiers(fighter, arena_weather)
@@ -1121,6 +1161,7 @@ func _apply_bout_result() -> void:
 		campaign.state["eventLog"].append("The arena bout ended in defeat.")
 	campaign.save_campaign()
 	_refresh_header()
+	_refresh_arena_command_controls()
 
 func _refresh_arena_hud() -> void:
 	if combat.battle.is_empty():
@@ -1152,6 +1193,54 @@ func _refresh_arena_hud() -> void:
 		]
 		if combat.battle.get("outcome", "ongoing") == "ongoing":
 			arena_status.text = "LIVE DUEL · %.1f SECONDS" % float(combat.battle.get("elapsed", 0.0))
+
+func _refresh_arena_command_controls() -> void:
+	if _arena_command_actor_selector == null or _arena_command_target_selector == null or _arena_command_apply_button == null:
+		return
+	_arena_command_actor_selector.clear()
+	_arena_command_target_selector.clear()
+	var players: Array = combat.battle.get("players", []) if not combat.battle.is_empty() else _eligible_arena_roster()
+	var enemies: Array = combat.battle.get("enemies", []) if not combat.battle.is_empty() else []
+	for actor in players:
+		if int(actor.get("hp", actor.get("maxHp", 1))) <= 0:
+			continue
+		var actor_index := _arena_command_actor_selector.item_count
+		_arena_command_actor_selector.add_item(str(actor.get("name", "Gladiator")))
+		_arena_command_actor_selector.set_item_metadata(actor_index, str(actor.get("id", "")))
+	for opponent in enemies:
+		if int(opponent.get("hp", 0)) <= 0:
+			continue
+		var target_index := _arena_command_target_selector.item_count
+		_arena_command_target_selector.add_item(str(opponent.get("name", "Opponent")))
+		_arena_command_target_selector.set_item_metadata(target_index, str(opponent.get("id", "")))
+	if _arena_command_actor_selector.item_count > 0:
+		_arena_command_actor_selector.select(0)
+	if _arena_command_target_selector.item_count > 0:
+		_arena_command_target_selector.select(0)
+	else:
+		_arena_command_target_selector.add_item("No living opponent")
+		_arena_command_target_selector.set_item_metadata(0, "")
+		_arena_command_target_selector.select(0)
+	_arena_command_apply_button.disabled = not combat.is_active() or _arena_command_actor_selector.item_count == 0 or _arena_command_target_selector.get_item_metadata(_arena_command_target_selector.get_selected()) == ""
+
+func _on_assign_arena_order() -> void:
+	if not combat.is_active() or _arena_command_actor_selector == null or _arena_command_target_selector == null:
+		return
+	var actor_index := _arena_command_actor_selector.get_selected()
+	var target_index := _arena_command_target_selector.get_selected()
+	var order_index := _arena_command_order_selector.get_selected()
+	if actor_index < 0 or target_index < 0 or order_index < 0:
+		return
+	var fighter_id := str(_arena_command_actor_selector.get_item_metadata(actor_index))
+	var target_id := str(_arena_command_target_selector.get_item_metadata(target_index))
+	var order := str(_arena_command_order_selector.get_item_metadata(order_index))
+	var result: Dictionary = combat.set_actor_order(fighter_id, order, target_id)
+	if not bool(result.get("ok", false)):
+		arena_status.text = "Order rejected: %s." % str(result.get("reason", "invalid command"))
+		return
+	arena_status.text = "%s · %s" % [order.to_upper(), str(result.get("fighterId", fighter_id))]
+	if not target_id.is_empty():
+		arena_status.text += " → " + str(_arena_command_target_selector.get_item_text(target_index))
 
 func _count_living_actors(actors: Array) -> int:
 	var count := 0
