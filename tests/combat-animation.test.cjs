@@ -144,8 +144,9 @@ test('mapped gladiator schools use the detailed art atlas and smooth continuous 
 });
 
 test('five additional schools expose distinct weapon choreography overlays', () => {
+  assert.match(game, /trail-\$\{fighterClass\}/);
   for (const school of ['provocator','dimachaerus','scissor','bestiarius','laquearius']) {
-    assert.match(game, new RegExp('trail-' + school));
+    assert.ok(styles.includes('.trail-' + school + '::before'), 'missing weapon overlay for ' + school);
   }
   for (const frame of ['@keyframes premium-double-cut','@keyframes premium-scissor-sweep','@keyframes premium-beast-lunge','@keyframes premium-lasso-cast']) {
     assert.ok(styles.includes(frame), 'missing school choreography ' + frame);
