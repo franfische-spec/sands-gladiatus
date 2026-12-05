@@ -31,9 +31,9 @@ func _ready() -> void:
 func set_reduced_motion(value: bool) -> void:
 	_reduced_motion = value
 
-func setup_fighters(player: Dictionary, enemy: Dictionary, kits: Dictionary) -> void:
-	player_sprite.configure(player, kits.get(str(player.get("classId", "murmillo")), {}), false)
-	enemy_sprite.configure(enemy, kits.get(str(enemy.get("classId", "thraex")), {}), true)
+func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictionary) -> void:
+	player_sprite.configure(player, sprite_data, false, false)
+	enemy_sprite.configure(enemy, sprite_data, true, true)
 	player_sprite.visible = true
 	enemy_sprite.visible = true
 	_player_x = size.x * 0.34
