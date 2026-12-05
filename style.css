@@ -1099,10 +1099,10 @@ body {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 4px 2px rgba(8,6,5,.62));
+  image-rendering: auto;
+  filter: drop-shadow(0 5px 3px rgba(8,6,5,.62)) saturate(1.06) contrast(1.025);
 }
-.pixel-sprite { image-rendering: pixelated; }
+.pixel-sprite { image-rendering: auto; }
 .pixel-sprite.wounded { filter: drop-shadow(0 0 8px rgba(160,45,40,.2)); }
 .gladiator-card .fighter-portrait .pixel-sprite { width: 88px; height: 116px; transform: scale(1.04); transform-origin: center bottom; }
 .team-combatant-art {
@@ -1394,7 +1394,7 @@ body {
 #advance-week strong{white-space:nowrap;font-variant-numeric:tabular-nums}
 
 
-/* Modern pixel-art and equipment-readability pass */
+/* High-definition fighter finish and equipment-readability pass */
 :root {
   --ink:#f0eee7; --muted:#b8c4cd; --dim:#8798a8;
   --bg:#101c2d; --panel:#1b2c40; --line:#50677d;
@@ -1476,10 +1476,9 @@ body {
 }
 .fighter-sprite { filter:drop-shadow(0 5px 3px #07111dbb) drop-shadow(0 0 9px #b7d6d522); }
 .fighter-sprite .sprite-art,.pixel-sprite .pixel-art {
-  image-rendering:pixelated;
-  image-rendering:crisp-edges;
+  image-rendering:auto;
 }
-.fighter-sprite .sprite-art { shape-rendering:crispEdges; }
+.fighter-sprite .sprite-art { shape-rendering:geometricPrecision; }
 .card-art {
   height:150px;
   overflow:hidden;
