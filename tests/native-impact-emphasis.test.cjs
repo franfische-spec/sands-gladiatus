@@ -19,7 +19,7 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.ok(arena.includes('var impact_weapon_damage := float(event.get("weaponDamage", 2.0))'));
   assert.ok(arena.includes('var impact_ranged := bool(event.get("ranged", false))'));
   assert.match(arena, /target_sprite\.set_impact_emphasis\(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged\)/);
-  assert.ok(arena.includes('func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:'));
+  assert.ok(arena.includes('func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO, weapon_type: String = "melee", weapon_damage: float = 2.0, ranged: bool = false) -> void:'));
   assert.ok(arena.includes('var has_directional_heading := impact_heading.length_squared() > 0.001 and kind in ["hit", "stagger", "fall"]'));
   assert.ok(arena.includes('var spark_spread := 1.9'));
   assert.ok(arena.includes('spark_spread = 0.82'));
