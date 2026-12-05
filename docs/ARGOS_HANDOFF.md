@@ -591,6 +591,6 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 
 ## P71 — Reproducible native 3v3 arena capture (2026-12-05)
 - Added `tools/capture_team_combat_review.gd`, a fixed-seed Godot SceneTree tool. It loads the actual GameDatabase, creates 3v3 fighters from six schools, equips gladius/trident/sica versus spatha/hasta/axe, starts the production `CombatSimulator.start_team_bout(..., "triple_melee")` path and renders `ArenaStage` for 360 frames before saving a 1440×810 PNG.
-- The capture checks image dimensions and varied pixel samples to reject blank output. Workflow installs Xvfb and Mesa software GL, runs Godot with the project's GL Compatibility renderer and uploads `art/generated/arena-combat-review-3v3.png` as `blood-and-laurel-native-3v3-arena-review`.
+- The capture checks image dimensions and varied pixel samples to reject blank output. Workflow installs Xvfb and Mesa software GL, runs Godot with the project's GL Compatibility renderer and uploads `art/generated/arena-combat-review-3v3.png` as `blood-and-laurel-native-3v3-arena-review`. It also fails unless the seeded fight emits at least one hit/stagger/parry/fall event, so a static roster pose cannot pass as a combat capture.
 - Added `tests/native-team-arena-capture.test.cjs` to verify fixed seed, production simulator/renderer usage, capture validation and CI artifact wiring.
 - First CI run must prove the headless runner can produce a valid rendered screenshot. Do not claim visual review complete until the artifact is downloaded and inspected; no 60 FPS performance claim is implied.
