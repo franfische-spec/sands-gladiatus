@@ -40,3 +40,10 @@ test('choreography preview can cycle poses and respects reduced-motion settings'
   assert.match(page, /function stopCycle\(\)/);
   assert.match(page, /pagehide/);
 });
+
+test('gallery compares seeded appearance variants through the production renderer', () => {
+  assert.match(page, /id="variant"/);
+  for (const seed of ['1','2','3','4','5','6']) assert.match(page, new RegExp('value="' + seed + '"'));
+  assert.match(page, /seed:'visual-qa-'\+school\+'-'\+variant\.value/);
+  assert.match(page, /variant\.addEventListener\('change',draw\)/);
+});
