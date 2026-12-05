@@ -58,6 +58,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	var support_arm_y := int(frame.get("supportArmY", arm_y))
 	var back_knee := clampi(int(frame.get("backKnee", 0)), 0, 2)
 	var front_knee := clampi(int(frame.get("frontKnee", 0)), 0, 2)
+	var back_foot_y := clampi(int(frame.get("backFootY", 0)), -2, 0)
+	var front_foot_y := clampi(int(frame.get("frontFootY", 0)), -2, 0)
 	var body_y := int(frame.get("bodyY", 0))
 	var torso_lean := clampi(int(frame.get("torsoLean", 0)), -3, 3)
 	var arm_lean := int(round(float(torso_lean) * 0.5))
@@ -74,15 +76,15 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	var leg_left_x := 13 - int(leg_width / 2)
 	var leg_right_x := 20 - int(leg_width / 2)
 
-	_stamp_scaled_rows(data, layers.get("leg", []), leg_left_x + back_x, 27 + back_y, palette, leg_width, 0, -back_knee)
-	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), leg_right_x + front_x, 27 + front_y, palette, leg_width, 0, front_knee)
+	_stamp_scaled_rows(data, layers.get("leg", []), leg_left_x + back_x, 27 + back_y, palette, leg_width, 0, -back_knee, back_foot_y)
+	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), leg_right_x + front_x, 27 + front_y, palette, leg_width, 0, front_knee, front_foot_y)
 	var back_foot_bend := -back_knee
 	var front_foot_bend := front_knee
-	_stamp(data, layers.get("foot", []), leg_left_x - 1 + back_x + back_foot_bend, 36 + back_y, palette)
-	_stamp(data, _mirrored(layers.get("foot", [])), leg_right_x - 1 + front_x + front_foot_bend, 36 + front_y, palette)
+	_stamp(data, layers.get("foot", []), leg_left_x - 1 + back_x + back_foot_bend, 36 + back_y + back_foot_y, palette)
+	_stamp(data, _mirrored(layers.get("foot", [])), leg_right_x - 1 + front_x + front_foot_bend, 36 + front_y + front_foot_y, palette)
 	if not loadout.get("legs", {}).is_empty():
-		_stamp_scaled_rows(data, layers.get("greave", []), leg_left_x + back_x, 31 + back_y, palette, leg_width, 0, -back_knee)
-		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), leg_right_x + front_x, 31 + front_y, palette, leg_width, 0, front_knee)
+		_stamp_scaled_rows(data, layers.get("greave", []), leg_left_x + back_x, 31 + back_y, palette, leg_width, 0, -back_knee, back_foot_y)
+		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), leg_right_x + front_x, 31 + front_y, palette, leg_width, 0, front_knee, front_foot_y)
 
 	_stamp_scaled_rows(data, layers.get("arm", []), shoulder_left_x + body_x + support_arm_x, 15 + support_arm_y + body_y, palette, arm_width, arm_lean)
 	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x + weapon_arm_x, 15 + weapon_arm_y + body_y, palette, arm_width, arm_lean)
@@ -423,13 +425,14 @@ func _stamp(image: Image, rows_value: Variant, start_x: int, start_y: int, palet
 				continue
 			_set_pixel_safe(image, start_x + column, start_y + row_index, palette[symbol])
 
-func _stamp_scaled_rows(image: Image, rows_value: Variant, start_x: int, start_y: int, palette: Dictionary, target_width: int, lean: int = 0, knee_bend: int = 0) -> void:
+func _stamp_scaled_rows(image: Image, rows_value: Variant, start_x: int, start_y: int, palette: Dictionary, target_width: int, lean: int = 0, knee_bend: int = 0, foot_lift: int = 0) -> void:
 	if not rows_value is Array:
 		return
 	var rows: Array = rows_value
 	var safe_width := clampi(target_width, 1, GRID_W)
 	var last_row := maxi(1, rows.size() - 1)
 	var knee_row := mini(4, maxi(1, rows.size() - 1))
+	var ankle_row := maxi(0, rows.size() - 3)
 	for row_index in range(rows.size()):
 		var row := str(rows[row_index])
 		var source_width := row.length()
@@ -439,11 +442,13 @@ func _stamp_scaled_rows(image: Image, rows_value: Variant, start_x: int, start_y
 		var row_lean := int(round(float(lean) * (0.5 - row_progress)))
 		var knee_progress := clampf(float(row_index - knee_row) / float(maxi(1, last_row - knee_row)), 0.0, 1.0)
 		var row_knee := int(round(float(knee_bend) * knee_progress))
+		var ankle_progress := clampf(float(row_index - ankle_row) / float(maxi(1, last_row - ankle_row)), 0.0, 1.0)
+		var row_foot_lift := int(round(float(foot_lift) * ankle_progress))
 		for column in range(safe_width):
 			var source_column := mini(source_width - 1, int(floor(float(column * source_width) / float(safe_width))))
 			var symbol := row.substr(source_column, 1)
 			if palette.has(symbol):
-				_set_pixel_safe(image, start_x + row_lean + row_knee + column, start_y + row_index, palette[symbol])
+				_set_pixel_safe(image, start_x + row_lean + row_knee + column, start_y + row_index + row_foot_lift, palette[symbol])
 
 func _pixel_line(image: Image, x0: int, y0: int, x1: int, y1: int, color: Color) -> void:
 	var dx := absi(x1 - x0)
