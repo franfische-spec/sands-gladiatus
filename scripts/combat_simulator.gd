@@ -320,7 +320,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 			attacker["cooldown"] = maxf(float(attacker["cooldown"]), 0.75)
 			attacker["balance"] = maxf(0.0, float(attacker.get("balance", 100.0)) - 20.0 - parry_bonus)
 			defender["stamina"] = maxf(0.0, float(defender["stamina"]) - 4.0)
-			_emit("parry", "%s turns aside %s's attack and threatens a riposte." % [str(defender["name"]), str(attacker["name"])])
+			_emit("parry", "%s turns aside %s's attack and threatens a riposte." % [str(defender["name"]), str(attacker["name"])], str(defender.get("id", "")), str(attacker.get("id", "")))
 			return
 
 	var dodge_chance := clampf(0.015 + (float(defender.get("agility", 4)) + reflexes - defense) * 0.013 + evasion_bonus * 0.004, 0.01, 0.30)
@@ -330,7 +330,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		defender["stamina"] = maxf(0.0, float(defender["stamina"]) - 2.2)
 		attacker["combo"] = 0
 		attacker["balance"] = maxf(0.0, float(attacker.get("balance", 100.0)) - 2.0)
-		_emit("evade", "%s slips clear of %s's %s." % [str(defender["name"]), str(attacker["name"]), move_name])
+		_emit("evade", "%s slips clear of %s's %s." % [str(defender["name"]), str(attacker["name"]), move_name], str(defender.get("id", "")), str(attacker.get("id", "")))
 		return
 
 	var damage_bonus := float(attack_bonuses.get(str(profile.get("skillKey", "damage")), 0))
@@ -379,14 +379,14 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		message += " The wind throws the shot off line."
 	if riposte:
 		message += " RIPOSTE."
-	_emit("hit", message)
+	_emit("hit", message, str(attacker.get("id", "")), str(defender.get("id", "")))
 	if float(defender["balance"]) < 22.0 and int(defender["hp"]) > 0:
 		defender["phase"] = "stagger"
 		defender["phaseTime"] = 0.38
-		_emit("stagger", "%s reels under the pressure and loses balance." % str(defender["name"]))
+		_emit("stagger", "%s reels under the pressure and loses balance." % str(defender["name"]), str(attacker.get("id", "")), str(defender.get("id", "")))
 	if int(defender["hp"]) <= 0:
 		defender["phase"] = "fallen"
-		_emit("fall", "%s is down." % str(defender["name"]))
+		_emit("fall", "%s is down." % str(defender["name"]), str(attacker.get("id", "")), str(defender.get("id", "")))
 
 func _alive_count(actors: Array) -> int:
 	var count := 0
@@ -432,9 +432,9 @@ func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float,
 	actor["x"] = next_position.x
 	actor["y"] = next_position.y
 
-func _emit(kind: String, message: String) -> void:
+func _emit(kind: String, message: String, source_id: String = "", target_id: String = "") -> void:
 	var events: Array = battle.get("events", [])
-	var event := {"time": float(battle.get("elapsed", 0.0)), "kind": kind, "text": message}
+	var event := {"time": float(battle.get("elapsed", 0.0)), "kind": kind, "text": message, "sourceId": source_id, "targetId": target_id}
 	events.append(event)
 	while events.size() > 100:
 		events.pop_front()
