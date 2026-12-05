@@ -26,6 +26,7 @@ var _school_selector: OptionButton
 var _skill_fighter_selector: OptionButton
 var _selected_skill_fighter_id := ""
 var _selected_skill_school_id := ""
+var _selected_shop_fighter_id := ""
 var _view_container: VBoxContainer
 
 func _ready() -> void:
@@ -102,7 +103,7 @@ func _build_navigation(parent: VBoxContainer) -> void:
 	nav.add_theme_constant_override("separation", 6)
 	for item in [
 		["estate", "THE ESTATE"], ["roster", "GLADIATORS"], ["training", "TRAINING"],
-		["arena", "ARENA"], ["skills", "SKILL TREES"], ["legacy", "HOUSEHOLD"]
+		["arena", "ARENA"], ["skills", "SKILL TREES"], ["improvements", "BUILD"], ["market", "MARKET"], ["legacy", "HOUSEHOLD"]
 	]:
 		var button := _button(item[1], Color("#463b30"))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -121,6 +122,8 @@ func show_view(view_id: String) -> void:
 		"training": _build_training_view()
 		"arena": _build_arena_view()
 		"skills": _build_skills_view()
+		"improvements": _build_improvements_view()
+		"market": _build_market_view()
 		"legacy": _build_legacy_view()
 		_: _build_estate_view()
 	_refresh_header()
@@ -440,6 +443,170 @@ func _on_learn_skill(fighter_id: String, skill_id: String) -> void:
 		campaign.save_campaign()
 		show_view("skills")
 		return
+
+func _build_improvements_view() -> void:
+	_view_container.add_child(_section_heading("HOUSE IMPROVEMENTS", "Build the facilities that support training, medicine, provisions and arena logistics."))
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 18)
+	_view_container.add_child(summary)
+	summary.add_child(_metric("DENARII", str(campaign.state.get("denarii", 0))))
+	summary.add_child(_metric("ACTIVE FIGHTERS", str(campaign.state.get("roster", []).size())))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 7)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var upgrades: Dictionary = database.catalog.get("upgrades", {})
+	var levels: Dictionary = campaign.state.get("upgrades", {})
+	for upgrade_id in upgrades.keys():
+		var upgrade: Dictionary = upgrades[upgrade_id]
+		var level := int(levels.get(upgrade_id, 0))
+		var max_level := int(upgrade.get("maxLevel", 0))
+		var costs: Array = upgrade.get("costs", [])
+		var at_cap := level >= max_level or level >= costs.size()
+		var price := int(costs[level]) if not at_cap else 0
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#5c4a35"), 8))
+		list.add_child(panel)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		panel.add_child(_with_margin(row, 12, 9))
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		info.add_child(_label(str(upgrade.get("name", upgrade_id)), 14, Color("#ead8b6"), true))
+		info.add_child(_label("LEVEL %d / %d · %s" % [level, max_level, str(upgrade.get("description", ""))], 10, Color("#b8aa91")))
+		var buy := _button("MAX LEVEL" if at_cap else "UPGRADE · %d" % price, Color("#526044"))
+		buy.disabled = at_cap or int(campaign.state.get("denarii", 0)) < price
+		if not at_cap:
+			buy.pressed.connect(_on_purchase_upgrade.bind(str(upgrade_id)))
+		row.add_child(buy)
+
+func _build_market_view() -> void:
+	_view_container.add_child(_section_heading("THE MARKET", "Food, medical supplies, training materials and school-compatible equipment."))
+	var roster: Array = campaign.state.get("roster", [])
+	var selector_row := HBoxContainer.new()
+	selector_row.add_theme_constant_override("separation", 10)
+	_view_container.add_child(selector_row)
+	var fighter_selector := OptionButton.new()
+	fighter_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	selector_row.add_child(fighter_selector)
+	var selected_index := 0
+	for fighter in roster:
+		var index := fighter_selector.item_count
+		fighter_selector.add_item("%s · %s" % [str(fighter.get("name", "Fighter")), str(fighter.get("classId", "murmillo")).to_upper()])
+		fighter_selector.set_item_metadata(index, str(fighter.get("id", "")))
+		if str(fighter.get("id", "")) == _selected_shop_fighter_id:
+			selected_index = index
+	if fighter_selector.item_count > 0:
+		fighter_selector.select(selected_index)
+		_selected_shop_fighter_id = str(fighter_selector.get_item_metadata(selected_index))
+	fighter_selector.item_selected.connect(_on_shop_fighter_selected.bind(fighter_selector))
+	var inventory: Dictionary = campaign.state.get("inventory", {})
+	var goods := HBoxContainer.new()
+	goods.add_theme_constant_override("separation", 12)
+	_view_container.add_child(goods)
+	goods.add_child(_metric("FOOD", str(campaign.state.get("food", 0))))
+	goods.add_child(_metric("MEDICUS SALVES", str(inventory.get("salves", 0))))
+	goods.add_child(_metric("DOCTORE TABLETS", str(inventory.get("manuals", 0))))
+	var goods_panel := PanelContainer.new()
+	goods_panel.add_theme_stylebox_override("panel", _panel_style(Color("#302922"), Color("#745b3c"), 8))
+	_view_container.add_child(goods_panel)
+	var goods_list := VBoxContainer.new()
+	goods_list.add_theme_constant_override("separation", 5)
+	goods_panel.add_child(_with_margin(goods_list, 12, 10))
+	goods_list.add_child(_label("MARKET GOODS", 12, Color("#d6b982"), true))
+	var market: Dictionary = database.catalog.get("marketItems", {})
+	var stock: Dictionary = campaign.state.get("marketStock", {})
+	for item_id in ["grain", "salve", "manual"]:
+		if not market.has(item_id):
+			continue
+		var item: Dictionary = market[item_id]
+		var remaining := int(stock.get(item_id, item.get("stock", 0)))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		goods_list.add_child(row)
+		var text_col := VBoxContainer.new()
+		text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text_col)
+		text_col.add_child(_label("%s · %d denarii · STOCK %d" % [str(item.get("name", item_id)), int(item.get("cost", 0)), remaining], 11, Color("#ead8b6"), true))
+		text_col.add_child(_label(str(item.get("description", "")), 9, Color("#b8aa91")))
+		var buy := _button("BUY", Color("#526044"))
+		buy.disabled = remaining <= 0
+		buy.pressed.connect(_on_purchase_market_item.bind(item_id))
+		row.add_child(buy)
+	if not _selected_shop_fighter_id.is_empty():
+		var fighter := _fighter_by_id(_selected_shop_fighter_id)
+		if not fighter.is_empty():
+			_view_container.add_child(_section_heading("EQUIPMENT FOR %s" % str(fighter.get("name", "FIGHTER")).to_upper(), "Only equipment compatible with this gladiator's school is offered."))
+			var equipment_scroll := ScrollContainer.new()
+			equipment_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			_view_container.add_child(equipment_scroll)
+			var equipment_list := VBoxContainer.new()
+			equipment_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			equipment_scroll.add_child(equipment_list)
+			var equipment: Dictionary = database.catalog.get("equipment", {})
+			var compatible: Array[String] = []
+			for item_id in equipment:
+				var item: Dictionary = equipment[item_id]
+				if item.get("classes", []).has(str(fighter.get("classId", ""))):
+					compatible.append(str(item_id))
+			compatible.sort()
+			var gear: Dictionary = fighter.get("gear", {})
+			for item_id in compatible:
+				var item: Dictionary = equipment[item_id]
+				var slot := str(item.get("slot", ""))
+				var owned := str(gear.get(slot, "")) == item_id
+				var panel := PanelContainer.new()
+				panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 7))
+				equipment_list.add_child(panel)
+				var row := HBoxContainer.new()
+				row.add_theme_constant_override("separation", 10)
+				panel.add_child(_with_margin(row, 10, 7))
+				var info := VBoxContainer.new()
+				info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row.add_child(info)
+				info.add_child(_label("%s · %s" % [str(item.get("name", item_id)), slot.to_upper()], 11, Color("#ead8b6"), true))
+				info.add_child(_label(str(item.get("description", "")), 9, Color("#b8aa91")))
+				var price := int(item.get("cost", 0))
+				var buy := _button("EQUIPPED" if owned else "BUY · %d" % price, Color("#526044"))
+				buy.disabled = owned or int(campaign.state.get("denarii", 0)) < price
+				if not owned:
+					buy.pressed.connect(_on_purchase_equipment.bind(item_id, _selected_shop_fighter_id))
+				row.add_child(buy)
+
+func _on_shop_fighter_selected(index: int, selector: OptionButton) -> void:
+	if index < 0:
+		return
+	_selected_shop_fighter_id = str(selector.get_item_metadata(index))
+	show_view("market")
+
+func _fighter_by_id(fighter_id: String) -> Dictionary:
+	for fighter in campaign.state.get("roster", []):
+		if str(fighter.get("id", "")) == fighter_id:
+			return fighter
+	return {}
+
+func _on_purchase_upgrade(upgrade_id: String) -> void:
+	var result: Dictionary = campaign.purchase_upgrade(upgrade_id, database.catalog)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("improvements")
+
+func _on_purchase_market_item(item_id: String) -> void:
+	var result: Dictionary = campaign.purchase_market_item(item_id, database.catalog)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("market")
+
+func _on_purchase_equipment(item_id: String, fighter_id: String) -> void:
+	var result: Dictionary = campaign.purchase_equipment(item_id, fighter_id, database)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+		show_view("market")
+
 
 func _build_legacy_view() -> void:
 	_view_container.add_child(_section_heading("HOUSEHOLD & LEGACY", "A persistent chronicle of the people who make a ludus worth remembering."))
