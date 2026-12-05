@@ -348,7 +348,7 @@ func _draw() -> void:
 	var trail_color := Color("#e7dfc9", 0.72 * fade)
 	var edge_color := Color("#8f7958", 0.48 * fade)
 	if str(profile.get("family", "")) == "thrust":
-		rail_color = Color("#f0e4be", 0.78 * fade)
+		trail_color = Color("#f0e4be", 0.78 * fade)
 		edge_color = Color("#b28b52", 0.55 * fade)
 	elif str(profile.get("family", "")) == "projectile":
 		trail_color = Color("#d7dfcd", 0.62 * fade)
