@@ -17,6 +17,8 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.ok(arena.includes('func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:'));
   assert.ok(arena.includes('var has_directional_heading := impact_heading.length_squared() > 0.001 and kind in ["hit", "stagger", "fall"]'));
   assert.ok(arena.includes('angle = impact_heading.angle() + spread_position * 1.9'));
+  assert.ok(arena.includes('particle_offset = Vector2(cos(angle), sin(angle)) * 4.0'));
+  assert.ok(arena.includes('velocity = Vector2(cos(angle), sin(angle)) * speed'));
   assert.ok(arena.includes('count = mini(16, count + int(round((impact_scale - 1.0) * 10.0)) + (2 if critical else 0))'));
   assert.ok(arena.includes('"impactScale": impact_scale'));
   assert.ok(arena.includes('"critical": critical'));
@@ -54,6 +56,7 @@ test('hit, stagger and parry reactions scale the existing whole-pixel recoil', (
   assert.match(native, /Combat hit events did not retain damage/);
   assert.match(native, /Heavier damage did not expand the impact particle burst/);
   assert.match(native, /Critical impact did not create a more emphatic particle burst/);
+  assert.match(native, /Hit sparks did not fan outward along the incoming weapon direction/);
   assert.match(native, /Native hit emphasis did not increase the recoil displacement/);
   assert.match(native, /Native stagger emphasis did not exceed ordinary hit recoil/);
 });
