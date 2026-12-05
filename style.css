@@ -3674,48 +3674,6 @@ body {
 }
 
 
-/* Real frame strips: each sprite switches through six hand-built limb/weapon poses per action. */
-@keyframes profile-sheet-step {
-  from { background-position:0% 0; }
-  to { background-position:100% 0; }
-}
-.fighter-sprite.pixel-sprite .sprite-sheet-art {
-  display:block;width:100%;height:100%;object-fit:fill;
-  background-image:var(--sprite-sheet);
-  background-size:600% 100%;background-repeat:no-repeat;
-  image-rendering:pixelated;
-}
-.fighter-sprite.pixel-sprite.enemy-sprite .sprite-sheet-art { transform:scaleX(-1); }
-.animated-combat-sprite.pose-idle .sprite-sheet-art {
-  animation:profile-sheet-step .96s steps(5,end) infinite;
-}
-.animated-combat-sprite.pose-guard .sprite-sheet-art {
-  animation:profile-sheet-step 1.08s steps(5,end) infinite;
-}
-.animated-combat-sprite.pose-attack .sprite-sheet-art {
-  animation:profile-sheet-step .58s steps(5,end) forwards;
-}
-.animated-combat-sprite.pose-technique .sprite-sheet-art {
-  animation:profile-sheet-step .76s steps(5,end) forwards;
-}
-.animated-combat-sprite.pose-hit .sprite-sheet-art {
-  animation:profile-sheet-step .48s steps(5,end) forwards;
-}
-.animated-combat-sprite.pose-dodge .sprite-sheet-art {
-  animation:profile-sheet-step .46s steps(5,end) forwards;
-}
-.animated-combat-sprite.pose-fall .sprite-sheet-art {
-  animation:profile-sheet-step .72s steps(5,end) forwards;
-}
-@media (prefers-reduced-motion:reduce) {
-  .animated-combat-sprite .sprite-sheet-art { animation:none !important; background-position:100% 0; }
-}
-
-.animated-combat-sprite.pose-feint .sprite-sheet-art {
-  animation:profile-sheet-step .54s steps(5,end) forwards;
-}
-
-
 /* The local character archive is a first-class sidebar destination, not a browser-style text link. */
 .main-nav a.nav-link { text-decoration:none; }
 
@@ -3850,31 +3808,6 @@ body {
 }
 .team-stage-range.player-range { color:#c9dfbb; }
 
-
-/* Premium hand-painted profile atlas: five detailed silhouettes replace the low-detail procedural figures. */
-.fighter-sprite.premium-fighter-sprite {
-  position:relative;
-  isolation:isolate;
-  overflow:visible;
-  image-rendering:pixelated;
-}
-.fighter-sprite.premium-fighter-sprite .sprite-atlas-art {
-  display:block;
-  width:100%;
-  height:100%;
-  background-image:url("assets/gladiators/roman-gladiator-atlas.png");
-  background-repeat:no-repeat;
-  background-size:500% 100%;
-  background-position:calc(var(--atlas-frame, 0) * 25%) 0;
-  image-rendering:pixelated;
-  filter:drop-shadow(0 6px 5px #080b0dcc);
-}
-.fighter-sprite.premium-fighter-sprite.enemy-sprite .sprite-atlas-art {
-  transform:scaleX(-1);
-}
-.fighter-sprite.premium-fighter-sprite.wounded .sprite-atlas-art {
-  filter:drop-shadow(0 6px 5px #080b0dcc) saturate(.78) brightness(.92);
-}
 
 /* Sub-frame, high refresh-rate choreography. These transforms run continuously between sprite poses. */
 @keyframes premium-guard-breath {
@@ -4259,3 +4192,29 @@ body {
   background-repeat:no-repeat;
 }
 .team-stage-stands { opacity:.22; }
+
+
+/* Native pixel compositor v2 — live fighters are a 32×40 raster, not a vector fallback. */
+.fighter-sprite.pixel-sprite .sprite-sheet-art {
+ display:block;width:100%;height:100%;object-fit:fill;background-image:var(--sprite-sheet);
+ background-repeat:no-repeat;background-size:2400% 100%;image-rendering:pixelated;image-rendering:crisp-edges;
+ filter:drop-shadow(0 5px 2px #080b0dcc);
+}
+.fighter-sprite.pixel-sprite.enemy-sprite .sprite-sheet-art { transform:scaleX(-1); }
+@keyframes pixel-clip-idle { from {background-position:0% 0} to {background-position:8.69565% 0} }
+@keyframes pixel-clip-attack { from {background-position:13.04348% 0} to {background-position:21.73913% 0} }
+@keyframes pixel-clip-feint { from {background-position:26.08696% 0} to {background-position:34.78261% 0} }
+@keyframes pixel-clip-technique { from {background-position:39.13043% 0} to {background-position:47.82609% 0} }
+@keyframes pixel-clip-guard { from {background-position:52.17391% 0} to {background-position:60.86957% 0} }
+@keyframes pixel-clip-hit { from {background-position:65.21739% 0} to {background-position:73.91304% 0} }
+@keyframes pixel-clip-dodge { from {background-position:78.26087% 0} to {background-position:86.95652% 0} }
+@keyframes pixel-clip-fall { from {background-position:91.30435% 0} to {background-position:100% 0} }
+.animated-combat-sprite.pose-idle .sprite-sheet-art { animation:pixel-clip-idle .92s steps(2,end) infinite; }
+.animated-combat-sprite.pose-attack .sprite-sheet-art { animation:pixel-clip-attack .42s steps(2,end) forwards; }
+.animated-combat-sprite.pose-feint .sprite-sheet-art { animation:pixel-clip-feint .48s steps(2,end) forwards; }
+.animated-combat-sprite.pose-technique .sprite-sheet-art { animation:pixel-clip-technique .62s steps(2,end) forwards; }
+.animated-combat-sprite.pose-guard .sprite-sheet-art { animation:pixel-clip-guard 1.08s steps(2,end) infinite; }
+.animated-combat-sprite.pose-hit .sprite-sheet-art { animation:pixel-clip-hit .36s steps(2,end) forwards; }
+.animated-combat-sprite.pose-dodge .sprite-sheet-art { animation:pixel-clip-dodge .4s steps(2,end) forwards; }
+.animated-combat-sprite.pose-fall .sprite-sheet-art { animation:pixel-clip-fall .58s steps(2,end) forwards; }
+@media(prefers-reduced-motion:reduce) { .animated-combat-sprite .sprite-sheet-art { animation:none!important; } }
