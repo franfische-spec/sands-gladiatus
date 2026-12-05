@@ -86,3 +86,25 @@ This order does not prohibit parallel work on systems. It prevents feature volum
 - Optimize large battles without merging persistent fighters into anonymous aggregates.
 - Every visual or combat change should have focused regression coverage and pass the native Godot/Allegro pipeline before it is treated as integrated.
 - A passing build proves integration, not artistic quality. Exported sprites and builds still need visual inspection and playtesting at actual game scale.
+
+
+## Implementation checkpoint — 2026-12-05
+
+Validated on the native Godot 4.7.2 + Allegro pipeline (CI run #161, commit `901be0bfed6e992dc0d7feb0daef40ea714bb9dd`):
+
+- The native pixel renderer now composes four body profiles — lean, athletic, stocky, and heavy — by changing torso, waist, arm, shoulder-span, and leg widths on the 32×40 pixel grid.
+- New recruits receive a deterministic individual physique based on stable fighter identity, with the school's visual build remaining the default bias. This is cosmetic and does not grant raw-stat bonuses. Legacy fighters without the field fall back to their school's kit build.
+- Weapon rendering now distinguishes curved and hooked blade families (including falx, sica, katana, falcata, kopis, and khopesh) and gives mace, hammer, and club weapons blunt heads rather than generic sword blades.
+- Native combat animation now selects phase-specific tracks for wind-up/strike, recovery, parry, hit, stagger, evasion, reload, and fallen states. Transient actions play finite authored sequences; guard and idle retain loops.
+- Defeated fighters visibly rotate into a horizontal knockdown pose; returning to a standing phase restores the upright sprite transform.
+- Automated Godot-native tests compare rendered body mass for lean/heavy profiles, verify deterministic physique generation, exercise animation track selection and progression, and check knockdown orientation/recovery.
+- CI #161 passed script import, native boot, Allegro bitmap/alpha tests, native data/save/combat/pixel-renderer tests, production atlas export, Allegro atlas validation, and Windows/Linux desktop exports.
+
+**Quality caveat:** passing CI proves that the renderer integrates and exports correctly; it is not a substitute for inspecting the uploaded atlas at actual game scale or watching a representative bout. Manual artistic review and playtesting remain explicit gates.
+
+## Next visual/combat priorities
+
+1. Inspect the exported atlas and correct any body/equipment overlap, unreadable weapon silhouette, or overly noisy pose at native display scale.
+2. Add more school-specific body/stance identity without inflating sprites or losing Domina-like compactness.
+3. Improve contact readability — especially the distinction between clean parries, glancing blocks, solid hits, stagger, and knockdowns — with sprite motion and restrained impact effects.
+4. Validate 1v1 action rhythm first, then carry the same readability into crowded team bouts.
