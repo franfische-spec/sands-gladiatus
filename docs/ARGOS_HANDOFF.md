@@ -474,3 +474,11 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Dust anchors mirror with fighter facing and reverse their wake direction when backpedaling; guard/idle states emit none.
 - Kept particles as integer-aligned 1×1 and 2×1 native pixel marks with low alpha.
 - Added native direction/contact assertions and CI source contracts.
+
+
+## P56 — Summer Engine design workflow prepared (2026-12-05)
+- Researched Summer Engine's official integration model: Godot-compatible engine, separate hosted asset/design connector, and local editor MCP.
+- Kept Godot 4.7.2 as the canonical runtime and documented Summer as an optional design/asset companion, not a project fork or runtime replacement.
+- Added a production intake path and provenance manifest template for prompts, Summer asset IDs, returned usage terms and SHA-256.
+- First planned reference studies: arena environment, sixteen school identities, combat choreography and material/prop language.
+- No Summer connector is available in this session yet, and no Summer assets have been generated. Credit-consuming generation stays approval-gated.
