@@ -130,6 +130,31 @@ func _run_suite() -> void:
 			silhouette_masks[silhouette_signature] = silhouette_school
 		if silhouette_masks.size() != database.school_ids().size():
 			failures.append("Every fighting school must remain identifiable without its material colours.")
+		var champion_visual_fighter: Dictionary = lean_physique.duplicate(true)
+		champion_visual_fighter["honorTitle"] = "Champion of Rome"
+		var champion_visual_image: Image = pixel_renderer.render_frame(champion_visual_fighter, 0)
+		if _count_different_pixels(lean_image, champion_visual_image, 0, 31, 0, 39) < 12:
+			failures.append("An awarded champion title did not add a distinct ceremonial cape silhouette.")
+		var scarred_fighter: Dictionary = lean_physique.duplicate(true)
+		scarred_fighter["scars"] = ["cheek", "chest", "thigh"]
+		var scarred_image: Image = pixel_renderer.render_frame(scarred_fighter, 0)
+		if _count_different_pixels(lean_image, scarred_image, 0, 31, 0, 39) < 3:
+			failures.append("Persistent career scars did not alter the gladiator's visible sprite.")
+		var bandaged_fighter: Dictionary = lean_physique.duplicate(true)
+		bandaged_fighter["injuries"] = ["arm"]
+		var bandaged_image: Image = pixel_renderer.render_frame(bandaged_fighter, 0)
+		if _count_different_pixels(lean_image, bandaged_image, 0, 31, 0, 39) < 3:
+			failures.append("Persistent injuries did not add visible bandaging to the fighter.")
+		var damaged_armor_fighter: Dictionary = {
+			"id": "damaged-armor-visual", "classId": "provocator", "gear": {}, "hp": 40, "maxHp": 40,
+			"visualArmorDamaged": true
+		}
+		var intact_armor_fighter: Dictionary = damaged_armor_fighter.duplicate(true)
+		intact_armor_fighter.erase("visualArmorDamaged")
+		var damaged_armor_image: Image = pixel_renderer.render_frame(damaged_armor_fighter, 0)
+		var intact_armor_image: Image = pixel_renderer.render_frame(intact_armor_fighter, 0)
+		if _count_different_pixels(intact_armor_image, damaged_armor_image, 8, 24, 13, 24) < 2:
+			failures.append("Visible armour wear did not create pixel damage on the chest layer.")
 
 		var lean_dimensions: Dictionary = pixel_renderer._physique_profile(lean_physique, {})
 		var stocky_dimensions: Dictionary = pixel_renderer._physique_profile(stocky_physique, {})
