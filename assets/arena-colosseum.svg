@@ -1,41 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Ancient Roman amphitheatre at dusk">
-  <defs>
-    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#17212a"/><stop offset=".48" stop-color="#514039"/><stop offset="1" stop-color="#bd8550"/></linearGradient>
-    <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#b68b5d"/><stop offset=".48" stop-color="#76523a"/><stop offset="1" stop-color="#3b2b25"/></linearGradient>
-    <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#c08b50"/><stop offset="1" stop-color="#6d472c"/></linearGradient>
-    <radialGradient id="sun"><stop stop-color="#f4c47c" stop-opacity=".7"/><stop offset="1" stop-color="#e5a05c" stop-opacity="0"/></radialGradient>
-    <pattern id="arches" width="126" height="170" patternUnits="userSpaceOnUse">
-      <path d="M17 164V75a46 46 0 0 1 92 0v89" fill="#201d1c" stroke="#c49a6c" stroke-width="13"/>
-      <path d="M28 164V78a35 35 0 0 1 70 0v86" fill="#182027" opacity=".85"/>
-      <path d="M8 164h110" stroke="#d1ad7c" stroke-width="12"/>
-    </pattern>
-    <pattern id="crowd" width="26" height="25" patternUnits="userSpaceOnUse">
-      <circle cx="6" cy="9" r="4" fill="#d8b58b" opacity=".65"/><circle cx="17" cy="13" r="4.5" fill="#312b29"/><path d="M1 24q5-14 10 0m1 0q5-14 10 0" stroke="#b58b67" stroke-width="5" opacity=".5"/>
-    </pattern>
-    <filter id="blur"><feGaussianBlur stdDeviation="24"/></filter>
-  </defs>
-  <rect width="1600" height="900" fill="url(#sky)"/>
-  <circle cx="1230" cy="250" r="280" fill="url(#sun)"/>
-  <path d="M0 365Q800 285 1600 365v240H0Z" fill="#282523" opacity=".6"/>
-  <g opacity=".95">
-    <path d="M-60 460V180Q90 40 250 180v280Z" fill="url(#stone)" stroke="#d0aa78" stroke-width="18"/>
-    <path d="M-25 450V210Q90 105 215 210v240Z" fill="url(#arches)"/>
-    <path d="M1340 460V180Q1490 40 1660 180v280Z" fill="url(#stone)" stroke="#d0aa78" stroke-width="18"/>
-    <path d="M1380 450V210Q1500 105 1620 210v240Z" fill="url(#arches)"/>
-    <path d="M175 455V240Q800 -10 1425 240v215Z" fill="#49372e" stroke="#b88e61" stroke-width="20"/>
-    <path d="M205 445V265Q800 45 1395 265v180Z" fill="url(#arches)"/>
-    <path d="M170 240Q800 -20 1430 240" fill="none" stroke="#d0ad7d" stroke-width="25"/>
-    <path d="M205 260Q800 20 1395 260" fill="none" stroke="#342924" stroke-width="18"/>
-    <path d="M0 455H1600v100H0Z" fill="#302722"/>
-    <path d="M0 455H1600v75H0Z" fill="url(#crowd)" opacity=".8"/>
-    <path d="M0 540H1600v42H0Z" fill="#b18a60" opacity=".8"/>
-  </g>
-  <path d="M0 570Q800 520 1600 570v330H0Z" fill="url(#sand)"/>
-  <path d="M0 625Q800 570 1600 625" fill="none" stroke="#e4b777" stroke-opacity=".45" stroke-width="5"/>
-  <path d="M0 715Q800 655 1600 715M0 800Q800 735 1600 800" fill="none" stroke="#e7c18a" stroke-opacity=".15" stroke-width="3"/>
-  <ellipse cx="800" cy="820" rx="690" ry="75" fill="#e5b477" opacity=".12" filter="url(#blur)"/>
-  <g fill="#f5bd68" opacity=".8"><circle cx="92" cy="490" r="8"/><circle cx="1508" cy="490" r="8"/><circle cx="300" cy="470" r="5"/><circle cx="1300" cy="470" r="5"/></g>
-  <g stroke="#f2bd70" stroke-opacity=".35" stroke-width="3"><path d="M92 500v80m-7-80h14M1508 500v80m-7-80h14"/></g>
-  <rect width="1600" height="900" fill="#120e0b" opacity=".18"/>
-  <path d="M0 0H1600V900H0Z" fill="none" stroke="#120e0b" stroke-width="80" opacity=".28"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 850" role="img" aria-labelledby="t d">
+<title id="t">The great Roman arena</title>
+<desc id="d">A Roman amphitheatre with layered stone seating, a packed crowd, crimson standards, arched vomitoria and a broad golden sand fighting floor.</desc>
+<defs>
+  <linearGradient id="arenaSky" x2="0" y2="1"><stop stop-color="#39586c"/><stop offset=".58" stop-color="#a58f75"/><stop offset="1" stop-color="#d0a16b"/></linearGradient>
+  <linearGradient id="arenaStone" x2="0" y2="1"><stop stop-color="#d4c09a"/><stop offset=".44" stop-color="#a88d68"/><stop offset="1" stop-color="#51483d"/></linearGradient>
+  <linearGradient id="arenaShadow" x2="0" y2="1"><stop stop-color="#77624a"/><stop offset="1" stop-color="#272c2d"/></linearGradient>
+  <linearGradient id="sandFloor" x2="0" y2="1"><stop stop-color="#e2c38e"/><stop offset=".58" stop-color="#c09561"/><stop offset="1" stop-color="#8f6946"/></linearGradient>
+  <linearGradient id="velarium" x2="0" y2="1"><stop stop-color="#b5534b"/><stop offset=".56" stop-color="#7d3739"/><stop offset="1" stop-color="#4b3032"/></linearGradient>
+  <pattern id="arches" width="128" height="116" patternUnits="userSpaceOnUse"><path d="M10 114V54a54 54 0 0 1 108 0v60" fill="#263238" stroke="#d6bd91" stroke-width="8"/><path d="M24 114V56a40 40 0 0 1 80 0v58" fill="#1f292d" opacity=".9"/><path d="M7 114H121" stroke="#c8aa7c" stroke-width="9"/></pattern>
+  <pattern id="stoneCourses" width="116" height="39" patternUnits="userSpaceOnUse"><path d="M0 1H116M0 1V39M58 1V39M116 1V39" fill="none" stroke="#4c443a" stroke-opacity=".3" stroke-width="2"/></pattern>
+  <pattern id="sandGrain" width="42" height="34" patternUnits="userSpaceOnUse"><circle cx="7" cy="9" r="1.2" fill="#5e442f" opacity=".22"/><circle cx="29" cy="22" r="1.1" fill="#fff0cb" opacity=".35"/><path d="M14 29l5-2" stroke="#624831" stroke-opacity=".2" stroke-width="1.5"/></pattern>
+  <filter id="arenaBlur" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<!-- Evening sky and distant city -->
+<rect width="1600" height="850" fill="url(#arenaSky)"/>
+<circle cx="1250" cy="117" r="68" fill="#f3d49a" opacity=".7"/><circle cx="1250" cy="117" r="134" fill="#f5d8a6" opacity=".13"/>
+<path d="M0 260Q250 194 500 242T1000 228T1600 218V420H0Z" fill="#4d6860" opacity=".58"/>
+<g fill="#48564f" opacity=".6"><path d="M75 245V164H103V136H133V164H159V245ZM177 244V190H205V158H235V190H258V244ZM1330 240V155H1358V128H1390V155H1416V240ZM1436 246V181H1463V149H1493V181H1522V246Z"/></g>
+<!-- Outer amphitheatre shell -->
+<path d="M0 238Q800 145 1600 238V620H0Z" fill="url(#arenaStone)" stroke="#554b40" stroke-width="18"/>
+<path d="M0 238Q800 145 1600 238V620H0Z" fill="url(#stoneCourses)" opacity=".58"/>
+<!-- Upper seating tiers -->
+<path d="M0 252Q800 170 1600 252V360Q800 285 0 360Z" fill="#6e5947" stroke="#463e35" stroke-width="8"/>
+<path d="M0 270Q800 188 1600 270V320Q800 250 0 320Z" fill="#ab8d65"/>
+<path d="M0 323Q800 244 1600 323V404Q800 330 0 404Z" fill="#4f4940" stroke="#302f2d" stroke-width="7"/>
+<path d="M0 336Q800 263 1600 336V386Q800 318 0 386Z" fill="#a88b64"/>
+<path d="M0 397Q800 327 1600 397V476Q800 414 0 476Z" fill="#594b3e" stroke="#302e2b" stroke-width="7"/>
+<path d="M0 397Q800 327 1600 397V476Q800 414 0 476Z" fill="url(#arches)" opacity=".2"/>
+<path d="M0 410Q800 344 1600 410V456Q800 393 0 456Z" fill="#c2a171"/>
+<!-- Crowd rows: dense, varied, silhouetted spectators -->
+<g opacity=".98">
+  <g fill="#29363a"><path d="M0 281h24v27H0zM38 274h22v29H38zM78 270h22v31H78zM119 265h20v33h-20zM158 261h24v33h-24zM205 257h24v31h-24zM255 252h23v32h-23zM308 247h25v33h-25zM365 244h22v31h-22zM419 239h23v34h-23zM476 236h24v32h-24zM532 233h22v31h-22zM587 230h24v31h-24zM644 227h25v33h-25zM705 226h22v31h-22zM758 225h23v31h-23zM815 225h24v31h-24zM872 227h22v32h-22zM923 229h23v31h-23zM977 232h25v31h-25zM1036 235h22v32h-22zM1088 238h23v31h-23zM1144 241h24v31h-24zM1200 245h21v31h-21zM1250 249h24v32h-24zM1306 253h22v33h-22zM1356 258h24v32h-24zM1413 264h22v32h-22zM1460 269h23v32h-23zM1514 275h23v31h-23zM1560 280h24v29h-24z"/></g>
+  <g fill="#a34e43"><path d="M11 283h12v16H11zM98 274h12v16H98zM248 258h12v17h-12zM398 245h12v17h-12zM562 238h12v16h-12zM722 230h12v16h-12zM886 232h12v16h-12zM1050 241h12v16h-12zM1222 251h12v16h-12zM1381 267h12v16h-12zM1547 283h12v16h-12z"/></g>
+  <g fill="#d4bb8d"><path d="M29 285h6v11h-6zM70 276h6v12h-6zM146 268h6v12h-6zM190 263h6v12h-6zM337 249h6v12h-6zM451 240h6v12h-6zM617 231h6v12h-6zM676 229h6v12h-6zM842 229h6v12h-6zM956 232h6v12h-6zM1116 243h6v12h-6zM1174 247h6v12h-6zM1338 260h6v12h-6zM1450 274h6v12h-6zM1590 284h6v12h-6z"/></g>
+</g>
+<g opacity=".96">
+  <g fill="#263235"><path d="M0 365h25v34H0zM48 359h21v36H48zM94 354h23v34H94zM143 350h21v35h-21zM192 345h23v35h-23zM243 341h22v35h-22zM292 337h24v35h-24zM344 333h23v35h-23zM397 329h22v35h-22zM447 325h24v35h-24zM500 321h22v35h-22zM550 318h24v35h-24zM603 315h23v35h-23zM654 312h24v35h-24zM707 309h22v35h-22zM758 307h24v35h-24zM811 307h22v35h-22zM862 309h24v35h-24zM915 312h22v35h-22zM966 315h24v35h-24zM1018 319h23v35h-23zM1068 322h24v35h-24zM1121 326h22v35h-22zM1170 331h24v35h-24zM1224 335h22v35h-22zM1275 340h23v35h-23zM1326 345h24v35h-24zM1377 350h22v35h-22zM1428 355h23v35h-23zM1480 361h24v35h-24zM1530 367h23v35h-23zM1575 372h25v35h-25z"/></g>
+  <g fill="#a74d43"><path d="M18 367h13v18H18zM111 356h13v18h-13zM264 341h13v17h-13zM417 329h13v17h-13zM570 321h13v17h-13zM728 310h13v18h-13zM878 311h13v18h-13zM1035 321h13v18h-13zM1185 333h13v18h-13zM1340 347h13v18h-13zM1494 364h13v18h-13z"/></g>
+</g>
+<!-- Structural vomitoria and columns -->
+<g fill="#343c3d" stroke="#d1b991" stroke-width="9">
+  <path d="M78 484V447Q78 394 132 394Q186 394 186 447V484Z"/>
+  <path d="M310 466V429Q310 376 364 376Q418 376 418 429V466Z"/>
+  <path d="M1180 466V429Q1180 376 1234 376Q1288 376 1288 429V466Z"/>
+  <path d="M1412 484V447Q1412 394 1466 394Q1520 394 1520 447V484Z"/>
+</g>
+<g fill="#d7c29b" stroke="#685845" stroke-width="5"><path d="M0 472H1600V500H0Z"/><path d="M64 480H82V605H64ZM183 480H201V605H183ZM296 468H314V602H296ZM416 468H434V602H416ZM1160 468H1178V602H1160ZM1284 468H1302V602H1284ZM1398 480H1416V605H1398ZM1518 480H1536V605H1518Z"/></g>
+<!-- Standards and velarium -->
+<path d="M0 216Q300 126 610 170Q800 192 990 170Q1300 126 1600 216L1600 244Q1285 164 990 203Q800 224 610 203Q315 164 0 244Z" fill="url(#velarium)" opacity=".92"/>
+<g><path d="M240 232V94" stroke="#503b2e" stroke-width="9"/><path d="M246 99H332L318 136L332 174H246Z" fill="#a64945" stroke="#d7bd91" stroke-width="5"/><path d="M264 114H316V159H264Z" fill="none" stroke="#ebd5aa" stroke-width="3"/><path d="M1350 232V89" stroke="#503b2e" stroke-width="9"/><path d="M1356 94H1442L1428 131L1442 169H1356Z" fill="#355d69" stroke="#d7bd91" stroke-width="5"/></g>
+<!-- Arena wall and gates -->
+<path d="M0 500Q800 460 1600 500V650H0Z" fill="url(#arenaShadow)"/>
+<path d="M0 500Q800 460 1600 500V650H0Z" fill="url(#stoneCourses)" opacity=".5"/>
+<g fill="#3b3e3a" stroke="#cbb58e" stroke-width="9">
+  <path d="M570 615V558Q570 500 632 500Q694 500 694 558V615Z"/>
+  <path d="M906 615V558Q906 500 968 500Q1030 500 1030 558V615Z"/>
+</g>
+<g fill="#212f34"><path d="M610 615V564Q610 531 632 531Q654 531 654 564V615Z"/><path d="M946 615V564Q946 531 968 531Q990 531 990 564V615Z"/></g>
+<path d="M0 617Q800 580 1600 617V850H0Z" fill="url(#sandFloor)"/>
+<path d="M0 617Q800 580 1600 617V850H0Z" fill="url(#sandGrain)" opacity=".7"/>
+<!-- Sand ring -->
+<ellipse cx="800" cy="708" rx="540" ry="110" fill="#4e3c2c" opacity=".23" filter="url(#arenaBlur)"/>
+<ellipse cx="800" cy="686" rx="540" ry="98" fill="none" stroke="#ead4ad" stroke-opacity=".78" stroke-width="9"/>
+<ellipse cx="800" cy="686" rx="495" ry="74" fill="none" stroke="#84603f" stroke-opacity=".62" stroke-width="4" stroke-dasharray="8 13"/>
+<path d="M800 616V850M260 686H1340" stroke="#775738" stroke-opacity=".23" stroke-width="3"/>
+<!-- sun shafts and dust haze -->
+<path d="M390 180L520 180L770 680L600 680Z" fill="#f5d8a7" opacity=".08"/>
+<path d="M1110 180L1190 180L980 680L880 680Z" fill="#f5d8a7" opacity=".12"/>
+<rect width="1600" height="850" fill="#07131d" opacity=".11"/>
 </svg>

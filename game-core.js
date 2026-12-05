@@ -4342,6 +4342,62 @@ const LudusCore = (() => {
     return 1;
   }
 
+  // Reciprocal household ties shape the barracks' daily atmosphere.
+  // Require multiple strong ties so one exceptional friendship or feud cannot
+  // swing the whole ludus; the total effect is capped at one morale point/day.
+  function bondMoraleAdjustment(fighters) {
+    const roster = Array.isArray(fighters)
+      ? fighters.filter((fighter) => fighter && fighter.id != null
+        && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired)
+      : [];
+    const activeById = new Map(roster.map((fighter) => [String(fighter.id), fighter]));
+    const countedPairs = new Set();
+    let supportivePairs = 0;
+    let strainedPairs = 0;
+
+    for (const owner of roster) {
+      const ownerId = String(owner.id);
+      for (const rawBond of Array.isArray(owner.bonds) ? owner.bonds : []) {
+        if (!rawBond || rawBond.partnerId == null) continue;
+        const partnerId = String(rawBond.partnerId);
+        const partner = activeById.get(partnerId);
+        if (!partner || partnerId === ownerId) continue;
+        const pairKey = [ownerId, partnerId].sort().join('\\u0000');
+        if (countedPairs.has(pairKey)) continue;
+        countedPairs.add(pairKey);
+
+        const reciprocalRaw = (Array.isArray(partner.bonds) ? partner.bonds : [])
+          .find((entry) => entry && String(entry.partnerId) === ownerId);
+        if (!reciprocalRaw) continue;
+        const bond = normalizeBond(rawBond, partnerId);
+        const reciprocal = normalizeBond(reciprocalRaw, ownerId);
+        if (!bond || !reciprocal) continue;
+
+        const trust = Math.min(bond.trust, reciprocal.trust);
+        const respect = Math.min(bond.respect, reciprocal.respect);
+        const resentment = Math.max(bond.resentment, reciprocal.resentment);
+        if (trust >= 70 && respect >= 65 && resentment < 50) supportivePairs += 1;
+        else if (trust < 30 || resentment >= 70) strainedPairs += 1;
+      }
+    }
+
+    if (supportivePairs >= 2 && supportivePairs > strainedPairs) return 1;
+    if (strainedPairs >= 2 && strainedPairs > supportivePairs) return -1;
+    return 0;
+  }
+
+  function bondCombatSupportBonus(bond, reciprocal, partnerHpRatio = 1) {
+    if (!bond || !reciprocal || typeof bond !== 'object' || typeof reciprocal !== 'object') return 0;
+    const trust = Math.min(clampBondValue(bond.trust), clampBondValue(reciprocal.trust));
+    const respect = Math.min(clampBondValue(bond.respect), clampBondValue(reciprocal.respect));
+    const resentment = Math.max(clampBondValue(bond.resentment), clampBondValue(reciprocal.resentment));
+    if (trust < 65 || respect < 65 || resentment >= 60) return 0;
+    const admiration = (clampBondValue(bond.admiration) + clampBondValue(reciprocal.admiration)) / 2;
+    const obligation = (clampBondValue(bond.obligation) + clampBondValue(reciprocal.obligation)) / 2;
+    const partnerIsWounded = Number.isFinite(Number(partnerHpRatio)) && Number(partnerHpRatio) <= 0.35;
+    return Math.min(2, 1 + (admiration >= 75 ? 1 : 0) + (obligation >= 80 && partnerIsWounded ? 1 : 0));
+  }
+
   function dailyTrainingExperience(fighter, baseExperience) {
     const base = Math.max(0, Number(baseExperience) || 0);
     const effort = 1 + (personalityValue(fighter, 'discipline') - 50) * 0.001
@@ -5630,7 +5686,9 @@ const LudusCore = (() => {
         pressure: Math.max(0, Math.min(100, Number(prior.pressure) || 0)),
         lastAction: typeof prior.lastAction === 'string' ? prior.lastAction : 'idle',
         totalActions: Math.max(0, Math.floor(Number(prior.totalActions) || 0)),
-        lastTargetId: typeof prior.lastTargetId === 'string' ? prior.lastTargetId : null
+        lastTargetId: typeof prior.lastTargetId === 'string' ? prior.lastTargetId : null,
+        lastTargetClock: Math.max(0, Number(prior.lastTargetClock) || 0),
+        lastTargetAssistUsed: Boolean(prior.lastTargetAssistUsed)
       };
       workingTempo[fighter.id] = tempo;
       return tempo;
@@ -5911,12 +5969,21 @@ const LudusCore = (() => {
       if (!targets.length) continue;
       const command = actionFor(actor);
       const requestedTarget = command && command.targetId;
-      const target = targets.find((candidate) => candidate.id === requestedTarget)
-        || targets.slice().sort((a, b) => {
-          const scoreA = a.hp / Math.max(1, a.maxHp) + (a.boss ? -0.2 : 0) + (a.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
-          const scoreB = b.hp / Math.max(1, b.maxHp) + (b.boss ? -0.2 : 0) + (b.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
-          return scoreA - scoreB;
-        })[0];
+      const explicitTarget = targets.find((candidate) => candidate.id === requestedTarget);
+      const bondedFocus = !explicitTarget ? all.filter((ally) => ally.id !== actor.id && alive(ally)
+        && factionFor(ally) === factionFor(actor) && workingTempo[ally.id].lastTargetId
+        && !workingTempo[ally.id].lastTargetAssistUsed && chainClock - workingTempo[ally.id].lastTargetClock <= 4).map((ally) => {
+        const bond = actor.bonds.find((entry) => entry && entry.partnerId === ally.id);
+        const reciprocal = ally.bonds.find((entry) => entry && entry.partnerId === actor.id);
+        const support = bondCombatSupportBonus(bond, reciprocal, ally.hp / Math.max(1, ally.maxHp));
+        return { target: targets.find((candidate) => candidate.id === workingTempo[ally.id].lastTargetId), support };
+      }).filter((entry) => entry.target && entry.support > 0)
+        .sort((a, b) => b.support - a.support)[0]?.target : null;
+      const target = explicitTarget || bondedFocus || targets.slice().sort((a, b) => {
+        const scoreA = a.hp / Math.max(1, a.maxHp) + (a.boss ? -0.2 : 0) + (a.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
+        const scoreB = b.hp / Math.max(1, b.maxHp) + (b.boss ? -0.2 : 0) + (b.birthright === 'titan' ? 0.26 : 0) + roll() * 0.2;
+        return scoreA - scoreB;
+      })[0];
       const ownPlayer = playerIds.has(actor.id);
       const manualOrder = ownPlayer ? command && command.move : null;
       const specialAlreadyUsed = Boolean(usedSpecials[actor.id]);
@@ -6144,6 +6211,9 @@ const LudusCore = (() => {
       const fatigueRatio = targetTempo.stamina / Math.max(1, targetTempo.maxStamina);
       const evadeChanceNow = Math.min(0.36, evasionChance(target) * (0.45 + fatigueRatio * 0.7) * (targetTempo.balance / 100));
       if (roll() < evadeChanceNow) {
+        actorTempo.lastTargetId = null;
+        actorTempo.lastTargetClock = 0;
+        actorTempo.lastTargetAssistUsed = false;
         actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost * 0.38);
         actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
         actorTempo.recovery = Math.max(0.5, 0.62 / Math.max(0.48, speedRateFor(actor, actorTempo)));
@@ -6197,7 +6267,16 @@ const LudusCore = (() => {
         && priorPairTarget.targetId === target.id
         && Number(priorPairTarget.expiresAt) > chainClock);
       const chainBonus = (exposedOpening ? 2 : 0) + (coordinatedStrike ? 2 : 0);
-      const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction) + chainBonus;
+      const bondedSupportPartner = all.filter((ally) => ally.id !== actor.id && alive(ally)
+        && factionFor(ally) === factionFor(actor) && workingTempo[ally.id].lastTargetId === target.id
+        && !workingTempo[ally.id].lastTargetAssistUsed
+        && chainClock - workingTempo[ally.id].lastTargetClock <= 4).map((ally) => {
+        const bond = actor.bonds.find((entry) => entry && entry.partnerId === ally.id);
+        const reciprocal = ally.bonds.find((entry) => entry && entry.partnerId === actor.id);
+        return { ally, bonus: bondCombatSupportBonus(bond, reciprocal, ally.hp / Math.max(1, ally.maxHp)) };
+      }).filter((entry) => entry.bonus > 0).sort((a, b) => b.bonus - a.bonus)[0] || null;
+      const bondedSupport = bondedSupportPartner ? bondedSupportPartner.bonus : 0;
+      const dealt = parried ? 0 : Math.max(0, rawDamage - guardReduction) + chainBonus + bondedSupport;
       if (dealt > 0 && exposedOpening) delete chainState.exposedPairs[targetPairKey];
       if (dealt > 0 && coordinatedStrike) delete chainState.pairTargets[actorPairKey];
       if (chained && actorPairKey) {
@@ -6208,6 +6287,11 @@ const LudusCore = (() => {
       }
       const targetHpBefore = target.hp;
       target.hp = Math.max(0, target.hp - dealt);
+      if (bondedSupport > 0 && dealt > 0) {
+        bondedSupportPartner.ally && (workingTempo[bondedSupportPartner.ally.id].lastTargetAssistUsed = true);
+        events.push({ type: 'bond-assist', actorId: actor.id, targetId: target.id, amount: bondedSupport });
+        logs.push(actor.name + ' follows the opening created by a trusted ally for +' + bondedSupport + ' coordinated damage.');
+      }
       if (techniqueEffects && Number(techniqueEffects.healing) > 0) actor.hp = Math.min(actor.maxHp, actor.hp + Math.floor(techniqueEffects.healing));
       if (techniqueEffects && Number(techniqueEffects.guardBonus) > 0) {
         actorTempo.guardActive = true;
@@ -6217,7 +6301,9 @@ const LudusCore = (() => {
       actorTempo.stamina = Math.max(0, actorTempo.stamina - staminaCost);
       actorTempo.initiative = Math.max(0, actorTempo.initiative - 1);
       actorTempo.totalActions += 1;
-      actorTempo.lastTargetId = target.id;
+      actorTempo.lastTargetId = dealt > 0 ? target.id : null;
+      actorTempo.lastTargetClock = dealt > 0 ? chainClock : 0;
+      actorTempo.lastTargetAssistUsed = false;
       actorTempo.lastAction = move;
       observeAction(actor, move);
       actorTempo.recovery = Math.max(0.18, (technique ? 0.9 : move === 'feint' ? 0.42 : 0.55) * weapon.weight
@@ -6832,6 +6918,8 @@ const LudusCore = (() => {
     chooseAutonomousMove,
     dailyTrainingExperience,
     bondTrainingMultiplier,
+    bondMoraleAdjustment,
+    bondCombatSupportBonus,
     resolveCourtyardRoutines,
     resolveCourtyardDaySchedule,
     DAILY_HOUSE_ORDER_IDS,

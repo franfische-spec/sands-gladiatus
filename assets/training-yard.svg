@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 650" role="img" aria-labelledby="t d">
+<title id="t">The training yard of the ludus</title>
+<desc id="d">A Roman palaestra with a sand floor, tiled porticoes, wooden training dummies, a weapon rack, stone columns and a fountain in the afternoon light.</desc>
+<defs>
+  <linearGradient id="morningSky" x2="0" y2="1"><stop stop-color="#607f8b"/><stop offset=".58" stop-color="#c0ad8c"/><stop offset="1" stop-color="#e2bd83"/></linearGradient>
+  <linearGradient id="sandFloor" x2="0" y2="1"><stop stop-color="#d6b27b"/><stop offset=".45" stop-color="#bd915b"/><stop offset="1" stop-color="#806044"/></linearGradient>
+  <linearGradient id="stoneWall" x2="0" y2="1"><stop stop-color="#d7c49e"/><stop offset=".54" stop-color="#ad9672"/><stop offset="1" stop-color="#685846"/></linearGradient>
+  <linearGradient id="roofTile" x2="0" y2="1"><stop stop-color="#bd7b58"/><stop offset=".58" stop-color="#874e40"/><stop offset="1" stop-color="#4d3533"/></linearGradient>
+  <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c09158"/><stop offset=".5" stop-color="#855837"/><stop offset="1" stop-color="#4c3527"/></linearGradient>
+  <linearGradient id="water" x2="0" y2="1"><stop stop-color="#b8d5c9"/><stop offset="1" stop-color="#537d7d"/></linearGradient>
+  <radialGradient id="sunbeam"><stop stop-color="#f8dca8" stop-opacity=".44"/><stop offset="1" stop-color="#f8dca8" stop-opacity="0"/></radialGradient>
+  <pattern id="tile" width="32" height="19" patternUnits="userSpaceOnUse"><path d="M0 1H32M16 1V18M0 10H32" fill="none" stroke="#e9b38c" stroke-opacity=".34" stroke-width="2"/></pattern>
+  <pattern id="sandGrain" width="42" height="32" patternUnits="userSpaceOnUse"><circle cx="6" cy="9" r="1.2" fill="#5c422e" opacity=".23"/><circle cx="28" cy="19" r="1" fill="#f0d39f" opacity=".4"/><path d="M13 28l4-2" stroke="#634930" stroke-opacity=".2" stroke-width="1.5"/></pattern>
+  <pattern id="masonry" width="88" height="34" patternUnits="userSpaceOnUse"><path d="M0 1H88M0 1V34M44 1V34M88 1V34" fill="none" stroke="#5b4c3a" stroke-opacity=".24" stroke-width="2"/></pattern>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<!-- High sky and rear roofs -->
+<rect width="1600" height="650" fill="url(#morningSky)"/>
+<circle cx="1050" cy="120" r="74" fill="#f5d49c" opacity=".72"/><circle cx="1050" cy="120" r="150" fill="#f8dfb0" opacity=".12"/>
+<path d="M0 260Q250 205 480 245T900 232T1240 248T1600 210V400H0Z" fill="#657a68" opacity=".58"/>
+<g fill="#40574f" opacity=".74"><path d="M610 254V185H640V151H674V185H700V254ZM720 252V174H755V138H790V174H819V252ZM1265 258V190H1292V162H1320V190H1348V258ZM1360 258V170H1392V132H1422V170H1454V258Z"/></g>
+<!-- Rear wall -->
+<path d="M0 250H1600V430H0Z" fill="url(#stoneWall)"/>
+<path d="M0 250H1600V430H0Z" fill="url(#masonry)" opacity=".65"/>
+<path d="M0 247H1600" stroke="#ead5ae" stroke-width="15"/>
+<!-- Back colonnade arches -->
+<g fill="#4d5b56" opacity=".72" stroke="#e3cfaa" stroke-width="8">
+  <path d="M180 414V336Q180 274 242 274Q304 274 304 336V414Z"/>
+  <path d="M390 414V336Q390 274 452 274Q514 274 514 336V414Z"/>
+  <path d="M1100 414V336Q1100 274 1162 274Q1224 274 1224 336V414Z"/>
+  <path d="M1310 414V336Q1310 274 1372 274Q1434 274 1434 336V414Z"/>
+</g>
+<g fill="none" stroke="#d8c39c" stroke-width="13"><path d="M162 275H322M372 275H532M1082 275H1242M1292 275H1452"/></g>
+<!-- Roof canopy and timber beams -->
+<path d="M0 0H1600V94L1290 170H310L0 96Z" fill="url(#roofTile)"/>
+<path d="M0 0H1600V94L1290 170H310L0 96Z" fill="url(#tile)"/>
+<path d="M0 99L310 174H1290L1600 99" fill="none" stroke="#4b3430" stroke-width="18"/>
+<g stroke="#4e3a30" stroke-width="17"><path d="M90 0L300 174M400 0L520 174M800 0V174M1200 0L1080 174M1510 0L1300 174"/></g>
+<g stroke="#e1bd8c" stroke-width="7" opacity=".66"><path d="M0 80L310 158H1290L1600 80"/></g>
+<!-- Left and right porticoes -->
+<path d="M0 270L160 215L320 270V470H0Z" fill="url(#stoneWall)" stroke="#65533e" stroke-width="6"/>
+<path d="M0 265L160 194L338 265L316 292L160 236L18 294Z" fill="url(#roofTile)" stroke="#4d3430" stroke-width="7"/>
+<path d="M0 265L160 194L338 265" fill="none" stroke="url(#tile)" stroke-width="33"/>
+<path d="M1270 270L1440 211L1600 267V470H1270Z" fill="url(#stoneWall)" stroke="#65533e" stroke-width="6"/>
+<path d="M1250 263L1440 191L1622 262L1597 292L1440 235L1274 293Z" fill="url(#roofTile)" stroke="#4d3430" stroke-width="7"/>
+<path d="M1250 263L1440 191L1622 262" fill="none" stroke="url(#tile)" stroke-width="33"/>
+<!-- Side columns -->
+<g fill="#e5d1aa" stroke="#79664c" stroke-width="5">
+  <path d="M58 287H91V446H58ZM220 287H253V446H220ZM1345 287H1378V446H1345ZM1505 287H1538V446H1505Z"/>
+</g>
+<g fill="#6b5945" stroke="#ead7b5" stroke-width="4"><path d="M45 281H105V296H45ZM207 281H267V296H207ZM1332 281H1392V296H1332ZM1492 281H1552V296H1492Z"/></g>
+<!-- Practice floor with perspective -->
+<path d="M0 405Q390 378 800 390T1600 405V650H0Z" fill="url(#sandFloor)"/>
+<path d="M0 405Q390 378 800 390T1600 405V650H0Z" fill="url(#sandGrain)" opacity=".8"/>
+<path d="M800 396L0 650M800 396L260 650M800 396L520 650M800 396L1080 650M800 396L1340 650M800 396L1600 650" stroke="#72553a" stroke-opacity=".26" stroke-width="4"/>
+<path d="M0 470Q800 430 1600 470M0 540Q800 493 1600 540M0 610Q800 568 1600 610" fill="none" stroke="#ead0a0" stroke-opacity=".36" stroke-width="3"/>
+<!-- Centre training ring -->
+<ellipse cx="815" cy="508" rx="430" ry="120" fill="#433526" opacity=".26" filter="url(#shadow)"/>
+<ellipse cx="815" cy="484" rx="418" ry="104" fill="none" stroke="#ead4aa" stroke-opacity=".65" stroke-width="8"/>
+<ellipse cx="815" cy="484" rx="390" ry="84" fill="none" stroke="#735236" stroke-opacity=".54" stroke-width="3" stroke-dasharray="12 14"/>
+<!-- Wooden training posts -->
+<g>
+  <g transform="translate(665 347)"><ellipse cx="0" cy="144" rx="40" ry="12" fill="#3e3024" opacity=".4"/><path d="M-12 0H12L18 130H-18Z" fill="url(#wood)" stroke="#4e3528" stroke-width="5"/><path d="M-43 38H43V52H-43Z" fill="url(#wood)" stroke="#4e3528" stroke-width="4"/><path d="M-33 22L-20 4H20L33 22Z" fill="#c0935d" stroke="#64462f" stroke-width="4"/><path d="M-21 74H21" stroke="#deb57e" stroke-width="5" opacity=".7"/></g>
+  <g transform="translate(965 342)"><ellipse cx="0" cy="150" rx="40" ry="12" fill="#3e3024" opacity=".4"/><path d="M-12 0H12L18 135H-18Z" fill="url(#wood)" stroke="#4e3528" stroke-width="5"/><path d="M-43 38H43V52H-43Z" fill="url(#wood)" stroke="#4e3528" stroke-width="4"/><path d="M-33 22L-20 4H20L33 22Z" fill="#c0935d" stroke="#64462f" stroke-width="4"/><path d="M-21 74H21" stroke="#deb57e" stroke-width="5" opacity=".7"/></g>
+</g>
+<!-- Weapons rack -->
+<g transform="translate(170 354)">
+  <ellipse cx="0" cy="116" rx="116" ry="17" fill="#433126" opacity=".3"/>
+  <path d="M-98 0H98V105H-98Z" fill="#66492f" stroke="#392d23" stroke-width="8"/>
+  <path d="M-83 14H83M-83 52H83" stroke="#d2b17a" stroke-width="8"/>
+  <g stroke="#4b3527" stroke-width="6" stroke-linecap="round"><path d="M-70 10V-80M-32 10V-92M6 10V-82M44 10V-95M78 10V-78"/></g>
+  <g stroke="#c6a06b" stroke-width="7"><path d="M-70 -78L-82 -50M-32 -90L-45 -58M6 -80L-7 -46M44 -93L31 -54M78 -76L66 -47"/></g>
+  <g fill="#a84d45" stroke="#e5c994" stroke-width="4"><path d="M-112 -12Q-112 -66 -70 -74Q-28 -66 -28 -12V21H-112Z"/><path d="M34 -12Q34 -66 76 -74Q118 -66 118 -12V21H34Z"/></g>
+  <path d="M-70 -60V10M76 -60V10" stroke="#ddc18b" stroke-width="4"/>
+</g>
+<!-- Shield wall and practice sacks -->
+<g transform="translate(1370 386)">
+  <ellipse cx="0" cy="108" rx="118" ry="18" fill="#3e3025" opacity=".28"/>
+  <path d="M-92 8H92V104H-92Z" fill="#715439" stroke="#473427" stroke-width="7"/>
+  <g fill="#9d4a44" stroke="#e1c995" stroke-width="5"><path d="M-78 5Q-78 -53 -38 -61Q2 -53 2 5V70H-78Z"/><path d="M30 5Q30 -53 70 -61Q110 -53 110 5V70H30Z"/></g>
+  <g stroke="#e7c98f" stroke-width="4" fill="none"><path d="M-38 -45V48M-65 -5H-11M70 -45V48M43 -5H97"/></g>
+</g>
+<!-- Water trough and fountain -->
+<g transform="translate(1110 500)">
+  <ellipse cx="0" cy="66" rx="122" ry="18" fill="#3b2e23" opacity=".26"/>
+  <path d="M-118 0Q0 -28 118 0L100 67Q0 92 -100 67Z" fill="#aa8b5f" stroke="#66513c" stroke-width="8"/>
+  <path d="M-97 9Q0 -11 97 9L82 51Q0 70 -82 51Z" fill="url(#water)" stroke="#e8d5b0" stroke-width="4"/>
+  <path d="M-78 17Q0 0 78 17" stroke="#e4e9db" stroke-opacity=".65" stroke-width="4" fill="none"/>
+</g>
+<!-- Sun shafts through the open roof -->
+<path d="M1000 120L1160 120L990 470L820 470Z" fill="url(#sunbeam)"/>
+<path d="M1130 120L1200 120L1080 435L995 435Z" fill="url(#sunbeam)" opacity=".76"/>
+<!-- Pennants -->
+<g><path d="M475 230V90" stroke="#523b2b" stroke-width="8"/><path d="M480 95H565L549 132L565 171H480Z" fill="#8f4241" stroke="#d7b47c" stroke-width="5"/><path d="M495 108H550V158H495Z" fill="none" stroke="#e8cf9d" stroke-width="3"/><path d="M1245 220V84" stroke="#523b2b" stroke-width="8"/><path d="M1250 90H1335L1319 127L1335 166H1250Z" fill="#3f6670" stroke="#d7b47c" stroke-width="5"/></g>
+<!-- Foreground lintel -->
+<path d="M0 630H1600" stroke="#4e4032" stroke-width="24"/><path d="M0 617H1600" stroke="#d6bd93" stroke-width="7"/>
+<rect width="1600" height="650" fill="#0a1720" opacity=".10"/>
+</svg>

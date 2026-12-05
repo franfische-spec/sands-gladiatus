@@ -52,7 +52,19 @@ test('birthright remains separate from class and Titan has a larger visual silho
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'style.css'), 'utf8');
   assert.match(game, /birthright: birthrightId/);
   assert.ok(game.includes("'birthright-' + birthrightId + '-sprite"));
-  assert.match(sprites, /options\.birthright === 'titan'/);
-  assert.match(sprites, /c\.scale\(1\.15, 1\.14\)/);
+  assert.match(sprites, /if \(options\.birthright === 'titan'\)/);
+  assert.match(sprites, /data=scaleSilhouette\(data,1\.15,1\.14\)/);
+  assert.match(sprites, /function scaleSilhouette\(data,scaleX=1\.15,scaleY=1\.14\)/);
+  const renderedMap = new Array(32 * 40).fill(null);
+  for (let y=22;y<38;y+=1) for (let x=11;x<21;x+=1) renderedMap[y*32+x]='#ffffff';
+  const enlarged = require('../game-sprites.js').templates.scaleSilhouette(renderedMap,1.15,1.14);
+  const bounds = (pixels) => {
+    const coords=[];
+    pixels.forEach((value,index)=>{if(value)coords.push([index%32,Math.floor(index/32)]);});
+    return {minX:Math.min(...coords.map(p=>p[0])),maxX:Math.max(...coords.map(p=>p[0])),minY:Math.min(...coords.map(p=>p[1])),maxY:Math.max(...coords.map(p=>p[1]))};
+  };
+  const before=bounds(renderedMap),after=bounds(enlarged);
+  assert.ok(after.maxX-after.minX > before.maxX-before.minX);
+  assert.ok(after.maxY-after.minY > before.maxY-before.minY);
   assert.match(css, /\.ffa-titan-center \.birthright-titan-sprite/);
 });

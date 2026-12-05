@@ -82,7 +82,7 @@
     inventory: { salves: 0, manuals: 0 },
     judgment: { mercy: 0, cruelty: 0, familyHouseholds: 0, familyUpkeep: 0, decisions: [] },
     visitors: { nextVisitDay: 6, active: null, history: [], visitsHosted: 0, standing: { merchants: 0, senate: 0, veterans: 0, cult: 0, civic: 0, arena: 0, plebs: 0 } },
-    legacy: { nextCheckDay: 35, active: null, history: [] },
+    legacy: { nextCheckDay: 35, active: null, history: [], family: [], honors: [], hall: { built: false, builtDay: null, monuments: [] } },
     mythology: Mythology.defaultState(),
     marketSeed: Math.floor(Math.random() * 0xffffffff),
     markets: {}, rareRecruitOffer: null,
@@ -220,6 +220,19 @@
         saved.legacy.history = Array.isArray(saved.legacy.history)
           ? saved.legacy.history.filter((entry) => entry && typeof entry.name === 'string' && typeof entry.text === 'string').slice(0, 8)
           : [];
+        const knownFighterIds = new Set(saved.fighters.filter(Boolean).map((fighter) => fighter.id));
+        saved.legacy.family = Array.isArray(saved.legacy.family) ? saved.legacy.family.filter((entry) =>
+          entry && knownFighterIds.has(entry.fighterId) && ['household', 'formal'].includes(entry.relation)
+        ).slice(0, 40).map((entry) => ({ fighterId: entry.fighterId, name: String(entry.name || '').slice(0, 80), relation: entry.relation, day: Math.max(1, Math.min(saved.day, Math.floor(Number(entry.day) || saved.day))) })) : [];
+        saved.legacy.honors = Array.isArray(saved.legacy.honors) ? saved.legacy.honors.filter((entry) =>
+          entry && knownFighterIds.has(entry.fighterId) && ['purse', 'laurel', 'retirement'].includes(entry.kind)
+        ).slice(0, 120).map((entry) => ({ fighterId: entry.fighterId, name: String(entry.name || '').slice(0, 80), kind: entry.kind, day: Math.max(1, Math.min(saved.day, Math.floor(Number(entry.day) || saved.day))), value: Math.max(0, Math.min(10000, Math.floor(Number(entry.value) || 0))) })) : [];
+        const savedHall = saved.legacy.hall && typeof saved.legacy.hall === 'object' ? saved.legacy.hall : {};
+        saved.legacy.hall = {
+          built: Boolean(savedHall.built),
+          builtDay: savedHall.built ? Math.max(1, Math.min(saved.day, Math.floor(Number(savedHall.builtDay) || saved.day))) : null,
+          monuments: Array.isArray(savedHall.monuments) ? savedHall.monuments.filter((entry) => entry && typeof entry.fighterId === 'string' && ['plaque', 'bust', 'statue'].includes(entry.kind) && typeof entry.name === 'string').slice(0, 80).map((entry) => ({ fighterId: entry.fighterId.slice(0, 80), name: entry.name.slice(0, 80), school: String(entry.school || '').slice(0, 40), record: String(entry.record || '0–0').slice(0, 24), kind: entry.kind, inscription: String(entry.inscription || '').slice(0, 240), fate: ['living', 'fallen', 'freed', 'retired'].includes(entry.fate) ? entry.fate : 'living', day: Math.max(1, Math.min(saved.day, Math.floor(Number(entry.day) || saved.day))) })) : []
+        };
         const activeLegacy = saved.legacy.active;
         const legacyVisitorFighter = activeLegacy && saved.fighters.find((fighter) =>
           fighter && fighter.id === activeLegacy.fighterId && fighter.freed && !fighter.fallen && !fighter.executed
@@ -333,6 +346,7 @@
             if (fighter.fallen) legacyEvents.push({ type: 'fallen', day: saved.day, text: 'Fell in the arena; their career is preserved in the house chronicle.' });
             careerHistory = window.LudusCore.normalizeCareerHistory(legacyEvents, saved.day);
           }
+          const adoptiveTie = (saved.legacy.family || []).find((entry) => entry.fighterId === fighter.id) || null;
           const freedom = fighter.freed
             ? {
               day: Math.max(1, Math.min(saved.day, Math.floor(Number(fighter.freedom && fighter.freedom.day) || saved.day))),
@@ -374,6 +388,10 @@
             loyalty: Math.max(0, Math.min(100, Math.floor(Number(fighter.loyalty ?? 50) || 0))),
             fear: Math.max(0, Math.min(100, Math.floor(Number(fighter.fear) || 0))),
             familyReunited: Boolean(fighter.familyReunited), freed: Boolean(fighter.freed), executed: Boolean(fighter.executed),
+            adoptedFamily: adoptiveTie ? { relation: adoptiveTie.relation, day: adoptiveTie.day } : null,
+            personalSavings: Math.max(0, Math.min(10000, Math.floor(Number(fighter.personalSavings) || 0))),
+            retirementFund: Math.max(0, Math.min(10000, Math.floor(Number(fighter.retirementFund) || 0))),
+            honorTitle: fighter.honorTitle === 'Laureate' ? 'Laureate' : null,
             retired: Boolean(retirement), retirement
           };
         }).map((fighter) => profileGladiator(fighter, fighter.recruitmentDay || saved.day || 1));
@@ -933,13 +951,18 @@
     </div>`;
   }
 
-  function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}, seed = null, birthrightId = null) {
+  function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}, seed = null, birthrightId = null, pose = 'idle') {
+    const safePose = ['strike','riposte','parry','evade','hit','guard'].includes(pose) ? pose : 'idle';
     const fighterClass = Object.prototype.hasOwnProperty.call(CLASSES, classId) ? classId : 'murmillo';
     const visualGear = gear && gear.disarmedWeapon ? { ...gear, weapon: '__disarmed__' } : (gear || {});
     const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(visualGear && visualGear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
     if (typeof window !== 'undefined' && window.LudusSprites) {
-      const src = window.LudusSprites.render({ classId: fighterClass, seed: seed || classId, wounded, birthright: birthrightId, gear: visualGear, equipmentCatalog: EQUIPMENT, weaponLevel: visualGear && visualGear.weaponLevel || 0, armorLevel: visualGear && visualGear.armorLevel || 0, rival: side === 'enemy' });
-      return `<div class="fighter-sprite pixel-sprite ${side}-sprite ${fighterClass}-sprite ${birthrightId ? 'birthright-' + birthrightId + '-sprite' : ''} ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><img class="sprite-art pixel-art" src="${src}" alt="" draggable="false"></div>`;
+      const spriteOptions = { classId: fighterClass, seed: seed || classId, wounded, birthright: birthrightId, gear: visualGear, equipmentCatalog: EQUIPMENT, weaponLevel: visualGear && visualGear.weaponLevel || 0, armorLevel: visualGear && visualGear.armorLevel || 0, rival: side === 'enemy', pose: safePose };
+      const src = typeof window.LudusSprites.renderSequence === 'function'
+        ? window.LudusSprites.renderSequence(spriteOptions)
+        : window.LudusSprites.render(spriteOptions);
+      const motionDuration = (window.LudusSprites.KITS[fighterClass] || {}).build === 'heavy' ? '1.04s' : '.92s';
+      return `<div class="fighter-sprite pixel-sprite pose-${safePose} ${side}-sprite ${fighterClass}-sprite ${birthrightId ? 'birthright-' + birthrightId + '-sprite' : ''} ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><span class="sprite-art pixel-art sprite-sequence-art" style="--fighter-sequence:url('${src}');--fighter-motion-duration:${motionDuration}" role="presentation"></span></div>`;
     }
     const helmet = fighterClass === 'samurai'
       ? `<path class="helmet-shell head-wrap" d="M76 43 Q96 31 116 43 L111 49 Q96 43 81 50Z"/><path class="helmet-detail" d="M78 45 L114 45"/>`
@@ -992,7 +1015,7 @@
       ${gear.head ? '<path class="equip-head" d="M79 42 Q96 23 115 41 M82 50 L109 51"/>' : ''}
       ${gear.shield ? '<path class="equip-shield" d="M16 77 Q39 69 60 82 L57 127 Q39 142 19 126Z"/>' : ''}
     </g>`;
-    return `<div class="fighter-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><svg class="sprite-art" viewBox="0 0 180 220" focusable="false">
+    return `<div class="fighter-sprite pose-${safePose} ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''}" aria-hidden="true"><svg class="sprite-art" viewBox="0 0 180 220" focusable="false">
       <ellipse class="sprite-shadow" cx="92" cy="204" rx="58" ry="9"/>
       <g class="sprite-limbs"><path class="limb" d="M82 124 L69 161 L53 190"/><path class="limb" d="M101 124 L114 160 L143 177"/>
         <path class="limb" d="M78 78 L54 96 L42 119"/><path class="limb weapon-arm" d="M106 78 L128 91 L141 72"/></g>
@@ -1042,9 +1065,10 @@
     const activeHousehold = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.freed && !fighter.executed && !fighter.retired).length;
     const capacity = maxRosterCapacity(state.upgrades);
     const siteNames = { granary: 'Granary', kitchen: 'Kitchen', baths: 'Baths', armory: 'Armory', medicus: 'Medicus', barracks: 'Barracks', doctore: 'Doctore quarters', stable: 'Stables' };
+    if (state.legacy.hall.built) siteNames.hall = 'Hall of Champions';
     const estateSites = Object.entries(siteNames).map(([id, name]) => {
       const level = state.upgrades[id] || 0;
-      return `<div class="ludus-site site-${id} level-${level}"><span class="site-roof" aria-hidden="true"></span><span class="site-mark" aria-hidden="true">${({ granary:'▤', kitchen:'♨', baths:'♨', armory:'⚒', medicus:'✚', barracks:'⌂', doctore:'♜', stable:'♞' })[id]}</span><strong>${name}</strong><small>LEVEL ${level}</small></div>`;
+      return `<div class="ludus-site site-${id} level-${level}"><span class="site-roof" aria-hidden="true"></span><span class="site-mark" aria-hidden="true">${({ granary:'▤', kitchen:'♨', baths:'♨', armory:'⚒', medicus:'✚', barracks:'⌂', doctore:'♜', stable:'♞', hall:'♜' })[id]}</span><strong>${name}</strong><small>${id === 'hall' ? state.legacy.hall.monuments.length + ' MONUMENTS' : 'LEVEL ' + level}</small></div>`;
     }).join('');
     const yardLevel = state.upgrades.trainingYard || 0;
     const yardWeather = window.LudusWorld.weatherForDay(state.day).id;
@@ -1067,6 +1091,16 @@
       challenge_drill: '✹', fundamentals: '◈'
     };
     const featuredRoutines = courtyardRoutines.slice(0, 3);
+    const heroCalendar = window.LudusWorld.campaignDate(state.day);
+    const heroSeason = window.LudusWorld.SEASONS[heroCalendar.seasonIndex].id;
+    const heroStage = featuredRoutines.slice(0, 2).map((activity, index) => {
+      const fighter = fighterById(activity.fighterId);
+      if (!fighter) return '';
+      return `<div class="hero-stage-fighter hero-actor-${index + 1}">
+        ${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear, fighter.id, fighter.birthright)}
+        <span>${esc(fighter.name)}</span><small>${esc(activity.shortLabel)}</small>
+      </div>`;
+    }).join('');
     const yardFighters = featuredRoutines.map((activity, index) => {
       const fighter = fighterById(activity.fighterId);
       if (!fighter) return '';
@@ -1091,8 +1125,13 @@
       ? 'The sand is dry and the yard is open.'
       : window.LudusWorld.WEATHER[yardWeather].summary;
     return `${heading('THE HOUSE', 'A school of your own', 'From dusty barracks to the most feared ludus in Rome.', `HOUSE RANK <strong>${Math.floor(state.renown / 100) + 1}</strong>`)}
-      <section class="hero"><div class="hero-copy"><div class="section-kicker">FORTUNE FAVORS THE BOLD</div><h2>Earn your name in the sand.</h2><p>Train a stable of fighters, keep the household fed, and send your champion into the arena. Every victory builds renown. Every bout could be their last.</p>
-        <div class="hero-actions"><button class="button-primary" data-action="go-arena">${state.run ? 'RETURN TO THE ARENA →' : 'ENTER THE ARENA →'}</button><button class="button-secondary" data-action="go-training">VISIT THE TRAINING YARD</button></div></div></section>
+      <section class="hero hero-scene season-${heroSeason} weather-${yardWeather}">
+        <div class="hero-copy"><div class="section-kicker">FORTUNE FAVORS THE BOLD · ROMA</div><h2>Earn your name in the sand.</h2><p>Train a stable of fighters, keep the household fed, and send your champion into the arena. Every victory builds renown. Every bout could be their last.</p>
+          <div class="hero-actions"><button class="button-primary" data-action="go-arena">${state.run ? 'RETURN TO THE ARENA →' : 'ENTER THE ARENA →'}</button><button class="button-secondary" data-action="go-training">VISIT THE TRAINING YARD</button></div>
+        </div>
+        <div class="hero-stage" aria-hidden="true">${heroStage || '<div class="hero-stage-empty"><span>PALÆSTRA</span><small>THE YARD AWAITS ITS FIRST CHAMPION</small></div>'}</div>
+        <div class="hero-vista-caption"><span>DOMUS · PALÆSTRA</span><i></i><span>ROMA</span></div>
+      </section>
       ${seasonPanel()}
       <section class="ludus-overview panel"><div class="panel-head"><div><div class="section-kicker">A VIEW OVER YOUR DOMAIN</div><h2>The ludus courtyard</h2></div><small>ROME · YOUR HOUSE</small></div><div class="ludus-map" role="img" aria-label="A bird's-eye view of the ludus: granary, kitchen, baths, armory, medicus, barracks, doctore quarters, stables and central training yard."><div class="ludus-map-wall wall-north"></div><div class="ludus-map-wall wall-south"></div><div class="ludus-map-wall wall-west"></div><div class="ludus-map-wall wall-east"></div>${estateSites}<div class="ludus-yard level-${yardLevel}"><span class="yard-sand"></span><span class="yard-post post-one"></span><span class="yard-post post-two"></span><span class="yard-water-trough" aria-hidden="true"></span><span class="yard-weapon-rack" aria-hidden="true"></span><div class="yard-live-fighters" aria-label="Gladiators training in the courtyard">${yardFighters || '<span class="yard-dummy"></span><span class="yard-figure figure-one"></span><span class="yard-figure figure-two"></span>'}</div><span class="yard-pennant" aria-hidden="true"></span><strong>PALÆSTRA</strong><small>TRAINING YARD · LEVEL ${yardLevel}</small></div><div class="ludus-map-gate">PORTA</div><div class="ludus-map-caption">A working household. Every corner has a purpose.</div></div>
         <section class="courtyard-life" aria-label="Today's courtyard routines"><div class="courtyard-life-heading"><span><span class="section-kicker">DAY ${roman(state.day)} · THE HOUSEHOLD IN MOTION</span><strong>Today's routine</strong></span><small>${esc(courtyardWeatherNote)}</small></div>
@@ -1109,6 +1148,7 @@
        return `<article class="estate-building building-${id} level-${level}"><div class="building-art" aria-hidden="true"><span>${icons[id] || "⌂"}</span><i></i><b></b></div><div class="building-info"><span class="building-level">LEVEL ${level}/${upgrade.maxLevel}</span><strong>${esc(upgrade.name)}</strong><small>${esc(upgrade.description)}</small><button class="text-link" data-action="buy-upgrade" data-upgrade="${id}" ${cost === null || state.denarii < cost ? "disabled" : ""}>${cost === null ? "FULLY BUILT" : "EXPAND · " + cost + " ◈"}</button></div></article>`;
      }).join("")}</div>
      <div class="estate-expansion-note"><span>HOUSE CAPACITY</span><strong>${activeHousehold} / ${capacity} gladiators</strong><span>DAILY PROVISIONS</span><strong>+${dailyKitchenProvision(state.upgrades)} kitchen portions · ${dailyUpkeep} grain upkeep</strong></div></section>
+       ${renderHouseholdLegacy()}
       ${renderSocialVisitors()}
       ${renderLegacyEncounter()}
    <div class="overview-grid"><section class="panel"><div class="panel-head"><h2>Your Gladiators</h2><button class="text-link" data-action="go-roster">VIEW ROSTER →</button></div>
@@ -1170,6 +1210,131 @@
     return '<details class="mentorship-note"><summary>APPRENTICESHIP HISTORY <b>' + records.length + '</b></summary><div class="mentorship-history">' + entries + '</div></details>';
   }
 
+  function championRecordWins(fighter) {
+    const match = String(fighter && fighter.record || '0–0').match(/^(\d+)/);
+    return match ? Math.max(0, Number(match[1]) || 0) : 0;
+  }
+
+  function isChampionCandidate(fighter) {
+    return Boolean(fighter && (championRecordWins(fighter) >= 3 || Number(fighter.level) >= 8
+      || Number(fighter.retirement && fighter.retirement.influence) >= 65));
+  }
+
+  function renderHouseholdLegacy() {
+    const familyIds = new Set((state.legacy.family || []).map((entry) => entry.fighterId));
+    const honoredIds = new Set((state.legacy.hall.monuments || []).map((entry) => entry.fighterId));
+    const candidates = state.fighters.filter((fighter) => fighter && !fighter.fallen && !fighter.executed && !familyIds.has(fighter.id));
+    const champions = state.fighters.filter(isChampionCandidate);
+    const hall = state.legacy.hall;
+    const familyRows = (state.legacy.family || []).map((entry) =>
+      '<div class="legacy-family-row"><span><strong>' + esc(entry.name) + '</strong><small>' + (entry.relation === 'formal' ? 'FORMALLY ADOPTED' : 'HOUSEHOLD / FOSTER SON') + ' · DAY ' + entry.day + '</small></span></div>'
+    ).join('');
+    const adoptionRows = candidates.map((fighter) => {
+      const relation = fighter.freed ? 'formal' : 'household';
+      const score = Math.max(0, Math.min(100, Number(fighter.loyalty ?? 50) - Math.floor(Number(fighter.fear || 0) * 0.6)));
+      const eligible = !state.run && score >= 55;
+      const label = relation === 'formal' ? 'OFFER FORMAL ADOPTION' : 'OFFER A PLACE AS SON';
+      const note = relation === 'formal' ? 'Free legal standing allows a formal family tie.' : 'A household bond does not alter legal status or end their arena career.';
+      return '<article class="legacy-family-candidate"><div><strong>' + esc(fighter.name) + '</strong><small>' + esc(getClass(fighter.classId).name) + ' · LOYALTY ' + Math.round(fighter.loyalty ?? 50) + ' · FEAR ' + Math.round(fighter.fear || 0) + '</small><p>' + note + '</p></div><button class="button-secondary" data-action="offer-adoption" data-id="' + esc(fighter.id) + '"' + (eligible ? '' : ' disabled') + '>' + (eligible ? label : state.run ? 'ARENA ACTIVE' : 'TRUST NOT YET EARNED') + '</button></article>';
+    }).join('');
+    const monumentRows = (hall.monuments || []).slice().reverse().map((entry) =>
+      '<div class="legacy-monument-row"><span><strong>' + esc(entry.name) + '</strong><small>' + esc(entry.kind.toUpperCase()) + ' · ' + esc(entry.school) + ' · ' + esc(entry.record) + ' · ' + esc(entry.fate.toUpperCase()) + '</small><p>' + esc(entry.inscription) + '</p></span></div>'
+    ).join('');
+    const championRows = champions.map((fighter) => {
+      const alreadyHonored = honoredIds.has(fighter.id);
+      const hasReward = (kind) => (state.legacy.honors || []).some((entry) => entry.fighterId === fighter.id && entry.kind === kind);
+      const rewardButtons = [
+        ['purse', 'PERSONAL PURSE · 30 ◈', 30],
+        ['laurel', 'LAUREL HONOR · 60 ◈', 60],
+        ['retirement', 'RETIREMENT FUND · 100 ◈', 100]
+      ].map(([kind, label, cost]) => '<button class="text-link" data-action="champion-reward" data-id="' + esc(fighter.id) + '" data-reward="' + kind + '"' + (hasReward(kind) || state.denarii < cost || state.run || fighter.fallen || fighter.executed ? ' disabled' : '') + '>' + (hasReward(kind) ? kind.toUpperCase() + ' AWARDED' : label) + '</button>').join('');
+      const memorialButtons = ['plaque', 'bust', 'statue'].map((kind) => {
+        const cost = ({ plaque: 45, bust: 110, statue: 240 })[kind];
+        return '<button class="text-link" data-action="commission-monument" data-id="' + esc(fighter.id) + '" data-kind="' + kind + '"' + (!hall.built || alreadyHonored || state.denarii < cost ? ' disabled' : '') + '>' + kind.toUpperCase() + ' · ' + cost + ' ◈</button>';
+      }).join('');
+      return '<article class="legacy-champion-row"><div><strong>' + esc(fighter.name) + '</strong><small>' + esc(getClass(fighter.classId).name) + ' · ' + esc(fighter.record || '0–0') + (fighter.fallen ? ' · FALLEN' : '') + '</small></div><div class="legacy-champion-actions">' + rewardButtons + memorialButtons + '</div></article>';
+    }).join('');
+    const buildHall = hall.built
+      ? '<div class="legacy-hall-built"><strong>THE HALL OF CHAMPIONS · ESTABLISHED DAY ' + hall.builtDay + '</strong><p>Living champions and the fallen are remembered here. Every monument is tied to a verified career record.</p>' + (monumentRows || '<small>The pedestals are still empty. Commission the first memorial below.</small>') + '</div>'
+      : '<div class="legacy-hall-project"><strong>THE HALL OF CHAMPIONS</strong><p>Build a permanent memorial wing for living champions and fallen heroes. Requires 100 house renown and 300 denarii; monuments are commissioned separately.</p><button class="button-primary" data-action="build-champion-hall"' + (state.renown < 100 || state.denarii < 300 || state.run ? ' disabled' : '') + '>FOUND THE HALL · 300 ◈</button></div>';
+    return '<section class="panel household-legacy-panel"><div class="panel-head"><div><div class="section-kicker">BLOOD, HONOUR & MEMORY</div><h2>Household legacy</h2></div><small>' + (state.legacy.family || []).length + ' FAMILY TIES · ' + (state.legacy.honors || []).length + ' HONOURS</small></div><div class="legacy-family-section"><h3>Adoption & belonging</h3><p>Earned trust may become family. Active gladiators can accept a household bond without losing their identity or career; formal adoption is reserved for those who have been freed.</p>' + (familyRows || '<small>No adoptive family ties have been made yet.</small>') + adoptionRows + '</div><div class="legacy-hall-section"><h3>Champion honours</h3><p>Recognize proven careers with personal savings, a laurel title, or a retirement fund. These rewards create lasting security and standing, not inflated combat stats.</p>' + (championRows || '<small>No champion has yet met the house’s recognition standard.</small>') + '</div><div class="legacy-hall-section">' + buildHall + (hall.built ? '<h3>Commission a monument</h3><p>Choose a plaque, bust, or full statue for each eligible champion. A fighter can receive one monument, living or fallen.</p>' : '') + '</div></section>';
+  }
+
+  function offerAdoption(fighterId) {
+    if (state.run) return toast('Finish the active arena engagement before making a family decision.');
+    const fighter = fighterById(fighterId);
+    if (!fighter || fighter.fallen || fighter.executed || (state.legacy.family || []).some((entry) => entry.fighterId === fighter.id)) return toast('That gladiator cannot enter another adoptive family tie.');
+    const acceptance = Math.max(0, Math.min(100, Number(fighter.loyalty ?? 50) - Math.floor(Number(fighter.fear || 0) * 0.6)));
+    if (acceptance < 55) return toast('They do not yet trust the household enough to accept. Build trust without coercion.');
+    const relation = fighter.freed ? 'formal' : 'household';
+    state.legacy.family.unshift({ fighterId: fighter.id, name: fighter.name, relation, day: state.day });
+    state.legacy.family = state.legacy.family.slice(0, 40);
+    fighter.adoptedFamily = { relation, day: state.day };
+    fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 3);
+    state.morale = Math.min(100, state.morale + 2);
+    recordCareerEvent(fighter, 'adoption', relation === 'formal' ? 'Formally adopted into the lanista’s family after gaining freedom.' : 'Welcomed as an adoptive son of the household; their legal status and arena career remain unchanged.');
+    state.legacy.history.unshift({ day: state.day, name: fighter.name, title: 'ADOPTIVE FAMILY', text: relation === 'formal' ? 'Formally adopted into the lanista’s family.' : 'Welcomed as a household son.' });
+    state.legacy.history = state.legacy.history.slice(0, 8);
+    save();
+    render();
+    toast(fighter.name + ' has been welcomed into your family.');
+  }
+
+  function grantChampionReward(fighterId, rewardKind) {
+    if (state.run) return toast('Champion honours are settled outside active arena engagements.');
+    const fighter = fighterById(fighterId);
+    const rewards = { purse: { cost: 30, value: 25, title: 'Personal purse', text: 'A private purse was placed in their keeping.' }, laurel: { cost: 60, value: 0, title: 'Laureate', text: 'A laurel honour recognized their service and victories.' }, retirement: { cost: 100, value: 100, title: 'Retirement fund', text: 'A protected retirement fund was set aside in their name.' } };
+    const reward = rewards[rewardKind];
+    if (!fighter || fighter.fallen || fighter.executed || !isChampionCandidate(fighter) || !reward) return toast('Only a living proven champion can receive this honour.');
+    if ((state.legacy.honors || []).some((entry) => entry.fighterId === fighter.id && entry.kind === rewardKind)) return toast('That honour has already been granted to this champion.');
+    if (state.denarii < reward.cost) return toast('The house cannot afford this honour.');
+    state.denarii -= reward.cost;
+    state.legacy.honors.unshift({ fighterId: fighter.id, name: fighter.name, kind: rewardKind, day: state.day, value: reward.value });
+    state.legacy.honors = state.legacy.honors.slice(0, 120);
+    if (rewardKind === 'purse') fighter.personalSavings = Math.min(10000, Math.max(0, Number(fighter.personalSavings) || 0) + reward.value);
+    if (rewardKind === 'laurel') fighter.honorTitle = 'Laureate';
+    if (rewardKind === 'retirement') fighter.retirementFund = Math.min(10000, Math.max(0, Number(fighter.retirementFund) || 0) + reward.value);
+    fighter.loyalty = Math.min(100, (fighter.loyalty ?? 50) + 2);
+    recordCareerEvent(fighter, 'honor', reward.text);
+    recordJudgment(fighter.name + ' received ' + reward.title + '.');
+    save();
+    render();
+    toast(reward.title + ' granted to ' + fighter.name + '.');
+  }
+
+  function buildChampionHall() {
+    if (state.run) return toast('Construction is unavailable during an arena engagement.');
+    if (state.legacy.hall.built) return toast('The Hall of Champions already stands.');
+    if (state.renown < 100 || state.denarii < 300) return toast('The Hall requires 100 renown and 300 denarii.');
+    state.denarii -= 300;
+    state.legacy.hall.built = true;
+    state.legacy.hall.builtDay = state.day;
+    state.morale = Math.min(100, state.morale + 2);
+    recordJudgment('The Hall of Champions was founded. Its empty pedestals await the names the house earns.');
+    save();
+    render();
+    toast('The Hall of Champions has been founded.');
+  }
+
+  function commissionChampionMonument(fighterId, kind) {
+    if (state.run) return toast('A monument cannot be commissioned during an active engagement.');
+    const fighter = fighterById(fighterId);
+    const costs = { plaque: 45, bust: 110, statue: 240 };
+    if (!state.legacy.hall.built || !fighter || !isChampionCandidate(fighter) || !costs[kind]) return toast('That champion cannot be commemorated here.');
+    if ((state.legacy.hall.monuments || []).some((entry) => entry.fighterId === fighter.id)) return toast('This champion already has a monument in the hall.');
+    if (state.denarii < costs[kind]) return toast('The house cannot afford this monument.');
+    state.denarii -= costs[kind];
+    const fate = fighter.fallen ? 'fallen' : fighter.freed ? 'freed' : fighter.retired ? 'retired' : 'living';
+    const inscription = fighter.honorTitle ? fighter.name + ', ' + fighter.honorTitle + '. ' + fighter.record + ' in the arena.' : fighter.name + ', ' + getClass(fighter.classId).name + '. ' + fighter.record + ' recorded victories and defeats.';
+    state.legacy.hall.monuments.push({ fighterId: fighter.id, name: fighter.name, school: getClass(fighter.classId).name, record: fighter.record || '0–0', kind, inscription, fate, day: state.day });
+    state.legacy.hall.monuments = state.legacy.hall.monuments.slice(0, 80);
+    recordCareerEvent(fighter, 'memorial', 'A ' + kind + ' was commissioned in the Hall of Champions.');
+    recordJudgment('A ' + kind + ' was commissioned for ' + fighter.name + ' in the Hall of Champions.');
+    save();
+    render();
+    toast(fighter.name + ' will be remembered in the Hall of Champions.');
+  }
+
   function renderCareerChronicle(fighter) {
     const events = window.LudusCore.normalizeCareerHistory(fighter.careerHistory, state.day).slice().reverse().slice(0, 8);
     if (!events.length) return '';
@@ -1180,6 +1345,42 @@
       ? '<p class="career-departure">DEPARTED WITH ' + fighter.freedom.influence + '/100 INFLUENCE · HOUSE GAINED +' + fighter.freedom.renownGain + ' RENOWN / +' + fighter.freedom.politicalInfluenceGain + ' POLITICAL INFLUENCE</p>'
       : '';
     return '<details class="career-chronicle"><summary>CAREER CHRONICLE <b>' + events.length + ' RECENT · ' + esc(record) + '</b></summary><div class="career-chronicle-body"><div class="career-chronicle-meta">' + status + (fighter.retirement ? ' · FORMER ' + esc((VETERAN_ROLES.find((role) => role.id === fighter.retirement.role) || {}).name || 'VETERAN') : '') + ' · AGE ' + Math.max(0, Number(fighter.identity && fighter.identity.age) || 0) + '</div>' + departure + '<div class="career-event-list">' + eventRows + '</div></div></details>';
+  }
+
+  function renderRelationshipHistory(fighter) {
+    const bonds = (fighter.bonds || []).map((bond) => ({
+      bond,
+      partner: state.fighters.find((entry) => entry.id === bond.partnerId)
+    })).filter((entry) => entry.partner)
+      .sort((a, b) => Math.abs(b.bond.affinity) - Math.abs(a.bond.affinity)).slice(0, 3);
+    if (!bonds.length) return '';
+    const eventNames = {
+      training_respect: 'Shared training',
+      drill_conflict: 'Training conflict',
+      shared_victory: 'Shared victory',
+      arena_rescue: 'Arena rescue',
+      betrayal: 'Betrayal',
+      partner_death: 'Partner fell',
+      fair_reward: 'Fair reward',
+      medicus_care: 'Medical care',
+      mentorship: 'Mentorship'
+    };
+    const dimensions = [
+      ['trust', 'TRUST'], ['respect', 'RESPECT'], ['resentment', 'RESENTMENT'],
+      ['admiration', 'ADMIRATION'], ['obligation', 'OBLIGATION']
+    ];
+    const rows = bonds.map(({ bond, partner }) => {
+      const classification = bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE';
+      const metrics = dimensions.map(([key, label]) =>
+        '<span><small>' + label + '</small><b>' + Math.round(bond[key] ?? 0) + '</b></span>'
+      ).join('');
+      const history = (bond.history || []).slice().reverse().slice(0, 4).map((event) => {
+        const delta = Number(event.delta) || 0;
+        return '<li><span>' + esc(eventNames[event.type] || 'Shared event') + '</span><small>DAY ' + Math.max(1, Math.floor(Number(event.day) || 1)) + ' · ' + (delta > 0 ? '+' : '') + delta + ' AFFINITY</small></li>';
+      }).join('');
+      return '<article class="relationship-entry"><div class="relationship-entry-head"><strong>' + esc(partner.name) + '</strong><small>' + classification + ' · ' + bond.events + ' EVENTS</small></div><div class="relationship-metrics">' + metrics + '</div><ul class="relationship-events">' + (history || '<li><span>No shared history recorded yet</span></li>') + '</ul></article>';
+    }).join('');
+    return '<details class="relationship-history"><summary>RELATIONSHIP HISTORY <b>' + bonds.length + ' BONDS</b></summary><div class="relationship-list">' + rows + '</div></details>';
   }
 
   function renderRoster() {
@@ -1196,13 +1397,17 @@
     return `${heading('THE BARRACKS', 'Gladiator roster', 'Commission fighters, inspect their school, and direct every hard-won skill point.', `<strong>${combatReadyCount}</strong> FIGHTERS · ${state.doctore.fighterId ? '1 DOCTORE · ' : ''}${state.fighters.filter((fighter) => fighter.fallen).length} FALLEN`)}
       ${(state.masteredSchools || []).length ? '' : '<div class="cross-school-unlock-note panel">MASTER A SCHOOL · Reach technique rank IV at fighter level 10. Once mastered, other gladiators may study its signature technique and one passive skill.</div>'}
       <div class="roster-toolbar panel"><label>FIGHTING SCHOOL<select id="roster-filter"><option value="all" ${state.rosterFilter === 'all' ? 'selected' : ''}>All schools</option>${Object.values(CLASSES).map((combatClass) => `<option value="${combatClass.id}" ${state.rosterFilter === combatClass.id ? 'selected' : ''}>${esc(combatClass.name)}</option>`).join('')}</select></label><label>ORDER BY<select id="roster-sort"><option value="level" ${state.rosterSort === 'level' ? 'selected' : ''}>Highest level</option><option value="health" ${state.rosterSort === 'health' ? 'selected' : ''}>Health</option><option value="name" ${state.rosterSort === 'name' ? 'selected' : ''}>Name</option><option value="class" ${state.rosterSort === 'class' ? 'selected' : ''}>School</option></select></label></div>
-      <div class="cards-grid">${living.map((fighter) => `<article class="gladiator-card"><div class="card-art ${fighter.classId}-card-art"><span class="level-badge">LEVEL ${fighter.level}</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear, fighter.id, fighter.birthright)}</span></div><div class="card-body">
+      <div class="cards-grid">${living.map((fighter) => `<article class="gladiator-card"><div class="card-art roster-portrait-stage ${fighter.classId}-card-art ${fighter.injured > 0 ? 'portrait-wounded' : ''}">
+            <span class="roster-portrait-school">${esc(getClass(fighter.classId).name)}</span><span class="level-badge">LEVEL ${fighter.level}</span>
+            <span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear, fighter.id, fighter.birthright)}</span>
+            <div class="roster-portrait-footer"><strong>${esc(fighter.name)}</strong><small>${esc(fighter.trait)} · ${fighter.injured > 0 ? 'RECOVERING' : state.doctore.fighterId === fighter.id ? 'MASTER INSTRUCTOR' : 'ARENA READY'}</small></div>
+          </div><div class="card-body">
           <div class="card-title"><h3>${esc(fighter.name)}</h3><small>${state.doctore.fighterId === fighter.id ? 'DOCTORE' : esc(fighter.trait.toUpperCase())}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p>${fighter.birthright ? '<div class="birthright-mark birthright-' + esc(fighter.birthright) + '">✦ ' + esc(getBirthright(fighter.birthright)?.name || 'BIRTHRIGHT').toUpperCase() + ' · INBORN</div>' : ''}<div class="bond-readout"><span>LOYALTY <b>${fighter.loyalty ?? 50}</b></span><span>FEAR <b>${fighter.fear || 0}</b></span></div>
           <div class="personality-readout"><span>AGE <b>${fighter.identity.age}</b></span><span>ORIGIN <b>${esc(fighter.identity.origin)}</b></span><span>DRIVE <b>${esc((window.LudusCore.MOTIVATIONS.find((item) => item.id === fighter.motivations[0]?.id) || { label: 'Unknown' }).label)} · ${Math.round(fighter.motivations[0]?.progress || 0)}%</b></span><span>TEMPERAMENT <b>${esc(window.LudusCore.PERSONALITY_FIELDS.slice().sort((a, b) => fighter.personality[b] - fighter.personality[a]).slice(0, 3).map((key) => key.replace(/([A-Z])/g, ' $1').toUpperCase() + ' ' + fighter.personality[key]).join(' · '))}</b></span></div>
           <p class="biography-note">${esc(fighter.biography)}</p>
           ${renderCareerChronicle(fighter)}
           ${renderApprenticeshipPanel(fighter)}
-          ${(fighter.bonds || []).length ? `<div class="social-note">${fighter.bonds.slice().sort((a, b) => Math.abs(b.affinity) - Math.abs(a.affinity)).slice(0, 2).map((bond) => { const partner = state.fighters.find((entry) => entry.id === bond.partnerId); return partner ? `<span class="social-${bond.affinity >= 0 ? 'friend' : 'rival'}">${bond.affinity >= 45 ? 'FRIEND' : bond.affinity <= -45 ? 'RIVAL' : 'ACQUAINTANCE'} · ${esc(partner.name)} · TRUST ${Math.round(bond.trust ?? 50)} · RESPECT ${Math.round(bond.respect ?? 50)}</span>` : ''; }).join('') }</div>` : ''}
+          ${renderRelationshipHistory(fighter)}
           <div class="class-line"><strong>${esc(getClass(fighter.classId).name)}</strong><span>${esc(getClass(fighter.classId).style)}</span><small>${esc(getClass(fighter.classId).passive)}</small></div>
           <div class="mastery-line"><span>TECHNIQUE RANK ${roman(classMasteryRank(fighter.level))}</span><small>${classMasteryRank(fighter.level) === 4 ? 'MASTERED' : `NEXT AT LEVEL ${classMasteryRank(fighter.level) * 3 + 1}`}</small></div>
           <div class="mastery-line"><span>COMBAT PROFICIENCIES</span><small>${Object.entries(normalizeCombatProficiencies(fighter.proficiencies)).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key, value]) => `${key.toUpperCase()} ${Math.floor(value / 10)}/10`).join(' · ') || 'UNTRAINED'}</small></div>
@@ -1232,8 +1437,8 @@
           <div class="card-actions"><button class="button-secondary" data-action="rest" data-id="${fighter.id}" ${fighter.hp >= fighter.maxHp || fighter.injured > 0 ? 'disabled' : ''}>${fighter.injured > 0 ? `RECOVER · ${fighter.injured}D` : 'REST · 5 ◈'}</button><button class="button-primary" data-action="focus-fighter" data-id="${fighter.id}">TRAIN →</button></div>
           ${canRetireFighter(fighter) ? `<details class="veteran-retirement"><summary>RETIRE AS VETERAN</summary><p>End this gladiator’s arena career and preserve their earned influence in a permanent house role.</p><div class="veteran-role-actions">${VETERAN_ROLES.map((role) => `<button class="button-secondary" data-action="retire-veteran" data-id="${esc(fighter.id)}" data-role="${role.id}" ${state.run || availableFighters().length <= 1 || veteranRoleTaken(role.id, fighter.id) ? 'disabled' : ''}><strong>${esc(role.name)}</strong><small>${esc(role.description)}</small></button>`).join('')}</div></details>` : ''}
         </div></article>`).join('')}
-        ${state.fighters.filter((fighter) => fighter.retired && fighter.retirement && !fighter.freed && !fighter.fallen && !fighter.executed).map((fighter) => { const role = VETERAN_ROLES.find((entry) => entry.id === fighter.retirement.role); return `<article class="gladiator-card veteran-card"><div class="card-art" style="filter:grayscale(.55);opacity:.8"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>RETIRED · ${esc(role ? role.name.toUpperCase() : 'VETERAN')}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><p class="contract-note">Left arena combat on day ${fighter.retirement.day}. Veteran influence: ${fighter.retirement.influence}/100.</p>${renderCareerChronicle(fighter)}</div></article>`; }).join('')}
-        ${state.fighters.filter((fighter) => (fighter.fallen || fighter.freed) && (!fighter.retired || fighter.freed)).map((fighter) => `<article class="gladiator-card"><div class="card-art" style="filter:grayscale(1);opacity:.55"></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p>${fighter.freedom ? `<p class="contract-note">Their public influence contributed +${fighter.freedom.renownGain} renown and +${fighter.freedom.politicalInfluenceGain} political influence to the house.</p>` : '<p class="contract-note">Their name is recorded in the house chronicle.</p>'}${renderCareerChronicle(fighter)}</div></article>`).join('')}
+        ${state.fighters.filter((fighter) => fighter.retired && fighter.retirement && !fighter.freed && !fighter.fallen && !fighter.executed).map((fighter) => { const role = VETERAN_ROLES.find((entry) => entry.id === fighter.retirement.role); return `<article class="gladiator-card veteran-card"><div class="card-art roster-portrait-stage veteran-portrait"><span class="roster-portrait-school">VETERAN</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, fighter.injured > 0, fighter.gear, fighter.id, fighter.birthright)}</span><div class="roster-portrait-footer"><strong>${esc(fighter.name)}</strong><small>RETIRED · ${esc(role ? role.name.toUpperCase() : 'VETERAN')}</small></div></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>RETIRED · ${esc(role ? role.name.toUpperCase() : 'VETERAN')}</small></div><p class="card-subtitle">${esc(fighter.archetype)} · ${fighter.record}</p><p class="contract-note">Left arena combat on day ${fighter.retirement.day}. Veteran influence: ${fighter.retirement.influence}/100.</p>${renderCareerChronicle(fighter)}</div></article>`; }).join('')}
+        ${state.fighters.filter((fighter) => (fighter.fallen || fighter.freed) && (!fighter.retired || fighter.freed)).map((fighter) => `<article class="gladiator-card"><div class="card-art roster-portrait-stage memorial-portrait"><span class="roster-portrait-school">HOUSE CHRONICLE</span><span class="fighter-portrait">${fighterSprite('player', fighter.classId, true, fighter.gear, fighter.id, fighter.birthright)}</span><div class="roster-portrait-footer"><strong>${esc(fighter.name)}</strong><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN IN THE ARENA'}</small></div></div><div class="card-body"><div class="card-title"><h3>${esc(fighter.name)}</h3><small>${fighter.freed ? 'FREED' : fighter.executed ? 'EXECUTED' : 'FALLEN'}</small></div><p class="card-subtitle">${fighter.freed ? 'Granted freedom by the lanista' : fighter.executed ? 'Executed by order of the lanista' : `Fell in the arena · ${fighter.record}`}</p>${fighter.freedom ? `<p class="contract-note">Their public influence contributed +${fighter.freedom.renownGain} renown and +${fighter.freedom.politicalInfluenceGain} political influence to the house.</p>` : '<p class="contract-note">Their name is recorded in the house chronicle.</p>'}${renderCareerChronicle(fighter)}</div></article>`).join('')}
         <article class="gladiator-card recruit-card"><div class="card-art recruit-art"><span class="level-badge">NEW CONTRACT</span></div><div class="card-body"><div class="card-title"><h3>Find a contender</h3></div><p class="card-subtitle">Choose from sixteen fighting schools</p><p class="contract-note">A new recruit costs 35 denarii. Their school shapes combat identity, signature technique, and future class skills.</p><select class="class-select" id="recruit-class" aria-label="Choose a gladiator class">${Object.values(CLASSES).filter((combatClass) => !combatClass.anachronistic && !combatClass.special).map((combatClass) => `<option value="${combatClass.id}">${esc(combatClass.name)} · ${esc(combatClass.style)}</option>`).join('')}</select><div class="card-actions"><button class="button-primary" data-action="recruit" ${state.denarii < 35 ? 'disabled' : ''}>RECRUIT · 35 ◈</button></div></div></article>
       </div>`;
   }
@@ -1243,6 +1448,18 @@
     const options = living.map((fighter) => `<option value="${fighter.id}">${esc(fighter.name)} · LV ${fighter.level}</option>`).join('');
     const teacher = activeDoctore();
     const candidates = availableFighters().concat(teacher && teacher.retired ? [teacher] : []);
+    const trainingWeather = window.LudusWorld.weatherForDay(state.day).id;
+    const trainingCalendar = window.LudusWorld.campaignDate(state.day);
+    const trainingSeason = window.LudusWorld.SEASONS[trainingCalendar.seasonIndex].id;
+    const trainingRoutines = window.LudusCore.resolveCourtyardRoutines(state.fighters, state.day, trainingWeather, state.doctore.fighterId).slice(0, 3);
+    const trainingFigures = trainingRoutines.map((activity, index) => {
+      const fighter = fighterById(activity.fighterId);
+      if (!fighter) return '';
+      return `<div class="training-stage-fighter training-actor-${index + 1}">
+        ${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, fighter.gear, fighter.id, fighter.birthright)}
+        <span>${esc(fighter.name)}</span><small>${esc(activity.shortLabel)}</small>
+      </div>`;
+    }).join('');
     const skillNodes = DOCTORE_SKILLS.map((skill) => {
       const rank = state.doctore.skills[skill.id] || 0;
       const unlock = doctoreSkillUnlock(skill.id, state.doctore.skills);
@@ -1253,7 +1470,11 @@
       }).join(' + ');
       return `<div class="skill-node ${rank ? 'learned' : ''} ${!unlock.available ? 'locked' : ''}"><span><strong>${esc(skill.name)} · ${rank}/${skill.maxRank}</strong><small>${esc(skill.description)}</small>${missingText ? `<small class="skill-prerequisite">REQUIRES ${esc(missingText)}</small>` : ''}</span><button class="button-secondary" data-action="buy-doctore-skill" data-skill="${skill.id}" ${canBuy ? '' : 'disabled'}>${rank >= skill.maxRank ? 'MASTERED' : canBuy ? '1 POINT' : 'LOCKED'}</button></div>`;
     }).join('');
-    return `${heading('THE TRAINING YARD', 'Sharpen the blade', 'Focused drills improve attributes; each fighting style adds its own signature technique.', `${living.length} PUPILS · <strong>${state.denarii} ◈</strong>`)}
+    return `${heading('THE TRAINING YARD', 'Sharpen the blade', 'Focused drills improve attributes; each fighting style adds its own signature technique.', living.length + ' PUPILS · <strong>' + state.denarii + ' ◈</strong>')}
+      <section class="training-yard-stage season-${trainingSeason} weather-${trainingWeather}">
+        <div class="training-stage-copy"><div class="section-kicker">PALÆSTRA · DAY ${roman(state.day)}</div><h2>The yard is alive.</h2><p>Every drill, lesson and rivalry leaves its mark. The figures here are your actual pupils, following today's household routine.</p><div class="training-stage-details"><span>${living.length} ACTIVE PUPILS</span><span>${teacher ? 'DOCTORE · ' + esc(teacher.name) : 'SELF-DIRECTED DRILLS'}</span></div></div>
+        <div class="training-stage-figures">${trainingFigures || '<div class="training-stage-empty">THE YARD AWAITS ITS FIRST PUPIL</div>'}</div>
+      </section>
       <div class="training-layout"><section class="panel">${living.length ? Object.entries(TRAINING).map(([key, item]) => `<div class="training-card"><div class="training-top"><strong>${item.label} drills</strong><select aria-label="${item.label} training fighter" data-focus="${key}">${options}</select></div><p>${item.description} Train now for an immediate stat increase, or assign this focus for steady daily practice.</p>
           <div class="training-actions"><small>Cost: ${item.cost} denarii · +1 ${item.stat.toUpperCase()}</small><button class="button-secondary" data-action="train" data-focus="${key}" ${state.denarii < item.cost ? 'disabled' : ''}>TRAIN NOW</button></div></div>`).join('') : '<div class="empty-state">Recruit a gladiator to train, or appoint one living fighter as Doctore.</div>'}</section>
         <aside class="panel training-aside"><div class="section-kicker">THE LANISTA'S METHOD</div><h2>Consistency wins bouts.</h2><p>Choose a daily focus for each pupil. Advancing a day grants experience, recovery, and a focused stat increase. Attributes cap at 30.</p>
@@ -1767,6 +1988,12 @@
       return renderArena();
     }
     const enemy = run.enemy;
+    const duelPairKey = [String(fighter.id), String(enemy.id || enemy.name)].sort().join('::');
+    const duelEngagement = run.combatTempo && run.combatTempo.engagements && run.combatTempo.engagements[duelPairKey];
+    const duelDistanceValue = duelEngagement ? Number(duelEngagement.distance) : (Number(enemy.rangeBand) || 2);
+    const duelDistance = Math.max(1, Math.min(4, Number.isFinite(duelDistanceValue) ? duelDistanceValue : 2));
+    const duelApproach = (4 - duelDistance) * 18;
+    const duelRangeLabel = ['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, Math.round(duelDistance) - 1))];
     const cleared = run.wins;
     const mode = getMode(run.modeId);
     const region = getRegion(run.regionId);
@@ -1801,9 +2028,17 @@
         : run.animation === 'guard'
           ? '<span class="fight-impact player block" aria-hidden="true"><i></i><b></b></span>'
           : '';
+    const soloAnimation = String(run.animation || '');
+    const soloPlayerPose = soloAnimation === 'guard' ? 'guard'
+      : soloAnimation.includes('enemy-strike')
+        ? (soloAnimation.includes('evaded') ? 'evade' : soloAnimation.includes('guarded') ? 'parry' : 'hit')
+        : (soloAnimation.includes('player-strike') || soloAnimation.includes('player-technique') ? 'strike' : 'idle');
+    const soloEnemyPose = soloAnimation.includes('enemy-strike') ? 'strike'
+      : (soloAnimation.includes('player-strike') || soloAnimation.includes('player-technique')
+        || soloAnimation.includes('player-feint') || soloAnimation === 'enemy-stagger' ? 'hit' : 'idle');
     return `${heading('THE AMPHITHEATRE', `${esc(region.name)} · ${esc(mode.name)}`, `BOUT ${Math.min(cleared + 1, mode.enemies.length)} OF ${mode.enemies.length} · LIVE · ${run.clock ? run.clock.toFixed(1) + 's' : '0.0s'} · ${esc(fighter.name)} VS ${esc(enemy.name)}`, `<strong>${cleared} / ${mode.enemies.length}</strong> VICTORIES`)}
-      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} school-${fighter.classId} foe-school-${enemy.classId || 'secutor'} ${fighter.disarmedWeapon ? 'player-disarmed' : ''} ${enemy.disarmedWeapon ? 'enemy-disarmed' : ''} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand}` : ''}">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-fight-atmosphere" aria-hidden="true"><i class="arena-fight-light"></i><i class="arena-fight-track"></i><i class="arena-fight-dust"></i></div><div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, { ...(fighter.gear || {}), disarmedWeapon: fighter.disarmedWeapon }, fighter.id, fighter.birthright)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)}${fighter.birthright ? ' · ' + esc(getBirthright(fighter.birthright)?.name || fighter.birthright).toUpperCase() : ''} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP${fighter.disarmedWeapon ? ' · DISARMED' : ''}</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><div class="combat-tempo solo-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1,run.combatTempo[fighter.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1, run.combatTempo[fighter.id].maxStamina) : 1))}% · PACE ×${(run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].pace || 1).toFixed(2)} · BAL ${Math.round(run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].balance : 100)} · ${run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
-        <span class="versus">VS</span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, { ...(enemy.gear || {}), disarmedWeapon: enemy.disarmedWeapon }, enemy.id || enemy.name, enemy.birthright)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small><div class="combat-tempo enemy-tempo"><div class="tempo-meter"><i style="width:${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}% · PACE ×${(run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].pace || 1).toFixed(2)} · BAL ${Math.round(run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].balance : 100)} · ${run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div></div>
+      <div class="arena-layout"><section class="panel arena-main"><div class="arena-scene fight-scene arena-${region.id} weather-${weather.id} blood-${state.settings.bloodEffects} school-${fighter.classId} foe-school-${enemy.classId || 'secutor'} ${fighter.disarmedWeapon ? 'player-disarmed' : ''} ${enemy.disarmedWeapon ? 'enemy-disarmed' : ''} ${run.animation || 'idle'}" style="${region.palette ? `--arena-sky:${region.palette.sky};--arena-sand:${region.palette.sand};` : ''}--duel-player-offset:${duelApproach.toFixed(1)}px;--duel-enemy-offset:-${duelApproach.toFixed(1)}px">${renderArenaCrowd(fighter, run)}${weatherLayer(weather)}<div class="arena-fight-atmosphere" aria-hidden="true"><i class="arena-fight-light"></i><i class="arena-fight-track"></i><i class="arena-fight-dust"></i></div><div class="arena-torch torch-left" aria-hidden="true"></div><div class="arena-torch torch-right" aria-hidden="true"></div><span class="arena-sand-dust" aria-hidden="true"></span><div class="combatant"><div class="combat-icon">${fighterSprite('player', fighter.classId, fighter.injured > 0 || fighter.hp < fighter.maxHp, { ...(fighter.gear || {}), disarmedWeapon: fighter.disarmedWeapon }, fighter.id, fighter.birthright, soloPlayerPose)}</div><strong>${esc(fighter.name)}</strong><small>LV ${fighter.level} · ${esc(combatClass.name)}${fighter.birthright ? ' · ' + esc(getBirthright(fighter.birthright)?.name || fighter.birthright).toUpperCase() : ''} · ${fighter.archetype}</small><div class="meter"><i style="width:${fighterHealth(fighter)}%;background:${fighter.hp < fighter.maxHp * .35 ? '#b76551' : '#879b6e'}"></i></div><small>${fighter.hp} / ${fighter.maxHp} HP${fighter.disarmedWeapon ? ' · DISARMED' : ''}</small><small class="combat-readout">AGI ${fighter.agility} · REF ${fighter.reflexes} · EVA ${Math.round(window.LudusCore.weatherEvasionChance(withWeather(fighter, run)) * 100)}% · LUCK ${fighter.luck} · CRIT ${Math.round(criticalChance(fighter) * 100)}% · IQ ${fighter.intelligence}</small><div class="combat-tempo solo-tempo"><div class="tempo-meter"><i style="width:${Math.round(((run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1,run.combatTempo[fighter.id].maxStamina) : 1))*100)}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].stamina / Math.max(1, run.combatTempo[fighter.id].maxStamina) : 1))}% · PACE ×${(run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].pace || 1).toFixed(2)} · BAL ${Math.round(run.combatTempo && run.combatTempo[fighter.id] ? run.combatTempo[fighter.id].balance : 100)} · ${run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[fighter.id] && run.combatTempo[fighter.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div><small class="combat-readout combat-bond-readout">LOYALTY ${fighter.loyalty ?? 50}% · FEAR ${fighter.fear || 0}%</small></div>
+        <span class="versus"><b>VS</b><small>${duelRangeLabel}</small></span><div class="combatant enemy"><div class="combat-icon">${fighterSprite('enemy', enemy.classId || 'secutor', enemy.hp < enemy.maxHp, { ...(enemy.gear || {}), disarmedWeapon: enemy.disarmedWeapon }, enemy.id || enemy.name, enemy.birthright, soloEnemyPose)}</div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.style)}</small><div class="meter"><i style="width:${foeHp}%;background:#ba6652"></i></div><small>${enemy.hp} / ${enemy.maxHp} HP${enemy.disarmedWeapon ? ' · DISARMED' : ''}</small><div class="combat-tempo enemy-tempo"><div class="tempo-meter"><i style="width:${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}%"></i></div><small>STAMINA ${Math.round(100 * (run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].stamina / Math.max(1, run.combatTempo[enemy.id].maxStamina) : 1))}% · PACE ×${(run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].pace || 1).toFixed(2)} · BAL ${Math.round(run.combatTempo && run.combatTempo[enemy.id] ? run.combatTempo[enemy.id].balance : 100)} · ${run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].guardActive ? 'GUARDING' : run.combatTempo && run.combatTempo[enemy.id] && run.combatTempo[enemy.id].recovery > 0.05 ? 'RECOVERING' : 'READY'}</small></div></div>
         ${bloodStains}${fightImpact}<div class="sparring-impact" aria-hidden="true">✦</div>${bloodSplash}${run.damage && Number(run.damage.value) > 0 && state.settings.damageNumbers ? `<span class="damage-pop ${run.damage.target}">−${run.damage.value}</span>` : ''}</div>
         <div class="fight-log">${esc(run.message)}</div>${controlBar}<div class="fight-actions">${phaseButtons}</div></section>
         <aside class="panel arena-side">${weatherBriefing(weather, region.name, true)}<div class="section-kicker">${esc(region.name.toUpperCase())} · ${esc(mode.name.toUpperCase())}</div><h2>Path to glory</h2><div class="stage-list">${mode.enemies.map((item, index) => {
@@ -2517,6 +2752,13 @@
       state.morale = Math.max(0, state.morale - 12);
       log('The household ran short on grain. Morale has fallen.');
     }
+    const bondMorale = window.LudusCore.bondMoraleAdjustment(roster);
+    if (bondMorale !== 0) {
+      state.morale = Math.max(0, Math.min(100, state.morale + bondMorale));
+      log(bondMorale > 0
+        ? 'A close-knit circle in the barracks lifts household morale (+1).'
+        : 'Unresolved grievances between gladiators weigh on household morale (-1).');
+    }
     if (state.judgment.familyHouseholds > 0) state.denarii += state.judgment.familyHouseholds * 2;
     if (state.morale < 25) {
       state.denarii = Math.max(0, state.denarii - 3);
@@ -3209,7 +3451,11 @@
         for (const fighter of activeFighters) {
           grantFighterXp(fighter, 160);
           run.fighterWins[fighter.id] = Math.max(0, Number(run.fighterWins[fighter.id]) || 0) + 1;
-          window.LudusCore.applyBondEvent(fighter, activeFighters.find((ally) => ally.id !== fighter.id) || fighter, 'shared_victory', state.day);
+        }
+        for (let i = 0; i < activeFighters.length; i += 1) {
+          for (let j = i + 1; j < activeFighters.length; j += 1) {
+            window.LudusCore.applyBondEvent(activeFighters[i], activeFighters[j], 'shared_victory', state.day);
+          }
         }
         if (champion) {
           champion.trait = 'Titan-Slayer';
@@ -3306,6 +3552,17 @@
         chariotOverturned ? 'combatant-chariot-overturned' : ''
       ].filter(Boolean).join(' ');
     };
+    const combatantPose = (impactClass, hp, tempo = {}) => {
+      if (Number(hp) <= 0) return 'idle';
+      if (impactClass.includes('combatant-parrying')) return 'parry';
+      if (impactClass.includes('combatant-riposting')) return 'riposte';
+      if (impactClass.includes('combatant-striking')) return 'strike';
+      if (impactClass.includes('combatant-evading')) return 'evade';
+      if (impactClass.includes('combatant-hit') || impactClass.includes('combatant-staggered')
+        || impactClass.includes('combatant-chain-dragged') || impactClass.includes('combatant-chariot-hit')) return 'hit';
+      if (tempo.guardActive) return 'guard';
+      return 'idle';
+    };
     const stageList = Array.from({ length: run.boutsTotal }, (_, index) => `<div class="stage-row ${index < run.wins ? 'cleared' : index === run.wins ? 'current' : ''}"><span class="stage-number">${index < run.wins ? '✓' : index + 1}</span><span><strong>Team wave ${index + 1}</strong><small>${index < run.wins ? 'Cleared' : index === run.wins ? 'Awaiting the next bout' : 'Ahead on the card'}</small></span></div>`).join('');
     const chariotStatus = run.combatVariant === 'chariots' && run.chariotState
       ? '<div class="chariot-status"><strong>YOUR CHARIOT</strong><span>Frame ' + run.chariotState.players.integrity + '% · Horse stamina ' + run.chariotState.players.horseStamina + '% · Handling ' + run.chariotState.players.handling + '% · Speed ' + run.chariotState.players.speed + '/5</span><span class="chariot-horses">TEAM: ' + ((run.chariotState.players.horses && run.chariotState.players.horses.horses) || []).map((horse) => esc(horse.name) + ' · END ' + horse.endurance + ' / SPD ' + horse.speed + ' / STR ' + horse.strength + ' / TMP ' + horse.temperament).join(' · ') + ' · BOND ' + ((run.chariotState.players.horses && run.chariotState.players.horses.bond) || 50) + '</span><span class="chariot-track">TRACK: ' + esc((run.chariotState.track && run.chariotState.track.name) || 'Unknown') + ' · CREW: ' + esc((run.chariotState.players.crew && run.chariotState.players.crew.supportRole) || 'spotter') + '</span><small>' + (run.chariotState.players.overturned ? 'OVERTURNED · DRIVER MUST RIGHT THE CHARIOT' : run.chariotState.players.disabled ? 'DISABLED · CONTINUE ON FOOT' : 'DRIVER: ' + esc((players.find((fighter) => fighter.id === run.chariotState.players.driverId) || {}).name || 'Unknown')) + '</small></div>'
@@ -3346,12 +3603,207 @@
     const enemyCards = run.freeForAll
       ? '<div class="ffa-rival-groups">' + [...ffaGroups.entries()].map(([id, group]) => '<section class="ffa-faction-group" data-faction="' + esc(id) + '"><div class="ffa-faction-heading">' + esc(group.name) + '</div>' + group.members.map(renderEnemyCard).join('') + '</section>').join('') + '</div>'
       : run.enemies.map(renderEnemyCard).join('');
+
+    // Spatial staging is presentation-only: each token reads the live pairwise
+    // engagement distance from the continuous resolver and eases across the sand.
+    const arenaPairDistance = (left, right) => {
+      const key = [String(left.id), String(right.id)].sort().join('::');
+      const entry = run.combatTempo && run.combatTempo.engagements && run.combatTempo.engagements[key];
+      const distance = entry ? Number(entry.distance) : NaN;
+      if (Number.isFinite(distance)) return Math.max(1, Math.min(4, distance));
+      return Math.max(1, Math.min(4, Number(right.rangeBand) || Number(left.rangeBand) || 2));
+    };
+    const arenaTokenPosition = (fighter, side, index, count, action = null) => {
+      const opponents = (side === 'player' ? run.enemies : players).filter((entry) => entry.hp > 0);
+      const recentTarget = [...combatMoments].reverse().find((event) => event.actorId === fighter.id && event.targetId);
+      const preferredTargetId = (action && action.targetId) || (recentTarget && recentTarget.targetId);
+      let opponent = opponents.find((entry) => entry.id === preferredTargetId) || null;
+      if (!opponent && opponents.length) {
+        opponent = opponents.reduce((best, entry) => (
+          !best || arenaPairDistance(fighter, entry) < arenaPairDistance(fighter, best) ? entry : best
+        ), null);
+      }
+      const distance = opponent ? arenaPairDistance(fighter, opponent) : 2;
+      const isTitan = run.freeForAll && fighter === titanEnemy;
+      let x;
+      let y;
+      if (run.freeForAll && side === 'player') {
+        x = 22 + index * 11;
+        y = 72 + (index % 2) * 12;
+      } else if (run.freeForAll && isTitan) {
+        x = 50;
+        y = 46;
+      } else if (run.freeForAll) {
+        const angle = Math.PI * 2 * (index / Math.max(1, count)) - Math.PI / 2;
+        x = 50 + Math.cos(angle) * 31;
+        y = 50 + Math.sin(angle) * 31;
+      } else {
+        x = side === 'player' ? 21 + (4 - distance) * 7 : 79 - (4 - distance) * 7;
+        const spread = Math.min(64, Math.max(18, (count - 1) * 18));
+        y = count <= 1 ? 50 : 50 - spread / 2 + index * (spread / (count - 1));
+      }
+      return { x, y, distance, opponent };
+    };
+    const makeArenaToken = (fighter, side, index, count) => {
+      const action = side === 'player'
+        ? ((run.playerOrders && run.playerOrders[fighter.id]) || (run.playerActions && run.playerActions[fighter.id]))
+        : null;
+      const { x, y, distance } = arenaTokenPosition(fighter, side, index, count, action);
+      const isTitan = run.freeForAll && fighter === titanEnemy;
+      const hp = Math.max(0, Number(fighter.hp) || 0);
+      const maxHp = Math.max(1, Number(fighter.maxHp) || 1);
+      const health = Math.max(0, Math.min(100, Math.round(hp / maxHp * 100)));
+      const tempo = run.combatTempo && run.combatTempo[fighter.id] || {};
+      const stateLabel = hp <= 0 ? 'DOWN' : tempo.guardActive ? 'GUARD' : tempo.recovery > 0.05 ? 'RECOVER' : action ? action.move.toUpperCase() : 'AUTONOMOUS';
+      const fighterClass = fighter.classId || 'secutor';
+      const impactClass = combatantImpactClass(fighter.id);
+      const pose = combatantPose(impactClass, hp, tempo);
+      const contactFx = hp <= 0 ? '' : impactClass.includes('combatant-parrying')
+        ? 'parry'
+        : (impactClass.includes('combatant-hit') || impactClass.includes('combatant-staggered')
+          || impactClass.includes('combatant-chain-dragged') || impactClass.includes('combatant-chariot-hit'))
+          ? 'hit' : '';
+      const sprite = fighterSprite(
+        side === 'player' ? 'player' : 'enemy',
+        fighterClass,
+        hp < maxHp || Boolean(fighter.injured),
+        side === 'enemy' ? { ...(fighter.gear || {}), disarmedWeapon: fighter.disarmedWeapon } : fighter.gear,
+        fighter.id || fighter.name,
+        fighter.birthright,
+        pose
+      );
+      const name = esc(fighter.name);
+      const range = ['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, Math.round(distance) - 1))];
+      const cartSide = side === 'player' ? 'players' : 'enemies';
+      const cart = run.combatVariant === 'chariots' && run.chariotState ? run.chariotState[cartSide] : null;
+      const isChariotDriver = Boolean(cart && cart.driverId === fighter.id);
+      const cartMembers = side === 'player' ? players : run.enemies;
+      const supportFighter = cart && cart.crew && cart.crew.supportId
+        ? cartMembers.find((member) => member.id === cart.crew.supportId) || null
+        : null;
+      const isChariotSupport = Boolean(supportFighter && supportFighter.id === fighter.id);
+      if (isChariotSupport) return '';
+      const supportStateClass = supportFighter ? combatantImpactClass(supportFighter.id) : '';
+      const supportTempo = supportFighter && run.combatTempo && run.combatTempo[supportFighter.id] || {};
+      const supportPose = supportFighter ? combatantPose(supportStateClass, supportFighter.hp, supportTempo) : 'idle';
+      const supportSprite = isChariotDriver && supportFighter
+        ? fighterSprite(
+          side === 'player' ? 'player' : 'enemy',
+          supportFighter.classId || 'secutor',
+          supportFighter.hp < supportFighter.maxHp || Boolean(supportFighter.injured),
+          side === 'enemy' ? { ...(supportFighter.gear || {}), disarmedWeapon: supportFighter.disarmedWeapon } : supportFighter.gear,
+          supportFighter.id,
+          supportFighter.birthright,
+          supportPose
+        )
+        : '';
+      const cartSpeed = cart ? Math.max(0, Math.min(5, Number(cart.speed) || 0)) : 0;
+      const cartMotion = Math.max(.7, Math.min(1.45, .7 + cartSpeed * .15));
+      const chariotRig = isChariotDriver ? `
+        <div class="team-chariot-rig ${cart.overturned ? 'is-overturned' : ''} ${cart.disabled ? 'is-disabled' : ''} ${side === 'enemy' ? 'faces-left' : 'faces-right'}" style="--cart-motion:${cartMotion.toFixed(2)}">
+          <svg viewBox="0 0 250 142" role="img" aria-label="Two-horse Roman chariot" focusable="false">
+            <defs><linearGradient id="cartBronze-${side}" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e2c184"/><stop offset=".48" stop-color="#9c6535"/><stop offset="1" stop-color="#513523"/></linearGradient></defs>
+            <g class="team-chariot-horses">
+              <g class="team-chariot-horse horse-near">
+                <path d="M125 61 Q137 41 153 40 L165 28 Q174 24 178 31 L174 45 L188 51 L191 60 L179 63 L171 55 Q158 60 148 72 L134 80 L120 77Z" fill="#6c4934" stroke="#211912" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M162 33 Q174 25 183 32 L190 40 L180 44 L173 40" fill="none" stroke="#d1b184" stroke-width="3"/>
+                <path d="M132 74 L128 105 L121 126 L129 128 L142 104 L148 83 M158 62 L165 91 L164 121 L173 124 L178 91 L171 56" fill="none" stroke="#38251b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M127 126L121 130 M169 122L164 129" stroke="#2c2119" stroke-width="5" stroke-linecap="round"/>
+                <path d="M130 48 Q115 35 119 29" fill="none" stroke="#39271d" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <g class="team-chariot-horse horse-far" opacity=".88" transform="translate(-8 -24) scale(.94)">
+                <path d="M125 61 Q137 41 153 40 L165 28 Q174 24 178 31 L174 45 L188 51 L191 60 L179 63 L171 55 Q158 60 148 72 L134 80 L120 77Z" fill="#b08a5e" stroke="#392a1d" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M162 33 Q174 25 183 32 L190 40 L180 44 L173 40" fill="none" stroke="#ead1a2" stroke-width="3"/>
+                <path d="M132 74 L128 105 L121 126 L129 128 L142 104 L148 83 M158 62 L165 91 L164 121 L173 124 L178 91 L171 56" fill="none" stroke="#4b3524" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M130 48 Q115 35 119 29" fill="none" stroke="#59402b" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <path d="M178 53 L203 65 L201 78 L188 78 M177 60 L202 72" fill="none" stroke="#c9a46b" stroke-width="3"/>
+            </g>
+            <g class="team-chariot-frame">
+              <path d="M27 73 L111 73 L105 95 L40 95Z" fill="url(#cartBronze-${side})" stroke="#211912" stroke-width="5"/>
+              <path d="M34 72 L43 49 L96 49 L108 73" fill="#6c4932" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M39 52 L100 52 M46 61 L91 61" stroke="#e1c18b" stroke-width="3" opacity=".8"/>
+              <path d="M34 74 L23 91 L25 97 L111 97 L117 87" fill="none" stroke="#b88b53" stroke-width="5"/>
+              <circle class="team-chariot-wheel" cx="69" cy="104" r="25" fill="#302018" stroke="#d3ad72" stroke-width="6"/>
+              <circle cx="69" cy="104" r="5" fill="#d7bc89"/>
+              <path d="M69 81V127 M46 104H92 M52 87L86 121 M86 87L52 121" stroke="#c69d64" stroke-width="3"/>
+              <path d="M26 76L10 63 M111 77L125 68" stroke="#c9a46b" stroke-width="4"/>
+              <path d="M104 79L127 65" stroke="#d5b77f" stroke-width="2"/>
+            </g>
+            <path class="team-chariot-dust" d="M10 112 Q-2 105 2 96 M18 123 Q3 120 0 110 M20 96 Q9 87 8 78" fill="none" stroke="#ead0a0" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <div class="team-chariot-riders"><div class="team-chariot-support-rider ${supportStateClass}">${supportSprite}</div></div>
+        </div>` : '';
+      const rigState = isChariotDriver
+        ? (cart.overturned ? 'OVERTURNED' : cart.disabled ? 'WRECKED' : 'PACE ' + cartSpeed.toFixed(1) + '/5')
+        : stateLabel;
+      const rigClass = isChariotDriver ? 'is-chariot-driver' : '';
+      return '<div class="team-arena-token team-arena-token-' + side + ' ' + rigClass + ' ' +
+        (hp <= 0 ? 'fallen ' : '') + (isTitan ? 'is-titan ' : '') +
+        impactClass +
+        '" data-fighter-id="' + esc(fighter.id) +
+        '" aria-label="' + name + ', ' + rigState + ', ' + range +
+        '" style="--token-x:' + x.toFixed(1) + '%;--token-y:' + y.toFixed(1) +
+        '%;--token-z:' + Math.round(y) + ';--token-scale:' + (isTitan ? '1.42' : '1') + '">' +
+        '<div class="team-arena-token-sprite">' + chariotRig + sprite +
+        (contactFx ? '<span class="team-combat-impact-fx ' + contactFx + '" aria-hidden="true"></span>' : '') +
+        '</div>' +
+        '<div class="team-arena-token-info"><strong>' + name + '</strong>' +
+        '<span>' + esc(rigState) + ' · ' + range + '</span>' +
+        (isChariotDriver ? '<small class="team-chariot-token-readout">HORSES ' + Math.round(Number(cart.horseStamina) || 0) + '% · FRAME ' + Math.round(Number(cart.integrity) || 0) + '%</small>' : '') +
+        (isChariotDriver && supportFighter ? '<small class="team-chariot-crew-readout">CREW · ' + esc(supportFighter.name) + ' · ' + Math.round(Math.max(0, supportFighter.hp) / Math.max(1, supportFighter.maxHp) * 100) + '%</small>' : '') +
+        '<i class="team-arena-token-health"><b style="width:' + health + '%"></b></i>' +
+        '</div></div>';
+    };
+    const stageEnemies = run.freeForAll ? run.enemies.filter((enemy) => enemy !== titanEnemy) : run.enemies;
+    const arenaTokens = players.map((fighter, index) => makeArenaToken(fighter, 'player', index, players.length)).join('') +
+      stageEnemies.map((enemy, index) => makeArenaToken(enemy, 'enemy', index, stageEnemies.length)).join('') +
+      (titanEnemy ? makeArenaToken(titanEnemy, 'enemy', 0, 1) : '');
+    const chainLinkMarkup = (members, side) => {
+      const links = [];
+      for (let index = 0; index + 1 < members.length; index += 2) {
+        const left = members[index];
+        const right = members[index + 1];
+        const leftAction = side === 'player'
+          ? ((run.playerOrders && run.playerOrders[left.id]) || (run.playerActions && run.playerActions[left.id]))
+          : null;
+        const rightAction = side === 'player'
+          ? ((run.playerOrders && run.playerOrders[right.id]) || (run.playerActions && run.playerActions[right.id]))
+          : null;
+        const a = arenaTokenPosition(left, side, index, members.length, leftAction);
+        const b = arenaTokenPosition(right, side, index + 1, members.length, rightAction);
+        const x1 = a.x * 10;
+        const y1 = Math.max(0, a.y * 10 - 150);
+        const x2 = b.x * 10;
+        const y2 = Math.max(0, b.y * 10 - 150);
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+        const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+        const key = side + ':' + Math.floor(index / 2);
+        const expiry = run.combatTempo && run.combatTempo.chainState && run.combatTempo.chainState.exposedPairs
+          ? Number(run.combatTempo.chainState.exposedPairs[key]) : 0;
+        const taut = expiry > (Number(run.combatTempo && run.combatTempo.clock) || 0);
+        links.push('<g class="team-chain-pair ' + (taut ? 'is-taut' : '') + '" aria-hidden="true"><path class="team-chain-shadow" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q' + midX.toFixed(1) + ' ' + (midY + (taut ? 0 : 7)).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/><path class="team-chain-span" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q' + midX.toFixed(1) + ' ' + (midY + (taut ? 0 : 7)).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/><g class="team-chain-links">' + Array.from({ length: 7 }, (_, linkIndex) => {
+          const t = (linkIndex + 1) / 8;
+          const cx = x1 + (x2 - x1) * t;
+          const cy = y1 + (y2 - y1) * t + (taut ? 0 : Math.sin(t * Math.PI) * 7);
+          return '<ellipse cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="5.4" ry="2.7" transform="rotate(' + angle.toFixed(1) + ' ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')"/>';
+        }).join('') + '</g></g>');
+      }
+      return links.join('');
+    };
+    const chainOverlay = run.combatVariant === 'chained'
+      ? '<svg class="team-chain-lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">' + chainLinkMarkup(players, 'player') + chainLinkMarkup(run.enemies, 'enemy') + '</svg>'
+      : '';
+    const arenaFloorEffects = run.combatVariant === 'chariots'
+      ? '<div class="team-chariot-track-marks" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b></div>'
+      : '';
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<span class="autonomy-note">Your orders remain active while the whole arena keeps moving.</span>' : '<span class="autonomy-note">Your gladiators act independently, adapting their rhythm and recovery.</span>';
     return `${heading('THE AMPHITHEATRE', run.freeForAll ? 'The Grand Crucible' : `${esc(region.name)} · ${esc(format.name)}`, run.freeForAll ? `FREE-FOR-ALL · LIVE MELEE · FOUR RIVAL HOUSES · THE CENTRAL TITAN` : `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · LIVE FIGHT`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id} ${run.freeForAll ? 'free-for-all-battlefield' : ''}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div>${run.freeForAll ? titanCenterCard : '<div class="team-versus">VS</div>'}<div class="team-side enemy-side"><div class="section-kicker">${run.freeForAll ? 'FOUR RIVAL HOUSES · NO ALLIANCES' : 'THE OPPOSING LINE'}</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id} ${run.freeForAll ? 'free-for-all-battlefield' : ''}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-arena-stage">${arenaFloorEffects}${chainOverlay}${arenaTokens}</div></div><div class="team-formation-controls ${run.freeForAll ? 'ffa-team-controls' : ''}"><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div>${run.freeForAll ? titanCenterCard : ''}<div class="team-side enemy-side"><div class="section-kicker">${run.freeForAll ? 'FOUR RIVAL HOUSES · NO ALLIANCES' : 'THE OPPOSING LINE'}</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Every fighter moves on an independent tempo. Agility, reflexes, weapon weight, stamina, balance and recovery decide who can seize the next opening.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
@@ -3540,6 +3992,10 @@
     if (action === 'go-market') return setView('market');
     if (action === 'go-skills') return setView('skills');
     if (action === 'retire-veteran') return retireFighter(button.dataset.id, button.dataset.role);
+    if (action === 'offer-adoption') return offerAdoption(button.dataset.id);
+    if (action === 'champion-reward') return grantChampionReward(button.dataset.id, button.dataset.reward);
+    if (action === 'build-champion-hall') return buildChampionHall();
+    if (action === 'commission-monument') return commissionChampionMonument(button.dataset.id, button.dataset.kind);
     if (action === 'rehabilitate-scar') return rehabilitateFighterScar(button.dataset.id, Number(button.dataset.scarIndex));
     if (action === 'treat-injury') return treatFighterInjury(button.dataset.id);
     if (['reunite-family', 'free-fighter', 'fair-bonus', 'medicus-care', 'share-purse', 'confiscate-savings', 'torture-fighter', 'execute-fighter'].includes(action)) return applyJudgment(action, button.dataset.id);

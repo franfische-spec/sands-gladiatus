@@ -52,6 +52,8 @@ Windows installer and portable artifacts are configured to be written to `releas
 
 The browser build is for development, not the intended release format. Once the source is present, open `index.html` in a current desktop browser or serve the repository root over HTTP:
 
+For character-art inspection, open [`visual-qa.html`](visual-qa.html) from the same local server. The gallery compares all 16 school identities, six deterministic appearance variants per school, and seven poses, and includes a reduced-motion-aware pose-cycle preview.
+
 ```powershell
 python -m http.server 8000
 ```

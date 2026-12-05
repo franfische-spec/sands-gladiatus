@@ -175,7 +175,7 @@ test('save restoration preserves chained and chariot specialist intents', () => 
 
 test('team target selection remains attached to the fighter order and is honored by the engine', () => {
   assert.match(game, /run\.playerOrders\[fighterId\] = \{ \.\.\.\(run\.playerOrders\[fighterId\] \|\| \{\}\), targetId: control\.value \}/);
-  assert.match(core, /const target = targets\.find\(\(candidate\) => candidate\.id === requestedTarget\)/);
+  assert.match(core, /let target = targets\.find\(\(candidate\) => candidate\.id === requestedTarget\)/);
 });
 
 test('continuous chariot state is passed through and retained between frames', () => {

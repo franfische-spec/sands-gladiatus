@@ -7,7 +7,7 @@ const game = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
 
 test('freedom state keeps a finite, persisted post-ludus visit allowance', () => {
-  assert.match(game, /legacy: \{ nextCheckDay: 35, active: null, history: \[\] \}/);
+  assert.match(game, /legacy: \{ nextCheckDay: 35, active: null, history: \[\], family: \[\], honors: \[\], hall: \{ built: false/);
   assert.match(game, /visits: Math\.max\(0, Math\.min\(4/);
   assert.match(game, /nextVisitDay: state\.day \+ 35/);
   assert.match(game, /freedom\.visits < legacyVisitLimit\(fighter\)/);

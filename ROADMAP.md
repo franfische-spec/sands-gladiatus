@@ -2,6 +2,8 @@
 
 ## Design pillar — A living ludus with a distinct identity
 
+> Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
+
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
 - [ ] Establish a coherent modern pixel-art art direction: grounded Roman atmosphere, expressive high-detail pixel characters and environments, readable silhouettes, nuanced color ramps, layered lighting, restrained ornament, and a memorable palette.
@@ -57,6 +59,15 @@ Tracking:
 
 ## Household legacy — adoption, rewards, and the Hall of Champions
 
+**First playable slice added on `feat/household-legacy-adoption-honors-07`:**
+- [x] Persist adoptive household ties separately from formal adoption; active gladiators can accept a household/foster-son bond without losing legal status or arena career, while formal adoption is reserved for freed fighters.
+- [x] Gate adoption on a bounded trust-versus-fear willingness check, record accepted ties in the household chronicle and fighter career history, and migrate old saves safely.
+- [x] Add one-time champion honours: a personal purse, a laurel title, and a protected retirement fund. Rewards require a proven career and do not inflate combat stats.
+- [x] Add an optional Hall of Champions landmark, unlocked at 100 renown and 300 denarii, with separately commissioned plaques, busts, or statues for eligible living and fallen champions.
+- [x] Preserve monument inscriptions, fighter identity, school, record, fate, commission type, and day in save data; show the built hall on the estate map.
+
+The remaining items below are still planned: richer family-tree and succession UI, explicit reactions from relatives and rival houses, motivation-specific reward preferences, patron sponsorship, multi-wing curation, annual remembrance, and more detailed memorial visits.
+
 - [x] Define adoption as a persistent family/legacy decision: distinguish household or foster bonds from formal adoption, account for the gladiator's wishes and status, and preserve their identity and career.
 - [x] Define meaningful rewards for gladiators and greater honors for champions, including material rewards, privileges, titles, freedom/manumission, retirement support, and household recognition—with costs and social consequences.
 - [x] Design an optional physical Hall of Champions that commemorates living and fallen champions with individually commissioned statues, busts, plaques, inscriptions, and curated memorial wings.
@@ -105,7 +116,8 @@ Tracking:
 - [x] Connect sustained Doctore mentorship to trust, respect, admiration, and obligation; expose trust/respect in the roster.
 - [x] Let trusted or strained active bonds modestly influence daily training effort.
 - [x] Connect bonds to shared arena victories and partner deaths; trusted active partners coordinate in team combat, while a death affects bonded survivors and household morale.
-- [ ] Expand bond-driven morale and combat effects beyond these first arena hooks, and add a richer personal relationship-history UI.
+- [ ] Expand bond-driven morale and combat effects beyond these first arena hooks.
+- [x] Add a richer personal relationship-history UI showing trust, respect, resentment, admiration, obligation, and recent event provenance.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
 - [x] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems; preserve the existing bounded scar/chronicle and Doctore progression systems.
@@ -307,6 +319,7 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Keep fighter stamina/pace indicators on the continuous clock while exposing horse stamina, handling, integrity, speed, track and crew state as separate chariot telemetry.
 - [x] Migrate chained pair encounters to continuous time, preserving chain-yank exposure, partner coordination, linked damage spill, balance disruption and persistent pair state.
 - [x] Migrate chariot drivers to independent continuous initiative while preserving horse handling, stamina, track grip/ruts, collision damage, overturn risk, crew roles, and recovery/righting maneuvers.
+- [x] Add reciprocal bond-driven coordination to continuous combat: a recent allied attack on the same target can create a capped +1/+2 follow-up bonus; autonomous fighters also prioritize a trusted ally's recent target. Both behaviors are gated by reciprocal trust/respect and low resentment, with admiration/obligation influencing clutch support, a four-second expiry and one-use opening consumption.
 - [ ] Audit weapon wear, guard fatigue, knockdowns, grapples, surrender, morale and bond-driven combat reactions against the continuous simulation.
 - [ ] Balance simulation pacing, stamina recovery and AI intent across all sixteen schools, equipment weights, weather and team sizes.
 - [ ] Verify save/load continuity at arbitrary mid-exchange moments, including orders, stamina, initiative, balance, distance and combat event history.
@@ -324,3 +337,226 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [ ] Add event chains and seasonal arcs where one result changes later invitations, rival lineups, venue conditions, available patrons and event rewards.
 - [ ] Ensure each event has authored identity, clear player-facing rules, distinct AI behavior, at least one meaningful tactical decision, a unique consequence/reward hook and automated coverage before release.
 - [ ] Maintain event diversity and replayability through seeded rotations, regional schedules, rarity tiers, rematches and legendary one-time milestones.
+
+
+### Validation follow-up — 2026-12-04
+- Windows CI exposed one stale source assertion in `tests/team-arena-integration.test.cjs`: the continuous resolver now uses a mutable `let target` so bonded focus can replace the default target. Updated the assertion to match the actual resolver declaration (commit `ab840d5d1fa8b61bb622483db99e5187e1077c9f`).
+- The failed Windows run had 357/358 tests passing; packaging did not run because the test step failed. Fresh CI on the corrected head is still required.
+
+
+### Relationship-driven household morale — 2026-12-04
+- [x] Feed reciprocal bond health into the daily barracks atmosphere: two or more strong trust/respect ties can add +1 household morale; two or more severe, reciprocal grievances can remove 1.
+- [x] Require active, non-retired partners and reciprocal records; neutral legacy bonds and one isolated friendship/rivalry remain neutral.
+- [x] Compare supportive and strained pairs, and cap the entire daily effect at ±1 so relationship count cannot create runaway morale swings.
+- [x] Add deterministic core tests for thresholds, reciprocity, inactive partners, mixed social climates and the daily cap.
+- [ ] Continue connecting rescue, medical care, fair rewards and betrayal to their real campaign event sources; event primitives alone are not enough.
+
+
+## P18 — Illustrated estate and visible world presentation
+- [x] Replace the home-screen text-gradient hero with an original Roman ludus vista, actual roster sprites, and current routine labels.
+- [x] Replace the CSS-only facility blocks and grid-paper surface with a locally bundled illustrated estate plan, service buildings, paths, bath pool, gardens and central palaestra.
+- [x] Preserve live facility identity and levels as readable overlays; keep central-yard sprites bound to the current roster.
+- [x] Expose season and weather as presentation states on the hero scene without changing campaign or combat rules.
+- [x] Keep the artwork self-contained, locally bundled for Electron, responsive, and compatible with reduced-motion settings.
+- [ ] Capture and inspect the new estate screen in browser and packaged Electron at desktop, tablet and compact widths; tune sprite scale, scene composition and contrast after visual playtesting.
+- [ ] Extend this illustrated presentation language to the gladiator roster, training yard and arena with larger character art, scene-specific backgrounds and more visible action staging.
+- [ ] Replace remaining text-first management views with visual environments without obscuring their management information.
+
+
+### P19 — Roster and training visual identity
+- [x] Expand active roster portraits into full-height school-specific character stages with equipment silhouettes, identity labels, condition state and rank.
+- [x] Preserve the same fighter portrait across veteran retirement and memorial cards so campaign history remains visually legible.
+- [x] Add a training-yard scene banner populated from the existing deterministic daily courtyard routines and actual pupil sprites.
+- [x] Keep training, roster, career and progression rules unchanged; this is presentation bound to current fighter data.
+- [ ] Inspect card art and stage overlays in browser/Electron at narrow, medium and wide layouts; tune portrait framing and text contrast.
+- [ ] Continue with illustrated arena-region environments and larger continuous-combat staging.
+
+- [x] Give the training-yard stage its own illustrated palaestra environment rather than reusing the Estate panorama.
+
+
+## P20 — Amphitheatre combat staging
+- [x] Add a purpose-built Roman amphitheatre environment behind the existing continuous solo-combat scene: tiered seating, crowd, vomitoria, standards, gates and sand ring.
+- [x] Improve fighter silhouette contrast and text readability without changing action timing, range, stamina or AI.
+- [ ] Extend the environment treatment to team/chained/chariot battle layouts and regional arenas.
+- [ ] Browser/Electron visual QA for sprite overlap, action readability, frame-rate variation and compact screens remains outstanding.
+
+
+## P21 — Spatial team-combat presentation
+- [x] Stage every living team combatant as an individual fighter on the illustrated amphitheatre floor, with school sprite, nameplate, live health and combat state.
+- [x] Derive fighter spacing from the continuous resolver's pairwise engagement distances; use eased positional transitions so approach and retreat follow the actual combat range rather than a turn-based card animation.
+- [x] Drive lunge, impact, evasion, parry and fallen reactions from the existing combat event classes without changing combat resolution, frame cadence, damage or AI.
+- [x] Move detailed orders and per-fighter controls into a separate tactical roster beneath the arena stage; keep the combat field visually dominant.
+- [x] Arrange the Grand Crucible fighters around the central Titan in the same spatial scene.
+- [x] Apply the same range-driven positional easing to solo duels: both fighters close or widen the gap from the continuous engagement distance, with alternating idle footwork and a live range readout.
+- [ ] Inspect normal teams, chained pairs, chariots and the Grand Crucible in browser and packaged Electron; tune sprite scale, overlap, floor depth, and compact layouts after visual playtesting.
+
+## P22 — Chained and chariot battlefield identity
+- [x] Draw each chained pair's physical tether between the live arena tokens, using the same pair registration and current target positioning as the continuous combat scene.
+- [x] Tighten and brighten the tether during the resolver's exposed-pair window; animate the linked fighters when a chain-yank/spill event is shown.
+- [x] Stage a two-horse Roman chariot rig behind each active driver, with visible harness, carriage frame, rotating wheel, galloping horse motion, dust wake, and mirrored opposing orientation.
+- [x] Bind chariot pace, horse stamina, frame integrity, driving, impact and overturn presentation to the existing chariot state and combat event markers.
+- [x] Render the support gladiator as the second rider on the same cart, retaining that rider's identity, health, school sprite and combat reactions while removing the misleading separate on-foot stage token.
+- [x] Add track-lane/rut atmosphere for chariot layouts and maintain responsive/reduced-motion behavior.
+- [ ] Inspect both variants in browser and packaged Electron; tune horse/body overlap, tether endpoints, scale, dust and turning/overturn readability after visual playtesting.
+
+
+## P23 — High-definition gladiator rendering
+- [x] Raise the fighter renderer from 128×160 to a 3× raster output while preserving its logical canvas and all established sprite proportions.
+- [x] Replace pixel-enlargement sampling with smooth display rendering and high-resolution portrait crops.
+- [x] Add a clipped material-light pass and deterministic fine surface grain to improve metal, leather and cloth readability without flattening the fighter silhouette.
+- [x] Preserve identity/loadout determinism, equipment-specific silhouettes, combat state hooks and all simulation rules.
+- [ ] Inspect the new sprite finish in roster cards, solo combat, team combat, chained pairs and chariot riders at desktop and compact widths; tune the lighting/grain against actual gameplay screenshots.
+
+
+## P24 — Regional arena atmosphere
+- [x] Give all ten playable circuits a distinct sky, sand, floor and reflected-light palette.
+- [x] Feed the selected region palette into both solo arenas and team battlefields rather than leaving team combat on one generic floor.
+- [x] Extend dedicated light placement/tint treatments to Pompeii, Ravenna, Nemausus, Tarraco, Antioch and Pergamum.
+- [x] Keep regional atmosphere presentation-only; combat resolution, enemy balance, rewards and weather rules remain unchanged.
+- [ ] Inspect every regional arena in solo and team combat at desktop and compact widths; tune contrast against the high-definition fighter sprites.
+
+
+## P25 — Weapon-specific combat choreography
+- [x] Add visible blade-sweep trails for cutting attacks using the existing striker event classes.
+- [x] Add thrust streaks for spear/hunting-weapon schools, projectile streaks for bow/crossbow schools, and concentrated impact rings for pugilists.
+- [x] Flash the receiving fighter on live hit/parry events and mirror effects for the opposing side.
+- [x] Respect reduced-motion settings and preserve existing combat event timing, damage and target resolution.
+- [ ] Inspect effects against real solo/team combat clips; tune direction, scale and overlap for each weapon silhouette.
+
+
+## P26 — Event-driven articulated gladiator poses
+- [x] Add deterministic canvas pose variants for strike, riposte, parry, evade, hit/recoil and guard, rotating the weapon arm, weapon and shield independently instead of relying only on whole-body sprite movement.
+- [x] Select poses from the current continuous-combat event classes for both factions in team battles, chained bouts, chariot riders and Grand Crucible encounters.
+- [x] Apply the same event-driven pose selection to both fighters in solo duels.
+- [x] Include pose identity in the renderer cache key so each fighter/loadout/pose combination is stable and can be reused without changing combat state.
+- [x] Preserve all damage, timing, stamina, AI and equipment rules; this milestone changes presentation only.
+- [ ] Browser/Electron visual QA for pose alignment, clipping and weapon-specific silhouettes remains outstanding; tune angles after inspecting actual combat captures.
+
+
+## P27 — Weapon-aware full-body combat poses
+- [x] Add a restrained upper-body lean to attack, riposte, parry, dodge, recoil and guard poses.
+- [x] Differentiate thrusting weapons, heavy axes/maces, ranged weapons and unarmed strikes with distinct arm, weapon and torso motion profiles.
+- [x] Normalize built-in and camel-case catalogue weapon identifiers so class-default northern axes, spears, bows and fists resolve to the correct motion family.
+- [x] Keep the fighter's seed, class silhouette, equipment appearance and pose deterministic; preserve all combat formulas, action cadence and AI.
+- [x] Add regression coverage for torso pivot and weapon-family motion profiles.
+- [ ] Tune torso pivots, shoulder/weapon contact points and class-specific profiles using actual browser/Electron screenshots; manual visual QA remains outstanding.
+
+
+## P28 — Lower-body stance and planted footwork
+- [x] Add a hip-pivot stance change to attack, riposte, guard, parry, evade and recoil frames so the lower body counters the upper-body lean.
+- [x] Apply the same deterministic stance transform to the exposed leg anatomy and its equipped greaves, while keeping waist cloth and pteruges anchored.
+- [x] Add regression coverage for strike/evade leg angles and weapon-family stance adjustments.
+- [ ] Validate foot contact and knee/greave alignment with browser/Electron captures; tune after visual QA.
+
+
+## P29 — Contact shadows, sand wakes and footwork readability
+- [x] Add a separate ground-contact dust layer beneath team combatants; keep the fighter silhouette and contact shadow on their own layers.
+- [x] Drive directional sand wakes from live attack, dodge and impact classes, reversing the trail direction for opposing fighters.
+- [x] Add matching solo-duel foot contact cues for attacker drive and defender skid/recoil.
+- [x] Respect the reduced-motion preference and add regression coverage to the existing team arena visual test suite.
+- [ ] Inspect dust scale, floor alignment and layering in real browser/Electron combat captures; manual visual QA remains outstanding.
+
+
+## P30 — Localized hit and parry contact bursts
+- [x] Add a short localized contact flash for fighters that actually received a hit/recoil or landed a clean parry in team combat.
+- [x] Distinguish warm impact sparks from cool steel-on-steel parry flashes, with a compact radial burst and expanding ring.
+- [x] Keep the effect in the token's own visual layer so it follows the fighter across the arena without shifting layout.
+- [x] Omit the effect for idle/attacking-only fighters and respect reduced-motion settings.
+- [x] Add regression coverage for event gating, distinct visual treatments and effect timing.
+- [ ] Verify burst placement against different sprite sizes and Titan/chariot overlays using real combat captures; manual visual QA remains outstanding.
+
+
+## P31 — Correct enemy-side team weapon FX orientation
+- [x] Align enemy-token CSS selectors with the actual `team-arena-token-enemy` class emitted by the arena markup.
+- [x] Restore enemy-side tint and reverse slash arcs for melee, thrust, projectile and pugilist weapon families in team combat.
+- [x] Add regression coverage that rejects the obsolete `.team-arena-token.enemy` selector and verifies the actual enemy token class.
+- [ ] Visually inspect trail direction against real left/right-facing class silhouettes in browser/Electron captures.
+
+
+## P32 — Exposed anatomy and skin material detail
+- [x] Add fine deltoid, biceps, triceps and forearm tendon contours to exposed shield and weapon arms.
+- [x] Add restrained cheek, jaw and nose-plane contours to faces visible beneath open or partially open helmets.
+- [x] Keep detail strokes clipped to the underlying anatomical shapes, deterministic, subtle at native arena size and independent of fighter scale.
+- [x] Add source-level regression coverage to the existing high-resolution sprite test suite.
+- [ ] Inspect detail visibility and line weight at roster, duel, team and Titan sizes using real screenshots; manual visual QA remains outstanding.
+
+
+## P33 — Capture-led visual QA and correction pass
+- [x] Add `visual-qa.html`, a local inspection gallery that renders all 16 authored school identities through the production sprite renderer, with seven live poses, three contrast stages, school filtering and sprite-scale comparison; include it in desktop packages.
+- [x] Add an optional 420 ms pose-cycle player with an explicit pause control; manual pose selection stops playback, reduced-motion settings prevent autoplay, and playback is stopped when the page is left.
+- [x] Add six deterministic appearance seeds per school so skin tones, hair, facial-hair details and seed-based identity variation can be inspected without changing gameplay data.
+- [ ] Capture browser and packaged Electron scenes at wide desktop and compact widths: roster, training yard, solo, team, chained, chariot and Grand Crucible.
+- [ ] Inspect at least Rome, one coastal arena and one eastern arena; compare fighter scale, floor depth, background contrast and crowd layering.
+- [ ] Measure and correct exposed-skin contour weight, weapon/hand contact, shoulder and hip pivots, knee/greave alignment, planted feet, dust wakes and localized hit/parry bursts from real captures.
+- [ ] Verify left/right-facing weapon FX, chained tether placement, chariot horse/cart overlap, fallen-fighter readability and nameplate/health-bar legibility.
+- [ ] Recheck reduced-motion settings, animation speed controls, deterministic sprite output, narrow layouts and Electron asset packaging.
+- [ ] Add regression tests for every corrected visual layer and record the before/after captures in the visual QA report.
+
+
+
+## P34 — Facial identity and helmet finish
+- [x] Add layered brow, eyelid, nose, cheek and mouth planes at the existing 3× sprite render scale without changing head or body proportions.
+- [x] Add seeded skin-detail marks so the same fighter/loadout remains visually deterministic.
+- [x] Give Spartan, Samurai, Norse Raider and Pugilist faces restrained school-specific identity marks.
+- [x] Add deterministic moustache, goatee and braided-beard variants for exposed-head fighters, layered beneath headgear.
+- [x] Add crest, visor and crown material strokes to default Roman, northern and alternate-fantasy helmets while preserving equipped-head-item silhouettes.
+- [x] Add source-level regression tests for facial planes, school marks and helmet families.
+- [ ] Inspect the new face detail at native roster, solo, team and Titan sizes in browser/Electron captures; reduce line weight wherever it competes with eyes, helmet edges or combat effects.
+
+
+## P35 — Distinct school body builds
+- [x] Connect the existing heavy/lean school archetype to actual rendered torso and limb silhouette widths.
+- [x] Widen heavy-school torsos and matching chest/shoulder armour by a restrained 4%; narrow lean-school builds by the same amount.
+- [x] Apply a smaller leg-width distinction while preserving character height, foot baseline and arena contact plane.
+- [x] Keep the same body-build transform across exposed anatomy and equipped armour so the silhouette does not split at the chest.
+- [x] Add regression coverage for both build profiles and verify the transform does not scale the vertical axis.
+- [ ] Inspect heavy/lean overlap, shield clearance, weapon-hand alignment and greave contact in browser/Electron captures at roster, solo and team sizes.
+
+
+## P36 — Articulated gladiator movement, directional light and contact shadows
+- [x] Add a deterministic 24-frame movement atlas generated from the production canvas renderer for all 16 gladiator schools.
+- [x] Animate the full articulated pose as one sequence: leg drive, torso weight transfer, weapon-arm follow-through, weapon arc and shield counterbalance.
+- [x] Differentiate thrust, heavy-swing, ranged and unarmed choreography while preserving equipment and school silhouettes.
+- [x] Use faster, lighter movement timing for lean builds and a heavier cadence for heavy builds; 24 frames give the animation a 20–26 fps cadence depending on the build.
+- [x] Replace the flat foot shadow with a soft radial contact shadow that shifts with the stance; add warm key light, far-side falloff and restrained rim lighting across sprite materials.
+- [x] Keep the atlas deterministic, cache-bounded, high-resolution and disabled under reduced-motion preferences.
+- [x] Add source-level regression coverage for every motion channel, weapon family, lighting layer and production renderer integration.
+- [x] Upgrade `visual-qa.html` to preview the real 24-frame production atlas for all 16 schools, with the same cadence and reduced-motion behavior as the game.
+- [ ] Capture browser and packaged Electron combat scenes to inspect the full sequence at native roster, solo, team, chained, chariot and Titan scales; automated source tests do not replace visual inspection.
+
+
+## P38 — Athletic gladiator identity and facial expression
+- Reworked the procedural fighter renderer around six identity-seeded athletic physiques. Profiles vary torso, leg and waist proportions while preserving muscular shoulders and a visible taper; none broaden the abdomen into a barrel silhouette.
+- Individual faces now select among six expression/jaw archetypes with distinct brow angles, eyelids, pupils, nose bridges and mouth shapes. Hair and beard silhouettes also vary from the fighter's persistent visual seed.
+- Softened the heavy polygon outlines with round joins/caps and narrower strokes to move the art away from a childlike sticker/cartoon read. School-specific armor, helmets and weapons remain authoritative.
+- Added source-contract regression coverage and updated `visual-qa.html` to inspect multiple identity seeds. This improves deterministic variety in the existing renderer; it does not yet replace the procedural art with hand-painted character assets or prove in-game appearance without runtime capture.
+- No combat stats, body attributes, saves or progression data changed.
+
+- Follow-up after source review: tapered the base tunic itself (not only its underlay/armor transforms) and preserved seed-specific gaze through closed helmet eye windows.
+
+- Additional proportion pass: adult-scale heads now sit smaller against the torso; identity profiles also alter jaw width so expression differences are not limited to eyebrow movement.
+
+- Expression finishing pass: the earlier facial-detail overlay now follows each identity's brow and mouth parameters rather than reintroducing a shared neutral/frown line.
+
+- CI follow-up: corrected one stale source-contract assertion that still expected the pre-P38 fixed jaw coordinates. Production JavaScript syntax was clean; the failure was confined to the test expecting the old geometry.
+
+
+## P39 — Domina-inspired pixel-art gladiator pass
+- [x] Replace smooth, high-resolution vector-style sprite rasterization with a real 64 × 80 pixel-art drawing surface, then upscale with nearest-neighbour sampling for stills and the 24-frame motion atlas.
+- [x] Shift school cloth and metal accents toward a restrained Roman palette: weathered reds, iron blues, olive greens, bronze, leather and stone rather than candy-bright fills.
+- [x] Keep each school's helmet, shield, weapon family, armour equipment and seeded fighter identity intact; the reference informs readability and rendering language, not copied character art.
+- [x] Update production CSS and the visual QA gallery to preserve pixel clusters at roster, duel, team and arena sizes.
+- [x] Add source-level regression coverage for the low-resolution raster pass, nearest-neighbour upscaling and production rendering rules.
+- [ ] Capture and inspect actual browser/Electron screenshots at roster, solo, team and Grand Crucible scales; automated tests cannot confirm the final artistic read or tune the pixel grid by eye.
+- Combat simulation, statistics, saves, AI, equipment definitions and animation cadence remain unchanged.
+
+
+## P40 — Hand-authored 32 × 40 gladiator pixel sprites
+- [x] Replace rasterized-vector drawing with discrete pixel maps on a true 32 × 40 logical grid, fit the fighter to a 32-pixel contact-anchored silhouette, then enlarge exactly 4× with nearest-neighbour sampling.
+- [x] Compose fighters from independent body/skin, tunic, helmet, armour, shield, weapon and wound layers.
+- [x] Give all 16 schools their own helmet, armour, shield and weapon template combinations while preserving shared equipment-catalogue overrides.
+- [x] Use three-tone ramps and a separate dark contour for skin, cloth, metal, leather and hair; remove vector paths, gradients and smoothing from the active sprite painter.
+- [x] Replace interpolated body motion with 24 discrete pose compositions using integer foot, stance, shield and weapon offsets, plus weapon-family-specific tracks.
+- [x] Update visual QA and source-contract tests for the 32 × 40 master grid.
+- [ ] Inspect actual browser/Electron captures at roster, solo, team, chained, chariot and Grand Crucible scales; tune pixels, silhouettes, hand grips and school readability from screenshots.
+- No combat formulas, attributes, AI, saves, equipment values or simulation timing changed.
