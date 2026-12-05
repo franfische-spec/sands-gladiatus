@@ -1072,8 +1072,8 @@ func _on_start_bout() -> void:
 				for stat_name in ["strength", "technique", "defense", "agility", "reflexes", "perception", "endurance", "vitality", "discipline", "luck", "intelligence"]:
 					if rival_source.has(stat_name):
 						rival_fighter[stat_name] = int(rival_source.get(stat_name, rival_fighter.get(stat_name, 4)))
-				rival_fighter["hp"] = clampi(int(rival_source.get("hp", rival_fighter.get("maxHp", 40))), 1, int(rival_fighter.get("maxHp", 40)))
 				rival_fighter["maxHp"] = maxi(int(rival_fighter.get("maxHp", 40)), int(rival_source.get("maxHp", 40)))
+				rival_fighter["hp"] = clampi(int(rival_source.get("hp", rival_fighter.get("maxHp", 40))), 1, int(rival_fighter.get("maxHp", 40)))
 				rival_fighter["factionId"] = str(house.get("id", "rival"))
 				rival_fighter["factionName"] = str(house.get("name", "Rival House"))
 				rival_team.append(_prepare_combat_fighter(rival_fighter))
