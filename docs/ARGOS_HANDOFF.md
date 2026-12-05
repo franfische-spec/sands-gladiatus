@@ -537,3 +537,4 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Hit/stagger/fall particle count, speed and integer pixel size scale with impact severity (capped); critical hit particles retain explicit metadata and draw an ivory-gold diagonal cross flash. Parry particles keep their own unchanged deflection profile.
 - Existing calls with default parameters preserve the established 9/7/6/12 base hit/parry/stagger/fall counts; reduced-motion still suppresses all spawns.
 - Native test asserts light, heavy and critical hit bursts grow in emphasis; Node contract checks the event→arena→particle handoff. Full CI and rendered density review remain required.
+- Live arena impact particles are capped at 240 entries; at capacity, the oldest effect is dropped before a new particle is appended, bounding crowded exchanges.
