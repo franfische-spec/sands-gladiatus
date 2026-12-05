@@ -71,6 +71,28 @@ func _run_suite() -> void:
 		if heavy_body_pixels <= lean_body_pixels:
 			failures.append("Heavy and lean physiques did not produce measurably different native body silhouettes.")
 
+		var fighter_view_script = load("res://scripts/pixel_fighter.gd")
+		var fighter_view = fighter_view_script.new()
+		root.add_child(fighter_view)
+		await process_frame
+		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11] or fighter_view.animation_loops:
+			failures.append("Native attack animation did not select its finite wind-up and strike track.")
+		fighter_view._process(0.09)
+		if int(fighter_view.frame_cursor) <= 0:
+			failures.append("Native attack animation did not advance through its authored frames.")
+		fighter_view.set_combat_pose("recover")
+		if fighter_view.animation_frames != [12, 13, 14, 15, 16, 17]:
+			failures.append("Native recovery animation did not follow the strike with its own recovery frames.")
+		fighter_view.set_combat_pose("evade")
+		if fighter_view.animation_frames != [20, 21, 22, 21, 20, 23] or fighter_view.animation_loops:
+			failures.append("Native evasion animation did not select its dedicated finite track.")
+		fighter_view.set_combat_pose("guard")
+		if not fighter_view.animation_loops:
+			failures.append("Native guard animation should remain in a living idle loop.")
+		fighter_view.queue_free()
+
 	var calendar_store = STORE_SCRIPT.new()
 	root.add_child(calendar_store)
 	calendar_store.state = calendar_store.create_new_campaign(database)
