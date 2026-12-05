@@ -219,7 +219,7 @@ const LudusSprites = (() => {
   function materialPalette(kit,skinIndex,hairIndex) {
     const skin=SKIN_RAMPS[skinIndex%SKIN_RAMPS.length],hair=HAIR_RAMPS[hairIndex%HAIR_RAMPS.length];
     return {
-      '#':INK,s:skin[0],m:skin[1],h:skin[2],d:kit.shade,c:kit.cloth,l:kit.light,
+      '#':INK,K:INK,S:skin[0],M:skin[1],H:skin[2],s:skin[0],m:skin[1],h:skin[2],d:kit.shade,c:kit.cloth,l:kit.light,
       a:kit.metalShade,b:kit.metal,g:kit.metalLight,
       u:'#493126',v:'#795338',w:'#a47a51',
       i:'#526068',j:'#96a4a4',k:'#d1d4c9',

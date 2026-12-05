@@ -47,6 +47,13 @@ test('characters are assembled from distinct bitmap body and equipment layers', 
   }
 });
 
+test('bitmap contour and skin symbols resolve to concrete ramp colors', () => {
+  const palette = sprites.slice(sprites.indexOf('function materialPalette'),sprites.indexOf('function stamp'));
+  for (const token of ["K:INK","S:skin[0]","M:skin[1]","H:skin[2]","d:kit.shade","c:kit.cloth","l:kit.light","b:kit.metal","g:kit.metalLight"]) {
+    assert.ok(palette.includes(token),'missing bitmap material token '+token);
+  }
+});
+
 test('material ramps have three explicit tones and a dark pixel contour', () => {
   assert.ok(sprites.includes('const SKIN_RAMPS=Object.freeze'));
   assert.ok(sprites.includes('const HAIR_RAMPS=Object.freeze'));
