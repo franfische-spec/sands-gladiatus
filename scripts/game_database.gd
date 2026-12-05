@@ -70,7 +70,7 @@ func make_fighter(class_id: String, fighter_name: String, fighter_id: String, le
 	var schools: Dictionary = catalog.get("schools", {})
 	var school: Dictionary = schools.get(class_id, schools.get("murmillo", {}))
 	var stats: Dictionary = school.get("stats", {})
-	var max_hp := int(stats.get("maxHp", 40)) + max(0, level - 1) * 2
+	var max_hp: int = int(stats.get("maxHp", 40)) + maxi(0, level - 1) * 2
 	return {
 		"id": fighter_id,
 		"name": fighter_name,
