@@ -2735,7 +2735,7 @@
       const pose = poseForTeamMember(fighter.id);
       const impactIndex = impactRecords.findIndex((hit) => hit.sourceId === fighter.id || hit.targetId === fighter.id);
       const actionDelay = impactIndex < 0 ? index * 24 : impactIndex * 58;
-      return `<div class="team-stage-fighter ${side} ${approachClass} ${pose !== 'idle' ? 'pose-' + pose : ''} ${combatantImpactClass(fighter.id)} ${fighter.hp <= 0 ? 'fallen' : ''}" style="left:${left.toFixed(2)}%;--action-delay:${actionDelay}ms" title="${esc(fighter.name)}">
+      return `<div class="team-stage-fighter ${side} ${approachClass} ${pose !== 'idle' ? 'pose-' + pose : ''} ${combatantImpactClass(fighter.id)} ${fighter.hp <= 0 ? 'fallen' : ''}" style="left:${left.toFixed(2)}%;--action-delay:${actionDelay}ms;--footwork-phase:${-index * 0.53}s" title="${esc(fighter.name)}">
         ${fighterSprite(side === 'player' ? 'player' : 'enemy', classId, wounded, fighter.gear || {}, fighter.id || fighter.name, pose)}
         <span class="team-stage-name">${esc(fighter.name.split(' ')[0])}</span>
         ${side === 'enemy' ? `<span class="team-stage-range">${rangeLabel}</span>` : lastMove === 'advance' ? '<span class="team-stage-range player-range">ADVANCING</span>' : lastMove === 'retreat' ? '<span class="team-stage-range player-range">FALLING BACK</span>' : ''}
