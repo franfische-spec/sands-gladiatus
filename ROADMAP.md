@@ -625,6 +625,7 @@ Tracking: `docs/GODOT-MIGRATION.md`.
 - [x] Attach source/target fighter IDs and monotonic sequence numbers to hit, parry, evade, stagger and fall events; localize arena impact effects to the affected combatant.
 - [x] Apply remaining HP and career results to every player-side participant exactly once; award the existing fighter XP on victory and grant the existing purse/renown reward once per team bout.
 - [x] Add native regression checks for multi-actor stage creation/update, 1v1 fallback and actor-addressable deterministic combat events.
+- [x] Pass Godot Native CI run [47542906378](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47542906378): script import, headless boot, Allegro self-tests, native regression suite, atlas export/validation and Windows/Linux release exports.
 - [ ] Add deeper result tests for roster mutation during a bout, save/reload at team-result boundaries and repeated result application.
 - [ ] Capture and manually inspect 1v1, 2v2, 3v3, 5v5 and 3v1 clips at normal/reduced motion before calling team presentation accepted.
 
