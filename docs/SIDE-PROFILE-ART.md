@@ -56,3 +56,8 @@ The premium school sprites use continuous CSS choreography for guarding, strikes
 ## Ten supported school identities
 
 The premium atlas retains five authored base silhouettes. Five additional schools now share the closest matching base anatomy while adding their own weapon treatment and motion language: Provocator (shield-and-riposte), Dimachaerus (dual blades), Scissor (crescent gauntlet), Bestiarius (beast spear) and Laquearius (lasso-and-dagger). Their distinctive trails are event-driven, appear only during active actions, and are suppressed by reduced-motion preferences.
+
+
+## Arena atmosphere and asynchronous team motion
+
+The shared arena now has ambient heat shimmer, drifting sand, subtle per-fighter idle footwork with phase offsets, and a short camera/sand reaction when a team hit resolves. Team actions are staggered from the ordered impact records and remain locked for the exchange animation window; the scene also honors reduced-motion preferences.
