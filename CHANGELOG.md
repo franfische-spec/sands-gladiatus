@@ -266,4 +266,4 @@
 ## 2026-12-05 — Team target distribution
 - Added a soft engagement-load penalty to autonomous target scoring so nearby allies spread pressure across viable opponents instead of dogpiling the same fighter.
 - Preserved explicit manual target orders, target-health/pressure priorities, deterministic tie-breaking and free-for-all faction boundaries.
-- Added a deterministic native Godot scenario and Node source contract; rendered team-bout review remains pending.
+- Added a native equal-distance 2v2 scenario and a free-for-all faction-boundary scenario, plus a Node source contract wired into CI.; rendered team-bout review remains pending.
