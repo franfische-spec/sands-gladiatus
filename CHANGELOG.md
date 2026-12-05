@@ -312,3 +312,8 @@
 - Added facing-aware rear-attack detection: attacking from the defender's back side grants a bounded +6 percentage-point hit chance and reduces the defender's parry chance to 65% of its normal value.
 - The check mirrors for left- and right-facing fighters, applies no bonus to frontal attacks, and records rearAttack in hit metadata. Damage, critical multipliers and attack cadence are unchanged.
 - Added native mirrored-facing assertions and a Node contract in CI.
+
+## 2026-12-05 — Weapon-weighted impact recoil
+- Extended impact event metadata with base weapon damage and routed it through solo/team arena rendering and parry recoil.
+- Visual impulse now distinguishes weapon family and force: ranged impacts use 0.72 scale, unarmed 0.80, spear 0.96, base damage 4 uses 1.08, and base damage 5+ uses 1.14. Damage severity and critical scaling remain multiplicative.
+- Added native comparisons for heavy, unarmed and projectile impulses and extended event/source contracts; combat damage and timing are unchanged.
