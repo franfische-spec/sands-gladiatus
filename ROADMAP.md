@@ -464,3 +464,10 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Omit the effect for idle/attacking-only fighters and respect reduced-motion settings.
 - [x] Add regression coverage for event gating, distinct visual treatments and effect timing.
 - [ ] Verify burst placement against different sprite sizes and Titan/chariot overlays using real combat captures; manual visual QA remains outstanding.
+
+
+## P31 — Correct enemy-side team weapon FX orientation
+- [x] Align enemy-token CSS selectors with the actual `team-arena-token-enemy` class emitted by the arena markup.
+- [x] Restore enemy-side tint and reverse slash arcs for melee, thrust, projectile and pugilist weapon families in team combat.
+- [x] Add regression coverage that rejects the obsolete `.team-arena-token.enemy` selector and verifies the actual enemy token class.
+- [ ] Visually inspect trail direction against real left/right-facing class silhouettes in browser/Electron captures.
