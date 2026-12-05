@@ -835,7 +835,7 @@
       const atlasCell = premiumArt && premiumArt.classCells ? premiumArt.classCells[fighterClass] : null;
       if (Number.isInteger(atlasCell)) {
         const activePose = pose || 'idle';
-        const artwork = `<span class="sprite-art pixel-art sprite-atlas-art" style="--atlas-frame:${atlasCell}" aria-hidden="true"></span>`;
+        const artwork = `<span class="sprite-art pixel-art sprite-atlas-art" style="--atlas-frame:${atlasCell}" aria-hidden="true"></span><span class="class-weapon-trail trail-${fighterClass}" aria-hidden="true"></span>`;
         return `<div class="fighter-sprite pixel-sprite premium-fighter-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''} pose-${activePose}" aria-hidden="true">${artwork}</div>`;
       }
       const spriteOptions = { classId: fighterClass, seed: seed || classId, wounded, gear: gear || {}, equipmentCatalog: EQUIPMENT, weaponLevel: gear && gear.weaponLevel || 0, armorLevel: gear && gear.armorLevel || 0, rival: side === 'enemy', pose: pose || 'idle' };
@@ -2655,7 +2655,14 @@
       finishRun(false, `The enemy line overwhelms your team after ${run.round - 1} rounds. The survivors are carried back to the ludus.`);
       return;
     }
+    run.animating = true;
     render();
+    window.setTimeout(() => {
+      if (state.run !== run) return;
+      run.animating = false;
+      render();
+      scheduleAutoCombat();
+    }, 760);
   }
 
   function renderTeamCombat() {
@@ -2722,7 +2729,9 @@
       const classId = fighter.classId || 'secutor';
       const wounded = fighter.hp < fighter.maxHp || Number(fighter.injured) > 0;
       const pose = poseForTeamMember(fighter.id);
-      return `<div class="team-stage-fighter ${side} ${approachClass} ${pose !== 'idle' ? 'pose-' + pose : ''} ${combatantImpactClass(fighter.id)} ${fighter.hp <= 0 ? 'fallen' : ''}" style="left:${left.toFixed(2)}%" title="${esc(fighter.name)}">
+      const impactIndex = impactRecords.findIndex((hit) => hit.sourceId === fighter.id || hit.targetId === fighter.id);
+      const actionDelay = impactIndex < 0 ? index * 24 : impactIndex * 58;
+      return `<div class="team-stage-fighter ${side} ${approachClass} ${pose !== 'idle' ? 'pose-' + pose : ''} ${combatantImpactClass(fighter.id)} ${fighter.hp <= 0 ? 'fallen' : ''}" style="left:${left.toFixed(2)}%;--action-delay:${actionDelay}ms" title="${esc(fighter.name)}">
         ${fighterSprite(side === 'player' ? 'player' : 'enemy', classId, wounded, fighter.gear || {}, fighter.id || fighter.name, pose)}
         <span class="team-stage-name">${esc(fighter.name.split(' ')[0])}</span>
         ${side === 'enemy' ? `<span class="team-stage-range">${rangeLabel}</span>` : lastMove === 'advance' ? '<span class="team-stage-range player-range">ADVANCING</span>' : lastMove === 'retreat' ? '<span class="team-stage-range player-range">FALLING BACK</span>' : ''}
