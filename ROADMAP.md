@@ -566,7 +566,7 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Decide Godot 4.x as the target runtime; Electron is no longer the intended shipping runtime.
 - [x] Create isolated branch `migration/godot-4-runtime` from the active gameplay branch so migration work does not disrupt stacked gameplay PRs.
 - [x] Add a native Godot project configuration, boot scene, and migration architecture/compatibility plan.
-- [ ] Install/run Godot 4.x and validate the project on a real Godot runtime; the current environment has not executed the editor or export pipeline.
+- [x] Install/run Godot 4.7.2 through hosted CI; validate import, headless boot, native regression tests, Allegro atlas inspection and Windows/Linux release exports. Manual desktop launch/visual QA remains open.
 - [ ] Port save/data contracts and deterministic domain systems with parity fixtures before replacing the existing gameplay implementation.
 - [ ] Port continuous combat and all 16 school visual identities, then management screens and estate systems.
 - [ ] Validate save migration, feature parity, Windows/Linux exports, and runtime QA before removing Electron dependencies or packaging.
@@ -640,3 +640,15 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Test valid/invalid commands, target rejection, order persistence and deterministic mirrored simulations for all native team formats.
 - [x] Pass Godot Native CI run [47543250806](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47543250806), including native tests, Allegro atlas validation and Windows/Linux release exports.
 - [ ] Manually verify command response, focus navigation and reduced-motion behavior in the downloaded desktop builds.
+
+
+## P44 — Adaptive opponent reading and persistent tactical experience
+- [x] Track observed actions by opponent school and weapon profile, including sample count, repeated-action streak and last observed move.
+- [x] Let fighters with sufficient tactical awareness turn repeated strike/shot patterns into bounded parry and evasion improvements; require real observations before the response activates.
+- [x] Accumulate per-fighter tactical experience as actions are observed and use it to strengthen learning gradually, with hard caps on the defensive bonuses.
+- [x] Emit actor-addressable tactical-read events when a fighter recognizes a repeated pattern.
+- [x] Persist opponent-reading memory and tactical experience through the campaign store and JSON save/load round trips.
+- [x] Add deterministic regression tests for pattern recognition, learning on both sides of a duel, and campaign persistence.
+- [x] Pass Godot Native CI run [47543782964](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47543782964), including native tests, Allegro validation, and Windows/Linux release exports.
+- [ ] Compare adaptive responses against the original combat AI in seeded parity cohorts; calibrate school/weapon matchup balance only after measurements.
+- [ ] Visually verify tactical-read feedback and real desktop combat behavior in Windows/Linux builds.
