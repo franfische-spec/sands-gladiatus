@@ -318,3 +318,8 @@
 - Visual impulse now distinguishes weapon family and force: ranged impacts use 0.72 scale, unarmed 0.80, spear 0.96, base damage 4 uses 1.08, and base damage 5+ uses 1.14. Damage severity and critical scaling remain multiplicative.
 - Added native comparisons for heavy, unarmed and projectile impulses and extended event/source contracts; combat damage and timing are unchanged.
 - Verified the equipped catalog mapping for hammer, axe, mace, spear, cestus, bow and crossbow, including transfer of weapon damage/type into combat events. Full Godot/Allegro/atlas/Windows/Linux CI passed (run 47580714804).
+
+## 2026-12-05 — Weapon-specific impact spark signatures
+- Directional hit/stagger/fall sparks now change fan width and velocity by weapon class: heavy weapons spread wider and faster; spears form a narrow thrust fan; swords retain a balanced fan; unarmed and ranged impacts remain more contained.
+- Weapon force metadata is carried through both solo and team impact spawns. Damage severity, critical flash, parry profile, reduced-motion handling and the 240-particle cap remain intact.
+- Added native particle-velocity comparisons and Node source-contract checks for heavy, sword, spear, unarmed and ranged signatures.
