@@ -29,15 +29,9 @@ func set_combat_pose(pose: String) -> void:
 func _process(delta: float) -> void:
 	motion_time += delta
 	phase_time += delta
-	if animation_phase in ["attack", "hit", "evade"] and phase_time > 0.32:
-		animation_phase = "recover"
-		phase_time = 0.0
-		queue_redraw()
-	elif animation_phase == "recover" and phase_time > 0.22:
-		animation_phase = "guard"
-		phase_time = 0.0
-		queue_redraw()
-	elif animation_phase in ["guard", "approach"] and delta > 0.0:
+	# Combat phase transitions are authoritative in CombatSimulator. The sprite
+	# only animates inside the current phase; it never advances combat state.
+	if animation_phase in ["guard", "approach", "recover"]:
 		queue_redraw()
 
 func _draw() -> void:
