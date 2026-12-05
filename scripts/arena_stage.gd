@@ -232,16 +232,16 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 		if team_mode:
 			var impact_position := _team_actor_impact_position(target_id, kind, source_id)
 			if impact_position == Vector2.ZERO:
-				_spawn_impact(kind)
+				_spawn_impact(kind, impact_damage, impact_max_hp, impact_critical)
 			else:
-				_spawn_impact_at(kind, impact_position)
+				_spawn_impact_at(kind, impact_position, impact_damage, impact_max_hp, impact_critical)
 		else:
 			var solo_position := _solo_actor_impact_position(target_sprite, kind)
 			if kind == "parry" and source_sprite != null and target_sprite != null:
 				var defender_contact := _solo_actor_impact_position(source_sprite, "hit")
 				var attacker_contact := _solo_actor_impact_position(target_sprite, "hit")
 				solo_position = (defender_contact + attacker_contact) * 0.5
-			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0))
+			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0), impact_damage, impact_max_hp, impact_critical)
 
 func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2:
 	if fighter == null or not is_instance_valid(fighter):
@@ -343,18 +343,22 @@ func _frame_budget_snapshot(samples: PackedInt64Array) -> Dictionary:
 		"over_budget_frames": over_budget_frames
 	}
 
-func _spawn_impact(kind: String) -> void:
+func _spawn_impact(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:
 	var midpoint := (_player_x + _enemy_x) * 0.5
 	var impact_y := _floor_y - 84.0
 	if kind == "stagger":
 		impact_y = _floor_y - 42.0
 	elif kind == "fall":
 		impact_y = _floor_y - 6.0
-	_spawn_impact_at(kind, Vector2(midpoint, impact_y))
+	_spawn_impact_at(kind, Vector2(midpoint, impact_y), damage, max_hp, critical)
 
-func _spawn_impact_at(kind: String, center: Vector2) -> void:
+func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:
 	if _reduced_motion:
 		return
+	var damage_ratio := clampf(damage / max_hp, 0.0, 1.0) if damage > 0.0 and max_hp > 0.0 else 0.0
+	var impact_scale := clampf(1.0 + damage_ratio * 0.65, 1.0, 1.45)
+	if critical:
+		impact_scale = maxf(impact_scale, 1.18)
 	var colors: Array[Color] = []
 	var count := 8
 	var gravity := 42.0
@@ -381,6 +385,8 @@ func _spawn_impact_at(kind: String, center: Vector2) -> void:
 			count = 9
 			gravity = 42.0
 			life_base = 0.22
+	if kind in ["hit", "stagger", "fall"]:
+		count = mini(16, count + int(round((impact_scale - 1.0) * 10.0)) + (2 if critical else 0))
 	for index in range(count):
 		var angle := TAU * float(index) / float(count) + _clock
 		var speed := 20.0 + float((index * 7) % 19)
@@ -395,6 +401,9 @@ func _spawn_impact_at(kind: String, center: Vector2) -> void:
 		elif kind == "fall":
 			velocity = Vector2(cos(angle) * (15.0 + float(index % 4) * 4.0), -5.0 - absf(sin(angle)) * 12.0)
 			particle_size = 2.0 if index % 2 == 0 else 3.0
+		if kind != "parry":
+			velocity *= impact_scale
+			particle_size = maxf(1.0, roundf(particle_size * impact_scale))
 		_effects.append({
 			"kind": kind,
 			"index": index,
@@ -404,7 +413,9 @@ func _spawn_impact_at(kind: String, center: Vector2) -> void:
 			"gravity": gravity,
 			"life": life_base + float(index % 3) * 0.07,
 			"color": colors[index % colors.size()],
-			"size": particle_size
+			"size": particle_size,
+			"impactScale": impact_scale,
+			"critical": critical
 		})
 
 func _notification(what: int) -> void:
@@ -693,4 +704,10 @@ func _draw_effects() -> void:
 			_:
 				draw_rect(Rect2(roundf(position.x), roundf(position.y), pixel_size, pixel_size), tint)
 				if kind == "hit" and int(effect.get("index", -1)) == 0:
-					draw_rect(Rect2(roundf(origin.x - 2.0), roundf(origin.y - 2.0), 4.0, 4.0), tint)
+					var flash_size := 2.0 + float(effect.get("impactScale", 1.0))
+					draw_rect(Rect2(roundf(origin.x - flash_size), roundf(origin.y - flash_size), flash_size * 2.0, flash_size * 2.0), tint)
+					if bool(effect.get("critical", false)):
+						var critical_ray := 5.0 * float(effect.get("impactScale", 1.0))
+						var critical_tint := Color("#fff0b8", tint.a)
+						draw_line(Vector2(roundf(origin.x - critical_ray), roundf(origin.y - critical_ray)), Vector2(roundf(origin.x + critical_ray), roundf(origin.y + critical_ray)), critical_tint, 1.0)
+						draw_line(Vector2(roundf(origin.x - critical_ray), roundf(origin.y + critical_ray)), Vector2(roundf(origin.x + critical_ray), roundf(origin.y - critical_ray)), critical_tint, 1.0)
