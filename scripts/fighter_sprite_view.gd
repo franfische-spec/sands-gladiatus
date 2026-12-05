@@ -16,7 +16,7 @@ func configure(fighter: Dictionary, sprite_data: Dictionary, face_left: bool = f
 	viewport = SubViewport.new()
 	viewport.size = Vector2i(32 * scale_value, 40 * scale_value)
 	viewport.transparent_bg = true
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if animated else SubViewport.UPDATE_ONCE
 	viewport.gui_disable_input = true
 	add_child(viewport)
 	fighter_sprite = PIXEL_FIGHTER_SCRIPT.new()
