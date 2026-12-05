@@ -358,6 +358,117 @@ func award_fighter_experience(fighter_id: String, amount: int) -> Dictionary:
 		}
 	return {"ok": false, "reason": "fighter-not-found"}
 
+func purchase_upgrade(upgrade_id: String, catalog: Dictionary) -> Dictionary:
+	var upgrades: Dictionary = state.get("upgrades", {})
+	var upgrade_catalog: Dictionary = catalog.get("upgrades", {})
+	var upgrade: Dictionary = upgrade_catalog.get(upgrade_id, {})
+	if upgrade.is_empty():
+		return {"ok": false, "reason": "unknown-upgrade"}
+	var level := maxi(0, int(upgrades.get(upgrade_id, 0)))
+	var max_level := int(upgrade.get("maxLevel", 0))
+	var costs: Array = upgrade.get("costs", [])
+	if level >= max_level or level >= costs.size():
+		return {"ok": false, "reason": "max-level"}
+	var cost := int(costs[level])
+	if int(state.get("denarii", 0)) < cost:
+		return {"ok": false, "reason": "funds", "cost": cost}
+	state["denarii"] = int(state.get("denarii", 0)) - cost
+	upgrades[upgrade_id] = level + 1
+	state["upgrades"] = upgrades
+	_append_event("%s upgraded to level %d." % [str(upgrade.get("name", upgrade_id)), level + 1])
+	return {"ok": true, "cost": cost, "level": level + 1, "upgrade": upgrade}
+
+func purchase_market_item(item_id: String, catalog: Dictionary) -> Dictionary:
+	var market: Dictionary = catalog.get("marketItems", {})
+	var item: Dictionary = market.get(item_id, {})
+	if item.is_empty():
+		return {"ok": false, "reason": "unknown-item"}
+	var stock: Dictionary = state.get("marketStock", {"grain": 24, "salve": 1, "manual": 1})
+	var remaining := int(stock.get(item_id, item.get("stock", 0)))
+	if remaining <= 0:
+		return {"ok": false, "reason": "out-of-stock"}
+	var price := int(item.get("cost", 0))
+	var lanista: Dictionary = state.get("lanista", {})
+	var ranks: Dictionary = lanista.get("skills", {})
+	var discount := clampf(float(ranks.get("quartermaster", 0)) * 0.05, 0.0, 0.15)
+	price = maxi(1, int(ceil(float(price) * (1.0 - discount))))
+	if int(state.get("denarii", 0)) < price:
+		return {"ok": false, "reason": "funds", "cost": price}
+	state["denarii"] = int(state.get("denarii", 0)) - price
+	stock[item_id] = remaining - 1
+	state["marketStock"] = stock
+	match item_id:
+		"grain":
+			state["food"] = int(state.get("food", 0)) + 10
+		"salve":
+			var inventory: Dictionary = state.get("inventory", {})
+			inventory["salves"] = int(inventory.get("salves", 0)) + 1
+			state["inventory"] = inventory
+		"manual":
+			var inventory: Dictionary = state.get("inventory", {})
+			inventory["manuals"] = int(inventory.get("manuals", 0)) + 1
+			state["inventory"] = inventory
+	_append_event("Purchased %s for %d denarii." % [str(item.get("name", item_id)), price])
+	return {"ok": true, "cost": price, "item": item}
+
+func purchase_equipment(item_id: String, fighter_id: String, database: GameDatabase) -> Dictionary:
+	var item: Dictionary = database.catalog.get("equipment", {}).get(item_id, {})
+	if item.is_empty():
+		return {"ok": false, "reason": "unknown-equipment"}
+	var roster: Array = state.get("roster", [])
+	var fighter_index := -1
+	var fighter: Dictionary = {}
+	for index in range(roster.size()):
+		if str(roster[index].get("id", "")) == fighter_id:
+			fighter_index = index
+			fighter = roster[index]
+			break
+	if fighter_index < 0:
+		return {"ok": false, "reason": "fighter-not-found"}
+	if not item.get("classes", []).has(str(fighter.get("classId", ""))):
+		return {"ok": false, "reason": "incompatible"}
+	var slot := str(item.get("slot", ""))
+	if slot.is_empty():
+		return {"ok": false, "reason": "invalid-slot"}
+	var price := int(item.get("cost", 0))
+	var armory_level := int(state.get("upgrades", {}).get("armory", 0))
+	price = maxi(1, int(ceil(float(price) * maxf(0.70, 1.0 - float(armory_level) * 0.10))))
+	if int(state.get("denarii", 0)) < price:
+		return {"ok": false, "reason": "funds", "cost": price}
+	state["denarii"] = int(state.get("denarii", 0)) - price
+	var old_gear: Dictionary = fighter.get("gear", {})
+	old_gear[slot] = item_id
+	fighter["gear"] = old_gear
+	roster[fighter_index] = fighter
+	state["roster"] = roster
+	_append_event("%s equipped %s." % [str(fighter.get("name", "A gladiator")), str(item.get("name", item_id))])
+	return {"ok": true, "cost": price, "item": item, "fighter": fighter}
+
+func use_consumable(item_id: String, fighter_id: String) -> Dictionary:
+	var inventory: Dictionary = state.get("inventory", {})
+	var count := int(inventory.get(item_id, 0))
+	if count <= 0 or not item_id in ["salves", "manuals"]:
+		return {"ok": false, "reason": "unavailable"}
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		if item_id == "salves":
+			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 18)
+			fighter["injured"] = maxi(0, int(fighter.get("injured", 0)) - 1)
+		else:
+			var award := award_fighter_experience(fighter_id, 30)
+			if not bool(award.get("ok", false)):
+				return award
+		inventory[item_id] = count - 1
+		state["inventory"] = inventory
+		roster[index] = fighter
+		state["roster"] = roster
+		_append_event("%s used %s." % [str(fighter.get("name", "A gladiator")), item_id])
+		return {"ok": true}
+	return {"ok": false, "reason": "fighter-not-found"}
+
 func _append_event(message: String) -> void:
 	var events: Array = state.get("eventLog", [])
 	events.append(message)
