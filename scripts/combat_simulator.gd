@@ -424,7 +424,7 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 			actor["cooldown"] = maxf(float(actor.get("cooldown", 0.0)), 0.18)
 			actor["lastMove"] = "reload"
 			_emit("reload-complete", "%s finishes loading the crossbow and settles the next shot." % str(actor.get("name", "The gladiator")), str(actor.get("id", "")), str(actor.get("targetId", "")))
-		elif actor["phase"] in ["attack", "hit", "evade", "parry", "stagger"]:
+		elif actor["phase"] in ["attack", "riposte", "hit", "evade", "parry", "stagger"]:
 			actor["phase"] = "recover"
 			actor["phaseTime"] = 0.16 if actor["phase"] == "parry" else 0.24
 		elif actor["phase"] == "recover":
@@ -494,7 +494,7 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	if float(actor["cooldown"]) > 0.0:
 		var recovery_rate := 1.4 + endurance * 0.2 + float(bonuses.get("staminaRecovery", 0)) * 0.3
 		actor["stamina"] = minf(100.0, float(actor["stamina"]) + dt * recovery_rate)
-		if actor["phase"] not in ["attack", "hit", "evade", "parry", "stagger", "reload"]:
+		if actor["phase"] not in ["attack", "riposte", "recover", "hit", "evade", "parry", "stagger", "reload"]:
 			actor["phase"] = "guard"
 			actor["lastMove"] = "guard"
 		return
