@@ -778,3 +778,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Scale directional recoil emphasis by reaction class while preserving the authored impact poses and whole-pixel rendering.
 - [x] Add Node source contracts and Godot-native displacement assertions.
 - [ ] Review hit/parry/stagger timing and spacing in rendered 1v1, 3v3 and 5v5 captures; tune per weapon and armour weight after visual inspection.
+
+
+## P59 — Target-anchored solo impact effects
+- [x] Place solo hit, stagger and fall particles at the affected fighter instead of the arena midpoint.
+- [x] Preserve separate vertical anchors for torso recoil, balance loss and knockdown.
+- [x] Add a source contract for fighter-anchored solo effects; team effects retain their actor-position resolver.
+- [ ] Inspect 1v1 and team capture frames to tune anchors against each body profile and sprite scale.
