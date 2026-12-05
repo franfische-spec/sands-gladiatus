@@ -3612,7 +3612,8 @@
         y = 50 + Math.sin(angle) * 31;
       } else {
         x = side === 'player' ? 21 + (4 - distance) * 7 : 79 - (4 - distance) * 7;
-        y = count <= 1 ? 50 : 14 + index * (72 / (count - 1));
+        const spread = Math.min(64, Math.max(18, (count - 1) * 18));
+        y = count <= 1 ? 50 : 50 - spread / 2 + index * (spread / (count - 1));
       }
       const hp = Math.max(0, Number(fighter.hp) || 0);
       const maxHp = Math.max(1, Number(fighter.maxHp) || 1);
