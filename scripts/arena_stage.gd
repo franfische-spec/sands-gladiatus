@@ -3,6 +3,7 @@ class_name ArenaStage
 
 const FIGHTER_SCRIPT = preload("res://scripts/pixel_fighter.gd")
 const INK := Color("#171719")
+const MELEE_RANGE := 58.0
 const STONE_DARK := Color("#302b29")
 const STONE := Color("#625348")
 const STONE_LIGHT := Color("#92775a")
@@ -54,9 +55,11 @@ func update_battle(battle: Dictionary) -> void:
 		return
 	var player: Dictionary = players[0]
 	var enemy: Dictionary = enemies[0]
-	var target_gap := maxf(48.0, float(enemy.get("x", 760.0)) - float(player.get("x", 260.0)))
+	var target_gap := maxf(58.0, absf(float(enemy.get("x", 760.0)) - float(player.get("x", 260.0))))
 	var center := size.x * 0.5
-	var spread := minf(size.x * 0.33, target_gap * 0.48)
+	var far_spread := minf(size.x * 0.32, 300.0)
+	var approach_ratio := clampf((target_gap - MELEE_RANGE) / 442.0, 0.0, 1.0)
+	var spread := lerpf(94.0, far_spread, approach_ratio)
 	var next_player_x := center - spread
 	var next_enemy_x := center + spread
 	if _reduced_motion:
