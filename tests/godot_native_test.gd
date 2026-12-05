@@ -1205,6 +1205,21 @@ func _run_suite() -> void:
 		if identified_events <= 0:
 			failures.append("Native team format %s did not emit actor-addressable combat events." % format_id)
 
+	var flank_combat_test = COMBAT_SCRIPT.new()
+	var facing_right_defender: Dictionary = {"x": 400.0, "facing": 1}
+	var attacker_in_front: Dictionary = {"x": 500.0}
+	var attacker_behind: Dictionary = {"x": 300.0}
+	var front_attack_bonus: float = flank_combat_test._rear_attack_bonus(attacker_in_front, facing_right_defender)
+	var rear_attack_bonus: float = flank_combat_test._rear_attack_bonus(attacker_behind, facing_right_defender)
+	if not is_zero_approx(front_attack_bonus):
+		failures.append("Native front attack incorrectly received a rear-attack advantage.")
+	if not is_equal_approx(rear_attack_bonus, 0.06):
+		failures.append("Native attack from behind did not receive the bounded 6% hit advantage.")
+	var facing_left_defender: Dictionary = {"x": 400.0, "facing": -1}
+	var attacker_behind_left: Dictionary = {"x": 500.0}
+	var left_rear_bonus: float = flank_combat_test._rear_attack_bonus(attacker_behind_left, facing_left_defender)
+	if not is_equal_approx(left_rear_bonus, 0.06):
+		failures.append("Native rear-attack detection did not mirror for a left-facing defender.")
 	var target_distribution_test = COMBAT_SCRIPT.new()
 	var distribution_players: Array = [
 		database.make_fighter("murmillo", "Blue Alpha", "native-target-blue-1", 3),
