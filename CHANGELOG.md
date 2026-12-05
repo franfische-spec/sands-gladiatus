@@ -286,3 +286,4 @@
 - Extended the damage severity metadata to the arena burst: heavier impacts produce more particles with greater spread and larger pixel sparks; critical hits add a distinct ivory-gold cross flash.
 - The default hit/parry/stagger/fall particle counts remain unchanged when no combat metadata is supplied, preserving existing callers and reduced-motion behavior.
 - Added native checks for light/heavy/critical burst growth and source-contract checks for metadata propagation and critical rendering.
+- Capped the live arena particle pool at 240 entries, discarding the oldest particles first to bound crowded team-fight rendering cost.
