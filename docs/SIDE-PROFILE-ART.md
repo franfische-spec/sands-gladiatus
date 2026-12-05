@@ -61,3 +61,8 @@ The premium atlas retains five authored base silhouettes. Five additional school
 ## Arena atmosphere and asynchronous team motion
 
 The shared arena now has ambient heat shimmer, drifting sand, subtle per-fighter idle footwork with phase offsets, and a short camera/sand reaction when a team hit resolves. Team actions are staggered from the ordered impact records and remain locked for the exchange animation window; the scene also honors reduced-motion preferences.
+
+
+## Authored arena panorama
+
+The solo duel and shared team battlefield now use the same independent 640×240 colosseum panorama as their deep background layer. The image contains only the arena architecture, banners, crowd and sand; fighters, HUD, lighting overlays, torches, impact dust and combat state remain live game elements above it.
