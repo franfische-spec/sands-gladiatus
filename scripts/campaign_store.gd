@@ -56,6 +56,18 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"schemaVersion": 1,
 		"week": 1,
 		"year": 1,
+		"day": 1,
+		"season": "spring",
+		"weather": "clear",
+		"selectedRegion": "rome",
+		"selectedMode": "exhibition",
+		"upgrades": {"medicus": 0, "trainingYard": 0, "granary": 0, "armory": 0, "doctore": 0, "baths": 0, "barracks": 0, "kitchen": 0, "stable": 0},
+		"settings": {"reducedMotion": false, "animationSpeed": "normal", "confirmReset": true, "theme": "imperial", "bloodEffects": "full", "damageNumbers": true, "compactUi": false, "audioEnabled": false, "audioVolume": 35},
+		"lanista": {"level": 1, "xp": 0, "skillPoints": 1, "skills": {}},
+		"doctore": {"fighterId": null, "level": 1, "xp": 0, "skillPoints": 0, "skills": {}},
+		"legacy": {"nextCheckDay": 35, "active": null, "history": [], "family": [], "honors": [], "hall": {"built": false, "builtDay": null, "monuments": []}},
+		"politics": {"officeTier": 0, "influence": 0, "issuePositions": {}, "campaign": null, "lastElection": null},
+		"inventory": {"salves": 0, "manuals": 0},
 		"denarii": 280,
 		"renown": 0,
 		"morale": 65,
@@ -122,17 +134,137 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 		normalized["legacyImport"] = {}
 	return normalized
 
-func advance_week() -> void:
+func advance_week(database: GameDatabase) -> void:
 	if state.is_empty():
 		return
 	var next_week := int(state.get("week", 1)) + 1
+	var year := maxi(1, int(state.get("year", 1)))
 	if next_week > 52:
 		next_week = 1
-		state["year"] = int(state.get("year", 1)) + 1
+		year += 1
 	state["week"] = next_week
+	state["year"] = year
+	state["day"] = maxi(1, int(state.get("day", 1))) + 7
+	var season_index := int(floor(float(next_week - 1) / 13.0))
+	var season_ids := ["spring", "summer", "autumn", "winter"]
+	var season_id := season_ids[clampi(season_index, 0, 3)]
+	var weather_id := _weather_for_week(next_week, season_index, year)
+	state["season"] = season_id
+	state["weather"] = weather_id
+	var world_weather: Dictionary = database.world.get("weather", {})
+	var weather: Dictionary = world_weather.get(weather_id, world_weather.get("clear", {}))
+	var week_rules: Dictionary = weather.get("week", {})
+	var upgrades: Dictionary = state.get("upgrades", {})
+	var lanista: Dictionary = state.get("lanista", {})
+	var lanista_skills: Dictionary = lanista.get("skills", {})
+	var mitigated_by := str(week_rules.get("mitigatedBy", ""))
+	var recovery_penalty := int(week_rules.get("recovery", 0))
+	if not mitigated_by.is_empty() and int(upgrades.get(mitigated_by, 0)) > 0:
+		recovery_penalty = 0
+	var training_factor := clampf(float(week_rules.get("training", 1.0)), 0.85, 1.05)
+	var daily_recovery := 8 + int(upgrades.get("medicus", 0)) * 4 + int(upgrades.get("baths", 0)) * 2 + int(lanista_skills.get("fieldMedic", 0)) * 2
+	var daily_experience := 8 + int(upgrades.get("trainingYard", 0)) * 4 + int(upgrades.get("doctore", 0)) * 2
+	var injury_treatment := 1 + int(floor(float(upgrades.get("medicus", 0)) / 2.0))
+	var grain_per_fighter := maxi(0, 2 - int(upgrades.get("granary", 0)) - int(lanista_skills.get("stewardship", 0)))
+	var kitchen_provision := mini(3, int(upgrades.get("kitchen", 0))) * 2
+	var roster: Array = state.get("roster", [])
+	var food := maxi(0, int(state.get("food", 0)))
+	for day_index in range(7):
+		for fighter_index in range(roster.size()):
+			var fighter: Dictionary = roster[fighter_index]
+			if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
+				continue
+			var treatment := injury_treatment
+			fighter["injured"] = maxi(0, int(fighter.get("injured", 0)) - treatment)
+			var healing := maxi(0, daily_recovery + recovery_penalty)
+			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + healing)
+			var base_xp := int(round(float(daily_experience) * training_factor))
+			var experience := max(0, base_xp)
+			var xp := maxi(0, int(fighter.get("xp", 0))) + experience
+			var level := maxi(1, int(fighter.get("level", 1)))
+			var levels_gained := 0
+			var threshold := level * 40
+			while xp >= threshold and level < 30:
+				xp -= threshold
+				level += 1
+				levels_gained += 1
+				threshold = level * 40
+			fighter["xp"] = xp
+			fighter["level"] = level
+			fighter["skillPoints"] = maxi(0, int(fighter.get("skillPoints", 0))) + levels_gained
+			if levels_gained > 0:
+				fighter["maxHp"] = int(fighter.get("maxHp", 1)) + levels_gained * 2
+				fighter["hp"] = mini(int(fighter["maxHp"]), int(fighter.get("hp", 0)) + levels_gained * 2)
+			roster[fighter_index] = fighter
+		food = maxi(0, food - roster.size() * grain_per_fighter + kitchen_provision)
+	state["roster"] = roster
+	state["food"] = food
 	state["morale"] = clampi(int(state.get("morale", 50)) - 1, 0, 100)
-	state["food"] = maxi(0, int(state.get("food", 0)) - int(state.get("roster", []).size()) * 7)
-	_append_event("Week %d of year %d begins." % [next_week, int(state.get("year", 1))])
+	var weather_label := str(weather.get("label", weather_id.to_upper()))
+	_append_event("Week %d of year %d begins · %s · %s." % [next_week, year, season_id.to_upper(), weather_label])
+
+func _base_weather_id(week_of_year: int, season_index: int, year: int) -> String:
+	var week := clampi(week_of_year, 1, 52)
+	var season := clampi(season_index, 0, 3)
+	var safe_year := clampi(year, 1, 100000)
+	var hash_value := ((safe_year * 0x9e3779b1) ^ (week * 0x85ebca6b) ^ ((season + 1) * 0xc2b2ae35)) & 0xffffffff
+	hash_value = ((hash_value ^ (hash_value >> 16)) * 0x7feb352d) & 0xffffffff
+	hash_value = ((hash_value ^ (hash_value >> 15)) * 0x846ca68b) & 0xffffffff
+	hash_value = (hash_value ^ (hash_value >> 16)) & 0xffffffff
+	var roll := hash_value % 100
+	if season == 3:
+		return "snow" if roll < 24 else "frost" if roll < 52 else "rain" if roll < 70 else "clear"
+	if season == 1:
+		return "rain" if roll < 12 else "wind" if roll < 32 else "heat" if roll < 62 else "clear"
+	if season == 2:
+		return "rain" if roll < 36 else "wind" if roll < 58 else "clear"
+	return "rain" if roll < 34 else "wind" if roll < 50 else "clear"
+
+func _weather_for_week(week_of_year: int, season_index: int, year: int) -> String:
+	var week := clampi(week_of_year, 1, 52)
+	var season := clampi(season_index, 0, 3)
+	var weather_id := _base_weather_id(week, season, year)
+	if weather_id == "rain" and season in [0, 2] and week > 1:
+		var previous_season := int(floor(float(week - 2) / 13.0))
+		if _base_weather_id(week - 1, previous_season, year) == "rain":
+			weather_id = "mud"
+	return weather_id
+
+func resolve_arena_weather(database: GameDatabase, region_id: String) -> Dictionary:
+	var weather_map: Dictionary = database.world.get("weather", {})
+	var base_id := str(state.get("weather", "clear"))
+	var season_id := str(state.get("season", "spring"))
+	var season_index := ["spring", "summer", "autumn", "winter"].find(season_id)
+	var climate := str(database.world.get("arenaClimates", {}).get(region_id, "temperate"))
+	var resolved_id := base_id
+	if climate == "arid":
+		if resolved_id in ["snow", "mud"]:
+			resolved_id = "rain"
+		elif resolved_id == "frost":
+			resolved_id = "clear"
+		elif season_index == 1 and resolved_id in ["clear", "rain"]:
+			resolved_id = "heat"
+	elif climate == "marsh" and resolved_id == "rain" and season_index != 3:
+		resolved_id = "mud"
+	return weather_map.get(resolved_id, weather_map.get("clear", {}))
+
+func combat_weather_modifiers(fighter: Dictionary, weather: Dictionary) -> Dictionary:
+	var class_id := str(fighter.get("classId", ""))
+	var heavy_schools := ["murmillo", "secutor", "hoplomachus", "provocator", "scissor", "norse_raider"]
+	var light_schools := ["retiarius", "laquearius", "sagittarius", "pugilist", "dimachaerus"]
+	var rules: Dictionary = weather.get("combat", {})
+	var row: Dictionary = rules.get("all", {}).duplicate(true)
+	if heavy_schools.has(class_id):
+		row.merge(rules.get("heavy", {}), true)
+	elif light_schools.has(class_id):
+		row.merge(rules.get("light", {}), true)
+	else:
+		row.merge({}, true)
+	return {
+		"slip": clampf(float(row.get("slip", 0.0)), 0.0, 0.2),
+		"evasion": clampf(float(row.get("evasion", 0.0)), -0.1, 0.1),
+		"ranged": weather.get("ranged", {}).duplicate(true)
+	}
 
 func import_legacy_save(json_text: String) -> bool:
 	last_error = ""
