@@ -19,6 +19,7 @@ var _enemy_x := 0.0
 var _reduced_motion := false
 var _clock := 0.0
 var _last_event_count := 0
+var _last_event_sequence := 0
 var _effects: Array[Dictionary] = []
 var _climate := "temperate"
 var _season := "summer"
@@ -56,6 +57,7 @@ func set_environment(region_id: String, season_id: String, weather_id: String, w
 	queue_redraw()
 
 func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictionary) -> void:
+	clear_fighters()
 	player_sprite.configure(player, sprite_data, false, false)
 	enemy_sprite.configure(enemy, sprite_data, true, true)
 	player_sprite.visible = true
@@ -68,6 +70,7 @@ func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictiona
 func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary) -> void:
 	clear_fighters()
 	_last_event_count = 0
+	_last_event_sequence = 0
 	_team_display_scale = 3.5 if maxi(players.size(), enemies.size()) <= 2 else 2.8 if maxi(players.size(), enemies.size()) <= 3 else 2.2
 	for actor in players:
 		if actor is Dictionary:
@@ -102,6 +105,7 @@ func clear_fighters() -> void:
 			fighter.queue_free()
 	_team_sprites.clear()
 	_last_event_count = 0
+	_last_event_sequence = 0
 	_effects.clear()
 	queue_redraw()
 
@@ -132,14 +136,7 @@ func update_battle(battle: Dictionary) -> void:
 		_enemy_x = lerpf(_enemy_x, next_enemy_x, 0.34)
 	player_sprite.set_combat_pose(str(player.get("phase", "guard")))
 	enemy_sprite.set_combat_pose(str(enemy.get("phase", "guard")))
-	var events: Array = battle.get("events", [])
-	if events.size() > _last_event_count:
-		for index in range(_last_event_count, events.size()):
-			var event: Dictionary = events[index]
-			var kind := str(event.get("kind", ""))
-			if kind in ["hit", "parry", "stagger", "fall"]:
-				_spawn_impact(kind)
-		_last_event_count = events.size()
+	_process_battle_events(battle, false)
 	_layout_fighters()
 	queue_redraw()
 
@@ -191,20 +188,29 @@ func _update_team_battle(battle: Dictionary) -> void:
 		_player_x = player_x_total / float(player_count)
 	if enemy_count > 0:
 		_enemy_x = enemy_x_total / float(enemy_count)
-	var events: Array = battle.get("events", [])
-	if events.size() > _last_event_count:
-		for index in range(_last_event_count, events.size()):
-			var event: Dictionary = events[index]
-			var kind := str(event.get("kind", ""))
-			if kind in ["hit", "parry", "stagger", "fall"]:
-				var target_id := str(event.get("targetId", event.get("sourceId", "")))
-				var impact_position := _team_actor_impact_position(target_id)
-				if impact_position == Vector2.ZERO:
-					_spawn_impact(kind)
-				else:
-					_spawn_impact_at(kind, impact_position)
-		_last_event_count = events.size()
+	_process_battle_events(battle, true)
 	queue_redraw()
+
+func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
+	var events: Array = battle.get("events", [])
+	for index in range(events.size()):
+		var event: Dictionary = events[index]
+		var sequence := int(event.get("sequence", index + 1))
+		if sequence <= _last_event_sequence:
+			continue
+		_last_event_sequence = sequence
+		var kind := str(event.get("kind", ""))
+		if kind not in ["hit", "parry", "stagger", "fall"]:
+			continue
+		if team_mode:
+			var target_id := str(event.get("targetId", event.get("sourceId", "")))
+			var impact_position := _team_actor_impact_position(target_id)
+			if impact_position == Vector2.ZERO:
+				_spawn_impact(kind)
+			else:
+				_spawn_impact_at(kind, impact_position)
+		else:
+			_spawn_impact(kind)
 
 func _team_actor_impact_position(actor_id: String) -> Vector2:
 	if not _team_sprites.has(actor_id):
