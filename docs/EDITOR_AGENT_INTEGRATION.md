@@ -61,3 +61,14 @@ GDAI's official export guide says to exclude res://addons/gdai-mcp-plugin-godot/
 - Keep all editor-agent addons out of production builds. Never commit proprietary plugin folders, local config, credentials or tokens.
 - Every real visual improvement must be proved in a running scene at actual gameplay scale. A parse check or headless test is not visual evidence.
 - Preserve the Godot 4.7.2 runtime, pixel-art constraints, 60 FPS profiling gate, 16 school identities and existing test/atlas pipeline.
+## Official setup references
+
+- OpenCode MCP servers: https://opencode.ai/docs/mcp-servers
+- OpenCode project instructions: https://opencode.ai/docs/instructions
+- Ziva installation: https://ziva.sh/docs/installation
+- Ziva as a Godot MCP server (including OpenCode's one-click setup): https://ziva.sh/docs/ziva-mcp-server
+- Ziva project skills and commands: https://ziva.sh/docs/agents-md
+- Ziva Playtest Agent and its limits: https://ziva.sh/docs/playtest-agent
+- GDAI MCP installation: https://gdaimcp.com/docs/installation
+- GDAI MCP configuration: https://gdaimcp.com/docs/configuration
+- GDAI MCP export exclusion: https://gdaimcp.com/docs/exporting
