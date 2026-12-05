@@ -148,9 +148,9 @@ int run_preview(const std::string& path, int frame_width, int frame_height) {
         if (event.type == ALLEGRO_EVENT_DISPLAY_CLOSE) running = false;
         else if (event.type == ALLEGRO_EVENT_KEY_DOWN) {
             if (event.keyboard.keycode == ALLEGRO_KEY_ESCAPE) running = false;
-            if (event.keyboard.keycode == ALLEGRO_KEY_EQUALS)
+            if (event.keyboard.keycode == ALLEGRO_KEY_PGUP)
                 zoom = std::min(12, zoom + 1);
-            if (event.keyboard.keycode == ALLEGRO_KEY_MINUS) zoom = std::max(1, zoom - 1);
+            if (event.keyboard.keycode == ALLEGRO_KEY_PGDN) zoom = std::max(1, zoom - 1);
         } else if (event.type == ALLEGRO_EVENT_TIMER) {
             al_clear_to_color(al_map_rgb(28, 25, 22));
             const float draw_w = static_cast<float>(image_width * zoom);
@@ -167,7 +167,7 @@ int run_preview(const std::string& path, int frame_width, int frame_height) {
                 }
             }
             if (font) al_draw_text(font, al_map_rgb(234, 215, 182), 24, 14, 0,
-                                   "ESC close  |  +/- zoom  |  pixel atlas preview");
+                                   "ESC close  |  PgUp/PgDn zoom  |  pixel atlas preview");
             al_flip_display();
         }
     }
