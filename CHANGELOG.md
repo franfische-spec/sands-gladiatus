@@ -240,3 +240,8 @@
 ## 2026-12-05 — Pixel footfall dust
 - Added short, discrete sand-scuff pixels on authored advance/retreat contact frames, mirrored to facing and travel direction.
 - Added native footfall behaviour checks and CI coverage.
+
+
+## 2026-12-05 — Summer Engine design integration prepared
+- Documented Summer Engine as an optional Godot-compatible design/asset companion without changing the primary runtime.
+- Added a reference intake guide and provenance manifest template; direct connector use and asset generation remain pending connection.
