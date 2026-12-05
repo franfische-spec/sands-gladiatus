@@ -10,6 +10,7 @@ const arena = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
 const combat = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8');
 const main = fs.readFileSync(path.join(root, 'scripts', 'main.gd'), 'utf8');
+const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data', 'catalog.json'), 'utf8'));
 
 test('combat events apply directional emphasis to the actual solo or team fighter', () => {
   assert.match(arena, /func _event_actor_sprite\(battle: Dictionary, actor_id: String, team_mode: bool\)/);
@@ -76,4 +77,17 @@ test('hit, stagger and parry reactions scale the existing whole-pixel recoil', (
   assert.match(native, /Hit sparks did not fan outward along the incoming weapon direction/);
   assert.match(native, /Native hit emphasis did not increase the recoil displacement/);
   assert.match(native, /Native stagger emphasis did not exceed ordinary hit recoil/);
+});
+
+test('equipped weapon catalogue exposes the force classes used by impact recoil', () => {
+  const equipment = catalog.equipment;
+  assert.equal(equipment.arenaHammer.modifiers.damage, 4);
+  assert.equal(equipment.beardedAxe.modifiers.damage, 4);
+  assert.equal(equipment.ironMace.modifiers.damage, 3);
+  const spears = Object.values(equipment).filter(item => item.slot === 'weapon' && item.weaponType === 'spear');
+  assert.ok(spears.length >= 10);
+  assert.ok(spears.every(item => Number(item.modifiers?.damage ?? 1) >= 1 && Number(item.modifiers?.damage ?? 1) <= 3));
+  assert.equal(equipment.leatherCestus.weaponType, 'unarmed');
+  assert.equal(equipment.recurvedBow.weaponType, 'bow');
+  assert.equal(equipment.crossbow.weaponType, 'crossbow');
 });
