@@ -1230,6 +1230,17 @@ func _run_suite() -> void:
 		var distributed_target: Dictionary = target_distribution_test._select_target(second_blue, distribution_red)
 		if str(distributed_target.get("id", "")) == str(first_blue.get("targetId", "")):
 			failures.append("Native team targeting stacked both allies onto one equally viable opponent.")
+		var ally_gap_before: float = target_distribution_test._distance(second_blue, first_blue)
+		var target_gap_before: float = target_distribution_test._distance(second_blue, distribution_red[0])
+		target_distribution_test._move_actor(second_blue, distribution_red[0], 80.0, 0.15, true)
+		var ally_gap_after: float = target_distribution_test._distance(second_blue, first_blue)
+		var target_gap_after: float = target_distribution_test._distance(second_blue, distribution_red[0])
+		if ally_gap_after <= ally_gap_before:
+			failures.append("Native team movement did not separate a gladiator from an overlapping ally.")
+		if target_gap_after >= target_gap_before:
+			failures.append("Native team separation prevented a gladiator from advancing toward its assigned opponent.")
+		if absf(float(second_blue.get("y", 0.0)) - float(first_blue.get("y", 0.0))) < 1.0:
+			failures.append("Native team movement did not steer an overlapping fighter into a different lane.")
 
 	var ffa_distribution_test = COMBAT_SCRIPT.new()
 	var distribution_factions: Array = [
