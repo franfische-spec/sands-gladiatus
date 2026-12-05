@@ -553,3 +553,8 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - PixelFighter stores the normalized impact direction, clears it on phase changes/configuration, and overrides the direction (not magnitude) of hit/stagger/evade pose motion. Existing facing-based behavior remains the fallback when no usable vector is available.
 - Existing damage severity, critical scaling, hit/stagger baselines, and combat outcomes are unchanged. Native test verifies a vertical/lateral hit creates a correspondingly directed recoil; Node contract verifies the arena→fighter handoff.
 - Rendered angled/rear-hit review remains pending.
+
+## P66 — Directional impact spark fan (2026-12-05)
+- Arena impact spawning accepts an optional direction vector and forwards it from the same attacker-to-target positions used by P65 recoil. For hit/stagger/fall, normalized direction centers a deterministic 1.9-radian fan and starts particles close to the contact point. Directionless callers keep their original radial offset; parry keeps the existing clash pattern.
+- Damage-based scale, critical flash, reduced-motion behavior, and the 240-particle budget are retained.
+- Native test sums normalized particle velocities for a rightward impact and asserts the average fan remains strongly rightward; Node contract verifies dispatch, fan angle and contact offset. Rendered 3v3/5v5 effect-density review remains open.
