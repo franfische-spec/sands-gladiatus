@@ -3573,12 +3573,87 @@
     const enemyCards = run.freeForAll
       ? '<div class="ffa-rival-groups">' + [...ffaGroups.entries()].map(([id, group]) => '<section class="ffa-faction-group" data-faction="' + esc(id) + '"><div class="ffa-faction-heading">' + esc(group.name) + '</div>' + group.members.map(renderEnemyCard).join('') + '</section>').join('') + '</div>'
       : run.enemies.map(renderEnemyCard).join('');
+
+    // Spatial staging is presentation-only: each token reads the live pairwise
+    // engagement distance from the continuous resolver and eases across the sand.
+    const arenaPairDistance = (left, right) => {
+      const key = [String(left.id), String(right.id)].sort().join('::');
+      const entry = run.combatTempo && run.combatTempo.engagements && run.combatTempo.engagements[key];
+      const distance = entry ? Number(entry.distance) : NaN;
+      if (Number.isFinite(distance)) return Math.max(1, Math.min(4, distance));
+      return Math.max(1, Math.min(4, Number(right.rangeBand) || Number(left.rangeBand) || 2));
+    };
+    const makeArenaToken = (fighter, side, index, count) => {
+      const opponents = (side === 'player' ? run.enemies : players).filter((entry) => entry.hp > 0);
+      const action = side === 'player'
+        ? ((run.playerOrders && run.playerOrders[fighter.id]) || (run.playerActions && run.playerActions[fighter.id]))
+        : null;
+      const recentTarget = [...combatMoments].reverse().find((event) => event.actorId === fighter.id && event.targetId);
+      const preferredTargetId = (action && action.targetId) || (recentTarget && recentTarget.targetId);
+      let opponent = opponents.find((entry) => entry.id === preferredTargetId) || null;
+      if (!opponent && opponents.length) {
+        opponent = opponents.reduce((best, entry) => (
+          !best || arenaPairDistance(fighter, entry) < arenaPairDistance(fighter, best) ? entry : best
+        ), null);
+      }
+      const distance = opponent ? arenaPairDistance(fighter, opponent) : 2;
+      const isTitan = run.freeForAll && fighter === titanEnemy;
+      let x;
+      let y;
+      if (run.freeForAll && side === 'player') {
+        x = 22 + index * 11;
+        y = 72 + (index % 2) * 12;
+      } else if (run.freeForAll && isTitan) {
+        x = 50;
+        y = 46;
+      } else if (run.freeForAll) {
+        const angle = Math.PI * 2 * (index / Math.max(1, count)) - Math.PI / 2;
+        x = 50 + Math.cos(angle) * 31;
+        y = 50 + Math.sin(angle) * 31;
+      } else {
+        x = side === 'player' ? 21 + (4 - distance) * 7 : 79 - (4 - distance) * 7;
+        y = count <= 1 ? 50 : 14 + index * (72 / (count - 1));
+      }
+      const hp = Math.max(0, Number(fighter.hp) || 0);
+      const maxHp = Math.max(1, Number(fighter.maxHp) || 1);
+      const health = Math.max(0, Math.min(100, Math.round(hp / maxHp * 100)));
+      const tempo = run.combatTempo && run.combatTempo[fighter.id] || {};
+      const stateLabel = hp <= 0 ? 'DOWN' : tempo.guardActive ? 'GUARD' : tempo.recovery > 0.05 ? 'RECOVER' : action ? action.move.toUpperCase() : 'AUTONOMOUS';
+      const fighterClass = fighter.classId || 'secutor';
+      const sprite = fighterSprite(
+        side === 'player' ? 'player' : 'enemy',
+        fighterClass,
+        hp < maxHp || Boolean(fighter.injured),
+        side === 'enemy' ? { ...(fighter.gear || {}), disarmedWeapon: fighter.disarmedWeapon } : fighter.gear,
+        fighter.id || fighter.name,
+        fighter.birthright
+      );
+      const name = esc(fighter.name);
+      const range = ['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, Math.round(distance) - 1))];
+      return '<div class="team-arena-token team-arena-token-' + side + ' ' +
+        (hp <= 0 ? 'fallen ' : '') + (isTitan ? 'is-titan ' : '') +
+        combatantImpactClass(fighter.id) +
+        '" data-fighter-id="' + esc(fighter.id) +
+        '" aria-label="' + name + ', ' + stateLabel + ', ' + range +
+        '" style="--token-x:' + x.toFixed(1) + '%;--token-y:' + y.toFixed(1) +
+        '%;--token-z:' + Math.round(y) + ';--token-scale:' + (isTitan ? '1.42' : '1') + '">' +
+        '<div class="team-arena-token-sprite">' + sprite + '</div>' +
+        '<div class="team-arena-token-info"><strong>' + name + '</strong>' +
+        '<span>' + esc(stateLabel) + ' · ' + range + '</span>' +
+        '<i class="team-arena-token-health"><b style="width:' + health + '%"></b></i>' +
+        '</div></div>';
+    };
+    const stageEnemies = run.freeForAll ? run.enemies.filter((enemy) => enemy !== titanEnemy) : run.enemies;
+    const arenaTokens = players.map((fighter, index) => makeArenaToken(fighter, 'player', index, players.length)).join('') +
+      stageEnemies.map((enemy, index) => makeArenaToken(enemy, 'enemy', index, stageEnemies.length)).join('') +
+      (titanEnemy ? makeArenaToken(titanEnemy, 'enemy', 0, 1) : '');
+
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<span class="autonomy-note">Your orders remain active while the whole arena keeps moving.</span>' : '<span class="autonomy-note">Your gladiators act independently, adapting their rhythm and recovery.</span>';
     return `${heading('THE AMPHITHEATRE', run.freeForAll ? 'The Grand Crucible' : `${esc(region.name)} · ${esc(format.name)}`, run.freeForAll ? `FREE-FOR-ALL · LIVE MELEE · FOUR RIVAL HOUSES · THE CENTRAL TITAN` : `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · LIVE FIGHT`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id} ${run.freeForAll ? 'free-for-all-battlefield' : ''}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div>${run.freeForAll ? titanCenterCard : '<div class="team-versus">VS</div>'}<div class="team-side enemy-side"><div class="section-kicker">${run.freeForAll ? 'FOUR RIVAL HOUSES · NO ALLIANCES' : 'THE OPPOSING LINE'}</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id} ${run.freeForAll ? 'free-for-all-battlefield' : ''}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-arena-stage">${arenaTokens}</div></div><div class="team-formation-controls ${run.freeForAll ? 'ffa-team-controls' : ''}"><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div>${run.freeForAll ? titanCenterCard : ''}<div class="team-side enemy-side"><div class="section-kicker">${run.freeForAll ? 'FOUR RIVAL HOUSES · NO ALLIANCES' : 'THE OPPOSING LINE'}</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Every fighter moves on an independent tempo. Agility, reflexes, weapon weight, stamina, balance and recovery decide who can seize the next opening.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
