@@ -85,7 +85,7 @@ test('fighter faces receive identity-seeded expressions, jaw shapes, hairstyles 
   assert.ok(sprites.includes('line(55,30+faceStyle.eyeY*.35'));
   assert.ok(sprites.includes("const hairStyle=hash(seed+'|hair')"));
   assert.ok(sprites.includes("const beardStyle=hash(seed+'|beard')"));
-  assert.ok(sprites.includes('c.quadraticCurveTo(79,49,67,53)'));
+  assert.ok(sprites.includes('c.quadraticCurveTo(79+faceStyle.jaw,49,67,53)'));
 });
 
 test('silhouette contours use softened round joins rather than thick comic outlines', () => {

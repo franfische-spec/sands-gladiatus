@@ -1,3 +1,8 @@
+## P38.4 — Correct stale jaw-coordinate assertion
+- The previous cross-platform CI failure was isolated to a source-contract test still expecting the old fixed jaw point `79,49`. The renderer correctly uses `79+faceStyle.jaw` after P38.2.
+- Updated the assertion to the new seed-driven contour. All other 416 tests in the failed run passed; no runtime or gameplay source change was needed for this correction.
+- Await fresh CI for this exact commit before marking the visual code contract green.
+
 ## P38.3 — Preserve expression through facial finish
 - A legacy P34 detail overlay was painting the same brow and mouth curves after the new face archetype. It now follows each face's brow slope and mouth shape, so later shading no longer flattens the identity expression.
 - Updated regression tests to assert that the overlay reads the archetype parameters.

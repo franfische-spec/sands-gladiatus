@@ -537,3 +537,5 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - Additional proportion pass: adult-scale heads now sit smaller against the torso; identity profiles also alter jaw width so expression differences are not limited to eyebrow movement.
 
 - Expression finishing pass: the earlier facial-detail overlay now follows each identity's brow and mouth parameters rather than reintroducing a shared neutral/frown line.
+
+- CI follow-up: corrected one stale source-contract assertion that still expected the pre-P38 fixed jaw coordinates. Production JavaScript syntax was clean; the failure was confined to the test expecting the old geometry.
