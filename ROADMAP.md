@@ -673,3 +673,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add regression coverage for late entrants and explicit catalogue refresh.
 - [ ] Verify the updated Godot/Allegro/Windows/Linux CI run and inspect late-entry visuals in a live desktop build.
 
+
+
+## P47 — Fluid Domina-style locomotion cadence
+- [x] Raise approach/backpedal from the old 4–6 fps range to a stance-aware ~13–18 fps target using the existing authored 4-pose gait.
+- [x] Preserve heavier physique cadence differences and weapon-specific attack timing.
+- [x] Update Node and native Godot regression contracts to reject the old slow gait.
+- [ ] Verify CI and inspect the stride at runtime alongside combat spacing and foot contact.
+
