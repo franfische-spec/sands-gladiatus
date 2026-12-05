@@ -4239,3 +4239,23 @@ body {
 @media(prefers-reduced-motion:reduce) {
   .team-stage-fighter:not(.pose-attack):not(.pose-technique):not(.pose-feint):not(.pose-hit):not(.pose-dodge):not(.pose-fall) { animation:none!important; }
 }
+
+
+/* Authored colosseum panorama is shared by solo duels and team bouts. */
+.fight-scene:not(.sparring-scene) {
+  background-image:
+    linear-gradient(180deg,#14202a88 0%,#1e293255 32%,#5c3e2355 62%,#9a6a3a66 100%),
+    url("assets/arena/roman-colosseum-arena.webp");
+  background-size:100% 100%,cover;
+  background-position:center,center 44%;
+  background-repeat:no-repeat;
+}
+.team-arena-stage {
+  background-image:
+    linear-gradient(180deg,#13233033 0%,#2a2a2433 45%,#6b472855 100%),
+    url("assets/arena/roman-colosseum-arena.webp");
+  background-size:100% 100%,cover;
+  background-position:center,center 48%;
+  background-repeat:no-repeat;
+}
+.team-stage-stands { opacity:.22; }
