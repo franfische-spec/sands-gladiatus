@@ -666,6 +666,21 @@ func _run_suite() -> void:
 			failures.append("A parry-earned counterattack did not enter the dedicated riposte animation phase.")
 		if not is_equal_approx(float(timing_attacker.get("phaseTime", 0.0)), float(spear_profile.get("riposteDuration", 0.0))):
 			failures.append("Spear riposte animation duration did not match its weapon profile.")
+		timing_attacker["phaseTime"] = 0.20
+		timing_attacker["cooldown"] = 0.80
+		animation_timing_sim._advance_actor(timing_attacker, timing_defender, 0.05)
+		if str(timing_attacker.get("phase", "")) != "riposte":
+			failures.append("The live riposte animation was interrupted before its weapon-specific timing window ended.")
+		timing_attacker["phaseTime"] = 0.01
+		timing_attacker["cooldown"] = 0.80
+		animation_timing_sim._advance_actor(timing_attacker, timing_defender, 0.05)
+		if str(timing_attacker.get("phase", "")) != "recover" or float(timing_attacker.get("phaseTime", 0.0)) <= 0.0:
+			failures.append("An expired riposte did not transition into a visible recovery phase.")
+		timing_attacker["phaseTime"] = 0.15
+		timing_attacker["cooldown"] = 0.50
+		animation_timing_sim._advance_actor(timing_attacker, timing_defender, 0.05)
+		if str(timing_attacker.get("phase", "")) != "recover":
+			failures.append("The recovery animation was cut short by the remaining attack cooldown.")
 	var bow_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "murmillo", "weaponType": "bow"})
 	var crossbow_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "murmillo", "weaponType": "crossbow"})
 	var spear_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "hoplomachus", "weaponType": "spear"})
