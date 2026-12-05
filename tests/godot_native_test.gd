@@ -82,12 +82,31 @@ func _run_suite() -> void:
 		var compact_stance_image: Image = pixel_renderer.render_frame(compact_stance, 0)
 		if _count_different_pixels(wide_stance_image, compact_stance_image, 5, 26, 26, 39) < 4:
 			failures.append("Wide and compact stance profiles did not visibly alter the planted lower-body silhouette.")
+		var athletic_physique: Dictionary = lean_physique.duplicate(true)
+		athletic_physique["physique"] = "athletic"
+		var stocky_physique: Dictionary = lean_physique.duplicate(true)
+		stocky_physique["physique"] = "stocky"
 		var lean_image: Image = pixel_renderer.render_frame(lean_physique, 0)
+		var athletic_image: Image = pixel_renderer.render_frame(athletic_physique, 0)
+		var stocky_image: Image = pixel_renderer.render_frame(stocky_physique, 0)
 		var heavy_image: Image = pixel_renderer.render_frame(heavy_physique, 0)
 		var lean_body_pixels := _count_opaque_pixels(lean_image, 14, 26)
 		var heavy_body_pixels := _count_opaque_pixels(heavy_image, 14, 26)
 		if heavy_body_pixels <= lean_body_pixels:
 			failures.append("Heavy and lean physiques did not produce measurably different native body silhouettes.")
+		var physique_images: Array[Image] = [lean_image, athletic_image, stocky_image, heavy_image]
+		var physique_names := ["lean", "athletic", "stocky", "heavy"]
+		for first_index in range(physique_images.size()):
+			for second_index in range(first_index + 1, physique_images.size()):
+				if _count_different_pixels(physique_images[first_index], physique_images[second_index], 4, 27, 10, 38) < 8:
+					failures.append("Physique profiles %s and %s are not visibly distinct at native pixel scale." % [physique_names[first_index], physique_names[second_index]])
+		var lean_dimensions: Dictionary = pixel_renderer._physique_profile(lean_physique, {})
+		var stocky_dimensions: Dictionary = pixel_renderer._physique_profile(stocky_physique, {})
+		var heavy_dimensions: Dictionary = pixel_renderer._physique_profile(heavy_physique, {})
+		if int(lean_dimensions.get("legHeight", 0)) <= int(heavy_dimensions.get("legHeight", 0)):
+			failures.append("Lean fighters do not have a longer leg proportion than heavy fighters.")
+		if int(heavy_dimensions.get("torsoHeight", 0)) <= int(stocky_dimensions.get("torsoHeight", 0)):
+			failures.append("Heavy fighters do not have a deeper torso proportion than stocky fighters.")
 
 		var articulation_data: Dictionary = database.sprites.duplicate(true)
 		var articulation_templates: Dictionary = articulation_data.get("templates", {})
