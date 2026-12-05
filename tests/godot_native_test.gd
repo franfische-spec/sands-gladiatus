@@ -1303,7 +1303,7 @@ func _run_suite() -> void:
 		ffa_red_one["y"] = 185.0
 		var faction_spacing_force: Vector2 = ffa_distribution_test._separation_force(ffa_red_two, Vector2.RIGHT)
 		if faction_spacing_force.length() <= 0.01:
-			failures.append("Free-for-all movement failed to separate members of the same faction.");
+			failures.append("Free-for-all movement failed to separate members of the same faction.")
 
 	var spatial_test = COMBAT_SCRIPT.new()
 	var spatial_players: Array = [
