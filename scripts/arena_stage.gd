@@ -417,11 +417,14 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 			particle_size = maxf(1.0, roundf(particle_size * impact_scale))
 		if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:
 			_effects.pop_front()
+		var particle_offset := Vector2(sin(angle) * 12.0, cos(angle) * 8.0)
+		if has_directional_heading:
+			particle_offset = Vector2(cos(angle), sin(angle)) * 4.0
 		_effects.append({
 			"kind": kind,
 			"index": index,
 			"origin": center,
-			"position": center + Vector2(sin(angle) * 12.0, cos(angle) * 8.0),
+			"position": center + particle_offset,
 			"velocity": velocity,
 			"gravity": gravity,
 			"life": life_base + float(index % 3) * 0.07,
