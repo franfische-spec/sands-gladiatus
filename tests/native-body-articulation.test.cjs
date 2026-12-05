@@ -60,6 +60,26 @@ test('the 24 authored poses bend the rear and lead knees with whole-pixel lower-
   assert.match(nativeTests, /Rear and lead knee bends did not visibly alter the lower-leg and foot pixel composition/);
 });
 
+test('24-frame poses articulate weapon arm and shield arm independently', () => {
+  const frames = data.templates.frames;
+  for (const key of ['weaponArmX', 'weaponArmY', 'supportArmX', 'supportArmY']) {
+    assert.ok(frames.some(frame => Number(frame[key]) !== 0), 'no independent pose movement for ' + key);
+  }
+  assert.deepEqual(
+    spriteApi.templates.frames.map(frame => [frame.weaponArmX || 0, frame.weaponArmY || 0, frame.supportArmX || 0, frame.supportArmY || 0]),
+    frames.map(frame => [frame.weaponArmX || 0, frame.weaponArmY || 0, frame.supportArmX || 0, frame.supportArmY || 0]),
+    'legacy pose metadata must preserve independent arm offsets'
+  );
+  assert.match(renderer, /var weapon_arm_x := int\(frame\.get\("weaponArmX", 0\)\)/);
+  assert.match(renderer, /var support_arm_y := int\(frame\.get\("supportArmY", arm_y\)\)/);
+  assert.match(renderer, /shoulder_left_x \+ body_x \+ support_arm_x, 15 \+ support_arm_y \+ body_y/);
+  assert.match(renderer, /shoulder_right_x \+ body_x \+ weapon_arm_x, 15 \+ weapon_arm_y \+ body_y/);
+  assert.match(renderer, /_draw_shield\(data, palette, _shield_family\(loadout, kit\), frame, shield_art, support_arm_x, support_arm_y\)/);
+  assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)[\s\S]*?int\(frame\.get\("weaponArmX", 0\)\)/);
+  assert.match(nativeTests, /Weapon-arm pose offsets did not move the arm and grip together/);
+  assert.match(nativeTests, /Support-arm pose offsets did not move the shield and arm together/);
+});
+
 test('Godot-native tests compare neutral and leaning render output pixel by pixel', () => {
   assert.match(nativeTests, /Whole-body lean and crouch descriptors did not visibly alter the torso pixel composition/);
   assert.match(nativeTests, /_count_different_pixels\(neutral_pose, leaning_pose, 8, 24, 10, 28\)/);
