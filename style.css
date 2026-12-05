@@ -2794,10 +2794,10 @@ body {
   pointer-events: none;
   clip-path: polygon(12% 0,88% 0,100% 100%,0 100%);
   background:
-    radial-gradient(ellipse at 50% 0, #f5d39a44, transparent 62%),
+    radial-gradient(ellipse at 50% 0, var(--arena-region-glow,#f5d39a44), transparent 62%),
     repeating-linear-gradient(0deg, transparent 0 16px, #422e1d26 17px 18px),
     repeating-linear-gradient(90deg, transparent 0 8.2%, #e7c18a18 8.4% 8.65%, transparent 8.9% 16.5%),
-    linear-gradient(180deg, #b58a58aa, #785536cc);
+    linear-gradient(180deg, var(--arena-floor-highlight,#b58a58aa), var(--arena-floor-dark,#785536cc));
   box-shadow: inset 0 16px 24px #34231644;
 }
 .team-battlefield::after {
@@ -3179,7 +3179,7 @@ body {
   inset:-5% -2% 28%;
   background:
     linear-gradient(112deg,transparent 0 28%,#f2d9a01a 34%,transparent 41% 66%,#e3c38c12 72%,transparent 79%),
-    radial-gradient(ellipse at var(--arena-light-x,50%) var(--arena-light-y,4%),#f3d7a444,transparent 58%);
+    radial-gradient(ellipse at var(--arena-light-x,50%) var(--arena-light-y,4%),var(--arena-region-light,#f3d7a444),transparent 58%);
   mix-blend-mode:screen;
   opacity:.62;
   transform:translate3d(0,0,0);
@@ -3369,7 +3369,7 @@ body {
   inset:-8% -3% 31%;
   background:
     linear-gradient(108deg,transparent 0 30%,#f2d8a01a 38%,transparent 46% 67%,#e4c59112 74%,transparent 81%),
-    radial-gradient(ellipse at var(--arena-light-x,50%) var(--arena-light-y,2%),#f1d6a33b,transparent 62%);
+    radial-gradient(ellipse at var(--arena-light-x,50%) var(--arena-light-y,2%),var(--arena-region-light,#f1d6a33b),transparent 62%);
   mix-blend-mode:screen;
   opacity:.62;
 }
@@ -3380,9 +3380,9 @@ body {
   height:39%;
   clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);
   background:
-    radial-gradient(ellipse at 50% 0,#f2d09a2a,transparent 64%),
+    radial-gradient(ellipse at 50% 0,var(--arena-region-glow,#f2d09a2a),transparent 64%),
     repeating-linear-gradient(0deg,transparent 0 16px,#35271d24 17px 18px,transparent 19px 35px),
-    linear-gradient(180deg,#b88c5baa,#715035cc);
+    linear-gradient(180deg,var(--arena-floor-highlight,#b88c5baa),var(--arena-floor-dark,#715035cc));
   opacity:.36;
 }
 .team-arena-trails {
@@ -4757,4 +4757,114 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
 }
 .team-chariot-support-rider.combatant-evading .fighter-sprite {
   animation:team-card-dodge .44s ease-out;
+}
+
+
+
+/* P24 · Regional arena identity shared by solo and team battles. */
+.arena-rome {
+  --arena-sky:#344f60; --arena-sand:#c18a52;
+  --arena-region-glow:#f0d2a046; --arena-region-light:#f3d7ae44;
+  --arena-floor-highlight:#c29a68aa; --arena-floor-dark:#765236cc;
+}
+.arena-capua {
+  --arena-sky:#574137; --arena-sand:#b9824c;
+  --arena-region-glow:#e7b87944; --arena-region-light:#f0c98b4d;
+  --arena-floor-highlight:#c28d5eaa; --arena-floor-dark:#70432dcc;
+}
+.arena-carthage {
+  --arena-sky:#31565e; --arena-sand:#bd895a;
+  --arena-region-glow:#a4d4c34b; --arena-region-light:#add7c75a;
+  --arena-floor-highlight:#bd9a70aa; --arena-floor-dark:#654a37cc;
+}
+.arena-alexandria {
+  --arena-sky:#526174; --arena-sand:#c59a62;
+  --arena-region-glow:#f0d8a952; --arena-region-light:#f5ddb96a;
+  --arena-floor-highlight:#d1ad7baa; --arena-floor-dark:#76553dcc;
+}
+.arena-pompeii {
+  --arena-sky:#482e2b; --arena-sand:#a76c40;
+  --arena-region-glow:#db795244; --arena-region-light:#e88d654d;
+  --arena-floor-highlight:#a96d49aa; --arena-floor-dark:#38221ecc;
+}
+.arena-ravenna {
+  --arena-sky:#29474a; --arena-sand:#927c5c;
+  --arena-region-glow:#9bcfc044; --arena-region-light:#a9d9ce50;
+  --arena-floor-highlight:#a39a7aaa; --arena-floor-dark:#3e4a42cc;
+}
+.arena-nemausus {
+  --arena-sky:#384b43; --arena-sand:#a47a4d;
+  --arena-region-glow:#b2c39a3d; --arena-region-light:#c0d0a44a;
+  --arena-floor-highlight:#b38c5eaa; --arena-floor-dark:#51402dcc;
+}
+.arena-tarraco {
+  --arena-sky:#416273; --arena-sand:#c18a50;
+  --arena-region-glow:#c4e0dc4a; --arena-region-light:#d6ebe65a;
+  --arena-floor-highlight:#d0a36eaa; --arena-floor-dark:#704b31cc;
+}
+.arena-antioch {
+  --arena-sky:#4a3b58; --arena-sand:#ae7948;
+  --arena-region-glow:#c7a6e34a; --arena-region-light:#d3b5ef55;
+  --arena-floor-highlight:#c19361aa; --arena-floor-dark:#493047cc;
+}
+.arena-pergamum {
+  --arena-sky:#4c465b; --arena-sand:#c49b5b;
+  --arena-region-glow:#eed18b55; --arena-region-light:#f4dda85f;
+  --arena-floor-highlight:#d0ad70aa; --arena-floor-dark:#5b4633cc;
+}
+
+/* The team floor now takes its sky, crowd bounce and sand tones from the chosen circuit. */
+.team-battlefield {
+  background:
+    radial-gradient(ellipse at 50% 38%,var(--arena-region-glow,#6c826f2a) 0,transparent 46%),
+    linear-gradient(180deg,var(--arena-sky,#172b3a) 0%,#243844 43%,var(--arena-floor-dark,#55422f) 44%,var(--arena-sand,#936c43) 100%);
+}
+.team-arena-light {
+  background:
+    linear-gradient(108deg,transparent 0 30%,#f2d8a01a 38%,transparent 46% 67%,#e4c59112 74%,transparent 81%),
+    radial-gradient(ellipse at var(--arena-light-x,50%) var(--arena-light-y,2%),var(--arena-region-light,#f1d6a33b),transparent 62%);
+}
+.team-arena-ground {
+  background:
+    radial-gradient(ellipse at 50% 0,var(--arena-region-glow,#f2d09a2a),transparent 64%),
+    repeating-linear-gradient(0deg,transparent 0 16px,#35271d24 17px 18px,transparent 19px 35px),
+    linear-gradient(180deg,var(--arena-floor-highlight,#b88c5baa),var(--arena-floor-dark,#715035cc));
+}
+.team-battlefield::before {
+  background:
+    radial-gradient(ellipse at 50% 0,var(--arena-region-glow,#f5d39a44),transparent 62%),
+    repeating-linear-gradient(0deg,transparent 0 16px,#422e1d26 17px 18px),
+    repeating-linear-gradient(90deg,transparent 0 8.2%,#e7c18a18 8.4% 8.65%,transparent 8.9% 16.5%),
+    linear-gradient(180deg,var(--arena-floor-highlight,#b58a58aa),var(--arena-floor-dark,#785536cc));
+}
+
+.fight-scene.arena-pompeii { --arena-light-x:80%; --arena-light-y:8%; }
+.fight-scene.arena-pompeii .arena-fight-light { opacity:.82; filter:sepia(.16) saturate(1.24); }
+.fight-scene.arena-ravenna { --arena-light-x:21%; --arena-light-y:18%; }
+.fight-scene.arena-ravenna .arena-fight-light { opacity:.68; filter:hue-rotate(12deg) saturate(.86); }
+.fight-scene.arena-nemausus { --arena-light-x:66%; --arena-light-y:4%; }
+.fight-scene.arena-nemausus .arena-fight-track { opacity:.56; }
+.fight-scene.arena-tarraco { --arena-light-x:32%; --arena-light-y:2%; }
+.fight-scene.arena-tarraco .arena-fight-light { opacity:.9; }
+.fight-scene.arena-antioch { --arena-light-x:83%; --arena-light-y:11%; }
+.fight-scene.arena-antioch .arena-fight-light { opacity:.76; filter:hue-rotate(18deg); }
+.fight-scene.arena-pergamum { --arena-light-x:50%; --arena-light-y:1%; }
+.fight-scene.arena-pergamum .arena-fight-light { opacity:.96; }
+
+.team-battlefield.arena-pompeii { --arena-light-x:80%; --arena-light-y:8%; }
+.team-battlefield.arena-pompeii .team-arena-light { opacity:.82; filter:sepia(.16) saturate(1.24); }
+.team-battlefield.arena-ravenna { --arena-light-x:21%; --arena-light-y:18%; }
+.team-battlefield.arena-ravenna .team-arena-light { opacity:.68; filter:hue-rotate(12deg) saturate(.86); }
+.team-battlefield.arena-nemausus { --arena-light-x:66%; --arena-light-y:4%; }
+.team-battlefield.arena-nemausus .team-arena-light { opacity:.72; }
+.team-battlefield.arena-tarraco { --arena-light-x:32%; --arena-light-y:2%; }
+.team-battlefield.arena-tarraco .team-arena-light { opacity:.9; }
+.team-battlefield.arena-antioch { --arena-light-x:83%; --arena-light-y:11%; }
+.team-battlefield.arena-antioch .team-arena-light { opacity:.76; filter:hue-rotate(18deg); }
+.team-battlefield.arena-pergamum { --arena-light-x:50%; --arena-light-y:1%; }
+.team-battlefield.arena-pergamum .team-arena-light { opacity:.96; }
+
+@media (prefers-reduced-motion:reduce) {
+  .fight-scene .arena-fight-light,
+  .team-battlefield .team-arena-light { animation:none !important; }
 }
