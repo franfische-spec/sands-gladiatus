@@ -219,13 +219,16 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 		var source_id := str(event.get("sourceId", ""))
 		var target_sprite := _event_actor_sprite(battle, target_id, team_mode)
 		var source_sprite := _event_actor_sprite(battle, source_id, team_mode)
+		var impact_damage := float(event.get("damage", 0.0))
+		var impact_max_hp := float(event.get("maxHp", 0.0))
+		var impact_critical := bool(event.get("critical", false))
 		if kind == "parry":
 			if source_sprite != null:
 				source_sprite.set_impact_emphasis("parry")
 			if target_sprite != null:
 				target_sprite.set_impact_emphasis("stagger")
 		elif target_sprite != null:
-			target_sprite.set_impact_emphasis(kind)
+			target_sprite.set_impact_emphasis(kind, impact_damage, impact_max_hp, impact_critical)
 		if team_mode:
 			var impact_position := _team_actor_impact_position(target_id, kind, source_id)
 			if impact_position == Vector2.ZERO:
