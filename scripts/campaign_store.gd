@@ -68,6 +68,8 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"legacy": {"nextCheckDay": 35, "active": null, "history": [], "family": [], "honors": [], "hall": {"built": false, "builtDay": null, "monuments": []}},
 		"politics": {"officeTier": 0, "influence": 0, "issuePositions": {}, "campaign": null, "lastElection": null},
 		"inventory": {"salves": 0, "manuals": 0},
+		"equipmentInventory": [],
+		"marketStock": {"grain": 24, "salve": 1, "manual": 1},
 		"denarii": 280,
 		"renown": 0,
 		"morale": 65,
@@ -458,12 +460,14 @@ func use_consumable(item_id: String, fighter_id: String) -> Dictionary:
 			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 18)
 			fighter["injured"] = maxi(0, int(fighter.get("injured", 0)) - 1)
 		else:
-			var award := award_fighter_experience(fighter_id, 30)
+			var award: Dictionary = award_fighter_experience(fighter_id, 30)
 			if not bool(award.get("ok", false)):
 				return award
+			roster = state.get("roster", [])
 		inventory[item_id] = count - 1
 		state["inventory"] = inventory
-		roster[index] = fighter
+		if item_id == "salves":
+			roster[index] = fighter
 		state["roster"] = roster
 		_append_event("%s used %s." % [str(fighter.get("name", "A gladiator")), item_id])
 		return {"ok": true}
