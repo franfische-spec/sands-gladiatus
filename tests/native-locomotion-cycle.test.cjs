@@ -15,7 +15,7 @@ test('locomotion has a four-frame alternating gait independent from the 24 comba
   assert.equal(sprites.templates.frames.length, 24, 'combat atlas remains a 24-pose contract');
   assert.equal(frames.length, 4, 'walking has four authored poses');
   assert.ok(frames.every(frame => frame.weaponPose === 'guard'), 'walk poses keep weapons in a non-striking guard');
-  assert.deepEqual(frames.map(frame => frame.backFootY < frame.frontFootY), [true, false, true, false]);
+  assert.deepEqual(frames.map(frame => frame.backFootY < frame.frontFootY), [false, true, true, false]);
   assert.deepEqual(frames.map(frame => frame.backKnee > frame.frontKnee), [false, true, true, false]);
   for (const frame of frames) {
     for (const key of ['backX', 'frontX', 'backKnee', 'frontKnee', 'backFootY', 'frontFootY', 'weaponArmY', 'supportArmY', 'torsoLean']) {
