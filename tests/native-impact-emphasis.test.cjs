@@ -13,7 +13,7 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.match(arena, /func _event_actor_sprite\(battle: Dictionary, actor_id: String, team_mode: bool\)/);
   assert.match(arena, /target_sprite\.set_impact_emphasis\(kind\)/);
   assert.match(arena, /source_sprite\.set_impact_emphasis\("parry"\)/);
-  assert.match(arena, /target_sprite\.set_impact_emphasis\("hit"\)/);
+  assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger"\)/);
 });
 
 test('hit, stagger and parry reactions scale the existing whole-pixel recoil', () => {
