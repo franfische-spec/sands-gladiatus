@@ -831,3 +831,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Full Godot 4.7.2 / Allegro / atlas validation / Windows and Linux export CI passed (run 47579051502).
 - [x] Verify free-for-all spacing distinguishes same-faction allies from rival factions.
 - [ ] Review 3v3/5v5 captures for lane stability, flanking readability and unwanted crowd jitter.
+
+## P65 — Directional impact recoil
+- [x] Derive attacker-to-target direction from the actual solo/team fighter positions on each combat impact event.
+- [x] Apply directional offsets to hit/stagger/evade while retaining the existing impact magnitude and severity scaling.
+- [x] Keep parry defender motion intact and push the parried attacker away from the defender.
+- [x] Preserve facing-based fallback for missing/zero-length source vectors.
+- [x] Add a native lateral-impact assertion and Node/CI source-contract checks.
+- [ ] Review angled and rear-hit reactions in rendered 3v3/5v5 encounters.
