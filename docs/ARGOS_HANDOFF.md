@@ -557,6 +557,7 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 ## P66 — Directional impact spark fan (2026-12-05)
 - Arena impact spawning accepts an optional direction vector and forwards it from the same attacker-to-target positions used by P65 recoil. For hit/stagger/fall, normalized direction centers a deterministic 1.9-radian fan and starts particles close to the contact point. Directionless callers keep their original radial offset; parry keeps the existing clash pattern.
 - Damage-based scale, critical flash, reduced-motion behavior, and the 240-particle budget are retained.
+- Full Godot 4.7.2 import/native tests, Allegro pipeline, Godot atlas export/Allegro validation and Windows/Linux builds passed in CI run 47579700028. Runtime visual review of 3v3/5v5 sparks remains open.
 - Native test sums normalized particle velocities for a rightward impact and asserts the average fan remains strongly rightward; Node contract verifies dispatch, fan angle and contact offset. Rendered 3v3/5v5 effect-density review remains open.
 
 ## P67 — Close-range team footwork (2026-12-05)
