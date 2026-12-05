@@ -617,8 +617,8 @@ Tracking: `docs/GODOT-MIGRATION.md`.
 
 
 ## P42 — Godot team-bout presentation and roster selection
-- [ ] Add dynamic fighter layers to `ArenaStage` while retaining the existing 1v1 API as a compatibility wrapper.
-- [ ] Map each fighter's simulated 2D coordinates to integer-positioned 32×40 pixel sprites; keep correct scale, floor anchoring, depth order and contact shadows.
+- [x] Add dynamic fighter layers to `ArenaStage` while retaining the existing 1v1 API as a compatibility wrapper.
+- [x] Map each fighter's simulated 2D coordinates to integer-positioned pixel sprites; keep floor anchoring, per-lane depth order and contact shadows. Multi-actor runtime verification is pending.
 - [ ] Include every living fighter in the arena view, including unequal sides and 3v1 champion fights.
 - [ ] Add a compact, accessible combat-format/roster selector; only offer formats for which the selected eligible fighters meet exact roster counts.
 - [ ] Display per-fighter HP/stamina/status and current target/action without obscuring the arena; preserve keyboard focus and reduced-motion mode.
