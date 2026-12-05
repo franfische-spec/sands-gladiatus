@@ -147,4 +147,5 @@
 - Added source/target fighter IDs and monotonic sequence numbers to combat action events so team impact effects attach to the correct combatant and continue after event-history rollover.
 - Expanded the team HUD with individual HP, stamina, combat phase and current target. Applied health, career records and victory XP to every player participant while paying bout rewards once for the whole team.
 - Added Godot regression coverage for 3v2 stage creation/update, 1v1 renderer fallback, deterministic actor-addressable combat events and event sequence monotonicity.
-- Godot Native CI validation for this increment is in progress; manual desktop launch and visual capture review remain required.
+- Godot Native CI run [47542906378](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47542906378) passed end to end: import/boot, native tests, Allegro self-tests, 384-cell atlas export/validation, and Windows/Linux release exports.
+- Uploaded `blood-and-laurel-godot-desktop` and `blood-and-laurel-godot-pixel-atlas` artifacts. Manual desktop launch and visual capture review remain required.
