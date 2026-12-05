@@ -235,3 +235,8 @@
 ## 2026-12-05 — Native pixel weapon trails
 - Added attack-window-only, facing-aware pixel trails to Godot fighters with distinct profiles for swords, thrusting weapons, heavy weapons, dual blades and ranged weapons.
 - Kept strokes integer-aligned and un-antialiased; added native family tests and CI contracts.
+
+
+## 2026-12-05 — Pixel footfall dust
+- Added short, discrete sand-scuff pixels on authored advance/retreat contact frames, mirrored to facing and travel direction.
+- Added native footfall behaviour checks and CI coverage.
