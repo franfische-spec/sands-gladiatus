@@ -439,3 +439,10 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Keep the fighter's seed, class silhouette, equipment appearance and pose deterministic; preserve all combat formulas, action cadence and AI.
 - [x] Add regression coverage for torso pivot and weapon-family motion profiles.
 - [ ] Tune torso pivots, shoulder/weapon contact points and class-specific profiles using actual browser/Electron screenshots; manual visual QA remains outstanding.
+
+
+## P28 — Lower-body stance and planted footwork
+- [x] Add a hip-pivot stance change to attack, riposte, guard, parry, evade and recoil frames so the lower body counters the upper-body lean.
+- [x] Apply the same deterministic stance transform to the exposed leg anatomy and its equipped greaves, while keeping waist cloth and pteruges anchored.
+- [x] Add regression coverage for strike/evade leg angles and weapon-family stance adjustments.
+- [ ] Validate foot contact and knee/greave alignment with browser/Electron captures; tune after visual QA.
