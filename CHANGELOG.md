@@ -297,3 +297,8 @@
 - Combat events now derive a normalized push direction from the attacking fighter to the struck fighter and send it through the arena event router.
 - Hit/stagger/evade pose offsets use that incoming vector while preserving their existing recoil magnitude and damage severity; absent/degenerate vectors fall back to the original facing-based pose.
 - Parry reactions keep the defender's parry motion and push the attacker away from the defender. Added a native lateral-hit assertion and Node source-contract coverage.
+
+## 2026-12-05 — Directional impact spark fan
+- Hit, stagger and fall particles now fan outward from the contact point along the incoming weapon vector instead of always using an omnidirectional burst.
+- The fan is deterministic, bounded by the existing particle pool, and remains pixel-aligned; directionless calls preserve the existing radial profile and parry sparks keep their distinct clash pattern.
+- Added native vector-average coverage and Node contracts for the incoming-direction handoff.
