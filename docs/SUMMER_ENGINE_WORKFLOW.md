@@ -28,6 +28,8 @@ The curated ChatGPT connector is:
 
 Summer documents this endpoint as the ChatGPT connector for games, assets, and generation. Its reviewed tool set is narrower than the full Summer MCP server and excludes publishing and billing links. Asset generation can still consume Summer credits.
 
+To connect it in ChatGPT, open Settings → Connectors, choose the option to add a custom connector (when available), enter the URL above, and complete Summer sign-in/authorization. Connector availability and labels can vary by account.
+
 This connection is not currently available in the active ChatGPT tool set. Do not pretend to have called Summer or to have generated assets until the connector is connected and its tools appear in the session.
 
 ### 2. Local Summer Engine editor
