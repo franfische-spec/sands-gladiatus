@@ -1344,6 +1344,22 @@ func _run_suite() -> void:
 		failures.append("Stagger dust did not use its slower grounded drift.")
 	if effect_gravity.get("fall", 0.0) == effect_gravity.get("hit", -1.0):
 		failures.append("Knockdown dust was not separated from a normal hit effect.")
+	var light_burst_start := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0), 4.0, 40.0, false)
+	var light_burst_count := effect_stage._effects.size() - light_burst_start
+	var heavy_burst_start := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0), 10.0, 40.0, false)
+	var heavy_burst_count := effect_stage._effects.size() - heavy_burst_start
+	var critical_burst_start := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0), 4.0, 40.0, true)
+	var critical_burst_count := effect_stage._effects.size() - critical_burst_start
+	if heavy_burst_count <= light_burst_count:
+		failures.append("Heavier damage did not expand the impact particle burst.")
+	if critical_burst_count <= light_burst_count:
+		failures.append("Critical impact did not create a more emphatic particle burst.")
+	var critical_effect: Dictionary = effect_stage._effects[critical_burst_start]
+	if not bool(critical_effect.get("critical", false)) or float(critical_effect.get("impactScale", 1.0)) <= 1.0:
+		failures.append("Critical impact particles lost their severity metadata.")
 	effect_stage.set_reduced_motion(true)
 	var reduced_effect_count := effect_stage._effects.size()
 	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0))
