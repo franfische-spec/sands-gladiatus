@@ -1,93 +1,82 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const source = fs.readFileSync(require.resolve('../game-side-sprites.js'), 'utf8');
-const base = { KITS: {murmillo:{build:'heavy',cloth:'#933',metal:'#ba8',light:'#fff'}}, render(){return 'fallback';}, resolveEquipmentAppearance(){return {};} };
-const window = { LudusSprites: base };
-vm.runInNewContext(source, {window, document:undefined, Object, Array, Math, String, Number});
-const sprites = window.LudusSprites;
-test('side-profile renderer preserves base API and publishes the archive', () => {
-  assert.equal(typeof sprites.render, 'function');
-  assert.equal(typeof sprites.renderSideProfile, 'function');
-  assert.equal(typeof sprites.renderSheet, 'function');
-  assert.equal(sprites.poseFrameCount, 6);
-  assert.equal(sprites.animationFormat, 'six-frame-articulated-v1');
-  assert.deepEqual(Array.from(sprites.poseNames), ['idle','attack','feint','technique','guard','hit','dodge','fall']);
-  assert.equal(sprites.galleryCount, 1500);
-  assert.equal(sprites.artDirection, 'detailed-roman-pixel-art-side-profile');
-});
-test('gallery contains 1,500 stable unique entries across character groups', () => {
-  const gallery = sprites.gallery();
-  assert.equal(gallery.length, 1500);
-  assert.equal(new Set(gallery.map(x=>x.id)).size, 1500);
-  assert.equal(new Set(gallery.map(x=>x.seed)).size, 1500);
-  for (const group of ['gladiator','civilian','soldier','politician']) assert.ok(gallery.some(x=>x.category===group), group);
-  assert.equal(sprites.gallery(12).length, 12);
-});
-test('gallery entries are immutable and reproducible', () => {
-  const first = sprites.gallery(3), second = sprites.gallery(3);
-  assert.deepEqual(first.map(x=>x.id), second.map(x=>x.id));
-  assert.ok(Object.isFrozen(first[0]));
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync(require.resolve('../game-side-sprites.js'),'utf8');
+const classNames=['murmillo','secutor','thraex','hoplomachus','provocator','retiarius','dimachaerus','bestiarius','laquearius','scissor'];
+const cloth=['#9a3448','#355b78','#884264','#617b4c','#a34d43','#328b88','#66518e','#74874d','#b4774e','#60727b'];
+const kits=Object.fromEntries(classNames.map((id,index)=>[id,{
+  build:['heavy','heavy','lean','lean','heavy','lean','lean','heavy','lean','heavy'][index],
+  cloth:cloth[index],shade:'#392b35',light:'#d16b68',metal:'#b88e55',
+  helmet:index===5||index===6?'none':'crest',shield:index===5||index===6||index===9?'none':'scutum',
+  weapon:['gladius','gladius','sica','spear','gladius','trident','twinBlades','venabulum','sica','scissorBlade'][index]
+}]));
+const canvases=[];
+const document={createElement(name){
+  assert.equal(name,'canvas');const calls=[];
+  const canvas={width:0,height:0,calls,
+    getContext(){return {imageSmoothingEnabled:true,fillStyle:'#000',fillRect(x,y,w,h){calls.push([x,y,w,h,this.fillStyle]);}};},
+    toDataURL(){return 'mock:image/'+this.width+'x'+this.height+'/'+calls.length+'/'+calls.flat().join(',');}
+  };
+  canvases.push(canvas);return canvas;
+}};
+const base={
+  KITS:kits,render(){return 'legacy-fallback';},
+  resolveEquipmentAppearance(gear={}){
+    const resolve=slot=>gear[slot]?{id:gear[slot],style:String(gear[slot]),rarity:'common'}:null;
+    return {weapon:resolve('weapon'),offhandWeapon:resolve('offhandWeapon'),head:resolve('head'),chest:resolve('chest'),
+      shoulders:resolve('shoulders'),waist:resolve('waist'),legs:resolve('legs'),shield:resolve('shield'),
+      weaponLevel:gear.weaponLevel||0,armorLevel:gear.armorLevel||0};
+  }
+};
+const window={LudusSprites:base};
+vm.runInNewContext(source,{window,document,Object,Array,Math,String,Number,JSON});
+const sprites=window.LudusSprites;
+
+test('renderer publishes a native 32×40 raster and 24 integer-pose compositions',()=>{
+  assert.equal(typeof sprites.render,'function');assert.equal(typeof sprites.renderSheet,'function');
+  assert.equal(sprites.rasterArt.resolution.width,32);assert.equal(sprites.rasterArt.resolution.height,40);
+  assert.equal(sprites.poseCompositionCount,24);assert.equal(sprites.poseFrameCount,3);
+  assert.equal(sprites.animationFormat,'24-frame-integer-pose-atlas-v2');
+  assert.deepEqual(Array.from(sprites.poseNames),['idle','attack','feint','technique','guard','hit','dodge','fall']);
+  assert.equal(sprites.rasterArt.subpixelTransforms,false);assert.equal(sprites.rasterArt.vectorCharacterPaths,false);
+  for(const pose of sprites.poseCompositions)for(const value of Object.values(pose))assert.equal(Number.isInteger(value),true);
 });
 
-test('renderer produces distinct cached image poses for live combat actions', () => {
-  const actions = [];
-  const makeCanvas = () => {
-    const ctx = {};
-    for (const method of ['beginPath','moveTo','lineTo','closePath','fill','stroke','fillRect','ellipse','save','restore','translate','rotate','drawImage']) {
-      ctx[method] = (...args) => actions.push(method + ':' + args.join(','));
-    }
-    return { width:0, height:0, getContext:()=>ctx, toDataURL:()=> 'data:image/mock,' + actions.join('|') };
-  };
-  const mockBase = {
-    KITS:{murmillo:{build:'heavy',cloth:'#933',shade:'#522',metal:'#ba8',light:'#fff',weapon:'gladius',shield:'scutum'}},
-    resolveEquipmentAppearance:()=>({weapon:null,offhandWeapon:null,head:null,chest:null,shoulders:null,waist:null,legs:null,shield:null,weaponLevel:0,armorLevel:0}),
-    render:()=> 'fallback'
-  };
-  const mockWindow={LudusSprites:mockBase};
-  vm.runInNewContext(source,{window:mockWindow,document:{createElement:makeCanvas}});
-  const renderer=mockWindow.LudusSprites;
-  const poses=['idle','attack','feint','technique','guard','hit','dodge','fall'];
-  const images=poses.map(pose=>renderer.render({classId:'murmillo',seed:'pose-test',pose}));
-  assert.equal(new Set(images).size,poses.length);
-  assert.ok(actions.some(action=>action.startsWith('rotate:')));
+test('ten gladiator schools produce deterministic but visually distinct outputs',()=>{
+  const first=classNames.map(classId=>sprites.render({classId,seed:'school-test'}));
+  assert.equal(new Set(first).size,10);
+  assert.deepEqual(first,classNames.map(classId=>sprites.render({classId,seed:'school-test'})));
 });
 
-test('renderer exposes six-frame strips with distinct action timing', () => {
-  const actions = [];
-  const makeCanvas = () => {
-    const ctx = {};
-    for (const method of ['beginPath','moveTo','lineTo','closePath','fill','stroke','fillRect','ellipse','save','restore','translate','rotate','drawImage']) {
-      ctx[method] = (...args) => actions.push(method + ':' + args.join(','));
-    }
-    return { width:0, height:0, getContext:()=>ctx, toDataURL:()=> 'data:image/mock,' + actions.join('|') };
-  };
-  const mockBase = {
-    KITS:{murmillo:{build:'heavy',cloth:'#933',shade:'#522',metal:'#ba8',light:'#fff',weapon:'gladius',shield:'scutum'}},
-    resolveEquipmentAppearance:()=>({weapon:null,offhandWeapon:null,head:null,chest:null,shoulders:null,waist:null,legs:null,shield:null,weaponLevel:0,armorLevel:0}),
-    render:()=> 'fallback'
-  };
-  const mockWindow={LudusSprites:mockBase};
-  vm.runInNewContext(source,{window:mockWindow,document:{createElement:makeCanvas}});
-  const renderer=mockWindow.LudusSprites;
-  assert.equal(typeof renderer.renderSheet,'function');
-  const poses=['idle','attack','technique','guard','hit','dodge','fall'];
-  const sheets=poses.map(pose=>{ actions.length=0; return renderer.renderSheet({classId:'murmillo',seed:'strip-test',pose}); });
-  assert.equal(new Set(sheets).size,poses.length);
-  assert.ok(actions.some(action=>action.startsWith('rotate:')));
-  assert.ok(actions.some(action=>action.startsWith('drawImage:')));
+test('master combat sheet contains exactly 24 discrete 32×40 frames',()=>{
+  const sheet=sprites.renderSheet({classId:'murmillo',seed:'strip-test'}),canvas=canvases.at(-1);
+  assert.equal(canvas.width,32*24);assert.equal(canvas.height,40);
+  assert.equal(sheet,sprites.renderSheet({classId:'murmillo',seed:'strip-test',pose:'attack'}));
+  assert.equal(sprites.poseClips.attack.start,3);assert.equal(sprites.poseClips.attack.end,5);
+  assert.equal(sprites.poseClips.fall.start,21);assert.equal(sprites.poseClips.fall.end,23);
 });
 
-test('premium detailed Roman atlas is exported with five consistent school silhouettes', () => {
-  assert.equal(sprites.premiumArt.characterAtlas, 'assets/gladiators/roman-gladiator-atlas.png');
-  assert.deepEqual(
-    Object.entries(sprites.premiumArt.classCells).map(([id,cell]) => [id,cell]),
-    [['murmillo',0],['thraex',1],['retiarius',2],['secutor',3],['hoplomachus',4],['provocator',0],['dimachaerus',1],['scissor',1],['bestiarius',4],['laquearius',2]]
-  );
-  assert.equal(sprites.premiumArt.cellWidth,128);
-  assert.equal(sprites.premiumArt.cellHeight,160);
-  assert.equal(sprites.premiumArt.uniqueAtlasSilhouettes,5);
-  assert.equal(sprites.premiumArt.supportedWeaponStyles,10);
-  assert.equal(Object.keys(sprites.premiumArt.classWeaponStyles).length,10);
+test('fighter artwork is painted as individual raster pixels rather than vector paths',()=>{
+  sprites.renderSheet({classId:'thraex',seed:'pixel-audit'});const canvas=canvases.at(-1);
+  assert.ok(canvas.calls.length>1000);
+  assert.ok(canvas.calls.every(call=>call[2]===1&&call[3]===1));
+});
+
+test('school weapons, shields and equipped armor alter the final raster',()=>{
+  const plain=sprites.render({classId:'murmillo',seed:'gear-test'});
+  const custom=sprites.render({classId:'murmillo',seed:'gear-test',gear:{weapon:'barbed-trident',shield:'round-shield',head:'closed-helmet',chest:'scale-mail',legs:'bronze-greaves'}});
+  assert.notEqual(plain,custom);
+  assert.notEqual(sprites.render({classId:'retiarius',seed:'gear-test'}),sprites.render({classId:'dimachaerus',seed:'gear-test'}));
+});
+
+test('1,500-entry gallery remains stable and covers all character groups',()=>{
+  const a=sprites.gallery(),b=sprites.gallery();
+  assert.equal(a.length,1500);
+  assert.equal(new Set(a.map(x=>x.id)).size,1500);
+  assert.equal(new Set(a.map(x=>x.seed)).size,1500);
+  for(const group of ['gladiator','civilian','soldier','politician'])assert.ok(a.some(item=>item.category===group));
+  assert.deepEqual(a.map(x=>x.id),b.map(x=>x.id));
+  assert.ok(Object.isFrozen(a[0]));
 });
