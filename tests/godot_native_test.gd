@@ -145,6 +145,54 @@ func _run_suite() -> void:
 	if bool(unfunded_upgrade.get("ok", false)):
 		failures.append("Native facility shop accepted an unaffordable upgrade.")
 
+	var legacy_store = STORE_SCRIPT.new()
+	root.add_child(legacy_store)
+	legacy_store.state = legacy_store.create_new_campaign(database)
+	legacy_store.state["denarii"] = 1200
+	legacy_store.state["renown"] = 100
+	var legacy_roster: Array = legacy_store.state.get("roster", [])
+	legacy_roster[0]["loyalty"] = 82
+	legacy_roster[0]["fear"] = 10
+	legacy_roster[1]["freed"] = true
+	legacy_roster[1]["loyalty"] = 90
+	legacy_roster[1]["fear"] = 0
+	legacy_roster[2]["record"] = "3–1"
+	legacy_roster[2]["fallen"] = true
+	legacy_store.state["roster"] = legacy_roster
+	var household_adoption: Dictionary = legacy_store.offer_adoption("glad-varro")
+	if not bool(household_adoption.get("ok", false)) or str(household_adoption.get("relation", "")) != "household":
+		failures.append("Trusted active fighter could not accept a household adoption.")
+	var duplicate_adoption: Dictionary = legacy_store.offer_adoption("glad-varro")
+	if bool(duplicate_adoption.get("ok", false)):
+		failures.append("A fighter was allowed to enter a duplicate family tie.")
+	var formal_adoption: Dictionary = legacy_store.offer_adoption("glad-dama")
+	if not bool(formal_adoption.get("ok", false)) or str(formal_adoption.get("relation", "")) != "formal":
+		failures.append("Freed fighter was not offered formal adoption.")
+	var low_trust: Dictionary = legacy_store.offer_adoption("glad-cassian")
+	if bool(low_trust.get("ok", false)) or str(low_trust.get("reason", "")) != "trust":
+		failures.append("Adoption ignored the loyalty-versus-fear trust threshold.")
+	var champion_reward: Dictionary = legacy_store.grant_champion_reward("glad-cassian", "purse")
+	if not bool(champion_reward.get("ok", false)) or int(legacy_store.state.get("roster", [])[2].get("personalSavings", 0)) != 25:
+		failures.append("Proven fallen champion was not granted the correct purse eligibility.")
+	var laurel_reward: Dictionary = legacy_store.grant_champion_reward("glad-cassian", "laurel")
+	if not bool(laurel_reward.get("ok", false)) or str(legacy_store.state.get("roster", [])[2].get("honorTitle", "")) != "Laureate":
+		failures.append("Champion laurel title was not recorded.")
+	var duplicate_reward: Dictionary = legacy_store.grant_champion_reward("glad-cassian", "laurel")
+	if bool(duplicate_reward.get("ok", false)):
+		failures.append("Champion laurel reward was granted more than once.")
+	var hall_result: Dictionary = legacy_store.build_champion_hall()
+	if not bool(hall_result.get("ok", false)) or not bool(legacy_store.state.get("legacy", {}).get("hall", {}).get("built", false)):
+		failures.append("The Hall of Champions did not build at its renown and denarii threshold.")
+	var memorial_result: Dictionary = legacy_store.commission_champion_monument("glad-cassian", "statue")
+	if not bool(memorial_result.get("ok", false)) or legacy_store.state.get("legacy", {}).get("hall", {}).get("monuments", []).size() != 1:
+		failures.append("A fallen proven champion could not receive a persistent statue.")
+	var duplicate_memorial: Dictionary = legacy_store.commission_champion_monument("glad-cassian", "plaque")
+	if bool(duplicate_memorial.get("ok", false)):
+		failures.append("A second monument was allowed for the same champion.")
+	var career_result: Dictionary = legacy_store.record_fighter_result("glad-varro", true)
+	if not bool(career_result.get("ok", false)) or str(legacy_store.state.get("roster", [])[0].get("record", "")) != "0–1":
+		failures.append("Native arena result was not recorded in the fighter career.")
+
 	var recovery_store = STORE_SCRIPT.new()
 	root.add_child(recovery_store)
 	recovery_store.save_path = "user://godot_corrupt_campaign_test.json"
