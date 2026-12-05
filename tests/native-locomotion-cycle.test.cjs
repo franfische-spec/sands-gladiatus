@@ -57,7 +57,7 @@ test('approach animation uses a fluid stance-aware cadence rather than a slow-mo
   assert.doesNotMatch(fighter, /animation_phase in \["approach", "retreat"\][\s\S]*?return 0\.1[6-9]/);
   assert.match(fighter, /"approach":[\s\S]*?return Vector2\(forward \* 0\.28, 0\.08\)/);
   assert.match(native, /walking track/);
-  assert.match(native, /Walking cadence fell below the fluid 14–18 fps locomotion target/);
+  assert.match(native, /Walking cadence fell below the fluid 13–19 fps locomotion target/);
   assert.match(native, /Walking lean did not reverse for a left-facing gladiator/);
 });
 
