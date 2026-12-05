@@ -349,3 +349,17 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Preserve the 350-node skill catalogue, all 16 schools, continuous real-time combat, adoption/household legacy, honours/Hall of Champions, relationships, injuries, mentorship, retirement, rivals, estate, weather, and chariot systems.
 - Next: validate the Godot project with an actual Godot 4.x executable; establish save fixtures and a native pixel-sprite renderer/QA scene; then port pure domain modules with deterministic parity tests before replacing gameplay screens.
 - Environment limitation: this migration step used repository file operations only; Godot editor/runtime was not available for execution here. Do not claim the scene was launched or visually tested.
+
+
+## Argos handoff — verified Godot and Allegro migration slice (2026-12-05)
+
+- Active migration branch: `migration/godot-4-runtime`; source gameplay branch remains unchanged.
+- Engine: Godot 4.7.2 stable. Allegro 5.2.11.3 is a standalone developer-side pixel atlas inspector, not a second production renderer.
+- CI run [47539633992](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47539633992) succeeded end-to-end: headless import/boot, GDScript tests, Allegro compile and image self-test, Godot sprite atlas export, Allegro atlas validation, artifact upload.
+- Atlas contract verified: 768×640 RGBA PNG; 32×40 frame cells; 24 poses × 16 schools = 384 cells; Allegro counted 97 RGBA colours, 142,338 opaque pixels and 349,182 transparent pixels.
+- Generated artifact name: `blood-and-laurel-godot-pixel-atlas`; artifact ID `15941166434` in run 47539633992.
+- Native code includes: campaign save/load and safe recovery; old JSON payload backup/import; 16 schools/350 skill nodes and purchase UI; exact 32×40 sprite-template renderer and 24-pose atlas; roster/training/yard/arena sprite staging; continuous 1v1 combat; weekly calendar/weather/training/recovery/provisions; facility upgrades, market goods, consumables, compatible equipment; adoption, champion honours, Hall and individual memorials.
+- Current branch still retains the legacy JavaScript/Electron source as a reference/compatibility layer. Do not delete or unpackage it until parity, save conversion and native builds are verified.
+- Known parity backlog: multi-combatant/team/FFA/chained/chariot/horse physics/multi-bout/boss phases; full rival-house simulation; politics/judgment; mythology actions/events; mentorship and expanded bond effects; full estate plot/building/staff/upkeep; complete adaptive soundtrack and full settings; full save semantic parity for every legacy key.
+- Visual status: Godot now uses the exact authored source pixel templates and native integer-scale sprites across the first main screens. CI verifies image generation and atlas structure; manual visual QA at real display scale remains outstanding and no artistic sign-off is claimed.
+- Authoritative migration plan and status: `docs/GODOT-MIGRATION.md`. Update this handoff and ROADMAP on every substantial milestone.
