@@ -84,12 +84,55 @@ func set_combat_pose(pose: String) -> void:
 	_apply_pose_transform()
 	_update_texture()
 
+func _stance_id() -> String:
+	var kits: Dictionary = sprite_catalog.get("kits", {})
+	var kit: Dictionary = kits.get(str(fighter_data.get("classId", "murmillo")), {})
+	return str(kit.get("stanceProfile", "square"))
+
+func _guard_track() -> Array[int]:
+	match _stance_id():
+		"pressing":
+			return [0, 1, 3, 4, 3, 19]
+		"bladed":
+			return [23, 0, 19, 1]
+		"wide":
+			return [2, 0, 3, 19]
+		"mobile":
+			return [19, 0, 1, 3, 1, 23]
+		"hunter":
+			return [2, 3, 4, 2, 3, 19]
+		"compact":
+			return [0, 3, 1, 3]
+		"ranged":
+			return [0, 19, 1]
+		_:
+			return [0, 1, 2, 1, 3, 19]
+
+func _phase_rate_multiplier() -> float:
+	if animation_phase not in ["idle", "guard"]:
+		return 1.0
+	match _stance_id():
+		"mobile":
+			return 1.12
+		"pressing":
+			return 1.04
+		"bladed":
+			return 0.98
+		"wide":
+			return 0.90
+		"hunter":
+			return 1.0
+		"compact":
+			return 0.94
+		"ranged":
+			return 0.82
+		_:
+			return 1.0
+
 func _track_for_phase(phase: String) -> Array[int]:
 	match phase:
-		"idle":
-			return [0, 1, 2, 1, 3, 19]
-		"guard":
-			return [0, 1, 2, 1, 3, 19]
+		"idle", "guard":
+			return _guard_track()
 		"strike":
 			return [6, 7, 8, 9, 10, 11]
 		"riposte":
@@ -172,7 +215,7 @@ func _process(delta: float) -> void:
 	if textures.is_empty() or animation_frames.is_empty():
 		return
 	frame_clock += delta
-	var frame_duration := 1.0 / frames_per_second
+	var frame_duration := 1.0 / (frames_per_second * _phase_rate_multiplier())
 	while frame_clock >= frame_duration:
 		frame_clock -= frame_duration
 		if frame_cursor + 1 < animation_frames.size():
