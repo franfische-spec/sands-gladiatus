@@ -870,4 +870,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Apply distinct visual recoil scales for ranged, unarmed, spear and high-force weapons.
 - [x] Preserve damage-severity/critical scaling and existing hit/stagger/parry baselines.
 - [x] Add native heavy-vs-standard, unarmed-vs-standard and projectile-vs-standard comparisons plus Node contracts.
+- [x] Verify real equipped weapon values in the catalog and main combat preparation path; full Godot/Allegro/atlas/Windows/Linux CI passed (run 47580714804).
 - [ ] Review weapon-family impulses across armor/physique silhouettes and tune after native captures.
