@@ -131,3 +131,10 @@
 - Fixed the parser-blocking indentation issue in the rival-house recruitment branch.
 - Godot Native CI run 47540682218 passed import, boot, native tests, Allegro checks, atlas export/validation, and Windows/Linux release exports.
 - The current native arena UI is still 1v1; multi-actor stage, roster selection and full team result application remain the next increment.
+
+
+## 2026-12-05 — Native multi-actor arena renderer increment
+- Added a team-stage path to ArenaStage that creates and tracks one PixelFighter node per living actor while preserving the original two-fighter setup API.
+- Maps combat-domain x/y coordinates to integer screen positions, varies draw depth by lane, and draws an independent contact shadow beneath each staged actor.
+- Added a native regression fixture for a 3v2 stage and an actor-count assertion.
+- This is the renderer foundation only: the arena menu still starts a 1v1 bout, roster/format selection and per-actor HUD/result application remain pending. CI and visual inspection for this increment are not yet verified.
