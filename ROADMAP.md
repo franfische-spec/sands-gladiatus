@@ -688,3 +688,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add native and Node regression checks for the runtime/physics targets; correct the locomotion test timestep so it observes a partial stride rather than a full loop.
 - [ ] Profile sustained 60 FPS on Windows/Linux desktop builds with full 1v1 and team battles; optimize renderer, crowd and effects if frame-time spikes exceed 16.67 ms.
 - [ ] Expand the four authored locomotion keys into a richer pixel-stepped gait without smoothing or fractional pixel sampling; judge the final cycle in captured gameplay.
+
+
+## P49 — 60 FPS floor and frame pacing
+- [x] Enable VSync with the 60 FPS cap and 60 Hz fixed physics tick.
+- [x] Avoid continuously rendering static or off-screen fighter preview SubViewports.
+- [x] Repair the stale locomotion test diagnostic contract.
+- [ ] Measure p95/p99 frame time in rendered Windows/Linux builds at 1v1, 3v3 and 5v5; require p95 <= 16.67 ms and no recurring frame-time spikes above budget.
+- [ ] Profile crowd, arena redraw, sprite setup and effects separately; optimize the measured dominant cost before raising visual density.
+- [ ] Establish and publish minimum supported desktop hardware after repeatable stress runs. Do not mark the 60 FPS floor complete from a frame cap or headless CI alone.
