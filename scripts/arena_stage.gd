@@ -11,6 +11,7 @@ const RED := Color("#6d3537")
 
 var player_sprite: PixelFighter
 var enemy_sprite: PixelFighter
+var _team_sprites: Dictionary = {}
 var _floor_y := 0.0
 var _player_x := 0.0
 var _enemy_x := 0.0
@@ -63,14 +64,47 @@ func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictiona
 	_layout_fighters()
 	queue_redraw()
 
+func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary) -> void:
+	clear_fighters()
+	_last_event_count = 0
+	for actor in players:
+		if actor is Dictionary:
+			_ensure_team_sprite(actor, false, sprite_data)
+	for actor in enemies:
+		if actor is Dictionary:
+			_ensure_team_sprite(actor, true, sprite_data)
+	update_battle({"teamBattle": true, "players": players, "enemies": enemies, "events": []})
+
+func _ensure_team_sprite(actor: Dictionary, is_enemy: bool, sprite_data: Dictionary) -> PixelFighter:
+	var actor_id := str(actor.get("id", ""))
+	if actor_id.is_empty():
+		return null
+	if _team_sprites.has(actor_id):
+		return _team_sprites[actor_id]
+	var fighter: PixelFighter = FIGHTER_SCRIPT.new()
+	fighter.configure(actor, sprite_data, is_enemy, is_enemy)
+	fighter.visible = true
+	add_child(fighter)
+	_team_sprites[actor_id] = fighter
+	return fighter
+
 func clear_fighters() -> void:
 	player_sprite.visible = false
 	enemy_sprite.visible = false
+	for actor_id in _team_sprites.keys():
+		var fighter: PixelFighter = _team_sprites[actor_id]
+		if is_instance_valid(fighter):
+			fighter.queue_free()
+	_team_sprites.clear()
+	_last_event_count = 0
 	_effects.clear()
 	queue_redraw()
 
 func update_battle(battle: Dictionary) -> void:
 	if battle.is_empty():
+		return
+	if bool(battle.get("teamBattle", false)):
+		_update_team_battle(battle)
 		return
 	var players: Array = battle.get("players", [])
 	var enemies: Array = battle.get("enemies", [])
@@ -102,6 +136,62 @@ func update_battle(battle: Dictionary) -> void:
 				_spawn_impact(kind)
 		_last_event_count = events.size()
 	_layout_fighters()
+	queue_redraw()
+
+func _update_team_battle(battle: Dictionary) -> void:
+	var players: Array = battle.get("players", [])
+	var enemies: Array = battle.get("enemies", [])
+	var active_ids: Dictionary = {}
+	var player_x_total := 0.0
+	var enemy_x_total := 0.0
+	var player_count := 0
+	var enemy_count := 0
+	var floor_line := size.y * 0.80
+	for side_index in range(2):
+		var actors: Array = players if side_index == 0 else enemies
+		for actor in actors:
+			if not (actor is Dictionary):
+				continue
+			var fighter_data: Dictionary = actor
+			var actor_id := str(fighter_data.get("id", ""))
+			if actor_id.is_empty():
+				continue
+			active_ids[actor_id] = true
+			var fighter := _ensure_team_sprite(fighter_data, side_index == 1, {})
+			if fighter == null:
+				continue
+			fighter.visible = true
+			fighter.set_combat_pose(str(fighter_data.get("phase", "guard")))
+			var world_x := clampf(float(fighter_data.get("x", 512.0)) / 1024.0, 0.08, 0.92)
+			var lane_y := clampf(float(fighter_data.get("y", 185.0)), 105.0, 265.0)
+			var screen_x := roundf( size.x * world_x )
+			var screen_floor := roundf(floor_line + (lane_y - 185.0) * 0.72)
+			fighter.position = Vector2(roundf(screen_x - 64.0), roundf(screen_floor - 160.0))
+			fighter.z_index = int(screen_floor)
+			if side_index == 0:
+				player_x_total += screen_x
+				player_count += 1
+			else:
+				enemy_x_total += screen_x
+				enemy_count += 1
+	for actor_id in _team_sprites.keys():
+		if not active_ids.has(actor_id):
+			var stale: PixelFighter = _team_sprites[actor_id]
+			if is_instance_valid(stale):
+				stale.queue_free()
+			_team_sprites.erase(actor_id)
+	if player_count > 0:
+		_player_x = player_x_total / float(player_count)
+	if enemy_count > 0:
+		_enemy_x = enemy_x_total / float(enemy_count)
+	var events: Array = battle.get("events", [])
+	if events.size() > _last_event_count:
+		for index in range(_last_event_count, events.size()):
+			var event: Dictionary = events[index]
+			var kind := str(event.get("kind", ""))
+			if kind in ["hit", "parry", "stagger", "fall"]:
+				_spawn_impact(kind)
+		_last_event_count = events.size()
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -345,6 +435,15 @@ func _draw_sand_floor(w: float, h: float) -> void:
 	draw_rect(Rect2(0, h * 0.70, w, 1.0), shadow_sand)
 
 func _draw_contact_shadows() -> void:
+	if not _team_sprites.is_empty():
+		for fighter in _team_sprites.values():
+			if fighter is PixelFighter and fighter.visible:
+				var ground := fighter.position + Vector2(64.0, 157.0)
+				draw_set_transform(Vector2(ground.x, ground.y))
+				draw_circle(Vector2.ZERO, 23.0, Color(0.13, 0.09, 0.07, 0.29))
+				draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.09, 0.07, 0.19))
+				draw_set_transform(Vector2.ZERO)
+		return
 	if player_sprite and player_sprite.visible:
 		draw_set_transform(Vector2(_player_x, _floor_y - 3.0))
 		draw_circle(Vector2.ZERO, 23.0, Color(0.13, 0.09, 0.07, 0.29))
