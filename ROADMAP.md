@@ -496,6 +496,7 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Add layered brow, eyelid, nose, cheek and mouth planes at the existing 3× sprite render scale without changing head or body proportions.
 - [x] Add seeded skin-detail marks so the same fighter/loadout remains visually deterministic.
 - [x] Give Spartan, Samurai, Norse Raider and Pugilist faces restrained school-specific identity marks.
+- [x] Add deterministic moustache, goatee and braided-beard variants for exposed-head fighters, layered beneath headgear.
 - [x] Add crest, visor and crown material strokes to default Roman, northern and alternate-fantasy helmets while preserving equipped-head-item silhouettes.
 - [x] Add source-level regression tests for facial planes, school marks and helmet families.
 - [ ] Inspect the new face detail at native roster, solo, team and Titan sizes in browser/Electron captures; reduce line weight wherever it competes with eyes, helmet edges or combat effects.
