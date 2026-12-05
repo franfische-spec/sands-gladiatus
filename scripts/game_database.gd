@@ -38,6 +38,12 @@ func load_all() -> bool:
 		load_errors.append("Expected exactly 350 specialization nodes; found %d." % node_count)
 	if sprites.get("pixelArt", {}).get("width", 0) != 32 or sprites.get("pixelArt", {}).get("height", 0) != 40:
 		load_errors.append("Pixel-art source contract must remain 32×40.")
+	var sprite_templates: Dictionary = sprites.get("templates", {})
+	if sprite_templates.get("frames", []).size() != 24:
+		load_errors.append("Native sprite atlas must contain all 24 authored integer poses.")
+	for required_layer in ["leg", "foot", "arm", "face", "tunic", "belt", "pteruges"]:
+		if not sprite_templates.get("pixelLayers", {}).has(required_layer):
+			load_errors.append("Missing original pixel-art layer: %s" % required_layer)
 	is_ready = load_errors.is_empty()
 	return is_ready
 
