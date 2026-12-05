@@ -314,6 +314,13 @@ func _build_legacy_view() -> void:
 	var import_button := _button("IMPORT LEGACY CAMPAIGN JSON", Color("#665136"))
 	import_button.pressed.connect(_on_import_legacy)
 	_view_container.add_child(import_button)
+	if campaign.recovery_blocked:
+		var warning := _label("RECOVERY MODE · THE UNREADABLE ORIGINAL SAVE HAS NOT BEEN OVERWRITTEN. Import a valid legacy save or explicitly start a new campaign after backing up the damaged file.", 11, Color("#e2a477"), true)
+		warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_view_container.add_child(warning)
+		var fresh_button := _button("BACK UP DAMAGED SAVE & START FRESH", Color("#7b3737"))
+		fresh_button.pressed.connect(_on_start_fresh_campaign)
+		_view_container.add_child(fresh_button)
 	if campaign.state.get("legacyImport", {}).is_empty():
 		_view_container.add_child(_label("No legacy campaign imported. Import your browser/Electron JSON save before continuing an established campaign.", 11, Color("#b8aa91")))
 	else:
@@ -453,6 +460,24 @@ func _on_import_legacy() -> void:
 	dialog.file_selected.connect(_on_legacy_file_selected)
 	add_child(dialog)
 	dialog.popup_centered_ratio(0.72)
+
+
+func _on_start_fresh_campaign() -> void:
+	var confirmation := ConfirmationDialog.new()
+	confirmation.title = "Preserve and replace campaign"
+	confirmation.dialog_text = "The current campaign file will be copied to a separate recovery backup before a new ludus is created. Continue?"
+	confirmation.confirmed.connect(_confirm_start_fresh_campaign)
+	add_child(confirmation)
+	confirmation.popup_centered()
+
+func _confirm_start_fresh_campaign() -> void:
+	if campaign.start_fresh_campaign(database):
+		show_view("estate")
+	else:
+		var warning := AcceptDialog.new()
+		warning.dialog_text = campaign.last_error
+		add_child(warning)
+		warning.popup_centered()
 
 func _on_legacy_file_selected(path: String) -> void:
 	var file := FileAccess.open(path, FileAccess.READ)
