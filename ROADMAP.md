@@ -618,13 +618,14 @@ Tracking: `docs/GODOT-MIGRATION.md`.
 
 ## P42 — Godot team-bout presentation and roster selection
 - [x] Add dynamic fighter layers to `ArenaStage` while retaining the existing 1v1 API as a compatibility wrapper.
-- [x] Map each fighter's simulated 2D coordinates to integer-positioned pixel sprites; keep floor anchoring, per-lane depth order and contact shadows. Multi-actor runtime verification is pending.
-- [ ] Include every living fighter in the arena view, including unequal sides and 3v1 champion fights.
-- [ ] Add a compact, accessible combat-format/roster selector; only offer formats for which the selected eligible fighters meet exact roster counts.
-- [ ] Display per-fighter HP/stamina/status and current target/action without obscuring the arena; preserve keyboard focus and reduced-motion mode.
-- [ ] Attach real source/target fighter IDs to combat events so hit/parry/fall cues appear at the correct participants; never invent a visual event not present in the domain result.
-- [ ] Apply results, injuries, XP and records to every actual participant exactly once; retain existing purse/renown event rules without multiplying rewards per team member.
-- [ ] Add Godot tests for 1v1 compatibility, multi-actor staging, changing rosters, unequal team sizes, event-to-actor mapping, result idempotence and keyboard selection.
-- [ ] Capture and manually inspect 1v1, 2v2, 3v3 and 3v1 clips at normal/reduced motion before calling team presentation accepted.
+- [x] Map each fighter's simulated 2D coordinates to integer-positioned pixel sprites; keep floor anchoring, per-lane depth order and individually scaled contact shadows.
+- [x] Stage all participants on unequal teams and 3v1 champion encounters; size the pixel figures by formation so the roster remains readable.
+- [x] Add a native format/roster selector for 1v1, 2v2, 3v3, 5v5, 3v1 and 2v3; only expose formats supported by the currently eligible player roster and enforce exact selection counts at launch.
+- [x] Display per-fighter HP, stamina, current phase and target in the team HUD; preserve the existing reduced-motion path and keyboard-operable native controls.
+- [x] Attach source/target fighter IDs and monotonic sequence numbers to hit, parry, evade, stagger and fall events; localize arena impact effects to the affected combatant.
+- [x] Apply remaining HP and career results to every player-side participant exactly once; award the existing fighter XP on victory and grant the existing purse/renown reward once per team bout.
+- [x] Add native regression checks for multi-actor stage creation/update, 1v1 fallback and actor-addressable deterministic combat events.
+- [ ] Add deeper result tests for roster mutation during a bout, save/reload at team-result boundaries and repeated result application.
+- [ ] Capture and manually inspect 1v1, 2v2, 3v3, 5v5 and 3v1 clips at normal/reduced motion before calling team presentation accepted.
 
 Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
