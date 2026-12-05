@@ -1,3 +1,10 @@
+## P39 — Domina-inspired pixel-art gladiator pass (2026-12-05)
+- Replaced smooth 3×/2× vector-style drawing with an actual 64 × 80 raster surface. The existing procedural geometry is painted at half logical scale, then enlarged to the original still/atlas dimensions using nearest-neighbour sampling; this creates true block pixels rather than relying on a CSS filter.
+- Changed school cloth/light/metal palettes to a muted Roman range while preserving class-specific silhouette, helmets, shields, weapons, gear overlays and identity-seeded variation.
+- Applied `image-rendering: pixelated` consistently to production portraits, the animated atlas and the local visual QA gallery. Cache keys are versioned so an existing renderer cache cannot serve the old smooth sprites.
+- Tests now verify the 64 × 80 raster pass and nearest-neighbour sampling. Runtime Electron/browser captures have not been performed in this environment; treat the implementation as code-complete, not artistically signed off, until those views are inspected.
+- No combat formulas, hitboxes, stats, fighter attributes, save data, AI, animation frame count or equipment values changed.
+
 ## P38.4 — Correct stale jaw-coordinate assertion
 - The previous cross-platform CI failure was isolated to a source-contract test still expecting the old fixed jaw point `79,49`. The renderer correctly uses `79+faceStyle.jaw` after P38.2.
 - Updated the assertion to the new seed-driven contour. All other 416 tests in the failed run passed; no runtime or gameplay source change was needed for this correction.

@@ -539,3 +539,13 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - Expression finishing pass: the earlier facial-detail overlay now follows each identity's brow and mouth parameters rather than reintroducing a shared neutral/frown line.
 
 - CI follow-up: corrected one stale source-contract assertion that still expected the pre-P38 fixed jaw coordinates. Production JavaScript syntax was clean; the failure was confined to the test expecting the old geometry.
+
+
+## P39 — Domina-inspired pixel-art gladiator pass
+- [x] Replace smooth, high-resolution vector-style sprite rasterization with a real 64 × 80 pixel-art drawing surface, then upscale with nearest-neighbour sampling for stills and the 24-frame motion atlas.
+- [x] Shift school cloth and metal accents toward a restrained Roman palette: weathered reds, iron blues, olive greens, bronze, leather and stone rather than candy-bright fills.
+- [x] Keep each school's helmet, shield, weapon family, armour equipment and seeded fighter identity intact; the reference informs readability and rendering language, not copied character art.
+- [x] Update production CSS and the visual QA gallery to preserve pixel clusters at roster, duel, team and arena sizes.
+- [x] Add source-level regression coverage for the low-resolution raster pass, nearest-neighbour upscaling and production rendering rules.
+- [ ] Capture and inspect actual browser/Electron screenshots at roster, solo, team and Grand Crucible scales; automated tests cannot confirm the final artistic read or tune the pixel grid by eye.
+- Combat simulation, statistics, saves, AI, equipment definitions and animation cadence remain unchanged.

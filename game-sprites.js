@@ -1,28 +1,29 @@
-/* Blood & Laurel — high-definition canvas renderer with equipment-specific silhouettes.
- * Every equipped slot changes the fighter's silhouette, material response and finish.
- * Geometry is painted at 3x source resolution; identity and loadout stay deterministic.
+/* Blood & Laurel — grounded pixel-art renderer with equipment-specific silhouettes.
+ * The design direction takes cues from Domina's compact, readable arena sprites without
+ * copying its artwork. Fighters are authored on a 64x80 pixel grid and upscaled sharply.
  */
 const LudusSprites = (() => {
   const W = 128, H = 160, RENDER_SCALE = 3, MOTION_RENDER_SCALE = 2, MOTION_FRAME_COUNT = 24;
+  const PIXEL_ART_SCALE = 0.5, PIXEL_ART_VERSION = 'pixel-art-64x80-v1';
   const cache = new Map(), sequenceCache = new Map();
 
   const KITS = Object.freeze({
-    murmillo:     { cloth:'#9a3448', shade:'#512738', light:'#d16b68', metal:'#b88e55', helmet:'crest', shield:'scutum', weapon:'gladius', build:'heavy' },
-    secutor:      { cloth:'#355b78', shade:'#1d344d', light:'#6996b1', metal:'#98aeb9', helmet:'closed', shield:'scutum', weapon:'gladius', build:'heavy' },
-    thraex:       { cloth:'#884264', shade:'#49263f', light:'#cb7994', metal:'#c4a05f', helmet:'high', shield:'parmula', weapon:'sica', build:'lean' },
-    hoplomachus:  { cloth:'#617b4c', shade:'#31452f', light:'#99b578', metal:'#c6a66c', helmet:'attic', shield:'round', weapon:'spear', build:'lean' },
-    provocator:   { cloth:'#a34d43', shade:'#562d35', light:'#d88069', metal:'#c2b18d', helmet:'closed', shield:'scutum', weapon:'gladius', build:'heavy' },
-    retiarius:    { cloth:'#328b88', shade:'#1c5359', light:'#6cc8b7', metal:'#a6b6a7', helmet:'none', shield:'net', weapon:'trident', build:'lean' },
-    dimachaerus:  { cloth:'#66518e', shade:'#352d56', light:'#a38acb', metal:'#c4a6bc', helmet:'none', shield:'none', weapon:'twinBlades', build:'lean' },
-    bestiarius:   { cloth:'#74874d', shade:'#3b4d34', light:'#adbd75', metal:'#c4a36a', helmet:'open', shield:'parmula', weapon:'venabulum', build:'heavy' },
-    laquearius:   { cloth:'#b4774e', shade:'#62412f', light:'#dfa16f', metal:'#c8ae7b', helmet:'open', shield:'lasso', weapon:'sica', build:'lean' },
-    scissor:      { cloth:'#60727b', shade:'#35444e', light:'#9aadb1', metal:'#a6b8b8', helmet:'closed', shield:'none', weapon:'scissorBlade', build:'heavy' },
-    samurai:      { cloth:'#52528b', shade:'#292d55', light:'#898bd0', metal:'#caa969', helmet:'kabuto', shield:'none', weapon:'foreignKatana', build:'lean' },
-    norse_raider: { cloth:'#967044', shade:'#55402d', light:'#c6a06b', metal:'#aeb3ae', helmet:'nasal', shield:'round', weapon:'northernAxe', build:'heavy' },
-    sagittarius:  { cloth:'#55865b', shade:'#2c503d', light:'#8fc38b', metal:'#bda56e', helmet:'none', shield:'none', weapon:'composite-bow', build:'lean' },
-    ballistarius: { cloth:'#5d817c', shade:'#304e50', light:'#9dbbb0', metal:'#b8bdab', helmet:'nasal', shield:'none', weapon:'cranequin', build:'heavy' },
-    pugilist:     { cloth:'#a16d3e', shade:'#513c2d', light:'#d2a36a', metal:'#c7a46f', helmet:'open', shield:'none', weapon:'cestus', build:'lean' },
-    spartan:     { cloth:'#8e2837', shade:'#421d28', light:'#d26b63', metal:'#d0b071', helmet:'crest', shield:'hoplon', weapon:'pilum', build:'heavy' }
+    murmillo:     { cloth:'#74333b', shade:'#39212a', light:'#ab6a5e', metal:'#b68f57', helmet:'crest', shield:'scutum', weapon:'gladius', build:'heavy' },
+    secutor:      { cloth:'#39596b', shade:'#203541', light:'#718b96', metal:'#9aa8a6', helmet:'closed', shield:'scutum', weapon:'gladius', build:'heavy' },
+    thraex:       { cloth:'#684050', shade:'#392738', light:'#a36b82', metal:'#b59a68', helmet:'high', shield:'parmula', weapon:'sica', build:'lean' },
+    hoplomachus:  { cloth:'#586641', shade:'#2f3928', light:'#8d9967', metal:'#b59d6b', helmet:'attic', shield:'round', weapon:'spear', build:'lean' },
+    provocator:   { cloth:'#754138', shade:'#43272a', light:'#a96a56', metal:'#b6a17c', helmet:'closed', shield:'scutum', weapon:'gladius', build:'heavy' },
+    retiarius:    { cloth:'#356f69', shade:'#1d4547', light:'#739f91', metal:'#9ea99b', helmet:'none', shield:'net', weapon:'trident', build:'lean' },
+    dimachaerus:  { cloth:'#514366', shade:'#2d293e', light:'#85759a', metal:'#a99baf', helmet:'none', shield:'none', weapon:'twinBlades', build:'lean' },
+    bestiarius:   { cloth:'#5f6a3f', shade:'#39412d', light:'#8b945f', metal:'#ad9360', helmet:'open', shield:'parmula', weapon:'venabulum', build:'heavy' },
+    laquearius:   { cloth:'#866146', shade:'#453529', light:'#b1865f', metal:'#b39b70', helmet:'open', shield:'lasso', weapon:'sica', build:'lean' },
+    scissor:      { cloth:'#505d63', shade:'#30383c', light:'#849394', metal:'#a5b3a9', helmet:'closed', shield:'none', weapon:'scissorBlade', build:'heavy' },
+    samurai:      { cloth:'#4e4565', shade:'#2e2c43', light:'#857b9e', metal:'#b29a67', helmet:'kabuto', shield:'none', weapon:'foreignKatana', build:'lean' },
+    norse_raider: { cloth:'#7a5d3b', shade:'#49392d', light:'#a88653', metal:'#a6a79a', helmet:'nasal', shield:'round', weapon:'northernAxe', build:'heavy' },
+    sagittarius:  { cloth:'#4d6849', shade:'#2e4432', light:'#87916c', metal:'#b19b68', helmet:'none', shield:'none', weapon:'composite-bow', build:'lean' },
+    ballistarius: { cloth:'#4f6864', shade:'#2d4444', light:'#8b9d91', metal:'#acae9e', helmet:'nasal', shield:'none', weapon:'cranequin', build:'heavy' },
+    pugilist:     { cloth:'#815c38', shade:'#49362b', light:'#ae8050', metal:'#b79b6a', helmet:'open', shield:'none', weapon:'cestus', build:'lean' },
+    spartan:      { cloth:'#7b2f37', shade:'#3f2028', light:'#ab5c58', metal:'#c2a56a', helmet:'crest', shield:'hoplon', weapon:'pilum', build:'heavy' }
   });
 
   const BASE_EQUIPMENT_VISUALS = {
@@ -185,12 +186,15 @@ const LudusSprites = (() => {
     const faceStyle = FACE_VARIANTS[hash(seed + '|face') % FACE_VARIANTS.length];
     const bodyWidth = physique.torso * (heavy ? 1.015 : .985);
     const renderScale = options.renderScale === MOTION_RENDER_SCALE ? MOTION_RENDER_SCALE : RENDER_SCALE;
-    const canvas = document.createElement('canvas');
-    canvas.width = W * renderScale; canvas.height = H * renderScale;
-    const c = canvas.getContext('2d');
-    c.imageSmoothingEnabled = true;
-    c.imageSmoothingQuality = 'high';
-    c.scale(renderScale, renderScale);
+    // Build the art on a deliberately small pixel grid. Drawing the shapes directly
+    // at output resolution and merely disabling CSS smoothing leaves vector edges;
+    // this low-resolution pass makes every contour and material mark a real pixel.
+    const pixelCanvas = document.createElement('canvas');
+    pixelCanvas.width = Math.round(W * PIXEL_ART_SCALE);
+    pixelCanvas.height = Math.round(H * PIXEL_ART_SCALE);
+    const c = pixelCanvas.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.scale(PIXEL_ART_SCALE, PIXEL_ART_SCALE);
     if (options.birthright === 'titan') {
       c.translate(W * 0.5, H);
       c.scale(1.15, 1.14);
@@ -1173,7 +1177,14 @@ const LudusSprites = (() => {
     c.globalCompositeOperation='source-over';
     c.restore();
     if(options.rival){c.fillStyle='#1b1825aa';c.fillRect(0,0,W,H);}
-    return canvas;
+    // Nearest-neighbour enlargement preserves hard pixel clusters at both still and
+    // motion-atlas sizes; no blurred resampling is introduced between animation frames.
+    const outputCanvas = document.createElement('canvas');
+    outputCanvas.width = W * renderScale; outputCanvas.height = H * renderScale;
+    const outputContext = outputCanvas.getContext('2d');
+    outputContext.imageSmoothingEnabled = false;
+    outputContext.drawImage(pixelCanvas, 0, 0, outputCanvas.width, outputCanvas.height);
+    return outputCanvas;
   }
 
   function render(options = {}) {
@@ -1181,14 +1192,14 @@ const LudusSprites = (() => {
     const key=JSON.stringify([
       options.classId,options.seed,options.rival,options.wounded,options.birthright,options.portrait,
       options.pose || 'idle',
-      options.gear || {},options.weaponLevel,options.armorLevel
+      options.gear || {},options.weaponLevel,options.armorLevel,PIXEL_ART_VERSION
     ]);
     if(cache.has(key))return cache.get(key);
     const canvas=paint(options);
     let output=canvas;
     if(options.portrait){
       const crop=document.createElement('canvas');crop.width=44*RENDER_SCALE;crop.height=52*RENDER_SCALE;
-      const ctx=crop.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      const ctx=crop.getContext('2d');ctx.imageSmoothingEnabled=false;
       ctx.drawImage(canvas,43*RENDER_SCALE,4*RENDER_SCALE,44*RENDER_SCALE,56*RENDER_SCALE,0,0,44*RENDER_SCALE,52*RENDER_SCALE);output=crop;
     }
     const url=output.toDataURL('image/png');
@@ -1202,7 +1213,7 @@ const LudusSprites = (() => {
     const pose = ['strike','riposte','parry','evade','hit','guard'].includes(options.pose) ? options.pose : 'idle';
     const key = JSON.stringify([
       options.classId, options.seed, options.rival, options.wounded, options.birthright,
-      pose, options.gear || {}, options.weaponLevel, options.armorLevel, 'motion-atlas-v1'
+      pose, options.gear || {}, options.weaponLevel, options.armorLevel, 'motion-atlas-pixel-v1'
     ]);
     if (sequenceCache.has(key)) return sequenceCache.get(key);
     const frameWidth = W * MOTION_RENDER_SCALE;
@@ -1211,8 +1222,7 @@ const LudusSprites = (() => {
     sheet.width = frameWidth * MOTION_FRAME_COUNT;
     sheet.height = frameHeight;
     const context = sheet.getContext('2d');
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
+    context.imageSmoothingEnabled = false;
     const poseOffsets = { idle:0, guard:3, parry:5, strike:9, riposte:12, hit:15, evade:18 };
     const offset = poseOffsets[pose] || 0;
     for (let index = 0; index < MOTION_FRAME_COUNT; index += 1) {
@@ -1238,6 +1248,7 @@ const LudusSprites = (() => {
     render, renderSequence, KITS, EQUIPMENT_VISUALS, resolveEquipmentAppearance,
     motion:Object.freeze({frames:MOTION_FRAME_COUNT,renderScale:MOTION_RENDER_SCALE}),
     identity:Object.freeze({physiques:PHYSIQUE_PROFILES.map(profile=>profile.name),expressions:FACE_VARIANTS.map(profile=>profile.name)}),
+    pixelArt:Object.freeze({baseWidth:Math.round(W*PIXEL_ART_SCALE),baseHeight:Math.round(H*PIXEL_ART_SCALE),scale:PIXEL_ART_SCALE,upscale:'nearest-neighbour'}),
     size:Object.freeze({width:W,height:H,renderScale:RENDER_SCALE,pixelWidth:W*RENDER_SCALE,pixelHeight:H*RENDER_SCALE})
   });
 })();

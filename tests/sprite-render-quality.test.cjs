@@ -8,27 +8,31 @@ const root = path.join(__dirname, '..');
 const sprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
 const styles = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 
-test('gladiator art is rendered at three-times source resolution without changing logical proportions', () => {
+test('gladiators are rasterized on a compact 64x80 pixel-art grid before sharp upscaling', () => {
   assert.match(sprites, /const W = 128, H = 160, RENDER_SCALE = 3/);
-  assert.match(sprites, /const renderScale = options\.renderScale === MOTION_RENDER_SCALE \? MOTION_RENDER_SCALE : RENDER_SCALE/);
-  assert.match(sprites, /canvas\.width = W \* renderScale; canvas\.height = H \* renderScale;/);
-  assert.match(sprites, /c\.scale\(renderScale, renderScale\)/);
+  assert.match(sprites, /PIXEL_ART_SCALE = 0\.5/);
+  assert.match(sprites, /pixelCanvas\.width = Math\.round\(W \* PIXEL_ART_SCALE\)/);
+  assert.match(sprites, /pixelCanvas\.height = Math\.round\(H \* PIXEL_ART_SCALE\)/);
+  assert.match(sprites, /c\.scale\(PIXEL_ART_SCALE, PIXEL_ART_SCALE\)/);
+  assert.match(sprites, /outputContext\.imageSmoothingEnabled = false/);
+  assert.match(sprites, /outputContext\.drawImage\(pixelCanvas, 0, 0, outputCanvas\.width, outputCanvas\.height\)/);
+  assert.match(sprites, /pixelArt:Object\.freeze\(\{baseWidth:Math\.round\(W\*PIXEL_ART_SCALE\),baseHeight:Math\.round\(H\*PIXEL_ART_SCALE\)/);
   assert.match(sprites, /renderScale:RENDER_SCALE,pixelWidth:W\*RENDER_SCALE,pixelHeight:H\*RENDER_SCALE/);
 });
 
-test('fighter rendering uses smooth sampling and preserves high-resolution portrait crops', () => {
-  assert.match(sprites, /c\.imageSmoothingEnabled = true/);
-  assert.match(sprites, /c\.imageSmoothingQuality = 'high'/);
+test('fighter portraits preserve pixel clusters through native-size crop sampling', () => {
+  assert.match(sprites, /ctx\.imageSmoothingEnabled=false/);
   assert.match(sprites, /crop\.width=44\*RENDER_SCALE;crop\.height=52\*RENDER_SCALE/);
   assert.match(sprites, /ctx\.drawImage\(canvas,43\*RENDER_SCALE,4\*RENDER_SCALE,44\*RENDER_SCALE,56\*RENDER_SCALE/);
   assert.match(sprites, /globalCompositeOperation='source-atop'/);
   assert.match(sprites, /surfaceLight\.addColorStop/);
 });
 
-test('CSS displays the new fighter render as smooth illustrated art rather than enlarged pixel art', () => {
-  assert.match(styles, /\.pixel-sprite \.pixel-art \{[\s\S]*?image-rendering: auto;/);
-  assert.match(styles, /\.fighter-sprite \.sprite-art,\.pixel-sprite \.pixel-art \{\s*image-rendering:auto;/);
-  assert.doesNotMatch(styles, /\.fighter-sprite \.sprite-art,\.pixel-sprite \.pixel-art \{[^}]*image-rendering:pixelated/);
+test('production fighter sprites use nearest-neighbour sampling at roster and arena scale', () => {
+  assert.match(styles, /\.pixel-sprite \.pixel-art \{[\s\S]*?image-rendering: pixelated;/);
+  assert.match(styles, /\.fighter-sprite \.sprite-art,\.pixel-sprite \.pixel-art \{\s*image-rendering:pixelated;/);
+  assert.match(styles, /\.fighter-sprite \.sprite-sequence-art[\s\S]*?image-rendering:pixelated;/);
+  assert.doesNotMatch(styles, /\.fighter-sprite \.sprite-sequence-art[^}]*image-rendering:auto/);
 });
 
 test('exposed gladiator anatomy receives deterministic muscle and facial contour detail', () => {
