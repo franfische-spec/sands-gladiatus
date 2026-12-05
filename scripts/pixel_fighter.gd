@@ -232,6 +232,8 @@ func _weapon_riposte_track() -> Array[int]:
 		return [6, 7, 8, 12, 14, 15]
 	if style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
 		return [8, 10, 12, 13, 15]
+	if style.contains("cestus") or style.contains("fist") or style.contains("unarmed"):
+		return [7, 8, 10, 11, 13, 15]
 	if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
 		return [7, 8, 10, 11, 13, 15]
 	if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club") or style.contains("scissor"):
