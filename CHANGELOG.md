@@ -138,3 +138,13 @@
 - Maps combat-domain x/y coordinates to integer screen positions, varies draw depth by lane, and draws an independent contact shadow beneath each staged actor.
 - Added a native regression fixture for a 3v2 stage and an actor-count assertion.
 - This is the renderer foundation only: the arena menu still starts a 1v1 bout, roster/format selection and per-actor HUD/result application remain pending. CI and visual inspection for this increment are not yet verified.
+
+
+## 2026-12-05 — Native team arena presentation and deployment
+- Added real deployment selection for duel, pairs, three-a-side, five-a-side, 3v1 champion and 2v3 formats, filtering out injured, fallen, freed and otherwise unavailable fighters.
+- Connected every selected player gladiator and generated opponent to the native continuous team resolver; retained the dedicated 1v1 compatibility renderer.
+- Staged one independently animated pixel fighter per participant, mapped simulation coordinates to integer screen positions, varied sprite scale by formation and added per-fighter floor shadows and dynamic facing.
+- Added source/target fighter IDs and monotonic sequence numbers to combat action events so team impact effects attach to the correct combatant and continue after event-history rollover.
+- Expanded the team HUD with individual HP, stamina, combat phase and current target. Applied health, career records and victory XP to every player participant while paying bout rewards once for the whole team.
+- Added Godot regression coverage for 3v2 stage creation/update, 1v1 renderer fallback, deterministic actor-addressable combat events and event sequence monotonicity.
+- Godot Native CI validation for this increment is in progress; manual desktop launch and visual capture review remain required.
