@@ -101,6 +101,36 @@ func _run_suite() -> void:
 			for second_index in range(first_index + 1, physique_images.size()):
 				if _count_different_pixels(physique_images[first_index], physique_images[second_index], 4, 27, 10, 38) < 8:
 					failures.append("Physique profiles %s and %s are not visibly distinct at native pixel scale." % [physique_names[first_index], physique_names[second_index]])
+		var silhouette_masks: Dictionary = {}
+		for silhouette_school in database.school_ids():
+			var silhouette_fighter := {
+				"id": "silhouette-" + silhouette_school,
+				"classId": silhouette_school,
+				"gear": {},
+				"hp": 40,
+				"maxHp": 40
+			}
+			var silhouette_image: Image = pixel_renderer.render_silhouette(silhouette_fighter, 0)
+			var silhouette_signature := ""
+			var silhouette_pixels := 0
+			for silhouette_y in range(40):
+				for silhouette_x in range(32):
+					var silhouette_pixel := silhouette_image.get_pixel(silhouette_x, silhouette_y)
+					if silhouette_pixel.a > 0.0:
+						silhouette_pixels += 1
+						silhouette_signature += "1"
+						if silhouette_pixel != Color("#191719"):
+							failures.append("Silhouette render contains non-black material pixels.")
+					else:
+						silhouette_signature += "0"
+			if silhouette_pixels < 70:
+				failures.append("School %s has an incomplete black silhouette." % silhouette_school)
+			if silhouette_masks.has(silhouette_signature):
+				failures.append("Schools %s and %s share the same pure-black silhouette." % [silhouette_masks[silhouette_signature], silhouette_school])
+			silhouette_masks[silhouette_signature] = silhouette_school
+		if silhouette_masks.size() != database.school_ids().size():
+			failures.append("Every fighting school must remain identifiable without its material colours.")
+
 		var lean_dimensions: Dictionary = pixel_renderer._physique_profile(lean_physique, {})
 		var stocky_dimensions: Dictionary = pixel_renderer._physique_profile(stocky_physique, {})
 		var heavy_dimensions: Dictionary = pixel_renderer._physique_profile(heavy_physique, {})
@@ -108,6 +138,15 @@ func _run_suite() -> void:
 			failures.append("Lean fighters do not have a longer leg proportion than heavy fighters.")
 		if int(heavy_dimensions.get("torsoHeight", 0)) <= int(stocky_dimensions.get("torsoHeight", 0)):
 			failures.append("Heavy fighters do not have a deeper torso proportion than stocky fighters.")
+		if int(lean_dimensions.get("torsoWidth", 99)) > 10 or int(heavy_dimensions.get("torsoWidth", 99)) > 13:
+			failures.append("The body base remains too wide for the 32×40 Domina-scale silhouette.")
+		if int(lean_dimensions.get("waistWidth", 99)) >= int(lean_dimensions.get("torsoWidth", 0)):
+			failures.append("The waist must taper below the ribcage instead of reading as a rectangular block.")
+		if int(lean_dimensions.get("shoulderSpan", 0)) <= int(lean_dimensions.get("torsoWidth", 99)) + 3:
+			failures.append("Shoulders need a controlled heroic span above a narrow torso.")
+		if int(lean_dimensions.get("legHeight", 0)) < 13 or int(heavy_dimensions.get("legHeight", 0)) < 10:
+			failures.append("Gladiator legs remain too short relative to the torso.")
+
 
 		var articulation_data: Dictionary = database.sprites.duplicate(true)
 		var articulation_templates: Dictionary = articulation_data.get("templates", {})
