@@ -709,6 +709,8 @@ func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 			continue
 		var health_ratio := float(candidate.get("hp", 0)) / maxf(1.0, float(candidate.get("maxHp", 1)))
 		var score := _distance(actor, candidate) + health_ratio * 8.0
+		var engagement_load := _engagement_load(actor, str(candidate.get("id", "")))
+		score += minf(36.0, float(engagement_load) * 18.0)
 		score -= minf(4.0, float(candidate.get("pressure", 0.0)) * 0.04)
 		if str(candidate.get("id", "")) == previous_target:
 			score -= 8.0
@@ -718,6 +720,28 @@ func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 	if not best_target.is_empty():
 		actor["targetId"] = str(best_target.get("id", ""))
 	return best_target
+
+func _engagement_load(actor: Dictionary, target_id: String) -> int:
+	var allied_actors: Array = []
+	var free_for_all := bool(battle.get("freeForAll", false))
+	if free_for_all:
+		allied_actors = battle.get("allActors", [])
+	else:
+		allied_actors = battle.get("players", []) if int(actor.get("side", 0)) == 0 else battle.get("enemies", [])
+	var actor_id := str(actor.get("id", ""))
+	var actor_faction_id := str(actor.get("factionId", ""))
+	var load := 0
+	for ally_value in allied_actors:
+		if not (ally_value is Dictionary):
+			continue
+		var ally: Dictionary = ally_value
+		if str(ally.get("id", "")) == actor_id or int(ally.get("hp", 0)) <= 0:
+			continue
+		if free_for_all and str(ally.get("factionId", "")) != actor_faction_id:
+			continue
+		if str(ally.get("targetId", "")) == target_id:
+			load += 1
+	return load
 
 func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float, toward_target: bool) -> void:
 	var current := Vector2(float(actor.get("x", 0.0)), float(actor.get("y", 0.0)))
