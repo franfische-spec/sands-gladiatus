@@ -956,7 +956,7 @@ func _on_start_bout() -> void:
 	if _arena_format_selector == null or _arena_roster_selector == null:
 		arena_status.text = "Choose a deployment before opening the gates."
 		return
-	var format_index := _arena_format_selector.selected
+	var format_index := _arena_format_selector.get_selected()
 	if format_index < 0:
 		arena_status.text = "No valid deployment is available until a gladiator is ready."
 		return
