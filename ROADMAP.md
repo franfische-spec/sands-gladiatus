@@ -414,3 +414,11 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Extend dedicated light placement/tint treatments to Pompeii, Ravenna, Nemausus, Tarraco, Antioch and Pergamum.
 - [x] Keep regional atmosphere presentation-only; combat resolution, enemy balance, rewards and weather rules remain unchanged.
 - [ ] Inspect every regional arena in solo and team combat at desktop and compact widths; tune contrast against the high-definition fighter sprites.
+
+
+## P25 — Weapon-specific combat choreography
+- [x] Add visible blade-sweep trails for cutting attacks using the existing striker event classes.
+- [x] Add thrust streaks for spear/hunting-weapon schools, projectile streaks for bow/crossbow schools, and concentrated impact rings for pugilists.
+- [x] Flash the receiving fighter on live hit/parry events and mirror effects for the opposing side.
+- [x] Respect reduced-motion settings and preserve existing combat event timing, damage and target resolution.
+- [ ] Inspect effects against real solo/team combat clips; tune direction, scale and overlap for each weapon silhouette.
