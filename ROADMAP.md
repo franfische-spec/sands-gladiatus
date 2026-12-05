@@ -664,3 +664,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add native regression fixtures for bow capacity/shot consumption and crossbow capacity, firing, reload phase, reload completion and event emission.
 - [x] Pass Godot Native CI run [47546726431](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47546726431): import/boot, Allegro self-tests, native combat/save/renderer suite, atlas export and validation, Windows/Linux release exports, and artifact uploads.
 - [ ] Manually inspect the reload presentation and ranged spacing in the downloaded desktop builds; the current sprite pose deliberately falls back to guard during reload and does not yet have a bespoke hand-authored reload animation.
+
+
+## P46 — Stable visual identity for dynamic team combatants
+- [x] Retain the active sprite catalogue for the duration of a team bout.
+- [x] Configure dynamically introduced fighters from the retained 16-school/equipment catalogue instead of an empty visual dictionary.
+- [x] Deep-copy catalogue snapshots so external mutation cannot silently alter the active bout's visual definitions.
+- [x] Add regression coverage for late entrants and explicit catalogue refresh.
+- [ ] Verify the updated Godot/Allegro/Windows/Linux CI run and inspect late-entry visuals in a live desktop build.
+
