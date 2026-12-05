@@ -105,7 +105,9 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var shoulder_right_x := shoulder_left_x + shoulder_span - arm_width
 	var leg_left_x := 13 - int(leg_width / 2)
 	var leg_right_x := 20 - int(leg_width / 2)
-	if bool(fighter.get("visualChampion", fighter.get("isChampion", false))):
+	var honor_title := str(fighter.get("honorTitle", "")).to_lower()
+	var champion_visual := bool(fighter.get("visualChampion", fighter.get("isChampion", false))) or honor_title.contains("champion")
+	if champion_visual:
 		_draw_champion_cape(data, palette, body_x, body_y)
 
 	_stamp_scaled_rows(data, layers.get("leg", []), leg_left_x + back_x, leg_top_y + back_y, palette, leg_width, 0, -back_knee, back_foot_y, leg_height)
@@ -167,6 +169,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if not loadout.get("offhandWeapon", {}).is_empty():
 		_draw_offhand(data, str(loadout["offhandWeapon"].get("style", "")), palette, frame)
 	_draw_class_signature(data, class_id, palette, body_x, body_y)
+	_draw_wear_and_scars(data, fighter, palette, body_x, body_y)
 
 	var wounded := bool(fighter.get("visualWounded", false))
 	wounded = wounded or int(fighter.get("injured", 0)) > 0
@@ -184,6 +187,32 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if rival:
 		data = _tint_rival(data)
 	return data
+
+func _draw_wear_and_scars(image: Image, fighter: Dictionary, palette: Dictionary, body_x: int, body_y: int) -> void:
+	var scars_value: Variant = fighter.get("scars", [])
+	var injuries_value: Variant = fighter.get("injuries", [])
+	var scar_count := scars_value.size() if scars_value is Array else 0
+	var injury_count := injuries_value.size() if injuries_value is Array else 0
+	for scar_index in range(mini(scar_count, 6)):
+		match scar_index % 4:
+			0:
+				_pixel_line(image, 12 + body_x, 8 + body_y, 16 + body_x, 10 + body_y, palette["r"])
+				_set_pixel_safe(image, 15 + body_x, 9 + body_y, palette["s"])
+			1:
+				_pixel_line(image, 12 + body_x, 17 + body_y, 18 + body_x, 20 + body_y, palette["r"])
+				_set_pixel_safe(image, 16 + body_x, 18 + body_y, palette["s"])
+			2:
+				_pixel_line(image, 8 + body_x, 17 + body_y, 10 + body_x, 21 + body_y, palette["r"])
+			3:
+				_pixel_line(image, 13 + body_x, 28 + body_y, 16 + body_x, 30 + body_y, palette["r"])
+	if injury_count > 0:
+		if injury_count % 2 == 1:
+			_stamp(image, [".KKK.", "KlllK", ".KKK."], 7 + body_x, 18 + body_y, palette)
+		else:
+			_stamp(image, [".KKK.", "KlllK", ".KKK."], 12 + body_x, 29 + body_y, palette)
+	if bool(fighter.get("visualArmorDamaged", false)):
+		_pixel_line(image, 12 + body_x, 17 + body_y, 15 + body_x, 20 + body_y, palette["a"])
+		_set_pixel_safe(image, 18 + body_x, 19 + body_y, palette["K"])
 
 func _draw_champion_cape(image: Image, palette: Dictionary, body_x: int, body_y: int) -> void:
 	var cape_rows := [
