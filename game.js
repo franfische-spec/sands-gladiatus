@@ -3645,6 +3645,23 @@
       const cartSide = side === 'player' ? 'players' : 'enemies';
       const cart = run.combatVariant === 'chariots' && run.chariotState ? run.chariotState[cartSide] : null;
       const isChariotDriver = Boolean(cart && cart.driverId === fighter.id);
+      const cartMembers = side === 'player' ? players : run.enemies;
+      const supportFighter = cart && cart.crew && cart.crew.supportId
+        ? cartMembers.find((member) => member.id === cart.crew.supportId) || null
+        : null;
+      const isChariotSupport = Boolean(supportFighter && supportFighter.id === fighter.id);
+      if (isChariotSupport) return '';
+      const supportSprite = isChariotDriver && supportFighter
+        ? fighterSprite(
+          side === 'player' ? 'player' : 'enemy',
+          supportFighter.classId || 'secutor',
+          supportFighter.hp < supportFighter.maxHp || Boolean(supportFighter.injured),
+          side === 'enemy' ? { ...(supportFighter.gear || {}), disarmedWeapon: supportFighter.disarmedWeapon } : supportFighter.gear,
+          supportFighter.id,
+          supportFighter.birthright
+        )
+        : '';
+      const supportStateClass = supportFighter ? combatantImpactClass(supportFighter.id) : '';
       const cartSpeed = cart ? Math.max(0, Math.min(5, Number(cart.speed) || 0)) : 0;
       const cartMotion = Math.max(.7, Math.min(1.45, .7 + cartSpeed * .15));
       const chariotRig = isChariotDriver ? `
@@ -3680,6 +3697,7 @@
             </g>
             <path class="team-chariot-dust" d="M10 112 Q-2 105 2 96 M18 123 Q3 120 0 110 M20 96 Q9 87 8 78" fill="none" stroke="#ead0a0" stroke-width="5" stroke-linecap="round"/>
           </svg>
+          <div class="team-chariot-riders"><div class="team-chariot-support-rider ${supportStateClass}">${supportSprite}</div></div>
         </div>` : '';
       const rigState = isChariotDriver
         ? (cart.overturned ? 'OVERTURNED' : cart.disabled ? 'WRECKED' : 'PACE ' + cartSpeed.toFixed(1) + '/5')
@@ -3696,6 +3714,7 @@
         '<div class="team-arena-token-info"><strong>' + name + '</strong>' +
         '<span>' + esc(rigState) + ' · ' + range + '</span>' +
         (isChariotDriver ? '<small class="team-chariot-token-readout">HORSES ' + Math.round(Number(cart.horseStamina) || 0) + '% · FRAME ' + Math.round(Number(cart.integrity) || 0) + '%</small>' : '') +
+        (isChariotDriver && supportFighter ? '<small class="team-chariot-crew-readout">CREW · ' + esc(supportFighter.name) + ' · ' + Math.round(Math.max(0, supportFighter.hp) / Math.max(1, supportFighter.maxHp) * 100) + '%</small>' : '') +
         '<i class="team-arena-token-health"><b style="width:' + health + '%"></b></i>' +
         '</div></div>';
     };
