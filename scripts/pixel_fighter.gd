@@ -98,7 +98,7 @@ func set_combat_pose(pose: String) -> void:
 	_apply_pose_transform()
 	_update_texture()
 
-func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:
+func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO, weapon_type: String = "melee", weapon_damage: float = 2.0, ranged: bool = false) -> void:
 	impact_direction = direction.normalized() if direction.length_squared() > 0.001 else Vector2.ZERO
 	var severity_scale := 1.0
 	if damage > 0.0 and max_hp > 0.0:
@@ -106,11 +106,22 @@ func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0,
 		severity_scale = clampf(1.0 + damage_ratio * 0.8, 1.0, 1.25)
 	if critical:
 		severity_scale = maxf(severity_scale, 1.18)
+	var weapon_force_scale := 1.0
+	if ranged:
+		weapon_force_scale = 0.72
+	elif weapon_type == "unarmed":
+		weapon_force_scale = 0.80
+	elif weapon_damage >= 5.0:
+		weapon_force_scale = 1.14
+	elif weapon_damage >= 4.0:
+		weapon_force_scale = 1.08
+	elif weapon_type == "spear":
+		weapon_force_scale = 0.96
 	match kind:
 		"hit":
-			impact_emphasis = 1.18 * severity_scale
+			impact_emphasis = 1.18 * severity_scale * weapon_force_scale
 		"stagger":
-			impact_emphasis = 1.32 * severity_scale
+			impact_emphasis = 1.32 * severity_scale * weapon_force_scale
 		"parry":
 			impact_emphasis = 1.12
 		_:
