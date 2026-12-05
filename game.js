@@ -2742,7 +2742,9 @@
         <span class="team-stage-health"><i style="width:${Math.max(0, Math.round(fighter.hp / Math.max(1, fighter.maxHp) * 100))}%"></i></span>
       </div>`;
     };
-    const teamArenaStage = `<div class="team-arena-stage" aria-label="Live team battlefield">
+    const stageHasImpact = impactRecords.some((hit) => Number(hit.amount) > 0);
+    const stageArenaMotion = stageHasImpact ? 'stage-impact' : '';
+    const teamArenaStage = `<div class="team-arena-stage ${stageArenaMotion}" aria-label="Live team battlefield">
       <div class="team-stage-sunlight"></div>
       <div class="team-stage-stands"></div>
       <div class="team-stage-ground"><i></i><i></i><i></i></div>
