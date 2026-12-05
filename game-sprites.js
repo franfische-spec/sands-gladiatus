@@ -1,9 +1,9 @@
-/* Blood & Laurel — modern pixel-art renderer with equipment-specific silhouettes.
- * Every equipped slot changes the fighter's visible silhouette, materials and finish.
- * Rendering is deterministic per fighter identity and loadout.
+/* Blood & Laurel — high-definition canvas renderer with equipment-specific silhouettes.
+ * Every equipped slot changes the fighter's silhouette, material response and finish.
+ * Geometry is painted at 3x source resolution; identity and loadout stay deterministic.
  */
 const LudusSprites = (() => {
-  const W = 128, H = 160, cache = new Map();
+  const W = 128, H = 160, RENDER_SCALE = 3, cache = new Map();
 
   const KITS = Object.freeze({
     murmillo:     { cloth:'#9a3448', shade:'#512738', light:'#d16b68', metal:'#b88e55', helmet:'crest', shield:'scutum', weapon:'gladius', build:'heavy' },
@@ -160,9 +160,11 @@ const LudusSprites = (() => {
     const hair = HAIR[Math.floor(random(2) * HAIR.length)];
     const heavy = kit.build === 'heavy';
     const canvas = document.createElement('canvas');
-    canvas.width = W; canvas.height = H;
+    canvas.width = W * RENDER_SCALE; canvas.height = H * RENDER_SCALE;
     const c = canvas.getContext('2d');
-    c.imageSmoothingEnabled = false;
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+    c.scale(RENDER_SCALE, RENDER_SCALE);
     if (options.birthright === 'titan') {
       c.translate(W * 0.5, H);
       c.scale(1.15, 1.14);
@@ -178,7 +180,7 @@ const LudusSprites = (() => {
       c.beginPath(); c.moveTo(points[0][0],points[0][1]);
       for(let i=1;i<points.length;i+=1)c.lineTo(points[i][0],points[i][1]);
       c.closePath(); c.fillStyle=color; c.fill();
-      if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='miter';c.stroke();}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke();}
     };
     const ellipse = (x,y,rx,ry,color,stroke=null,width=1) => {
       c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fillStyle=color; c.fill();
@@ -798,6 +800,27 @@ const LudusSprites = (() => {
       line(40,72,49,80,'#a52d38',3);rect(47,79,4,4,'#d65c51');
       line(75,91,82,96,'#a52d38',2);
     }
+    // Finish the existing material layers with soft light, cloth grain and edge depth.
+    // source-atop keeps every pass clipped to the painted fighter silhouette.
+    c.save();
+    c.globalCompositeOperation='source-atop';
+    const surfaceLight=c.createLinearGradient(20,12,112,154);
+    surfaceLight.addColorStop(0,'rgba(255,242,218,.20)');
+    surfaceLight.addColorStop(.32,'rgba(255,255,255,.035)');
+    surfaceLight.addColorStop(.7,'rgba(12,16,24,.085)');
+    surfaceLight.addColorStop(1,'rgba(5,8,14,.25)');
+    c.fillStyle=surfaceLight;c.fillRect(0,0,W,H);
+    c.globalAlpha=.16;
+    for(let i=0;i<30;i+=1){
+      const x=44+random(301+i)*43;
+      const y=64+random(401+i)*47;
+      c.strokeStyle=i%4===0?'#f5dcb1':'#1b1820';
+      c.lineWidth=.45;
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+1+random(503+i)*2,y+.35);c.stroke();
+    }
+    c.globalAlpha=1;
+    c.globalCompositeOperation='source-over';
+    c.restore();
     if(options.rival){c.fillStyle='#1b1825aa';c.fillRect(0,0,W,H);}
     return canvas;
   }
@@ -812,9 +835,9 @@ const LudusSprites = (() => {
     const canvas=paint(options);
     let output=canvas;
     if(options.portrait){
-      const crop=document.createElement('canvas');crop.width=44;crop.height=52;
-      const ctx=crop.getContext('2d');ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(canvas,43,4,44,56,0,0,44,52);output=crop;
+      const crop=document.createElement('canvas');crop.width=44*RENDER_SCALE;crop.height=52*RENDER_SCALE;
+      const ctx=crop.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(canvas,43*RENDER_SCALE,4*RENDER_SCALE,44*RENDER_SCALE,56*RENDER_SCALE,0,0,44*RENDER_SCALE,52*RENDER_SCALE);output=crop;
     }
     const url=output.toDataURL('image/png');
     if(cache.size>500)cache.clear();
@@ -824,7 +847,7 @@ const LudusSprites = (() => {
 
   return Object.freeze({
     render, KITS, EQUIPMENT_VISUALS, resolveEquipmentAppearance,
-    size:Object.freeze({width:W,height:H})
+    size:Object.freeze({width:W,height:H,renderScale:RENDER_SCALE,pixelWidth:W*RENDER_SCALE,pixelHeight:H*RENDER_SCALE})
   });
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=LudusSprites;
