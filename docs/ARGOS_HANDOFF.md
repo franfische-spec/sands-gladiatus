@@ -574,3 +574,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Full Godot 4.7.2 import/native tests, Allegro pipeline, atlas export/validation and Windows/Linux builds passed in CI run 47580041274 (commit 91c9b69d). Long-run 3v3/5v5 balance sampling remains open.
 - Full Godot import/parse, native tests, Allegro pipeline, atlas export/validation and Windows/Linux builds passed in CI run 47580041274 (commit 91c9b69d). Long-run 3v3/5v5 balance sampling remains open.
 - Before balance tuning, run deterministic long 3v3/5v5 simulations and compare rear-attack frequency, hits landed and parry rates against a baseline.
+
+## P69 — Weapon-weighted impact response (2026-12-05)
+- Hit/stagger/fall payloads now carry weaponType, base weaponDamage and ranged; parry events carry the same attacker weapon metadata so the parried fighter's recoil remains weapon-aware. Arena event dispatch forwards those values into PixelFighter.
+- Visual recoil scale is 0.72 for ranged, 0.80 for unarmed, 0.96 for spear, 1.08 for base weaponDamage >=4 and 1.14 for >=5; otherwise 1.0. These multiply the existing damage/maxHP severity and critical factor. Parry defender emphasis remains its own 1.12 profile.
+- Native regression checks heavy, unarmed and projectile impulse ordering at equal damage plus event metadata retention. Node contract checks simulator→event→arena→fighter routing. Combat damage, hit chance, stamina, cooldown and attack timing are not changed.
+- Capture-based review across heavy weapons, spears, fists, bows and crossbows remains required.
