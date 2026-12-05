@@ -226,19 +226,16 @@ const LudusSprites = (() => {
     })[pose] || { body: 0, leg: 0, arm: 0, weapon: 0, shield: 0 };
     // A thrust, cut, heavy swing and ranged draw need different body mechanics.
     // Keep these adjustments bounded so every school remains readable at small scale.
-    const weaponPose = weapon === 'spear' || weapon === 'hasta' || weapon === 'iron-hasta'
-      || weapon === 'pilum' || weapon === 'trident' || weapon === 'venabulum'
-      || weapon === 'pike' || weapon === 'lance' || weapon === 'javelin'
+    const weaponFamilyKey = String(weapon || '').toLowerCase().replace(/[^a-z]/g, '');
+    const weaponPose = /spear|hasta|pilum|trident|venabulum|pike|lance|javelin/.test(weaponFamilyKey)
       ? 'thrust'
-      : weapon === 'broad-axe' || weapon === 'northern-axe' || weapon === 'mace'
-        || weapon === 'hammer' || weapon === 'club'
+      : /axe|mace|hammer|club|maul|scissor/.test(weaponFamilyKey)
         ? 'heavy'
-        : weapon === 'composite-bow' || weapon === 'longbow' || weapon === 'recurvedBow'
-          || weapon === 'short-composite-bow' || weapon === 'yew-longbow' || weapon === 'siege-crossbow'
-          || weapon === 'cranequin' || weapon === 'bow'
+        : /bow|crossbow|cranequin|sling/.test(weaponFamilyKey)
           ? 'ranged'
-          : weapon === 'cestus' || weapon === 'cestus-heavy' || weapon === 'hand-wraps'
+          : /cestus|handwraps|unarmed|fist/.test(weaponFamilyKey)
             ? 'unarmed' : 'blade';
+
     if (pose === 'strike' || pose === 'riposte') {
       if (weaponPose === 'thrust') { poseMotion.arm -= .10; poseMotion.weapon += .28; poseMotion.body -= .035; poseMotion.leg += .035; }
       else if (weaponPose === 'heavy') { poseMotion.arm -= .08; poseMotion.weapon -= .16; poseMotion.body -= .055; poseMotion.leg += .02; }
