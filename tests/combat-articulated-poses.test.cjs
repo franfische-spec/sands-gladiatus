@@ -67,5 +67,5 @@ test('weapon motion family also recognizes built-in class weapons and camel-case
   assert.match(sprites, /\/axe\|mace\|hammer\|club\|maul\|scissor\//);
   assert.match(sprites, /\/bow\|crossbow\|cranequin\|sling\//);
   assert.match(sprites, /\/cestus\|handwraps\|unarmed\|fist\//);
-  assert.match(sprites, /const weapon = .*kit\.weapon/);
+  assert.match(sprites, /const weapon\s*=.*kit\.weapon/);
 });
