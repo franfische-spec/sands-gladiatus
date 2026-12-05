@@ -12,6 +12,8 @@ Blood & Laurel must be more than a mechanically complete management simulator. I
 - [x] Make estate buildings feel like distinct physical places in a coherent courtyard, not only upgrade cards or isolated menus (first spatial map pass).
 - [ ] Establish the modern pixel-art presentation: high-resolution layered sprites, expressive silhouettes, nuanced material ramps, readable animation, cool stone/marble, heraldic reds, garden greens, and restrained bronze accents.
 - [ ] Build atmosphere through seasonal lighting, weather, ambient sound, music, and meaningful transitions between management and combat.
+- [x] Add restrained native arena crowd motion: staggered pixel-scale spectator movement, sparse cheers, bounded ambient redraw cadence, and reduced-motion support.
+- [ ] Capture the native arena at normal desktop scale and verify crowd motion never competes with gladiator silhouettes or combat readability.
 - [ ] Show the actual roster living in the courtyard: weapon practice, sparring, strength drills, footwork, instruction, rest, injury recovery, and social moments derived from each fighter's state.
 - [ ] Give all four seasons distinct environmental art, vegetation, lighting, weather, and activity changes; make the campaign calendar advance by weeks rather than asking the player to click through individual days.
 - [ ] Preserve usability: visual richness must support clear information, responsive layouts, accessibility, and fast navigation.
