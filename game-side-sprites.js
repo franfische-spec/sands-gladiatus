@@ -55,6 +55,28 @@
   const CLOSED_HELMET=['...KKKKKKKKK.','..KMMMMMMMMMK','.KMMGGGGGGMMK.','KMMMMMMMMMMMMK','KMMMKNNNNKMMMK','KMMMMMMMMMMMMK','.KMMMMMMMMMMK.','..KKKKKKKKKK...'];
   const HIGH_HELMET=['......KK......','.....KMMK.....','....KMGGMK....','...KMMMMMMK...','..KMMMMMMMMK..','.KMMMMMMMMMMK.','KMMMMM...MMMMK','KMMMK.....MMMK','.KMMK......K..','..KKKKKKKKK...'];
   const ATTIC_HELMET=['....KKKKKK....','...KMMMMMMK...','..KMMGGGGMMK..','.KMMMMMMMMMMK.','KMMMMM...MMMMK','.KMMMM...MMMK.','..KMMK....KMMK.','...KKKKKKKK....'];
+  const SOFT_ARMOUR=['...KKKKKKK...','..KLLLLLLLK..','.KLLGGGGGLLK.','KLLLCCCCC LLLK'.replace(/ /g,''),'.KLLCCCLLLK..','..KLLLLLLLK...','...KKKKKKK....'];
+  const THRACIAN_CHEST=['....KKKK....','...KMMGMK...','..KMMNNMMK..','.KMM....MMK.','KMM......MMK','..KMMMMMMK..'];
+  const HOPLO_CHEST=['...KKKKKK...','..KMMGMMMK..','.KMMNNNNMMK.','KMMNNNNNNMMK','.KMMMMMMMMK..','..KMMMMMMK...'];
+  const PROVOCATOR_CHEST=['...KKKKKKK...','..KMMMMMMMMK..','.KMMGGNNGGMMK.','KMMNNNNNNNNMMK','KMMNNNNNNNNMMK','.KMMGGNNGGMMK.','..KMMMMMMMMK..'];
+  const LEATHER_CHEST=['...KKKKKKK...','..KLLLLLLLLK..','.KLLGLLLLGLLK.','KLLLLLLLLLLLK.','.KLLLCCCLLLK..','..KLLLLLLLK...','...KKKKKK....'];
+  const RETIARIUS_MANICA=['..KKKK..','.KMMMMK.','KMMGGMMK','KMMNNMMK','KMMMMMMK','.KMMMMK.','.KLLLLK.','..KLLK..'];
+  const DIMACHAERUS_WRAP=['...KKKK...','..KLLLLK..','.KLLGGLLK.','KLLLCCLLLK','.KLLGGLLK..','..KLLLLK...'];
+  const SCISSOR_MANICA=['..KKKKKK..','.KMMMMMMK.','KMMGGNNMMK','KMMNNNNMMK','.KMMMMMMK.','.KLLLLLK..','..KLLLK...'];
+  const BOXING_WRAP=['..KKKK..','.KLLLLK.','KLLGGLLK','KLLNNLLK','.KLLLLK.','..KLLK..'];
+  const SCHOOL_PROTECTION=Object.freeze({
+    murmillo:Object.freeze({chest:CHEST_ARMOUR,legs:true}),
+    secutor:Object.freeze({chest:SCALE_ARMOUR,legs:true}),
+    thraex:Object.freeze({chest:THRACIAN_CHEST,legs:true}),
+    hoplomachus:Object.freeze({chest:HOPLO_CHEST,legs:true}),
+    provocator:Object.freeze({chest:PROVOCATOR_CHEST,legs:true}),
+    retiarius:Object.freeze({chest:null,arm:RETIARIUS_MANICA,legs:false}),
+    dimachaerus:Object.freeze({chest:DIMACHAERUS_WRAP,legs:false}),
+    bestiarius:Object.freeze({chest:LEATHER_CHEST,legs:true}),
+    laquearius:Object.freeze({chest:SOFT_ARMOUR,legs:false}),
+    scissor:Object.freeze({chest:SCALE_ARMOUR,arm:SCISSOR_MANICA,legs:true}),
+    pugilist:Object.freeze({chest:null,arm:BOXING_WRAP,legs:false})
+  });
   const hash=value=>{let h=2166136261;for(const ch of String(value))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0;};
   const kitFor=id=>(base.KITS&&(base.KITS[id]||base.KITS.murmillo))||{cloth:'#8a3c48',shade:'#512738',light:'#c96e61',metal:'#b88e55',helmet:'crest',shield:'scutum',weapon:'gladius',build:'heavy'};
   const set=(grid,x,y,token)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H&&token&&token!=='.')grid[y][x]=token;};
@@ -85,11 +107,18 @@
     const pose=poseCompositions[frameIndex],palette=paletteFor(seed,kit,options);
     const civic=['citizen','merchant','doctor','servant','senator','magistrate','patrician','matron','vestal','slave','lanista'].includes(classId);
     const politician=['senator','magistrate','patrician','lanista'].includes(classId),heavy=kit.build==='heavy'||['guard','legionary','veteran'].includes(classId);
+    const protection=SCHOOL_PROTECTION[classId]||Object.freeze({chest:heavy?CHEST_ARMOUR:null,legs:heavy});
     for(let x=7;x<=25;x+=1)set(grid,x,38,'Z');for(let x=10;x<=22;x+=1)set(grid,x,39,'Z');
     blit(grid,9+pose.backX+pose.bodyX,25+pose.backY+pose.bodyY,REAR_LEG);blit(grid,15+pose.frontX+pose.bodyX,24+pose.frontY+pose.bodyY,FRONT_LEG);
     blit(grid,8+pose.bodyX,12+pose.bodyY,TORSO);
-    if(!civic&&(heavy||loadout.chest||loadout.shoulders))blit(grid,9+pose.bodyX,15+pose.bodyY,loadout.chest&&String(loadout.chest.style).includes('scale')?SCALE_ARMOUR:CHEST_ARMOUR);
-    if(loadout.legs||heavy)blit(grid,16+pose.frontX+pose.bodyX,32+pose.frontY+pose.bodyY,['..KMMMMK.','..KMGGMK.','..KMMMMK.']);
+    const equippedChest=loadout.chest?String(loadout.chest.style).toLowerCase():null;
+    const chestLayer=equippedChest
+      ? (equippedChest.includes('scale')||equippedChest.includes('mail')?SCALE_ARMOUR:
+        equippedChest.includes('linen')||equippedChest.includes('leather')||equippedChest.includes('padded')?SOFT_ARMOUR:CHEST_ARMOUR)
+      : protection.chest;
+    if(!civic&&chestLayer)blit(grid,9+pose.bodyX,15+pose.bodyY,chestLayer);
+    if(!civic&&protection.arm)blit(grid,17+pose.bodyX+pose.armX,16+pose.bodyY+pose.armY,protection.arm);
+    if(loadout.legs||protection.legs)blit(grid,16+pose.frontX+pose.bodyX,32+pose.frontY+pose.bodyY,['..KMMMMK.','..KMGGMK.','..KMMMMK.']);
     for(let i=0;i<6;i+=1){const px=10+i*2+pose.bodyX,py=23+pose.bodyY;set(grid,px,py,'L');set(grid,px,py+1,'l');set(grid,px,py+2,'l');set(grid,px,py+3,i%2?'J':'L');}
     const shield=shieldRows(loadout.shield?loadout.shield.style:kit.shield);if(!civic&&shield)blit(grid,3+pose.shieldX+pose.bodyX,18+pose.shieldY+pose.bodyY,shield);
     blit(grid,7+pose.bodyX,18+pose.bodyY,['...KKK..','..KTTSSK.','..KTTSSK.','...KSSK..','....KK...']);
