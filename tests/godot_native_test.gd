@@ -96,6 +96,40 @@ func _run_suite() -> void:
 		if _count_different_pixels(neutral_pose, bent_legs_pose, 8, 24, 29, 39) < 3:
 			failures.append("Rear and lead knee bends did not visibly alter the lower-leg and foot pixel composition.")
 
+		var weapon_arm_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		weapon_arm_descriptor["weaponArmY"] = 2
+		weapon_arm_descriptor["weaponArmX"] = 1
+		weapon_arm_descriptor["supportArmY"] = 0
+		weapon_arm_descriptor["supportArmX"] = 0
+		articulation_templates["frames"] = [neutral_descriptor, weapon_arm_descriptor]
+		articulation_data["templates"] = articulation_templates
+		articulation_renderer.configure(articulation_data)
+		var armed_fighter: Dictionary = lean_physique.duplicate(true)
+		armed_fighter["gear"] = {"weapon": "gladius"}
+		var neutral_armed_pose: Image = articulation_renderer.render_frame(armed_fighter, 0)
+		var weapon_arm_pose: Image = articulation_renderer.render_frame(armed_fighter, 1)
+		if _count_different_pixels(neutral_armed_pose, weapon_arm_pose, 20, 31, 14, 26) < 3:
+			failures.append("Weapon-arm pose offsets did not move the arm and grip together.")
+		if _count_different_pixels(neutral_armed_pose, weapon_arm_pose, 5, 12, 15, 24) != 0:
+			failures.append("Weapon-arm articulation incorrectly moved the support arm.")
+
+		var support_arm_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		support_arm_descriptor["weaponArmY"] = 0
+		support_arm_descriptor["weaponArmX"] = 0
+		support_arm_descriptor["supportArmY"] = 2
+		support_arm_descriptor["supportArmX"] = -1
+		articulation_templates["frames"] = [neutral_descriptor, support_arm_descriptor]
+		articulation_data["templates"] = articulation_templates
+		articulation_renderer.configure(articulation_data)
+		var shielded_fighter: Dictionary = lean_physique.duplicate(true)
+		shielded_fighter["gear"] = {"weapon": "gladius", "shield": "scutum"}
+		var neutral_shield_pose: Image = articulation_renderer.render_frame(shielded_fighter, 0)
+		var support_arm_pose: Image = articulation_renderer.render_frame(shielded_fighter, 1)
+		if _count_different_pixels(neutral_shield_pose, support_arm_pose, 0, 13, 15, 28) < 3:
+			failures.append("Support-arm pose offsets did not move the shield and arm together.")
+		if _count_different_pixels(neutral_shield_pose, support_arm_pose, 20, 31, 15, 24) != 0:
+			failures.append("Support-arm articulation incorrectly moved the weapon arm.")
+
 		var has_full_body_pose := false
 		for pose_descriptor in database.sprites.get("templates", {}).get("frames", []):
 			if abs(int(pose_descriptor.get("torsoLean", 0))) >= 2 and int(pose_descriptor.get("bodyY", 0)) != 0:
