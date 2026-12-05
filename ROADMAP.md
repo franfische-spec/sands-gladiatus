@@ -853,4 +853,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve the assigned attack lane and reject offsets that exceed weapon reach + 6px.
 - [x] Leave attack cadence, cooldown, stamina, damage and target orders unchanged.
 - [x] Add a native 2v2 shoulder-overlap/reach regression and Node/CI contract.
+- [x] Full Godot 4.7.2 / Allegro / atlas export+validation / Windows and Linux builds passed (run 47579807172).
 - [ ] Inspect rendered 3v3/5v5 melee clusters for footwork naturalness, lane drift and combat readability.
