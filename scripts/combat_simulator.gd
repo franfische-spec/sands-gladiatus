@@ -616,7 +616,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		message += " The weather spoils the impact."
 	if ranged_drift:
 		message += " The wind throws the shot off line."
-	if riposte:
+	if is_riposte:
 		message += " RIPOSTE."
 	_emit("hit", message, str(attacker.get("id", "")), str(defender.get("id", "")))
 	if float(defender["balance"]) < 22.0 and int(defender["hp"]) > 0:
