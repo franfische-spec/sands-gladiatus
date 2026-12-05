@@ -363,3 +363,12 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Known parity backlog: multi-combatant/team/FFA/chained/chariot/horse physics/multi-bout/boss phases; full rival-house simulation; politics/judgment; mythology actions/events; mentorship and expanded bond effects; full estate plot/building/staff/upkeep; complete adaptive soundtrack and full settings; full save semantic parity for every legacy key.
 - Visual status: Godot now uses the exact authored source pixel templates and native integer-scale sprites across the first main screens. CI verifies image generation and atlas structure; manual visual QA at real display scale remains outstanding and no artistic sign-off is claimed.
 - Authoritative migration plan and status: `docs/GODOT-MIGRATION.md`. Update this handoff and ROADMAP on every substantial milestone.
+
+
+## Argos — native continuous team-combat increment (2026-12-05)
+
+- Scope: GDScript combat domain only, isolated on `migration/godot-4-runtime`; the live JavaScript resolver and gameplay formulas are untouched.
+- Adds validated pairs, 3v3, 5v5, 3v1 champion, generated team and custom team entry points.
+- Adds per-fighter autonomous target choice, 2D approach/retreat, independent action clocks and deterministic seeded tests.
+- The existing arena UI still displays a single duel. Do not call team combat presentation complete until the team roster picker, multi-actor staging and per-fighter feedback are integrated and visually reviewed.
+- Chained bouts, chariots/horse crews, FFA, multi-bout cards, full ranged cadence and source-resolver parity remain pending. New CI result must be attached to this handoff before this increment is called verified.

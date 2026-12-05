@@ -293,6 +293,105 @@ func _run_suite() -> void:
 	if first.battle.get("players", [])[0].get("hp", -1) < 0 or first.battle.get("enemies", [])[0].get("hp", -1) < 0:
 		failures.append("Combat allowed health to fall below zero.")
 
+	var team_cases: Array[Dictionary] = [
+		{"id": "pairs", "players": 2, "enemies": 2},
+		{"id": "triple_melee", "players": 3, "enemies": 3},
+		{"id": "grand_melee", "players": 5, "enemies": 5},
+		{"id": "arena_champion", "players": 3, "enemies": 1},
+		{"id": "teams_2v3", "players": 2, "enemies": 3},
+		{"id": "custom_3v1_boss", "players": 3, "enemies": 1}
+	]
+	var school_cycle: Array[String] = ["murmillo", "retiarius", "thraex", "secutor", "pugilist"]
+	for team_case in team_cases:
+		var format_id := str(team_case.get("id", ""))
+		var player_count := int(team_case.get("players", 1))
+		var enemy_count := int(team_case.get("enemies", 1))
+		var player_team: Array = []
+		var enemy_team: Array = []
+		for index in range(player_count):
+			player_team.append(database.make_fighter(school_cycle[index % school_cycle.size()], "Blue %d" % (index + 1), "native-%s-blue-%d" % [format_id, index + 1], 3))
+		for index in range(enemy_count):
+			enemy_team.append(database.make_fighter(school_cycle[(index + 2) % school_cycle.size()], "Red %d" % (index + 1), "native-%s-red-%d" % [format_id, index + 1], 3))
+		var team_first = COMBAT_SCRIPT.new()
+		var team_second = COMBAT_SCRIPT.new()
+		var first_start: Dictionary = team_first.start_team_bout(player_team, enemy_team, 913573, format_id)
+		var second_start: Dictionary = team_second.start_team_bout(player_team, enemy_team, 913573, format_id)
+		if not bool(first_start.get("ok", false)) or not bool(second_start.get("ok", false)):
+			failures.append("Native team format %s did not accept its documented roster sizes." % format_id)
+			continue
+		if not bool(team_first.battle.get("teamBattle", false)):
+			failures.append("Native team format %s was not marked as a team battle." % format_id)
+		if int(team_first.battle.get("playerCount", 0)) != player_count or int(team_first.battle.get("enemyCount", 0)) != enemy_count:
+			failures.append("Native team format %s lost its side counts." % format_id)
+		var team_steps := 0
+		while team_first.is_active() and team_steps < 12000:
+			team_first.step(0.05)
+			team_second.step(0.05)
+			team_steps += 1
+		if team_first.battle.get("outcome", "ongoing") == "ongoing":
+			failures.append("Native team format %s did not reach a result." % format_id)
+		if team_first.battle.get("outcome") != team_second.battle.get("outcome"):
+			failures.append("Native team format %s was not deterministic for a fixed seed." % format_id)
+		var total_actions := 0
+		for side_key in ["players", "enemies"]:
+			var first_side: Array = team_first.battle.get(side_key, [])
+			var second_side: Array = team_second.battle.get(side_key, [])
+			for actor_index in range(first_side.size()):
+				var first_actor: Dictionary = first_side[actor_index]
+				var second_actor: Dictionary = second_side[actor_index]
+				total_actions += int(first_actor.get("attacks", 0))
+				if int(first_actor.get("hp", -1)) != int(second_actor.get("hp", -2)):
+					failures.append("Native team format %s produced divergent fighter health." % format_id)
+				if not is_equal_approx(float(first_actor.get("x", 0.0)), float(second_actor.get("x", -1.0))) or not is_equal_approx(float(first_actor.get("y", 0.0)), float(second_actor.get("y", -1.0))):
+					failures.append("Native team format %s produced divergent fighter positions." % format_id)
+				if int(first_actor.get("hp", -1)) < 0 or not first_actor.has("y"):
+					failures.append("Native team format %s produced an invalid spatial actor." % format_id)
+		if total_actions <= 0:
+			failures.append("Native team format %s did not produce any attack actions." % format_id)
+
+	var spatial_test = COMBAT_SCRIPT.new()
+	var spatial_players: Array = [
+		database.make_fighter("murmillo", "Blue North", "native-spatial-blue-1", 3),
+		database.make_fighter("thraex", "Blue South", "native-spatial-blue-2", 3)
+	]
+	var spatial_enemies: Array = [
+		database.make_fighter("retiarius", "Red North", "native-spatial-red-1", 3),
+		database.make_fighter("secutor", "Red Centre", "native-spatial-red-2", 3),
+		database.make_fighter("pugilist", "Red South", "native-spatial-red-3", 3)
+	]
+	var spatial_start: Dictionary = spatial_test.start_team_bout(spatial_players, spatial_enemies, 66129, "teams_2v3")
+	if not bool(spatial_start.get("ok", false)):
+		failures.append("Native spatial team fixture could not start.")
+	else:
+		var before_y: Array[float] = []
+		for actor in spatial_test.battle.get("players", []):
+			before_y.append(float(actor.get("y", 0.0)))
+		spatial_test.step(0.05)
+		var changed_lane := false
+		var after_players: Array = spatial_test.battle.get("players", [])
+		for index in range(after_players.size()):
+			if absf(float(after_players[index].get("y", 0.0)) - before_y[index]) > 0.01:
+				changed_lane = true
+		if not changed_lane:
+			failures.append("Native team fighters did not adjust their lane in two-dimensional movement.")
+
+	var invalid_team_sim = COMBAT_SCRIPT.new()
+	var invalid_pair: Dictionary = invalid_team_sim.start_team_bout([fighter_a], [fighter_b], 7, "pairs")
+	if bool(invalid_pair.get("ok", true)) or str(invalid_pair.get("reason", "")) != "roster-size":
+		failures.append("Native team combat did not reject an undersized roster.")
+	var duplicate_roster: Array = [fighter_a, fighter_a.duplicate(true)]
+	var second_invalid_enemy := database.make_fighter("retiarius", "Second foe", "duplicate-red-2", 3)
+	var duplicate_team: Dictionary = invalid_team_sim.start_team_bout(duplicate_roster, [fighter_b, second_invalid_enemy], 7, "pairs")
+	if bool(duplicate_team.get("ok", true)) or str(duplicate_team.get("reason", "")) != "duplicate-fighter-id":
+		failures.append("Native team combat did not reject a duplicate fighter identity.")
+	var unsupported_enemies: Array = [
+		database.make_fighter("murmillo", "Chariot foe", "unsupported-chariot-1", 3),
+		database.make_fighter("thraex", "Chariot foe 2", "unsupported-chariot-2", 3)
+	]
+	var unsupported_variant: Dictionary = invalid_team_sim.start_team_bout([fighter_a, fighter_b], unsupported_enemies, 7, "chariot_pairs")
+	if bool(unsupported_variant.get("ok", true)) or str(unsupported_variant.get("reason", "")) != "unsupported-format":
+		failures.append("Native team combat silently accepted an unported chariot variant.")
+
 	for path in [store.save_path, store.backup_path, store.legacy_backup_path,
 		economy_store.save_path, economy_store.backup_path, economy_store.legacy_backup_path,
 		unfunded_store.save_path, unfunded_store.backup_path, unfunded_store.legacy_backup_path,

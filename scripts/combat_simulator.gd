@@ -9,20 +9,105 @@ var rng := RandomNumberGenerator.new()
 var battle: Dictionary = {}
 
 func start_bout(player_source: Dictionary, enemy_source: Dictionary, seed_value: int = 0) -> Dictionary:
+	var result := start_team_bout([player_source], [enemy_source], seed_value, "duel")
+	return battle if bool(result.get("ok", false)) else {}
+
+func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: int = 0, format_id: String = "pairs") -> Dictionary:
+	var expected := _expected_format_counts(format_id)
+	if expected.x <= 0 or expected.y <= 0:
+		return {"ok": false, "reason": "unsupported-format", "formatId": format_id}
+	if player_sources.size() != expected.x or enemy_sources.size() != expected.y:
+		return {"ok": false, "reason": "roster-size", "formatId": format_id, "requiredPlayers": expected.x, "requiredEnemies": expected.y, "availablePlayers": player_sources.size(), "availableEnemies": enemy_sources.size()}
 	rng.seed = seed_value if seed_value != 0 else int(Time.get_ticks_usec())
-	var player := _prepare_actor(player_source, 0, 260.0)
-	var enemy := _prepare_actor(enemy_source, 1, 760.0)
+	var used_ids: Dictionary = {}
+	var player_actors: Array = []
+	var enemy_actors: Array = []
+	for index in range(player_sources.size()):
+		if not (player_sources[index] is Dictionary):
+			return {"ok": false, "reason": "invalid-fighter", "side": "players", "index": index}
+		var source: Dictionary = player_sources[index]
+		var fighter_id := str(source.get("id", ""))
+		if fighter_id.is_empty():
+			return {"ok": false, "reason": "missing-fighter-id", "side": "players", "index": index}
+		if used_ids.has(fighter_id):
+			return {"ok": false, "reason": "duplicate-fighter-id", "fighterId": fighter_id}
+		if bool(source.get("fallen", false)) or bool(source.get("freed", false)) or bool(source.get("executed", false)) or int(source.get("injured", 0)) > 0:
+			return {"ok": false, "reason": "fighter-unavailable", "fighterId": fighter_id}
+		if int(source.get("hp", source.get("maxHp", 40))) <= 0:
+			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
+		used_ids[fighter_id] = true
+		var lane_y := 185.0 + (float(index) - float(player_sources.size() - 1) * 0.5) * 42.0
+		player_actors.append(_prepare_actor(source, 0, 260.0, lane_y))
+	for index in range(enemy_sources.size()):
+		if not (enemy_sources[index] is Dictionary):
+			return {"ok": false, "reason": "invalid-fighter", "side": "enemies", "index": index}
+		var source: Dictionary = enemy_sources[index]
+		var fighter_id := str(source.get("id", ""))
+		if fighter_id.is_empty():
+			return {"ok": false, "reason": "missing-fighter-id", "side": "enemies", "index": index}
+		if used_ids.has(fighter_id):
+			return {"ok": false, "reason": "duplicate-fighter-id", "fighterId": fighter_id}
+		if bool(source.get("fallen", false)) or bool(source.get("freed", false)) or bool(source.get("executed", false)) or int(source.get("injured", 0)) > 0:
+			return {"ok": false, "reason": "fighter-unavailable", "fighterId": fighter_id}
+		if int(source.get("hp", source.get("maxHp", 40))) <= 0:
+			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
+		used_ids[fighter_id] = true
+		var lane_y := 185.0 + (float(index) - float(enemy_sources.size() - 1) * 0.5) * 42.0
+		enemy_actors.append(_prepare_actor(source, 1, 760.0, lane_y))
 	battle = {
 		"elapsed": 0.0,
 		"phase": "combat",
 		"outcome": "ongoing",
-		"players": [player],
-		"enemies": [enemy],
+		"formatId": format_id,
+		"teamBattle": player_actors.size() > 1 or enemy_actors.size() > 1,
+		"playerCount": player_actors.size(),
+		"enemyCount": enemy_actors.size(),
+		"playerSurvivors": player_actors.size(),
+		"enemySurvivors": enemy_actors.size(),
+		"players": player_actors,
+		"enemies": enemy_actors,
 		"events": [],
-		"lastEvent": "The gates open. Both fighters size each other up.",
+		"lastEvent": "The gates open. Both sides assess the opposing line.",
 		"paused": false
 	}
-	return battle
+	return {"ok": true, "formatId": format_id, "battle": battle}
+
+func _expected_format_counts(format_id: String) -> Vector2i:
+	match format_id:
+		"duel":
+			return Vector2i(1, 1)
+		"pairs":
+			return Vector2i(2, 2)
+		"triple_melee":
+			return Vector2i(3, 3)
+		"grand_melee":
+			return Vector2i(5, 5)
+		"arena_champion":
+			return Vector2i(3, 1)
+	var encoded := ""
+	var maximum_per_side := 0
+	if format_id.begins_with("teams_"):
+		encoded = format_id.substr(6)
+		maximum_per_side = 5
+	elif format_id.begins_with("custom_"):
+		encoded = format_id.substr(7)
+		maximum_per_side = 8
+	else:
+		return Vector2i.ZERO
+	if encoded.ends_with("_boss"):
+		encoded = encoded.substr(0, encoded.length() - 5)
+	var separator := encoded.find("v")
+	if separator <= 0 or separator >= encoded.length() - 1:
+		return Vector2i.ZERO
+	var player_text := encoded.substr(0, separator)
+	var enemy_text := encoded.substr(separator + 1)
+	if not player_text.is_valid_int() or not enemy_text.is_valid_int():
+		return Vector2i.ZERO
+	var player_count := int(player_text)
+	var enemy_count := int(enemy_text)
+	if player_count < 1 or player_count > maximum_per_side or enemy_count < 1 or enemy_count > maximum_per_side:
+		return Vector2i.ZERO
+	return Vector2i(player_count, enemy_count)
 
 func step(delta_seconds: float) -> Dictionary:
 	if battle.is_empty() or battle.get("outcome", "ongoing") != "ongoing" or battle.get("paused", false):
@@ -33,30 +118,48 @@ func step(delta_seconds: float) -> Dictionary:
 	var enemies: Array = battle.get("enemies", [])
 	if players.is_empty() or enemies.is_empty():
 		return battle
-	var player: Dictionary = players[0]
-	var enemy: Dictionary = enemies[0]
-	if int(player.get("hp", 0)) > 0 and int(enemy.get("hp", 0)) > 0:
-		# Each fighter owns an independent cooldown and stamina clock. Both get
-		# an action opportunity on every simulation slice; no turn is advanced.
-		var player_first := float(player.get("initiativeSeed", 0.0)) <= float(enemy.get("initiativeSeed", 0.0))
-		if player_first:
-			_advance_actor(player, enemy, dt)
-			if int(enemy.get("hp", 0)) > 0:
-				_advance_actor(enemy, player, dt)
-		else:
-			_advance_actor(enemy, player, dt)
-			if int(player.get("hp", 0)) > 0:
-				_advance_actor(player, enemy, dt)
-	var player_alive := int(player.get("hp", 0)) > 0
-	var enemy_alive := int(enemy.get("hp", 0)) > 0
-	if not player_alive:
+	var acting_order: Array = []
+	for actor in players:
+		if int(actor.get("hp", 0)) > 0:
+			acting_order.append({"actor": actor, "targets": enemies})
+	for actor in enemies:
+		if int(actor.get("hp", 0)) > 0:
+			acting_order.append({"actor": actor, "targets": players})
+	acting_order.sort_custom(func(left: Dictionary, right: Dictionary) -> bool:
+		var left_actor: Dictionary = left["actor"]
+		var right_actor: Dictionary = right["actor"]
+		var left_seed := float(left_actor.get("initiativeSeed", 0.0))
+		var right_seed := float(right_actor.get("initiativeSeed", 0.0))
+		if is_equal_approx(left_seed, right_seed):
+			return str(left_actor.get("id", "")) < str(right_actor.get("id", ""))
+		return left_seed < right_seed
+	)
+	for entry in acting_order:
+		var actor: Dictionary = entry["actor"]
+		if int(actor.get("hp", 0)) <= 0:
+			continue
+		var target := _select_target(actor, entry["targets"])
+		if target.is_empty():
+			continue
+		_advance_actor(actor, target, dt)
+	var player_survivors := _alive_count(players)
+	var enemy_survivors := _alive_count(enemies)
+	battle["players"] = players
+	battle["enemies"] = enemies
+	battle["playerSurvivors"] = player_survivors
+	battle["enemySurvivors"] = enemy_survivors
+	if player_survivors == 0 and enemy_survivors == 0:
+		battle["outcome"] = "draw"
+		battle["phase"] = "result"
+		_emit("draw", "Both sides are left defeated in the sand.")
+	elif player_survivors == 0:
 		battle["outcome"] = "enemies_win"
 		battle["phase"] = "result"
-		_emit("defeat", str(player.get("name", "Your fighter")) + " falls to the sand.")
-	elif not enemy_alive:
+		_emit("defeat", "The last gladiator of your house falls.")
+	elif enemy_survivors == 0:
 		battle["outcome"] = "players_win"
 		battle["phase"] = "result"
-		_emit("victory", str(enemy.get("name", "The opponent")) + " is defeated.")
+		_emit("victory", "The opposing line is defeated.")
 	return battle
 
 func set_paused(value: bool) -> void:
@@ -66,7 +169,7 @@ func set_paused(value: bool) -> void:
 func is_active() -> bool:
 	return not battle.is_empty() and battle.get("outcome", "ongoing") == "ongoing"
 
-func _prepare_actor(source: Dictionary, side: int, start_x: float) -> Dictionary:
+func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: float = 185.0) -> Dictionary:
 	var actor := source.duplicate(true)
 	actor["hp"] = maxi(1, int(actor.get("hp", actor.get("maxHp", 40))))
 	actor["maxHp"] = maxi(1, int(actor.get("maxHp", actor["hp"])))
@@ -83,6 +186,8 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float) -> Dictionary
 	actor["hits"] = 0
 	actor["facing"] = -1 if side == 1 else 1
 	actor["x"] = start_x
+	actor["y"] = start_y
+	actor["targetId"] = ""
 	actor["side"] = side
 	actor["weaponType"] = str(actor.get("weaponType", "melee"))
 	actor["weaponDamage"] = int(actor.get("weaponDamage", 2))
@@ -110,7 +215,7 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	if int(actor.get("hp", 0)) <= 0 or int(target.get("hp", 0)) <= 0:
 		return
 	var profile := _weapon_profile(actor)
-	var gap := absf(float(target.get("x", 0.0)) - float(actor.get("x", 0.0)))
+	var gap := _distance(actor, target)
 	var agility := float(actor.get("agility", 4))
 	var endurance := float(actor.get("endurance", 4))
 	var discipline := float(actor.get("discipline", 4))
@@ -136,19 +241,19 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	var desired_min := float(profile.get("minimum", 35.0))
 	var desired_max := float(profile.get("maximum", BASE_MELEE_RANGE))
 	if ranged and gap > desired_max:
-		actor["x"] = float(actor["x"]) + float(actor["facing"]) * movement_speed * dt
+		_move_actor(actor, target, movement_speed, dt, true)
 		actor["stamina"] = maxf(0.0, float(actor["stamina"]) - dt * (1.0 + agility * 0.045))
 		actor["phase"] = "approach"
 		actor["lastMove"] = "advance"
 		return
 	if ranged and gap < desired_min:
-		actor["x"] = float(actor["x"]) - float(actor["facing"]) * movement_speed * 0.72 * dt
+		_move_actor(actor, target, movement_speed * 0.72, dt, false)
 		actor["stamina"] = maxf(0.0, float(actor["stamina"]) - dt * 0.6)
 		actor["phase"] = "evade"
 		actor["lastMove"] = "retreat"
 		return
 	if not ranged and gap > desired_max:
-		actor["x"] = float(actor["x"]) + float(actor["facing"]) * movement_speed * dt
+		_move_actor(actor, target, movement_speed, dt, true)
 		actor["stamina"] = maxf(0.0, float(actor["stamina"]) - dt * (1.2 + agility * 0.05))
 		actor["phase"] = "approach"
 		actor["lastMove"] = "advance"
@@ -282,6 +387,50 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	if int(defender["hp"]) <= 0:
 		defender["phase"] = "fallen"
 		_emit("fall", "%s is down." % str(defender["name"]))
+
+func _alive_count(actors: Array) -> int:
+	var count := 0
+	for actor in actors:
+		if int(actor.get("hp", 0)) > 0:
+			count += 1
+	return count
+
+func _distance(actor: Dictionary, target: Dictionary) -> float:
+	var actor_position := Vector2(float(actor.get("x", 0.0)), float(actor.get("y", 0.0)))
+	var target_position := Vector2(float(target.get("x", 0.0)), float(target.get("y", 0.0)))
+	return actor_position.distance_to(target_position)
+
+func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
+	var previous_target := str(actor.get("targetId", ""))
+	var best_target: Dictionary = {}
+	var best_score := INF
+	for candidate_value in candidates:
+		if not (candidate_value is Dictionary):
+			continue
+		var candidate: Dictionary = candidate_value
+		if int(candidate.get("hp", 0)) <= 0:
+			continue
+		var health_ratio := float(candidate.get("hp", 0)) / maxf(1.0, float(candidate.get("maxHp", 1)))
+		var score := _distance(actor, candidate) + health_ratio * 8.0
+		score -= minf(4.0, float(candidate.get("pressure", 0.0)) * 0.04)
+		if str(candidate.get("id", "")) == previous_target:
+			score -= 8.0
+		if score < best_score:
+			best_score = score
+			best_target = candidate
+	if not best_target.is_empty():
+		actor["targetId"] = str(best_target.get("id", ""))
+	return best_target
+
+func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float, toward_target: bool) -> void:
+	var current := Vector2(float(actor.get("x", 0.0)), float(actor.get("y", 0.0)))
+	var destination := Vector2(float(target.get("x", 0.0)), float(target.get("y", 0.0)))
+	var direction := current.direction_to(destination)
+	if not toward_target:
+		direction = -direction
+	var next_position := current + direction * speed * dt
+	actor["x"] = next_position.x
+	actor["y"] = next_position.y
 
 func _emit(kind: String, message: String) -> void:
 	var events: Array = battle.get("events", [])

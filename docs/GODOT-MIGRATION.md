@@ -80,3 +80,15 @@ This checkpoint is a verified native foundation and a growing playable slice, no
 - Manual playtesting and visual inspection at normal desktop and compact resolutions. Headless CI proves project/script execution and deterministic checks; it does not certify the artistic quality of the final game.
 
 Electron dependencies and old web files remain as a temporary reference/compatibility layer on this migration branch. Remove them only after these parity items, legacy save fixtures, native export and manual QA are complete.
+
+
+## Native team-combat increment — 2026-12-05
+
+The GDScript combat domain is being extended in a bounded first step beyond isolated duels:
+
+- Validated team entry point for pairs, 3v3, 5v5 and 3v1 champion bouts, plus generated `teams_XvY` (1–5 per side) and `custom_XvY` (1–8 per side) formats.
+- Independent per-fighter initiative, action clocks, stamina, balance, combo state and autonomous target selection.
+- Two-dimensional arena approach and retreat positions; dead or unavailable fighters are rejected and eliminated targets are abandoned.
+- The original `start_bout()` 1v1 entry point remains as a compatibility wrapper for the current native arena view.
+
+The team-domain increment is not accepted until its new Godot CI run passes. The current arena scene/UI still presents one actor per side. Chained bouts, chariots, free-for-all, horse/crew simulation, ammunition/reload, special move parity, relationship support and adaptive opponent learning remain out of scope for this slice.

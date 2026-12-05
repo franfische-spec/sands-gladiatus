@@ -61,6 +61,7 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 |---|---|---|---|
 | Household legacy | (agent working on #25) | `feat/household-legacy-adoption-honors-07` | 2026-12-05 |
 | Sprites and art | Argos (P40 hand-authored 32 × 40 pixel sprites; current session) | `feat/household-legacy-adoption-honors-07` / existing PR #25 branch; no second PR opened | 2026-12-05 |
+| Godot native combat runtime (team-domain increment; GDScript only) | Argos | `migration/godot-4-runtime` | 2026-12-05 |
 
 ## Open technical debt worth scheduling
 
@@ -75,3 +76,12 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 - P40 replaces the active renderer with hand-authored 32 × 40 pixel layers, a ~32-pixel character silhouette and 24 discrete pose frames, enlarged 4× without smoothing. Off-hand weapons, the Laquearius lasso and Titan pixel scaling are preserved. Combat logic, saves, fighter stats and equipment definitions remain untouched. Runtime visual inspection is still required.
 - The #24 continuous time-step engine remains the sole combat-engine base. No work should be added to the superseded round resolver; any spatial-combat follow-up must be designed on top of #24.
 - The PR list and CI summary above are the supplied snapshot, not a live status feed. Verify current PR/workflow state before any merge or rebase decision.
+
+
+### Argos — Godot team-combat migration slice — 2026-12-05
+
+- Active scope: native GDScript team combat. The JavaScript resolver, balance rules, economy, progression values and save schema are untouched.
+- Added a validated continuous-combat entry point for pairs, 3v3, 5v5, 3v1 champion bouts, generated teams and custom team sizes.
+- Added per-fighter target selection, two-dimensional approach/retreat, initiative ordering and independent combat clocks.
+- Added seeded native regression fixtures for supported formats, lane movement, duplicate IDs, undersized rosters and explicit rejection of unported chariot combat.
+- The Godot arena screen still presents one actor per side. Chained bouts, chariots, multi-faction FFA and the full combat-intelligence parity port remain pending.

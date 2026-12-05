@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — Godot continuous team-combat foundation
+- Extended the native GDScript combat domain from isolated duels to validated teams, including pairs, 3v3, 5v5, 3v1 champion encounters and generated/custom sides.
+- Added per-fighter autonomous target selection, two-dimensional arena movement and independent action clocks while retaining the original 1v1 entry point.
+- Added deterministic native tests; chained, chariot, free-for-all and multi-actor arena presentation remain pending until parity work is complete.
+
+
 ## Unreleased
 
 ### P6 — Living seasons and weather

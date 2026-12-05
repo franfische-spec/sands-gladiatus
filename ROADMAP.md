@@ -590,3 +590,17 @@ The migration branch now has a Godot 4.7.2 native project, an executable native 
 - [ ] Perform manual visual/play QA and validate native Windows/Linux/macOS exports before removing Electron dependencies.
 
 Tracking: `docs/GODOT-MIGRATION.md`.
+
+
+## P41 — Native Godot continuous team-combat foundation
+- [x] Preserve the existing native 1v1 entry point and add validated team rosters for pairs, 3v3, 5v5 and 3v1 champion bouts.
+- [x] Add generated 1–5 per-side and custom 1–8 per-side format parsing without changing the legacy JavaScript resolver.
+- [x] Give each fighter an independent initiative/action clock and autonomous living-target selection.
+- [x] Move fighters in two-dimensional arena coordinates while preserving the existing stamina, balance, cooldown and attack phases.
+- [x] Add seeded fixtures for team outcomes, positions, lane shifts, invalid/duplicate/unavailable fighters and unsupported special variants.
+- [ ] Pass the new Godot 4.7.2 workflow on this exact commit.
+- [ ] Connect native roster/team selection to the arena UI and stage every actor with readable HUD/target state.
+- [ ] Port chained bouts, chariot and horse/crew physics, multi-faction free-for-all, full ranged ammunition/reload, signature actions, bonds and adaptive opponent learning.
+- [ ] Compare native outcomes against the source resolver using deterministic parity fixtures; do not rebalance during the port.
+
+Tracking: `docs/GODOT-MIGRATION.md`.
