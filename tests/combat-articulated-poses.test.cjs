@@ -10,7 +10,7 @@ const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
 
 test('canvas gladiator renderer builds distinct deterministic arm, weapon and shield poses', () => {
   assert.match(sprites, /const pose = \['strike','riposte','parry','evade','hit','guard'\]/);
-  assert.match(sprites, /strike: \{ body: -\.105, arm: -\.42, weapon: -\.52, shield: -\.06 \}/);
+  assert.match(sprites, /strike: \{ body: -\.105, leg: \.105, arm: -\.42, weapon: -\.52, shield: -\.06 \}/);
   assert.match(sprites, /c\.translate\(82,66\); c\.rotate\(poseMotion\.arm\)/);
   assert.match(sprites, /c\.translate\(26,98\); c\.rotate\(poseMotion\.shield\)/);
   assert.match(sprites, /c\.translate\(101,95\); c\.rotate\(poseMotion\.weapon\)/);
