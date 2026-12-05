@@ -72,8 +72,8 @@ The migration branch is cut from `feat/household-legacy-adoption-honors-07`, pre
 
 This checkpoint is a verified native foundation and a growing playable slice, not a complete port of every legacy feature. The following still require implementation and parity tests before Electron can be removed:
 
-- Full multi-fighter/team combat, free-for-all, chained-pair combat, complete chariot/horse physics and crew roles, multi-bout event cards, champion multi-phase encounters and the full original combat resolver/AI doctrine.
-- Full rival-house simulation and rival interactions, politics/elections/judgment, mythology actions/events/divine effects, Doctore specialization/mentorship, complete relationship history and all bond-driven morale effects.
+- Team-combat domain: basic 2v2, 3v3, 5v5, 3v1 and custom 1–8-per-side starts are now validated in native GDScript, but the current UI/stage remains single-actor-per-side. Still pending: multi-actor arena presentation/selection, free-for-all, chained-pair combat, complete chariot/horse physics and crew roles, multi-bout event cards, champion multi-phase encounters and parity with the full original combat resolver/AI doctrine.
+- Rival houses now have a deterministic weekly native simulation and overview. Still pending: full rival diplomacy/interactions, politics/elections/judgment, mythology actions/events/divine effects, Doctore specialization/mentorship, complete relationship history and all bond-driven morale effects.
 - Full estate plot/building construction, staffing/upkeep/repairs, all optional facilities and their visual state transitions.
 - Complete save-schema conversion and semantic parity for every old save field (the importer currently also retains the raw payload so unported fields are not lost).
 - Adaptive procedural soundtrack, complete settings/accessibility behavior, all management screens and comprehensive Windows/Linux/macOS export QA.
@@ -102,3 +102,13 @@ The team-domain increment is not accepted until its new Godot CI run passes. The
 - **CI run 47540365264 succeeded end to end** on code head `7db4debab4adfc5006400752487d8c2230ccb0b4`: Godot import/boot, all native regression tests, Allegro utility compile/self-test, native sprite-atlas export, Allegro atlas inspection, Windows release export, Linux release export and uploads.
 - Uploaded artifacts: `blood-and-laurel-godot-pixel-atlas` and `blood-and-laurel-godot-desktop`.
 - The desktop artifact contains the Windows EXE and Linux x86_64 binary. This validates automated packaging, not manual launch/play QA. That remains an explicit release gate.
+
+
+## P41 verification — native team-combat domain — 2026-12-05
+
+- Verified code head: `33ee896bbc4ae96c1fe1b81083dd4d7016254c85`.
+- GitHub Actions [Godot Native CI run 47540682218](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47540682218) completed successfully on Godot 4.7.2 stable.
+- Successful steps: project import/script parse, headless boot, Allegro build/self-test, native data/save/combat/pixel tests, 768×640 atlas export, Allegro atlas validation, Windows Desktop export, Linux/X11 export and artifact uploads.
+- Artifact names: `blood-and-laurel-godot-pixel-atlas` (ID `15941550721`) and `blood-and-laurel-godot-desktop` (ID `15940449654`).
+- The combat tests exercise 2v2, 3v3, 5v5, 3v1 champion, generated 2v3 and custom 3v1-boss fixtures, deterministic outcomes/positions, lane changes and rejection of invalid/duplicate/unsupported rosters.
+- Scope of this pass: domain logic only. The current arena screen still stages one fighter per side; do not equate this with a fully playable team-bout UI. Manual desktop launch/play QA is also still pending.

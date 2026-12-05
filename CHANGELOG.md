@@ -123,3 +123,11 @@
 
 ## 2026-12-05 — Fix RivalSimulation recruit-branch indentation
 - Corrected the Godot parser error in the action-5 rival recruitment branch; this was the root cause of the RivalSimulation preload failure in the native CI workflow.
+
+
+## 2026-12-05 — Godot native team combat verified
+
+- Added a deterministic GDScript team-combat domain for pairs, 3v3, 5v5, 3v1 champion encounters and generated/custom teams, with autonomous target selection and two-dimensional movement.
+- Fixed the parser-blocking indentation issue in the rival-house recruitment branch.
+- Godot Native CI run 47540682218 passed import, boot, native tests, Allegro checks, atlas export/validation, and Windows/Linux release exports.
+- The current native arena UI is still 1v1; multi-actor stage, roster selection and full team result application remain the next increment.

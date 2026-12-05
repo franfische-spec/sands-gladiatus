@@ -384,3 +384,17 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Current parity boundary remains unchanged: only the first native 1v1 arena combat mode is ported. Team/FFA/chained/chariot/horse physics/multi-bout/champion phases, full rivals diplomacy, politics/election/judgment, mythology event interactions, full mentorship/bond systems, complete estate construction/staff/upkeep, adaptive soundtrack and full settings parity remain in the backlog.
 - Manual GUI/play QA is still outstanding. The CI proves parsable project, headless boot, native regression tests and successful Windows/Linux export; it does not prove the Windows EXE or Linux binary has been opened and played by a human.
 - Electron and the old browser assets remain untouched as the compatibility/reference path. Remove only after remaining parity, save migration and manual QA are complete.
+
+
+## P41 — Native team-combat domain verified (2026-12-05)
+
+- Code head: `33ee896bbc4ae96c1fe1b81083dd4d7016254c85`.
+- Verified by [Godot Native CI run 47540682218](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47540682218), all steps successful:
+  - Godot 4.7.2 import/script parse and headless boot
+  - native data/save/combat/pixel tests including team scenarios
+  - Allegro build and bitmap/alpha self-test
+  - 768×640, 384-cell sprite atlas export and Allegro validation
+  - Windows Desktop and Linux/X11 release exports and uploads
+- Artifacts: atlas `15941550721`; desktop package `15940449654`.
+- P41 is a domain milestone, not playable multi-team presentation. The arena UI still renders one fighter per side. P42 must add dynamic actor sprites, positions, shadows, target-specific events, accessible roster selection and correct result persistence.
+- Full chained/chariot/horse/FFA combat, source-resolver parity and manual desktop play QA are still pending.

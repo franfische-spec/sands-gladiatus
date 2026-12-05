@@ -61,7 +61,7 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 |---|---|---|---|
 | Household legacy | (agent working on #25) | `feat/household-legacy-adoption-honors-07` | 2026-12-05 |
 | Sprites and art | Argos (P40 hand-authored 32 × 40 pixel sprites; current session) | `feat/household-legacy-adoption-honors-07` / existing PR #25 branch; no second PR opened | 2026-12-05 |
-| Godot native combat runtime (team-domain increment; GDScript only) | Argos | `migration/godot-4-runtime` | 2026-12-05 |
+| Godot native combat runtime (P41 domain verified; P42 team-stage/UI next) | Argos | `migration/godot-4-runtime` | 2026-12-05 |
 
 ## Open technical debt worth scheduling
 
@@ -85,3 +85,13 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 - Added per-fighter target selection, two-dimensional approach/retreat, initiative ordering and independent combat clocks.
 - Added seeded native regression fixtures for supported formats, lane movement, duplicate IDs, undersized rosters and explicit rejection of unported chariot combat.
 - The Godot arena screen still presents one actor per side. Chained bouts, chariots, multi-faction FFA and the full combat-intelligence parity port remain pending.
+
+
+### P41 — Godot native team-combat domain verification
+
+- Code head: `33ee896bbc4ae96c1fe1b81083dd4d7016254c85`.
+- CI: [run 47540682218 — success](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47540682218).
+- Passed: Godot import/parse, headless boot, native regression suite (including team formats), Allegro build/self-test, 384-cell atlas export and validation, Windows and Linux release exports, uploads.
+- Artifacts: atlas ID `15941550721`; desktop builds ID `15940449654`.
+- P41 is accepted as a **combat-domain** increment only. Multi-actor arena stage and roster selector are P42; chained/chariot/FFA combat remain unported.
+- Manual desktop launch/play QA remains outstanding.

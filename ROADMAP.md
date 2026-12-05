@@ -598,8 +598,8 @@ Tracking: `docs/GODOT-MIGRATION.md`.
 - [x] Give each fighter an independent initiative/action clock and autonomous living-target selection.
 - [x] Move fighters in two-dimensional arena coordinates while preserving the existing stamina, balance, cooldown and attack phases.
 - [x] Add seeded fixtures for team outcomes, positions, lane shifts, invalid/duplicate/unavailable fighters and unsupported special variants.
-- [ ] Pass the new Godot 4.7.2 workflow on this exact commit.
-- [ ] Connect native roster/team selection to the arena UI and stage every actor with readable HUD/target state.
+- [x] Pass Godot Native CI run [47540682218](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47540682218) on code head `33ee896bbc4ae96c1fe1b81083dd4d7016254c85`, including Windows/Linux release exports.
+- [ ] Connect native roster/team selection to the arena UI and stage every actor with readable HUD/target state; the current arena still displays one fighter per side.
 - [ ] Port chained bouts, chariot and horse/crew physics, multi-faction free-for-all, full ranged ammunition/reload, signature actions, bonds and adaptive opponent learning.
 - [ ] Compare native outcomes against the source resolver using deterministic parity fixtures; do not rebalance during the port.
 
@@ -614,3 +614,17 @@ Tracking: `docs/GODOT-MIGRATION.md`.
 - [x] Add Godot Windows Desktop and Linux/X11 export presets and verify both release exports in CI.
 - [x] Verify complete pipeline in [Godot Native CI run 47540365264](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47540365264): Godot import/boot, native tests, Allegro build/self-test, 768×640 atlas export/inspection, Windows EXE export and Linux x86_64 export.
 - [ ] Perform manual launch/play QA for both downloaded builds on Windows and Linux; automated export success is not a visual/runtime sign-off.
+
+
+## P42 — Godot team-bout presentation and roster selection
+- [ ] Add dynamic fighter layers to `ArenaStage` while retaining the existing 1v1 API as a compatibility wrapper.
+- [ ] Map each fighter's simulated 2D coordinates to integer-positioned 32×40 pixel sprites; keep correct scale, floor anchoring, depth order and contact shadows.
+- [ ] Include every living fighter in the arena view, including unequal sides and 3v1 champion fights.
+- [ ] Add a compact, accessible combat-format/roster selector; only offer formats for which the selected eligible fighters meet exact roster counts.
+- [ ] Display per-fighter HP/stamina/status and current target/action without obscuring the arena; preserve keyboard focus and reduced-motion mode.
+- [ ] Attach real source/target fighter IDs to combat events so hit/parry/fall cues appear at the correct participants; never invent a visual event not present in the domain result.
+- [ ] Apply results, injuries, XP and records to every actual participant exactly once; retain existing purse/renown event rules without multiplying rewards per team member.
+- [ ] Add Godot tests for 1v1 compatibility, multi-actor staging, changing rosters, unequal team sizes, event-to-actor mapping, result idempotence and keyboard selection.
+- [ ] Capture and manually inspect 1v1, 2v2, 3v3 and 3v1 clips at normal/reduced motion before calling team presentation accepted.
+
+Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
