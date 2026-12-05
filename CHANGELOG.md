@@ -275,3 +275,4 @@
 
 - Extended the standard sword strike track through its authored return arc and raised its simulation strike window from 0.26s to 0.32s so the animation is not interrupted before the new follow-through poses play.
 - Kept the longer spear commitment at 0.36s, distinct from the standard sword's 0.32s window, so the extended sword track does not erase weapon-class timing differences.
+- Added a dedicated fast cestus/unarmed strike and return-punch track so the 0.22s punch profile is not cut off by the standard sword sequence.
