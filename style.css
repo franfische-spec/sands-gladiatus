@@ -4006,3 +4006,126 @@ body {
   .team-stage-fighter.combatant-striking,
   .team-stage-fighter.combatant-hit { animation:none!important; }
 }
+
+
+/* School-specific weapon silhouettes and animation language, layered above the detailed profile atlas. */
+.class-weapon-trail {
+  position:absolute;z-index:6;left:38%;top:25%;width:78%;height:58%;
+  display:block;pointer-events:none;opacity:0;transform-origin:18% 70%;
+}
+.class-weapon-trail::before,.class-weapon-trail::after {
+  content:"";position:absolute;display:block;box-sizing:border-box;
+}
+.fight-scene.player-strike .class-weapon-trail,
+.fight-scene.player-technique .class-weapon-trail,
+.fight-scene.player-feint .class-weapon-trail,
+.fight-scene.enemy-strike .class-weapon-trail,
+.team-stage-fighter.pose-attack .class-weapon-trail,
+.team-stage-fighter.pose-technique .class-weapon-trail,
+.team-stage-fighter.combatant-striking .class-weapon-trail { opacity:1; }
+.trail-provocator::before {
+  left:4%;top:8%;width:48%;height:57%;
+  border:2px solid #e9c78a;border-right-color:transparent;
+  border-radius:48% 15% 12% 48%;
+  filter:drop-shadow(0 0 4px #dfaa55);
+}
+.trail-dimachaerus::before {
+  left:8%;top:24%;width:74%;height:3px;
+  background:linear-gradient(90deg,transparent,#f8efd5 22%,#b9d1d5 78%,transparent);
+  transform:rotate(-34deg);
+  box-shadow:0 0 5px #f4d8a9;
+}
+.trail-dimachaerus::after {
+  left:9%;top:60%;width:72%;height:3px;
+  background:linear-gradient(90deg,transparent,#f6d7a0 25%,#c5d9e0 80%,transparent);
+  transform:rotate(28deg);
+  box-shadow:0 0 5px #efc479;
+}
+.trail-scissor::before {
+  left:4%;top:2%;width:66%;height:54%;
+  border:4px solid #d7e0df;border-left-color:transparent;
+  border-bottom-color:transparent;border-radius:50%;
+  transform:rotate(18deg);
+  filter:drop-shadow(0 0 5px #d5e4e7);
+}
+.trail-scissor::after {
+  left:25%;top:55%;width:42%;height:3px;
+  background:linear-gradient(90deg,transparent,#f4e2bd,#d2e1e2,transparent);
+  transform:rotate(-38deg);
+}
+.trail-bestiarius::before {
+  left:8%;top:35%;width:92%;height:3px;
+  background:linear-gradient(90deg,transparent,#bd8a48 12%,#e6e7dc 80%,transparent);
+  transform:rotate(-18deg);
+  box-shadow:0 0 5px #f0c77c;
+}
+.trail-bestiarius::after {
+  left:4%;top:18%;width:42%;height:25%;
+  border-top:3px solid #d0a76d;border-radius:50%;
+  filter:drop-shadow(0 0 4px #bc8c53);
+}
+.trail-laquearius::before {
+  left:6%;top:3%;width:58%;height:63%;
+  border:3px dashed #d6b77d;border-radius:50%;
+  transform:rotate(-22deg);
+  filter:drop-shadow(0 0 4px #e2c287);
+}
+.trail-laquearius::after {
+  left:52%;top:42%;width:44%;height:3px;
+  background:linear-gradient(90deg,#d2ad70,#e8e0c7,transparent);
+  transform:rotate(-38deg);
+}
+.fight-scene .class-weapon-trail { animation:weapon-trail-fade .54s ease-out both; }
+@keyframes weapon-trail-fade {
+  0% { opacity:0;transform:translate3d(-7px,7px,0) scale(.82); }
+  30% { opacity:.95;transform:translate3d(0,0,0) scale(1); }
+  100% { opacity:0;transform:translate3d(15px,-9px,0) scale(1.08); }
+}
+.fighter-sprite.premium-fighter-sprite.provocator-sprite.pose-guard { animation:premium-heavy-guard 1.7s ease-in-out infinite; }
+@keyframes premium-heavy-guard {
+  0%,100% { transform:translateY(0) rotate(0); }
+  42% { transform:translateY(-1px) rotate(-.6deg); }
+  75% { transform:translateY(1px) rotate(.4deg); }
+}
+.fighter-sprite.premium-fighter-sprite.dimachaerus-sprite.pose-attack { animation:premium-double-cut .62s cubic-bezier(.2,.72,.16,1) both; }
+@keyframes premium-double-cut {
+  0% { transform:translateX(0) rotate(0); }
+  22% { transform:translateX(13px) rotate(-4deg); }
+  40% { transform:translateX(26px) rotate(4deg); }
+  61% { transform:translateX(33px) rotate(-3deg); }
+  78% { transform:translateX(14px) rotate(2deg); }
+  100% { transform:translateX(0); }
+}
+.fighter-sprite.premium-fighter-sprite.scissor-sprite.pose-technique { animation:premium-scissor-sweep .68s cubic-bezier(.15,.72,.22,1) both; }
+@keyframes premium-scissor-sweep {
+  0% { transform:translateX(0) rotate(0); }
+  27% { transform:translateX(11px) rotate(-6deg); }
+  48% { transform:translateX(29px) rotate(13deg); }
+  65% { transform:translateX(20px) rotate(-7deg); }
+  100% { transform:translateX(0) rotate(0); }
+}
+.fighter-sprite.premium-fighter-sprite.bestiarius-sprite.pose-attack { animation:premium-beast-lunge .7s cubic-bezier(.16,.8,.18,1) both; }
+@keyframes premium-beast-lunge {
+  0% { transform:translateX(0) scale(1); }
+  25% { transform:translateX(9px) translateY(-3px) scale(1.01); }
+  55% { transform:translateX(36px) translateY(2px) scale(1.045); }
+  76% { transform:translateX(19px) translateY(1px); }
+  100% { transform:translateX(0); }
+}
+.fighter-sprite.premium-fighter-sprite.laquearius-sprite.pose-feint,
+.fighter-sprite.premium-fighter-sprite.laquearius-sprite.pose-technique { animation:premium-lasso-cast .62s cubic-bezier(.16,.75,.18,1) both; }
+@keyframes premium-lasso-cast {
+  0% { transform:translateX(0) rotate(0); }
+  22% { transform:translateX(7px) rotate(-3deg); }
+  50% { transform:translateX(25px) rotate(2deg); }
+  72% { transform:translateX(14px) rotate(-1deg); }
+  100% { transform:translateX(0); }
+}
+.team-stage-fighter.combatant-striking,.team-stage-fighter.combatant-hit,
+.team-stage-fighter.combatant-evading { animation-delay:var(--action-delay,0ms); }
+.team-stage-fighter.combatant-striking .class-weapon-trail { animation:weapon-trail-fade .56s ease-out both; }
+.team-stage-fighter.pose-attack .class-weapon-trail { animation:weapon-trail-fade .56s ease-out both; }
+.team-stage-fighter .class-weapon-trail { transform:scale(.8); }
+@media(prefers-reduced-motion:reduce) {
+  .class-weapon-trail { animation:none!important;opacity:0!important; }
+}
