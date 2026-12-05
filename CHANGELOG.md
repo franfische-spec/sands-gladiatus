@@ -274,3 +274,4 @@
 - Added native rendered-image difference assertions, descriptor synchronization checks and a Node contract. Final visual tuning depends on the new Godot atlas export.
 
 - Extended the standard sword strike track through its authored return arc and raised its simulation strike window from 0.26s to 0.32s so the animation is not interrupted before the new follow-through poses play.
+- Kept the longer spear commitment at 0.36s, distinct from the standard sword's 0.32s window, so the extended sword track does not erase weapon-class timing differences.
