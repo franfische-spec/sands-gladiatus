@@ -1133,6 +1133,37 @@ func _run_suite() -> void:
 		if identified_events <= 0:
 			failures.append("Native team format %s did not emit actor-addressable combat events." % format_id)
 
+	var target_distribution_test = COMBAT_SCRIPT.new()
+	var distribution_players: Array = [
+		database.make_fighter("murmillo", "Blue Alpha", "native-target-blue-1", 3),
+		database.make_fighter("murmillo", "Blue Beta", "native-target-blue-2", 3)
+	]
+	var distribution_enemies: Array = [
+		database.make_fighter("retiarius", "Red Alpha", "native-target-red-1", 3),
+		database.make_fighter("retiarius", "Red Beta", "native-target-red-2", 3)
+	]
+	var distribution_start: Dictionary = target_distribution_test.start_team_bout(distribution_players, distribution_enemies, 41129, "pairs")
+	if not bool(distribution_start.get("ok", false)):
+		failures.append("Native target-distribution fixture could not start.")
+	else:
+		var distribution_blue: Array = target_distribution_test.battle.get("players", [])
+		var distribution_red: Array = target_distribution_test.battle.get("enemies", [])
+		var first_blue: Dictionary = distribution_blue[0]
+		var second_blue: Dictionary = distribution_blue[1]
+		first_blue["x"] = 300.0
+		first_blue["y"] = 185.0
+		second_blue["x"] = 300.0
+		second_blue["y"] = 185.0
+		for red_value in distribution_red:
+			var red_actor: Dictionary = red_value
+			red_actor["x"] = 720.0
+			red_actor["y"] = 185.0
+		first_blue["targetId"] = str(distribution_red[0].get("id", ""))
+		second_blue["targetId"] = ""
+		var distributed_target: Dictionary = target_distribution_test._select_target(second_blue, distribution_red)
+		if str(distributed_target.get("id", "")) == str(first_blue.get("targetId", "")):
+			failures.append("Native team targeting stacked both allies onto one equally viable opponent.")
+
 	var spatial_test = COMBAT_SCRIPT.new()
 	var spatial_players: Array = [
 		database.make_fighter("murmillo", "Blue North", "native-spatial-blue-1", 3),
