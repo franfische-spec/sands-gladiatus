@@ -13,6 +13,10 @@ test('native animation follows phase-specific authored sequences instead of loop
   assert.match(fighter, /"recover":[\s\S]*?return \[12, 13, 14, 15, 16, 17\]/);
   assert.match(fighter, /"parry":[\s\S]*?return \[3, 4, 5, 7, 10, 11\]/);
   assert.match(fighter, /"evade":[\s\S]*?return \[20, 21, 22, 21, 20, 23\]/);
+  assert.match(fighter, /"hit":[\s\S]*?return \[40, 41, 40, 42\]/);
+  assert.match(fighter, /"stagger":[\s\S]*?return \[41, 42, 43, 42, 44\]/);
+  assert.match(fighter, /"fallen":[\s\S]*?return \[43, 44, 45\]/);
+  assert.match(fighter, /var impact_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("impactFrames", \[\]\)/);
   assert.match(fighter, /animation_frames = _track_for_phase\(normalized\)/);
   assert.match(fighter, /animation_loops = normalized in \["idle", "guard", "stagger"\]/);
   assert.doesNotMatch(fighter, /frame_cursor = \(frame_cursor \+ 1\) % textures\.size\(\)/);
