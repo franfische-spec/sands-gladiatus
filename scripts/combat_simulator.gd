@@ -756,9 +756,45 @@ func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float,
 	var direction := current.direction_to(destination)
 	if not toward_target:
 		direction = -direction
+	var separation := _separation_force(actor)
+	var movement := direction + separation
+	if movement.length_squared() > 0.001:
+		direction = movement.normalized()
 	var next_position := current + direction * speed * dt
 	actor["x"] = next_position.x
 	actor["y"] = next_position.y
+
+func _separation_force(actor: Dictionary) -> Vector2:
+	var candidates: Array = []
+	var free_for_all := bool(battle.get("freeForAll", false))
+	if free_for_all:
+		candidates = battle.get("allActors", [])
+	else:
+		candidates.append_array(battle.get("players", []))
+		candidates.append_array(battle.get("enemies", []))
+	var actor_position := Vector2(float(actor.get("x", 0.0)), float(actor.get("y", 0.0)))
+	var actor_id := str(actor.get("id", ""))
+	var force := Vector2.ZERO
+	for other_value in candidates:
+		if not (other_value is Dictionary):
+			continue
+		var other: Dictionary = other_value
+		var other_id := str(other.get("id", ""))
+		if other_id == actor_id or int(other.get("hp", 0)) <= 0:
+			continue
+		var friendly := str(other.get("factionId", "")) == str(actor.get("factionId", "")) if free_for_all else int(other.get("side", -1)) == int(actor.get("side", -2))
+		var minimum_gap := 46.0 if friendly else 26.0
+		var away := actor_position - Vector2(float(other.get("x", 0.0)), float(other.get("y", 0.0)))
+		var distance := away.length()
+		if distance >= minimum_gap:
+			continue
+		if distance <= 0.001:
+			away = Vector2(0.0, 1.0 if actor_id < other_id else -1.0)
+		else:
+			away /= distance
+		var penetration := clampf((minimum_gap - distance) / minimum_gap, 0.0, 1.0)
+		force += away * penetration * (0.72 if friendly else 0.32)
+	return force.limit_length(0.85)
 
 func _emit(kind: String, message: String, source_id: String = "", target_id: String = "", details: Dictionary = {}) -> void:
 	var events: Array = battle.get("events", [])
