@@ -181,3 +181,9 @@ test('team fighters keep independent ambient footwork and all ten schools show w
   assert.match(gallery, /premium-gallery-sprite class-/);
   for (const cls of ['class-dimachaerus','class-scissor','class-retiarius','class-laquearius']) assert.ok(gallery.includes(cls));
 });
+
+test('independent team footwork selector remains a single fighter compound selector', () => {
+  assert.ok(styles.includes('.team-stage-fighter:not(.pose-attack):not(.pose-technique):not(.pose-feint):not(.pose-hit)'));
+  assert.doesNotMatch(styles, /\.team-stage-fighter:not\([^\n]+\)\s+:not\(/);
+  assert.ok(styles.includes('.team-arena-stage.stage-impact'));
+});
