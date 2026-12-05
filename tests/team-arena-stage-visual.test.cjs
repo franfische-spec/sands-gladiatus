@@ -30,3 +30,28 @@ test('team arena tokens keep impact, evasion, fallen, responsive and reduced-mot
   assert.match(css, /@media \(max-width:680px\)/);
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)/);
 });
+
+test('chained pairs render live metal links and exposed pairs tighten visually', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(game, /run\.combatTempo\.chainState\.exposedPairs/);
+  assert.match(game, /class="team-chain-lines"/);
+  assert.match(game, /team-chain-pair .*is-taut/);
+  assert.match(css, /team-chain-span/);
+  assert.match(css, /team-chain-pair\.is-taut/);
+  assert.match(css, /arena-chain-yank/);
+});
+
+test('chariot drivers stage a live two-horse rig with wheel, speed, damage and overturned states', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(game, /const chariotRig = isChariotDriver/);
+  assert.match(game, /team-chariot-horse horse-near/);
+  assert.match(game, /team-chariot-horse horse-far/);
+  assert.match(game, /cart\.horseStamina/);
+  assert.match(game, /cart\.overturned/);
+  assert.match(css, /team-chariot-wheel-spin/);
+  assert.match(css, /team-cart-impact/);
+  assert.match(css, /team-chariot-track-marks/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)/);
+});
