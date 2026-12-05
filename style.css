@@ -4135,3 +4135,58 @@ body {
 .team-stage-fighter.pose-guard .fighter-sprite { animation:premium-guard-breath 1.7s ease-in-out infinite; }
 .team-stage-fighter.pose-feint .fighter-sprite { animation:premium-feint .48s cubic-bezier(.2,.8,.25,1) both; }
 .team-stage-fighter.pose-technique .fighter-sprite { animation:premium-technique .68s cubic-bezier(.18,.78,.24,1) both; }
+
+
+/* Ambient coliseum atmosphere: subtle shifting sun, hot-air shimmer and reactive sand. */
+@keyframes team-sun-drift {
+  0%,100% { opacity:.64; transform:translateX(-1.5%); }
+  50% { opacity:.9; transform:translateX(1.5%); }
+}
+.team-stage-sunlight { animation:team-sun-drift 8s ease-in-out infinite; }
+.team-stage-sunlight::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(108deg,transparent 15%,#f0c98518 33%,transparent 46%,#ffe3ae10 70%,transparent 82%);
+  background-size:220% 100%;
+  animation:arena-heat-haze 10s linear infinite;
+  mix-blend-mode:screen;
+}
+@keyframes arena-heat-haze {
+  from { background-position:100% 0; }
+  to { background-position:-120% 0; }
+}
+@keyframes team-sand-drift {
+  0%,100% { transform:translateX(-2%) scaleX(.94);opacity:.24; }
+  50% { transform:translateX(2%) scaleX(1.08);opacity:.55; }
+}
+.team-stage-dust { animation:team-sand-drift 3.2s ease-in-out infinite; }
+@keyframes team-impact-camera {
+  0%,100% { transform:translate3d(0,0,0); }
+  16% { transform:translate3d(-3px,1px,0); }
+  34% { transform:translate3d(3px,-1px,0); }
+  52% { transform:translate3d(-2px,0,0); }
+  72% { transform:translate3d(1px,0,0); }
+}
+.team-arena-stage.stage-impact { animation:team-impact-camera .32s ease-out; }
+.team-arena-stage.stage-impact .team-stage-dust {
+  animation:team-sand-impact .38s ease-out,team-sand-drift 3.2s ease-in-out .38s infinite;
+}
+@keyframes team-sand-impact {
+  0% { opacity:.2;transform:translateX(0) scale(.7); }
+  45% { opacity:.9;transform:translateX(0) scale(1.4); }
+  100% { opacity:.4;transform:translateX(0) scale(1.05); }
+}
+@keyframes solo-arena-jolt {
+  0%,100% { transform:translateX(0); }
+  18% { transform:translateX(-3px); }
+  36% { transform:translateX(3px); }
+  54% { transform:translateX(-2px); }
+  72% { transform:translateX(1px); }
+}
+.fight-scene.enemy-strike { animation:solo-arena-jolt .28s ease-out; }
+.fight-scene.player-fall { animation:solo-arena-jolt .42s ease-out; }
+@media(prefers-reduced-motion:reduce) {
+  .team-stage-sunlight,.team-stage-dust,.team-stage-sunlight::after,
+  .team-arena-stage.stage-impact,.fight-scene.enemy-strike,.fight-scene.player-fall {
+    animation:none!important;
+  }
+}
