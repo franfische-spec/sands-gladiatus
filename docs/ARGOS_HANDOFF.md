@@ -179,3 +179,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Portrait crops are also generated at 3×. CSS no longer forces pixelated/crisp-edge enlargement; it uses smooth image sampling.
 - A clipped, deterministic material-light/grain finish improves surface depth without modifying class identity, equipment data, combat timing, or simulation.
 - Automated source-contract coverage was added in `tests/sprite-render-quality.test.cjs`. Browser/Electron visual inspection remains a required follow-up; the code change alone is not evidence of visual QA.
+
+
+## P24 — Regional arena atmosphere
+- All ten region identifiers now map to independent sky/sand/floor/light palettes in CSS.
+- The team battlefield floor and ambient lighting consume those same region tokens. This closes the gap where solo fights looked region-tinted while team fights shared a generic sand/sky treatment.
+- Pompeii, Ravenna, Nemausus, Tarraco, Antioch and Pergamum also receive dedicated light direction/intensity treatments in both battle layouts.
+- This is presentation-only. No region economy, difficulty, combat or weather values were changed. Visual inspection for every region remains outstanding.
