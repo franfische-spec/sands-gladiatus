@@ -4700,3 +4700,14 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
     animation:none !important;
   }
 }
+
+
+.team-chariot-token-readout {
+  color:#e2c28a;
+  font:700 7px/1.2 var(--mono,monospace);
+  letter-spacing:.06em;
+}
+.team-arena-token.is-chariot-driver .team-arena-token-info {
+  min-width:108px;
+  max-width:180px;
+}
