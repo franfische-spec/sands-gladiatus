@@ -105,6 +105,38 @@ func _run_suite() -> void:
 		elif store.state.get("legacyImport", {}).get("payload", {}).get("unportedHouseholdRecords", {}).get("branch") != "kept":
 			failures.append("Native round-trip lost the preserved legacy payload.")
 
+	var economy_store = STORE_SCRIPT.new()
+	root.add_child(economy_store)
+	economy_store.state = economy_store.create_new_campaign(database)
+	var upgrade_purchase: Dictionary = economy_store.purchase_upgrade("medicus", database.catalog)
+	if not bool(upgrade_purchase.get("ok", false)) or int(economy_store.state.get("upgrades", {}).get("medicus", 0)) != 1:
+		failures.append("Native Medicus facility upgrade could not be purchased.")
+	var grain_purchase: Dictionary = economy_store.purchase_market_item("grain", database.catalog)
+	if not bool(grain_purchase.get("ok", false)) or int(economy_store.state.get("food", 0)) != 100:
+		failures.append("Native market grain purchase did not add provisions.")
+	var salve_purchase: Dictionary = economy_store.purchase_market_item("salve", database.catalog)
+	if not bool(salve_purchase.get("ok", false)) or int(economy_store.state.get("inventory", {}).get("salves", 0)) != 1:
+		failures.append("Native market salve purchase did not add a consumable.")
+	var roster_for_shop: Array = economy_store.state.get("roster", [])
+	roster_for_shop[0]["hp"] = 1
+	economy_store.state["roster"] = roster_for_shop
+	var salve_use: Dictionary = economy_store.use_consumable("salves", "glad-varro")
+	if not bool(salve_use.get("ok", false)) or int(economy_store.state.get("roster", [])[0].get("hp", 0)) < 19:
+		failures.append("Native salve did not restore fighter health.")
+	var equipment_purchase: Dictionary = economy_store.purchase_equipment("gladius", "glad-varro", database)
+	if not bool(equipment_purchase.get("ok", false)) or str(economy_store.state.get("roster", [])[0].get("gear", {}).get("weapon", "")) != "gladius":
+		failures.append("Compatible native equipment could not be purchased and equipped.")
+	var incompatible_purchase: Dictionary = economy_store.purchase_equipment("trident", "glad-varro", database)
+	if bool(incompatible_purchase.get("ok", false)) or str(incompatible_purchase.get("reason", "")) != "incompatible":
+		failures.append("Native equipment shop allowed an incompatible weapon.")
+	var unfunded_store = STORE_SCRIPT.new()
+	root.add_child(unfunded_store)
+	unfunded_store.state = unfunded_store.create_new_campaign(database)
+	unfunded_store.state["denarii"] = 0
+	var unfunded_upgrade: Dictionary = unfunded_store.purchase_upgrade("medicus", database.catalog)
+	if bool(unfunded_upgrade.get("ok", false)):
+		failures.append("Native facility shop accepted an unaffordable upgrade.")
+
 	var recovery_store = STORE_SCRIPT.new()
 	root.add_child(recovery_store)
 	recovery_store.save_path = "user://godot_corrupt_campaign_test.json"
@@ -183,6 +215,8 @@ func _run_suite() -> void:
 		failures.append("Combat allowed health to fall below zero.")
 
 	for path in [store.save_path, store.backup_path, store.legacy_backup_path,
+		economy_store.save_path, economy_store.backup_path, economy_store.legacy_backup_path,
+		unfunded_store.save_path, unfunded_store.backup_path, unfunded_store.legacy_backup_path,
 		recovery_store.save_path, recovery_store.backup_path, recovery_store.legacy_backup_path,
 		recovery_store.corrupt_backup_path]:
 		if FileAccess.file_exists(path):
