@@ -21,7 +21,11 @@ test('art review exports all four body profiles for all sixteen schools and all 
 test('both production and physique review atlases are validated and uploaded by CI', () => {
   assert.match(exporter, /gladiator-atlas-32x40\.png/);
   assert.match(exporter, /gladiator-physique-review-atlas-32x40\.png/);
+  assert.match(exporter, /gladiator-locomotion-review-atlas-32x40\.png/);
+  assert.match(exporter, /_export_locomotion_review_atlas\(renderer, schools, locomotion_frames\)/);
+  assert.match(exporter, /var locomotion_frames: Array = database\.sprites\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-atlas-32x40\.png 32 40/);
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-physique-review-atlas-32x40\.png 32 40/);
-  assert.match(workflow, /art\/generated\/gladiator-atlas-32x40\.png[\s\S]*?art\/generated\/gladiator-physique-review-atlas-32x40\.png/);
+  assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-locomotion-review-atlas-32x40\.png 32 40/);
+  assert.match(workflow, /art\/generated\/gladiator-atlas-32x40\.png[\s\S]*?art\/generated\/gladiator-physique-review-atlas-32x40\.png[\s\S]*?art\/generated\/gladiator-locomotion-review-atlas-32x40\.png/);
 });
