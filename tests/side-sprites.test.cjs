@@ -91,3 +91,13 @@ test('off-hand weapons, cestus gloves and armor reinforcement affect their pixel
   assert.notEqual(empty,reinforced);
   assert.notEqual(empty,gloves);
 });
+
+
+test('Roman schools have dedicated armor profiles, greave rules and arm protection maps',()=>{
+  assert.match(source,/const SCHOOL_PROTECTION=Object\.freeze/);
+  for(const school of ['murmillo','secutor','thraex','hoplomachus','provocator','retiarius','dimachaerus','bestiarius','laquearius','scissor']){
+    assert.ok(source.includes(school+':Object.freeze'), 'missing protection profile '+school);
+  }
+  assert.match(source,/retiarius:Object\.freeze\(\{chest:null,arm:RETIARIUS_MANICA,legs:false\}\)/);
+  assert.match(source,/scissor:Object\.freeze\(\{chest:SCALE_ARMOUR,arm:SCISSOR_MANICA,legs:true\}\)/);
+});
