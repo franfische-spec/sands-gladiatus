@@ -95,6 +95,7 @@ func _run_suite() -> void:
 		if heavy_body_pixels <= lean_body_pixels:
 			failures.append("Heavy and lean physiques did not produce measurably different native body silhouettes.")
 		var physique_images: Array[Image] = [lean_image, athletic_image, stocky_image, heavy_image]
+		var physique_fighters: Array[Dictionary] = [lean_physique, athletic_physique, stocky_physique, heavy_physique]
 		var physique_names := ["lean", "athletic", "stocky", "heavy"]
 		for first_index in range(physique_images.size()):
 			for second_index in range(first_index + 1, physique_images.size()):
@@ -190,6 +191,19 @@ func _run_suite() -> void:
 		var fighter_view = fighter_view_script.new()
 		root.add_child(fighter_view)
 		await process_frame
+		var physique_animation_rates: Dictionary = {}
+		for physique_index in range(physique_fighters.size()):
+			fighter_view.configure(physique_fighters[physique_index], database.sprites, false, false, 1.0)
+			physique_animation_rates[physique_names[physique_index]] = fighter_view.frames_per_second
+		if not (
+			float(physique_animation_rates.get("lean", 0.0)) >
+			float(physique_animation_rates.get("athletic", 0.0)) and
+			float(physique_animation_rates.get("athletic", 0.0)) >
+			float(physique_animation_rates.get("stocky", 0.0)) and
+			float(physique_animation_rates.get("stocky", 0.0)) >
+			float(physique_animation_rates.get("heavy", 0.0))
+		):
+			failures.append("Visual animation cadence does not become more deliberate as physique mass increases.")
 		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("attack")
 		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11] or fighter_view.animation_loops:
