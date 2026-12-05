@@ -12,13 +12,14 @@ const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'u
 const combat = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8');
 const project = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
 
-test('locomotion has a four-frame alternating gait independent from the 24 combat poses', () => {
+test('locomotion has an eight-frame authored gait independent from the 24 combat poses', () => {
   const frames = sprites.templates.locomotionFrames;
   assert.equal(sprites.templates.frames.length, 24, 'combat atlas remains a 24-pose contract');
-  assert.equal(frames.length, 4, 'walking has four authored poses');
+  assert.equal(frames.length, 8, 'walking has eight authored poses');
   assert.ok(frames.every(frame => frame.weaponPose === 'guard'), 'walk poses keep weapons in a non-striking guard');
-  assert.deepEqual(frames.map(frame => frame.backFootY < frame.frontFootY), [false, true, true, false]);
-  assert.deepEqual(frames.map(frame => frame.backKnee > frame.frontKnee), [false, true, true, false]);
+  assert.ok(new Set(frames.map(frame => [frame.backX,frame.frontX,frame.backKnee,frame.frontKnee,frame.backFootY,frame.frontFootY].join(':'))).size >= 7, 'walking needs multiple distinct whole-pixel footfall poses');
+  assert.ok(frames.some((frame,index) => index > 0 && frame.backFootY !== frames[index-1].backFootY), 'rear foot must lift and settle during the cycle');
+  assert.ok(frames.some((frame,index) => index > 0 && frame.frontFootY !== frames[index-1].frontFootY), 'lead foot must lift and settle during the cycle');
   for (const frame of frames) {
     for (const key of ['backX', 'frontX', 'backKnee', 'frontKnee', 'backFootY', 'frontFootY', 'weaponArmY', 'supportArmY', 'torsoLean']) {
       assert.ok(Number.isFinite(frame[key]), `locomotion descriptor is missing numeric ${key}`);
@@ -35,18 +36,18 @@ test('the pixel renderer accepts a pose override without changing the combat atl
   assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
 });
 
-test('retreat uses four guarded reverse-step poses and stays separate from a dodge', () => {
+test('retreat uses eight guarded reverse-step poses and stays separate from a dodge', () => {
   const frames = sprites.templates.retreatFrames;
-  assert.equal(frames.length, 4, 'backpedaling has four authored poses');
+  assert.equal(frames.length, 8, 'backpedaling has eight authored poses');
   assert.ok(frames.every(frame => frame.weaponPose === 'guard'), 'retreat keeps the weapon in guard');
   assert.ok(frames.every(frame => frame.torsoLean < 0), 'retreat shifts weight away from the opponent');
   assert.match(fighter, /var retreat_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("retreatFrames", \[\]\)/);
   assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, retreat_frames\[retreat_index\]\)/);
-  assert.ok(fighter.includes('return [28, 29, 30, 31]'));
+  assert.ok(fighter.includes('return [32, 33, 34, 35, 36, 37, 38, 39]'));
   assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
   assert.ok(combat.includes('actor["phase"] = "retreat"'), 'continuous retreat has its own combat phase');
   assert.ok(combat.includes('defender["phase"] = "evade"'), 'brief evasions keep their separate phase');
-  assert.match(native, /Sustained retreat did not select and loop its dedicated four-frame backpedal track/);
+  assert.match(native, /Sustained retreat did not select and loop its dedicated eight-frame backpedal track/);
   assert.match(native, /Backpedal pose did not lean away from a right-facing opponent/);
 });
 
