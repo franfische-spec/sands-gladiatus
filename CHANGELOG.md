@@ -209,3 +209,8 @@
 - Enabled VSync alongside the 60 FPS cap and 60 Hz physics tick.
 - Changed fighter preview SubViewports to update only while visible when animated, or once for static portraits, avoiding needless continuous rendering.
 - Corrected the locomotion test's stale expected diagnostic string. Rendered desktop p95/p99 profiling remains an explicit acceptance gate; headless CI is not treated as proof of sustained 60 FPS.
+
+
+## 2026-12-05 — Arena frame-budget telemetry
+- Added a debug-only frame-interval sampler to report five-second p95/p99/maximum times and counts above the 16.67 ms budget during live arena sessions.
+- Added deterministic Godot tests, Node contracts and a CI test entry. Desktop GPU/VSync profiling remains required before claiming the 60 FPS floor is met.
