@@ -1136,12 +1136,9 @@ func _apply_bout_result() -> void:
 		for index in range(roster.size()):
 			if str(roster[index].get("id", "")) != fighter_id:
 				continue
-			var saved_fighter: Dictionary = roster[index]
-			saved_fighter["hp"] = clampi(int(actor.get("hp", 0)), 0, int(saved_fighter.get("maxHp", 1)))
-			saved_fighter["combatMemory"] = actor.get("combatMemory", saved_fighter.get("combatMemory", {})).duplicate(true)
-			saved_fighter["tacticalExperience"] = maxi(0, int(actor.get("tacticalExperience", saved_fighter.get("tacticalExperience", 0))))
-			roster[index] = saved_fighter
-			participant_ids.append(fighter_id)
+			var progress: Dictionary = campaign.apply_fighter_combat_progress(fighter_id, actor)
+			if bool(progress.get("ok", false)):
+				participant_ids.append(fighter_id)
 			break
 	campaign.state["roster"] = roster
 	for fighter_id in participant_ids:
