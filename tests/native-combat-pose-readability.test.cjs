@@ -24,12 +24,8 @@ test('authored combat key poses separate the loaded wind-up, committed strike an
   assert.ok(committed.frontX > windup.frontX);
   assert.ok(contact.weaponPose === 'strike');
   assert.ok(follow.weaponPose === 'follow');
-  assert.deepEqual(publicFrames[11], {
-    ...publicFrames[11],
-    torsoLean: committed.torsoLean,
-    weaponArmX: committed.weaponArmX,
-    weaponArmY: committed.weaponArmY,
-    bodyY: committed.bodyY
-  });
+  for (const key of ['torsoLean', 'weaponArmX', 'weaponArmY', 'bodyY', 'backFootY', 'frontX']) {
+    assert.equal(publicFrames[11][key], committed[key], `public pose descriptor drifted at ${key}`);
+  }
   assert.ok(frames.slice(6, 14).every(frame => Number.isInteger(frame.weaponArmX) && Number.isInteger(frame.weaponArmY)));
 });
