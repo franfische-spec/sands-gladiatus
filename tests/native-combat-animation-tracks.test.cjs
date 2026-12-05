@@ -51,6 +51,10 @@ test('weapon families use different authored strike tracks and attack cadence', 
   assert.match(nativeTests, /Ranged attacks did not use their separate draw-and-release track/);
   assert.match(nativeTests, /Dual-blade attacks did not use the compact rapid-cut track/);
   assert.match(nativeTests, /Heavy axe attacks did not use a slower committed swing track/);
+  assert.match(nativeTests, /Spear ripostes did not use the thrust recovery track/);
+  assert.match(nativeTests, /Ranged ripostes did not use their draw, release and recovery track/);
+  assert.match(nativeTests, /Dual-blade ripostes did not use the compact return-cut track/);
+  assert.match(nativeTests, /Heavy axe ripostes did not use the committed recovery track/);
 });
 
 test('continuous pose offsets lunge into attacks and recoil in facing-aware directions', () => {
