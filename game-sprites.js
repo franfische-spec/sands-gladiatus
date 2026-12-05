@@ -560,6 +560,45 @@ const LudusSprites = (() => {
       if(random(6)>.36)poly([[55,43],[60,49],[70,49],[78,43],[75,54],[66,58],[57,53]],hair,dark,1);
     }
 
+    // P34: layered facial planes keep the eyes, brow, nose and mouth readable
+    // at arena scale. All marks are seeded from fighter identity and stay inside
+    // the existing head silhouette.
+    c.save();
+    c.lineCap='round';
+    c.lineJoin='round';
+    c.globalAlpha=.48;
+    c.strokeStyle=skin[2];
+    c.lineWidth=1.25;
+    c.beginPath();
+    c.moveTo(53,28); c.quadraticCurveTo(57,26,61,28);
+    c.moveTo(70,28); c.quadraticCurveTo(74,26,78,28);
+    c.moveTo(54,34); c.quadraticCurveTo(57,36,60,35);
+    c.moveTo(71,35); c.quadraticCurveTo(75,36,78,34);
+    c.stroke();
+    c.globalAlpha=.34;
+    c.strokeStyle=skin[0];
+    c.lineWidth=1.1;
+    c.beginPath();
+    c.moveTo(62,35); c.quadraticCurveTo(60,39,61,41);
+    c.moveTo(62,42); c.quadraticCurveTo(65,44,68,42);
+    c.moveTo(54,39); c.quadraticCurveTo(57,43,61,44);
+    c.moveTo(72,44); c.quadraticCurveTo(76,42,78,39);
+    c.stroke();
+    c.globalAlpha=.42;
+    c.strokeStyle='#6f4039';
+    c.lineWidth=.9;
+    c.beginPath();
+    c.moveTo(60,46); c.quadraticCurveTo(65,48,71,46);
+    c.stroke();
+    c.globalAlpha=.55;
+    c.fillStyle=skin[2];
+    for(let i=0;i<5;i+=1){
+      const x=54+random(31+i)*23;
+      const y=39+random(47+i)*8;
+      ellipse(x,y,.55,.7,skin[2],null,0);
+    }
+    c.restore();
+
     // Default school helmet is retained unless the player equips an actual head item.
     const headItem=loadout.head && loadout.head.id;
     if(headItem==='galea'){
@@ -641,6 +680,50 @@ const LudusSprites = (() => {
         if(kit.helmet==='nasal')poly([[64,22],[69,22],[69,47],[65,52],[62,46]],lightSteel,dark,1);
         else {rect(49,32,34,4,kit.metal);rivets(51,34,4,7);}
       }
+    }
+
+    // P34: school-specific facial marks and worked helmet surfaces. These are
+    // decorative identity cues only; the helmet silhouette and exposed face area
+    // remain unchanged.
+    const schoolId=String(options.classId||'murmillo');
+    if(schoolId==='spartan'){
+      c.save();c.globalAlpha=.72;c.strokeStyle='#a53b43';c.lineWidth=1.8;c.lineCap='round';
+      c.beginPath();c.moveTo(52,39);c.lineTo(57,44);c.moveTo(77,44);c.lineTo(81,39);c.stroke();c.restore();
+    }else if(schoolId==='samurai'){
+      c.save();c.globalAlpha=.58;c.strokeStyle='#b64b4e';c.lineWidth=1.35;c.lineCap='round';
+      c.beginPath();c.moveTo(75,39);c.quadraticCurveTo(78,42,76,46);c.stroke();c.restore();
+    }else if(schoolId==='norse_raider'){
+      c.save();c.globalAlpha=.62;c.strokeStyle='#c7a06b';c.lineWidth=1.15;c.lineCap='round';
+      c.beginPath();c.moveTo(54,46);c.quadraticCurveTo(59,49,63,47);c.moveTo(68,47);c.quadraticCurveTo(73,49,78,45);c.stroke();c.restore();
+    }else if(schoolId==='pugilist'){
+      c.save();c.globalAlpha=.58;c.strokeStyle=skin[2];c.lineWidth=1.2;c.lineCap='round';
+      c.beginPath();c.moveTo(52,30);c.lineTo(56,34);c.stroke();c.restore();
+    }
+
+    if(!headItem && kit.helmet!=='none' && kit.helmet!=='open'){
+      const helmetHighlight=kit.light;
+      c.save();c.globalAlpha=.7;c.lineCap='round';c.lineJoin='round';
+      c.strokeStyle=helmetHighlight;c.lineWidth=1.1;
+      c.beginPath();
+      c.moveTo(51,17);c.quadraticCurveTo(63,9,77,16);
+      c.moveTo(50,22);c.quadraticCurveTo(64,27,81,22);
+      c.stroke();
+      if(kit.helmet==='crest'||kit.helmet==='high'){
+        c.globalAlpha=.72;c.strokeStyle='#f0c17a';c.lineWidth=.85;
+        c.beginPath();
+        c.moveTo(61,10);c.quadraticCurveTo(66,4,73,8);
+        c.moveTo(64,12);c.quadraticCurveTo(69,7,76,12);
+        c.stroke();
+      }else if(kit.helmet==='closed'||kit.helmet==='nasal'){
+        c.globalAlpha=.6;c.strokeStyle=lightSteel;c.lineWidth=.75;
+        c.beginPath();c.moveTo(54,26);c.lineTo(78,26);c.moveTo(55,37);c.lineTo(78,37);c.stroke();
+        for(let i=0;i<4;i+=1)ellipse(54+i*7,34,0.7,0.7,lightSteel,null,0);
+      }else if(kit.helmet==='kabuto'){
+        c.globalAlpha=.72;c.strokeStyle='#e0c27a';c.lineWidth=1;
+        c.beginPath();c.moveTo(51,19);c.quadraticCurveTo(65,14,82,20);c.stroke();
+        line(64,8,66,18,'#f1d28b',1);
+      }
+      c.restore();
     }
 
     // Shield slot: tall scutum and light parmula get different scale and ornament.
