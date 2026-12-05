@@ -109,6 +109,15 @@ func _guard_track() -> Array[int]:
 			return [0, 1, 2, 1, 3, 19]
 
 func _phase_rate_multiplier() -> float:
+	if animation_phase in ["strike", "riposte"]:
+		var style := _weapon_style()
+		if style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
+			return 0.88
+		if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club") or style.contains("scissor"):
+			return 0.84
+		if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
+			return 1.14
+		return 1.0
 	if animation_phase not in ["idle", "guard"]:
 		return 1.0
 	match _stance_id():
@@ -129,14 +138,51 @@ func _phase_rate_multiplier() -> float:
 		_:
 			return 1.0
 
+func _weapon_style() -> String:
+	var gear: Dictionary = fighter_data.get("gear", {})
+	var weapon_id := str(gear.get("weapon", ""))
+	if weapon_id == "__disarmed__":
+		return "none"
+	var kits: Dictionary = sprite_catalog.get("kits", {})
+	var kit: Dictionary = kits.get(str(fighter_data.get("classId", "murmillo")), {})
+	if weapon_id.is_empty():
+		return str(kit.get("weapon", "gladius")).to_lower()
+	var visuals: Dictionary = sprite_catalog.get("equipmentVisuals", {})
+	var visual: Dictionary = visuals.get(weapon_id, {})
+	return str(visual.get("family", visual.get("style", kit.get("weapon", "gladius")))).to_lower().split("::")[0]
+
+func _weapon_strike_track() -> Array[int]:
+	var style := _weapon_style()
+	if style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
+		return [6, 7, 8, 12, 13]
+	if style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
+		return [6, 7, 8, 10, 11, 12, 13]
+	if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
+		return [7, 8, 10, 11, 13, 14]
+	if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club") or style.contains("scissor"):
+		return [6, 7, 8, 9, 10, 11, 12, 13]
+	return [6, 7, 8, 9, 10, 11]
+
+func _weapon_riposte_track() -> Array[int]:
+	var style := _weapon_style()
+	if style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
+		return [6, 7, 8, 12, 14, 15]
+	if style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
+		return [8, 10, 12, 13, 15]
+	if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
+		return [7, 8, 10, 11, 13, 15]
+	if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club") or style.contains("scissor"):
+		return [6, 8, 9, 10, 12, 15, 16]
+	return [6, 8, 10, 12, 13, 15]
+
 func _track_for_phase(phase: String) -> Array[int]:
 	match phase:
 		"idle", "guard":
 			return _guard_track()
 		"strike":
-			return [6, 7, 8, 9, 10, 11]
+			return _weapon_strike_track()
 		"riposte":
-			return [6, 8, 10, 12, 13, 15]
+			return _weapon_riposte_track()
 		"recover":
 			return [12, 13, 14, 15, 16, 17]
 		"parry":
@@ -155,15 +201,7 @@ func _track_for_phase(phase: String) -> Array[int]:
 			return [0, 1, 2, 1, 3, 19]
 
 func _weapon_lunge_factor() -> float:
-	var gear: Dictionary = fighter_data.get("gear", {})
-	var weapon_id := str(gear.get("weapon", ""))
-	if weapon_id.is_empty() or weapon_id == "__disarmed__":
-		return 1.0
-	var visuals: Dictionary = sprite_catalog.get("equipmentVisuals", {})
-	var visual: Dictionary = visuals.get(weapon_id, {})
-	if visual.is_empty():
-		return 1.0
-	var style := str(visual.get("family", visual.get("style", ""))).to_lower()
+	var style := _weapon_style()
 	if style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
 		return 0.25
 	if style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
