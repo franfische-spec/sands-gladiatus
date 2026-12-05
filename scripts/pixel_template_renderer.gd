@@ -1,0 +1,452 @@
+extends RefCounted
+class_name PixelTemplateRenderer
+
+const GRID_W := 32
+const GRID_H := 40
+const INK := Color("#191719")
+
+var sprite_data: Dictionary = {}
+var templates: Dictionary = {}
+var kits: Dictionary = {}
+var equipment_visuals: Dictionary = {}
+
+func configure(data: Dictionary) -> void:
+	sprite_data = data
+	templates = data.get("templates", {})
+	kits = data.get("kits", {})
+	equipment_visuals = data.get("equipmentVisuals", {})
+
+func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) -> Image:
+	var class_id := str(fighter.get("classId", "murmillo"))
+	if not kits.has(class_id):
+		class_id = "murmillo"
+	var kit: Dictionary = kits.get(class_id, {})
+	var seed_text := str(fighter.get("id", class_id))
+	if seed_text.is_empty():
+		seed_text = class_id
+	var seed := _hash_string(seed_text + "|" + class_id)
+	var skin_ramps: Array = templates.get("skinRamps", [])
+	var hair_ramps: Array = templates.get("hairRamps", [])
+	if skin_ramps.is_empty() or hair_ramps.is_empty():
+		return _fallback_image()
+	var skin_index := seed % skin_ramps.size()
+	var hair_index := (seed >> 5) % hair_ramps.size()
+	var palette := _material_palette(kit, skin_ramps[skin_index], hair_ramps[hair_index])
+	var frames: Array = templates.get("frames", [])
+	if frames.is_empty():
+		return _fallback_image()
+	var normalized_index := posmod(frame_index, frames.size())
+	var frame: Dictionary = frames[normalized_index]
+	var data := Image.create(GRID_W, GRID_H, false, Image.FORMAT_RGBA8)
+	data.fill(Color(0, 0, 0, 0))
+
+	var layers: Dictionary = templates.get("pixelLayers", {})
+	var armor_art: Dictionary = templates.get("armorArt", {})
+	var helmet_art: Dictionary = templates.get("helmetArt", {})
+	var shield_art: Dictionary = templates.get("shieldArt", {})
+	var gear: Dictionary = fighter.get("gear", {})
+	var loadout := _resolve_loadout(gear)
+	var body_x := int(frame.get("body", 0))
+	var back_x := int(frame.get("backX", 0))
+	var back_y := int(frame.get("backY", 0))
+	var front_x := int(frame.get("frontX", 0))
+	var front_y := int(frame.get("frontY", 0))
+	var arm_y := int(frame.get("armY", 0))
+
+	_stamp(data, layers.get("leg", []), 10 + back_x, 27 + back_y, palette)
+	_stamp(data, _mirrored(layers.get("leg", [])), 17 + front_x, 27 + front_y, palette)
+	_stamp(data, layers.get("foot", []), 9 + back_x, 36 + back_y, palette)
+	_stamp(data, _mirrored(layers.get("foot", [])), 17 + front_x, 36 + front_y, palette)
+	if not loadout.get("legs", {}).is_empty():
+		_stamp(data, layers.get("greave", []), 10 + back_x, 31 + back_y, palette)
+		_stamp(data, _mirrored(layers.get("greave", [])), 17 + front_x, 31 + front_y, palette)
+
+	_stamp(data, layers.get("arm", []), 7 + body_x, 15 + arm_y, palette)
+	_stamp(data, _mirrored(layers.get("arm", [])), 20 + body_x, 15 + arm_y, palette)
+	_stamp(data, layers.get("neck", []), 14 + body_x, 10, palette)
+	_stamp(data, layers.get("tunic", []), 9 + body_x, 13, palette)
+	_stamp(data, layers.get("belt", []), 10 + body_x, 24, palette)
+	_stamp(data, layers.get("pteruges", []), 9 + body_x, 26, palette)
+
+	var armor := _armor_family(loadout, kit)
+	if armor_art.has(armor) and armor != "none":
+		_stamp(data, armor_art[armor], 10 + body_x, 15, palette)
+	if not loadout.get("shoulders", {}).is_empty():
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], 7, 14, palette)
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], 20, 14, palette)
+	elif str(kit.get("build", "")) == "heavy":
+		_stamp(data, [".KKK.", "KbbgK", ".KKK."], 8, 14, palette)
+		_stamp(data, [".KKK.", "KbbgK", ".KKK."], 19, 14, palette)
+	if not loadout.get("waist", {}).is_empty():
+		_stamp(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], 10, 26, palette)
+	var armor_level := clampi(int(gear.get("armorLevel", 0)), 0, 3)
+	if armor_level > 0:
+		data.set_pixel(14, 24, palette["y"])
+		if armor_level > 1:
+			data.set_pixel(16, 24, palette["y"])
+		if armor_level > 2:
+			data.set_pixel(18, 24, palette["y"])
+
+	_stamp(data, layers.get("face", []), 12 + body_x, 4, palette)
+	var helmet := _helmet_family(loadout, kit)
+	if helmet == "none":
+		_stamp(data, layers.get("hair", []), 12 + body_x, 2, palette)
+		var face_variation := (seed >> 9) % 6
+		if face_variation == 1:
+			data.set_pixel(14 + body_x, 10, palette["#"])
+		elif face_variation == 2:
+			data.set_pixel(16 + body_x, 11, palette["s"])
+		elif face_variation == 3:
+			data.set_pixel(17 + body_x, 10, palette["h"])
+		elif face_variation == 4:
+			data.set_pixel(13 + body_x, 11, palette["s"])
+		elif face_variation == 5:
+			data.set_pixel(15 + body_x, 12, palette["#"])
+	_draw_helmet(data, palette, helmet, helmet_art, layers)
+	_draw_shield(data, palette, _shield_family(loadout, kit), frame, shield_art)
+	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
+	if weapon != "none":
+		_draw_weapon(data, weapon, palette, frame, clampi(int(gear.get("weaponLevel", 0)), 0, 3))
+	if not loadout.get("offhandWeapon", {}).is_empty():
+		_draw_offhand(data, str(loadout["offhandWeapon"].get("style", "")), palette, frame)
+
+	var wounded := bool(fighter.get("visualWounded", false))
+	wounded = wounded or int(fighter.get("injured", 0)) > 0
+	wounded = wounded or int(fighter.get("hp", 1)) < int(fighter.get("maxHp", 1))
+	if wounded:
+		data.set_pixel(20 + body_x, 17, palette["R"])
+		data.set_pixel(19 + body_x, 18, palette["r"])
+		data.set_pixel(13 + body_x, 25, palette["R"])
+
+	data = _fit_silhouette(data, 32)
+	if str(fighter.get("birthright", "")) == "titan":
+		data.set_pixel(9 + body_x, 14, palette["y"])
+		data.set_pixel(22 + body_x, 14, palette["y"])
+		data = _scale_silhouette(data, 1.15, 1.14)
+	if rival:
+		data = _tint_rival(data)
+	return data
+
+func _material_palette(kit: Dictionary, skin_values: Array, hair_values: Array) -> Dictionary:
+	var skin := [Color(str(skin_values[0])), Color(str(skin_values[1])), Color(str(skin_values[2]))]
+	var hair := [Color(str(hair_values[0])), Color(str(hair_values[1])), Color(str(hair_values[2]))]
+	return {
+		"#": INK, "K": INK,
+		"S": skin[0], "M": skin[1], "H": skin[2],
+		"s": skin[0], "m": skin[1], "h": skin[2],
+		"d": Color(str(kit.get("shade", "#3c2329"))),
+		"c": Color(str(kit.get("cloth", "#71343a"))),
+		"l": Color(str(kit.get("light", "#a96a5b"))),
+		"a": Color(str(kit.get("metalShade", "#594a39"))),
+		"b": Color(str(kit.get("metal", "#ad8953"))),
+		"g": Color(str(kit.get("metalLight", "#d1b47a"))),
+		"u": Color("#493126"), "v": Color("#795338"), "w": Color("#a47a51"),
+		"i": Color("#526068"), "j": Color("#96a4a4"), "k": Color("#d1d4c9"),
+		"1": hair[0], "2": hair[1], "3": hair[2],
+		"r": Color("#7e292c"), "R": Color("#c34a3e"), "y": Color("#dfbd77")
+	}
+
+func _resolve_loadout(gear: Dictionary) -> Dictionary:
+	var result := {}
+	for slot in ["weapon", "offhandWeapon", "head", "chest", "shoulders", "waist", "legs", "shield"]:
+		var id_value = gear.get(slot, null)
+		if not id_value is String or str(id_value).is_empty():
+			result[slot] = {}
+			continue
+		var item: Dictionary = equipment_visuals.get(str(id_value), {})
+		if item.is_empty():
+			result[slot] = {}
+			continue
+		result[slot] = {
+			"id": str(id_value),
+			"style": str(item.get("family", item.get("style", ""))),
+			"rarity": str(item.get("rarity", "common")),
+			"slot": str(item.get("slot", slot))
+		}
+	return result
+
+func _armor_family(loadout: Dictionary, kit: Dictionary) -> String:
+	var chest: Dictionary = loadout.get("chest", {})
+	if chest.is_empty():
+		return str(kit.get("armor", "leather"))
+	var key := (str(chest.get("id", "")) + " " + str(chest.get("style", ""))).to_lower()
+	if key.contains("mail") or key.contains("chain"):
+		return "mail"
+	if key.contains("scale") or key.contains("lamellar") or key.contains("lorica"):
+		return "scale"
+	if key.contains("muscle") or key.contains("plate") or key.contains("iron"):
+		return "plate"
+	if key.contains("linen") or key.contains("padded") or key.contains("leather"):
+		return "leather"
+	return str(kit.get("armor", "leather"))
+
+func _helmet_family(loadout: Dictionary, kit: Dictionary) -> String:
+	var head: Dictionary = loadout.get("head", {})
+	if head.is_empty():
+		return str(kit.get("helmet", "crest"))
+	var key := (str(head.get("id", "")) + " " + str(head.get("style", ""))).to_lower()
+	if key.contains("kabuto"):
+		return "kabuto"
+	if key.contains("nasal") or key.contains("galea"):
+		return "nasal"
+	if key.contains("hood") or key.contains("cap"):
+		return "hood"
+	if key.contains("feather") or key.contains("high"):
+		return "high"
+	if key.contains("open"):
+		return "open"
+	if key.contains("attic"):
+		return "attic"
+	return "closed"
+
+func _shield_family(loadout: Dictionary, kit: Dictionary) -> String:
+	var shield: Dictionary = loadout.get("shield", {})
+	if shield.is_empty():
+		return str(kit.get("shield", "none"))
+	var key := (str(shield.get("id", "")) + " " + str(shield.get("style", ""))).to_lower()
+	if key.contains("hoplon") or key.contains("round"):
+		return "hoplon"
+	if key.contains("parmula") or key.contains("buckler"):
+		return "parmula"
+	if key.contains("scutum") or key.contains("oval"):
+		return "scutum"
+	return str(kit.get("shield", "none"))
+
+func _weapon_family(loadout: Dictionary, kit: Dictionary) -> String:
+	var weapon: Dictionary = loadout.get("weapon", {})
+	if weapon.is_empty():
+		return str(kit.get("weapon", "gladius"))
+	return str(weapon.get("style", kit.get("weapon", "gladius"))).split("::")[0].to_lower()
+
+func _draw_helmet(image: Image, palette: Dictionary, style: String, helmet_art: Dictionary, layers: Dictionary) -> void:
+	if style == "none":
+		_stamp(image, layers.get("hair", []), 12, 2, palette)
+		return
+	_stamp(image, helmet_art.get(style, helmet_art.get("crest", [])), 10, 0, palette)
+	if style != "hood":
+		image.set_pixel(13, 7, palette["g"])
+		image.set_pixel(14, 7, palette["#"])
+		image.set_pixel(15, 7, palette["g"])
+		image.set_pixel(12, 8, palette["b"])
+		image.set_pixel(17, 8, palette["b"])
+
+func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dictionary, shield_art: Dictionary) -> void:
+	if style == "none":
+		return
+	var x := 1 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0))
+	var y := 16 + int(frame.get("shieldY", 0))
+	if style == "lasso":
+		_pixel_line(image, x + 5, y + 2, x + 2, y + 5, palette["w"])
+		_pixel_line(image, x + 2, y + 5, x + 2, y + 8, palette["v"])
+		_pixel_line(image, x + 2, y + 8, x + 6, y + 10, palette["w"])
+		_pixel_line(image, x + 6, y + 10, x + 8, y + 7, palette["v"])
+		_pixel_line(image, x + 8, y + 7, x + 6, y + 4, palette["w"])
+		return
+	_stamp(image, shield_art.get(style, shield_art.get("scutum", [])), x, y, palette)
+	if style != "net":
+		if y + 5 < GRID_H and x + 4 < GRID_W:
+			image.set_pixel(x + 4, y + 5, palette["g"])
+		if y + 6 < GRID_H and x + 4 < GRID_W:
+			image.set_pixel(x + 4, y + 6, palette["b"])
+
+func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dictionary, level: int) -> void:
+	var kind := "blade"
+	if style.contains("trident"):
+		kind = "trident"
+	elif style.contains("hasta") or style.contains("spear") or style.contains("pilum") or style.contains("venabulum") or style.contains("iron-hasta"):
+		kind = "spear"
+	elif style.contains("axe") or style.contains("broad-axe") or style.contains("northern"):
+		kind = "axe"
+	elif style.contains("bow"):
+		kind = "bow"
+	elif style.contains("crossbow") or style.contains("cranequin"):
+		kind = "crossbow"
+	elif style.contains("cestus") or style.contains("fist") or style.contains("unarmed"):
+		kind = "cestus"
+	elif style.contains("scissor"):
+		kind = "scissor"
+	elif style.contains("twin"):
+		kind = "twin"
+	elif style.contains("lasso") or style.contains("net"):
+		kind = "lasso"
+	var hx := 23 + int(frame.get("body", 0))
+	var hy := 22 + int(frame.get("armY", 0))
+	var tracks := {
+		"guard": [hx, hy, hx + 4, hy - 11],
+		"high": [hx, hy, hx - 3, hy - 14],
+		"windup": [hx, hy, hx - 5, hy - 12],
+		"strike": [hx, hy, hx + 7, hy - 5],
+		"thrust": [hx, hy, 31, hy - 1],
+		"follow": [hx, hy, hx + 7, hy + 2],
+		"recover": [hx, hy, hx + 5, hy - 3],
+		"low": [hx, hy, hx + 6, hy + 4],
+		"evade": [hx, hy, hx + 3, hy - 8]
+	}
+	var point: Array = tracks.get(str(frame.get("weaponPose", "guard")), tracks["guard"])
+	var x0 := int(point[0])
+	var y0 := int(point[1])
+	var x1 := int(point[2])
+	var y1 := int(point[3])
+	var shaft_color: Color = palette["v"] if kind in ["spear", "trident"] else palette["u"]
+	_pixel_line(image, x0, y0, x1, y1, shaft_color)
+	if kind in ["blade", "twin", "scissor"]:
+		_pixel_line(image, x0 + 1, y0 - 1, x1, y1, palette["j"])
+		_pixel_line(image, x0 + 2, y0 - 1, x1 - 1, y1, palette["k"])
+		_pixel_line(image, x0 - 2, y0 + 1, x0 + 2, y0 - 2, palette["b"])
+		if kind == "scissor":
+			_pixel_line(image, hx - 1, hy + 2, hx + 5, hy + 3, palette["a"])
+		if kind == "twin":
+			_pixel_line(image, hx - 6, hy + 1, hx - 2, hy - 8, palette["j"])
+	elif kind in ["spear", "trident"]:
+		_pixel_line(image, x1 - 1, y1 + 2, x1 + 1, y1 - 2, palette["j"])
+		_pixel_line(image, x1, y1 - 2, x1 + 2, y1 + 2, palette["k"])
+		if kind == "trident":
+			_pixel_line(image, x1 - 2, y1 + 2, x1, y1 - 1, palette["j"])
+			_pixel_line(image, x1 + 2, y1 + 2, x1 + 4, y1 - 1, palette["j"])
+	elif kind == "axe":
+		_stamp(image, [".KKK.", "KbbbK", "KgggK", ".KbbK"], x1 - 2, y1 - 1, palette)
+	elif kind == "bow":
+		_pixel_line(image, hx + 2, hy - 12, hx + 5, hy - 6, palette["b"])
+		_pixel_line(image, hx + 5, hy - 6, hx + 3, hy + 2, palette["b"])
+		_pixel_line(image, hx + 2, hy - 12, hx + 3, hy + 2, palette["k"])
+	elif kind == "crossbow":
+		_pixel_line(image, hx - 4, hy - 4, hx + 6, hy - 4, palette["b"])
+		_pixel_line(image, hx + 1, hy - 9, hx + 1, hy + 1, palette["j"])
+		if hy - 5 >= 0 and hx + 1 < GRID_W:
+			image.set_pixel(hx + 1, hy - 5, palette["k"])
+	elif kind == "cestus":
+		_stamp(image, [".KKK.", "KbbgK", "KggbK", ".KKK."], hx - 1, hy - 1, palette)
+	elif kind == "lasso":
+		_pixel_line(image, hx + 1, hy - 10, hx + 6, hy - 13, palette["w"])
+		_pixel_line(image, hx + 6, hy - 13, hx + 8, hy - 8, palette["w"])
+		_pixel_line(image, hx + 8, hy - 8, hx + 4, hy - 5, palette["w"])
+	if level > 0 and hy - 2 >= 0 and hx < GRID_W:
+		image.set_pixel(hx, hy - 2, palette["y"])
+
+func _draw_offhand(image: Image, style: String, palette: Dictionary, frame: Dictionary) -> void:
+	var off := style.split("::")[0]
+	var x := 7 + int(frame.get("body", 0))
+	var y := 23 + int(frame.get("armY", 0))
+	if off == "short-sword":
+		_pixel_line(image, x, y, x - 2, y - 9, palette["u"])
+		_pixel_line(image, x - 1, y - 2, x - 3, y - 10, palette["j"])
+		_pixel_line(image, x - 2, y - 3, x - 4, y - 10, palette["k"])
+		_pixel_line(image, x - 3, y - 2, x + 1, y - 5, palette["b"])
+	elif off == "parrying-dagger":
+		_pixel_line(image, x, y, x - 1, y - 7, palette["u"])
+		_pixel_line(image, x - 1, y - 2, x - 3, y - 8, palette["j"])
+		_pixel_line(image, x - 2, y - 2, x + 1, y - 3, palette["b"])
+		_set_pixel_safe(image, x - 3, y - 8, palette["k"])
+	elif off == "twin-daggers":
+		_pixel_line(image, x, y, x - 2, y - 8, palette["u"])
+		_pixel_line(image, x - 1, y - 2, x - 3, y - 9, palette["j"])
+		_pixel_line(image, x + 2, y - 1, x + 4, y - 8, palette["u"])
+		_pixel_line(image, x + 3, y - 2, x + 5, y - 9, palette["k"])
+	elif off == "wakizashi":
+		_pixel_line(image, x, y, x - 3, y - 10, palette["u"])
+		_pixel_line(image, x - 1, y - 2, x - 4, y - 11, palette["j"])
+		_pixel_line(image, x - 2, y - 3, x - 5, y - 11, palette["k"])
+		_pixel_line(image, x - 4, y - 2, x + 1, y - 5, palette["b"])
+
+func _stamp(image: Image, rows_value: Variant, start_x: int, start_y: int, palette: Dictionary) -> void:
+	if not rows_value is Array:
+		return
+	var rows: Array = rows_value
+	for row_index in range(rows.size()):
+		var row := str(rows[row_index])
+		for column in range(row.length()):
+			var symbol := row.substr(column, 1)
+			if not palette.has(symbol):
+				continue
+			_set_pixel_safe(image, start_x + column, start_y + row_index, palette[symbol])
+
+func _pixel_line(image: Image, x0: int, y0: int, x1: int, y1: int, color: Color) -> void:
+	var dx := absi(x1 - x0)
+	var sx := 1 if x0 < x1 else -1
+	var dy := -absi(y1 - y0)
+	var sy := 1 if y0 < y1 else -1
+	var error := dx + dy
+	while true:
+		_set_pixel_safe(image, x0, y0, color)
+		if x0 == x1 and y0 == y1:
+			break
+		var twice := 2 * error
+		if twice >= dy:
+			error += dy
+			x0 += sx
+		if twice <= dx:
+			error += dx
+			y0 += sy
+
+func _set_pixel_safe(image: Image, x: int, y: int, color: Color) -> void:
+	if x >= 0 and x < GRID_W and y >= 0 and y < GRID_H:
+		image.set_pixel(x, y, color)
+
+func _mirrored(rows_value: Variant) -> Array:
+	var result: Array = []
+	if not rows_value is Array:
+		return result
+	for row_value in rows_value:
+		result.append(str(row_value).reverse())
+	return result
+
+func _fit_silhouette(source: Image, target_height: int) -> Image:
+	var top := GRID_H
+	var bottom := -1
+	for y in range(GRID_H):
+		for x in range(GRID_W):
+			if source.get_pixel(x, y).a > 0.0:
+				top = mini(top, y)
+				bottom = maxi(bottom, y)
+	if bottom < top:
+		return source
+	var height := maxi(1, mini(target_height, bottom - top + 1))
+	var target_bottom := mini(bottom, GRID_H - 2)
+	var target_top := target_bottom - height + 1
+	var fitted := Image.create(GRID_W, GRID_H, false, Image.FORMAT_RGBA8)
+	fitted.fill(Color(0, 0, 0, 0))
+	for y in range(target_top, target_bottom + 1):
+		var source_y := top + int(round(float((y - target_top) * (bottom - top)) / float(maxi(1, height - 1))))
+		for x in range(GRID_W):
+			fitted.set_pixel(x, y, source.get_pixel(x, source_y))
+	return fitted
+
+func _scale_silhouette(source: Image, scale_x: float, scale_y: float) -> Image:
+	var bottom := -1
+	for y in range(GRID_H):
+		for x in range(GRID_W):
+			if source.get_pixel(x, y).a > 0.0:
+				bottom = maxi(bottom, y)
+	if bottom < 0:
+		return source
+	var center_x := float(GRID_W - 1) / 2.0
+	var scaled := Image.create(GRID_W, GRID_H, false, Image.FORMAT_RGBA8)
+	scaled.fill(Color(0, 0, 0, 0))
+	for y in range(GRID_H):
+		for x in range(GRID_W):
+			var source_x := int(round(center_x + (float(x) - center_x) / scale_x))
+			var source_y := int(round(float(bottom) + (float(y - bottom)) / scale_y))
+			if source_x >= 0 and source_x < GRID_W and source_y >= 0 and source_y < GRID_H:
+				scaled.set_pixel(x, y, source.get_pixel(source_x, source_y))
+	return scaled
+
+func _tint_rival(source: Image) -> Image:
+	var tinted := source.duplicate()
+	for y in range(GRID_H):
+		for x in range(GRID_W):
+			var color := source.get_pixel(x, y)
+			if color.a <= 0.0:
+				continue
+			tinted.set_pixel(x, y, Color(color.r * 0.72, color.g * 0.72, minf(1.0, color.b * 0.90 + 12.0 / 255.0), color.a))
+	return tinted
+
+func _hash_string(value: String) -> int:
+	var hash_value: int = 2166136261
+	for index in range(value.length()):
+		hash_value = ((hash_value ^ value.unicode_at(index)) * 16777619) & 0xffffffff
+	return hash_value
+
+func _fallback_image() -> Image:
+	var result := Image.create(GRID_W, GRID_H, false, Image.FORMAT_RGBA8)
+	result.fill(Color(0, 0, 0, 0))
+	return result
