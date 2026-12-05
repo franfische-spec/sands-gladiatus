@@ -8,10 +8,11 @@ const root = path.join(__dirname, '..');
 const fighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8');
 const arena = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
+const combat = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8');
 
 test('combat events apply directional emphasis to the actual solo or team fighter', () => {
   assert.match(arena, /func _event_actor_sprite\(battle: Dictionary, actor_id: String, team_mode: bool\)/);
-  assert.match(arena, /target_sprite\.set_impact_emphasis\(kind\)/);
+  assert.match(arena, /target_sprite\.set_impact_emphasis\(kind, impact_damage, impact_max_hp, impact_critical\)/);
   assert.match(arena, /source_sprite\.set_impact_emphasis\("parry"\)/);
   assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger"\)/);
   assert.match(arena, /func _solo_actor_impact_position\(fighter: PixelFighter, kind: String\)/);
@@ -20,11 +21,22 @@ test('combat events apply directional emphasis to the actual solo or team fighte
 });
 
 test('hit, stagger and parry reactions scale the existing whole-pixel recoil', () => {
-  assert.match(fighter, /func set_impact_emphasis\(kind: String\) -> void:/);
-  assert.match(fighter, /"hit":\s*\n\s*impact_emphasis = 1\.18/);
-  assert.match(fighter, /"stagger":\s*\n\s*impact_emphasis = 1\.32/);
+  assert.ok(fighter.includes('func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:'));
+  assert.match(fighter, /"hit":\s*\n\s*impact_emphasis = 1\.18 \* severity_scale/);
+  assert.match(fighter, /"stagger":\s*\n\s*impact_emphasis = 1\.32 \* severity_scale/);
   assert.match(fighter, /"parry":\s*\n\s*impact_emphasis = 1\.12/);
   assert.match(fighter, /return target \* impact_emphasis/);
+  assert.ok(fighter.includes('severity_scale = clampf(1.0 + damage_ratio * 0.8, 1.0, 1.25)'));
+  assert.ok(fighter.includes('if critical:'));
+  assert.ok(combat.includes('"damage": damage'));
+  assert.ok(combat.includes('"maxHp": int(defender.get("maxHp", current_hp))'));
+  assert.ok(combat.includes('"critical": critical'));
+  assert.ok(combat.includes('func _emit(kind: String, message: String, source_id: String = "", target_id: String = "", details: Dictionary = {}) -> void:'));
+  assert.ok(combat.includes('for key in details:\n\t\tevent[key] = details[key]'));
+  assert.ok(combat.includes(')), impact_details)'));
+  assert.match(native, /Higher-damage hits did not produce stronger pixel recoil/);
+  assert.match(native, /Critical hits did not receive a stronger recoil response/);
+  assert.match(native, /Combat hit events did not retain damage/);
   assert.match(native, /Native hit emphasis did not increase the recoil displacement/);
   assert.match(native, /Native stagger emphasis did not exceed ordinary hit recoil/);
 });
