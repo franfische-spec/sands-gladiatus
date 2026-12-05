@@ -307,3 +307,8 @@
 - Added subtle lateral shoulder spacing while melee fighters are already inside weapon reach, so allies stop occupying the same lane during sustained exchanges.
 - The adjustment only uses the lateral part of nearby separation pressure and is rejected if it would move the fighter beyond weapon reach + 6px; attack, cooldown, damage and stamina calculations remain unchanged.
 - Added a native overlapping 2v2 engagement regression and Node source-contract coverage.
+
+## 2026-12-05 — Rear-attack openings
+- Added facing-aware rear-attack detection: attacking from the defender's back side grants a bounded +6 percentage-point hit chance and reduces the defender's parry chance to 65% of its normal value.
+- The check mirrors for left- and right-facing fighters, applies no bonus to frontal attacks, and records rearAttack in hit metadata. Damage, critical multipliers and attack cadence are unchanged.
+- Added native mirrored-facing assertions and a Node contract in CI.
