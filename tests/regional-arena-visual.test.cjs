@@ -11,8 +11,18 @@ const regions = ['rome','capua','carthage','alexandria','pompeii','ravenna','nem
 
 test('every playable arena region has its own sky, sand, floor and light palette', () => {
   for (const region of regions) {
-    const blocks = [...css.matchAll(new RegExp('(?:^|\\\\n)\\\\.arena-' + region + '\\\\s*\\\\{([^}]*)\\\\}', 'g'))];
-    const palette = blocks.map((match) => match[1]).find((body) => body.includes('--arena-sky:'));
+    const marker = '.arena-' + region + ' {';
+    let cursor = 0;
+    let palette = '';
+    while ((cursor = css.indexOf(marker, cursor)) !== -1) {
+      const end = css.indexOf('}', cursor);
+      const block = css.slice(cursor, end);
+      if (block.includes('--arena-sky:')) {
+        palette = block;
+        break;
+      }
+      cursor += marker.length;
+    }
     assert.ok(palette, 'missing regional palette for ' + region);
     assert.match(palette, /--arena-sky:\s*[^;]+/, 'missing regional sky for ' + region);
     assert.match(palette, /--arena-sand:\s*[^;]+/, 'missing regional sand for ' + region);
