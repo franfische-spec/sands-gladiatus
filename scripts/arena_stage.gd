@@ -88,6 +88,9 @@ func _ensure_team_sprite(actor: Dictionary, is_enemy: bool, sprite_data: Diction
 	_team_sprites[actor_id] = fighter
 	return fighter
 
+func staged_actor_count() -> int:
+	return _team_sprites.size() if not _team_sprites.is_empty() else int(player_sprite.visible) + int(enemy_sprite.visible)
+
 func clear_fighters() -> void:
 	player_sprite.visible = false
 	enemy_sprite.visible = false
