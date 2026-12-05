@@ -811,3 +811,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Give critical hits a distinct recoil floor without altering combat outcomes or hit calculations.
 - [x] Add native tests for metadata retention, light versus heavy impact and critical response; keep the existing Node regression in CI.
 - [ ] Inspect rendered critical and heavy-hit reactions across body sizes, armor sets and 3v3/5v5 captures.
+
+## P63 — Damage-weighted impact particles
+- [x] Pass damage, max HP and critical state into target-anchored impact effects.
+- [x] Scale hit/stagger/fall particle count, speed and integer pixel size with damage severity.
+- [x] Add a distinct pixel-sharp critical flash without changing the existing parry profile.
+- [x] Preserve default particle counts and reduced-motion suppression for callers without damage metadata.
+- [x] Add native light/heavy/critical burst assertions and Node source-contract coverage.
+- [ ] Review rendered critical bursts against the arena palette and screen density in 3v3/5v5 captures.
