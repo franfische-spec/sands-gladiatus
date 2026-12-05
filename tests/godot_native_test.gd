@@ -393,6 +393,63 @@ func _run_suite() -> void:
 		if not bow_fired:
 			failures.append("Bow did not expend an arrow on a ranged attack.")
 
+	var ffa_factions: Array = [
+		{"id": "ludus", "name": "House of the Laurel", "fighters": [
+			database.make_fighter("murmillo", "Laurel One", "native-ffa-player-1", 4),
+			database.make_fighter("thraex", "Laurel Two", "native-ffa-player-2", 4)
+		]},
+		{"id": "ashen_gate", "name": "The Ashen Gate", "fighters": [
+			database.make_fighter("secutor", "Ashen One", "native-ffa-ashen-1", 3)
+		]},
+		{"id": "iron_ring", "name": "The Iron Ring", "fighters": [
+			database.make_fighter("retiarius", "Iron One", "native-ffa-iron-1", 3),
+			database.make_fighter("pugilist", "Iron Two", "native-ffa-iron-2", 3)
+		]}
+	]
+	var ffa_first = COMBAT_SCRIPT.new()
+	var ffa_second = COMBAT_SCRIPT.new()
+	var ffa_start: Dictionary = ffa_first.start_free_for_all(ffa_factions, 83041)
+	var ffa_mirror_start: Dictionary = ffa_second.start_free_for_all(ffa_factions.duplicate(true), 83041)
+	if not bool(ffa_start.get("ok", false)) or not bool(ffa_mirror_start.get("ok", false)):
+		failures.append("Native free-for-all did not accept three independently managed factions.")
+	else:
+		if ffa_first.battle.get("players", []).size() != 2 or ffa_first.battle.get("enemies", []).size() != 3:
+			failures.append("Native free-for-all did not preserve per-faction roster groupings.")
+		var ffa_ids: Dictionary = {}
+		for actor in ffa_first.battle.get("allActors", []):
+			var actor_id := str(actor.get("id", ""))
+			if ffa_ids.has(actor_id):
+				failures.append("Native free-for-all admitted a duplicate fighter identity.")
+			ffa_ids[actor_id] = true
+		ffa_first.step(0.05)
+		for actor in ffa_first.battle.get("allActors", []):
+			var target_id := str(actor.get("targetId", ""))
+			if target_id.is_empty():
+				continue
+			for target_actor in ffa_first.battle.get("allActors", []):
+				if str(target_actor.get("id", "")) == target_id and str(target_actor.get("factionId", "")) == str(actor.get("factionId", "")):
+					failures.append("Native free-for-all selected a friendly fighter as an attack target.")
+					break
+		var ffa_steps := 0
+		while ffa_first.is_active() and ffa_steps < 12000:
+			ffa_first.step(0.05)
+			ffa_second.step(0.05)
+			ffa_steps += 1
+		if ffa_first.is_active():
+			failures.append("Native free-for-all did not resolve to one surviving faction.")
+		if str(ffa_first.battle.get("outcome", "")) != str(ffa_second.battle.get("outcome", "")) or str(ffa_first.battle.get("winnerFactionId", "")) != str(ffa_second.battle.get("winnerFactionId", "")):
+			failures.append("Native free-for-all winner was not deterministic for a fixed seed.")
+		for actor_index in range(ffa_first.battle.get("allActors", []).size()):
+			var first_actor: Dictionary = ffa_first.battle.get("allActors", [])[actor_index]
+			var second_actor: Dictionary = ffa_second.battle.get("allActors", [])[actor_index]
+			if int(first_actor.get("hp", -1)) != int(second_actor.get("hp", -2)):
+				failures.append("Native free-for-all produced divergent fighter health across mirrored seeds.")
+				break
+	var invalid_ffa = COMBAT_SCRIPT.new()
+	var invalid_ffa_result: Dictionary = invalid_ffa.start_free_for_all(ffa_factions.slice(0, 2), 83041)
+	if bool(invalid_ffa_result.get("ok", true)) or str(invalid_ffa_result.get("reason", "")) != "invalid-factions":
+		failures.append("Native free-for-all accepted fewer than three factions.")
+
 	var team_cases: Array[Dictionary] = [
 		{"id": "pairs", "players": 2, "enemies": 2},
 		{"id": "triple_melee", "players": 3, "enemies": 3},
