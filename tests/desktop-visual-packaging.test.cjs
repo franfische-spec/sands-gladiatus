@@ -182,15 +182,17 @@ test('Electron allows only the local game and sprite archive pages', () => {
   assert.doesNotMatch(html, /href="sprite-gallery\.html"[^>]*target="_blank"/);
 });
 
-test('detailed gladiator atlas is present in the packaged desktop resources', () => {
-  const atlasPath = path.join(root, 'assets', 'gladiators', 'roman-gladiator-atlas.png');
-  assert.ok(fs.existsSync(atlasPath), 'missing detailed Roman gladiator atlas');
-  const atlas = fs.readFileSync(atlasPath);
-  assert.equal(atlas.toString('ascii', 1, 4), 'PNG');
-  assert.equal(atlas.readUInt32BE(16), 640);
-  assert.equal(atlas.readUInt32BE(20), 160);
+test('the hand-authored pixel compositor and 24-pose archive ship in desktop resources', () => {
+  const renderer = fs.readFileSync(path.join(root, 'game-side-sprites.js'), 'utf8');
   const gallery = fs.readFileSync(path.join(root, 'sprite-gallery.html'), 'utf8');
-  assert.match(gallery, /premium-gallery-sprite/);
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(renderer, /W = 32, H = 40, FRAME_COUNT = 24/);
+  assert.match(renderer, /hand-authored-pixel-layers/);
+  assert.match(html, /game-side-sprites\.js/);
+  assert.match(gallery, /LudusSprites\.render\(\{classId:item\.classId,seed:item\.seed\}\)/);
+  assert.doesNotMatch(gallery, /premium-gallery-sprite/);
+  assert.ok(pkg.build.files.includes('game-side-sprites.js'));
+  assert.ok(pkg.build.files.includes('assets/**/*'));
 });
 
 test('five additional school weapon styles ship through the premium art map', () => {
