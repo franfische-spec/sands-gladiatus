@@ -721,3 +721,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Verify face pixels in Godot and preserve hard-edged nearest-neighbour rendering.
 - [ ] Review the generated all-school atlas at 4× and adjust any detail that clutters the silhouette.
 - [ ] Expand unique ornament, heraldry, scars, and gear-driven visual evolution without making every fighter look identical.
+
+
+## P53 — Distinct impact and knockdown animation
+- [x] Add six dedicated 32×40 impact poses after existing combat and movement textures.
+- [x] Give hit, stagger and fallen phases separate authored animation tracks.
+- [x] Export all six response poses for all sixteen schools and validate through Allegro.
+- [ ] Inspect full runtime transitions from hit → stagger → fallen → recovery and tune timing/foot contact.
+- [ ] Add weapon-specific reaction variants where attack type should affect recoil and knockdown.
