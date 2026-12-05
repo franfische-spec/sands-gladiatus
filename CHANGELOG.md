@@ -194,3 +194,9 @@
 - Add drifting sunlight/heat shimmer and sand, plus brief camera shake and a dust burst when the team exchange records a hit.
 - Add weapon identity cues for all ten supported school styles and expose the variant treatments in the character archive.
 - Keep all looping atmospheric and footwork motion disabled under reduced-motion settings.
+
+
+## 2026-12-05 — Authored colosseum environment
+- Add a standalone 640×240 WebP colosseum panorama to the packaged assets.
+- Use the same deep arena environment in single duels and team bouts while keeping characters and HUD as live game elements.
+- Retain separate foreground lighting, torch, crowd, sand and impact layers above the panorama.
