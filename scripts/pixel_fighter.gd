@@ -54,6 +54,11 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 		sprite.texture = textures[0]
 	queue_redraw()
 
+func set_facing(direction: int) -> void:
+	facing_left = direction < 0
+	if sprite != null:
+		sprite.flip_h = facing_left
+
 func set_combat_pose(pose: String) -> void:
 	var normalized := pose
 	if pose == "attack":
