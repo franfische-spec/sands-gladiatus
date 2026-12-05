@@ -704,3 +704,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add deterministic tests for percentile and over-budget calculations; run them in Godot Native CI.
 - [ ] Capture telemetry from rendered Windows and Linux builds in 1v1, 3v3 and 5v5 battles.
 - [ ] Profile and optimize the measured dominant source until p95 stays at or below 16.67 ms and no recurring budget misses remain on the declared minimum hardware.
+
+
+## P51 — Higher-resolution gladiator footwork
+- [x] Eight discrete forward gait poses per school, authored on the native 32×40 grid.
+- [x] Eight guarded retreat poses with independent backpedal weight shift.
+- [x] Keep combat atlas indices stable; extend only movement texture range.
+- [x] Update native pixel-difference tests and movement review export to 8+8 poses.
+- [ ] Inspect exported 16-school movement atlas in runtime scale and tune any gait silhouettes that drag, slide or lose foot contact.
+- [ ] Continue broadening the authored attack/recovery/weapon choreography beyond the existing 24 combat poses.
