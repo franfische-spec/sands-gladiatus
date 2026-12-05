@@ -230,3 +230,8 @@
 ## 2026-12-05 — Dedicated hit and knockdown animation
 - Added six discrete impact poses and separate hit, stagger and fallen animation tracks without changing the 24-pose combat atlas.
 - Added an all-school impact review atlas and CI validation through Allegro.
+
+
+## 2026-12-05 — Native pixel weapon trails
+- Added attack-window-only, facing-aware pixel trails to Godot fighters with distinct profiles for swords, thrusting weapons, heavy weapons, dual blades and ranged weapons.
+- Kept strokes integer-aligned and un-antialiased; added native family tests and CI contracts.
