@@ -455,3 +455,12 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Add matching solo-duel foot contact cues for attacker drive and defender skid/recoil.
 - [x] Respect the reduced-motion preference and add regression coverage to the existing team arena visual test suite.
 - [ ] Inspect dust scale, floor alignment and layering in real browser/Electron combat captures; manual visual QA remains outstanding.
+
+
+## P30 — Localized hit and parry contact bursts
+- [x] Add a short localized contact flash for fighters that actually received a hit/recoil or landed a clean parry in team combat.
+- [x] Distinguish warm impact sparks from cool steel-on-steel parry flashes, with a compact radial burst and expanding ring.
+- [x] Keep the effect in the token's own visual layer so it follows the fighter across the arena without shifting layout.
+- [x] Omit the effect for idle/attacking-only fighters and respect reduced-motion settings.
+- [x] Add regression coverage for event gating, distinct visual treatments and effect timing.
+- [ ] Verify burst placement against different sprite sizes and Titan/chariot overlays using real combat captures; manual visual QA remains outstanding.
