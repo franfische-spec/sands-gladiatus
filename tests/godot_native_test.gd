@@ -480,6 +480,20 @@ func _run_suite() -> void:
 		var directional_recoil: Vector2 = fighter_view._pose_motion_target()
 		if directional_recoil.y <= 0.0 or absf(directional_recoil.x) > 0.01:
 			failures.append("Native hit recoil did not follow the actual incoming impact direction.")
+		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, false, Vector2.RIGHT, "melee", 2.0, false)
+		var standard_weapon_recoil: float = fighter_view.pose_offset_target.length()
+		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, false, Vector2.RIGHT, "melee", 5.0, false)
+		var heavy_weapon_recoil: float = fighter_view.pose_offset_target.length()
+		if heavy_weapon_recoil <= standard_weapon_recoil:
+			failures.append("Heavy weapon impacts did not transfer more recoil than a standard melee weapon.")
+		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, false, Vector2.RIGHT, "unarmed", 2.0, false)
+		var unarmed_recoil: float = fighter_view.pose_offset_target.length()
+		if unarmed_recoil >= standard_weapon_recoil:
+			failures.append("Unarmed impact recoil did not remain lighter than an armed strike.")
+		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, false, Vector2.RIGHT, "bow", 2.0, true)
+		var projectile_recoil: float = fighter_view.pose_offset_target.length()
+		if projectile_recoil >= standard_weapon_recoil:
+			failures.append("Projectile impact recoil did not remain lighter than a contact weapon strike.")
 		fighter_view.set_combat_pose("stagger")
 		if fighter_view.animation_frames != [41, 42, 43, 42, 44] or not fighter_view.animation_loops:
 			failures.append("Native stagger did not select its own looping balance-loss track.")
@@ -934,7 +948,8 @@ func _run_suite() -> void:
 			"damage": 11,
 			"maxHp": 40,
 			"critical": true,
-			"weaponType": "gladius",
+			"weaponType": "melee",
+			"weaponDamage": 5,
 			"ranged": false
 		})
 		var metadata_events: Array = event_payload_sim.battle.get("events", [])
@@ -944,6 +959,8 @@ func _run_suite() -> void:
 			var metadata_event: Dictionary = metadata_events[0]
 			if int(metadata_event.get("damage", 0)) != 11 or int(metadata_event.get("maxHp", 0)) != 40 or not bool(metadata_event.get("critical", false)):
 				failures.append("Combat hit events did not retain damage, maximum health and critical metadata.")
+			if int(metadata_event.get("weaponDamage", 0)) != 5 or str(metadata_event.get("weaponType", "")) != "melee":
+				failures.append("Combat hit events did not retain base weapon force metadata.")
 		timing_attacker["weaponType"] = "spear"
 		timing_attacker["riposteTime"] = 0.72
 		timing_defender["phase"] = "hit"
