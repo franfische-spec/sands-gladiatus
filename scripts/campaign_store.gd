@@ -146,8 +146,8 @@ func advance_week(database: GameDatabase) -> void:
 	state["year"] = year
 	state["day"] = maxi(1, int(state.get("day", 1))) + 7
 	var season_index := int(floor(float(next_week - 1) / 13.0))
-	var season_ids := ["spring", "summer", "autumn", "winter"]
-	var season_id := season_ids[clampi(season_index, 0, 3)]
+	var season_ids: Array[String] = ["spring", "summer", "autumn", "winter"]
+	var season_id: String = season_ids[clampi(season_index, 0, 3)]
 	var weather_id := _weather_for_week(next_week, season_index, year)
 	state["season"] = season_id
 	state["weather"] = weather_id
@@ -179,8 +179,8 @@ func advance_week(database: GameDatabase) -> void:
 			var healing := maxi(0, daily_recovery + recovery_penalty)
 			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + healing)
 			var base_xp := int(round(float(daily_experience) * training_factor))
-			var experience := max(0, base_xp)
-			var xp := maxi(0, int(fighter.get("xp", 0))) + experience
+			var experience: int = maxi(0, base_xp)
+			var xp: int = maxi(0, int(fighter.get("xp", 0))) + experience
 			var level := maxi(1, int(fighter.get("level", 1)))
 			var levels_gained := 0
 			var threshold := level * 40
