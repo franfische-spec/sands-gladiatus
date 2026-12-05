@@ -217,13 +217,34 @@ const LudusSprites = (() => {
     // deterministic: the same fighter, loadout and pose always produce the same art.
     const pose = ['strike','riposte','parry','evade','hit','guard'].includes(options.pose) ? options.pose : 'idle';
     const poseMotion = ({
-      strike: { arm: -.42, weapon: -.52, shield: -.06 },
-      riposte: { arm: -.48, weapon: -.68, shield: -.02 },
-      parry: { arm: -.22, weapon: -.14, shield: -.34 },
-      evade: { arm: .20, weapon: .24, shield: .18 },
-      hit: { arm: .30, weapon: .22, shield: .16 },
-      guard: { arm: -.16, weapon: -.10, shield: -.30 }
-    })[pose] || { arm: 0, weapon: 0, shield: 0 };
+      strike: { body: -.105, arm: -.42, weapon: -.52, shield: -.06 },
+      riposte: { body: -.135, arm: -.48, weapon: -.68, shield: -.02 },
+      parry: { body: -.065, arm: -.22, weapon: -.14, shield: -.34 },
+      evade: { body: .155, arm: .20, weapon: .24, shield: .18 },
+      hit: { body: .19, arm: .30, weapon: .22, shield: .16 },
+      guard: { body: -.045, arm: -.16, weapon: -.10, shield: -.30 }
+    })[pose] || { body: 0, arm: 0, weapon: 0, shield: 0 };
+    // A thrust, cut, heavy swing and ranged draw need different body mechanics.
+    // Keep these adjustments bounded so every school remains readable at small scale.
+    const weaponPose = weapon === 'spear' || weapon === 'hasta' || weapon === 'iron-hasta'
+      || weapon === 'pilum' || weapon === 'trident' || weapon === 'venabulum'
+      || weapon === 'pike' || weapon === 'lance' || weapon === 'javelin'
+      ? 'thrust'
+      : weapon === 'broad-axe' || weapon === 'northern-axe' || weapon === 'mace'
+        || weapon === 'hammer' || weapon === 'club'
+        ? 'heavy'
+        : weapon === 'composite-bow' || weapon === 'longbow' || weapon === 'recurvedBow'
+          || weapon === 'short-composite-bow' || weapon === 'yew-longbow' || weapon === 'siege-crossbow'
+          || weapon === 'cranequin' || weapon === 'bow'
+          ? 'ranged'
+          : weapon === 'cestus' || weapon === 'cestus-heavy' || weapon === 'hand-wraps'
+            ? 'unarmed' : 'blade';
+    if (pose === 'strike' || pose === 'riposte') {
+      if (weaponPose === 'thrust') { poseMotion.arm -= .10; poseMotion.weapon += .28; poseMotion.body -= .035; }
+      else if (weaponPose === 'heavy') { poseMotion.arm -= .08; poseMotion.weapon -= .16; poseMotion.body -= .055; }
+      else if (weaponPose === 'ranged') { poseMotion.arm += .16; poseMotion.weapon += .42; poseMotion.body += .04; }
+      else if (weaponPose === 'unarmed') { poseMotion.arm -= .18; poseMotion.weapon = 0; poseMotion.body -= .02; }
+    }
 
     // Ground shadow and a rear-mounted bow/quiver, when the school carries one.
     ellipse(64,155,27,3,'#09111d99');
@@ -343,6 +364,7 @@ const LudusSprites = (() => {
     }
 
     // Torso, neck and face; armor layers below change the entire chest silhouette.
+    c.save(); c.translate(64,82); c.rotate(poseMotion.body); c.translate(-64,-82);
     poly([[40,61],[49,52],[78,52],[91,64],[87,99],[77,111],[48,108],[38,96]],skin[1],dark,2);
     poly([[48,59],[55,55],[76,55],[84,62],[82,101],[74,108],[51,104],[44,95]],kit.cloth,dark,2);
     // The shield arm stays a separate counter-balance while the weapon arm
@@ -810,6 +832,8 @@ const LudusSprites = (() => {
       rect(32,113,7,3,offTrim);
       if(loadout.offhandWeapon.rarity==='rare')ellipse(35,110,3,3,'#e7c36c',dark,1);
     }
+
+    c.restore();
 
     // Equipped-slot material finish: rare items catch a coloured highlight; upgraded
     // arms and armour gain visible inlays rather than only a numeric stat increase.
