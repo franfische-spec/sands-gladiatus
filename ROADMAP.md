@@ -483,6 +483,7 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 
 ## P33 — Capture-led visual QA and correction pass
 - [x] Add `visual-qa.html`, a local inspection gallery that renders all 16 authored school identities through the production sprite renderer, with seven live poses, three contrast stages, school filtering and sprite-scale comparison; include it in desktop packages.
+- [x] Add an optional 420 ms pose-cycle player with an explicit pause control; manual pose selection stops playback, reduced-motion settings prevent autoplay, and playback is stopped when the page is left.
 - [ ] Capture browser and packaged Electron scenes at wide desktop and compact widths: roster, training yard, solo, team, chained, chariot and Grand Crucible.
 - [ ] Inspect at least Rome, one coastal arena and one eastern arena; compare fighter scale, floor depth, background contrast and crowd layering.
 - [ ] Measure and correct exposed-skin contour weight, weapon/hand contact, shoulder and hip pivots, knee/greave alignment, planted feet, dust wakes and localized hit/parry bursts from real captures.
