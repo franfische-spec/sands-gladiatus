@@ -5,6 +5,7 @@ const RENDERER_SCRIPT = preload("res://scripts/pixel_template_renderer.gd")
 const OUTPUT_PATH := "res://art/generated/gladiator-atlas-32x40.png"
 const OUTPUT_PHYSIQUE_PATH := "res://art/generated/gladiator-physique-review-atlas-32x40.png"
 const OUTPUT_LOCOMOTION_PATH := "res://art/generated/gladiator-locomotion-review-atlas-32x40.png"
+const OUTPUT_SILHOUETTE_PATH := "res://art/generated/gladiator-silhouette-review-atlas-32x40.png"
 const PHYSIQUE_PROFILES := ["lean", "athletic", "stocky", "heavy"]
 const CELL_WIDTH := 32
 const CELL_HEIGHT := 40
@@ -76,6 +77,11 @@ func _export_atlas() -> void:
 		push_error("Could not export the locomotion review atlas: %s" % error_string(locomotion_error))
 		quit(1)
 		return
+	var silhouette_error := _export_silhouette_review_atlas(renderer, schools)
+	if silhouette_error != OK:
+		push_error("Could not export the silhouette review atlas: %s" % error_string(silhouette_error))
+		quit(1)
+		return
 	quit(0)
 
 func _export_physique_review_atlas(renderer, schools: Array[String], pose_frames: Array) -> int:
@@ -138,5 +144,34 @@ func _export_locomotion_review_atlas(renderer, schools: Array[String], locomotio
 	print("LOCOMOTION REVIEW ATLAS EXPORTED: %s" % OUTPUT_LOCOMOTION_PATH)
 	print("LOCOMOTION REVIEW: %d×%d px · %d schools · %d forward + %d retreat poses per school · %d cells" % [
 		atlas_width, atlas_height, schools.size(), locomotion_frames.size(), retreat_frames.size(), schools.size() * movement_frames.size()
+	])
+	return OK
+
+func _export_silhouette_review_atlas(renderer, schools: Array[String]) -> int:
+	if schools.size() != 16:
+		return ERR_INVALID_DATA
+	var atlas_width := CELL_WIDTH * 2
+	var atlas_height := CELL_HEIGHT * schools.size()
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for school_index in range(schools.size()):
+		var school_id := schools[school_index]
+		var fighter := {
+			"id": "silhouette-review-" + school_id,
+			"classId": school_id,
+			"gear": {},
+			"hp": 40,
+			"maxHp": 40
+		}
+		var guard_shape: Image = renderer.render_silhouette(fighter, 0)
+		var attack_shape: Image = renderer.render_silhouette(fighter, 12)
+		atlas.blit_rect(guard_shape, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(0, school_index * CELL_HEIGHT))
+		atlas.blit_rect(attack_shape, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(CELL_WIDTH, school_index * CELL_HEIGHT))
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_SILHOUETTE_PATH))
+	if error != OK:
+		return error
+	print("SILHOUETTE REVIEW ATLAS EXPORTED: %s" % OUTPUT_SILHOUETTE_PATH)
+	print("SILHOUETTE REVIEW: %d×%d px · %d schools · guard + strike silhouettes" % [
+		atlas_width, atlas_height, schools.size()
 	])
 	return OK
