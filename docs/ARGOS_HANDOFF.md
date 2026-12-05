@@ -14,7 +14,9 @@ All four workflows for this exact head completed successfully:
 
 P32 anatomy detail and the P31 selector-test correction are included in this head. The current graphic implementation has high-resolution 3× sprite rasterization, five premium base silhouettes mapped to ten school identities, articulated pose rendering, weapon-specific effects, regional arena palettes, and spatial solo/team/chained/chariot staging.
 
-**New P33 tool:** `visual-qa.html` is now available at the repository root and included in desktop packages. It renders all 16 school silhouettes with the production sprite renderer, lets the reviewer compare idle/strike/riposte/parry/evade/hit/guard poses, and switches among sand/slate/linen stages. Open it locally at `http://localhost:8000/visual-qa.html` after running `python -m http.server 8000`. Regression coverage: `tests/visual-qa.test.cjs`.
+**New P33 tool:** `visual-qa.html` is now available at the repository root and included in desktop packages. It renders all 16 school silhouettes with the production sprite renderer, lets the reviewer compare idle/strike/riposte/parry/evade/hit/guard poses, and switches among sand/slate/linen stages. It also includes a 420 ms pose-cycle player with pause, manual-selection stop, reduced-motion guard and page-exit cleanup. Open it locally at `http://localhost:8000/visual-qa.html` after running `python -m http.server 8000`. Regression coverage: `tests/visual-qa.test.cjs`.
+
+**P34 visual status:** facial planes, skin details, four school-specific facial identities, seeded facial-hair variants, and default-helmet surface detailing are implemented with source-level regression coverage. The current CI run for the newest sprite/test commit is still pending.
 
 **Important limitation:** no browser/Electron screenshot or frame-capture QA has been performed in this session. Automated CI is green, but it does not establish that the characters look good at actual play scale. Do not claim manual visual QA or make speculative angle/scale changes without captures.
 
