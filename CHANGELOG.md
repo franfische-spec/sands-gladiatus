@@ -323,3 +323,4 @@
 - Directional hit/stagger/fall sparks now change fan width and velocity by weapon class: heavy weapons spread wider and faster; spears form a narrow thrust fan; swords retain a balanced fan; unarmed and ranged impacts remain more contained.
 - Weapon force metadata is carried through both solo and team impact spawns. Damage severity, critical flash, parry profile, reduced-motion handling and the 240-particle cap remain intact.
 - Added native particle-velocity comparisons and Node source-contract checks for heavy, sword, spear, unarmed and ranged signatures.
+- Full Godot 4.7.2 import/native tests, Allegro validation, production atlas export, artistic-review artifact upload and Windows/Linux desktop exports passed in CI run 47581288303.
