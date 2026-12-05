@@ -13,6 +13,11 @@ const combat = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd')
 test('combat events apply directional emphasis to the actual solo or team fighter', () => {
   assert.match(arena, /func _event_actor_sprite\(battle: Dictionary, actor_id: String, team_mode: bool\)/);
   assert.match(arena, /target_sprite\.set_impact_emphasis\(kind, impact_damage, impact_max_hp, impact_critical\)/);
+  assert.ok(arena.includes('func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:'));
+  assert.ok(arena.includes('count = mini(16, count + int(round((impact_scale - 1.0) * 10.0)) + (2 if critical else 0))'));
+  assert.ok(arena.includes('"impactScale": impact_scale'));
+  assert.ok(arena.includes('"critical": critical'));
+  assert.ok(arena.includes('if bool(effect.get("critical", false)):'));
   assert.match(arena, /source_sprite\.set_impact_emphasis\("parry"\)/);
   assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger"\)/);
   assert.match(arena, /func _solo_actor_impact_position\(fighter: PixelFighter, kind: String\)/);
@@ -37,6 +42,8 @@ test('hit, stagger and parry reactions scale the existing whole-pixel recoil', (
   assert.match(native, /Higher-damage hits did not produce stronger pixel recoil/);
   assert.match(native, /Critical hits did not receive a stronger recoil response/);
   assert.match(native, /Combat hit events did not retain damage/);
+  assert.match(native, /Heavier damage did not expand the impact particle burst/);
+  assert.match(native, /Critical impact did not create a more emphatic particle burst/);
   assert.match(native, /Native hit emphasis did not increase the recoil displacement/);
   assert.match(native, /Native stagger emphasis did not exceed ordinary hit recoil/);
 });
