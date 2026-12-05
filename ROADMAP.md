@@ -804,3 +804,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve a compact fast punch/riposte sequence for the unarmed 0.22s timing profile.
 - [ ] Inspect the regenerated 16-school atlas and tune weapon/stance families where a shared pose clips or reads poorly.
 - [ ] Review the full rendered strike → recoil → recovery transition in 1v1, 3v3 and 5v5 captures.
+
+## P62 — Damage-aware impact reactions
+- [x] Include actual damage, target max HP, critical flag and weapon context in hit/stagger/fall event metadata.
+- [x] Scale pixel recoil with damage severity while preserving the existing hit/stagger/parry baselines.
+- [x] Give critical hits a distinct recoil floor without altering combat outcomes or hit calculations.
+- [x] Add native tests for metadata retention, light versus heavy impact and critical response; keep the existing Node regression in CI.
+- [ ] Inspect rendered critical and heavy-hit reactions across body sizes, armor sets and 3v3/5v5 captures.
