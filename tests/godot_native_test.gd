@@ -475,6 +475,11 @@ func _run_suite() -> void:
 		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, true)
 		if fighter_view.pose_offset_target.length() <= light_hit_recoil:
 			failures.append("Critical hits did not receive a stronger recoil response than ordinary hits of equal damage.")
+		fighter_view.set_combat_pose("hit")
+		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, false, Vector2.DOWN)
+		var directional_recoil: Vector2 = fighter_view._pose_motion_target()
+		if directional_recoil.y <= 0.0 or absf(directional_recoil.x) > 0.01:
+			failures.append("Native hit recoil did not follow the actual incoming impact direction.")
 		fighter_view.set_combat_pose("stagger")
 		if fighter_view.animation_frames != [41, 42, 43, 42, 44] or not fighter_view.animation_loops:
 			failures.append("Native stagger did not select its own looping balance-loss track.")
