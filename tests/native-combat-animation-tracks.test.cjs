@@ -35,6 +35,24 @@ test('school stances have different guard rhythms and individual idle cadence', 
   assert.match(nativeTests, /Ranged stance guard cadence is not calmer than a square melee guard/);
 });
 
+test('weapon families use different authored strike tracks and attack cadence', () => {
+  assert.match(fighter, /func _weapon_style\(\)/);
+  assert.match(fighter, /func _weapon_strike_track\(\)/);
+  assert.match(fighter, /func _weapon_riposte_track\(\)/);
+  assert.match(fighter, /"spear":[\s\S]*?return \[6, 7, 8, 10, 11, 12, 13\]/);
+  assert.match(fighter, /"bow":[\s\S]*?return \[6, 7, 8, 12, 13\]/);
+  assert.match(fighter, /style\.contains\("twin"\)[\s\S]*?return \[7, 8, 10, 11, 13, 14\]/);
+  assert.match(fighter, /style\.contains\("axe"\)[\s\S]*?return \[6, 7, 8, 9, 10, 11, 12, 13\]/);
+  assert.match(fighter, /if animation_phase in \["strike", "riposte"\]/);
+  assert.match(fighter, /style\.contains\("bow"\)[\s\S]*?return 0\.88/);
+  assert.match(fighter, /style\.contains\("axe"\)[\s\S]*?return 0\.84/);
+  assert.match(fighter, /style\.contains\("twin"\)[\s\S]*?return 1\.14/);
+  assert.match(nativeTests, /Spear attacks did not use the extended thrust-and-follow-through track/);
+  assert.match(nativeTests, /Ranged attacks did not use their separate draw-and-release track/);
+  assert.match(nativeTests, /Dual-blade attacks did not use the compact rapid-cut track/);
+  assert.match(nativeTests, /Heavy axe attacks did not use a slower committed swing track/);
+});
+
 test('continuous pose offsets lunge into attacks and recoil in facing-aware directions', () => {
   assert.match(fighter, /func _pose_motion_target\(\)/);
   assert.match(fighter, /"strike", "riposte":[\s\S]*?forward \* 1\.8/);
