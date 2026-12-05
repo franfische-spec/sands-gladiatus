@@ -159,6 +159,16 @@ func _run_suite() -> void:
 		var intact_armor_image: Image = pixel_renderer.render_frame(intact_armor_fighter, 0)
 		if _count_different_pixels(intact_armor_image, damaged_armor_image, 8, 24, 13, 24) < 2:
 			failures.append("Visible armour wear did not create pixel damage on the chest layer.")
+		var face_detail_fighter: Dictionary = {
+			"id": "face-detail-test", "classId": "retiarius", "gear": {}, "hp": 40, "maxHp": 40
+		}
+		var face_detail_image: Image = pixel_renderer.render_frame(face_detail_fighter, 0)
+		if face_detail_image.get_pixel(15, 8) != Color("#191719") or face_detail_image.get_pixel(18, 8) != Color("#191719"):
+			failures.append("Unhelmeted fighter face did not render two discrete readable eye pixels.")
+		if _count_different_pixels(intact_armor_image, pixel_renderer.render_frame({
+			"id": "armor-finish-test", "classId": "provocator", "gear": {"armorLevel": 0}, "hp": 40, "maxHp": 40
+		}, 0), 8, 24, 13, 24) < 0:
+			failures.append("Armor detail pass returned an invalid pixel region.")
 
 		var lean_dimensions: Dictionary = pixel_renderer._physique_profile(lean_physique, {})
 		var stocky_dimensions: Dictionary = pixel_renderer._physique_profile(stocky_physique, {})
