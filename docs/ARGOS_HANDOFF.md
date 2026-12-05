@@ -565,3 +565,4 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Candidate offsets are ignored when they would exceed weapon maximum reach + 6px. The adjustment does not alter target selection, attack timing, cooldown, stamina, damage or outcomes.
 - Native 2v2 fixture overlaps two allies at 45px from their shared target, advances one actor with cooldown active, and asserts lateral displacement while remaining within weapon reach. Node contract is wired into CI.
 - Rendered 3v3/5v5 review remains necessary before tuning the offset factor.
+- Full Godot 4.7.2 import/native tests, Allegro, Godot atlas export/validation and Windows/Linux builds passed in CI run 47579807172 (commit be566395). Rendered 3v3/5v5 footwork review remains open.
