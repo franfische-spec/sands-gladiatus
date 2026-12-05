@@ -4190,3 +4190,55 @@ body {
     animation:none!important;
   }
 }
+
+
+/* Low-amplitude idle footwork is phase-offset per fighter so formations never move in lockstep. */
+@keyframes team-combat-footwork {
+  0%,100% { transform:translateX(-50%) translateY(0) rotate(0); }
+  17% { transform:translateX(calc(-50% + 2px)) translateY(-1px) rotate(.2deg); }
+  38% { transform:translateX(calc(-50% - 3px)) translateY(1px) rotate(-.45deg); }
+  62% { transform:translateX(calc(-50% + 1px)) translateY(-2px) rotate(.35deg); }
+  81% { transform:translateX(calc(-50% - 1px)) translateY(0) rotate(-.2deg); }
+}
+.team-stage-fighter:not(.pose-attack):not(.pose-technique):not(.pose-feint)
+:not(.pose-hit):not(.pose-dodge):not(.pose-fall):not(.fallen)
+:not(.combatant-striking):not(.combatant-hit):not(.combatant-evading) {
+  animation:team-combat-footwork 3.6s ease-in-out var(--footwork-phase,0s) infinite;
+}
+
+/* Every base school has its own weapon read: gladius cut, sica arc, net cast, heavy thrust or spear line. */
+.trail-murmillo::before {
+  left:8%;top:30%;width:74%;height:3px;
+  background:linear-gradient(90deg,transparent,#f7e4b4 18%,#d7e3e1 75%,transparent);
+  transform:rotate(-38deg);box-shadow:0 0 5px #e6c182;
+}
+.trail-thraex::before {
+  left:0;top:2%;width:66%;height:62%;
+  border:3px solid #d8e0df;border-left-color:transparent;border-bottom-color:transparent;
+  border-radius:50%;transform:rotate(22deg);filter:drop-shadow(0 0 4px #e4c28a);
+}
+.trail-retiarius::before {
+  left:7%;top:4%;width:62%;height:66%;
+  border:2px dashed #c7e1d9;border-radius:50%;transform:rotate(-15deg);
+  filter:drop-shadow(0 0 4px #a8d7cc);
+}
+.trail-retiarius::after {
+  left:8%;top:15%;width:56%;height:52%;
+  border-left:1px dashed #c7e1d9;border-right:1px dashed #c7e1d9;
+  background:repeating-linear-gradient(35deg,transparent 0 8px,#c7e1d955 9px 10px);
+}
+.trail-secutor::before {
+  left:12%;top:31%;width:76%;height:4px;
+  background:linear-gradient(90deg,transparent,#f0d9a8 14%,#d8e0df 80%,transparent);
+  transform:rotate(-28deg);box-shadow:0 0 5px #d7ad67;
+}
+.trail-hoplomachus::before {
+  left:4%;top:40%;width:92%;height:5px;
+  background:linear-gradient(90deg,transparent,#9a713f 12%,#e5e2ce 90%);
+  clip-path:polygon(0 40%,88% 40%,100% 50%,88% 60%,0 60%);
+  transform:rotate(-8deg);filter:drop-shadow(0 0 4px #e8d6a3);
+}
+@media(prefers-reduced-motion:reduce) {
+  .team-stage-fighter:not(.pose-attack):not(.pose-technique):not(.pose-feint)
+  :not(.pose-hit):not(.pose-dodge):not(.pose-fall) { animation:none!important; }
+}
