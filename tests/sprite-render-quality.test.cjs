@@ -42,8 +42,8 @@ test('exposed gladiator anatomy receives deterministic muscle and facial contour
 
 test('school identity pass adds layered face planes, skin detail and distinct facial marks', () => {
   assert.match(sprites, /P34: layered facial planes/);
-  assert.match(sprites, /quadraticCurveTo\(57,26,61,28\)/);
-  assert.match(sprites, /quadraticCurveTo\(65,48,71,46\)/);
+  assert.match(sprites, /quadraticCurveTo\(57,26\+faceStyle\.browSlope\*\.25,61,28\+faceStyle\.browSlope\*\.1\)/);
+  assert.match(sprites, /quadraticCurveTo\(65,46\+faceStyle\.mouthDrop\*\.35,71,46\)/);
   assert.match(sprites, /schoolId==='spartan'/);
   assert.match(sprites, /schoolId==='samurai'/);
   assert.match(sprites, /schoolId==='norse_raider'/);

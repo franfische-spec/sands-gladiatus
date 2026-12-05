@@ -1,3 +1,7 @@
+## P38.3 — Preserve expression through facial finish
+- A legacy P34 detail overlay was painting the same brow and mouth curves after the new face archetype. It now follows each face's brow slope and mouth shape, so later shading no longer flattens the identity expression.
+- Updated regression tests to assert that the overlay reads the archetype parameters.
+
 ## P38.2 — Adult head proportions and jaw variation
 - Reduced face width/height profiles to bring the head closer to adult gladiator proportions instead of an oversized cartoon head. Expanded jaw variation with a seed-specific contour control.
 - Added regression assertions for the new size range and jaw parameter. Face identity remains stable by fighter seed.

@@ -682,8 +682,8 @@ const LudusSprites = (() => {
     c.strokeStyle=skin[2];
     c.lineWidth=1.25;
     c.beginPath();
-    c.moveTo(53,28); c.quadraticCurveTo(57,26,61,28);
-    c.moveTo(70,28); c.quadraticCurveTo(74,26,78,28);
+    c.moveTo(53,28); c.quadraticCurveTo(57,26+faceStyle.browSlope*.25,61,28+faceStyle.browSlope*.1);
+    c.moveTo(70,28-faceStyle.browSlope*.1); c.quadraticCurveTo(74,26+faceStyle.browSlope*.25,78,28);
     c.moveTo(54,34); c.quadraticCurveTo(57,36,60,35);
     c.moveTo(71,35); c.quadraticCurveTo(75,36,78,34);
     c.stroke();
@@ -700,7 +700,7 @@ const LudusSprites = (() => {
     c.strokeStyle='#6f4039';
     c.lineWidth=.9;
     c.beginPath();
-    c.moveTo(60,46); c.quadraticCurveTo(65,48,71,46);
+    c.moveTo(60,46); c.quadraticCurveTo(65,46+faceStyle.mouthDrop*.35,71,46);
     c.stroke();
     c.globalAlpha=.55;
     c.fillStyle=skin[2];
