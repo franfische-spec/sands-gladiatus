@@ -197,6 +197,38 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("guard")
 		if not fighter_view.animation_loops:
 			failures.append("Native guard animation should remain in a living idle loop.")
+		var guard_tracks: Dictionary = {}
+		var guard_rates: Dictionary = {}
+		for school_id in database.school_ids():
+			var stance_fighter: Dictionary = {
+				"id": "guard-track-" + school_id,
+				"classId": school_id,
+				"gear": {},
+				"hp": 40,
+				"maxHp": 40
+			}
+			fighter_view.configure(stance_fighter, database.sprites, false, false, 1.0)
+			fighter_view.set_combat_pose("guard")
+			var school_kit: Dictionary = database.sprites.get("kits", {}).get(school_id, {})
+			var stance_id := str(school_kit.get("stanceProfile", "square"))
+			var guard_track: Array = fighter_view.animation_frames.duplicate()
+			guard_tracks[stance_id] = guard_track
+			guard_rates[stance_id] = fighter_view._phase_rate_multiplier()
+			if guard_track.is_empty() or not fighter_view.animation_loops:
+				failures.append("School %s has no looping stance-specific guard track." % school_id)
+			for pose_index in guard_track:
+				if int(pose_index) < 0 or int(pose_index) >= 24:
+					failures.append("School %s guard track references an invalid atlas frame." % school_id)
+		if guard_tracks.size() < 8:
+			failures.append("School stance profiles do not produce eight distinct guard rhythms.")
+		if guard_tracks.get("mobile", []) == guard_tracks.get("wide", []):
+			failures.append("Mobile and wide schools share the same guard animation rhythm.")
+		if float(guard_rates.get("mobile", 0.0)) <= float(guard_rates.get("wide", 1.0)):
+			failures.append("Mobile stance guard cadence is not faster than a planted wide stance.")
+		if float(guard_rates.get("ranged", 1.0)) >= float(guard_rates.get("square", 0.0)):
+			failures.append("Ranged stance guard cadence is not calmer than a square melee guard.")
+		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("guard")
 		fighter_view.set_combat_pose("fallen")
 		if not fighter_view.sprite.centered or not is_equal_approx(absf(float(fighter_view.sprite.rotation)), PI * 0.5):
 			failures.append("Native fallen fighters did not transition into a horizontal knockdown pose.")
