@@ -1262,12 +1262,17 @@ func _arena_side_hud(actors: Array, opponents: Array) -> String:
 		var order := str(actor.get("manualOrder", "autonomous")).to_upper()
 		if order != "AUTONOMOUS":
 			status += " / " + order
-		lines.append("%s  %d/%d HP  ·  %d%% STA  ·  %s  ·  %s" % [
+		var weapon_type := str(actor.get("weaponType", "melee"))
+		var ammunition := ""
+		if weapon_type in ["bow", "crossbow"]:
+			ammunition = "  ·  AMMO %d/%d" % [int(actor.get("ammo", 0)), int(actor.get("ammoCapacity", 0))]
+		lines.append("%s  %d/%d HP  ·  %d%% STA  ·  %s%s  ·  %s" % [
 			str(actor.get("name", "Gladiator")),
 			int(actor.get("hp", 0)),
 			int(actor.get("maxHp", 1)),
 			int(actor.get("stamina", 0)),
 			status,
+			ammunition,
 			target_name
 		])
 	return "\n".join(lines)
