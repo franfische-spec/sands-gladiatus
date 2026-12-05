@@ -125,6 +125,24 @@ func _run_suite() -> void:
 		elif store.state.get("legacyImport", {}).get("payload", {}).get("unportedHouseholdRecords", {}).get("branch") != "kept":
 			failures.append("Native round-trip lost the preserved legacy payload.")
 
+	var combat_progress: Dictionary = store.apply_fighter_combat_progress("legacy-1", {
+		"hp": 21,
+		"combatMemory": {"thraex|melee": {"samples": 7, "lastMove": "strike", "streak": 4, "readAnnounced": true}},
+		"tacticalExperience": 13
+	})
+	if not bool(combat_progress.get("ok", false)):
+		failures.append("Campaign store rejected learned combat progress for a persistent fighter.")
+	if not store.save_campaign() or not store.load_campaign():
+		failures.append("Combat learning progress did not survive a campaign save/load round trip.")
+	else:
+		var restored_fighter: Dictionary = store.state.get("roster", [])[0]
+		var restored_memory: Dictionary = restored_fighter.get("combatMemory", {})
+		var restored_pattern: Dictionary = restored_memory.get("thraex|melee", {})
+		if int(restored_fighter.get("tacticalExperience", 0)) != 13 or int(restored_fighter.get("hp", 0)) != 21:
+			failures.append("Campaign save did not preserve combat health and tactical experience.")
+		if int(restored_pattern.get("samples", 0)) != 7 or int(restored_pattern.get("streak", 0)) != 4:
+			failures.append("Campaign save did not preserve the gladiator's learned opponent pattern.")
+
 	var economy_store = STORE_SCRIPT.new()
 	root.add_child(economy_store)
 	economy_store.state = economy_store.create_new_campaign(database)
