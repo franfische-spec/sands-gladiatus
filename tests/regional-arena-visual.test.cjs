@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
-const core = fs.readFileSync(path.join(__dirname, '..', 'game-core.js'), 'utf8');
+const coreSource = fs.readFileSync(path.join(__dirname, '..', 'game-core.js'), 'utf8');
+const { REGIONS } = require('../game-core.js');
 
 const regions = ['rome','capua','carthage','alexandria','pompeii','ravenna','nemausus','tarraco','antioch','pergamum'];
 
