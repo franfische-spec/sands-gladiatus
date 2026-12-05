@@ -197,3 +197,9 @@
 - Raised the stance-aware approach/retreat animation rate from 0.16–0.22× to 0.58–0.70× the fighter's physique cadence (roughly 13–19 fps at the existing base rates).
 - Kept the four hand-authored 32×40 gait poses and the slower, weapon/physique-specific attack cadence intact; this improves footfall continuity without turning deliberate heavy strikes into frantic motion.
 - Updated Node and Godot native contracts to enforce a fluid locomotion band and reject the old sub-6 fps walk cycle. CI verification pending.
+
+
+## 2026-12-05 — 60 FPS runtime target
+- Configured Godot to target 60 rendered frames per second and 60 fixed physics ticks per second.
+- Added regression coverage for both settings and fixed a locomotion test that could wrap a complete four-pose loop during its sample interval.
+- Sustained 60 FPS remains a profiling target, not a hardware-independent guarantee; the four-key authored gait still needs visual expansion and runtime review.
