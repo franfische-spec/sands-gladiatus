@@ -1,0 +1,37 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "gdai-godot": {
+        "type": "local",
+        "command": [
+          "uv",
+          "run",
+          "addons/gdai-mcp-plugin-godot/gdai_mcp_server.py"
+        ],
+        "cwd": ".",
+        "disabled": true,
+        "protocol": "legacy",
+        "timeout": {
+          "startup": 45000,
+          "catalog": 45000,
+          "execution": 120000
+        }
+      }
+    }
+  },
+  "commands": {
+    "arena-visual-review": {
+      "description": "Inspect the running arena and report visual issues against Blood & Laurel's pixel-art direction",
+      "template": "Use the available Ziva Godot tools to inspect the current running arena, capture a screenshot and review it at native scale and nearest-neighbour enlargement. Check Domina-like readability without copying assets, plus arena staging, silhouettes, crowd, lighting, camera, foot contact and frame pacing. Do not modify files. Return the three highest-impact visual fixes with evidence."
+    },
+    "combat-playtest": {
+      "description": "Run a focused input-driven combat playtest in Godot and report evidence",
+      "template": "Use the available Ziva Godot tools to run the current combat scene and exercise guard, approach, retreat, strike, parry, hit reaction, stagger and knockdown where supported. Capture evidence and read Godot errors. Do not edit code or scenes during the test. Report what actually happened, blockers and the smallest reproducible defect."
+    },
+    "godot-regression": {
+      "description": "Run the Godot and pixel-art validation workflow",
+      "template": "Inspect the repository test and CI commands, then run the available Godot import/parse, native tests, Node contracts, atlas exports and Allegro validation. Do not claim rendered FPS or visual quality from headless results. Report exact commands and pass/fail results."
+    }
+  }
+}
