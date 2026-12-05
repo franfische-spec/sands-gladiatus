@@ -2682,6 +2682,10 @@
       if (evaded) return 'dodge';
       const received = impactRecords.some((hit) => hit.targetId === id && Number(hit.amount) > 0);
       if (received) return 'hit';
+      const lastMove = run.lastActions && run.lastActions[id] ? run.lastActions[id].move : '';
+      if (lastMove === 'guard') return 'guard';
+      if (lastMove === 'feint') return 'feint';
+      if (lastMove === 'technique') return 'technique';
       const dealt = impactRecords.some((hit) => hit.sourceId === id && Number(hit.amount) > 0);
       return dealt ? 'attack' : 'idle';
     };
