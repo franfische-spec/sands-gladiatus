@@ -566,7 +566,11 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 			attacker["cooldown"] = maxf(float(attacker["cooldown"]), 0.75)
 			attacker["balance"] = maxf(0.0, float(attacker.get("balance", 100.0)) - 20.0 - parry_bonus)
 			defender["stamina"] = maxf(0.0, float(defender["stamina"]) - 4.0)
-			_emit("parry", "%s turns aside %s's attack and threatens a riposte." % [str(defender["name"]), str(attacker["name"])], str(defender.get("id", "")), str(attacker.get("id", "")))
+			_emit("parry", "%s turns aside %s's attack and threatens a riposte." % [str(defender["name"]), str(attacker["name"])], str(defender.get("id", "")), str(attacker.get("id", "")), {
+				"weaponType": str(attacker.get("weaponType", "melee")),
+				"weaponDamage": int(attacker.get("weaponDamage", 2)),
+				"ranged": false
+			})
 			return
 
 	var dodge_chance := clampf(0.015 + (float(defender.get("agility", 4)) + reflexes - defense) * 0.013 + evasion_bonus * 0.004 + float(read_bonus.get("dodge", 0.0)), 0.01, 0.38)
@@ -631,6 +635,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		"maxHp": int(defender.get("maxHp", current_hp)),
 		"critical": critical,
 		"weaponType": str(attacker.get("weaponType", "melee")),
+		"weaponDamage": int(attacker.get("weaponDamage", 2)),
 		"ranged": ranged,
 		"rearAttack": rear_attack_bonus > 0.0
 	}
