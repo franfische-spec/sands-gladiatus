@@ -67,6 +67,13 @@ jobs:
       - name: Validate the Godot atlas with Allegro
         run: build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-atlas-32x40.png 32 40
 
+      - name: Upload native pixel atlas for artistic review
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-and-laurel-godot-pixel-atlas
+          path: art/generated/gladiator-atlas-32x40.png
+
       - name: Upload Godot diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
