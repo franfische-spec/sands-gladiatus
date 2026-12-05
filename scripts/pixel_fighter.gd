@@ -318,6 +318,20 @@ func _process(delta: float) -> void:
 			break
 		_update_texture()
 
+func _footfall_dust_profile() -> Dictionary:
+	if animation_phase not in ["approach", "retreat"] or frame_cursor not in [2, 6]:
+		return {}
+	var foot_x := 9.0 if frame_cursor == 2 else 23.0
+	if facing_left:
+		foot_x = 32.0 - foot_x
+	var trail_direction := -1.0 if animation_phase == "approach" else 1.0
+	if facing_left:
+		trail_direction *= -1.0
+	return {
+		"anchor": Vector2(foot_x, 40.0),
+		"direction": trail_direction
+	}
+
 func _weapon_trail_profile() -> Dictionary:
 	var style := _weapon_style()
 	if style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
@@ -331,6 +345,13 @@ func _weapon_trail_profile() -> Dictionary:
 	return {"family": "blade", "start": Vector2i(19, 8), "middle": Vector2i(27, 13), "tip": Vector2i(30, 21)}
 
 func _draw() -> void:
+	var dust_profile := _footfall_dust_profile()
+	if not dust_profile.is_empty():
+		var dust_anchor: Vector2 = dust_profile.get("anchor", Vector2.ZERO)
+		var dust_direction := float(dust_profile.get("direction", -1.0))
+		draw_rect(Rect2((dust_anchor + Vector2(dust_direction, 0.0)).round(), Vector2(1.0, 1.0)), Color("#d6b17b", 0.44))
+		draw_rect(Rect2((dust_anchor + Vector2(dust_direction * 3.0, -1.0)).round(), Vector2(1.0, 1.0)), Color("#eed09a", 0.36))
+		draw_rect(Rect2((dust_anchor + Vector2(dust_direction * 4.0, 1.0)).round(), Vector2(2.0, 1.0)), Color("#aa8056", 0.30))
 	if animation_phase not in ["strike", "riposte"] or animation_frames.size() < 2:
 		return
 	var progress := float(frame_cursor) / float(animation_frames.size() - 1)
