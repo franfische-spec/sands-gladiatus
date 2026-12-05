@@ -63,6 +63,12 @@ func _capture_team_arena() -> void:
 		push_error("3v3 arena capture did not produce any combat impact events.")
 		quit(1)
 		return
+	var players_alive := _count_alive(simulator.battle.get("players", []))
+	var enemies_alive := _count_alive(simulator.battle.get("enemies", []))
+	if players_alive < 2 or enemies_alive < 2:
+		push_error("3v3 arena capture reached a terminal pile-up before a useful mid-fight composition (%d:%d alive)." % [players_alive, enemies_alive])
+		quit(1)
+		return
 
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
@@ -96,8 +102,6 @@ func _capture_team_arena() -> void:
 		quit(1)
 		return
 	var event_count := battle_events.size()
-	var players_alive := _count_alive(simulator.battle.get("players", []))
-	var enemies_alive := _count_alive(simulator.battle.get("enemies", []))
 	print("ARENA_CAPTURE_OK path=%s size=%dx%d frames=%d sim_time=%.2f events=%d impacts=%d alive=%d:%d varied_samples=%d outcome=%s" % [
 		output_path,
 		image.get_width(),
