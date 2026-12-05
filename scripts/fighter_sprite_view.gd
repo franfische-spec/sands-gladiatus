@@ -6,7 +6,7 @@ const PIXEL_FIGHTER_SCRIPT = preload("res://scripts/pixel_fighter.gd")
 var viewport: SubViewport
 var fighter_sprite: PixelFighter
 
-func configure(fighter: Dictionary, sprite_data: Dictionary, face_left: bool = false, rival: bool = false, display_scale: int = 3, pose: String = "guard") -> void:
+func configure(fighter: Dictionary, sprite_data: Dictionary, face_left: bool = false, rival: bool = false, display_scale: int = 3, pose: String = "guard", animated: bool = true) -> void:
 	for child in get_children():
 		child.queue_free()
 	var scale_value := clampi(display_scale, 2, 4)
@@ -24,6 +24,7 @@ func configure(fighter: Dictionary, sprite_data: Dictionary, face_left: bool = f
 	fighter_sprite.position = Vector2.ZERO
 	fighter_sprite.configure(fighter, sprite_data, face_left, rival, float(scale_value))
 	fighter_sprite.set_combat_pose(pose)
+	fighter_sprite.set_process(animated)
 
 func set_pose(pose: String) -> void:
 	if fighter_sprite:
