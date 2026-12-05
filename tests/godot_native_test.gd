@@ -1360,6 +1360,10 @@ func _run_suite() -> void:
 	var critical_effect: Dictionary = effect_stage._effects[critical_burst_start]
 	if not bool(critical_effect.get("critical", false)) or float(critical_effect.get("impactScale", 1.0)) <= 1.0:
 		failures.append("Critical impact particles lost their severity metadata.")
+	for burst_index in range(24):
+		effect_stage._spawn_impact_at("fall", Vector2(160.0, 160.0))
+	if effect_stage._effects.size() > 240:
+		failures.append("Crowded arena impact particles exceeded the bounded effect budget.")
 	effect_stage.set_reduced_motion(true)
 	var reduced_effect_count := effect_stage._effects.size()
 	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0))
