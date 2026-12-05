@@ -532,6 +532,19 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("riposte")
 		if fighter_view.animation_frames != [8, 10, 12, 13, 15]:
 			failures.append("Spear ripostes did not use the thrust recovery track.")
+
+		var unarmed_fighter: Dictionary = lean_physique.duplicate(true)
+		var unarmed_gear: Dictionary = unarmed_fighter.get("gear", {}).duplicate(true)
+		unarmed_gear["weapon"] = "leatherCestus"
+		unarmed_fighter["gear"] = unarmed_gear
+		fighter_view.configure(unarmed_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		var unarmed_rate := float(fighter_view._phase_rate_multiplier())
+		if fighter_view.animation_frames != [7, 8, 10, 11, 13, 14] or unarmed_rate < 1.1:
+			failures.append("Cestus strikes did not use their fast six-pose punch sequence.")
+		fighter_view.set_combat_pose("riposte")
+		if fighter_view.animation_frames != [7, 8, 10, 11, 13, 15]:
+			failures.append("Cestus ripostes did not use their fast return-punch sequence.")
 		var bow_fighter: Dictionary = lean_physique.duplicate(true)
 		var bow_gear: Dictionary = bow_fighter.get("gear", {}).duplicate(true)
 		bow_gear["weapon"] = "recurvedBow"
