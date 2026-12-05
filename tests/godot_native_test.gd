@@ -271,6 +271,9 @@ func _run_suite() -> void:
 		var spear_rate := float(fighter_view._phase_rate_multiplier())
 		if fighter_view.animation_frames != [6, 7, 8, 10, 11, 12, 13]:
 			failures.append("Spear attacks did not use the extended thrust-and-follow-through track.")
+		fighter_view.set_combat_pose("riposte")
+		if fighter_view.animation_frames != [8, 10, 12, 13, 15]:
+			failures.append("Spear ripostes did not use the thrust recovery track.")
 		var bow_fighter: Dictionary = lean_physique.duplicate(true)
 		var bow_gear: Dictionary = bow_fighter.get("gear", {}).duplicate(true)
 		bow_gear["weapon"] = "recurvedBow"
@@ -281,6 +284,9 @@ func _run_suite() -> void:
 		var bow_rate := float(fighter_view._phase_rate_multiplier())
 		if fighter_view.animation_frames != [6, 7, 8, 12, 13]:
 			failures.append("Ranged attacks did not use their separate draw-and-release track.")
+		fighter_view.set_combat_pose("riposte")
+		if fighter_view.animation_frames != [6, 7, 8, 12, 14, 15]:
+			failures.append("Ranged ripostes did not use their draw, release and recovery track.")
 		var twin_fighter: Dictionary = lean_physique.duplicate(true)
 		var twin_gear: Dictionary = twin_fighter.get("gear", {}).duplicate(true)
 		twin_gear["weapon"] = "twinBlades"
@@ -290,6 +296,9 @@ func _run_suite() -> void:
 		var twin_rate := float(fighter_view._phase_rate_multiplier())
 		if fighter_view.animation_frames != [7, 8, 10, 11, 13, 14]:
 			failures.append("Dual-blade attacks did not use the compact rapid-cut track.")
+		fighter_view.set_combat_pose("riposte")
+		if fighter_view.animation_frames != [7, 8, 10, 11, 13, 15]:
+			failures.append("Dual-blade ripostes did not use the compact return-cut track.")
 		var axe_fighter: Dictionary = lean_physique.duplicate(true)
 		var axe_gear: Dictionary = axe_fighter.get("gear", {}).duplicate(true)
 		axe_gear["weapon"] = "northernAxe"
@@ -299,6 +308,9 @@ func _run_suite() -> void:
 		var axe_rate := float(fighter_view._phase_rate_multiplier())
 		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11, 12, 13]:
 			failures.append("Heavy axe attacks did not use a slower committed swing track.")
+		fighter_view.set_combat_pose("riposte")
+		if fighter_view.animation_frames != [6, 8, 9, 10, 12, 15, 16]:
+			failures.append("Heavy axe ripostes did not use the committed recovery track.")
 		if spear_lunge <= neutral_lunge or bow_lunge >= neutral_lunge:
 			failures.append("Native weapon handling did not distinguish spear thrust and ranged attack lunge distances.")
 		if twin_rate <= spear_rate or axe_rate >= spear_rate or bow_rate >= spear_rate:
