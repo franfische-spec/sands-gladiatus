@@ -426,7 +426,7 @@ const LudusSprites = (() => {
     const backKnee=Number(frame.backKnee)||0,frontKnee=Number(frame.frontKnee)||0;
     stampBent(data,PIXEL_LAYERS.leg,10+frame.backX,27+frame.backY,palette,-backKnee);
     stampBent(data,mirrored(PIXEL_LAYERS.leg),17+frame.frontX,27+frame.frontY,palette,frontKnee);
-    const backFootBend=Math.round(backKnee*.5),frontFootBend=Math.round(frontKnee*.5);
+    const backFootBend=backKnee,frontFootBend=frontKnee;
     stamp(data,PIXEL_LAYERS.foot,9+frame.backX-backFootBend,36+frame.backY,palette);
     stamp(data,mirrored(PIXEL_LAYERS.foot),17+frame.frontX+frontFootBend,36+frame.frontY,palette);
     if(loadout.legs) {
