@@ -514,5 +514,5 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 ## P60 — Team target distribution (2026-12-05)
 - Autonomous target scoring now applies a capped soft penalty based on living allies already committed to a candidate. The purpose is to reduce accidental dogpiling while retaining tactical focus on close, vulnerable or pressured opponents.
 - Explicit manual target orders still bypass autonomous scoring. Free-for-all load accounting is restricted to the actor's own faction.
-- Added an equal-distance 2v2 Godot native regression plus a Node contract wired into CI.
+- Added native Godot regressions for equal-distance 2v2 target distribution and free-for-all faction-safe load accounting, plus a Node contract wired into CI.
 - Visual tuning is intentionally open until 3v3/5v5 rendered captures are inspected; do not treat source tests as proof of visual quality.
