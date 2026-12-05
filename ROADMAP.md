@@ -681,3 +681,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Update Node and native Godot regression contracts to reject the old slow gait.
 - [ ] Verify CI and inspect the stride at runtime alongside combat spacing and foot contact.
 
+
+
+## P48 — 60 FPS runtime baseline
+- [x] Set the Godot presentation target to 60 FPS and fixed combat physics to 60 ticks per second.
+- [x] Add native and Node regression checks for the runtime/physics targets; correct the locomotion test timestep so it observes a partial stride rather than a full loop.
+- [ ] Profile sustained 60 FPS on Windows/Linux desktop builds with full 1v1 and team battles; optimize renderer, crowd and effects if frame-time spikes exceed 16.67 ms.
+- [ ] Expand the four authored locomotion keys into a richer pixel-stepped gait without smoothing or fractional pixel sampling; judge the final cycle in captured gameplay.
