@@ -279,6 +279,14 @@ func _build_arena_view() -> void:
 		{"id": "arena_champion", "label": "Champion challenge · 3 vs 1", "players": 3, "enemies": 1},
 		{"id": "teams_2v3", "label": "Outnumbered · 2 vs 3", "players": 2, "enemies": 3}
 	]
+	var available_ffa_houses := _available_ffa_houses()
+	if eligible.size() >= 3 and available_ffa_houses.size() >= 2:
+		formats.append({
+			"id": "free_for_all",
+			"label": "Grand Crucible · %d rival houses · free-for-all" % (available_ffa_houses.size() + 1),
+			"players": 3,
+			"enemies": 0
+		})
 	var first_format := 0
 	for format in formats:
 		if eligible.size() < int(format["players"]):
@@ -389,8 +397,27 @@ func _eligible_arena_roster() -> Array:
 		eligible.append(fighter)
 	return eligible
 
+func _available_ffa_houses() -> Array:
+	var rival_state: Dictionary = campaign.state.get("rivalHouses", database.rivals)
+	var houses: Array = rival_state.get("houses", [])
+	var player_renown := int(campaign.state.get("renown", 0))
+	var available: Array = []
+	for house in houses:
+		if player_renown < int(house.get("requiredRenown", 0)):
+			continue
+		var ready_fighters := 0
+		for fighter in house.get("roster", []):
+			if int(fighter.get("hp", fighter.get("maxHp", 1))) <= 0 or int(fighter.get("injuredWeeks", 0)) > 0:
+				continue
+			ready_fighters += 1
+		if ready_fighters > 0:
+			available.append(house)
+	return available
+
 func _arena_format_counts(format_id: String) -> Vector2i:
 	match format_id:
+		"free_for_all":
+			return Vector2i(3, 0)
 		"duel":
 			return Vector2i(1, 1)
 		"pairs":
@@ -1022,20 +1049,58 @@ func _on_start_bout() -> void:
 		arena_status.text = "One or more selected fighters are no longer eligible."
 		return
 
-	var enemy_schools: Array[String] = ["thraex", "retiarius", "secutor", "murmillo", "pugilist"]
-	var enemy_names: Array[String] = ["The Syrian Falcon", "Carthage's Red Bear", "The Ashen Spear", "The Copper Jackal", "The Arena Veteran"]
-	var enemy_team: Array = []
 	var week := int(campaign.state.get("week", 1))
-	for index in range(required.y):
-		var school_id := enemy_schools[index % enemy_schools.size()]
-		var enemy_name := enemy_names[index % enemy_names.size()] if required.y > 1 else "The Syrian Falcon"
-		var enemy_source: Dictionary = database.make_fighter(
-			school_id,
-			enemy_name,
-			"arena-%s-%d-%d" % [format_id, week, index + 1],
-			3 + mini(2, int(float(campaign.state.get("renown", 0)) / 100.0))
-		)
-		enemy_team.append(_prepare_combat_fighter(enemy_source))
+	var enemy_team: Array = []
+	var faction_sources: Array = []
+	var is_free_for_all := format_id == "free_for_all"
+	if is_free_for_all:
+		faction_sources.append({"id": "ludus", "name": "House of the Laurel", "fighters": player_team})
+		var rival_houses := _available_ffa_houses()
+		for house in rival_houses:
+			var rival_team: Array = []
+			for rival_source in house.get("roster", []):
+				if int(rival_source.get("hp", rival_source.get("maxHp", 1))) <= 0 or int(rival_source.get("injuredWeeks", 0)) > 0:
+					continue
+				var school_id := str(rival_source.get("classId", "murmillo"))
+				var rival_id := "ffa-%s-%s-week-%d" % [str(house.get("id", "house")), str(rival_source.get("id", "fighter")), week]
+				var rival_fighter: Dictionary = database.make_fighter(
+					school_id,
+					str(rival_source.get("name", "Rival gladiator")),
+					rival_id,
+					clampi(int(rival_source.get("level", 1)), 1, 30)
+				)
+				for stat_name in ["strength", "technique", "defense", "agility", "reflexes", "perception", "endurance", "vitality", "discipline", "luck", "intelligence"]:
+					if rival_source.has(stat_name):
+						rival_fighter[stat_name] = int(rival_source.get(stat_name, rival_fighter.get(stat_name, 4)))
+				rival_fighter["hp"] = clampi(int(rival_source.get("hp", rival_fighter.get("maxHp", 40))), 1, int(rival_fighter.get("maxHp", 40)))
+				rival_fighter["maxHp"] = maxi(int(rival_fighter.get("maxHp", 40)), int(rival_source.get("maxHp", 40)))
+				rival_fighter["factionId"] = str(house.get("id", "rival"))
+				rival_fighter["factionName"] = str(house.get("name", "Rival House"))
+				rival_team.append(_prepare_combat_fighter(rival_fighter))
+				if rival_team.size() >= 2:
+					break
+			if not rival_team.is_empty():
+				faction_sources.append({
+					"id": str(house.get("id", "rival")),
+					"name": str(house.get("name", "Rival House")),
+					"fighters": rival_team
+				})
+		if faction_sources.size() < 3:
+			arena_status.text = "The Grand Crucible requires your house and at least two unlocked rival houses with healthy gladiators."
+			return
+	else:
+		var enemy_schools: Array[String] = ["thraex", "retiarius", "secutor", "murmillo", "pugilist"]
+		var enemy_names: Array[String] = ["The Syrian Falcon", "Carthage's Red Bear", "The Ashen Spear", "The Copper Jackal", "The Arena Veteran"]
+		for index in range(required.y):
+			var school_id := enemy_schools[index % enemy_schools.size()]
+			var enemy_name := enemy_names[index % enemy_names.size()] if required.y > 1 else "The Syrian Falcon"
+			var enemy_source: Dictionary = database.make_fighter(
+				school_id,
+				enemy_name,
+				"arena-%s-%d-%d" % [format_id, week, index + 1],
+				3 + mini(2, int(float(campaign.state.get("renown", 0)) / 100.0))
+			)
+			enemy_team.append(_prepare_combat_fighter(enemy_source))
 
 	var region_id := str(campaign.state.get("selectedRegion", "rome"))
 	var arena_weather: Dictionary = campaign.resolve_arena_weather(database, region_id)
@@ -1043,8 +1108,15 @@ func _on_start_bout() -> void:
 		_apply_arena_weather(fighter, arena_weather)
 	for fighter in enemy_team:
 		_apply_arena_weather(fighter, arena_weather)
-	var seed_value := int(player_team[0].get("visualSeed", 1)) + week * 7919 + player_team.size() * 101 + enemy_team.size() * 17
-	var start_result: Dictionary = combat.start_team_bout(player_team, enemy_team, seed_value, format_id)
+	for faction in faction_sources:
+		var faction_fighters: Array = faction.get("fighters", [])
+		for fighter in faction_fighters:
+			_apply_arena_weather(fighter, arena_weather)
+	var enemy_fighter_count := 0
+	for faction in faction_sources.slice(1):
+		enemy_fighter_count += faction.get("fighters", []).size()
+	var seed_value := int(player_team[0].get("visualSeed", 1)) + week * 7919 + player_team.size() * 101 + (enemy_fighter_count if is_free_for_all else enemy_team.size()) * 17
+	var start_result: Dictionary = combat.start_free_for_all(faction_sources, seed_value) if is_free_for_all else combat.start_team_bout(player_team, enemy_team, seed_value, format_id)
 	if not bool(start_result.get("ok", false)):
 		arena_status.text = "The deployment was rejected: %s." % str(start_result.get("reason", "invalid roster"))
 		return
@@ -1056,7 +1128,7 @@ func _on_start_bout() -> void:
 	else:
 		arena_stage.setup_fighters(players[0], enemies[0], database.sprites)
 	arena_stage.update_battle(combat.battle)
-	arena_status.text = "THE GATES ARE OPEN · %d AGAINST %d" % [players.size(), enemies.size()]
+	arena_status.text = "THE GRAND CRUCIBLE · %d HOUSES · %d GLADIATORS" % [faction_sources.size(), players.size() + enemies.size()] if is_free_for_all else "THE GATES ARE OPEN · %d AGAINST %d" % [players.size(), enemies.size()]
 	arena_log.text = str(combat.battle.get("lastEvent", "Both sides enter the sand."))
 	_refresh_arena_hud()
 	_refresh_arena_command_controls()
@@ -1172,7 +1244,28 @@ func _refresh_arena_hud() -> void:
 	var events: Array = combat.battle.get("events", [])
 	if not events.is_empty():
 		arena_log.text = str(events.back().get("text", ""))
-	if bool(combat.battle.get("teamBattle", false)):
+	if bool(combat.battle.get("freeForAll", false)):
+		var all_actors: Array = combat.battle.get("allActors", [])
+		var faction_lines := PackedStringArray()
+		for faction in combat.battle.get("factions", []):
+			var faction_actors: Array = []
+			for actor_id in faction.get("actorIds", []):
+				for actor in all_actors:
+					if str(actor.get("id", "")) == str(actor_id):
+						faction_actors.append(actor)
+						break
+			faction_lines.append("%s · %d/%d STANDING\n%s" % [
+				str(faction.get("name", "Rival House")),
+				_count_living_actors(faction_actors),
+				faction_actors.size(),
+				_arena_side_hud(faction_actors, all_actors)
+			])
+		health_label.text = "\n\n".join(faction_lines)
+		if combat.battle.get("outcome", "ongoing") == "ongoing":
+			arena_status.text = "LIVE GRAND CRUCIBLE · %d HOUSES · %.1f SECONDS" % [
+				combat.battle.get("factions", []).size(), float(combat.battle.get("elapsed", 0.0))
+			]
+	elif bool(combat.battle.get("teamBattle", false)):
 		var player_alive := _count_living_actors(players)
 		var enemy_alive := _count_living_actors(enemies)
 		health_label.text = "YOUR HOUSE · %d/%d STANDING\n%s\nOPPOSITION · %d/%d STANDING\n%s" % [
@@ -1264,12 +1357,16 @@ func _arena_side_hud(actors: Array, opponents: Array) -> String:
 		var order := str(actor.get("manualOrder", "autonomous")).to_upper()
 		if order != "AUTONOMOUS":
 			status += " / " + order
+		var faction_name := str(actor.get("factionName", ""))
+		var display_name := str(actor.get("name", "Gladiator"))
+		if not faction_name.is_empty():
+			display_name += " · " + faction_name
 		var weapon_type := str(actor.get("weaponType", "melee"))
 		var ammunition := ""
 		if weapon_type in ["bow", "crossbow"]:
 			ammunition = "  ·  AMMO %d/%d" % [int(actor.get("ammo", 0)), int(actor.get("ammoCapacity", 0))]
 		lines.append("%s  %d/%d HP  ·  %d%% STA  ·  %s%s  ·  %s" % [
-			str(actor.get("name", "Gladiator")),
+			display_name,
 			int(actor.get("hp", 0)),
 			int(actor.get("maxHp", 1)),
 			int(actor.get("stamina", 0)),
