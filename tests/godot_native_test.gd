@@ -9,6 +9,10 @@ func _initialize() -> void:
 
 func _run_suite() -> void:
 	var failures: Array[String] = []
+	if int(ProjectSettings.get_setting("application/run/max_fps", 0)) != 60:
+		failures.append("Native runtime is not capped at the 60 FPS presentation target.")
+	if int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 0)) != 60:
+		failures.append("Native combat physics is not configured for 60 ticks per second.")
 	var database = DATABASE_SCRIPT.new()
 	root.add_child(database)
 	await process_frame
@@ -310,9 +314,9 @@ func _run_suite() -> void:
 			failures.append("Walking cadence fell below the fluid 13–19 fps locomotion target.")
 		if fighter_view.pose_offset_target.x <= 0.0:
 			failures.append("Walking pose did not lean in the direction of travel.")
-		fighter_view._process(0.25)
+		fighter_view._process(0.08)
 		if int(fighter_view.frame_cursor) <= 0:
-			failures.append("Walking animation did not advance through its authored stride cycle.")
+			failures.append("Walking animation did not advance at the expected 60 Hz render-step cadence.")
 		fighter_view.set_facing(-1)
 		if fighter_view.pose_offset_target.x >= 0.0:
 			failures.append("Walking lean did not reverse for a left-facing gladiator.")
