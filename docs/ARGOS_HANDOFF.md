@@ -482,3 +482,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Added a production intake path and provenance manifest template for prompts, Summer asset IDs, returned usage terms and SHA-256.
 - First planned reference studies: arena environment, sixteen school identities, combat choreography and material/prop language.
 - No Summer connector is available in this session yet, and no Summer assets have been generated. Credit-consuming generation stays approval-gated.
+
+
+### Summer connector handoff
+- For direct asset/design work in ChatGPT, add `https://mcp.summerengine.com/chatgpt` from Settings → Connectors → custom connector (when available), then complete Summer sign-in.
+- The current session does not expose Summer tools yet. Do not claim a connector call until it appears in the tool set.
+- Credit-consuming generations require a proposed asset batch and explicit user approval; no publishing or billing changes.
