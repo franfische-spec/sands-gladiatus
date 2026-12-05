@@ -387,16 +387,16 @@ func _weapon_profile(actor: Dictionary) -> Dictionary:
 	var weapon_type := str(actor.get("weaponType", "melee"))
 	var class_id := str(actor.get("classId", "murmillo"))
 	if weapon_type == "crossbow":
-		return {"ranged": true, "minimum": 105.0, "maximum": 330.0, "reach": 330.0, "interval": 1.85, "staminaCost": 9.0, "damageScale": 1.42, "skillKey": "crossbowDamage"}
+		return {"ranged": true, "minimum": 105.0, "maximum": 330.0, "reach": 330.0, "interval": 1.85, "strikeDuration": 0.28, "riposteDuration": 0.26, "staminaCost": 9.0, "damageScale": 1.42, "skillKey": "crossbowDamage"}
 	if weapon_type == "bow":
-		return {"ranged": true, "minimum": 82.0, "maximum": 285.0, "reach": 285.0, "interval": 1.18, "staminaCost": 7.0, "damageScale": 1.02, "skillKey": "bowDamage"}
+		return {"ranged": true, "minimum": 82.0, "maximum": 285.0, "reach": 285.0, "interval": 1.18, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 7.0, "damageScale": 1.02, "skillKey": "bowDamage"}
 	if weapon_type == "spear" or class_id in ["hoplomachus", "retiarius", "bestiarius", "spartan"]:
-		return {"ranged": false, "minimum": 42.0, "maximum": 82.0, "reach": 82.0, "interval": 1.15, "staminaCost": 11.5, "damageScale": 1.12, "skillKey": "damage"}
+		return {"ranged": false, "minimum": 42.0, "maximum": 82.0, "reach": 82.0, "interval": 1.15, "strikeDuration": 0.30, "riposteDuration": 0.22, "staminaCost": 11.5, "damageScale": 1.12, "skillKey": "damage"}
 	if weapon_type == "unarmed" or class_id == "pugilist":
-		return {"ranged": false, "minimum": 28.0, "maximum": 50.0, "reach": 50.0, "interval": 0.83, "staminaCost": 8.0, "damageScale": 0.90, "skillKey": "unarmedDamage"}
+		return {"ranged": false, "minimum": 28.0, "maximum": 50.0, "reach": 50.0, "interval": 0.83, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 8.0, "damageScale": 0.90, "skillKey": "unarmedDamage"}
 	if class_id in ["scissor", "norse_raider", "spartan"]:
-		return {"ranged": false, "minimum": 38.0, "maximum": 64.0, "reach": 64.0, "interval": 1.30, "staminaCost": 12.5, "damageScale": 1.25, "skillKey": "damage"}
-	return {"ranged": false, "minimum": 35.0, "maximum": BASE_MELEE_RANGE, "reach": BASE_MELEE_RANGE, "interval": 1.02, "staminaCost": 10.0, "damageScale": 1.0, "skillKey": "damage"}
+		return {"ranged": false, "minimum": 38.0, "maximum": 64.0, "reach": 64.0, "interval": 1.30, "strikeDuration": 0.38, "riposteDuration": 0.34, "staminaCost": 12.5, "damageScale": 1.25, "skillKey": "damage"}
+	return {"ranged": false, "minimum": 35.0, "maximum": BASE_MELEE_RANGE, "reach": BASE_MELEE_RANGE, "interval": 1.02, "strikeDuration": 0.26, "riposteDuration": 0.25, "staminaCost": 10.0, "damageScale": 1.0, "skillKey": "damage"}
 
 func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	if int(actor.get("hp", 0)) <= 0 or int(target.get("hp", 0)) <= 0:
@@ -531,8 +531,9 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var stamina_cost := float(profile.get("staminaCost", 10.0)) * (1.0 - efficiency) + strength * 0.22
 	attacker["cooldown"] = maxf(0.30, attack_speed / maxf(0.68, fatigue) + rng.randf_range(-0.09, 0.13))
 	attacker["stamina"] = maxf(0.0, float(attacker["stamina"]) - stamina_cost)
-	attacker["phase"] = "attack"
-	attacker["phaseTime"] = 0.24
+	var is_riposte := float(attacker.get("riposteTime", 0.0)) > 0.0
+	attacker["phase"] = "riposte" if is_riposte else "attack"
+	attacker["phaseTime"] = float(profile.get("riposteDuration" if is_riposte else "strikeDuration", 0.24))
 	attacker["attacks"] = int(attacker.get("attacks", 0)) + 1
 	var ranged := bool(profile.get("ranged", false))
 	if ranged:
@@ -577,8 +578,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	base_damage *= float(profile.get("damageScale", 1.0))
 	base_damage += damage_bonus + technique_bonus
 	var combo := mini(4, int(attacker.get("combo", 0)))
-	var riposte := float(attacker.get("riposteTime", 0.0)) > 0.0
-	if riposte:
+	if is_riposte:
 		base_damage += 2.0 + float(attack_bonuses.get("riposte", 0))
 		attacker["riposteTime"] = 0.0
 	base_damage += combo * 0.65
