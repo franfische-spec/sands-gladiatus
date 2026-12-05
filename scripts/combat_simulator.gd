@@ -485,11 +485,11 @@ func _tactical_read_bonus(observer: Dictionary, opponent: Dictionary, pattern: D
 	var personality: Dictionary = observer.get("personality", {}) if observer.get("personality", {}) is Dictionary else {}
 	var adaptability := clampf(float(personality.get("adaptability", observer.get("adaptability", 50.0))), 0.0, 100.0)
 	var awareness := float(observer.get("intelligence", 4)) + float(observer.get("perception", 4)) + adaptability * 0.08
-	if awareness < 9.0:
+	if awareness < 8.0:
 		return {"parry": 0.0, "dodge": 0.0}
 	var experience_factor := clampf(0.65 + float(observer.get("tacticalExperience", 0)) * 0.003, 0.65, 1.0)
-	var awareness_factor := clampf((awareness - 8.0) / 10.0, 0.0, 1.0)
-	var repetition := clampf(float(streak - 1) * 0.025, 0.0, 0.10)
+	var awareness_factor := clampf((awareness - 7.0) / 2.0, 0.2, 1.0)
+	var repetition := clampf(float(streak - 1) * 0.05, 0.0, 0.18)
 	var learned_strength := repetition * awareness_factor * experience_factor
 	if not bool(pattern.get("readAnnounced", false)):
 		pattern["readAnnounced"] = true
