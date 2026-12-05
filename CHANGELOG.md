@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — Native arena crowd ambience
+- Added subtle, staggered spectator bobbing and sparse raised-arm cheers to the Godot arena's pixel-scale crowd rows.
+- Limited ambient redraws to 12 Hz and disabled crowd motion under reduced-motion settings; the crowd remains secondary to readable fighter silhouettes.
+- Added source-contract regression tests for deterministic crowd rhythm, restrained cheering density and reduced-motion behavior.
+- Runtime capture and visual sign-off remain pending.
+
 ## 2026-12-05 — Godot continuous team-combat foundation
 - Extended the native GDScript combat domain from isolated duels to validated teams, including pairs, 3v3, 5v5, 3v1 champion encounters and generated/custom sides.
 - Added per-fighter autonomous target selection, two-dimensional arena movement and independent action clocks while retaining the original 1v1 entry point.
