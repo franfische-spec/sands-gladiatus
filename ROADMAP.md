@@ -738,3 +738,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add native family-selection tests and CI coverage.
 - [ ] Tune trail timing/length against runtime combat captures at 2.2×, 2.8× and 3.5× sprite scales.
 - [ ] Add defensive contact trails for shield checks, scissor catches and net/trident control moves.
+
+
+## P55 — Foot contact and sand response
+- [x] Add discrete footfall dust only on gait contact beats.
+- [x] Mirror contact position for opposite-facing fighters and reverse the wake on retreat.
+- [x] Keep dust to native-resolution, nearest-neighbour pixel marks.
+- [x] Cover contact timing, idle suppression and facing with native tests.
+- [ ] Tune dust amount/placement after reviewing rendered arena captures at all team scales.
+- [ ] Add environmental material response for mud, wet sand and snow after the dry-arena look is stable.
