@@ -14,6 +14,8 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.match(arena, /target_sprite\.set_impact_emphasis\(kind\)/);
   assert.match(arena, /source_sprite\.set_impact_emphasis\("parry"\)/);
   assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger"\)/);
+  assert.match(arena, /func _solo_actor_impact_position\(fighter: PixelFighter, kind: String\)/);
+  assert.match(arena, /_spawn_impact_at\(kind, solo_position/);
 });
 
 test('hit, stagger and parry reactions scale the existing whole-pixel recoil', () => {
