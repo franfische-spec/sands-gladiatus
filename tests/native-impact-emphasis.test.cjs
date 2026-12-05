@@ -31,7 +31,7 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.ok(arena.includes('"sparkSpread": spark_spread'));
   assert.ok(arena.includes('"weaponSparkScale": weapon_spark_scale'));
   assert.match(arena, /impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged\)/);
-  assert.ok(arena.includes('angle = impact_heading.angle() + spread_position * 1.9'));
+  assert.ok(arena.includes('angle = impact_heading.angle() + spread_position * spark_spread'));
   assert.ok(arena.includes('particle_offset = Vector2(cos(angle), sin(angle)) * 4.0'));
   assert.ok(arena.includes('velocity = Vector2(cos(angle), sin(angle)) * speed'));
   assert.ok(arena.includes('count = mini(16, count + int(round((impact_scale - 1.0) * 10.0)) + (2 if critical else 0))'));
