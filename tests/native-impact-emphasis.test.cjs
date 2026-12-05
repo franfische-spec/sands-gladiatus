@@ -21,6 +21,16 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.match(arena, /target_sprite\.set_impact_emphasis\(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged\)/);
   assert.ok(arena.includes('func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:'));
   assert.ok(arena.includes('var has_directional_heading := impact_heading.length_squared() > 0.001 and kind in ["hit", "stagger", "fall"]'));
+  assert.ok(arena.includes('var spark_spread := 1.9'));
+  assert.ok(arena.includes('spark_spread = 0.82'));
+  assert.ok(arena.includes('spark_spread = 1.10'));
+  assert.ok(arena.includes('spark_spread = 0.95'));
+  assert.ok(arena.includes('spark_spread = 2.35'));
+  assert.ok(arena.includes('spark_spread = 2.15'));
+  assert.ok(arena.includes('velocity *= impact_scale * weapon_spark_scale'));
+  assert.ok(arena.includes('"sparkSpread": spark_spread'));
+  assert.ok(arena.includes('"weaponSparkScale": weapon_spark_scale'));
+  assert.match(arena, /impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged\)/);
   assert.ok(arena.includes('angle = impact_heading.angle() + spread_position * 1.9'));
   assert.ok(arena.includes('particle_offset = Vector2(cos(angle), sin(angle)) * 4.0'));
   assert.ok(arena.includes('velocity = Vector2(cos(angle), sin(angle)) * speed'));
@@ -75,6 +85,9 @@ test('hit, stagger and parry reactions scale the existing whole-pixel recoil', (
   assert.match(native, /Heavier damage did not expand the impact particle burst/);
   assert.match(native, /Critical impact did not create a more emphatic particle burst/);
   assert.match(native, /Hit sparks did not fan outward along the incoming weapon direction/);
+  assert.match(native, /Heavy weapon sparks did not use a wider, faster impact signature/);
+  assert.match(native, /Sword, unarmed, spear and ranged impacts did not retain distinct directional fan widths/);
+  assert.match(native, /Unarmed and ranged spark force did not remain lighter than a sword impact/);
   assert.match(native, /Native hit emphasis did not increase the recoil displacement/);
   assert.match(native, /Native stagger emphasis did not exceed ordinary hit recoil/);
 });
