@@ -79,15 +79,25 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("attack")
 		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11] or fighter_view.animation_loops:
 			failures.append("Native attack animation did not select its finite wind-up and strike track.")
+		if fighter_view.pose_offset_target.x <= 0.0:
+			failures.append("Native attack pose did not request forward lunge motion.")
 		fighter_view._process(0.09)
 		if int(fighter_view.frame_cursor) <= 0:
 			failures.append("Native attack animation did not advance through its authored frames.")
+		if fighter_view.pose_offset.x <= 0.1:
+			failures.append("Native attack sprite did not physically lunge toward its opponent.")
 		fighter_view.set_combat_pose("recover")
 		if fighter_view.animation_frames != [12, 13, 14, 15, 16, 17]:
 			failures.append("Native recovery animation did not follow the strike with its own recovery frames.")
 		fighter_view.set_combat_pose("evade")
 		if fighter_view.animation_frames != [20, 21, 22, 21, 20, 23] or fighter_view.animation_loops:
 			failures.append("Native evasion animation did not select its dedicated finite track.")
+		if fighter_view.pose_offset_target.x >= 0.0:
+			failures.append("Native evasion pose did not request a retreat away from the opponent.")
+		fighter_view.set_facing(-1)
+		fighter_view.set_combat_pose("hit")
+		if fighter_view.pose_offset_target.x <= 0.0:
+			failures.append("Native hit recoil did not move backward relative to left-facing orientation.")
 		fighter_view.set_combat_pose("guard")
 		if not fighter_view.animation_loops:
 			failures.append("Native guard animation should remain in a living idle loop.")
