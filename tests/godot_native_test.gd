@@ -86,6 +86,15 @@ func _run_suite() -> void:
 		var leaning_pose: Image = articulation_renderer.render_frame(lean_physique, 1)
 		if _count_different_pixels(neutral_pose, leaning_pose, 8, 24, 10, 28) < 4:
 			failures.append("Whole-body lean and crouch descriptors did not visibly alter the torso pixel composition.")
+		var bent_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		bent_descriptor["backKnee"] = 2
+		bent_descriptor["frontKnee"] = 2
+		articulation_templates["frames"] = [neutral_descriptor, bent_descriptor]
+		articulation_data["templates"] = articulation_templates
+		articulation_renderer.configure(articulation_data)
+		var bent_legs_pose: Image = articulation_renderer.render_frame(lean_physique, 1)
+		if _count_different_pixels(neutral_pose, bent_legs_pose, 8, 24, 29, 39) < 3:
+			failures.append("Rear and lead knee bends did not visibly alter the lower-leg and foot pixel composition.")
 
 		var has_full_body_pose := false
 		for pose_descriptor in database.sprites.get("templates", {}).get("frames", []):
