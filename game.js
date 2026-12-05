@@ -3654,6 +3654,11 @@
       const fighterClass = fighter.classId || 'secutor';
       const impactClass = combatantImpactClass(fighter.id);
       const pose = combatantPose(impactClass, hp, tempo);
+      const contactFx = hp <= 0 ? '' : impactClass.includes('combatant-parrying')
+        ? 'parry'
+        : (impactClass.includes('combatant-hit') || impactClass.includes('combatant-staggered')
+          || impactClass.includes('combatant-chain-dragged') || impactClass.includes('combatant-chariot-hit'))
+          ? 'hit' : '';
       const sprite = fighterSprite(
         side === 'player' ? 'player' : 'enemy',
         fighterClass,
@@ -3736,7 +3741,9 @@
         '" aria-label="' + name + ', ' + rigState + ', ' + range +
         '" style="--token-x:' + x.toFixed(1) + '%;--token-y:' + y.toFixed(1) +
         '%;--token-z:' + Math.round(y) + ';--token-scale:' + (isTitan ? '1.42' : '1') + '">' +
-        '<div class="team-arena-token-sprite">' + chariotRig + sprite + '</div>' +
+        '<div class="team-arena-token-sprite">' + chariotRig + sprite +
+        (contactFx ? '<span class="team-combat-impact-fx ' + contactFx + '" aria-hidden="true"></span>' : '') +
+        '</div>' +
         '<div class="team-arena-token-info"><strong>' + name + '</strong>' +
         '<span>' + esc(rigState) + ' · ' + range + '</span>' +
         (isChariotDriver ? '<small class="team-chariot-token-readout">HORSES ' + Math.round(Number(cart.horseStamina) || 0) + '% · FRAME ' + Math.round(Number(cart.integrity) || 0) + '%</small>' : '') +
