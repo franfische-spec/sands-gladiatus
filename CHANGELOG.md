@@ -160,3 +160,10 @@
 - Preserve resolved player orders and reflect advance/retreat in the spatial team arena after a round resolves.
 - Add explicit stage labels for forward movement and falling back.
 - Expand the visual roadmap to track remaining continuous movement, weapon-specific action frames and arena interactions.
+
+
+## 2026-12-04 — Detailed character art and fluid combat motion
+- Added a transparent five-school Roman side-profile atlas with detailed armor, helmets, shields, weapons and distinct silhouettes.
+- Routed Murmillo, Thraex, Retiarius, Secutor and Hoplomachus through the detailed atlas in combat and roster presentation; the 1,500-entry archive now uses the new art for those schools too.
+- Added fluid continuous guard, attack, feint, signature-technique, impact, dodge and fall choreography, plus separate approach/recoil movement in team bouts.
+- Added desktop packaging and renderer tests for the atlas dimensions, mapped classes and gallery usage.
