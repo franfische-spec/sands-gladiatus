@@ -325,7 +325,7 @@ func _run_suite() -> void:
 	if int(enemy_learning_actor.get("tacticalExperience", 0)) <= 0:
 		failures.append("The autonomous opponent did not learn from player combat actions.")
 
-	var crossbow_user: Dictionary = database.make_fighter("sagittarius", "Aulus the Archer", "native-crossbow-user", 4)
+	var crossbow_user: Dictionary = database.make_fighter("murmillo", "Aulus the Archer", "native-crossbow-user", 4)
 	crossbow_user["weaponType"] = "crossbow"
 	crossbow_user["hp"] = 500
 	crossbow_user["maxHp"] = 500
@@ -335,7 +335,7 @@ func _run_suite() -> void:
 	durable_target["maxHp"] = 500
 	var ranged_test = COMBAT_SCRIPT.new()
 	var ranged_start: Dictionary = ranged_test.start_bout(crossbow_user, durable_target, 42017)
-	if not bool(ranged_start.get("ok", false)):
+	if not ranged_test.is_active():
 		failures.append("Native crossbow bout did not start.")
 	else:
 		var initial_crossbow: Dictionary = ranged_test.battle.get("players", [])[0]
@@ -368,7 +368,7 @@ func _run_suite() -> void:
 		if reload_events <= 0:
 			failures.append("Crossbow reload did not emit an actor-addressable combat event.")
 
-	var bow_user: Dictionary = database.make_fighter("sagittarius", "Bow User", "native-bow-user", 4)
+	var bow_user: Dictionary = database.make_fighter("murmillo", "Bow User", "native-bow-user", 4)
 	bow_user["weaponType"] = "bow"
 	bow_user["hp"] = 500
 	bow_user["maxHp"] = 500
@@ -377,7 +377,7 @@ func _run_suite() -> void:
 	bow_target["maxHp"] = 500
 	var bow_test = COMBAT_SCRIPT.new()
 	var bow_start: Dictionary = bow_test.start_bout(bow_user, bow_target, 42018)
-	if not bool(bow_start.get("ok", false)):
+	if not bow_test.is_active():
 		failures.append("Native bow bout did not start.")
 	else:
 		var bow_actor: Dictionary = bow_test.battle.get("players", [])[0]
@@ -563,7 +563,7 @@ func _run_suite() -> void:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	if failures.is_empty():
-		print("GODOT TESTS PASSED: 16 schools, 350 nodes, pixel poses, safe saves, weather, skills, market, gear, adoption, champion honours, memorials and deterministic combat.")
+		print("GODOT TESTS PASSED: 16 schools, 350 nodes, pixel poses, safe saves, weather, skills, market, gear, adoption, champion honours, memorials, ranged ammunition/reload and deterministic combat.")
 		quit(0)
 	else:
 		for failure in failures:
