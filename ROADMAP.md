@@ -533,3 +533,5 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - No combat stats, body attributes, saves or progression data changed.
 
 - Follow-up after source review: tapered the base tunic itself (not only its underlay/armor transforms) and preserved seed-specific gaze through closed helmet eye windows.
+
+- Additional proportion pass: adult-scale heads now sit smaller against the torso; identity profiles also alter jaw width so expression differences are not limited to eyebrow movement.

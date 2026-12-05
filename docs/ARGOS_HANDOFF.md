@@ -1,3 +1,8 @@
+## P38.2 — Adult head proportions and jaw variation
+- Reduced face width/height profiles to bring the head closer to adult gladiator proportions instead of an oversized cartoon head. Expanded jaw variation with a seed-specific contour control.
+- Added regression assertions for the new size range and jaw parameter. Face identity remains stable by fighter seed.
+- Visual QA in a real Electron session remains required; if the head reads too small under any helmet, tune class-specific helmet fit without undoing adult body proportions.
+
 ## P38.1 — Tunic taper and helmet eye expression
 - Follow-up source inspection caught two presentation gaps: the base tunic still had a rectangular waist, and closed helmets covered most of the newly varied eye expression.
 - The tunic's outer and inner shapes now narrow sharply at the belt and flare at the shoulders. Closed/covered helmets receive subtle seed-driven eye-window accents using the selected face archetype.

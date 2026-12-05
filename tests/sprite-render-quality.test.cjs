@@ -77,6 +77,8 @@ test('fighter faces receive identity-seeded expressions, jaw shapes, hairstyles 
   assert.ok(sprites.includes('FACE_VARIANTS = Object.freeze'));
   assert.ok(sprites.includes("const faceStyle = FACE_VARIANTS[hash(seed + '|face')"));
   assert.ok(sprites.includes('faceStyle.browSlope'));
+  assert.ok(sprites.includes('faceStyle.jaw'));
+  assert.ok(sprites.includes('width:.81,height:.82'));
   assert.ok(sprites.includes('faceStyle.mouthDrop'));
   assert.ok(sprites.includes('faceStyle.mouthOpen'));
   assert.ok(sprites.includes('const closedHelmet ='));

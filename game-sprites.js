@@ -132,12 +132,12 @@ const LudusSprites = (() => {
 
   // Each face carries an identity-specific expression, jaw and eye geometry.
   const FACE_VARIANTS = Object.freeze([
-    {name:'stoic',width:.94,height:1.02,eyeY:-.2,browSlope:-1.15,mouthDrop:.5,pupil:.1,nose:-.5},
-    {name:'grim',width:.91,height:1.04,eyeY:.35,browSlope:1.25,mouthDrop:1.7,pupil:-.7,nose:.6},
-    {name:'fierce',width:.98,height:.98,eyeY:-.5,browSlope:-1.55,mouthDrop:2.3,pupil:.8,nose:.2,mouthOpen:true},
-    {name:'focused',width:.89,height:1.06,eyeY:.45,browSlope:.55,mouthDrop:-.8,pupil:-.4,nose:-.8},
-    {name:'confident',width:.97,height:1,eyeY:-.15,browSlope:-.65,mouthDrop:-1.5,pupil:.6,nose:.9},
-    {name:'weathered',width:.93,height:1.03,eyeY:.6,browSlope:1.05,mouthDrop:.2,pupil:-.9,nose:.1}
+    {name:'stoic',width:.81,height:.82,jaw:.8,eyeY:-.2,browSlope:-1.15,mouthDrop:.5,pupil:.1,nose:-.5},
+    {name:'grim',width:.78,height:.84,jaw:.2,eyeY:.35,browSlope:1.25,mouthDrop:1.7,pupil:-.7,nose:.6},
+    {name:'fierce',width:.82,height:.79,jaw:1.15,eyeY:-.5,browSlope:-1.55,mouthDrop:2.3,pupil:.8,nose:.2,mouthOpen:true},
+    {name:'focused',width:.76,height:.86,jaw:-.9,eyeY:.45,browSlope:.55,mouthDrop:-.8,pupil:-.4,nose:-.8},
+    {name:'confident',width:.84,height:.81,jaw:.55,eyeY:-.15,browSlope:-.65,mouthDrop:-1.5,pupil:.6,nose:.9},
+    {name:'weathered',width:.79,height:.84,jaw:-.3,eyeY:.6,browSlope:1.05,mouthDrop:.2,pupil:-.9,nose:.1}
   ]);
 
   const hash = (value) => {
@@ -624,8 +624,8 @@ const LudusSprites = (() => {
     rect(56,42,16,16,skin[1]); rect(58,44,12,11,skin[0]);
     ellipse(49,31,3.3,5.5,skin[1]); ellipse(79,31,3.3,5.5,skin[1]);
     c.beginPath();c.moveTo(53,17);c.quadraticCurveTo(64,12,77,17);
-    c.quadraticCurveTo(86,24,82,39);c.quadraticCurveTo(79,49,67,53);
-    c.quadraticCurveTo(56,52,50,42);c.quadraticCurveTo(45,29,53,17);
+    c.quadraticCurveTo(86,24,82,39);c.quadraticCurveTo(79+faceStyle.jaw,49,67,53);
+    c.quadraticCurveTo(56-faceStyle.jaw,52,50,42);c.quadraticCurveTo(45,29,53,17);
     c.closePath();c.fillStyle=skin[0];c.fill();c.strokeStyle=dark;c.lineWidth=1.4;c.stroke();
     poly([[50,28],[56,24],[58,43],[53,46],[49,38]],skin[1],null,0);
     line(53,27,62,27+faceStyle.browSlope,dark,1.6);
