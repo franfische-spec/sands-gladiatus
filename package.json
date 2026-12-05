@@ -33,7 +33,8 @@
       "desktop/**/*",
       "assets/**/*",
       "game-world.js",
-      "game-audio.js"
+      "game-audio.js",
+      "visual-qa.html"
     ],
     "directories": {
       "output": "release"
