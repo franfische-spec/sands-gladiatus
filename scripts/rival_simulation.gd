@@ -130,7 +130,8 @@ func apply_free_for_all_result(saved: Dictionary, battle: Dictionary) -> Diction
 	var houses: Array = next.get("houses", [])
 	var actors: Array = battle.get("allActors", [])
 	var winner_id := str(battle.get("winnerFactionId", ""))
-	if winner_id.is_empty():
+	var is_draw := str(battle.get("outcome", "")) == "draw"
+	if winner_id.is_empty() and not is_draw:
 		return {"ok": false, "reason": "missing-winner"}
 	var events: Array[String] = []
 	for house_index in range(houses.size()):
@@ -158,7 +159,7 @@ func apply_free_for_all_result(saved: Dictionary, battle: Dictionary) -> Diction
 					fighter["injuredWeeks"] = maxi(2, int(fighter.get("injuredWeeks", 0)))
 				else:
 					fighter["injuredWeeks"] = 0
-				if house_id == winner_id:
+				if not winner_id.is_empty() and house_id == winner_id:
 					fighter["wins"] = int(fighter.get("wins", 0)) + 1
 				else:
 					fighter["losses"] = int(fighter.get("losses", 0)) + 1
@@ -167,7 +168,8 @@ func apply_free_for_all_result(saved: Dictionary, battle: Dictionary) -> Diction
 		if not participated:
 			continue
 		house["roster"] = roster
-		if house_id == winner_id:
+		var house_won := not winner_id.is_empty() and house_id == winner_id
+		if house_won:
 			house["wins"] = int(house.get("wins", 0)) + 1
 			house["renown"] = mini(1000000, int(house.get("renown", 0)) + 3)
 			house["denarii"] = mini(1000000, int(house.get("denarii", 0)) + 18)
@@ -186,9 +188,12 @@ func apply_free_for_all_result(saved: Dictionary, battle: Dictionary) -> Diction
 		house["history"] = history
 		houses[house_index] = house
 	next["houses"] = houses
+	var week_key := str(next.get("lastSimulatedWeekKey", ""))
+	var week_parts := week_key.split("-")
+	var completed_week := int(week_parts[1]) if week_parts.size() > 1 and str(week_parts[1]).is_valid_int() else 1
 	next["lastGrandCrucible"] = {
-		"winnerFactionId": winner_id,
-		"completedAtWeek": int(next.get("lastSimulatedWeekKey", "").split("-")[1]) if str(next.get("lastSimulatedWeekKey", "")).contains("-") else 1
+		"winnerFactionId": winner_id if not winner_id.is_empty() else "draw",
+		"completedAtWeek": completed_week
 	}
 	return {"ok": true, "state": next, "events": events}
 
