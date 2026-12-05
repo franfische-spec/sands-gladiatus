@@ -189,14 +189,16 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	return data
 
 func _draw_wear_and_scars(image: Image, fighter: Dictionary, palette: Dictionary, body_x: int, body_y: int) -> void:
+	var scars_array: Array = []
+	var injuries_array: Array = []
 	var scars_value: Variant = fighter.get("scars", [])
 	var injuries_value: Variant = fighter.get("injuries", [])
-	var scar_count: int = 0
-	var injury_count: int = 0
 	if scars_value is Array:
-		scar_count = (scars_value as Array).size()
+		scars_array = scars_value
 	if injuries_value is Array:
-		injury_count = (injuries_value as Array).size()
+		injuries_array = injuries_value
+	var scar_count: int = scars_array.size()
+	var injury_count: int = injuries_array.size()
 	for scar_index in range(mini(scar_count, 6)):
 		match scar_index % 4:
 			0:
