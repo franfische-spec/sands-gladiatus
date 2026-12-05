@@ -328,8 +328,8 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("approach")
 		if fighter_view.animation_frames != [24, 25, 26, 27, 28, 29, 30, 31] or not fighter_view.animation_loops:
 			failures.append("Native approach did not select and loop its dedicated eight-frame walking track.")
-		if fighter_view.textures.size() != 40:
-			failures.append("Native sprite view did not preload 24 combat, eight advance, and eight retreat textures.")
+		if fighter_view.textures.size() != 46:
+			failures.append("Native sprite view did not preload 24 combat, eight advance, eight retreat and six impact textures.")
 		if fighter_view._phase_rate_multiplier() < 0.55 or fighter_view._phase_rate_multiplier() > 0.75:
 			failures.append("Walking cadence fell below the fluid 13–19 fps locomotion target.")
 		if fighter_view.pose_offset_target.x <= 0.0:
@@ -370,8 +370,13 @@ func _run_suite() -> void:
 			failures.append("Native evasion pose did not request a retreat away from the opponent.")
 		fighter_view.set_facing(-1)
 		fighter_view.set_combat_pose("hit")
+		if fighter_view.animation_frames != [40, 41, 40, 42] or fighter_view.animation_loops:
+			failures.append("Native hit response did not select its dedicated finite recoil track.")
 		if fighter_view.pose_offset_target.x <= 0.0:
 			failures.append("Native hit recoil did not move backward relative to left-facing orientation.")
+		fighter_view.set_combat_pose("stagger")
+		if fighter_view.animation_frames != [41, 42, 43, 42, 44] or not fighter_view.animation_loops:
+			failures.append("Native stagger did not select its own looping balance-loss track.")
 		fighter_view.set_combat_pose("guard")
 		if not fighter_view.animation_loops:
 			failures.append("Native guard animation should remain in a living idle loop.")
@@ -408,6 +413,8 @@ func _run_suite() -> void:
 		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("guard")
 		fighter_view.set_combat_pose("fallen")
+		if fighter_view.animation_frames != [43, 44, 45] or fighter_view.animation_loops:
+			failures.append("Native knockdown did not select its dedicated finite falling sequence.")
 		if not fighter_view.sprite.centered or not is_equal_approx(absf(float(fighter_view.sprite.rotation)), PI * 0.5):
 			failures.append("Native fallen fighters did not transition into a horizontal knockdown pose.")
 		fighter_view.set_facing(-1)
