@@ -880,3 +880,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add native angular-span/velocity comparisons and Node CI contracts across weapon families.
 - [x] Full Godot 4.7.2 / Allegro / atlas export+validation / Windows and Linux builds passed (run 47581288303).
 - [ ] Review particle signatures at exported native scale for overlapping 3v3/5v5 hits and tune only from captures.
+
+## P71 — Reproducible native 3v3 arena capture
+- [x] Add a fixed-seed SceneTree capture using the production combat simulator, GameDatabase catalog, PixelFighter and ArenaStage.
+- [x] Use three distinct schools/weapons per side and advance combat/animation before capture.
+- [x] Validate output resolution and reject blank/near-blank viewport images.
+- [x] Add Node source contract and CI execution via Xvfb + Mesa software OpenGL; upload the screenshot as an artifact.
+- [ ] Inspect the first captured arena image; tune crowd spacing, silhouettes, weapon trails and particle density based on actual output.
+- [ ] Add 5v5 capture after the 3v3 layout/render path is stable.
