@@ -12,6 +12,7 @@ const RED := Color("#6d3537")
 var player_sprite: PixelFighter
 var enemy_sprite: PixelFighter
 var _team_sprites: Dictionary = {}
+var _team_sprite_catalog: Dictionary = {}
 var _team_display_scale := 4.0
 var _floor_y := 0.0
 var _player_x := 0.0
@@ -70,6 +71,7 @@ func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictiona
 
 func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary) -> void:
 	clear_fighters()
+	_team_sprite_catalog = sprite_data.duplicate(true)
 	_last_event_count = 0
 	_last_event_sequence = 0
 	_team_display_scale = 3.5 if maxi(players.size(), enemies.size()) <= 2 else 2.8 if maxi(players.size(), enemies.size()) <= 3 else 2.2
@@ -87,8 +89,13 @@ func _ensure_team_sprite(actor: Dictionary, is_enemy: bool, sprite_data: Diction
 		return null
 	if _team_sprites.has(actor_id):
 		return _team_sprites[actor_id]
+	var visual_catalog := sprite_data
+	if visual_catalog.is_empty():
+		visual_catalog = _team_sprite_catalog
+	elif visual_catalog != _team_sprite_catalog:
+		_team_sprite_catalog = visual_catalog.duplicate(true)
 	var fighter: PixelFighter = FIGHTER_SCRIPT.new()
-	fighter.configure(actor, sprite_data, is_enemy, is_enemy, _team_display_scale)
+	fighter.configure(actor, visual_catalog, is_enemy, is_enemy, _team_display_scale)
 	fighter.visible = true
 	add_child(fighter)
 	_team_sprites[actor_id] = fighter
