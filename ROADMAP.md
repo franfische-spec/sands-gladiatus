@@ -839,3 +839,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve facing-based fallback for missing/zero-length source vectors.
 - [x] Add a native lateral-impact assertion and Node/CI source-contract checks.
 - [ ] Review angled and rear-hit reactions in rendered 3v3/5v5 encounters.
+
+## P66 — Directional impact spark fan
+- [x] Pass the impact vector from attacker/target positions into solo and team particle spawns.
+- [x] Fan hit, stagger and fall sparks outward around the normalized incoming direction, anchored tightly to the impact point.
+- [x] Preserve radial fallback for directionless callers, parry deflection pattern, damage scaling, reduced motion and 240-particle cap.
+- [x] Add a native velocity-vector regression and Node/CI source contracts.
+- [ ] Review the particle fan at native output scale during 3v3/5v5 exchanges and tune spread by weapon class if needed.
