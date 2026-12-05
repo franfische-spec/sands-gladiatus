@@ -302,3 +302,8 @@
 - Hit, stagger and fall particles now fan outward from the contact point along the incoming weapon vector instead of always using an omnidirectional burst.
 - The fan is deterministic, bounded by the existing particle pool, and remains pixel-aligned; directionless calls preserve the existing radial profile and parry sparks keep their distinct clash pattern.
 - Added native vector-average coverage and Node contracts for the incoming-direction handoff.
+
+## 2026-12-05 — Close-range team footwork
+- Added subtle lateral shoulder spacing while melee fighters are already inside weapon reach, so allies stop occupying the same lane during sustained exchanges.
+- The adjustment only uses the lateral part of nearby separation pressure and is rejected if it would move the fighter beyond weapon reach + 6px; attack, cooldown, damage and stamina calculations remain unchanged.
+- Added a native overlapping 2v2 engagement regression and Node source-contract coverage.
