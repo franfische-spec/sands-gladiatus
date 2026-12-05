@@ -448,3 +448,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Kept the 24 combat-pose atlas unchanged; movement textures occupy indices 24–39 and are selected by their own looping tracks.
 - Updated the Godot pixel tests and locomotion review atlas exporter to verify adjacent gait frames actually change lower-body pixels. No interpolation or filtering was introduced.
 - Runtime visual review remains required after CI exports the new movement atlas.
+
+
+## P52 — Native face and armour pixel finishing (2026-12-05)
+- Added visible face details (eyes, brow, nose and deterministic facial-hair/mark variations) only to open-faced, hooded and open-helmet profiles.
+- Added small material-specific finishing passes: plate rivets/ridge, scale highlights, mail glints and leather/hide seams. All marks remain discrete pixels on the existing 32×40 grid.
+- Added native face-pixel assertions and a Node source contract; CI now includes the new detail test.
