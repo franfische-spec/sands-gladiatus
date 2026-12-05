@@ -202,6 +202,23 @@ func _run_suite() -> void:
 				if locomotion_images[first_gait_index].get_width() != 32 or locomotion_images[first_gait_index].get_height() != 40:
 					failures.append("Authored locomotion poses must preserve the 32×40 native sprite grid.")
 
+		var retreat_descriptors: Array = database.sprites.get("templates", {}).get("retreatFrames", [])
+		if retreat_descriptors.size() != 4:
+			failures.append("The native pixel catalogue must provide four guarded retreat poses.")
+		var retreat_images: Array[Image] = []
+		for retreat_variant in retreat_descriptors:
+			var retreat_descriptor: Dictionary = retreat_variant
+			retreat_images.append(pixel_renderer.render_frame(lean_physique, 0, false, retreat_descriptor))
+		if retreat_images.size() == 4:
+			for first_retreat_index in range(retreat_images.size()):
+				for second_retreat_index in range(first_retreat_index + 1, retreat_images.size()):
+					if _count_different_pixels(retreat_images[first_retreat_index], retreat_images[second_retreat_index], 4, 27, 27, 39) < 3:
+						failures.append("Retreat gait frames %d and %d do not visibly alternate the rear and lead footwork." % [first_retreat_index, second_retreat_index])
+		for retreat_descriptor_variant in retreat_descriptors:
+			var retreat_descriptor: Dictionary = retreat_descriptor_variant
+			if int(retreat_descriptor.get("torsoLean", 0)) >= 0:
+				failures.append("Backpedal poses must shift the torso weight away from the opponent.")
+
 		var fighter_view_script = load("res://scripts/pixel_fighter.gd")
 		var fighter_view = fighter_view_script.new()
 		root.add_child(fighter_view)
@@ -223,8 +240,8 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("approach")
 		if fighter_view.animation_frames != [24, 25, 26, 27] or not fighter_view.animation_loops:
 			failures.append("Native approach did not select and loop its dedicated four-frame walking track.")
-		if fighter_view.textures.size() != 28:
-			failures.append("Native sprite view did not preload the four independent locomotion textures.")
+		if fighter_view.textures.size() != 32:
+			failures.append("Native sprite view did not preload 24 combat, four advance, and four retreat textures.")
 		if fighter_view._phase_rate_multiplier() < 0.15 or fighter_view._phase_rate_multiplier() > 0.25:
 			failures.append("Walking cadence does not keep a deliberate, weighted four-frame stride.")
 		if fighter_view.pose_offset_target.x <= 0.0:
@@ -235,6 +252,15 @@ func _run_suite() -> void:
 		fighter_view.set_facing(-1)
 		if fighter_view.pose_offset_target.x >= 0.0:
 			failures.append("Walking lean did not reverse for a left-facing gladiator.")
+		fighter_view.set_facing(1)
+		fighter_view.set_combat_pose("retreat")
+		if fighter_view.animation_frames != [28, 29, 30, 31] or not fighter_view.animation_loops:
+			failures.append("Sustained retreat did not select and loop its dedicated four-frame backpedal track.")
+		if fighter_view.pose_offset_target.x >= 0.0:
+			failures.append("Backpedal pose did not lean away from a right-facing opponent.")
+		fighter_view.set_facing(-1)
+		if fighter_view.pose_offset_target.x <= 0.0:
+			failures.append("Backpedal lean did not reverse when the gladiator faces left.")
 		fighter_view.set_facing(1)
 		fighter_view.set_combat_pose("attack")
 		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11] or fighter_view.animation_loops:
