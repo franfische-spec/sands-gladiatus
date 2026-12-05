@@ -1,0 +1,21 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const capture = fs.readFileSync(path.join(root, 'tools', 'capture_team_combat_review.gd'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8');
+
+test('native 3v3 arena capture uses the real deterministic combat and renderer paths', () => {
+  assert.match(capture, /const COMBAT_SEED := 20261205/);
+  assert.match(capture, /start_team_bout\(players, enemies, COMBAT_SEED, "triple_melee"\)/);
+  assert.match(capture, /arena\.setup_team_fighters\(simulator\.battle\.get\("players", \[\]\), simulator\.battle\.get\("enemies", \[\]\), database\.sprites\)/);
+  assert.match(capture, /simulator\.step\(1\.0 \/ 60\.0\)/);
+  assert.match(capture, /RenderingServer\.frame_post_draw/);
+  assert.match(capture, /arena-combat-review-3v3\.png/);
+  assert.match(capture, /varied_pixels < 1200/);
+  assert.match(workflow, /xvfb-run -a -s "-screen 0 1600x900x24"/);
+  assert.match(workflow, /art\/generated\/arena-combat-review-3v3\.png/);
+});
