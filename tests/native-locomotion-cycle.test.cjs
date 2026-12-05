@@ -31,7 +31,7 @@ test('the pixel renderer accepts a pose override without changing the combat atl
   assert.match(fighter, /var locomotion_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
   assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, locomotion_frames\[locomotion_index\]\)/);
   assert.match(fighter, /return \[24, 25, 26, 27\]/);
-  assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach"\]/);
+  assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
 });
 
 test('retreat uses four guarded reverse-step poses and stays separate from a dodge', () => {
@@ -39,10 +39,10 @@ test('retreat uses four guarded reverse-step poses and stays separate from a dod
   assert.equal(frames.length, 4, 'backpedaling has four authored poses');
   assert.ok(frames.every(frame => frame.weaponPose === 'guard'), 'retreat keeps the weapon in guard');
   assert.ok(frames.every(frame => frame.torsoLean < 0), 'retreat shifts weight away from the opponent');
-  assert.match(fighter, /var retreat_frames: Array = sprite_catalog\\.get\\("templates", \\{\\}\\)\\.get\\("retreatFrames", \\[\\]\\)/);
-  assert.match(fighter, /renderer\\.render_frame\\(fighter_data, 0, rival_tint, retreat_frames\\[retreat_index\\]\\)/);
+  assert.match(fighter, /var retreat_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("retreatFrames", \[\]\)/);
+  assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, retreat_frames\[retreat_index\]\)/);
   assert.match(fighter, /return \\[28, 29, 30, 31\\]/);
-  assert.match(fighter, /normalized in \\["idle", "guard", "stagger", "approach", "retreat"\\]/);
+  assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
   assert.ok(combat.includes('actor["phase"] = "retreat"'), 'continuous retreat has its own combat phase');
   assert.ok(combat.includes('actor["phase"] = "evade"'), 'brief evasions keep their separate phase');
   assert.match(native, /Sustained retreat did not select and loop its dedicated four-frame backpedal track/);
@@ -51,7 +51,7 @@ test('retreat uses four guarded reverse-step poses and stays separate from a dod
 
 test('approach animation is not aliased to idle and has a readable, slower stance-aware cadence', () => {
   assert.doesNotMatch(fighter, /elif pose == "approach":\s*normalized = "idle"/);
-  assert.match(fighter, /animation_phase in ["approach", "retreat"][\s\S]*?return 0\.22[\s\S]*?return 0\.20[\s\S]*?return 0\.19/);
+  assert.match(fighter, /animation_phase in \["approach", "retreat"\][\s\S]*?return 0\.22[\s\S]*?return 0\.20[\s\S]*?return 0\.19/);
   assert.match(fighter, /"wide":[\s\S]*?return 0\.17/);
   assert.match(fighter, /"ranged":[\s\S]*?return 0\.16/);
   assert.match(fighter, /"approach":[\s\S]*?return Vector2\(forward \* 0\.28, 0\.08\)/);
