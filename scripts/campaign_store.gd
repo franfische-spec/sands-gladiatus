@@ -661,7 +661,7 @@ func commission_champion_monument(fighter_id: String, kind: String) -> Dictionar
 		var school_name_value := str(database_school_name(str(fighter.get("classId", ""))))
 		var record := str(fighter.get("record", "0-0"))
 		var title := str(fighter.get("honorTitle", ""))
-		var inscription := str(fighter.get("name", "Unknown")) + ", " + (title + ". " if not title.is_empty() else class_name + ". ") + record + " in the arena."
+		var inscription := str(fighter.get("name", "Unknown")) + ", " + (title + ". " if not title.is_empty() else school_name_value + ". ") + record + " in the arena."
 		monuments.append({"fighterId": fighter_id, "name": str(fighter.get("name", "")), "school": school_name_value, "record": record, "kind": kind, "inscription": inscription, "fate": fate, "day": int(state.get("day", 1))})
 		while monuments.size() > 80:
 			monuments.pop_front()
