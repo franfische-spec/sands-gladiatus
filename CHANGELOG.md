@@ -167,3 +167,9 @@
 - Routed Murmillo, Thraex, Retiarius, Secutor and Hoplomachus through the detailed atlas in combat and roster presentation; the 1,500-entry archive now uses the new art for those schools too.
 - Added fluid continuous guard, attack, feint, signature-technique, impact, dodge and fall choreography, plus separate approach/recoil movement in team bouts.
 - Added desktop packaging and renderer tests for the atlas dimensions, mapped classes and gallery usage.
+
+
+## 2026-12-05 — Visual milestone 0.2.2
+- Ship the detailed five-school transparent gladiator atlas in the browser and Electron packages.
+- Use the atlas in live arena scenes, fighter presentation and the character archive.
+- Add continuous attack, feint, technique, impact, dodge, fall, team approach and recoil motion.
