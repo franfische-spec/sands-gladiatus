@@ -317,3 +317,4 @@
 - Extended impact event metadata with base weapon damage and routed it through solo/team arena rendering and parry recoil.
 - Visual impulse now distinguishes weapon family and force: ranged impacts use 0.72 scale, unarmed 0.80, spear 0.96, base damage 4 uses 1.08, and base damage 5+ uses 1.14. Damage severity and critical scaling remain multiplicative.
 - Added native comparisons for heavy, unarmed and projectile impulses and extended event/source contracts; combat damage and timing are unchanged.
+- Verified the equipped catalog mapping for hammer, axe, mace, spear, cestus, bow and crossbow, including transfer of weapon damage/type into combat events. Full Godot/Allegro/atlas/Windows/Linux CI passed (run 47580714804).
