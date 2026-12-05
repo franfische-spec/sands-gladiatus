@@ -60,6 +60,27 @@ test('the 24 authored poses bend the rear and lead knees with whole-pixel lower-
   assert.match(nativeTests, /Rear and lead knee bends did not visibly alter the lower-leg and foot pixel composition/);
 });
 
+test('per-frame foot lifts move the ankle and foot while the other foot remains planted', () => {
+  const frames = data.templates.frames;
+  assert.ok(frames.some(frame => Number(frame.backFootY) < 0), 'no rear foot lift authored');
+  assert.ok(frames.some(frame => Number(frame.frontFootY) < 0), 'no lead foot lift authored');
+  assert.deepEqual(
+    spriteApi.templates.frames.map(frame => [frame.backFootY || 0, frame.frontFootY || 0]),
+    frames.map(frame => [frame.backFootY || 0, frame.frontFootY || 0]),
+    'legacy pose metadata must retain foot-lift descriptors'
+  );
+  assert.match(renderer, /var back_foot_y := clampi\(int\(frame\.get\("backFootY", 0\)\), -2, 0\)/);
+  assert.match(renderer, /var front_foot_y := clampi\(int\(frame\.get\("frontFootY", 0\)\), -2, 0\)/);
+  assert.match(renderer, /var row_foot_lift := int\(round\(float\(foot_lift\) \* ankle_progress\)\)/);
+  assert.match(renderer, /36 \+ back_y \+ back_foot_y/);
+  assert.match(renderer, /36 \+ front_y \+ front_foot_y/);
+  assert.match(nativeTests, /Rear foot lift did not visibly change the ankle and foot pixels/);
+  assert.match(nativeTests, /Rear foot lift incorrectly moved the lead foot/);
+  const legacySprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
+  assert.match(legacySprites, /const backFootY=Number\(frame\.backFootY\)\|\|0,frontFootY=Number\(frame\.frontFootY\)\|\|0/);
+  assert.match(legacySprites, /Math\.round\(footLift\*ankleProgress\)/);
+});
+
 test('24-frame poses articulate weapon arm and shield arm independently', () => {
   const frames = data.templates.frames;
   for (const key of ['weaponArmX', 'weaponArmY', 'supportArmX', 'supportArmY']) {
