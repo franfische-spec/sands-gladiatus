@@ -798,5 +798,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add rear-foot drive and lead-foot reach to the committed attack poses without sub-pixel interpolation.
 - [x] Keep the 24 combat-frame atlas indices stable and mirror the revised key descriptors in the public pose list.
 - [x] Add Godot rendered-image difference assertions and Node/CI source contracts.
+
+- [x] Keep the standard sword animation and simulator strike window synchronized through the follow-through (8 authored frames / 0.32s).
 - [ ] Inspect the regenerated 16-school atlas and tune weapon/stance families where a shared pose clips or reads poorly.
 - [ ] Review the full rendered strike → recoil → recovery transition in 1v1, 3v3 and 5v5 captures.
