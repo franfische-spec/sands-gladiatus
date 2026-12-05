@@ -60,6 +60,10 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	for retreat_index in range(retreat_frames.size()):
 		var retreat_image: Image = renderer.render_frame(fighter_data, 0, rival_tint, retreat_frames[retreat_index])
 		textures.append(ImageTexture.create_from_image(retreat_image))
+	var impact_frames: Array = sprite_catalog.get("templates", {}).get("impactFrames", [])
+	for impact_index in range(impact_frames.size()):
+		var impact_image: Image = renderer.render_frame(fighter_data, 0, rival_tint, impact_frames[impact_index])
+		textures.append(ImageTexture.create_from_image(impact_image))
 	frames_per_second = _base_animation_rate()
 	frame_cursor = 0
 	frame_clock = 0.0
@@ -233,13 +237,13 @@ func _track_for_phase(phase: String) -> Array[int]:
 		"parry":
 			return [3, 4, 5, 7, 10, 11]
 		"hit":
-			return [17, 18, 18, 19]
+			return [40, 41, 40, 42]
 		"stagger":
-			return [17, 18, 17, 16, 18]
+			return [41, 42, 43, 42, 44]
 		"evade":
 			return [20, 21, 22, 21, 20, 23]
 		"fallen":
-			return [17, 18, 18, 18]
+			return [43, 44, 45]
 		"reload":
 			return [14, 15, 16, 17, 18, 19]
 		_:
