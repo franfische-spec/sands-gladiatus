@@ -306,6 +306,17 @@ func _run_suite() -> void:
 			var retreat_descriptor: Dictionary = retreat_descriptor_variant
 			if int(retreat_descriptor.get("torsoLean", 0)) >= 0:
 				failures.append("Backpedal poses must shift the torso weight away from the opponent.")
+		var impact_descriptors: Array = database.sprites.get("templates", {}).get("impactFrames", [])
+		if impact_descriptors.size() != 6:
+			failures.append("The native pixel catalogue must provide six dedicated hit and knockdown poses.")
+		var impact_images: Array[Image] = []
+		for impact_variant in impact_descriptors:
+			var impact_descriptor: Dictionary = impact_variant
+			impact_images.append(pixel_renderer.render_frame(lean_physique, 0, false, impact_descriptor))
+		if impact_images.size() == 6:
+			for impact_index in range(impact_images.size() - 1):
+				if _count_different_pixels(impact_images[impact_index], impact_images[impact_index + 1], 0, 31, 0, 39) < 8:
+					failures.append("Impact poses %d and %d are not visibly distinct at native pixel scale." % [impact_index, impact_index + 1])
 
 		var fighter_view_script = load("res://scripts/pixel_fighter.gd")
 		var fighter_view = fighter_view_script.new()
