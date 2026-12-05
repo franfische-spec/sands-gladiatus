@@ -81,7 +81,8 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"monuments": [],
 		"relationshipHistory": [],
 		"eventLog": ["A new ludus opens its gates."],
-		"legacyImport": {}
+		"legacyImport": {},
+		"rivalHouses": database.rivals.duplicate(true)
 	}
 
 func load_campaign() -> bool:
