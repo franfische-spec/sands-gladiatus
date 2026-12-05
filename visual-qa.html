@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood & Laurel — Visual QA</title>
+  <style>
+    :root{color-scheme:dark;--bg:#171411;--panel:#211d18;--line:#403629;--gold:#d3a75e;--ink:#e9e1d3;--muted:#a09585}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#5a4028 0,transparent 55%),var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+    header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 22px;background:#171411ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+    h1{margin:0;font:600 20px Georgia,serif;letter-spacing:.03em}header p{margin:2px 0 0;color:var(--muted);font-size:11px}
+    .brand{margin-right:auto}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+    label{display:grid;gap:3px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+    select,input,button{min-height:34px;padding:0 10px;border:1px solid #655139;background:#29231c;color:var(--ink);font:inherit}
+    button{cursor:pointer}button:hover{border-color:var(--gold);color:#f2d49a}
+    main{max-width:1500px;margin:auto;padding:22px}
+    .summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:16px;color:var(--muted);font-size:11px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+    .fighter{overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,#29231c,#1d1915);box-shadow:0 8px 24px #0003}
+    .fighter-head{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-bottom:1px solid #403629}
+    .fighter-head strong{font:600 13px Georgia,serif;text-transform:capitalize}.fighter-head small{color:var(--gold);font:9px ui-monospace,monospace}
+    .stage{position:relative;display:grid;place-items:center;min-height:270px;overflow:hidden;background:radial-gradient(ellipse at 50% 84%,#8a6238 0,#493321 42%,#211d18 78%)}
+    .stage::before{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(180deg,transparent,#130f0c66);border-top:1px solid #d5ae6b22}
+    .stage img{position:relative;z-index:1;width:192px;height:240px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 7px 5px #080706aa);transition:transform .18s ease}
+    .fighter[data-scale="large"] .stage img{transform:scale(1.14)}
+    .fighter-foot{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-top:1px solid #403629;color:var(--muted);font:9px ui-monospace,monospace}
+    .fighter[hidden]{display:none}.empty{display:none;padding:35px;text-align:center;color:var(--muted)}.empty.show{display:block}
+    body[data-stage="slate"] .stage{background:radial-gradient(ellipse at 50% 84%,#637079 0,#34414a 45%,#1b242a 80%)}
+    body[data-stage="linen"] .stage{background:radial-gradient(ellipse at 50% 84%,#c0a276 0,#776246 45%,#30271d 80%)}
+    @media(max-width:650px){header{position:static;padding:13px}main{padding:12px}.controls{width:100%}.controls label{flex:1;min-width:105px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stage{min-height:225px}.stage img{width:160px;height:200px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body data-stage="sand">
+  <header>
+    <div class="brand"><h1>Blood & Laurel · Visual QA</h1><p>Local sprite inspection · deterministic renders · no campaign data</p></div>
+    <div class="controls">
+      <label>Combat pose<select id="pose"><option value="idle">Idle / footwork</option><option value="strike">Strike</option><option value="riposte">Riposte</option><option value="parry">Parry</option><option value="evade">Evade</option><option value="hit">Hit / recoil</option><option value="guard">Guard</option></select></label>
+      <label>Stage<select id="stage"><option value="sand">Arena sand</option><option value="slate">Cool slate</option><option value="linen">Warm linen</option></select></label>
+      <label>Find school<input id="filter" type="search" placeholder="Filter 16 schools"></label>
+      <button id="scale" type="button" aria-pressed="false">Larger sprites</button>
+      <button id="reset" type="button">Reset view</button>
+    </div>
+  </header>
+  <main>
+    <div class="summary"><span id="count">16 school silhouettes</span><span>384 × 480 raster · 128 × 160 logical geometry · 3× source scale</span></div>
+    <section class="grid" id="grid" aria-label="Gladiator sprite comparison"></section>
+    <div class="empty" id="empty">No schools match that filter.</div>
+  </main>
+  <script src="game-sprites.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const schools = ['murmillo','secutor','thraex','hoplomachus','provocator','retiarius','dimachaerus','bestiarius','laquearius','scissor','samurai','norse_raider','sagittarius','ballistarius','pugilist','spartan'];
+      const grid=document.getElementById('grid'),pose=document.getElementById('pose'),stage=document.getElementById('stage'),filter=document.getElementById('filter');
+      const count=document.getElementById('count'),empty=document.getElementById('empty'),scale=document.getElementById('scale');
+      function draw(){
+        const selected=pose.value;
+        grid.replaceChildren();
+        for(const school of schools){
+          const card=document.createElement('article');card.className='fighter';card.dataset.school=school;
+          const head=document.createElement('div');head.className='fighter-head';
+          const name=document.createElement('strong');name.textContent=school.replaceAll('_',' ');
+          const tag=document.createElement('small');tag.textContent=selected.toUpperCase();head.append(name,tag);
+          const stageBox=document.createElement('div');stageBox.className='stage';
+          const art=document.createElement('img');art.alt=school+' gladiator, '+selected+' pose';art.width=384;art.height=480;
+          art.src=window.LudusSprites.render({classId:school,seed:'visual-qa-'+school,pose:selected});
+          const foot=document.createElement('div');foot.className='fighter-foot';
+          const dimensions=document.createElement('span');dimensions.textContent='128 × 160';
+          const scaleLabel=document.createElement('span');scaleLabel.textContent='3× RASTER';foot.append(dimensions,scaleLabel);
+          stageBox.append(art);card.append(head,stageBox,foot);grid.append(card);
+        }
+        filterCards();
+      }
+      function filterCards(){
+        const term=filter.value.trim().toLowerCase();let visible=0;
+        for(const card of grid.children){const show=card.dataset.school.replaceAll('_',' ').includes(term);card.hidden=!show;if(show)visible++;}
+        count.textContent=visible+' / '+schools.length+' school silhouettes';
+        empty.classList.toggle('show',visible===0);
+      }
+      pose.addEventListener('change',draw);
+      stage.addEventListener('change',()=>{document.body.dataset.stage=stage.value;});
+      filter.addEventListener('input',filterCards);
+      scale.addEventListener('click',()=>{const active=scale.getAttribute('aria-pressed')!=='true';scale.setAttribute('aria-pressed',String(active));scale.textContent=active?'Normal sprite size':'Larger sprites';for(const card of grid.children)card.dataset.scale=active?'large':'normal';});
+      document.getElementById('reset').addEventListener('click',()=>{pose.value='idle';stage.value='sand';filter.value='';document.body.dataset.stage='sand';scale.setAttribute('aria-pressed','false');scale.textContent='Larger sprites';draw();});
+      draw();
+    })();
+  </script>
+</body>
+</html>
