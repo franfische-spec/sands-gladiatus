@@ -272,3 +272,5 @@
 - Reworked the 32×40 authored combat keyframes 6–13: deeper weapon loading, stronger torso rotation, a more committed weapon-arm extension, planted/reaching footwork and a separate follow-through silhouette.
 - Kept all changes on the integer pixel grid; the 24 combat poses, 16 locomotion poses and six impact poses retain their atlas indices.
 - Added native rendered-image difference assertions, descriptor synchronization checks and a Node contract. Final visual tuning depends on the new Godot atlas export.
+
+- Extended the standard sword strike track through its authored return arc and raised its simulation strike window from 0.26s to 0.32s so the animation is not interrupted before the new follow-through poses play.
