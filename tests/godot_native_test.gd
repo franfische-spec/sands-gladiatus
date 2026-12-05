@@ -249,6 +249,9 @@ func _run_suite() -> void:
 		fighter_view.configure(spear_fighter, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("attack")
 		var spear_lunge := float(fighter_view.pose_offset_target.x)
+		var spear_rate := float(fighter_view._phase_rate_multiplier())
+		if fighter_view.animation_frames != [6, 7, 8, 10, 11, 12, 13]:
+			failures.append("Spear attacks did not use the extended thrust-and-follow-through track.")
 		var bow_fighter: Dictionary = lean_physique.duplicate(true)
 		var bow_gear: Dictionary = bow_fighter.get("gear", {}).duplicate(true)
 		bow_gear["weapon"] = "recurvedBow"
@@ -256,8 +259,31 @@ func _run_suite() -> void:
 		fighter_view.configure(bow_fighter, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("attack")
 		var bow_lunge := float(fighter_view.pose_offset_target.x)
+		var bow_rate := float(fighter_view._phase_rate_multiplier())
+		if fighter_view.animation_frames != [6, 7, 8, 12, 13]:
+			failures.append("Ranged attacks did not use their separate draw-and-release track.")
+		var twin_fighter: Dictionary = lean_physique.duplicate(true)
+		var twin_gear: Dictionary = twin_fighter.get("gear", {}).duplicate(true)
+		twin_gear["weapon"] = "twinBlades"
+		twin_fighter["gear"] = twin_gear
+		fighter_view.configure(twin_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		var twin_rate := float(fighter_view._phase_rate_multiplier())
+		if fighter_view.animation_frames != [7, 8, 10, 11, 13, 14]:
+			failures.append("Dual-blade attacks did not use the compact rapid-cut track.")
+		var axe_fighter: Dictionary = lean_physique.duplicate(true)
+		var axe_gear: Dictionary = axe_fighter.get("gear", {}).duplicate(true)
+		axe_gear["weapon"] = "northernAxe"
+		axe_fighter["gear"] = axe_gear
+		fighter_view.configure(axe_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		var axe_rate := float(fighter_view._phase_rate_multiplier())
+		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11, 12, 13]:
+			failures.append("Heavy axe attacks did not use a slower committed swing track.")
 		if spear_lunge <= neutral_lunge or bow_lunge >= neutral_lunge:
 			failures.append("Native weapon handling did not distinguish spear thrust and ranged attack lunge distances.")
+		if twin_rate <= spear_rate or axe_rate >= spear_rate or bow_rate >= spear_rate:
+			failures.append("Weapon attack cadence did not distinguish rapid dual blades, heavy axes and ranged draws.")
 		fighter_view.queue_free()
 
 	var calendar_store = STORE_SCRIPT.new()
