@@ -207,5 +207,14 @@
         palette:variant%palettes.length,appearanceKey:hash(seed+'|'+classId).toString(16)});
     });
   }
-  window.LudusSprites=Object.freeze({...base,render,renderSideProfile:render,renderSheet,gallery,galleryCount:1500,poseFrameCount:6,poseNames:Object.freeze(Object.keys(POSE_FRAMES)),animationFormat:'six-frame-articulated-v1',artDirection:'modern-roman-pixel-art-side-profile'});
+  const PREMIUM_ART = Object.freeze({
+    characterAtlas: 'assets/gladiators/roman-gladiator-atlas.png',
+    atlasColumns: 5,
+    atlasRows: 1,
+    cellWidth: 128,
+    cellHeight: 160,
+    classCells: Object.freeze({ murmillo: 0, thraex: 1, retiarius: 2, secutor: 3, hoplomachus: 4 }),
+    artStyle: 'detailed-hand-painted-roman-pixel-art'
+  });
+  window.LudusSprites=Object.freeze({...base,render,renderSideProfile:render,renderSheet,gallery,galleryCount:1500,poseFrameCount:6,poseNames:Object.freeze(Object.keys(POSE_FRAMES)),animationFormat:'six-frame-articulated-v1',premiumArt:PREMIUM_ART,artDirection:'detailed-roman-pixel-art-side-profile'});
 })();
