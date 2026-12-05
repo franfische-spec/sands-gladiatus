@@ -388,6 +388,8 @@ func _run_suite() -> void:
 		fighter_view.configure(dual_trail_actor, database.sprites, false, false, 1.0)
 		if str(fighter_view._weapon_trail_profile().get("family", "")) != "rapid":
 			failures.append("Dual-blade attacks did not select the paired rapid-cut trails.")
+		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
 		if fighter_view.pose_offset_target.x <= 0.0:
 			failures.append("Native attack pose did not request forward lunge motion.")
 		fighter_view._process(0.09)
