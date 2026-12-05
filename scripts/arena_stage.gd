@@ -234,6 +234,10 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 				_spawn_impact_at(kind, impact_position)
 		else:
 			var solo_position := _solo_actor_impact_position(target_sprite, kind)
+			if kind == "parry" and source_sprite != null and target_sprite != null:
+				var defender_contact := _solo_actor_impact_position(source_sprite, "hit")
+				var attacker_contact := _solo_actor_impact_position(target_sprite, "hit")
+				solo_position = (defender_contact + attacker_contact) * 0.5
 			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0))
 
 func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2:
