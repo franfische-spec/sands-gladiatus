@@ -96,7 +96,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var leg_width := int(physique.get("legWidth", 6))
 	var torso_height := int(physique.get("torsoHeight", 14))
 	var leg_height := int(physique.get("legHeight", 10))
-	var torso_top_y: int = 27 - torso_height
+	var torso_top_y: int = 24 - torso_height
 	var leg_top_y: int = 37 - leg_height
 	var arm_top_y: int = torso_top_y + 2
 	var center_x := int((GRID_W - torso_width) / 2)
@@ -120,8 +120,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x + weapon_arm_x, arm_top_y + weapon_arm_y + body_y, palette, arm_width, arm_lean)
 	_stamp(data, layers.get("neck", []), 14 + body_x + arm_lean, 10 + body_y, palette)
 	_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, torso_top_y + body_y, palette, torso_width, torso_lean, 0, 0, torso_height)
-	_stamp_scaled_rows(data, layers.get("belt", []), waist_x + body_x, 24 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.25)))
-	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_x + body_x, 26 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.35)))
+	_stamp_scaled_rows(data, layers.get("belt", []), waist_x + body_x, 22 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.25)))
+	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_x + body_x, 24 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.35)))
 
 	var armor := _armor_family(loadout, kit)
 	if armor_art.has(armor) and armor != "none":
@@ -133,14 +133,14 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, arm_top_y - 1 + body_y + support_arm_y, palette)
 		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
 	if not loadout.get("waist", {}).is_empty():
-		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_x + body_x, 26 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.2)))
+		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_x + body_x, 22 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.2)))
 	var armor_level := clampi(int(gear.get("armorLevel", 0)), 0, 3)
 	if armor_level > 0:
-		_set_pixel_safe(data, 14 + body_x, 24 + body_y, palette["y"])
+		_set_pixel_safe(data, 14 + body_x, 22 + body_y, palette["y"])
 		if armor_level > 1:
-			_set_pixel_safe(data, 16 + body_x, 24 + body_y, palette["y"])
+			_set_pixel_safe(data, 16 + body_x, 22 + body_y, palette["y"])
 		if armor_level > 2:
-			_set_pixel_safe(data, 18 + body_x, 24 + body_y, palette["y"])
+			_set_pixel_safe(data, 18 + body_x, 22 + body_y, palette["y"])
 
 	_stamp(data, layers.get("face", []), 11 + body_x + arm_lean, 4 + body_y, palette)
 	var helmet := _helmet_family(loadout, kit)
