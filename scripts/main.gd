@@ -371,7 +371,7 @@ func _select_default_arena_roster(required_count: int) -> void:
 		return
 	_arena_roster_selector.deselect_all()
 	for index in range(mini(required_count, _arena_roster_selector.item_count)):
-		_arena_roster_selector.select(index, true)
+		_arena_roster_selector.select(index, false)
 
 func _on_arena_format_selected(index: int) -> void:
 	if _arena_format_selector == null:
@@ -957,6 +957,9 @@ func _on_start_bout() -> void:
 		arena_status.text = "Choose a deployment before opening the gates."
 		return
 	var format_index := _arena_format_selector.selected
+	if format_index < 0:
+		arena_status.text = "No valid deployment is available until a gladiator is ready."
+		return
 	var format_id := str(_arena_format_selector.get_item_metadata(format_index))
 	var required := _arena_format_counts(format_id)
 	if required == Vector2i.ZERO:
@@ -986,12 +989,12 @@ func _on_start_bout() -> void:
 	var week := int(campaign.state.get("week", 1))
 	for index in range(required.y):
 		var school_id := enemy_schools[index % enemy_schools.size()]
-		var name := enemy_names[index % enemy_names.size()] if required.y > 1 else "The Syrian Falcon"
+		var enemy_name := enemy_names[index % enemy_names.size()] if required.y > 1 else "The Syrian Falcon"
 		var enemy_source: Dictionary = database.make_fighter(
 			school_id,
-			name,
+			enemy_name,
 			"arena-%s-%d-%d" % [format_id, week, index + 1],
-			3 + mini(2, int(campaign.state.get("renown", 0)) / 100)
+			3 + mini(2, int(float(campaign.state.get("renown", 0)) / 100.0))
 		)
 		enemy_team.append(_prepare_combat_fighter(enemy_source))
 
