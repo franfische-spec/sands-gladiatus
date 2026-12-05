@@ -43,3 +43,13 @@ test('solo duel animation states articulate both fighters using their live arena
   assert.match(game, /fighter\.birthright, soloPlayerPose\)/);
   assert.match(game, /enemy\.birthright, soloEnemyPose\)/);
 });
+
+test('upper-body lean and weapon family change strike mechanics without changing equipment identity', () => {
+  assert.match(sprites, /strike: \{ body: -\.105/);
+  assert.match(sprites, /riposte: \{ body: -\.135/);
+  assert.match(sprites, /c\.translate\(64,82\); c\.rotate\(poseMotion\.body\)/);
+  assert.match(sprites, /weaponPose === 'thrust'[\s\S]*?poseMotion\.weapon \+= \.28/);
+  assert.match(sprites, /weaponPose === 'heavy'[\s\S]*?poseMotion\.body -= \.055/);
+  assert.match(sprites, /weaponPose === 'ranged'[\s\S]*?poseMotion\.weapon \+= \.42/);
+  assert.match(sprites, /weaponPose === 'unarmed'[\s\S]*?poseMotion\.weapon = 0/);
+});
