@@ -1,53 +1,530 @@
-extends Node2D
+extends Control
 
-const BG := Color("#171713")
-const STONE_DARK := Color("#38332b")
-const STONE := Color("#75644b")
-const SAND := Color("#b28b58")
-const SAND_LIGHT := Color("#d0a66a")
-const LAUREL := Color("#9b7840")
-const TEXT := Color("#ead9b7")
+const DB_SCRIPT = preload("res://scripts/game_database.gd")
+const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
+const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
+const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 
-var _viewport_size := Vector2(1600, 900)
+var database: GameDatabase
+var campaign: CampaignStore
+var combat: CombatSimulator
+var active_view := "estate"
+var arena_stage: ArenaStage
+var arena_status: Label
+var arena_log: Label
+var health_label: Label
+var week_label: Label
+var money_label: Label
+var _combat_accumulator := 0.0
+var _reward_applied := false
+var _reduced_motion := false
+var _school_selector: OptionButton
+var _view_container: VBoxContainer
 
 func _ready() -> void:
-	get_viewport().size_changed.connect(_on_viewport_resized)
-	_on_viewport_resized()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	database = DB_SCRIPT.new()
+	add_child(database)
+	campaign = STORE_SCRIPT.new()
+	add_child(campaign)
+	campaign.initialize(database)
+	combat = COMBAT_SCRIPT.new()
+	_build_interface()
+	show_view("estate")
 
-func _on_viewport_resized() -> void:
-	_viewport_size = get_viewport_rect().size
-	queue_redraw()
+func _process(delta: float) -> void:
+	if combat == null or not combat.is_active():
+		return
+	_combat_accumulator += delta
+	while _combat_accumulator >= 0.05:
+		combat.step(0.05)
+		_combat_accumulator -= 0.05
+	if active_view == "arena" and arena_stage != null:
+		arena_stage.update_battle(combat.battle)
+		_refresh_arena_hud()
+	if combat.battle.get("outcome", "ongoing") != "ongoing":
+		_apply_bout_result()
 
-func _draw() -> void:
-	# Deliberately a boot-stage composition, not the final arena renderer.
-	# Production fighter art will be ported as native pixel atlases.
-	var center := _viewport_size * 0.5
-	draw_rect(Rect2(Vector2.ZERO, _viewport_size), BG)
-	_draw_header()
-	_draw_arena(center)
-	_draw_footer()
+func _build_interface() -> void:
+	var shell := VBoxContainer.new()
+	shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shell.add_theme_constant_override("separation", 0)
+	add_child(shell)
+	_build_header(shell)
+	_build_navigation(shell)
+	_view_container = VBoxContainer.new()
+	_view_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_view_container.add_theme_constant_override("separation", 10)
+	shell.add_child(_with_margin(_view_container, 22, 14))
 
-func _draw_header() -> void:
-	draw_string(ThemeDB.fallback_font, Vector2(64, 72), "BLOOD & LAUREL", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, TEXT)
-	draw_string(ThemeDB.fallback_font, Vector2(66, 102), "A ROMAN HOUSE. A LIVING LEGACY.", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, LAUREL)
+func _build_header(parent: VBoxContainer) -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#211d1a"), Color("#756044"), 0))
+	parent.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	row.add_child(_with_margin(_header_brand(), 18, 12))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	money_label = _label("", 15, Color("#e1c58e"), true)
+	money_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(money_label)
+	week_label = _label("", 13, Color("#c8baa0"))
+	week_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(week_label)
+	var advance := _button("CLOSE THE WEEK", Color("#76532f"))
+	advance.pressed.connect(_on_advance_week)
+	row.add_child(advance)
+	panel.add_child(row)
 
-func _draw_arena(center: Vector2) -> void:
-	var arena_center := Vector2(center.x, center.y + 20.0)
-	var outer := Vector2(minf(_viewport_size.x * 0.38, 570.0), minf(_viewport_size.y * 0.31, 245.0))
-	for tier in range(5):
-		var inset := float(tier) * 17.0
-		var rect := Rect2(arena_center - outer + Vector2(inset, inset * 0.55), (outer - Vector2(inset, inset * 0.55)) * 2.0)
-		draw_rect(rect, STONE_DARK if tier % 2 == 0 else STONE, false, 5.0)
-	var floor_rect := Rect2(arena_center - Vector2(outer.x * 0.79, outer.y * 0.72), Vector2(outer.x * 1.58, outer.y * 1.44))
-	draw_rect(floor_rect, SAND)
-	draw_rect(floor_rect, SAND_LIGHT, false, 3.0)
-	for i in range(17):
-		var x := floor_rect.position.x + 22.0 + float(i) * (floor_rect.size.x - 44.0) / 16.0
-		draw_line(Vector2(x, floor_rect.position.y + 8.0), Vector2(x + 7.0, floor_rect.end.y - 8.0), Color("#987448"), 1.0)
-	draw_string(ThemeDB.fallback_font, arena_center + Vector2(-112, outer.y + 76), "THE ARENA AWAITS", HORIZONTAL_ALIGNMENT_CENTER, 224, 14, TEXT)
+func _header_brand() -> Control:
+	var brand := VBoxContainer.new()
+	brand.add_theme_constant_override("separation", 1)
+	brand.add_child(_label("BLOOD & LAUREL", 24, Color("#ead7b4"), true))
+	brand.add_child(_label("DOMUS · A LIVING ROMAN HOUSE", 10, Color("#b08b55"), true))
+	return brand
 
-func _draw_footer() -> void:
-	var y := _viewport_size.y - 58.0
-	draw_line(Vector2(64, y - 18), Vector2(_viewport_size.x - 64, y - 18), Color("#514432"), 1.0)
-	draw_string(ThemeDB.fallback_font, Vector2(64, y + 4), "GODOT RUNTIME MIGRATION  •  FOUNDATION BUILD", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, LAUREL)
-	draw_string(ThemeDB.fallback_font, Vector2(_viewport_size.x - 64, y + 4), "GAMEPLAY SYSTEMS PORT IN PROGRESS", HORIZONTAL_ALIGNMENT_RIGHT, -1, 11, TEXT)
+func _build_navigation(parent: VBoxContainer) -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#302922"), Color("#514231"), 0))
+	parent.add_child(panel)
+	var nav := HBoxContainer.new()
+	nav.add_theme_constant_override("separation", 6)
+	for item in [
+		["estate", "THE ESTATE"], ["roster", "GLADIATORS"], ["training", "TRAINING"],
+		["arena", "ARENA"], ["skills", "SKILL TREES"], ["legacy", "HOUSEHOLD"]
+	]:
+		var button := _button(item[1], Color("#463b30"))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(show_view.bind(item[0]))
+		nav.add_child(button)
+	panel.add_child(_with_margin(nav, 12, 8))
+
+func show_view(view_id: String) -> void:
+	active_view = view_id
+	for child in _view_container.get_children():
+		child.queue_free()
+	arena_stage = null
+	match view_id:
+		"estate": _build_estate_view()
+		"roster": _build_roster_view()
+		"training": _build_training_view()
+		"arena": _build_arena_view()
+		"skills": _build_skills_view()
+		"legacy": _build_legacy_view()
+		_: _build_estate_view()
+	_refresh_header()
+
+func _build_estate_view() -> void:
+	_view_container.add_child(_section_heading("THE LUDUS", "A place of discipline, ambition, rivalry and memory."))
+	var hero := PanelContainer.new()
+	hero.add_theme_stylebox_override("panel", _panel_style(Color("#342b23"), Color("#8b6b43"), 14))
+	_view_container.add_child(hero)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 8)
+	hero.add_child(_with_margin(inside, 18, 16))
+	inside.add_child(_label("THE HOUSE OF THE LAUREL", 23, Color("#e6d4b1"), true))
+	inside.add_child(_label("Your fighters train beneath the same walls that hold their triumphs and their losses.", 13, Color("#c6b69c")))
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 22)
+	inside.add_child(summary)
+	summary.add_child(_metric("ROSTER", str(campaign.state.get("roster", []).size())))
+	summary.add_child(_metric("HOUSE RENOWN", str(campaign.state.get("renown", 0))))
+	summary.add_child(_metric("MORALE", str(campaign.state.get("morale", 50)) + "%"))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	inside.add_child(actions)
+	var arena_button := _button("ENTER THE ARENA", Color("#7b3737"))
+	arena_button.pressed.connect(show_view.bind("arena"))
+	actions.add_child(arena_button)
+	var train_button := _button("TRAIN THE ROSTER", Color("#526044"))
+	train_button.pressed.connect(show_view.bind("training"))
+	actions.add_child(train_button)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 10)
+	_view_container.add_child(columns)
+	columns.add_child(_info_card("THE SCHOOL", "Sixteen fighting doctrines. Three hundred and fifty specialization nodes. Every school has its own equipment and combat identity.", Color("#465347")))
+	columns.add_child(_info_card("THE HOUSEHOLD", "Trust, admiration, resentment, adoption, earned honours and the memory of champions shape a house beyond the arena.", Color("#4a3b37")))
+	columns.add_child(_info_card("THE CAMPAIGN", "The calendar advances by weeks. Weather, food, recovery, training and rival houses belong to the living campaign.", Color("#4d4536")))
+	_view_container.add_child(_label("RECENT CHRONICLE", 12, Color("#b08b55"), true))
+	var events: Array = campaign.state.get("eventLog", [])
+	var recent := PackedStringArray()
+	for event in events.slice(maxi(0, events.size() - 3), events.size()):
+		recent.append(str(event))
+	_view_container.add_child(_label("   ·   ".join(recent) if not recent.is_empty() else "No events recorded.", 12, Color("#c7b99f")))
+
+func _build_roster_view() -> void:
+	_view_container.add_child(_section_heading("THE GLADIATORS", "Each fighter carries a school, a history and a distinct way of surviving."))
+	var recruit := _button("RECRUIT A PUGILIST · 70 DENARII", Color("#526044"))
+	recruit.pressed.connect(_on_recruit)
+	_view_container.add_child(recruit)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 7)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	for fighter in campaign.state.get("roster", []):
+		var class_data: Dictionary = database.school_info(str(fighter.get("classId", "murmillo")))
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 9))
+		list.add_child(panel)
+		var body := HBoxContainer.new()
+		body.add_theme_constant_override("separation", 16)
+		panel.add_child(_with_margin(body, 12, 10))
+		var name_col := VBoxContainer.new()
+		name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_child(name_col)
+		name_col.add_child(_label(str(fighter.get("name", "Unnamed")), 17, Color("#ead8b6"), true))
+		name_col.add_child(_label("%s  ·  LEVEL %d" % [str(class_data.get("name", fighter.get("classId", "Unknown"))).to_upper(), int(fighter.get("level", 1))], 10, Color("#b08b55")))
+		body.add_child(_metric("HEALTH", "%d / %d" % [int(fighter.get("hp", 0)), int(fighter.get("maxHp", 1))]))
+		body.add_child(_metric("STRENGTH", str(fighter.get("strength", 0))))
+		body.add_child(_metric("TECHNIQUE", str(fighter.get("technique", 0))))
+		body.add_child(_metric("ENDURANCE", str(fighter.get("endurance", 0))))
+
+func _build_training_view() -> void:
+	_view_container.add_child(_section_heading("THE TRAINING YARD", "Small, repeated gains. Fatigue and injury remain part of a fighter's life."))
+	for fighter in campaign.state.get("roster", []):
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 9))
+		_view_container.add_child(panel)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		panel.add_child(_with_margin(row, 12, 9))
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		info.add_child(_label(str(fighter.get("name", "Fighter")), 15, Color("#ead8b6"), true))
+		info.add_child(_label("XP %d  ·  %s" % [int(fighter.get("xp", 0)), str(fighter.get("techniqueName", "Training"))], 10, Color("#b08b55")))
+		var drill := _button("FOCUSED DRILL", Color("#526044"))
+		drill.pressed.connect(_on_train_fighter.bind(str(fighter.get("id", ""))))
+		row.add_child(drill)
+
+func _build_arena_view() -> void:
+	_view_container.add_child(_section_heading("THE ARENA", "Continuous time-step combat. Fighters close distance, attack, recover and react without turn boundaries."))
+	var controls := HBoxContainer.new()
+	controls.add_theme_constant_override("separation", 8)
+	_view_container.add_child(controls)
+	var start := _button("BEGIN EXHIBITION", Color("#7b3737"))
+	start.pressed.connect(_on_start_bout)
+	controls.add_child(start)
+	var pause := _button("PAUSE / RESUME", Color("#665136"))
+	pause.pressed.connect(_on_toggle_pause)
+	controls.add_child(pause)
+	var quick := _button("QUICK RESOLUTION", Color("#526044"))
+	quick.pressed.connect(_on_quick_resolution)
+	controls.add_child(quick)
+	arena_status = _label("The sand is raked. The gates are closed.", 12, Color("#d1bd99"), true)
+	_view_container.add_child(arena_status)
+	arena_stage = ARENA_SCRIPT.new()
+	arena_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	arena_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	arena_stage.custom_minimum_size = Vector2(680, 360)
+	arena_stage.set_reduced_motion(_reduced_motion)
+	_view_container.add_child(arena_stage)
+	health_label = _label("Choose your fighter and begin the bout.", 12, Color("#d6c7a9"))
+	_view_container.add_child(health_label)
+	arena_log = _label("", 12, Color("#b59c78"))
+	arena_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_view_container.add_child(arena_log)
+	if not combat.battle.is_empty():
+		var players: Array = combat.battle.get("players", [])
+		var enemies: Array = combat.battle.get("enemies", [])
+		if not players.is_empty() and not enemies.is_empty():
+			arena_stage.setup_fighters(players[0], enemies[0], database.sprites.get("kits", {}))
+			arena_stage.update_battle(combat.battle)
+			_refresh_arena_hud()
+
+func _build_skills_view() -> void:
+	_view_container.add_child(_section_heading("SCHOOL DOCTRINES", "Sixteen schools. Three hundred and fifty persistent specialization nodes."))
+	var row := HBoxContainer.new()
+	_view_container.add_child(row)
+	_school_selector = OptionButton.new()
+	_school_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_school_selector)
+	var ids := database.school_ids()
+	for school_id in ids:
+		var school: Dictionary = database.school_info(school_id)
+		var index := _school_selector.item_count
+		_school_selector.add_item(str(school.get("name", school_id)), index)
+		_school_selector.set_item_metadata(index, school_id)
+	_school_selector.item_selected.connect(_on_school_selected)
+	_school_selector.select(0)
+	var total_nodes := 0
+	for school_id in ids:
+		total_nodes += database.skill_nodes(school_id).size()
+	_view_container.add_child(_label("%d nodes loaded and validated from the native catalogue." % total_nodes, 11, Color("#b08b55")))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var node_list := VBoxContainer.new()
+	node_list.name = "SkillNodeList"
+	node_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(node_list)
+	if not ids.is_empty():
+		_render_skill_nodes(ids[0])
+
+func _render_skill_nodes(school_id: String) -> void:
+	var list := _view_container.find_child("SkillNodeList", true, false) as VBoxContainer
+	if list == null:
+		return
+	for child in list.get_children():
+		child.queue_free()
+	var school := database.school_info(school_id)
+	list.add_child(_label(str(school.get("name", school_id)).to_upper() + " · " + str(school.get("style", "Fighting doctrine")), 17, Color("#ead8b6"), true))
+	for node in database.skill_nodes(school_id):
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#2b2823"), Color("#514632"), 6))
+		list.add_child(panel)
+		var row := HBoxContainer.new()
+		panel.add_child(_with_margin(row, 10, 7))
+		row.add_child(_label("LVL %02d" % int(node.get("requiredLevel", 1)), 10, Color("#b08b55"), true))
+		var description := VBoxContainer.new()
+		description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(description)
+		description.add_child(_label(str(node.get("name", "Unnamed technique")), 12, Color("#ead8b6"), true))
+		description.add_child(_label(str(node.get("description", "")), 10, Color("#b8aa91")))
+
+func _on_school_selected(index: int) -> void:
+	if _school_selector == null or index < 0:
+		return
+	_render_skill_nodes(str(_school_selector.get_item_metadata(index)))
+
+func _build_legacy_view() -> void:
+	_view_container.add_child(_section_heading("HOUSEHOLD & LEGACY", "The arena creates fame. The house decides what it means."))
+	_view_container.add_child(_info_card("ADOPTION", "Household and foster ties should preserve a gladiator's identity, wishes and active career. Formal legal adoption remains a separate status transition.", Color("#4b3a35")))
+	_view_container.add_child(_info_card("HONOURS", "Recognize proven service with a purse, a title, freedom or retirement support. Rewards belong to a career, not a repeatable stat exploit.", Color("#514332")))
+	_view_container.add_child(_info_card("HALL OF CHAMPIONS", "A persistent place for individual plaques, busts and statues. Living champions and the fallen remain part of the house's memory.", Color("#3e4a3e")))
+	var import_button := _button("IMPORT LEGACY CAMPAIGN JSON", Color("#665136"))
+	import_button.pressed.connect(_on_import_legacy)
+	_view_container.add_child(import_button)
+	if campaign.state.get("legacyImport", {}).is_empty():
+		_view_container.add_child(_label("No legacy campaign imported. The importer preserves the complete original JSON payload for systems not ported yet.", 11, Color("#b8aa91")))
+	else:
+		_view_container.add_child(_label("Legacy payload is preserved inside the native save for the remaining system ports.", 11, Color("#a6bc91")))
+
+func _on_start_bout() -> void:
+	var roster: Array = campaign.state.get("roster", [])
+	if roster.is_empty():
+		arena_status.text = "Recruit at least one gladiator before entering the arena."
+		return
+	var player: Dictionary = roster[0].duplicate(true)
+	var enemy := database.make_fighter("thraex", "The Syrian Falcon", "arena-syrian-falcon", 3)
+	var weapon := _default_weapon_for(str(player.get("classId", "murmillo")))
+	player["weaponDamage"] = int(weapon.get("modifiers", {}).get("damage", 1)) if not weapon.is_empty() else 1
+	player["weaponType"] = str(weapon.get("weaponType", "melee"))
+	enemy["weaponDamage"] = 2
+	enemy["weaponType"] = "melee"
+	combat.start_bout(player, enemy, int(player.get("visualSeed", 1)) + int(campaign.state.get("week", 1)))
+	_reward_applied = false
+	arena_stage.setup_fighters(combat.battle["players"][0], combat.battle["enemies"][0], database.sprites.get("kits", {}))
+	arena_status.text = "THE GATES ARE OPEN · BOTH FIGHTERS ARE MOVING"
+	arena_log.text = str(combat.battle["lastEvent"])
+	_refresh_arena_hud()
+
+func _default_weapon_for(class_id: String) -> Dictionary:
+	var equipment: Dictionary = database.catalog.get("equipment", {})
+	for weapon_id in equipment:
+		var item: Dictionary = equipment[weapon_id]
+		if item.get("slot") == "weapon" and item.get("classes", []).has(class_id):
+			return item
+	return {}
+
+func _on_toggle_pause() -> void:
+	if combat.battle.is_empty():
+		return
+	combat.set_paused(not bool(combat.battle.get("paused", false)))
+	arena_status.text = "COMBAT PAUSED" if combat.battle["paused"] else "COMBAT RESUMED"
+	_refresh_arena_hud()
+
+func _on_quick_resolution() -> void:
+	if combat.battle.is_empty() or combat.battle.get("outcome", "ongoing") != "ongoing":
+		_on_start_bout()
+	if combat.battle.is_empty():
+		return
+	var safety := 0
+	while combat.is_active() and safety < 6000:
+		combat.set_paused(false)
+		combat.step(0.12)
+		safety += 1
+	if combat.battle.get("outcome", "ongoing") == "ongoing":
+		arena_status.text = "Safety step limit reached; the bout remains active."
+	else:
+		_apply_bout_result()
+		_refresh_arena_hud()
+
+func _apply_bout_result() -> void:
+	if _reward_applied or combat.battle.is_empty():
+		return
+	_reward_applied = true
+	var outcome := str(combat.battle.get("outcome", "ongoing"))
+	var roster: Array = campaign.state.get("roster", [])
+	var players: Array = combat.battle.get("players", [])
+	if not roster.is_empty() and not players.is_empty():
+		roster[0]["hp"] = int(players[0].get("hp", 0))
+		if outcome == "players_win":
+			roster[0]["xp"] = int(roster[0].get("xp", 0)) + 18
+		campaign.state["roster"] = roster
+	if outcome == "players_win":
+		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + 32
+		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + 8
+		arena_status.text = "VICTORY · 32 DENARII · 8 RENOWN"
+		campaign.state["eventLog"].append("The house won an arena exhibition.")
+	else:
+		campaign.state["morale"] = maxi(0, int(campaign.state.get("morale", 50)) - 4)
+		arena_status.text = "DEFEAT · THE HOUSE MUST RECOVER"
+		campaign.state["eventLog"].append("The arena exhibition ended in defeat.")
+	campaign.save_campaign()
+	_refresh_header()
+
+func _refresh_arena_hud() -> void:
+	if combat.battle.is_empty():
+		return
+	var players: Array = combat.battle.get("players", [])
+	var enemies: Array = combat.battle.get("enemies", [])
+	if players.is_empty() or enemies.is_empty():
+		return
+	var player: Dictionary = players[0]
+	var enemy: Dictionary = enemies[0]
+	health_label.text = "%s  %d/%d HP  ·  %d%% STAMINA       VS       %s  %d/%d HP  ·  %d%% STAMINA" % [
+		str(player.get("name", "Player")), int(player.get("hp", 0)), int(player.get("maxHp", 1)), int(player.get("stamina", 0)),
+		str(enemy.get("name", "Opponent")), int(enemy.get("hp", 0)), int(enemy.get("maxHp", 1)), int(enemy.get("stamina", 0))
+	]
+	var events: Array = combat.battle.get("events", [])
+	if not events.is_empty():
+		arena_log.text = str(events.back().get("text", ""))
+	if combat.battle.get("outcome", "ongoing") == "ongoing":
+		arena_status.text = "LIVE COMBAT · %.1f SECONDS" % float(combat.battle.get("elapsed", 0.0))
+
+func _on_advance_week() -> void:
+	campaign.advance_week()
+	campaign.save_campaign()
+	_refresh_header()
+	if active_view == "estate":
+		show_view("estate")
+
+func _on_recruit() -> void:
+	if int(campaign.state.get("denarii", 0)) < 70:
+		return
+	var roster: Array = campaign.state.get("roster", [])
+	var number := roster.size() + 1
+	var recruit := database.make_fighter("pugilist", "Aulus Cestus %d" % number, "recruit-pugilist-%d" % number, 1)
+	roster.append(recruit)
+	campaign.state["roster"] = roster
+	campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) - 70
+	campaign.state["eventLog"].append("%s joined the ludus." % recruit["name"])
+	campaign.save_campaign()
+	show_view("roster")
+
+func _on_train_fighter(fighter_id: String) -> void:
+	var roster: Array = campaign.state.get("roster", [])
+	for fighter in roster:
+		if str(fighter.get("id", "")) == fighter_id:
+			fighter["xp"] = int(fighter.get("xp", 0)) + 12
+			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4)
+			campaign.state["morale"] = mini(100, int(campaign.state.get("morale", 50)) + 1)
+			campaign.state["eventLog"].append("%s completed a focused drill." % fighter.get("name", "A fighter"))
+			break
+	campaign.state["roster"] = roster
+	campaign.save_campaign()
+	show_view("training")
+
+func _on_import_legacy() -> void:
+	var dialog := FileDialog.new()
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.add_filter("*.json", "Blood & Laurel legacy save")
+	dialog.file_selected.connect(_on_legacy_file_selected)
+	add_child(dialog)
+	dialog.popup_centered_ratio(0.72)
+
+func _on_legacy_file_selected(path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return
+	if campaign.import_legacy_save(file.get_as_text()):
+		show_view("legacy")
+	else:
+		var warning := AcceptDialog.new()
+		warning.dialog_text = campaign.last_error
+		add_child(warning)
+		warning.popup_centered()
+
+func _refresh_header() -> void:
+	if money_label:
+		money_label.text = "DENARII  %d" % int(campaign.state.get("denarii", 0))
+	if week_label:
+		week_label.text = "YEAR %d  ·  WEEK %02d" % [int(campaign.state.get("year", 1)), int(campaign.state.get("week", 1))]
+
+func _section_heading(title_text: String, subtitle: String) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	box.add_child(_label(title_text, 21, Color("#ead8b6"), true))
+	box.add_child(_label(subtitle, 11, Color("#b2a187")))
+	return box
+
+func _metric(caption: String, value: String) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 1)
+	box.add_child(_label(caption, 9, Color("#a98a5d"), true))
+	box.add_child(_label(value, 15, Color("#e0cfad"), true))
+	return box
+
+func _info_card(title_text: String, body_text: String, accent: Color) -> Control:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), accent, 10))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	panel.add_child(_with_margin(box, 12, 12))
+	box.add_child(_label(title_text, 13, Color("#ead8b6"), true))
+	var body := _label(body_text, 10, Color("#b9ad96"))
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(body)
+	return panel
+
+func _label(text_value: String, font_size: int, color: Color, bold: bool = false) -> Label:
+	var label := Label.new()
+	label.text = text_value
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	if bold:
+		label.add_theme_color_override("font_shadow_color", Color("#100e0d"))
+	return label
+
+func _button(text_value: String, color: Color) -> Button:
+	var button := Button.new()
+	button.text = text_value
+	button.custom_minimum_size = Vector2(0, 38)
+	button.add_theme_font_size_override("font_size", 11)
+	button.add_theme_color_override("font_color", Color("#f0dfbd"))
+	button.add_theme_color_override("font_hover_color", Color("#fff0d4"))
+	button.add_theme_stylebox_override("normal", _panel_style(color, color.lightened(0.18), 7))
+	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.10), color.lightened(0.28), 7))
+	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.12), color, 7))
+	return button
+
+func _panel_style(background: Color, border: Color, radius: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	return style
+
+func _with_margin(child: Control, horizontal: int, vertical: int) -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", horizontal)
+	margin.add_theme_constant_override("margin_right", horizontal)
+	margin.add_theme_constant_override("margin_top", vertical)
+	margin.add_theme_constant_override("margin_bottom", vertical)
+	margin.add_child(child)
+	return margin
