@@ -318,10 +318,62 @@ func _process(delta: float) -> void:
 			break
 		_update_texture()
 
+func _weapon_trail_profile() -> Dictionary:
+	var style := _weapon_style()
+	if style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
+		return {"family": "projectile", "start": Vector2i(20, 17), "middle": Vector2i(27, 17), "tip": Vector2i(31, 17)}
+	if style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
+		return {"family": "thrust", "start": Vector2i(22, 21), "middle": Vector2i(28, 20), "tip": Vector2i(32, 19)}
+	if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club"):
+		return {"family": "heavy", "start": Vector2i(18, 7), "middle": Vector2i(27, 12), "tip": Vector2i(30, 21)}
+	if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
+		return {"family": "rapid", "start": Vector2i(20, 12), "middle": Vector2i(27, 17), "tip": Vector2i(30, 23)}
+	return {"family": "blade", "start": Vector2i(19, 8), "middle": Vector2i(27, 13), "tip": Vector2i(30, 21)}
+
+func _draw() -> void:
+	if animation_phase not in ["strike", "riposte"] or animation_frames.size() < 2:
+		return
+	var progress := float(frame_cursor) / float(animation_frames.size() - 1)
+	if progress < 0.16 or progress > 0.86:
+		return
+	var profile := _weapon_trail_profile()
+	var start: Vector2 = profile.get("start", Vector2.ZERO)
+	var middle: Vector2 = profile.get("middle", Vector2.ZERO)
+	var tip: Vector2 = profile.get("tip", Vector2.ZERO)
+	if facing_left:
+		start.x = 32.0 - start.x
+		middle.x = 32.0 - middle.x
+		tip.x = 32.0 - tip.x
+	var fade := clampf(minf((progress - 0.16) / 0.24, (0.86 - progress) / 0.24), 0.0, 1.0)
+	var trail_color := Color("#e7dfc9", 0.72 * fade)
+	var edge_color := Color("#8f7958", 0.48 * fade)
+	if str(profile.get("family", "")) == "thrust":
+		rail_color = Color("#f0e4be", 0.78 * fade)
+		edge_color = Color("#b28b52", 0.55 * fade)
+	elif str(profile.get("family", "")) == "projectile":
+		trail_color = Color("#d7dfcd", 0.62 * fade)
+		edge_color = Color("#8ea2a0", 0.42 * fade)
+	elif str(profile.get("family", "")) == "heavy":
+		trail_color = Color("#f0c77c", 0.72 * fade)
+		edge_color = Color("#a46a42", 0.52 * fade)
+	elif str(profile.get("family", "")) == "rapid":
+		trail_color = Color("#e6e0d3", 0.64 * fade)
+		edge_color = Color("#a3a9a0", 0.4 * fade)
+	draw_line(start.round(), middle.round(), edge_color, 2.0, false)
+	draw_line(middle.round(), tip.round(), trail_color, 1.0, false)
+	if str(profile.get("family", "")) == "rapid":
+		var second_start := start + Vector2(1.0, 5.0)
+		var second_tip := tip + Vector2(-2.0, 4.0)
+		if facing_left:
+			second_start.x = 32.0 - second_start.x
+			second_tip.x = 32.0 - second_tip.x
+		draw_line(second_start.round(), second_tip.round(), edge_color, 1.0, false)
+
 func _update_texture() -> void:
 	if sprite == null or textures.is_empty() or animation_frames.is_empty():
 		return
 	var track_cursor := clampi(frame_cursor, 0, animation_frames.size() - 1)
 	var texture_index := posmod(animation_frames[track_cursor], textures.size())
 	sprite.texture = textures[texture_index]
+	queue_redraw()
 
