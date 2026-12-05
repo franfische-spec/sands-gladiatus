@@ -754,7 +754,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Define Summer as a non-blocking design/asset companion; retain Godot 4.7.2 as the sole runtime source of truth.
 - [x] Add asset intake and provenance rules (prompt, asset ID, returned terms, SHA-256, review state).
 - [x] Prepare the first design batch: arena, sixteen school identities, combat choreography, material/prop language.
-- [ ] Connect the curated Summer ChatGPT asset/design connector and verify its available tools.
+- [ ] User connects the curated Summer ChatGPT asset/design connector (`https://mcp.summerengine.com/chatgpt`) and we verify the tools appear in-session.
 - [ ] Generate and review the first arena environment concept board (credit use requires batch approval).
 - [ ] Generate original visual directions for the sixteen schools and select concepts that improve distinct silhouettes/readability.
 - [ ] Translate accepted concepts into the existing 32×40 hand-authored Godot pixel pipeline; validate atlas exports with Allegro.
