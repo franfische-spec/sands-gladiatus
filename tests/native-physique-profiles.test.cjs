@@ -26,9 +26,21 @@ test('vertical pixel resampling preserves both ends of every contour', () => {
   assert.match(renderer, /start_y \+ draw_row \+ row_foot_lift/);
 });
 
-test('Godot native tests compare all four physique profiles at original sprite resolution', () => {
+test('Godot native tests compare all four physique profiles and their animation cadence', () => {
   assert.match(native, /var physique_images: Array\[Image\] = \[lean_image, athletic_image, stocky_image, heavy_image\]/);
   assert.match(native, /Physique profiles %s and %s are not visibly distinct at native pixel scale/);
   assert.match(native, /Lean fighters do not have a longer leg proportion than heavy fighters/);
   assert.match(native, /Heavy fighters do not have a deeper torso proportion than stocky fighters/);
+  assert.match(native, /Visual animation cadence does not become more deliberate as physique mass increases/);
+});
+
+test('pixel fighter animation base rate is driven by the recruit physique, with school fallback', () => {
+  const fighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'utf8');
+  assert.match(fighter, /frames_per_second = _base_animation_rate\(\)/);
+  assert.match(fighter, /func _base_animation_rate\(\)/);
+  assert.match(fighter, /"lean", "lithe", "slight":[\s\S]*?return 26\.5/);
+  assert.match(fighter, /"athletic":[\s\S]*?return 25\.0/);
+  assert.match(fighter, /"stocky", "compact":[\s\S]*?return 23\.5/);
+  assert.match(fighter, /"heavy", "powerful", "muscular":[\s\S]*?return 22\.5/);
+  assert.match(fighter, /kit\.get\("build", "athletic"\)/);
 });
