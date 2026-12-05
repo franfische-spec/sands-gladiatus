@@ -4,10 +4,12 @@ const DB_SCRIPT = preload("res://scripts/game_database.gd")
 const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
+const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
 
 var database: GameDatabase
 var campaign: CampaignStore
 var combat: CombatSimulator
+var skill_system: SkillSystem
 var active_view := "estate"
 var arena_stage: ArenaStage
 var arena_status: Label
@@ -19,6 +21,7 @@ var _combat_accumulator := 0.0
 var _reward_applied := false
 var _reduced_motion := false
 var _school_selector: OptionButton
+var _skill_fighter_selector: OptionButton
 var _view_container: VBoxContainer
 
 func _ready() -> void:
@@ -29,6 +32,7 @@ func _ready() -> void:
 	add_child(campaign)
 	campaign.initialize(database)
 	combat = COMBAT_SCRIPT.new()
+	skill_system = SKILL_SCRIPT.new()
 	_build_interface()
 	show_view("estate")
 
@@ -239,24 +243,35 @@ func _build_arena_view() -> void:
 			_refresh_arena_hud()
 
 func _build_skills_view() -> void:
-	_view_container.add_child(_section_heading("SCHOOL DOCTRINES", "Sixteen schools. Three hundred and fifty persistent specialization nodes."))
-	var row := HBoxContainer.new()
-	_view_container.add_child(row)
+	_view_container.add_child(_section_heading("SCHOOL DOCTRINES", "Choose a fighter, commit to a specialization path and spend earned skill points."))
+	var filters := HBoxContainer.new()
+	filters.add_theme_constant_override("separation", 10)
+	_view_container.add_child(filters)
 	_school_selector = OptionButton.new()
 	_school_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_school_selector)
-	var ids := database.school_ids()
-	for school_id in ids:
+	filters.add_child(_school_selector)
+	var school_ids := database.school_ids()
+	for school_id in school_ids:
 		var school: Dictionary = database.school_info(school_id)
 		var index := _school_selector.item_count
 		_school_selector.add_item(str(school.get("name", school_id)), index)
 		_school_selector.set_item_metadata(index, school_id)
+	_skill_fighter_selector = OptionButton.new()
+	_skill_fighter_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filters.add_child(_skill_fighter_selector)
+	var roster: Array = campaign.state.get("roster", [])
+	for fighter in roster:
+		var fighter_index := _skill_fighter_selector.item_count
+		_skill_fighter_selector.add_item("%s · %s" % [str(fighter.get("name", "Fighter")), str(fighter.get("classId", "murmillo")).to_upper()])
+		_skill_fighter_selector.set_item_metadata(fighter_index, str(fighter.get("id", "")))
 	if not _school_selector.item_selected.is_connected(_on_school_selected):
 		_school_selector.item_selected.connect(_on_school_selected)
+	if not _skill_fighter_selector.item_selected.is_connected(_on_skill_fighter_selected):
+		_skill_fighter_selector.item_selected.connect(_on_skill_fighter_selected)
 	var total_nodes := 0
-	for school_id in ids:
+	for school_id in school_ids:
 		total_nodes += database.skill_nodes(school_id).size()
-	_view_container.add_child(_label("%d nodes loaded and validated from the native catalogue." % total_nodes, 11, Color("#b08b55")))
+	_view_container.add_child(_label("%d unique nodes across %d schools · %d earned skill points on selected fighter." % [total_nodes, school_ids.size(), int(_selected_skill_fighter().get("skillPoints", 0))], 11, Color("#b08b55")))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_view_container.add_child(scroll)
@@ -264,9 +279,30 @@ func _build_skills_view() -> void:
 	node_list.name = "SkillNodeList"
 	node_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(node_list)
-	if not ids.is_empty():
-		_school_selector.select(0)
-		_render_skill_nodes(ids[0])
+	if not school_ids.is_empty():
+		var initial_school := str(roster[0].get("classId", school_ids[0])) if not roster.is_empty() else school_ids[0]
+		var school_index := _find_school_index(initial_school)
+		_school_selector.select(maxi(0, school_index))
+		if _skill_fighter_selector.item_count > 0:
+			_skill_fighter_selector.select(0)
+		_render_skill_nodes(initial_school)
+
+func _find_school_index(school_id: String) -> int:
+	if _school_selector == null:
+		return -1
+	for index in range(_school_selector.item_count):
+		if str(_school_selector.get_item_metadata(index)) == school_id:
+			return index
+	return -1
+
+func _selected_skill_fighter() -> Dictionary:
+	if _skill_fighter_selector == null or _skill_fighter_selector.item_count == 0:
+		return {}
+	var fighter_id := str(_skill_fighter_selector.get_item_metadata(_skill_fighter_selector.selected))
+	for fighter in campaign.state.get("roster", []):
+		if str(fighter.get("id", "")) == fighter_id:
+			return fighter
+	return {}
 
 func _render_skill_nodes(school_id: String) -> void:
 	var list := _view_container.find_child("SkillNodeList", true, false) as VBoxContainer
@@ -274,8 +310,21 @@ func _render_skill_nodes(school_id: String) -> void:
 		return
 	for child in list.get_children():
 		child.queue_free()
-	var school := database.school_info(school_id)
+	var school: Dictionary = database.school_info(school_id)
+	var fighter := _selected_skill_fighter()
+	var matching_fighter := not fighter.is_empty() and str(fighter.get("classId", "")) == school_id
 	list.add_child(_label(str(school.get("name", school_id)).to_upper() + " · " + str(school.get("style", "Fighting doctrine")), 17, Color("#ead8b6"), true))
+	if fighter.is_empty():
+		list.add_child(_label("Recruit a gladiator to learn school skills.", 11, Color("#b8aa91")))
+	elif not matching_fighter:
+		list.add_child(_label("Select a %s fighter to purchase these nodes. The catalogue remains visible for planning." % str(school.get("name", school_id)), 11, Color("#d1a779")))
+	else:
+		list.add_child(_label("%s · LEVEL %d · %d SKILL POINTS · PATH: %s" % [
+			str(fighter.get("name", "Fighter")),
+			int(fighter.get("level", 1)),
+			int(fighter.get("skillPoints", 0)),
+			str(fighter.get("schoolPath", "UNCOMMITTED")).to_upper() if not str(fighter.get("schoolPath", "")).is_empty() else "UNCOMMITTED"
+		], 10, Color("#b08b55"), true))
 	for node in database.skill_nodes(school_id):
 		var panel := PanelContainer.new()
 		panel.add_theme_stylebox_override("panel", _panel_style(Color("#2b2823"), Color("#514632"), 6))
@@ -288,11 +337,73 @@ func _render_skill_nodes(school_id: String) -> void:
 		row.add_child(description)
 		description.add_child(_label(str(node.get("name", "Unnamed technique")), 12, Color("#ead8b6"), true))
 		description.add_child(_label(str(node.get("description", "")), 10, Color("#b8aa91")))
+		var status_text := "VIEW ONLY"
+		var available := false
+		if matching_fighter:
+			var state := skill_system.node_state(fighter, database.catalog, str(node.get("id", "")))
+			var reason := str(state.get("reason", ""))
+			match str(state.get("state", "locked")):
+				"learned":
+					status_text = "LEARNED"
+				"available":
+					status_text = "LEARN · 1 SP"
+					available = true
+				"points":
+					status_text = "NEED SKILL POINT"
+				"locked":
+					if reason == "level":
+						status_text = "REQUIRES LEVEL %d" % int(node.get("requiredLevel", 1))
+					elif reason == "path":
+						status_text = "OTHER PATH"
+					elif reason == "prerequisite":
+						status_text = "PREREQUISITE"
+					else:
+						status_text = "LOCKED"
+		var learn_button := _button(status_text, Color("#526044") if available else Color("#403a32"))
+		learn_button.disabled = not available
+		if available:
+			learn_button.pressed.connect(_on_learn_skill.bind(str(fighter.get("id", "")), str(node.get("id", ""))))
+		row.add_child(learn_button)
 
 func _on_school_selected(index: int) -> void:
 	if _school_selector == null or index < 0:
 		return
-	_render_skill_nodes(str(_school_selector.get_item_metadata(index)))
+	var school_id := str(_school_selector.get_item_metadata(index))
+	# Keep the selected fighter and displayed doctrine in agreement.
+	for fighter_index in range(_skill_fighter_selector.item_count if _skill_fighter_selector else 0):
+		var fighter_id := str(_skill_fighter_selector.get_item_metadata(fighter_index))
+		for fighter in campaign.state.get("roster", []):
+			if str(fighter.get("id", "")) == fighter_id and str(fighter.get("classId", "")) == school_id:
+				_skill_fighter_selector.select(fighter_index)
+				break
+	_render_skill_nodes(school_id)
+
+func _on_skill_fighter_selected(index: int) -> void:
+	if _skill_fighter_selector == null or index < 0:
+		return
+	var fighter := _selected_skill_fighter()
+	if fighter.is_empty():
+		return
+	var school_index := _find_school_index(str(fighter.get("classId", "murmillo")))
+	if school_index >= 0:
+		_school_selector.select(school_index)
+		_render_skill_nodes(str(_school_selector.get_item_metadata(school_index)))
+
+func _on_learn_skill(fighter_id: String, skill_id: String) -> void:
+	var roster: Array = campaign.state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		var result := skill_system.learn_class_skill(fighter, database.catalog, skill_id)
+		if not bool(result.get("ok", false)):
+			return
+		roster[index] = fighter
+		campaign.state["roster"] = roster
+		campaign.state["eventLog"].append("%s learned %s." % [str(fighter.get("name", "A gladiator")), str(result.get("skill", {}).get("name", skill_id))])
+		campaign.save_campaign()
+		show_view("skills")
+		return
 
 func _build_legacy_view() -> void:
 	_view_container.add_child(_section_heading("HOUSEHOLD & LEGACY", "A persistent chronicle of the people who make a ludus worth remembering."))
