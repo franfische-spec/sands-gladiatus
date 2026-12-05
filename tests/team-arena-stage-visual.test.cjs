@@ -91,3 +91,21 @@ test('arena footwork dust respects reduced-motion preference', () => {
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)[\s\S]*?\.team-arena-token-sprite::before[\s\S]*?animation:none !important/);
 });
+
+test('team hit recoil and clean parries create distinct localized contact flashes', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.match(game, /const contactFx = hp <= 0 \? '' : impactClass\.includes\('combatant-parrying'\)/);
+  assert.match(game, /team-combat-impact-fx ' \+ contactFx/);
+  assert.match(css, /\.team-combat-impact-fx\.hit \{ --contact-color:#f3a16b; \}/);
+  assert.match(css, /\.team-combat-impact-fx\.parry \{ --contact-color:#d7e9e8; \}/);
+  assert.match(css, /@keyframes team-contact-burst/);
+  assert.match(css, /@keyframes team-contact-ring/);
+  assert.match(css, /\.team-combat-impact-fx::before/);
+});
+
+test('contact bursts are omitted for fighters who are not actually hit or parrying', () => {
+  const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+  assert.match(game, /\? 'hit' : ''/);
+  assert.match(game, /const contactFx = hp <= 0 \? ''/);
+});
