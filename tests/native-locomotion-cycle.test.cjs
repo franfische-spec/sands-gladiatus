@@ -35,10 +35,12 @@ test('the pixel renderer accepts a pose override without changing the combat atl
 
 test('approach animation is not aliased to idle and has a readable, slower stance-aware cadence', () => {
   assert.doesNotMatch(fighter, /elif pose == "approach":\s*normalized = "idle"/);
-  assert.match(fighter, /animation_phase == "approach"[\s\S]*?return 0\.54[\s\S]*?return 0\.50[\s\S]*?return 0\.48/);
+  assert.match(fighter, /animation_phase == "approach"[\s\S]*?return 0\.22[\s\S]*?return 0\.20[\s\S]*?return 0\.19/);
+  assert.match(fighter, /"wide":[\s\S]*?return 0\.17/);
+  assert.match(fighter, /"ranged":[\s\S]*?return 0\.16/);
   assert.match(fighter, /"approach":[\s\S]*?return Vector2\(forward \* 0\.28, 0\.08\)/);
   assert.match(native, /walking track/);
-  assert.match(native, /Walking cadence is not slower than the high-frequency combat pose cadence/);
+  assert.match(native, /Walking cadence does not keep a deliberate, weighted four-frame stride/);
   assert.match(native, /Walking lean did not reverse for a left-facing gladiator/);
 });
 
