@@ -783,9 +783,13 @@ func _apply_close_range_spacing(actor: Dictionary, target: Dictionary, speed: fl
 	var lateral_pressure := separation.dot(lateral)
 	if absf(lateral_pressure) <= 0.001:
 		return
-	var next_position := current + lateral * lateral_pressure * speed * dt * 0.16
-	if next_position.distance_to(target_position) > maximum_reach + 6.0:
+	var radial_offset := current - target_position
+	var radius := minf(radial_offset.length(), maximum_reach + 6.0)
+	var orbit_sign := signf(lateral_pressure)
+	var orbit_angle := clampf(absf(lateral_pressure) * speed * dt * 0.55 / maxf(radius, 1.0), 0.0, 0.04)
+	if orbit_angle <= 0.0001:
 		return
+	var next_position := target_position + radial_offset.normalized().rotated(orbit_sign * orbit_angle) * radius
 	actor["x"] = next_position.x
 	actor["y"] = next_position.y
 
