@@ -645,19 +645,13 @@ func _on_start_bout() -> void:
 	if roster.is_empty():
 		arena_status.text = "Recruit at least one gladiator before entering the arena."
 		return
-	var player: Dictionary = roster[0].duplicate(true)
-	var enemy := database.make_fighter("thraex", "The Syrian Falcon", "arena-syrian-falcon", 3)
-	var weapon := _default_weapon_for(str(player.get("classId", "murmillo")))
-	player["weaponDamage"] = int(weapon.get("modifiers", {}).get("damage", 1)) if not weapon.is_empty() else 1
-	player["weaponType"] = str(weapon.get("weaponType", "melee"))
-	player["skillBonuses"] = skill_system.calculate_bonuses(player, database.catalog)
-	enemy["weaponDamage"] = 2
-	enemy["weaponType"] = "melee"
-	enemy["skillBonuses"] = skill_system.calculate_bonuses(enemy, database.catalog)
+	var player := _prepare_combat_fighter(roster[0])
+	var enemy_source := database.make_fighter("thraex", "The Syrian Falcon", "arena-syrian-falcon", 3)
+	var enemy := _prepare_combat_fighter(enemy_source)
 	var region_id := str(campaign.state.get("selectedRegion", "rome"))
-	var arena_weather := campaign.resolve_arena_weather(database, region_id)
-	var player_weather := campaign.combat_weather_modifiers(player, arena_weather)
-	var enemy_weather := campaign.combat_weather_modifiers(enemy, arena_weather)
+	var arena_weather: Dictionary = campaign.resolve_arena_weather(database, region_id)
+	var player_weather: Dictionary = campaign.combat_weather_modifiers(player, arena_weather)
+	var enemy_weather: Dictionary = campaign.combat_weather_modifiers(enemy, arena_weather)
 	player["weatherSlip"] = float(player_weather.get("slip", 0.0))
 	player["weatherEvasion"] = float(player_weather.get("evasion", 0.0))
 	player["weatherRanged"] = player_weather.get("ranged", {})
@@ -670,6 +664,29 @@ func _on_start_bout() -> void:
 	arena_status.text = "THE GATES ARE OPEN · BOTH FIGHTERS ARE MOVING"
 	arena_log.text = str(combat.battle["lastEvent"])
 	_refresh_arena_hud()
+
+func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
+	var fighter := source.duplicate(true)
+	var bonuses: Dictionary = skill_system.calculate_bonuses(fighter, database.catalog)
+	for stat_name in ["strength", "technique", "defense", "agility", "luck", "reflexes", "intelligence", "endurance", "vitality", "perception", "discipline", "charisma"]:
+		fighter[stat_name] = int(fighter.get(stat_name, 0)) + int(bonuses.get(stat_name, 0))
+	var equipment: Dictionary = database.catalog.get("equipment", {})
+	var gear: Dictionary = fighter.get("gear", {})
+	for slot in ["head", "chest", "shoulders", "waist", "legs", "shield", "offhandWeapon"]:
+		var item_id := str(gear.get(slot, ""))
+		var item: Dictionary = equipment.get(item_id, {})
+		for stat_name in item.get("modifiers", {}).keys():
+			if stat_name != "damage":
+				fighter[stat_name] = int(fighter.get(stat_name, 0)) + int(item.get("modifiers", {}).get(stat_name, 0))
+	var weapon_id := str(gear.get("weapon", ""))
+	var weapon: Dictionary = equipment.get(weapon_id, {})
+	if weapon.is_empty():
+		weapon = _default_weapon_for(str(fighter.get("classId", "murmillo")))
+	var weapon_modifiers: Dictionary = weapon.get("modifiers", {})
+	fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1))
+	fighter["weaponType"] = str(weapon.get("weaponType", "melee"))
+	fighter["skillBonuses"] = bonuses
+	return fighter
 
 func _default_weapon_for(class_id: String) -> Dictionary:
 	var equipment: Dictionary = database.catalog.get("equipment", {})
