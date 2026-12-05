@@ -49,6 +49,8 @@ test('chariot drivers stage a live two-horse rig with wheel, speed, damage and o
   assert.match(game, /team-chariot-horse horse-near/);
   assert.match(game, /team-chariot-horse horse-far/);
   assert.match(game, /cart\.horseStamina/);
+  assert.match(game, /cart\.horseStamina/);
+  assert.match(game, /team-chariot-token-readout/);
   assert.match(game, /cart\.overturned/);
   assert.match(css, /team-chariot-wheel-spin/);
   assert.match(css, /team-cart-impact/);
