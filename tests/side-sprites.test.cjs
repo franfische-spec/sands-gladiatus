@@ -15,7 +15,7 @@ test('side-profile renderer preserves base API and publishes the archive', () =>
   assert.equal(sprites.animationFormat, 'six-frame-articulated-v1');
   assert.deepEqual(Array.from(sprites.poseNames), ['idle','attack','feint','technique','guard','hit','dodge','fall']);
   assert.equal(sprites.galleryCount, 1500);
-  assert.equal(sprites.artDirection, 'modern-roman-pixel-art-side-profile');
+  assert.equal(sprites.artDirection, 'detailed-roman-pixel-art-side-profile');
 });
 test('gallery contains 1,500 stable unique entries across character groups', () => {
   const gallery = sprites.gallery();
