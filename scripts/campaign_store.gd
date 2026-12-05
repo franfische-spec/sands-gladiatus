@@ -4,21 +4,47 @@ class_name CampaignStore
 const SAVE_PATH := "user://blood_and_laurel_campaign.json"
 const BACKUP_PATH := "user://blood_and_laurel_campaign.backup.json"
 const LEGACY_BACKUP_PATH := "user://blood_and_laurel_legacy_import.json"
+const CORRUPT_BACKUP_PATH := "user://blood_and_laurel_campaign.recovery.json"
 
 var state: Dictionary = {}
 var save_path := SAVE_PATH
 var backup_path := BACKUP_PATH
 var legacy_backup_path := LEGACY_BACKUP_PATH
+var corrupt_backup_path := CORRUPT_BACKUP_PATH
 var last_error: String = ""
 var was_loaded: bool = false
+var recovery_blocked: bool = false
 
 func initialize(database: GameDatabase) -> void:
 	if was_loaded:
 		return
-	if not load_campaign():
+	if FileAccess.file_exists(save_path):
+		if load_campaign():
+			return
+		# Never silently replace an unreadable campaign. Keep the original bytes
+		# untouched and require an explicit import or new-campaign action.
+		recovery_blocked = true
+		var warning := last_error
 		state = create_new_campaign(database)
+		state["recoveryWarning"] = warning
 		was_loaded = true
-		save_campaign()
+		return
+	state = create_new_campaign(database)
+	was_loaded = true
+	save_campaign()
+
+func start_fresh_campaign(database: GameDatabase) -> bool:
+	last_error = ""
+	if FileAccess.file_exists(save_path):
+		var backup_error := DirAccess.copy_absolute(save_path, corrupt_backup_path)
+		if backup_error != OK:
+			last_error = "Could not preserve the existing campaign before starting over."
+			return false
+	state = create_new_campaign(database)
+	state.erase("recoveryWarning")
+	recovery_blocked = false
+	was_loaded = true
+	return save_campaign()
 
 func create_new_campaign(database: GameDatabase) -> Dictionary:
 	var roster: Array[Dictionary] = [
@@ -63,6 +89,9 @@ func load_campaign() -> bool:
 
 func save_campaign() -> bool:
 	last_error = ""
+	if recovery_blocked:
+		last_error = "Saving is disabled until you explicitly import a valid campaign or start a new campaign with backup."
+		return false
 	if state.is_empty():
 		last_error = "There is no campaign state to save."
 		return false
@@ -113,6 +142,11 @@ func import_legacy_save(json_text: String) -> bool:
 		last_error = "That file is not a valid Blood & Laurel JSON save."
 		return false
 	var payload: Dictionary = parser.data
+	if FileAccess.file_exists(save_path):
+		var preserve_error := DirAccess.copy_absolute(save_path, corrupt_backup_path)
+		if preserve_error != OK:
+			last_error = "Could not preserve the current native save before importing this campaign."
+			return false
 	var backup := FileAccess.open(legacy_backup_path, FileAccess.WRITE)
 	if backup == null:
 		last_error = "Could not preserve a backup of the imported legacy data."
@@ -147,6 +181,8 @@ func import_legacy_save(json_text: String) -> bool:
 		var old_log: Array = campaign["log"]
 		mapped["eventLog"] = old_log.slice(maxi(0, old_log.size() - 120), old_log.size())
 	state = mapped
+	state.erase("recoveryWarning")
+	recovery_blocked = false
 	was_loaded = true
 	return save_campaign()
 
