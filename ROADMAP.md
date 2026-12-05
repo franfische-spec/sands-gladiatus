@@ -387,4 +387,5 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Drive lunge, impact, evasion, parry and fallen reactions from the existing combat event classes without changing combat resolution, frame cadence, damage or AI.
 - [x] Move detailed orders and per-fighter controls into a separate tactical roster beneath the arena stage; keep the combat field visually dominant.
 - [x] Arrange the Grand Crucible fighters around the central Titan in the same spatial scene.
+- [x] Apply the same range-driven positional easing to solo duels: both fighters close or widen the gap from the continuous engagement distance, with alternating idle footwork and a live range readout.
 - [ ] Inspect normal teams, chained pairs, chariots and the Grand Crucible in browser and packaged Electron; tune sprite scale, overlap, floor depth, and compact layouts after visual playtesting.
