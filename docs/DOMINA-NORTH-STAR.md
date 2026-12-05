@@ -205,3 +205,17 @@ Validated on the native Godot 4.7.2 + Allegro pipeline through CI #227–#235:
 - The 32×40 sprite renderer and atlas export were revalidated with Godot and Allegro after these changes. CI #227–#235 passed, including native combat/render tests and Windows/Linux desktop exports.
 
 This improves school and weapon readability in motion, but these are still authored sequences built from the shared 24-frame source atlas. Further bespoke weapon poses and live 1v1 playtesting remain necessary before treating combat animation as finished.
+
+
+## Implementation checkpoint — authored locomotion cycle (2026-12-05)
+
+Validated on the native Godot 4.7.2 + Allegro pipeline through CI #260 and #264:
+
+- Added four dedicated 32×40 walk-cycle descriptors outside the 24-frame combat pose atlas. Rear and lead feet alternate their lift and landing, knee flex changes with weight transfer, and the arms counter-swing against torso lean.
+- The pixel renderer accepts a pose override so locomotion frames are composed from the same hand-authored body, gear, armor, palette, and nearest-neighbour layers without changing combat-frame indexing.
+- `approach` now selects a dedicated looping stride track rather than being aliased to idle. Its cadence is deliberately slower and stance-aware; the torso leans in the facing direction while the combat simulator continues to own actual world movement.
+- The export pipeline now produces a third art-review atlas: 16 schools × 4 gait frames at 32×40 per cell. CI validates the production atlas, four-physique review atlas, and locomotion review atlas with Allegro, and uploads all three for artistic inspection.
+- Native tests compare every pair of rendered gait frames in the lower-body pixel region, check the 28 preloaded textures (24 combat + 4 locomotion), verify looping and facing-aware lean, and confirm the gait advances at its slower frame interval.
+- CI #264 passed native import, boot, combat/render tests, Allegro validation, all three atlas exports, and Windows/Linux desktop exports.
+
+This is the first dedicated movement cycle, not the final animation pass. It makes approach readable, but combat still needs live 1v1 playtesting and more bespoke footwork/weapon poses before the animation system can be considered finished.
