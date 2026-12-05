@@ -406,3 +406,11 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Artifacts: atlas `15941550721`; desktop package `15940449654`.
 - P41 is a domain milestone, not playable multi-team presentation. The arena UI still renders one fighter per side. P42 must add dynamic actor sprites, positions, shadows, target-specific events, accessible roster selection and correct result persistence.
 - Full chained/chariot/horse/FFA combat, source-resolver parity and manual desktop play QA are still pending.
+
+
+## P46 — Dynamic team-entrant visual identity (2026-12-05)
+- Fixed a confirmed renderer integration gap: the team update path creates newly observed actors through _ensure_team_sprite with an empty dictionary, which previously configured those actors with no visual catalogue.
+- setup_team_fighters now stores a deep copy of the active sprite catalogue. _ensure_team_sprite falls back to that retained catalogue for late entrants and refreshes the snapshot when a non-empty catalogue is explicitly supplied.
+- This keeps school stance, body build, weapon family and equipment material lookup consistent for reinforcements/late participants; no combat resolver, timing or balance values changed.
+- Added tests/native-arena-late-entrant-visuals.test.cjs for catalogue retention, fallback and refresh.
+- CI and live visual inspection are pending; do not mark this slice verified until the Godot/Allegro/desktop workflow completes and the late-entry sprites are reviewed at runtime.
