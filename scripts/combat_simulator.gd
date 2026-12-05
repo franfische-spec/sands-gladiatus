@@ -396,7 +396,7 @@ func _weapon_profile(actor: Dictionary) -> Dictionary:
 		return {"ranged": false, "minimum": 28.0, "maximum": 50.0, "reach": 50.0, "interval": 0.83, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 8.0, "damageScale": 0.90, "skillKey": "unarmedDamage"}
 	if class_id in ["scissor", "norse_raider", "spartan"]:
 		return {"ranged": false, "minimum": 38.0, "maximum": 64.0, "reach": 64.0, "interval": 1.30, "strikeDuration": 0.42, "riposteDuration": 0.37, "staminaCost": 12.5, "damageScale": 1.25, "skillKey": "damage"}
-	return {"ranged": false, "minimum": 35.0, "maximum": BASE_MELEE_RANGE, "reach": BASE_MELEE_RANGE, "interval": 1.02, "strikeDuration": 0.26, "riposteDuration": 0.25, "staminaCost": 10.0, "damageScale": 1.0, "skillKey": "damage"}
+	return {"ranged": false, "minimum": 35.0, "maximum": BASE_MELEE_RANGE, "reach": BASE_MELEE_RANGE, "interval": 1.02, "strikeDuration": 0.32, "riposteDuration": 0.25, "staminaCost": 10.0, "damageScale": 1.0, "skillKey": "damage"}
 
 func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	if int(actor.get("hp", 0)) <= 0 or int(target.get("hp", 0)) <= 0:
