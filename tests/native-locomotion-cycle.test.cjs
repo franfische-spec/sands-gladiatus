@@ -9,6 +9,7 @@ const sprites = JSON.parse(fs.readFileSync(path.join(root, 'data/sprites.json'),
 const fighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'utf8');
 const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+const combat = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8');
 
 test('locomotion has a four-frame alternating gait independent from the 24 combat poses', () => {
   const frames = sprites.templates.locomotionFrames;
@@ -33,9 +34,24 @@ test('the pixel renderer accepts a pose override without changing the combat atl
   assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach"\]/);
 });
 
+test('retreat uses four guarded reverse-step poses and stays separate from a dodge', () => {
+  const frames = sprites.templates.retreatFrames;
+  assert.equal(frames.length, 4, 'backpedaling has four authored poses');
+  assert.ok(frames.every(frame => frame.weaponPose === 'guard'), 'retreat keeps the weapon in guard');
+  assert.ok(frames.every(frame => frame.torsoLean < 0), 'retreat shifts weight away from the opponent');
+  assert.match(fighter, /var retreat_frames: Array = sprite_catalog\\.get\\("templates", \\{\\}\\)\\.get\\("retreatFrames", \\[\\]\\)/);
+  assert.match(fighter, /renderer\\.render_frame\\(fighter_data, 0, rival_tint, retreat_frames\\[retreat_index\\]\\)/);
+  assert.match(fighter, /return \\[28, 29, 30, 31\\]/);
+  assert.match(fighter, /normalized in \\["idle", "guard", "stagger", "approach", "retreat"\\]/);
+  assert.ok(combat.includes('actor["phase"] = "retreat"'), 'continuous retreat has its own combat phase');
+  assert.ok(combat.includes('actor["phase"] = "evade"'), 'brief evasions keep their separate phase');
+  assert.match(native, /Sustained retreat did not select and loop its dedicated four-frame backpedal track/);
+  assert.match(native, /Backpedal pose did not lean away from a right-facing opponent/);
+});
+
 test('approach animation is not aliased to idle and has a readable, slower stance-aware cadence', () => {
   assert.doesNotMatch(fighter, /elif pose == "approach":\s*normalized = "idle"/);
-  assert.match(fighter, /animation_phase == "approach"[\s\S]*?return 0\.22[\s\S]*?return 0\.20[\s\S]*?return 0\.19/);
+  assert.match(fighter, /animation_phase in ["approach", "retreat"][\s\S]*?return 0\.22[\s\S]*?return 0\.20[\s\S]*?return 0\.19/);
   assert.match(fighter, /"wide":[\s\S]*?return 0\.17/);
   assert.match(fighter, /"ranged":[\s\S]*?return 0\.16/);
   assert.match(fighter, /"approach":[\s\S]*?return Vector2\(forward \* 0\.28, 0\.08\)/);
