@@ -26,7 +26,7 @@ cmake --build build/allegro_sprite_lab --config Release
 # Validate a sheet composed of 32x40 cells.
 build/allegro_sprite_lab/allegro_sprite_lab --check path/to/murmillo.png 32 40
 
-# Open an inspection window (Esc closes it; +/- changes integer zoom).
+# Open an inspection window (Esc closes it; PgUp/PgDn changes integer zoom).
 build/allegro_sprite_lab/allegro_sprite_lab --preview path/to/murmillo.png 32 40
 
 # Exercise the library integration without project art.
