@@ -502,3 +502,12 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Add crest, visor and crown material strokes to default Roman, northern and alternate-fantasy helmets while preserving equipped-head-item silhouettes.
 - [x] Add source-level regression tests for facial planes, school marks and helmet families.
 - [ ] Inspect the new face detail at native roster, solo, team and Titan sizes in browser/Electron captures; reduce line weight wherever it competes with eyes, helmet edges or combat effects.
+
+
+## P35 — Distinct school body builds
+- [x] Connect the existing heavy/lean school archetype to actual rendered torso and limb silhouette widths.
+- [x] Widen heavy-school torsos and matching chest/shoulder armour by a restrained 4%; narrow lean-school builds by the same amount.
+- [x] Apply a smaller leg-width distinction while preserving character height, foot baseline and arena contact plane.
+- [x] Keep the same body-build transform across exposed anatomy and equipped armour so the silhouette does not split at the chest.
+- [x] Add regression coverage for both build profiles and verify the transform does not scale the vertical axis.
+- [ ] Inspect heavy/lean overlap, shield clearance, weapon-hand alignment and greave contact in browser/Electron captures at roster, solo and team sizes.
