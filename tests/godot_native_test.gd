@@ -137,6 +137,23 @@ func _run_suite() -> void:
 		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
 		if fighter_view.pose_offset != Vector2.ZERO or fighter_view.sprite.position != Vector2.ZERO:
 			failures.append("Reconfigured fighters inherited stale lunge or recoil offsets from a prior bout.")
+		var neutral_lunge := 1.8
+		var spear_fighter: Dictionary = lean_physique.duplicate(true)
+		var spear_gear: Dictionary = spear_fighter.get("gear", {}).duplicate(true)
+		spear_gear["weapon"] = "hasta"
+		spear_fighter["gear"] = spear_gear
+		fighter_view.configure(spear_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		var spear_lunge := float(fighter_view.pose_offset_target.x)
+		var bow_fighter: Dictionary = lean_physique.duplicate(true)
+		var bow_gear: Dictionary = bow_fighter.get("gear", {}).duplicate(true)
+		bow_gear["weapon"] = "recurvedBow"
+		bow_fighter["gear"] = bow_gear
+		fighter_view.configure(bow_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		var bow_lunge := float(fighter_view.pose_offset_target.x)
+		if spear_lunge <= neutral_lunge or bow_lunge >= neutral_lunge:
+			failures.append("Native weapon handling did not distinguish spear thrust and ranged attack lunge distances.")
 		fighter_view.queue_free()
 
 	var calendar_store = STORE_SCRIPT.new()
