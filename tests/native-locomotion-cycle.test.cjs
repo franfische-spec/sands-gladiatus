@@ -65,7 +65,7 @@ test('approach animation uses a fluid stance-aware cadence rather than a slow-mo
 test('Godot native tests compare the rendered lower-body pixels throughout the gait', () => {
   assert.match(native, /var locomotion_descriptors: Array = database\.sprites\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
   assert.match(native, /Locomotion gait frames %d and %d do not visibly alternate their leg and foot placement/);
-  assert.match(native, /Walking animation did not advance through its authored stride cycle/);
+  assert.match(native, /Walking animation did not advance at the expected 60 Hz render-step cadence/);
 });
 
 
@@ -74,4 +74,10 @@ test('Godot runtime and combat physics target 60 updates per second', () => {
   assert.match(project, /^common\/physics_ticks_per_second=60$/m);
   assert.match(native, /Native runtime is not capped at the 60 FPS presentation target/);
   assert.match(native, /Native combat physics is not configured for 60 ticks per second/);
+});
+
+
+test('fighter preview viewports do not redraw static portraits every frame', () => {
+  const view = fs.readFileSync(path.join(root, 'scripts/fighter_sprite_view.gd'), 'utf8');
+  assert.match(view, /viewport\.render_target_update_mode = SubViewport\.UPDATE_WHEN_VISIBLE if animated else SubViewport\.UPDATE_ONCE/);
 });
