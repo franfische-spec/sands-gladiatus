@@ -158,3 +158,13 @@
 - Added live arena controls and per-fighter HUD order labels. Regression tests cover valid and invalid commands, target validation, order persistence and deterministic mirrored team simulations.
 - Godot Native CI run [47543250806](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47543250806) passed all steps, including Windows/Linux exports.
 - Artifacts: `blood-and-laurel-godot-desktop` (ID `15941774439`) and `blood-and-laurel-godot-pixel-atlas` (ID `15942388456`). Manual desktop visual QA remains outstanding.
+
+
+## 2026-12-05 — Adaptive gladiator learning and persistent combat memory
+- Added opponent-style memory keyed by fighting school and weapon family. Each fighter tracks observed samples, repeated-action streaks, last move and tactical experience.
+- Gladiators with sufficient awareness begin to recognize repeated strike and ranged-shot patterns and gain bounded defensive improvements to parry/evasion. Learning requires repeated observations and improves gradually with experience.
+- Tactical reads emit source/target actor IDs so the arena can associate feedback with the fighter that recognized the pattern.
+- Added campaign-store persistence for combat memory and tactical experience; the campaign JSON save/load regression fixture verifies HP, learning counters and opponent-pattern state survive a round trip.
+- Native regression coverage checks recognition of an already-observed repeated attack pattern and learning by both sides of an autonomous duel.
+- Godot Native CI run [47543782964](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47543782964) passed project import/boot, native combat/save/renderer tests, Allegro self-tests and atlas validation, and Windows/Linux desktop exports.
+- Artifacts: `blood-and-laurel-godot-desktop` (ID `15942273209`) and `blood-and-laurel-godot-pixel-atlas` (ID `15941953920`). Manual desktop gameplay/visual QA and parity/balance cohorts remain open.
