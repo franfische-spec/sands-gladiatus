@@ -730,7 +730,7 @@ func _engagement_load(actor: Dictionary, target_id: String) -> int:
 		allied_actors = battle.get("players", []) if int(actor.get("side", 0)) == 0 else battle.get("enemies", [])
 	var actor_id := str(actor.get("id", ""))
 	var actor_faction_id := str(actor.get("factionId", ""))
-	var load := 0
+	var engagement_count := 0
 	for ally_value in allied_actors:
 		if not (ally_value is Dictionary):
 			continue
@@ -740,8 +740,8 @@ func _engagement_load(actor: Dictionary, target_id: String) -> int:
 		if free_for_all and str(ally.get("factionId", "")) != actor_faction_id:
 			continue
 		if str(ally.get("targetId", "")) == target_id:
-			load += 1
-	return load
+			engagement_count += 1
+	return engagement_count
 
 func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float, toward_target: bool) -> void:
 	var current := Vector2(float(actor.get("x", 0.0)), float(actor.get("y", 0.0)))
