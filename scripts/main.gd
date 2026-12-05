@@ -228,8 +228,13 @@ func _build_arena_view() -> void:
 	arena_stage = ARENA_SCRIPT.new()
 	arena_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	arena_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	arena_stage.custom_minimum_size = Vector2(680, 360)
+	arena_stage.custom_minimum_size = Vector2(680, 370)
 	arena_stage.set_reduced_motion(_reduced_motion)
+	var region_id := str(campaign.state.get("selectedRegion", "rome"))
+	var week := int(campaign.state.get("week", 1))
+	var season_id := "spring" if week <= 13 else "summer" if week <= 26 else "autumn" if week <= 39 else "winter"
+	var weather_id := str(campaign.state.get("weather", "clear"))
+	arena_stage.set_environment(region_id, season_id, weather_id, database.world)
 	_view_container.add_child(arena_stage)
 	health_label = _label("Choose your fighter and begin the bout.", 12, Color("#d6c7a9"))
 	_view_container.add_child(health_label)
