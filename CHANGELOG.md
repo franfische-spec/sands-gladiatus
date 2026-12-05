@@ -180,3 +180,10 @@
 - Added double-cut, crescent sweep, beast-hunter lunge and lasso-cast animation arcs.
 - Team exchanges now sequence fighter action animations by their resolved damage-event order and hold the interface briefly while the exchange plays.
 - Preserved the five authored base silhouettes; additional school mappings are clearly tracked as stylized variants until dedicated character cells are added.
+
+
+## 2026-12-05 — Visual combat milestone 0.2.3
+- Add five additional weapon styles and class-specific animation cues on the premium gladiator atlas.
+- Sequence team exchange reactions by resolved hit order and lock commands during the 760 ms visual exchange.
+- Connect guard, feint and signature-technique poses in team combat, not just attack, hit and dodge.
+- Keep the five extra schools explicitly documented as weapon-style variants sharing the nearest authored base silhouette until dedicated atlas cells are commissioned.
