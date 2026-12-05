@@ -531,3 +531,5 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - Softened the heavy polygon outlines with round joins/caps and narrower strokes to move the art away from a childlike sticker/cartoon read. School-specific armor, helmets and weapons remain authoritative.
 - Added source-contract regression coverage and updated `visual-qa.html` to inspect multiple identity seeds. This improves deterministic variety in the existing renderer; it does not yet replace the procedural art with hand-painted character assets or prove in-game appearance without runtime capture.
 - No combat stats, body attributes, saves or progression data changed.
+
+- Follow-up after source review: tapered the base tunic itself (not only its underlay/armor transforms) and preserved seed-specific gaze through closed helmet eye windows.

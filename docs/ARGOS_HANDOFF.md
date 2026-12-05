@@ -1,3 +1,8 @@
+## P38.1 — Tunic taper and helmet eye expression
+- Follow-up source inspection caught two presentation gaps: the base tunic still had a rectangular waist, and closed helmets covered most of the newly varied eye expression.
+- The tunic's outer and inner shapes now narrow sharply at the belt and flare at the shoulders. Closed/covered helmets receive subtle seed-driven eye-window accents using the selected face archetype.
+- Added source-contract checks for the tunic taper and helmet gaze. No gameplay or save data changed. Runtime visual review remains outstanding.
+
 ## P38 — Athletic gladiator identity and facial expression (2026-12-05)
 - The user identified a core art-direction defect: gladiators shared nearly identical expressions and read as wide, crude cartoon figures rather than trained arena fighters.
 - `game-sprites.js` now selects one of six deterministic athletic physique profiles per fighter identity. Torso, legs and waist taper are varied; the build class only modestly influences upper-body width, and every profile remains athletic rather than obese/barrel-shaped.

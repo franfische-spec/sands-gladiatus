@@ -349,10 +349,10 @@ const LudusSprites = (() => {
     c.restore();
 
     // Base tunic with stitched side panels and a visible waist seam.
-    poly([[43,64],[52,56],[77,56],[88,65],[91,111],[79,124],[48,122],[37,109]],kit.shade,dark,2);
-    poly([[47,66],[54,61],[76,61],[84,68],[84,108],[77,116],[50,115],[43,106]],kit.cloth,dark,1);
-    line(49,70,49,108,kit.light,2); line(80,70,80,107,kit.shade,2);
-    line(53,75,76,75,'#ffffff28',1);
+    poly([[44,64],[52,56],[76,56],[84,64],[81,103],[74,119],[54,119],[47,103]],kit.shade,dark,2);
+    poly([[47,66],[54,61],[74,61],[81,67],[78,100],[72,114],[56,114],[50,100]],kit.cloth,dark,1);
+    line(52,70,52,101,kit.light,1.5); line(76,70,76,101,kit.shade,1.5);
+    line(56,75,72,75,'#ffffff28',1);
     rect(48,109,32,6,leather); rect(58,108,16,8,kit.metal); rect(63,110,7,4,kit.shade);
     rivets(50,111,2,6); rivets(76,111,2,5);
 
@@ -811,6 +811,18 @@ const LudusSprites = (() => {
         if(kit.helmet==='nasal')poly([[64,22],[69,22],[69,47],[65,52],[62,46]],lightSteel,dark,1);
         else {rect(49,32,34,4,kit.metal);rivets(51,34,4,7);}
       }
+    }
+
+    // Even beneath a closed galea, a small eye-window lets identity and intent read.
+    const closedHelmet = (headItem && headItem!=='leatherHood' && headItem!=='leatherCap')
+      || (!headItem && kit.helmet!=='none' && kit.helmet!=='open');
+    if(closedHelmet){
+      c.save();c.globalAlpha=.78;
+      line(55,30+faceStyle.eyeY*.35,61,30+faceStyle.eyeY*.2,'#d9b99b',.8);
+      line(71,30+faceStyle.eyeY*.2,77,30+faceStyle.eyeY,'#d9b99b',.8);
+      ellipse(58+faceStyle.pupil*.35,30.5+faceStyle.eyeY*.25,.65,.45,'#f0d6b3');
+      ellipse(74+faceStyle.pupil*.35,30.5+faceStyle.eyeY*.25,.65,.45,'#f0d6b3');
+      c.restore();
     }
 
     // P34: school-specific facial marks and worked helmet surfaces. These are

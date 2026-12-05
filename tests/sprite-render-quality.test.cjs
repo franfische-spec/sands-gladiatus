@@ -70,6 +70,7 @@ test('identity-seeded physiques keep gladiators athletic, tapered and individual
   assert.equal((sprites.match(/c\.scale\(physique\.legs,1\)/g) || []).length, 2);
   assert.ok(sprites.includes('physique.waist'));
   assert.ok(sprites.includes('rect(48,109,32,6,leather)'));
+  assert.ok(sprites.includes('poly([[44,64],[52,56],[76,56],[84,64],[81,103]'));
 });
 
 test('fighter faces receive identity-seeded expressions, jaw shapes, hairstyles and facial hair', () => {
@@ -78,6 +79,8 @@ test('fighter faces receive identity-seeded expressions, jaw shapes, hairstyles 
   assert.ok(sprites.includes('faceStyle.browSlope'));
   assert.ok(sprites.includes('faceStyle.mouthDrop'));
   assert.ok(sprites.includes('faceStyle.mouthOpen'));
+  assert.ok(sprites.includes('const closedHelmet ='));
+  assert.ok(sprites.includes('line(55,30+faceStyle.eyeY*.35'));
   assert.ok(sprites.includes("const hairStyle=hash(seed+'|hair')"));
   assert.ok(sprites.includes("const beardStyle=hash(seed+'|beard')"));
   assert.ok(sprites.includes('c.quadraticCurveTo(79,49,67,53)'));
