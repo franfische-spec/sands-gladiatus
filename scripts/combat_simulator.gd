@@ -67,6 +67,7 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 		"players": player_actors,
 		"enemies": enemy_actors,
 		"events": [],
+		"eventSequence": 0,
 		"lastEvent": "The gates open. Both sides assess the opposing line.",
 		"paused": false
 	}
@@ -434,7 +435,9 @@ func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float,
 
 func _emit(kind: String, message: String, source_id: String = "", target_id: String = "") -> void:
 	var events: Array = battle.get("events", [])
-	var event := {"time": float(battle.get("elapsed", 0.0)), "kind": kind, "text": message, "sourceId": source_id, "targetId": target_id}
+	var sequence := int(battle.get("eventSequence", 0)) + 1
+	battle["eventSequence"] = sequence
+	var event := {"sequence": sequence, "time": float(battle.get("elapsed", 0.0)), "kind": kind, "text": message, "sourceId": source_id, "targetId": target_id}
 	events.append(event)
 	while events.size() > 100:
 		events.pop_front()
