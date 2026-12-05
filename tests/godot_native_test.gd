@@ -165,10 +165,16 @@ func _run_suite() -> void:
 		var face_detail_image: Image = pixel_renderer.render_frame(face_detail_fighter, 0)
 		if face_detail_image.get_pixel(15, 8) != Color("#191719") or face_detail_image.get_pixel(18, 8) != Color("#191719"):
 			failures.append("Unhelmeted fighter face did not render two discrete readable eye pixels.")
-		if _count_different_pixels(intact_armor_image, pixel_renderer.render_frame({
-			"id": "armor-finish-test", "classId": "provocator", "gear": {"armorLevel": 0}, "hp": 40, "maxHp": 40
-		}, 0), 8, 24, 13, 24) < 0:
-			failures.append("Armor detail pass returned an invalid pixel region.")
+		var detail_templates: Dictionary = database.sprites.get("templates", {})
+		var detail_kit: Dictionary = database.sprites.get("kits", {}).get("provocator", {})
+		var detail_skin_ramps: Array = detail_templates.get("skinRamps", [])
+		var detail_hair_ramps: Array = detail_templates.get("hairRamps", [])
+		var detail_palette: Dictionary = pixel_renderer._material_palette(detail_kit, detail_skin_ramps[0], detail_hair_ramps[0])
+		var armor_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+		armor_detail_image.fill(Color(0, 0, 0, 0))
+		pixel_renderer._draw_armor_finish(armor_detail_image, detail_palette, "plate", 10, 12, 10, 8)
+		if armor_detail_image.get_pixel(12, 14) != detail_palette["g"] or armor_detail_image.get_pixel(15, 14) != detail_palette["g"]:
+			failures.append("Plate armour finishing pass did not render its authored rivets and center ridge.")
 
 		var lean_dimensions: Dictionary = pixel_renderer._physique_profile(lean_physique, {})
 		var stocky_dimensions: Dictionary = pixel_renderer._physique_profile(stocky_physique, {})
