@@ -467,9 +467,9 @@ func _run_suite() -> void:
 		if fighter_view.pose_offset_target.length() <= emphasized_hit_recoil:
 			failures.append("Native stagger emphasis did not exceed ordinary hit recoil.")
 		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, false)
-		var light_hit_recoil := fighter_view.pose_offset_target.length()
+		var light_hit_recoil: float = fighter_view.pose_offset_target.length()
 		fighter_view.set_impact_emphasis("hit", 10.0, 40.0, false)
-		var heavy_hit_recoil := fighter_view.pose_offset_target.length()
+		var heavy_hit_recoil: float = fighter_view.pose_offset_target.length()
 		if heavy_hit_recoil <= light_hit_recoil:
 			failures.append("Higher-damage hits did not produce stronger pixel recoil than glancing hits.")
 		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, true)
