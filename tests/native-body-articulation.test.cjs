@@ -31,7 +31,7 @@ test('native composition shears torso layers by discrete pixels and moves the co
   assert.match(renderer, /layers\.get\("tunic", \[\]\)[\s\S]*?torso_width, torso_lean/);
   assert.match(renderer, /armor_art\[armor\][\s\S]*?torso_lean/);
   assert.match(renderer, /layers\.get\("face", \[\]\)[\s\S]*?4 \+ body_y/);
-  assert.match(renderer, /var hy := 22 \+ int\(frame\.get\("armY", 0\)\) \+ int\(frame\.get\("bodyY", 0\)\)/);
+  assert.match(renderer, /var hy := 22 \+ int\(frame\.get\("weaponArmY", frame\.get\("armY", 0\)\)\) \+ int\(frame\.get\("bodyY", 0\)\)/);
   assert.match(renderer, /_draw_helmet\(data, palette, helmet, helmet_art, layers, body_x \+ arm_lean, body_y\)/);
   assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\) \+ int\(round\(float\(frame\.get\("torsoLean", 0\)\) \* 0\.5\)\)/);
   assert.match(renderer, /var x := 1 \+ int\(frame\.get\("body", 0\)\) \+ int\(frame\.get\("shieldX", 0\)\) \+ int\(round\(float\(frame\.get\("torsoLean", 0\)\) \* 0\.5\)\)/);
@@ -78,6 +78,11 @@ test('24-frame poses articulate weapon arm and shield arm independently', () => 
   assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)[\s\S]*?int\(frame\.get\("weaponArmX", 0\)\)/);
   assert.match(nativeTests, /Weapon-arm pose offsets did not move the arm and grip together/);
   assert.match(nativeTests, /Support-arm pose offsets did not move the shield and arm together/);
+  const legacySprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
+  assert.match(legacySprites, /const weaponArmX=Number\(frame\.weaponArmX\)\|\|0,weaponArmY=Number\(frame\.weaponArmY\?\?frame\.armY\)/);
+  assert.match(legacySprites, /const supportArmX=Number\(frame\.supportArmX\)\|\|0,supportArmY=Number\(frame\.supportArmY\?\?frame\.armY\)/);
+  assert.match(legacySprites, /const hx=23\+frame\.body\+\(Number\(frame\.weaponArmX\)\|\|0\)/);
+  assert.match(legacySprites, /const x=1\+frame\.body\+frame\.shieldX\+\(Number\(frame\.supportArmX\)\|\|0\)/);
 });
 
 test('Godot-native tests compare neutral and leaning render output pixel by pixel', () => {
