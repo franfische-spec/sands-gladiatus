@@ -163,3 +163,17 @@ Validated through the native Godot 4.7.2 + Allegro pipeline, CI #207–#209:
 - The new comparison atlas makes lean, athletic, stocky, and heavy builds easier to evaluate across all schools. Heavy and stocky silhouettes read more clearly on lightly armored fighters; rigid armor still masks some of the underlying physique variation.
 - The Murmillo attack strip now changes torso lean, knee bend, weapon-arm position, support-arm/shield position, and weapon angle through the wind-up, strike, thrust, and follow-through.
 - Remaining artistic work: strengthen the weight transfer between rear and lead foot, introduce more school-specific stance differences, and inspect real-time 1v1 footage for cadence and contact readability. Sprite-sheet review alone cannot confirm the final in-game feel.
+
+
+## Implementation checkpoint — planted and lifting footwork (2026-12-05)
+
+Validated on the native Godot 4.7.2 + Allegro pipeline, CI #211–#215:
+
+- Each of the 24 authored frames can now specify separate rear-foot and lead-foot lift values, clamped to a small whole-pixel range.
+- The lower-leg pixels rise progressively from the ankle rather than translating the entire leg. The foot sprite follows the same vertical offset, and its horizontal position follows the bent shin.
+- Rear and lead feet are independent: a strike can push off the rear foot while the lead foot stays planted; a follow-through can transfer the lift to the lead foot; evasive frames can lift both briefly.
+- The browser/legacy sprite renderer mirrors the same foot-lift descriptors so the old and native renderers preserve the same pose metadata.
+- Native tests compare pixels in the rear-ankle/foot region and verify that lifting the rear foot leaves the lead-foot region unchanged.
+- CI #211–#215 passed, including all 24 poses for all 16 schools, both atlas exports, Allegro validation of production and physique-review atlases, and Windows/Linux desktop exports.
+
+The latest review atlas is from CI #211, run artifact `blood-and-laurel-godot-pixel-atlas`. It confirms that the weight shift is visible in the frame sequence, but it remains deliberately subtle at a 32×40 source resolution. Next improvements should focus on stance-specific planted-foot timing, lateral weight transfer, and clearer school-specific guard/footwork rhythms rather than increasing sprite scale or adding excess particles.
