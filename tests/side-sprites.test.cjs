@@ -83,8 +83,11 @@ test('premium detailed Roman atlas is exported with five consistent school silho
   assert.equal(sprites.premiumArt.characterAtlas, 'assets/gladiators/roman-gladiator-atlas.png');
   assert.deepEqual(
     Object.entries(sprites.premiumArt.classCells).map(([id,cell]) => [id,cell]),
-    [['murmillo',0],['thraex',1],['retiarius',2],['secutor',3],['hoplomachus',4]]
+    [['murmillo',0],['thraex',1],['retiarius',2],['secutor',3],['hoplomachus',4],['provocator',0],['dimachaerus',1],['scissor',1],['bestiarius',4],['laquearius',2]]
   );
   assert.equal(sprites.premiumArt.cellWidth,128);
   assert.equal(sprites.premiumArt.cellHeight,160);
+  assert.equal(sprites.premiumArt.uniqueAtlasSilhouettes,5);
+  assert.equal(sprites.premiumArt.supportedWeaponStyles,10);
+  assert.equal(Object.keys(sprites.premiumArt.classWeaponStyles).length,10);
 });
