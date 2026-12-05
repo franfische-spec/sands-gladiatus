@@ -16,6 +16,8 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(capture, /RenderingServer\.frame_post_draw/);
   assert.match(capture, /arena-combat-review-3v3\.png/);
   assert.match(capture, /varied_pixels < 1200/);
+  assert.match(capture, /if impact_events == 0/);
+  assert.match(capture, /impacts=%d varied_samples=%d/);
   assert.match(workflow, /xvfb-run -a -s "-screen 0 1600x900x24"/);
   assert.match(workflow, /art\/generated\/arena-combat-review-3v3\.png/);
 });
