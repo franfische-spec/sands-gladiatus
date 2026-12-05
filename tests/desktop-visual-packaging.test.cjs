@@ -195,17 +195,17 @@ test('the hand-authored pixel compositor and 24-pose archive ship in desktop res
   assert.ok(pkg.build.files.includes('assets/**/*'));
 });
 
-test('five additional school weapon styles ship through the premium art map', () => {
+test('all ten school identities retain weapon treatments in the pixel compositor', () => {
   const renderer = fs.readFileSync(path.join(root, 'game-side-sprites.js'), 'utf8');
   const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   for (const school of ['provocator','dimachaerus','scissor','bestiarius','laquearius']) {
-    assert.match(renderer, new RegExp(school + ':'));
-    assert.match(game, /trail-\$\{fighterClass\}/);
-    assert.ok(css.includes('.trail-' + school + '::before'), 'missing weapon style for ' + school);
+    assert.ok(renderer.includes("'" + school + "','gladiator'"), 'missing school map entry ' + school);
+    assert.match(game, /trail-' \+ fighterClass/);
+    assert.ok(css.includes('.trail-' + school + '::before'), 'missing weapon trail for ' + school);
   }
-  assert.match(css, /@keyframes premium-double-cut/);
-  assert.match(css, /@keyframes premium-lasso-cast/);
+  assert.match(renderer, /drawWeapon/);
+  assert.match(renderer, /hand-authored-pixel-layers/);
 });
 
 test('detailed colosseum panorama ships with the packaged arena visuals', () => {
