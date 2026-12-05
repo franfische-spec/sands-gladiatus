@@ -524,4 +524,5 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 
 - Standard sword strikes now include authored follow-through frames 13–14 and use a 0.32s strike window, matching the eight-frame track at the fighter's base animation cadence. Spear, heavy, dual and ranged profiles retain their specialist tracks/timings.
 - Standard sword: 0.32s / eight-frame track; spear thrust: 0.36s. The longer spear window preserves its slower, committed reach after extending the standard sword's follow-through.
+- Cestus/unarmed attacks retain a fast six-pose strike and six-pose return-punch sequence at the rapid strike cadence, matching their 0.22s timing profile rather than borrowing the longer sword animation.
 - Required next check: examine the regenerated all-school atlas and runtime captures for clipping/readability across shields, heavy weapons, thrust weapons and 3v3/5v5 encounters. Source tests alone do not certify final art quality.
