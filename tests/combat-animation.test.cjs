@@ -126,3 +126,19 @@ test('team battlefield records and visualizes player advance and retreat orders'
   assert.ok(styles.includes('@keyframes team-stage-step-forward'));
   assert.ok(styles.includes('@keyframes team-stage-step-back'));
 });
+
+test('mapped gladiator schools use the detailed art atlas and smooth continuous motion', () => {
+  assert.match(game, /premiumArt\.classCells/);
+  assert.match(game, /sprite-atlas-art/);
+  assert.match(game, /premium-fighter-sprite/);
+  for (const fragment of [
+    '.sprite-atlas-art {',
+    '.premium-fighter-sprite.pose-attack',
+    '.premium-fighter-sprite.pose-feint',
+    '.premium-fighter-sprite.pose-technique',
+    '@keyframes team-stage-approach-player',
+    '@keyframes team-stage-approach-enemy',
+    '@keyframes team-stage-recoil-player'
+  ]) assert.ok(styles.includes(fragment), 'missing premium animation feature ' + fragment);
+  assert.ok(styles.includes('assets/gladiators/roman-gladiator-atlas.png'));
+});
