@@ -1119,6 +1119,17 @@ func _run_suite() -> void:
 	var team_stage_script = load("res://scripts/arena_stage.gd")
 	var team_stage: ArenaStage = team_stage_script.new()
 	root.add_child(team_stage)
+	var frame_budget_fixture := PackedInt64Array([
+		15000, 15100, 15200, 15300, 15400, 15500, 15600, 15700, 15800, 15900,
+		16000, 16100, 16200, 16300, 16400, 16500, 16600, 16750, 16900, 17000
+	])
+	var frame_budget_snapshot: Dictionary = team_stage._frame_budget_snapshot(frame_budget_fixture)
+	if int(frame_budget_snapshot.get("sample_count", 0)) != 20:
+		failures.append("Arena frame-budget profiler did not retain its full sample window.")
+	if int(frame_budget_snapshot.get("p95_us", 0)) != 16900 or int(frame_budget_snapshot.get("p99_us", 0)) != 17000:
+		failures.append("Arena frame-budget profiler returned incorrect p95/p99 frame times.")
+	if int(frame_budget_snapshot.get("over_budget_frames", 0)) != 3:
+		failures.append("Arena frame-budget profiler failed to count frames above the 16.67 ms budget.")
 	var stage_players: Array = [
 		database.make_fighter("murmillo", "Stage Blue One", "stage-blue-1", 3),
 		database.make_fighter("thraex", "Stage Blue Two", "stage-blue-2", 3),
