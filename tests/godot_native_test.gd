@@ -71,6 +71,30 @@ func _run_suite() -> void:
 		if heavy_body_pixels <= lean_body_pixels:
 			failures.append("Heavy and lean physiques did not produce measurably different native body silhouettes.")
 
+		var articulation_data: Dictionary = database.sprites.duplicate(true)
+		var articulation_templates: Dictionary = articulation_data.get("templates", {})
+		var articulation_frames: Array = articulation_templates.get("frames", [])
+		var neutral_descriptor: Dictionary = articulation_frames[0].duplicate(true)
+		var leaning_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		leaning_descriptor["bodyY"] = -1
+		leaning_descriptor["torsoLean"] = 3
+		articulation_templates["frames"] = [neutral_descriptor, leaning_descriptor]
+		articulation_data["templates"] = articulation_templates
+		var articulation_renderer = renderer_script.new()
+		articulation_renderer.configure(articulation_data)
+		var neutral_pose: Image = articulation_renderer.render_frame(lean_physique, 0)
+		var leaning_pose: Image = articulation_renderer.render_frame(lean_physique, 1)
+		if _count_different_pixels(neutral_pose, leaning_pose, 8, 24, 10, 28) < 4:
+			failures.append("Whole-body lean and crouch descriptors did not visibly alter the torso pixel composition.")
+
+		var has_full_body_pose := false
+		for pose_descriptor in database.sprites.get("templates", {}).get("frames", []):
+			if abs(int(pose_descriptor.get("torsoLean", 0))) >= 2 and int(pose_descriptor.get("bodyY", 0)) != 0:
+				has_full_body_pose = true
+				break
+		if not has_full_body_pose:
+			failures.append("The 24-frame atlas is missing combined torso lean and vertical body movement.")
+
 		var fighter_view_script = load("res://scripts/pixel_fighter.gd")
 		var fighter_view = fighter_view_script.new()
 		root.add_child(fighter_view)
@@ -772,5 +796,13 @@ func _count_opaque_pixels(image: Image, start_y: int, end_y: int) -> int:
 	for y in range(start_y, end_y + 1):
 		for x in range(image.get_width()):
 			if image.get_pixel(x, y).a > 0.0:
+				count += 1
+	return count
+
+func _count_different_pixels(image_a: Image, image_b: Image, start_x: int, end_x: int, start_y: int, end_y: int) -> int:
+	var count := 0
+	for y in range(start_y, end_y + 1):
+		for x in range(start_x, end_x + 1):
+			if image_a.get_pixel(x, y) != image_b.get_pixel(x, y):
 				count += 1
 	return count
