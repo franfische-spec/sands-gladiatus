@@ -126,6 +126,14 @@ func _run_suite() -> void:
 	var equipment_purchase: Dictionary = economy_store.purchase_equipment("gladius", "glad-varro", database)
 	if not bool(equipment_purchase.get("ok", false)) or str(economy_store.state.get("roster", [])[0].get("gear", {}).get("weapon", "")) != "gladius":
 		failures.append("Compatible native equipment could not be purchased and equipped.")
+	var manual_purchase: Dictionary = economy_store.purchase_market_item("manual", database.catalog)
+	if not bool(manual_purchase.get("ok", false)):
+		failures.append("Native Doctore tablet could not be purchased.")
+	var manual_use: Dictionary = economy_store.use_consumable("manuals", "glad-varro")
+	if not bool(manual_use.get("ok", false)) or int(economy_store.state.get("roster", [])[0].get("xp", 0)) < 30:
+		failures.append("Training tablet did not award fighter experience.")
+	if int(economy_store.state.get("inventory", {}).get("manuals", 0)) != 0:
+		failures.append("Used training tablet was not consumed.")
 	var incompatible_purchase: Dictionary = economy_store.purchase_equipment("trident", "glad-varro", database)
 	if bool(incompatible_purchase.get("ok", false)) or str(incompatible_purchase.get("reason", "")) != "incompatible":
 		failures.append("Native equipment shop allowed an incompatible weapon.")
