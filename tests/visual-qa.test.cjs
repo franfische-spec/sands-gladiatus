@@ -31,3 +31,12 @@ test('visual QA page compares all live articulated combat poses and stage contra
 test('visual QA page is included in desktop packages', () => {
   assert.ok(pkg.build.files.includes('visual-qa.html'));
 });
+
+test('choreography preview can cycle poses and respects reduced-motion settings', () => {
+  assert.match(page, /id="cycle"/);
+  assert.match(page, /const choreography=\['idle','strike','riposte','parry','evade','hit','guard'\]/);
+  assert.match(page, /window\.setInterval/);
+  assert.match(page, /prefers-reduced-motion: reduce/);
+  assert.match(page, /function stopCycle\(\)/);
+  assert.match(page, /pagehide/);
+});
