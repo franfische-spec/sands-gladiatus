@@ -47,6 +47,10 @@ test('school identity pass adds layered face planes, skin detail and distinct fa
   assert.match(sprites, /schoolId==='samurai'/);
   assert.match(sprites, /schoolId==='norse_raider'/);
   assert.match(sprites, /schoolId==='pugilist'/);
+  assert.match(sprites, /Seeded facial-hair variants/);
+  assert.match(sprites, /options\.classId==='norse_raider'/);
+  assert.match(sprites, /options\.classId==='samurai'/);
+  assert.match(sprites, /options\.classId==='pugilist'/);
 });
 
 test('default school helmets receive restrained material edge and crest detailing', () => {
