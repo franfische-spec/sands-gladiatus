@@ -64,6 +64,13 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	var torso_lean := clampi(int(frame.get("torsoLean", 0)), -3, 3)
 	var arm_lean := int(round(float(torso_lean) * 0.5))
 	var physique := _physique_profile(fighter, kit)
+	var stance := _stance_profile(fighter, kit)
+	back_x += int(stance.get("rearX", 0))
+	front_x += int(stance.get("leadX", 0))
+	back_y += int(stance.get("rearY", 0))
+	front_y += int(stance.get("leadY", 0))
+	back_knee = clampi(back_knee + int(stance.get("rearKneeBias", 0)), 0, 2)
+	front_knee = clampi(front_knee + int(stance.get("leadKneeBias", 0)), 0, 2)
 	var torso_width := int(physique.get("torsoWidth", 14))
 	var waist_width := int(physique.get("waistWidth", 12))
 	var arm_width := int(physique.get("armWidth", 6))
@@ -163,6 +170,26 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 			return {"torsoWidth": 15, "waistWidth": 14, "armWidth": 6, "shoulderSpan": 23, "legWidth": 7, "shoulderCaps": true}
 		_:
 			return {"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 20, "legWidth": 6, "shoulderCaps": false}
+
+func _stance_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
+	var stance_id := str(fighter.get("stanceProfile", kit.get("stanceProfile", "square"))).to_lower()
+	match stance_id:
+		"wide":
+			return {"rearX": -2, "leadX": 2, "rearY": 0, "leadY": 0, "rearKneeBias": 0, "leadKneeBias": 0}
+		"bladed":
+			return {"rearX": -2, "leadX": 1, "rearY": 1, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 0}
+		"pressing":
+			return {"rearX": -1, "leadX": 2, "rearY": 0, "leadY": 0, "rearKneeBias": 1, "leadKneeBias": 0}
+		"mobile":
+			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 1}
+		"hunter":
+			return {"rearX": -2, "leadX": 2, "rearY": 0, "leadY": -1, "rearKneeBias": 1, "leadKneeBias": 1}
+		"compact":
+			return {"rearX": 0, "leadX": 0, "rearY": 0, "leadY": 0, "rearKneeBias": 1, "leadKneeBias": 1}
+		"ranged":
+			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 0}
+		_:
+			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": 0, "rearKneeBias": 0, "leadKneeBias": 0}
 
 func _material_palette(kit: Dictionary, skin_values: Array, hair_values: Array) -> Dictionary:
 	var skin := [Color(str(skin_values[0])), Color(str(skin_values[1])), Color(str(skin_values[2]))]
