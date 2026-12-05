@@ -98,7 +98,11 @@ func make_fighter(class_id: String, fighter_name: String, fighter_id: String, le
 		"bonds": [],
 		"injuries": [],
 		"scars": [],
+		"skills": [],
+		"skillPoints": maxi(0, level - 1),
+		"schoolPath": "",
 		"skillRanks": {},
+		"proficiencies": {},
 		"career": [],
 		"visualSeed": abs(hash(fighter_id)) % 2147483647
 	}
