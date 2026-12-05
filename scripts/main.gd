@@ -628,22 +628,128 @@ func _on_purchase_equipment(item_id: String, fighter_id: String) -> void:
 
 
 func _build_legacy_view() -> void:
-	_view_container.add_child(_section_heading("HOUSEHOLD & LEGACY", "A persistent chronicle of the people who make a ludus worth remembering."))
+	_view_container.add_child(_section_heading("HOUSEHOLD & LEGACY", "Family, honours and memorials preserve the human history of your ludus."))
 	var legacy: Dictionary = campaign.state.get("legacy", {})
-	var family: Array = legacy.get("family", campaign.state.get("adoptions", []))
-	var honours: Array = legacy.get("honors", campaign.state.get("honours", []))
+	var family: Array = legacy.get("family", [])
+	var honors: Array = legacy.get("honors", [])
 	var hall: Dictionary = legacy.get("hall", {})
-	var monuments: Array = hall.get("monuments", campaign.state.get("monuments", []))
+	var monuments: Array = hall.get("monuments", [])
 	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 20)
+	stats.add_theme_constant_override("separation", 18)
 	_view_container.add_child(stats)
-	stats.add_child(_metric("HOUSEHOLD TIES", str(family.size())))
-	stats.add_child(_metric("HONOURS", str(honours.size())))
+	stats.add_child(_metric("FAMILY TIES", str(family.size())))
+	stats.add_child(_metric("CHAMPION HONOURS", str(honors.size())))
 	stats.add_child(_metric("MEMORIALS", str(monuments.size())))
-	stats.add_child(_metric("HALL", "BUILT" if bool(hall.get("built", campaign.state.get("hallBuilt", false))) else "NOT BUILT"))
-	_view_container.add_child(_info_card("ADOPTION", "Household and foster ties remain distinct from formal legal adoption. Existing family records, consent and fighter references are preserved by the legacy importer.", Color("#4b3a35")))
-	_view_container.add_child(_info_card("HONOURS", "Career honours and champion rewards are retained from the original campaign. Native reward actions are still being ported.", Color("#514332")))
-	_view_container.add_child(_info_card("HALL OF CHAMPIONS", "Construction state and individual memorial records are preserved. The native estate renderer will stage monuments in a later visual pass.", Color("#3e4a3e")))
+	stats.add_child(_metric("HALL", "BUILT" if bool(hall.get("built", false)) else "NOT BUILT"))
+	var active_run_value = campaign.state.get("run", null)
+	var active_run := active_run_value is Dictionary and not active_run_value.is_empty()
+	_view_container.add_child(_section_heading("ADOPTION & BELONGING", "An active gladiator can become a household son without losing legal status. Formal adoption is reserved for freed fighters."))
+	var family_list := VBoxContainer.new()
+	family_list.add_theme_constant_override("separation", 6)
+	_view_container.add_child(family_list)
+	for entry in family:
+		var row := PanelContainer.new()
+		row.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 7))
+		family_list.add_child(row)
+		var text_col := VBoxContainer.new()
+		text_col.add_child(_label(str(entry.get("name", "A family member")), 12, Color("#ead8b6"), true))
+		text_col.add_child(_label("%s · DAY %d" % [str(entry.get("relation", "household")).to_upper(), int(entry.get("day", 1))], 10, Color("#b08b55")))
+		row.add_child(_with_margin(text_col, 10, 7))
+	if family.is_empty():
+		family_list.add_child(_label("No adoptive family ties have been made yet.", 10, Color("#b8aa91")))
+	var roster: Array = campaign.state.get("roster", [])
+	for fighter in roster:
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)):
+			continue
+		var already_family := false
+		for entry in family:
+			if str(entry.get("fighterId", "")) == str(fighter.get("id", "")):
+				already_family = true
+				break
+		if already_family:
+			continue
+		var acceptance := clampf(float(fighter.get("loyalty", 50)) - floorf(float(fighter.get("fear", 0)) * 0.6), 0.0, 100.0)
+		var relation := "FORMAL ADOPTION" if bool(fighter.get("freed", false)) else "HOUSEHOLD SON"
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		family_list.add_child(row)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		info.add_child(_label("%s · %s" % [str(fighter.get("name", "Fighter")), relation], 11, Color("#ead8b6"), true))
+		info.add_child(_label("LOYALTY %d · FEAR %d · TRUST SCORE %d" % [int(fighter.get("loyalty", 50)), int(fighter.get("fear", 0)), int(acceptance)], 9, Color("#b08b55")))
+		var adopt := _button("OFFER ADOPTION" if acceptance >= 55 else "TRUST NOT EARNED", Color("#526044"))
+		adopt.disabled = active_run or acceptance < 55
+		adopt.pressed.connect(_on_offer_adoption.bind(str(fighter.get("id", ""))))
+		row.add_child(adopt)
+	_view_container.add_child(_section_heading("CHAMPION HONOURS", "Material support, laurel titles and retirement security reward proven careers without inflating combat attributes."))
+	var champion_list := VBoxContainer.new()
+	champion_list.add_theme_constant_override("separation", 6)
+	_view_container.add_child(champion_list)
+	var honored: Array = honors
+	var champion_count := 0
+	for fighter in roster:
+		if not campaign.is_champion_candidate(fighter):
+			continue
+		champion_count += 1
+		var row := PanelContainer.new()
+		row.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#6d5637"), 7))
+		champion_list.add_child(row)
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 6)
+		row.add_child(_with_margin(box, 10, 8))
+		var school: Dictionary = database.school_info(str(fighter.get("classId", "")))
+		box.add_child(_label("%s · %s · %s" % [str(fighter.get("name", "Champion")), str(school.get("name", "Unknown school")), str(fighter.get("record", "0–0"))], 12, Color("#ead8b6"), true))
+		var actions := HBoxContainer.new()
+		actions.add_theme_constant_override("separation", 6)
+		box.add_child(actions)
+		for reward in [
+			["purse", "PURSE · 30"],
+			["laurel", "LAUREL · 60"],
+			["retirement", "RETIREMENT · 100"]
+		]:
+			var awarded := false
+			for entry in honored:
+				if str(entry.get("fighterId", "")) == str(fighter.get("id", "")) and str(entry.get("kind", "")) == reward[0]:
+					awarded = true
+					break
+			var button := _button("AWARDED" if awarded else reward[1], Color("#526044"))
+			button.disabled = awarded or active_run or bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false))
+			if not awarded:
+				button.pressed.connect(_on_grant_champion_reward.bind(str(fighter.get("id", "")), reward[0]))
+			actions.add_child(button)
+	if champion_count == 0:
+		champion_list.add_child(_label("No gladiator yet meets the recognition threshold: three victories, level eight, or a veteran influence score of sixty-five.", 10, Color("#b8aa91")))
+	_view_container.add_child(_section_heading("THE HALL OF CHAMPIONS", "A permanent memorial for living champions and fallen heroes."))
+	if not bool(hall.get("built", false)):
+		var build := _button("FOUND THE HALL · 300 DENARII · 100 RENOWN", Color("#76532f"))
+		build.disabled = active_run or int(campaign.state.get("renown", 0)) < 100 or int(campaign.state.get("denarii", 0)) < 300
+		build.pressed.connect(_on_build_champion_hall)
+		_view_container.add_child(build)
+		_view_container.add_child(_label("The hall is optional. Once established, each eligible champion can receive one plaque, bust or statue.", 10, Color("#b8aa91")))
+	else:
+		_view_container.add_child(_label("ESTABLISHED DAY %d · %d MEMORIALS" % [int(hall.get("builtDay", 1)), monuments.size()], 10, Color("#b08b55"), true))
+		for monument in monuments:
+			var memorial := _info_card("%s · %s" % [str(monument.get("name", "Champion")), str(monument.get("kind", "plaque")).to_upper()], "%s · %s · %s · DAY %d" % [str(monument.get("school", "")), str(monument.get("record", "0–0")), str(monument.get("fate", "living")).to_upper(), int(monument.get("day", 1))] + "\n" + str(monument.get("inscription", "")), Color("#6d5637"))
+			_view_container.add_child(memorial)
+		for fighter in roster:
+			if not campaign.is_champion_candidate(fighter):
+				continue
+			var already_memorialized := false
+			for monument in monuments:
+				if str(monument.get("fighterId", "")) == str(fighter.get("id", "")):
+					already_memorialized = true
+					break
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			_view_container.add_child(row)
+			row.add_child(_label(str(fighter.get("name", "Champion")), 11, Color("#ead8b6")))
+			for item in [["plaque", "PLAQUE · 45"], ["bust", "BUST · 110"], ["statue", "STATUE · 240"]]:
+				var commission := _button("COMMEMORATED" if already_memorialized else item[1], Color("#665136"))
+				commission.disabled = already_memorialized or active_run
+				if not already_memorialized:
+					commission.pressed.connect(_on_commission_monument.bind(str(fighter.get("id", "")), item[0]))
+				row.add_child(commission)
 	var import_button := _button("IMPORT LEGACY CAMPAIGN JSON", Color("#665136"))
 	import_button.pressed.connect(_on_import_legacy)
 	_view_container.add_child(import_button)
@@ -654,10 +760,30 @@ func _build_legacy_view() -> void:
 		var fresh_button := _button("BACK UP DAMAGED SAVE & START FRESH", Color("#7b3737"))
 		fresh_button.pressed.connect(_on_start_fresh_campaign)
 		_view_container.add_child(fresh_button)
-	if campaign.state.get("legacyImport", {}).is_empty():
-		_view_container.add_child(_label("No legacy campaign imported. Import your browser/Electron JSON save before continuing an established campaign.", 11, Color("#b8aa91")))
-	else:
-		_view_container.add_child(_label("Legacy payload preserved in the native save and a separate backup. Some old systems remain data-preserved while their native gameplay ports are in progress.", 11, Color("#a6bc91")))
+
+func _on_offer_adoption(fighter_id: String) -> void:
+	var result: Dictionary = campaign.offer_adoption(fighter_id)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("legacy")
+
+func _on_grant_champion_reward(fighter_id: String, reward_kind: String) -> void:
+	var result: Dictionary = campaign.grant_champion_reward(fighter_id, reward_kind)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("legacy")
+
+func _on_build_champion_hall() -> void:
+	var result: Dictionary = campaign.build_champion_hall()
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("legacy")
+
+func _on_commission_monument(fighter_id: String, kind: String) -> void:
+	var result: Dictionary = campaign.commission_champion_monument(fighter_id, kind)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("legacy")
 
 func _on_start_bout() -> void:
 	var roster: Array = campaign.state.get("roster", [])
