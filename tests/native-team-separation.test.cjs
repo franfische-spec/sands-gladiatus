@@ -15,7 +15,10 @@ test('team movement uses deterministic local separation without losing target pr
   assert.match(simulator, /force\.limit_length\(0\.85\)/);
   assert.match(simulator, /func _apply_close_range_spacing\(actor: Dictionary, target: Dictionary, speed: float, dt: float, maximum_reach: float\) -> void:/);
   assert.match(simulator, /_apply_close_range_spacing\(actor, target, movement_speed, dt, desired_max\)/);
-  assert.match(simulator, /next_position\.distance_to\(target_position\) > maximum_reach \+ 6\.0/);
+  assert.match(simulator, /var radius := minf\(radial_offset\.length\(\), maximum_reach \+ 6\.0\)/);
+  assert.match(simulator, /var orbit_angle := clampf\(absf\(lateral_pressure\) \* speed \* dt \* 0\.55 \/ maxf\(radius, 1\.0\), 0\.0, 0\.04\)/);
+  assert.match(simulator, /radial_offset\.normalized\(\)\.rotated\(orbit_sign \* orbit_angle\) \* radius/);
+  assert.match(native, /Native melee shoulder footwork did not preserve the exact attack radius while orbiting/);
   assert.match(native, /Native melee engagement failed to create lateral shoulder space/);
   assert.match(native, /Native melee spacing pushed the fighter outside its assigned weapon reach/);
   assert.match(simulator, /away\.dot\(heading\) < -0\.6/);
