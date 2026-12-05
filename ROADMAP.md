@@ -422,3 +422,12 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Flash the receiving fighter on live hit/parry events and mirror effects for the opposing side.
 - [x] Respect reduced-motion settings and preserve existing combat event timing, damage and target resolution.
 - [ ] Inspect effects against real solo/team combat clips; tune direction, scale and overlap for each weapon silhouette.
+
+
+## P26 — Event-driven articulated gladiator poses
+- [x] Add deterministic canvas pose variants for strike, riposte, parry, evade, hit/recoil and guard, rotating the weapon arm, weapon and shield independently instead of relying only on whole-body sprite movement.
+- [x] Select poses from the current continuous-combat event classes for both factions in team battles, chained bouts, chariot riders and Grand Crucible encounters.
+- [x] Apply the same event-driven pose selection to both fighters in solo duels.
+- [x] Include pose identity in the renderer cache key so each fighter/loadout/pose combination is stable and can be reused without changing combat state.
+- [x] Preserve all damage, timing, stamina, AI and equipment rules; this milestone changes presentation only.
+- [ ] Browser/Electron visual QA for pose alignment, clipping and weapon-specific silhouettes remains outstanding; tune angles after inspecting actual combat captures.
