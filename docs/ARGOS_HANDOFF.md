@@ -488,3 +488,12 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - For direct asset/design work in ChatGPT, add `https://mcp.summerengine.com/chatgpt` from Settings → Connectors → custom connector (when available), then complete Summer sign-in.
 - The current session does not expose Summer tools yet. Do not claim a connector call until it appears in the tool set.
 - Credit-consuming generations require a proposed asset batch and explicit user approval; no publishing or billing changes.
+
+
+## P57 — OpenCode, Ziva and GDAI MCP integration (2026-12-05)
+- Added root AGENTS.md as shared project policy for OpenCode and Ziva.
+- Added opencode.json with visual-review, combat-playtest and regression commands, plus a disabled-by-default GDAI MCP server entry using the documented uv run workflow.
+- Added a Ziva visual-direction skill and slash-command prompts for arena review, combat playtest and approved concept batches.
+- Added docs/EDITOR_AGENT_INTEGRATION.md with setup and role boundaries.
+- Gitignored local Ziva/GDAI addon folders and GDAI project config; excluded both agent addons and local GDAI config from Windows/Linux production exports.
+- External tools are not installed or connected by this repository commit. User-side installation, login and MCP handshake are still required.
