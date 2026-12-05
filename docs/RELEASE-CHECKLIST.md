@@ -39,10 +39,18 @@ This checklist distinguishes configured packaging from a verified release. Mark 
 - [ ] Code signing and SmartScreen reputation strategy is decided.
 - [ ] Steamworks/AppID/SteamPipe/store review are completed before claiming Steam readiness.
 
-**Current known state:** the recovered Iteration 07 archive has a configured Windows packaging workflow, but no Windows installer or portable executable has yet been verified.
+**Current known state:** version 0.2.2 has a verified Windows installer and portable build. Version 0.2.3 adds the expanded weapon choreography and authored arena panorama; its Windows packaging workflow is currently being verified. Blood & Laurel is not yet a Steam release.
 
 ### Visual milestone 0.2.2
 - [x] Package the detailed Roman side-profile atlas for Murmillo, Thraex, Retiarius, Secutor and Hoplomachus.
 - [x] Use premium school art in combat, roster-facing character render and the 1,500-entry archive.
 - [x] Add continuous combat choreography and team-stage approach/recoil motion.
+- [ ] Manually inspect the packaged build at desktop and narrow resolutions, including reduced-motion settings.
+
+
+### Visual milestone 0.2.3
+- [x] Expand weapon-specific treatments to ten gladiator schools, with five authored base silhouettes and five stylized weapon variants.
+- [x] Add distinct weapon trails for gladius, sica, trident/net, heavy gladius, spear, shield riposte, dual blades, crescent gauntlet, beast spear and lasso.
+- [x] Add individual idle footwork, staggered team exchange timing, camera impact reactions and drifting sand/heat-shimmer layers.
+- [x] Add a standalone colosseum panorama to both solo and team arena scenes and include it in packaged resources.
 - [ ] Manually inspect the packaged build at desktop and narrow resolutions, including reduced-motion settings.
