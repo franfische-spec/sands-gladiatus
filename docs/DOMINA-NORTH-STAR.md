@@ -191,3 +191,17 @@ Validated on the native Godot 4.7.2 + Allegro pipeline, CI #217–#222:
 - CI #217–#222 passed, including native renderer tests, all 24 poses across 16 schools, both atlas exports, Allegro validation, and Windows/Linux desktop exports.
 
 The #219 exported lineup shows that the new stances separate the planted base more clearly, although helmet, armor, and weapon silhouettes still carry more of each school's identity than the guard stance alone. The next pass should strengthen school-specific guard and step timing through the actual 24-frame cycle, and should be judged in a running 1v1 bout before applying the same rhythm to teams.
+
+
+## Implementation checkpoint — stance rhythms and weapon-specific attacks (2026-12-05)
+
+Validated on the native Godot 4.7.2 + Allegro pipeline through CI #227–#235:
+
+- The eight school stance profiles now drive distinct looping guard tracks: square, pressing, bladed, wide, mobile, hunter, compact, and ranged. Each keeps a finite, in-range sequence of authored atlas frames.
+- Guard cadence is profile-aware: mobile stances sway more quickly, wide planted stances settle more slowly, and ranged guards remain calmer.
+- Strike and riposte tracks now respond to weapon family. Spears and tridents use longer thrust/follow-through sequences; bows use a draw-and-release track; twin blades and daggers use compact rapid cuts; axes, maces, hammers, clubs, and scissors use longer committed swings.
+- Attack cadence follows the same identity: rapid dual blades advance faster, heavy weapons commit more slowly, and ranged releases use a measured draw cadence. Existing lunge distance remains weapon-aware.
+- Native tests verify the exact frame tracks and compare their cadence multipliers for spear, bow, twin blades, and heavy axe loadouts. School guard tests verify eight distinct looping tracks and valid atlas indices.
+- The 32×40 sprite renderer and atlas export were revalidated with Godot and Allegro after these changes. CI #227–#235 passed, including native combat/render tests and Windows/Linux desktop exports.
+
+This improves school and weapon readability in motion, but these are still authored sequences built from the shared 24-frame source atlas. Further bespoke weapon poses and live 1v1 playtesting remain necessary before treating combat animation as finished.
