@@ -3589,11 +3589,8 @@
       if (Number.isFinite(distance)) return Math.max(1, Math.min(4, distance));
       return Math.max(1, Math.min(4, Number(right.rangeBand) || Number(left.rangeBand) || 2));
     };
-    const makeArenaToken = (fighter, side, index, count) => {
+    const arenaTokenPosition = (fighter, side, index, count, action = null) => {
       const opponents = (side === 'player' ? run.enemies : players).filter((entry) => entry.hp > 0);
-      const action = side === 'player'
-        ? ((run.playerOrders && run.playerOrders[fighter.id]) || (run.playerActions && run.playerActions[fighter.id]))
-        : null;
       const recentTarget = [...combatMoments].reverse().find((event) => event.actorId === fighter.id && event.targetId);
       const preferredTargetId = (action && action.targetId) || (recentTarget && recentTarget.targetId);
       let opponent = opponents.find((entry) => entry.id === preferredTargetId) || null;
@@ -3621,6 +3618,14 @@
         const spread = Math.min(64, Math.max(18, (count - 1) * 18));
         y = count <= 1 ? 50 : 50 - spread / 2 + index * (spread / (count - 1));
       }
+      return { x, y, distance, opponent };
+    };
+    const makeArenaToken = (fighter, side, index, count) => {
+      const action = side === 'player'
+        ? ((run.playerOrders && run.playerOrders[fighter.id]) || (run.playerActions && run.playerActions[fighter.id]))
+        : null;
+      const { x, y, distance } = arenaTokenPosition(fighter, side, index, count, action);
+      const isTitan = run.freeForAll && fighter === titanEnemy;
       const hp = Math.max(0, Number(fighter.hp) || 0);
       const maxHp = Math.max(1, Number(fighter.maxHp) || 1);
       const health = Math.max(0, Math.min(100, Math.round(hp / maxHp * 100)));
@@ -3637,16 +3642,59 @@
       );
       const name = esc(fighter.name);
       const range = ['CLOSE', 'ENGAGED', 'LONG', 'EXTREME'][Math.max(0, Math.min(3, Math.round(distance) - 1))];
-      return '<div class="team-arena-token team-arena-token-' + side + ' ' +
+      const cartSide = side === 'player' ? 'players' : 'enemies';
+      const cart = run.combatVariant === 'chariots' && run.chariotState ? run.chariotState[cartSide] : null;
+      const isChariotDriver = Boolean(cart && cart.driverId === fighter.id);
+      const cartSpeed = cart ? Math.max(0, Math.min(5, Number(cart.speed) || 0)) : 0;
+      const cartMotion = Math.max(.7, Math.min(1.45, .7 + cartSpeed * .15));
+      const chariotRig = isChariotDriver ? `
+        <div class="team-chariot-rig ${cart.overturned ? 'is-overturned' : ''} ${cart.disabled ? 'is-disabled' : ''} ${side === 'enemy' ? 'faces-left' : 'faces-right'}" style="--cart-motion:${cartMotion.toFixed(2)}">
+          <svg viewBox="0 0 250 142" role="img" aria-label="Two-horse Roman chariot" focusable="false">
+            <defs><linearGradient id="cartBronze-${side}" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e2c184"/><stop offset=".48" stop-color="#9c6535"/><stop offset="1" stop-color="#513523"/></linearGradient></defs>
+            <g class="team-chariot-horses">
+              <g class="team-chariot-horse horse-near">
+                <path d="M125 61 Q137 41 153 40 L165 28 Q174 24 178 31 L174 45 L188 51 L191 60 L179 63 L171 55 Q158 60 148 72 L134 80 L120 77Z" fill="#6c4934" stroke="#211912" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M162 33 Q174 25 183 32 L190 40 L180 44 L173 40" fill="none" stroke="#d1b184" stroke-width="3"/>
+                <path d="M132 74 L128 105 L121 126 L129 128 L142 104 L148 83 M158 62 L165 91 L164 121 L173 124 L178 91 L171 56" fill="none" stroke="#38251b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M127 126L121 130 M169 122L164 129" stroke="#2c2119" stroke-width="5" stroke-linecap="round"/>
+                <path d="M130 48 Q115 35 119 29" fill="none" stroke="#39271d" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <g class="team-chariot-horse horse-far" opacity=".88" transform="translate(-8 -24) scale(.94)">
+                <path d="M125 61 Q137 41 153 40 L165 28 Q174 24 178 31 L174 45 L188 51 L191 60 L179 63 L171 55 Q158 60 148 72 L134 80 L120 77Z" fill="#b08a5e" stroke="#392a1d" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M162 33 Q174 25 183 32 L190 40 L180 44 L173 40" fill="none" stroke="#ead1a2" stroke-width="3"/>
+                <path d="M132 74 L128 105 L121 126 L129 128 L142 104 L148 83 M158 62 L165 91 L164 121 L173 124 L178 91 L171 56" fill="none" stroke="#4b3524" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M130 48 Q115 35 119 29" fill="none" stroke="#59402b" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <path d="M178 53 L203 65 L201 78 L188 78 M177 60 L202 72" fill="none" stroke="#c9a46b" stroke-width="3"/>
+            </g>
+            <g class="team-chariot-frame">
+              <path d="M27 73 L111 73 L105 95 L40 95Z" fill="url(#cartBronze-${side})" stroke="#211912" stroke-width="5"/>
+              <path d="M34 72 L43 49 L96 49 L108 73" fill="#6c4932" stroke="#2a1c14" stroke-width="5" stroke-linejoin="round"/>
+              <path d="M39 52 L100 52 M46 61 L91 61" stroke="#e1c18b" stroke-width="3" opacity=".8"/>
+              <path d="M34 74 L23 91 L25 97 L111 97 L117 87" fill="none" stroke="#b88b53" stroke-width="5"/>
+              <circle class="team-chariot-wheel" cx="69" cy="104" r="25" fill="#302018" stroke="#d3ad72" stroke-width="6"/>
+              <circle cx="69" cy="104" r="5" fill="#d7bc89"/>
+              <path d="M69 81V127 M46 104H92 M52 87L86 121 M86 87L52 121" stroke="#c69d64" stroke-width="3"/>
+              <path d="M26 76L10 63 M111 77L125 68" stroke="#c9a46b" stroke-width="4"/>
+              <path d="M104 79L127 65" stroke="#d5b77f" stroke-width="2"/>
+            </g>
+            <path class="team-chariot-dust" d="M10 112 Q-2 105 2 96 M18 123 Q3 120 0 110 M20 96 Q9 87 8 78" fill="none" stroke="#ead0a0" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>` : '';
+      const rigState = isChariotDriver
+        ? (cart.overturned ? 'OVERTURNED' : cart.disabled ? 'WRECKED' : 'PACE ' + cartSpeed.toFixed(1) + '/5')
+        : stateLabel;
+      const rigClass = isChariotDriver ? 'is-chariot-driver' : '';
+      return '<div class="team-arena-token team-arena-token-' + side + ' ' + rigClass + ' ' +
         (hp <= 0 ? 'fallen ' : '') + (isTitan ? 'is-titan ' : '') +
         combatantImpactClass(fighter.id) +
         '" data-fighter-id="' + esc(fighter.id) +
-        '" aria-label="' + name + ', ' + stateLabel + ', ' + range +
+        '" aria-label="' + name + ', ' + rigState + ', ' + range +
         '" style="--token-x:' + x.toFixed(1) + '%;--token-y:' + y.toFixed(1) +
         '%;--token-z:' + Math.round(y) + ';--token-scale:' + (isTitan ? '1.42' : '1') + '">' +
-        '<div class="team-arena-token-sprite">' + sprite + '</div>' +
+        '<div class="team-arena-token-sprite">' + chariotRig + sprite + '</div>' +
         '<div class="team-arena-token-info"><strong>' + name + '</strong>' +
-        '<span>' + esc(stateLabel) + ' · ' + range + '</span>' +
+        '<span>' + esc(rigState) + ' · ' + range + '</span>' +
         '<i class="team-arena-token-health"><b style="width:' + health + '%"></b></i>' +
         '</div></div>';
     };
@@ -3654,13 +3702,45 @@
     const arenaTokens = players.map((fighter, index) => makeArenaToken(fighter, 'player', index, players.length)).join('') +
       stageEnemies.map((enemy, index) => makeArenaToken(enemy, 'enemy', index, stageEnemies.length)).join('') +
       (titanEnemy ? makeArenaToken(titanEnemy, 'enemy', 0, 1) : '');
-
+    const chainLinkMarkup = (members, side) => {
+      const links = [];
+      for (let index = 0; index + 1 < members.length; index += 2) {
+        const left = members[index];
+        const right = members[index + 1];
+        const a = arenaTokenPosition(left, side, index, members.length);
+        const b = arenaTokenPosition(right, side, index + 1, members.length);
+        const x1 = a.x * 10;
+        const y1 = a.y * 10;
+        const x2 = b.x * 10;
+        const y2 = b.y * 10;
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+        const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+        const key = side + ':' + Math.floor(index / 2);
+        const expiry = run.combatTempo && run.combatTempo.chainState && run.combatTempo.chainState.exposedPairs
+          ? Number(run.combatTempo.chainState.exposedPairs[key]) : 0;
+        const taut = expiry > (Number(run.combatTempo && run.combatTempo.clock) || 0);
+        links.push('<g class="team-chain-pair ' + (taut ? 'is-taut' : '') + '" aria-hidden="true"><path class="team-chain-shadow" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q' + midX.toFixed(1) + ' ' + (midY + (taut ? 0 : 7)).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/><path class="team-chain-span" d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q' + midX.toFixed(1) + ' ' + (midY + (taut ? 0 : 7)).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '"/><g class="team-chain-links">' + Array.from({ length: 7 }, (_, linkIndex) => {
+          const t = (linkIndex + 1) / 8;
+          const cx = x1 + (x2 - x1) * t;
+          const cy = y1 + (y2 - y1) * t + (taut ? 0 : Math.sin(t * Math.PI) * 7);
+          return '<ellipse cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="5.4" ry="2.7" transform="rotate(' + angle.toFixed(1) + ' ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')"/>';
+        }).join('') + '</g></g>');
+      }
+      return links.join('');
+    };
+    const chainOverlay = run.combatVariant === 'chained'
+      ? '<svg class="team-chain-lines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">' + chainLinkMarkup(players, 'player') + chainLinkMarkup(run.enemies, 'enemy') + '</svg>'
+      : '';
+    const arenaFloorEffects = run.combatVariant === 'chariots'
+      ? '<div class="team-chariot-track-marks" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b></div>'
+      : '';
     const control = `<div class="combat-command-bar"><span>${manual ? 'DIRECT TEAM COMMAND' : 'AUTONOMOUS TEAM FIGHTING'}</span>${hasManualControl(state.lanista.skills) ? `<button class="button-secondary" data-action="toggle-control">${manual ? 'RETURN TO AUTONOMY' : 'TAKE COMMAND'}</button>` : '<small>Arena Command unlocks direct orders.</small>'}</div>`;
     const actions = run.phase === 'between'
       ? `<button class="button-primary" data-action="next-bout">${run.wins >= run.boutsTotal ? "CLAIM CHAMPION'S PURSE →" : 'NEXT TEAM BOUT →'}</button><button class="button-secondary" data-action="end-run">LEAVE THE SAND</button>`
       : manual ? '<span class="autonomy-note">Your orders remain active while the whole arena keeps moving.</span>' : '<span class="autonomy-note">Your gladiators act independently, adapting their rhythm and recovery.</span>';
     return `${heading('THE AMPHITHEATRE', run.freeForAll ? 'The Grand Crucible' : `${esc(region.name)} · ${esc(format.name)}`, run.freeForAll ? `FREE-FOR-ALL · LIVE MELEE · FOUR RIVAL HOUSES · THE CENTRAL TITAN` : `${run.phase === 'between' ? `${run.wins}/${run.boutsTotal} BOUTS CLEARED` : `BOUT ${run.wins + 1} OF ${run.boutsTotal} · LIVE FIGHT`} · ${players.length} GLADIATORS AGAINST ${run.enemies.length} FOES`, `${players.filter((fighter) => fighter.hp > 0).length} STANDING`)}
-      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id} ${run.freeForAll ? 'free-for-all-battlefield' : ''}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-arena-stage">${arenaTokens}</div></div><div class="team-formation-controls ${run.freeForAll ? 'ffa-team-controls' : ''}"><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div>${run.freeForAll ? titanCenterCard : ''}<div class="team-side enemy-side"><div class="section-kicker">${run.freeForAll ? 'FOUR RIVAL HOUSES · NO ALLIANCES' : 'THE OPPOSING LINE'}</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
+      <div class="arena-layout"><section class="panel arena-main">${variantBanner}${chariotStatus}<div class="team-battlefield arena-${region.id} variant-${run.combatVariant || 'standard'} weather-${runWeather(run).id} ${run.freeForAll ? 'free-for-all-battlefield' : ''}">${renderArenaCrowd(players[0], run)}${weatherLayer(runWeather(run))}<div class="team-fight-atmosphere" aria-hidden="true"><i class="team-arena-light"></i><i class="team-arena-ground"></i><i class="team-arena-trails"></i></div><div class="team-arena-stage">${arenaFloorEffects}${chainOverlay}${arenaTokens}</div></div><div class="team-formation-controls ${run.freeForAll ? 'ffa-team-controls' : ''}"><div class="team-side"><div class="section-kicker">THE LUDUS</div>${playerCards}</div>${run.freeForAll ? titanCenterCard : ''}<div class="team-side enemy-side"><div class="section-kicker">${run.freeForAll ? 'FOUR RIVAL HOUSES · NO ALLIANCES' : 'THE OPPOSING LINE'}</div>${enemyCards}</div></div><div class="fight-log">${esc(run.message)}</div>${control}<div class="fight-actions">${actions}</div></section>
       <aside class="panel arena-side">${weatherBriefing(runWeather(run), region.name, true)}<div class="section-kicker">THE ARENA CARD</div><h2>Path to glory</h2><div class="stage-list">${stageList}</div><p>Every fighter moves on an independent tempo. Agility, reflexes, weapon weight, stamina, balance and recovery decide who can seize the next opening.</p><div class="arena-reward">The wounds, injuries, fallen champions and bonds from this campaign remain part of your ludus history.</div></aside></div>`;
   }
 
