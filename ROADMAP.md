@@ -395,5 +395,6 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Tighten and brighten the tether during the resolver's exposed-pair window; animate the linked fighters when a chain-yank/spill event is shown.
 - [x] Stage a two-horse Roman chariot rig behind each active driver, with visible harness, carriage frame, rotating wheel, galloping horse motion, dust wake, and mirrored opposing orientation.
 - [x] Bind chariot pace, horse stamina, frame integrity, driving, impact and overturn presentation to the existing chariot state and combat event markers.
+- [x] Render the support gladiator as the second rider on the same cart, retaining that rider's identity, health, school sprite and combat reactions while removing the misleading separate on-foot stage token.
 - [x] Add track-lane/rut atmosphere for chariot layouts and maintain responsive/reduced-motion behavior.
 - [ ] Inspect both variants in browser and packaged Electron; tune horse/body overlap, tether endpoints, scale, dust and turning/overturn readability after visual playtesting.
