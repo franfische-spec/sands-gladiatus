@@ -95,6 +95,17 @@ func _run_suite() -> void:
 		var bent_legs_pose: Image = articulation_renderer.render_frame(lean_physique, 1)
 		if _count_different_pixels(neutral_pose, bent_legs_pose, 8, 24, 29, 39) < 3:
 			failures.append("Rear and lead knee bends did not visibly alter the lower-leg and foot pixel composition.")
+		var lifted_foot_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		lifted_foot_descriptor["backFootY"] = -1
+		lifted_foot_descriptor["frontFootY"] = 0
+		articulation_templates["frames"] = [neutral_descriptor, lifted_foot_descriptor]
+		articulation_data["templates"] = articulation_templates
+		articulation_renderer.configure(articulation_data)
+		var lifted_rear_foot_pose: Image = articulation_renderer.render_frame(lean_physique, 1)
+		if _count_different_pixels(neutral_pose, lifted_rear_foot_pose, 8, 15, 32, 39) < 2:
+			failures.append("Rear foot lift did not visibly change the ankle and foot pixels.")
+		if _count_different_pixels(neutral_pose, lifted_rear_foot_pose, 17, 24, 32, 39) != 0:
+			failures.append("Rear foot lift incorrectly moved the lead foot.")
 
 		var weapon_arm_descriptor: Dictionary = neutral_descriptor.duplicate(true)
 		weapon_arm_descriptor["weaponArmY"] = 2
