@@ -504,3 +504,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - PixelFighter scales its facing-aware recoil target: ordinary hit < stagger, with a separate parry emphasis. A new combat phase resets the emphasis so it cannot leak into later actions.
 - Added native Godot assertions for increasing hit/stagger displacement and a Node contract for solo/team event routing.
 - Do not claim visual polish complete until rendered arena captures have been reviewed; CI only verifies code contracts and native displacement behaviour.
+
+
+## P59 — Target-anchored impact effects (2026-12-05)
+- Solo impact particles now anchor to the affected fighter's local arena position, with distinct torso, stagger and fallen offsets. Team impacts continue using the team actor position resolver.
+- Parry ownership is corrected: source is defender (parry emphasis); target is attacker (stagger emphasis).
+- CI source contract covers the solo anchor and parry ownership. Rendered capture review still required.
