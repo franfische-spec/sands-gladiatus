@@ -279,10 +279,8 @@ func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dicti
 		return
 	_stamp(image, shield_art.get(style, shield_art.get("scutum", [])), x, y, palette)
 	if style != "net":
-		if y + 5 < GRID_H and x + 4 < GRID_W:
-			image.set_pixel(x + 4, y + 5, palette["g"])
-		if y + 6 < GRID_H and x + 4 < GRID_W:
-			image.set_pixel(x + 4, y + 6, palette["b"])
+		_set_pixel_safe(image, x + 4, y + 5, palette["g"])
+		_set_pixel_safe(image, x + 4, y + 6, palette["b"])
 
 func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dictionary, level: int) -> void:
 	var kind := "blade"
