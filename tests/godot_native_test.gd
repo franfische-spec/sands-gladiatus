@@ -637,6 +637,46 @@ func _run_suite() -> void:
 	if int(enemy_learning_actor.get("tacticalExperience", 0)) <= 0:
 		failures.append("The autonomous opponent did not learn from player combat actions.")
 
+	var animation_timing_sim = COMBAT_SCRIPT.new()
+	var timing_duelist: Dictionary = database.make_fighter("murmillo", "Timing Duelist", "native-animation-timing-duelist", 4)
+	var timing_target: Dictionary = database.make_fighter("thraex", "Timing Target", "native-animation-timing-target", 4)
+	timing_duelist["hp"] = 500
+	timing_duelist["maxHp"] = 500
+	timing_target["hp"] = 500
+	timing_target["maxHp"] = 500
+	var timing_start: Dictionary = animation_timing_sim.start_bout(timing_duelist, timing_target, 771204)
+	if not bool(timing_start.get("ok", false)):
+		failures.append("Native animation timing fixture did not start.")
+	else:
+		var timing_attacker: Dictionary = animation_timing_sim.battle.get("players", [])[0]
+		var timing_defender: Dictionary = animation_timing_sim.battle.get("enemies", [])[0]
+		timing_defender["phase"] = "hit"
+		var melee_profile: Dictionary = animation_timing_sim._weapon_profile(timing_attacker)
+		animation_timing_sim._perform_attack(timing_attacker, timing_defender, melee_profile, 46.0)
+		if str(timing_attacker.get("phase", "")) != "attack":
+			failures.append("A normal attack incorrectly entered the riposte animation phase.")
+		if not is_equal_approx(float(timing_attacker.get("phaseTime", 0.0)), float(melee_profile.get("strikeDuration", 0.0))):
+			failures.append("Normal attack animation duration did not match its weapon profile.")
+		timing_attacker["weaponType"] = "spear"
+		timing_attacker["riposteTime"] = 0.72
+		timing_defender["phase"] = "hit"
+		var spear_profile: Dictionary = animation_timing_sim._weapon_profile(timing_attacker)
+		animation_timing_sim._perform_attack(timing_attacker, timing_defender, spear_profile, 46.0)
+		if str(timing_attacker.get("phase", "")) != "riposte":
+			failures.append("A parry-earned counterattack did not enter the dedicated riposte animation phase.")
+		if not is_equal_approx(float(timing_attacker.get("phaseTime", 0.0)), float(spear_profile.get("riposteDuration", 0.0))):
+			failures.append("Spear riposte animation duration did not match its weapon profile.")
+	var bow_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "murmillo", "weaponType": "bow"})
+	var crossbow_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "murmillo", "weaponType": "crossbow"})
+	var spear_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "hoplomachus", "weaponType": "spear"})
+	var heavy_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "norse_raider", "weaponType": "melee"})
+	if float(bow_timing.get("strikeDuration", 1.0)) >= float(crossbow_timing.get("strikeDuration", 0.0)):
+		failures.append("Bow draw and crossbow mechanism did not use different animation durations.")
+	if float(spear_timing.get("strikeDuration", 0.0)) <= float(melee_profile.get("strikeDuration", 1.0)):
+		failures.append("Spear thrust did not receive a longer animation window than a standard melee strike.")
+	if float(heavy_timing.get("strikeDuration", 0.0)) <= float(spear_timing.get("strikeDuration", 1.0)):
+		failures.append("Heavy weapon wind-up did not receive the longest animation window.")
+
 	var crossbow_user: Dictionary = database.make_fighter("murmillo", "Aulus the Archer", "native-crossbow-user", 4)
 	crossbow_user["weaponType"] = "crossbow"
 	crossbow_user["hp"] = 500
