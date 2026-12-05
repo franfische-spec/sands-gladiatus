@@ -1,3 +1,7 @@
+# Argos continuation checkpoint — 2026-12-05 (graphics pass P34)
+
+**Latest implementation:** P34 facial identity and helmet finish added to `game-sprites.js` on `feat/household-legacy-adoption-honors-07`. The pass adds brow/eyelid/nose/cheek/mouth planes, seeded micro skin marks, distinct marks for Spartan/Samurai/Norse Raider/Pugilist identities, and fine crown/crest/visor highlights for default helmets. It leaves logical geometry, fighter proportions, equipment stats and combat rules unchanged. Regression tests added to `tests/sprite-render-quality.test.cjs`; see P34 in `ROADMAP.md`.
+
 # Argos continuation checkpoint — 2026-12-05 (CI refresh)
 
 **Current verified head:** `3caae870a88be609f3dc02800ff999f1592d4af5` on `feat/household-legacy-adoption-honors-07`, still stacked on PR #24. Do not merge PR #25 ahead of its parent.
