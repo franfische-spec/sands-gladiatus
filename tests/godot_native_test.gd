@@ -666,6 +666,8 @@ func _run_suite() -> void:
 			failures.append("A parry-earned counterattack did not enter the dedicated riposte animation phase.")
 		if not is_equal_approx(float(timing_attacker.get("phaseTime", 0.0)), float(spear_profile.get("riposteDuration", 0.0))):
 			failures.append("Spear riposte animation duration did not match its weapon profile.")
+		timing_attacker["x"] = 500.0
+		timing_defender["x"] = 550.0
 		timing_attacker["phaseTime"] = 0.20
 		timing_attacker["cooldown"] = 0.80
 		animation_timing_sim._advance_actor(timing_attacker, timing_defender, 0.05)
@@ -687,7 +689,8 @@ func _run_suite() -> void:
 	var heavy_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "norse_raider", "weaponType": "melee"})
 	if float(bow_timing.get("strikeDuration", 1.0)) >= float(crossbow_timing.get("strikeDuration", 0.0)):
 		failures.append("Bow draw and crossbow mechanism did not use different animation durations.")
-	if float(spear_timing.get("strikeDuration", 0.0)) <= float(melee_profile.get("strikeDuration", 1.0)):
+	var standard_melee_timing: Dictionary = animation_timing_sim._weapon_profile({"classId": "murmillo", "weaponType": "melee"})
+	if float(spear_timing.get("strikeDuration", 0.0)) <= float(standard_melee_timing.get("strikeDuration", 1.0)):
 		failures.append("Spear thrust did not receive a longer animation window than a standard melee strike.")
 	if float(heavy_timing.get("strikeDuration", 0.0)) <= float(spear_timing.get("strikeDuration", 1.0)):
 		failures.append("Heavy weapon wind-up did not receive the longest animation window.")
