@@ -4783,32 +4783,32 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   --arena-floor-highlight:#d1ad7baa; --arena-floor-dark:#76553dcc;
 }
 .arena-pompeii {
-  --arena-sky:#482e2b; --arena-sand:#a76c40;
+  --arena-sky:#49332b; --arena-sand:#b57a43;
   --arena-region-glow:#db795244; --arena-region-light:#e88d654d;
   --arena-floor-highlight:#a96d49aa; --arena-floor-dark:#38221ecc;
 }
 .arena-ravenna {
-  --arena-sky:#29474a; --arena-sand:#927c5c;
+  --arena-sky:#29434a; --arena-sand:#a6784d;
   --arena-region-glow:#9bcfc044; --arena-region-light:#a9d9ce50;
   --arena-floor-highlight:#a39a7aaa; --arena-floor-dark:#3e4a42cc;
 }
 .arena-nemausus {
-  --arena-sky:#384b43; --arena-sand:#a47a4d;
+  --arena-sky:#34433b; --arena-sand:#986b43;
   --arena-region-glow:#b2c39a3d; --arena-region-light:#c0d0a44a;
   --arena-floor-highlight:#b38c5eaa; --arena-floor-dark:#51402dcc;
 }
 .arena-tarraco {
-  --arena-sky:#416273; --arena-sand:#c18a50;
+  --arena-sky:#4d302a; --arena-sand:#c0844a;
   --arena-region-glow:#c4e0dc4a; --arena-region-light:#d6ebe65a;
   --arena-floor-highlight:#d0a36eaa; --arena-floor-dark:#704b31cc;
 }
 .arena-antioch {
-  --arena-sky:#4a3b58; --arena-sand:#ae7948;
+  --arena-sky:#3e354e; --arena-sand:#ae784b;
   --arena-region-glow:#c7a6e34a; --arena-region-light:#d3b5ef55;
   --arena-floor-highlight:#c19361aa; --arena-floor-dark:#493047cc;
 }
 .arena-pergamum {
-  --arena-sky:#4c465b; --arena-sand:#c49b5b;
+  --arena-sky:#40394a; --arena-sand:#c08c50;
   --arena-region-glow:#eed18b55; --arena-region-light:#f4dda85f;
   --arena-floor-highlight:#d0ad70aa; --arena-floor-dark:#5b4633cc;
 }
