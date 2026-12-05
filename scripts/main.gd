@@ -511,6 +511,18 @@ func _build_market_view() -> void:
 	goods.add_child(_metric("FOOD", str(campaign.state.get("food", 0))))
 	goods.add_child(_metric("MEDICUS SALVES", str(inventory.get("salves", 0))))
 	goods.add_child(_metric("DOCTORE TABLETS", str(inventory.get("manuals", 0))))
+	if not _selected_shop_fighter_id.is_empty():
+		var consumables := HBoxContainer.new()
+		consumables.add_theme_constant_override("separation", 8)
+		_view_container.add_child(consumables)
+		var salve := _button("USE SALVE · +18 HP", Color("#526044"))
+		salve.disabled = int(inventory.get("salves", 0)) <= 0
+		salve.pressed.connect(_on_use_consumable.bind("salves", _selected_shop_fighter_id))
+		consumables.add_child(salve)
+		var manual := _button("USE TABLETS · +30 XP", Color("#665136"))
+		manual.disabled = int(inventory.get("manuals", 0)) <= 0
+		manual.pressed.connect(_on_use_consumable.bind("manuals", _selected_shop_fighter_id))
+		consumables.add_child(manual)
 	var goods_panel := PanelContainer.new()
 	goods_panel.add_theme_stylebox_override("panel", _panel_style(Color("#302922"), Color("#745b3c"), 8))
 	_view_container.add_child(goods_panel)
@@ -597,6 +609,13 @@ func _on_purchase_upgrade(upgrade_id: String) -> void:
 
 func _on_purchase_market_item(item_id: String) -> void:
 	var result: Dictionary = campaign.purchase_market_item(item_id, database.catalog)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("market")
+
+
+func _on_use_consumable(item_id: String, fighter_id: String) -> void:
+	var result: Dictionary = campaign.use_consumable(item_id, fighter_id)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
 	show_view("market")
