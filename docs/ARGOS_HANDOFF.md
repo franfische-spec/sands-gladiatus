@@ -526,3 +526,8 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Standard sword: 0.32s / eight-frame track; spear thrust: 0.36s. The longer spear window preserves its slower, committed reach after extending the standard sword's follow-through.
 - Cestus/unarmed attacks retain a fast six-pose strike and six-pose return-punch sequence at the rapid strike cadence, matching their 0.22s timing profile rather than borrowing the longer sword animation.
 - Required next check: examine the regenerated all-school atlas and runtime captures for clipping/readability across shields, heavy weapons, thrust weapons and 3v3/5v5 encounters. Source tests alone do not certify final art quality.
+
+## P62 — Damage-aware impact reactions (2026-12-05)
+- The combat attack resolver now sends actual hit damage, target max HP, critical state, weapon type and ranged flag through the event helper. Optional detail fields are merged without changing existing event callers.
+- Arena event routing forwards damage/max HP/critical data to the affected fighter. Pixel recoil uses a capped severity factor based on 1.0 + damage/max_hp × 0.8, clamped to 1.0–1.25; criticals have a minimum severity factor of 1.18. Existing hit/stagger/parry base values remain 1.18/1.32/1.12.
+- No damage, chance, armor, stamina or combat-result formulas were changed. Native tests verify damage-scaled recoil and event metadata retention; visual review of heavier/critical reactions remains pending.
