@@ -127,20 +127,17 @@ test('team battlefield records and visualizes player advance and retreat orders'
   assert.ok(styles.includes('@keyframes team-stage-step-back'));
 });
 
-test('mapped gladiator schools use the detailed art atlas and smooth continuous motion', () => {
-  assert.match(game, /premiumArt\.classCells/);
-  assert.match(game, /sprite-atlas-art/);
-  assert.match(game, /premium-fighter-sprite/);
-  for (const fragment of [
-    '.sprite-atlas-art {',
-    '.premium-fighter-sprite.pose-attack',
-    '.premium-fighter-sprite.pose-feint',
-    '.premium-fighter-sprite.pose-technique',
-    '@keyframes team-stage-approach-player',
-    '@keyframes team-stage-approach-enemy',
-    '@keyframes team-stage-recoil-player'
-  ]) assert.ok(styles.includes(fragment), 'missing premium animation feature ' + fragment);
-  assert.ok(styles.includes('assets/gladiators/roman-gladiator-atlas.png'));
+test('all ten schools use the native 32x40 raster compositor and discrete 24-pose sheets', () => {
+  assert.match(game, /renderSheet\(spriteOptions\)/);
+  assert.doesNotMatch(game, /premiumArt\.classCells/);
+  const spriteSource = fs.readFileSync(path.join(__dirname, '..', 'game-side-sprites.js'), 'utf8');
+  assert.match(spriteSource, /W = 32, H = 40, FRAME_COUNT = 24/);
+  assert.match(spriteSource, /24-frame-integer-pose-atlas-v2/);
+  for (const pose of ['idle','attack','feint','technique','guard','hit','dodge','fall']) {
+    assert.ok(styles.includes('.animated-combat-sprite.pose-' + pose + ' .sprite-sheet-art'), 'missing raster animation clip: ' + pose);
+  }
+  assert.match(styles, /background-size:2400% 100%/);
+  assert.match(styles, /steps\(2,end\)/);
 });
 
 test('five additional schools expose distinct weapon choreography overlays', () => {
