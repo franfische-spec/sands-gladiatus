@@ -1,3 +1,11 @@
+## P42 — Restrained native arena crowd ambience (2026-12-05)
+- Added subtle spectator bobbing and sparse raised-arm cheers to the native Godot amphitheatre audience. Movement is staggered by spectator and seating tier to avoid synchronized, mechanical motion.
+- Ambient redraw is capped at 12 Hz when reduced motion is disabled; crowd bobbing and cheers stop under the reduced-motion setting.
+- Added `tests/native-arena-crowd-motion.test.cjs` for deterministic rhythm, sparse cheer density, redraw cadence and reduced-motion guards.
+- Updated `CHANGELOG.md` and `ROADMAP.md`.
+- Implementation is committed on `migration/godot-4-runtime`; CI for this exact revision and in-game visual capture are still pending. Do not claim artistic sign-off until the native arena is inspected at normal play scale.
+- No combat rules, fighter stats, save schema, simulation cadence or equipment values changed.
+
 ## P40 — Hand-authored 32 × 40 pixel-art gladiators (2026-12-05)
 - The prior 64 × 80 rasterized-vector experiment is superseded. The active renderer composes discrete pixel templates on a 32 × 40 logical grid, fits the figure to a 32-pixel-tall contact-anchored silhouette, and enlarges to 128 × 160 with nearest-neighbour sampling (exact 4×). Titan uses a second nearest-neighbour pixel-space enlargement.
 - Characters are assembled from independent body/skin, tunic, helmet, armour, shield, weapon, off-hand and wound layers. The Laquearius lasso also has its own pixel loop. All 16 schools have their own helmet/armour/shield/weapon combination; equipped catalogue items override the relevant layer.
