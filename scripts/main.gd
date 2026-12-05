@@ -1074,6 +1074,7 @@ func _on_start_bout() -> void:
 						rival_fighter[stat_name] = int(rival_source.get(stat_name, rival_fighter.get(stat_name, 4)))
 				rival_fighter["maxHp"] = maxi(int(rival_fighter.get("maxHp", 40)), int(rival_source.get("maxHp", 40)))
 				rival_fighter["hp"] = clampi(int(rival_source.get("hp", rival_fighter.get("maxHp", 40))), 1, int(rival_fighter.get("maxHp", 40)))
+				rival_fighter["sourceFighterId"] = str(rival_source.get("id", ""))
 				rival_fighter["factionId"] = str(house.get("id", "rival"))
 				rival_fighter["factionName"] = str(house.get("name", "Rival House"))
 				rival_team.append(_prepare_combat_fighter(rival_fighter))
@@ -1198,6 +1199,15 @@ func _apply_bout_result() -> void:
 		return
 	_reward_applied = true
 	var outcome := str(combat.battle.get("outcome", "ongoing"))
+	if bool(combat.battle.get("freeForAll", false)):
+		var rival_state: Dictionary = campaign.state.get("rivalHouses", database.rivals)
+		var rival_result: Dictionary = rival_simulation.apply_free_for_all_result(rival_state, combat.battle)
+		if bool(rival_result.get("ok", false)):
+			campaign.state["rivalHouses"] = rival_result.get("state", rival_state)
+			var event_log: Array = campaign.state.get("eventLog", [])
+			for rival_event in rival_result.get("events", []):
+				event_log.append(str(rival_event))
+			campaign.state["eventLog"] = event_log
 	var players: Array = combat.battle.get("players", [])
 	var roster: Array = campaign.state.get("roster", [])
 	var participant_ids: Array[String] = []
