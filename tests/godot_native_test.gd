@@ -668,6 +668,36 @@ func _run_suite() -> void:
 	if bool(unsupported_variant.get("ok", true)) or str(unsupported_variant.get("reason", "")) != "unsupported-format":
 		failures.append("Native team combat silently accepted an unported chariot variant.")
 
+	var effect_stage_script = load("res://scripts/arena_stage.gd")
+	var effect_stage: ArenaStage = effect_stage_script.new()
+	root.add_child(effect_stage)
+	await process_frame
+	var expected_effect_counts := {"hit": 9, "parry": 7, "stagger": 6, "fall": 12}
+	var effect_gravity: Dictionary = {}
+	for effect_kind in ["hit", "parry", "stagger", "fall"]:
+		var effect_start := effect_stage._effects.size()
+		effect_stage._spawn_impact_at(effect_kind, Vector2(160.0, 160.0))
+		var expected_count := int(expected_effect_counts.get(effect_kind, 0))
+		if effect_stage._effects.size() - effect_start != expected_count:
+			failures.append("Native %s contact did not create its dedicated particle profile." % effect_kind)
+			continue
+		var first_effect: Dictionary = effect_stage._effects[effect_start]
+		if str(first_effect.get("kind", "")) != effect_kind or not first_effect.has("origin"):
+			failures.append("Native %s contact particles lost their effect identity or origin." % effect_kind)
+		effect_gravity[effect_kind] = float(first_effect.get("gravity", 0.0))
+	if effect_gravity.get("parry", 0.0) <= effect_gravity.get("hit", 0.0):
+		failures.append("Parry sparks did not use their faster, brighter deflection profile.")
+	if effect_gravity.get("stagger", 100.0) >= effect_gravity.get("hit", 0.0):
+		failures.append("Stagger dust did not use its slower grounded drift.")
+	if effect_gravity.get("fall", 0.0) == effect_gravity.get("hit", -1.0):
+		failures.append("Knockdown dust was not separated from a normal hit effect.")
+	effect_stage.set_reduced_motion(true)
+	var reduced_effect_count := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0))
+	if effect_stage._effects.size() != reduced_effect_count:
+		failures.append("Arena contact effects ignored the reduced-motion setting.")
+	effect_stage.queue_free()
+
 	var team_stage_script = load("res://scripts/arena_stage.gd")
 	var team_stage: ArenaStage = team_stage_script.new()
 	root.add_child(team_stage)
