@@ -1,0 +1,49 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const sprites = JSON.parse(fs.readFileSync(path.join(root, 'data/sprites.json'), 'utf8'));
+const fighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'utf8');
+const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8');
+const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+
+test('locomotion has a four-frame alternating gait independent from the 24 combat poses', () => {
+  const frames = sprites.templates.locomotionFrames;
+  assert.equal(sprites.templates.frames.length, 24, 'combat atlas remains a 24-pose contract');
+  assert.equal(frames.length, 4, 'walking has four authored poses');
+  assert.ok(frames.every(frame => frame.weaponPose === 'guard'), 'walk poses keep weapons in a non-striking guard');
+  assert.deepEqual(frames.map(frame => frame.backFootY < frame.frontFootY), [true, false, true, false]);
+  assert.deepEqual(frames.map(frame => frame.backKnee > frame.frontKnee), [false, true, true, false]);
+  for (const frame of frames) {
+    for (const key of ['backX', 'frontX', 'backKnee', 'frontKnee', 'backFootY', 'frontFootY', 'weaponArmY', 'supportArmY', 'torsoLean']) {
+      assert.ok(Number.isFinite(frame[key]), `locomotion descriptor is missing numeric ${key}`);
+    }
+  }
+});
+
+test('the pixel renderer accepts a pose override without changing the combat atlas indexing', () => {
+  assert.match(renderer, /func render_frame\(fighter: Dictionary, frame_index: int, rival: bool = false, pose_override: Dictionary = \{\}\)/);
+  assert.match(renderer, /pose_override if not pose_override\.is_empty\(\) else frames\[normalized_index\]/);
+  assert.match(fighter, /var locomotion_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
+  assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, locomotion_frames\[locomotion_index\]\)/);
+  assert.match(fighter, /return \[24, 25, 26, 27\]/);
+  assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach"\]/);
+});
+
+test('approach animation is not aliased to idle and has a readable, slower stance-aware cadence', () => {
+  assert.doesNotMatch(fighter, /elif pose == "approach":\s*normalized = "idle"/);
+  assert.match(fighter, /animation_phase == "approach"[\s\S]*?return 0\.54[\s\S]*?return 0\.50[\s\S]*?return 0\.48/);
+  assert.match(fighter, /"approach":[\s\S]*?return Vector2\(forward \* 0\.28, 0\.08\)/);
+  assert.match(native, /walking track/);
+  assert.match(native, /Walking cadence is not slower than the high-frequency combat pose cadence/);
+  assert.match(native, /Walking lean did not reverse for a left-facing gladiator/);
+});
+
+test('Godot native tests compare the rendered lower-body pixels throughout the gait', () => {
+  assert.match(native, /var locomotion_descriptors: Array = database\.sprites\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
+  assert.match(native, /Locomotion gait frames %d and %d do not visibly alternate their leg and foot placement/);
+  assert.match(native, /Walking animation did not advance through its authored stride cycle/);
+});
