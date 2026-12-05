@@ -878,4 +878,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Give heavy impacts a wider/faster fan, spears a narrow thrust fan and ranged/unarmed impacts compact lighter fans.
 - [x] Preserve the sword baseline, directional contact anchor, damage scaling, critical flash, parry pattern, reduced motion and bounded particle pool.
 - [x] Add native angular-span/velocity comparisons and Node CI contracts across weapon families.
+- [x] Full Godot 4.7.2 / Allegro / atlas export+validation / Windows and Linux builds passed (run 47581288303).
 - [ ] Review particle signatures at exported native scale for overlapping 3v3/5v5 hits and tune only from captures.
