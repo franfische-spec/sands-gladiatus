@@ -217,13 +217,13 @@ const LudusSprites = (() => {
     // deterministic: the same fighter, loadout and pose always produce the same art.
     const pose = ['strike','riposte','parry','evade','hit','guard'].includes(options.pose) ? options.pose : 'idle';
     const poseMotion = ({
-      strike: { body: -.105, arm: -.42, weapon: -.52, shield: -.06 },
-      riposte: { body: -.135, arm: -.48, weapon: -.68, shield: -.02 },
-      parry: { body: -.065, arm: -.22, weapon: -.14, shield: -.34 },
-      evade: { body: .155, arm: .20, weapon: .24, shield: .18 },
-      hit: { body: .19, arm: .30, weapon: .22, shield: .16 },
-      guard: { body: -.045, arm: -.16, weapon: -.10, shield: -.30 }
-    })[pose] || { body: 0, arm: 0, weapon: 0, shield: 0 };
+      strike: { body: -.105, leg: .105, arm: -.42, weapon: -.52, shield: -.06 },
+      riposte: { body: -.135, leg: .13, arm: -.48, weapon: -.68, shield: -.02 },
+      parry: { body: -.065, leg: -.025, arm: -.22, weapon: -.14, shield: -.34 },
+      evade: { body: .155, leg: -.16, arm: .20, weapon: .24, shield: .18 },
+      hit: { body: .19, leg: -.11, arm: .30, weapon: .22, shield: .16 },
+      guard: { body: -.045, leg: .04, arm: -.16, weapon: -.10, shield: -.30 }
+    })[pose] || { body: 0, leg: 0, arm: 0, weapon: 0, shield: 0 };
     // A thrust, cut, heavy swing and ranged draw need different body mechanics.
     // Keep these adjustments bounded so every school remains readable at small scale.
     const weaponPose = weapon === 'spear' || weapon === 'hasta' || weapon === 'iron-hasta'
@@ -240,10 +240,10 @@ const LudusSprites = (() => {
           : weapon === 'cestus' || weapon === 'cestus-heavy' || weapon === 'hand-wraps'
             ? 'unarmed' : 'blade';
     if (pose === 'strike' || pose === 'riposte') {
-      if (weaponPose === 'thrust') { poseMotion.arm -= .10; poseMotion.weapon += .28; poseMotion.body -= .035; }
-      else if (weaponPose === 'heavy') { poseMotion.arm -= .08; poseMotion.weapon -= .16; poseMotion.body -= .055; }
-      else if (weaponPose === 'ranged') { poseMotion.arm += .16; poseMotion.weapon += .42; poseMotion.body += .04; }
-      else if (weaponPose === 'unarmed') { poseMotion.arm -= .18; poseMotion.weapon = 0; poseMotion.body -= .02; }
+      if (weaponPose === 'thrust') { poseMotion.arm -= .10; poseMotion.weapon += .28; poseMotion.body -= .035; poseMotion.leg += .035; }
+      else if (weaponPose === 'heavy') { poseMotion.arm -= .08; poseMotion.weapon -= .16; poseMotion.body -= .055; poseMotion.leg += .02; }
+      else if (weaponPose === 'ranged') { poseMotion.arm += .16; poseMotion.weapon += .42; poseMotion.body += .04; poseMotion.leg -= .03; }
+      else if (weaponPose === 'unarmed') { poseMotion.arm -= .18; poseMotion.weapon = 0; poseMotion.body -= .02; poseMotion.leg += .045; }
     }
 
     // Ground shadow and a rear-mounted bow/quiver, when the school carries one.
@@ -256,6 +256,7 @@ const LudusSprites = (() => {
     }
 
     // Lower body: separate thigh volumes, knees, ankles and sandals.
+    c.save(); c.translate(64,102); c.rotate(poseMotion.leg); c.translate(-64,-102);
     poly([[45,99],[61,101],[59,123],[54,145],[43,148],[39,137]],skin[1]);
     poly([[68,101],[84,98],[89,121],[84,144],[73,148],[68,126]],skin[1]);
     poly([[46,112],[57,113],[54,144],[45,146],[41,137]],skin[2],dark,1);
@@ -266,6 +267,8 @@ const LudusSprites = (() => {
     line(39,147,54,149,'#d5b779',2); line(76,147,89,148,'#d5b779',2);
     line(43,137,52,139,kit.light,2); line(76,137,84,138,kit.light,2);
 
+    c.restore();
+
     // Base tunic with stitched side panels and a visible waist seam.
     poly([[43,64],[52,56],[77,56],[88,65],[91,111],[79,124],[48,122],[37,109]],kit.shade,dark,2);
     poly([[47,66],[54,61],[76,61],[84,68],[84,108],[77,116],[50,115],[43,106]],kit.cloth,dark,1);
@@ -275,6 +278,7 @@ const LudusSprites = (() => {
     rivets(47,111,2,6); rivets(77,111,2,5);
 
     // Legs equipment is layered over cloth and skin, with different silhouettes.
+    c.save(); c.translate(64,102); c.rotate(poseMotion.leg); c.translate(-64,-102);
     if(loadout.legs && loadout.legs.id==='greaves'){
       poly([[42,114],[57,116],[54,146],[45,149],[39,140]],'#a7b7b4',dark,2);
       poly([[72,113],[87,112],[90,141],[79,149],[72,141]],'#a7b7b4',dark,2);
@@ -322,6 +326,8 @@ const LudusSprites = (() => {
       poly([[43,117],[55,119],[51,141],[45,144],[40,136]],kit.metal,dark,1);
       poly([[74,117],[85,115],[88,138],[79,143],[74,135]],kit.metal,dark,1);
     }
+
+    c.restore();
 
     // Pteruges: common leather strips versus reinforced overlapping scale tabs.
     if(loadout.waist){
