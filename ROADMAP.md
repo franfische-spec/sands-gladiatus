@@ -759,3 +759,15 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Generate original visual directions for the sixteen schools and select concepts that improve distinct silhouettes/readability.
 - [ ] Translate accepted concepts into the existing 32×40 hand-authored Godot pixel pipeline; validate atlas exports with Allegro.
 - [ ] Evaluate whether local Summer Engine editor/MCP adds value for scene iteration after checking its installed Godot version against 4.7.2.
+
+
+## P57 — Editor-agent integration
+- [x] Add shared AGENTS.md for OpenCode/Ziva project direction and verification rules.
+- [x] Add project-level OpenCode MCP config and visual/combat/regression slash commands.
+- [x] Add Ziva-specific visual-direction skill and review/playtest/concept commands.
+- [x] Add optional GDAI MCP server entry (disabled until local addon + uv are installed).
+- [x] Keep proprietary/local editor-agent addons out of Git and Windows/Linux production exports.
+- [ ] Install Ziva into the existing Godot project on the user's machine and connect ziva-godot to OpenCode.
+- [ ] Verify live screenshot, run/input and debugger tools against an actual running Blood & Laurel scene.
+- [ ] Optionally install GDAI locally and validate the fallback connection; never run both editor MCP writers concurrently.
+- [ ] Use Ziva's in-app Playtest Agent for objective-driven combat regressions where the user's plan supports it.
