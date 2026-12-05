@@ -108,3 +108,39 @@ Validated on the native Godot 4.7.2 + Allegro pipeline (CI run #161, commit `901
 2. Add more school-specific body/stance identity without inflating sprites or losing Domina-like compactness.
 3. Improve contact readability — especially the distinction between clean parries, glancing blocks, solid hits, stagger, and knockdowns — with sprite motion and restrained impact effects.
 4. Validate 1v1 action rhythm first, then carry the same readability into crowded team bouts.
+
+
+## Implementation checkpoint — contact readability and physical motion (2026-12-05)
+
+Validated on the native Godot 4.7.2 + Allegro pipeline through CI #174:
+
+- Team parry sparks are placed at the midpoint between the source and target weapon-contact positions rather than at the defender's body. Godot-native geometry coverage verifies the exact midpoint.
+- Arena contacts have four separate visual profiles: warm impact sparks for damaging hits, brief bright deflection sparks for parries, low slow sand drift for stagger, and a wider ground-level dust burst for knockdowns. Each profile has its own particle count, gravity, lifetime, color family, and draw treatment.
+- Contact locations differ by event: chest-height hit, lower stagger, and ground-level fall. Reduced-motion mode suppresses these particles.
+- PixelFighter now applies a smooth, short forward lunge on strike/riposte, a backward displacement on evade, and facing-aware recoil on hit/stagger. The sprite returns naturally toward its neutral point during recovery.
+- Reconfiguring a fighter between bouts resets transient movement offsets so no prior lunge/recoil leaks into the next bout.
+- Native Godot tests verify lunge direction, evade retreat, left-facing recoil, knockdown orientation, return to upright posture, and reset between bouts.
+- CI #166, #167, #168, #169, #170, #171, #172, #173, and #174 all completed successfully. The pipeline includes Godot parse/import, native boot, Allegro bitmap/alpha tests, native gameplay/render tests, atlas export and validation, and Windows/Linux desktop exports.
+
+## Preliminary exported-atlas review
+
+The production atlas from the #168 run was downloaded and inspected at enlarged nearest-neighbour scale. The exporter orders school rows alphabetically; the review sheet uses that exact order.
+
+Observed strengths:
+- Equipment silhouettes, helmets, shields, palette and armor families already give the schools visible identity.
+- The 32×40 source grid stays crisp when enlarged with nearest-neighbour sampling.
+- The 24 authored frames contain distinct weapon directions and stance offsets.
+
+Remaining art gaps visible in the atlas:
+- Torso, arms and legs still share too much of the same basic anatomy across schools.
+- Several animation frames change weapon position more clearly than they change the fighter's weight, torso lean, and foot placement.
+- The pose sequences need more readable anticipation, commitment, contact and follow-through at actual play speed.
+
+This is a preliminary sprite-sheet review, not a substitute for viewing a running bout in the actual game window.
+
+## Next implementation focus
+
+1. Increase full-body articulation with whole-pixel torso lean, crouch, and stance changes that stay connected to the feet.
+2. Make weapon hand/arm poses follow the weapon's path so the hand does not appear visually detached during a strike.
+3. Reinspect the resulting 24-frame sequences at native scale and in motion before adding more cosmetic content.
+4. Keep impact effects restrained; fighter silhouettes and weapon contact must remain the dominant read.
