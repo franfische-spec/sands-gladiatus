@@ -467,3 +467,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Separate silhouettes for curved blades, long thrusts, heavy committed swings, rapid dual cuts and ranged projectiles.
 - Trails are drawn from integer-rounded points, no antialiasing, and only during the active attack window.
 - Added native tests for weapon-family selection and Node contracts; CI includes the new test.
+
+
+## P55 — Authored footfall dust (2026-12-05)
+- Added tiny sand scuffs only on the authored contact beats of forward and retreat gait cycles.
+- Dust anchors mirror with fighter facing and reverse their wake direction when backpedaling; guard/idle states emit none.
+- Kept particles as integer-aligned 1×1 and 2×1 native pixel marks with low alpha.
+- Added native direction/contact assertions and CI source contracts.
