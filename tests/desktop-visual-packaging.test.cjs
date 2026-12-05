@@ -205,3 +205,15 @@ test('five additional school weapon styles ship through the premium art map', ()
   assert.match(css, /@keyframes premium-double-cut/);
   assert.match(css, /@keyframes premium-lasso-cast/);
 });
+
+test('detailed colosseum panorama ships with the packaged arena visuals', () => {
+  const arenaPath = path.join(root, 'assets', 'arena', 'roman-colosseum-arena.webp');
+  assert.ok(fs.existsSync(arenaPath), 'missing Roman colosseum panorama');
+  const arena = fs.readFileSync(arenaPath);
+  assert.equal(arena.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(arena.toString('ascii', 8, 12), 'WEBP');
+  assert.equal(arena.readUInt32LE(4), arena.length - 8);
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.ok(css.includes('assets/arena/roman-colosseum-arena.webp'));
+  assert.ok(pkg.build.files.includes('assets/**/*'));
+});
