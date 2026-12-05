@@ -466,6 +466,15 @@ func _run_suite() -> void:
 		fighter_view.set_impact_emphasis("stagger")
 		if fighter_view.pose_offset_target.length() <= emphasized_hit_recoil:
 			failures.append("Native stagger emphasis did not exceed ordinary hit recoil.")
+		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, false)
+		var light_hit_recoil := fighter_view.pose_offset_target.length()
+		fighter_view.set_impact_emphasis("hit", 10.0, 40.0, false)
+		var heavy_hit_recoil := fighter_view.pose_offset_target.length()
+		if heavy_hit_recoil <= light_hit_recoil:
+			failures.append("Higher-damage hits did not produce stronger pixel recoil than glancing hits.")
+		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, true)
+		if fighter_view.pose_offset_target.length() <= light_hit_recoil:
+			failures.append("Critical hits did not receive a stronger recoil response than ordinary hits of equal damage.")
 		fighter_view.set_combat_pose("stagger")
 		if fighter_view.animation_frames != [41, 42, 43, 42, 44] or not fighter_view.animation_loops:
 			failures.append("Native stagger did not select its own looping balance-loss track.")
@@ -914,6 +923,22 @@ func _run_suite() -> void:
 			failures.append("A normal attack incorrectly entered the riposte animation phase.")
 		if not is_equal_approx(float(timing_attacker.get("phaseTime", 0.0)), float(melee_profile.get("strikeDuration", 0.0))):
 			failures.append("Normal attack animation duration did not match its weapon profile.")
+		var event_payload_sim = COMBAT_SCRIPT.new()
+		event_payload_sim.battle = {"events": [], "eventSequence": 0, "elapsed": 1.25}
+		event_payload_sim._emit("hit", "Impact metadata fixture.", "impact-source", "impact-target", {
+			"damage": 11,
+			"maxHp": 40,
+			"critical": true,
+			"weaponType": "gladius",
+			"ranged": false
+		})
+		var metadata_events: Array = event_payload_sim.battle.get("events", [])
+		if metadata_events.size() != 1:
+			failures.append("Combat impact metadata fixture did not emit exactly one event.")
+		else:
+			var metadata_event: Dictionary = metadata_events[0]
+			if int(metadata_event.get("damage", 0)) != 11 or int(metadata_event.get("maxHp", 0)) != 40 or not bool(metadata_event.get("critical", false)):
+				failures.append("Combat hit events did not retain damage, maximum health and critical metadata.")
 		timing_attacker["weaponType"] = "spear"
 		timing_attacker["riposteTime"] = 0.72
 		timing_defender["phase"] = "hit"
