@@ -127,7 +127,7 @@ func _run_suite() -> void:
 	var opposite_path: Dictionary = skill_system.learn_class_skill(skill_test_fighter, database.catalog, "murmillo-shield-bash")
 	if bool(opposite_path.get("ok", false)) or str(opposite_path.get("reason", "")) != "path":
 		failures.append("A fighter was allowed to purchase both mutually exclusive specialization paths.")
-	var prereq_fighter: Dictionary = database.make_fighter("murmillo", "Prerequisite Test", "skill-test-prereq", 4)
+	var prereq_fighter: Dictionary = database.make_fighter("murmillo", "Prerequisite Test", "skill-test-prereq", 6)
 	var before_foundation: Dictionary = skill_system.learn_class_skill(prereq_fighter, database.catalog, "murmillo-second-wind")
 	if bool(before_foundation.get("ok", false)) or str(before_foundation.get("reason", "")) != "prerequisite":
 		failures.append("A class specialization was purchasable without its prerequisite.")
