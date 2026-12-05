@@ -325,6 +325,74 @@ func _run_suite() -> void:
 	if int(enemy_learning_actor.get("tacticalExperience", 0)) <= 0:
 		failures.append("The autonomous opponent did not learn from player combat actions.")
 
+	var crossbow_user: Dictionary = database.make_fighter("sagittarius", "Aulus the Archer", "native-crossbow-user", 4)
+	crossbow_user["weaponType"] = "crossbow"
+	crossbow_user["hp"] = 500
+	crossbow_user["maxHp"] = 500
+	var durable_target: Dictionary = database.make_fighter("murmillo", "Durable Target", "native-crossbow-target", 4)
+	durable_target["weaponType"] = "melee"
+	durable_target["hp"] = 500
+	durable_target["maxHp"] = 500
+	var ranged_test = COMBAT_SCRIPT.new()
+	var ranged_start: Dictionary = ranged_test.start_bout(crossbow_user, durable_target, 42017)
+	if not bool(ranged_start.get("ok", false)):
+		failures.append("Native crossbow bout did not start.")
+	else:
+		var initial_crossbow: Dictionary = ranged_test.battle.get("players", [])[0]
+		if int(initial_crossbow.get("ammoCapacity", 0)) != 4 or int(initial_crossbow.get("ammo", 0)) != 4 or not bool(initial_crossbow.get("loaded", false)):
+			failures.append("Crossbow did not initialize with four loaded bolts.")
+		var shot_observed := false
+		var reload_started := false
+		var reload_completed := false
+		for ranged_step in range(360):
+			ranged_test.step(0.05)
+			var live_crossbow: Dictionary = ranged_test.battle.get("players", [])[0]
+			if int(live_crossbow.get("ammo", 4)) < 4:
+				shot_observed = true
+			if str(live_crossbow.get("phase", "")) == "reload":
+				reload_started = true
+			if bool(live_crossbow.get("loaded", false)) and shot_observed:
+				reload_completed = reload_started
+			if reload_completed:
+				break
+		if not shot_observed:
+			failures.append("Crossbow did not spend ammunition when firing.")
+		if not reload_started:
+			failures.append("Crossbow did not enter a visible reload phase after shooting.")
+		if not reload_completed:
+			failures.append("Crossbow did not finish reloading after its reload interval.")
+		var reload_events := 0
+		for ranged_event in ranged_test.battle.get("events", []):
+			if str(ranged_event.get("kind", "")) == "reload":
+				reload_events += 1
+		if reload_events <= 0:
+			failures.append("Crossbow reload did not emit an actor-addressable combat event.")
+
+	var bow_user: Dictionary = database.make_fighter("sagittarius", "Bow User", "native-bow-user", 4)
+	bow_user["weaponType"] = "bow"
+	bow_user["hp"] = 500
+	bow_user["maxHp"] = 500
+	var bow_target: Dictionary = database.make_fighter("murmillo", "Bow Target", "native-bow-target", 4)
+	bow_target["hp"] = 500
+	bow_target["maxHp"] = 500
+	var bow_test = COMBAT_SCRIPT.new()
+	var bow_start: Dictionary = bow_test.start_bout(bow_user, bow_target, 42018)
+	if not bool(bow_start.get("ok", false)):
+		failures.append("Native bow bout did not start.")
+	else:
+		var bow_actor: Dictionary = bow_test.battle.get("players", [])[0]
+		if int(bow_actor.get("ammoCapacity", 0)) != 6 or int(bow_actor.get("ammo", 0)) != 6:
+			failures.append("Bow did not initialize with six arrows.")
+		var bow_fired := false
+		for bow_step in range(260):
+			bow_test.step(0.05)
+			bow_actor = bow_test.battle.get("players", [])[0]
+			if int(bow_actor.get("ammo", 6)) < 6:
+				bow_fired = true
+				break
+		if not bow_fired:
+			failures.append("Bow did not expend an arrow on a ranged attack.")
+
 	var team_cases: Array[Dictionary] = [
 		{"id": "pairs", "players": 2, "enemies": 2},
 		{"id": "triple_melee", "players": 3, "enemies": 3},
