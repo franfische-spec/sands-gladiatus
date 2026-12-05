@@ -245,3 +245,10 @@
 ## 2026-12-05 — Summer Engine design integration prepared
 - Documented Summer Engine as an optional Godot-compatible design/asset companion without changing the primary runtime.
 - Added a reference intake guide and provenance manifest template; direct connector use and asset generation remain pending connection.
+
+
+## 2026-12-05 — OpenCode, Ziva and GDAI MCP integration
+- Added shared root agent instructions and OpenCode project configuration with visual review, combat playtest and Godot regression commands.
+- Added Ziva-specific visual skill/commands and a disabled-by-default GDAI MCP fallback entry.
+- Excluded local editor-agent plugin folders and local GDAI config from source tracking and desktop exports.
+- Documented user-side installation/connection requirements; editor tools remain pending local setup.
