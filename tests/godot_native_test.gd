@@ -1463,6 +1463,37 @@ func _run_suite() -> void:
 	var directional_average := directional_velocity / maxf(1.0, float(directional_particle_count))
 	if directional_average.x < 0.7 or absf(directional_average.y) > 0.25:
 		failures.append("Hit sparks did not fan outward along the incoming weapon direction.")
+	var sword_spark_start := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0), 4.0, 40.0, false, Vector2.RIGHT, "melee", 2.0, false)
+	var sword_spark_count := effect_stage._effects.size() - sword_spark_start
+	var sword_spark_spread := _particle_fan_span(effect_stage._effects, sword_spark_start, sword_spark_count)
+	var sword_spark_speed := _first_particle_speed(effect_stage._effects, sword_spark_start)
+	var heavy_spark_start := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0), 4.0, 40.0, false, Vector2.RIGHT, "melee", 5.0, false)
+	var heavy_spark_count := effect_stage._effects.size() - heavy_spark_start
+	var heavy_spark_spread := _particle_fan_span(effect_stage._effects, heavy_spark_start, heavy_spark_count)
+	var heavy_spark_speed := _first_particle_speed(effect_stage._effects, heavy_spark_start)
+	var spear_spark_start := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0), 4.0, 40.0, false, Vector2.RIGHT, "spear", 2.0, false)
+	var spear_spark_count := effect_stage._effects.size() - spear_spark_start
+	var spear_spark_spread := _particle_fan_span(effect_stage._effects, spear_spark_start, spear_spark_count)
+	var spear_spark_speed := _first_particle_speed(effect_stage._effects, spear_spark_start)
+	var unarmed_spark_start := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0), 4.0, 40.0, false, Vector2.RIGHT, "unarmed", 1.0, false)
+	var unarmed_spark_count := effect_stage._effects.size() - unarmed_spark_start
+	var unarmed_spark_spread := _particle_fan_span(effect_stage._effects, unarmed_spark_start, unarmed_spark_count)
+	var unarmed_spark_speed := _first_particle_speed(effect_stage._effects, unarmed_spark_start)
+	var ranged_spark_start := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0), 4.0, 40.0, false, Vector2.RIGHT, "bow", 2.0, true)
+	var ranged_spark_count := effect_stage._effects.size() - ranged_spark_start
+	var ranged_spark_spread := _particle_fan_span(effect_stage._effects, ranged_spark_start, ranged_spark_count)
+	var ranged_spark_speed := _first_particle_speed(effect_stage._effects, ranged_spark_start)
+	if heavy_spark_spread <= sword_spark_spread or heavy_spark_speed <= sword_spark_speed:
+		failures.append("Heavy weapon sparks did not use a wider, faster impact signature than a sword.")
+	if not (sword_spark_spread > unarmed_spark_spread and unarmed_spark_spread > spear_spark_spread and spear_spark_spread > ranged_spark_spread):
+		failures.append("Sword, unarmed, spear and ranged impacts did not retain distinct directional fan widths.")
+	if not (sword_spark_speed > unarmed_spark_speed and unarmed_spark_speed > ranged_spark_speed):
+		failures.append("Unarmed and ranged spark force did not remain lighter than a sword impact.")
 	for burst_index in range(24):
 		effect_stage._spawn_impact_at("fall", Vector2(160.0, 160.0))
 	if effect_stage._effects.size() > 240:
@@ -1556,3 +1587,19 @@ func _count_different_pixels(image_a: Image, image_b: Image, start_x: int, end_x
 			if image_a.get_pixel(x, y) != image_b.get_pixel(x, y):
 				count += 1
 	return count
+
+func _particle_fan_span(effects: Array, start_index: int, count: int) -> float:
+	if count < 2:
+		return 0.0
+	var first_effect: Dictionary = effects[start_index]
+	var last_effect: Dictionary = effects[start_index + count - 1]
+	var first_velocity: Vector2 = first_effect.get("velocity", Vector2.ZERO)
+	var last_velocity: Vector2 = last_effect.get("velocity", Vector2.ZERO)
+	return absf(first_velocity.normalized().angle_to(last_velocity.normalized()))
+
+func _first_particle_speed(effects: Array, start_index: int) -> float:
+	if start_index < 0 or start_index >= effects.size():
+		return 0.0
+	var effect: Dictionary = effects[start_index]
+	var velocity: Vector2 = effect.get("velocity", Vector2.ZERO)
+	return velocity.length()
