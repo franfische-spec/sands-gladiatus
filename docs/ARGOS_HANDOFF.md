@@ -543,5 +543,6 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - The actor movement step now blends existing target/retreat direction with deterministic local separation. The force checks living actors, uses faction membership in free-for-all and team side otherwise, applies a 46px preferred ally gap versus 26px opponent gap, and caps the steering vector at 0.85.
 - When another fighter blocks the heading, the separation vector adds a deterministic lateral sidestep. Movement remains normalized toward the requested direction; no attack, target-selection, damage or stamina formulas change.
 - Native 2v2 test starts two allies at the same position and verifies separation, lane change and continued progress toward the assigned opponent. A Node contract is wired into CI.
+- The same 2v2 fixture verifies that a retreat command still increases distance from the target after separation steering; free-for-all tests distinguish same-faction allies from rival factions.
 - Native tests also verify free-for-all separation only treats the same faction as allied spacing partners; nearby rival factions use the smaller opponent gap.
 - Rendered 3v3/5v5 review remains required to tune spacing and avoid lane jitter.
