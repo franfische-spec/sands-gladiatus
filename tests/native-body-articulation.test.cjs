@@ -32,6 +32,9 @@ test('native composition shears torso layers by discrete pixels and moves the co
   assert.match(renderer, /armor_art\[armor\][\s\S]*?torso_lean/);
   assert.match(renderer, /layers\.get\("face", \[\]\)[\s\S]*?4 \+ body_y/);
   assert.match(renderer, /var hy := 22 \+ int\(frame\.get\("armY", 0\)\) \+ int\(frame\.get\("bodyY", 0\)\)/);
+  assert.match(renderer, /_draw_helmet\(data, palette, helmet, helmet_art, layers, body_x \+ arm_lean, body_y\)/);
+  assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\) \+ int\(round\(float\(frame\.get\("torsoLean", 0\)\) \* 0\.5\)\)/);
+  assert.match(renderer, /var x := 1 \+ int\(frame\.get\("body", 0\)\) \+ int\(frame\.get\("shieldX", 0\)\) \+ int\(round\(float\(frame\.get\("torsoLean", 0\)\) \* 0\.5\)\)/);
   assert.match(renderer, /func _stamp_scaled_rows\([\s\S]*?lean: int = 0\)/);
   assert.match(renderer, /var row_lean := int\(round\(float\(lean\) \* \(0\.5 - row_progress\)\)\)/);
 });
