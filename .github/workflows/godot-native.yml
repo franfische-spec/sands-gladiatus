@@ -85,6 +85,7 @@ jobs:
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-physique-review-atlas-32x40.png 32 40
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-locomotion-review-atlas-32x40.png 32 40
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-silhouette-review-atlas-32x40.png 32 40
+          build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-impact-review-atlas-32x40.png 32 40
 
       - name: Upload native pixel atlases for artistic review
         if: success()
@@ -96,6 +97,7 @@ jobs:
             art/generated/gladiator-physique-review-atlas-32x40.png
             art/generated/gladiator-locomotion-review-atlas-32x40.png
             art/generated/gladiator-silhouette-review-atlas-32x40.png
+            art/generated/gladiator-impact-review-atlas-32x40.png
 
       - name: Export native Windows and Linux desktop builds
         shell: bash
