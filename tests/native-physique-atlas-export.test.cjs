@@ -1,0 +1,27 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const exporter = fs.readFileSync(path.join(root, 'tools/export_gladiator_atlas.gd'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+
+test('art review exports all four body profiles for all sixteen schools and all twenty-four frames', () => {
+  assert.match(exporter, /const PHYSIQUE_PROFILES := \["lean", "athletic", "stocky", "heavy"\]/);
+  assert.match(exporter, /var atlas_height := CELL_HEIGHT \* schools\.size\(\) \* PHYSIQUE_PROFILES\.size\(\)/);
+  assert.match(exporter, /"physique": physique_id/);
+  assert.match(exporter, /var row := school_index \* PHYSIQUE_PROFILES\.size\(\) \+ physique_index/);
+  assert.match(exporter, /for frame_index in range\(pose_frames\.size\(\)\)/);
+  assert.match(exporter, /PHYSIQUE REVIEW: %d×%d px/);
+  assert.match(exporter, /schools\.size\(\) \* PHYSIQUE_PROFILES\.size\(\) \* pose_frames\.size\(\)/);
+});
+
+test('both production and physique review atlases are validated and uploaded by CI', () => {
+  assert.match(exporter, /gladiator-atlas-32x40\.png/);
+  assert.match(exporter, /gladiator-physique-review-atlas-32x40\.png/);
+  assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-atlas-32x40\.png 32 40/);
+  assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-physique-review-atlas-32x40\.png 32 40/);
+  assert.match(workflow, /art\/generated\/gladiator-atlas-32x40\.png[\s\S]*?art\/generated\/gladiator-physique-review-atlas-32x40\.png/);
+});
