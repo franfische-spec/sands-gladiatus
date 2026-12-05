@@ -154,3 +154,13 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 ## Arena visual follow-up
 - Added the P20 amphitheatre scene to solo continuous combat, with a local SVG backdrop and improved fighter-silhouette/label contrast. No resolver, AI, tempo or balance code changed.
 - The scene targets the existing `arena-scene fight-scene` markup. Team, chained and chariot layouts still need their own visual QA and possibly dedicated composition passes.
+
+
+## P21 visual milestone — spatial team arena staging (2026-12-05)
+- Corrected the visual priority: team encounters no longer present only two columns of character cards. The battlefield now uses the local Roman amphitheatre panorama as a full arena floor.
+- Each player and opponent receives an individual large sprite stage token with nameplate, health, current combat state and range indicator.
+- Horizontal stage placement is derived from the same pairwise engagement distance stored by the continuous combat resolver. When range changes on a render, CSS eases each fighter across the sand; this is presentation tied to the current simulation state, not a second movement simulation.
+- Existing strike, hit, evade, parry and fallen event classes now animate the staged fighter. Direct orders and detailed telemetry remain available in the tactical roster below the arena instead of dominating the battlefield.
+- Grand Crucible opponents are staged around the central Titan. Chained and chariot variants reuse the same spatial stage and still require focused visual playtesting.
+- The amphitheatre illustration now includes a visible repeating arch motif on the seating tiers; this also restores the artwork contract expected by desktop visual packaging tests.
+- No manual browser/Electron screenshot QA is claimed yet. CI is required before this milestone can be called verified.
