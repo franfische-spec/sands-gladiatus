@@ -60,7 +60,7 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 | System | Agent / session | Branch / PR | Since |
 |---|---|---|---|
 | Household legacy | (agent working on #25) | `feat/household-legacy-adoption-honors-07` | 2026-12-05 |
-| Sprites and art | Argos (visual identity pass P38, current session) | `feat/household-legacy-adoption-honors-07` / existing PR #25 branch; no second PR opened | 2026-12-05 |
+| Sprites and art | Argos (P39 Domina-inspired pixel-art pass; current session) | `feat/household-legacy-adoption-honors-07` / existing PR #25 branch; no second PR opened | 2026-12-05 |
 
 ## Open technical debt worth scheduling
 
@@ -71,6 +71,7 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 ## Argos acknowledgement — 2026-12-05
 
 - This file was read and integrated into the repository during the current session.
-- The current visual identity work (P38) is already on the existing #25 branch. No additional feature PR is being opened while #25 is active.
+- The P38 identity work and P39 Domina-inspired pixel-art pass are on the existing #25 branch. No additional feature PR is being opened while #25 is active.
+- P39 changed sprite rasterization, palette and image sampling only; combat logic, saves, fighter stats and equipment definitions remain untouched. Runtime visual inspection is still required.
 - The #24 continuous time-step engine remains the sole combat-engine base. No work should be added to the superseded round resolver; any spatial-combat follow-up must be designed on top of #24.
 - The PR list and CI summary above are the supplied snapshot, not a live status feed. Verify current PR/workflow state before any merge or rebase decision.
