@@ -12,6 +12,7 @@ const integration = fs.readFileSync(path.join(root, 'docs/EDITOR_AGENT_INTEGRATI
 const ignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
 const presets = fs.readFileSync(path.join(root, 'export_presets.cfg'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 
 test('OpenCode config is valid and GDAI MCP stays off until local installation', () => {
   assert.equal(config.mcp.servers['gdai-godot'].disabled, true);
@@ -36,6 +37,8 @@ test('Ziva skill and integration guide establish visual review and safe role bou
   assert.match(integration, /Do not run both as active editor writers at the same time/);
   assert.match(integration, /Settings → Models & Providers → Ziva as an MCP server/);
   assert.match(integration, /ziva-godot/);
+  assert.match(readme, /## Godot development tooling/);
+  assert.match(readme, /docs\/EDITOR_AGENT_INTEGRATION\.md/);
 });
 
 test('local proprietary editor addons are ignored and excluded from both desktop exports', () => {
