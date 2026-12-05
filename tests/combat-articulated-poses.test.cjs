@@ -1,0 +1,36 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const sprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
+const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+
+test('canvas gladiator renderer builds distinct deterministic arm, weapon and shield poses', () => {
+  assert.match(sprites, /const pose = \['strike','riposte','parry','evade','hit','guard'\]/);
+  assert.match(sprites, /strike: \{ arm: -\.42, weapon: -\.52, shield: -\.06 \}/);
+  assert.match(sprites, /c\.translate\(82,66\); c\.rotate\(poseMotion\.arm\)/);
+  assert.match(sprites, /c\.translate\(26,98\); c\.rotate\(poseMotion\.shield\)/);
+  assert.match(sprites, /c\.translate\(101,95\); c\.rotate\(poseMotion\.weapon\)/);
+  assert.match(sprites, /options\.pose \|\| 'idle'/);
+});
+
+test('live team combat events select matching fighter poses for player and AI fighters', () => {
+  assert.match(game, /const combatantPose = \(impactClass, hp, tempo = \{\}\)/);
+  assert.match(game, /if \(impactClass\.includes\('combatant-parrying'\)\) return 'parry'/);
+  assert.match(game, /if \(impactClass\.includes\('combatant-riposting'\)\) return 'riposte'/);
+  assert.match(game, /if \(impactClass\.includes\('combatant-striking'\)\) return 'strike'/);
+  assert.match(game, /if \(impactClass\.includes\('combatant-evading'\)\) return 'evade'/);
+  assert.match(game, /if \(tempo\.guardActive\) return 'guard'/);
+  assert.match(game, /pose: safePose/);
+  assert.match(game, /const pose = combatantPose\(impactClass, hp, tempo\)/);
+  assert.match(game, /const supportPose = supportFighter \? combatantPose/);
+  assert.match(game, /impactClass \+/);
+});
+
+test('unknown pose values fall back to idle and defeated fighters do not keep attack poses', () => {
+  assert.match(game, /\['strike','riposte','parry','evade','hit','guard'\]\.includes\(pose\) \? pose : 'idle'/);
+  assert.match(game, /if \(Number\(hp\) <= 0\) return 'idle'/);
+});
