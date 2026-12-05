@@ -186,6 +186,46 @@ func import_legacy_save(json_text: String) -> bool:
 	was_loaded = true
 	return save_campaign()
 
+func award_fighter_experience(fighter_id: String, amount: int) -> Dictionary:
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		var gained := maxi(0, amount)
+		var xp := maxi(0, int(fighter.get("xp", 0))) + gained
+		var level := maxi(1, int(fighter.get("level", 1)))
+		var skill_points_gained := 0
+		var levels_gained := 0
+		var threshold := level * 40
+		while xp >= threshold and level < 30:
+			xp -= threshold
+			level += 1
+			levels_gained += 1
+			skill_points_gained += 1
+			threshold = level * 40
+		var max_hp := maxi(1, int(fighter.get("maxHp", fighter.get("hp", 40))))
+		var hp := clampi(int(fighter.get("hp", max_hp)), 0, max_hp)
+		if levels_gained > 0:
+			max_hp += levels_gained * 2
+			hp = mini(max_hp, hp + levels_gained * 2)
+		fighter["xp"] = xp
+		fighter["level"] = level
+		fighter["skillPoints"] = maxi(0, int(fighter.get("skillPoints", 0))) + skill_points_gained
+		fighter["maxHp"] = max_hp
+		fighter["hp"] = hp
+		roster[index] = fighter
+		state["roster"] = roster
+		return {
+			"ok": true,
+			"fighterId": fighter_id,
+			"experienceGained": gained,
+			"levelsGained": levels_gained,
+			"skillPointsGained": skill_points_gained,
+			"newLevel": level
+		}
+	return {"ok": false, "reason": "fighter-not-found"}
+
 func _append_event(message: String) -> void:
 	var events: Array = state.get("eventLog", [])
 	events.append(message)
