@@ -41,7 +41,7 @@ test('retreat uses four guarded reverse-step poses and stays separate from a dod
   assert.ok(frames.every(frame => frame.torsoLean < 0), 'retreat shifts weight away from the opponent');
   assert.match(fighter, /var retreat_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("retreatFrames", \[\]\)/);
   assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, retreat_frames\[retreat_index\]\)/);
-  assert.match(fighter, /return \\[28, 29, 30, 31\\]/);
+  assert.ok(fighter.includes('return [28, 29, 30, 31]'));
   assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
   assert.ok(combat.includes('actor["phase"] = "retreat"'), 'continuous retreat has its own combat phase');
   assert.ok(combat.includes('actor["phase"] = "evade"'), 'brief evasions keep their separate phase');
