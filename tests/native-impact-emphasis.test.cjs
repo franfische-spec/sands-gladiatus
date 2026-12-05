@@ -14,7 +14,9 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.match(arena, /func _event_actor_sprite\(battle: Dictionary, actor_id: String, team_mode: bool\)/);
   assert.match(arena, /impact_direction = target_sprite\.position - source_sprite\.position/);
   assert.match(arena, /target_sprite\.set_impact_emphasis\(kind, impact_damage, impact_max_hp, impact_critical, impact_direction\)/);
-  assert.ok(arena.includes('func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false) -> void:'));
+  assert.ok(arena.includes('func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO) -> void:'));
+  assert.ok(arena.includes('var has_directional_heading := impact_heading.length_squared() > 0.001 and kind in ["hit", "stagger", "fall"]'));
+  assert.ok(arena.includes('angle = impact_heading.angle() + spread_position * 1.9'));
   assert.ok(arena.includes('count = mini(16, count + int(round((impact_scale - 1.0) * 10.0)) + (2 if critical else 0))'));
   assert.ok(arena.includes('"impactScale": impact_scale'));
   assert.ok(arena.includes('"critical": critical'));
@@ -26,6 +28,7 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.match(arena, /target_sprite\.set_impact_emphasis\("stagger", 0\.0, 0\.0, false, impact_direction\)/);
   assert.match(arena, /func _solo_actor_impact_position\(fighter: PixelFighter, kind: String\)/);
   assert.match(arena, /_spawn_impact_at\(kind, solo_position/);
+  assert.match(arena, /_spawn_impact_at\(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction\)/);
   assert.match(arena, /solo_position = \(defender_contact \+ attacker_contact\) \* 0\.5/);
 });
 
