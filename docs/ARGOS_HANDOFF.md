@@ -516,3 +516,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Explicit manual target orders still bypass autonomous scoring. Free-for-all load accounting is restricted to the actor's own faction.
 - Added native Godot regressions for equal-distance 2v2 target distribution and free-for-all faction-safe load accounting, plus a Node contract wired into CI.
 - Visual tuning is intentionally open until 3v3/5v5 rendered captures are inspected; do not treat source tests as proof of visual quality.
+
+## P61 — Combat pose readability (2026-12-05)
+- Revised combat descriptors 6–13 in both `templates.frames` and `poseFrames` to make the wind-up more coiled, the strike more committed, and the follow-through visibly separate.
+- The change remains integer-only on the 32×40 sprite grid. Combat atlas indices remain unchanged; weapon family tracks still choose their existing frame sequences.
+- Added native Godot checks for upper-body and lower-body rendered differences, arm extension, rear-foot drive and descriptor parity, plus a Node contract in CI.
+- Required next check: examine the regenerated all-school atlas and runtime captures for clipping/readability across shields, heavy weapons, thrust weapons and 3v3/5v5 encounters. Source tests alone do not certify final art quality.
