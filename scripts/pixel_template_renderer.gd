@@ -16,7 +16,7 @@ func configure(data: Dictionary) -> void:
 	kits = data.get("kits", {})
 	equipment_visuals = data.get("equipmentVisuals", {})
 
-func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) -> Image:
+func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, pose_override: Dictionary = {}) -> Image:
 	var class_id := str(fighter.get("classId", "murmillo"))
 	if not kits.has(class_id):
 		class_id = "murmillo"
@@ -36,7 +36,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false) ->
 	if frames.is_empty():
 		return _fallback_image()
 	var normalized_index := posmod(frame_index, frames.size())
-	var frame: Dictionary = frames[normalized_index]
+	var frame: Dictionary = pose_override if not pose_override.is_empty() else frames[normalized_index]
 	var data := Image.create(GRID_W, GRID_H, false, Image.FORMAT_RGBA8)
 	data.fill(Color(0, 0, 0, 0))
 
