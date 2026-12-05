@@ -264,6 +264,9 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	var bonuses: Dictionary = actor.get("skillBonuses", {})
 	var stamina_ratio := float(actor.get("stamina", 0.0)) / maxf(1.0, float(actor.get("maxStamina", 100.0)))
 	var movement_speed := (48.0 + agility * 4.4) * lerpf(0.68, 1.0, stamina_ratio)
+	var manual_order := str(actor.get("manualOrder", "autonomous"))
+	if manual_order == "advance":
+		movement_speed *= 1.18
 	actor["facing"] = 1 if float(target["x"]) > float(actor["x"]) else -1
 	actor["phaseTime"] = maxf(0.0, float(actor.get("phaseTime", 0.0)) - dt)
 	actor["cooldown"] = maxf(0.0, float(actor.get("cooldown", 0.0)) - dt)
@@ -282,7 +285,6 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	var ranged := bool(profile.get("ranged", false))
 	var desired_min := float(profile.get("minimum", 35.0))
 	var desired_max := float(profile.get("maximum", BASE_MELEE_RANGE))
-	var manual_order := str(actor.get("manualOrder", "autonomous"))
 	if manual_order in ["guard", "hold"]:
 		var guard_recovery := 4.5 + endurance * 0.65 + discipline * 0.25
 		actor["stamina"] = minf(100.0, float(actor.get("stamina", 0.0)) + dt * guard_recovery)
