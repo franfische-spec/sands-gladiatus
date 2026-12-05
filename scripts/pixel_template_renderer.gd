@@ -236,17 +236,20 @@ func _draw_champion_cape(image: Image, palette: Dictionary, body_x: int, body_y:
 func _draw_class_signature(image: Image, class_id: String, palette: Dictionary, body_x: int, body_y: int) -> void:
 	match class_id:
 		"retiarius":
-			var net_x := 7 + body_x
-			var net_y := 11 + body_y
+			var net_x := 5 + body_x
+			var net_y := 10 + body_y
+			# A draped mesh bundle rides behind the left shoulder, not as a held shield.
 			_pixel_line(image, net_x, net_y, net_x + 7, net_y + 4, palette["K"])
-			_pixel_line(image, net_x + 7, net_y + 4, net_x + 4, net_y + 12, palette["K"])
-			_pixel_line(image, net_x + 4, net_y + 12, net_x - 2, net_y + 8, palette["K"])
-			_pixel_line(image, net_x - 2, net_y + 8, net_x, net_y, palette["K"])
-			_pixel_line(image, net_x - 1, net_y + 4, net_x + 6, net_y + 9, palette["i"])
-			_pixel_line(image, net_x + 3, net_y + 1, net_x + 1, net_y + 10, palette["i"])
-			_pixel_line(image, net_x + 2, net_y + 2, net_x + 5, net_y + 11, palette["i"])
-			_set_pixel_safe(image, net_x - 2, net_y + 9, palette["K"])
-			_set_pixel_safe(image, net_x - 3, net_y + 11, palette["K"])
+			_pixel_line(image, net_x + 7, net_y + 4, net_x + 9, net_y + 12, palette["K"])
+			_pixel_line(image, net_x + 9, net_y + 12, net_x + 4, net_y + 16, palette["K"])
+			_pixel_line(image, net_x + 4, net_y + 16, net_x - 1, net_y + 11, palette["K"])
+			_pixel_line(image, net_x - 1, net_y + 11, net_x, net_y, palette["K"])
+			_pixel_line(image, net_x, net_y + 4, net_x + 7, net_y + 13, palette["w"])
+			_pixel_line(image, net_x + 3, net_y + 1, net_x + 2, net_y + 14, palette["v"])
+			_pixel_line(image, net_x + 7, net_y + 4, net_x - 1, net_y + 11, palette["w"])
+			_pixel_line(image, net_x + 1, net_y + 10, net_x + 8, net_y + 8, palette["v"])
+			_set_pixel_safe(image, net_x + 4, net_y + 16, palette["K"])
+			_set_pixel_safe(image, net_x + 2, net_y + 18, palette["b"])
 		"laquearius":
 			var loop_points: Array[Vector2i] = [
 				Vector2i(6, 10), Vector2i(9, 11), Vector2i(11, 14), Vector2i(10, 17),
@@ -435,7 +438,7 @@ func _draw_helmet(image: Image, palette: Dictionary, style: String, helmet_art: 
 		_set_pixel_safe(image, 17 + body_x, 8 + body_y, palette["b"])
 
 func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dictionary, shield_art: Dictionary, support_arm_x: int = 0, support_arm_y: int = 0) -> void:
-	if style == "none":
+	if style in ["none", "net", "lasso"]:
 		return
 	var x := 1 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5)) + support_arm_x
 	var y := 16 + int(frame.get("shieldY", 0)) + int(frame.get("bodyY", 0)) + support_arm_y
