@@ -1,0 +1,37 @@
+# Blood & Laurel — project agent instructions
+
+## Non-negotiable project direction
+- The canonical game project is this repository and its Godot 4.7.2 project. Godot remains the only production runtime.
+- The primary visual and combat reference is Domina at the level of visual readability, restraint, presentation and combat feel. Create original Blood & Laurel art. Never copy Domina sprites, portraits, UI, source assets or exact compositions.
+- The project is still early visually. Prefer meaningful improvements to fighter identity, readable silhouettes, equipment, animation weight, contact, impact and arena composition over decorative complexity.
+- Native character art is authored on a 32×40 pixel grid. Preserve hard pixel edges, nearest-neighbour rendering, limited material ramps, dark readable outlines and distinct school silhouettes. No bilinear smoothing or high-resolution images directly in the production combat layer.
+- The current visual catalogue contains 16 schools, 24 combat poses, eight forward locomotion poses, eight retreat poses and six hit/stagger/knockdown poses. Preserve existing atlas indices unless every consumer and test is deliberately migrated.
+- The game targets a 60 FPS desktop floor. VSync, a 60 FPS cap and 60 Hz physics are configured, but never claim sustained 60 FPS until rendered Windows/Linux builds meet p95 ≤16.67 ms under 1v1, 3v3 and 5v5 load.
+- Keep Allegro as an auxiliary atlas/pixel-validation tool, not the runtime.
+
+## Working rules
+1. Inspect the existing implementation before editing. Prefer small, cohesive changes over broad rewrites.
+2. Never replace working game systems with mockups, browser implementations or a second engine.
+3. Keep CHANGELOG.md, ROADMAP.md and docs/ARGOS_HANDOFF.md current for meaningful work.
+4. Add or update tests with code changes. Run the relevant Godot native tests, Node contracts, atlas exports, Allegro validation and desktop exports before declaring success.
+5. A headless test, parse check or export does not prove rendered visual quality. For visual claims, capture the running game and inspect its actual output.
+6. Do not claim a playtest, screenshot, profiler result or editor action unless it was actually performed. Distinguish source contracts from runtime visual evidence.
+7. Use Git worktrees for independent parallel code tasks. Do not allow multiple agents to edit the same checkout or change project.godot, autoloads, input maps or export presets concurrently. Merge one worktree at a time and rerun Godot import/tests.
+8. Never commit credentials, API tokens, generated private config, local databases, editor caches or proprietary editor-agent plugin binaries.
+9. Ask before credit-consuming asset generation, paid services, purchases, publishing, store changes, destructive deletion or contacting people. Keep user-specific credentials out of tracked config.
+
+## Tool roles
+- OpenCode: repository-level coding coordinator. Use this file as shared instructions. Delegate bounded tasks in separate worktrees; review every diff and require tests/evidence before merging.
+- Ziva: Godot editor companion for scene/script inspection, live screenshots, input-driven playtests and approved visual asset exploration. Its project guidance and commands live under .ziva/. Prefer it for visual playtests when installed.
+- GDAI MCP: optional Godot editor MCP alternative/fallback for project, scene, node, script, debugger and screenshot operations. It is disabled in the tracked OpenCode config until the user installs the local plugin and enables the server. Do not run GDAI and Ziva as simultaneous writers against the same open project.
+- Summer Engine: optional design/asset research companion. Follow docs/SUMMER_ENGINE_WORKFLOW.md; keep concepts as references until deliberately rebuilt in the native 32×40 renderer.
+
+## Visual review protocol
+- Inspect the real running scene, not only generated concept art or an atlas contact sheet.
+- Check fighter scale, silhouette readability, foot contact, weapon direction, frame pacing, team readability and occlusion.
+- Review both left- and right-facing fighters, at least one mobile and one heavy school, and a 3v3/5v5 situation when relevant.
+- Treat generated images as design references. Only native, tested Godot pixel assets count as production integration.
+- Preserve original output and provenance for any external/generated reference. Record exact usage terms; do not infer licensing.
+
+## Required handoff
+Summarize only changed files, tests actually run, CI result, runtime visual evidence actually inspected, open risks and the next concrete task. Keep it short.
