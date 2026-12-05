@@ -213,7 +213,19 @@
     atlasRows: 1,
     cellWidth: 128,
     cellHeight: 160,
-    classCells: Object.freeze({ murmillo: 0, thraex: 1, retiarius: 2, secutor: 3, hoplomachus: 4 }),
+    classCells: Object.freeze({
+      murmillo: 0, thraex: 1, retiarius: 2, secutor: 3, hoplomachus: 4,
+      provocator: 0, dimachaerus: 1, scissor: 1, bestiarius: 4, laquearius: 2
+    }),
+    classWeaponStyles: Object.freeze({
+      murmillo: 'gladius-shield', thraex: 'curved-sica', retiarius: 'trident-net',
+      secutor: 'heavy-gladius', hoplomachus: 'spear-parmula',
+      provocator: 'shield-riposte', dimachaerus: 'dual-blades',
+      scissor: 'crescent-gauntlet', bestiarius: 'beast-spear',
+      laquearius: 'lasso-dagger'
+    }),
+    uniqueAtlasSilhouettes: 5,
+    supportedWeaponStyles: 10,
     artStyle: 'detailed-hand-painted-roman-pixel-art'
   });
   window.LudusSprites=Object.freeze({...base,render,renderSideProfile:render,renderSheet,gallery,galleryCount:1500,poseFrameCount:6,poseNames:Object.freeze(Object.keys(POSE_FRAMES)),animationFormat:'six-frame-articulated-v1',premiumArt:PREMIUM_ART,artDirection:'detailed-roman-pixel-art-side-profile'});
