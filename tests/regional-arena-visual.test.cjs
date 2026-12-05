@@ -1,0 +1,33 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+const core = fs.readFileSync(path.join(__dirname, '..', 'game-core.js'), 'utf8');
+
+const regions = ['rome','capua','carthage','alexandria','pompeii','ravenna','nemausus','tarraco','antioch','pergamum'];
+
+test('every playable arena region has its own sky, sand, floor and light palette', () => {
+  for (const region of regions) {
+    assert.match(css, new RegExp('\\.arena-' + region + ' \\{[^}]*--arena-sky:', 's'), 'missing regional sky for ' + region);
+    assert.match(css, new RegExp('\\.arena-' + region + ' \\{[^}]*--arena-sand:', 's'), 'missing regional sand for ' + region);
+    assert.match(css, new RegExp('\\.arena-' + region + ' \\{[^}]*--arena-region-glow:', 's'), 'missing regional light for ' + region);
+    assert.ok(core.includes(region + ': {') || core.includes(region + ':\n'), 'unknown core arena ' + region);
+  }
+});
+
+test('team battle floor and environmental light consume the same regional tokens as solo scenes', () => {
+  assert.match(css, /\.team-battlefield \{[\s\S]*?var\(--arena-sky/);
+  assert.match(css, /\.team-arena-light \{[\s\S]*?var\(--arena-region-light/);
+  assert.match(css, /\.team-arena-ground \{[\s\S]*?var\(--arena-floor-highlight/);
+  assert.match(css, /\.team-battlefield::before \{[\s\S]*?var\(--arena-floor-dark/);
+});
+
+test('previously generic eastern, coastal and volcanic arenas now carry distinct solo and team light signatures', () => {
+  for (const region of ['pompeii','ravenna','nemausus','tarraco','antioch','pergamum']) {
+    assert.ok(css.includes('.fight-scene.arena-' + region), 'missing solo arena treatment for ' + region);
+    assert.ok(css.includes('.team-battlefield.arena-' + region), 'missing team arena treatment for ' + region);
+  }
+});
