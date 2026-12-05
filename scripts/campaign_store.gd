@@ -473,6 +473,184 @@ func use_consumable(item_id: String, fighter_id: String) -> Dictionary:
 		return {"ok": true}
 	return {"ok": false, "reason": "fighter-not-found"}
 
+func _append_fighter_career_event(fighter: Dictionary, event_type: String, message: String) -> void:
+	var history: Array = fighter.get("careerHistory", [])
+	history.append({"day": int(state.get("day", 1)), "type": event_type, "text": message})
+	while history.size() > 120:
+		history.pop_front()
+	fighter["careerHistory"] = history
+
+func offer_adoption(fighter_id: String) -> Dictionary:
+	if not state.get("run", {}).is_empty() and state.get("run") != null:
+		return {"ok": false, "reason": "arena-active"}
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)):
+			return {"ok": false, "reason": "ineligible"}
+		var legacy: Dictionary = state.get("legacy", {})
+		var family: Array = legacy.get("family", [])
+		for existing in family:
+			if str(existing.get("fighterId", "")) == fighter_id:
+				return {"ok": false, "reason": "already-family"}
+		var acceptance := clampf(float(fighter.get("loyalty", 50)) - floorf(float(fighter.get("fear", 0)) * 0.6), 0.0, 100.0)
+		if acceptance < 55.0:
+			return {"ok": false, "reason": "trust"}
+		var relation := "formal" if bool(fighter.get("freed", false)) else "household"
+		var day := int(state.get("day", 1))
+		family.push_front({"fighterId": fighter_id, "name": str(fighter.get("name", "A gladiator")), "relation": relation, "day": day})
+		while family.size() > 40:
+			family.pop_back()
+		legacy["family"] = family
+		var history: Array = legacy.get("history", [])
+		history.push_front({
+			"day": day,
+			"name": str(fighter.get("name", "A gladiator")),
+			"title": "ADOPTIVE FAMILY",
+			"text": "Formally adopted into the lanista's family." if relation == "formal" else "Welcomed as a household son."
+		})
+		while history.size() > 8:
+			history.pop_back()
+		legacy["history"] = history
+		state["legacy"] = legacy
+		fighter["adoptedFamily"] = {"relation": relation, "day": day}
+		fighter["loyalty"] = mini(100, int(fighter.get("loyalty", 50)) + 3)
+		_append_fighter_career_event(fighter, "adoption", "Formally adopted into the lanista's family after gaining freedom." if relation == "formal" else "Welcomed as an adoptive son of the household; legal status and arena career remain unchanged.")
+		roster[index] = fighter
+		state["roster"] = roster
+		state["morale"] = mini(100, int(state.get("morale", 50)) + 2)
+		_append_event("%s was welcomed into the household as %s." % [str(fighter.get("name", "A gladiator")), relation])
+		return {"ok": true, "relation": relation, "fighterId": fighter_id}
+	return {"ok": false, "reason": "fighter-not-found"}
+
+func _champion_record_wins(fighter: Dictionary) -> int:
+	var record := str(fighter.get("record", "0-0"))
+	var wins_text := record.split("-", false, 1)[0] if record.contains("-") else record.split("–", false, 1)[0]
+	return maxi(0, int(wins_text) if wins_text.is_valid_int() else 0)
+
+func is_champion_candidate(fighter: Dictionary) -> bool:
+	var retirement: Dictionary = fighter.get("retirement", {})
+	return _champion_record_wins(fighter) >= 3 or int(fighter.get("level", 1)) >= 8 or int(retirement.get("influence", 0)) >= 65
+
+func grant_champion_reward(fighter_id: String, reward_kind: String) -> Dictionary:
+	if not state.get("run", {}).is_empty() and state.get("run") != null:
+		return {"ok": false, "reason": "arena-active"}
+	var rewards := {
+		"purse": {"cost": 30, "value": 25, "title": "Personal purse", "text": "A private purse was placed in their keeping."},
+		"laurel": {"cost": 60, "value": 0, "title": "Laureate", "text": "A laurel honour recognized their service and victories."},
+		"retirement": {"cost": 100, "value": 100, "title": "Retirement fund", "text": "A protected retirement fund was set aside in their name."}
+	}
+	if not rewards.has(reward_kind):
+		return {"ok": false, "reason": "unknown-reward"}
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)) or not is_champion_candidate(fighter):
+			return {"ok": false, "reason": "not-champion"}
+		var legacy: Dictionary = state.get("legacy", {})
+		var honors: Array = legacy.get("honors", [])
+		for existing in honors:
+			if str(existing.get("fighterId", "")) == fighter_id and str(existing.get("kind", "")) == reward_kind:
+				return {"ok": false, "reason": "already-awarded"}
+		var reward: Dictionary = rewards[reward_kind]
+		var cost := int(reward.get("cost", 0))
+		if int(state.get("denarii", 0)) < cost:
+			return {"ok": false, "reason": "funds", "cost": cost}
+		state["denarii"] = int(state.get("denarii", 0)) - cost
+		honors.push_front({"fighterId": fighter_id, "name": str(fighter.get("name", "")), "kind": reward_kind, "day": int(state.get("day", 1)), "value": int(reward.get("value", 0))})
+		while honors.size() > 120:
+			honors.pop_back()
+		legacy["honors"] = honors
+		state["legacy"] = legacy
+		match reward_kind:
+			"purse":
+				fighter["personalSavings"] = mini(10000, int(fighter.get("personalSavings", 0)) + int(reward.get("value", 0)))
+			"laurel":
+				fighter["honorTitle"] = "Laureate"
+			"retirement":
+				fighter["retirementFund"] = mini(10000, int(fighter.get("retirementFund", 0)) + int(reward.get("value", 0)))
+		fighter["loyalty"] = mini(100, int(fighter.get("loyalty", 50)) + 2)
+		_append_fighter_career_event(fighter, "honor", str(reward.get("text", "")))
+		roster[index] = fighter
+		state["roster"] = roster
+		_append_event("%s received %s." % [str(fighter.get("name", "A champion")), str(reward.get("title", reward_kind))])
+		return {"ok": true, "cost": cost, "reward": reward}
+	return {"ok": false, "reason": "fighter-not-found"}
+
+func build_champion_hall() -> Dictionary:
+	if not state.get("run", {}).is_empty() and state.get("run") != null:
+		return {"ok": false, "reason": "arena-active"}
+	var legacy: Dictionary = state.get("legacy", {})
+	var hall: Dictionary = legacy.get("hall", {})
+	if bool(hall.get("built", false)):
+		return {"ok": false, "reason": "already-built"}
+	if int(state.get("renown", 0)) < 100 or int(state.get("denarii", 0)) < 300:
+		return {"ok": false, "reason": "requirements", "renown": 100, "cost": 300}
+	state["denarii"] = int(state.get("denarii", 0)) - 300
+	hall["built"] = true
+	hall["builtDay"] = int(state.get("day", 1))
+	if not hall.has("monuments") or not hall["monuments"] is Array:
+		hall["monuments"] = []
+	legacy["hall"] = hall
+	state["legacy"] = legacy
+	state["morale"] = mini(100, int(state.get("morale", 50)) + 2)
+	_append_event("The Hall of Champions was founded. Its pedestals await the house's earned names.")
+	return {"ok": true, "builtDay": int(hall["builtDay"])}
+
+func commission_champion_monument(fighter_id: String, kind: String) -> Dictionary:
+	if not state.get("run", {}).is_empty() and state.get("run") != null:
+		return {"ok": false, "reason": "arena-active"}
+	var costs := {"plaque": 45, "bust": 110, "statue": 240}
+	if not costs.has(kind):
+		return {"ok": false, "reason": "invalid-monument"}
+	var legacy: Dictionary = state.get("legacy", {})
+	var hall: Dictionary = legacy.get("hall", {})
+	if not bool(hall.get("built", false)):
+		return {"ok": false, "reason": "hall-not-built"}
+	var roster: Array = state.get("roster", [])
+	for fighter in roster:
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		if not is_champion_candidate(fighter):
+			return {"ok": false, "reason": "not-champion"}
+		var monuments: Array = hall.get("monuments", [])
+		for existing in monuments:
+			if str(existing.get("fighterId", "")) == fighter_id:
+				return {"ok": false, "reason": "already-commemorated"}
+		var cost := int(costs[kind])
+		if int(state.get("denarii", 0)) < cost:
+			return {"ok": false, "reason": "funds", "cost": cost}
+		state["denarii"] = int(state.get("denarii", 0)) - cost
+		var fate := "fallen" if bool(fighter.get("fallen", false)) else "freed" if bool(fighter.get("freed", false)) else "retired" if bool(fighter.get("retired", false)) else "living"
+		var class_name := str(database_school_name(str(fighter.get("classId", ""))))
+		var record := str(fighter.get("record", "0-0"))
+		var title := str(fighter.get("honorTitle", ""))
+		var inscription := str(fighter.get("name", "Unknown")) + ", " + (title + ". " if not title.is_empty() else class_name + ". ") + record + " in the arena."
+		monuments.append({"fighterId": fighter_id, "name": str(fighter.get("name", "")), "school": class_name, "record": record, "kind": kind, "inscription": inscription, "fate": fate, "day": int(state.get("day", 1))})
+		while monuments.size() > 80:
+			monuments.pop_front()
+		hall["monuments"] = monuments
+		legacy["hall"] = hall
+		state["legacy"] = legacy
+		_append_fighter_career_event(fighter, "memorial", "A " + kind + " was commissioned in the Hall of Champions.")
+		_append_event("A %s was commissioned for %s in the Hall of Champions." % [kind, str(fighter.get("name", "a champion"))])
+		return {"ok": true, "cost": cost, "inscription": inscription}
+	return {"ok": false, "reason": "fighter-not-found"}
+
+func database_school_name(class_id: String) -> String:
+	var names := {
+		"murmillo": "Murmillo", "secutor": "Secutor", "thraex": "Thraex",
+		"hoplomachus": "Hoplomachus", "provocator": "Provocator", "retiarius": "Retiarius",
+		"dimachaerus": "Dimachaerus", "bestiarius": "Bestiarius", "laquearius": "Laquearius",
+		"scissor": "Scissor", "samurai": "Samurai", "norse_raider": "Norse Raider",
+		"sagittarius": "Sagittarius", "ballistarius": "Ballistarius", "pugilist": "Pugilist", "spartan": "Spartan"
+	}
+	return str(names.get(class_id, "Unknown school"))
+
 func _append_event(message: String) -> void:
 	var events: Array = state.get("eventLog", [])
 	events.append(message)
