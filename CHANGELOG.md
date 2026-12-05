@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 — Unified 32×40 pixel combat renderer
+- Replaced the active five-school atlas shortcut and six-frame fractional-angle fallback with a shared 32×40 hand-authored raster compositor.
+- Added 24 integer-offset pose compositions, organized into three-frame clips for idle, attack, feint, technique, guard, hit, dodge and fall.
+- Layered school-specific helmets, chest armor, shields and weapon silhouettes for all ten gladiator schools; equipment slots override the matching visual layer.
+- Routed solo and team combat, sparring previews, roster sprites and the 1,500-entry archive through the same renderer.
+- Added regression tests for discrete pixel dimensions, integer-only pose offsets, 1×1 raster painting, school differentiation, equipment overrides and packaged desktop integration.
+- Browser/Electron visual inspection remains pending; automated source tests cannot replace checking the rendered silhouettes and timing.
+
+
 ## Unreleased
 
 ### P6 — Living seasons and weather
