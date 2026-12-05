@@ -64,6 +64,10 @@ test('school-specific stance profiles alter planted foot spacing and knee bias',
   const profiles = Object.values(data.kits).map(kit => kit.stanceProfile);
   assert.ok(profiles.every(profile => ['square','pressing','bladed','wide','mobile','hunter','compact','ranged'].includes(profile)));
   assert.ok(new Set(profiles).size >= 6, 'schools share too few distinct guard/footwork profiles');
+  for (const [school, kit] of Object.entries(data.kits)) {
+    assert.equal(spriteApi.KITS[school]?.stanceProfile, kit.stanceProfile,
+      'legacy stance metadata must match native school data for ' + school);
+  }
   assert.equal(spriteApi.KITS.hoplomachus.stanceProfile, 'wide');
   assert.equal(spriteApi.KITS.spartan.stanceProfile, 'wide');
   assert.equal(spriteApi.KITS.thraex.stanceProfile, 'bladed');
@@ -75,6 +79,10 @@ test('school-specific stance profiles alter planted foot spacing and knee bias',
   assert.match(renderer, /back_x \+= int\(stance\.get\("rearX", 0\)\)/);
   assert.match(renderer, /front_knee = clampi\(front_knee \+ int\(stance\.get\("leadKneeBias", 0\)\), 0, 2\)/);
   assert.match(nativeTests, /Wide and compact stance profiles did not visibly alter the planted lower-body silhouette/);
+  const legacySprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
+  assert.match(legacySprites, /const STANCE_PROFILES=Object\.freeze/);
+  assert.match(legacySprites, /const stance=STANCE_PROFILES\[kit\.stanceProfile\]\|\|STANCE_PROFILES\.square/);
+  assert.match(legacySprites, /const backX=frame\.backX\+stance\.rearX,frontX=frame\.frontX\+stance\.leadX/);
 });
 
 test('per-frame foot lifts move the ankle and foot while the other foot remains planted', () => {
