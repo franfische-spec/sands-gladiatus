@@ -729,3 +729,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Export all six response poses for all sixteen schools and validate through Allegro.
 - [ ] Inspect full runtime transitions from hit → stagger → fallen → recovery and tune timing/foot contact.
 - [ ] Add weapon-specific reaction variants where attack type should affect recoil and knockdown.
+
+
+## P54 — Weapon choreography readability
+- [x] Add facing-aware native pixel trails during strike/riposte frames.
+- [x] Distinguish curved blade, spear/trident thrust, heavy arc, dual-blade rapid cuts and ranged release trails.
+- [x] Preserve integer point placement and disable antialiasing on trail strokes.
+- [x] Add native family-selection tests and CI coverage.
+- [ ] Tune trail timing/length against runtime combat captures at 2.2×, 2.8× and 3.5× sprite scales.
+- [ ] Add defensive contact trails for shield checks, scissor catches and net/trident control moves.
