@@ -232,6 +232,18 @@ const LudusSprites = (() => {
       if(color&&px>=0&&px<W&&py>=0&&py<H) data[py*W+px]=color;
     }
   }
+  function stampBent(data,rows,x,y,palette,bend=0) {
+    const kneeRow=Math.min(4,Math.max(1,rows.length-1));
+    const lastRow=Math.max(1,rows.length-1);
+    for(let row=0;row<rows.length;row+=1) {
+      const progress=Math.max(0,Math.min(1,(row-kneeRow)/Math.max(1,lastRow-kneeRow)));
+      const offset=Math.round(bend*progress);
+      for(let col=0;col<rows[row].length;col+=1) {
+        const color=palette[rows[row][col]],px=x+offset+col,py=y+row;
+        if(color&&px>=0&&px<W&&py>=0&&py<H) data[py*W+px]=color;
+      }
+    }
+  }
   function mirrored(rows) { return rows.map(row=>row.split('').reverse().join('')); }
   function fitSilhouette(data,targetHeight=32) {
     let top=H,bottom=-1;
@@ -411,13 +423,15 @@ const LudusSprites = (() => {
       ?((options.sequenceFrame%MOTION_FRAME_COUNT)+MOTION_FRAME_COUNT)%MOTION_FRAME_COUNT:(POSE_OFFSETS[options.pose]||0);
     const frame=POSE_FRAMES[frameIndex];let data=new Array(W*H).fill(null);const bodyX=frame.body;
 
-    stamp(data,PIXEL_LAYERS.leg,10+frame.backX,27+frame.backY,palette);
-    stamp(data,mirrored(PIXEL_LAYERS.leg),17+frame.frontX,27+frame.frontY,palette);
-    stamp(data,PIXEL_LAYERS.foot,9+frame.backX,36+frame.backY,palette);
-    stamp(data,mirrored(PIXEL_LAYERS.foot),17+frame.frontX,36+frame.frontY,palette);
+    const backKnee=Number(frame.backKnee)||0,frontKnee=Number(frame.frontKnee)||0;
+    stampBent(data,PIXEL_LAYERS.leg,10+frame.backX,27+frame.backY,palette,-backKnee);
+    stampBent(data,mirrored(PIXEL_LAYERS.leg),17+frame.frontX,27+frame.frontY,palette,frontKnee);
+    const backFootBend=Math.round(backKnee*.5),frontFootBend=Math.round(frontKnee*.5);
+    stamp(data,PIXEL_LAYERS.foot,9+frame.backX-backFootBend,36+frame.backY,palette);
+    stamp(data,mirrored(PIXEL_LAYERS.foot),17+frame.frontX+frontFootBend,36+frame.frontY,palette);
     if(loadout.legs) {
-      stamp(data,PIXEL_LAYERS.greave,10+frame.backX,31+frame.backY,palette);
-      stamp(data,mirrored(PIXEL_LAYERS.greave),17+frame.frontX,31+frame.frontY,palette);
+      stampBent(data,PIXEL_LAYERS.greave,10+frame.backX,31+frame.backY,palette,-backKnee);
+      stampBent(data,mirrored(PIXEL_LAYERS.greave),17+frame.frontX,31+frame.frontY,palette,frontKnee);
     }
 
     stamp(data,PIXEL_LAYERS.arm,7+bodyX,15+frame.armY,palette);
