@@ -322,6 +322,27 @@ func import_legacy_save(json_text: String) -> bool:
 	return save_campaign()
 
 
+func apply_fighter_combat_progress(fighter_id: String, combat_actor: Dictionary) -> Dictionary:
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var saved_fighter: Dictionary = roster[index]
+		if str(saved_fighter.get("id", "")) != fighter_id:
+			continue
+		saved_fighter["hp"] = clampi(int(combat_actor.get("hp", 0)), 0, int(saved_fighter.get("maxHp", 1)))
+		var memory_value: Variant = combat_actor.get("combatMemory", saved_fighter.get("combatMemory", {}))
+		if memory_value is Dictionary:
+			saved_fighter["combatMemory"] = memory_value.duplicate(true)
+		saved_fighter["tacticalExperience"] = clampi(int(combat_actor.get("tacticalExperience", saved_fighter.get("tacticalExperience", 0))), 0, 10000)
+		roster[index] = saved_fighter
+		state["roster"] = roster
+		return {
+			"ok": true,
+			"fighterId": fighter_id,
+			"hp": int(saved_fighter.get("hp", 0)),
+			"tacticalExperience": int(saved_fighter.get("tacticalExperience", 0))
+		}
+	return {"ok": false, "reason": "fighter-not-found"}
+
 func record_fighter_result(fighter_id: String, won: bool) -> Dictionary:
 	var roster: Array = state.get("roster", [])
 	for index in range(roster.size()):
