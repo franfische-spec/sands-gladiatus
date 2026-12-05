@@ -10,6 +10,7 @@ const SAND_LIGHT := Color("#d2aa70")
 const RED := Color("#6d3537")
 const FRAME_BUDGET_MICROSECONDS := 16667
 const FRAME_BUDGET_REPORT_INTERVAL := 5.0
+const MAX_ARENA_EFFECT_PARTICLES := 240
 
 var player_sprite: PixelFighter
 var enemy_sprite: PixelFighter
@@ -404,6 +405,8 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 		if kind != "parry":
 			velocity *= impact_scale
 			particle_size = maxf(1.0, roundf(particle_size * impact_scale))
+		if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:
+			_effects.pop_front()
 		_effects.append({
 			"kind": kind,
 			"index": index,
