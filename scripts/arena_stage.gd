@@ -204,7 +204,8 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 			continue
 		if team_mode:
 			var target_id := str(event.get("targetId", event.get("sourceId", "")))
-			var impact_position := _team_actor_impact_position(target_id, kind)
+			var source_id := str(event.get("sourceId", ""))
+			var impact_position := _team_actor_impact_position(target_id, kind, source_id)
 			if impact_position == Vector2.ZERO:
 				_spawn_impact(kind)
 			else:
@@ -212,7 +213,7 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 		else:
 			_spawn_impact(kind)
 
-func _team_actor_impact_position(actor_id: String, kind: String = "hit") -> Vector2:
+func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_id: String = "") -> Vector2:
 	if not _team_sprites.has(actor_id):
 		return Vector2.ZERO
 	var fighter: PixelFighter = _team_sprites[actor_id]
@@ -223,7 +224,13 @@ func _team_actor_impact_position(actor_id: String, kind: String = "hit") -> Vect
 		contact_offset = Vector2(16.0, 27.0)
 	elif kind == "fall":
 		contact_offset = Vector2(16.0, 39.0)
-	return fighter.position + Vector2(contact_offset.x * fighter.scale.x, contact_offset.y * fighter.scale.y)
+	var target_contact := fighter.position + Vector2(contact_offset.x * fighter.scale.x, contact_offset.y * fighter.scale.y)
+	if kind == "parry" and _team_sprites.has(source_id):
+		var source_fighter: PixelFighter = _team_sprites[source_id]
+		if is_instance_valid(source_fighter):
+			var source_contact := source_fighter.position + Vector2(16.0 * source_fighter.scale.x, 20.0 * source_fighter.scale.y)
+			return (source_contact + target_contact) * 0.5
+	return target_contact
 
 func _process(delta: float) -> void:
 	_clock += delta
