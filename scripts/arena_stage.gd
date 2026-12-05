@@ -505,8 +505,8 @@ func _faction_marker_color(actor: Dictionary, is_enemy: bool) -> Color:
 				return Color("#a35a50") if is_enemy else Color("#c4a16b")
 			# Stable faction-derived hues keep large free-for-all fields readable,
 			# including rival houses added by data without renderer changes.
-			var faction_hash := abs(faction_id.hash())
-			var hue := fposmod(float(faction_hash % 10000) / 10000.0 + 0.03, 1.0)
+			var faction_hash: int = absi(faction_id.hash())
+			var hue: float = fposmod(float(faction_hash % 10000) / 10000.0 + 0.03, 1.0)
 			return Color.from_hsv(hue, 0.48, 0.86)
 
 func _draw_effects() -> void:
