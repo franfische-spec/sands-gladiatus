@@ -6,6 +6,7 @@ const OUTPUT_PATH := "res://art/generated/gladiator-atlas-32x40.png"
 const OUTPUT_PHYSIQUE_PATH := "res://art/generated/gladiator-physique-review-atlas-32x40.png"
 const OUTPUT_LOCOMOTION_PATH := "res://art/generated/gladiator-locomotion-review-atlas-32x40.png"
 const OUTPUT_SILHOUETTE_PATH := "res://art/generated/gladiator-silhouette-review-atlas-32x40.png"
+const OUTPUT_IMPACT_PATH := "res://art/generated/gladiator-impact-review-atlas-32x40.png"
 const PHYSIQUE_PROFILES := ["lean", "athletic", "stocky", "heavy"]
 const CELL_WIDTH := 32
 const CELL_HEIGHT := 40
@@ -82,6 +83,16 @@ func _export_atlas() -> void:
 		push_error("Could not export the silhouette review atlas: %s" % error_string(silhouette_error))
 		quit(1)
 		return
+	var impact_frames: Array = database.sprites.get("templates", {}).get("impactFrames", [])
+	if impact_frames.size() != 6:
+		push_error("Impact review requires six authored hit, stagger and knockdown poses.")
+		quit(1)
+		return
+	var impact_error := _export_impact_review_atlas(renderer, schools, impact_frames)
+	if impact_error != OK:
+		push_error("Could not export the impact review atlas: %s" % error_string(impact_error))
+		quit(1)
+		return
 	quit(0)
 
 func _export_physique_review_atlas(renderer, schools: Array[String], pose_frames: Array) -> int:
@@ -144,6 +155,34 @@ func _export_locomotion_review_atlas(renderer, schools: Array[String], locomotio
 	print("LOCOMOTION REVIEW ATLAS EXPORTED: %s" % OUTPUT_LOCOMOTION_PATH)
 	print("LOCOMOTION REVIEW: %d×%d px · %d schools · %d forward + %d retreat poses per school · %d cells" % [
 		atlas_width, atlas_height, schools.size(), locomotion_frames.size(), retreat_frames.size(), schools.size() * movement_frames.size()
+	])
+	return OK
+
+func _export_impact_review_atlas(renderer, schools: Array[String], impact_frames: Array) -> int:
+	if schools.size() != 16 or impact_frames.size() != 6:
+		return ERR_INVALID_DATA
+	var atlas_width := CELL_WIDTH * impact_frames.size()
+	var atlas_height := CELL_HEIGHT * schools.size()
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for school_index in range(schools.size()):
+		var school_id := schools[school_index]
+		var fighter := {
+			"id": "impact-review-" + school_id,
+			"classId": school_id,
+			"gear": {},
+			"hp": 40,
+			"maxHp": 40
+		}
+		for impact_index in range(impact_frames.size()):
+			var frame: Image = renderer.render_frame(fighter, 0, false, impact_frames[impact_index])
+			atlas.blit_rect(frame, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(impact_index * CELL_WIDTH, school_index * CELL_HEIGHT))
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_IMPACT_PATH))
+	if error != OK:
+		return error
+	print("IMPACT REVIEW ATLAS EXPORTED: %s" % OUTPUT_IMPACT_PATH)
+	print("IMPACT REVIEW: %d×%d px · %d schools · %d response/knockdown poses" % [
+		atlas_width, atlas_height, schools.size(), impact_frames.size()
 	])
 	return OK
 
