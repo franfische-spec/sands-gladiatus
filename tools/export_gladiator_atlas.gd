@@ -59,14 +59,14 @@ func _export_atlas() -> void:
 	print("ATLAS: %d×%d px · %d schools · %d frames per school · %d cells" % [
 		atlas_width, atlas_height, schools.size(), pose_frames.size(), schools.size() * pose_frames.size()
 	])
-	var physique_error := _export_physique_review_atlas(renderer, schools, pose_frames, output_directory)
+	var physique_error := _export_physique_review_atlas(renderer, schools, pose_frames)
 	if physique_error != OK:
 		push_error("Could not export the physique review atlas: %s" % error_string(physique_error))
 		quit(1)
 		return
 	quit(0)
 
-func _export_physique_review_atlas(renderer, schools: Array[String], pose_frames: Array, output_directory: String) -> int:
+func _export_physique_review_atlas(renderer, schools: Array[String], pose_frames: Array) -> int:
 	var atlas_width := CELL_WIDTH * pose_frames.size()
 	var atlas_height := CELL_HEIGHT * schools.size() * PHYSIQUE_PROFILES.size()
 	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
