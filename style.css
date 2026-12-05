@@ -4868,3 +4868,151 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible {
   .fight-scene .arena-fight-light,
   .team-battlefield .team-arena-light { animation:none !important; }
 }
+
+
+
+/* P25 · Weapon-specific motion trails are driven by live combat event classes. */
+.fighter-sprite { position:relative; }
+.fighter-sprite::before,
+.fighter-sprite::after {
+  content:"";
+  position:absolute;
+  z-index:5;
+  display:block;
+  pointer-events:none;
+  opacity:0;
+}
+.fighter-sprite::before {
+  top:29%;
+  left:50%;
+  width:38%;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,#fff6d7 0 5%,#f8d18a88 19%,#d9754c33 42%,transparent 72%);
+  filter:drop-shadow(0 0 8px #f3c77c88);
+}
+.fighter-sprite::after {
+  top:16%;
+  right:-5%;
+  width:54%;
+  height:58%;
+  border:3px solid transparent;
+  border-top-color:#fff0c9e8;
+  border-right-color:#f2c77a99;
+  border-radius:50%;
+  filter:drop-shadow(0 0 4px #f8d48a99);
+  transform-origin:42% 58%;
+}
+.team-arena-token.combatant-striking .fighter-sprite::after,
+.fight-scene.player-strike .player-sprite::after {
+  animation:weapon-sweep calc(.34s * var(--fight-speed,1)) cubic-bezier(.16,.82,.22,1);
+}
+.team-arena-token.enemy.combatant-striking .fighter-sprite::after,
+.fight-scene.enemy-strike .enemy-sprite::after {
+  right:auto;
+  left:-5%;
+  animation-name:weapon-sweep-reverse;
+}
+.team-arena-token.combatant-hit .fighter-sprite::before,
+.team-arena-token.combatant-parrying .fighter-sprite::before,
+.fight-scene.player-strike .enemy-sprite::before,
+.fight-scene.enemy-strike .player-sprite::before {
+  animation:armour-impact-flash calc(.3s * var(--fight-speed,1)) ease-out;
+}
+
+/* Spears and hunting points thrust; bows throw a narrow moving projectile streak. */
+.team-arena-token.combatant-striking .fighter-sprite:is(.hoplomachus-sprite,.bestiarius-sprite,.laquearius-sprite)::after,
+.fight-scene.player-strike .player-sprite:is(.hoplomachus-sprite,.bestiarius-sprite,.laquearius-sprite)::after {
+  top:40%;
+  right:-34%;
+  width:70%;
+  height:5%;
+  border:0;
+  border-radius:99px;
+  background:linear-gradient(90deg,transparent,#fff1c9 24%,#f1ca7d 78%,transparent);
+  clip-path:polygon(0 34%,84% 34%,100% 50%,84% 66%,0 66%);
+  filter:drop-shadow(0 0 5px #f4d08b);
+  animation-name:weapon-thrust;
+}
+.team-arena-token.enemy.combatant-striking .fighter-sprite:is(.hoplomachus-sprite,.bestiarius-sprite,.laquearius-sprite)::after,
+.fight-scene.enemy-strike .enemy-sprite:is(.hoplomachus-sprite,.bestiarius-sprite,.laquearius-sprite)::after {
+  right:auto;
+  left:-34%;
+  animation-name:weapon-thrust-reverse;
+}
+.team-arena-token.combatant-striking .fighter-sprite:is(.sagittarius-sprite,.ballistarius-sprite)::after,
+.fight-scene.player-strike .player-sprite:is(.sagittarius-sprite,.ballistarius-sprite)::after {
+  top:34%;
+  right:-42%;
+  width:88%;
+  height:3px;
+  border:0;
+  border-radius:99px;
+  background:linear-gradient(90deg,transparent,#fff6db 25%,#edc77a 78%,transparent);
+  clip-path:polygon(0 35%,88% 35%,100% 50%,88% 65%,0 65%);
+  animation-name:weapon-projectile;
+}
+.team-arena-token.enemy.combatant-striking .fighter-sprite:is(.sagittarius-sprite,.ballistarius-sprite)::after,
+.fight-scene.enemy-strike .enemy-sprite:is(.sagittarius-sprite,.ballistarius-sprite)::after {
+  right:auto;
+  left:-42%;
+  animation-name:weapon-projectile-reverse;
+}
+.team-arena-token.combatant-striking .fighter-sprite.pugilist-sprite::after,
+.fight-scene.player-strike .player-sprite.pugilist-sprite::after {
+  top:28%;
+  right:-5%;
+  width:42%;
+  height:42%;
+  border:0;
+  border-radius:50%;
+  background:radial-gradient(circle,transparent 36%,#ffe9bcdd 40% 44%,#e9a85d66 52%,transparent 70%);
+  animation-name:weapon-punch-bloom;
+}
+.team-arena-token.enemy.combatant-striking .fighter-sprite.pugilist-sprite::after,
+.fight-scene.enemy-strike .enemy-sprite.pugilist-sprite::after { right:auto; left:-5%; }
+
+@keyframes weapon-sweep {
+  0% { opacity:0; transform:rotate(-38deg) scale(.28); }
+  36% { opacity:1; transform:rotate(18deg) scale(1); }
+  100% { opacity:0; transform:rotate(48deg) scale(1.28); }
+}
+@keyframes weapon-sweep-reverse {
+  0% { opacity:0; transform:scaleX(-1) rotate(-38deg) scale(.28); }
+  36% { opacity:1; transform:scaleX(-1) rotate(18deg) scale(1); }
+  100% { opacity:0; transform:scaleX(-1) rotate(48deg) scale(1.28); }
+}
+@keyframes weapon-thrust {
+  0% { opacity:0; transform:translateX(-24px) scaleX(.35); }
+  42% { opacity:1; transform:translateX(0) scaleX(1); }
+  100% { opacity:0; transform:translateX(22px) scaleX(.82); }
+}
+@keyframes weapon-thrust-reverse {
+  0% { opacity:0; transform:translateX(24px) scaleX(.35); }
+  42% { opacity:1; transform:translateX(0) scaleX(1); }
+  100% { opacity:0; transform:translateX(-22px) scaleX(.82); }
+}
+@keyframes weapon-projectile {
+  0% { opacity:0; transform:translate(-17px,5px) scaleX(.28); }
+  32% { opacity:1; transform:translate(0,0) scaleX(1); }
+  100% { opacity:0; transform:translate(48px,-9px) scaleX(1.14); }
+}
+@keyframes weapon-projectile-reverse {
+  0% { opacity:0; transform:translate(17px,5px) scaleX(.28); }
+  32% { opacity:1; transform:translate(0,0) scaleX(1); }
+  100% { opacity:0; transform:translate(-48px,-9px) scaleX(1.14); }
+}
+@keyframes weapon-punch-bloom {
+  0% { opacity:0; transform:scale(.35); }
+  38% { opacity:1; transform:scale(1.05); }
+  100% { opacity:0; transform:scale(1.72); }
+}
+@keyframes armour-impact-flash {
+  0% { opacity:0; transform:translate(-50%,-50%) scale(.3); }
+  28% { opacity:1; transform:translate(-50%,-50%) scale(1.05); }
+  100% { opacity:0; transform:translate(-50%,-50%) scale(1.85); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fighter-sprite::before,
+  .fighter-sprite::after { animation:none !important; }
+}
