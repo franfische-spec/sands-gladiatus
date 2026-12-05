@@ -1,3 +1,12 @@
+## P38 — Athletic gladiator identity and facial expression (2026-12-05)
+- The user identified a core art-direction defect: gladiators shared nearly identical expressions and read as wide, crude cartoon figures rather than trained arena fighters.
+- `game-sprites.js` now selects one of six deterministic athletic physique profiles per fighter identity. Torso, legs and waist taper are varied; the build class only modestly influences upper-body width, and every profile remains athletic rather than obese/barrel-shaped.
+- Added six face archetypes with distinct jaw/face proportions, brow angles, eyelids, pupils, nose bridges and mouth shapes. Added five hair and beard silhouette variants per fighter seed.
+- Reduced the broad, dark polygon outline weight and rounded line caps/joins to soften the comic-like appearance while preserving equipment/class silhouettes and existing high-resolution shading passes.
+- QA gallery now labels the control as fighter identity and describes its actual coverage. Source-contract tests check the identity profiles, facial expressions, hair/beard variety and tapered anatomy.
+- No battle formulas, stats, saved fighter data, progression or equipment data were changed. Appearance remains deterministic from the existing fighter seed, so established identities retain consistent looks.
+- **Validation limitation:** source edits and test assertions were prepared; Node/Electron visual runtime has not yet been executed in this environment. Inspect all 16 schools at actual roster and arena scale, especially head/helmet overlap, facial features at normal zoom, leg/greave alignment and weapon grip before treating this as artistically signed off.
+
 # Argos continuation checkpoint — 2026-12-05 (P36 articulated movement pass)
 
 **Latest implementation:** P36 on `feat/household-legacy-adoption-honors-07`. The production canvas renderer now exports a cached 24-frame sprite atlas for every gladiator school and the game uses it for live sprites throughout roster, estate, training and arena views. Each frame blends stance, leg drive, torso lean, attack/recovery, evasion, weapon and shield movement; thrust, heavy, ranged and unarmed schools receive distinct attack mechanics. Lean builds use a faster cadence than heavy builds.

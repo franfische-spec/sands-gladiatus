@@ -119,6 +119,27 @@ const LudusSprites = (() => {
   ];
   const HAIR = ['#21191a','#3a261f','#60402a','#9b6838','#c3a06a','#697078'];
 
+  // Athletic silhouettes: variation is identity-seeded; none of these profiles
+  // widens the waist or creates a barrel-shaped torso.
+  const PHYSIQUE_PROFILES = Object.freeze([
+    {name:'rangy',torso:.91,legs:.88,waist:.85},
+    {name:'wiry',torso:.89,legs:.87,waist:.84},
+    {name:'defined',torso:.93,legs:.90,waist:.86},
+    {name:'athletic',torso:.95,legs:.92,waist:.88},
+    {name:'powerful',torso:.98,legs:.94,waist:.90},
+    {name:'compact',torso:.93,legs:.91,waist:.89}
+  ]);
+
+  // Each face carries an identity-specific expression, jaw and eye geometry.
+  const FACE_VARIANTS = Object.freeze([
+    {name:'stoic',width:.94,height:1.02,eyeY:-.2,browSlope:-1.15,mouthDrop:.5,pupil:.1,nose:-.5},
+    {name:'grim',width:.91,height:1.04,eyeY:.35,browSlope:1.25,mouthDrop:1.7,pupil:-.7,nose:.6},
+    {name:'fierce',width:.98,height:.98,eyeY:-.5,browSlope:-1.55,mouthDrop:2.3,pupil:.8,nose:.2,mouthOpen:true},
+    {name:'focused',width:.89,height:1.06,eyeY:.45,browSlope:.55,mouthDrop:-.8,pupil:-.4,nose:-.8},
+    {name:'confident',width:.97,height:1,eyeY:-.15,browSlope:-.65,mouthDrop:-1.5,pupil:.6,nose:.9},
+    {name:'weathered',width:.93,height:1.03,eyeY:.6,browSlope:1.05,mouthDrop:.2,pupil:-.9,nose:.1}
+  ]);
+
   const hash = (value) => {
     let h = 2166136261;
     const text = String(value);
@@ -160,7 +181,9 @@ const LudusSprites = (() => {
     const skin = SKINS[Math.floor(random(1) * SKINS.length)];
     const hair = HAIR[Math.floor(random(2) * HAIR.length)];
     const heavy = kit.build === 'heavy';
-    const bodyWidth = heavy ? 1.04 : .96;
+    const physique = PHYSIQUE_PROFILES[hash(seed + '|physique') % PHYSIQUE_PROFILES.length];
+    const faceStyle = FACE_VARIANTS[hash(seed + '|face') % FACE_VARIANTS.length];
+    const bodyWidth = physique.torso * (heavy ? 1.015 : .985);
     const renderScale = options.renderScale === MOTION_RENDER_SCALE ? MOTION_RENDER_SCALE : RENDER_SCALE;
     const canvas = document.createElement('canvas');
     canvas.width = W * renderScale; canvas.height = H * renderScale;
@@ -176,14 +199,14 @@ const LudusSprites = (() => {
 
     const rect = (x,y,w,h,color) => { c.fillStyle=color; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
     const line = (x1,y1,x2,y2,color,width=2) => {
-      c.strokeStyle=color; c.lineWidth=width; c.lineCap='square';
+      c.strokeStyle=color; c.lineWidth=width; c.lineCap='round';
       c.beginPath(); c.moveTo(Math.round(x1),Math.round(y1)); c.lineTo(Math.round(x2),Math.round(y2)); c.stroke();
     };
     const poly = (points,color,stroke='#171b24',width=2) => {
       c.beginPath(); c.moveTo(points[0][0],points[0][1]);
       for(let i=1;i<points.length;i+=1)c.lineTo(points[i][0],points[i][1]);
       c.closePath(); c.fillStyle=color; c.fill();
-      if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke();}
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=Math.max(.7,width*.72);c.lineJoin='round';c.lineCap='round';c.stroke();}
     };
     const ellipse = (x,y,rx,ry,color,stroke=null,width=1) => {
       c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fillStyle=color; c.fill();
@@ -312,7 +335,7 @@ const LudusSprites = (() => {
     }
 
     // Lower body: separate thigh volumes, knees, ankles and sandals.
-    c.save(); c.translate(64,102); c.rotate(poseMotion.leg); c.scale(heavy ? 1.025 : .975,1); c.translate(-64,-102);
+    c.save(); c.translate(64,102); c.rotate(poseMotion.leg); c.scale(physique.legs,1); c.translate(-64,-102);
     poly([[45,99],[61,101],[59,123],[54,145],[43,148],[39,137]],skin[1]);
     poly([[68,101],[84,98],[89,121],[84,144],[73,148],[68,126]],skin[1]);
     poly([[46,112],[57,113],[54,144],[45,146],[41,137]],skin[2],dark,1);
@@ -330,11 +353,11 @@ const LudusSprites = (() => {
     poly([[47,66],[54,61],[76,61],[84,68],[84,108],[77,116],[50,115],[43,106]],kit.cloth,dark,1);
     line(49,70,49,108,kit.light,2); line(80,70,80,107,kit.shade,2);
     line(53,75,76,75,'#ffffff28',1);
-    rect(43,109,45,6,leather); rect(58,108,16,8,kit.metal); rect(63,110,7,4,kit.shade);
-    rivets(47,111,2,6); rivets(77,111,2,5);
+    rect(48,109,32,6,leather); rect(58,108,16,8,kit.metal); rect(63,110,7,4,kit.shade);
+    rivets(50,111,2,6); rivets(76,111,2,5);
 
     // Legs equipment is layered over cloth and skin, with different silhouettes.
-    c.save(); c.translate(64,102); c.rotate(poseMotion.leg); c.translate(-64,-102);
+    c.save(); c.translate(64,102); c.rotate(poseMotion.leg); c.scale(physique.legs,1); c.translate(-64,-102);
     if(loadout.legs && loadout.legs.id==='greaves'){
       poly([[42,114],[57,116],[54,146],[45,149],[39,140]],'#a7b7b4',dark,2);
       poly([[72,113],[87,112],[90,141],[79,149],[72,141]],'#a7b7b4',dark,2);
@@ -385,7 +408,8 @@ const LudusSprites = (() => {
 
     c.restore();
 
-    // Pteruges: common leather strips versus reinforced overlapping scale tabs.
+    // Pteruges: a compact waist makes the trained shoulder-to-waist taper legible.
+    c.save(); c.translate(64,0); c.scale(physique.waist,1); c.translate(-64,0);
     if(loadout.waist){
       if(loadout.waist.id==='lamellarPteruges' || loadout.waist.id==='chainPteruges'){
         poly([[40,108],[88,108],[85,132],[76,134],[70,129],[64,137],[57,130],[49,136],[43,129]],loadout.waist.id==='lamellarPteruges'?'#637c84':'#554b4c',dark,2);
@@ -424,6 +448,7 @@ const LudusSprites = (() => {
     }else{
       for(let i=0;i<6;i+=1){const x=45+i*7;poly([[x,113],[x+5,114],[x+4,127],[x,126]],i%2?kit.cloth:kit.light,dark,1);}
     }
+    c.restore();
 
     // Torso, neck and face; armor layers below change the entire chest silhouette.
     c.save(); c.translate(64,82); c.rotate(poseMotion.body); c.scale(bodyWidth,1); c.translate(-64,-82);
@@ -595,13 +620,26 @@ const LudusSprites = (() => {
     c.restore();
 
     // Neck, ears, facial features and seeded hairstyle.
-    rect(55,41,17,17,skin[1]); rect(57,43,13,12,skin[0]);
-    ellipse(49,31,4,6,skin[1]); ellipse(78,31,4,6,skin[1]);
-    poly([[51,17],[75,16],[84,28],[81,43],[72,52],[57,49],[49,40],[47,27]],skin[0],dark,2);
+    c.save(); c.translate(66,34); c.scale(faceStyle.width,faceStyle.height); c.translate(-66,-34);
+    rect(56,42,16,16,skin[1]); rect(58,44,12,11,skin[0]);
+    ellipse(49,31,3.3,5.5,skin[1]); ellipse(79,31,3.3,5.5,skin[1]);
+    c.beginPath();c.moveTo(53,17);c.quadraticCurveTo(64,12,77,17);
+    c.quadraticCurveTo(86,24,82,39);c.quadraticCurveTo(79,49,67,53);
+    c.quadraticCurveTo(56,52,50,42);c.quadraticCurveTo(45,29,53,17);
+    c.closePath();c.fillStyle=skin[0];c.fill();c.strokeStyle=dark;c.lineWidth=1.4;c.stroke();
     poly([[50,28],[56,24],[58,43],[53,46],[49,38]],skin[1],null,0);
-    rect(56,31,5,2,dark); rect(72,31,5,2,dark);
-    rect(58,31,1,1,'#fff1d5'); rect(74,31,1,1,'#fff1d5');
-    line(66,31,63,39,skin[2],2); line(61,44,71,45,'#75463f',1);
+    line(53,27,62,27+faceStyle.browSlope,dark,1.6);
+    line(70,27-faceStyle.browSlope*.35,79,27,dark,1.6);
+    line(54,31+faceStyle.eyeY,62,31+faceStyle.eyeY*.65,skin[2],1.1);
+    line(70,31+faceStyle.eyeY*.65,78,31+faceStyle.eyeY,skin[2],1.1);
+    ellipse(58+faceStyle.pupil,32+faceStyle.eyeY,1.65,1.25,dark);
+    ellipse(74+faceStyle.pupil,32+faceStyle.eyeY,1.65,1.25,dark);
+    ellipse(58.2+faceStyle.pupil,31.8+faceStyle.eyeY,.45,.4,'#fff1d5');
+    ellipse(74.2+faceStyle.pupil,31.8+faceStyle.eyeY,.45,.4,'#fff1d5');
+    line(66,29,63+faceStyle.nose,39,skin[2],1.45);
+    ellipse(64+faceStyle.nose,39,1.35,.8,skin[1]);
+    if(faceStyle.mouthOpen){ellipse(65,45,3.8,2.5,'#512e31',dark,.7);line(62,47,68,47,skin[0],.7);}
+    else{c.beginPath();c.moveTo(59,44);c.quadraticCurveTo(65,44+faceStyle.mouthDrop,72,44);c.strokeStyle='#75463f';c.lineWidth=1.25;c.stroke();line(61,47,70,47,skin[0],.65);}
     c.save();
     c.globalAlpha=.34;
     c.lineCap='round';
@@ -619,9 +657,19 @@ const LudusSprites = (() => {
     c.moveTo(70,47); c.quadraticCurveTo(73,46,75,44);
     c.stroke();
     c.restore();
-    if(random(4)>.34){
-      poly([[49,26],[49,14],[57,8],[74,8],[82,17],[81,26],[74,20],[60,19],[54,26]],HAIR[Math.floor(random(5)*HAIR.length)],dark,2);
-      if(random(6)>.36)poly([[55,43],[60,49],[70,49],[78,43],[75,54],[66,58],[57,53]],hair,dark,1);
+    if(random(4)>.20){
+      const hairStyle=hash(seed+'|hair')%5;
+      if(hairStyle===0){poly([[49,27],[49,15],[57,8],[74,8],[82,17],[81,26],[74,20],[60,19],[54,26]],hair,dark,1.3);}
+      else if(hairStyle===1){poly([[49,27],[49,16],[57,8],[74,8],[82,17],[80,24],[73,19],[66,22],[58,18],[53,28]],hair,dark,1.3);for(let x=56;x<77;x+=5)line(x,13,x+2,18,skin[2],.65);}
+      else if(hairStyle===2){poly([[48,27],[50,17],[59,8],[75,8],[83,18],[80,26],[77,20],[70,17],[62,20],[54,26]],hair,dark,1.3);poly([[49,22],[44,30],[48,39],[53,36],[52,29]],hair,dark,1);}
+      else if(hairStyle===3){poly([[49,27],[49,17],[57,8],[73,8],[81,15],[78,22],[72,18],[64,21],[57,18],[53,29]],hair,dark,1.3);line(74,12,79,17,skin[2],.7);line(57,12,53,18,skin[2],.7);}
+      else{poly([[50,26],[51,17],[59,9],[75,9],[81,18],[78,26],[72,20],[64,17],[56,22]],hair,dark,1.3);line(53,26,48,42,hair,2);line(78,25,83,42,hair,2);}
+      const beardStyle=hash(seed+'|beard')%5;
+      if(beardStyle===0){poly([[56,44],[60,48],[70,48],[76,44],[74,52],[68,55],[61,54]],hair,dark,.9);}
+      else if(beardStyle===1){poly([[53,42],[59,46],[65,47],[72,45],[79,42],[77,53],[70,58],[62,57],[55,52]],hair,dark,.9);}
+      else if(beardStyle===2){line(57,46,62,49,hair,1.7);line(68,49,75,45,hair,1.7);}
+      else if(beardStyle===3){poly([[59,47],[64,49],[69,48],[72,46],[70,52],[65,54],[60,52]],hair,dark,.8);}
+      else{line(54,40,56,47,hair,1.6);line(77,40,75,47,hair,1.6);}
     }
 
     // P34: layered facial planes keep the eyes, brow, nose and mouth readable
@@ -679,6 +727,8 @@ const LudusSprites = (() => {
     }else if(faceHairRoll>.86){
       poly([[58,45],[62,47],[69,47],[73,44],[72,51],[66,55],[60,52]],hair,dark,1);
     }
+
+    c.restore();
 
     // Default school helmet is retained unless the player equips an actual head item.
     const headItem=loadout.head && loadout.head.id;
@@ -1175,6 +1225,7 @@ const LudusSprites = (() => {
   return Object.freeze({
     render, renderSequence, KITS, EQUIPMENT_VISUALS, resolveEquipmentAppearance,
     motion:Object.freeze({frames:MOTION_FRAME_COUNT,renderScale:MOTION_RENDER_SCALE}),
+    identity:Object.freeze({physiques:PHYSIQUE_PROFILES.map(profile=>profile.name),expressions:FACE_VARIANTS.map(profile=>profile.name)}),
     size:Object.freeze({width:W,height:H,renderScale:RENDER_SCALE,pixelWidth:W*RENDER_SCALE,pixelHeight:H*RENDER_SCALE})
   });
 })();

@@ -62,11 +62,30 @@ test('default school helmets receive restrained material edge and crest detailin
   assert.match(sprites, /if\(!headItem && kit\.helmet!=='none' && kit\.helmet!=='open'\)/);
 });
 
-test('heavy and lean school builds change silhouette width without changing character height', () => {
-  assert.match(sprites, /const bodyWidth = heavy \? 1\.04 : \.96/);
-  assert.match(sprites, /c\.scale\(heavy \? 1\.025 : \.975,1\)/);
+test('identity-seeded physiques keep gladiators athletic, tapered and individually proportioned', () => {
+  assert.ok(sprites.includes('PHYSIQUE_PROFILES = Object.freeze'));
+  assert.ok(sprites.includes("const physique = PHYSIQUE_PROFILES[hash(seed + '|physique')"));
+  assert.ok(sprites.includes('const bodyWidth = physique.torso * (heavy ? 1.015 : .985)'));
   assert.equal((sprites.match(/c\.scale\(bodyWidth,1\)/g) || []).length, 2);
-  assert.match(sprites, /Match armor and shoulder pieces to the underlying fighter's physical build/);
+  assert.equal((sprites.match(/c\.scale\(physique\.legs,1\)/g) || []).length, 2);
+  assert.ok(sprites.includes('physique.waist'));
+  assert.ok(sprites.includes('rect(48,109,32,6,leather)'));
+});
+
+test('fighter faces receive identity-seeded expressions, jaw shapes, hairstyles and facial hair', () => {
+  assert.ok(sprites.includes('FACE_VARIANTS = Object.freeze'));
+  assert.ok(sprites.includes("const faceStyle = FACE_VARIANTS[hash(seed + '|face')"));
+  assert.ok(sprites.includes('faceStyle.browSlope'));
+  assert.ok(sprites.includes('faceStyle.mouthDrop'));
+  assert.ok(sprites.includes('faceStyle.mouthOpen'));
+  assert.ok(sprites.includes("const hairStyle=hash(seed+'|hair')"));
+  assert.ok(sprites.includes("const beardStyle=hash(seed+'|beard')"));
+  assert.ok(sprites.includes('c.quadraticCurveTo(79,49,67,53)'));
+});
+
+test('silhouette contours use softened round joins rather than thick comic outlines', () => {
+  assert.ok(sprites.includes('c.lineWidth=Math.max(.7,width*.72)'));
+  assert.ok(sprites.includes("c.lineCap='round'"));
 });
 
 

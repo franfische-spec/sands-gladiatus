@@ -523,3 +523,11 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Add source-level regression coverage for every motion channel, weapon family, lighting layer and production renderer integration.
 - [x] Upgrade `visual-qa.html` to preview the real 24-frame production atlas for all 16 schools, with the same cadence and reduced-motion behavior as the game.
 - [ ] Capture browser and packaged Electron combat scenes to inspect the full sequence at native roster, solo, team, chained, chariot and Titan scales; automated source tests do not replace visual inspection.
+
+
+## P38 — Athletic gladiator identity and facial expression
+- Reworked the procedural fighter renderer around six identity-seeded athletic physiques. Profiles vary torso, leg and waist proportions while preserving muscular shoulders and a visible taper; none broaden the abdomen into a barrel silhouette.
+- Individual faces now select among six expression/jaw archetypes with distinct brow angles, eyelids, pupils, nose bridges and mouth shapes. Hair and beard silhouettes also vary from the fighter's persistent visual seed.
+- Softened the heavy polygon outlines with round joins/caps and narrower strokes to move the art away from a childlike sticker/cartoon read. School-specific armor, helmets and weapons remain authoritative.
+- Added source-contract regression coverage and updated `visual-qa.html` to inspect multiple identity seeds. This improves deterministic variety in the existing renderer; it does not yet replace the procedural art with hand-painted character assets or prove in-game appearance without runtime capture.
+- No combat stats, body attributes, saves or progression data changed.
