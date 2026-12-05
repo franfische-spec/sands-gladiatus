@@ -32,6 +32,15 @@ test('continuous pose offsets lunge into attacks and recoil in facing-aware dire
   assert.match(nativeTests, /inherited stale lunge or recoil offsets/);
 });
 
+test('weapon families change lunge distance for thrusting, heavy and ranged attacks', () => {
+  assert.match(fighter, /func _weapon_lunge_factor\(\)/);
+  assert.match(fighter, /style\.contains\("bow"\)[\s\S]*?return 0\.25/);
+  assert.match(fighter, /style\.contains\("spear"\)[\s\S]*?return 1\.2/);
+  assert.match(fighter, /style\.contains\("axe"\)[\s\S]*?return 0\.85/);
+  assert.match(fighter, /forward \* 1\.8 \* _weapon_lunge_factor\(\)/);
+  assert.match(nativeTests, /weapon handling did not distinguish spear thrust and ranged attack lunge distances/);
+});
+
 test('knockdowns rotate the nearest-neighbour sprite horizontally and restore on recovery', () => {
   assert.match(fighter, /if animation_phase == "fallen":[\s\S]*?sprite\.centered = true[\s\S]*?sprite\.rotation = PI \* 0\.5 if facing_left else -PI \* 0\.5/);
   assert.match(fighter, /else:[\s\S]*?sprite\.centered = false[\s\S]*?sprite\.rotation = 0\.0/);
