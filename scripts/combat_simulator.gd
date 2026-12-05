@@ -189,7 +189,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var evasion_bonus := float(defense_bonuses.get("evasion", 0))
 	var guard_bonus := float(defense_bonuses.get("guardBonus", 0))
 	var technique_bonus := float(attack_bonuses.get("techniqueDamage", 0))
-	var hit_chance := clampf(0.75 + (technique + perception - reflexes - defense) * 0.011 + pressure_bonus * 0.001, 0.43, 0.94)
+	var weather_evasion := float(defender.get("weatherEvasion", 0.0))
+	var hit_chance := clampf(0.75 + (technique + perception - reflexes - defense) * 0.011 + pressure_bonus * 0.001 - weather_evasion, 0.43, 0.94)
 	var attack_speed := clampf(float(profile.get("interval", 1.0)) - agility * 0.032 - tempo_bonus * 0.035, 0.58, 1.65)
 	var efficiency := clampf(float(attack_bonuses.get("staminaEfficiency", 0)) * 0.035, 0.0, 0.34)
 	var stamina_cost := float(profile.get("staminaCost", 10.0)) * (1.0 - efficiency) + strength * 0.22
@@ -244,6 +245,12 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var guard_pierce := float(attack_bonuses.get("guardPierce", 0))
 	effective_defense = maxf(0.0, effective_defense - guard_pierce * 0.32)
 	var damage := maxi(1, int(round((base_damage - effective_defense) * rng.randf_range(0.84, 1.18))))
+	var weather_slip := rng.randf() < clampf(float(attacker.get("weatherSlip", 0.0)), 0.0, 0.2)
+	var ranged_weather: Dictionary = attacker.get("weatherRanged", {})
+	var ranged_type := "crossbow" if str(attacker.get("weaponType", "")) == "crossbow" else "bow"
+	var ranged_drift := ranged and rng.randf() < clampf(float(ranged_weather.get(ranged_type, 0.0)), 0.0, 0.3)
+	if weather_slip or ranged_drift:
+		damage = maxi(1, int(floor(float(damage) * 0.5)))
 	var critical_chance := clampf(0.04 + float(attacker.get("luck", 3)) * 0.012 + float(attack_bonuses.get("critChance", 0)) * 0.004, 0.04, 0.30)
 	var critical := rng.randf() < critical_chance
 	if critical:
@@ -261,6 +268,10 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var message := "%s %s %s for %d damage." % [str(attacker["name"]), "shoots" if ranged else "strikes", str(defender["name"]), damage]
 	if critical:
 		message += " CRITICAL HIT."
+	if weather_slip:
+		message += " The weather spoils the impact."
+	if ranged_drift:
+		message += " The wind throws the shot off line."
 	if riposte:
 		message += " RIPOSTE."
 	_emit("hit", message)
