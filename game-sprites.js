@@ -20,8 +20,8 @@ const LudusSprites = (() => {
     scissor:{cloth:'#515f65',shade:'#303c42',light:'#89999a',metal:'#a3b0a9',metalShade:'#4c585c',metalLight:'#d4d8c8',helmet:'closed',shield:'none',weapon:'scissor',armor:'plate',build:'heavy'},
     samurai:{cloth:'#514761',shade:'#302d44',light:'#8a7e9b',metal:'#b09a68',metalShade:'#594937',metalLight:'#d5c18c',helmet:'kabuto',shield:'none',weapon:'katana',armor:'lamellar',build:'lean'},
     norse_raider:{cloth:'#795d3d',shade:'#49382b',light:'#aa8854',metal:'#a5a99e',metalShade:'#4d5551',metalLight:'#d0d0bd',helmet:'nasal',shield:'round',weapon:'axe',armor:'mail',build:'heavy'},
-    sagittarius:{cloth:'#4e694a',shade:'#2f4634',light:'#88966b',metal:'#ad986a',metalShade:'#534832',metalLight:'#d6c28d',helmet:'none',shield:'none',weapon:'bow',armor:'leather',build:'lean'},
-    ballistarius:{cloth:'#506965',shade:'#2e4545',light:'#8b9e92',metal:'#aaad9d',metalShade:'#4e5754',metalLight:'#d3d3c1',helmet:'nasal',shield:'none',weapon:'crossbow',armor:'mail',build:'heavy'},
+    sagittarius:{cloth:'#4e694a',shade:'#2f4634',light:'#88966b',metal:'#ad986a',metalShade:'#534832',metalLight:'#d6c28d',helmet:'none',shield:'none',weapon:'composite-bow',armor:'leather',build:'lean'},
+    ballistarius:{cloth:'#506965',shade:'#2e4545',light:'#8b9e92',metal:'#aaad9d',metalShade:'#4e5754',metalLight:'#d3d3c1',helmet:'nasal',shield:'none',weapon:'cranequin',armor:'mail',build:'heavy'},
     pugilist:{cloth:'#805d3a',shade:'#4b392c',light:'#b18454',metal:'#b79b6c',metalShade:'#594938',metalLight:'#d6c18a',helmet:'open',shield:'none',weapon:'cestus',armor:'none',build:'lean'},
     spartan:{cloth:'#7b3039',shade:'#421f28',light:'#ae625b',metal:'#c0a46c',metalShade:'#574533',metalLight:'#e0c98d',helmet:'crest',shield:'hoplon',weapon:'spear',armor:'plate',build:'heavy'}
   });
@@ -233,6 +233,21 @@ const LudusSprites = (() => {
     }
   }
   function mirrored(rows) { return rows.map(row=>row.split('').reverse().join('')); }
+  function scaleSilhouette(data,scaleX=1.15,scaleY=1.14) {
+    let bottom=-1;
+    for(let y=0;y<H;y+=1) for(let x=0;x<W;x+=1) if(data[y*W+x]) bottom=Math.max(bottom,y);
+    if(bottom<0) return data.slice();
+    const centerX=(W-1)/2;
+    const scaled=new Array(W*H).fill(null);
+    for(let y=0;y<H;y+=1) for(let x=0;x<W;x+=1) {
+      const sourceX=Math.round(centerX+(x-centerX)/scaleX);
+      const sourceY=Math.round(bottom+(y-bottom)/scaleY);
+      if(sourceX>=0&&sourceX<W&&sourceY>=0&&sourceY<H) {
+        scaled[y*W+x]=data[sourceY*W+sourceX]||null;
+      }
+    }
+    return scaled;
+  }
   function pixelLine(data,x0,y0,x1,y1,color) {
     let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;
     for(;;) {
@@ -337,6 +352,31 @@ const LudusSprites = (() => {
     }
     if(level>0&&hy-2>=0&&hx<W) data[(hy-2)*W+hx]=palette.y;
   }
+  function drawOffhand(data,style,palette,frame) {
+    const off=String(style||'').split('::')[0];
+    const x=7+frame.body,y=23+frame.armY;
+    if(off==='short-sword') {
+      pixelLine(data,x,y,x-2,y-9,palette.u);
+      pixelLine(data,x-1,y-2,x-3,y-10,palette.j);
+      pixelLine(data,x-2,y-3,x-4,y-10,palette.k);
+      pixelLine(data,x-3,y-2,x+1,y-5,palette.b);
+    } else if(off==='parrying-dagger') {
+      pixelLine(data,x,y,x-1,y-7,palette.u);
+      pixelLine(data,x-1,y-2,x-3,y-8,palette.j);
+      pixelLine(data,x-2,y-2,x+1,y-3,palette.b);
+      data[(y-8)*W+x-3]=palette.k;
+    } else if(off==='twin-daggers') {
+      pixelLine(data,x,y,x-2,y-8,palette.u);
+      pixelLine(data,x-1,y-2,x-3,y-9,palette.j);
+      pixelLine(data,x+2,y-1,x+4,y-8,palette.u);
+      pixelLine(data,x+3,y-2,x+5,y-9,palette.k);
+    } else if(off==='wakizashi') {
+      pixelLine(data,x,y,x-3,y-10,palette.u);
+      pixelLine(data,x-1,y-2,x-4,y-11,palette.j);
+      pixelLine(data,x-2,y-3,x-5,y-11,palette.k);
+      pixelLine(data,x-4,y-2,x+1,y-5,palette.b);
+    }
+  }
   function drawFighter(options={}) {
     const classId=Object.prototype.hasOwnProperty.call(KITS,options.classId)?options.classId:'murmillo';
     const kit=KITS[classId],gear=options.gear||{},loadout=resolveEquipmentAppearance(gear,options.equipmentCatalog||{});
@@ -345,7 +385,7 @@ const LudusSprites = (() => {
     const faceIndex=(seed>>>9)%FACE_VARIANTS.length;
     const frameIndex=Number.isInteger(options.sequenceFrame)
       ?((options.sequenceFrame%MOTION_FRAME_COUNT)+MOTION_FRAME_COUNT)%MOTION_FRAME_COUNT:(POSE_OFFSETS[options.pose]||0);
-    const frame=POSE_FRAMES[frameIndex],data=new Array(W*H).fill(null),bodyX=frame.body;
+    const frame=POSE_FRAMES[frameIndex];let data=new Array(W*H).fill(null);const bodyX=frame.body;
 
     stamp(data,PIXEL_LAYERS.leg,10+frame.backX,27+frame.backY,palette);
     stamp(data,mirrored(PIXEL_LAYERS.leg),17+frame.frontX,27+frame.frontY,palette);
@@ -389,13 +429,16 @@ const LudusSprites = (() => {
     }
     drawHelmet(data,palette,helmetFamily(loadout,kit));
     drawShield(data,palette,shieldFamily(loadout,kit),frame);
-    if(gear.weapon!=='__disarmed__') drawWeapon(data,weaponFamily(loadout,kit),palette,frame,loadout.weaponLevel);
+    const weapon = gear && gear.weapon === '__disarmed__' ? 'none' : weaponFamily(loadout,kit);
+    if (weapon !== 'none') drawWeapon(data,weapon,palette,frame,loadout.weaponLevel);
+    if (loadout.offhandWeapon) drawOffhand(data,loadout.offhandWeapon.style,palette,frame);
 
     if(options.wounded) {
       data[17*W+20+bodyX]=palette.R;data[18*W+19+bodyX]=palette.r;data[25*W+13+bodyX]=palette.R;
     }
-    if(options.birthright==='titan') {
+    if (options.birthright === 'titan') {
       data[14*W+9+bodyX]=palette.y;data[14*W+22+bodyX]=palette.y;
+      data=scaleSilhouette(data,1.15,1.14);
     }
 
     const rgba=new Uint8ClampedArray(W*H*4),tintCache=new Map(),channelCache=new Map();
@@ -476,12 +519,12 @@ const LudusSprites = (() => {
     identity:Object.freeze({physiques:PHYSIQUE_PROFILES,expressions:FACE_VARIANTS}),
     pixelArt:Object.freeze({
       width:W,height:H,scale:SCALE,outputWidth:W*SCALE,outputHeight:H*SCALE,
-      enlargement:'nearest-neighbour',version:PIXEL_ART_VERSION,
-      layers:Object.freeze(['body','skin','tunic','helmet','armor','shield','weapon','wounds']),
+      enlargement:'nearest-neighbour',version:PIXEL_ART_VERSION,titanScale:Object.freeze({x:1.15,y:1.14}),
+      layers:Object.freeze(['body','skin','tunic','helmet','armor','shield','weapon','offhand','wounds']),
       schools:Object.freeze(Object.keys(SCHOOL_LAYER_MAPS))
     }),
-    templates:Object.freeze({schools:SCHOOL_LAYER_MAPS,frames:POSE_FRAMES}),
-    size:Object.freeze({width:W,height:H,renderScale:SCALE,pixelWidth:W*SCALE,pixelHeight:H*SCALE})
+    templates:Object.freeze({schools:SCHOOL_LAYER_MAPS,frames:POSE_FRAMES,scaleSilhouette}),
+    size:Object.freeze({width:W*SCALE,height:H*SCALE,logicalWidth:W,logicalHeight:H,renderScale:SCALE,pixelWidth:W*SCALE,pixelHeight:H*SCALE})
   });
 })();
 if(typeof module!=='undefined'&&module.exports) module.exports=LudusSprites;
