@@ -818,4 +818,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add a distinct pixel-sharp critical flash without changing the existing parry profile.
 - [x] Preserve default particle counts and reduced-motion suppression for callers without damage metadata.
 - [x] Add native light/heavy/critical burst assertions and Node source-contract coverage.
+- [x] Bound the live impact particle pool to 240 entries to prevent effect accumulation in 5v5 exchanges.
 - [ ] Review rendered critical bursts against the arena palette and screen density in 3v3/5v5 captures.
