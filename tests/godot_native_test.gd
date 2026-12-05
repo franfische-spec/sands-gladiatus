@@ -45,6 +45,19 @@ func _run_suite() -> void:
 					failures.append("Pixel template %s frame %d rendered too few pixels." % [school_id, frame_index])
 					break
 
+		var lean_physique: Dictionary = {
+			"id": "physique-comparison", "classId": "pugilist", "physique": "lean",
+			"gear": {"weapon": "__disarmed__"}, "hp": 40, "maxHp": 40
+		}
+		var heavy_physique: Dictionary = lean_physique.duplicate(true)
+		heavy_physique["physique"] = "heavy"
+		var lean_image: Image = pixel_renderer.render_frame(lean_physique, 0)
+		var heavy_image: Image = pixel_renderer.render_frame(heavy_physique, 0)
+		var lean_body_pixels := _count_opaque_pixels(lean_image, 14, 26)
+		var heavy_body_pixels := _count_opaque_pixels(heavy_image, 14, 26)
+		if heavy_body_pixels <= lean_body_pixels:
+			failures.append("Heavy and lean physiques did not produce measurably different native body silhouettes.")
+
 	var calendar_store = STORE_SCRIPT.new()
 	root.add_child(calendar_store)
 	calendar_store.state = calendar_store.create_new_campaign(database)
@@ -653,3 +666,11 @@ func _run_suite() -> void:
 		for failure in failures:
 			push_error(failure)
 		quit(1)
+
+func _count_opaque_pixels(image: Image, start_y: int, end_y: int) -> int:
+	var count := 0
+	for y in range(start_y, end_y + 1):
+		for x in range(image.get_width()):
+			if image.get_pixel(x, y).a > 0.0:
+				count += 1
+	return count
