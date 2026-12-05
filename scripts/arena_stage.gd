@@ -472,6 +472,8 @@ func _draw_contact_shadows() -> void:
 				draw_set_transform(Vector2(ground.x, ground.y))
 				draw_circle(Vector2.ZERO, 23.0 * actor_scale / 4.0, Color(0.13, 0.09, 0.07, 0.29))
 				draw_circle(Vector2.ZERO, 15.0 * actor_scale / 4.0, Color(0.13, 0.09, 0.07, 0.19))
+				var marker_color := _faction_marker_color(fighter.fighter_data, fighter.rival_tint)
+				draw_arc(Vector2.ZERO, 11.0 * actor_scale / 4.0, 0.0, TAU, 20, marker_color, 1.5, false)
 				draw_set_transform(Vector2.ZERO)
 		return
 	if player_sprite and player_sprite.visible:
@@ -484,6 +486,22 @@ func _draw_contact_shadows() -> void:
 		draw_circle(Vector2.ZERO, 23.0, Color(0.13, 0.09, 0.07, 0.29))
 		draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.09, 0.07, 0.19))
 		draw_set_transform(Vector2.ZERO)
+
+func _faction_marker_color(actor: Dictionary, is_enemy: bool) -> Color:
+	var faction_id := str(actor.get("factionId", ""))
+	match faction_id:
+		"ludus":
+			return Color("#d8b46c")
+		"ashen_gate":
+			return Color("#b65c4f")
+		"iron_ring":
+			return Color("#a8b4bd")
+		"bronze_gull":
+			return Color("#62a6a0")
+		"royal_lion":
+			return Color("#c49a52")
+		_:
+			return Color("#a35a50") if is_enemy else Color("#c4a16b")
 
 func _draw_effects() -> void:
 	for effect in _effects:
