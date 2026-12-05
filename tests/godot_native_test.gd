@@ -1164,6 +1164,53 @@ func _run_suite() -> void:
 		if str(distributed_target.get("id", "")) == str(first_blue.get("targetId", "")):
 			failures.append("Native team targeting stacked both allies onto one equally viable opponent.")
 
+	var ffa_distribution_test = COMBAT_SCRIPT.new()
+	var distribution_factions: Array = [
+		{"id": "target_blue", "name": "Blue House", "fighters": [
+			database.make_fighter("murmillo", "Blue Scout", "native-ffa-target-blue", 3)
+		]},
+		{"id": "target_red", "name": "Red House", "fighters": [
+			database.make_fighter("retiarius", "Red One", "native-ffa-target-red-1", 3),
+			database.make_fighter("retiarius", "Red Two", "native-ffa-target-red-2", 3)
+		]},
+		{"id": "target_gold", "name": "Gold House", "fighters": [
+			database.make_fighter("secutor", "Gold Scout", "native-ffa-target-gold", 3)
+		]}
+	]
+	var ffa_distribution_start: Dictionary = ffa_distribution_test.start_free_for_all(distribution_factions, 72411)
+	if not bool(ffa_distribution_start.get("ok", false)):
+		failures.append("Native free-for-all target-distribution fixture could not start.")
+	else:
+		var ffa_blue: Dictionary = {}
+		var ffa_red_one: Dictionary = {}
+		var ffa_red_two: Dictionary = {}
+		var ffa_gold: Dictionary = {}
+		for actor_value in ffa_distribution_test.battle.get("allActors", []):
+			var actor: Dictionary = actor_value
+			match str(actor.get("factionId", "")):
+				"target_blue":
+					ffa_blue = actor
+				"target_red":
+					if ffa_red_one.is_empty():
+						ffa_red_one = actor
+					else:
+						ffa_red_two = actor
+				"target_gold":
+					ffa_gold = actor
+		ffa_blue["x"] = 300.0
+		ffa_blue["y"] = 185.0
+		ffa_red_one["x"] = 720.0
+		ffa_red_one["y"] = 185.0
+		ffa_red_two["x"] = 720.0
+		ffa_red_two["y"] = 185.0
+		ffa_gold["x"] = 920.0
+		ffa_gold["y"] = 300.0
+		ffa_gold["targetId"] = str(ffa_red_one.get("id", ""))
+		var ffa_candidates: Array = [ffa_red_one, ffa_red_two, ffa_gold]
+		var faction_safe_target: Dictionary = ffa_distribution_test._select_target(ffa_blue, ffa_candidates)
+		if str(faction_safe_target.get("id", "")) != str(ffa_red_one.get("id", "")):
+			failures.append("Native free-for-all incorrectly counted a rival faction's engagement as allied target load.")
+
 	var spatial_test = COMBAT_SCRIPT.new()
 	var spatial_players: Array = [
 		database.make_fighter("murmillo", "Blue North", "native-spatial-blue-1", 3),
