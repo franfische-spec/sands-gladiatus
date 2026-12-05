@@ -61,3 +61,11 @@ test('attack, evade and recoil poses shift the lower-body stance around the hips
   assert.match(sprites, /poseMotion\.leg \+= \.035/);
   assert.match(sprites, /poseMotion\.leg -= \.03/);
 });
+
+test('weapon motion family also recognizes built-in class weapons and camel-case catalogue IDs', () => {
+  assert.match(sprites, /String\(weapon \|\| ''\)\.toLowerCase\(\)\.replace\(\/\[\^a-z\]\/g, ''\)/);
+  assert.match(sprites, /\/axe\|mace\|hammer\|club\|maul\|scissor\//);
+  assert.match(sprites, /\/bow\|crossbow\|cranequin\|sling\//);
+  assert.match(sprites, /\/cestus\|handwraps\|unarmed\|fist\//);
+  assert.match(sprites, /const weapon = .*kit\.weapon/);
+});
