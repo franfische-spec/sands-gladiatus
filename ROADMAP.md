@@ -821,3 +821,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Full Godot 4.7.2 / Allegro / atlas validation / Windows and Linux export CI passed (run 47578532537).
 - [x] Bound the live impact particle pool to 240 entries to prevent effect accumulation in 5v5 exchanges.
 - [ ] Review rendered critical bursts against the arena palette and screen density in 3v3/5v5 captures.
+
+## P64 — Team movement spacing
+- [x] Add deterministic separation force for nearby living fighters in team and free-for-all combat.
+- [x] Give allies wider spacing than opponents while keeping faction boundaries correct in free-for-all.
+- [x] Add lateral sidestep when an ally blocks the movement heading.
+- [x] Preserve forward target progress and retreat heading with capped steering influence.
+- [x] Add native movement regression plus Node/CI contract.
+- [ ] Review 3v3/5v5 captures for lane stability, flanking readability and unwanted crowd jitter.
