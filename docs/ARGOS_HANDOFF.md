@@ -172,3 +172,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Latest implementation head after this follow-up: `cbdc9c18cd515881373f1c43206e8bd32bd5cd60`. Fresh Game CI, Windows installer/portable packaging, combat diagnostics and weather audit are queued for this exact head (runs `47459085292`, `47459085223`, `47459085252`, `47459085257`).
 - The amphitheatre illustration now includes a visible repeating arch motif on the seating tiers; this also restores the artwork contract expected by desktop visual packaging tests.
 - No manual browser/Electron screenshot QA is claimed yet. CI is required before this milestone can be called verified.
+
+
+## P23 — High-definition fighter rendering
+- The fighter canvas now exports at 3× source resolution (384×480 for the full figure) while retaining the same 128×160 logical drawing space and visual proportions.
+- Portrait crops are also generated at 3×. CSS no longer forces pixelated/crisp-edge enlargement; it uses smooth image sampling.
+- A clipped, deterministic material-light/grain finish improves surface depth without modifying class identity, equipment data, combat timing, or simulation.
+- Automated source-contract coverage was added in `tests/sprite-render-quality.test.cjs`. Browser/Electron visual inspection remains a required follow-up; the code change alone is not evidence of visual QA.
