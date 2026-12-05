@@ -1,0 +1,60 @@
+extends SceneTree
+
+const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
+const RENDERER_SCRIPT = preload("res://scripts/pixel_template_renderer.gd")
+const OUTPUT_PATH := "res://art/generated/gladiator-atlas-32x40.png"
+const CELL_WIDTH := 32
+const CELL_HEIGHT := 40
+
+func _initialize() -> void:
+	call_deferred("_export_atlas")
+
+func _export_atlas() -> void:
+	var database = DATABASE_SCRIPT.new()
+	root.add_child(database)
+	await process_frame
+	if not database.is_ready:
+		push_error("Cannot export sprites: data database failed validation: %s" % str(database.load_errors))
+		quit(1)
+		return
+	var renderer = RENDERER_SCRIPT.new()
+	renderer.configure(database.sprites)
+	var schools: Array[String] = database.school_ids()
+	var pose_frames: Array = database.sprites.get("templates", {}).get("frames", [])
+	if schools.size() != 16 or pose_frames.size() != 24:
+		push_error("Atlas contract must remain 16 schools × 24 frames.")
+		quit(1)
+		return
+	var atlas_width := CELL_WIDTH * pose_frames.size()
+	var atlas_height := CELL_HEIGHT * schools.size()
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for row in range(schools.size()):
+		var school_id := schools[row]
+		var fighter := {
+			"id": "atlas-" + school_id,
+			"classId": school_id,
+			"gear": {},
+			"hp": 40,
+			"maxHp": 40,
+			"injured": 0
+		}
+		for frame_index in range(pose_frames.size()):
+			var frame: Image = renderer.render_frame(fighter, frame_index, false)
+			atlas.blit_rect(frame, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(frame_index * CELL_WIDTH, row * CELL_HEIGHT))
+	var output_directory := ProjectSettings.globalize_path("res://art/generated")
+	var make_directory := DirAccess.make_dir_recursive_absolute(output_directory)
+	if make_directory != OK and make_directory != ERR_ALREADY_EXISTS:
+		push_error("Could not create the generated art directory: %s" % error_string(make_directory))
+		quit(1)
+		return
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_PATH))
+	if error != OK:
+		push_error("Could not write the native pixel atlas: %s" % error_string(error))
+		quit(1)
+		return
+	print("NATIVE PIXEL ATLAS EXPORTED: %s" % OUTPUT_PATH)
+	print("ATLAS: %d×%d px · %d schools · %d frames per school · %d cells" % [
+		atlas_width, atlas_height, schools.size(), pose_frames.size(), schools.size() * pose_frames.size()
+	])
+	quit(0)
