@@ -428,3 +428,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Kept the authored 32×40 nearest-neighbour sprite poses and stance/physique gait cadence distinct from the engine presentation rate; 60 Hz rendering does not magically create 60 unique hand-authored poses.
 - Corrected the locomotion native test timestep from 0.25 s to 0.08 s. The former could complete an entire four-frame loop and return to its initial cursor, falsely reporting that no animation advanced.
 - Added Node and Godot contracts for both 60 FPS settings. Hardware-dependent sustained frame-time performance and visual smoothness still require packaged-runtime profiling.
+
+
+## P49 — 60 FPS floor: frame pacing and idle viewport cost (2026-12-05)
+- Explicitly enable VSync alongside the 60 FPS presentation cap and 60 Hz fixed physics tick.
+- Fighter portrait/preview SubViewports now update only while visible when animated, and render exactly once when configured as static. This removes continuous off-screen/static viewport rendering from non-animated previews.
+- Fixed the Node source-contract assertion to match the corrected Godot gait-test diagnostic. The earlier CI failure was an outdated expected message, not a runtime parser or renderer regression.
+- Acceptance budget: p95 frame time <= 16.67 ms in supported desktop builds for 1v1 and full team bouts; verify with a rendered desktop profile. Headless CI validates logic/contracts but cannot certify GPU frame pacing.
