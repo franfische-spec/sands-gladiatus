@@ -604,3 +604,13 @@ Tracking: `docs/GODOT-MIGRATION.md`.
 - [ ] Compare native outcomes against the source resolver using deterministic parity fixtures; do not rebalance during the port.
 
 Tracking: `docs/GODOT-MIGRATION.md`.
+
+
+### Godot rival-house and export milestone — 2026-12-05
+- [x] Port persistent four-house starting data from the original game into `data/rivals.json`.
+- [x] Add deterministic weekly rival-house simulation: income/upkeep, training/recovery, bouts, injuries, patron sponsorship, supply pressure, recruiting and renown-based unlock state.
+- [x] Integrate rival simulation with the weekly campaign transition and add a native Rival Houses overview.
+- [x] Add regression tests for deterministic output, weekly idempotence, finance bounds and roster bounds.
+- [x] Add Godot Windows Desktop and Linux/X11 export presets and verify both release exports in CI.
+- [x] Verify complete pipeline in [Godot Native CI run 47540365264](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47540365264): Godot import/boot, native tests, Allegro build/self-test, 768×640 atlas export/inspection, Windows EXE export and Linux x86_64 export.
+- [ ] Perform manual launch/play QA for both downloaded builds on Windows and Linux; automated export success is not a visual/runtime sign-off.
