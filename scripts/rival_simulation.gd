@@ -48,13 +48,13 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 		var text_value := ""
 		match action:
 			0:
-				var fighter_index := posmod(seed_value, maxi(1, roster.size()))
+				var winner_index := posmod(seed_value, maxi(1, roster.size()))
 				house["wins"] = int(house.get("wins", 0)) + 1
 				house["renown"] = int(house.get("renown", 0)) + 3
 				house["denarii"] = int(house.get("denarii", 0)) + 14
 				house["morale"] = mini(100, int(house.get("morale", 0)) + 3)
 				if not roster.is_empty():
-					roster[fighter_index]["wins"] = int(roster[fighter_index].get("wins", 0)) + 1
+					roster[winner_index]["wins"] = int(roster[winner_index].get("wins", 0)) + 1
 				text_value = str(house.get("name", "A rival house")) + " won a public bout and drew fresh patrons to its gates."
 			1:
 				house["renown"] = int(house.get("renown", 0)) + 1
@@ -65,39 +65,39 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 				house["renown"] = int(house.get("renown", 0)) + 2
 				text_value = str(house.get("name", "A rival house")) + " secured a sponsor and strengthened its standing with local patrons."
 			3:
-				var fighter_index := posmod(seed_value, maxi(1, roster.size()))
+				var loser_index := posmod(seed_value, maxi(1, roster.size()))
 				house["losses"] = int(house.get("losses", 0)) + 1
 				house["morale"] = maxi(0, int(house.get("morale", 0)) - 4)
 				if not roster.is_empty():
-					var injured: Dictionary = roster[fighter_index]
+					var injured: Dictionary = roster[loser_index]
 					injured["losses"] = int(injured.get("losses", 0)) + 1
 					injured["injuredWeeks"] = maxi(int(injured.get("injuredWeeks", 0)), 1)
 					injured["hp"] = maxi(1, int(floor(float(injured.get("maxHp", 1)) * 0.55)))
-					roster[fighter_index] = injured
+					roster[loser_index] = injured
 				text_value = str(house.get("name", "A rival house")) + " suffered a costly arena setback and must nurse an injured gladiator."
-		4:
-			house["denarii"] = maxi(0, int(house.get("denarii", 0)) - 16)
-			house["morale"] = maxi(0, int(house.get("morale", 0)) - 2)
-			text_value = str(house.get("name", "A rival house")) + " faced a difficult supply bill and postponed a planned improvement."
-		5:
-			var recruit: Dictionary = RECRUITS[posmod(seed_value, RECRUITS.size())]
-			if roster.size() < 7 and int(house.get("denarii", 0)) >= 24:
-				house["denarii"] = int(house.get("denarii", 0)) - 24
-				var recruit_id := str(house.get("id", "rival")) + "-recruit-" + week_key.replace("-", "_")
-				var already_exists := false
-				for existing in roster:
-					if str(existing.get("id", "")) == recruit_id:
-						already_exists = true
-						break
-				if not already_exists:
-					roster.append({
-						"id": recruit_id, "name": str(recruit.get("name", "New recruit")),
-						"classId": str(recruit.get("classId", "murmillo")), "level": 1,
-						"strength": 4 + seed_value % 3, "technique": 4 + (seed_value >> 3) % 3,
-						"defense": 3 + (seed_value >> 6) % 3,
-						"maxHp": 44, "hp": 44, "xp": 0, "injuredWeeks": 0, "wins": 0, "losses": 0
-					})
-			text_value = str(house.get("name", "A rival house")) + " signed a new prospect to deepen its roster."
+			4:
+				house["denarii"] = maxi(0, int(house.get("denarii", 0)) - 16)
+				house["morale"] = maxi(0, int(house.get("morale", 0)) - 2)
+				text_value = str(house.get("name", "A rival house")) + " faced a difficult supply bill and postponed a planned improvement."
+			5:
+				var recruit: Dictionary = RECRUITS[posmod(seed_value, RECRUITS.size())]
+				if roster.size() < 7 and int(house.get("denarii", 0)) >= 24:
+					house["denarii"] = int(house.get("denarii", 0)) - 24
+					var recruit_id := str(house.get("id", "rival")) + "-recruit-" + week_key.replace("-", "_")
+					var already_exists := false
+					for existing in roster:
+						if str(existing.get("id", "")) == recruit_id:
+							already_exists = true
+							break
+					if not already_exists:
+						roster.append({
+							"id": recruit_id, "name": str(recruit.get("name", "New recruit")),
+							"classId": str(recruit.get("classId", "murmillo")), "level": 1,
+							"strength": 4 + seed_value % 3, "technique": 4 + (seed_value >> 3) % 3,
+							"defense": 3 + (seed_value >> 6) % 3,
+							"maxHp": 44, "hp": 44, "xp": 0, "injuredWeeks": 0, "wins": 0, "losses": 0
+						})
+				text_value = str(house.get("name", "A rival house")) + " signed a new prospect to deepen its roster."
 		house["roster"] = roster
 		var required_renown := int(house.get("requiredRenown", 0))
 		house["unlocked"] = player_renown >= required_renown
