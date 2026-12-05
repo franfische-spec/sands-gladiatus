@@ -337,6 +337,23 @@ func _run_suite() -> void:
 			failures.append("Visual animation cadence does not become more deliberate as physique mass increases.")
 		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("approach")
+		fighter_view.frame_cursor = 2
+		var advance_dust: Dictionary = fighter_view._footfall_dust_profile()
+		if advance_dust.is_empty() or float(advance_dust.get("direction", 0.0)) >= 0.0:
+			failures.append("Forward footfalls did not emit dust trailing behind the planted foot.")
+		fighter_view.set_facing(-1)
+		var mirrored_advance_dust: Dictionary = fighter_view._footfall_dust_profile()
+		if not is_equal_approx(float(mirrored_advance_dust.get("anchor", Vector2.ZERO).x), 23.0):
+			failures.append("Footfall dust anchor did not mirror with the gladiator's facing direction.")
+		fighter_view.set_facing(1)
+		fighter_view.set_combat_pose("retreat")
+		var retreat_dust: Dictionary = fighter_view._footfall_dust_profile()
+		if float(retreat_dust.get("direction", 0.0)) <= 0.0:
+			failures.append("Retreat footfalls did not throw sand in the reverse travel direction.")
+		fighter_view.set_combat_pose("guard")
+		if not fighter_view._footfall_dust_profile().is_empty():
+			failures.append("Idle guard stances emitted locomotion dust without a footfall.")
+		fighter_view.set_combat_pose("approach")
 		if fighter_view.animation_frames != [24, 25, 26, 27, 28, 29, 30, 31] or not fighter_view.animation_loops:
 			failures.append("Native approach did not select and loop its dedicated eight-frame walking track.")
 		if fighter_view.textures.size() != 46:
