@@ -830,21 +830,16 @@
   function fighterSprite(side, classId = 'murmillo', wounded = false, gear = {}, seed = null, pose = null) {
     const fighterClass = Object.prototype.hasOwnProperty.call(CLASSES, classId) ? classId : 'murmillo';
     const gearClasses = EQUIPMENT_SLOTS.map((slot) => getEquipment(gear && gear[slot])).filter(Boolean).map((item) => `kit-${item.id}`).join(' ');
-    if (typeof window !== 'undefined' && window.LudusSprites) {
-      const premiumArt = window.LudusSprites.premiumArt;
-      const atlasCell = premiumArt && premiumArt.classCells ? premiumArt.classCells[fighterClass] : null;
-      if (Number.isInteger(atlasCell)) {
-        const activePose = pose || 'idle';
-        const artwork = `<span class="sprite-art pixel-art sprite-atlas-art" style="--atlas-frame:${atlasCell}" aria-hidden="true"></span><span class="class-weapon-trail trail-${fighterClass}" aria-hidden="true"></span>`;
-        return `<div class="fighter-sprite pixel-sprite premium-fighter-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''} pose-${activePose}" aria-hidden="true">${artwork}</div>`;
-      }
-      const spriteOptions = { classId: fighterClass, seed: seed || classId, wounded, gear: gear || {}, equipmentCatalog: EQUIPMENT, weaponLevel: gear && gear.weaponLevel || 0, armorLevel: gear && gear.armorLevel || 0, rival: side === 'enemy', pose: pose || 'idle' };
+    if (typeof window !== 'undefined' && window.LudusSprites && window.LudusSprites.render) {
+      const spriteOptions = { classId: fighterClass, seed: seed || classId, wounded, gear: gear || {},
+        equipmentCatalog: EQUIPMENT, weaponLevel: gear && gear.weaponLevel || 0, armorLevel: gear && gear.armorLevel || 0,
+        rival: side === 'enemy', pose: pose || 'idle' };
       const animated = Boolean(pose && window.LudusSprites.renderSheet);
       const src = animated ? window.LudusSprites.renderSheet(spriteOptions) : window.LudusSprites.render(spriteOptions);
       const artwork = animated
-        ? `<span class="sprite-art pixel-art sprite-sheet-art" style="--sprite-sheet:url('${src}')" aria-hidden="true"></span>`
-        : `<img class="sprite-art pixel-art" src="${src}" alt="" draggable="false">`;
-      return `<div class="fighter-sprite pixel-sprite ${side}-sprite ${fighterClass}-sprite ${gearClasses} ${wounded ? 'wounded' : ''} ${animated ? `animated-combat-sprite pose-${pose}` : ''}" aria-hidden="true">${artwork}</div>`;
+        ? '<span class="sprite-art pixel-art sprite-sheet-art" style="--sprite-sheet:url(' + src + ')" aria-hidden="true"></span>'
+        : '<img class="sprite-art pixel-art" src="' + src + '" alt="" draggable="false">';
+      return '<div class="fighter-sprite pixel-sprite ' + side + '-sprite ' + fighterClass + '-sprite ' + gearClasses + ' ' + (wounded ? 'wounded' : '') + ' ' + (animated ? 'animated-combat-sprite pose-' + pose : '') + '" aria-hidden="true">' + artwork + '<span class="class-weapon-trail trail-' + fighterClass + '" aria-hidden="true"></span></div>';
     }
     const helmet = fighterClass === 'samurai'
       ? `<path class="helmet-shell head-wrap" d="M76 43 Q96 31 116 43 L111 49 Q96 43 81 50Z"/><path class="helmet-detail" d="M78 45 L114 45"/>`
