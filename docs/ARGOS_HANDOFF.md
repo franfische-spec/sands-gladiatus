@@ -510,3 +510,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Solo impact particles now anchor to the affected fighter's local arena position, with distinct torso, stagger and fallen offsets. Team impacts continue using the team actor position resolver.
 - Parry ownership is corrected: source is defender (parry emphasis); target is attacker (stagger emphasis).
 - CI source contract covers the solo anchor and parry ownership. Rendered capture review still required.
+
+## P60 — Team target distribution (2026-12-05)
+- Autonomous target scoring now applies a capped soft penalty based on living allies already committed to a candidate. The purpose is to reduce accidental dogpiling while retaining tactical focus on close, vulnerable or pressured opponents.
+- Explicit manual target orders still bypass autonomous scoring. Free-for-all load accounting is restricted to the actor's own faction.
+- Added an equal-distance 2v2 Godot native regression plus a Node contract wired into CI.
+- Visual tuning is intentionally open until 3v3/5v5 rendered captures are inspected; do not treat source tests as proof of visual quality.
