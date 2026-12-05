@@ -220,7 +220,7 @@ func _weapon_strike_track() -> Array[int]:
 		return [7, 8, 10, 11, 13, 14]
 	if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club") or style.contains("scissor"):
 		return [6, 7, 8, 9, 10, 11, 12, 13]
-	return [6, 7, 8, 9, 10, 11]
+	return [6, 7, 8, 9, 10, 11, 13, 14]
 
 func _weapon_riposte_track() -> Array[int]:
 	var style := _weapon_style()
