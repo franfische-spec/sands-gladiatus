@@ -78,3 +78,13 @@ test('renderer exposes six-frame strips with distinct action timing', () => {
   assert.ok(actions.some(action=>action.startsWith('rotate:')));
   assert.ok(actions.some(action=>action.startsWith('drawImage:')));
 });
+
+test('premium detailed Roman atlas is exported with five consistent school silhouettes', () => {
+  assert.equal(sprites.premiumArt.characterAtlas, 'assets/gladiators/roman-gladiator-atlas.png');
+  assert.deepEqual(
+    Object.entries(sprites.premiumArt.classCells).map(([id,cell]) => [id,cell]),
+    [['murmillo',0],['thraex',1],['retiarius',2],['secutor',3],['hoplomachus',4]]
+  );
+  assert.equal(sprites.premiumArt.cellWidth,128);
+  assert.equal(sprites.premiumArt.cellHeight,160);
+});
