@@ -22,12 +22,12 @@ func _ready() -> void:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(sprite)
 
-func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = false, is_rival: bool = false) -> void:
+func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = false, is_rival: bool = false, display_scale: float = 4.0) -> void:
 	fighter_data = data.duplicate(true)
 	sprite_catalog = visual_data
 	facing_left = face_left
 	rival_tint = is_rival
-	scale = Vector2(4.0, 4.0)
+	scale = Vector2(maxf(1.0, display_scale), maxf(1.0, display_scale))
 	if sprite == null:
 		sprite = Sprite2D.new()
 		sprite.centered = false
