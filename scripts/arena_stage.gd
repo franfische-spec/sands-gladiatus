@@ -12,6 +12,7 @@ const RED := Color("#6d3537")
 var player_sprite: PixelFighter
 var enemy_sprite: PixelFighter
 var _team_sprites: Dictionary = {}
+var _team_display_scale := 4.0
 var _floor_y := 0.0
 var _player_x := 0.0
 var _enemy_x := 0.0
@@ -67,6 +68,7 @@ func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictiona
 func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary) -> void:
 	clear_fighters()
 	_last_event_count = 0
+	_team_display_scale = 3.5 if maxi(players.size(), enemies.size()) <= 2 else 2.8 if maxi(players.size(), enemies.size()) <= 3 else 2.2
 	for actor in players:
 		if actor is Dictionary:
 			_ensure_team_sprite(actor, false, sprite_data)
@@ -82,7 +84,7 @@ func _ensure_team_sprite(actor: Dictionary, is_enemy: bool, sprite_data: Diction
 	if _team_sprites.has(actor_id):
 		return _team_sprites[actor_id]
 	var fighter: PixelFighter = FIGHTER_SCRIPT.new()
-	fighter.configure(actor, sprite_data, is_enemy, is_enemy)
+	fighter.configure(actor, sprite_data, is_enemy, is_enemy, _team_display_scale)
 	fighter.visible = true
 	add_child(fighter)
 	_team_sprites[actor_id] = fighter
@@ -161,16 +163,17 @@ func _update_team_battle(battle: Dictionary) -> void:
 				continue
 			active_ids[actor_id] = true
 			var fighter := _ensure_team_sprite(fighter_data, side_index == 1, {})
-			fighter.set_facing(int(fighter_data.get("facing", 1)))
 			if fighter == null:
 				continue
+			fighter.set_facing(int(fighter_data.get("facing", 1)))
 			fighter.visible = true
 			fighter.set_combat_pose(str(fighter_data.get("phase", "guard")))
 			var world_x := clampf(float(fighter_data.get("x", 512.0)) / 1024.0, 0.08, 0.92)
 			var lane_y := clampf(float(fighter_data.get("y", 185.0)), 105.0, 265.0)
-			var screen_x := roundf( size.x * world_x )
+			var screen_x := roundf(size.x * world_x)
 			var screen_floor := roundf(floor_line + (lane_y - 185.0) * 0.72)
-			fighter.position = Vector2(roundf(screen_x - 64.0), roundf(screen_floor - 160.0))
+			var actor_scale := fighter.scale.x
+			fighter.position = Vector2(roundf(screen_x - 16.0 * actor_scale), roundf(screen_floor - 40.0 * actor_scale))
 			fighter.z_index = int(screen_floor)
 			if side_index == 0:
 				player_x_total += screen_x
@@ -209,7 +212,7 @@ func _team_actor_impact_position(actor_id: String) -> Vector2:
 	var fighter: PixelFighter = _team_sprites[actor_id]
 	if not is_instance_valid(fighter):
 		return Vector2.ZERO
-	return fighter.position + Vector2(64.0, 80.0)
+	return fighter.position + Vector2(16.0 * fighter.scale.x, 20.0 * fighter.scale.y)
 
 func _process(delta: float) -> void:
 	_clock += delta
@@ -458,10 +461,11 @@ func _draw_contact_shadows() -> void:
 	if not _team_sprites.is_empty():
 		for fighter in _team_sprites.values():
 			if fighter is PixelFighter and fighter.visible:
-				var ground := fighter.position + Vector2(64.0, 157.0)
+				var actor_scale := fighter.scale.x
+				var ground := fighter.position + Vector2(16.0 * actor_scale, 39.0 * actor_scale - 3.0)
 				draw_set_transform(Vector2(ground.x, ground.y))
-				draw_circle(Vector2.ZERO, 23.0, Color(0.13, 0.09, 0.07, 0.29))
-				draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.09, 0.07, 0.19))
+				draw_circle(Vector2.ZERO, 23.0 * actor_scale / 4.0, Color(0.13, 0.09, 0.07, 0.29))
+				draw_circle(Vector2.ZERO, 15.0 * actor_scale / 4.0, Color(0.13, 0.09, 0.07, 0.19))
 				draw_set_transform(Vector2.ZERO)
 		return
 	if player_sprite and player_sprite.visible:
