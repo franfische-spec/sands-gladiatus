@@ -1300,12 +1300,15 @@ func _run_suite() -> void:
 		second_blue["cooldown"] = 0.65
 		var close_range_profile: Dictionary = target_distribution_test._weapon_profile(second_blue)
 		var close_range_limit: float = float(close_range_profile.get("maximum", 0.0))
+		var close_range_gap_before: float = target_distribution_test._distance(second_blue, distribution_red[0])
 		target_distribution_test._advance_actor(second_blue, distribution_red[0], 0.12)
 		var close_range_gap: float = target_distribution_test._distance(second_blue, distribution_red[0])
 		if absf(float(second_blue.get("y", 0.0)) - float(first_blue.get("y", 0.0))) < 0.5:
 			failures.append("Native melee engagement failed to create lateral shoulder space between overlapping allies.")
 		if close_range_gap > close_range_limit + 6.0:
 			failures.append("Native melee spacing pushed the fighter outside its assigned weapon reach.")
+		if absf(close_range_gap - close_range_gap_before) > 0.5:
+			failures.append("Native melee shoulder footwork did not preserve the exact attack radius while orbiting.")
 
 	var ffa_distribution_test = COMBAT_SCRIPT.new()
 	var distribution_factions: Array = [
