@@ -473,6 +473,16 @@ func _on_start_bout() -> void:
 	enemy["weaponDamage"] = 2
 	enemy["weaponType"] = "melee"
 	enemy["skillBonuses"] = skill_system.calculate_bonuses(enemy, database.catalog)
+	var region_id := str(campaign.state.get("selectedRegion", "rome"))
+	var arena_weather := campaign.resolve_arena_weather(database, region_id)
+	var player_weather := campaign.combat_weather_modifiers(player, arena_weather)
+	var enemy_weather := campaign.combat_weather_modifiers(enemy, arena_weather)
+	player["weatherSlip"] = float(player_weather.get("slip", 0.0))
+	player["weatherEvasion"] = float(player_weather.get("evasion", 0.0))
+	player["weatherRanged"] = player_weather.get("ranged", {})
+	enemy["weatherSlip"] = float(enemy_weather.get("slip", 0.0))
+	enemy["weatherEvasion"] = float(enemy_weather.get("evasion", 0.0))
+	enemy["weatherRanged"] = enemy_weather.get("ranged", {})
 	combat.start_bout(player, enemy, int(player.get("visualSeed", 1)) + int(campaign.state.get("week", 1)))
 	_reward_applied = false
 	arena_stage.setup_fighters(combat.battle["players"][0], combat.battle["enemies"][0], database.sprites)
@@ -555,7 +565,7 @@ func _refresh_arena_hud() -> void:
 		arena_status.text = "LIVE COMBAT · %.1f SECONDS" % float(combat.battle.get("elapsed", 0.0))
 
 func _on_advance_week() -> void:
-	campaign.advance_week()
+	campaign.advance_week(database)
 	campaign.save_campaign()
 	_refresh_header()
 	if active_view == "estate":
