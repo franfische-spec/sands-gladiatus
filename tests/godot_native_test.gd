@@ -494,6 +494,10 @@ func _run_suite() -> void:
 		var projectile_recoil: float = fighter_view.pose_offset_target.length()
 		if projectile_recoil >= standard_weapon_recoil:
 			failures.append("Projectile impact recoil did not remain lighter than a contact weapon strike.")
+		fighter_view.set_impact_emphasis("hit", 4.0, 40.0, false, Vector2.RIGHT, "spear", 2.0, false)
+		var spear_recoil: float = fighter_view.pose_offset_target.length()
+		if spear_recoil >= standard_weapon_recoil or spear_recoil <= projectile_recoil:
+			failures.append("Spear thrust recoil did not remain between projectile and standard melee force.")
 		fighter_view.set_combat_pose("stagger")
 		if fighter_view.animation_frames != [41, 42, 43, 42, 44] or not fighter_view.animation_loops:
 			failures.append("Native stagger did not select its own looping balance-loss track.")
