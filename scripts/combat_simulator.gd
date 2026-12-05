@@ -618,14 +618,21 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		message += " The wind throws the shot off line."
 	if is_riposte:
 		message += " RIPOSTE."
-	_emit("hit", message, str(attacker.get("id", "")), str(defender.get("id", "")))
+	var impact_details: Dictionary = {
+		"damage": damage,
+		"maxHp": int(defender.get("maxHp", current_hp)),
+		"critical": critical,
+		"weaponType": str(attacker.get("weaponType", "melee")),
+		"ranged": ranged
+	}
+	_emit("hit", message, str(attacker.get("id", "")), str(defender.get("id", "")), impact_details)
 	if float(defender["balance"]) < 22.0 and int(defender["hp"]) > 0:
 		defender["phase"] = "stagger"
 		defender["phaseTime"] = 0.38
-		_emit("stagger", "%s reels under the pressure and loses balance." % str(defender["name"]), str(attacker.get("id", "")), str(defender.get("id", "")))
+		_emit("stagger", "%s reels under the pressure and loses balance." % str(defender["name"]), str(attacker.get("id", "")), str(defender.get("id", "")), impact_details)
 	if int(defender["hp"]) <= 0:
 		defender["phase"] = "fallen"
-		_emit("fall", "%s is down." % str(defender["name"]), str(attacker.get("id", "")), str(defender.get("id", "")))
+		_emit("fall", "%s is down." % str(defender["name"]), str(attacker.get("id", "")), str(defender.get("id", "")), impact_details)
 
 func _opponent_style_key(opponent: Dictionary) -> String:
 	return str(opponent.get("classId", "unknown")) + "|" + str(opponent.get("weaponType", "melee"))
@@ -753,11 +760,13 @@ func _move_actor(actor: Dictionary, target: Dictionary, speed: float, dt: float,
 	actor["x"] = next_position.x
 	actor["y"] = next_position.y
 
-func _emit(kind: String, message: String, source_id: String = "", target_id: String = "") -> void:
+func _emit(kind: String, message: String, source_id: String = "", target_id: String = "", details: Dictionary = {}) -> void:
 	var events: Array = battle.get("events", [])
 	var sequence := int(battle.get("eventSequence", 0)) + 1
 	battle["eventSequence"] = sequence
 	var event := {"sequence": sequence, "time": float(battle.get("elapsed", 0.0)), "kind": kind, "text": message, "sourceId": source_id, "targetId": target_id}
+	for key in details:
+		event[key] = details[key]
 	events.append(event)
 	while events.size() > 100:
 		events.pop_front()
