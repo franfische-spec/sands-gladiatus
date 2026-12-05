@@ -1186,9 +1186,11 @@ func _refresh_arena_hud() -> void:
 	else:
 		var player: Dictionary = players[0]
 		var enemy: Dictionary = enemies[0]
-		health_label.text = "%s  %d/%d HP  ·  %d%% STAMINA       VS       %s  %d/%d HP  ·  %d%% STAMINA" % [
-			str(player.get("name", "Player")), int(player.get("hp", 0)), int(player.get("maxHp", 1)), int(player.get("stamina", 0)),
-			str(enemy.get("name", "Opponent")), int(enemy.get("hp", 0)), int(enemy.get("maxHp", 1)), int(enemy.get("stamina", 0))
+		var player_ammo := " · AMMO %d/%d" % [int(player.get("ammo", 0)), int(player.get("ammoCapacity", 0))] if str(player.get("weaponType", "")) in ["bow", "crossbow"] else ""
+		var enemy_ammo := " · AMMO %d/%d" % [int(enemy.get("ammo", 0)), int(enemy.get("ammoCapacity", 0))] if str(enemy.get("weaponType", "")) in ["bow", "crossbow"] else ""
+		health_label.text = "%s  %d/%d HP  ·  %d%% STAMINA%s       VS       %s  %d/%d HP  ·  %d%% STAMINA%s" % [
+			str(player.get("name", "Player")), int(player.get("hp", 0)), int(player.get("maxHp", 1)), int(player.get("stamina", 0)), player_ammo,
+			str(enemy.get("name", "Opponent")), int(enemy.get("hp", 0)), int(enemy.get("maxHp", 1)), int(enemy.get("stamina", 0)), enemy_ammo
 		]
 		if combat.battle.get("outcome", "ongoing") == "ongoing":
 			arena_status.text = "LIVE DUEL · %.1f SECONDS" % float(combat.battle.get("elapsed", 0.0))
