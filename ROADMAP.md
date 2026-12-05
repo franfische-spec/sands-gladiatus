@@ -630,3 +630,13 @@ Tracking: `docs/GODOT-MIGRATION.md`.
 - [ ] Capture and manually inspect 1v1, 2v2, 3v3, 5v5 and 3v1 clips at normal/reduced motion before calling team presentation accepted.
 
 Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
+
+
+## P43 — Persistent individual tactical orders
+- [x] Add validated per-fighter orders: autonomous, advance, retreat, guard and hold.
+- [x] Allow the player to assign an explicit living target on the opposing side; fall back to autonomous target acquisition when the chosen target is eliminated.
+- [x] Make orders affect continuous movement, spacing and stamina recovery without pausing the rest of the arena.
+- [x] Add live arena controls for selecting a gladiator, target and order; reflect the issued order in the combat HUD.
+- [x] Test valid/invalid commands, target rejection, order persistence and deterministic mirrored simulations for all native team formats.
+- [x] Pass Godot Native CI run [47543250806](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47543250806), including native tests, Allegro atlas validation and Windows/Linux release exports.
+- [ ] Manually verify command response, focus navigation and reduced-motion behavior in the downloaded desktop builds.
