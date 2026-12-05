@@ -277,6 +277,10 @@ func _run_suite() -> void:
 
 	var fighter_a: Dictionary = database.make_fighter("murmillo", "Test Murmillo", "test-murmillo", 4)
 	var fighter_b: Dictionary = database.make_fighter("thraex", "Test Thraex", "test-thraex", 4)
+	fighter_a["intelligence"] = 8
+	fighter_a["perception"] = 8
+	fighter_a["personality"] = {"adaptability": 100}
+	fighter_a["combatMemory"] = {"thraex|melee": {"samples": 3, "lastMove": "strike", "streak": 2}}
 	var first = COMBAT_SCRIPT.new()
 	var second = COMBAT_SCRIPT.new()
 	first.start_bout(fighter_a, fighter_b, 773311)
@@ -292,6 +296,16 @@ func _run_suite() -> void:
 		failures.append("Same seed did not reproduce the same combat outcome.")
 	if first.battle.get("players", [])[0].get("hp", -1) < 0 or first.battle.get("enemies", [])[0].get("hp", -1) < 0:
 		failures.append("Combat allowed health to fall below zero.")
+	var learning_actor: Dictionary = first.battle.get("players", [])[0]
+	var learned_patterns: Dictionary = learning_actor.get("combatMemory", {})
+	var thraex_read: Dictionary = learned_patterns.get("thraex|melee", {})
+	if int(thraex_read.get("samples", 0)) < 4 or not bool(thraex_read.get("readAnnounced", false)):
+		failures.append("A tactically aware gladiator did not recognize a repeated opponent strike pattern.")
+	if int(learning_actor.get("tacticalExperience", 0)) <= 0:
+		failures.append("Combat observation did not accumulate tactical experience.")
+	var enemy_learning_actor: Dictionary = first.battle.get("enemies", [])[0]
+	if int(enemy_learning_actor.get("tacticalExperience", 0)) <= 0:
+		failures.append("The autonomous opponent did not learn from player combat actions.")
 
 	var team_cases: Array[Dictionary] = [
 		{"id": "pairs", "players": 2, "enemies": 2},
