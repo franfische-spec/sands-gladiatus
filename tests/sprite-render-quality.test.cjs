@@ -29,3 +29,12 @@ test('CSS displays the new fighter render as smooth illustrated art rather than 
   assert.match(styles, /\.fighter-sprite \.sprite-art,\.pixel-sprite \.pixel-art \{\s*image-rendering:auto;/);
   assert.doesNotMatch(styles, /\.fighter-sprite \.sprite-art,\.pixel-sprite \.pixel-art \{[^}]*image-rendering:pixelated/);
 });
+
+test('exposed gladiator anatomy receives deterministic muscle and facial contour detail', () => {
+  assert.match(sprites, /Fine biceps, triceps and deltoid contours/);
+  assert.match(sprites, /moveTo\(36,68\); c\.quadraticCurveTo\(41,65,48,70\)/);
+  assert.match(sprites, /moveTo\(83,65\); c\.quadraticCurveTo\(91,66,96,75\)/);
+  assert.match(sprites, /moveTo\(54,35\); c\.quadraticCurveTo\(56,40,59,42\)/);
+  assert.match(sprites, /c\.globalAlpha=\.38/);
+  assert.match(sprites, /c\.globalAlpha=\.34/);
+});
