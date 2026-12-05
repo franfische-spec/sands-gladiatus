@@ -785,3 +785,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve separate vertical anchors for torso recoil, balance loss and knockdown.
 - [x] Add a source contract for fighter-anchored solo effects; team effects retain their actor-position resolver.
 - [ ] Inspect 1v1 and team capture frames to tune anchors against each body profile and sprite scale.
+
+## P60 — Team target distribution
+- [x] Add a soft engagement-load term to autonomous target selection in team and free-for-all bouts.
+- [x] Count only living allies from the same side/faction; keep explicit manual target orders authoritative.
+- [x] Add a native equal-distance 2v2 regression that proves target assignments spread across viable opponents.
+- [x] Add Node source contract and CI coverage.
+- [ ] Review 3v3 and 5v5 rendered captures for sensible focus-fire versus spread pressure; tune the weight only after observing real arena output.
