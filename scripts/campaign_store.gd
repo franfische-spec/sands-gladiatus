@@ -473,6 +473,17 @@ func use_consumable(item_id: String, fighter_id: String) -> Dictionary:
 		return {"ok": true}
 	return {"ok": false, "reason": "fighter-not-found"}
 
+
+func _has_active_run() -> bool:
+	var run_value = state.get("run", null)
+	if run_value == null:
+		return false
+	if run_value is Dictionary:
+		return not run_value.is_empty()
+	if run_value is Array:
+		return not run_value.is_empty()
+	return bool(run_value)
+
 func _append_fighter_career_event(fighter: Dictionary, event_type: String, message: String) -> void:
 	var history: Array = fighter.get("careerHistory", [])
 	history.append({"day": int(state.get("day", 1)), "type": event_type, "text": message})
@@ -481,7 +492,7 @@ func _append_fighter_career_event(fighter: Dictionary, event_type: String, messa
 	fighter["careerHistory"] = history
 
 func offer_adoption(fighter_id: String) -> Dictionary:
-	if not state.get("run", {}).is_empty() and state.get("run") != null:
+	if _has_active_run():
 		return {"ok": false, "reason": "arena-active"}
 	var roster: Array = state.get("roster", [])
 	for index in range(roster.size()):
@@ -535,7 +546,7 @@ func is_champion_candidate(fighter: Dictionary) -> bool:
 	return _champion_record_wins(fighter) >= 3 or int(fighter.get("level", 1)) >= 8 or int(retirement.get("influence", 0)) >= 65
 
 func grant_champion_reward(fighter_id: String, reward_kind: String) -> Dictionary:
-	if not state.get("run", {}).is_empty() and state.get("run") != null:
+	if _has_active_run():
 		return {"ok": false, "reason": "arena-active"}
 	var rewards := {
 		"purse": {"cost": 30, "value": 25, "title": "Personal purse", "text": "A private purse was placed in their keeping."},
@@ -582,7 +593,7 @@ func grant_champion_reward(fighter_id: String, reward_kind: String) -> Dictionar
 	return {"ok": false, "reason": "fighter-not-found"}
 
 func build_champion_hall() -> Dictionary:
-	if not state.get("run", {}).is_empty() and state.get("run") != null:
+	if _has_active_run():
 		return {"ok": false, "reason": "arena-active"}
 	var legacy: Dictionary = state.get("legacy", {})
 	var hall: Dictionary = legacy.get("hall", {})
@@ -602,7 +613,7 @@ func build_champion_hall() -> Dictionary:
 	return {"ok": true, "builtDay": int(hall["builtDay"])}
 
 func commission_champion_monument(fighter_id: String, kind: String) -> Dictionary:
-	if not state.get("run", {}).is_empty() and state.get("run") != null:
+	if _has_active_run():
 		return {"ok": false, "reason": "arena-active"}
 	var costs := {"plaque": 45, "bust": 110, "statue": 240}
 	if not costs.has(kind):
