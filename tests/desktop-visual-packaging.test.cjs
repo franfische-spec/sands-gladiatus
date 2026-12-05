@@ -199,7 +199,8 @@ test('five additional school weapon styles ship through the premium art map', ()
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
   for (const school of ['provocator','dimachaerus','scissor','bestiarius','laquearius']) {
     assert.match(renderer, new RegExp(school + ':'));
-    assert.match(game, new RegExp('trail-' + school));
+    assert.match(game, /trail-\$\{fighterClass\}/);
+    assert.ok(css.includes('.trail-' + school + '::before'), 'missing weapon style for ' + school);
   }
   assert.match(css, /@keyframes premium-double-cut/);
   assert.match(css, /@keyframes premium-lasso-cast/);
