@@ -42,3 +42,12 @@ Team bouts now place both formations on a shared arena stage above the tactical 
 ## Formation movement
 
 Team arena presentation also retains each completed player order. A fighter ordered to advance shifts forward on the stage; a retreat order shifts them back and leaves a visible movement cue. These presentation changes use the same resolved orders as the combat simulator and do not add or remove gameplay movement on their own.
+
+
+## Detailed school-specific sprite atlas
+
+A new transparent five-cell, 640×160 atlas supplies higher-detail, hand-rendered side profiles for Murmillo, Thraex, Retiarius, Secutor and Hoplomachus. The five main schools now render from this atlas in combat, roster previews and the character archive; other character types retain the procedural renderer while the art library expands. The source is packaged from `assets/gladiators/roman-gladiator-atlas.png`.
+
+## Continuous action choreography
+
+The premium school sprites use continuous CSS choreography for guarding, strikes, feints, signature techniques, impacts, dodges and falls. The single-duel fighters lunge toward each other and the shared team stage animates approach and recoil independently of the underlying sprite. These are smooth transform curves rather than a stepped six-frame strip; the reduced-motion preference still disables the continuous movement.
