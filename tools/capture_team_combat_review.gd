@@ -1,0 +1,103 @@
+extends SceneTree
+
+const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
+const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
+const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
+
+const CAPTURE_SIZE := Vector2i(1440, 810)
+const CAPTURE_FRAMES := 360
+const COMBAT_SEED := 20261205
+
+func _initialize() -> void:
+	call_deferred("_capture_team_arena")
+
+func _capture_team_arena() -> void:
+	root.size = CAPTURE_SIZE
+	var database: Node = DATABASE_SCRIPT.new()
+	root.add_child(database)
+	await process_frame
+	if not bool(database.get("is_ready", false)):
+		push_error("3v3 arena capture could not load the game database: %s" % str(database.get("load_errors", [])))
+		quit(1)
+		return
+
+	var players: Array = [
+		_equip_fighter(database, "murmillo", "Aulus Varro", "capture-blue-1", "gladius"),
+		_equip_fighter(database, "retiarius", "Titus Naso", "capture-blue-2", "barbedTrident"),
+		_equip_fighter(database, "thraex", "Gaius Priscus", "capture-blue-3", "sica")
+	]
+	var enemies: Array = [
+		_equip_fighter(database, "secutor", "Decimus Ferox", "capture-red-1", "broadSpatha"),
+		_equip_fighter(database, "hoplomachus", "Lucius Varo", "capture-red-2", "ironHasta"),
+		_equip_fighter(database, "norse_raider", "Hrothgar", "capture-red-3", "northernAxe")
+	]
+
+	var simulator = COMBAT_SCRIPT.new()
+	var start_result: Dictionary = simulator.start_team_bout(players, enemies, COMBAT_SEED, "triple_melee")
+	if not bool(start_result.get("ok", false)):
+		push_error("3v3 arena capture could not start: %s" % str(start_result))
+		quit(1)
+		return
+
+	var arena: Control = ARENA_SCRIPT.new()
+	arena.name = "NativeThreeVersusThreeReview"
+	arena.position = Vector2.ZERO
+	arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(arena)
+	arena.setup_team_fighters(simulator.battle.get("players", []), simulator.battle.get("enemies", []), database.sprites)
+	for frame_index in range(CAPTURE_FRAMES):
+		if simulator.is_active():
+			simulator.step(1.0 / 60.0)
+		arena.update_battle(simulator.battle)
+		await process_frame
+
+	await RenderingServer.frame_post_draw
+	var image: Image = root.get_texture().get_image()
+	if image.is_empty() or image.get_width() != CAPTURE_SIZE.x or image.get_height() != CAPTURE_SIZE.y:
+		push_error("3v3 arena capture returned an empty or incorrectly sized image.")
+		quit(1)
+		return
+	var reference: Color = image.get_pixel(0, 0)
+	var varied_pixels := 0
+	for y in range(0, image.get_height(), 3):
+		for x in range(0, image.get_width(), 3):
+			if image.get_pixel(x, y).distance_to(reference) > 0.08:
+				varied_pixels += 1
+	if varied_pixels < 1200:
+		push_error("3v3 arena capture appears blank or lacks rendered arena detail (%d varied samples)." % varied_pixels)
+		quit(1)
+		return
+
+	var output_directory := ProjectSettings.globalize_path("res://art/generated")
+	var directory_error := DirAccess.make_dir_recursive_absolute(output_directory)
+	if directory_error != OK:
+		push_error("Could not create arena capture output directory: %s" % error_string(directory_error))
+		quit(1)
+		return
+	var output_path := output_directory.path_join("arena-combat-review-3v3.png")
+	var save_error := image.save_png(output_path)
+	if save_error != OK:
+		push_error("Could not write arena combat review image: %s" % error_string(save_error))
+		quit(1)
+		return
+	var event_count := (simulator.battle.get("events", []) as Array).size()
+	print("ARENA_CAPTURE_OK path=%s size=%dx%d frames=%d sim_time=%.2f events=%d varied_samples=%d outcome=%s" % [
+		output_path,
+		image.get_width(),
+		image.get_height(),
+		CAPTURE_FRAMES,
+		float(simulator.battle.get("elapsed", 0.0)),
+		event_count,
+		varied_pixels,
+		str(simulator.battle.get("outcome", "ongoing"))
+	])
+	quit(0)
+
+func _equip_fighter(database: Node, class_id: String, fighter_name: String, fighter_id: String, weapon_id: String) -> Dictionary:
+	var fighter: Dictionary = database.make_fighter(class_id, fighter_name, fighter_id, 4)
+	var equipment: Dictionary = database.catalog.get("equipment", {})
+	var weapon: Dictionary = equipment.get(weapon_id, {})
+	fighter["gear"] = {"weapon": weapon_id}
+	fighter["weaponType"] = str(weapon.get("weaponType", "melee"))
+	fighter["weaponDamage"] = int(weapon.get("modifiers", {}).get("damage", 1))
+	return fighter
