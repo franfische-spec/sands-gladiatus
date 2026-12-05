@@ -56,6 +56,8 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	frames_per_second = 23.0 if str(kit.get("build", "lean")) == "heavy" else 26.0
 	frame_cursor = 0
 	frame_clock = 0.0
+	pose_offset = Vector2.ZERO
+	pose_offset_target = Vector2.ZERO
 	animation_phase = ""
 	set_combat_pose("guard")
 	queue_redraw()
