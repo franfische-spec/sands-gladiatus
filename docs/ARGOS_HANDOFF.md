@@ -372,3 +372,15 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Adds per-fighter autonomous target choice, 2D approach/retreat, independent action clocks and deterministic seeded tests.
 - The existing arena UI still displays a single duel. Do not call team combat presentation complete until the team roster picker, multi-actor staging and per-fighter feedback are integrated and visually reviewed.
 - Chained bouts, chariots/horse crews, FFA, multi-bout cards, full ranged cadence and source-resolver parity remain pending. New CI result must be attached to this handoff before this increment is called verified.
+
+
+## Argos handoff — rival simulation and native desktop export verified (2026-12-05)
+
+- Latest verified CI code head: `7db4debab4adfc5006400752487d8c2230ccb0b4` on `migration/godot-4-runtime`.
+- GitHub Actions run [47540365264](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47540365264) completed with success for all steps, including Godot 4.7.2 import/boot, Allegro compile and bitmap self-test, Godot native tests, 384-cell atlas export and inspection, Windows release export, Linux x86_64 release export, and artifact uploads.
+- Published workflow artifacts: `blood-and-laurel-godot-pixel-atlas` (ID `15941366197`) and `blood-and-laurel-godot-desktop` (ID `15940998425`). Both were unexpired at checkpoint; run page links above.
+- Godot pixel atlas: 768×640, 32×40 cells, 24 frames per school × 16 schools = 384 cells. Allegro measured 97 RGBA colours, 142,338 opaque pixels and 349,182 transparent pixels. Its separate 64×40 self-test passed 2-cell layout and alpha checks.
+- Native rival-house simulation now loads the original four starting houses; resolves a deterministic weekly action per rival; updates finance, roster training/recovery, wins/losses/injury, patron sponsorship, supplies and recruiting; stores an idempotent last-simulated week; and appears in a Rival Houses overview.
+- Current parity boundary remains unchanged: only the first native 1v1 arena combat mode is ported. Team/FFA/chained/chariot/horse physics/multi-bout/champion phases, full rivals diplomacy, politics/election/judgment, mythology event interactions, full mentorship/bond systems, complete estate construction/staff/upkeep, adaptive soundtrack and full settings parity remain in the backlog.
+- Manual GUI/play QA is still outstanding. The CI proves parsable project, headless boot, native regression tests and successful Windows/Linux export; it does not prove the Windows EXE or Linux binary has been opened and played by a human.
+- Electron and the old browser assets remain untouched as the compatibility/reference path. Remove only after remaining parity, save migration and manual QA are complete.
