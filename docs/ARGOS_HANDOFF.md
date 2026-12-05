@@ -6,22 +6,17 @@
 
 - Repository: https://github.com/franfische-spec/sands-gladiatus
 - Active working branch: `feat/household-legacy-adoption-honors-07`
-- Latest implementation/test commit: `8836db1352ad98e14a6750226fcf4e3f7e9fa863` (hip-pivot lower-body stance added to weapon-aware articulated combat poses).
-- Latest roadmap commit: `890e67010f527578fd3c36f782a0f9c2848b3911`.
+- Latest implementation/test commit: `6eb6be5b4e097e5c280ab7bcba0f5da2d59a26ba` (hip-pivot lower-body stance, normalized weapon motion families, and corrected pose regression assertion).
+- Latest roadmap commit: `0d36e7e375475b4d4a293525ccbf693e52680497`.
 - Current working PR: [PR #25 — Household adoption, champion honours and Hall of Champions](https://github.com/franfische-spec/sands-gladiatus/pull/25)
 - PR #25 is **open, unmerged, and mergeable**. It is intentionally stacked on PR #24's branch `feat/birthright-titan-ffa-events-06`. Integrate/resolve PR #24 first; do not merge PR #25 out of order.
 - Push all meaningful implementation, tests, roadmap and handoff updates to the active branch. Do not leave work only in a chat response. After every milestone, update `ROADMAP.md` and this handoff.
 
-## Latest CI status
+## CI status and last failure
 
-The most recent full CI set before P28 belongs to the immediately preceding source/test commit `d9eeb287bd44c0a7fb87423a00a0e29e3836632a`:
-
-- [Game CI #47464167815](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464167815) — Windows job passed; Ubuntu full test job was still running at last check.
-- [Windows desktop build #47464167760](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464167760) — in progress.
-- [Combat diagnostics #47464167825](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464167825) — queued.
-- [Weather balance audit #47464167771](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464167771) — six climate jobs in progress/queued.
-
-P28's lower-body stance and its final regression test were pushed after that set. Verify the new branch-head workflows (the latest code/test head is `8836db...`) before calling P27/P28 fully validated. Do not infer success from the preceding run.
+- The previous Windows run [#47464311491](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47464311491) failed in the test step before packaging. **393/394 passed; one regression assertion in `tests/combat-articulated-poses.test.cjs` still expected the pre-footwork pose string.** The source correctly included the inserted hip-angle field, so this was an outdated test matcher—not a canvas-render exception or installer failure.
+- Fixed the test assertion in commit `6eb6be5b4e097e5c280ab7bcba0f5da2d59a26ba`. The test now expects the new `leg: .105` value in the strike pose. Re-run/verify CI on this latest head before considering P27/P28 complete.
+- Earlier Game CI on `580c59a42083bfc81f1c98efa0f6d3f3c0928307` passed on Ubuntu and Windows, but that is before weapon-aware full-body profiles and hip-pivot footwork.
 
 ## Visual work included in this checkpoint
 
@@ -30,13 +25,13 @@ P28's lower-body stance and its final regression test were pushed after that set
 - **P24 — Regional arenas:** all ten playable regions have distinct sky/sand/floor/light palettes; solo and team layouts share the selected region palette.
 - **P25 — Weapon choreography:** live combat classes drive blade arcs, spear thrusts, bow/crossbow projectile trails, pugilist impact rings, and hit/parry flashes.
 - **P26 — Articulated combat poses:** deterministic rendered poses for strike, riposte, parry, evade, hit/recoil and guard. Weapon arm, weapon and shield are transformed independently. Live events select poses for both sides in solo and team combat, including linked fights and chariot riders.
-- **P27 — Weapon-aware full-body motion:** upper torso leans into attacks, ripostes, parries, dodges, recoil and guard. Thrusting, heavy, ranged and unarmed weapons receive different arm/weapon/body motion profiles.
+- **P27 — Weapon-aware full-body motion:** upper torso leans into attacks, ripostes, parries, dodges, recoil and guard. Thrusting, heavy, ranged and unarmed weapons receive different arm/weapon/body motion profiles; identifiers are normalized so built-in classes and camel-case catalogue weapons use the proper family.
 - **P28 — Lower-body stance:** a hip-pivot stance transform adds a counter-lean to attacks and defensive reactions. Both skin/foot shapes and equipped greaves share the same transform while waist cloth and pteruges remain anchored.
-- All P26–P28 changes are deterministic, presentation-only; no damage, AI, combat timing, or equipment stats are changed. Regression coverage lives in `tests/combat-articulated-poses.test.cjs`.
+- All P26–P28 changes are deterministic and presentation-only; no damage, AI, combat timing, or equipment stats are changed. Regression coverage lives in `tests/combat-articulated-poses.test.cjs`.
 
 ## Immediate next work
 
-1. Verify the latest workflow conclusions for `8836db...`; fix any syntax/test/packaging regression and push the fix.
+1. Verify Game CI, Windows build, combat diagnostics and weather balance runs against `6eb6be...`. Fix any remaining test regression and push the fix.
 2. **Manual visual QA is still outstanding.** Launch browser and packaged Electron builds, capture desktop and compact screenshots/clips, and inspect roster portraits, solo fights, team fights, chained matches and chariots. Do not claim this has been done until it actually has.
 3. Tune hips, feet, knee/greave contact, torso pivots, weapon contact points and class-specific profiles using real captures. The player's priority remains substantially better-looking, fluid, legible combat—not another batch of progression systems.
 4. Continue committing to `feat/household-legacy-adoption-honors-07`. Keep PR #25 stacked on PR #24 unless the parent branch is integrated and the dependency is deliberately resolved.
