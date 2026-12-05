@@ -16,8 +16,8 @@ func _capture_team_arena() -> void:
 	var database = DATABASE_SCRIPT.new()
 	root.add_child(database)
 	await process_frame
-	if not bool(database.get("is_ready", false)):
-		push_error("3v3 arena capture could not load the game database: %s" % str(database.get("load_errors", [])))
+	if not bool(database.get("is_ready")):
+		push_error("3v3 arena capture could not load the game database: %s" % str(database.get("load_errors")))
 		quit(1)
 		return
 
