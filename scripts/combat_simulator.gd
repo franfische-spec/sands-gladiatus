@@ -73,6 +73,93 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 	}
 	return {"ok": true, "formatId": format_id, "battle": battle}
 
+func start_free_for_all(faction_sources: Array, seed_value: int = 0) -> Dictionary:
+	if faction_sources.size() < 3 or faction_sources.size() > 8:
+		return {"ok": false, "reason": "invalid-factions", "requiredFactions": 3, "availableFactions": faction_sources.size()}
+	rng.seed = seed_value if seed_value != 0 else int(Time.get_ticks_usec())
+	var used_faction_ids: Dictionary = {}
+	var used_fighter_ids: Dictionary = {}
+	var all_actors: Array = []
+	var player_actors: Array = []
+	var rival_actors: Array = []
+	var faction_records: Array = []
+	for faction_index in range(faction_sources.size()):
+		if not (faction_sources[faction_index] is Dictionary):
+			return {"ok": false, "reason": "invalid-faction", "index": faction_index}
+		var faction_source: Dictionary = faction_sources[faction_index]
+		var faction_id := str(faction_source.get("id", ""))
+		var faction_name := str(faction_source.get("name", "Rival House"))
+		var fighter_sources: Array = faction_source.get("fighters", [])
+		if faction_id.is_empty():
+			return {"ok": false, "reason": "missing-faction-id", "index": faction_index}
+		if used_faction_ids.has(faction_id):
+			return {"ok": false, "reason": "duplicate-faction-id", "factionId": faction_id}
+		if fighter_sources.is_empty() or fighter_sources.size() > 8:
+			return {"ok": false, "reason": "invalid-faction-roster", "factionId": faction_id, "fighterCount": fighter_sources.size()}
+		used_faction_ids[faction_id] = true
+		var angle := -PI * 0.5 + TAU * float(faction_index) / float(faction_sources.size())
+		var radial_center := Vector2(512.0 + cos(angle) * 220.0, 185.0 + sin(angle) * 92.0)
+		var tangent := Vector2(-sin(angle), cos(angle))
+		var faction_actors: Array = []
+		for fighter_index in range(fighter_sources.size()):
+			if not (fighter_sources[fighter_index] is Dictionary):
+				return {"ok": false, "reason": "invalid-fighter", "factionId": faction_id, "index": fighter_index}
+			var source: Dictionary = fighter_sources[fighter_index]
+			var fighter_id := str(source.get("id", ""))
+			if fighter_id.is_empty():
+				return {"ok": false, "reason": "missing-fighter-id", "factionId": faction_id, "index": fighter_index}
+			if used_fighter_ids.has(fighter_id):
+				return {"ok": false, "reason": "duplicate-fighter-id", "fighterId": fighter_id}
+			if bool(source.get("fallen", false)) or bool(source.get("freed", false)) or bool(source.get("executed", false)) or int(source.get("injured", 0)) > 0:
+				return {"ok": false, "reason": "fighter-unavailable", "fighterId": fighter_id}
+			if int(source.get("hp", source.get("maxHp", 40))) <= 0:
+				return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
+			used_fighter_ids[fighter_id] = true
+			var lane_offset := (float(fighter_index) - float(fighter_sources.size() - 1) * 0.5) * 24.0
+			var spawn_position := radial_center + tangent * lane_offset
+			var actor := _prepare_actor(source, faction_index, spawn_position.x, spawn_position.y)
+			actor["factionId"] = faction_id
+			actor["factionName"] = faction_name
+			actor["side"] = faction_index
+			faction_actors.append(actor)
+			all_actors.append(actor)
+			if faction_index == 0:
+				player_actors.append(actor)
+			else:
+				rival_actors.append(actor)
+		var fighter_ids: Array[String] = []
+		for faction_actor in faction_actors:
+			fighter_ids.append(str(faction_actor.get("id", "")))
+		faction_records.append({
+			"id": faction_id,
+			"name": faction_name,
+			"actorIds": fighter_ids,
+			"initialCount": faction_actors.size()
+		})
+	battle = {
+		"elapsed": 0.0,
+		"phase": "combat",
+		"outcome": "ongoing",
+		"formatId": "free_for_all",
+		"teamBattle": true,
+		"freeForAll": true,
+		"playerFactionId": str(faction_records[0].get("id", "")),
+		"playerCount": player_actors.size(),
+		"enemyCount": rival_actors.size(),
+		"playerSurvivors": player_actors.size(),
+		"enemySurvivors": rival_actors.size(),
+		"players": player_actors,
+		"enemies": rival_actors,
+		"allActors": all_actors,
+		"factions": faction_records,
+		"events": [],
+		"eventSequence": 0,
+		"lastEvent": "The gates rise. Every house enters the Crucible.",
+		"paused": false
+	}
+	_emit("start", "The Grand Crucible begins with %d rival factions." % faction_sources.size())
+	return {"ok": true, "formatId": "free_for_all", "factionCount": faction_sources.size(), "battle": battle}
+
 func _expected_format_counts(format_id: String) -> Vector2i:
 	match format_id:
 		"duel":
@@ -120,12 +207,23 @@ func step(delta_seconds: float) -> Dictionary:
 	if players.is_empty() or enemies.is_empty():
 		return battle
 	var acting_order: Array = []
-	for actor in players:
-		if int(actor.get("hp", 0)) > 0:
-			acting_order.append({"actor": actor, "targets": enemies})
-	for actor in enemies:
-		if int(actor.get("hp", 0)) > 0:
-			acting_order.append({"actor": actor, "targets": players})
+	if bool(battle.get("freeForAll", false)):
+		var all_actors: Array = battle.get("allActors", [])
+		for actor in all_actors:
+			if int(actor.get("hp", 0)) <= 0:
+				continue
+			var targets: Array = []
+			for candidate in all_actors:
+				if int(candidate.get("hp", 0)) > 0 and str(candidate.get("factionId", "")) != str(actor.get("factionId", "")):
+					targets.append(candidate)
+			acting_order.append({"actor": actor, "targets": targets})
+	else:
+		for actor in players:
+			if int(actor.get("hp", 0)) > 0:
+				acting_order.append({"actor": actor, "targets": enemies})
+		for actor in enemies:
+			if int(actor.get("hp", 0)) > 0:
+				acting_order.append({"actor": actor, "targets": players})
 	acting_order.sort_custom(func(left: Dictionary, right: Dictionary) -> bool:
 		var left_actor: Dictionary = left["actor"]
 		var right_actor: Dictionary = right["actor"]
@@ -143,6 +241,46 @@ func step(delta_seconds: float) -> Dictionary:
 		if target.is_empty():
 			continue
 		_advance_actor(actor, target, dt)
+	if bool(battle.get("freeForAll", false)):
+		var all_actors: Array = battle.get("allActors", [])
+		var player_faction_id := str(battle.get("playerFactionId", "ludus"))
+		players = []
+		enemies = []
+		var standing_factions: Dictionary = {}
+		for actor in all_actors:
+			if str(actor.get("factionId", "")) == player_faction_id:
+				players.append(actor)
+			else:
+				enemies.append(actor)
+			if int(actor.get("hp", 0)) > 0:
+				standing_factions[str(actor.get("factionId", ""))] = true
+		var player_survivors := _alive_count(players)
+		var enemy_survivors := _alive_count(enemies)
+		battle["allActors"] = all_actors
+		battle["players"] = players
+		battle["enemies"] = enemies
+		battle["playerSurvivors"] = player_survivors
+		battle["enemySurvivors"] = enemy_survivors
+		if standing_factions.size() <= 1:
+			battle["phase"] = "result"
+			if standing_factions.is_empty():
+				battle["outcome"] = "draw"
+				_emit("draw", "Every house is left defeated in the Crucible.")
+			else:
+				var winner_id := str(standing_factions.keys()[0])
+				battle["winnerFactionId"] = winner_id
+				var winner_name := winner_id
+				for faction_record in battle.get("factions", []):
+					if str(faction_record.get("id", "")) == winner_id:
+						winner_name = str(faction_record.get("name", winner_id))
+						break
+				if winner_id == player_faction_id:
+					battle["outcome"] = "players_win"
+					_emit("victory", "%s stands alone in the Crucible." % winner_name)
+				else:
+					battle["outcome"] = "enemies_win"
+					_emit("defeat", "%s defeats every rival house." % winner_name)
+		return battle
 	var player_survivors := _alive_count(players)
 	var enemy_survivors := _alive_count(enemies)
 	battle["players"] = players
