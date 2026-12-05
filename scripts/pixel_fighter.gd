@@ -111,11 +111,31 @@ func _track_for_phase(phase: String) -> Array[int]:
 		_:
 			return [0, 1, 2, 1, 3, 19]
 
+func _weapon_lunge_factor() -> float:
+	var gear: Dictionary = fighter_data.get("gear", {})
+	var weapon_id := str(gear.get("weapon", ""))
+	if weapon_id.is_empty() or weapon_id == "__disarmed__":
+		return 1.0
+	var visuals: Dictionary = sprite_catalog.get("equipmentVisuals", {})
+	var visual: Dictionary = visuals.get(weapon_id, {})
+	if visual.is_empty():
+		return 1.0
+	var style := str(visual.get("family", visual.get("style", ""))).to_lower()
+	if style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
+		return 0.25
+	if style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
+		return 1.2
+	if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club"):
+		return 0.85
+	if style.contains("cestus") or style.contains("fist") or style.contains("unarmed"):
+		return 0.7
+	return 1.0
+
 func _pose_motion_target() -> Vector2:
 	var forward := -1.0 if facing_left else 1.0
 	match animation_phase:
 		"strike", "riposte":
-			return Vector2(forward * 1.8, -0.15)
+			return Vector2(forward * 1.8 * _weapon_lunge_factor(), -0.15)
 		"parry":
 			return Vector2(-forward * 0.65, 0.0)
 		"hit":
