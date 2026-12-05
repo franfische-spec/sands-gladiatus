@@ -161,6 +161,7 @@ func _update_team_battle(battle: Dictionary) -> void:
 				continue
 			active_ids[actor_id] = true
 			var fighter := _ensure_team_sprite(fighter_data, side_index == 1, {})
+			fighter.set_facing(int(fighter_data.get("facing", 1)))
 			if fighter == null:
 				continue
 			fighter.visible = true
@@ -193,9 +194,22 @@ func _update_team_battle(battle: Dictionary) -> void:
 			var event: Dictionary = events[index]
 			var kind := str(event.get("kind", ""))
 			if kind in ["hit", "parry", "stagger", "fall"]:
-				_spawn_impact(kind)
+				var target_id := str(event.get("targetId", event.get("sourceId", "")))
+				var impact_position := _team_actor_impact_position(target_id)
+				if impact_position == Vector2.ZERO:
+					_spawn_impact(kind)
+				else:
+					_spawn_impact_at(kind, impact_position)
 		_last_event_count = events.size()
 	queue_redraw()
+
+func _team_actor_impact_position(actor_id: String) -> Vector2:
+	if not _team_sprites.has(actor_id):
+		return Vector2.ZERO
+	var fighter: PixelFighter = _team_sprites[actor_id]
+	if not is_instance_valid(fighter):
+		return Vector2.ZERO
+	return fighter.position + Vector2(64.0, 80.0)
 
 func _process(delta: float) -> void:
 	_clock += delta
@@ -216,16 +230,19 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _spawn_impact(kind: String) -> void:
+	var midpoint := (_player_x + _enemy_x) * 0.5
+	_spawn_impact_at(kind, Vector2(midpoint, _floor_y - 84.0))
+
+func _spawn_impact_at(kind: String, center: Vector2) -> void:
 	if _reduced_motion:
 		return
-	var midpoint := (_player_x + _enemy_x) * 0.5
 	var colors := [Color("#f1d08a"), Color("#e9a75c"), Color("#d9d1b7"), Color("#a94a3e")]
 	var count := 8 if kind == "hit" else 5
 	for index in range(count):
 		var angle := TAU * float(index) / float(count) + _clock
 		var speed := 20.0 + float((index * 7) % 19)
 		_effects.append({
-			"position": Vector2(midpoint + sin(angle) * 12.0, _floor_y - 84.0 + cos(angle) * 12.0),
+			"position": center + Vector2(sin(angle) * 12.0, cos(angle) * 12.0),
 			"velocity": Vector2(cos(angle) * speed, sin(angle) * speed - 16.0),
 			"life": 0.22 + float(index % 3) * 0.08,
 			"color": colors[(index + (1 if kind == "parry" else 0)) % colors.size()],
