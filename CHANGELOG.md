@@ -214,3 +214,8 @@
 ## 2026-12-05 — Arena frame-budget telemetry
 - Added a debug-only frame-interval sampler to report five-second p95/p99/maximum times and counts above the 16.67 ms budget during live arena sessions.
 - Added deterministic Godot tests, Node contracts and a CI test entry. Desktop GPU/VSync profiling remains required before claiming the 60 FPS floor is met.
+
+
+## 2026-12-05 — Expanded native gladiator locomotion
+- Increased authored forward and retreat footwork from four to eight whole-pixel poses each while preserving the 24-pose combat atlas.
+- Updated runtime animation tracks, native visual-difference assertions and the all-school movement review atlas export.
