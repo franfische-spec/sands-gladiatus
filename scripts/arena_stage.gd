@@ -467,8 +467,8 @@ func _draw_contact_shadows() -> void:
 	if not _team_sprites.is_empty():
 		for fighter in _team_sprites.values():
 			if fighter is PixelFighter and fighter.visible:
-				var actor_scale := fighter.scale.x
-				var ground := fighter.position + Vector2(16.0 * actor_scale, 39.0 * actor_scale - 3.0)
+				var actor_scale: float = float(fighter.scale.x)
+				var ground: Vector2 = fighter.position + Vector2(16.0 * actor_scale, 39.0 * actor_scale - 3.0)
 				draw_set_transform(Vector2(ground.x, ground.y))
 				draw_circle(Vector2.ZERO, 23.0 * actor_scale / 4.0, Color(0.13, 0.09, 0.07, 0.29))
 				draw_circle(Vector2.ZERO, 15.0 * actor_scale / 4.0, Color(0.13, 0.09, 0.07, 0.19))
