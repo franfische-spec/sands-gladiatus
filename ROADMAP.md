@@ -28,7 +28,9 @@ This pillar is not a final polish pass. Visual identity, atmosphere, and moment-
 - [x] Connect action frames to actual single-duel animation states and team combat damage/evasion records.
 - [x] Animate the arena-selection sparring preview instead of leaving the champions as static portraits.
 - [x] Add a shared spatial stage to team bouts, with individual fighter placement, health strips, visible distance bands, and persistent fallen fighters.
+- [x] Add the authored colosseum panorama to solo and team battles, with live fighters and HUD layers rendered in front.
 - [x] Reflect player advance/retreat orders as formation movement on the team battlefield.
+- [x] Add independent idle footwork, staggered team action beats, and impact-driven camera/sand reactions.
 - [ ] Add a continuous real-time team movement layer with approach, circling, disengagement, and target switching between action beats.
 - [x] Add weapon-specific animation language for ten schools: shield riposte, dual-blade cuts, crescent-gauntlet sweeps, beast-spear lunges, and lasso casts.
 - [ ] Expand class- and weapon-specific frames beyond shared base silhouettes: dedicated shield walls, spear thrusts, net casts, bow draw/release, disarms, parries, and chained-weapon motion.
