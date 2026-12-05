@@ -1,0 +1,3 @@
+Run the current Blood & Laurel combat scene using Ziva's Godot tools. Exercise both fighter facings and, where available, a 3v3 team encounter. Observe approach, retreat, guard, strike, parry, hit, stagger, knockdown and recovery.
+
+Capture screenshots/evidence, inspect Godot errors and describe any foot sliding, unreadable weapon contact, sprite overlap, frozen pose or recurring frame-time spike. Do not modify files during this playtest.
