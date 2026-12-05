@@ -22,8 +22,10 @@ test('both production and physique review atlases are validated and uploaded by 
   assert.match(exporter, /gladiator-atlas-32x40\.png/);
   assert.match(exporter, /gladiator-physique-review-atlas-32x40\.png/);
   assert.match(exporter, /gladiator-locomotion-review-atlas-32x40\.png/);
-  assert.match(exporter, /_export_locomotion_review_atlas\(renderer, schools, locomotion_frames\)/);
-  assert.match(exporter, /var locomotion_frames: Array = database\.sprites\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
+  assert.match(exporter, /_export_locomotion_review_atlas\\(renderer, schools, locomotion_frames, retreat_frames\\)/);
+  assert.match(exporter, /var locomotion_frames: Array = database\\.sprites\\.get\\("templates", \\{\\}\\)\\.get\\("locomotionFrames", \\[\\]\\)/);
+  assert.match(exporter, /var retreat_frames: Array = database\\.sprites\\.get\\("templates", \\{\\}\\)\\.get\\("retreatFrames", \\[\\]\\)/);
+  assert.match(exporter, /var atlas_width := CELL_WIDTH \\* movement_frames\\.size\\(\\)/);
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-atlas-32x40\.png 32 40/);
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-physique-review-atlas-32x40\.png 32 40/);
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-locomotion-review-atlas-32x40\.png 32 40/);
