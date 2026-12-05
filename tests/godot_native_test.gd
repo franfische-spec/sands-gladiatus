@@ -720,6 +720,19 @@ func _run_suite() -> void:
 			failures.append("Native arena stage did not create one visible sprite per team combatant.")
 		stage_combat.step(0.05)
 		team_stage.update_battle(stage_combat.battle)
+		var parry_source_id := str(stage_combat.battle.get("players", [])[0].get("id", ""))
+		var parry_target_id := str(stage_combat.battle.get("enemies", [])[0].get("id", ""))
+		var source_sprite: PixelFighter = team_stage._team_sprites.get(parry_source_id)
+		var target_sprite: PixelFighter = team_stage._team_sprites.get(parry_target_id)
+		if source_sprite != null and target_sprite != null:
+			var source_contact := source_sprite.position + Vector2(16.0 * source_sprite.scale.x, 20.0 * source_sprite.scale.y)
+			var target_contact := target_sprite.position + Vector2(16.0 * target_sprite.scale.x, 20.0 * target_sprite.scale.y)
+			var expected_parry_contact := (source_contact + target_contact) * 0.5
+			var actual_parry_contact: Vector2 = team_stage._team_actor_impact_position(parry_target_id, "parry", parry_source_id)
+			if actual_parry_contact.distance_to(expected_parry_contact) > 0.01:
+				failures.append("Team parry sparks did not appear between the two weapon contacts.")
+		else:
+			failures.append("Native team arena could not resolve both fighters for parry contact positioning.")
 		if team_stage.staged_actor_count() != 5:
 			failures.append("Native arena stage lost team sprites while updating live combat.")
 		team_stage.setup_fighters(stage_players[0], stage_enemies[0], database.sprites)
