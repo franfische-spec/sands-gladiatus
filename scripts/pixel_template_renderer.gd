@@ -222,15 +222,16 @@ func _draw_wear_and_scars(image: Image, fighter: Dictionary, palette: Dictionary
 
 func _draw_champion_cape(image: Image, palette: Dictionary, body_x: int, body_y: int) -> void:
 	var cape_rows := [
-		"Kcc..........ccK",
-		".Kcc........ccK.",
-		"..Kcc......ccK..",
-		"...Kcc....ccK...",
-		"...Kcc....ccK...",
-		"....Kc....cK....",
-		".....K....K....."
+		"Kcccc..............ccccK",
+		".Kcccc............ccccK.",
+		"..Kcccc..........ccccK..",
+		"...Kcccc........ccccK...",
+		"....Kcccc......ccccK....",
+		".....Kcccc....ccccK.....",
+		"......Kccc....cccK......",
+		".......Kcc....ccK......."
 	]
-	_stamp(image, cape_rows, 8 + body_x, 13 + body_y, palette)
+	_stamp(image, cape_rows, 4 + body_x, 13 + body_y, palette)
 
 func _draw_class_signature(image: Image, class_id: String, palette: Dictionary, body_x: int, body_y: int) -> void:
 	match class_id:
