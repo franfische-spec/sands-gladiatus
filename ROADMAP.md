@@ -747,3 +747,15 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Cover contact timing, idle suppression and facing with native tests.
 - [ ] Tune dust amount/placement after reviewing rendered arena captures at all team scales.
 - [ ] Add environmental material response for mud, wet sand and snow after the dry-arena look is stable.
+
+
+## P56 — Summer Engine design/asset integration
+- [x] Verify Summer Engine's Godot relationship and the distinction between its hosted asset connector and local editor MCP.
+- [x] Define Summer as a non-blocking design/asset companion; retain Godot 4.7.2 as the sole runtime source of truth.
+- [x] Add asset intake and provenance rules (prompt, asset ID, returned terms, SHA-256, review state).
+- [x] Prepare the first design batch: arena, sixteen school identities, combat choreography, material/prop language.
+- [ ] Connect the curated Summer ChatGPT asset/design connector and verify its available tools.
+- [ ] Generate and review the first arena environment concept board (credit use requires batch approval).
+- [ ] Generate original visual directions for the sixteen schools and select concepts that improve distinct silhouettes/readability.
+- [ ] Translate accepted concepts into the existing 32×40 hand-authored Godot pixel pipeline; validate atlas exports with Allegro.
+- [ ] Evaluate whether local Summer Engine editor/MCP adds value for scene iteration after checking its installed Godot version against 4.7.2.
