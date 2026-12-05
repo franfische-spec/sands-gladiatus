@@ -1,0 +1,33 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const page = fs.readFileSync(path.join(root, 'visual-qa.html'), 'utf8');
+const sprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+
+test('visual QA page previews every authored school silhouette through the production renderer', () => {
+  const schools = ['murmillo','secutor','thraex','hoplomachus','provocator','retiarius','dimachaerus','bestiarius','laquearius','scissor','samurai','norse_raider','sagittarius','ballistarius','pugilist','spartan'];
+  for (const school of schools) {
+    assert.match(page, new RegExp("'" + school + "'"));
+    assert.match(sprites, new RegExp('^\\s*' + school + ':', 'm'));
+  }
+  assert.match(page, /window\.LudusSprites\.render\(\{classId:school,seed:/);
+});
+
+test('visual QA page compares all live articulated combat poses and stage contrast', () => {
+  for (const pose of ['idle','strike','riposte','parry','evade','hit','guard']) {
+    assert.match(page, new RegExp('value="' + pose + '"'));
+  }
+  assert.match(page, /data-stage="sand"/);
+  assert.match(page, /data-stage="slate"/);
+  assert.match(page, /data-stage="linen"/);
+  assert.match(page, /prefers-reduced-motion:reduce/);
+});
+
+test('visual QA page is included in desktop packages', () => {
+  assert.ok(pkg.build.files.includes('visual-qa.html'));
+});
