@@ -80,3 +80,14 @@ test('1,500-entry gallery remains stable and covers all character groups',()=>{
   assert.deepEqual(a.map(x=>x.id),b.map(x=>x.id));
   assert.ok(Object.isFrozen(a[0]));
 });
+
+
+test('off-hand weapons, cestus gloves and armor reinforcement affect their pixel layers',()=>{
+  const empty=sprites.render({classId:'murmillo',seed:'secondary-gear'});
+  const offhand=sprites.render({classId:'murmillo',seed:'secondary-gear',gear:{offhandWeapon:'parrying-dagger'}});
+  const reinforced=sprites.render({classId:'murmillo',seed:'secondary-gear',gear:{armorLevel:3}});
+  const gloves=sprites.render({classId:'pugilist',seed:'secondary-gear'});
+  assert.notEqual(empty,offhand);
+  assert.notEqual(empty,reinforced);
+  assert.notEqual(empty,gloves);
+});
