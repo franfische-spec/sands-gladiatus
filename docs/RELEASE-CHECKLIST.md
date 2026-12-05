@@ -40,3 +40,9 @@ This checklist distinguishes configured packaging from a verified release. Mark 
 - [ ] Steamworks/AppID/SteamPipe/store review are completed before claiming Steam readiness.
 
 **Current known state:** the recovered Iteration 07 archive has a configured Windows packaging workflow, but no Windows installer or portable executable has yet been verified.
+
+### Visual milestone 0.2.2
+- [x] Package the detailed Roman side-profile atlas for Murmillo, Thraex, Retiarius, Secutor and Hoplomachus.
+- [x] Use premium school art in combat, roster-facing character render and the 1,500-entry archive.
+- [x] Add continuous combat choreography and team-stage approach/recoil motion.
+- [ ] Manually inspect the packaged build at desktop and narrow resolutions, including reduced-motion settings.
