@@ -441,3 +441,10 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Added a debug-build-only arena frame-time sampler. It reports five-second windows with sample count, p95/p99/max frame interval and frames exceeding 16.67 ms.
 - Added deterministic native tests for percentile selection and over-budget counting, plus Node source-contract coverage and CI inclusion.
 - This is the first in-game measurement hook for desktop playtests. Headless CI cannot validate GPU/VSync throughput; use the emitted ARENA_FRAME_BUDGET lines from actual Windows/Linux gameplay to identify bottlenecks before tuning.
+
+
+## P51 — Eight-pose authored footwork (2026-12-05)
+- Expanded forward locomotion from four to eight discrete 32×40 poses and retreat from four to eight, inserting hand-authored whole-pixel in-between footfalls.
+- Kept the 24 combat-pose atlas unchanged; movement textures occupy indices 24–39 and are selected by their own looping tracks.
+- Updated the Godot pixel tests and locomotion review atlas exporter to verify adjacent gait frames actually change lower-body pixels. No interpolation or filtering was introduced.
+- Runtime visual review remains required after CI exports the new movement atlas.
