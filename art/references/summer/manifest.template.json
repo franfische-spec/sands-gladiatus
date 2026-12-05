@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "project": "Blood & Laurel",
+  "assets": [
+    {
+      "asset_name": "replace-with-returned-asset-name",
+      "summer_library_id": null,
+      "generated_at_utc": null,
+      "prompt": null,
+      "format": null,
+      "sha256": null,
+      "source_uri": null,
+      "usage_terms_returned": null,
+      "intended_use": null,
+      "review_status": "pending_review",
+      "approved_by_user": false,
+      "production_derivatives": []
+    }
+  ]
+}
