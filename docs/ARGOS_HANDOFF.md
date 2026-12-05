@@ -594,3 +594,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - The capture checks image dimensions and varied pixel samples to reject blank output. Workflow installs Xvfb and Mesa software GL, runs Godot with the project's GL Compatibility renderer and uploads `art/generated/arena-combat-review-3v3.png` as `blood-and-laurel-native-3v3-arena-review`. It also fails unless the seeded fight emits at least one hit/stagger/parry/fall event, so a static roster pose cannot pass as a combat capture. It additionally requires at least two living fighters on each side to avoid capturing only the terminal pile-up.
 - Added `tests/native-team-arena-capture.test.cjs` to verify fixed seed, production simulator/renderer usage, capture validation and CI artifact wiring.
 - First CI run must prove the headless runner can produce a valid rendered screenshot. Do not claim visual review complete until the artifact is downloaded and inspected; no 60 FPS performance claim is implied.
+
+
+## P71 CI correction — 2026-12-05
+- The first P71 CI attempt on `925ef44` stopped in `tests/native-team-arena-capture.test.cjs`: its output regex expected `impacts` immediately followed by `varied_samples`, but the capture tool correctly emits `alive=players:enemies` between those fields.
+- This is a stale source-contract matcher, not a Godot parse/runtime or renderer failure. The workflow skipped downstream native tests, Allegro, atlas export/validation, screenshot upload and Windows/Linux exports because the Node contract step failed.
+- Corrected the matcher to allow intermediate telemetry while still requiring both metrics. The capture source and combat behavior are unchanged. Await CI for the correction before claiming P71 or the current desktop builds complete.

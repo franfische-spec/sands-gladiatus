@@ -329,3 +329,6 @@
 - Added a deterministic Godot SceneTree capture tool that creates two authored 3-fighter rosters, equips real catalog weapons, runs the native combat simulator and renders the actual ArenaStage at 1440×810.
 - Added nonblank image validation and a CI workflow step using Xvfb + Mesa software OpenGL; the PNG is uploaded as a separate arena-review artifact alongside sprite atlases.
 - The capture is evidence for future composition/effect review, not a claim that 3v3 visual quality or frame-time performance has been approved.
+
+## 2026-12-05 — 3v3 capture contract correction
+- Relaxed the capture-output source matcher to accept the live actor-count telemetry between impact and pixel-sample fields. The capture output itself was correct; the stale test pattern caused CI to stop before Allegro, atlas export, and desktop packaging.

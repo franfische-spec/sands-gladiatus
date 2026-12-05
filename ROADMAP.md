@@ -888,3 +888,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add Node source contract and CI execution via Xvfb + Mesa software OpenGL; upload the screenshot as an artifact.
 - [ ] Inspect the first captured arena image; tune crowd spacing, silhouettes, weapon trails and particle density based on actual output.
 - [ ] Add 5v5 capture after the 3v3 layout/render path is stable.
+
+- [x] Correct the source-contract matcher to allow the additional alive-count telemetry between impact and pixel-sample metrics; fresh CI required.
