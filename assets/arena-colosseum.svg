@@ -7,6 +7,7 @@
   <linearGradient id="arenaShadow" x2="0" y2="1"><stop stop-color="#77624a"/><stop offset="1" stop-color="#272c2d"/></linearGradient>
   <linearGradient id="sandFloor" x2="0" y2="1"><stop stop-color="#e2c38e"/><stop offset=".58" stop-color="#c09561"/><stop offset="1" stop-color="#8f6946"/></linearGradient>
   <linearGradient id="velarium" x2="0" y2="1"><stop stop-color="#b5534b"/><stop offset=".56" stop-color="#7d3739"/><stop offset="1" stop-color="#4b3032"/></linearGradient>
+  <pattern id="arches" width="128" height="116" patternUnits="userSpaceOnUse"><path d="M10 114V54a54 54 0 0 1 108 0v60" fill="#263238" stroke="#d6bd91" stroke-width="8"/><path d="M24 114V56a40 40 0 0 1 80 0v58" fill="#1f292d" opacity=".9"/><path d="M7 114H121" stroke="#c8aa7c" stroke-width="9"/></pattern>
   <pattern id="stoneCourses" width="116" height="39" patternUnits="userSpaceOnUse"><path d="M0 1H116M0 1V39M58 1V39M116 1V39" fill="none" stroke="#4c443a" stroke-opacity=".3" stroke-width="2"/></pattern>
   <pattern id="sandGrain" width="42" height="34" patternUnits="userSpaceOnUse"><circle cx="7" cy="9" r="1.2" fill="#5e442f" opacity=".22"/><circle cx="29" cy="22" r="1.1" fill="#fff0cb" opacity=".35"/><path d="M14 29l5-2" stroke="#624831" stroke-opacity=".2" stroke-width="1.5"/></pattern>
   <filter id="arenaBlur" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
@@ -25,6 +26,7 @@
 <path d="M0 323Q800 244 1600 323V404Q800 330 0 404Z" fill="#4f4940" stroke="#302f2d" stroke-width="7"/>
 <path d="M0 336Q800 263 1600 336V386Q800 318 0 386Z" fill="#a88b64"/>
 <path d="M0 397Q800 327 1600 397V476Q800 414 0 476Z" fill="#594b3e" stroke="#302e2b" stroke-width="7"/>
+<path d="M0 397Q800 327 1600 397V476Q800 414 0 476Z" fill="url(#arches)" opacity=".2"/>
 <path d="M0 410Q800 344 1600 410V456Q800 393 0 456Z" fill="#c2a171"/>
 <!-- Crowd rows: dense, varied, silhouetted spectators -->
 <g opacity=".98">
