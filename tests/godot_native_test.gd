@@ -26,6 +26,24 @@ func _run_suite() -> void:
 			failures.append("Expected the 24-pose sprite descriptor set.")
 		if database.mythology.get("deities", {}).size() != 15:
 			failures.append("Expected 15 deity records.")
+		var renderer_script = load("res://scripts/pixel_template_renderer.gd")
+		var pixel_renderer = renderer_script.new()
+		pixel_renderer.configure(database.sprites)
+		for school_id in database.school_ids():
+			var sprite_fighter := {"id": "pixel-test-" + school_id, "classId": school_id, "gear": {}, "hp": 40, "maxHp": 40}
+			for frame_index in [0, 10, 17, 20, 23]:
+				var sprite_image: Image = pixel_renderer.render_frame(sprite_fighter, frame_index)
+				if sprite_image.get_width() != 32 or sprite_image.get_height() != 40:
+					failures.append("Wrong native sprite dimensions for %s." % school_id)
+					break
+				var opaque_pixels := 0
+				for y in range(40):
+					for x in range(32):
+						if sprite_image.get_pixel(x, y).a > 0.0:
+							opaque_pixels += 1
+				if opaque_pixels < 80:
+					failures.append("Pixel template %s frame %d rendered too few pixels." % [school_id, frame_index])
+					break
 
 	var store = STORE_SCRIPT.new()
 	root.add_child(store)
