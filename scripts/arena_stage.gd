@@ -41,6 +41,16 @@ func set_environment(region_id: String, season_id: String, weather_id: String, w
 	_climate = str(world_data.get("arenaClimates", {}).get(region_id, "temperate"))
 	_season = season_id
 	_weather = weather_id
+	var season_index := ["spring", "summer", "autumn", "winter"].find(season_id)
+	if _climate == "arid":
+		if _weather in ["snow", "mud"]:
+			_weather = "rain"
+		elif _weather == "frost":
+			_weather = "clear"
+		elif season_index == 1 and _weather in ["clear", "rain"]:
+			_weather = "heat"
+	elif _climate == "marsh" and _weather == "rain" and season_index != 3:
+		_weather = "mud"
 	queue_redraw()
 
 func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictionary) -> void:
