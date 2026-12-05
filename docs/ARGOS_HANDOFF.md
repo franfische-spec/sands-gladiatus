@@ -566,3 +566,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Native 2v2 fixture overlaps two allies at 45px from their shared target, advances one actor with cooldown active, and asserts lateral displacement while remaining within weapon reach. Node contract is wired into CI.
 - Rendered 3v3/5v5 review remains necessary before tuning the offset factor.
 - Full Godot 4.7.2 import/native tests, Allegro, Godot atlas export/validation and Windows/Linux builds passed in CI run 47579807172 (commit be566395). Rendered 3v3/5v5 footwork review remains open.
+
+## P68 — Rear-attack openings (2026-12-05)
+- The rear-attack helper compares the attacker's horizontal side to the defender's facing; a rear-side attack returns 0.06, frontal/degenerate alignment returns 0.0. The comparison mirrors for left- and right-facing defenders.
+- The attack resolver adds this 6 percentage-point bonus to hit chance and multiplies a guarded defender's parry chance by 0.65. Hit metadata records rearAttack; no direct damage bonus, critical multiplier change, stamina or cooldown change is applied.
+- Native test asserts front-facing neutrality plus rear-attack detection in both facing directions. The new native-flanking test checks chance/parry wiring and is wired into the Godot workflow.
+- Before balance tuning, run deterministic long 3v3/5v5 simulations and compare rear-attack frequency, hits landed and parry rates against a baseline.
