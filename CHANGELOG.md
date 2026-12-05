@@ -1,3 +1,8 @@
+## 2026-12-05 — Impact-weighted combat reactions
+- Connected battle events to the actual fighter sprite in solo and team arenas.
+- Added stronger directional recoil emphasis for stagger than ordinary hits, with a distinct parry response; authored 32×40 reaction poses remain unchanged.
+- Added native Godot displacement assertions and a CI source contract. Runtime visual tuning remains pending.
+
 # Changelog
 
 ## 2026-12-05 — Native arena crowd ambience
