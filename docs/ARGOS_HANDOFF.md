@@ -4,7 +4,7 @@
 
 **Lighting and grounding:** the old single flat ground ellipse is replaced by a soft stance-shifting radial contact shadow. Sprite materials now receive a warm upper-left key light, cool far-side falloff and a subtle rim catch, while preserving the existing 3× still-render path and using a 2× atlas optimized for on-screen animation. No combat stats, damage, AI logic, equipment values, hitboxes or simulation timing were changed.
 
-**Accessibility and safeguards:** the 24-frame loop is CSS-stepped at a heavy/lean-specific cadence, uses a bounded 64-entry cache, and is stopped when reduced motion is requested. Automated source regression tests cover the five articulated channels, four weapon families, lighting/shadow passes and the actual game renderer hookup.
+**Accessibility and safeguards:** the 24-frame loop is CSS-stepped at a heavy/lean-specific cadence, uses a bounded 64-entry cache, and is stopped when reduced motion is requested. The `visual-qa.html` gallery now previews the same animated production atlas for all 16 schools and allows pose offsets, stage contrast, scale and appearance-seed comparisons. Automated source regression tests cover the five articulated channels, four weapon families, lighting/shadow passes, production renderer hookup and animated QA gallery.
 
 **Manual QA remains outstanding:** no browser/Electron screenshots or live frame captures were available in this session. Run the production gallery and capture roster plus Rome/coastal/eastern arena scenes at desktop and compact widths before declaring the new animation visually approved. Check feet and contact shadows, hand/weapon alignment, mirrored enemy facing, and overlap at full team scale. Automated tests alone do not prove the sequence looks correct in-game.
 

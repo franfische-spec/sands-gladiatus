@@ -21,13 +21,15 @@
     .fighter-head strong{font:600 13px Georgia,serif;text-transform:capitalize}.fighter-head small{color:var(--gold);font:9px ui-monospace,monospace}
     .stage{position:relative;display:grid;place-items:center;min-height:270px;overflow:hidden;background:radial-gradient(ellipse at 50% 84%,#8a6238 0,#493321 42%,#211d18 78%)}
     .stage::before{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(180deg,transparent,#130f0c66);border-top:1px solid #d5ae6b22}
-    .stage img{position:relative;z-index:1;width:192px;height:240px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 7px 5px #080706aa);transition:transform .18s ease}
-    .fighter[data-scale="large"] .stage img{transform:scale(1.14)}
+    .stage .sequence-art{position:relative;z-index:1;display:block;width:192px;height:240px;background-image:var(--fighter-sequence);background-repeat:no-repeat;background-position:0 0;background-size:2400% 100%;image-rendering:auto;filter:drop-shadow(0 7px 5px #080706aa);animation:gallery-fighter-motion var(--motion-duration,.96s) steps(24,end) infinite;transition:transform .18s ease}
+    @keyframes gallery-fighter-motion{from{background-position:0 0}to{background-position:100% 0}}
+    .fighter[data-scale="large"] .stage .sequence-art{transform:scale(1.14)}
+    @media(prefers-reduced-motion:reduce){.stage .sequence-art{animation:none!important;background-position:0 0}}
     .fighter-foot{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-top:1px solid #403629;color:var(--muted);font:9px ui-monospace,monospace}
     .fighter[hidden]{display:none}.empty{display:none;padding:35px;text-align:center;color:var(--muted)}.empty.show{display:block}
     body[data-stage="slate"] .stage{background:radial-gradient(ellipse at 50% 84%,#637079 0,#34414a 45%,#1b242a 80%)}
     body[data-stage="linen"] .stage{background:radial-gradient(ellipse at 50% 84%,#c0a276 0,#776246 45%,#30271d 80%)}
-    @media(max-width:650px){header{position:static;padding:13px}main{padding:12px}.controls{width:100%}.controls label{flex:1;min-width:105px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stage{min-height:225px}.stage img{width:160px;height:200px}}
+    @media(max-width:650px){header{position:static;padding:13px}main{padding:12px}.controls{width:100%}.controls label{flex:1;min-width:105px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stage{min-height:225px}.stage .sequence-art{width:160px;height:200px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
@@ -45,7 +47,7 @@
     </div>
   </header>
   <main>
-    <div class="summary"><span id="count">16 school silhouettes</span><span>384 × 480 raster · 128 × 160 logical geometry · 3× source scale</span></div>
+    <div class="summary"><span id="count">16 school silhouettes</span><span>24-frame animated atlas · 256 × 320 per frame · 2× motion raster · 3× still portraits</span></div>
     <section class="grid" id="grid" aria-label="Gladiator sprite comparison"></section>
     <div class="empty" id="empty">No schools match that filter.</div>
   </main>
@@ -58,12 +60,22 @@
       const count=document.getElementById('count'),empty=document.getElementById('empty'),scale=document.getElementById('scale'),cycle=document.getElementById('cycle'),variant=document.getElementById('variant');
       const choreography=['idle','strike','riposte','parry','evade','hit','guard'];
       let cycleTimer=null,cycleIndex=0;
+      function paintSequence(art,school,selected){
+        if(!art)return;
+        const options={classId:school,seed:'visual-qa-'+school+'-'+variant.value,pose:selected};
+        const source=typeof window.LudusSprites.renderSequence==='function'
+          ?window.LudusSprites.renderSequence(options)
+          :window.LudusSprites.render(options);
+        art.style.setProperty('--fighter-sequence',`url('${source}')`);
+        const build=(window.LudusSprites.KITS[school]||{}).build;
+        art.style.setProperty('--motion-duration',build==='heavy'?'1.04s':'.92s');
+        art.setAttribute('aria-label',school+' gladiator, '+selected+' sequence');
+      }
       function applyPose(selected){
         for(const card of grid.children){
-          const school=card.dataset.school,art=card.querySelector('img'),tag=card.querySelector('.fighter-head small');
+          const school=card.dataset.school,art=card.querySelector('.sequence-art'),tag=card.querySelector('.fighter-head small');
           if(!art||!tag)continue;
-          art.alt=school+' gladiator, '+selected+' pose';
-          art.src=window.LudusSprites.render({classId:school,seed:'visual-qa-'+school+'-'+variant.value,pose:selected});
+          paintSequence(art,school,selected);
           tag.textContent=selected.toUpperCase();
         }
       }
@@ -81,11 +93,11 @@
           const name=document.createElement('strong');name.textContent=school.replaceAll('_',' ');
           const tag=document.createElement('small');tag.textContent=selected.toUpperCase();head.append(name,tag);
           const stageBox=document.createElement('div');stageBox.className='stage';
-          const art=document.createElement('img');art.alt=school+' gladiator, '+selected+' pose';art.width=384;art.height=480;
-          art.src=window.LudusSprites.render({classId:school,seed:'visual-qa-'+school+'-'+variant.value,pose:selected});
+          const art=document.createElement('span');art.className='sequence-art';art.setAttribute('role','img');
+          paintSequence(art,school,selected);
           const foot=document.createElement('div');foot.className='fighter-foot';
           const dimensions=document.createElement('span');dimensions.textContent='128 × 160';
-          const scaleLabel=document.createElement('span');scaleLabel.textContent='3× RASTER';foot.append(dimensions,scaleLabel);
+          const scaleLabel=document.createElement('span');scaleLabel.textContent='24 FRAMES';foot.append(dimensions,scaleLabel);
           stageBox.append(art);card.append(head,stageBox,foot);grid.append(card);
         }
         filterCards();

@@ -521,4 +521,5 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Replace the flat foot shadow with a soft radial contact shadow that shifts with the stance; add warm key light, far-side falloff and restrained rim lighting across sprite materials.
 - [x] Keep the atlas deterministic, cache-bounded, high-resolution and disabled under reduced-motion preferences.
 - [x] Add source-level regression coverage for every motion channel, weapon family, lighting layer and production renderer integration.
+- [x] Upgrade `visual-qa.html` to preview the real 24-frame production atlas for all 16 schools, with the same cadence and reduced-motion behavior as the game.
 - [ ] Capture browser and packaged Electron combat scenes to inspect the full sequence at native roster, solo, team, chained, chariot and Titan scales; automated source tests do not replace visual inspection.

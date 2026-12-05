@@ -10,8 +10,9 @@ const styles = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 
 test('gladiator art is rendered at three-times source resolution without changing logical proportions', () => {
   assert.match(sprites, /const W = 128, H = 160, RENDER_SCALE = 3/);
-  assert.match(sprites, /canvas\.width = W \* RENDER_SCALE; canvas\.height = H \* RENDER_SCALE;/);
-  assert.match(sprites, /c\.scale\(RENDER_SCALE, RENDER_SCALE\)/);
+  assert.match(sprites, /const renderScale = options\.renderScale === MOTION_RENDER_SCALE \? MOTION_RENDER_SCALE : RENDER_SCALE/);
+  assert.match(sprites, /canvas\.width = W \* renderScale; canvas\.height = H \* renderScale;/);
+  assert.match(sprites, /c\.scale\(renderScale, renderScale\)/);
   assert.match(sprites, /renderScale:RENDER_SCALE,pixelWidth:W\*RENDER_SCALE,pixelHeight:H\*RENDER_SCALE/);
 });
 
@@ -74,9 +75,8 @@ test('all gladiator schools can render deterministic 24-frame articulated moveme
   assert.match(sprites, /function renderSequence\(options = \{\}\)/);
   assert.match(sprites, /sequenceFrame: \(index \+ offset\) % MOTION_FRAME_COUNT/);
   assert.match(sprites, /motionPath = \[/);
-  for (const channel of ['body','leg','arm','weapon','shield']) {
-    assert.match(sprites, new RegExp(`poseMotion\\[${channel}\\]`));
-  }
+  assert.match(sprites, /const names = \['body','leg','arm','weapon','shield'\]/);
+  assert.match(sprites, /poseMotion\[name\] = from\[index\] \+ \(to\[index\] - from\[index\]\) \* eased/);
   assert.match(sprites, /sequenceCache\.size >= 64/);
   assert.match(sprites, /MOTION_RENDER_SCALE = 2/);
 });

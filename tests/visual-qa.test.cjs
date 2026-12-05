@@ -15,7 +15,8 @@ test('visual QA page previews every authored school silhouette through the produ
     assert.match(page, new RegExp("'" + school + "'"));
     assert.match(sprites, new RegExp('^\\s*' + school + ':', 'm'));
   }
-  assert.match(page, /window\.LudusSprites\.render\(\{classId:school,seed:/);
+  assert.match(page, /window\.LudusSprites\.renderSequence\(options\)/);
+  assert.match(page, /className='sequence-art'/);
 });
 
 test('visual QA page compares all live articulated combat poses and stage contrast', () => {
@@ -46,4 +47,13 @@ test('gallery compares seeded appearance variants through the production rendere
   for (const seed of ['1','2','3','4','5','6']) assert.match(page, new RegExp('value="' + seed + '"'));
   assert.match(page, /seed:'visual-qa-'\+school\+'-'\+variant\.value/);
   assert.match(page, /variant\.addEventListener\('change',draw\)/);
+});
+
+
+test('visual QA renders the production 24-frame atlas with an accessible reduced-motion fallback', () => {
+  assert.match(page, /background-size:2400% 100%/);
+  assert.match(page, /steps\(24,end\) infinite/);
+  assert.match(page, /@media\(prefers-reduced-motion:reduce\)\{\.stage \.sequence-art\{animation:none!important/);
+  assert.match(page, /paintSequence\(art,school,selected\)/);
+  assert.match(page, /--motion-duration/);
 });
