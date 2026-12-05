@@ -267,3 +267,8 @@
 - Added a soft engagement-load penalty to autonomous target scoring so nearby allies spread pressure across viable opponents instead of dogpiling the same fighter.
 - Preserved explicit manual target orders, target-health/pressure priorities, deterministic tie-breaking and free-for-all faction boundaries.
 - Added a native equal-distance 2v2 scenario and a free-for-all faction-boundary scenario, plus a Node source contract wired into CI.; rendered team-bout review remains pending.
+
+## 2026-12-05 — Clearer wind-up, impact and follow-through poses
+- Reworked the 32×40 authored combat keyframes 6–13: deeper weapon loading, stronger torso rotation, a more committed weapon-arm extension, planted/reaching footwork and a separate follow-through silhouette.
+- Kept all changes on the integer pixel grid; the 24 combat poses, 16 locomotion poses and six impact poses retain their atlas indices.
+- Added native rendered-image difference assertions, descriptor synchronization checks and a Node contract. Final visual tuning depends on the new Godot atlas export.
