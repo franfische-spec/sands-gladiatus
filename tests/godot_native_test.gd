@@ -91,6 +91,32 @@ func _run_suite() -> void:
 		if int(house.get("denarii", 0)) < 0 or house.get("roster", []).size() > 7:
 			failures.append("A rival house exceeded its financial or roster bounds.")
 			break
+	var rival_crucible_result: Dictionary = rival_system_a.apply_free_for_all_result(rival_base, {
+		"freeForAll": true,
+		"winnerFactionId": "iron_ring",
+		"allActors": [
+			{"id": "ffa-loser", "factionId": "ashen_gate", "sourceFighterId": "ashen_gate-fighter-1", "hp": 0, "maxHp": 60},
+			{"id": "ffa-winner", "factionId": "iron_ring", "sourceFighterId": "iron_ring-fighter-1", "hp": 27, "maxHp": 65},
+			{"id": "ffa-player", "factionId": "ludus", "hp": 15, "maxHp": 40}
+		]
+	})
+	if not bool(rival_crucible_result.get("ok", false)):
+		failures.append("Rival houses rejected a completed Grand Crucible result.")
+	else:
+		var crucible_houses: Array = rival_crucible_result.get("state", {}).get("houses", [])
+		var ashen_house: Dictionary = {}
+		var iron_house: Dictionary = {}
+		for house in crucible_houses:
+			if str(house.get("id", "")) == "ashen_gate":
+				ashen_house = house
+			elif str(house.get("id", "")) == "iron_ring":
+				iron_house = house
+		var ashen_fighter: Dictionary = ashen_house.get("roster", [])[0]
+		var iron_fighter: Dictionary = iron_house.get("roster", [])[0]
+		if int(ashen_house.get("losses", 0)) != 1 or int(ashen_fighter.get("hp", -1)) != 0 or int(ashen_fighter.get("injuredWeeks", 0)) < 2:
+			failures.append("A defeated rival house did not persist its loss and gladiator injury.")
+		if int(iron_house.get("wins", 0)) != 1 or int(iron_fighter.get("hp", -1)) != 27 or int(iron_fighter.get("wins", 0)) != 1:
+			failures.append("The winning rival house did not persist its reward and surviving gladiator progress.")
 
 	var store = STORE_SCRIPT.new()
 	root.add_child(store)
