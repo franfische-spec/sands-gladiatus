@@ -80,6 +80,12 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	actor["facing"] = 1 if float(target["x"]) > float(actor["x"]) else -1
 	actor["phaseTime"] = maxf(0.0, float(actor.get("phaseTime", 0.0)) - dt)
 	actor["cooldown"] = maxf(0.0, float(actor.get("cooldown", 0.0)) - dt)
+	if float(actor["phaseTime"]) <= 0.0:
+		if actor["phase"] in ["attack", "hit", "evade"]:
+			actor["phase"] = "recover"
+			actor["phaseTime"] = 0.22
+		elif actor["phase"] == "recover":
+			actor["phase"] = "guard"
 	if gap > MELEE_RANGE:
 		actor["x"] = float(actor["x"]) + float(actor["facing"]) * speed * dt
 		actor["stamina"] = maxf(0.0, float(actor["stamina"]) - dt * (1.4 + agility * 0.06))
