@@ -10,7 +10,7 @@ The core is the ludus and its gladiators. Politics, economy, family, religion, a
 
 ## Current repository status
 
-The playable JavaScript/Electron source, assets, documentation and tests are committed to the default `main` branch. The current visual milestone is version **0.2.2**: true side-profile gladiators, a five-school detailed pixel-art character atlas, smooth combat choreography, and a navigable 1,500-entry procedural character archive. The project remains in active development; it is not yet a Steam-ready release.
+The playable JavaScript/Electron source, assets, documentation and tests are committed to the default `main` branch. The current visual milestone is version **0.2.3**: true side-profile gladiators, a detailed five-silhouette pixel-art atlas supporting ten gladiator weapon styles, smooth combat choreography and a navigable 1,500-entry character archive. The project remains in active development; it is not yet a Steam-ready release.
 
 The current foundation includes gladiator identity and progression, personality and motivations, relationships and mentorship, injuries and scars, rival houses, political and social events, multi-format arena combat, a weekly campaign calendar, seasonal weather, and an original adaptive procedural soundtrack. The soundtrack is synthesized locally and remains disabled until the player enables it in Options. Active combat now renders six-frame articulated sprite strips for guard, attack, special technique, hit, dodge and fall states; opponents face inward across the arena.
 
