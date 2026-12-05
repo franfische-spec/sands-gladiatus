@@ -18,6 +18,18 @@ test('native animation follows phase-specific authored sequences instead of loop
   assert.doesNotMatch(fighter, /frame_cursor = \(frame_cursor \+ 1\) % textures\.size\(\)/);
 });
 
+test('continuous pose offsets lunge into attacks and recoil in facing-aware directions', () => {
+  assert.match(fighter, /func _pose_motion_target\(\)/);
+  assert.match(fighter, /"strike", "riposte":[\s\S]*?forward \* 1\.8/);
+  assert.match(fighter, /"hit":[\s\S]*?-forward \* 1\.25/);
+  assert.match(fighter, /"stagger":[\s\S]*?-forward \* 2\.1/);
+  assert.match(fighter, /"evade":[\s\S]*?-forward \* 2\.35/);
+  assert.match(fighter, /pose_offset = pose_offset\.lerp\(pose_offset_target, motion_blend\)/);
+  assert.match(fighter, /sprite\.position = pose_offset/);
+  assert.match(nativeTests, /physically lunge toward its opponent/);
+  assert.match(nativeTests, /hit recoil did not move backward relative to left-facing orientation/);
+});
+
 test('knockdowns rotate the nearest-neighbour sprite horizontally and restore on recovery', () => {
   assert.match(fighter, /if animation_phase == "fallen":[\s\S]*?sprite\.centered = true[\s\S]*?sprite\.rotation = PI \* 0\.5 if facing_left else -PI \* 0\.5/);
   assert.match(fighter, /else:[\s\S]*?sprite\.centered = false[\s\S]*?sprite\.rotation = 0\.0/);
