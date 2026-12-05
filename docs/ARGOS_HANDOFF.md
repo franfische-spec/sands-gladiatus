@@ -531,3 +531,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - The combat attack resolver now sends actual hit damage, target max HP, critical state, weapon type and ranged flag through the event helper. Optional detail fields are merged without changing existing event callers.
 - Arena event routing forwards damage/max HP/critical data to the affected fighter. Pixel recoil uses a capped severity factor based on 1.0 + damage/max_hp × 0.8, clamped to 1.0–1.25; criticals have a minimum severity factor of 1.18. Existing hit/stagger/parry base values remain 1.18/1.32/1.12.
 - No damage, chance, armor, stamina or combat-result formulas were changed. Native tests verify damage-scaled recoil and event metadata retention; visual review of heavier/critical reactions remains pending.
+
+## P63 — Damage-weighted impact particles (2026-12-05)
+- Arena impact spawns now accept damage, max HP and critical state, carried from the combat event payload at both solo and team contact anchors.
+- Hit/stagger/fall particle count, speed and integer pixel size scale with impact severity (capped); critical hit particles retain explicit metadata and draw an ivory-gold diagonal cross flash. Parry particles keep their own unchanged deflection profile.
+- Existing calls with default parameters preserve the established 9/7/6/12 base hit/parry/stagger/fall counts; reduced-motion still suppresses all spawns.
+- Native test asserts light, heavy and critical hit bursts grow in emphasis; Node contract checks the event→arena→particle handoff. Full CI and rendered density review remain required.
