@@ -203,3 +203,9 @@
 - Configured Godot to target 60 rendered frames per second and 60 fixed physics ticks per second.
 - Added regression coverage for both settings and fixed a locomotion test that could wrap a complete four-pose loop during its sample interval.
 - Sustained 60 FPS remains a profiling target, not a hardware-independent guarantee; the four-key authored gait still needs visual expansion and runtime review.
+
+
+## 2026-12-05 — 60 FPS floor: frame pacing and preview rendering
+- Enabled VSync alongside the 60 FPS cap and 60 Hz physics tick.
+- Changed fighter preview SubViewports to update only while visible when animated, or once for static portraits, avoiding needless continuous rendering.
+- Corrected the locomotion test's stale expected diagnostic string. Rendered desktop p95/p99 profiling remains an explicit acceptance gate; headless CI is not treated as proof of sustained 60 FPS.
