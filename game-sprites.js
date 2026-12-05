@@ -599,6 +599,23 @@ const LudusSprites = (() => {
     }
     c.restore();
 
+    // Seeded facial-hair variants give exposed-head schools individual character.
+    // They are painted before the helmet so metal masks and cheek guards stay in front.
+    const faceHairRoll=random(83);
+    if(options.classId==='norse_raider'){
+      poly([[52,40],[58,43],[63,46],[68,46],[75,42],[79,40],[77,52],[72,58],[65,60],[58,56],[54,50]],hair,dark,1);
+      line(57,48,62,54,'#c7a06b',1);line(72,48,68,55,'#c7a06b',1);
+      ellipse(60,55,1.2,1.2,'#d6b877',dark,1);ellipse(70,55,1.2,1.2,'#d6b877',dark,1);
+    }else if(options.classId==='samurai'){
+      c.save();c.strokeStyle=hair;c.lineWidth=2.1;c.lineCap='round';
+      c.beginPath();c.moveTo(58,43);c.quadraticCurveTo(62,45,65,43);c.moveTo(68,43);c.quadraticCurveTo(72,45,76,42);c.stroke();c.restore();
+    }else if(options.classId==='pugilist' && faceHairRoll>.38){
+      poly([[59,47],[63,49],[69,49],[73,46],[72,53],[66,56],[60,53]],hair,dark,1);
+      line(61,49,70,49,'#c59a6d',.7);
+    }else if(faceHairRoll>.86){
+      poly([[58,45],[62,47],[69,47],[73,44],[72,51],[66,55],[60,52]],hair,dark,1);
+    }
+
     // Default school helmet is retained unless the player equips an actual head item.
     const headItem=loadout.head && loadout.head.id;
     if(headItem==='galea'){
