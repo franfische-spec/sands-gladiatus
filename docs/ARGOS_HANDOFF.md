@@ -558,3 +558,9 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Arena impact spawning accepts an optional direction vector and forwards it from the same attacker-to-target positions used by P65 recoil. For hit/stagger/fall, normalized direction centers a deterministic 1.9-radian fan and starts particles close to the contact point. Directionless callers keep their original radial offset; parry keeps the existing clash pattern.
 - Damage-based scale, critical flash, reduced-motion behavior, and the 240-particle budget are retained.
 - Native test sums normalized particle velocities for a rightward impact and asserts the average fan remains strongly rightward; Node contract verifies dispatch, fan angle and contact offset. Rendered 3v3/5v5 effect-density review remains open.
+
+## P67 — Close-range team footwork (2026-12-05)
+- Melee engagement now invokes a small lateral spacing adjustment while within current weapon maximum reach. It projects local separation pressure onto the axis perpendicular to the target direction, moving teammates shoulder-to-shoulder rather than directly away from the target.
+- Candidate offsets are ignored when they would exceed weapon maximum reach + 6px. The adjustment does not alter target selection, attack timing, cooldown, stamina, damage or outcomes.
+- Native 2v2 fixture overlaps two allies at 45px from their shared target, advances one actor with cooldown active, and asserts lateral displacement while remaining within weapon reach. Node contract is wired into CI.
+- Rendered 3v3/5v5 review remains necessary before tuning the offset factor.
