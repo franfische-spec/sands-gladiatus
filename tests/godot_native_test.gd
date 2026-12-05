@@ -1241,6 +1241,11 @@ func _run_suite() -> void:
 			failures.append("Native team separation prevented a gladiator from advancing toward its assigned opponent.")
 		if absf(float(second_blue.get("y", 0.0)) - float(first_blue.get("y", 0.0))) < 1.0:
 			failures.append("Native team movement did not steer an overlapping fighter into a different lane.")
+		var target_gap_before_retreat: float = target_distribution_test._distance(second_blue, distribution_red[0])
+		target_distribution_test._move_actor(second_blue, distribution_red[0], 80.0, 0.15, false)
+		var target_gap_after_retreat: float = target_distribution_test._distance(second_blue, distribution_red[0])
+		if target_gap_after_retreat <= target_gap_before_retreat:
+			failures.append("Native team separation overrode the requested retreat direction.")
 
 	var ffa_distribution_test = COMBAT_SCRIPT.new()
 	var distribution_factions: Array = [
