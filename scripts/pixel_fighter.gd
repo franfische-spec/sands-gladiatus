@@ -12,6 +12,8 @@ var frame_clock := 0.0
 var frame_cursor := 0
 var animation_frames: Array[int] = []
 var animation_loops := true
+var pose_offset := Vector2.ZERO
+var pose_offset_target := Vector2.ZERO
 var facing_left := false
 var rival_tint := false
 var frames_per_second := 24.0
@@ -107,19 +109,44 @@ func _track_for_phase(phase: String) -> Array[int]:
 		_:
 			return [0, 1, 2, 1, 3, 19]
 
+func _pose_motion_target() -> Vector2:
+	var forward := -1.0 if facing_left else 1.0
+	match animation_phase:
+		"strike", "riposte":
+			return Vector2(forward * 1.8, -0.15)
+		"parry":
+			return Vector2(-forward * 0.65, 0.0)
+		"hit":
+			return Vector2(-forward * 1.25, 0.25)
+		"stagger":
+			return Vector2(-forward * 2.1, 0.65)
+		"evade":
+			return Vector2(-forward * 2.35, -0.25)
+		_:
+			return Vector2.ZERO
+
 func _apply_pose_transform() -> void:
+	if sprite == null:
+		return
+	pose_offset_target = _pose_motion_target()
+	_sync_sprite_transform()
+
+func _sync_sprite_transform() -> void:
 	if sprite == null:
 		return
 	if animation_phase == "fallen":
 		sprite.centered = true
-		sprite.position = Vector2(16.0, 24.0)
+		sprite.position = Vector2(16.0, 24.0) + pose_offset
 		sprite.rotation = PI * 0.5 if facing_left else -PI * 0.5
 	else:
 		sprite.centered = false
-		sprite.position = Vector2.ZERO
+		sprite.position = pose_offset
 		sprite.rotation = 0.0
 
 func _process(delta: float) -> void:
+	var motion_blend := 1.0 - exp(-22.0 * delta)
+	pose_offset = pose_offset.lerp(pose_offset_target, motion_blend)
+	_sync_sprite_transform()
 	if textures.is_empty() or animation_frames.is_empty():
 		return
 	frame_clock += delta
