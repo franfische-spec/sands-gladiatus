@@ -447,3 +447,11 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Apply the same deterministic stance transform to the exposed leg anatomy and its equipped greaves, while keeping waist cloth and pteruges anchored.
 - [x] Add regression coverage for strike/evade leg angles and weapon-family stance adjustments.
 - [ ] Validate foot contact and knee/greave alignment with browser/Electron captures; tune after visual QA.
+
+
+## P29 — Contact shadows, sand wakes and footwork readability
+- [x] Add a separate ground-contact dust layer beneath team combatants; keep the fighter silhouette and contact shadow on their own layers.
+- [x] Drive directional sand wakes from live attack, dodge and impact classes, reversing the trail direction for opposing fighters.
+- [x] Add matching solo-duel foot contact cues for attacker drive and defender skid/recoil.
+- [x] Respect the reduced-motion preference and add regression coverage to the existing team arena visual test suite.
+- [ ] Inspect dust scale, floor alignment and layering in real browser/Electron combat captures; manual visual QA remains outstanding.
