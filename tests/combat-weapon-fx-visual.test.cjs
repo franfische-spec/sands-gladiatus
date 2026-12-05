@@ -11,7 +11,7 @@ test('weapon trails and impact flashes use existing live continuous combat state
   assert.match(css, /\.team-arena-token\.combatant-striking \.fighter-sprite::after/);
   assert.match(css, /\.team-arena-token\.combatant-hit \.fighter-sprite::before/);
   assert.match(css, /\.fight-scene\.player-strike \.player-sprite::after/);
-  assert.match(css, /\.fight-scene\.enemy-strike \.enemy-sprite::before/);
+  assert.match(css, /\.fight-scene\.enemy-strike \.player-sprite::before/);
   assert.match(css, /@keyframes weapon-sweep/);
   assert.match(css, /@keyframes armour-impact-flash/);
   assert.match(game, /combatantImpactClass\(fighter\.id\)/);
