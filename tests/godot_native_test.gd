@@ -78,6 +78,38 @@ func _run_suite() -> void:
 		elif store.state.get("legacyImport", {}).get("payload", {}).get("unportedHouseholdRecords", {}).get("branch") != "kept":
 			failures.append("Native round-trip lost the preserved legacy payload.")
 
+	var recovery_store = STORE_SCRIPT.new()
+	root.add_child(recovery_store)
+	recovery_store.save_path = "user://godot_corrupt_campaign_test.json"
+	recovery_store.backup_path = "user://godot_corrupt_campaign_test.backup.json"
+	recovery_store.legacy_backup_path = "user://godot_corrupt_legacy_test.json"
+	recovery_store.corrupt_backup_path = "user://godot_corrupt_campaign_test.recovery.json"
+	var damaged_payload := "{ this is not valid JSON and must stay untouched"
+	var damaged_file := FileAccess.open(recovery_store.save_path, FileAccess.WRITE)
+	if damaged_file == null:
+		failures.append("Could not create corrupt-save recovery fixture.")
+	else:
+		damaged_file.store_string(damaged_payload)
+		damaged_file.flush()
+	recovery_store.initialize(database)
+	if not recovery_store.recovery_blocked:
+		failures.append("Corrupt save did not enter recovery-blocked mode.")
+	if recovery_store.save_campaign():
+		failures.append("Corrupt save was overwritten without explicit recovery.")
+	var preserved_file := FileAccess.open(recovery_store.save_path, FileAccess.READ)
+	if preserved_file == null or preserved_file.get_as_text() != damaged_payload:
+		failures.append("Unreadable campaign bytes were not left untouched.")
+	if not recovery_store.start_fresh_campaign(database):
+		failures.append("Explicit fresh campaign recovery failed: %s" % recovery_store.last_error)
+	if not FileAccess.file_exists(recovery_store.corrupt_backup_path):
+		failures.append("Damaged campaign recovery backup was not created.")
+	else:
+		var recovery_copy := FileAccess.open(recovery_store.corrupt_backup_path, FileAccess.READ)
+		if recovery_copy.get_as_text() != damaged_payload:
+			failures.append("Corrupt campaign backup does not match original bytes.")
+	if recovery_store.recovery_blocked:
+		failures.append("Explicit recovery did not unlock native saving.")
+
 	var fighter_a: Dictionary = database.make_fighter("murmillo", "Test Murmillo", "test-murmillo", 4)
 	var fighter_b: Dictionary = database.make_fighter("thraex", "Test Thraex", "test-thraex", 4)
 	var first = COMBAT_SCRIPT.new()
@@ -96,7 +128,9 @@ func _run_suite() -> void:
 	if first.battle.get("players", [])[0].get("hp", -1) < 0 or first.battle.get("enemies", [])[0].get("hp", -1) < 0:
 		failures.append("Combat allowed health to fall below zero.")
 
-	for path in [store.save_path, store.backup_path, store.legacy_backup_path]:
+	for path in [store.save_path, store.backup_path, store.legacy_backup_path,
+		recovery_store.save_path, recovery_store.backup_path, recovery_store.legacy_backup_path,
+		recovery_store.corrupt_backup_path]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	if failures.is_empty():
