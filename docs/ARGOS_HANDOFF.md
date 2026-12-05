@@ -586,4 +586,5 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Arena spawn helpers now accept weaponType, base weaponDamage and ranged. The event router passes actual equipped weapon metadata through solo/team hit, stagger and fall effect spawning.
 - Directional spark signatures: heavy 5+ damage spreads 2.35 radians / 1.22 force scale; 4 damage spreads 2.15 / 1.14; standard sword remains 1.9 / 1.0; unarmed 1.10 / 0.80; spear 0.95 / 1.05; ranged 0.82 / 0.72. Damage impactScale multiplies weapon spark force. Parry pattern deliberately remains independent.
 - Native test measures first-to-last particle angular span and first-particle speed for sword, heavy, spear, unarmed and ranged impacts; Node contracts verify every profile and metadata route.
+- Full Godot 4.7.2 import/native suite, Allegro pipeline, production atlas export/validation, atlas artifact upload and Windows/Linux desktop builds passed in CI run 47581288303. Capture-based 3v3/5v5 spark-density review remains open.
 - Capture review is still required to judge effect density in full 3v3/5v5 scenes; code-level comparisons are not a substitute for rendered review.
