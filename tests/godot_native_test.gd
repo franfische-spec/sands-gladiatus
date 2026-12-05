@@ -409,7 +409,7 @@ func _run_suite() -> void:
 			failures.append("Backpedal lean did not reverse when the gladiator faces left.")
 		fighter_view.set_facing(1)
 		fighter_view.set_combat_pose("attack")
-		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11] or fighter_view.animation_loops:
+		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11, 13, 14] or fighter_view.animation_loops:
 			failures.append("Native attack animation did not select its finite wind-up and strike track.")
 		var blade_trail: Dictionary = fighter_view._weapon_trail_profile()
 		if str(blade_trail.get("family", "")) != "blade":
