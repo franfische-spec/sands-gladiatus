@@ -44,7 +44,7 @@ test('retreat uses four guarded reverse-step poses and stays separate from a dod
   assert.ok(fighter.includes('return [28, 29, 30, 31]'));
   assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
   assert.ok(combat.includes('actor["phase"] = "retreat"'), 'continuous retreat has its own combat phase');
-  assert.ok(combat.includes('actor["phase"] = "evade"'), 'brief evasions keep their separate phase');
+  assert.ok(combat.includes('defender["phase"] = "evade"'), 'brief evasions keep their separate phase');
   assert.match(native, /Sustained retreat did not select and loop its dedicated four-frame backpedal track/);
   assert.match(native, /Backpedal pose did not lean away from a right-facing opponent/);
 });
