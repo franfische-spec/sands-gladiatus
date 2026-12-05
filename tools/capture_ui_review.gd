@@ -1,0 +1,159 @@
+extends SceneTree
+
+const MAIN_SCRIPT = preload("res://scripts/main.gd")
+const CAPTURE_SIZE := Vector2i(1600, 1000)
+const OUTPUT_DIRECTORY := "res://art/generated/ui-review"
+const OUTPUT_NAMES := [
+	"entry-screen.png",
+	"villa-courtyard.png",
+	"skill-trees.png",
+	"market-shop.png",
+	"arena-fight.png"
+]
+
+var _app: Control
+
+func _initialize() -> void:
+	call_deferred("_capture_review_screens")
+
+func _capture_review_screens() -> void:
+	root.size = CAPTURE_SIZE
+	Engine.max_fps = 60
+	var directory := ProjectSettings.globalize_path(OUTPUT_DIRECTORY)
+	var directory_error := DirAccess.make_dir_recursive_absolute(directory)
+	if directory_error != OK:
+		_fail("Could not create UI review output directory: %s" % error_string(directory_error))
+		return
+
+	_app = MAIN_SCRIPT.new()
+	_app.name = "BloodAndLaurelUIReview"
+	root.add_child(_app)
+	await _settle_frames(4)
+
+	# The native build currently opens directly into The Estate; there is no
+	# separate title/menu scene. Preserve the exact first-entry screen.
+	if not await _save_view("entry-screen.png"):
+		return
+
+	# The courtyard is the villa/ludus location shown within the initial Estate
+	# page. Capture the actual in-game control rather than inventing a new scene.
+	var view_container := _app.get("_view_container") as VBoxContainer
+	if view_container == null or view_container.get_child_count() < 3:
+		_fail("The Estate page did not expose its Ludus courtyard control.")
+		return
+	var courtyard := view_container.get_child(2) as Control
+	if courtyard == null:
+		_fail("The Estate courtyard control was not a Control node.")
+		return
+	await _settle_frames(2)
+	var full_image: Image = root.get_texture().get_image()
+	var courtyard_rect := courtyard.get_global_rect()
+	var crop_rect := Rect2i(
+		Vector2i(floori(courtyard_rect.position.x), floori(courtyard_rect.position.y)),
+		Vector2i(ceili(courtyard_rect.size.x), ceili(courtyard_rect.size.y))
+	)
+	crop_rect = crop_rect.intersection(Rect2i(Vector2i.ZERO, CAPTURE_SIZE))
+	if crop_rect.size.x < 500 or crop_rect.size.y < 120:
+		_fail("The Ludus courtyard capture region is unexpectedly small: %s" % str(crop_rect))
+		return
+	var courtyard_image := full_image.get_region(crop_rect)
+	if not _save_image(courtyard_image, "villa-courtyard.png"):
+		return
+
+	_app.call("show_view", "skills")
+	await _settle_frames(4)
+	if not await _save_view("skill-trees.png"):
+		return
+
+	_app.call("show_view", "market")
+	await _settle_frames(4)
+	if not await _save_view("market-shop.png"):
+		return
+
+	_app.call("show_view", "arena")
+	await _settle_frames(4)
+	var format_selector := _app.get("_arena_format_selector") as OptionButton
+	var roster_selector := _app.get("_arena_roster_selector") as ItemList
+	if format_selector == null or roster_selector == null:
+		_fail("The native Arena deployment controls were not created.")
+		return
+	var triple_index := -1
+	for index in range(format_selector.item_count):
+		if str(format_selector.get_item_metadata(index)) == "triple_melee":
+			triple_index = index
+			break
+	if triple_index < 0:
+		_fail("The native Arena did not expose the three-a-side format.")
+		return
+	format_selector.select(triple_index)
+	_app.call("_on_arena_format_selected", triple_index)
+	if roster_selector.get_selected_items().size() != 3:
+		roster_selector.deselect_all()
+		for index in range(mini(3, roster_selector.item_count)):
+			roster_selector.select(index)
+	if roster_selector.get_selected_items().size() != 3:
+		_fail("The starting campaign did not provide three eligible gladiators.")
+		return
+	_app.call("_on_start_bout")
+	var simulator = _app.get("combat")
+	if simulator == null or not simulator.is_active():
+		var status := _app.get("arena_status") as Label
+		_fail("The native three-a-side bout did not start: %s" % (status.text if status else "no arena status"))
+		return
+
+	# Advance the actual campaign combat simulator at a fixed 20 Hz while the
+	# arena and its sprite/effect nodes render through Godot's normal frame loop.
+	_app.set_process(false)
+	var arena := _app.get("arena_stage") as Control
+	if arena == null:
+		_fail("The ArenaStage renderer was not attached after starting the bout.")
+		return
+	for frame_index in range(64):
+		simulator.step(0.05)
+		arena.call("update_battle", simulator.battle)
+		_app.call("_refresh_arena_hud")
+		await process_frame
+	await RenderingServer.frame_post_draw
+	if not await _save_view("arena-fight.png"):
+		return
+
+	for file_name in OUTPUT_NAMES:
+		var path := directory.path_join(file_name)
+		if not FileAccess.file_exists(path) or FileAccess.get_file_as_bytes(path).is_empty():
+			_fail("UI review screenshot is missing or empty: %s" % path)
+			return
+	print("UI_REVIEW_CAPTURE_OK resolution=%dx%d views=%d output=%s" % [
+		CAPTURE_SIZE.x,
+		CAPTURE_SIZE.y,
+		OUTPUT_NAMES.size(),
+		OUTPUT_DIRECTORY
+	])
+	quit(0)
+
+func _settle_frames(count: int) -> void:
+	for _index in range(count):
+		await process_frame
+	await RenderingServer.frame_post_draw
+
+func _save_view(file_name: String) -> bool:
+	var image: Image = root.get_texture().get_image()
+	if image.is_empty() or image.get_width() != CAPTURE_SIZE.x or image.get_height() != CAPTURE_SIZE.y:
+		_fail("Viewport returned an empty or incorrectly sized image for %s." % file_name)
+		return false
+	return _save_image(image, file_name)
+
+func _save_image(image: Image, file_name: String) -> bool:
+	if image.is_empty():
+		_fail("Cannot save an empty screenshot: %s" % file_name)
+		return false
+	var path := ProjectSettings.globalize_path(OUTPUT_DIRECTORY).path_join(file_name)
+	var save_error := image.save_png(path)
+	if save_error != OK:
+		_fail("Could not save %s: %s" % [file_name, error_string(save_error)])
+		return false
+	print("UI_SCREENSHOT_OK name=%s size=%dx%d" % [file_name, image.get_width(), image.get_height()])
+	return true
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
