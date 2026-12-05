@@ -13,7 +13,7 @@ func _initialize() -> void:
 
 func _capture_team_arena() -> void:
 	root.size = CAPTURE_SIZE
-	var database: Node = DATABASE_SCRIPT.new()
+	var database = DATABASE_SCRIPT.new()
 	root.add_child(database)
 	await process_frame
 	if not bool(database.get("is_ready", false)):
@@ -39,7 +39,7 @@ func _capture_team_arena() -> void:
 		quit(1)
 		return
 
-	var arena: Control = ARENA_SCRIPT.new()
+	var arena = ARENA_SCRIPT.new()
 	arena.name = "NativeThreeVersusThreeReview"
 	arena.position = Vector2.ZERO
 	arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -61,7 +61,9 @@ func _capture_team_arena() -> void:
 	var varied_pixels := 0
 	for y in range(0, image.get_height(), 3):
 		for x in range(0, image.get_width(), 3):
-			if image.get_pixel(x, y).distance_to(reference) > 0.08:
+			var sample: Color = image.get_pixel(x, y)
+			var color_delta := absf(sample.r - reference.r) + absf(sample.g - reference.g) + absf(sample.b - reference.b)
+			if color_delta > 0.08:
 				varied_pixels += 1
 	if varied_pixels < 1200:
 		push_error("3v3 arena capture appears blank or lacks rendered arena detail (%d varied samples)." % varied_pixels)
@@ -80,7 +82,8 @@ func _capture_team_arena() -> void:
 		push_error("Could not write arena combat review image: %s" % error_string(save_error))
 		quit(1)
 		return
-	var event_count := (simulator.battle.get("events", []) as Array).size()
+	var battle_events: Array = simulator.battle.get("events", [])
+	var event_count := battle_events.size()
 	print("ARENA_CAPTURE_OK path=%s size=%dx%d frames=%d sim_time=%.2f events=%d varied_samples=%d outcome=%s" % [
 		output_path,
 		image.get_width(),
