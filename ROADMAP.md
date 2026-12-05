@@ -471,3 +471,11 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Restore enemy-side tint and reverse slash arcs for melee, thrust, projectile and pugilist weapon families in team combat.
 - [x] Add regression coverage that rejects the obsolete `.team-arena-token.enemy` selector and verifies the actual enemy token class.
 - [ ] Visually inspect trail direction against real left/right-facing class silhouettes in browser/Electron captures.
+
+
+## P32 — Exposed anatomy and skin material detail
+- [x] Add fine deltoid, biceps, triceps and forearm tendon contours to exposed shield and weapon arms.
+- [x] Add restrained cheek, jaw and nose-plane contours to faces visible beneath open or partially open helmets.
+- [x] Keep detail strokes clipped to the underlying anatomical shapes, deterministic, subtle at native arena size and independent of fighter scale.
+- [x] Add source-level regression coverage to the existing high-resolution sprite test suite.
+- [ ] Inspect detail visibility and line weight at roster, duel, team and Titan sizes using real screenshots; manual visual QA remains outstanding.
