@@ -18,6 +18,7 @@ test('team movement uses deterministic local separation without losing target pr
   assert.match(native, /Native team movement did not separate a gladiator from an overlapping ally/);
   assert.match(native, /Native team separation prevented a gladiator from advancing/);
   assert.match(native, /Native team movement did not steer an overlapping fighter into a different lane/);
+  assert.match(native, /Native team separation overrode the requested retreat direction/);
   assert.match(native, /Free-for-all movement treated a rival faction as a same-side spacing partner/);
   assert.match(native, /Free-for-all movement failed to separate members of the same faction/);
 });
