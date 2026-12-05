@@ -120,3 +120,6 @@
 
 ## 2026-12-05 — Godot rival-simulation parser hardening
 - Clarified typed indices in rival-house outcomes and made malformed history/house normalization explicit to keep the new native rival simulation importable.
+
+## 2026-12-05 — Fix RivalSimulation recruit-branch indentation
+- Corrected the Godot parser error in the action-5 rival recruitment branch; this was the root cause of the RivalSimulation preload failure in the native CI workflow.

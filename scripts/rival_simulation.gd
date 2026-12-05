@@ -82,7 +82,7 @@ func advance_week(saved: Dictionary, base_state: Dictionary, week: int, year: in
 				text_value = str(house.get("name", "A rival house")) + " faced a difficult supply bill and postponed a planned improvement."
 			5:
 				var recruit_index: int = int(posmod(seed_value, RECRUITS.size()))
-			var recruit: Dictionary = RECRUITS[recruit_index]
+				var recruit: Dictionary = RECRUITS[recruit_index]
 				if roster.size() < 7 and int(house.get("denarii", 0)) >= 24:
 					house["denarii"] = int(house.get("denarii", 0)) - 24
 					var recruit_id := str(house.get("id", "rival")) + "-recruit-" + week_key.replace("-", "_")
