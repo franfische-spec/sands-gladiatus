@@ -339,3 +339,13 @@ For head `2ed65c011cc841c19ba4e877a733f9fbb72e01ce`:
 - Existing continuous-combat state classes now trigger visible weapon motion overlays: blade arcs, spear thrusts, bow/crossbow projectile streaks, pugilist impact rings and target hit/parry flashes.
 - Attacker direction is mirrored for the opposing side. The same effects are used in solo and team scenes, and reduced-motion preferences disable the new motion.
 - No combat formulas, event cadence, damage, range, or AI behavior changed. The new visual contract is in `tests/combat-weapon-fx-visual.test.cjs`; actual in-game visual inspection remains outstanding.
+
+
+## Argos continuation — Godot migration (2026-12-05)
+- User decision: use Godot instead of Electron for Blood & Laurel.
+- Migration branch: `migration/godot-4-runtime`, cut from `feat/household-legacy-adoption-honors-07` to preserve the current gameplay work and avoid disturbing stacked PR order.
+- Added `project.godot`, `scenes/main.tscn`, `scripts/main.gd`, and `docs/GODOT-MIGRATION.md`. This is a native Godot 4.x boot foundation, not a completed game port.
+- Electron remains temporarily in the legacy branch as a compatibility/reference implementation. Do not remove Electron dependencies until gameplay, save compatibility, native UI, exports, and QA have been verified in Godot.
+- Preserve the 350-node skill catalogue, all 16 schools, continuous real-time combat, adoption/household legacy, honours/Hall of Champions, relationships, injuries, mentorship, retirement, rivals, estate, weather, and chariot systems.
+- Next: validate the Godot project with an actual Godot 4.x executable; establish save fixtures and a native pixel-sprite renderer/QA scene; then port pure domain modules with deterministic parity tests before replacing gameplay screens.
+- Environment limitation: this migration step used repository file operations only; Godot editor/runtime was not available for execution here. Do not claim the scene was launched or visually tested.
