@@ -91,6 +91,15 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("guard")
 		if not fighter_view.animation_loops:
 			failures.append("Native guard animation should remain in a living idle loop.")
+		fighter_view.set_combat_pose("fallen")
+		if not fighter_view.sprite.centered or not is_equal_approx(absf(float(fighter_view.sprite.rotation)), PI * 0.5):
+			failures.append("Native fallen fighters did not transition into a horizontal knockdown pose.")
+		fighter_view.set_facing(-1)
+		if not is_equal_approx(float(fighter_view.sprite.rotation), PI * 0.5):
+			failures.append("Native knockdown orientation did not respect fighter facing.")
+		fighter_view.set_combat_pose("guard")
+		if fighter_view.sprite.centered or not is_zero_approx(float(fighter_view.sprite.rotation)):
+			failures.append("A recovered fighter did not return to an upright sprite transform.")
 		fighter_view.queue_free()
 
 	var calendar_store = STORE_SCRIPT.new()
