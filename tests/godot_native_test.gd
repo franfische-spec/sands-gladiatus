@@ -1397,6 +1397,16 @@ func _run_suite() -> void:
 	var critical_effect: Dictionary = effect_stage._effects[critical_burst_start]
 	if not bool(critical_effect.get("critical", false)) or float(critical_effect.get("impactScale", 1.0)) <= 1.0:
 		failures.append("Critical impact particles lost their severity metadata.")
+	var directional_burst_start := effect_stage._effects.size()
+	effect_stage._spawn_impact_at("hit", Vector2(160.0, 160.0), 4.0, 40.0, false, Vector2.RIGHT)
+	var directional_velocity := Vector2.ZERO
+	var directional_particle_count := effect_stage._effects.size() - directional_burst_start
+	for particle_index in range(directional_burst_start, effect_stage._effects.size()):
+		var directional_particle: Dictionary = effect_stage._effects[particle_index]
+		directional_velocity += Vector2(directional_particle.get("velocity", Vector2.ZERO)).normalized()
+	var directional_average := directional_velocity / maxf(1.0, float(directional_particle_count))
+	if directional_average.x < 0.7 or absf(directional_average.y) > 0.25:
+		failures.append("Hit sparks did not fan outward along the incoming weapon direction.")
 	for burst_index in range(24):
 		effect_stage._spawn_impact_at("fall", Vector2(160.0, 160.0))
 	if effect_stage._effects.size() > 240:
