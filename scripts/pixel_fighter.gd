@@ -52,6 +52,10 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	for index in range(frame_count):
 		var image: Image = renderer.render_frame(fighter_data, index, rival_tint)
 		textures.append(ImageTexture.create_from_image(image))
+	var locomotion_frames: Array = sprite_catalog.get("templates", {}).get("locomotionFrames", [])
+	for locomotion_index in range(locomotion_frames.size()):
+		var movement_image: Image = renderer.render_frame(fighter_data, 0, rival_tint, locomotion_frames[locomotion_index])
+		textures.append(ImageTexture.create_from_image(movement_image))
 	frames_per_second = _base_animation_rate()
 	frame_cursor = 0
 	frame_clock = 0.0
@@ -71,15 +75,13 @@ func set_combat_pose(pose: String) -> void:
 	var normalized := pose
 	if pose == "attack":
 		normalized = "strike"
-	elif pose == "approach":
-		normalized = "idle"
 	if animation_phase == normalized:
 		return
 	animation_phase = normalized
 	frame_clock = 0.0
 	frame_cursor = 0
 	animation_frames = _track_for_phase(normalized)
-	animation_loops = normalized in ["idle", "guard", "stagger"]
+	animation_loops = normalized in ["idle", "guard", "stagger", "approach"]
 	_apply_pose_transform()
 	_update_texture()
 
@@ -135,6 +137,24 @@ func _phase_rate_multiplier() -> float:
 		if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
 			return 1.14
 		return 1.0
+	if animation_phase == "approach":
+		match _stance_id():
+			"mobile":
+				return 0.54
+			"pressing":
+				return 0.50
+			"bladed":
+				return 0.48
+			"wide":
+				return 0.42
+			"hunter":
+				return 0.52
+			"compact":
+				return 0.44
+			"ranged":
+				return 0.40
+			_:
+				return 0.48
 	if animation_phase not in ["idle", "guard"]:
 		return 1.0
 	match _stance_id():
@@ -196,6 +216,8 @@ func _track_for_phase(phase: String) -> Array[int]:
 	match phase:
 		"idle", "guard":
 			return _guard_track()
+		"approach":
+			return [24, 25, 26, 27]
 		"strike":
 			return _weapon_strike_track()
 		"riposte":
@@ -232,6 +254,8 @@ func _weapon_lunge_factor() -> float:
 func _pose_motion_target() -> Vector2:
 	var forward := -1.0 if facing_left else 1.0
 	match animation_phase:
+		"approach":
+			return Vector2(forward * 0.28, 0.08)
 		"strike", "riposte":
 			return Vector2(forward * 1.8 * _weapon_lunge_factor(), -0.15)
 		"parry":
