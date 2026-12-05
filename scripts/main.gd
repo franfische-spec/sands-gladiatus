@@ -7,11 +7,13 @@ const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
 const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
 const YARD_SCRIPT = preload("res://scripts/ludus_yard.gd")
+const RIVAL_SCRIPT = preload("res://scripts/rival_simulation.gd")
 
 var database: GameDatabase
 var campaign: CampaignStore
 var combat: CombatSimulator
 var skill_system: SkillSystem
+var rival_simulation: RivalSimulation
 var active_view := "estate"
 var arena_stage: ArenaStage
 var arena_status: Label
@@ -38,6 +40,11 @@ func _ready() -> void:
 	campaign.initialize(database)
 	combat = COMBAT_SCRIPT.new()
 	skill_system = SKILL_SCRIPT.new()
+	rival_simulation = RIVAL_SCRIPT.new()
+	var saved_rivals: Dictionary = campaign.state.get("rivalHouses", {})
+	if saved_rivals.get("houses", []).is_empty():
+		campaign.state["rivalHouses"] = database.rivals.duplicate(true)
+		campaign.save_campaign()
 	_build_interface()
 	show_view("estate")
 
@@ -103,7 +110,7 @@ func _build_navigation(parent: VBoxContainer) -> void:
 	nav.add_theme_constant_override("separation", 6)
 	for item in [
 		["estate", "THE ESTATE"], ["roster", "GLADIATORS"], ["training", "TRAINING"],
-		["arena", "ARENA"], ["skills", "SKILL TREES"], ["improvements", "BUILD"], ["market", "MARKET"], ["legacy", "HOUSEHOLD"]
+		["arena", "ARENA"], ["skills", "SKILL TREES"], ["improvements", "BUILD"], ["market", "MARKET"], ["rivals", "RIVAL HOUSES"], ["legacy", "HOUSEHOLD"]
 	]:
 		var button := _button(item[1], Color("#463b30"))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -124,6 +131,7 @@ func show_view(view_id: String) -> void:
 		"skills": _build_skills_view()
 		"improvements": _build_improvements_view()
 		"market": _build_market_view()
+		"rivals": _build_rivals_view()
 		"legacy": _build_legacy_view()
 		_: _build_estate_view()
 	_refresh_header()
@@ -627,6 +635,52 @@ func _on_purchase_equipment(item_id: String, fighter_id: String) -> void:
 		show_view("market")
 
 
+
+func _build_rivals_view() -> void:
+	_view_container.add_child(_section_heading("RIVAL HOUSES", "Four competing ludus evolve between campaign weeks. Their finances, rosters, training and setbacks are persistent."))
+	var rivals: Dictionary = campaign.state.get("rivalHouses", database.rivals)
+	var houses: Array = rivals.get("houses", [])
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 18)
+	_view_container.add_child(summary)
+	summary.add_child(_metric("ACTIVE HOUSES", str(houses.size())))
+	summary.add_child(_metric("SIMULATED THROUGH", str(rivals.get("lastSimulatedWeekKey", "1-1"))))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 9)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	for house in houses:
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#70553a"), 10))
+		list.add_child(panel)
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 6)
+		panel.add_child(_with_margin(box, 14, 12))
+		box.add_child(_label("%s" % str(house.get("name", "Rival house")), 17, Color("#ead8b6"), true))
+		box.add_child(_label("%s · %s · %s" % [str(house.get("owner", "Unknown patron")), str(house.get("epithet", "")), str(house.get("homeRegion", "")).to_upper()], 10, Color("#b08b55")))
+		box.add_child(_label(str(house.get("motto", "")), 11, Color("#d0be9a")))
+		var metrics := HBoxContainer.new()
+		metrics.add_theme_constant_override("separation", 18)
+		box.add_child(metrics)
+		metrics.add_child(_metric("DENARII", str(house.get("denarii", 0))))
+		metrics.add_child(_metric("RENOWN", str(house.get("renown", 0))))
+		metrics.add_child(_metric("MORALE", str(house.get("morale", 0))))
+		metrics.add_child(_metric("RECORD", "%d–%d" % [int(house.get("wins", 0)), int(house.get("losses", 0))]))
+		var unlocked := bool(house.get("unlocked", false))
+		box.add_child(_label("INVITATIONS AVAILABLE" if unlocked else "NOT YET A FEATURED RIVAL · CONTINUE BUILDING RENOWN", 9, Color("#8da57a") if unlocked else Color("#c09a70"), true))
+		box.add_child(_label("DOCTRINE · %s" % str(house.get("style", "Unrecorded")), 10, Color("#b8aa91")))
+		var roster: Array = house.get("roster", [])
+		var names := PackedStringArray()
+		for fighter in roster:
+			names.append("%s (%s · Lv.%d)" % [str(fighter.get("name", "Fighter")), str(fighter.get("classId", "murmillo")).replace("_", " "), int(fighter.get("level", 1))])
+		var roster_label := _label("ROSTER · " + "  /  ".join(names), 9, Color("#c8b99d"))
+		roster_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(roster_label)
+		box.add_child(_label("THIS WEEK · " + str(house.get("lastAction", "The house is preparing its next move.")), 10, Color("#d2bd96")))
+
 func _build_legacy_view() -> void:
 	_view_container.add_child(_section_heading("HOUSEHOLD & LEGACY", "Family, honours and memorials preserve the human history of your ludus."))
 	var legacy: Dictionary = campaign.state.get("legacy", {})
@@ -917,10 +971,25 @@ func _refresh_arena_hud() -> void:
 
 func _on_advance_week() -> void:
 	campaign.advance_week(database)
+	var current_rivals: Dictionary = campaign.state.get("rivalHouses", database.rivals)
+	var rival_result: Dictionary = rival_simulation.advance_week(
+		current_rivals,
+		database.rivals,
+		int(campaign.state.get("week", 1)),
+		int(campaign.state.get("year", 1)),
+		int(campaign.state.get("renown", 0))
+	)
+	campaign.state["rivalHouses"] = rival_result.get("state", current_rivals)
+	for event in rival_result.get("events", []):
+		var event_log: Array = campaign.state.get("eventLog", [])
+		event_log.append(str(event.get("text", "A rival house acted this week.")))
+		while event_log.size() > 120:
+			event_log.pop_front()
+		campaign.state["eventLog"] = event_log
 	campaign.save_campaign()
 	_refresh_header()
-	if active_view == "estate":
-		show_view("estate")
+	if active_view in ["estate", "rivals"]:
+		show_view(active_view)
 
 func _on_recruit() -> void:
 	if int(campaign.state.get("denarii", 0)) < 70:
