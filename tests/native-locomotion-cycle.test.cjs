@@ -10,6 +10,7 @@ const fighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'ut
 const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
 const combat = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8');
+const project = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
 
 test('locomotion has a four-frame alternating gait independent from the 24 combat poses', () => {
   const frames = sprites.templates.locomotionFrames;
@@ -65,4 +66,12 @@ test('Godot native tests compare the rendered lower-body pixels throughout the g
   assert.match(native, /var locomotion_descriptors: Array = database\.sprites\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
   assert.match(native, /Locomotion gait frames %d and %d do not visibly alternate their leg and foot placement/);
   assert.match(native, /Walking animation did not advance through its authored stride cycle/);
+});
+
+
+test('Godot runtime and combat physics target 60 updates per second', () => {
+  assert.match(project, /^run\/max_fps=60$/m);
+  assert.match(project, /^common\/physics_ticks_per_second=60$/m);
+  assert.match(native, /Native runtime is not capped at the 60 FPS presentation target/);
+  assert.match(native, /Native combat physics is not configured for 60 ticks per second/);
 });
