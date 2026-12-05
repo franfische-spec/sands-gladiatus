@@ -3951,15 +3951,26 @@ body {
   57% { transform:translateX(-25px); }
   80% { transform:translateX(-6px); }
 }
-.fight-scene.player-strike .player-sprite.premium-fighter-sprite,
+.fight-scene.player-strike .player-sprite.premium-fighter-sprite {
+  animation:premium-cut-in .64s cubic-bezier(.2,.7,.2,1) both;
+}
 .fight-scene.player-technique .player-sprite.premium-fighter-sprite {
-  animation:duel-player-lunge .64s cubic-bezier(.2,.7,.2,1) both;
+  animation:premium-technique .68s cubic-bezier(.18,.78,.24,1) both;
 }
 .fight-scene.player-feint .player-sprite.premium-fighter-sprite {
-  animation:premium-feint .48s ease-out both;
+  animation:premium-feint .48s cubic-bezier(.2,.8,.25,1) both;
+}
+@keyframes premium-enemy-cut {
+  0% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+  14% { transform:translate3d(-5px,-2px,0) rotate(1.4deg); }
+  34% { transform:translate3d(-19px,-5px,0) rotate(2.6deg) scale(1.025); }
+  48% { transform:translate3d(-29px,1px,0) rotate(-1.7deg) scale(1.04); }
+  63% { transform:translate3d(-21px,3px,0) rotate(-1deg); }
+  82% { transform:translate3d(-7px,0,0) rotate(.6deg); }
+  100% { transform:translate3d(0,0,0); }
 }
 .fight-scene.enemy-strike .enemy-sprite.premium-fighter-sprite {
-  animation:duel-enemy-lunge .64s cubic-bezier(.2,.7,.2,1) both;
+  animation:premium-enemy-cut .64s cubic-bezier(.2,.7,.2,1) both;
 }
 
 @keyframes team-stage-approach-player {
