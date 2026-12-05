@@ -23,6 +23,7 @@ test('both production and physique review atlases are validated and uploaded by 
   assert.match(exporter, /gladiator-physique-review-atlas-32x40\.png/);
   assert.match(exporter, /gladiator-locomotion-review-atlas-32x40\.png/);
   assert.match(exporter, /gladiator-silhouette-review-atlas-32x40\.png/);
+  assert.match(exporter, /gladiator-impact-review-atlas-32x40\.png/);
   assert.match(exporter, /renderer\.render_silhouette\(fighter, 0\)/);
   assert.match(exporter, /renderer\.render_silhouette\(fighter, 12\)/);
   assert.ok(exporter.includes('_export_locomotion_review_atlas(renderer, schools, locomotion_frames, retreat_frames)'));
@@ -40,4 +41,10 @@ test('both production and physique review atlases are validated and uploaded by 
 test('movement review atlas covers eight authored advance and retreat poses per school', () => {
   assert.match(exporter, /locomotion_frames\.size\(\) != 8 or retreat_frames\.size\(\) != 8/);
   assert.match(exporter, /locomotion_frames\.size\(\), retreat_frames\.size\(\)/);
+});
+
+
+test('impact review atlas exports six authored damage and knockdown poses for every school', () => {
+  assert.match(exporter, /impact_frames\.size\(\) != 6/);
+  assert.match(exporter, /_export_impact_review_atlas\(renderer, schools, impact_frames\)/);
 });
