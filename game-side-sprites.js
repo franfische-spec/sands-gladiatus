@@ -1,232 +1,123 @@
-/* Blood & Laurel — side-profile character renderer and 1,500-entry procedural gallery.
- * Loaded after game-sprites.js; preserves its equipment catalogue and public API.
+/* Blood & Laurel — hand-authored 32×40 pixel compositor.
+ * One 24-frame raster atlas: eight combat states × three discrete poses.
+ * No vector paths, fractional joints, polygon fills, gradients or interpolated sprite poses.
  */
 (() => {
   'use strict';
   if (typeof window === 'undefined' || !window.LudusSprites) return;
-  const base = window.LudusSprites;
-  const W = 128, H = 160;
-  const roles = [
-    ['murmillo','gladiator'],['secutor','gladiator'],['thraex','gladiator'],
-    ['hoplomachus','gladiator'],['provocator','gladiator'],['retiarius','gladiator'],
-    ['dimachaerus','gladiator'],['bestiarius','gladiator'],['laquearius','gladiator'],
-    ['scissor','gladiator'],['pugilist','gladiator'],['samurai','gladiator'],
-    ['norse_raider','gladiator'],['sagittarius','gladiator'],['ballistarius','gladiator'],
-    ['citizen','civilian'],['merchant','civilian'],['doctor','civilian'],
-    ['servant','civilian'],['guard','soldier'],['legionary','soldier'],
-    ['senator','politician'],['magistrate','politician'],['patrician','politician'],
-    ['matron','civilian'],['vestal','civilian'],['slave','civilian'],
-    ['lanista','politician'],['doctore','gladiator'],['veteran','soldier']
-  ];
-  const palettes = [
-    ['#873c43','#c96e61','#d5ad75'],['#365a72','#7296a7','#c7b58c'],
-    ['#647a4b','#a7b77c','#c5a16b'],['#6c4d80','#a58ac1','#d5bd8b'],
-    ['#9b653c','#d39b61','#d7c09a'],['#3d7774','#75b6a5','#c9b88d'],
-    ['#6e5960','#b48c91','#d6c29b'],['#796b51','#b4a078','#d5c7a2']
-  ];
-  const skins = [['#efc29b','#bd805f','#754a3c'],['#dca982','#a86c50','#694337'],['#c58b68','#875740','#58392f'],['#f0d0ae','#c38e6d','#80523f'],['#aa7053','#714936','#493129']];
-  const hairs = ['#21191a','#3a261f','#60402a','#9b6838','#c3a06a','#697078'];
-  const hash = value => { let h=2166136261; for(const ch of String(value)) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; };
-  const kitFor = id => base.KITS[id] || base.KITS.murmillo;
-  function paintSide(options={}) {
-    const classId=options.classId || 'murmillo', kit=kitFor(classId);
-    const gear=options.gear||{}, loadout=base.resolveEquipmentAppearance(gear,options.equipmentCatalog||{});
-    const seed=hash(String(options.seed||classId)+'|'+classId);
-    const pick=(arr,n)=>arr[Math.floor(((seed>>>0)+n*2654435761)>>>0)%arr.length];
-    const skin=pick(skins,1), hair=pick(hairs,2), palette=pick(palettes,3);
-    const [cloth,clothHi,metal]=palette;
-    const dark='#211d22', leather='#56392e', leatherHi='#a87950', steel='#b8c6c4';
-    const canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
-    const c=canvas.getContext('2d'); c.imageSmoothingEnabled=false;
-    const poly=(pts,fill,stroke=dark,width=2)=>{c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='miter';c.stroke();}};
-    const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
-    const line=(x,y,X,Y,col,width=2)=>{c.strokeStyle=col;c.lineWidth=width;c.lineCap='square';c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();};
-    const ellipse=(x,y,rx,ry,col,stroke=dark)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();}};
-    const armor=loadout.chest||loadout.shoulders||loadout.head;
-    const pose=options.pose||'idle';
-    const armAngle=Number.isFinite(options.armAngle)?options.armAngle:(({idle:0.025,attack:-0.48,technique:-0.88,guard:-0.58,hit:0.42,dodge:-1.05,fall:0.72})[pose]??0);
-    const legAngle=Number.isFinite(options.legAngle)?options.legAngle:(({idle:0,attack:-0.16,technique:-0.3,guard:0.12,hit:0.2,dodge:-0.52,fall:0.62})[pose]??0);
-    const isCivic=['citizen','merchant','doctor','servant','senator','magistrate','patrician','matron','vestal','slave','lanista'].includes(classId);
-    const isPolitician=['senator','magistrate','patrician','lanista'].includes(classId);
-    const isSoldier=['guard','legionary','veteran'].includes(classId);
-    const heavy=kit.build==='heavy'||isSoldier;
-    const skinTone=skin[1], shade=skin[2];
-    // Grounding and rear silhouette.
-    ellipse(65,153,29,3,'#090d12');
-    // Back leg, clearly separated from the forward leg.
-    poly([[51,103],[66,105],[67,126],[61,143],[57,151],[46,151],[48,140],[47,124]],shade);
-    poly([[47,145],[62,145],[67,152],[44,154],[39,151]],leather);
-    line(45,150,62,151,'#d5b779',2);
-    // Rear arm and torso establish a readable, asymmetric profile.
-    poly([[52,56],[68,52],[81,59],[84,93],[76,116],[53,112],[45,91]],skinTone);
-    poly([[59,61],[71,59],[77,73],[74,96],[65,108],[51,100],[50,78]],cloth);
-    // Shoulder and chest equipment change the outer silhouette.
-    if(armor || heavy) {
-      poly([[58,59],[70,55],[82,62],[80,79],[66,82],[55,72]],loadout.chest?metal:kit.metal);
-      line(59,63,77,67,clothHi,2); line(57,73,77,76,'#72533b',2);
-      if(loadout.chest&&String(loadout.chest.style).includes('mail')) for(let y=64;y<88;y+=5)for(let x=59;x<77;x+=5)ellipse(x,y,1.5,1.5,'#d2d5c8',null);
-      if(loadout.chest&&String(loadout.chest.style).includes('scale')) for(let y=65;y<91;y+=7)for(let x=58;x<76;x+=7)poly([[x,y],[x+6,y+1],[x+5,y+6],[x,y+5]],'#aab9b0',dark,1);
-    }
-    // Belt, pteruges and single visible forward thigh.
-    rect(49,105,30,6,leather); rect(61,105,7,6,metal);
-    for(let i=0;i<5;i++)poly([[50+i*5,110],[54+i*5,111],[53+i*5,127],[49+i*5,124]],i%2?clothHi:cloth);
-    c.save(); c.translate(67,124); c.rotate(legAngle); c.translate(-67,-124);
-    poly([[64,108],[79,109],[83,127],[76,145],[64,143],[61,126]],skinTone);
-    poly([[67,119],[80,120],[78,141],[68,144],[63,134]],shade,null);
-    poly([[64,139],[80,140],[85,150],[62,153],[56,150]],leather);
-    line(62,146,80,147,'#d6b97f',2);
-    if(loadout.legs || heavy) {
-      poly([[64,119],[80,120],[78,140],[67,144],[62,133]],loadout.legs?metal:'#8d9a98');
-      line(64,124,79,126,clothHi,2); line(64,135,77,137,'#d2bd8a',2);
-    }
-    c.restore();
-    // Neck and head: nose, brow, ear and beard face right, never front-on.
-    poly([[65,50],[78,49],[80,61],[69,64],[63,58]],skinTone);
-    ellipse(73,35,15,18,skinTone);
-    poly([[82,34],[92,38],[85,43],[80,41]],skinTone,dark,1); // nose bridge/profile
-    line(79,31,86,32,dark,2); rect(82,32,2,2,'#f2dfc8');
-    ellipse(66,37,3,4,skinTone);
-    rect(78,36,3,2,dark); rect(80,37,1,1,'#f4dfbd');
-    if(!isCivic && !['retiarius','pugilist','dimachaerus'].includes(classId)) {
-      // Helmets remain profile-shaped and distinct by class.
-      poly([[59,35],[60,22],[70,15],[83,18],[88,28],[84,39],[77,42],[76,34],[66,32]],loadout.head?metal:kit.metal);
-      line(62,24,81,20,clothHi,2); line(61,31,83,32,steel,2);
-      if(!['secutor','samurai','norse_raider'].includes(classId)) poly([[67,18],[72,6],[79,12],[80,19]],kit.light,dark,1);
-      if(classId==='retiarius') { rect(61,23,21,3,metal); line(65,27,82,35,steel,1); }
-    } else if(isCivic) {
-      if(isPolitician) {
-        poly([[58,30],[61,16],[75,13],[87,24],[82,31],[72,26],[63,33]],'#d9d0bb',dark,1);
-        if(classId==='senator'||classId==='magistrate') line(65,16,77,11,'#9a2f36',3);
-      } else if(classId==='matron'||classId==='vestal') poly([[57,28],[60,12],[77,9],[89,22],[84,37],[76,27],[65,31]],'#e5dfcc',dark,1);
-      else { line(60,21,80,15,hair,5); }
-    } else {
-      // Bare head / pugilist / retiarius.
-      poly([[62,23],[68,14],[78,16],[85,25],[81,31],[70,29]],hair,dark,1);
-    }
-    if(isPolitician) {
-      // Toga silhouette with broad drape; citizen roles read differently from fighters.
-      poly([[52,58],[63,52],[79,55],[87,76],[83,119],[49,120],[42,91]],'#e5ddc7',dark,2);
-      poly([[58,60],[69,67],[62,87],[77,111],[69,117],[51,91]],'#a33d43',dark,1);
-      line(54,72,79,104,'#f5ecd9',2);
-      if(classId==='senator'||classId==='magistrate') line(48,114,83,114,'#b98c4e',3);
-    } else if(isCivic) {
-      poly([[51,61],[64,56],[79,61],[84,116],[48,120],[43,91]],classId==='matron'||classId==='vestal'?'#e7dfcb':cloth,dark,2);
-      line(53,70,77,74,clothHi,2);
-      if(classId==='merchant') rect(82,92,9,15,'#8d603e');
-      if(classId==='doctor') line(85,80,96,95,'#d7c8a4',3);
-    } else {
-      // Gladiator tunic with front-facing skirt tabs.
-      poly([[51,59],[63,55],[78,59],[84,101],[77,116],[51,112],[44,91]],cloth,dark,2);
-      line(53,67,76,69,clothHi,2);
-    }
-    // Articulated shoulder, forearm, shield and weapon move as one readable rig.
-    c.save(); c.translate(81,78); c.rotate(armAngle); c.translate(-81,-78);
-    poly([[73,63],[83,66],[91,82],[101,93],[96,100],[84,91],[74,80]],skinTone);
-    poly([[88,87],[101,91],[104,101],[95,105],[86,97]],loadout.shoulders?metal:skinTone);
-    line(88,92,100,97,clothHi,2);
-    // Shield sits at the side of the body, not covering the whole sprite.
-    const shield=loadout.shield?loadout.shield.style:kit.shield;
-    if(shield && shield!=='none' && shield!=='net' && !isCivic) {
-      if(String(shield).includes('scutum')) poly([[93,66],[109,69],[112,110],[101,119],[91,110]],'#80503b');
-      else ellipse(103,94,12,17,'#956c45');
-      ellipse(102,94,4,5,metal); line(94,75,108,111,'#d4b77c',2);
-    }
-    // Weapon silhouette extends forward to the right, with school-specific shape.
-    const weapon=loadout.weapon?loadout.weapon.style:kit.weapon;
-    if(!isCivic) {
-      if(String(weapon).includes('trident')) {
-        line(96,94,119,42,steel,3); line(119,42,115,29,steel,2); line(119,42,122,28,steel,2); line(119,42,126,31,steel,2);
-      } else if(String(weapon).includes('bow')) {
-        c.strokeStyle=metal;c.lineWidth=3;c.beginPath();c.ellipse(111,75,9,29,-.3,-1.1,1.1);c.stroke();line(107,48,114,103,steel,1);
-      } else if(String(weapon).includes('axe')) {
-        line(95,94,117,53,leatherHi,3);poly([[113,52],[126,47],[123,65],[115,65]],steel);
-      } else if(String(weapon).includes('spear')||String(weapon).includes('hasta')||String(weapon).includes('venabulum')||String(weapon).includes('pilum')) {
-        line(94,96,122,25,leatherHi,3);poly([[120,17],[127,28],[121,36]],steel);
-      } else if(String(weapon).includes('cestus')) {
-        ellipse(100,96,8,7,'#9b6540');line(92,91,101,100,'#d2b17c',2);
-      } else {
-        line(96,96,121,53,leatherHi,4);poly([[119,48],[126,51],[122,60],[115,56]],steel);
-        line(101,91,117,62,'#eef0dc',1);
-      }
-    }
-    // Distinctive class token, scars and equipment details.
-    if(classId==='thraex') line(91,88,113,59,'#dce1d8',4);
-    if(classId==='scissor') poly([[91,86],[107,84],[116,101],[104,109]],'#667b82');
-    if(classId==='pugilist') { ellipse(95,96,8,7,'#9d6040'); line(90,92,99,100,'#e2bf84',3); }
-    if(loadout.weaponLevel>0) for(let i=0;i<loadout.weaponLevel;i++)rect(111+i*3,119,2,2,'#f2d58a');
-    c.restore();
-    if(options.wounded){line(65,72,76,83,'#a52d38',3);rect(73,81,4,4,'#d65c51');}
-    if(options.rival){c.fillStyle='#1b182544';c.fillRect(0,0,W,H);}
-    return canvas;
+  const base=window.LudusSprites;
+  const W = 32, H = 40, FRAME_COUNT = 24;
+  const roles=[['murmillo','gladiator'],['secutor','gladiator'],['thraex','gladiator'],['hoplomachus','gladiator'],['provocator','gladiator'],['retiarius','gladiator'],['dimachaerus','gladiator'],['bestiarius','gladiator'],['laquearius','gladiator'],['scissor','gladiator'],['pugilist','gladiator'],['samurai','gladiator'],['norse_raider','gladiator'],['sagittarius','gladiator'],['ballistarius','gladiator'],['citizen','civilian'],['merchant','civilian'],['doctor','civilian'],['servant','civilian'],['guard','soldier'],['legionary','soldier'],['senator','politician'],['magistrate','politician'],['patrician','politician'],['matron','civilian'],['vestal','civilian'],['slave','civilian'],['lanista','politician'],['doctore','gladiator'],['veteran','soldier']];
+  const skins=[['#f0c8a4','#c28a68','#80513f'],['#dfad86','#aa7052','#714735'],['#ca9270','#8d5c43','#5c3b30'],['#f2d2b1','#c58f6d','#80513f'],['#b77a5b','#80523c','#56372d'],['#e3b995','#ae7655','#714735']];
+  const hairTones=['#21191a','#3a261f','#60402a','#95643b','#c0a06c','#657078'];
+  const DARK='#171a21',TOKENS=Object.freeze({'.':null,K:DARK,m:'#58636a',G:'#ead7a0',L:'#3c2a25',l:'#79523a',J:'#bd8a53',N:'#d8d8ca',n:'#929b99',X:'#a93d43',Z:'#111820'});
+  // 24 authored integer-pixel compositions, grouped as eight three-frame action clips.
+  const poseCompositions=Object.freeze([
+    {bodyX:0,bodyY:0,headY:0,backX:0,backY:0,frontX:0,frontY:0,armX:0,armY:0,shieldX:0,shieldY:0,weaponPhase:0},
+    {bodyX:0,bodyY:-1,headY:-1,backX:-1,backY:0,frontX:1,frontY:-1,armX:0,armY:-1,shieldX:0,shieldY:-1,weaponPhase:1},
+    {bodyX:0,bodyY:0,headY:0,backX:1,backY:0,frontX:-1,frontY:0,armX:0,armY:0,shieldX:0,shieldY:0,weaponPhase:0},
+    {bodyX:0,bodyY:0,headY:0,backX:-1,backY:0,frontX:1,frontY:0,armX:-1,armY:-2,shieldX:0,shieldY:0,weaponPhase:0},
+    {bodyX:1,bodyY:1,headY:0,backX:-2,backY:0,frontX:3,frontY:-1,armX:2,armY:-2,shieldX:1,shieldY:0,weaponPhase:1},
+    {bodyX:1,bodyY:0,headY:0,backX:-1,backY:0,frontX:2,frontY:0,armX:1,armY:1,shieldX:1,shieldY:0,weaponPhase:2},
+    {bodyX:-1,bodyY:0,headY:0,backX:1,backY:0,frontX:-1,frontY:0,armX:-1,armY:-1,shieldX:-1,shieldY:0,weaponPhase:0},
+    {bodyX:1,bodyY:-1,headY:-1,backX:0,backY:0,frontX:2,frontY:0,armX:2,armY:-1,shieldX:1,shieldY:-1,weaponPhase:1},
+    {bodyX:-1,bodyY:0,headY:0,backX:1,backY:0,frontX:0,frontY:0,armX:-1,armY:0,shieldX:-1,shieldY:0,weaponPhase:2},
+    {bodyX:0,bodyY:1,headY:0,backX:-2,backY:0,frontX:2,frontY:-1,armX:0,armY:-3,shieldX:0,shieldY:0,weaponPhase:0},
+    {bodyX:2,bodyY:0,headY:-1,backX:-3,backY:1,frontX:4,frontY:-1,armX:3,armY:-3,shieldX:2,shieldY:0,weaponPhase:1},
+    {bodyX:1,bodyY:1,headY:0,backX:-2,backY:0,frontX:3,frontY:0,armX:2,armY:1,shieldX:1,shieldY:0,weaponPhase:2},
+    {bodyX:0,bodyY:0,headY:0,backX:0,backY:0,frontX:0,frontY:0,armX:-1,armY:-2,shieldX:0,shieldY:-2,weaponPhase:0},
+    {bodyX:0,bodyY:-1,headY:-1,backX:0,backY:0,frontX:1,frontY:-1,armX:0,armY:-2,shieldX:0,shieldY:-2,weaponPhase:1},
+    {bodyX:0,bodyY:0,headY:0,backX:0,backY:0,frontX:-1,frontY:0,armX:-1,armY:-1,shieldX:0,shieldY:-1,weaponPhase:0},
+    {bodyX:-1,bodyY:0,headY:0,backX:1,backY:0,frontX:-1,frontY:0,armX:-1,armY:1,shieldX:-1,shieldY:0,weaponPhase:2},
+    {bodyX:-2,bodyY:1,headY:1,backX:2,backY:0,frontX:-2,frontY:1,armX:-2,armY:2,shieldX:-2,shieldY:1,weaponPhase:2},
+    {bodyX:-1,bodyY:0,headY:0,backX:1,backY:0,frontX:-1,frontY:0,armX:-1,armY:1,shieldX:-1,shieldY:0,weaponPhase:0},
+    {bodyX:-1,bodyY:1,headY:2,backX:-1,backY:1,frontX:-2,frontY:1,armX:-1,armY:0,shieldX:-1,shieldY:1,weaponPhase:0},
+    {bodyX:-2,bodyY:2,headY:2,backX:0,backY:1,frontX:-3,frontY:1,armX:-2,armY:1,shieldX:-2,shieldY:1,weaponPhase:1},
+    {bodyX:-1,bodyY:1,headY:1,backX:1,backY:0,frontX:-1,frontY:0,armX:-1,armY:0,shieldX:-1,shieldY:0,weaponPhase:2},
+    {bodyX:1,bodyY:2,headY:1,backX:-1,backY:1,frontX:2,frontY:0,armX:2,armY:2,shieldX:1,shieldY:2,weaponPhase:2},
+    {bodyX:2,bodyY:5,headY:3,backX:-2,backY:3,frontX:3,frontY:2,armX:3,armY:4,shieldX:2,shieldY:4,weaponPhase:2},
+    {bodyX:2,bodyY:8,headY:5,backX:-3,backY:5,frontX:4,frontY:4,armX:3,armY:6,shieldX:2,shieldY:6,weaponPhase:2}
+  ]);
+  const poseNames=Object.freeze(['idle','attack','feint','technique','guard','hit','dodge','fall']);
+  const poseClips=Object.freeze(Object.fromEntries(poseNames.map((name,i)=>[name,Object.freeze({start:i*3,end:i*3+2})])));
+  const HEAD=['....KKKKKK...','...KTTTTSSK..','..KTTTTSSSSK.','.KTTTSSSSSSSK','KTTTSSSSSSSSK','KTTTSSSSSSSSSK','.KTTTSSSSSSSK.','..KKKSSSSSSK..','....KSSSSKK...','.....KKKK.....'];
+  const HAIR=['....RRRRRR...','...RRRRRRRR..','..RRRRRRRRR..','.RRRRRRRRRR..'];
+  const TORSO=['....KKKKKKKK....','...KCCCCCCCCK...','..KCCCHHHCCCCK..','.KCCCDDDCCCCCCK.','KCCCDDDCCCCCCCCK','KCCCDDDCCCCCCCCK','KCCCDDDCCCCCCCK.','.KCCCDDDCCCCCK..','..KCCCCCCCCCK...','...KLLLLLLLLK...','...KCLCLCLCLCK..','....KCLCLCLCK...','.....KKKKKK.....'];
+  const REAR_LEG=['..KKKK..','.KSSSSK.','.KSSSSK.','..KSSSK..','..KSSSK..','..KSSSK..','..KSSSK..','..KSSSK..','.KLLLLK.','KLLLLLLK','.KLLLLK.','..KKKK..'];
+  const FRONT_LEG=['..KKKK..','.KTTTSK.','.KTTSSK.','..KSSSK..','..KSSSK..','..KSSSK..','.KSSSSK.','.KSSSSK.','.KMMMMK.','KMMMMMMK','.KMMMMK.','..KKKK..'];
+  const ARM=['..KKK...','.KTTSSK.','KTTSSSSK','.KTTSSK.','..KTSSK..','...KSSK..','....KSSK.','.....KKK.'];
+  const CHEST_ARMOUR=['...KKKKKKK...','..KMMMMMMMMK..','.KMMGGNNGGMMK.','KMMNNNNNNNNMMK','KMMNNNNNNNNMMK','.KMMMMMMMMMMK.','..KMMMMMMMMK..'];
+  const SCALE_ARMOUR=['..KKKKKKKK...','.KMMmMMmMMK..','KMMmMMmMMmMMK','KMMmMMmMMmMMK','.KMMmMMmMMK..'];
+  const SCUTUM=['..KKKKKK..','.KLLLLLLK.','KLGGGGGGLK','KLLMMMMLLK','KLLMGMMLLK','KLLMMMMLLK','KLLMMMMLLK','KLLMMMMLLK','KLLMMMMLLK','KLLMGMMLLK','KLLMMMMLLK','.KLLLLLLK.','..KKKKKK..'];
+  const PARMULA=['..KKKK..','.KLLGGLK.','KLLMMMLLK','KLMGGMMLK','KLLMMMLLK','.KLLMMLK.','..KKKK..'];
+  const ROUND_SHIELD=['...KKKK...','..KLLLLK..','.KLLGGLLK.','KLLLMMMMLLK','KLMGMGGMLK.','KLLLMMMMLLK','.KLLGGLLK.','..KLLLLK..','...KKKK...'];
+  const OPEN_HELMET=['....KKKKKK...','...KMMMMMMK..','..KMMGGGGMMK.','.KMMMMMMMMMMK','KMMMMM...MMMK','KMMMK.....MMK','.KMMK......K..','..KKKKKKKKK...'];
+  const CLOSED_HELMET=['...KKKKKKKKK.','..KMMMMMMMMMK','.KMMGGGGGGMMK.','KMMMMMMMMMMMMK','KMMMKNNNNKMMMK','KMMMMMMMMMMMMK','.KMMMMMMMMMMK.','..KKKKKKKKKK...'];
+  const HIGH_HELMET=['......KK......','.....KMMK.....','....KMGGMK....','...KMMMMMMK...','..KMMMMMMMMK..','.KMMMMMMMMMMK.','KMMMMM...MMMMK','KMMMK.....MMMK','.KMMK......K..','..KKKKKKKKK...'];
+  const ATTIC_HELMET=['....KKKKKK....','...KMMMMMMK...','..KMMGGGGMMK..','.KMMMMMMMMMMK.','KMMMMM...MMMMK','.KMMMM...MMMK.','..KMMK....KMMK.','...KKKKKKKK....'];
+  const hash=value=>{let h=2166136261;for(const ch of String(value))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0;};
+  const kitFor=id=>(base.KITS&&(base.KITS[id]||base.KITS.murmillo))||{cloth:'#8a3c48',shade:'#512738',light:'#c96e61',metal:'#b88e55',helmet:'crest',shield:'scutum',weapon:'gladius',build:'heavy'};
+  const set=(grid,x,y,token)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H&&token&&token!=='.')grid[y][x]=token;};
+  const blit=(grid,x,y,rows)=>{for(let row=0;row<rows.length;row+=1)for(let col=0;col<rows[row].length;col+=1){const token=rows[row][col];if(token!=='.')set(grid,x+col,y+row,token);}};
+  const rasterLine=(grid,x0,y0,x1,y1,token)=>{x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;while(true){set(grid,x0,y0,token);if(x0===x1&&y0===y1)break;const e2=2*err;if(e2>=dy){err+=dy;x0+=sx;}if(e2<=dx){err+=dx;y0+=sy;}}};
+  const lineRamp=(grid,x0,y0,x1,y1)=>{rasterLine(grid,x0,y0,x1,y1,'M');rasterLine(grid,x0-1,y0,x1-1,y1,'G');};
+  function paletteFor(seed,kit,options){const skin=skins[hash(seed+'|skin')%skins.length],hair=hairTones[hash(seed+'|hair')%hairTones.length];const p={...TOKENS,C:kit.cloth||'#8a3c48',D:kit.shade||'#512738',H:kit.light||'#c96e61',M:kit.metal||'#b88e55',S:skin[2],T:skin[1],U:skin[0],R:hair,r:'#9d7147',P:'#6d777a',p:'#c1c8bd',B:'#79533b',b:'#bd8a53',A:'#e1d9c5'};if(options.rival){p.C=p.D;p.H=p.C;}return p;}
+  const shieldRows=style=>{const v=String(style||'').toLowerCase();if(!v||v==='none'||v==='net'||v==='lasso')return null;if(v.includes('round')||v.includes('buckler'))return ROUND_SHIELD;if(v.includes('parmula')||v.includes('small')||v.includes('oval'))return PARMULA;return SCUTUM;};
+  const helmetRows=(classId,style)=>{const v=String(style||'').toLowerCase();if(v.includes('none')||classId==='retiarius'||classId==='pugilist'||classId==='dimachaerus')return null;if(v.includes('closed')||classId==='secutor'||classId==='provocator'||classId==='scissor')return CLOSED_HELMET;if(v.includes('high')||classId==='thraex')return HIGH_HELMET;if(v.includes('attic')||classId==='hoplomachus')return ATTIC_HELMET;return OPEN_HELMET;};
+  function drawWeapon(grid,x,y,weapon,phase,classId){
+    const style=String(weapon||'gladius').toLowerCase(),directions=[[4,-11],[8,-4],[7,4]];let [dx,dy]=directions[Math.max(0,Math.min(2,phase))];dx=Math.min(dx,Math.max(0,30-x));
+    if(classId==='retiarius'||style.includes('trident')){dx=Math.min(phase===1?8:6,Math.max(0,30-x));dy=phase===2?0:-13;rasterLine(grid,x,y,x+dx,y+dy,'l');lineRamp(grid,x,y,x+dx,y+dy);const tx=x+dx,ty=y+dy;rasterLine(grid,tx-2,ty+3,tx-1,ty-1,'M');rasterLine(grid,tx,ty+2,tx,ty-3,'G');rasterLine(grid,tx+2,ty+3,tx+2,ty-1,'M');set(grid,x-1,y+1,'L');return;}
+    if(style.includes('spear')||style.includes('hasta')||style.includes('pilum')||style.includes('venabulum')){dx=Math.min(phase===1?9:7,Math.max(0,30-x));dy=phase===2?2:-15;rasterLine(grid,x,y,x+dx,y+dy,'l');rasterLine(grid,x+1,y,x+dx+1,y+dy,'J');rasterLine(grid,x+dx-1,y+dy+2,x+dx+1,y+dy-2,'M');set(grid,x+dx+1,y+dy-2,'G');set(grid,x-1,y,'L');return;}
+    if(style.includes('axe')||style.includes('hatchet')){dx=Math.min(phase===1?8:6,Math.max(0,30-x));dy=phase===2?3:-10;rasterLine(grid,x,y,x+dx,y+dy,'l');rasterLine(grid,x+1,y,x+dx+1,y+dy,'J');blit(grid,x+dx-1,y+dy-2,['.MMMM.','MGGGGM','MMGGGM','.MMMM.']);return;}
+    if(style.includes('bow')||style.includes('cranequin')||style.includes('crossbow')){const curve=phase===1?[[0,-11],[2,-9],[3,-6],[3,-3],[2,0],[0,3]]:[[0,-10],[2,-8],[3,-5],[3,-2],[2,1],[0,4]];curve.forEach(([cx,cy],i)=>set(grid,x+cx+3,y+cy,i%2?'J':'l'));rasterLine(grid,x+3,y-11,x+3,y+4,'N');rasterLine(grid,x+1,y-4,x+Math.min(10,30-x),y-4,'M');if(style.includes('crossbow')||style.includes('cranequin'))rasterLine(grid,x-1,y-1,x+Math.min(8,30-x),y-1,'M');else rasterLine(grid,x+3,y-4,x+Math.min(12,30-x),y-4,'G');return;}
+    if(style.includes('lasso')||classId==='laquearius'){[[5,-13],[7,-14],[9,-12],[10,-9],[9,-6],[7,-4],[5,-4],[3,-6],[3,-9],[4,-12]].forEach(([px,py],i)=>set(grid,x+px,y+py,i%3?'J':'G'));rasterLine(grid,x,y,x+5,y-8,'l');rasterLine(grid,x+1,y,x+5,y-8,'J');return;}
+    if(style.includes('scissor')||classId==='scissor'){[[0,0],[2,-2],[4,-4],[7,-5],[9,-4],[10,-2],[9,0],[7,1],[5,0],[4,-2]].forEach(([px,py],i)=>set(grid,x+px,y+py,i%3?'M':'G'));rasterLine(grid,x,y+1,x-2,y+4,'l');return;}
+    if(style.includes('twin')||style.includes('dual')||classId==='dimachaerus'){rasterLine(grid,x,y,x+dx,y+dy,'M');rasterLine(grid,x-1,y,x+dx-1,y+dy,'G');rasterLine(grid,8,21,3+(phase===1?3:0),10,'M');rasterLine(grid,7,21,2+(phase===1?3:0),10,'G');return;}
+    rasterLine(grid,x,y,x+dx,y+dy,'M');rasterLine(grid,x-1,y,x+dx-1,y+dy,'G');if(style.includes('sica')||style.includes('falcata')){set(grid,x+dx-1,y+dy-1,'M');set(grid,x+dx,y+dy-2,'G');set(grid,x+dx+1,y+dy-1,'M');}rasterLine(grid,x-2,y+1,x+1,y+1,'L');set(grid,x-2,y,'J');
   }
-  const originalRender=base.render;
-  function render(options={}) {
-    const key=JSON.stringify(['side-profile-v1',options.classId,options.seed,options.rival,options.wounded,options.portrait,options.gear||{},options.weaponLevel,options.armorLevel,options.pose||'idle']);
-    if(typeof document==='undefined')return originalRender(options);
-    const cache=render.cache||(render.cache=new Map());
-    if(cache.has(key))return cache.get(key);
-    const canvas=paintSide(options); let output=canvas;
-    if(options.portrait){const crop=document.createElement('canvas');crop.width=52;crop.height=58;const ctx=crop.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,54,7,57,62,0,0,52,58);output=crop;}
-    const url=output.toDataURL('image/png');if(cache.size>900)cache.clear();cache.set(key,url);return url;
+  function paintFrame(grid,options,frameIndex){
+    const classId=options.classId||'murmillo',kit=kitFor(classId),seed=String(options.seed||classId)+'|'+classId;
+    const loadout=base.resolveEquipmentAppearance?base.resolveEquipmentAppearance(options.gear||{},options.equipmentCatalog||{}):{};
+    const pose=poseCompositions[frameIndex],palette=paletteFor(seed,kit,options);
+    const civic=['citizen','merchant','doctor','servant','senator','magistrate','patrician','matron','vestal','slave','lanista'].includes(classId);
+    const politician=['senator','magistrate','patrician','lanista'].includes(classId),heavy=kit.build==='heavy'||['guard','legionary','veteran'].includes(classId);
+    for(let x=7;x<=25;x+=1)set(grid,x,38,'Z');for(let x=10;x<=22;x+=1)set(grid,x,39,'Z');
+    blit(grid,9+pose.backX+pose.bodyX,25+pose.backY+pose.bodyY,REAR_LEG);blit(grid,15+pose.frontX+pose.bodyX,24+pose.frontY+pose.bodyY,FRONT_LEG);
+    blit(grid,8+pose.bodyX,12+pose.bodyY,TORSO);
+    if(!civic&&(heavy||loadout.chest||loadout.shoulders))blit(grid,9+pose.bodyX,15+pose.bodyY,loadout.chest&&String(loadout.chest.style).includes('scale')?SCALE_ARMOUR:CHEST_ARMOUR);
+    if(loadout.legs||heavy)blit(grid,16+pose.frontX+pose.bodyX,32+pose.frontY+pose.bodyY,['..KMMMMK.','..KMGGMK.','..KMMMMK.']);
+    for(let i=0;i<6;i+=1){const px=10+i*2+pose.bodyX,py=23+pose.bodyY;set(grid,px,py,'L');set(grid,px,py+1,'l');set(grid,px,py+2,'l');set(grid,px,py+3,i%2?'J':'L');}
+    const shield=shieldRows(loadout.shield?loadout.shield.style:kit.shield);if(!civic&&shield)blit(grid,3+pose.shieldX+pose.bodyX,18+pose.shieldY+pose.bodyY,shield);
+    blit(grid,7+pose.bodyX,18+pose.bodyY,['...KKK..','..KTTSSK.','..KTTSSK.','...KSSK..','....KK...']);
+    if(civic||['retiarius','pugilist','dimachaerus'].includes(classId))blit(grid,12+pose.bodyX,3+pose.headY,HAIR);
+    blit(grid,11+pose.bodyX,4+pose.headY,HEAD);set(grid,22+pose.bodyX,9+pose.headY,'U');set(grid,21+pose.bodyX,8+pose.headY,'K');set(grid,22+pose.bodyX,10+pose.headY,'S');
+    if(politician)blit(grid,9+pose.bodyX,2+pose.headY,['..KKKKKKKK..','.KNNNNNNNNK.','KNNGGNNNNNNK.']);
+    else if(civic)blit(grid,9+pose.bodyX,2+pose.headY,['...KKKKK....','..KNNNNNK...','.KNNNNNNNK..']);
+    else{
+      const helmetStyle=loadout.head?loadout.head.style:kit.helmet,helmet=helmetRows(classId,helmetStyle);
+      if(helmet)blit(grid,9+pose.bodyX,(classId==='thraex'||String(helmetStyle).includes('high')?0:1)+pose.headY,helmet);
+      if(['murmillo','thraex','hoplomachus','bestiarius','guard','legionary','veteran'].includes(classId)&&!String(helmetStyle||'').includes('none'))blit(grid,15+pose.bodyX,pose.headY,classId==='thraex'?['.....R.....','....RHR....','...RRHRR...','..RRRHRRR..']:['....R....','...RHR...','..RRHRR..']);
+      if(classId==='samurai')blit(grid,8+pose.bodyX,4+pose.headY,['K..K......K','KKKK......KK']);
+      if(classId==='norse_raider'){set(grid,12+pose.bodyX,2+pose.headY,'G');set(grid,11+pose.bodyX,1+pose.headY,'G');}
+      if(classId==='retiarius')blit(grid,9+pose.bodyX,10+pose.headY,['K..K..K..','..K..K..K','K..K..K..']);
+    }
+    blit(grid,17+pose.bodyX+pose.armX,18+pose.bodyY+pose.armY,ARM);
+    const handX=19+pose.bodyX+pose.armX,handY=22+pose.bodyY+pose.armY;set(grid,handX,handY,'U');set(grid,handX+1,handY,'S');
+    if(!civic)drawWeapon(grid,handX+1,handY,loadout.weapon?loadout.weapon.style:kit.weapon,pose.weaponPhase,classId);
+    else if(classId==='doctor'){rasterLine(grid,handX,handY,handX+5,handY-8,'N');set(grid,handX+5,handY-8,'G');}
+    if(loadout.shoulders)blit(grid,17+pose.bodyX,17+pose.bodyY,['..KKKKK.','.KMMGMMK','KMMNNMMK','.KMMMMK.']);
+    if(loadout.chest&&String(loadout.chest.style).includes('mail'))for(let y=17;y<=22;y+=2)for(let x=12;x<=20;x+=2)set(grid,x+pose.bodyX,y+pose.bodyY,'G');
+    if(loadout.waist)for(let x=11;x<=21;x+=2)set(grid,x+pose.bodyX,24+pose.bodyY,'G');
+    if(loadout.weaponLevel)for(let i=0;i<Math.min(3,loadout.weaponLevel);i+=1)set(grid,25+i,34,'G');
+    if(options.wounded){set(grid,16+pose.bodyX,19+pose.bodyY,'X');set(grid,17+pose.bodyX,20+pose.bodyY,'X');set(grid,18+pose.bodyX,21+pose.bodyY,'X');}
+    return palette;
   }
-  const POSE_FRAMES = Object.freeze({
-    idle:[[0.10,0.00],[-0.04,-0.13],[-0.12,-0.24],[0.04,0.10],[0.14,0.23],[0.04,0.06]],
-    attack:[[0.05,0.05],[-0.20,-0.15],[-0.55,-0.34],[-0.82,-0.52],[-0.42,-0.12],[0.04,0.03]],
-    feint:[[0.04,0.00],[-0.28,-0.12],[-0.54,-0.20],[-0.16,0.12],[0.10,0.18],[0.04,0.00]],
-    technique:[[0.12,0.02],[-0.28,-0.16],[-0.68,-0.36],[-1.03,-0.58],[-0.74,-0.28],[-0.12,0.05]],
-    guard:[[-0.15,0.02],[-0.34,0.12],[-0.22,0.05],[-0.36,0.10],[-0.20,0.01],[-0.15,0.02]],
-    hit:[[0.20,0.10],[0.52,0.30],[0.70,0.42],[0.46,0.25],[0.18,0.10],[0.05,0.04]],
-    dodge:[[0.05,0.00],[-0.38,-0.35],[-0.88,-0.65],[-0.72,-0.50],[-0.32,-0.18],[0.02,0.00]],
-    fall:[[0.08,0.05],[0.40,0.26],[0.70,0.62],[1.00,0.82],[1.15,1.00],[1.20,1.00]]
-  });
-  function renderSheet(options={}) {
-    if(typeof document==='undefined') return render(options);
-    const pose=POSE_FRAMES[options.pose] ? options.pose : 'idle';
-    const key=JSON.stringify(['side-sheet-v1',pose,options.classId,options.seed,options.rival,options.wounded,options.gear||{},options.weaponLevel,options.armorLevel]);
-    const cache=renderSheet.cache||(renderSheet.cache=new Map());
-    if(cache.has(key)) return cache.get(key);
-    const frames=POSE_FRAMES[pose];
-    const sheet=document.createElement('canvas'); sheet.width=W*frames.length; sheet.height=H;
-    const context=sheet.getContext('2d'); context.imageSmoothingEnabled=false;
-    frames.forEach(([armAngle,legAngle],index)=>{
-      const frame=paintSide({...options,pose,armAngle,legAngle});
-      context.drawImage(frame,index*W,0,W,H);
-    });
-    const url=sheet.toDataURL('image/png');
-    if(cache.size>300) cache.clear();
-    cache.set(key,url);
-    return url;
-  }
-  function gallery(count=1500) {
-    const total=Math.max(1,Math.min(1500,Math.floor(Number(count)||1500)));
-    return Array.from({length:total},(_,i)=>{
-      const [classId,category]=roles[i%roles.length];
-      const variant=Math.floor(i/roles.length);
-      const seed='gallery-'+String(i+1).padStart(4,'0')+'-'+variant;
-      return Object.freeze({id:'bl-sprite-'+String(i+1).padStart(4,'0'),index:i+1,classId,category,seed,
-        palette:variant%palettes.length,appearanceKey:hash(seed+'|'+classId).toString(16)});
-    });
-  }
-  const PREMIUM_ART = Object.freeze({
-    characterAtlas: 'assets/gladiators/roman-gladiator-atlas.png',
-    atlasColumns: 5,
-    atlasRows: 1,
-    cellWidth: 128,
-    cellHeight: 160,
-    classCells: Object.freeze({
-      murmillo: 0, thraex: 1, retiarius: 2, secutor: 3, hoplomachus: 4,
-      provocator: 0, dimachaerus: 1, scissor: 1, bestiarius: 4, laquearius: 2
-    }),
-    classWeaponStyles: Object.freeze({
-      murmillo: 'gladius-shield', thraex: 'curved-sica', retiarius: 'trident-net',
-      secutor: 'heavy-gladius', hoplomachus: 'spear-parmula',
-      provocator: 'shield-riposte', dimachaerus: 'dual-blades',
-      scissor: 'crescent-gauntlet', bestiarius: 'beast-spear',
-      laquearius: 'lasso-dagger'
-    }),
-    uniqueAtlasSilhouettes: 5,
-    supportedWeaponStyles: 10,
-    artStyle: 'detailed-hand-painted-roman-pixel-art'
-  });
-  window.LudusSprites=Object.freeze({...base,render,renderSideProfile:render,renderSheet,gallery,galleryCount:1500,poseFrameCount:6,poseNames:Object.freeze(Object.keys(POSE_FRAMES)),animationFormat:'six-frame-articulated-v1',premiumArt:PREMIUM_ART,artDirection:'detailed-roman-pixel-art-side-profile'});
+  function canvasFor(width,height){const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const context=canvas.getContext('2d');context.imageSmoothingEnabled=false;return {canvas,context};}
+  function rasterFrame(context,grid,palette,frameIndex){const xOffset=frameIndex*W;for(let y=0;y<H;y+=1)for(let x=0;x<W;x+=1){const token=grid[y][x];if(token==='.')continue;const color=palette[token]||TOKENS[token]||null;if(color){context.fillStyle=color;context.fillRect(xOffset+x,y,1,1);}}}
+  const makeGrid=()=>Array.from({length:H},()=>Array(W).fill('.')),originalRender=base.render;
+  function render(options={}){if(typeof document==='undefined')return typeof originalRender==='function'?originalRender(options):'';const pose=poseClips[options.pose]?options.pose:'idle',frame=poseClips[pose].start;const key=JSON.stringify(['pixel-32x40-v2',options.classId,options.seed,options.rival,options.wounded,options.gear||{},options.equipmentCatalog||{},pose]);const cache=render.cache||(render.cache=new Map());if(cache.has(key))return cache.get(key);const {canvas,context}=canvasFor(W,H),grid=makeGrid(),palette=paintFrame(grid,options,frame);rasterFrame(context,grid,palette,0);const url=canvas.toDataURL('image/png');if(cache.size>1200)cache.clear();cache.set(key,url);return url;}
+  function renderSheet(options={}){if(typeof document==='undefined')return render(options);const key=JSON.stringify(['pixel-sheet-24-v2',options.classId,options.seed,options.rival,options.wounded,options.gear||{},options.equipmentCatalog||{}]);const cache=renderSheet.cache||(renderSheet.cache=new Map());if(cache.has(key))return cache.get(key);const {canvas,context}=canvasFor(W*FRAME_COUNT,H);for(let frame=0;frame<FRAME_COUNT;frame+=1){const grid=makeGrid(),palette=paintFrame(grid,options,frame);rasterFrame(context,grid,palette,frame);}const url=canvas.toDataURL('image/png');if(cache.size>400)cache.clear();cache.set(key,url);return url;}
+  function gallery(count=1500){const total=Math.max(1,Math.min(1500,Math.floor(Number(count)||1500)));return Array.from({length:total},(_,index)=>{const [classId,category]=roles[index%roles.length],variant=Math.floor(index/roles.length),seed='gallery-'+String(index+1).padStart(4,'0')+'-'+variant;return Object.freeze({id:'bl-sprite-'+String(index+1).padStart(4,'0'),index:index+1,classId,category,seed,appearanceKey:hash(seed+'|'+classId).toString(16)});});}
+  const RASTER_ART=Object.freeze({resolution:Object.freeze({width:W,height:H}),frameCount:FRAME_COUNT,clipCount:poseNames.length,framesPerClip:3,animationFormat:'24-frame-integer-pose-atlas-v2',renderMethod:'hand-authored-pixel-layers',schoolEquipment:true,subpixelTransforms:false,vectorCharacterPaths:false});
+  window.LudusSprites=Object.freeze({...base,render,renderSideProfile:render,renderSheet,gallery,galleryCount:1500,poseFrameCount:3,poseCompositionCount:FRAME_COUNT,poseNames,poseClips,poseCompositions,animationFormat:'24-frame-integer-pose-atlas-v2',rasterArt:RASTER_ART,artDirection:'hand-authored-32x40-roman-pixel-art'});
 })();
