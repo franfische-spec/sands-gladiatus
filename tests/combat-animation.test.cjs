@@ -76,14 +76,13 @@ test('team combatant pose states animate the actual sprite, not only its card', 
   ]) assert.ok(styles.includes(fragment), 'missing sprite-level team pose: ' + fragment);
 });
 
-test('combatants use six-frame sprite sheets for all action states', () => {
+test('combatants animate three-frame clips from the shared 24-frame raster sheet', () => {
   assert.match(game, /renderSheet\(spriteOptions\)/);
-  assert.match(game, /animated-combat-sprite pose-\$\{pose\}/);
   for (const pose of ['idle','guard','attack','feint','technique','hit','dodge','fall']) {
-    assert.ok(styles.includes('.animated-combat-sprite.pose-' + pose), 'missing frame animation for ' + pose);
+    assert.ok(styles.includes('.animated-combat-sprite.pose-' + pose + ' .sprite-sheet-art'), 'missing 24-frame clip: ' + pose);
   }
-  assert.match(styles, /background-size:600% 100%/);
-  assert.match(styles, /steps\(5,end\)/);
+  assert.match(styles, /background-size:2400% 100%/);
+  assert.match(styles, /steps\(2,end\)/);
 });
 
 test('arena selection sparring preview uses live idle frame strips', () => {
@@ -93,11 +92,11 @@ test('arena selection sparring preview uses live idle frame strips', () => {
   assert.match(game, /if \(fallen\) return 'fall'/);
 });
 
-test('player feints have a dedicated deceptive pose sequence', () => {
+test('player feints select their own three-frame integer-pose clip', () => {
   assert.match(game, /run\.animation === 'player-feint' \? 'feint'/);
   const spriteSource = fs.readFileSync(path.join(__dirname, '..', 'game-side-sprites.js'), 'utf8');
-  assert.match(spriteSource, /feint:\[\[0\.04,0\.00\]/);
-  assert.match(spriteSource, /animationFormat:'six-frame-articulated-v1'/);
+  assert.match(spriteSource, /poseClips=Object\.freeze/);
+  assert.match(spriteSource, /24-frame-integer-pose-atlas-v2/);
   assert.ok(styles.includes('.animated-combat-sprite.pose-feint .sprite-sheet-art'));
 });
 
@@ -140,15 +139,15 @@ test('all ten schools use the native 32x40 raster compositor and discrete 24-pos
   assert.match(styles, /steps\(2,end\)/);
 });
 
-test('five additional schools expose distinct weapon choreography overlays', () => {
-  assert.match(game, /trail-\$\{fighterClass\}/);
+test('additional schools keep their weapon treatment and event-driven action cues', () => {
+  assert.match(game, /trail-' \+ fighterClass/);
   for (const school of ['provocator','dimachaerus','scissor','bestiarius','laquearius']) {
     assert.ok(styles.includes('.trail-' + school + '::before'), 'missing weapon overlay for ' + school);
   }
   for (const frame of ['@keyframes premium-double-cut','@keyframes premium-scissor-sweep','@keyframes premium-beast-lunge','@keyframes premium-lasso-cast']) {
     assert.ok(styles.includes(frame), 'missing school choreography ' + frame);
   }
-  assert.ok(game.includes('--action-delay:${actionDelay}ms'));
+  assert.ok(game.includes('--action-delay:\${actionDelay}ms'));
   assert.match(game, /run\.animating = true;[\s\S]{0,180}window\.setTimeout/);
 });
 
