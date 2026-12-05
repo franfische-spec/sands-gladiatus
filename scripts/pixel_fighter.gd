@@ -16,6 +16,7 @@ var pose_offset := Vector2.ZERO
 var pose_offset_target := Vector2.ZERO
 var facing_left := false
 var rival_tint := false
+var impact_emphasis := 1.0
 var frames_per_second := 24.0
 var textures: Array[Texture2D] = []
 
@@ -86,12 +87,25 @@ func set_combat_pose(pose: String) -> void:
 	if animation_phase == normalized:
 		return
 	animation_phase = normalized
+	impact_emphasis = 1.0
 	frame_clock = 0.0
 	frame_cursor = 0
 	animation_frames = _track_for_phase(normalized)
 	animation_loops = normalized in ["idle", "guard", "stagger", "approach", "retreat"]
 	_apply_pose_transform()
 	_update_texture()
+
+func set_impact_emphasis(kind: String) -> void:
+	match kind:
+		"hit":
+			impact_emphasis = 1.18
+		"stagger":
+			impact_emphasis = 1.32
+		"parry":
+			impact_emphasis = 1.12
+		_:
+			impact_emphasis = 1.0
+	_apply_pose_transform()
 
 func _base_animation_rate() -> float:
 	var physique_id := str(fighter_data.get("physique", fighter_data.get("bodyType", fighter_data.get("build", "")))).to_lower()
@@ -263,23 +277,23 @@ func _weapon_lunge_factor() -> float:
 
 func _pose_motion_target() -> Vector2:
 	var forward := -1.0 if facing_left else 1.0
+	var target := Vector2.ZERO
 	match animation_phase:
 		"approach":
-			return Vector2(forward * 0.28, 0.08)
+			target = Vector2(forward * 0.28, 0.08)
 		"retreat":
-			return Vector2(-forward * 0.22, 0.12)
+			target = Vector2(-forward * 0.22, 0.12)
 		"strike", "riposte":
-			return Vector2(forward * 1.8 * _weapon_lunge_factor(), -0.15)
+			target = Vector2(forward * 1.8 * _weapon_lunge_factor(), -0.15)
 		"parry":
-			return Vector2(-forward * 0.65, 0.0)
+			target = Vector2(-forward * 0.65, 0.0)
 		"hit":
-			return Vector2(-forward * 1.25, 0.25)
+			target = Vector2(-forward * 1.25, 0.25)
 		"stagger":
-			return Vector2(-forward * 2.1, 0.65)
+			target = Vector2(-forward * 2.1, 0.65)
 		"evade":
-			return Vector2(-forward * 2.35, -0.25)
-		_:
-			return Vector2.ZERO
+			target = Vector2(-forward * 2.35, -0.25)
+	return target * impact_emphasis
 
 func _apply_pose_transform() -> void:
 	if sprite == null:
