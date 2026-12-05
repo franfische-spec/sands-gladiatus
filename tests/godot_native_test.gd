@@ -17,6 +17,19 @@ func _run_suite() -> void:
 	else:
 		if database.school_ids().size() != 16:
 			failures.append("Expected 16 fighting schools.")
+		var sampled_physiques: Dictionary = {}
+		for sample_index in range(64):
+			var sample_id := "physique-sample-" + str(sample_index)
+			var sample_fighter: Dictionary = database.make_fighter("murmillo", "Physique Sample", sample_id, 1)
+			var repeat_fighter: Dictionary = database.make_fighter("murmillo", "Physique Sample", sample_id, 1)
+			var physique_id := str(sample_fighter.get("physique", ""))
+			if physique_id not in ["lean", "athletic", "stocky", "heavy"]:
+				failures.append("Generated fighter has an unsupported visual physique.")
+			if physique_id != str(repeat_fighter.get("physique", "")):
+				failures.append("Generated fighter physique is not deterministic for a stable identity.")
+			sampled_physiques[physique_id] = true
+		if sampled_physiques.size() < 2:
+			failures.append("A same-school recruit sample did not produce individual physique variety.")
 		var node_total := 0
 		for school_id in database.school_ids():
 			node_total += database.skill_nodes(school_id).size()
