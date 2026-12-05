@@ -348,6 +348,21 @@ func _run_suite() -> void:
 					failures.append("Native team format %s produced an invalid spatial actor." % format_id)
 		if total_actions <= 0:
 			failures.append("Native team format %s did not produce any attack actions." % format_id)
+		var identified_events := 0
+		var previous_sequence := 0
+		for event_value in team_first.battle.get("events", []):
+			var event: Dictionary = event_value
+			var sequence := int(event.get("sequence", 0))
+			if sequence <= previous_sequence:
+				failures.append("Native team format %s emitted a non-monotonic event sequence." % format_id)
+			previous_sequence = sequence
+			if str(event.get("kind", "")) in ["hit", "parry", "evade", "stagger", "fall"]:
+				if str(event.get("sourceId", "")).is_empty() or str(event.get("targetId", "")).is_empty():
+					failures.append("Native team format %s emitted a combat event without actor identity." % format_id)
+				else:
+					identified_events += 1
+		if identified_events <= 0:
+			failures.append("Native team format %s did not emit actor-addressable combat events." % format_id)
 
 	var spatial_test = COMBAT_SCRIPT.new()
 	var spatial_players: Array = [
@@ -412,6 +427,13 @@ func _run_suite() -> void:
 		team_stage.setup_team_fighters(stage_combat.battle.get("players", []), stage_combat.battle.get("enemies", []), database.sprites)
 		if team_stage.staged_actor_count() != 5:
 			failures.append("Native arena stage did not create one visible sprite per team combatant.")
+		stage_combat.step(0.05)
+		team_stage.update_battle(stage_combat.battle)
+		if team_stage.staged_actor_count() != 5:
+			failures.append("Native arena stage lost team sprites while updating live combat.")
+		team_stage.setup_fighters(stage_players[0], stage_enemies[0], database.sprites)
+		if team_stage.staged_actor_count() != 2:
+			failures.append("Native arena stage did not return cleanly to the 1v1 compatibility path.")
 			
 	for path in [store.save_path, store.backup_path, store.legacy_backup_path,
 		economy_store.save_path, economy_store.backup_path, economy_store.legacy_backup_path,
