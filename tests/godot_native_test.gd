@@ -157,7 +157,7 @@ func _run_suite() -> void:
 	legacy_roster[1]["loyalty"] = 90
 	legacy_roster[1]["fear"] = 0
 	legacy_roster[2]["record"] = "3–1"
-	legacy_roster[2]["fallen"] = true
+	legacy_roster[2]["fallen"] = false
 	legacy_store.state["roster"] = legacy_roster
 	var household_adoption: Dictionary = legacy_store.offer_adoption("glad-varro")
 	if not bool(household_adoption.get("ok", false)) or str(household_adoption.get("relation", "")) != "household":
@@ -180,6 +180,9 @@ func _run_suite() -> void:
 	var duplicate_reward: Dictionary = legacy_store.grant_champion_reward("glad-cassian", "laurel")
 	if bool(duplicate_reward.get("ok", false)):
 		failures.append("Champion laurel reward was granted more than once.")
+	legacy_roster = legacy_store.state.get("roster", [])
+	legacy_roster[2]["fallen"] = true
+	legacy_store.state["roster"] = legacy_roster
 	var hall_result: Dictionary = legacy_store.build_champion_hall()
 	if not bool(hall_result.get("ok", false)) or not bool(legacy_store.state.get("legacy", {}).get("hall", {}).get("built", false)):
 		failures.append("The Hall of Champions did not build at its renown and denarii threshold.")
@@ -190,7 +193,7 @@ func _run_suite() -> void:
 	if bool(duplicate_memorial.get("ok", false)):
 		failures.append("A second monument was allowed for the same champion.")
 	var career_result: Dictionary = legacy_store.record_fighter_result("glad-varro", true)
-	if not bool(career_result.get("ok", false)) or str(legacy_store.state.get("roster", [])[0].get("record", "")) != "0–1":
+	if not bool(career_result.get("ok", false)) or str(legacy_store.state.get("roster", [])[0].get("record", "")) != "1–0":
 		failures.append("Native arena result was not recorded in the fighter career.")
 
 	var recovery_store = STORE_SCRIPT.new()
