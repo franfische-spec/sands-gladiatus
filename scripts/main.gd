@@ -642,7 +642,13 @@ func _build_legacy_view() -> void:
 	stats.add_child(_metric("MEMORIALS", str(monuments.size())))
 	stats.add_child(_metric("HALL", "BUILT" if bool(hall.get("built", false)) else "NOT BUILT"))
 	var active_run_value = campaign.state.get("run", null)
-	var active_run := active_run_value is Dictionary and not active_run_value.is_empty()
+	var active_run: bool = false
+	if active_run_value is Dictionary:
+		active_run = not active_run_value.is_empty()
+	elif active_run_value is Array:
+		active_run = not active_run_value.is_empty()
+	elif active_run_value != null:
+		active_run = true
 	_view_container.add_child(_section_heading("ADOPTION & BELONGING", "An active gladiator can become a household son without losing legal status. Formal adoption is reserved for freed fighters."))
 	var family_list := VBoxContainer.new()
 	family_list.add_theme_constant_override("separation", 6)
