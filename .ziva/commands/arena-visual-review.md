@@ -1,0 +1,3 @@
+Inspect the actual running Blood & Laurel arena with Ziva. Capture a screenshot and assess arena depth/staging, crowd scale, background silhouettes, sand/stone palette, lighting contrast, combat camera and whether the 32×40 gladiators remain the clearest visual focus.
+
+Compare the feel to Domina at the level of atmosphere and readability only; do not copy its assets. Do not edit. Return the three most important problems with screenshot evidence.
