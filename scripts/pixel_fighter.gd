@@ -67,6 +67,8 @@ func set_combat_pose(pose: String) -> void:
 		normalized = "idle"
 	elif pose == "recover":
 		normalized = "riposte"
+	elif pose == "reload":
+		normalized = "guard"
 	if animation_phase != normalized:
 		animation_phase = normalized
 		frame_clock = 0.0
