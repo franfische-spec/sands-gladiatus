@@ -22,6 +22,8 @@ var _reward_applied := false
 var _reduced_motion := false
 var _school_selector: OptionButton
 var _skill_fighter_selector: OptionButton
+var _selected_skill_fighter_id := ""
+var _selected_skill_school_id := ""
 var _view_container: VBoxContainer
 
 func _ready() -> void:
@@ -260,10 +262,14 @@ func _build_skills_view() -> void:
 	_skill_fighter_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filters.add_child(_skill_fighter_selector)
 	var roster: Array = campaign.state.get("roster", [])
+	var preferred_index := -1
 	for fighter in roster:
 		var fighter_index := _skill_fighter_selector.item_count
+		var fighter_id := str(fighter.get("id", ""))
 		_skill_fighter_selector.add_item("%s · %s" % [str(fighter.get("name", "Fighter")), str(fighter.get("classId", "murmillo")).to_upper()])
-		_skill_fighter_selector.set_item_metadata(fighter_index, str(fighter.get("id", "")))
+		_skill_fighter_selector.set_item_metadata(fighter_index, fighter_id)
+		if fighter_id == _selected_skill_fighter_id:
+			preferred_index = fighter_index
 	if not _school_selector.item_selected.is_connected(_on_school_selected):
 		_school_selector.item_selected.connect(_on_school_selected)
 	if not _skill_fighter_selector.item_selected.is_connected(_on_skill_fighter_selected):
@@ -271,7 +277,7 @@ func _build_skills_view() -> void:
 	var total_nodes := 0
 	for school_id in school_ids:
 		total_nodes += database.skill_nodes(school_id).size()
-	_view_container.add_child(_label("%d unique nodes across %d schools · %d earned skill points on selected fighter." % [total_nodes, school_ids.size(), int(_selected_skill_fighter().get("skillPoints", 0))], 11, Color("#b08b55")))
+	_view_container.add_child(_label("%d unique nodes across %d schools." % [total_nodes, school_ids.size()], 11, Color("#b08b55")))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_view_container.add_child(scroll)
@@ -280,11 +286,17 @@ func _build_skills_view() -> void:
 	node_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(node_list)
 	if not school_ids.is_empty():
-		var initial_school := str(roster[0].get("classId", school_ids[0])) if not roster.is_empty() else school_ids[0]
+		if _skill_fighter_selector.item_count > 0:
+			var selected_index := preferred_index if preferred_index >= 0 else 0
+			_skill_fighter_selector.select(selected_index)
+			_selected_skill_fighter_id = str(_skill_fighter_selector.get_item_metadata(selected_index))
+		var selected_fighter := _selected_skill_fighter()
+		var initial_school := _selected_skill_school_id if _find_school_index(_selected_skill_school_id) >= 0 else school_ids[0]
+		if not selected_fighter.is_empty():
+			initial_school = str(selected_fighter.get("classId", initial_school))
+		_selected_skill_school_id = initial_school
 		var school_index := _find_school_index(initial_school)
 		_school_selector.select(maxi(0, school_index))
-		if _skill_fighter_selector.item_count > 0:
-			_skill_fighter_selector.select(0)
 		_render_skill_nodes(initial_school)
 
 func _find_school_index(school_id: String) -> int:
@@ -296,9 +308,9 @@ func _find_school_index(school_id: String) -> int:
 	return -1
 
 func _selected_skill_fighter() -> Dictionary:
-	if _skill_fighter_selector == null or _skill_fighter_selector.item_count == 0:
-		return {}
-	var fighter_id := str(_skill_fighter_selector.get_item_metadata(_skill_fighter_selector.selected))
+	var fighter_id := _selected_skill_fighter_id
+	if fighter_id.is_empty() and _skill_fighter_selector != null and _skill_fighter_selector.item_count > 0:
+		fighter_id = str(_skill_fighter_selector.get_item_metadata(_skill_fighter_selector.selected))
 	for fighter in campaign.state.get("roster", []):
 		if str(fighter.get("id", "")) == fighter_id:
 			return fighter
@@ -369,25 +381,30 @@ func _on_school_selected(index: int) -> void:
 	if _school_selector == null or index < 0:
 		return
 	var school_id := str(_school_selector.get_item_metadata(index))
+	_selected_skill_school_id = school_id
 	# Keep the selected fighter and displayed doctrine in agreement.
 	for fighter_index in range(_skill_fighter_selector.item_count if _skill_fighter_selector else 0):
 		var fighter_id := str(_skill_fighter_selector.get_item_metadata(fighter_index))
 		for fighter in campaign.state.get("roster", []):
 			if str(fighter.get("id", "")) == fighter_id and str(fighter.get("classId", "")) == school_id:
 				_skill_fighter_selector.select(fighter_index)
+				_selected_skill_fighter_id = fighter_id
 				break
 	_render_skill_nodes(school_id)
 
 func _on_skill_fighter_selected(index: int) -> void:
 	if _skill_fighter_selector == null or index < 0:
 		return
+	var fighter_id := str(_skill_fighter_selector.get_item_metadata(index))
+	_selected_skill_fighter_id = fighter_id
 	var fighter := _selected_skill_fighter()
 	if fighter.is_empty():
 		return
 	var school_index := _find_school_index(str(fighter.get("classId", "murmillo")))
 	if school_index >= 0:
 		_school_selector.select(school_index)
-		_render_skill_nodes(str(_school_selector.get_item_metadata(school_index)))
+		_selected_skill_school_id = str(_school_selector.get_item_metadata(school_index))
+		_render_skill_nodes(_selected_skill_school_id)
 
 func _on_learn_skill(fighter_id: String, skill_id: String) -> void:
 	var roster: Array = campaign.state.get("roster", [])
