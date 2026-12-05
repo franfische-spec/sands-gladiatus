@@ -5,6 +5,8 @@ const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
+const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
+const YARD_SCRIPT = preload("res://scripts/ludus_yard.gd")
 
 var database: GameDatabase
 var campaign: CampaignStore
@@ -148,6 +150,11 @@ func _build_estate_view() -> void:
 	var train_button := _button("TRAIN THE ROSTER", Color("#526044"))
 	train_button.pressed.connect(show_view.bind("training"))
 	actions.add_child(train_button)
+	var yard_view = YARD_SCRIPT.new()
+	yard_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	yard_view.custom_minimum_size = Vector2(680, 266)
+	yard_view.populate(campaign.state.get("roster", []), database.sprites, str(campaign.state.get("season", "spring")), str(campaign.state.get("weather", "clear")))
+	_view_container.add_child(yard_view)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 10)
 	_view_container.add_child(columns)
@@ -181,6 +188,9 @@ func _build_roster_view() -> void:
 		var body := HBoxContainer.new()
 		body.add_theme_constant_override("separation", 16)
 		panel.add_child(_with_margin(body, 12, 10))
+		var portrait = SPRITE_VIEW_SCRIPT.new()
+		portrait.configure(fighter, database.sprites, false, false, 3, "guard", false)
+		body.add_child(portrait)
 		var name_col := VBoxContainer.new()
 		name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		body.add_child(name_col)
@@ -200,6 +210,10 @@ func _build_training_view() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)
 		panel.add_child(_with_margin(row, 12, 9))
+		var portrait = SPRITE_VIEW_SCRIPT.new()
+		var recovering := int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", 1)) < int(fighter.get("maxHp", 1))
+		portrait.configure(fighter, database.sprites, false, false, 3, "recover" if recovering else "approach", true)
+		row.add_child(portrait)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(info)
