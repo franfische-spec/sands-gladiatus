@@ -872,3 +872,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add native heavy-vs-standard, unarmed-vs-standard and projectile-vs-standard comparisons plus Node contracts.
 - [x] Verify real equipped weapon values in the catalog and main combat preparation path; full Godot/Allegro/atlas/Windows/Linux CI passed (run 47580714804).
 - [ ] Review weapon-family impulses across armor/physique silhouettes and tune after native captures.
+
+## P70 — Weapon-specific impact spark signatures
+- [x] Carry weapon type, base weapon damage and ranged state through all hit/stagger/fall particle spawn paths.
+- [x] Give heavy impacts a wider/faster fan, spears a narrow thrust fan and ranged/unarmed impacts compact lighter fans.
+- [x] Preserve the sword baseline, directional contact anchor, damage scaling, critical flash, parry pattern, reduced motion and bounded particle pool.
+- [x] Add native angular-span/velocity comparisons and Node CI contracts across weapon families.
+- [ ] Review particle signatures at exported native scale for overlapping 3v3/5v5 hits and tune only from captures.
