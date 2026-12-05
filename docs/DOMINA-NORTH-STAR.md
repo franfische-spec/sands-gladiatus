@@ -219,3 +219,19 @@ Validated on the native Godot 4.7.2 + Allegro pipeline through CI #260 and #264:
 - CI #264 passed native import, boot, combat/render tests, Allegro validation, all three atlas exports, and Windows/Linux desktop exports.
 
 This is the first dedicated movement cycle, not the final animation pass. It makes approach readable, but combat still needs live 1v1 playtesting and more bespoke footwork/weapon poses before the animation system can be considered finished.
+
+
+## Implementation checkpoint — silhouette-first gladiator redesign (2026-12-05)
+
+The previous native bodies were too wide for the 32×40 sprite grid: torso widths reached 17 px, shoulders 25 px, arms 8 px, and leg widths 8 px. This made even the lean profile read as a block. The renderer now uses a narrower range:
+
+- Lean: 9 px torso, 7 px waist, 4 px arms, 15 px shoulder span, 4 px legs; 12 px torso height and 14 px legs.
+- Athletic: 10/8/4/16/4 px body widths, 12 px torso, 13 px legs.
+- Stocky: 11/9/5/17/5 px body widths, 13 px torso, 12 px legs.
+- Heavy: 12/10/5/18/5 px body widths, 14 px torso, 11 px legs.
+
+Sixteen school-specific shape offsets now add identity to the base physique instead of relying only on material colour. The face/hair layer is widened from 8 to 10 pixels, the tunic waist and pteruges are tapered separately, and armour palettes now use distinct three-tone metal, mail, and leather ramps rather than reusing cloth colours.
+
+A pure-black silhouette renderer and a 16-school review atlas now compare guard and strike silhouettes without colour. Native tests reject duplicate school silhouettes and enforce the narrower body, tapered waist, shoulder-to-torso ratio, and longer leg proportions. These visual contract tests are run in CI alongside Godot native tests and Allegro atlas validation.
+
+This pass corrects the main proportion failure, but the silhouette atlas still needs visual review. The next art pass should add selected class-specific equipment silhouettes (for example the Retiarius net and the Bestiarius pelt) and champion-only ceremonial layers, then introduce visible wear, scars, and armour damage.
