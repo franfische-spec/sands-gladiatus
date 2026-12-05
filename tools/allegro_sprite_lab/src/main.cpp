@@ -148,7 +148,7 @@ int run_preview(const std::string& path, int frame_width, int frame_height) {
         if (event.type == ALLEGRO_EVENT_DISPLAY_CLOSE) running = false;
         else if (event.type == ALLEGRO_EVENT_KEY_DOWN) {
             if (event.keyboard.keycode == ALLEGRO_KEY_ESCAPE) running = false;
-            if (event.keyboard.keycode == ALLEGRO_KEY_EQUALS || event.keyboard.keycode == ALLEGRO_KEY_PLUS)
+            if (event.keyboard.keycode == ALLEGRO_KEY_EQUALS)
                 zoom = std::min(12, zoom + 1);
             if (event.keyboard.keycode == ALLEGRO_KEY_MINUS) zoom = std::max(1, zoom - 1);
         } else if (event.type == ALLEGRO_EVENT_TIMER) {
