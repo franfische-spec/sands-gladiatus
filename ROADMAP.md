@@ -389,3 +389,11 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Arrange the Grand Crucible fighters around the central Titan in the same spatial scene.
 - [x] Apply the same range-driven positional easing to solo duels: both fighters close or widen the gap from the continuous engagement distance, with alternating idle footwork and a live range readout.
 - [ ] Inspect normal teams, chained pairs, chariots and the Grand Crucible in browser and packaged Electron; tune sprite scale, overlap, floor depth, and compact layouts after visual playtesting.
+
+## P22 — Chained and chariot battlefield identity
+- [x] Draw each chained pair's physical tether between the live arena tokens, using the same pair registration and current target positioning as the continuous combat scene.
+- [x] Tighten and brighten the tether during the resolver's exposed-pair window; animate the linked fighters when a chain-yank/spill event is shown.
+- [x] Stage a two-horse Roman chariot rig behind each active driver, with visible harness, carriage frame, rotating wheel, galloping horse motion, dust wake, and mirrored opposing orientation.
+- [x] Bind chariot pace, horse stamina, frame integrity, driving, impact and overturn presentation to the existing chariot state and combat event markers.
+- [x] Add track-lane/rut atmosphere for chariot layouts and maintain responsive/reduced-motion behavior.
+- [ ] Inspect both variants in browser and packaged Electron; tune horse/body overlap, tether endpoints, scale, dust and turning/overturn readability after visual playtesting.
