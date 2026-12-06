@@ -1,3 +1,11 @@
+## Native UI scroll layout repair — 2026-12-06
+
+- Inspected the first full Godot UI captures and traced the empty skill-tree and market equipment shelves to the main view's non-expanding MarginContainer wrapper.
+- Propagated the wrapped control's expand flags, retained the active skill-list reference, and made the market equipment content list expand within its ScrollContainer.
+- Added capture-time assertions so future UI artifacts cannot pass with empty skill or equipment sections.
+- The refreshed 1600×900 captures now show the Murmillo specialization list and compatible shop inventory. Full Godot/Allegro/atlas/Windows/Linux CI passed (run 47585426274).
+- Arena review remains open: the management page compresses/clips the battle viewport, and 3v3 combatants still converge into a dense central cluster.
+
 ## Autonomous chain tactics — 2026-12-04
 
 - Extended the continuous chained-pair system so autonomous combatants may choose a chain-yank setup when an unexposed enemy pair is in reach, allied support is present, tactical awareness is sufficient and stamina remains above the fatigue threshold.

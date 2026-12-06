@@ -1,3 +1,10 @@
+## 2026-12-06 — Native management UI scroll repair
+- Fixed the main view margin wrapper so it propagates horizontal and vertical expand flags; nested ScrollContainers now receive real viewport height.
+- Skill-tree rendering now holds a direct reference to the active node list instead of searching through descendants that may already be queued for deletion.
+- Named and expanded the market equipment list, restoring visible, scrollable school-compatible gear.
+- Added a native capture assertion for visible skill nodes and equipment rows. Full Godot 4.7.2, native tests, Allegro, atlas validation and Windows/Linux exports passed (run 47585426274).
+- Reviewed all five native UI screenshots and the 3v3 combat capture. Arena viewport composition and fighter spacing remain open visual work.
+
 ## 2026-12-05 — Target-anchored impact effects
 - Solo hit, stagger and fall particles now originate from the affected gladiator rather than the midpoint of the arena.
 - Parry reactions correctly emphasize the defender's parry and the attacker's stagger.

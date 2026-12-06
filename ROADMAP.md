@@ -886,7 +886,18 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Use three distinct schools/weapons per side and advance combat/animation before capture.
 - [x] Validate output resolution and reject blank/near-blank viewport images.
 - [x] Add Node source contract and CI execution via Xvfb + Mesa software OpenGL; upload the screenshot as an artifact.
-- [ ] Inspect the first captured arena image; tune crowd spacing, silhouettes, weapon trails and particle density based on actual output.
+- [x] Inspect the first captured arena image and record the current composition defects: the six fighters still converge into a tight central cluster, much of the sand remains unused, and the full Arena page clips the lower part of its battlefield panel.
+- [ ] Tune the 3v3 lanes, target distribution and arena viewport from the inspected capture; keep visual sign-off pending until fighters read clearly at native scale.
 - [ ] Add 5v5 capture after the 3v3 layout/render path is stable.
 
 - [x] Correct the source-contract matcher to allow the additional alive-count telemetry between impact and pixel-sample metrics; fresh CI required.
+
+
+## P72 — Native management UI viewport and scroll content
+- [x] Propagate child expand flags through the main MarginContainer so the active view receives the available desktop height.
+- [x] Retain a direct reference to the current skill-tree list to avoid populating a queued-for-deletion view after navigation.
+- [x] Give the market equipment shelf a named, expanding content list so compatible gear remains visible and scrollable.
+- [x] Make the native screenshot runner fail when skill-tree nodes or compatible equipment rows are missing.
+- [x] Inspect the refreshed native entry, villa, skill-tree, market and arena screenshots; confirm the previously empty skill and equipment sections now render.
+- [x] Full Godot 4.7.2 import/native suite, Allegro pipeline, atlas export/validation and Windows/Linux desktop exports passed (run 47585426274, commit d72c08e3).
+- [ ] Improve the Arena page's available battlefield height and prevent the lower action area from being clipped at standard 1600×900.
