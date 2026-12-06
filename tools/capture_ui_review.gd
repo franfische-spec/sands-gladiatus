@@ -62,11 +62,21 @@ func _capture_review_screens() -> void:
 
 	_app.call("show_view", "skills")
 	await _settle_frames(4)
+	var skill_nodes := _app.get("_skill_node_list") as VBoxContainer
+	if skill_nodes == null or skill_nodes.get_child_count() < 10:
+		_fail("Skill tree content did not render its school nodes (found %d)." % (skill_nodes.get_child_count() if skill_nodes else 0))
+		return
+	print("UI_SKILL_TREE_OK nodes=%d" % (skill_nodes.get_child_count() - 1))
 	if not await _save_view("skill-trees.png"):
 		return
 
 	_app.call("show_view", "market")
 	await _settle_frames(4)
+	var equipment_nodes := _app.find_child("EquipmentList", true, false) as VBoxContainer
+	if equipment_nodes == null or equipment_nodes.get_child_count() < 5:
+		_fail("Market equipment did not render compatible items (found %d)." % (equipment_nodes.get_child_count() if equipment_nodes else 0))
+		return
+	print("UI_MARKET_EQUIPMENT_OK items=%d" % equipment_nodes.get_child_count())
 	if not await _save_view("market-shop.png"):
 		return
 

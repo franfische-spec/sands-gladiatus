@@ -30,6 +30,7 @@ var _selected_skill_fighter_id := ""
 var _selected_skill_school_id := ""
 var _selected_shop_fighter_id := ""
 var _view_container: VBoxContainer
+var _skill_node_list: VBoxContainer
 var _arena_format_selector: OptionButton
 var _arena_roster_selector: ItemList
 var _arena_command_actor_selector: OptionButton
@@ -78,7 +79,10 @@ func _build_interface() -> void:
 	_view_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_view_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_view_container.add_theme_constant_override("separation", 10)
-	shell.add_child(_with_margin(_view_container, 22, 14))
+	var view_margin := _with_margin(_view_container, 22, 14)
+	view_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	view_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shell.add_child(view_margin)
 
 func _build_header(parent: VBoxContainer) -> void:
 	var panel := PanelContainer.new()
@@ -126,6 +130,7 @@ func _build_navigation(parent: VBoxContainer) -> void:
 
 func show_view(view_id: String) -> void:
 	active_view = view_id
+	_skill_node_list = null
 	for child in _view_container.get_children():
 		child.queue_free()
 	arena_stage = null
@@ -487,7 +492,9 @@ func _build_skills_view() -> void:
 	var node_list := VBoxContainer.new()
 	node_list.name = "SkillNodeList"
 	node_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(node_list)
+	_skill_node_list = node_list
 	if not school_ids.is_empty():
 		if _skill_fighter_selector.item_count > 0:
 			var selected_index := preferred_index if preferred_index >= 0 else 0
@@ -520,8 +527,8 @@ func _selected_skill_fighter() -> Dictionary:
 	return {}
 
 func _render_skill_nodes(school_id: String) -> void:
-	var list := _view_container.find_child("SkillNodeList", true, false) as VBoxContainer
-	if list == null:
+	var list := _skill_node_list
+	if not is_instance_valid(list):
 		return
 	for child in list.get_children():
 		child.queue_free()
@@ -738,7 +745,9 @@ func _build_market_view() -> void:
 			equipment_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			_view_container.add_child(equipment_scroll)
 			var equipment_list := VBoxContainer.new()
+			equipment_list.name = "EquipmentList"
 			equipment_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			equipment_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			equipment_scroll.add_child(equipment_list)
 			var equipment: Dictionary = database.catalog.get("equipment", {})
 			var compatible: Array[String] = []
@@ -1544,6 +1553,8 @@ func _panel_style(background: Color, border: Color, radius: int) -> StyleBoxFlat
 
 func _with_margin(child: Control, horizontal: int, vertical: int) -> MarginContainer:
 	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = child.size_flags_horizontal
+	margin.size_flags_vertical = child.size_flags_vertical
 	margin.add_theme_constant_override("margin_left", horizontal)
 	margin.add_theme_constant_override("margin_right", horizontal)
 	margin.add_theme_constant_override("margin_top", vertical)
