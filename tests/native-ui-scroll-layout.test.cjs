@@ -29,3 +29,14 @@ test("native screenshot capture refuses empty skill trees or equipment shelves",
   assert.match(capture, /skill_nodes\.get_child_count\(\) < 10/);
   assert.match(capture, /equipment_nodes\.get_child_count\(\) < 5/);
 });
+
+test("active bouts collapse deployment and return it when the bout resolves", () => {
+  assert.match(main, /selection_panel\.visible = not combat\.is_active\(\)/);
+  assert.match(main, /_arena_deployment_panel\.visible = false/);
+  assert.match(main, /_arena_deployment_panel\.visible = true/);
+  assert.match(main, /start\.disabled = combat\.is_active\(\)/);
+});
+
+test("native arena screenshot requires the expanded live battlefield", () => {
+  assert.match(capture, /if arena\.size\.y < 390\.0/);
+});

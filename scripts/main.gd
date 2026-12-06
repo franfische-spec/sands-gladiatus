@@ -32,6 +32,8 @@ var _selected_shop_fighter_id := ""
 var _view_container: VBoxContainer
 var _skill_node_list: VBoxContainer
 var _arena_format_selector: OptionButton
+var _arena_deployment_panel: PanelContainer
+var _arena_start_button: Button
 var _arena_roster_selector: ItemList
 var _arena_command_actor_selector: OptionButton
 var _arena_command_target_selector: OptionButton
@@ -131,6 +133,8 @@ func _build_navigation(parent: VBoxContainer) -> void:
 func show_view(view_id: String) -> void:
 	active_view = view_id
 	_skill_node_list = null
+	_arena_deployment_panel = null
+	_arena_start_button = null
 	for child in _view_container.get_children():
 		child.queue_free()
 	arena_stage = null
@@ -251,6 +255,8 @@ func _build_arena_view() -> void:
 	controls.add_theme_constant_override("separation", 8)
 	_view_container.add_child(controls)
 	var start := _button("BEGIN BOUT", Color("#7b3737"))
+	start.disabled = combat.is_active()
+	_arena_start_button = start
 	start.pressed.connect(_on_start_bout)
 	controls.add_child(start)
 	var pause := _button("PAUSE / RESUME", Color("#665136"))
@@ -262,6 +268,8 @@ func _build_arena_view() -> void:
 
 	var selection_panel := PanelContainer.new()
 	selection_panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#5c4a35"), 8))
+	selection_panel.visible = not combat.is_active()
+	_arena_deployment_panel = selection_panel
 	_view_container.add_child(selection_panel)
 	var selection_body := VBoxContainer.new()
 	selection_body.add_theme_constant_override("separation", 6)
@@ -1142,6 +1150,10 @@ func _on_start_bout() -> void:
 	arena_log.text = str(combat.battle.get("lastEvent", "Both sides enter the sand."))
 	_refresh_arena_hud()
 	_refresh_arena_command_controls()
+	if is_instance_valid(_arena_deployment_panel):
+		_arena_deployment_panel.visible = false
+	if is_instance_valid(_arena_start_button):
+		_arena_start_button.disabled = true
 
 func _apply_arena_weather(fighter: Dictionary, arena_weather: Dictionary) -> void:
 	var modifiers: Dictionary = campaign.combat_weather_modifiers(fighter, arena_weather)
@@ -1252,6 +1264,10 @@ func _apply_bout_result() -> void:
 	campaign.save_campaign()
 	_refresh_header()
 	_refresh_arena_command_controls()
+	if is_instance_valid(_arena_deployment_panel):
+		_arena_deployment_panel.visible = true
+	if is_instance_valid(_arena_start_button):
+		_arena_start_button.disabled = false
 
 func _refresh_arena_hud() -> void:
 	if combat.battle.is_empty():
