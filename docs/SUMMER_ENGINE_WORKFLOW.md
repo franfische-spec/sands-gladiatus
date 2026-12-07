@@ -1,6 +1,6 @@
 # Summer Engine — design and asset workflow
 
-**Status:** companion workflow prepared; Summer MCP connection pending  
+**Status:** remote OpenCode MCP entry enabled; owner OAuth sign-in pending  
 **Project:** Blood & Laurel  
 **Primary runtime:** Godot 4.7.2  
 **Pixel-art production grid:** 32×40, integer placement, nearest-neighbour
@@ -22,25 +22,25 @@ Domina remains a high-level reference for readability, pacing, palette restraint
 
 ### 1. ChatGPT asset/design connector
 
-The curated ChatGPT connector is:
+The current official Summer MCP address for ChatGPT and other supported clients is:
 
-`https://mcp.summerengine.com/chatgpt`
+`https://mcp.summerengine.com/mcp`
 
-Summer documents this endpoint as the ChatGPT connector for games, assets, and generation. Its reviewed tool set is narrower than the full Summer MCP server and excludes publishing and billing links. Asset generation can still consume Summer credits.
+Summer's current MCP catalog covers asset search and generation, engine operations, game/store metadata, analytics, publishing and other account actions. Do not assume a custom connector exposes a restricted asset-only tool set. The project now enables the remote MCP entry in OpenCode; complete OAuth with `opencode mcp auth summer-engine` or select it in `/mcps`, then verify with `opencode mcp list`. The OpenCode project permission rules deny every `summer-engine_*` tool by default and allow only `summer-engine_summer_search`; the later allow rule is intentional. The `/summer-reference-search` command permits read-only reference searches only. If the live server exposes a different search tool name, keep Summer blocked until the allowlist is reviewed; never widen it to generation or mutation tools as a shortcut. Cloud asset generation consumes credits; publishing, pricing, team, and live-game operations are out of scope for Blood & Laurel's reference workflow.
 
-To connect it in ChatGPT, open Settings → Connectors, choose the option to add a custom connector (when available), enter the URL above, and complete Summer sign-in/authorization. Connector availability and labels can vary by account.
+To connect it in ChatGPT separately, open Settings → Apps → Advanced settings → Developer mode → Create app, enter the URL above, then complete sign-in. The OpenCode project entry does not automatically connect the ChatGPT app.
 
-This connection is not currently available in the active ChatGPT tool set. Do not pretend to have called Summer or to have generated assets until the connector is connected and its tools appear in the session.
+Summer tools are not present in this ChatGPT session. Do not claim to have queried Summer or generated assets until its tools actually appear in the active app.
 
 ### 2. Local Summer Engine editor
 
-The full editor workflow uses the local `summer mcp` server to build scenes, run the game, capture screenshots, and inspect diagnostics. The Summer CLI can set up that local server for a supported agent. It requires a local Node.js 22+ environment and downloads the Summer Engine desktop application if it is not present.
+The optional Summer desktop workflow uses a separate engine/editor and is not needed here. The official hosted MCP URL works directly in supported AI apps. The optional CLI requires Node.js 20+; its general setup flow is `npx -y summer-engine@latest setup <agent> --yes` for a specifically supported installer ID. Do not assume `opencode` is a supported CLI installer ID: use OpenCode's remote MCP configuration in this project instead. Do not run the desktop install/login commands for this Godot project unless the owner separately asks to use the Summer desktop editor.
 
-The local editor is optional. Do not install the desktop application, alter the user's machine, or create a second project as part of this repository-only workflow. Before any future editor-driven work, verify the installed Summer build and its Godot compatibility against this project's Godot 4.7.2 baseline.
+The local editor is intentionally excluded. Do not install the desktop application or create a second project for Blood & Laurel. Summer's local editor tools drive the Summer Engine desktop app rather than stock Godot; Ziva is the preferred in-editor route for this existing Godot project.
 
 ## What to design first
 
-When the ChatGPT connector is available, the first useful visual batch should be:
+Once the owner connects Summer and explicitly approves any credit spend, the first useful visual batch should be:
 
 1. **Arena environment board:** original side-on Roman amphitheatre variations, sand, stone, stands, distant city/temple silhouettes, standards, crowd shapes, and lighting states. Favor the restrained earthy palette and strong staging needed behind small fighters.
 2. **School identity board:** distinct full-body silhouette and equipment concepts for the sixteen combat schools. Show the weapon, shield, helmet, armor material, and body profile clearly; avoid tiny ornamental noise.
@@ -68,4 +68,4 @@ These are design references, not automatic production sprites. Generate only the
 
 ## Current connection boundary
 
-This session can edit and validate the GitHub repository through its connected GitHub tools, but no Summer Engine tools are presently connected. The workflow and manifest template are prepared in the repository; direct Summer asset generation and live-editor inspection remain pending the user's connector setup.
+The GitHub repository is writable through the connected GitHub tools. The `summer-engine` remote MCP entry is enabled in `opencode.json`, but OAuth must still be completed in the owner's OpenCode app before its tools are available there. No Summer tools are present in this ChatGPT session. Summer is an optional read-only art/reference search companion only; Godot 4.7.2 remains the production runtime. Asset generation remains blocked on explicit per-batch credit approval.
