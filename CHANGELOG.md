@@ -1,3 +1,9 @@
+## 2026-12-07 — Verify compact heraldic Estate plaque
+
+- Godot Native CI run 47837769863 passed in full, including the new 24×32 nearest-neighbour house crest contract/capture assertion, Node suite, Godot import/boot/native tests, Allegro, atlas, 3v3/5v5 captures, five UI screens and Windows/Linux desktop exports.
+- Inspected the 1600×900 entry screenshot: the burgundy/bronze shield reads crisply; roster/renown/morale are aligned and actions occupy a compact right-hand column. The plaque is visually subordinate to the courtyard and fighters.
+- No economy/campaign behavior changed; no live Ziva playtest or FPS profile is claimed.
+
 ## 2026-12-07 — Compact heraldic Ludus house plaque
 
 - Replaced the oversized generic Estate hero card with a compact square-cut household plaque, a 24×32 custom pixel crest, aligned roster/renown/morale metrics and right-aligned arena/training actions.

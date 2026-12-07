@@ -334,3 +334,13 @@
 - No local Godot editor or live input test is available; acceptance depends on the new 1600×900 entry screenshot and full Node/Godot CI.
 - Next: verify the crest, compact plaque and unchanged campaign actions in the capture; then continue improving fighter dossier/roster cards to the same Roman pixel-art visual system.
 
+
+
+## P100 — Verified heraldic Estate plaque (2026-12-07 14:08 UTC)
+
+- P99 implementation commit: `7e394733ad19e5c02fb8f5877642b4f5a5680538`.
+- Full Godot Native CI run `47837769863` **passed**. Confirmed Godot 4.7.2 import/boot/native tests, all Node contracts including `native-ui-scroll-layout.test.cjs`, Allegro bitmap/alpha, atlas export/validation, deterministic 3v3/5v5 captures, entry/villa/skill-tree/market/arena UI captures, and Windows/Linux desktop exports.
+- The UI capture assertion `UI_HOUSE_CREST_OK` passed. Reviewed artifact `16067978129`, entry-screen.png at 1600×900: the original 24×32 burgundy/bronze laurel crest is crisp at nearest-neighbour scale, the household identity and three metrics are aligned, and arena/training actions sit in a compact right column. The large generic hero panel has been replaced while preserving the existing button callbacks and campaign data reads.
+- Desktop outputs are exported but not profiled to a p95 frame budget; no editor-side playtest is claimed.
+- Next: refine roster fighter cards into compact Roman dossiers with school insignia, physique/condition and clear combat identity, keeping selection/progression interactions intact. Add a roster UI capture and verify real screenshots before sign-off.
+
