@@ -113,8 +113,8 @@ jobs:
         with:
           name: blood-and-laurel-ludus-tribune-step4
           path: |
-            art/generated/ui-review/ludus-empty-canvas-1600x900.png
-            art/generated/ui-review/ludus-empty-canvas-1920x1080.png
+            art/generated/ui-review/ludus-tribune-step4-1600x900.png
+            art/generated/ui-review/ludus-tribune-step4-1920x1080.png
 
       - name: Capture native entry, villa, skill tree, market and combat screens
         shell: bash
