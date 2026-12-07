@@ -57,7 +57,11 @@ test('approach animation uses a fluid stance-aware cadence rather than a slow-mo
   assert.match(fighter, /"wide":[\s\S]*?return 0\.60/);
   assert.match(fighter, /"ranged":[\s\S]*?return 0\.58/);
   assert.doesNotMatch(fighter, /animation_phase in \["approach", "retreat"\][\s\S]*?return 0\.1[6-9]/);
-  assert.match(fighter, /"approach":[\s\S]*?target = Vector2\(forward \* 0\.28, 0\.08\)/);
+  assert.match(fighter, /func _stance_locomotion_profile\(\) -> Dictionary/);
+  assert.match(fighter, /"approach":[\s\S]*?target = Vector2\(forward \* float\(locomotion_profile\.get\("advance", 0\.28\)\), 0\.08\)/);
+  assert.match(fighter, /"retreat":[\s\S]*?target = Vector2\(-forward \* float\(locomotion_profile\.get\("retreat", 0\.22\)\), 0\.12\)/);
+  assert.match(native, /Mobile, hunting and planted-wide schools did not retain distinct forward footwork distances/);
+  assert.match(native, /Ranged footwork did not favor a restrained advance and longer guarded backpedal/);
   assert.match(fighter, /return target \* impact_emphasis/);
   assert.match(native, /walking track/);
   assert.match(native, /Walking cadence fell below the fluid 13–19 fps locomotion target/);
