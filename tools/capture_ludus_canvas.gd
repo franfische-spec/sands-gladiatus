@@ -78,6 +78,15 @@ func _capture_resolutions() -> void:
 		if yard == null or int(yard.call("get_fighter_count")) != 3:
 			_fail("Ludus Step 6 did not place the three real review roster fighters in the yard.")
 			return
+		var sorted_ids: Array = yard.call("get_y_sorted_fighter_ids")
+		if sorted_ids.size() != 3:
+			_fail("Ludus Step 6 did not expose all three roster fighters in Y-sort order.")
+			return
+		for fighter_id in yard.call("get_visible_fighter_ids"):
+			var actor: Node = yard.call("get_fighter_actor", str(fighter_id))
+			if actor == null or int(actor.call("get_sprite_foot_offset")) != 0:
+				_fail("Ludus Step 6 fighter %s does not meet its rendered foot/shadow contact line." % str(fighter_id))
+				return
 		var image: Image = capture_viewport.get_texture().get_image()
 		if image.is_empty() or image.get_size() != capture_size:
 			_fail("Invalid screenshot size at %dx%d." % [capture_size.x, capture_size.y])
