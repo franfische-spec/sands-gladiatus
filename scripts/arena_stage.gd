@@ -735,23 +735,30 @@ func _draw_contact_shadows() -> void:
 			if fighter is PixelFighter and fighter.visible:
 				var actor_scale: float = float(fighter.scale.x)
 				var ground: Vector2 = fighter.position + Vector2(16.0 * actor_scale, 39.0 * actor_scale - 3.0)
-				draw_set_transform(Vector2(ground.x, ground.y))
-				draw_circle(Vector2.ZERO, 23.0 * actor_scale / 4.0, Color(0.13, 0.09, 0.07, 0.29))
-				draw_circle(Vector2.ZERO, 15.0 * actor_scale / 4.0, Color(0.13, 0.09, 0.07, 0.19))
 				var marker_color := _faction_marker_color(fighter.fighter_data, fighter.rival_tint)
-				draw_arc(Vector2.ZERO, 11.0 * actor_scale / 4.0, 0.0, TAU, 20, marker_color, 1.5, false)
-				draw_set_transform(Vector2.ZERO)
+				_draw_ground_shadow(ground, actor_scale, marker_color)
 		return
 	if player_sprite and player_sprite.visible:
-		draw_set_transform(Vector2(_player_x, _floor_y - 3.0))
-		draw_circle(Vector2.ZERO, 23.0, Color(0.13, 0.09, 0.07, 0.29))
-		draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.09, 0.07, 0.19))
-		draw_set_transform(Vector2.ZERO)
+		_draw_ground_shadow(Vector2(_player_x, _floor_y - 3.0), 4.0)
 	if enemy_sprite and enemy_sprite.visible:
-		draw_set_transform(Vector2(_enemy_x, _floor_y - 3.0))
-		draw_circle(Vector2.ZERO, 23.0, Color(0.13, 0.09, 0.07, 0.29))
-		draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.09, 0.07, 0.19))
-		draw_set_transform(Vector2.ZERO)
+		_draw_ground_shadow(Vector2(_enemy_x, _floor_y - 3.0), 4.0)
+
+func _draw_ground_shadow(ground: Vector2, actor_scale: float, marker_color: Color = Color.TRANSPARENT) -> void:
+	# Domina-inspired grounding: a compact sand-darkened ellipse, not a tactical target ring.
+	var shadow_radius := 22.0 * actor_scale / 4.0
+	draw_set_transform(ground, 0.0, Vector2(1.0, 0.42))
+	draw_circle(Vector2.ZERO, shadow_radius, Color(0.13, 0.09, 0.07, 0.30))
+	draw_circle(Vector2.ZERO, shadow_radius * 0.58, Color(0.13, 0.09, 0.07, 0.13))
+	draw_set_transform(Vector2.ZERO)
+	if marker_color.a > 0.0:
+		var marker_scale := actor_scale / 4.0
+		var marker_width := 6.0 * marker_scale
+		draw_rect(Rect2(
+			roundf(ground.x - marker_width * 0.5),
+			roundf(ground.y - marker_scale),
+			marker_width,
+			maxf(1.0, marker_scale)
+		), marker_color)
 
 func _faction_marker_color(actor: Dictionary, is_enemy: bool) -> Color:
 	var faction_id := str(actor.get("factionId", ""))
