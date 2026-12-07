@@ -36,5 +36,5 @@ func _draw() -> void:
 	var canvas_origin := get_canvas_rect().position
 	draw_set_transform(canvas_origin, 0.0, Vector2.ONE * scale)
 	for band in ZONE_BANDS:
-		draw_rect(band["rect"], band["color"], true)
+		draw_rect(Rect2(band["rect"]), band["color"], true)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
