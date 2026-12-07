@@ -1,3 +1,10 @@
+## 2026-12-07 — Ludus Phase 1, Step 6: animated training-yard layer
+
+- Added a dedicated 480×78 sand yard in `scripts/ludus_training_yard.gd`: Palus posts, sparring ring, iron weights, water trough and weapon rack, with deterministic wear and season/weather material shifts. The Stable remains a separate screen.
+- Added native `PixelFighter` yard previews for up to nine eligible campaign fighters at 1× logical scale, with a Y-sorted actor layer and explicit contact shadows/foot baseline. Fallen, freed and executed fighters are excluded.
+- Added `tests/ludus_training_yard_native_test.gd` and `tests/native-ludus-training-yard.test.cjs`; updated scene capture to render three real database-generated fighters at 1600×900 and 1920×1080.
+- Inspected both captured Ludus screenshots in artifact `16114082465`. Full Godot Native CI run `47941912122` passed all native/Node/Allegro/atlas/capture checks and Windows/Linux exports. The scene is still the dedicated `scenes/ludus.tscn` preview; replacing the current Estate view in `main.gd` remains Step 8.
+
 ## 2026-12-07 — Godot runtime authority confirmed
 
 - Confirmed with the owner that Godot 4.7.2 remains the only production runtime. The uploaded Electron-era `CHATGPT_HANDOFF_SANDS_GLADIATUS.md` and JavaScript `_tree.txt` are historical pre-migration context, not instructions to switch architecture.
