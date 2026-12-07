@@ -23,6 +23,8 @@ test('OpenCode config is valid and GDAI MCP stays off until local installation',
   assert.ok(config.commands['arena-visual-review']);
   assert.ok(config.commands['combat-playtest']);
   assert.ok(config.commands['godot-regression']);
+  assert.ok(config.commands['toolchain-doctor']);
+  assert.match(config.commands['toolchain-doctor'].template, /Do not install software/);
 });
 
 test('root agent rules preserve Godot, Domina-inspired originality and native pixel art', () => {
