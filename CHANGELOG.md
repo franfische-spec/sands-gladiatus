@@ -1,3 +1,9 @@
+## 2026-12-07 — Distinct body silhouettes for all sixteen schools (P128)
+
+- Expanded class-specific 32×40 body-shape biases across torso, waist, shoulders, arms and legs while preserving the four individual recruit physiques and pixel-grid bounds.
+- Added native Godot matrix coverage requiring all sixteen schools to retain distinct body profiles for lean, athletic, stocky and heavy recruits. No combat, damage, animation timing, balance or save data changed.
+- Rendered atlas and full CI review pending; no visual approval is claimed until the refreshed captures are inspected.
+
 ## 2026-12-07 — Low-interruption autonomous work rule
 
 - Made it mandatory for every chat and repository agent to minimize routine interruptions and keep owner-facing explanations brief, outcome-focused and free of unnecessary process narration.
