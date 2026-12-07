@@ -1,3 +1,9 @@
+## 2026-12-07 — Verify pixel-native Ludus courtyard
+
+- Godot Native CI run 47836824176 passed in full, including Godot 4.7.2 import/boot/native tests, the new 320×128 seasonal texture test, all Node contracts, Allegro bitmap/alpha, atlas export/validation, deterministic 3v3/5v5 captures, the five-screen UI review and Windows/Linux desktop exports.
+- Inspected the new 1600×900 villa crop: stepped pixel arches, masonry seams, house standard, training rack/palus, planters and floor scuffs read consistently with the 32×40 fighter art. Roster fighters remain foreground focal elements.
+- No live editor playtest or FPS p95 profile was performed; desktop builds were exported only.
+
 ## 2026-12-07 — Pixel-native Ludus courtyard background
 
 - Replaced the broad final-resolution vector courtyard background with an original 320×128 authored pixel texture enlarged using nearest-neighbour filtering, matching the courtyard's roughly 2.5:1 aspect ratio.

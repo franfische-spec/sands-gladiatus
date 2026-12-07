@@ -312,3 +312,14 @@
 - No local Godot editor or rendered screenshot is available. Do not sign off the villa art until the new 1600×900 capture is inspected for nearest-neighbour sharpness, architectural rhythm and fighter focal hierarchy.
 - Next: verify native texture/season tests and UI capture; refine the courtyard only from the actual screenshot, then continue whole-game Domina-style treatments without copying assets.
 
+
+
+## P98 — Verified Ludus pixel-art courtyard (2026-12-07 14:02 UTC)
+
+- P97 implementation commit: `aa5565a0f5b7593280b2b2f4df445df1df9449a8`.
+- Full Godot Native CI run `47836824176` **passed**. Completed steps: Godot 4.7.2 install/templates/import; all Node pixel-art/agent contracts including `native-ludus-yard-pixel-art.test.cjs`; boot smoke; Allegro build/self-test; native data/save/combat/renderer tests including 320×128 texture and seasonal variation; atlas export and Allegro validation; deterministic 3v3/5v5 captures; UI captures (entry, villa, skill tree, market, arena); Windows/Linux desktop exports.
+- Rendered 1600×900 UI artifact: `16065479642`. Inspected `villa-courtyard.png`: pixelated stepped arches and deep recesses, fluted piers, staggered ashlar, tessellated floor edge, training spear rack/palus, house standard and seasonal plants now use an original nearest-neighbour texture. The three 32×40 fighter sprites remain the focal foreground figures. The old stretched 320×48 iteration was replaced before this CI by a 320×128 source matching the courtyard aspect ratio.
+- Additional artifacts: pixel atlas `16068090497`; 3v3 arena `16067526527`; 5v5 arena `16065289963`; desktop builds `16066832533`.
+- The villa screenshot looks substantially more cohesive with the combat pixel art. Remaining work: deepen architectural layering/foreground storytelling and continue the same Domina-first original visual language across the rest of the game. No live Ziva session or FPS p95 profiling is claimed.
+- Next: inspect the villa/roster layout at normal full UI scale, refine environmental depth from evidence, then make the roster and character panels feel less like generic management cards while preserving all campaign interactions.
+
