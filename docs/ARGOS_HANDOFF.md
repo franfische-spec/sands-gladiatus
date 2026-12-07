@@ -685,3 +685,10 @@
 ### P130 CI correction — update locomotion contract to stance profiles
 - CI run `47873462742` on initial P130 head passed Godot import/parse, then failed the Node source-contract suite because `tests/native-locomotion-cycle.test.cjs` still required the old fixed 0.28 advance offset. Production code now correctly reads the stance profile. Replaced the obsolete literal assertion with direct checks for stance-profile-driven advance/retreat offsets and the native mobile/hunter/wide/ranged matrix; no test coverage was removed.
 
+
+
+### P130 CI status at checkpoint
+- Latest implementation/test head before this status append: `075fbf18934d4022de7a5b5948fd2ba170fb1bae`.
+- CI run `47873820272` is **in progress**. Godot 4.7.2 import/parse, Node pixel-art/source contracts (including the corrected stance-aware locomotion contract), and native boot smoke have passed. Allegro inspector build is currently running; native Godot matrix, atlas validation, captures and desktop exports have not yet run.
+- Do not mark P130 visually approved or CI-complete until the full run passes and refreshed 3v3/5v5 strips are inspected.
+
