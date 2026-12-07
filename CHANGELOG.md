@@ -1,4 +1,12 @@
 
+
+### P132 visual verification completed — 2026-12-07
+
+- Godot Native CI run 47902720621 passed end-to-end on renderer commit 836d7b4ba9fb5e67a41a9a2a8ed24aae1099982e. Godot import/boot, Node contracts present at that commit, native tests, Allegro, atlas export/validation, 3v3/5v5 and UI captures, Windows/Linux exports and uploads all passed.
+- Inspected fresh P132 captures: UI artifact 16097492293, 3v3 artifact 16095564387 and 5v5 artifact 16096782547. The flattened contact shadows ground fighters without tactical selection rings. The broad worn circle remains on the sand in these P132 images; P133 replaces it with low-contrast scuff marks.
+- This run predates the P133 sand renderer, new sand test, and CI inclusion of arena-faction-markers.test.cjs. P133 is not validated by run 47902720621.
+
+
 ### P133 CI contract audit
 - Added tests/arena-faction-markers.test.cjs to the explicit Godot Native CI Node command; it had been omitted, so P132's faction-shadow regression was not previously enforced by that workflow.
 - Source-contract spot checks passed in the tool runtime. Actual Node/Godot execution remains pending because CI has not started a job on the updated head.
