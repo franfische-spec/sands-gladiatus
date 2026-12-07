@@ -1383,6 +1383,36 @@ func _run_suite() -> void:
 		if assigned_targets.size() != 3:
 			failures.append("Native 3v3 target selection failed to distribute three equally viable opponents across three allies (assigned %d targets)." % assigned_targets.size())
 
+	var target_retention_test = COMBAT_SCRIPT.new()
+	var retention_actor: Dictionary = {
+		"id": "native-retention-actor", "hp": 40, "maxHp": 40, "side": 0,
+		"teamLane": -1, "x": 0.0, "y": 185.0, "targetId": "native-retention-current"
+	}
+	var retention_current: Dictionary = {
+		"id": "native-retention-current", "hp": 40, "maxHp": 40,
+		"teamLane": -1, "x": 100.0, "y": 185.0
+	}
+	var retention_alternative: Dictionary = {
+		"id": "native-retention-alternative", "hp": 40, "maxHp": 40,
+		"teamLane": -1, "x": 90.0, "y": 185.0
+	}
+	target_retention_test.battle = {
+		"freeForAll": false,
+		"players": [retention_actor],
+		"enemies": [retention_current, retention_alternative]
+	}
+	var retained_target: Dictionary = target_retention_test._select_target(
+		retention_actor, [retention_current, retention_alternative]
+	)
+	if str(retained_target.get("id", "")) != "native-retention-current":
+		failures.append("Native target selection switched away from a still-viable opponent over a minor distance advantage.")
+	retention_alternative["x"] = 60.0
+	var reassessed_target: Dictionary = target_retention_test._select_target(
+		retention_actor, [retention_current, retention_alternative]
+	)
+	if str(reassessed_target.get("id", "")) != "native-retention-alternative":
+		failures.append("Native target retention prevented reassessment when another opponent became substantially more accessible.")
+
 	var five_lane_test = COMBAT_SCRIPT.new()
 	var five_lane_players: Array = [
 		database.make_fighter("murmillo", "Blue Lane One", "native-5v5-blue-1", 3),
