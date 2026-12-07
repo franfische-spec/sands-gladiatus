@@ -10,8 +10,9 @@ const native = fs.readFileSync(path.join(__dirname, '..', 'tests', 'godot_native
 test('native strike and riposte draw crisp weapon-family trails on the pixel grid', () => {
   assert.match(fighter, /func _weapon_trail_profile\(\) -> Dictionary/);
   assert.match(fighter, /func _draw\(\) -> void:[\s\S]*?animation_phase not in \["strike", "riposte"\]/);
-  assert.match(fighter, /draw_line\(start\.round\(\), middle\.round\(\), edge_color, 2\.0, false\)/);
-  assert.match(fighter, /draw_line\(middle\.round\(\), tip\.round\(\), trail_color, 1\.0, false\)/);
+  assert.match(fighter, /var path_points: Array\[Vector2\] = \[\]/);
+  assert.match(fighter, /for point_index in range\(path_points\.size\(\) - 1\)/);
+  assert.match(fighter, /draw_line\(path_points\[point_index\], path_points\[point_index \+ 1\], segment_color, segment_width, false\)/);
   assert.match(fighter, /if facing_left:[\s\S]*?start\.x = 32\.0 - start\.x/);
   assert.match(fighter, /queue_redraw\(\)/);
 });
@@ -24,4 +25,13 @@ test('the native renderer distinguishes blade, spear, heavy and rapid weapon tra
   assert.match(native, /Spear attacks did not select the straight thrust trail/);
   assert.match(native, /Heavy weapon attacks did not select the committed arc trail/);
   assert.match(native, /Dual-blade attacks did not select the paired rapid-cut trails/);
+});
+
+test('weapon trails use authored multi-point pixel arcs instead of a single straight chord', () => {
+  assert.match(fighter, /"path": \[Vector2i\(19, 8\), Vector2i\(24, 7\), Vector2i\(28, 12\), Vector2i\(30, 21\)\]/);
+  assert.match(fighter, /"path": \[Vector2i\(22, 21\), Vector2i\(25, 20\), Vector2i\(29, 19\), Vector2i\(32, 19\)\]/);
+  assert.match(fighter, /"path": \[Vector2i\(18, 7\), Vector2i\(22, 7\), Vector2i\(27, 12\), Vector2i\(30, 21\)\]/);
+  assert.match(native, /Sword slash trail did not retain its four-point curved pixel arc/);
+  assert.match(native, /Spear thrust trail was widened beyond its narrow straight profile/);
+  assert.match(native, /Heavy impact trail did not retain its wider committed stroke/);
 });

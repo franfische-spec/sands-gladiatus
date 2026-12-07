@@ -434,20 +434,29 @@ func _run_suite() -> void:
 		var blade_trail: Dictionary = fighter_view._weapon_trail_profile()
 		if str(blade_trail.get("family", "")) != "blade":
 			failures.append("Sword attacks did not select the distinct curved slash trail.")
+		var blade_path: Array = blade_trail.get("path", [])
+		if blade_path.size() != 4 or blade_path[1] == blade_path[0] or blade_path[2] == blade_path[1]:
+			failures.append("Sword slash trail did not retain its four-point curved pixel arc.")
 		var spear_trail_actor: Dictionary = lean_physique.duplicate(true)
 		var spear_trail_gear: Dictionary = spear_trail_actor.get("gear", {}).duplicate(true)
 		spear_trail_gear["weapon"] = "hasta"
 		spear_trail_actor["gear"] = spear_trail_gear
 		fighter_view.configure(spear_trail_actor, database.sprites, false, false, 1.0)
-		if str(fighter_view._weapon_trail_profile().get("family", "")) != "thrust":
+		var thrust_profile: Dictionary = fighter_view._weapon_trail_profile()
+		if str(thrust_profile.get("family", "")) != "thrust":
 			failures.append("Spear attacks did not select the straight thrust trail.")
+		if float(thrust_profile.get("width", 0.0)) != 1.0:
+			failures.append("Spear thrust trail was widened beyond its narrow straight profile.")
 		var axe_trail_actor: Dictionary = lean_physique.duplicate(true)
 		var axe_trail_gear: Dictionary = axe_trail_actor.get("gear", {}).duplicate(true)
 		axe_trail_gear["weapon"] = "northernAxe"
 		axe_trail_actor["gear"] = axe_trail_gear
 		fighter_view.configure(axe_trail_actor, database.sprites, false, false, 1.0)
-		if str(fighter_view._weapon_trail_profile().get("family", "")) != "heavy":
+		var heavy_trail_profile: Dictionary = fighter_view._weapon_trail_profile()
+		if str(heavy_trail_profile.get("family", "")) != "heavy":
 			failures.append("Heavy weapon attacks did not select the committed arc trail.")
+		if float(heavy_trail_profile.get("width", 0.0)) != 2.0:
+			failures.append("Heavy impact trail did not retain its wider committed stroke.")
 		var dual_trail_actor: Dictionary = lean_physique.duplicate(true)
 		var dual_trail_gear: Dictionary = dual_trail_actor.get("gear", {}).duplicate(true)
 		dual_trail_gear["weapon"] = "twinDagger"
