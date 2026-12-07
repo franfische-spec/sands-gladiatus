@@ -45,6 +45,42 @@ func _run_suite() -> void:
 		var expected_layer_scale := float(ludus_scene_instance.call("get_integer_scale"))
 		if not is_equal_approx(tribune_layer.scale.x, expected_layer_scale) or not is_equal_approx(tribune_layer.scale.y, expected_layer_scale):
 			failures.append("Native Ludus tribune layer does not inherit the integer pixel scale.")
+	var default_medicus := ludus_scene_instance.call("get_ground_floor_room", "medicus") as Node2D
+	var default_kitchen := ludus_scene_instance.call("get_ground_floor_room", "kitchen") as Node2D
+	var empty_plot := ludus_scene_instance.call("get_ground_floor_room", "bathhouse_plot") as Node2D
+	var default_barracks := ludus_scene_instance.call("get_ground_floor_room", "barracks") as Node2D
+	if default_medicus == null or not bool(default_medicus.call("is_bricked")):
+		failures.append("An unbuilt medicus room did not render as a bricked doorway.")
+	if default_kitchen == null or not bool(default_kitchen.call("is_bricked")):
+		failures.append("An unbuilt kitchen did not render as a bricked doorway.")
+	if default_barracks == null or not bool(default_barracks.call("is_bricked")):
+		failures.append("Unbuilt barracks did not render as sealed cells.")
+	if empty_plot == null or not bool(empty_plot.call("is_open_parcel")):
+		failures.append("The vacant construction plot was not preserved as an open parcel.")
+
+	var ground_layout: Dictionary = ludus_scene_instance.call("get_ground_floor_layout")
+	var room_bays: Array = ground_layout.get("room_bays", [])
+	if room_bays.size() != 6:
+		failures.append("Native Ludus ground-floor layout did not load the six mockup bays.")
+	elif int(room_bays[0].get("x", -1)) != 8 or int(room_bays[3].get("x", -1)) != 290 or int(room_bays[5].get("x", -1)) != 414:
+		failures.append("Native Ludus room bays do not preserve the exact 480x270 mockup positions.")
+
+	var review_campaign := {
+		"upgrades": {
+			"medicus": 2, "kitchen": 0, "granary": 1, "armory": 1,
+			"baths": 0, "doctore": 1, "barracks": 2
+		}
+	}
+	ludus_scene_instance.call("configure_campaign_state", review_campaign)
+	var built_medicus := ludus_scene_instance.call("get_ground_floor_room", "medicus") as Node2D
+	var locked_kitchen := ludus_scene_instance.call("get_ground_floor_room", "kitchen") as Node2D
+	var built_barracks := ludus_scene_instance.call("get_ground_floor_room", "barracks") as Node2D
+	if built_medicus == null or not bool(built_medicus.call("is_built")) or int(built_medicus.get("upgrade_level")) != 2:
+		failures.append("An upgraded medicus room did not display its campaign level.")
+	if locked_kitchen == null or not bool(locked_kitchen.call("is_bricked")):
+		failures.append("A zero-level kitchen displayed as a built room.")
+	if built_barracks == null or not bool(built_barracks.call("is_built")) or int(built_barracks.get("upgrade_level")) != 2:
+		failures.append("Upgraded barracks cells did not respond to the campaign upgrade level.")
 	ludus_scene_instance.queue_free()
 	await process_frame
 	var yard_script = load("res://scripts/ludus_yard.gd")
