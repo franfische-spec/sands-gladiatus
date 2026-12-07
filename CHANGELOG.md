@@ -1,4 +1,9 @@
 
+## 2026-12-07 — P78 school identity roadmap
+- Added the sixteen-school visual identity milestone, its exact class-signature inventory, source/native regression gates and required atlas/capture review to ROADMAP.md.
+- Current status is explicit: implementation + source contract committed; native raster/atlas/desktop CI and visual sign-off remain pending.
+
+
 ## 2026-12-07 — P136 sixteen school pixel signatures
 - Added distinct small 32×40 pixel signature details for all sixteen gladiator schools, building on each school's existing armor, helmet, shield and weapon identity.
 - Added Node source-contract coverage and a native Godot raster-mask test requiring 16 nonempty, distinct signature silhouettes. Existing school body/physique and full black-silhouette checks remain intact.

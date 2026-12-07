@@ -957,3 +957,16 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Full Godot 4.7.2 import/native suite, Node contracts, Allegro, five atlas exports/validations, 3v3/5v5/UI/sequence captures and Windows/Linux exports passed (run 47810035146; commit bf5bc8e3).
 - [ ] Further improve full-screen fighter readability and visual scale without losing the 32×40 pixel-art character or crowding 5v5; review the next scale pass in sequential captures.
 
+
+
+## P78 — Distinctive 32×40 visual identities for all sixteen schools
+
+- [x] Add a school-specific pixel-signature layer to each native gladiator sprite, preserving the original 32×40 grid, integer placement, nearest-neighbour rendering, material ramps and atlas indices.
+- [x] Give every school a clear authored recognition cue beyond palette alone: Murmillo crest ridge; Secutor neck plates; Thraex curved greave; Hoplomachus baldric; Provocator shoulder guard; Retiarius draped net; Dimachaerus paired blade profile; Bestiarius hide mantle and horn trophies; Laquearius lasso; Scissor arm guard; Samurai sode shoulder lames; Norse raider fur mantle; Sagittarius back quiver and fletching; Ballistarius bolt case; Pugilist hand wraps; Spartan Lambda chest mark.
+- [x] Add Node source-contract coverage requiring all sixteen class signature branches and the key authored equipment treatments.
+- [x] Add a Godot-native raster-mask regression that checks each standalone signature is nonempty and that all sixteen signatures remain distinct.
+- [ ] Pass the native signature-mask matrix and full Godot 4.7.2 / Allegro / atlas / Windows and Linux export CI on the implementation commit.
+- [ ] Inspect the regenerated sixteen-school production and pure-black silhouette atlases at native size and 4× nearest-neighbour scale; correct clipping, visual collisions, excessive ornament or details lost at combat scale.
+- [ ] Inspect left- and right-facing examples of mobile, heavy, ranged and shielded schools in 3v3/5v5 captures; tune signatures only where the actual rendered view shows a readability problem.
+
+**Status:** implementation and Node source contract are committed in 15e467a894721ad06d290d6163728d3bbadd1afa. Godot Native CI run 47905501846 is in progress on that exact commit; the source-contract stage has passed, while the native raster-mask suite, refreshed atlas review and desktop exports remain pending. Do not treat P78 as visually signed off until those gates complete.

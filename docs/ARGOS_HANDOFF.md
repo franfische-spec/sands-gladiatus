@@ -801,3 +801,13 @@
 - P133 remains verified: runs 47903580959, 47903571058, 47903686302 and 47903804838 completed successfully; latter includes the faction-shadow regression in the explicit Node list. P133 image artifacts inspected: 3v3 16098716079, 5v5 16097692983, UI 16097423760. No central sand circle remains; grounded shadows and subdued scuffs are readable.
 - P132 renderer verification remains successful: run 47902720621 and screenshots UI 16097492293, 3v3 16095564387, 5v5 16096782547.
 - Next: finish run 47905501846; inspect the 16-school production/silhouette atlas and refreshed 3v3/5v5 captures at native and nearest-neighbour scale. Fix any clipping or over-decoration before accepting the signatures. Continue impact/recovery polish only after this art gate. No manual desktop launch or sustained 60 FPS certification is claimed.
+
+
+## P137 — Roadmap update for sixteen school identities (2026-12-07 20:00 UTC)
+
+- Owner requested the newly identified school-specific visual identity points be added to ROADMAP.md.
+- Added P78 — Distinctive 32×40 visual identities for all sixteen schools with the class-by-class details, implementation/source-test completion, native raster-mask gate, and explicit 1×/4× atlas plus left/right 3v3/5v5 visual review still pending.
+- Source implementation remains commit 15e467a894721ad06d290d6163728d3bbadd1afa; the prior P136 checkpoint is 98bf195565f7bfc21d3188e26101ce9b1e561e30.
+- At roadmap update time, Godot Native CI run 47905501846 targeted the implementation commit; Node silhouette/material contracts and boot/import stages passed, Allegro inspector build was active, and the native signature-mask suite/atlas/captures/exports had not yet completed.
+- Documentation commit updates ROADMAP.md, CHANGELOG.md, and this handoff only. No gameplay, asset-renderer or combat code changed in this checkpoint.
+- Next: poll run 47905501846; if green, inspect all-school production/silhouette atlas and 3v3/5v5 visuals at native and nearest-neighbour 4× scale; correct any collisions/clipping before marking P78 complete.
