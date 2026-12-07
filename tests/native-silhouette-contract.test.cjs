@@ -94,3 +94,11 @@ test('all sixteen schools render a compact native class-signature layer', () => 
   }
   assert.match(native, /All sixteen class-signature masks must be distinct/);
 });
+
+
+test('all sixteen class signatures remain visible through all 24 authored pose offsets', () => {
+  assert.match(native, /var signature_frames: Array = signature_templates\.get\("frames", \[\]\)/);
+  assert.match(native, /for signature_pose_index in range\(signature_frames\.size\(\)\)/);
+  assert.match(native, /pose_signature_pixels < 4/);
+  assert.match(native, /signature clipped or vanished in pose %d/);
+});
