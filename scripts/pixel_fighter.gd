@@ -383,34 +383,34 @@ func _weapon_trail_profile() -> Dictionary:
 		return {
 			"family": "projectile",
 			"start": Vector2i(20, 17), "middle": Vector2i(27, 17), "tip": Vector2i(31, 17),
-			"path": [Vector2i(20, 17), Vector2i(24, 17), Vector2i(28, 17), Vector2i(31, 17)],
+			"path": [Vector2i(17, 17), Vector2i(22, 17), Vector2i(27, 17), Vector2i(31, 17)],
 			"width": 1.0
 		}
 	if style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
 		return {
 			"family": "thrust",
 			"start": Vector2i(22, 21), "middle": Vector2i(28, 20), "tip": Vector2i(32, 19),
-			"path": [Vector2i(22, 21), Vector2i(25, 20), Vector2i(29, 19), Vector2i(32, 19)],
+			"path": [Vector2i(18, 22), Vector2i(23, 19), Vector2i(28, 17), Vector2i(32, 16)],
 			"width": 1.0
 		}
 	if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club"):
 		return {
 			"family": "heavy",
 			"start": Vector2i(18, 7), "middle": Vector2i(27, 12), "tip": Vector2i(30, 21),
-			"path": [Vector2i(18, 7), Vector2i(22, 7), Vector2i(27, 12), Vector2i(30, 21)],
+			"path": [Vector2i(14, 4), Vector2i(20, 2), Vector2i(27, 8), Vector2i(31, 21)],
 			"width": 2.0
 		}
 	if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
 		return {
 			"family": "rapid",
 			"start": Vector2i(20, 12), "middle": Vector2i(27, 17), "tip": Vector2i(30, 23),
-			"path": [Vector2i(20, 12), Vector2i(24, 10), Vector2i(27, 17), Vector2i(30, 23)],
+			"path": [Vector2i(16, 10), Vector2i(22, 7), Vector2i(27, 14), Vector2i(31, 24)],
 			"width": 1.0
 		}
 	return {
 		"family": "blade",
 		"start": Vector2i(19, 8), "middle": Vector2i(27, 13), "tip": Vector2i(30, 21),
-		"path": [Vector2i(19, 8), Vector2i(24, 7), Vector2i(28, 12), Vector2i(30, 21)],
+		"path": [Vector2i(15, 5), Vector2i(21, 3), Vector2i(27, 9), Vector2i(31, 18)],
 		"width": 1.0
 	}
 
@@ -440,21 +440,21 @@ func _draw() -> void:
 			point.x = 32.0 - point.x
 		path_points.append(point.round())
 	var family := str(profile.get("family", "blade"))
-	var fade := clampf(minf((progress - 0.16) / 0.24, (0.86 - progress) / 0.24), 0.0, 1.0)
-	var trail_color := Color("#e7dfc9", 0.72 * fade)
-	var edge_color := Color("#8f7958", 0.48 * fade)
+	var fade := clampf(minf((progress - 0.10) / 0.20, (0.95 - progress) / 0.22), 0.0, 1.0)
+	var trail_color := Color("#fff0c4", 0.90 * fade)
+	var edge_color := Color("#b38a52", 0.66 * fade)
 	if family == "thrust":
-		trail_color = Color("#f0e4be", 0.78 * fade)
-		edge_color = Color("#b28b52", 0.55 * fade)
+		trail_color = Color("#fff0b8", 0.94 * fade)
+		edge_color = Color("#c49a56", 0.66 * fade)
 	elif family == "projectile":
-		trail_color = Color("#d7dfcd", 0.62 * fade)
-		edge_color = Color("#8ea2a0", 0.42 * fade)
+		trail_color = Color("#eef7e8", 0.88 * fade)
+		edge_color = Color("#a6c1bf", 0.58 * fade)
 	elif family == "heavy":
-		trail_color = Color("#f0c77c", 0.72 * fade)
-		edge_color = Color("#a46a42", 0.52 * fade)
+		trail_color = Color("#ffd38b", 0.94 * fade)
+		edge_color = Color("#c07a42", 0.68 * fade)
 	elif family == "rapid":
-		trail_color = Color("#e6e0d3", 0.64 * fade)
-		edge_color = Color("#a3a9a0", 0.4 * fade)
+		trail_color = Color("#f5f4e7", 0.90 * fade)
+		edge_color = Color("#b2b9aa", 0.58 * fade)
 	var trail_width := float(profile.get("width", 1.0))
 	var border_width := 3.0 if family == "heavy" else 2.0 if family in ["blade", "thrust", "rapid"] else 1.0
 	for point_index in range(path_points.size() - 1):
@@ -463,7 +463,7 @@ func _draw() -> void:
 		draw_line(path_points[point_index], path_points[point_index + 1], trail_color, trail_width, false)
 	if family == "rapid":
 		var rapid_echo: Array[Vector2] = [
-			Vector2(20.0, 17.0), Vector2(24.0, 16.0), Vector2(28.0, 21.0), Vector2(30.0, 27.0)
+			Vector2(16.0, 15.0), Vector2(22.0, 13.0), Vector2(27.0, 20.0), Vector2(30.0, 28.0)
 		]
 		for echo_index in range(rapid_echo.size()):
 			var echo_point := rapid_echo[echo_index]

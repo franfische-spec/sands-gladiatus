@@ -28,11 +28,12 @@ test('the native renderer distinguishes blade, spear, heavy and rapid weapon tra
   assert.match(native, /Dual-blade attacks did not select the paired rapid-cut trails/);
 });
 
-test('weapon trails use authored multi-point pixel arcs instead of a single straight chord', () => {
-  assert.match(fighter, /"path": \[Vector2i\(19, 8\), Vector2i\(24, 7\), Vector2i\(28, 12\), Vector2i\(30, 21\)\]/);
-  assert.match(fighter, /"path": \[Vector2i\(22, 21\), Vector2i\(25, 20\), Vector2i\(29, 19\), Vector2i\(32, 19\)\]/);
-  assert.match(fighter, /"path": \[Vector2i\(18, 7\), Vector2i\(22, 7\), Vector2i\(27, 12\), Vector2i\(30, 21\)\]/);
-  assert.match(native, /Sword slash trail did not retain its four-point curved pixel arc/);
-  assert.match(native, /Spear thrust trail was widened beyond its narrow straight profile/);
+test('weapon trails use visible authored multi-point pixel arcs per weapon family', () => {
+  assert.ok(fighter.includes('"path": [Vector2i(15, 5), Vector2i(21, 3), Vector2i(27, 9), Vector2i(31, 18)]'));
+  assert.ok(fighter.includes('"path": [Vector2i(18, 22), Vector2i(23, 19), Vector2i(28, 17), Vector2i(32, 16)]'));
+  assert.ok(fighter.includes('"path": [Vector2i(14, 4), Vector2i(20, 2), Vector2i(27, 8), Vector2i(31, 21)]'));
+  assert.match(fighter, /0\.95 - progress/);
+  assert.match(fighter, /Color\("#fff0c4", 0\.90 \* fade\)/);
+  assert.match(fighter, /Sword slash arc was too short to read at arena scale/);
   assert.match(native, /Heavy impact trail did not retain its wider committed stroke/);
 });

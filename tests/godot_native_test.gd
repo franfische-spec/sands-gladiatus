@@ -437,6 +437,8 @@ func _run_suite() -> void:
 		var blade_path: Array = blade_trail.get("path", [])
 		if blade_path.size() != 4 or blade_path[1] == blade_path[0] or blade_path[2] == blade_path[1]:
 			failures.append("Sword slash trail did not retain its four-point curved pixel arc.")
+		if int(blade_path[3].x) - int(blade_path[0].x) < 14:
+			failures.append("Sword slash arc was too short to read at arena scale.")
 		var spear_trail_actor: Dictionary = lean_physique.duplicate(true)
 		var spear_trail_gear: Dictionary = spear_trail_actor.get("gear", {}).duplicate(true)
 		spear_trail_gear["weapon"] = "hasta"
