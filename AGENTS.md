@@ -34,5 +34,17 @@
 - Treat generated images as design references. Only native, tested Godot pixel assets count as production integration.
 - Preserve original output and provenance for any external/generated reference. Record exact usage terms; do not infer licensing.
 
+## Mandatory continuity — applies to every chat and agent
+
+- **Every conversation and autonomous agent must safeguard progress for the next one.** Chat-only progress, private notes and uncommitted diffs do not count as saved.
+- At session start, read `docs/CONTINUITY_PROTOCOL.md` and the latest `docs/ARGOS_HANDOFF.md` section, then fetch the current branch HEAD and CI/PR state.
+- Checkpoint after meaningful milestones/results/blockers and **before every session ends**. Commit the checkpoint to the shared repository and verify the remote commit SHA.
+- Append a dated, numbered handoff section to `docs/ARGOS_HANDOFF.md` with branch/HEAD, changed paths, commits, exact test and CI IDs/status, artifact evidence, blockers/risks, owner-side setup still pending, and the next 1–3 concrete actions.
+- Update `CHANGELOG.md` for meaningful implementation milestones and `ROADMAP.md` only when priorities/status genuinely change. Preserve older handoff sections as history.
+- Never claim work is saved, tested, visually reviewed, installed or connected without verifying it. If committing is impossible, provide the complete patch and exact blocker; do not leave an ambiguous partial state.
+- The next agent must re-fetch HEAD, read the newest handoff, continue from its next action and avoid repeating completed work. The owner must not have to reconstruct prior context.
+
+Full procedure: `docs/CONTINUITY_PROTOCOL.md`.
+
 ## Required handoff
 Summarize only changed files, tests actually run, CI result, runtime visual evidence actually inspected, open risks and the next concrete task. Keep it short.
