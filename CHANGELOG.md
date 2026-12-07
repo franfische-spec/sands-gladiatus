@@ -1,3 +1,10 @@
+
+## 2026-12-07 — P133 arena sand wear
+
+- Removed the visually dominant central sand circle and added deterministic, subtle two-tone footwork scuffs that follow arena perspective.
+- Added a source contract for the absence of the centre ring and the new scuff treatment. Gameplay/combat logic and atlas indices are unchanged.
+- P133 renderer/test commits: e730a20a and 2e9b294b. CI on the P132 commit 47900882955 failed at workflow startup before jobs began; P133 full validation and fresh captures are pending.
+
 ## 2026-12-07 — P132 grounded arena shadows
 
 - Replaced large circular fighter target rings with flattened, compact contact shadows and a short faction-color ground pip, shared by solo/team staging.
