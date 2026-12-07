@@ -574,16 +574,18 @@ func _weapon_contact_tip(style: String, geometry: Dictionary) -> Vector2:
 		return _last_visible_line_point(base_tip + Vector2(-1.0, -3.0), base_tip + Vector2(2.0, -1.0))
 	if lower_style.contains("axe") or lower_style.contains("mace"):
 		return _last_visible_line_point(base_tip, base_tip + Vector2(2.0, 0.0))
-	if lower_style.contains("spear") or lower_style.contains("hasta") or lower_style.contains("pilum") or lower_style.contains("trident") or lower_style.contains("venabulum"):
+	if lower_style.contains("spear") or lower_style.contains("hasta") or lower_style.contains("pilum") or lower_style.contains("trident") or lower_style.contains("venabulum") or lower_style.contains("pike") or lower_style.contains("lance") or lower_style.contains("javelin"):
 		return _last_visible_line_point(base_tip, base_tip + Vector2(0.0, -2.0))
-	if lower_style.contains("cestus") or lower_style.contains("fist") or lower_style.contains("unarmed"):
+	if lower_style.contains("cestus") or lower_style.contains("fist") or lower_style.contains("unarmed") or lower_style.contains("hand-wrap"):
 		return _last_visible_line_point(hand, hand + Vector2(3.0, 1.0))
 	if lower_style.contains("crossbow") or lower_style.contains("cranequin"):
 		return _last_visible_line_point(hand, hand + Vector2(6.0, -4.0))
 	if lower_style.contains("bow"):
 		return _last_visible_line_point(hand, hand + Vector2(5.0, -6.0))
 	if lower_style.contains("lasso") or lower_style.contains("net"):
-		return _last_visible_line_point(hand, hand + Vector2(8.0, -8.0))
+		return _last_visible_line_point(hand + Vector2(8.0, -8.0), hand + Vector2(4.0, -5.0))
+	if lower_style.contains("sling"):
+		return _last_visible_line_point(hand + Vector2(1.0, -9.0), hand + Vector2(7.0, -3.0))
 	return _last_visible_line_point(hand, base_tip)
 
 func weapon_tip_for_frame(fighter: Dictionary, frame_index: int) -> Vector2:
@@ -607,7 +609,7 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 	var kind := "blade"
 	if style.contains("trident"):
 		kind = "trident"
-	elif style.contains("hasta") or style.contains("spear") or style.contains("pilum") or style.contains("venabulum") or style.contains("iron-hasta"):
+	elif style.contains("hasta") or style.contains("spear") or style.contains("pilum") or style.contains("venabulum") or style.contains("iron-hasta") or style.contains("pike") or style.contains("lance") or style.contains("javelin"):
 		kind = "spear"
 	elif style.contains("falx"):
 		kind = "falx"
@@ -625,8 +627,10 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 		kind = "crossbow"
 	elif style.contains("bow"):
 		kind = "bow"
-	elif style.contains("cestus") or style.contains("fist") or style.contains("unarmed"):
+	elif style.contains("cestus") or style.contains("fist") or style.contains("unarmed") or style.contains("hand-wrap"):
 		kind = "cestus"
+	elif style.contains("sling"):
+		kind = "sling"
 	elif style.contains("scissor"):
 		kind = "scissor"
 	elif style.contains("twin"):
@@ -684,6 +688,11 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 		_pixel_line(image, hx + 2, hy - 12, hx + 5, hy - 6, palette["b"])
 		_pixel_line(image, hx + 5, hy - 6, hx + 3, hy + 2, palette["b"])
 		_pixel_line(image, hx + 2, hy - 12, hx + 3, hy + 2, palette["k"])
+	elif kind == "sling":
+		_pixel_line(image, hx + 1, hy - 9, hx + 7, hy - 3, palette["b"])
+		_pixel_line(image, hx + 7, hy - 3, hx + 4, hy + 2, palette["b"])
+		_pixel_line(image, hx + 2, hy - 8, hx + 4, hy + 2, palette["k"])
+		_set_pixel_safe(image, hx + 7, hy - 3, palette["g"])
 	elif kind == "crossbow":
 		_pixel_line(image, hx - 4, hy - 4, hx + 6, hy - 4, palette["b"])
 		_pixel_line(image, hx + 1, hy - 9, hx + 1, hy + 1, palette["j"])
