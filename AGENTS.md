@@ -24,7 +24,7 @@
 - OpenCode: repository-level coding coordinator. Use this file as shared instructions. Delegate bounded tasks in separate worktrees; review every diff and require tests/evidence before merging.
 - Ziva: Godot editor companion for scene/script inspection, live screenshots, input-driven playtests and approved visual asset exploration. Its project guidance and commands live under .ziva/. Prefer it for visual playtests when installed.
 - GDAI MCP: optional Godot editor MCP alternative/fallback for project, scene, node, script, debugger and screenshot operations. It is disabled in the tracked OpenCode config until the user installs the local plugin and enables the server. Do not run GDAI and Ziva as simultaneous writers against the same open project.
-- Summer Engine: optional design/asset research companion. Follow docs/SUMMER_ENGINE_WORKFLOW.md; keep concepts as references until deliberately rebuilt in the native 32×40 renderer.
+- Summer Engine: optional remote MCP research companion. Use only read-only search/list/read tools for references; never generate assets, edit game/store data, publish, alter prices, permissions or live projects without a separate explicit owner approval. Follow docs/SUMMER_ENGINE_WORKFLOW.md; keep concepts as references until deliberately rebuilt in the native 32×40 renderer.
 
 ## Visual review protocol
 - Inspect the real running scene, not only generated concept art or an atlas contact sheet.
