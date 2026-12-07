@@ -637,3 +637,12 @@
 - `CHANGELOG.md` records P128. Tests/builds and new native atlas/screenshots are pending. No combat mechanics, simulation, damage, attack cadence, save state or balance changed.
 - Next: run and inspect the full Godot Native CI, especially physique/silhouette atlas and left/right fight screenshots; adjust any profile that looks exaggerated or loses identity; then move to animation-weight polish. FPS performance certification remains separate and unclaimed.
 
+
+ 
+### P128 verification completed
+- Final branch-head commit `f4f4e924bd10329c7cfb560c13705e626aea7683` passed Godot Native CI run `47870811935`. Godot 4.7.2 import/parse, native pixel contracts, boot smoke, Allegro inspector and bitmap/alpha tests, native data/save/combat/pixel-render tests, atlas export and Allegro validation, 3v3/5v5 review captures, UI captures, and Windows/Linux desktop exports all completed successfully. Diagnostic artifact step was skipped because no failure diagnostics were needed.
+- Artifact IDs: physique/production/impact/locomotion/silhouette atlases `16081798034`; UI screens `16083290675`; 3v3 still and sequence `16082970993`; 5v5 still and sequence `16081918076`; Windows/Linux builds `16081878176`.
+- Inspected the 16-school × four-physique atlas and pure-black silhouette atlas. The profile matrix visibly varies school body widths, shoulders, arms, waists and leg proportions; some differences are naturally muted by armour layers. The best next step is more expressive stance and animation weight, not indiscriminate body enlargement.
+- Inspected the 3v3/5v5 stills and six-sample sequence strips. Both retain consecutive motion and readable engagements; no combat spacing, lane, target-selection or damage change is justified by these captures.
+- No frame-budget p95/p99 was emitted. The 60 FPS desktop target remains configured, not performance-certified.
+
