@@ -57,6 +57,11 @@ func _capture_review_screens() -> void:
 		_fail("The Ludus courtyard capture region is unexpectedly small: %s" % str(crop_rect))
 		return
 	var courtyard_image := full_image.get_region(crop_rect)
+	var courtyard_texture := courtyard.get("_yard_texture") as ImageTexture
+	if courtyard_texture == null or courtyard_texture.get_width() != 320 or courtyard_texture.get_height() != 128:
+		_fail("The native courtyard did not render its 320x128 low-resolution pixel texture.")
+		return
+	print("UI_LUDUS_PIXEL_ART_OK size=%dx%d crop=%dx%d" % [courtyard_texture.get_width(), courtyard_texture.get_height(), courtyard_image.get_width(), courtyard_image.get_height()])
 	if not _save_image(courtyard_image, "villa-courtyard.png"):
 		return
 

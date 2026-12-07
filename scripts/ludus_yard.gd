@@ -9,7 +9,7 @@ const WOOD := Color("#65442f")
 const SAND := Color("#9e7950")
 const HERB := Color("#5b7047")
 const YARD_ART_WIDTH := 320
-const YARD_ART_HEIGHT := 48
+const YARD_ART_HEIGHT := 128
 
 var _views: Array[FighterSpriteView] = []
 var _labels: Array[Label] = []
@@ -105,7 +105,7 @@ func _rebuild_yard_texture() -> void:
 	var stone_light := Color("#b49a72")
 	var stone_edge := Color("#927a5a")
 	var mortar := Color("#40352b")
-	var floor := SAND
+	var floor_color := SAND
 	var foliage := HERB
 	var banner := Color("#71343a")
 	if _season == "spring":
@@ -125,110 +125,120 @@ func _rebuild_yard_texture() -> void:
 		stone = Color("#68706e")
 		stone_light = Color("#a4a39b")
 		stone_edge = Color("#858a82")
-		floor = Color("#8a8173")
+		floor_color = Color("#8a8173")
 		foliage = Color("#5f6353")
 		banner = Color("#665c56")
 	if _weather == "rain":
-		floor = floor.darkened(0.28)
+		floor_color = floor_color.darkened(0.28)
 		wall = wall.darkened(0.10)
 
-	# Roof shadow and long cornice.
-	_yard_rect(image, 0, 0, YARD_ART_WIDTH, 8, wall_shadow)
-	_yard_rect(image, 0, 5, YARD_ART_WIDTH, 2, stone_light)
-	_yard_rect(image, 0, 7, YARD_ART_WIDTH, 1, mortar)
-	_yard_rect(image, 0, 8, YARD_ART_WIDTH, 26, wall)
-	_yard_rect(image, 0, 8, YARD_ART_WIDTH, 1, stone)
+	# Deep roof shadow and continuous limestone cornice.
+	_yard_rect(image, 0, 0, YARD_ART_WIDTH, 20, wall_shadow)
+	_yard_rect(image, 0, 12, YARD_ART_WIDTH, 3, stone)
+	_yard_rect(image, 0, 12, YARD_ART_WIDTH, 1, stone_light)
+	_yard_rect(image, 0, 16, YARD_ART_WIDTH, 2, mortar)
+	_yard_rect(image, 0, 18, YARD_ART_WIDTH, 70, wall)
+	_yard_rect(image, 0, 18, YARD_ART_WIDTH, 2, stone_edge)
 
-	# Staggered ashlar joints, then seven recessed stepped arches.
-	for row in range(4):
-		var joint_y := 11 + row * 6
-		var joint_offset := 11 if row % 2 == 1 else 0
+	# Staggered ashlar seams, with worn faces and occasional chipped highlights.
+	for row in range(5):
+		var joint_y := 23 + row * 12
+		var joint_offset := 17 if row % 2 == 1 else 0
 		_yard_rect(image, 0, joint_y, YARD_ART_WIDTH, 1, mortar)
 		for block in range(14):
 			var joint_x := posmod(block * 23 + joint_offset, YARD_ART_WIDTH)
-			_yard_rect(image, joint_x, joint_y, 1, 4, mortar)
+			_yard_rect(image, joint_x, joint_y, 1, 8, mortar)
 			if (block + row) % 4 == 0:
-				_yard_rect(image, joint_x + 2, joint_y + 4, 4, 1, stone_edge)
+				_yard_rect(image, joint_x + 3, joint_y + 8, 6, 1, stone_edge)
+			if (block * 3 + row) % 7 == 0:
+				_yard_rect(image, joint_x + 5, joint_y + 3, 3, 1, stone_light.darkened(0.28))
 
-	var arch_insets: Array[int] = [15, 10, 7, 5, 3, 2, 1]
+	# Seven deep arched bays with stepped archivolts, recessed shadows and fluted piers.
+	var arch_insets: Array[int] = [15, 11, 8, 6, 4, 2, 1]
 	for arch in range(7):
 		var arch_x := 15 + arch * 42
 		var arch_width := 34
-		_yard_rect(image, arch_x - 2, 13, arch_width + 4, 19, wall_shadow)
+		_yard_rect(image, arch_x - 3, 29, arch_width + 6, 52, wall_shadow)
 		for row in range(arch_insets.size()):
 			var inset := arch_insets[row]
-			_yard_rect(image, arch_x + inset, 9 + row, arch_width - inset * 2, 1, stone_light)
-		_yard_rect(image, arch_x + 4, 15, arch_width - 8, 15, Color("#262521"))
-		_yard_rect(image, arch_x + 6, 17, arch_width - 12, 1, wall_shadow)
-		_yard_rect(image, arch_x + 6, 25, arch_width - 12, 1, Color("#35302a"))
-		_yard_rect(image, arch_x, 14, 3, 18, stone)
-		_yard_rect(image, arch_x + 1, 15, 1, 15, stone_light.darkened(0.12))
-		_yard_rect(image, arch_x + arch_width - 3, 14, 3, 18, stone)
-		_yard_rect(image, arch_x + arch_width - 2, 15, 1, 15, stone_light.darkened(0.12))
-		_yard_rect(image, arch_x - 2, 13, 7, 2, stone_light)
-		_yard_rect(image, arch_x + arch_width - 5, 13, 7, 2, stone_light)
-		_yard_rect(image, arch_x - 3, 31, arch_width + 6, 2, stone_light)
-		_yard_rect(image, arch_x - 2, 33, arch_width + 4, 1, mortar)
-		_yard_rect(image, arch_x + 16, 9, 2, 3, stone_light)
-		_yard_rect(image, arch_x + 3, 19, 1, 2, stone_edge)
-		_yard_rect(image, arch_x + arch_width - 4, 22, 1, 2, stone_edge)
+			_yard_rect(image, arch_x + inset, 20 + row * 2, arch_width - inset * 2, 2, stone_light)
+		_yard_rect(image, arch_x + 4, 32, arch_width - 8, 45, Color("#262521"))
+		_yard_rect(image, arch_x + 7, 36, arch_width - 14, 2, wall_shadow)
+		_yard_rect(image, arch_x + 7, 67, arch_width - 14, 2, Color("#35302a"))
+		_yard_rect(image, arch_x, 31, 3, 48, stone)
+		_yard_rect(image, arch_x + 1, 33, 1, 43, stone_light.darkened(0.12))
+		_yard_rect(image, arch_x + arch_width - 3, 31, 3, 48, stone)
+		_yard_rect(image, arch_x + arch_width - 2, 33, 1, 43, stone_light.darkened(0.12))
+		_yard_rect(image, arch_x - 3, 29, 8, 3, stone_light)
+		_yard_rect(image, arch_x + arch_width - 5, 29, 8, 3, stone_light)
+		_yard_rect(image, arch_x - 4, 78, arch_width + 8, 4, stone_light)
+		_yard_rect(image, arch_x - 3, 82, arch_width + 6, 2, mortar)
+		_yard_rect(image, arch_x + 16, 20, 2, 6, stone_light)
+		_yard_rect(image, arch_x + 3, 47, 1, 3, stone_edge)
+		_yard_rect(image, arch_x + arch_width - 4, 58, 1, 3, stone_edge)
 
-	# House standard and torch brackets.
-	_yard_rect(image, 159, 11, 1, 13, WOOD)
-	_yard_rect(image, 160, 12, 9, 7, banner)
-	_yard_rect(image, 162, 14, 2, 2, Color("#d0b27a"))
-	_yard_rect(image, 161, 19, 1, 2, banner.darkened(0.14))
+	# One restrained house standard interrupts the repeating arcade.
+	_yard_rect(image, 159, 22, 1, 26, WOOD)
+	_yard_rect(image, 160, 24, 9, 12, banner)
+	_yard_rect(image, 162, 27, 2, 3, Color("#d0b27a"))
+	_yard_rect(image, 161, 37, 1, 3, banner.darkened(0.14))
+
+	# Wall torches and iron brackets.
 	for torch_x in [5, 314]:
-		_yard_rect(image, torch_x, 20, 2, 8, WOOD)
-		_yard_rect(image, torch_x - 1, 19, 4, 1, stone_light)
-		_yard_rect(image, torch_x, 17, 2, 2, Color("#df9b4e"))
-		_yard_rect(image, torch_x, 16, 1, 1, Color("#f2c16e"))
+		_yard_rect(image, torch_x, 42, 2, 12, WOOD)
+		_yard_rect(image, torch_x - 1, 40, 4, 2, stone_light)
+		_yard_rect(image, torch_x, 36, 2, 4, Color("#df9b4e"))
+		_yard_rect(image, torch_x, 34, 1, 2, Color("#f2c16e"))
 
-	# Foreground ashlar, tessellated border and worn sand.
-	_yard_rect(image, 0, 34, YARD_ART_WIDTH, 14, floor)
-	_yard_rect(image, 0, 34, YARD_ART_WIDTH, 1, stone_light)
-	for tile_row in range(4):
-		var tile_y := 36 + tile_row * 3
-		var tile_offset := 12 if tile_row % 2 == 1 else 0
+	# Foreground paving and worn sand court.
+	_yard_rect(image, 0, 88, YARD_ART_WIDTH, 40, floor_color)
+	_yard_rect(image, 0, 88, YARD_ART_WIDTH, 2, stone_light)
+	_yard_rect(image, 0, 90, YARD_ART_WIDTH, 2, mortar)
+	for tile_row in range(6):
+		var tile_y := 94 + tile_row * 5
+		var tile_offset := 14 if tile_row % 2 == 1 else 0
 		_yard_rect(image, 0, tile_y, YARD_ART_WIDTH, 1, Color("#72583e") if _weather != "rain" else Color("#51483d"))
 		for tile in range(16):
 			var tile_x := posmod(tile * 21 + tile_offset, YARD_ART_WIDTH)
-			_yard_rect(image, tile_x, tile_y + 1, 1, 2, Color("#806344"))
-	for mosaic in range(0, YARD_ART_WIDTH, 8):
-		var mosaic_color := stone_light if (mosaic / 8) % 2 == 0 else Color("#6b563f")
-		_yard_rect(image, mosaic, 35, 4, 1, mosaic_color)
+			_yard_rect(image, tile_x, tile_y + 1, 1, 4, Color("#806344"))
+	# Tesserae make a narrow, timeworn border rather than a bright decorative stripe.
+	for mosaic_index in range(40):
+		var mosaic_x := mosaic_index * 8
+		var mosaic_color := stone_light if mosaic_index % 2 == 0 else Color("#6b563f")
+		_yard_rect(image, mosaic_x, 92, 4, 1, mosaic_color)
 
-	# Practice spear rack and wooden palus.
-	_yard_rect(image, 22, 28, 24, 2, WOOD)
-	_yard_rect(image, 24, 30, 2, 5, WOOD.darkened(0.22))
-	_yard_rect(image, 42, 30, 2, 5, WOOD.darkened(0.22))
+	# Spear rack, palus dummy and low practice benches sit behind the fighter layer.
+	_yard_rect(image, 20, 76, 27, 3, WOOD)
+	_yard_rect(image, 22, 79, 3, 11, WOOD.darkened(0.22))
+	_yard_rect(image, 43, 79, 3, 11, WOOD.darkened(0.22))
 	for weapon in range(4):
-		var weapon_x := 26 + weapon * 5
-		_yard_rect(image, weapon_x, 22, 1, 9, Color("#b2b5a6"))
-		_yard_rect(image, weapon_x - 1, 23, 3, 1, Color("#c5a46c"))
-	_yard_rect(image, 282, 24, 5, 12, WOOD.darkened(0.16))
-	_yard_rect(image, 276, 25, 17, 3, WOOD)
-	_yard_rect(image, 278, 22, 13, 4, Color("#9b7047"))
-	_yard_rect(image, 279, 29, 11, 4, WOOD.lightened(0.12))
-	_yard_rect(image, 280, 34, 9, 2, WOOD.darkened(0.22))
+		var weapon_x := 25 + weapon * 5
+		_yard_rect(image, weapon_x, 61, 1, 19, Color("#b2b5a6"))
+		_yard_rect(image, weapon_x - 1, 64, 3, 2, Color("#c5a46c"))
+		_yard_rect(image, weapon_x - 1, 61, 3, 2, stone_light)
+	_yard_rect(image, 275, 71, 6, 27, WOOD.darkened(0.16))
+	_yard_rect(image, 268, 74, 20, 5, WOOD)
+	_yard_rect(image, 271, 69, 14, 6, Color("#9b7047"))
+	_yard_rect(image, 272, 82, 12, 7, WOOD.lightened(0.12))
+	_yard_rect(image, 273, 89, 10, 3, WOOD.darkened(0.22))
 
-	# Seasonal olive planters.
+	# Seasonal olive planters and pruned courtyard trees.
 	for side in range(2):
-		var planter_x := 7 if side == 0 else 305
-		_yard_rect(image, planter_x, 29, 9, 4, Color("#594332"))
-		_yard_rect(image, planter_x - 1, 29, 11, 1, stone_edge)
-		_yard_rect(image, planter_x + 3, 23, 3, 6, WOOD)
-		_yard_rect(image, planter_x + 1, 21, 7, 3, foliage)
-		_yard_rect(image, planter_x + 2, 19, 5, 3, foliage.lightened(0.06))
-		_yard_rect(image, planter_x, 23, 2, 2, foliage.darkened(0.10))
-		_yard_rect(image, planter_x + 7, 22, 2, 2, foliage.darkened(0.14))
-		_yard_rect(image, planter_x + 3, 20, 1, 1, Color("#b4a06c") if _season != "winter" else Color("#b2b6b3"))
+		var planter_x := 7 if side == 0 else 304
+		_yard_rect(image, planter_x, 80, 10, 8, Color("#594332"))
+		_yard_rect(image, planter_x - 1, 79, 12, 2, stone_edge)
+		_yard_rect(image, planter_x + 4, 65, 3, 15, WOOD)
+		_yard_rect(image, planter_x + 1, 60, 9, 7, foliage)
+		_yard_rect(image, planter_x + 2, 56, 7, 5, foliage.lightened(0.06))
+		_yard_rect(image, planter_x - 1, 65, 3, 5, foliage.darkened(0.10))
+		_yard_rect(image, planter_x + 9, 63, 3, 5, foliage.darkened(0.14))
+		_yard_rect(image, planter_x + 4, 58, 2, 2, Color("#b4a06c") if _season != "winter" else Color("#b2b6b3"))
 
-	# Deterministic one-pixel scuffs, kept subordinate to the fighters.
-	for grain in range(180):
+	# A fixed deterministic dust/scuff pattern keeps the floor alive without visual noise.
+	for grain in range(220):
 		var seed_value := grain * 73 + 29
 		var grain_x := posmod(seed_value * 97 + 43, YARD_ART_WIDTH)
-		var grain_y := 36 + posmod(seed_value * 37, 11)
+		var grain_y := 94 + posmod(seed_value * 37, 32)
 		var grain_color := Color("#816344") if grain % 3 == 0 else Color("#b18c5b")
 		if _weather == "rain":
 			grain_color = Color("#61584d") if grain % 3 == 0 else Color("#95816b")

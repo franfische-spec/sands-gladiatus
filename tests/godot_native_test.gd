@@ -13,6 +13,22 @@ func _run_suite() -> void:
 		failures.append("Native runtime is not capped at the 60 FPS presentation target.")
 	if int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 0)) != 60:
 		failures.append("Native combat physics is not configured for 60 ticks per second.")
+	var yard_script = load("res://scripts/ludus_yard.gd")
+	var ludus_yard = yard_script.new()
+	root.add_child(ludus_yard)
+	await process_frame
+	var summer_yard_texture := ludus_yard.get("_yard_texture") as ImageTexture
+	if summer_yard_texture == null or summer_yard_texture.get_width() != 320 or summer_yard_texture.get_height() != 128:
+		failures.append("Native Ludus yard did not create a 320x128 pixel texture.")
+	else:
+		var summer_yard_image: Image = summer_yard_texture.get_image()
+		ludus_yard.set_environment("winter", "clear")
+		var winter_yard_texture := ludus_yard.get("_yard_texture") as ImageTexture
+		if winter_yard_texture == null or _count_different_pixels(summer_yard_image, winter_yard_texture.get_image(), 0, 319, 0, 127) < 200:
+			failures.append("Native Ludus yard seasonal palette did not change the environment texture.")
+	ludus_yard.queue_free()
+	await process_frame
+
 	var database = DATABASE_SCRIPT.new()
 	root.add_child(database)
 	await process_frame

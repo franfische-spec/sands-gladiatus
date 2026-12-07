@@ -1,3 +1,9 @@
+## 2026-12-07 — Pixel-native Ludus courtyard background
+
+- Replaced the broad final-resolution vector courtyard background with an original 320×128 authored pixel texture enlarged using nearest-neighbour filtering, matching the courtyard's roughly 2.5:1 aspect ratio.
+- Added seven stepped stone arches, deeper recesses, fluted piers, masonry joints, tessellated/ashlar floor, fixed scuffs, house standard, torch brackets, weapon rack, palus and seasonal planters. Season/weather alter the texture palette without touching the independent 32×40 fighter sprites.
+- Added native texture/season tests, capture validation and a Node CI contract. Rendered villa screenshot inspection is required before sign-off.
+
 ## 2026-12-07 — Verify five-a-side formation and arena presentation
 
 - Full Godot Native CI run 47834827739 passed on the depth-safe 5v5 formation commit. This included 65 Node contracts, Godot import/boot/native simulation, Allegro bitmap/alpha, atlas export/validation, 3v3/5v5 renders, five UI captures and Windows/Linux exports.

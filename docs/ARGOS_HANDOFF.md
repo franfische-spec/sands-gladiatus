@@ -301,3 +301,14 @@
 - No FPS p95 measurement or live Ziva playtest is claimed. Desktop binaries were exported by CI, but not profiled.
 - Next: improve `scripts/ludus_yard.gd` from broad vector geometry to original, authored low-resolution Roman courtyard pixel art—masonry, deeper arch shadows, mosaic/stone floor, training props and restrained house identity—while preserving the roster's 32×40 sprites, seasonal palette and legibility. Add source/native capture contracts and review the actual 1600×900 villa screenshot.
 
+
+
+## P97 — Pixel-native Ludus courtyard background (2026-12-07 14:02 UTC)
+
+- Replaced final-resolution vector courtyard construction in `scripts/ludus_yard.gd` with a deterministic 320×128 RGBA pixel-art texture, drawn using integer fills and enlarged with `TEXTURE_FILTER_NEAREST`. The 320×128 source aspect ratio now closely matches the 680×266 courtyard viewport and avoids vertically stretched 320×48 artwork.
+- Original scene details: seven stepped stone arches, deep recesses, fluted piers, staggered masonry joints, tessellated floor edge, ashlar slabs, 220 fixed scuff pixels, house standard, torch brackets, spear rack, wooden palus and seasonal olive planters. Seasonal/weather palettes remain active; sparse dust motes remain; roster fighter SubViewports and 32×40 sprites are unchanged.
+- Added native tests for texture dimensions and winter/summer palette variation, a villa screenshot assertion `UI_LUDUS_PIXEL_ART_OK`, Node source contracts and the CI test entry.
+- Parent HEAD: `0681e1bb4ef6ccc2f16a8335d705666059b17252`. P96/5v5 validation run `47834827739` passed. This courtyard texture commit's CI and actual villa screenshot are pending.
+- No local Godot editor or rendered screenshot is available. Do not sign off the villa art until the new 1600×900 capture is inspected for nearest-neighbour sharpness, architectural rhythm and fighter focal hierarchy.
+- Next: verify native texture/season tests and UI capture; refine the courtyard only from the actual screenshot, then continue whole-game Domina-style treatments without copying assets.
+
