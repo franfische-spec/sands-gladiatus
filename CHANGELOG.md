@@ -1,3 +1,7 @@
+## 2026-12-07 — Ludus Phase 1, Step 3 architecture visually signed off
+- Added separate Godot draw functions for sunset sky/skyline/cypresses, tiled roof/cornice, upper-floor walls, columns, house banners and the balustrade using the supplied 480×270 Python layout reference.
+- Reviewed native captures at 1600×900 and 1920×1080 (artifact 16107828131): centered 3× and full-frame 4× integer scaling, crisp pixels, correct layer order and reference proportions. Step 3 implementation CI run 47926265285 passed; Step 3 source/coordinate contracts and native import/boot passed in follow-up run 47926312714; its later workflow gates are still in progress.
+- Dominus/attendant/curtains, furnished side rooms, ground floor interiors, yard props, HUD and live Estate replacement remain for later steps; none were included in Step 3.
 ## 2026-12-07 — Ludus Phase 1, Steps 2–3
 - Step 2 visually verified from real Godot captures at 1600×900 and 1920×1080 (artifact 16106758237, successful full CI run 47925673532): centered 3×/4× integer scaling, sharp nearest-neighbour edges, no stretch.
 - Step 3 adds independent native draw functions for sunset sky, deterministic skyline/cypresses, tiled roof/cornice, upper-floor wall, six columns, two house banners and the balustrade. No Dominus/attendant, curtain, room furnishing, yard props, text HUD, navigation or live-view replacement has been added.
