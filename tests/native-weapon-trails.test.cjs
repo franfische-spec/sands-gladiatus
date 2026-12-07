@@ -34,6 +34,6 @@ test('weapon trails use visible authored multi-point pixel arcs per weapon famil
   assert.ok(fighter.includes('"path": [Vector2i(14, 4), Vector2i(20, 2), Vector2i(27, 8), Vector2i(31, 21)]'));
   assert.match(fighter, /0\.95 - progress/);
   assert.match(fighter, /Color\("#fff0c4", 0\.90 \* fade\)/);
-  assert.match(fighter, /Sword slash arc was too short to read at arena scale/);
+  assert.match(native, /Sword slash arc was too short to read at arena scale/);
   assert.match(native, /Heavy impact trail did not retain its wider committed stroke/);
 });
