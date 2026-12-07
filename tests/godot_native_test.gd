@@ -3,12 +3,14 @@ extends SceneTree
 const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
 const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
+const STABLES_SCRIPT = preload("res://scripts/stables_scene.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_suite")
 
 func _run_suite() -> void:
 	var failures: Array[String] = []
+	await _check_skip_fight(failures)
 	if int(ProjectSettings.get_setting("application/run/max_fps", 0)) != 60:
 		failures.append("Native runtime is not capped at the 60 FPS presentation target.")
 	if int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 0)) != 60:
@@ -81,6 +83,23 @@ func _run_suite() -> void:
 		failures.append("A zero-level kitchen displayed as a built room.")
 	if built_barracks == null or not bool(built_barracks.call("is_built")) or int(built_barracks.get("upgrade_level")) != 2:
 		failures.append("Upgraded barracks cells did not respond to the campaign upgrade level.")
+	var stable_scene: Control = STABLES_SCRIPT.new()
+	stable_scene.set_size(Vector2(960.0, 540.0))
+	root.add_child(stable_scene)
+	await process_frame
+	stable_scene.call("configure_stable", 2)
+	if int(stable_scene.call("get_stable_level")) != 2:
+		failures.append("Stables scene did not reflect the selected facility tier.")
+	if int(stable_scene.call("get_stall_count")) != 3:
+		failures.append("Stables scene did not render its three architectural bays.")
+	if int(stable_scene.call("get_integer_scale")) != 2:
+		failures.append("Stables scene did not preserve integer pixel scaling at 960x540.")
+	stable_scene.call("configure_stable", 0)
+	if int(stable_scene.call("get_stable_level")) != 0:
+		failures.append("Unbuilt stables did not switch to their closed visual state.")
+	stable_scene.queue_free()
+	await process_frame
+
 	ludus_scene_instance.queue_free()
 	await process_frame
 	var yard_script = load("res://scripts/ludus_yard.gd")
@@ -2316,3 +2335,47 @@ func _first_particle_speed(effects: Array, start_index: int) -> float:
 	var effect: Dictionary = effects[start_index]
 	var velocity: Vector2 = effect.get("velocity", Vector2.ZERO)
 	return velocity.length()
+
+
+func _check_skip_fight(failures: Array[String]) -> void:
+	var database = DATABASE_SCRIPT.new()
+	root.add_child(database)
+	await process_frame
+	var report_script = load("res://scripts/battle_report.gd")
+	for seed_value in [11, 4242, 90210]:
+		var hero: Dictionary = database.make_fighter("murmillo", "Skip Hero", "skip-hero", 3)
+		var rival: Dictionary = database.make_fighter("thraex", "Skip Rival", "skip-rival", 3)
+		var watched = COMBAT_SCRIPT.new()
+		var skipped = COMBAT_SCRIPT.new()
+		var watched_start: Dictionary = watched.start_team_bout([hero], [rival], seed_value, "duel")
+		var skipped_start: Dictionary = skipped.start_team_bout([hero], [rival], seed_value, "duel")
+		if not bool(watched_start.get("ok", false)) or not bool(skipped_start.get("ok", false)):
+			failures.append("Could not set up watched-versus-skipped combat for seed %d." % seed_value)
+			continue
+		for index in range(40):
+			skipped.step(COMBAT_SCRIPT.LIVE_STEP)
+		var guard := 0
+		while watched.is_active() and guard < COMBAT_SCRIPT.SKIP_STEP_LIMIT:
+			watched.step(COMBAT_SCRIPT.LIVE_STEP)
+			guard += 1
+		if watched.is_active():
+			failures.append("Watched control bout did not finish for seed %d." % seed_value)
+			continue
+		if not skipped.resolve_to_end():
+			failures.append("Skip Fight did not finish the bout for seed %d." % seed_value)
+			continue
+		for key in ["outcome", "elapsed", "players", "enemies"]:
+			if str(watched.battle.get(key)) != str(skipped.battle.get(key)):
+				failures.append("Skipped and watched fights differ in %s for seed %d." % [key, seed_value])
+		if skipped.resolve_to_end():
+			failures.append("Skip Fight resolved an already finished bout twice.")
+		var state := {"denarii": 100, "renown": 0, "morale": 50, "roster": [hero]}
+		var report: Dictionary = report_script.build(skipped.battle, report_script.snapshot(state), state)
+		if report.get("fighters", []).size() != 1 or int(report.get("opponentsTotal", 0)) != 1:
+			failures.append("Battle report does not list both sides of the bout.")
+		if not report_script.body(report).contains("Skip Hero"):
+			failures.append("Battle report text omits the player's gladiator.")
+		if report_script.title(report).is_empty():
+			failures.append("Battle report did not provide an outcome title.")
+	database.queue_free()
+
