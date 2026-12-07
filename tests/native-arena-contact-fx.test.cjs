@@ -19,6 +19,12 @@ test('native contact FX distinguish clean parries, damaging hits, stagger and kn
   assert.match(arena, /"parry":[\s\S]*?draw_line/);
   assert.match(arena, /"stagger":[\s\S]*?pixel_size \+ 1\.0, 1\.0/);
   assert.match(arena, /"fall":[\s\S]*?var spread := 14\.0/);
+  assert.match(arena, /"heading": impact_heading/);
+  assert.match(arena, /var impact_heading: Vector2 = effect\.get\("heading", Vector2\.ZERO\)/);
+  assert.match(arena, /var slash_length := 4\.0 \+ impact_scale \* 2\.0/);
+  assert.match(arena, /draw_line\(slash_start, slash_end, Color\("#8f4938", tint\.a\), 2\.0, false\)/);
+  assert.match(arena, /draw_line\(\(slash_start - slash_normal\)\.round\(\), \(slash_end - slash_normal\)\.round\(\), Color\("#fff0c4", tint\.a\), 1\.0, false\)/);
+  assert.match(arena, /else:[\s\S]*?draw_line\(Vector2\(roundf\(origin\.x - 3\.0\)/);
 });
 
 test('native arena tests verify effect profiles and reduced-motion behavior', () => {
