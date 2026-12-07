@@ -13,13 +13,13 @@ test('native strike and riposte draw crisp weapon-family trails on the pixel gri
   assert.match(fighter, /var path_points: Array\[Vector2\] = \[\]/);
   assert.match(fighter, /for point_index in range\(path_points\.size\(\) - 1\)/);
   assert.match(fighter, /draw_line\(path_points\[point_index\], path_points\[point_index \+ 1\], segment_color, segment_width, false\)/);
-  assert.match(fighter, /if facing_left:[\s\S]*?start\.x = 32\.0 - start\.x/);
+  assert.match(fighter, /if facing_left:[\s\S]*?point\.x = 32\.0 - point\.x/);
   assert.match(fighter, /queue_redraw\(\)/);
 });
 
 test('the native renderer distinguishes blade, spear, heavy and rapid weapon trails', () => {
   for (const family of ['"blade"', '"thrust"', '"heavy"', '"rapid"', '"projectile"']) {
-    assert.ok(fighter.includes('{"family": ' + family), 'missing trail family ' + family);
+    assert.ok(fighter.includes('"family": ' + family), 'missing trail family ' + family);
   }
   assert.match(native, /Sword attacks did not select the distinct curved slash trail/);
   assert.match(native, /Spear attacks did not select the straight thrust trail/);
