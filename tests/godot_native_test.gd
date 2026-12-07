@@ -121,6 +121,34 @@ func _run_suite() -> void:
 			for second_index in range(first_index + 1, physique_images.size()):
 				if _count_different_pixels(physique_images[first_index], physique_images[second_index], 4, 27, 10, 38) < 8:
 					failures.append("Physique profiles %s and %s are not visibly distinct at native pixel scale." % [physique_names[first_index], physique_names[second_index]])
+		var silhouette_physiques := ["lean", "athletic", "stocky", "heavy"]
+		for silhouette_physique in silhouette_physiques:
+			var school_body_profiles: Dictionary = {}
+			for school_id in database.school_ids():
+				var school_profile_fighter: Dictionary = {
+					"id": "school-profile-%s-%s" % [school_id, silhouette_physique],
+					"classId": school_id,
+					"physique": silhouette_physique,
+					"gear": {"weapon": "__disarmed__"},
+					"hp": 40,
+					"maxHp": 40
+				}
+				var school_body_profile: Dictionary = pixel_renderer._physique_profile(school_profile_fighter, {})
+				var school_body_signature := "%d:%d:%d:%d:%d:%d:%d" % [
+					int(school_body_profile.get("torsoWidth", 0)),
+					int(school_body_profile.get("waistWidth", 0)),
+					int(school_body_profile.get("armWidth", 0)),
+					int(school_body_profile.get("shoulderSpan", 0)),
+					int(school_body_profile.get("legWidth", 0)),
+					int(school_body_profile.get("torsoHeight", 0)),
+					int(school_body_profile.get("legHeight", 0))
+				]
+				if school_body_profiles.has(school_body_signature):
+					failures.append("Schools %s and %s share the same body profile for %s recruits." % [school_body_profiles[school_body_signature], school_id, silhouette_physique])
+				school_body_profiles[school_body_signature] = school_id
+			if school_body_profiles.size() != database.school_ids().size():
+				failures.append("All sixteen school body profiles must remain distinct for %s recruits." % silhouette_physique)
+
 		var silhouette_masks: Dictionary = {}
 		for silhouette_school in database.school_ids():
 			var silhouette_fighter := {
