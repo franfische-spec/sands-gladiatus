@@ -20,6 +20,8 @@ class TribuneElement extends Node2D:
 				_draw_dominus()
 			"domina":
 				_draw_domina()
+			"architect":
+				_draw_architect()
 			"attendant":
 				_draw_attendant()
 			"rail_front":
@@ -139,6 +141,41 @@ class TribuneElement extends Node2D:
 		_pixel(19, 4, 3, 1, Color("#d6ad55"))
 		_pixel(18, 13, 2, 2, Color("#d6ad55"))
 		_pixel(15, 15, 2, 2, Color("#e1c37a"))
+
+	func _draw_architect() -> void:
+		_draw_shadow()
+		_pixel(9, 34, 5, 3, Color("#30231d"))
+		_pixel(19, 34, 5, 3, Color("#30231d"))
+		_pixel(10, 34, 3, 1, Color("#b88a4c"))
+		_pixel(20, 34, 3, 1, Color("#b88a4c"))
+		# Work tunic, tool belt and leather apron.
+		_pixel(7, 16, 18, 19, Color("#32241d"))
+		_pixel(9, 16, 14, 3, Color("#c5b18a"))
+		_pixel(8, 19, 17, 13, Color("#9b7047"))
+		_pixel(7, 27, 19, 6, Color("#755035"))
+		_pixel(10, 20, 4, 12, Color("#b58a58"))
+		_pixel(20, 20, 3, 12, Color("#d0ad74"))
+		_pixel(13, 25, 7, 3, Color("#40352b"))
+		_pixel(15, 25, 3, 2, Color("#e6c56f"))
+		# Bronze ruler and a building plan.
+		_pixel(5, 21, 3, 13, Color("#6e4f26"))
+		_pixel(4, 20, 2, 16, Color("#b88a4c"))
+		_pixel(24, 20, 5, 12, Color("#40352b"))
+		_pixel(24, 21, 4, 9, Color("#d8cfae"))
+		_pixel(25, 22, 2, 1, Color("#8d7654"))
+		_pixel(25, 25, 2, 1, Color("#8d7654"))
+		_pixel(25, 28, 2, 1, Color("#8d7654"))
+		# Head, tied work cloth and short beard.
+		_pixel(12, 5, 9, 9, Color("#35251d"))
+		_pixel(13, 6, 8, 7, Color("#bd8965"))
+		_pixel(13, 7, 2, 5, Color("#a66f54"))
+		_pixel(17, 7, 3, 3, Color("#d5a17b"))
+		_pixel(14, 9, 1, 1, Color("#241915"))
+		_pixel(19, 9, 1, 1, Color("#241915"))
+		_pixel(13, 12, 6, 2, Color("#503326"))
+		_pixel(11, 3, 11, 3, Color("#4a3022"))
+		_pixel(12, 4, 9, 1, Color("#d6ad55"))
+		_pixel(20, 5, 2, 7, Color("#4a3022"))
 
 	func _draw_attendant() -> void:
 		_draw_shadow()
@@ -490,6 +527,8 @@ var _ground_floor_layer: Node2D
 var _ground_floor_elements: Dictionary = {}
 var _ground_floor_layout: Dictionary = {}
 var _campaign_upgrades: Dictionary = {}
+var _campaign_ludus_buildings: Dictionary = {}
+var _yard_expansion_level := 0
 var _yard_layer: LudusTrainingYard
 var _interface_layer: Control
 
@@ -529,6 +568,7 @@ func _create_tribune_layer() -> void:
 	right_curtain.scale = Vector2(-1.0, 1.0)
 	_add_tribune_element("TribuneAttendant", "attendant", Vector2(202, 57), 0)
 	_add_tribune_element("Domina", "domina", Vector2(250, 55), 1)
+	_add_tribune_element("Architect", "architect", Vector2(280, 57), 1)
 	_add_tribune_element("Dominus", "dominus", Vector2(224, 50), 2)
 	_add_tribune_element("TribuneBalustradeFront", "rail_front", Vector2.ZERO, 3)
 	_sync_tribune_layer_transform()
@@ -576,13 +616,19 @@ func _create_ground_floor_layer() -> void:
 func configure_campaign_state(campaign_state: Dictionary, sprite_data: Dictionary = {}) -> void:
 	var upgrades: Variant = campaign_state.get("upgrades", {})
 	_campaign_upgrades = upgrades.duplicate(true) if upgrades is Dictionary else {}
+	var raw_buildings: Variant = campaign_state.get("ludusBuildings", {})
+	_campaign_ludus_buildings = raw_buildings.duplicate(true) if raw_buildings is Dictionary else {}
+	_yard_expansion_level = clampi(int(campaign_state.get("yardExpansionLevel", 0)), 0, 7)
 	_rebuild_ground_floor_rooms()
 	if is_instance_valid(_yard_layer):
 		_yard_layer.configure(
 			campaign_state.get("roster", []),
 			sprite_data,
 			str(campaign_state.get("season", "summer")),
-			str(campaign_state.get("weather", "clear"))
+			str(campaign_state.get("weather", "clear")),
+			_yard_expansion_level,
+			int(_campaign_upgrades.get("barracks", 0)),
+			_campaign_ludus_buildings
 		)
 	if is_instance_valid(_interface_layer):
 		_interface_layer.call("configure_campaign_state", campaign_state)
@@ -627,6 +673,32 @@ func get_ground_floor_room(room_id: String) -> Node2D:
 
 func get_ground_floor_layout() -> Dictionary:
 	return _ground_floor_layout.duplicate(true)
+
+
+func get_ludus_buildings() -> Dictionary:
+	return _campaign_ludus_buildings.duplicate(true)
+
+
+func get_yard_expansion_level() -> int:
+	return _yard_expansion_level
+
+
+func _draw_private_chambers() -> void:
+	var chamber_count := clampi(int(_campaign_ludus_buildings.get("privateChambers", 0)), 0, 4)
+	if chamber_count <= 0:
+		return
+	_fill_rect(126, 59, 49, 36, Color("#352921"))
+	_fill_rect(128, 61, 45, 31, Color("#6d5a45"))
+	_fill_rect(128, 61, 45, 2, Color("#927a5a"))
+	for chamber_index in range(chamber_count):
+		var window_x := 130 + chamber_index * 10
+		_fill_rect(window_x, 67, 8, 18, Color("#241b17"))
+		_fill_rect(window_x + 1, 68, 6, 15, Color("#b88a4c"))
+		_fill_rect(window_x + 2, 69, 4, 13, Color("#e1b96d"))
+		_fill_rect(window_x + 1, 69, 2, 13, Color("#6b4528"))
+		_fill_rect(window_x + 5, 69, 2, 13, Color("#6b4528"))
+		_fill_rect(window_x, 85, 8, 2, Color("#40352b"))
+
 
 func _create_yard_layer() -> void:
 	_yard_layer = YARD_SCRIPT.new() as LudusTrainingYard
@@ -683,6 +755,7 @@ func _draw() -> void:
 	_draw_roof()
 	_draw_upper_floor_walls()
 	_draw_upper_side_rooms()
+	_draw_private_chambers()
 	_draw_tribune_backdrop()
 	_draw_columns()
 	_draw_banners()

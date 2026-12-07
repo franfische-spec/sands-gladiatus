@@ -2,7 +2,8 @@ extends Node2D
 class_name LudusTrainingYard
 
 const LOGICAL_SIZE := Vector2i(480, 78)
-const MAX_VISIBLE_FIGHTERS := 9
+const MAX_VISIBLE_FIGHTERS := 50
+const BASE_YARD_CAPACITY := 15
 const PIXEL_FIGHTER_SCRIPT = preload("res://scripts/pixel_fighter.gd")
 
 const SAND_BASE := Color("#b98d58")
@@ -65,6 +66,9 @@ var _fighter_layer: Node2D
 var _fighter_actors: Dictionary = {}
 var _visible_fighter_ids: Array[String] = []
 var _omitted_fighter_count := 0
+var _fighter_capacity := BASE_YARD_CAPACITY
+var _yard_expansion_level := 0
+var _construction_levels: Dictionary = {}
 var _season := "summer"
 var _weather := "clear"
 var _clock := 0.0
@@ -81,9 +85,23 @@ func _ready() -> void:
 	queue_redraw()
 
 
-func configure(roster: Array, sprite_data: Dictionary, season: String = "summer", weather: String = "clear") -> void:
+func configure(
+	roster: Array,
+	sprite_data: Dictionary,
+	season: String = "summer",
+	weather: String = "clear",
+	yard_expansion_level: int = 0,
+	barracks_level: int = 0,
+	construction_levels: Dictionary = {}
+) -> void:
 	_season = season
 	_weather = weather
+	_yard_expansion_level = clampi(yard_expansion_level, 0, 7)
+	_construction_levels = construction_levels.duplicate(true)
+	_fighter_capacity = mini(
+		MAX_VISIBLE_FIGHTERS,
+		BASE_YARD_CAPACITY + clampi(barracks_level, 0, 3) * 2 + _yard_expansion_level * 5
+	)
 	_rebuild_yard_texture()
 	for child in _fighter_layer.get_children():
 		_fighter_layer.remove_child(child)
@@ -104,10 +122,10 @@ func configure(roster: Array, sprite_data: Dictionary, season: String = "summer"
 			continue
 		eligible.append(entry)
 
-	_omitted_fighter_count = maxi(0, eligible.size() - MAX_VISIBLE_FIGHTERS)
-	for index in range(mini(eligible.size(), MAX_VISIBLE_FIGHTERS)):
+	_omitted_fighter_count = maxi(0, eligible.size() - _fighter_capacity)
+	for index in range(mini(eligible.size(), _fighter_capacity)):
 		var fighter: Dictionary = eligible[index]
-		var station: Dictionary = STATION_LAYOUT[index]
+		var station: Dictionary = _station_for_roster_index(index)
 		var injured := int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", 1)) < int(fighter.get("maxHp", 1))
 		var actor_pose := "recover" if injured else str(station.get("pose", "guard"))
 		var actor := YardFighterActor.new()
@@ -123,6 +141,43 @@ func configure(roster: Array, sprite_data: Dictionary, season: String = "summer"
 		_fighter_actors[str(fighter.get("id", ""))] = actor
 		_visible_fighter_ids.append(str(fighter.get("id", "")))
 	queue_redraw()
+
+
+func _station_for_roster_index(index: int) -> Dictionary:
+	var columns := 8
+	if _fighter_capacity > 15 and _fighter_capacity <= 25:
+		columns = 9
+	elif _fighter_capacity > 25 and _fighter_capacity <= 35:
+		columns = 11
+	elif _fighter_capacity > 35:
+		columns = 13
+	var rows := maxi(1, ceili(float(_fighter_capacity) / float(columns)))
+	var row := int(index / columns)
+	var column := posmod(index, columns)
+	var step_x := 390.0 / float(maxi(1, columns - 1))
+	var stagger := step_x * 0.5 if row % 2 == 1 else 0.0
+	var position_x := clampi(roundi(45.0 + float(column) * step_x + stagger), 16, 464)
+	var row_spacing := 36.0 / float(maxi(1, rows - 1))
+	var foot_y := 40 + roundi(float(row) * row_spacing)
+	var base: Dictionary = STATION_LAYOUT[posmod(index, STATION_LAYOUT.size())]
+	return {
+		"x": position_x,
+		"y": foot_y,
+		"face_left": bool(base.get("face_left", false)) if row % 2 == 0 else column % 2 == 0,
+		"pose": str(base.get("pose", "guard"))
+	}
+
+
+func get_fighter_capacity() -> int:
+	return _fighter_capacity
+
+
+func get_yard_expansion_level() -> int:
+	return _yard_expansion_level
+
+
+func get_construction_levels() -> Dictionary:
+	return _construction_levels.duplicate(true)
 
 
 func set_environment(season: String, weather: String) -> void:
@@ -234,7 +289,82 @@ func _rebuild_yard_texture() -> void:
 	_draw_weights_station(image, iron)
 	_draw_water_trough(image)
 	_draw_practice_weapon_rack(image, wood)
+	_draw_commissioned_facilities(image, sand_shadow, sand_light, wood, iron)
+	_draw_yard_extensions(image, sand_shadow, sand_light, wood)
 	_yard_texture = ImageTexture.create_from_image(image)
+
+
+func _draw_commissioned_facilities(image: Image, sand_shadow: Color, sand_light: Color, wood: Color, iron: Color) -> void:
+	var palus_count := clampi(int(_construction_levels.get("palusLine", 0)), 0, 3)
+	for index in range(palus_count):
+		var post_x := 126 + index * 24
+		_yard_rect(image, post_x - 5, 60, 18, 2, sand_shadow)
+		_yard_rect(image, post_x, 25, 6, 34, WOOD_SHADOW)
+		_yard_rect(image, post_x + 1, 25, 3, 32, wood)
+		_yard_rect(image, post_x + 4, 26, 1, 30, WOOD_LIGHT)
+		_yard_rect(image, post_x - 4, 35, 14, 4, WOOD_SHADOW)
+		_yard_rect(image, post_x - 3, 35, 12, 2, wood)
+		_yard_rect(image, post_x - 1, 29, 9, 2, Color("#b88a4c"))
+
+	var log_count := clampi(int(_construction_levels.get("logCarry", 0)), 0, 2)
+	for index in range(log_count):
+		var log_x := 174 + index * 23
+		_yard_rect(image, log_x, 52, 21, 9, WOOD_SHADOW)
+		_yard_rect(image, log_x + 1, 50, 19, 7, wood)
+		_yard_rect(image, log_x + 3, 49, 15, 2, WOOD_LIGHT)
+		_yard_rect(image, log_x + 2, 54, 2, 3, Color("#b88a4c"))
+		_yard_rect(image, log_x + 17, 54, 2, 3, Color("#b88a4c"))
+
+	if int(_construction_levels.get("footworkLanes", 0)) > 0:
+		for lane_x in [244, 257, 270, 283, 296]:
+			_yard_rect(image, lane_x, 17, 2, 49, sand_light)
+		for hurdle_x in [250, 276, 289]:
+			_yard_rect(image, hurdle_x, 43, 9, 3, WOOD_SHADOW)
+			_yard_rect(image, hurdle_x + 1, 41, 7, 2, wood)
+
+	if int(_construction_levels.get("shieldWall", 0)) > 0:
+		_yard_rect(image, 326, 20, 88, 5, WOOD_SHADOW)
+		_yard_rect(image, 329, 25, 4, 39, WOOD_SHADOW)
+		_yard_rect(image, 407, 25, 4, 39, WOOD_SHADOW)
+		for shield_x in [337, 355, 373, 391]:
+			_yard_rect(image, shield_x, 30, 13, 20, WOOD_SHADOW)
+			_yard_rect(image, shield_x + 2, 31, 9, 17, Color("#87936a"))
+			_yard_rect(image, shield_x + 4, 32, 5, 15, Color("#b88a4c"))
+			_yard_rect(image, shield_x + 6, 34, 1, 11, Color("#e6c56f"))
+
+	if int(_construction_levels.get("sanctuary", 0)) > 0:
+		_yard_rect(image, 7, 43, 42, 22, WOOD_SHADOW)
+		_yard_rect(image, 9, 16, 38, 29, Color("#6d5a45"))
+		_yard_rect(image, 7, 13, 42, 5, Color("#8d7654"))
+		_yard_rect(image, 10, 9, 36, 4, Color("#4a1c1f"))
+		_yard_rect(image, 14, 6, 28, 3, Color("#8e2f30"))
+		_yard_rect(image, 19, 22, 18, 19, Color("#40352b"))
+		_yard_rect(image, 22, 25, 12, 14, Color("#d2bb8e"))
+		_yard_rect(image, 26, 27, 4, 9, Color("#b88a4c"))
+		_yard_rect(image, 27, 24, 2, 3, Color("#e6c56f"))
+
+	if int(_construction_levels.get("hallOfChampions", 0)) > 0:
+		_yard_rect(image, 427, 51, 48, 10, Color("#40352b"))
+		_yard_rect(image, 430, 15, 42, 36, Color("#6d5a45"))
+		_yard_rect(image, 426, 12, 48, 4, Color("#d2bb8e"))
+		_yard_rect(image, 430, 17, 42, 2, Color("#927a5a"))
+		for bust_x in [434, 447, 460]:
+			_yard_rect(image, bust_x, 25, 7, 7, Color("#b9a37d"))
+			_yard_rect(image, bust_x + 1, 22, 5, 4, Color("#d2bb8e"))
+			_yard_rect(image, bust_x + 1, 32, 5, 7, iron)
+			_yard_rect(image, bust_x, 39, 7, 2, Color("#b88a4c"))
+			_yard_rect(image, bust_x - 1, 42, 9, 4, Color("#40352b"))
+
+
+func _draw_yard_extensions(image: Image, shadow: Color, highlight: Color, wood: Color) -> void:
+	for level in range(_yard_expansion_level):
+		var boundary_y := 9 + level * 2
+		_yard_rect(image, 2, boundary_y, 476, 1, shadow)
+		_yard_rect(image, 2, boundary_y + 1, 476, 1, highlight.darkened(0.18))
+		_yard_rect(image, 4 + level * 3, 4, 3, 4, WOOD_SHADOW)
+		_yard_rect(image, 5 + level * 3, 4, 1, 3, wood)
+		_yard_rect(image, 472 - level * 3, 4, 3, 4, WOOD_SHADOW)
+		_yard_rect(image, 473 - level * 3, 4, 1, 3, wood)
 
 
 func _draw_palus_posts(image: Image, wood: Color, sand_shadow: Color) -> void:

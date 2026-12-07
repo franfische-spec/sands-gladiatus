@@ -149,6 +149,7 @@ func _build_bottom_bar() -> void:
 func _build_room_hotspots() -> void:
 	_add_room_hotspot("tablinum", Rect2i(60, 52, 56, 43), "Tablinum · household administration", "improvements")
 	_add_room_hotspot("triclinium", Rect2i(364, 52, 56, 43), "Triclinium · household and legacy", "legacy")
+	_add_room_hotspot("architect", Rect2i(278, 56, 32, 43), "Architect beside the Domina · commission Ludus buildings and courtyard expansion", "architect")
 
 
 func _add_room_hotspot(room_id: String, logical_rect: Rect2i, tooltip: String, view_id: String) -> void:
@@ -192,6 +193,7 @@ func _layout_controls() -> void:
 	_configure_navigation_button(_advance_button)
 	_position_hotspot(_hotspots.get("tablinum") as Button, Rect2i(60, 52, 56, 43))
 	_position_hotspot(_hotspots.get("triclinium") as Button, Rect2i(364, 52, 56, 43))
+	_position_hotspot(_hotspots.get("architect") as Button, Rect2i(278, 56, 32, 43))
 
 
 func _configure_navigation_button(button: Button) -> void:
