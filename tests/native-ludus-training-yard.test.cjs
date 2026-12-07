@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const yard = fs.readFileSync(path.join(root, 'scripts/ludus_training_yard.gd'), 'utf8');
 const ludus = fs.readFileSync(path.join(root, 'scripts/ludus_scene.gd'), 'utf8');
 const capture = fs.readFileSync(path.join(root, 'tools/capture_ludus_canvas.gd'), 'utf8');
-const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+const native = fs.readFileSync(path.join(root, 'tests/ludus_training_yard_native_test.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
 
 test('Step 6 renders a separate 480x78 hard-pixel yard with the requested stations', () => {
@@ -59,7 +59,9 @@ test('the review fixture uses real database fighters and captures both logical-s
   assert.match(capture, /get_y_sorted_fighter_ids/);
   assert.match(capture, /get_visible_fighter_ids/);
   assert.match(capture, /get_sprite_foot_offset/);
-  assert.match(native, /Native Step 6 fighters are not rendered at exact 1x logical pixel scale/);
+  assert.match(native, /STEP6_NATIVE_YARD_PASSED/);
+  assert.match(native, /exact 1x logical scale/);
+  assert.match(native, /rendered foot\/sand contact line/);
   assert.match(workflow, /tests\/native-ludus-training-yard\.test\.cjs/);
   assert.match(workflow, /blood-and-laurel-ludus-step6-training-yard/);
 });
