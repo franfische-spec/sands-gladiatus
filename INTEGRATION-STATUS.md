@@ -60,8 +60,8 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 | System | Agent / session | Branch / PR | Since |
 |---|---|---|---|
 | Household legacy | (agent working on #25) | `feat/household-legacy-adoption-honors-07` | 2026-12-05 |
-| Sprites and art | Argos (P40 hand-authored 32 × 40 pixel sprites; current session) | `feat/household-legacy-adoption-honors-07` / existing PR #25 branch; no second PR opened | 2026-12-05 |
-| Godot native combat runtime (P41 domain verified; P42 team-stage/UI next) | Argos | `migration/godot-4-runtime` | 2026-12-05 |
+| Sprites and arena presentation | Argos (P132 grounded arena shadows; visual/animation follow-up) | `migration/godot-4-runtime` | 2026-12-07 |
+| Godot native combat/runtime | Argos | `migration/godot-4-runtime` | 2026-12-05 |
 
 ## Open technical debt worth scheduling
 
@@ -95,3 +95,12 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 - Artifacts: atlas ID `15941550721`; desktop builds ID `15940449654`.
 - P41 is accepted as a **combat-domain** increment only. Multi-actor arena stage and roster selector are P42; chained/chariot/FFA combat remain unported.
 - Manual desktop launch/play QA remains outstanding.
+
+
+## Live integration checkpoint — 2026-12-07 17:33 UTC
+
+- Current Godot runtime branch: migration/godot-4-runtime; P132 work is active there. Latest recorded checkpoint: grounded arena shadows and faction pips; CI run 47900882955 was queued for the P132 code/test/docs head at the time of this note.
+- PR #26 (team target retention) is closed unmerged as superseded; the 24-point retention behavior and regression coverage already exist on the migration branch. Do not reopen it.
+- PR #25 remains open against the unmerged continuous-combat branch; do not assume it is integrated into the Godot migration branch.
+- PRs #16, #18 and #20 remain open/draft and non-mergeable against main; PR #24 remains open and is the base of #25. The migration branch is the active Godot runtime line; reconcile legacy PRs only after checking their exact diffs against this branch.
+- This snapshot is a dated integration note, not a live feed. Re-fetch branch, PR and workflow state before the next integration decision.
