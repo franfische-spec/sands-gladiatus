@@ -1,6 +1,6 @@
 ## 2026-12-07 — Editor and agent toolchain integration
 
-- Enabled the remote `summer-engine` MCP entry in OpenCode at the official endpoint; OAuth remains an owner-side step. Added `/summer-reference-search` for read-only discovery only and strengthened project-wide restrictions against asset generation, publishing and live-game mutations without separate approval.
+- Enabled the remote `summer-engine` MCP entry in OpenCode at the official endpoint; OAuth remains an owner-side step. Added `/summer-reference-search` and enforced an OpenCode permission allowlist that denies every Summer tool except `summer-engine_summer_search`; generation, publishing, engine edits and live-game mutations are blocked.
 - Made Ziva the preferred Godot editor MCP and documented its official Windows installer plus its one-click OpenCode bridge installation from the running Godot dock.
 - Kept GDAI MCP configured as a disabled alternative; its addon and `uv` must be installed locally, and it must not be active alongside Ziva as a second editor writer.
 - Initialized the Prometheor plugin in this ChatGPT session and added the hosted Prometheor MCP to OpenCode so the local coding agent can join the same account. OpenCode OAuth and its one-time `Connect to Prometheor.` setup remain owner-side; this normal ChatGPT chat cannot wait for background tasks.
