@@ -420,14 +420,41 @@ func _process(delta: float) -> void:
 func _footfall_dust_profile() -> Dictionary:
 	if animation_phase not in ["approach", "retreat"] or frame_cursor not in [2, 6]:
 		return {}
-	var foot_x := 9.0 if frame_cursor == 2 else 23.0
+	if renderer == null or fighter_data.is_empty():
+		return {}
+	var templates: Dictionary = sprite_catalog.get("templates", {})
+	var gait_key := "locomotionFrames" if animation_phase == "approach" else "retreatFrames"
+	var gait_frames: Array = templates.get(gait_key, [])
+	if frame_cursor >= gait_frames.size():
+		return {}
+	var gait_frame: Dictionary = gait_frames[frame_cursor]
+	var class_id := str(fighter_data.get("classId", "murmillo"))
+	var kits: Dictionary = sprite_catalog.get("kits", {})
+	var kit: Dictionary = kits.get(class_id, {})
+	var physique: Dictionary = renderer._physique_profile(fighter_data, kit)
+	var stance: Dictionary = renderer._stance_profile(fighter_data, kit)
+	var leg_width := int(physique.get("legWidth", 4))
+	var back_knee := clampi(int(gait_frame.get("backKnee", 0)) + int(stance.get("rearKneeBias", 0)), 0, 2)
+	var front_knee := clampi(int(gait_frame.get("frontKnee", 0)) + int(stance.get("leadKneeBias", 0)), 0, 2)
+	var back_contact_y := int(gait_frame.get("backY", 0)) + int(stance.get("rearY", 0)) + int(gait_frame.get("backFootY", 0))
+	var front_contact_y := int(gait_frame.get("frontY", 0)) + int(stance.get("leadY", 0)) + int(gait_frame.get("frontFootY", 0))
+	var foot_x := 0.0
+	var foot_y := 40.0
+	if back_contact_y >= front_contact_y:
+		var rear_leg_x := 13 - int(leg_width / 2)
+		foot_x = float(rear_leg_x - 1 + int(gait_frame.get("backX", 0)) + int(stance.get("rearX", 0)) - back_knee + 3)
+		foot_y += float(back_contact_y)
+	else:
+		var lead_leg_x := 20 - int(leg_width / 2)
+		foot_x = float(lead_leg_x - 1 + int(gait_frame.get("frontX", 0)) + int(stance.get("leadX", 0)) + front_knee + 3)
+		foot_y += float(front_contact_y)
 	if facing_left:
 		foot_x = 32.0 - foot_x
 	var trail_direction := -1.0 if animation_phase == "approach" else 1.0
 	if facing_left:
 		trail_direction *= -1.0
 	return {
-		"anchor": Vector2(foot_x, 40.0),
+		"anchor": Vector2(foot_x, foot_y),
 		"direction": trail_direction
 	}
 
