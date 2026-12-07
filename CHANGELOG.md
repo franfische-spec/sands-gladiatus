@@ -1,3 +1,7 @@
+### P130 CI correction
+
+- Initial CI run 47873462742 exposed an outdated locomotion source-contract assertion that still expected the previous fixed advance offset. Updated `tests/native-locomotion-cycle.test.cjs` to assert the new stance-profile lookup and the native stance matrix; implementation and coverage remain intact.
+
 ## 2026-12-07 — Stance-weighted gladiator footwork (P130)
 
 - Gave each native fighting stance a distinct visual advance/retreat profile: mobile and hunter schools drive forward; wide and compact stances stay planted; ranged fighters advance cautiously and backpedal farther.
