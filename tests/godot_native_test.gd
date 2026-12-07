@@ -1336,10 +1336,19 @@ func _run_suite() -> void:
 			red_target["x"] = 710.0 + float(target_index) * 90.0
 			red_target["y"] = 109.0 + float(target_index) * 76.0
 		var assigned_targets: Dictionary = {}
-		for actor_value in triple_blue:
-			var actor: Dictionary = actor_value
-			var selected: Dictionary = triple_distribution_test._select_target(actor, triple_red)
-			assigned_targets[str(selected.get("id", ""))] = true
+		for actor_index in range(triple_blue.size()):
+			var blue_actor: Dictionary = triple_blue[actor_index]
+			var selected_red: Dictionary = triple_distribution_test._select_target(blue_actor, triple_red)
+			var expected_red_id := str(triple_red[actor_index].get("id", ""))
+			assigned_targets[str(selected_red.get("id", ""))] = true
+			if str(selected_red.get("id", "")) != expected_red_id:
+				failures.append("Native 3v3 lane targeting did not preserve the matching opposing lane for blue fighter %d." % actor_index)
+		for actor_index in range(triple_red.size()):
+			var red_actor: Dictionary = triple_red[actor_index]
+			var selected_blue: Dictionary = triple_distribution_test._select_target(red_actor, triple_blue)
+			var expected_blue_id := str(triple_blue[actor_index].get("id", ""))
+			if str(selected_blue.get("id", "")) != expected_blue_id:
+				failures.append("Native 3v3 lane targeting did not preserve the matching opposing lane for red fighter %d." % actor_index)
 		if assigned_targets.size() != 3:
 			failures.append("Native 3v3 target selection failed to distribute three equally viable opponents across three allies (assigned %d targets)." % assigned_targets.size())
 

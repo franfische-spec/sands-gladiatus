@@ -37,10 +37,12 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
 		used_ids[fighter_id] = true
 		var lane_spacing := 76.0 if player_sources.size() <= 3 else 38.0
-		var horizontal_lane_spacing := 90.0 if player_sources.size() == 3 else 48.0 if player_sources.size() >= 4 else 64.0 if player_sources.size() == 2 else 0.0
+		var horizontal_lane_spacing := 110.0 if player_sources.size() == 3 else 48.0 if player_sources.size() >= 4 else 64.0 if player_sources.size() == 2 else 0.0
 		var lane_y := 185.0 + (float(index) - float(player_sources.size() - 1) * 0.5) * lane_spacing
 		var horizontal_offset := (float(index) - float(player_sources.size() - 1) * 0.5) * horizontal_lane_spacing
-		player_actors.append(_prepare_actor(source, 0, 260.0 + horizontal_offset, lane_y))
+		var player_actor := _prepare_actor(source, 0, 260.0 + horizontal_offset, lane_y)
+		player_actor["teamLane"] = index
+		player_actors.append(player_actor)
 	for index in range(enemy_sources.size()):
 		if not (enemy_sources[index] is Dictionary):
 			return {"ok": false, "reason": "invalid-fighter", "side": "enemies", "index": index}
@@ -56,10 +58,12 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
 		used_ids[fighter_id] = true
 		var lane_spacing := 76.0 if enemy_sources.size() <= 3 else 38.0
-		var horizontal_lane_spacing := 90.0 if enemy_sources.size() == 3 else 48.0 if enemy_sources.size() >= 4 else 64.0 if enemy_sources.size() == 2 else 0.0
+		var horizontal_lane_spacing := 110.0 if enemy_sources.size() == 3 else 48.0 if enemy_sources.size() >= 4 else 64.0 if enemy_sources.size() == 2 else 0.0
 		var lane_y := 185.0 + (float(index) - float(enemy_sources.size() - 1) * 0.5) * lane_spacing
 		var horizontal_offset := (float(index) - float(enemy_sources.size() - 1) * 0.5) * horizontal_lane_spacing
-		enemy_actors.append(_prepare_actor(source, 1, 760.0 + horizontal_offset, lane_y))
+		var enemy_actor := _prepare_actor(source, 1, 760.0 + horizontal_offset, lane_y)
+		enemy_actor["teamLane"] = index
+		enemy_actors.append(enemy_actor)
 	battle = {
 		"elapsed": 0.0,
 		"phase": "combat",
@@ -738,6 +742,10 @@ func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 		var score := _distance(actor, candidate) + health_ratio * 8.0
 		var engagement_load := _engagement_load(actor, str(candidate.get("id", "")))
 		score += minf(384.0, float(engagement_load) * 192.0)
+		var actor_lane := int(actor.get("teamLane", -1))
+		var candidate_lane := int(candidate.get("teamLane", -1))
+		if actor_lane >= 0 and candidate_lane >= 0:
+			score += float(abs(actor_lane - candidate_lane)) * 140.0
 		score -= minf(4.0, float(candidate.get("pressure", 0.0)) * 0.04)
 		if str(candidate.get("id", "")) == previous_target:
 			score -= 8.0

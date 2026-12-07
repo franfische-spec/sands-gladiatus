@@ -63,6 +63,19 @@ func _capture_team_arena() -> void:
 		push_error("3v3 arena capture did not produce any combat impact events.")
 		quit(1)
 		return
+	var actors_for_review: Array = simulator.battle.get("players", []) + simulator.battle.get("enemies", [])
+	var minimum_x := INF
+	var maximum_x := -INF
+	for actor_value in actors_for_review:
+		if actor_value is Dictionary:
+			var actor: Dictionary = actor_value
+			minimum_x = minf(minimum_x, float(actor.get("x", 0.0)))
+			maximum_x = maxf(maximum_x, float(actor.get("x", 0.0)))
+	if maximum_x - minimum_x < 160.0:
+		push_error("3v3 arena capture collapsed into a narrow horizontal cluster (span %.1f)." % (maximum_x - minimum_x))
+		quit(1)
+		return
+	print("ARENA_FORMATION_SPAN x=%.1f..%.1f width=%.1f" % [minimum_x, maximum_x, maximum_x - minimum_x])
 	var players_alive := _count_alive(simulator.battle.get("players", []))
 	var enemies_alive := _count_alive(simulator.battle.get("enemies", []))
 	if players_alive < 2 or enemies_alive < 2:
