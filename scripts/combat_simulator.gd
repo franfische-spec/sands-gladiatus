@@ -3,6 +3,9 @@ class_name CombatSimulator
 
 const MIN_STEP := 0.05
 const MAX_STEP := 0.20
+# Watched and skipped fights must advance through identical time steps.
+const LIVE_STEP := 0.05
+const SKIP_STEP_LIMIT := 12000
 const BASE_MELEE_RANGE := 58.0
 
 var rng := RandomNumberGenerator.new()
@@ -310,6 +313,16 @@ func step(delta_seconds: float) -> Dictionary:
 		battle["phase"] = "result"
 		_emit("victory", "The opposing line is defeated.")
 	return battle
+
+func resolve_to_end(step_limit: int = SKIP_STEP_LIMIT) -> bool:
+	if not is_active():
+		return false
+	set_paused(false)
+	var steps := 0
+	while is_active() and steps < step_limit:
+		step(LIVE_STEP)
+		steps += 1
+	return not is_active()
 
 func set_paused(value: bool) -> void:
 	if not battle.is_empty():
@@ -904,3 +917,7 @@ func _emit(kind: String, message: String, source_id: String = "", target_id: Str
 		events.pop_front()
 	battle["events"] = events
 	battle["lastEvent"] = message
+	if kind == "fall":
+		var falls: Array = battle.get("falls", [])
+		falls.append(message)
+		battle["falls"] = falls
