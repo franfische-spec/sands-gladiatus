@@ -414,3 +414,11 @@
 - Updated `tools/capture_ui_review.gd` to require the dossier and its portrait/progress elements; added `tests/native-skill-tree-dossier.test.cjs`; wired it into `.github/workflows/godot-native.yml`; updated this changelog.
 - P107 CI and its actual updated screenshot are pending. Visual approval is not claimed until the new 1600×900 `skill-trees.png` is inspected. No balance, save schema, combat or runtime changes; no FPS p95 or Ziva live-playtest claim. Owner-side MCP authentication/setup remains unverified.
 - Next: verify P107 CI and inspect the new skill-tree screenshot for portrait fit, dossier density and tree scroll/readability; fix any clipping. Then continue the next highest-impact Domina-style visual pass on the fighter detail/roster-to-arena presentation.
+
+
+## P108 — Corrective skill-dossier integration checkpoint (2026-12-07 14:40 UTC)
+
+- During immediate post-commit diff review of P107 (`36d724711f973bb4bc550d3c66c165eb5e8b2926`), caught that the new helper had been inserted into the middle of `_skill_tree_link()`, and that the new Node test regex escaping was over-specified. The P107 CI run `47844307910` was already in progress; its result must not be treated as the validation of the corrected code.
+- Rebuilt `scripts/main.gd` from the clean P106 source and inserted the dossier helper at the recalculated function boundary. Replaced the Node test regexes with direct source assertions to avoid escaping ambiguity. No gameplay logic or save data changed.
+- This corrective commit supersedes the P107 code placement. P107 CI may fail on the superseded commit; the new push CI is the authoritative validation. Inspect its parse/test result before reviewing any visual output.
+- Next: verify the new branch HEAD and CI, inspect the resulting `skill-trees.png` if available, then fix any layout issue before further work.

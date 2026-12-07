@@ -987,11 +987,6 @@ func _render_skill_nodes(school_id: String) -> void:
 		branches.add_child(column)
 	list.add_child(branches)
 
-func _skill_tree_link(vertical: bool, length: float) -> ColorRect:
-	var link := ColorRect.new()
-	link.color = Color("#806342")
-	if vertical:
-		link.custom_minimum_
 func _skill_fighter_dossier(fighter: Dictionary, school_id: String, matching_fighter: bool) -> PanelContainer:
 	var fighter_id := str(fighter.get("id", "unknown"))
 	var school: Dictionary = database.school_info(school_id)
@@ -1085,7 +1080,12 @@ func _skill_dossier_progress(node_name: String, caption: String, current: int, m
 	row.add_child(bar)
 	row.add_child(_label("%d / %d" % [current, maximum], 9, Color("#e0cfad"), true))
 	return row
-size = Vector2(2.0, length)
+
+func _skill_tree_link(vertical: bool, length: float) -> ColorRect:
+	var link := ColorRect.new()
+	link.color = Color("#806342")
+	if vertical:
+		link.custom_minimum_size = Vector2(2.0, length)
 		link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	else:
 		link.custom_minimum_size = Vector2(0.0, 2.0)
