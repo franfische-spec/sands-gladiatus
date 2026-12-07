@@ -2,6 +2,7 @@ extends Control
 class_name LudusScene
 
 class TribuneElement extends Node2D:
+	const PIXEL_GRID_SIZE := Vector2i(32, 40)
 	var element_role := ""
 
 	func configure(role: String) -> void:
