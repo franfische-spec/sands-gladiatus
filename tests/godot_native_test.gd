@@ -155,6 +155,8 @@ func _run_suite() -> void:
 				var first_pixel_fighter := first_yard_actor.get_node_or_null("PixelFighter") as Node2D
 				if first_pixel_fighter == null or first_pixel_fighter.scale != Vector2.ONE:
 					failures.append("Native Step 6 fighters are not rendered at exact 1x logical pixel scale.")
+				elif first_pixel_fighter.get("textures").size() > 8:
+					failures.append("Native Step 6 yard precomputed unused combat frames instead of its active movement track.")
 				if not bool(first_yard_actor.call("has_contact_shadow")):
 					failures.append("Native Step 6 fighter is missing its hard-edged contact shadow.")
 				if int(first_yard_actor.call("get_sprite_foot_offset")) != 0:
