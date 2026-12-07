@@ -21,7 +21,8 @@ test('team target selection softly distributes allied engagements', () => {
   assert.match(simulator, /if free_for_all and str\(ally\.get\("factionId", ""\)\) != actor_faction_id:/);
   assert.match(simulator, /score -= _rescue_priority\\(actor, candidate\\)/);
   assert.match(simulator, /func _rescue_priority\\(actor: Dictionary, candidate: Dictionary\\) -> float:/);
-  assert.match(simulator, /var urgency := clampf\\(\\(0\\.70 - health_ratio\\) \\/ 0\\.70, 0\\.0, 1\\.0\\)/);
+  assert.ok(simulator.includes("var urgency := clampf((0.70 - health_ratio) / 0.70, 0.0, 1.0)"));
+  assert.ok(simulator.includes("return urgency * 190.0"));
   assert.match(native, /Native rescue targeting did not prioritize an opponent threatening a wounded ally/);
   assert.match(native, /Native rescue targeting incorrectly rewarded an opponent already fighting the acting gladiator/);
   assert.match(native, /Native team targeting stacked both allies onto one equally viable opponent/);
