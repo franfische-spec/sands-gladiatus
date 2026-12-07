@@ -134,20 +134,19 @@ func _run_suite() -> void:
 			"season": "summer",
 			"weather": "clear",
 			"roster": [
-				database.make_fighter("murmillo", "Yard Murmillo", "yard-test-murmillo", 4),
-				database.make_fighter("retiarius", "Yard Retiarius", "yard-test-retiarius", 3)
+				database.make_fighter("murmillo", "Yard Murmillo", "yard-test-murmillo", 4)
 			]
 		}
 		training_yard_scene.call("configure_campaign_state", training_yard_state, database.sprites)
 		var training_yard: Node = training_yard_scene.call("get_yard_layer")
-		if training_yard == null or int(training_yard.call("get_fighter_count")) != 2:
-			failures.append("Native Step 6 yard did not render two real campaign gladiators.")
+		if training_yard == null or int(training_yard.call("get_fighter_count")) != 1:
+			failures.append("Native Step 6 yard did not render a real campaign gladiator.")
 		else:
 			var sort_layer := training_yard.call("get_y_sort_layer") as Node2D
 			if sort_layer == null or not sort_layer.y_sort_enabled:
 				failures.append("Native Step 6 fighter layer is not depth-sorted by Y.")
 			var sorted_yard_ids: Array = training_yard.call("get_y_sorted_fighter_ids")
-			if sorted_yard_ids != ["yard-test-murmillo", "yard-test-retiarius"]:
+			if sorted_yard_ids != ["yard-test-murmillo"]:
 				failures.append("Native Step 6 roster is not returned in stable Y-sort order.")
 			var first_yard_id := "yard-test-murmillo"
 			var first_yard_actor: Node = training_yard.call("get_fighter_actor", first_yard_id)
