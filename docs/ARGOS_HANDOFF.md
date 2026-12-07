@@ -670,3 +670,13 @@
 - No `ARENA_FRAME_BUDGET` p95/p99 was emitted. 60 FPS remains a configured target, not a measured performance claim.
 - Next: refine stance-specific footwork and locomotion cadence using the current 8-frame advance/retreat catalogue; preserve the new weapon/physique motion response, 32×40 pixels and native frame indices. Capture a dedicated 1v1 motion review when the workflow supports it.
 
+
+
+## P130 — Stance-weighted gladiator footwork (2026-12-07 16:59 UTC)
+
+- Resumed from live HEAD `e432e93a9cf21ecd60ad6728e87fd568ec994da5`, re-read the rule bootstrap files, and confirmed the P129 verification checkpoint. P129 code CI run `47872293250` passed all native/Godot/Allegro, capture and Windows/Linux export steps.
+- `scripts/pixel_fighter.gd`: added per-stance advance/retreat offsets and interpolation response. Mobile/hunter fighters drive forward; wide/compact fighters stay planted; ranged fighters use a short advance and longer guarded backpedal. All offsets remain mirrored by facing direction.
+- `tests/godot_native_test.gd` and `tests/native-combat-animation-tracks.test.cjs`: added native and source contracts for stance distance ordering, ranged backpedal emphasis, response ordering and left/right mirroring.
+- `CHANGELOG.md` records P130. The eight advance/retreat atlas frames, frame indices, phase animation speed, damage, targeting, simulation, balance and save data were not changed. CI and rendered captures are pending.
+- Next: validate the native matrix and inspect new 3v3/5v5 sequences; reject any stance profile that causes sliding, unnatural lunges or breaks spacing. Keep the 32×40 pixel grid and the new P129 weapon/physique momentum response.
+
