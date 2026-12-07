@@ -23,6 +23,7 @@ test('OpenCode config enables Summer research and keeps GDAI opt-in until local 
   assert.equal(config.mcp.servers.prometheor.type, 'remote');
   assert.equal(config.mcp.servers.prometheor.url, 'https://app.prometheor.com/mcp');
   assert.notEqual(config.mcp.servers.prometheor.disabled, true);
+  assert.match(config.commands['toolchain-doctor'].template, /prometheor/);
   assert.deepEqual(config.mcp.servers['gdai-godot'].command.slice(0, 2), ['uv', 'run']);
   assert.ok(config.commands['arena-visual-review']);
   assert.ok(config.commands['combat-playtest']);
