@@ -1,3 +1,8 @@
+## 2026-12-07 — Verify Roman pixel-art market armoury
+
+- Full Godot Native CI run 47842112073 passed, including the new market armoury contract and rendered UI capture, native combat/renderer suite, Allegro, atlas validation, 3v3/5v5 review captures and Windows/Linux exports.
+- Inspected the 1600×900 market screenshot: slot glyphs remain crisp at nearest-neighbour scale; rarity frames and explicit stat modifiers are readable. Existing prices, compatible-school filtering and purchase actions remain intact.
+
 ## 2026-12-07 — Roman pixel-art market armoury
 
 - Replaced text-only equipment rows with original 24×24 nearest-neighbour slot glyphs, rarity-framed item rows and explicit modifier summaries.

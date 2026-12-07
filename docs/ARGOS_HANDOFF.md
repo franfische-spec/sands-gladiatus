@@ -385,3 +385,13 @@
 - Extended `tools/capture_ui_review.gd` with `UI_MARKET_ARMOURY_OK` and a five-icon runtime assertion; added `tests/native-market-armoury.test.cjs`; extended `tests/native-ui-scroll-layout.test.cjs`; wired the new contract into `.github/workflows/godot-native.yml`; updated `CHANGELOG.md`.
 - P104 is not yet verified: new GDScript parse, Node tests, rendered screenshot and full CI are pending. Do not claim the glyphs are visually approved until the new `market-shop.png` is inspected.
 - Next: inspect P104 CI and actual market screenshot; correct glyph geometry/spacing or clipping if needed; then continue fighter detail/progression visual integration. No gameplay balance, save schema or combat changes are intended.
+
+
+## P105 — Verified Roman pixel-art market armoury (2026-12-07 14:29 UTC)
+
+- P104 implementation commit `629bd2508104cb0e638e53c8e31c2dffeb6adccd` is the live branch HEAD.
+- Full Godot Native CI run `47842112073` **passed**. Confirmed: Godot 4.7.2 import/parse; all Node contracts including `native-market-armoury.test.cjs`; boot smoke; Allegro build and bitmap/alpha self-test; native data/save/combat/pixel renderer suite; production atlas export and Allegro validation; deterministic 3v3/5v5 review captures; all six UI captures including the new market armoury; Windows/Linux desktop exports.
+- Inspected actual 1600×900 artifact `16070335377`, `market-shop.png`: slot-specific pixel glyphs are crisp, rarity-framed rows and modifier summaries are readable, and the equipment shelf now feels more like a Roman armory than a plain text list. The roster screenshot remains verified from P103 artifact `16068524972`.
+- New CI artifacts: UI `16070335377`, 3v3 `16068933503`, 5v5 `16070360451`, atlas `16069586654`, desktop `16069267330`. No gameplay balance, save schema or combat changes were made.
+- No live Ziva playtest or FPS p95 profile is claimed. Open PR #26 and older unrelated PRs remain unmerged; no owner-side MCP OAuth/setup has been independently verified.
+- Next: continue fighter progression presentation by upgrading `_build_training_view()` into a compact training-yard dossier layout, preserving training actions, fatigue/injury logic and fighter identity. Add a native training screenshot and regression contract, then verify CI and actual output before moving to fighter detail/skill-tree polish.
