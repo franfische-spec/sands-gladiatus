@@ -1,4 +1,8 @@
 
+## 2026-12-07 — P79 dedicated 1v1 stagger/recovery review
+- Added a deterministic native 1v1 visual fixture to the existing arena capture tool. It triggers a hit/stagger via the production combat resolver, then advances the production simulator and PixelFighter renderer to capture the terminal pose hold and recovery restart.
+- CI now verifies and uploads the 1v1 still and six-sample sequence alongside existing 3v3/5v5 captures. Capture/test/workflow commit 6d20f3d8; Godot Native CI run 47911006696 is in progress.
+
 ## 2026-12-07 — P79 inherited test contract correction
 - CI run 47908620528 correctly rejected an outdated matcher in tests/native-locomotion-cycle.test.cjs that still required stagger to loop. Updated both legacy expectations and added a finite-stagger regression assertion.
 - Test correction commit bb8c3402. Replacement full Godot Native CI run 47909041583 is in progress; capture review remains pending.

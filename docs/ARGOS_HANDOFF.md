@@ -867,3 +867,14 @@
 - The replacement Godot Native CI run 47909041583 targets the corrected test commit. At checkpoint, it had passed runner setup, checkout and Godot 4.7.2 installation and was installing export templates; Node/native/Allegro/capture/export steps were pending.
 - P79 implementation remains presentation-only; the combat simulator's 0.38s stagger timer, weapon timings, combat results and 24-pose indices are unchanged. No visual capture has yet been generated for the changed stagger behavior.
 - Next: poll 47909041583 through Node and native Godot; inspect fresh 3v3/5v5 sequence strips for stagger-terminal hold and stagger→recover restart; then mark P79 status accurately.
+
+
+## P143 — Dedicated native 1v1 stagger/recovery capture (2026-12-07 20:25 UTC)
+
+- Live branch migration/godot-4-runtime at code/test/workflow commit 6d20f3d85e369d0c143c9b1fc0563e7042bbea7e.
+- Added `_capture_solo_stagger_review()` to tools/capture_team_combat_review.gd. It creates a stable 1v1 roster using production GameDatabase data, triggers a real hit and balance-loss stagger through CombatSimulator._perform_attack(), then advances the live simulator in six 0.1s sample intervals while ArenaStage and PixelFighter render through Godot. The fighter's automatic `_process` is disabled and stepped directly at 60Hz so the capture's sample timestamps and authored frame indices are deterministic.
+- The fixture requires four consecutive `stagger` samples, two `recover` samples, terminal impact pose 44 held for both late stagger samples, and recovery to restart at 12/13 before advancing. It saves `art/generated/arena-combat-review-1v1.png` plus `arena-combat-sequence-review-1v1.png`.
+- Added the 1v1 still/strip checks and native CI artifact `blood-and-laurel-native-1v1-arena-review` to .github/workflows/godot-native.yml; Node contract coverage added to tests/native-team-arena-capture.test.cjs. Existing 3v3/5v5 capture and uploads are unchanged.
+- Remote verification: branch HEAD `6d20f3d85e369d0c143c9b1fc0563e7042bbea7e`; Godot Native CI run `47911006696` is in progress on this exact commit. At first poll, setup/checkout/Godot install/templates completed and project import was active; native capture and artifact upload had not yet run.
+- P79 implementation is still code-validated but not visually signed off. The preceding full CI run `47909182109` passed all 22 steps with the finite stagger fix and 3v3/5v5 sequence strips; it did not contain the dedicated 1v1 capture.
+- Next: monitor run `47911006696`; inspect the new 1v1 still/strip and refreshed 3v3/5v5 strips; if the actual sampled phases/poses match the capture assertions and no visual pop is visible, close the P79 roadmap review. Manual desktop launch and p95 FPS profiling remain separate gates.
