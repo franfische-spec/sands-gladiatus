@@ -95,13 +95,14 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Add three-stage champion encounters with health-triggered phases, escalating strength/defense, and persistent phase state.
 - [x] Add data-driven arena format definitions for every pairing from 1v1 to 5v5, including uneven sides and custom formats up to 8v8.
 - [x] Add exact team-roster validation and eligibility checks in `game-core.js`.
-- [x] Add visible estate building cards and four functional facilities: thermae, expanded barracks, communal kitchen, and stables.
+- [x] Add visible estate building cards and four functional facilities: thermae, expanded barracks, communal kitchen, and stables. The Stables are entered from the Ludus via a dedicated `VISIT THE STABLES` button and render as their own screen.
 - [x] Build a pure multi-combatant round resolver with per-fighter actions, targeting, guard, special techniques, enemy retaliation, outcomes, and trusted-partner coordination.
 - [x] Integrate live team selection, per-gladiator target selection, autonomous ally/enemy actions, round resolution, casualties, injuries/scars, shared-victory bonds, rewards, and team save/load.
 - [x] Add the first persistent chariot simulation layer: vehicle integrity, horse stamina, handling, speed, driver orders (steer, charge, brake, recover), collisions, overturns, driver impact damage, and disabled-cart states.
 - [x] Add deterministic individual horse profiles with endurance, speed, strength, temperament, and team bond; these traits now influence charge stamina, acceleration, impact, handling, and overturn risk.
 - [x] Add driver/support crew roles (archer, shield-guard, spotter) and deterministic track surfaces (packed, deep, rutted, damp sand) that modify acceleration, stamina, impact, handling, and overturn risk.
-- [ ] Add an optional **Skip Fight / Quick Resolution** flow: resolve the encounter without watching each combat turn, using the same combat rules and RNG/result pipeline, then show a concise battle report with casualties, injuries, rewards, and notable events. Skipping presentation must not make outcomes consequence-free; preserve the normal fight as the default.
+- [x] Add an optional **Skip Fight / Quick Resolution** flow: resolve the encounter without watching each combat turn, using the same combat rules and RNG/result pipeline, then show a concise battle report with casualties, injuries, rewards, and notable events. Skipping presentation must not make outcomes consequence-free; preserve the normal fight as the default.
+  - Godot uses the same 0.05 s live simulation step for watched and skipped bouts and the normal result pipeline. The read-only report lists fighter HP changes, opponents down, rewards, morale, falls and rival events. Persistent injury/death application from native bouts remains a follow-up.
 
 ## P2 — Gladiator identity (Phase 01)
 - [x] Inspect current fighter data model and save format.
@@ -1025,4 +1026,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Step 5: add the six coordinate-driven ground-floor bays and central barracks cells from `data/ludus_layout.json`; bind each built room to its existing campaign upgrade ID. Level 0 facilities display as bricked doors; the baths parcel remains an open build plot until upgraded.
 - [x] Add room-specific furniture/back-wall details and small two-pose worker loops for the medicus, kitchen, granary, armory, doctore and bathhouse; add barracks cell bars/bunks and keep the empty parcel visibly buildable.
 - [x] Inspect actual Godot captures at 1600×900 and 1920×1080 (artifact `16110541928`); exact full CI run `47931579179` passed including native campaign-state tests, Node contracts, Allegro, captures and Windows/Linux exports.
-- [ ] Step 6: yard sand, palus posts, sparring ring, weights and stable; place the real roster at 1× on the logical canvas, sorted by Y. Check shadows and foot contact.
+- [x] Add an independent Stables destination screen, opened from the Ludus by `VISIT THE STABLES`, with `RETURN TO THE LUDUS` and `HOUSE IMPROVEMENTS` routes. Its 480×270 interior reflects the saved `stable` upgrade tier; keep the stable out of the Ludus courtyard. The native campaign still has no owned-mount or horse-assignment data.
+- [ ] Step 6: yard sand, palus posts, sparring ring and weights; place the real roster at 1× on the logical canvas, sorted by Y. Check shadows and foot contact. Do not render the Stables in the courtyard; it is a separate screen.

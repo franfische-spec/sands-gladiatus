@@ -201,6 +201,14 @@ Estate development should also express who belongs to the household and who shap
 - Do not erase, rewrite, or fabricate a fighter's actual career history when the player commissions a monument.
 - Ensure the public arena remains a separate place; the Hall of Champions belongs inside the ludus/villa estate and celebrates careers rather than presenting an arena view.
 
+## Stable destination screen — owner instruction (2026-12-07)
+
+- The Stables must be a separate destination screen, not another room or structure drawn inline on the main Ludus courtyard.
+- Enter from the Ludus using the visible `VISIT THE STABLES` button. The Stables screen offers `RETURN TO THE LUDUS` and `HOUSE IMPROVEMENTS` routes.
+- Keep the interior on the native 480×270 pixel canvas with nearest-neighbour scaling. Its architectural fittings reflect the existing `upgrades.stable` level; an unbuilt stable is visibly sealed, while higher levels improve the building.
+- Do not place the Stables building in the Ludus yard during the visual-yard phase. The courtyard remains for training, fighters and yard equipment.
+- The current campaign does not yet model owned mounts or horse-to-gladiator assignments. Do not invent horses, capacities or assignments until those data systems exist.
+
 ## Map and visual behavior
 
 - Keep the ludus/villa map self-contained and enclosed; no public arena visible from it.
