@@ -1010,3 +1010,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Pass full CI and inspect the final compact Retiarius net-control artifact at native and enlarged nearest-neighbour scale; confirm the face remains unobscured and shield/Scissor marks remain legible.
 
 **Status:** Complete. Implementation commit `17f20b3fea849655bde9e8de011e536493be6cbc`; exact-commit Godot Native CI run `47920395439` passed. Reviewed final-commit artifacts: 1v1 `16105258735` (shield, Scissor and Retiarius stills plus six-frame strips), 3v3 `16104653004`, and 5v5 `16106265231`. Inspected each defensive mark at native resolution and 2× nearest-neighbour crops: the compact Retiarius net lattice is anchored to the trident tip and no longer obscures the face; shield rim-check and Scissor catch remain distinct and readable. The 5v5 arena remains spatially busy in a few local clusters, so formation separation/environment readability remain separate follow-up work. No combat timing, damage, stamina, save data, atlas indices or combat outcomes changed.
+
+
+## P153 — Native Ludus scene foundation (Phase 1, in progress)
+
+- [x] Step 2: create the dedicated 480×270 Godot canvas with six flat zone bands, nearest filtering, centered integer scaling and automated 1600×900 / 1920×1080 captures.
+- [x] Inspect both actual Godot screenshots: 1600×900 uses a centered 3× canvas with even outer margins; 1920×1080 fills the frame at 4×. Hard pixel edges remain crisp and the 16:9 composition is not stretched. Full CI run 47925673532 passed; artifact 16106758237 contains both PNGs.
+- [ ] Step 3: port sky, roof, upper-floor walls, columns, banners and balustrade as independent native draw functions. Code and contract coverage are committed; exact Step 3 CI run 47926312714 has passed import/Node contracts and is still running through Allegro before screenshot capture and final export gates.
+- [ ] Continue with the Dominus tribune only after Step 3's real screenshots have been inspected. Do not combine later phases or replace the mockup with a background image.
