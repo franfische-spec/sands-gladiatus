@@ -142,15 +142,15 @@ func _defensive_contact_profile() -> Dictionary:
 		}
 	if class_id == "retiarius" and (weapon_style.contains("trident") or str(kit.get("shield", "")) == "net"):
 		var trident_weapon: Dictionary = _weapon_trail_profile()
-		var trident_anchor := Vector2(trident_weapon.get("tip", Vector2i(32, 16))) + Vector2(-5.0, 2.0)
+		var trident_anchor := Vector2(trident_weapon.get("tip", Vector2i(32, 16))) + Vector2(1.0, 2.0)
 		return {
 			"kind": "net_control",
 			"anchor": trident_anchor.round(),
 			"segments": [
-				[Vector2(-5.0, -3.0), Vector2(4.0, 3.0)],
-				[Vector2(-5.0, 3.0), Vector2(4.0, -3.0)],
-				[Vector2(-2.0, -3.0), Vector2(-2.0, 3.0)],
-				[Vector2(2.0, -3.0), Vector2(2.0, 3.0)]
+				[Vector2(-3.0, -2.0), Vector2(3.0, 2.0)],
+				[Vector2(-3.0, 2.0), Vector2(3.0, -2.0)],
+				[Vector2(-1.0, -2.0), Vector2(-1.0, 2.0)],
+				[Vector2(1.0, -2.0), Vector2(1.0, 2.0)]
 			],
 			"edgeColor": Color("#244d4a"),
 			"lightColor": Color("#9bc4b2"),

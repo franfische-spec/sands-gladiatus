@@ -773,8 +773,12 @@ func _run_suite() -> void:
 		net_contact_actor["gear"] = net_contact_gear
 		fighter_view.configure(net_contact_actor, database.sprites, false, false, 1.0)
 		var net_contact: Dictionary = fighter_view._defensive_contact_profile()
+		var trident_profile: Dictionary = fighter_view._weapon_trail_profile()
+		var expected_net_anchor := Vector2(trident_profile.get("tip", Vector2i(32, 16))) + Vector2(1.0, 2.0)
 		if str(net_contact.get("kind", "")) != "net_control" or (net_contact.get("segments", []) as Array).size() != 4:
 			failures.append("Retiarius trident parries did not resolve the compact net-control lattice.")
+		if Vector2(net_contact.get("anchor", Vector2.ZERO)) != expected_net_anchor:
+			failures.append("Retiarius net-control lattice was not centered on the active trident contact tip.")
 		var unshielded_contact_actor: Dictionary = lean_physique.duplicate(true)
 		unshielded_contact_actor["classId"] = "pugilist"
 		unshielded_contact_actor["gear"] = {"weapon": "leatherCestus"}

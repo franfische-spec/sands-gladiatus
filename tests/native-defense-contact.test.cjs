@@ -25,7 +25,10 @@ test('successful parries trigger brief defensive marks on the defending fighter 
 test('shield, Scissor and Retiarius defences resolve distinct pixel-contact geometry', () => {
   assert.match(fighter, /func _defensive_contact_profile\(\) -> Dictionary/);
   assert.match(fighter, /class_id == "scissor" and weapon_style\.contains\("scissor"\)[\s\S]*?"kind": "scissor_catch"/);
-  assert.match(fighter, /class_id == "retiarius"[\s\S]*?"kind": "net_control"/);
+  assert.match(fighter, /class_id == "retiarius"[\s\S]*?Vector2\(trident_weapon\.get\("tip", Vector2i\(32, 16\)\)\) \+ Vector2\(1\.0, 2\.0\)[\s\S]*?"kind": "net_control"/);
+  assert.match(fighter, /Vector2\(-3\.0, -2\.0\), Vector2\(3\.0, 2\.0\)/);
+  assert.match(fighter, /Vector2\(-1\.0, -2\.0\), Vector2\(-1\.0, 2\.0\)/);
+  assert.match(native, /Retiarius net-control lattice was not centered on the active trident contact tip/);
   assert.match(fighter, /"kind": "shield_check"/);
   assert.match(fighter, /"segments": \[/);
   assert.match(fighter, /"edgeColor": Color\("#244d4a"\)/);
