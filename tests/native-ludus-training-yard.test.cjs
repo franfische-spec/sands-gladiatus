@@ -31,6 +31,7 @@ test('the real roster uses native PixelFighter at 1x with foot-contact shadows a
   assert.match(yard, /draw_rect\(Rect2\(-10, 0, 20, 1\)/);
   assert.match(yard, /draw_rect\(Rect2\(-7, 1, 14, 1\)/);
   assert.match(yard, /get_sprite_foot_offset\(\)/);
+  assert.match(yard, /fighter_visual\.sprite\.position\.y \+ 40\.0/);
   assert.match(yard, /fallen/);
   assert.match(yard, /freed/);
   assert.match(yard, /executed/);
