@@ -3,6 +3,17 @@ extends SceneTree
 const LUDUS_SCENE = preload("res://scenes/ludus.tscn")
 const CAPTURE_SIZES: Array[Vector2i] = [Vector2i(1600, 900), Vector2i(1920, 1080)]
 const OUTPUT_DIRECTORY := "res://art/generated/ui-review"
+const REVIEW_CAMPAIGN_STATE: Dictionary = {
+	"upgrades": {
+		"medicus": 2,
+		"kitchen": 1,
+		"granary": 1,
+		"armory": 1,
+		"baths": 0,
+		"doctore": 1,
+		"barracks": 2
+	}
+}
 
 func _initialize() -> void:
 	call_deferred("_capture_resolutions")
@@ -27,6 +38,7 @@ func _capture_resolutions() -> void:
 		var scene := LUDUS_SCENE.instantiate() as Control
 		capture_viewport.add_child(scene)
 		scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		scene.configure_campaign_state(REVIEW_CAMPAIGN_STATE)
 		await process_frame
 		await RenderingServer.frame_post_draw
 
@@ -44,12 +56,12 @@ func _capture_resolutions() -> void:
 		if image.is_empty() or image.get_size() != capture_size:
 			_fail("Invalid screenshot size at %dx%d." % [capture_size.x, capture_size.y])
 			return
-		var file_name := "ludus-art-spec-1-1-%dx%d.png" % [capture_size.x, capture_size.y]
+		var file_name := "ludus-ground-floor-step5-%dx%d.png" % [capture_size.x, capture_size.y]
 		var save_error := image.save_png(output_path.path_join(file_name))
 		if save_error != OK:
 			_fail("Could not save %s: %s" % [file_name, error_string(save_error)])
 			return
-		print("LUDUS_ART_SPEC_1_1_CAPTURE_OK size=%dx%d scale=%d file=%s" % [
+		print("LUDUS_GROUND_FLOOR_STEP5_CAPTURE_OK size=%dx%d scale=%d file=%s" % [
 			capture_size.x, capture_size.y, expected_scale, file_name
 		])
 		capture_viewport.queue_free()
