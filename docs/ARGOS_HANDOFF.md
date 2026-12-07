@@ -323,3 +323,14 @@
 - The villa screenshot looks substantially more cohesive with the combat pixel art. Remaining work: deepen architectural layering/foreground storytelling and continue the same Domina-first original visual language across the rest of the game. No live Ziva session or FPS p95 profiling is claimed.
 - Next: inspect the villa/roster layout at normal full UI scale, refine environmental depth from evidence, then make the roster and character panels feel less like generic management cards while preserving all campaign interactions.
 
+
+
+## P99 — Compact heraldic Estate presentation (2026-12-07 14:05 UTC)
+
+- P98 was verified and committed at `7c0d70bc27ae542f01b5d26dc94c927b80b1baca`. While inspecting the 1600×900 entry screenshot from P97, the remaining oversized generic `THE HOUSE OF THE LAUREL` hero panel stood out as a major visual mismatch.
+- Replaced it with a 126px compact square-cut household plaque. Added an original 24×32 nearest-neighbour pixel crest in dark house red and muted bronze/laurel pixels, left-aligned identity, aligned roster/renown/morale metrics with thin dividers, and right-aligned arena/training actions.
+- Existing campaign data, buttons, navigation and callbacks are unchanged. The UI capture now validates the named crest texture and reports `UI_HOUSE_CREST_OK`; added a source/layout regression contract in `tests/native-ui-scroll-layout.test.cjs`.
+- Parent HEAD: `7c0d70bc27ae542f01b5d26dc94c927b80b1baca`. The new Estate plaque's CI and screenshot comparison are pending.
+- No local Godot editor or live input test is available; acceptance depends on the new 1600×900 entry screenshot and full Node/Godot CI.
+- Next: verify the crest, compact plaque and unchanged campaign actions in the capture; then continue improving fighter dossier/roster cards to the same Roman pixel-art visual system.
+

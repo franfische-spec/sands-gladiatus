@@ -30,6 +30,11 @@ func _capture_review_screens() -> void:
 	root.add_child(_app)
 	await _settle_frames(4)
 
+	var house_crest := _app.find_child("LaurelHouseCrest", true, false) as TextureRect
+	if house_crest == null or house_crest.texture == null or house_crest.texture.get_width() != 24 or house_crest.texture.get_height() != 32:
+		_fail("The Estate page did not render its 24x32 native pixel house crest.")
+		return
+	print("UI_HOUSE_CREST_OK size=%dx%d" % [house_crest.texture.get_width(), house_crest.texture.get_height()])
 	# The native build currently opens directly into The Estate; there is no
 	# separate title/menu scene. Preserve the exact first-entry screen.
 	if not await _save_view("entry-screen.png"):

@@ -57,3 +57,18 @@ test("native skill tree capture verifies every root and specialization node, not
   assert.match(capture, /skill_node_cards\.size\(\) < 20/);
   assert.match(capture, /UI_SKILL_TREE_OK nodes=%d branches=%d/);
 });
+
+
+test("estate house plaque uses a compact heraldic pixel crest with aligned house metrics and actions", () => {
+  const estate = main.slice(main.indexOf("func _build_estate_view"), main.indexOf("func _build_roster_view"));
+  assert.match(main, /func _make_house_crest\(\) -> TextureRect/);
+  assert.match(main, /crest\.name = "LaurelHouseCrest"/);
+  assert.match(main, /Image\.create\(24, 32, false, Image\.FORMAT_RGBA8\)/);
+  assert.match(main, /crest\.texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
+  assert.match(estate, /hero\.custom_minimum_size = Vector2\(0\.0, 126\.0\)/);
+  assert.match(estate, /inside\.add_child\(_make_house_crest\(\)\)/);
+  assert.match(estate, /HOUSE RENOWN/);
+  assert.match(estate, /MORALE/);
+  assert.match(estate, /actions\.add_child\(arena_button\)/);
+  assert.match(capture, /UI_HOUSE_CREST_OK/);
+});

@@ -1,3 +1,8 @@
+## 2026-12-07 — Compact heraldic Ludus house plaque
+
+- Replaced the oversized generic Estate hero card with a compact square-cut household plaque, a 24×32 custom pixel crest, aligned roster/renown/morale metrics and right-aligned arena/training actions.
+- Preserved all existing campaign data reads and button callbacks. Added a native UI capture check for the crest texture and source contract for the plaque layout.
+
 ## 2026-12-07 — Verify pixel-native Ludus courtyard
 
 - Godot Native CI run 47836824176 passed in full, including Godot 4.7.2 import/boot/native tests, the new 320×128 seasonal texture test, all Node contracts, Allegro bitmap/alpha, atlas export/validation, deterministic 3v3/5v5 captures, the five-screen UI review and Windows/Linux desktop exports.

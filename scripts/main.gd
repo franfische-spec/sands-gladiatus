@@ -151,31 +151,99 @@ func show_view(view_id: String) -> void:
 		_: _build_estate_view()
 	_refresh_header()
 
+func _make_house_crest() -> TextureRect:
+	var image := Image.create(24, 32, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.0, 0.0, 0.0, 0.0))
+	for row in range(2, 28):
+		var half_width := 9 if row <= 17 else maxi(2, 9 - int((row - 17) * 0.62))
+		var left := 12 - half_width
+		var right := 12 + half_width
+		for pixel_x in range(left, right + 1):
+			var edge := pixel_x == left or pixel_x == right or row == 2 or row == 27
+			var pixel_color := Color("#6b3033") if not edge else Color("#c19c60")
+			if pixel_x == left + 1 or pixel_x == right - 1:
+				pixel_color = Color("#9b7650")
+			image.set_pixel(pixel_x, row, pixel_color)
+	# Crown, central stem and a mirrored pair of laurel branches.
+	for pixel_x in range(8, 17):
+		image.set_pixel(pixel_x, 3, Color("#d5b878"))
+	image.set_pixel(11, 5, Color("#e5c987"))
+	image.set_pixel(12, 5, Color("#e5c987"))
+	image.set_pixel(12, 6, Color("#e5c987"))
+	for pixel_y in range(7, 23):
+		image.set_pixel(12, pixel_y, Color("#d5b878"))
+	for point in [
+		Vector2i(9, 9), Vector2i(10, 8), Vector2i(8, 12), Vector2i(9, 11),
+		Vector2i(9, 15), Vector2i(10, 14), Vector2i(10, 18), Vector2i(11, 17),
+		Vector2i(14, 9), Vector2i(13, 8), Vector2i(16, 12), Vector2i(15, 11),
+		Vector2i(15, 15), Vector2i(14, 14), Vector2i(14, 18), Vector2i(13, 17)
+	]:
+		image.set_pixel(point.x, point.y, Color("#d7b574"))
+	for point in [Vector2i(8, 10), Vector2i(9, 13), Vector2i(10, 16), Vector2i(15, 10), Vector2i(14, 13), Vector2i(13, 16)]:
+		image.set_pixel(point.x, point.y, Color("#87905f"))
+	image.set_pixel(12, 24, Color("#d5b878"))
+	image.set_pixel(11, 25, Color("#b18a56"))
+	image.set_pixel(13, 25, Color("#b18a56"))
+	var crest := TextureRect.new()
+	crest.name = "LaurelHouseCrest"
+	crest.texture = ImageTexture.create_from_image(image)
+	crest.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crest.custom_minimum_size = Vector2(56.0, 72.0)
+	crest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return crest
+
+
 func _build_estate_view() -> void:
 	_view_container.add_child(_section_heading("THE LUDUS", "A place of discipline, ambition, rivalry and memory."))
 	var hero := PanelContainer.new()
-	hero.add_theme_stylebox_override("panel", _panel_style(Color("#342b23"), Color("#8b6b43"), 14))
+	hero.custom_minimum_size = Vector2(0.0, 126.0)
+	hero.add_theme_stylebox_override("panel", _panel_style(Color("#30251f"), Color("#8b6b43"), 0))
 	_view_container.add_child(hero)
-	var inside := VBoxContainer.new()
-	inside.add_theme_constant_override("separation", 8)
-	hero.add_child(_with_margin(inside, 18, 16))
-	inside.add_child(_label("THE HOUSE OF THE LAUREL", 23, Color("#e6d4b1"), true))
-	inside.add_child(_label("Your fighters train beneath the same walls that hold their triumphs and their losses.", 13, Color("#c6b69c")))
+	var inside := HBoxContainer.new()
+	inside.add_theme_constant_override("separation", 18)
+	hero.add_child(_with_margin(inside, 14, 10))
+	inside.add_child(_make_house_crest())
+
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", 4)
+	inside.add_child(identity)
+	identity.add_child(_label("HOUSE STANDARD · PALAESTRA", 9, Color("#b08b55"), true))
+	identity.add_child(_label("THE HOUSE OF THE LAUREL", 20, Color("#e6d4b1"), true))
+	identity.add_child(_label("Its walls remember every triumph, wound and name.", 10, Color("#c6b69c")))
 	var summary := HBoxContainer.new()
-	summary.add_theme_constant_override("separation", 22)
-	inside.add_child(summary)
-	summary.add_child(_metric("ROSTER", str(campaign.state.get("roster", []).size())))
-	summary.add_child(_metric("HOUSE RENOWN", str(campaign.state.get("renown", 0))))
-	summary.add_child(_metric("MORALE", str(campaign.state.get("morale", 50)) + "%"))
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 8)
+	summary.add_theme_constant_override("separation", 16)
+	identity.add_child(summary)
+	var metrics := [
+		_metric("ROSTER", str(campaign.state.get("roster", []).size())),
+		_metric("HOUSE RENOWN", str(campaign.state.get("renown", 0))),
+		_metric("MORALE", str(campaign.state.get("morale", 50)) + "%")
+	]
+	for index in range(metrics.size()):
+		if index > 0:
+			var divider := ColorRect.new()
+			divider.color = Color("#786043")
+			divider.custom_minimum_size = Vector2(1.0, 28.0)
+			divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			summary.add_child(divider)
+		summary.add_child(metrics[index])
+
+	var actions := VBoxContainer.new()
+	actions.custom_minimum_size = Vector2(168.0, 0.0)
+	actions.add_theme_constant_override("separation", 6)
+	actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	inside.add_child(actions)
 	var arena_button := _button("ENTER THE ARENA", Color("#7b3737"))
+	arena_button.custom_minimum_size = Vector2(168.0, 34.0)
 	arena_button.pressed.connect(show_view.bind("arena"))
 	actions.add_child(arena_button)
 	var train_button := _button("TRAIN THE ROSTER", Color("#526044"))
+	train_button.custom_minimum_size = Vector2(168.0, 34.0)
 	train_button.pressed.connect(show_view.bind("training"))
 	actions.add_child(train_button)
+
 	var yard_view = YARD_SCRIPT.new()
 	yard_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yard_view.custom_minimum_size = Vector2(680, 266)
