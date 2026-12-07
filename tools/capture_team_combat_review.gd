@@ -60,7 +60,7 @@ func _capture_team_arena() -> void:
 					sequence_capture_start_frame = frame_index
 					print("ARENA_SEQUENCE_TRIGGER_3V3 frame=%d actor=%s phase=%s" % [frame_index, str(actor_value.get("id", "")), str(actor_value.get("phase", ""))])
 					break
-		if sequence_capture_start_frame >= 0 and sequence_frames.size() < 6 and (frame_index - sequence_capture_start_frame) % 3 == 0:
+		if sequence_capture_start_frame >= 0 and sequence_frames.size() < 6 and (frame_index - sequence_capture_start_frame) % 12 == 0:
 			await RenderingServer.frame_post_draw
 			var sequence_image: Image = root.get_texture().get_image()
 			if sequence_image.is_empty() or sequence_image.get_width() != CAPTURE_SIZE.x or sequence_image.get_height() != CAPTURE_SIZE.y:
@@ -133,6 +133,9 @@ func _capture_team_arena() -> void:
 		push_error("Could not write arena combat review image: %s" % error_string(save_error))
 		quit(1)
 		return
+	if not _sequence_shows_motion(sequence_frames, "3v3"):
+		quit(1)
+		return
 	var sequence_output_path := output_directory.path_join("arena-combat-sequence-review-3v3.png")
 	if not _save_sequence_strip(sequence_frames, sequence_output_path):
 		quit(1)
@@ -203,7 +206,7 @@ func _capture_team_arena() -> void:
 					five_sequence_capture_start_frame = frame_index
 					print("ARENA_SEQUENCE_TRIGGER_5V5 frame=%d actor=%s phase=%s" % [frame_index, str(actor_value.get("id", "")), str(actor_value.get("phase", ""))])
 					break
-		if five_sequence_capture_start_frame >= 0 and five_sequence_frames.size() < 6 and (frame_index - five_sequence_capture_start_frame) % 3 == 0:
+		if five_sequence_capture_start_frame >= 0 and five_sequence_frames.size() < 6 and (frame_index - five_sequence_capture_start_frame) % 12 == 0:
 			await RenderingServer.frame_post_draw
 			var five_sequence_image: Image = root.get_texture().get_image()
 			if five_sequence_image.is_empty() or five_sequence_image.get_width() != CAPTURE_SIZE.x or five_sequence_image.get_height() != CAPTURE_SIZE.y:
@@ -264,6 +267,9 @@ func _capture_team_arena() -> void:
 		push_error("Could not write 5v5 arena combat review image: %s" % error_string(five_save_error))
 		quit(1)
 		return
+	if not _sequence_shows_motion(five_sequence_frames, "5v5"):
+		quit(1)
+		return
 	var five_sequence_output_path := output_directory.path_join("arena-combat-sequence-review-5v5.png")
 	if not _save_sequence_strip(five_sequence_frames, five_sequence_output_path):
 		quit(1)
@@ -292,6 +298,30 @@ func _capture_team_arena() -> void:
 			str(actor.get("targetId", ""))
 		])
 	quit(0)
+
+func _sequence_shows_motion(frames: Array[Image], label: String) -> bool:
+	if frames.size() != 6:
+		push_error("%s sequence review expected six frames before motion validation." % label)
+		return false
+	var meaningful_samples := 0
+	var reference: Image = frames[0]
+	for sample_index in range(1, frames.size()):
+		var sample: Image = frames[sample_index]
+		var changed_pixels := 0
+		for y in range(220, CAPTURE_SIZE.y, 3):
+			for x in range(0, CAPTURE_SIZE.x, 3):
+				if reference.get_pixel(x, y).distance_to(sample.get_pixel(x, y)) > 0.12:
+					changed_pixels += 1
+		if changed_pixels >= 12:
+			meaningful_samples += 1
+		else:
+			push_error("%s sequence sample %d barely differs from its trigger frame (%d changed arena samples)." % [label, sample_index + 1, changed_pixels])
+			return false
+	if meaningful_samples < 5:
+		push_error("%s sequence review did not capture enough visibly distinct combat moments." % label)
+		return false
+	print("%s_SEQUENCE_MOTION_OK distinct_samples=%d cadence_frames=12" % [label, meaningful_samples])
+	return true
 
 func _save_sequence_strip(frames: Array[Image], output_path: String) -> bool:
 	if frames.size() != 6:
