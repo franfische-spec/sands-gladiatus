@@ -1,3 +1,8 @@
+## 2026-12-07 — Update target-distribution contracts for five-a-side lanes
+
+- Updated the older target-distribution source contracts to reflect the new 5v5-only lane dimensions while explicitly preserving 4v4 values.
+- No game logic changed in this test maintenance checkpoint.
+
 ## 2026-12-07 — Isolate asymmetric 3v5 separation regression fixtures
 
 - Positioned the opposing test side outside the smaller side's 46-unit spacing radius so the 3v5 test independently measures friendly separation on each roster, rather than accidental enemy contact.

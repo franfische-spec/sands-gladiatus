@@ -272,3 +272,11 @@
 - Parent HEAD: `4050807543825e95273ba34afeefdbd81a7f4c05`. The P92 correction commit's CI is in progress; this follow-up test-fixture commit has its own full CI pending.
 - No runtime game logic changed in this checkpoint.
 - Next: verify CI and review the fresh five-a-side capture; confirm small-side behavior, larger-side separation and normal opponent engagement.
+
+
+## P94 — Update existing target-distribution source contracts (2026-12-07 13:44 UTC)
+
+- P92 CI `47833783886` passed Godot import but failed the Node contract step because `tests/native-target-distribution.test.cjs` still expected the pre-P91 horizontal/vertical lane expressions. The change was scoped to source assertions; the new runtime code had parsed successfully.
+- Updated the older target-distribution contracts to require the 5+ lane spacing while keeping the original 4-fighter spacing in the expression. P93's asymmetric fixture isolation remains in place.
+- Parent HEAD: `695ddd5131ab84e1349909456d4fb750815a48b3`. This test-only correction commit's full CI is pending.
+- Next: verify all Node contracts, then native 3v5 asymmetry checks and fresh 5v5 capture; inspect the result before retaining the spacing adjustment.
