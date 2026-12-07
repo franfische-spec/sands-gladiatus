@@ -1412,8 +1412,17 @@ func _run_suite() -> void:
 		var threatened_ally: Dictionary = five_blue[1]
 		var rescue_opponent: Dictionary = five_red[0]
 		threatened_ally["hp"] = 5
+		rescue_actor["x"] = 300.0
+		rescue_actor["y"] = 185.0
+		rescue_opponent["x"] = 600.0
+		rescue_opponent["y"] = 185.0
+		five_red[1]["x"] = 600.0
+		five_red[1]["y"] = 185.0
 		rescue_opponent["targetId"] = str(threatened_ally.get("id", ""))
 		if five_lane_test._rescue_priority(rescue_actor, rescue_opponent) <= 0.0:
+			failures.append("Native rescue targeting did not prioritize an opponent threatening a wounded ally.")
+		var rescue_choice: Dictionary = five_lane_test._select_target(rescue_actor, five_red)
+		if str(rescue_choice.get("id", "")) != str(rescue_opponent.get("id", "")):
 			failures.append("Native rescue targeting did not prioritize an opponent threatening a wounded ally.")
 		rescue_opponent["targetId"] = str(rescue_actor.get("id", ""))
 		if five_lane_test._rescue_priority(rescue_actor, rescue_opponent) != 0.0:

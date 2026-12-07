@@ -801,7 +801,7 @@ func _rescue_priority(actor: Dictionary, candidate: Dictionary) -> float:
 			return 0.0
 		var health_ratio := float(ally.get("hp", 0)) / maxf(1.0, float(ally.get("maxHp", 1)))
 		var urgency := clampf((0.70 - health_ratio) / 0.70, 0.0, 1.0)
-		return urgency * 54.0
+		return urgency * 190.0
 	return 0.0
 
 func _rear_attack_bonus(attacker: Dictionary, defender: Dictionary) -> float:
