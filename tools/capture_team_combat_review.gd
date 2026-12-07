@@ -304,8 +304,8 @@ func _sequence_shows_motion(frames: Array[Image], label: String) -> bool:
 		push_error("%s sequence review expected six frames before motion validation." % label)
 		return false
 	var meaningful_samples := 0
-	var reference: Image = frames[0]
 	for sample_index in range(1, frames.size()):
+		var reference: Image = frames[sample_index - 1]
 		var sample: Image = frames[sample_index]
 		var changed_pixels := 0
 		for y in range(220, CAPTURE_SIZE.y, 3):
@@ -318,12 +318,12 @@ func _sequence_shows_motion(frames: Array[Image], label: String) -> bool:
 		if changed_pixels >= 12:
 			meaningful_samples += 1
 		else:
-			push_error("%s sequence sample %d barely differs from its trigger frame (%d changed arena samples)." % [label, sample_index + 1, changed_pixels])
+			push_error("%s sequence sample %d barely differs from the previous sample (%d changed arena samples)." % [label, sample_index + 1, changed_pixels])
 			return false
 	if meaningful_samples < 5:
-		push_error("%s sequence review did not capture enough visibly distinct combat moments." % label)
+		push_error("%s sequence review did not capture enough consecutive visibly distinct combat moments." % label)
 		return false
-	print("%s_SEQUENCE_MOTION_OK distinct_samples=%d cadence_frames=12" % [label, meaningful_samples])
+	print("%s_SEQUENCE_MOTION_OK consecutive_motion_samples=%d cadence_frames=12" % [label, meaningful_samples])
 	return true
 
 func _save_sequence_strip(frames: Array[Image], output_path: String) -> bool:
