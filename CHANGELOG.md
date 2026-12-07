@@ -1,3 +1,9 @@
+## 2026-12-07 — Balance Roman roster dossier columns
+
+- Rebalanced the roster cards into three explicit zones: fighter identity/vitality/equipment, a bounded six-attribute panel, and a career/action panel.
+- This removes the unused centre span and groups loyalty, skill points, condition and contextual actions together. Existing data and selected-fighter callbacks remain unchanged.
+- Extended screenshot checks to require the attributes and career panels for all three roster dossiers.
+
 ## 2026-12-07 — Domina-first gladiator dossier roster
 
 - Rebuilt native roster rows as Roman fighter dossiers: enlarged 32×40 pixel portraits, live condition and health bars, six core attributes, equipped kit, loyalty, skill points and career record.

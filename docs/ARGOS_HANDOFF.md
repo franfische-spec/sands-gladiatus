@@ -355,3 +355,13 @@
 - Prior checkpoint P100: P99 commit `7e394733ad19e5c02fb8f5877642b4f5a5680538`; CI run `47837769863` passed and entry screenshot artifact `16067978129` was inspected. P100 commit `fb6e2a2ad9d82ab1154918c91fea4ba24ff4f8d5` records that verification.
 - Risks: verify portrait clipping/centering, three-card vertical fit, progress-bar rendering and equipment-label overflow; confirm selected fighter persists when opening doctrine/market; PR #26 remains stale and unmerged. No live Ziva playtest or FPS p95 profile is claimed.
 - Next: inspect the P101 CI result and roster screenshot; correct any runtime/layout regressions; then carry the same dossier treatment into fighter progression/detail and market equipment without changing campaign behavior.
+
+
+## P102 — Balance roster dossier composition (2026-12-07 14:18 UTC)
+
+- P101's real 1600×900 roster capture verified readable 32×40-derived portraits, condition, equipment and metrics, but showed the six attributes bunched on the left with a broad unused middle span.
+- Rebalanced each dossier into three bounded zones: identity/vitality/equipment; a bronze-framed six-attribute panel; and a career panel for condition, loyalty, skill points and contextual Doctrine/Equipment actions. The card retains the same fighter IDs, data, recruit action and selected-fighter callback behavior.
+- Added named `RosterAttributes_*` and `RosterCareer_*` containers; the screenshot capture now requires three complete cards with health, attribute and career panels. Updated `tests/native-roster-presentation.test.cjs`, `tests/native-ui-scroll-layout.test.cjs`, and `tools/capture_ui_review.gd`.
+- Parent HEAD: `dede5df34e5df55d39b1fc5cd0bdbb7a3ed51f81`. P101 commit CI `47838680189` passed in full, including the rendered roster artifact inspected at 1600×900. This rebalance's full CI and screenshot are pending.
+- Next: inspect the new three-zone roster capture for text clipping, portrait scale and balanced horizontal spacing; verify doctrine/equipment shortcuts and scroll behavior remain intact. No gameplay or FPS change is claimed.
+

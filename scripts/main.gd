@@ -287,6 +287,7 @@ func _build_roster_view() -> void:
 		var body := HBoxContainer.new()
 		body.add_theme_constant_override("separation", 12)
 		panel.add_child(_with_margin(body, 8, 6))
+
 		var portrait_frame := PanelContainer.new()
 		portrait_frame.name = "RosterPortrait_%s" % fighter_id
 		portrait_frame.custom_minimum_size = Vector2(144.0, 164.0)
@@ -295,9 +296,11 @@ func _build_roster_view() -> void:
 		var portrait = SPRITE_VIEW_SCRIPT.new()
 		portrait.configure(fighter, database.sprites, false, false, 4, "guard", false)
 		portrait_frame.add_child(portrait)
+
+		# Left centre: the fighter's identity, signature condition and equipped kit.
 		var dossier := VBoxContainer.new()
 		dossier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		dossier.add_theme_constant_override("separation", 4)
+		dossier.add_theme_constant_override("separation", 5)
 		body.add_child(dossier)
 		var identity := HBoxContainer.new()
 		identity.add_theme_constant_override("separation", 12)
@@ -306,12 +309,13 @@ func _build_roster_view() -> void:
 		identity_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		identity_text.add_theme_constant_override("separation", 1)
 		identity.add_child(identity_text)
+		identity_text.add_child(_label(str(class_data.get("name", class_id)).to_upper() + " · " + str(class_data.get("style", "DOCTRINE")).to_upper(), 9, Color("#b18b57"), true))
 		identity_text.add_child(_label(str(fighter.get("name", "Unnamed")), 19, Color("#ead8b6"), true))
-		identity_text.add_child(_label("%s  ·  LEVEL %d  ·  RECORD %s" % [
-			str(class_data.get("name", class_id)).to_upper(),
+		identity_text.add_child(_label("%s BUILD  ·  LEVEL %d  ·  RECORD %s" % [
+			str(fighter.get("physique", "athletic")).to_upper(),
 			int(fighter.get("level", 1)),
 			str(fighter.get("record", "0–0"))
-		], 10, Color("#c09a61"), true))
+		], 9, Color("#aaa08d")))
 		var condition := "FIT FOR THE SAND"
 		var condition_color := Color("#87936a")
 		if bool(fighter.get("fallen", false)):
@@ -329,40 +333,30 @@ func _build_roster_view() -> void:
 		elif int(fighter.get("hp", 0)) < int(fighter.get("maxHp", 1)):
 			condition = "WOUNDED"
 			condition_color = Color("#c28b61")
-		var condition_label := _label(condition, 10, condition_color, true)
-		condition_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		identity.add_child(condition_label)
+		var max_hp := maxi(1, int(fighter.get("maxHp", 1)))
+		var hp := int(fighter.get("hp", 0))
 		var health_row := HBoxContainer.new()
 		health_row.add_theme_constant_override("separation", 10)
 		dossier.add_child(health_row)
-		health_row.add_child(_label("VITALITY", 9, Color("#a98a5d"), true))
+		var health_caption := _label("VITALITY", 9, Color("#a98a5d"), true)
+		health_caption.custom_minimum_size = Vector2(54.0, 0.0)
+		health_row.add_child(health_caption)
 		var health_bar := ProgressBar.new()
 		health_bar.name = "RosterHealth_%s" % fighter_id
 		health_bar.min_value = 0.0
-		health_bar.max_value = float(maxi(1, int(fighter.get("maxHp", 1))))
-		health_bar.value = clampf(float(fighter.get("hp", 0)), 0.0, health_bar.max_value)
+		health_bar.max_value = float(max_hp)
+		health_bar.value = clampf(float(hp), 0.0, float(max_hp))
 		health_bar.show_percentage = false
 		health_bar.custom_minimum_size = Vector2(0.0, 10.0)
 		health_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		health_bar.add_theme_stylebox_override("background", _panel_style(Color("#171513"), Color("#4b4032"), 0))
+		var hp_ratio := health_bar.value / health_bar.max_value
 		var health_fill := StyleBoxFlat.new()
-		health_fill.bg_color = Color("#87936a") if health_bar.value / health_bar.max_value >= 0.65 else Color("#b18a56") if health_bar.value / health_bar.max_value >= 0.3 else Color("#9b5148")
+		health_fill.bg_color = Color("#87936a") if hp_ratio >= 0.65 else Color("#b18a56") if hp_ratio >= 0.3 else Color("#9b5148")
 		health_fill.set_corner_radius_all(0)
 		health_bar.add_theme_stylebox_override("fill", health_fill)
 		health_row.add_child(health_bar)
-		health_row.add_child(_label("%d / %d" % [int(fighter.get("hp", 0)), int(fighter.get("maxHp", 1))], 10, Color("#e0cfad"), true))
-		var stats := GridContainer.new()
-		stats.name = "RosterStats_%s" % fighter_id
-		stats.columns = 3
-		stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		stats.add_theme_constant_override("h_separation", 20)
-		stats.add_theme_constant_override("v_separation", 2)
-		for stat in [
-			["STRENGTH", "strength"], ["TECHNIQUE", "technique"], ["DEFENCE", "defense"],
-			["ENDURANCE", "endurance"], ["AGILITY", "agility"], ["DISCIPLINE", "discipline"]
-		]:
-			stats.add_child(_metric(str(stat[0]), str(fighter.get(str(stat[1]), 0))))
-		dossier.add_child(stats)
+		health_row.add_child(_label("%d / %d" % [hp, max_hp], 10, Color("#e0cfad"), true))
 		var gear: Dictionary = fighter.get("gear", {})
 		var equipped_names := PackedStringArray()
 		for item_id in gear.values():
@@ -373,23 +367,59 @@ func _build_roster_view() -> void:
 		var equipment_label := _label("EQUIPPED  ·  " + equipment_text, 9, Color("#b8aa91"))
 		equipment_label.clip_text = true
 		dossier.add_child(equipment_label)
-		var footer := HBoxContainer.new()
-		footer.add_theme_constant_override("separation", 16)
-		dossier.add_child(footer)
-		footer.add_child(_metric("LOYALTY", "%d%%" % int(fighter.get("loyalty", 50))))
-		footer.add_child(_metric("SKILL POINTS", str(fighter.get("skillPoints", 0))))
-		var action_spacer := Control.new()
-		action_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		footer.add_child(action_spacer)
+
+		# Middle right: all six attributes are grouped in a bounded bronze panel.
+		var stats_panel := PanelContainer.new()
+		stats_panel.name = "RosterAttributes_%s" % fighter_id
+		stats_panel.custom_minimum_size = Vector2(330.0, 0.0)
+		stats_panel.add_theme_stylebox_override("panel", _panel_style(Color("#302a23"), Color("#655038"), 0))
+		body.add_child(stats_panel)
+		var stats := GridContainer.new()
+		stats.columns = 3
+		stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stats.add_theme_constant_override("h_separation", 12)
+		stats.add_theme_constant_override("v_separation", 8)
+		stats_panel.add_child(_with_margin(stats, 8, 10))
+		for stat in [
+			["STRENGTH", "strength"], ["TECHNIQUE", "technique"], ["DEFENCE", "defense"],
+			["ENDURANCE", "endurance"], ["AGILITY", "agility"], ["DISCIPLINE", "discipline"]
+		]:
+			var stat_metric := _metric(str(stat[0]), str(fighter.get(str(stat[1]), 0)))
+			stat_metric.custom_minimum_size = Vector2(90.0, 0.0)
+			stat_metric.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			stats.add_child(stat_metric)
+
+		# Far right: current condition, career standing and the two contextual shortcuts.
+		var career_panel := PanelContainer.new()
+		career_panel.name = "RosterCareer_%s" % fighter_id
+		career_panel.custom_minimum_size = Vector2(214.0, 0.0)
+		career_panel.add_theme_stylebox_override("panel", _panel_style(Color("#29241e"), Color("#574633"), 0))
+		body.add_child(career_panel)
+		var career := VBoxContainer.new()
+		career.add_theme_constant_override("separation", 5)
+		career_panel.add_child(_with_margin(career, 8, 8))
+		var condition_label := _label(condition, 9, condition_color, true)
+		condition_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		career.add_child(condition_label)
+		var career_metrics := HBoxContainer.new()
+		career_metrics.add_theme_constant_override("separation", 12)
+		career.add_child(career_metrics)
+		career_metrics.add_child(_metric("LOYALTY", "%d%%" % int(fighter.get("loyalty", 50))))
+		career_metrics.add_child(_metric("SKILL POINTS", str(fighter.get("skillPoints", 0))))
 		var active_fighter := not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false))
+		var actions := HBoxContainer.new()
+		actions.add_theme_constant_override("separation", 6)
+		career.add_child(actions)
 		var doctrine_button := _button("DOCTRINES", Color("#665136"))
+		doctrine_button.custom_minimum_size = Vector2(88.0, 30.0)
 		doctrine_button.disabled = not active_fighter
 		doctrine_button.pressed.connect(_on_open_fighter_skills.bind(fighter_id))
-		footer.add_child(doctrine_button)
+		actions.add_child(doctrine_button)
 		var equipment_button := _button("EQUIPMENT", Color("#526044"))
+		equipment_button.custom_minimum_size = Vector2(88.0, 30.0)
 		equipment_button.disabled = not active_fighter
 		equipment_button.pressed.connect(_on_open_fighter_market.bind(fighter_id))
-		footer.add_child(equipment_button)
+		actions.add_child(equipment_button)
 
 func _on_open_fighter_skills(fighter_id: String) -> void:
 	_selected_skill_fighter_id = fighter_id

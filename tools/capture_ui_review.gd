@@ -75,10 +75,12 @@ func _capture_review_screens() -> void:
 	await _settle_frames(4)
 	var roster_cards := _app.find_children("RosterFighter_*", "PanelContainer", true, false)
 	var roster_bars := _app.find_children("RosterHealth_*", "ProgressBar", true, false)
-	if roster_cards.size() < 3 or roster_bars.size() < 3:
-		_fail("The native Gladiators page did not render three fighter dossiers and health bars (cards=%d bars=%d)." % [roster_cards.size(), roster_bars.size()])
+	var roster_attributes := _app.find_children("RosterAttributes_*", "PanelContainer", true, false)
+	var roster_career := _app.find_children("RosterCareer_*", "PanelContainer", true, false)
+	if roster_cards.size() < 3 or roster_bars.size() < 3 or roster_attributes.size() < 3 or roster_career.size() < 3:
+		_fail("The native Gladiators page did not render three complete dossiers (cards=%d bars=%d attributes=%d career=%d)." % [roster_cards.size(), roster_bars.size(), roster_attributes.size(), roster_career.size()])
 		return
-	print("UI_GLADIATOR_DOSSIERS_OK cards=%d health_bars=%d" % [roster_cards.size(), roster_bars.size()])
+	print("UI_GLADIATOR_DOSSIERS_OK cards=%d health_bars=%d attributes=%d career=%d" % [roster_cards.size(), roster_bars.size(), roster_attributes.size(), roster_career.size()])
 	if not await _save_view("gladiator-roster.png"):
 		return
 

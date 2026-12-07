@@ -34,11 +34,15 @@ test("roster shortcuts preserve the selected fighter when opening doctrines or e
   assert.match(main, /func _on_open_fighter_market\(fighter_id: String\)[\s\S]*?_selected_shop_fighter_id = fighter_id[\s\S]*?show_view\("market"\)/);
 });
 
-test("native screenshot capture asserts the full starting roster and its health bars", () => {
+test("native screenshot capture asserts the full roster dossier three-column composition", () => {
   assert.match(capture, /RosterFighter_\*/);
   assert.match(capture, /RosterHealth_\*/);
+  assert.match(capture, /RosterAttributes_\*/);
+  assert.match(capture, /RosterCareer_\*/);
   assert.match(capture, /roster_cards\.size\(\) < 3/);
   assert.match(capture, /roster_bars\.size\(\) < 3/);
+  assert.match(capture, /roster_attributes\.size\(\) < 3/);
+  assert.match(capture, /roster_career\.size\(\) < 3/);
   assert.match(capture, /UI_GLADIATOR_DOSSIERS_OK/);
   assert.match(workflow, /tests\/native-roster-presentation\.test\.cjs/);
 });

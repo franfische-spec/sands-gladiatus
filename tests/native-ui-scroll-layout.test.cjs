@@ -84,6 +84,11 @@ test("gladiator roster renders original pixel dossiers with live condition, heal
   assert.match(roster, /"FALLEN · REMEMBERED"/);
   assert.match(roster, /"RECOVERING · %d DAYS"/);
   assert.match(roster, /stats\.columns = 3/);
+  assert.match(roster, /stats_panel\.name = "RosterAttributes_%s"/);
+  assert.match(roster, /career_panel\.name = "RosterCareer_%s"/);
+  assert.match(roster, /career\.add_child\(condition_label\)/);
+  assert.match(roster, /actions\.add_child\(doctrine_button\)/);
+  assert.match(roster, /actions\.add_child\(equipment_button\)/);
   assert.match(roster, /equipped_names\.append/);
   assert.match(roster, /footer\.add_child\(_metric\("LOYALTY"/);
   assert.match(main, /func _on_open_fighter_skills\(fighter_id: String\)/);
