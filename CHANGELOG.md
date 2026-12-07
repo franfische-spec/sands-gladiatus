@@ -602,3 +602,9 @@
 - The new all-equipment native matrix exposed a boundary case: when a custom weapon-head segment lay fully outside the 32×40 sprite, the endpoint helper clamped the off-screen coordinate instead of returning the last actually drawn pixel.
 - Changed the helper to signal an invisible segment and fall back to the final in-bounds pixel on the weapon shaft. The native matrix retains its strict pixel-alpha assertion; no assertion was weakened.
 - Validation of the fix is pending on the current Godot Native CI run.
+
+
+## 2026-12-07 — Improve team-combat review sequence evidence
+- Inspected the successful 3v3/5v5 arena screenshots and the six-frame sequence strips. The UI and arena composition render consistently, but sequence samples were only three simulation frames apart (0.05 s at 60 Hz), making the panels nearly duplicate and unsuitable for judging attack/recovery motion.
+- Increased sample cadence to 12 simulation frames (0.20 s) and added a strict arena-region pixel-difference check so each of the six panels must show meaningful visual change. This changes review capture tooling only; no combat simulation, fighter spacing, balance or runtime rendering behavior changed.
+- Validation is pending on the new CI run; do not treat the new sequence evidence as approved until capture and motion checks pass.
