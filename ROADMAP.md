@@ -928,3 +928,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add the 5v5 capture artifact to the same Godot CI workflow as the 3v3 and full UI review captures.
 - [x] Full Godot 4.7.2 import/native tests, source contracts, Allegro pipeline, five atlas export/validation checks, 3v3/5v5 capture, five UI screenshots and Windows/Linux desktop exports passed (run 47807115707; commit 4fa47e46).
 - [ ] Tune five-person lane density and the upper-left post-casualty cluster; continue visual review of weapon trails, crowd depth and impact effects. Artistic and FPS sign-off remain open.
+
+
+## P75 — Fighter-specific animation phasing (2026-12-07)
+- [x] Seed idle/guard/approach/retreat loop start positions from each fighter's persistent visualSeed to break synchronized team motion deterministically.
+- [x] Keep finite attack, riposte, parry, hit, stagger and knockdown tracks at authored frame zero; no attack timing, cooldown or simulation-rate changes.
+- [x] Add native checks for different guard/walk offsets across fighter identities and a frame-zero attack reset; add Node source contracts.
+- [x] Full Godot 4.7.2 import/native tests, Allegro pipeline, five atlas exports/validations, 3v3/5v5 captures, five UI screenshots and Windows/Linux desktop exports passed (run 47807986690; commit 992fa565).
+- [ ] Capture and inspect short sequential combat frame strips to tune gait, foot plants, weapon trails and impact-to-recovery continuity. Artistic/FPS sign-off remains open.

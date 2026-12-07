@@ -1,3 +1,9 @@
+## 2026-12-07 — Identity-phased guard and locomotion animation
+- Guard, idle, approach and retreat tracks now begin at a deterministic frame offset derived from each fighter's visualSeed, so identical stances do not move in lockstep.
+- Strike, riposte, parry, hit, stagger and knockdown tracks still begin on their authored first frame; frame rates, cooldowns and combat timing are unchanged.
+- Added native checks for different fighter offsets in guard and walking loops and for attack frame-zero reset, plus a Node source contract.
+- Full Godot 4.7.2/native tests, Allegro, five atlas validations, 3v3/5v5/UI captures and Windows/Linux desktop exports passed (run 47807986690; commit 992fa565).
+
 ## 2026-12-07 — Native 5v5 arena review and five-lane targeting
 - Extended the deterministic Godot arena review to produce both 3v3 and 5v5 captures using ten distinct fighters, ten school-specific weapons and the production CombatSimulator/ArenaStage path.
 - The 5v5 capture validates combat impacts, at least three survivors per side, a horizontal combat span of at least 180 simulation units, correct viewport dimensions and nonblank rendered pixels.
