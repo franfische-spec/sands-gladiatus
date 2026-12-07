@@ -12,7 +12,14 @@ const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'),
 test('team movement uses deterministic local separation without losing target progress', () => {
   assert.match(simulator, /var separation := _separation_force\(actor, direction\)/);
   assert.match(simulator, /func _separation_force\(actor: Dictionary, heading: Vector2\) -> Vector2:/);
-  assert.match(simulator, /var minimum_gap := 46\.0 if friendly else 26\.0/);
+  assert.match(simulator, /var friendly_minimum_gap := 46\.0/);
+  assert.match(simulator, /if maxi\(players\.size\(\), enemies\.size\(\)\) >= 5:[\s\S]*?friendly_minimum_gap = 64\.0/);
+  assert.match(simulator, /var minimum_gap := friendly_minimum_gap if friendly else 26\.0/);
+  assert.match(simulator, /var lane_spacing := 76\.0 if player_sources\.size\(\) <= 3 else 48\.0/);
+  assert.match(simulator, /var horizontal_lane_spacing := 110\.0 if player_sources\.size\(\) == 3 else 64\.0 if player_sources\.size\(\) >= 4/);
+  assert.match(native, /Native 2v2 spacing expanded beyond its legacy 46-unit allied gap/);
+  assert.match(native, /Native 5v5 movement did not begin lateral separation at the enlarged 64-unit allied gap/);
+  assert.match(native, /Native 5v5 deployment still starts with overlapping adjacent formation lanes/);
   assert.match(simulator, /force\.limit_length\(0\.85\)/);
   assert.match(simulator, /func _apply_close_range_spacing\(actor: Dictionary, target: Dictionary, speed: float, dt: float, maximum_reach: float\) -> void:/);
   assert.match(simulator, /_apply_close_range_spacing\(actor, target, movement_speed, dt, desired_max\)/);

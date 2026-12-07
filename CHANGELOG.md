@@ -1,3 +1,9 @@
+## 2026-12-07 — 5v5 formation separation pass
+
+- The rendered 5v5 review showed allied sprites converging into overlapping clusters. Increased only large-team friendly separation from 46 to 64 simulation units, retained the 46-unit radius for 1v1–3v3/4v4 and preserved the 26-unit enemy engagement gap.
+- Widened 5v5+ deployment lanes to 48 vertical and 64 horizontal world units so the initial diagonal formation better fits 2.5x fighter sprites.
+- Added native checks for both the large-team separation field and unchanged 2v2 spacing, plus deployment formation bounds.
+
 ## 2026-12-07 — Godot color-alpha compatibility correction
 
 - Replaced the unsupported `Color.with_alpha()` call in arena sand grain with explicit RGBA constructors supported by the project's Godot 4.7.2 runtime.

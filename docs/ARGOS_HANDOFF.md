@@ -237,3 +237,21 @@
 - Parent HEAD: `92d2db98b5e3ff17612a492944bfaaf32f40bc49`. Earlier P88 skill-tree graph CI `47832125287` completed successfully, including UI screenshot artifact `16063469187`; the 1600×900 skill-tree screenshot was inspected and shows the shared root and two connected branches with all levels/states still represented.
 - This correction is in a new checkpoint commit; its full CI is pending. No updated arena screenshots or FPS claim yet.
 - Next: confirm Godot import, contracts, native simulation, atlas/Allegro and arena captures pass; inspect the updated sand texture at real 1440×810 scale and tune only if it competes with fighter readability.
+
+
+## P91 — 5v5 formation spacing correction (2026-12-07 13:40 UTC)
+
+### Visual finding
+- Inspected P88 1440×810 arena stills and sequence artifacts: 3v3 has sufficient spacing, but 5v5 teams converge into two dense allied clusters. The 5v5 sprite width at 2.5x made the old 48-world-unit horizontal/38 vertical initial formation too tight.
+- P90 sand-alpha correction CI `47832735863` completed successfully. Godot 4.7.2 import, Node contracts, boot, native simulation, Allegro bitmap/alpha, renderer atlas export/validation, 3v3/5v5 captures, UI captures and Windows/Linux desktop exports all passed. Fresh arena artifacts: 3v3 `16064788019`, 5v5 `16064004072`; pixel atlas `16065860777`; desktop `16064514390`; UI `16064223786`.
+
+### Change
+- For 5v5+ only, widened the initial diagonal deployment to 48 world units vertically and 64 horizontally (previously 38/48). 1v1–3v3 formations retain their existing lane spacing.
+- Increased same-side separation threshold from 46 to 64 world units only when the largest side has at least five fighters. 1v1–4v4 and free-for-all retain 46; enemy engagement distance remains 26, so attack reach/close combat is not altered.
+- Added native tests requiring non-overlapping adjacent 5v5 deployment spacing, active lateral separation at a 55-unit same-side gap, and unchanged 2v2 behavior at the same gap. Updated `tests/native-team-separation.test.cjs`.
+- Parent HEAD: `8e3614d02069d7b0cbe6a38fe8b8fe93aafdc5c0`. This 5v5 formation commit's Godot Native CI is pending; no visual sign-off or FPS claim until the new captures are inspected.
+
+### Next
+1. Validate the new native 5v5 spacing assertions and all Godot Native CI.
+2. Inspect fresh 5v5 still/sequence captures at 1440×810; retain the change only if allied silhouettes and weapon arcs have more room without breaking target engagement.
+3. Continue bringing arena and other screens closer to Domina's visual language with original assets and clear focal hierarchy.

@@ -1303,6 +1303,11 @@ func _run_suite() -> void:
 		if str(distributed_target.get("id", "")) == str(first_blue.get("targetId", "")):
 			failures.append("Native team targeting stacked both allies onto one equally viable opponent.")
 		var ally_gap_before: float = target_distribution_test._distance(second_blue, first_blue)
+		second_blue["x"] = 355.0
+		var pair_spacing_force: Vector2 = target_distribution_test._separation_force(second_blue, Vector2.RIGHT)
+		if pair_spacing_force.length_squared() > 0.001:
+			failures.append("Native 2v2 spacing expanded beyond its legacy 46-unit allied gap.")
+		second_blue["x"] = 300.0
 		var target_gap_before: float = target_distribution_test._distance(second_blue, distribution_red[0])
 		target_distribution_test._move_actor(second_blue, distribution_red[0], 80.0, 0.15, true)
 		var ally_gap_after: float = target_distribution_test._distance(second_blue, first_blue)
@@ -1473,6 +1478,19 @@ func _run_suite() -> void:
 			five_lane_targets[str(blue_target.get("id", ""))] = true
 		if five_lane_targets.size() != 5:
 			failures.append("Native 5v5 target selection did not distribute five allies across five opponents.")
+		var initial_five_lane_x_gap := absf(float(five_blue[1].get("x", 0.0)) - float(five_blue[0].get("x", 0.0)))
+		var initial_five_lane_y_gap := absf(float(five_blue[1].get("y", 0.0)) - float(five_blue[0].get("y", 0.0)))
+		if initial_five_lane_x_gap < 63.0 or initial_five_lane_y_gap < 47.0:
+			failures.append("Native 5v5 deployment still starts with overlapping adjacent formation lanes.")
+		var spacing_blue: Dictionary = five_blue[0]
+		var spacing_blue_ally: Dictionary = five_blue[1]
+		spacing_blue["x"] = 500.0
+		spacing_blue["y"] = 185.0
+		spacing_blue_ally["x"] = 555.0
+		spacing_blue_ally["y"] = 185.0
+		var five_team_spacing: Vector2 = five_lane_test._separation_force(spacing_blue, Vector2.RIGHT)
+		if five_team_spacing.length_squared() <= 0.001:
+			failures.append("Native 5v5 movement did not begin lateral separation at the enlarged 64-unit allied gap.")
 		var rescue_actor: Dictionary = five_blue[0]
 		var threatened_ally: Dictionary = five_blue[1]
 		var rescue_opponent: Dictionary = five_red[0]
