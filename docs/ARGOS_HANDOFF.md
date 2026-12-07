@@ -422,3 +422,13 @@
 - Rebuilt `scripts/main.gd` from the clean P106 source and inserted the dossier helper at the recalculated function boundary. Replaced the Node test regexes with direct source assertions to avoid escaping ambiguity. No gameplay logic or save data changed.
 - This corrective commit supersedes the P107 code placement. P107 CI may fail on the superseded commit; the new push CI is the authoritative validation. Inspect its parse/test result before reviewing any visual output.
 - Next: verify the new branch HEAD and CI, inspect the resulting `skill-trees.png` if available, then fix any layout issue before further work.
+
+
+## P109 — Arena combat framing and fighter prominence (2026-12-07 14:44 UTC)
+
+- Verified P108 corrective commit `2d5433eb888b68e1326384932543dd7c77b7079b` and full CI run `47844581147` **passed**. The earlier P107 commit `36d724711f973bb4bc550d3c66c165eb5e8b2926` had a parse failure; P108 fixed helper placement and its test contract, then passed import, Node, native, Allegro, atlas, 3v3/5v5 captures, UI captures and Windows/Linux exports.
+- Inspected actual P108 visual artifacts: UI `16070438269` (including `skill-trees.png`, visually approved); 3v3 `16071108431`; 5v5 `16070972453`. The arena background was dominating the fight: six tiers and wall occupied most of the vertical frame while combatants appeared small in the lower portion.
+- Updated `scripts/arena_stage.gd`: sky/city/amphitheatre/track backdrop is rendered at 74% of viewport height; sand begins at 56% height. Team fighter display scales rise moderately to 3.35x for 3v3 and 2.7x for 5v5. World-space combat coordinates, actor depth, lane ordering, simulation rules and foot-contact anchoring remain unchanged.
+- Updated `tests/godot_native_test.gd`, `tests/native-team-arena-capture.test.cjs` and `tests/native-arena-surface-detail.test.cjs` to lock exact scales, depth scaling, foot contact and backdrop/floor composition. Updated `CHANGELOG.md`.
+- P109 CI and actual 3v3/5v5 captures are pending. Verify that zoomed team sprites retain clear separation and exact feet, and inspect sand/bleacher balance. No combat balance, save schema, FPS p95 or live Ziva playtest claim. Owner-side MCP authentication/setup remains unverified.
+- Next: verify P109 full CI and inspect its new 3v3/5v5 screenshots; adjust only if actual output shows overlap/clipping. Then continue fighter identity/animation readability and arena hit-contact visual polish.

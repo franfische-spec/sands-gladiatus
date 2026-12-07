@@ -527,3 +527,9 @@
 - Added a selected-gladiator dossier above the doctrine graph: native pixel portrait, level/build/record identity, XP and vitality tracks, learned-discipline count, skill points and committed path.
 - The dossier follows the current fighter and school selectors; off-school browsing is explicitly marked as catalogue preview. Existing node availability, prerequisite, specialization and learn/save callbacks are unchanged.
 - Added native UI capture assertions and a Node regression contract for the dossier and its progression data.
+
+
+## 2026-12-07 — Arena combat framing and fighter prominence
+- Compressed the amphitheatre/sky/city/track backdrop to 74% of the arena's vertical canvas and brought the sand floor forward to 56% height, giving the actual engagement a larger, clearer share of the frame.
+- Increased team fighter display scale moderately: 3v3 from 3.1x to 3.35x and 5v5 from 2.5x to 2.7x. Kept world coordinates, simulation movement, lane depth, z-order and exact foot-contact anchoring intact.
+- Updated native and Node regression checks for the enlarged 3v3/5v5 sprites and the new arena framing. No combat balance, timing, save data or campaign rules changed.

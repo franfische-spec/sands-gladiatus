@@ -80,7 +80,7 @@ func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary
 	_team_sprite_catalog = sprite_data.duplicate(true)
 	_last_event_count = 0
 	_last_event_sequence = 0
-	_team_display_scale = 3.5 if maxi(players.size(), enemies.size()) <= 2 else 3.1 if maxi(players.size(), enemies.size()) <= 3 else 2.5
+	_team_display_scale = 3.5 if maxi(players.size(), enemies.size()) <= 2 else 3.35 if maxi(players.size(), enemies.size()) <= 3 else 2.7
 	for actor in players:
 		if actor is Dictionary:
 			_ensure_team_sprite(actor, false, sprite_data)
@@ -480,10 +480,12 @@ func _layout_fighters() -> void:
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
-	_draw_sky(w, h)
-	_draw_city(w, h)
-	_draw_amphitheatre(w, h)
-	_draw_track_wall(w, h)
+	# Keep the Roman galleries present, but let the sand and fighters command the frame.
+	var backdrop_height := h * 0.74
+	_draw_sky(w, backdrop_height)
+	_draw_city(w, backdrop_height)
+	_draw_amphitheatre(w, backdrop_height)
+	_draw_track_wall(w, backdrop_height)
 	_draw_sand_floor(w, h)
 	_draw_contact_shadows()
 	_draw_effects()
@@ -641,7 +643,7 @@ func _draw_track_wall(w: float, h: float) -> void:
 
 func _draw_sand_floor(w: float, h: float) -> void:
 	_floor_y = h * 0.80
-	var top_y := h * 0.72
+	var top_y := h * 0.56
 	var sand := Color("#b68b56")
 	var shadow_sand := Color("#896647")
 	var light_sand := Color("#d2aa70")
