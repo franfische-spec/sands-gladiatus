@@ -1,3 +1,9 @@
+## 2026-12-07 — Weight-aware pixel combat motion (P129)
+
+- Replaced the fixed sprite-offset easing response with a bounded, phase-aware response driven by recruit physique and weapon family. Heavy swings carry more momentum; rapid cuts settle faster; staggers and knockdowns use heavier settling while parries/evasions remain responsive.
+- Added native Godot checks for rapid/blade/heavy weapon ordering, lean/heavy physique ordering, reaction-phase ordering and interpolation bounds. Sprite frame cadence, damage, targeting, combat simulation and save data are unchanged.
+- Full native/desktop CI and refreshed combat captures are pending.
+
 ## 2026-12-07 — Distinct body silhouettes for all sixteen schools (P128)
 
 - Expanded class-specific 32×40 body-shape biases across torso, waist, shoulders, arms and legs while preserving the four individual recruit physiques and pixel-grid bounds.
