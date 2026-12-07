@@ -16,3 +16,10 @@
 - Game CI run 47813766424: Ubuntu 488/497 passed (9 failures); Windows 482/497 passed (15 failures). Besides the Summer endpoint test, failures include existing faction-marker, pixel-pose/articulation, sprite catalogue, flanking/recoil and silhouette contracts. Do not weaken legitimate art requirements to make tests pass; reconcile tests with intended current renderer behavior and inspect diffs first.
 - PR #26 was updated with this evidence. Do not merge until the source-contract mismatch and wider renderer failures are triaged, and the complete Godot/Allegro/Windows/Linux pipeline is green.
 - Next concrete task: inspect the failing source-contract tests against current `scripts/pixel_fighter.gd`, `scripts/pixel_template_renderer.gd`, `scripts/arena_stage.gd`, and `docs/SUMMER_ENGINE_WORKFLOW.md`; fix only verified stale expectations or real regressions, then rerun CI. Keep the Domina-like compact 32×40 pixel identity and continuous-combat direction intact.
+
+## CI contract repair — Summer MCP endpoint (2026-12-07)
+- Compared the PR branch against its actual base `migration/godot-4-runtime`. The base already documents the current Summer MCP endpoint `https://mcp.summerengine.com/mcp`, while the stacked PR branch retained an older `/chatgpt` connector contract. GitHub's merge-result CI therefore failed even though each branch's isolated files appeared internally consistent.
+- Synced `docs/SUMMER_ENGINE_WORKFLOW.md` from the current Godot base and updated `tests/summer-design-workflow.test.cjs` to assert the current `/mcp` endpoint.
+- Commits: `033993ff205eb8a1e82c1529117794baf5571811` (workflow doc), `1317a7ec3cb81f2fbdc44c460417fae56a8ff7f7` (contract test).
+- This repairs the confirmed Summer endpoint mismatch only. The broader pixel-art and renderer contract failures still need triage against the Godot renderer; do not loosen the 32×40 pixel-art, articulation, silhouette, or continuous-combat requirements.
+- Re-run full CI on the updated PR head before making any claim that the fix is verified.
