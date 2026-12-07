@@ -37,8 +37,8 @@ class YardFighterActor extends Node2D:
 
 	func _draw() -> void:
 		# Two hard-edged shadow bands meet the bottom-most sprite pixel.
-		draw_rect(Rect2(-10, -2, 20, 1), Color("#62472e"), true)
-		draw_rect(Rect2(-7, -1, 14, 1), Color("#4a3322"), true)
+		draw_rect(Rect2(-10, 0, 20, 1), Color("#62472e"), true)
+		draw_rect(Rect2(-7, 1, 14, 1), Color("#4a3322"), true)
 
 	func get_sprite_foot_offset() -> int:
 		return int(fighter_visual.position.y) + 40 if is_instance_valid(fighter_visual) else -1
@@ -274,9 +274,9 @@ func _draw_sparring_ring(image: Image, shadow: Color, highlight: Color) -> void:
 			_yard_rect(image, pixel_x, bottom_y - 1, 1, 1, highlight.darkened(0.12))
 	for pixel_y in range(25, 70):
 		var normalized_y := absf(float(pixel_y - 47)) / 22.0
-		var curve := sqrt(maxf(0.0, 1.0 - normalized_y * normalized_y))
-		var left_x := 240 - roundi(curve * 88.0)
-		var right_x := 240 + roundi(curve * 88.0)
+		var vertical_curve := sqrt(maxf(0.0, 1.0 - normalized_y * normalized_y))
+		var left_x := 240 - roundi(vertical_curve * 88.0)
+		var right_x := 240 + roundi(vertical_curve * 88.0)
 		_yard_rect(image, left_x, pixel_y, 1, 1, shadow)
 		_yard_rect(image, right_x, pixel_y, 1, 1, shadow)
 
@@ -337,6 +337,3 @@ func _draw() -> void:
 			var y := 12 + posmod(mote * 13 + int(_clock * 3.0), 55)
 			draw_rect(Rect2i(x, y, 1, 1), Color("#e0c690"), true)
 
-
-func _yard_center_on_roster() -> Array[String]:
-	return _visible_fighter_ids.duplicate()
