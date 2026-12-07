@@ -65,3 +65,16 @@ test('3v3 and 5v5 fighters are enlarged for native desktop readability without b
   assert.match(native, /Native 5v5 arena did not apply the enlarged 2\.7x fighter readability scale/);
   assert.match(native, /Native 5v5 enlarged sprites lost exact foot contact/);
 });
+
+
+test('arena sand uses subtle footwork scuffs instead of a dominant centre ring', () => {
+  const floorStart = stage.indexOf('func _draw_sand_floor');
+  const floorEnd = stage.indexOf('func _draw_arena_scuffs', floorStart);
+  const floor = stage.slice(floorStart, floorEnd);
+  assert.match(floor, /_draw_arena_scuffs\(w, h, top_y, shadow_sand, light_sand\)/);
+  assert.doesNotMatch(floor, /draw_arc\(/);
+  assert.match(stage, /func _draw_arena_scuffs\(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color\)/);
+  assert.match(stage, /for scuff_index in range\(14\)/);
+  assert.match(stage, /Color\(light_sand\.r, light_sand\.g, light_sand\.b, 0\.13\)/);
+  assert.match(stage, /Color\(shadow_sand\.r, shadow_sand\.g, shadow_sand\.b, 0\.10\)/);
+});
