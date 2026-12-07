@@ -441,6 +441,45 @@ func _run_suite() -> void:
 		if blade_motion_response < 12.0 or rapid_motion_response > 30.0:
 			failures.append("Pose motion response escaped the stable interpolation bounds.")
 
+		var mobile_stride_fighter: Dictionary = lean_physique.duplicate(true)
+		mobile_stride_fighter["classId"] = "retiarius"
+		var hunter_stride_fighter: Dictionary = lean_physique.duplicate(true)
+		hunter_stride_fighter["classId"] = "bestiarius"
+		var wide_stride_fighter: Dictionary = lean_physique.duplicate(true)
+		wide_stride_fighter["classId"] = "hoplomachus"
+		var ranged_stride_fighter: Dictionary = lean_physique.duplicate(true)
+		ranged_stride_fighter["classId"] = "sagittarius"
+		fighter_view.configure(mobile_stride_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("approach")
+		var mobile_advance: float = fighter_view.pose_offset_target.x
+		var mobile_motion_response: float = fighter_view._pose_motion_response()
+		fighter_view.configure(hunter_stride_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("approach")
+		var hunter_advance: float = fighter_view.pose_offset_target.x
+		fighter_view.configure(wide_stride_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("approach")
+		var wide_advance: float = fighter_view.pose_offset_target.x
+		var wide_motion_response: float = fighter_view._pose_motion_response()
+		fighter_view.configure(ranged_stride_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("approach")
+		var ranged_advance: float = fighter_view.pose_offset_target.x
+		fighter_view.set_combat_pose("retreat")
+		var ranged_retreat: float = absf(fighter_view.pose_offset_target.x)
+		if not (mobile_advance > hunter_advance and hunter_advance > wide_advance):
+			failures.append("Mobile, hunting and planted-wide schools did not retain distinct forward footwork distances.")
+		if ranged_advance >= wide_advance or ranged_retreat <= ranged_advance:
+			failures.append("Ranged footwork did not favor a restrained advance and longer guarded backpedal.")
+		if mobile_motion_response <= wide_motion_response:
+			failures.append("Mobile footwork did not settle faster than a planted wide stance.")
+		fighter_view.configure(mobile_stride_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("approach")
+		fighter_view.set_facing(-1)
+		if fighter_view.pose_offset_target.x >= 0.0:
+			failures.append("Stance-weighted forward footwork did not mirror for a left-facing fighter.")
+		fighter_view.set_facing(1)
+		if fighter_view.pose_offset_target.x <= 0.0:
+			failures.append("Stance-weighted forward footwork did not restore for a right-facing fighter.")
+
 		var seeded_guard_a: Dictionary = lean_physique.duplicate(true)
 		var seeded_guard_b: Dictionary = lean_physique.duplicate(true)
 		seeded_guard_a["visualSeed"] = 1
