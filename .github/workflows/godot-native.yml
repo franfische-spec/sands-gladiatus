@@ -51,7 +51,7 @@ jobs:
           fi
 
       - name: Test native pixel-art silhouette and material contracts
-        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-ludus-training-yard.test.cjs tests/native-pixel-detail.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-roster-presentation.test.cjs tests/native-market-armoury.test.cjs tests/native-training-dossier.test.cjs tests/native-skill-tree-dossier.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/native-defense-contact.test.cjs tests/native-ludus-empty-canvas.test.cjs tests/native-ludus-ground-floor.test.cjs tests/native-stables-screen.test.cjs tests/native-skip-fight.test.cjs tests/arena-faction-markers.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs
+        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-ludus-training-yard.test.cjs tests/native-pixel-detail.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-roster-presentation.test.cjs tests/native-market-armoury.test.cjs tests/native-training-dossier.test.cjs tests/native-skill-tree-dossier.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/native-defense-contact.test.cjs tests/native-ludus-empty-canvas.test.cjs tests/native-ludus-ground-floor.test.cjs tests/native-ludus-interface.test.cjs tests/native-stables-screen.test.cjs tests/native-skip-fight.test.cjs tests/arena-faction-markers.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs
 
       - name: Run native boot smoke test
         shell: bash
@@ -78,6 +78,9 @@ jobs:
 
       - name: Run dedicated native Ludus Step 6 training-yard test
         run: godot --headless --path . --script res://tests/ludus_training_yard_native_test.gd
+
+      - name: Run dedicated native Ludus Step 7 interface test
+        run: godot --headless --path . --script res://tests/ludus_interface_native_test.gd
 
       - name: Export production pixel atlas from Godot renderer
         run: godot --headless --path . --script res://tools/export_gladiator_atlas.gd
@@ -109,6 +112,8 @@ jobs:
           xvfb-run -a -s "-screen 0 1920x1080x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --script res://tools/capture_ludus_canvas.gd
           test -s art/generated/ui-review/ludus-step6-yard-1600x900.png
           test -s art/generated/ui-review/ludus-step6-yard-1920x1080.png
+          test -s art/generated/ui-review/ludus-step7-interface-1600x900.png
+          test -s art/generated/ui-review/ludus-step7-interface-1920x1080.png
 
       - name: Upload Ludus Step 6 training-yard screenshots
         if: success()
@@ -118,6 +123,15 @@ jobs:
           path: |
             art/generated/ui-review/ludus-step6-yard-1600x900.png
             art/generated/ui-review/ludus-step6-yard-1920x1080.png
+
+      - name: Upload Ludus Step 7 HUD and navigation screenshots
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-and-laurel-ludus-step7-interface
+          path: |
+            art/generated/ui-review/ludus-step7-interface-1600x900.png
+            art/generated/ui-review/ludus-step7-interface-1920x1080.png
 
       - name: Capture native entry, villa, skill tree, market and combat screens
         shell: bash
