@@ -585,3 +585,8 @@
 ## 2026-12-07 — Correct weapon-contact native test fixture
 - Native validation exposed that the new authored weapon-tip checks reused the deliberately disarmed physique fixture. Since weapon-tip lookup correctly returns no endpoint for a disarmed fighter, the tests were exercising the wrong fixture.
 - Created a separate gladius-equipped copy for wind-up/strike/thrust, locomotion/impact atlas lookup and live trail-profile assertions. Production renderer and combat behavior are unchanged.
+
+
+## 2026-12-07 — Pose-authored weapon contacts verified
+- Latest HEAD dc4577a24d0b5cec090d4383db8ef6f15951230a passed the full 22-step CI workflow, including native weapon-contact tests, Allegro/atlas validation, 3v3/5v5/UI captures and desktop exports.
+- Reviewed real P117 skill-tree and combat artifacts. No visible pose-tip clipping was found in the deterministic samples; family-specific contact coverage remains the next test gap.
