@@ -2,6 +2,7 @@ extends SceneTree
 
 const LUDUS_SCENE = preload("res://scenes/ludus.tscn")
 const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
+const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const CAPTURE_SIZES: Array[Vector2i] = [Vector2i(1600, 900), Vector2i(1920, 1080)]
 const OUTPUT_DIRECTORY := "res://art/generated/ui-review"
 const REVIEW_CAMPAIGN_STATE: Dictionary = {
@@ -39,7 +40,15 @@ func _capture_resolutions() -> void:
 		_fail("Could not load real Gladiator sprite data for the Step 6 yard capture.")
 		return
 
-	var review_state := REVIEW_CAMPAIGN_STATE.duplicate(true)
+	var review_store = STORE_SCRIPT.new()
+	var review_state: Dictionary = review_store.create_new_campaign(_database)
+	review_state["upgrades"] = REVIEW_CAMPAIGN_STATE.get("upgrades", {}).duplicate(true)
+	review_state["season"] = "summer"
+	review_state["weather"] = "clear"
+	review_state["year"] = 1
+	review_state["week"] = 3
+	review_state["denarii"] = 280
+	review_state["renown"] = 12
 	review_state["roster"] = [
 		_database.make_fighter("murmillo", "Gaius Varro", "yard-varro", 4),
 		_database.make_fighter("retiarius", "Dama of Antioch", "yard-dama", 3),
@@ -62,6 +71,28 @@ func _capture_resolutions() -> void:
 		scene.configure_campaign_state(review_state, _database.sprites)
 		await process_frame
 		await process_frame
+		var interface_layer: Control = scene.call("get_interface_layer")
+		if interface_layer == null:
+			_fail("Ludus Step 7 interface layer was not created.")
+			return
+		var campaign_label: Label = interface_layer.call("get_hud_label", "HUD_CampaignDate")
+		var treasury_label: Label = interface_layer.call("get_hud_label", "HUD_Treasury")
+		if campaign_label == null or campaign_label.text != "YEAR 1  ·  WEEK 03  ·  SUMMER":
+			_fail("Ludus Step 7 HUD date is not bound to the real campaign state.")
+			return
+		if treasury_label == null or treasury_label.text != "280 DEN.  ·  RENOWN 12":
+			_fail("Ludus Step 7 HUD treasury/renown is not bound to the real campaign state.")
+			return
+		for view_id in ["estate", "roster", "training", "improvements", "market", "arena"]:
+			if interface_layer.call("get_navigation_button", view_id) == null:
+				_fail("Ludus Step 7 bottom navigation is missing route %s." % view_id)
+				return
+		if interface_layer.call("get_advance_week_button") == null:
+			_fail("Ludus Step 7 END WEEK action is missing.")
+			return
+		if interface_layer.call("get_room_hotspot", "tablinum") == null or interface_layer.call("get_room_hotspot", "triclinium") == null:
+			_fail("Ludus Step 7 Tablinum/Triclinium hotspots are missing.")
+			return
 		await RenderingServer.frame_post_draw
 
 		if capture_viewport.size != capture_size or scene.size != Vector2(capture_size):
@@ -98,6 +129,14 @@ func _capture_resolutions() -> void:
 			return
 		print("LUDUS_STEP6_YARD_CAPTURE_OK size=%dx%d scale=%d fighters=%d file=%s" % [
 			capture_size.x, capture_size.y, expected_scale, int(yard.call("get_fighter_count")), file_name
+		])
+		var step7_file_name := "ludus-step7-interface-%dx%d.png" % [capture_size.x, capture_size.y]
+		var step7_save_error := image.save_png(output_path.path_join(step7_file_name))
+		if step7_save_error != OK:
+			_fail("Could not save %s: %s" % [step7_file_name, error_string(step7_save_error)])
+			return
+		print("LUDUS_STEP7_INTERFACE_CAPTURE_OK size=%dx%d scale=%d hud=true navigation=true hotspots=true file=%s" % [
+			capture_size.x, capture_size.y, expected_scale, step7_file_name
 		])
 		capture_viewport.queue_free()
 		await process_frame
