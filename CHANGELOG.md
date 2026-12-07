@@ -1,3 +1,7 @@
+## 2026-12-07 — Ludus Phase 1, Step 4: Dominus tribune implementation
+- Added a central recessed tribune, two independently mirrored red curtain nodes, and separate native 32×40 pixel-grid nodes for Dominus, domina and attendant. The Dominus is the visual focal point through his laurel, ivory toga, scale and foreground character depth; the limestone rail is redrawn above the people to preserve foreground occlusion.
+- Added Node source contracts and runtime Godot composition checks for six independent nodes, character roles, integer layer scale, mirroring and Dominus depth.
+- Updated the Ludus capture/CI artifact names to distinguish the Step 4 tribune screenshots at 1600×900 and 1920×1080. Exact final CI run 47927984640 is in progress; screenshots and native test results remain pending visual inspection.
 ## 2026-12-07 — Ludus Phase 1, Step 3 architecture visually signed off
 - Added separate Godot draw functions for sunset sky/skyline/cypresses, tiled roof/cornice, upper-floor walls, columns, house banners and the balustrade using the supplied 480×270 Python layout reference.
 - Reviewed native captures at 1600×900 and 1920×1080 (artifact 16107828131): centered 3× and full-frame 4× integer scaling, crisp pixels, correct layer order and reference proportions. Step 3 implementation CI run 47926265285 passed; Step 3 source/coordinate contracts and native import/boot passed in follow-up run 47926312714; its later workflow gates are still in progress.
