@@ -1,4 +1,9 @@
 
+## 2026-12-07 — P78 verified: all sixteen school identities
+- Full Godot Native CI run 47907044793 passed all 22 workflow steps on code commit 151b8642: Godot 4.7.2, Node contracts, native 24-pose signature checks, Allegro, atlas export/validation, 3v3/5v5 captures, seven management/combat screens, and Windows/Linux exports.
+- Reviewed P78 artifacts: atlas 16099351396, 3v3 16099316421, 5v5 16099870189, UI 16099675698, desktop 16098888023. Production and pure-black silhouette atlases were inspected at native and nearest-neighbour enlargement; arena stills and six-frame strips were inspected at both team sizes.
+- No signature clipping or disruptive detail collisions observed. Manual desktop play and p95 60 FPS profiling remain separate acceptance gates.
+
 ## 2026-12-07 — P78 pose-safe school signatures
 - Extended the native Godot signature regression across all 24 authored body/bodyY pose offsets for every school, catching details that clip or disappear during animation.
 - Native test and Node contract commit: 151b8642. CI run 47907044793 is in progress; the new regression has not executed yet.
