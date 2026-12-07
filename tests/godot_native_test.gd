@@ -471,6 +471,42 @@ func _run_suite() -> void:
 			failures.append("Active strike contact tip did not match the renderer's authored weapon pixel endpoint.")
 		if active_strike_profile_tip == windup_profile_tip:
 			failures.append("Live weapon contact profile did not move from wind-up to strike.")
+		var weapon_contact_visuals: Dictionary = database.sprites.get("equipmentVisuals", {})
+		var weapon_contact_frame: Dictionary = fighter_view.renderer._frame_for_texture_index(10)
+		var weapon_contact_geometry: Dictionary = fighter_view.renderer._weapon_pose_geometry(weapon_contact_frame)
+		var weapon_contact_palette := {
+			"#": Color("#191719"), "K": Color("#191719"), "u": Color("#493126"),
+			"v": Color("#795338"), "w": Color("#a47a51"), "j": Color("#96a4a4"),
+			"k": Color("#d1d4c9"), "b": Color("#ad8953"), "g": Color("#d1b47a"),
+			"a": Color("#594a39"), "y": Color("#dfbd77")
+		}
+		var checked_weapon_families := 0
+		for weapon_id_value in weapon_contact_visuals.keys():
+			var weapon_id := str(weapon_id_value)
+			var weapon_visual: Dictionary = weapon_contact_visuals[weapon_id]
+			if str(weapon_visual.get("slot", "")) != "weapon":
+				continue
+			var weapon_style := str(weapon_visual.get("family", weapon_visual.get("style", ""))).split("::")[0].to_lower()
+			if weapon_style.is_empty():
+				continue
+			var family_actor: Dictionary = lean_physique.duplicate(true)
+			var family_gear: Dictionary = family_actor.get("gear", {}).duplicate(true)
+			family_gear["weapon"] = weapon_id
+			family_actor["gear"] = family_gear
+			var expected_family_tip: Vector2 = fighter_view.renderer._weapon_contact_tip(weapon_style, weapon_contact_geometry)
+			var resolved_family_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(family_actor, 10)
+			if resolved_family_tip != expected_family_tip:
+				failures.append("Weapon contact lookup did not resolve equipment family %s (%s)." % [weapon_id, weapon_style])
+			var family_probe := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+			family_probe.fill(Color(0, 0, 0, 0))
+			fighter_view.renderer._draw_weapon(family_probe, weapon_style, weapon_contact_palette, weapon_contact_frame, 0)
+			if expected_family_tip.x < 0.0 or expected_family_tip.x >= 32.0 or expected_family_tip.y < 0.0 or expected_family_tip.y >= 40.0:
+				failures.append("Weapon contact endpoint escaped the 32x40 frame for %s (%s)." % [weapon_id, weapon_style])
+			elif family_probe.get_pixel(int(expected_family_tip.x), int(expected_family_tip.y)).a < 0.5:
+				failures.append("Weapon contact endpoint did not land on a drawn pixel for %s (%s)." % [weapon_id, weapon_style])
+			checked_weapon_families += 1
+		if checked_weapon_families < 30:
+			failures.append("Weapon contact matrix covered too few authored equipment variants (%d)." % checked_weapon_families)
 		fighter_view.frame_cursor = 0
 		var blade_trail: Dictionary = fighter_view._weapon_trail_profile()
 		if str(blade_trail.get("family", "")) != "blade":
