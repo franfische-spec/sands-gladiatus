@@ -136,8 +136,17 @@ func _capture_review_screens() -> void:
 	review_upgrades["stable"] = 2
 	review_state["upgrades"] = review_upgrades
 	review_campaign.set("state", review_state)
-	_app.call("show_view", "stables")
+	# Exercise the same button the player uses from the Ludus, rather than
+	# jumping directly to the destination in the review harness.
+	var stables_entry_button := _find_button_by_text(_app, "VISIT THE STABLES")
+	if stables_entry_button == null:
+		_fail("The Ludus did not expose its VISIT THE STABLES button.")
+		return
+	stables_entry_button.pressed.emit()
 	await _settle_frames(4)
+	if str(_app.get("active_view")) != "stables":
+		_fail("VISIT THE STABLES did not navigate to the separate Stables screen.")
+		return
 	var stable_interior := _app.find_child("StablesInterior", true, false) as Control
 	var stable_status := _app.find_child("StableFacilityStatus", true, false) as PanelContainer
 	if stable_interior == null or stable_status == null:
@@ -212,6 +221,15 @@ func _capture_review_screens() -> void:
 		OUTPUT_DIRECTORY
 	])
 	quit(0)
+
+func _find_button_by_text(node: Node, target_text: String) -> Button:
+	if node is Button and str((node as Button).text) == target_text:
+		return node as Button
+	for child in node.get_children():
+		var found := _find_button_by_text(child, target_text)
+		if found != null:
+			return found
+	return null
 
 func _settle_frames(count: int) -> void:
 	for _index in range(count):
