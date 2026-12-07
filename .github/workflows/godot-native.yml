@@ -99,19 +99,19 @@ jobs:
           test -s art/generated/arena-combat-sequence-review-3v3.png
           test -s art/generated/arena-combat-sequence-review-5v5.png
 
-      - name: Capture the Ludus empty canvas at 1600x900 and 1920x1080
+      - name: Capture the native Ludus tribune at 1600x900 and 1920x1080
         shell: bash
         run: |
           set -euo pipefail
           xvfb-run -a -s "-screen 0 1920x1080x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --script res://tools/capture_ludus_canvas.gd
-          test -s art/generated/ui-review/ludus-empty-canvas-1600x900.png
-          test -s art/generated/ui-review/ludus-empty-canvas-1920x1080.png
+          test -s art/generated/ui-review/ludus-tribune-step4-1600x900.png
+          test -s art/generated/ui-review/ludus-tribune-step4-1920x1080.png
 
-      - name: Upload Ludus empty-canvas screenshots
+      - name: Upload native Ludus tribune screenshots
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: blood-and-laurel-ludus-empty-canvas
+          name: blood-and-laurel-ludus-tribune-step4
           path: |
             art/generated/ui-review/ludus-empty-canvas-1600x900.png
             art/generated/ui-review/ludus-empty-canvas-1920x1080.png
