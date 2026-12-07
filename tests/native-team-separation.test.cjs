@@ -39,4 +39,6 @@ test('team fighters use stable lane-based pixel scale for arena depth', () => {
   assert.match(arenaStage, /_team_display_scale \* lerpf\(0\.92, 1\.08, depth_ratio\)/);
   assert.match(arenaStage, /fighter\.scale = Vector2\(actor_scale, actor_scale\)/);
   assert.match(native, /foreground lane larger than the far lane/);
+  assert.match(native, /foot contact away from its assigned sand-floor lane/);
+  assert.match(native, /depth sorting did not place the foreground fighter above the background lane/);
 });

@@ -1652,6 +1652,18 @@ func _run_suite() -> void:
 				failures.append("Native arena depth scaling did not make the foreground lane larger than the far lane.")
 			elif not is_equal_approx(far_lane_sprite.scale.x, far_lane_sprite.scale.y) or not is_equal_approx(near_lane_sprite.scale.x, near_lane_sprite.scale.y):
 				failures.append("Native arena depth scaling distorted the sprite aspect ratio.")
+			else:
+				var far_actor: Dictionary = stage_player_actors[0]
+				var near_actor: Dictionary = stage_player_actors[2]
+				var floor_line := team_stage.size.y * 0.80
+				var expected_far_floor := roundf(floor_line + (float(far_actor.get("y", 185.0)) - 185.0) * 0.88)
+				var expected_near_floor := roundf(floor_line + (float(near_actor.get("y", 185.0)) - 185.0) * 0.88)
+				var far_foot_y := far_lane_sprite.position.y + 40.0 * far_lane_sprite.scale.y
+				var near_foot_y := near_lane_sprite.position.y + 40.0 * near_lane_sprite.scale.y
+				if absf(far_foot_y - expected_far_floor) > 0.51 or absf(near_foot_y - expected_near_floor) > 0.51:
+					failures.append("Native arena depth scaling shifted a gladiator's foot contact away from its assigned sand-floor lane.")
+				if far_lane_sprite.z_index >= near_lane_sprite.z_index:
+					failures.append("Native arena depth sorting did not place the foreground fighter above the background lane.")
 		var parry_source_id := str(stage_combat.battle.get("players", [])[0].get("id", ""))
 		var parry_target_id := str(stage_combat.battle.get("enemies", [])[0].get("id", ""))
 		var source_sprite: PixelFighter = team_stage._team_sprites.get(parry_source_id)
