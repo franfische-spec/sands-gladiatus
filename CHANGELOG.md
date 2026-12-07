@@ -1,4 +1,9 @@
 
+## 2026-12-07 — P79 verified: stagger hold and recovery
+- Corrected the solo capture fixture to honor the combat simulator's 0.05s minimum step while advancing PixelFighter at 60Hz. It now freezes secondary engagement without suppressing the defender's recovery/balance phase.
+- Godot Native CI run 47911926999 passed all 23 active workflow steps: 1v1/3v3/5v5 captures, UI/atlas validation and Windows/Linux exports included.
+- Reviewed the six-sample 1v1 strip: phases stagger×4 then recover×2; pose IDs 41, 43, 44, 44, 13, 15. Terminal pose 44 held before recovery advancement. 3v3/5v5 sequence strips remain visually readable.
+
 ## 2026-12-07 — P79 solo capture cadence correction
 - The first 1v1 capture exposed a fixture timing mismatch: CombatSimulator clamps calls to 0.05s, while the visual sample loop passed 1/60s. Corrected it to advance simulation at 20Hz and render at 60Hz, with the defender held in autonomous recovery by a high cooldown so the sample contains one clean hit/stagger/recover sequence.
 - Capture and Node contract correction commit 5356a7ea; replacement full CI run 47911926999 is in progress. The first two capture runs failed before UI/artifact/export stages; no solo image artifact was published.
