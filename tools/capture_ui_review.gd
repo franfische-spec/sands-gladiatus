@@ -7,6 +7,7 @@ const OUTPUT_NAMES := [
 	"entry-screen.png",
 	"villa-courtyard.png",
 	"gladiator-roster.png",
+	"training-yard.png",
 	"skill-trees.png",
 	"market-shop.png",
 	"arena-fight.png"
@@ -104,6 +105,18 @@ func _capture_review_screens() -> void:
 		return
 	print("UI_MARKET_ARMOURY_OK items=%d pixel_icons=%d" % [equipment_nodes.get_child_count(), armoury_icons.size()])
 	if not await _save_view("market-shop.png"):
+		return
+
+	_app.call("show_view", "training")
+	await _settle_frames(4)
+	var training_cards := _app.find_children("TrainingFighter_*", "PanelContainer", true, false)
+	var training_xp := _app.find_children("TrainingXP_*", "ProgressBar", true, false)
+	var training_health := _app.find_children("TrainingHealth_*", "ProgressBar", true, false)
+	if training_cards.size() < 3 or training_xp.size() < 3 or training_health.size() < 3:
+		_fail("Training yard did not render three complete progression dossiers (cards=%d xp=%d vitality=%d)." % [training_cards.size(), training_xp.size(), training_health.size()])
+		return
+	print("UI_TRAINING_DOSSIERS_OK cards=%d xp=%d vitality=%d" % [training_cards.size(), training_xp.size(), training_health.size()])
+	if not await _save_view("training-yard.png"):
 		return
 
 	_app.call("show_view", "arena")

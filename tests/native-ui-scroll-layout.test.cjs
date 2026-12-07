@@ -113,3 +113,14 @@ test("market equipment rows carry authored pixel glyphs and stat-aware rarity la
   assert.match(market, /rarity_border/);
   assert.match(market, /_on_purchase_equipment\.bind\(item_id, _selected_shop_fighter_id\)/);
 });
+
+
+test("training screen uses a scrollable progression dossier and retains focused drill actions", () => {
+  const start = main.indexOf("func _build_training_view");
+  const end = main.indexOf("func _build_arena_view", start);
+  const training = main.slice(start, end);
+  assert.match(training, /TrainingDossierList/);
+  assert.match(training, /TrainingXP_%s/);
+  assert.match(training, /TrainingHealth_%s/);
+  assert.match(training, /drill\.pressed\.connect\(_on_train_fighter\.bind\(fighter_id\)\)/);
+});

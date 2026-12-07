@@ -395,3 +395,12 @@
 - New CI artifacts: UI `16070335377`, 3v3 `16068933503`, 5v5 `16070360451`, atlas `16069586654`, desktop `16069267330`. No gameplay balance, save schema or combat changes were made.
 - No live Ziva playtest or FPS p95 profile is claimed. Open PR #26 and older unrelated PRs remain unmerged; no owner-side MCP OAuth/setup has been independently verified.
 - Next: continue fighter progression presentation by upgrading `_build_training_view()` into a compact training-yard dossier layout, preserving training actions, fatigue/injury logic and fighter identity. Add a native training screenshot and regression contract, then verify CI and actual output before moving to fighter detail/skill-tree polish.
+
+
+## P106 — Training-yard progression dossiers (2026-12-07 14:31 UTC)
+
+- Continued from P105 verified checkpoint commit `6d76f1ea618b8900bc1dc3b3c289c2464968af6c`. P104 full CI `47842112073` passed and the 1600×900 market capture artifact `16070335377` was visually inspected; pixel slot glyphs, rarity frames and stat modifier labels are clear.
+- Rebuilt `_build_training_view()` in `scripts/main.gd` as a scrollable Roman fighter dossier list with scale-4 nearest-neighbour portraits, XP progress, vitality progress, school/physique/level identity, career record, skill points and injury/condition states. Kept the original `_on_train_fighter` callback and actual +12 XP / +4 HP reward unchanged; no balance/save data changes.
+- Added `training-yard.png` to `tools/capture_ui_review.gd` with runtime checks for at least three dossiers and XP/health bars; added `tests/native-training-dossier.test.cjs`, extended `tests/native-ui-scroll-layout.test.cjs`, and wired both the test and screenshot into `.github/workflows/godot-native.yml`. Updated `CHANGELOG.md`.
+- P106 CI and actual training screenshot are pending. Inspect clipping, portrait scale, XP/vitality bar legibility and vertical scroll before visual approval. No gameplay changes or FPS p95 claim.
+- Next: verify P106 CI and `training-yard.png`; refine if needed, then improve fighter-specific progression presentation in the skill-tree/detail view.

@@ -1,3 +1,9 @@
+## 2026-12-07 — Fighter progression dossiers in the training yard
+
+- Rebuilt training rows as scrollable fighter dossiers with scale-4 original portraits, XP and vitality progress bars, school/physique/level identity, career and skill-point context, and explicit injury/condition states.
+- Preserved the existing focused-drill action and its +12 XP / +4 HP reward; no training balance or campaign data changed.
+- Added a native 1600×900 training-yard screenshot and regression contracts for three complete progression dossiers.
+
 ## 2026-12-07 — Verify Roman pixel-art market armoury
 
 - Full Godot Native CI run 47842112073 passed, including the new market armoury contract and rendered UI capture, native combat/renderer suite, Allegro, atlas validation, 3v3/5v5 review captures and Windows/Linux exports.

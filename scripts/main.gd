@@ -513,26 +513,117 @@ func _on_open_fighter_market(fighter_id: String) -> void:
 	show_view("market")
 
 func _build_training_view() -> void:
-	_view_container.add_child(_section_heading("THE TRAINING YARD", "Small, repeated gains. Fatigue and injury remain part of a fighter's life."))
+	_view_container.add_child(_section_heading("THE TRAINING YARD", "Every drill builds a career. Fatigue, injury and hard-earned experience travel with each fighter."))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "TrainingDossierList"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
 	for fighter in campaign.state.get("roster", []):
+		var fighter_id := str(fighter.get("id", "unknown"))
+		var class_id := str(fighter.get("classId", "murmillo"))
+		var class_data: Dictionary = database.school_info(class_id)
 		var panel := PanelContainer.new()
-		panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 9))
-		_view_container.add_child(panel)
+		panel.name = "TrainingFighter_%s" % fighter_id
+		panel.custom_minimum_size = Vector2(0.0, 178.0)
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#25211d"), Color("#80613d"), 0))
+		list.add_child(panel)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		panel.add_child(_with_margin(row, 12, 9))
-		var portrait = SPRITE_VIEW_SCRIPT.new()
+		row.add_theme_constant_override("separation", 14)
+		panel.add_child(_with_margin(row, 8, 7))
 		var recovering := int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", 1)) < int(fighter.get("maxHp", 1))
-		portrait.configure(fighter, database.sprites, false, false, 3, "recover" if recovering else "approach", true)
+		var portrait = SPRITE_VIEW_SCRIPT.new()
+		portrait.name = "TrainingPortrait_%s" % fighter_id
+		portrait.configure(fighter, database.sprites, false, false, 4, "recover" if recovering else "guard", true)
 		row.add_child(portrait)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_theme_constant_override("separation", 4)
 		row.add_child(info)
-		info.add_child(_label(str(fighter.get("name", "Fighter")), 15, Color("#ead8b6"), true))
-		info.add_child(_label("XP %d  ·  %s" % [int(fighter.get("xp", 0)), str(fighter.get("techniqueName", "Training"))], 10, Color("#b08b55")))
-		var drill := _button("FOCUSED DRILL", Color("#526044"))
-		drill.pressed.connect(_on_train_fighter.bind(str(fighter.get("id", ""))))
-		row.add_child(drill)
+		info.add_child(_label("%s  ·  %s" % [str(class_data.get("name", class_id)).to_upper(), str(class_data.get("style", "DOCTRINE")).to_upper()], 9, Color("#b18b57"), true))
+		info.add_child(_label(str(fighter.get("name", "Fighter")), 18, Color("#ead8b6"), true))
+		info.add_child(_label("%s BUILD  ·  LEVEL %d  ·  %s" % [
+			str(fighter.get("physique", "athletic")).to_upper(),
+			int(fighter.get("level", 1)),
+			str(fighter.get("techniqueName", "TRAINING")).to_upper()
+		], 9, Color("#aaa08d")))
+		var xp := maxi(0, int(fighter.get("xp", 0)))
+		var level := maxi(1, int(fighter.get("level", 1)))
+		var xp_target := maxi(1, level * 40)
+		var xp_row := HBoxContainer.new()
+		xp_row.add_theme_constant_override("separation", 8)
+		info.add_child(xp_row)
+		xp_row.add_child(_label("EXPERIENCE", 8, Color("#a98a5d"), true))
+		var xp_bar := ProgressBar.new()
+		xp_bar.name = "TrainingXP_%s" % fighter_id
+		xp_bar.min_value = 0.0
+		xp_bar.max_value = float(xp_target)
+		xp_bar.value = clampf(float(xp), 0.0, float(xp_target))
+		xp_bar.show_percentage = false
+		xp_bar.custom_minimum_size = Vector2(0.0, 9.0)
+		xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		xp_bar.add_theme_stylebox_override("background", _panel_style(Color("#171513"), Color("#4b4032"), 0))
+		var xp_fill := StyleBoxFlat.new()
+		xp_fill.bg_color = Color("#b18a56")
+		xp_fill.set_corner_radius_all(0)
+		xp_bar.add_theme_stylebox_override("fill", xp_fill)
+		xp_row.add_child(xp_bar)
+		xp_row.add_child(_label("%d / %d" % [xp, xp_target], 9, Color("#e0cfad"), true))
+		var hp := int(fighter.get("hp", 0))
+		var max_hp := maxi(1, int(fighter.get("maxHp", 1)))
+		var vitality_row := HBoxContainer.new()
+		vitality_row.add_theme_constant_override("separation", 8)
+		info.add_child(vitality_row)
+		vitality_row.add_child(_label("VITALITY", 8, Color("#a98a5d"), true))
+		var health_bar := ProgressBar.new()
+		health_bar.name = "TrainingHealth_%s" % fighter_id
+		health_bar.min_value = 0.0
+		health_bar.max_value = float(max_hp)
+		health_bar.value = clampf(float(hp), 0.0, float(max_hp))
+		health_bar.show_percentage = false
+		health_bar.custom_minimum_size = Vector2(0.0, 9.0)
+		health_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		health_bar.add_theme_stylebox_override("background", _panel_style(Color("#171513"), Color("#4b4032"), 0))
+		var hp_ratio := health_bar.value / health_bar.max_value
+		var health_fill := StyleBoxFlat.new()
+		health_fill.bg_color = Color("#87936a") if hp_ratio >= 0.65 else Color("#b18a56") if hp_ratio >= 0.3 else Color("#9b5148")
+		health_fill.set_corner_radius_all(0)
+		health_bar.add_theme_stylebox_override("fill", health_fill)
+		vitality_row.add_child(health_bar)
+		vitality_row.add_child(_label("%d / %d" % [hp, max_hp], 9, Color("#e0cfad"), true))
+		var career_panel := PanelContainer.new()
+		career_panel.custom_minimum_size = Vector2(228.0, 0.0)
+		career_panel.add_theme_stylebox_override("panel", _panel_style(Color("#29241e"), Color("#574633"), 0))
+		row.add_child(career_panel)
+		var career := VBoxContainer.new()
+		career.add_theme_constant_override("separation", 7)
+		career_panel.add_child(_with_margin(career, 9, 8))
+		var condition := "READY FOR DRILL"
+		var condition_color := Color("#87936a")
+		if bool(fighter.get("fallen", false)):
+			condition = "FALLEN · REMEMBERED"
+			condition_color = Color("#a66c5d")
+		elif bool(fighter.get("freed", false)):
+			condition = "FREED"
+			condition_color = Color("#a98a5d")
+		elif bool(fighter.get("executed", false)):
+			condition = "EXECUTED"
+			condition_color = Color("#a66c5d")
+		elif int(fighter.get("injured", 0)) > 0:
+			condition = "RECOVERING · %d DAYS" % int(fighter.get("injured", 0))
+			condition_color = Color("#c28b61")
+		elif hp < max_hp:
+			condition = "WOUNDED"
+			condition_color = Color("#c28b61")
+		career.add_child(_label(condition, 9, condition_color, true))
+		career.add_child(_metric("SKILL POINTS", str(fighter.get("skillPoints", 0))))
+		career.add_child(_metric("CAREER RECORD", str(fighter.get("record", "0–0"))))
+		var drill := _button("FOCUSED DRILL · +12 XP / +4 HP", Color("#526044"))
+		drill.pressed.connect(_on_train_fighter.bind(fighter_id))
+		career.add_child(drill)
 
 func _build_arena_view() -> void:
 	_view_container.add_child(_section_heading("THE ARENA", "Continuous combat across the full sand. Every gladiator acts, moves, chooses targets and reacts independently."))
