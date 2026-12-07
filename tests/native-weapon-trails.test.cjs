@@ -12,7 +12,7 @@ test('native strike and riposte draw crisp weapon-family trails on the pixel gri
   assert.match(fighter, /func _weapon_trail_profile\(\) -> Dictionary/);
   assert.match(fighter, /func _draw\(\) -> void:[\s\S]*?animation_phase not in \["strike", "riposte"\]/);
   assert.match(fighter, /var path_points: Array\[Vector2\] = \[\]/);
-  assert.match(fighter, /var border_width := 3\.0 if family == "heavy" else 2\.0 if family in \["blade", "thrust", "rapid"\] else 1\.0/);
+  assert.match(fighter, /var border_width := 3\.0 if family == "heavy" else 2\.0 if family in \["blade", "thrust", "rapid", "curved", "scissor"\] else 1\.0/);
   assert.match(fighter, /draw_line\(path_points\[point_index\], path_points\[point_index \+ 1\], edge_color, border_width, false\)/);
   assert.match(fighter, /draw_line\(path_points\[point_index\], path_points\[point_index \+ 1\], trail_color, trail_width, false\)/);
   assert.match(fighter, /if facing_left:[\s\S]*?point\.x = 32\.0 - point\.x/);
@@ -20,7 +20,7 @@ test('native strike and riposte draw crisp weapon-family trails on the pixel gri
 });
 
 test('the native renderer distinguishes blade, spear, heavy and rapid weapon trails', () => {
-  for (const family of ['"blade"', '"thrust"', '"heavy"', '"rapid"', '"projectile"']) {
+  for (const family of ['"blade"', '"thrust"', '"heavy"', '"rapid"', '"projectile"', '"curved"', '"scissor"', '"punch"', '"short"']) {
     assert.ok(fighter.includes('"family": ' + family), 'missing trail family ' + family);
   }
   assert.match(native, /Sword attacks did not select the distinct curved slash trail/);
@@ -37,7 +37,17 @@ test('weapon trails use visible authored multi-point pixel arcs per weapon famil
   assert.match(fighter, /Color\("#fff0c4", 0\.90 \* fade\)/);
   assert.match(native, /Sword slash arc was too short to read at arena scale/);
   assert.match(native, /Heavy impact trail did not retain its wider committed stroke/);
+  assert.ok(fighter.includes('"path": [Vector2i(15, 10), Vector2i(21, 6), Vector2i(27, 8), Vector2i(30, 14), Vector2i(28, 20)]'));
+  assert.ok(fighter.includes('"path": [Vector2i(19, 8), Vector2i(25, 7), Vector2i(29, 11), Vector2i(30, 17), Vector2i(26, 21)]'));
+  assert.ok(fighter.includes('"path": [Vector2i(17, 19), Vector2i(20, 16), Vector2i(24, 16), Vector2i(28, 19)]'));
+  assert.match(fighter, /family == "punch" and not path_points\.is_empty\(\)/);
+  assert.match(fighter, /knuckle shock marks replace the long blade arc/);
+  assert.match(native, /Single sica attacks did not use the dedicated curved-hook trail/);
+  assert.match(native, /Scissor catches did not use their short crescent control trail/);
+  assert.match(native, /Cestus strikes did not use the compact knuckle-impact trail/);
+  assert.match(native, /Single dagger attacks did not retain a compact one-blade slash trail/);
 });
+
 
 
 test('impact tip and weapon sprite share the active authored frame geometry', () => {

@@ -144,9 +144,9 @@ test('curved sica, scissor and blunt cestus strikes have dedicated weapon trail 
   assert.match(draw, /family == "punch"[\s\S]*?knuckle shock marks/);
   assert.match(draw, /family == "curved"[\s\S]*?Color\("#f5e1bf"/);
   assert.match(draw, /family == "scissor"[\s\S]*?Color\("#e6d8b3"/);
-  assert.match(nativeTests, /Single sica attacks did not use the dedicated curved-hook trail/);
-  assert.match(nativeTests, /Scissor catches did not use their short crescent control trail/);
-  assert.match(nativeTests, /Cestus strikes did not use the compact knuckle-impact trail/);
-  assert.match(nativeTests, /Single dagger attacks did not retain a compact one-blade slash trail/);
+  assert.match(native, /Single sica attacks did not use the dedicated curved-hook trail/);
+  assert.match(native, /Scissor catches did not use their short crescent control trail/);
+  assert.match(native, /Cestus strikes did not use the compact knuckle-impact trail/);
+  assert.match(native, /Single dagger attacks did not retain a compact one-blade slash trail/);
 });
 
