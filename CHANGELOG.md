@@ -1,3 +1,9 @@
+## 2026-12-07 — Multi-frame native combat review strips
+- The deterministic 3v3 and 5v5 capture tool now samples six full-resolution frames across each fight and composes a 3×2 sequence review PNG for each format.
+- Every sample must be nonempty and remain 1440×810; CI uploads the sequence strips beside the final-frame arena captures.
+- Reviewed both strips: 3v3 engagements advance and consolidate across the field; 5v5 begins in five lanes and forms denser local melees after casualties.
+- Full Godot 4.7.2 import/native tests, Node contracts, Allegro, atlas validation, 3v3/5v5/sequence/UI captures and Windows/Linux exports passed (run 47808687092; commit 9be46edb).
+
 ## 2026-12-07 — Identity-phased guard and locomotion animation
 - Guard, idle, approach and retreat tracks now begin at a deterministic frame offset derived from each fighter's visualSeed, so identical stances do not move in lockstep.
 - Strike, riposte, parry, hit, stagger and knockdown tracks still begin on their authored first frame; frame rates, cooldowns and combat timing are unchanged.

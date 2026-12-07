@@ -936,3 +936,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add native checks for different guard/walk offsets across fighter identities and a frame-zero attack reset; add Node source contracts.
 - [x] Full Godot 4.7.2 import/native tests, Allegro pipeline, five atlas exports/validations, 3v3/5v5 captures, five UI screenshots and Windows/Linux desktop exports passed (run 47807986690; commit 992fa565).
 - [ ] Capture and inspect short sequential combat frame strips to tune gait, foot plants, weapon trails and impact-to-recovery continuity. Artistic/FPS sign-off remains open.
+
+
+## P76 — Multi-frame deterministic arena review (2026-12-07)
+- [x] Sample six rendered frames across the production 3v3 combat simulation and compose a 3×2 full-resolution PNG strip.
+- [x] Repeat the same six-frame review for 5v5.
+- [x] Validate all six samples per format for nonempty 1440×810 images and publish the strips with their corresponding arena artifacts.
+- [x] Inspect the strips: 3v3 opens three distinct engagements; 5v5 starts across five lanes and consolidates into local melees after casualties.
+- [x] Full Godot 4.7.2 native/Node tests, Allegro, five atlas checks, 3v3/5v5 captures and strips, five UI screenshots, and Windows/Linux exports passed (run 47808687092; commit 9be46edb).
+- [ ] Tune animation readability across the sampled frames: stronger foot plants, weapon-specific trail timing, visible impact-to-recovery transitions and corpse/cluster readability. Static/sequence capture review is not a substitute for playtest or FPS profiling.
