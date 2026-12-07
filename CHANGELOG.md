@@ -2,7 +2,8 @@
 
 - Expanded class-specific 32×40 body-shape biases across torso, waist, shoulders, arms and legs while preserving the four individual recruit physiques and pixel-grid bounds.
 - Added native Godot matrix coverage requiring all sixteen schools to retain distinct body profiles for lean, athletic, stocky and heavy recruits. No combat, damage, animation timing, balance or save data changed.
-- Rendered atlas and full CI review pending; no visual approval is claimed until the refreshed captures are inspected.
+- Full Godot Native CI run 47870811935 passed, including Node contracts, Godot import/boot/native renderer tests, Allegro atlas validation, 3v3/5v5 captures, UI captures, and Windows/Linux desktop exports.
+- Inspected the refreshed physique and pure-black silhouette atlases, plus arena stills and consecutive-motion strips. School/body profiles are distinct across the four physiques; some differences remain subtle at game scale where armour overlaps the torso, so future refinement should emphasize school stance, arm/leg posture and equipment silhouette rather than inflating every body.
 
 ## 2026-12-07 — Low-interruption autonomous work rule
 
