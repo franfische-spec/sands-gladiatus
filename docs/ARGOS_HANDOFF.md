@@ -961,7 +961,7 @@
 - Keep P54's separate trail timing/length review at 2.2×, 2.8× and 3.5× sprite scales open. No manual Windows/Linux app launch or measured p95 ≤16.67 ms profiling has been performed; do not claim sustained 60 FPS.
 
 
-## P152 — P151 visual sign-off and next arena-readability handoff (2026-12-07 21:2x UTC)
+## P152 — P151 visual sign-off and next arena-readability handoff (2026-12-07 21:26 UTC)
 
 - Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`.
 - Live branch HEAD at resume: `dea7faeb948273495d25fb158bad22ad318a388c` (P151 checkpoint commit; implementation parent `17f20b3fea849655bde9e8de011e536493be6cbc`).
