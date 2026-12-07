@@ -140,6 +140,12 @@ A player can mix investments, but land, money, staff, and attention make every c
 | Horse and chariot house | Expanded stables, paddock, farrier, animal infirmary, transport yard | Better horse care, logistics, and mounted preparation | Feed, staff, animal health and infrastructure costs |
 | Fortified household | Walls, guardhouse, watchtowers, secure stores | Protection and resilience against incidents | High construction cost and upkeep |
 
+## Architect-led Ludus construction and courtyard capacity
+
+All optional Ludus additions are commissioned through the architect physically stationed beside the Domina on the upper tribune. The clickable architect opens the dedicated construction office. It is the purchase point for the sanctuary, private chambers, Hall of Champions, extra palus posts, log-carry station, footwork lanes, shield-wall station and courtyard extensions. Each plan has an explicit denarii price, a bounded level and a visible change in the native pixel-art scene. Private chambers are assigned only to gladiators explicitly selected by the player.
+
+A new Ludus begins with housing for 15 gladiators. Existing barracks upgrades retain their capacity contribution; each of seven architect courtyard plans adds up to five additional places. The combined native housing cap is 50. Recruitment is blocked when purchased housing is full. The expanded 480×78 practice yard uses additional Y-sorted depth rows to display up to 50 real 32×40 gladiator sprites without changing the 480×270 logical canvas or using filtered scaling. The architect shows current occupancy, maximum capacity and the next expansion price.
+
 ## Unlocks and construction
 
 Unlocking should be contextual rather than a single global level gate. Candidate requirements include:

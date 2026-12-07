@@ -13,6 +13,8 @@ const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native
 
 test('Step 6 renders a separate 480x78 hard-pixel yard with the requested stations', () => {
   assert.match(yard, /const LOGICAL_SIZE := Vector2i\(480, 78\)/);
+  assert.match(yard, /const BASE_YARD_CAPACITY := 15/);
+  assert.match(yard, /const MAX_VISIBLE_FIGHTERS := 50/);
   assert.match(yard, /Image\.create\(LOGICAL_SIZE\.x, LOGICAL_SIZE\.y, false, Image\.FORMAT_RGBA8\)/);
   assert.match(yard, /texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
   for (const method of ['_draw_palus_posts', '_draw_sparring_ring', '_draw_weights_station', '_draw_water_trough', '_draw_practice_weapon_rack']) {
