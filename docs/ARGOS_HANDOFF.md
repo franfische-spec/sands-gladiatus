@@ -119,3 +119,32 @@
 2. Complete owner-side OpenCode OAuth for Prometheor and Summer; register OpenCode as a Prometheor participant. Install Ziva into the existing Godot project, then use its dock to install `ziva-godot`. Verify every connection with `opencode mcp list`, Prometheor `list_agents` and `/toolchain-doctor`.
 3. Resume game work with a Ziva-evidenced readability pass: increase fighter readability relative to the 1440×810 arena capture while preserving 32×40 authored sprites, lane staging, foot contact, weapon trails and 5v5 spacing. Re-run full native/Allegro/atlas/UI/3v3/5v5/Windows/Linux CI. Do not claim FPS sign-off without p95 measurements.
 
+
+
+## P83 — First-action rule-enforcement bootstrap (2026-12-07 13:20 UTC)
+
+### Startup contract strengthened
+
+- Every chat/agent that first sees or resumes this repository must first fetch the live branch HEAD, read `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md` and the newest handoff, then audit and **apply missing or inconsistent rule enforcement before any game implementation**.
+- The audit covers project direction and Godot/pixel-art constraints, continuity/checkpoint rules, visual/test evidence claims, editor-agent/tool safety, owner approvals, handoff, agent configuration and CI contracts.
+- A missing rule must be repaired in the authoritative instructions and relevant configuration/tests, not merely noted. Local installs, OAuth, paid generation, publishing and external-account changes remain owner-authorized steps.
+- This is a startup governance gate, not a requirement to implement every unrelated roadmap item before each task.
+- Added enforcement to `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md`, `README.md`, and `tests/editor-agent-integrations.test.cjs`; recorded the milestone in `CHANGELOG.md`. No roadmap priority changed.
+
+### Repository and verification state
+
+- Repository: `franfische-spec/sands-gladiatus`
+- Active branch: `migration/godot-4-runtime`
+- Parent HEAD fetched before this checkpoint: `5c0419ebac89d3026483c881a10a225f3d691cb5`.
+- This handoff is included in the bootstrap checkpoint commit; the live branch HEAD fetched after the write is authoritative.
+- Previous HEAD CI run `47827487264` — Godot Native CI — **passed**. That run predates the newly added bootstrap regression assertion; the CI triggered by this checkpoint must validate the new assertion before it is called passed.
+- No local checkout/runtime or desktop Godot editor was available in this chat, so no local tests, in-editor playtest, fresh screenshots or profiler measurements are claimed.
+- Prior owner-side blockers remain: authenticate Summer and Prometheor in OpenCode, register the OpenCode Prometheor agent, and install/connect Ziva locally (preferred) or choose GDAI as the mutually exclusive editor-MCP alternative. Do not claim those tools are connected.
+- PR #26 remains a stale, draft, non-mergeable experiment and must stay unmerged.
+
+### Next actions
+
+1. Verify the CI run triggered by this checkpoint passes, especially `tests/editor-agent-integrations.test.cjs`.
+2. On every later repo visit, complete this rule bootstrap first, then resume the visual readability pass from P82: improve fighter scale against the 1440×810 arena while preserving the authored 32×40 silhouettes and 5v5 spacing.
+3. Complete owner-side tool authorization/installation only when the owner performs the required local steps; verify each connection before delegation.
+

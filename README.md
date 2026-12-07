@@ -21,7 +21,7 @@ The GitHub repository is currently public. Do not commit personal saves, credent
 
 ## Godot development tooling
 
-The branch `migration/godot-4-runtime` carries the Godot 4.7.2 runtime migration and native pixel-art renderer. Its editor-agent workflow is documented in [Editor agent integration](docs/EDITOR_AGENT_INTEGRATION.md). All chats and autonomous agents must follow the [mandatory continuity protocol](docs/CONTINUITY_PROTOCOL.md) and append a verified checkpoint to [the Argos handoff](docs/ARGOS_HANDOFF.md) before ending.
+The branch `migration/godot-4-runtime` carries the Godot 4.7.2 runtime migration and native pixel-art renderer. Its editor-agent workflow is documented in [Editor agent integration](docs/EDITOR_AGENT_INTEGRATION.md). The first action on every repository visit is the rule-enforcement bootstrap: audit and apply the project rules before resuming implementation, as required by [AGENTS.md](AGENTS.md) and the [continuity protocol](docs/CONTINUITY_PROTOCOL.md). All chats and autonomous agents must follow the [mandatory continuity protocol](docs/CONTINUITY_PROTOCOL.md) and append a verified checkpoint to [the Argos handoff](docs/ARGOS_HANDOFF.md) before ending.
 
 - **OpenCode** is the repository coordinator. The project includes `AGENTS.md`, `opencode.json` and review/playtest/regression commands.
 - **Ziva** is the preferred live Godot companion for scene inspection, screenshots, input-driven playtests and visual concept exploration. Install it into the existing Godot project, then use its dock to add the `ziva-godot` MCP server to OpenCode.

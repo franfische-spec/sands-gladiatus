@@ -1,3 +1,9 @@
+## 2026-12-07 — Mandatory first-action rule bootstrap
+
+- Strengthened the repository startup contract: every chat and coding agent must audit and apply the existing project, continuity, safety, tooling and checkpoint rules before any gameplay, art or feature work.
+- Added a mandatory bootstrap sequence to `AGENTS.md` and `docs/CONTINUITY_PROTOCOL.md`; documented the gate in the README.
+- Added CI regression coverage so the rule-enforcement gate cannot silently disappear. This bootstrap does not imply owner-side installs/authentication, paid generation or automatic implementation of unrelated roadmap items.
+
 ## 2026-12-07 — Mandatory cross-chat continuity checkpoints
 
 - Added `docs/CONTINUITY_PROTOCOL.md`, binding every ChatGPT conversation, OpenCode session, Prometheor worker and editor agent to read the latest handoff, checkpoint at milestones and before ending, commit to the shared repository and verify the remote SHA.

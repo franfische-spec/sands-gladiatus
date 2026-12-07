@@ -1,5 +1,21 @@
 # Blood & Laurel — project agent instructions
 
+
+## Mandatory repository bootstrap — first action on every visit
+
+When any chat, coding agent or autonomous contributor first opens, clones, receives or resumes this repository, its **first task is to bootstrap and enforce the repository rules**, not to start gameplay, art, feature, cleanup or refactoring work.
+
+1. Fetch the active branch and exact remote HEAD. Do not rely on remembered branch names, SHAs or chat context.
+2. Read this file, `docs/CONTINUITY_PROTOCOL.md` and the newest dated section of `docs/ARGOS_HANDOFF.md`.
+3. **Audit and apply the rules before doing project work.** Check that the mandatory project direction, continuity/checkpoint requirements, agent/editor safety boundaries, tool permissions, handoff requirements and CI contract tests are present, consistent and effective across the applicable instructions, documentation, agent configuration and tests.
+4. Repair missing or contradictory rule enforcement first: update the authoritative instructions, relevant agent configuration and regression tests together. Do not merely acknowledge or summarize a missing rule. Do not enable owner-authenticated tools, install local software, spend credits, publish, or mutate external accounts as part of this bootstrap.
+5. Run the focused rule/agent integration tests when the environment permits. If local execution is unavailable, make CI enforce the contract and record the verification as pending rather than claiming it passed.
+6. Save and remotely verify a checkpoint for any bootstrap changes. Record any owner-side blockers explicitly.
+7. Only after the applicable rules are implemented, checked or clearly recorded as blocked may the agent resume the next task in the latest handoff.
+
+This is a **rule-enforcement bootstrap**, not an instruction to implement every item on the gameplay roadmap before each task. Never skip it to get straight to coding.
+
+
 ## Non-negotiable project direction
 - The canonical game project is this repository and its Godot 4.7.2 project. Godot remains the only production runtime.
 - The primary visual and combat reference is Domina at the level of visual readability, restraint, presentation and combat feel. Create original Blood & Laurel art. Never copy Domina sprites, portraits, UI, source assets or exact compositions.

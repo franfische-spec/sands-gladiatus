@@ -91,3 +91,14 @@ test('every agent must commit a durable handoff before ending a session', () => 
   assert.match(continuity, /Append a dated, numbered section to/);
   assert.match(continuity, /The next agent must begin by fetching the latest branch HEAD/);
 });
+
+
+test('every repository visit begins with a rule-enforcement bootstrap before implementation work', () => {
+  assert.match(agents, /Mandatory repository bootstrap — first action on every visit/);
+  assert.match(agents, /first task is to bootstrap and enforce the repository rules/i);
+  assert.match(agents, /Only after the applicable rules are implemented, checked or clearly recorded as blocked/i);
+  assert.match(continuity, /MANDATORY FIRST ACTION — RULE BOOTSTRAP/);
+  assert.match(continuity, /audit and apply the repository's existing rules/i);
+  assert.match(continuity, /Do not start ordinary game work until this audit is complete/i);
+  assert.match(readme, /first action on every repository visit is the rule-enforcement bootstrap/i);
+});

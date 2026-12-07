@@ -6,6 +6,20 @@ This protocol applies to **every ChatGPT conversation, OpenCode session, Prometh
 
 Never finish a work session with meaningful progress existing only in chat context, tool output, a local uncommitted diff or an agent's private workspace. Safeguard it in the shared Git repository so the next chat can resume without asking the owner to repeat context.
 
+## MANDATORY FIRST ACTION — RULE BOOTSTRAP
+
+Before any feature, gameplay, art, cleanup, refactor or implementation task, the first action on every repository visit is to **audit and apply the repository's existing rules**. Reading them without enforcing them is not sufficient.
+
+1. Fetch the live active branch and HEAD from GitHub; never trust remembered state.
+2. Read `AGENTS.md`, this protocol and the newest section of `docs/ARGOS_HANDOFF.md`.
+3. Audit whether the rules are present, mutually consistent and operational in the relevant repository instructions, `README.md`, agent/editor configuration and CI regression tests. Cover project direction and engine/art constraints, continuity and checkpoints, evidence/claim standards, tool permissions, owner approvals and handoff obligations.
+4. Implement or repair missing rule enforcement first. Update the authoritative instruction, configuration and a regression test together when applicable. Do not start ordinary game work until this audit is complete.
+5. Run focused tests when possible. When local execution is unavailable, use the existing CI contract and record its pending status accurately.
+6. Commit and verify any bootstrap changes before proceeding. Explicitly record blockers that require owner-side installation, authentication or approval; do not attempt those actions without the required owner action.
+7. Resume the next concrete task from the latest handoff only after the rule bootstrap has been completed or its exact blocker has been recorded.
+
+This gate enforces the rules; it does **not** require implementing every unrelated roadmap feature at every startup.
+
 ## Start of every session
 
 1. Read `AGENTS.md`, this file, and the latest section of `docs/ARGOS_HANDOFF.md` before changing anything.
