@@ -2,7 +2,7 @@
 
 - Replaced the fixed sprite-offset easing response with a bounded, phase-aware response driven by recruit physique and weapon family. Heavy swings carry more momentum; rapid cuts settle faster; staggers and knockdowns use heavier settling while parries/evasions remain responsive.
 - Added native Godot checks for rapid/blade/heavy weapon ordering, lean/heavy physique ordering, reaction-phase ordering and interpolation bounds. Sprite frame cadence, damage, targeting, combat simulation and save data are unchanged.
-- Full native/desktop CI and refreshed combat captures are pending.
+- Full Godot Native CI run 47872293250 passed on the final P129 handoff head, including all Node/native tests, Allegro atlas validation, 3v3/5v5 and UI captures, and Windows/Linux desktop exports. Intermediate typed-test parse issue was corrected without weakening assertions. Refreshed arena sequence strips were inspected; movement remains readable, though live high-frame-rate playtest is still needed for full interpolation sign-off.
 
 ## 2026-12-07 — Distinct body silhouettes for all sixteen schools (P128)
 
