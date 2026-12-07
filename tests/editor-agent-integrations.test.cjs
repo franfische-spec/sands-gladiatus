@@ -37,7 +37,7 @@ test('OpenCode config enables Summer research and keeps GDAI opt-in until local 
   assert.match(config.commands['arena-visual-review'].template, /Never call both editor servers/);
   assert.match(config.commands['combat-playtest'].template, /Use ziva-godot first/);
   assert.match(config.commands['summer-reference-search'].template, /Do not generate images/);
-  assert.match(config.commands['toolchain-doctor'].template, /allow only `summer-engine_summer_search`/);
+  assert.ok(config.commands['toolchain-doctor'].template.includes('allow only `summer-engine_summer_search`'));
   assert.match(config.commands['toolchain-doctor'].template, /Do not install software/);
 });
 
