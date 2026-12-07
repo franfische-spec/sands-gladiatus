@@ -1,4 +1,9 @@
 
+### P133 CI contract audit
+- Added tests/arena-faction-markers.test.cjs to the explicit Godot Native CI Node command; it had been omitted, so P132's faction-shadow regression was not previously enforced by that workflow.
+- Source-contract spot checks passed in the tool runtime. Actual Node/Godot execution remains pending because CI has not started a job on the updated head.
+
+
 ## 2026-12-07 — P133 arena sand wear
 
 - Removed the visually dominant central sand circle and added deterministic, subtle two-tone footwork scuffs that follow arena perspective.
