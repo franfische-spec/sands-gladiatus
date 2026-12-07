@@ -699,9 +699,8 @@ func _draw_sand_floor(w: float, h: float) -> void:
 			var x := x_start + float(stroke) * half_width * 0.45
 			var end_x := minf(w * 0.5 + half_width, x + 16.0 + t * 28.0)
 			draw_line(Vector2(x, y), Vector2(end_x, y + 1.0 + t), Color(shadow_sand, 0.13 + t * 0.10), 1.0)
-	# The worn central circle is a recognizable arena landmark.
-	draw_arc(Vector2(w * 0.5, h * 0.87), w * 0.15, PI, TAU, 36, Color("#886747"), 2.0, false)
-	draw_arc(Vector2(w * 0.5, h * 0.87), w * 0.145, 0.0, PI, 36, Color("#d9b57b"), 1.0, false)
+	# Broken, low-contrast scuffs suggest repeated footwork without a tactical centre ring.
+	_draw_arena_scuffs(w, h, top_y, shadow_sand, light_sand)
 	# Foreground edge blocks and scuff marks.
 	for block in range(30):
 		var x := float(block) * w / 30.0
@@ -710,6 +709,22 @@ func _draw_sand_floor(w: float, h: float) -> void:
 	# A narrow far-edge seam grounds the sand without cutting across the combatants.
 	draw_rect(Rect2(w * 0.16, top_y - 1.0, w * 0.68, 1.0), Color(shadow_sand, 0.45))
 	_draw_sand_grain(w, h, top_y, shadow_sand, light_sand)
+
+
+func _draw_arena_scuffs(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:
+	# Deterministic short scrape marks follow the floor perspective and remain below fighter contrast.
+	for scuff_index in range(14):
+		var seed_value := scuff_index * 47 + 23
+		var depth := 0.22 + float(posmod(seed_value * 17, 73)) / 100.0
+		var y := roundf(lerpf(top_y + 24.0, h * 0.94, depth))
+		var half_width := lerpf(w * 0.30, w * 0.49, depth)
+		var x_ratio := float(posmod(seed_value * 29 + 11, 97)) / 96.0
+		var x := roundf(w * 0.5 + (x_ratio * 2.0 - 1.0) * half_width)
+		var direction := -1.0 if scuff_index % 2 == 0 else 1.0
+		var mark_length := 5.0 + float(scuff_index % 4) * 2.0
+		var tilt := float((scuff_index % 3) - 1)
+		draw_line(Vector2(x, y), Vector2(x + direction * mark_length, y + tilt), Color(light_sand.r, light_sand.g, light_sand.b, 0.13), 1.0)
+		draw_line(Vector2(x + direction * 2.0, y + 1.0), Vector2(x + direction * (mark_length - 1.0), y + tilt + 1.0), Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.10), 1.0)
 
 func _draw_sand_grain(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:
 	# Fixed integer hashes keep the sand texture deterministic across captures and saves.
