@@ -408,6 +408,39 @@ func _run_suite() -> void:
 			float(physique_animation_rates.get("heavy", 0.0))
 		):
 			failures.append("Visual animation cadence does not become more deliberate as physique mass increases.")
+		var blade_motion_fighter: Dictionary = lean_physique.duplicate(true)
+		blade_motion_fighter["gear"] = {"weapon": "gladius"}
+		var heavy_weapon_motion_fighter: Dictionary = lean_physique.duplicate(true)
+		heavy_weapon_motion_fighter["gear"] = {"weapon": "arenaHammer"}
+		var rapid_motion_fighter: Dictionary = lean_physique.duplicate(true)
+		rapid_motion_fighter["gear"] = {"weapon": "sica"}
+		var heavy_body_motion_fighter: Dictionary = heavy_physique.duplicate(true)
+		heavy_body_motion_fighter["gear"] = {"weapon": "gladius"}
+		fighter_view.configure(blade_motion_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		var blade_motion_response := fighter_view._pose_motion_response()
+		fighter_view.configure(heavy_weapon_motion_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		var heavy_weapon_motion_response := fighter_view._pose_motion_response()
+		fighter_view.configure(rapid_motion_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		var rapid_motion_response := fighter_view._pose_motion_response()
+		fighter_view.configure(heavy_body_motion_fighter, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("attack")
+		var heavy_body_motion_response := fighter_view._pose_motion_response()
+		fighter_view.set_combat_pose("stagger")
+		var stagger_motion_response := fighter_view._pose_motion_response()
+		fighter_view.set_combat_pose("evade")
+		var evade_motion_response := fighter_view._pose_motion_response()
+		if not (rapid_motion_response > blade_motion_response and blade_motion_response > heavy_weapon_motion_response):
+			failures.append("Rapid cuts did not settle faster than blade strikes and heavy weapon swings.")
+		if heavy_body_motion_response >= blade_motion_response:
+			failures.append("Heavy recruits did not carry more visual momentum than lean recruits.")
+		if stagger_motion_response >= evade_motion_response:
+			failures.append("Stagger recoil did not settle more deliberately than a quick evasion.")
+		if blade_motion_response < 12.0 or rapid_motion_response > 30.0:
+			failures.append("Pose motion response escaped the stable interpolation bounds.")
+
 		var seeded_guard_a: Dictionary = lean_physique.duplicate(true)
 		var seeded_guard_b: Dictionary = lean_physique.duplicate(true)
 		seeded_guard_a["visualSeed"] = 1
