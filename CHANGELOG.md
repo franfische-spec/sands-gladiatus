@@ -596,3 +596,9 @@
 - Aligned authored contact lookup with spear variants (pike/lance/javelin), hand-wrap weapons and the drawn sling endpoint; lasso contact now resolves to the actual final loop pixel.
 - Added a native matrix across every weapon entry in `equipmentVisuals`, checking resolved family tips, 32×40 bounds and visible-pixel contact. No combat damage, cadence, simulation or save behavior changed.
 - Full CI validation is running on HEAD `6df8d26d93b861ae7c9df1123bb45f03c5191529`; family-wide geometry is not approved until the native matrix passes.
+
+
+## 2026-12-07 — Keep clipped weapon contacts on visible pixels
+- The new all-equipment native matrix exposed a boundary case: when a custom weapon-head segment lay fully outside the 32×40 sprite, the endpoint helper clamped the off-screen coordinate instead of returning the last actually drawn pixel.
+- Changed the helper to signal an invisible segment and fall back to the final in-bounds pixel on the weapon shaft. The native matrix retains its strict pixel-alpha assertion; no assertion was weakened.
+- Validation of the fix is pending on the current Godot Native CI run.
