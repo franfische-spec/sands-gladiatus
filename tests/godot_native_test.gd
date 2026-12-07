@@ -1408,6 +1408,16 @@ func _run_suite() -> void:
 			five_lane_targets[str(blue_target.get("id", ""))] = true
 		if five_lane_targets.size() != 5:
 			failures.append("Native 5v5 target selection did not distribute five allies across five opponents.")
+		var rescue_actor: Dictionary = five_blue[0]
+		var threatened_ally: Dictionary = five_blue[1]
+		var rescue_opponent: Dictionary = five_red[0]
+		threatened_ally["hp"] = 5
+		rescue_opponent["targetId"] = str(threatened_ally.get("id", ""))
+		if five_lane_test._rescue_priority(rescue_actor, rescue_opponent) <= 0.0:
+			failures.append("Native rescue targeting did not prioritize an opponent threatening a wounded ally.")
+		rescue_opponent["targetId"] = str(rescue_actor.get("id", ""))
+		if five_lane_test._rescue_priority(rescue_actor, rescue_opponent) != 0.0:
+			failures.append("Native rescue targeting incorrectly rewarded an opponent already fighting the acting gladiator.")
 
 	var ffa_distribution_test = COMBAT_SCRIPT.new()
 	var distribution_factions: Array = [

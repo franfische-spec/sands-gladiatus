@@ -747,6 +747,7 @@ func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 		if actor_lane >= 0 and candidate_lane >= 0:
 			score += float(abs(actor_lane - candidate_lane)) * 140.0
 		score -= minf(4.0, float(candidate.get("pressure", 0.0)) * 0.04)
+		score -= _rescue_priority(actor, candidate)
 		if str(candidate.get("id", "")) == previous_target:
 			score -= 8.0
 		if score < best_score:
@@ -777,6 +778,31 @@ func _engagement_load(actor: Dictionary, target_id: String) -> int:
 		if str(ally.get("targetId", "")) == target_id:
 			engagement_count += 1
 	return engagement_count
+
+func _rescue_priority(actor: Dictionary, candidate: Dictionary) -> float:
+	# Intercept an opponent pressuring a badly wounded ally, without rewarding
+	# a rescue bonus when that opponent is already fighting the acting gladiator.
+	var threatened_ally_id := str(candidate.get("targetId", ""))
+	if threatened_ally_id.is_empty() or threatened_ally_id == str(actor.get("id", "")):
+		return 0.0
+	var free_for_all := bool(battle.get("freeForAll", false))
+	var allies: Array = []
+	if free_for_all:
+		allies = battle.get("allActors", [])
+	else:
+		allies = battle.get("players", []) if int(actor.get("side", 0)) == 0 else battle.get("enemies", [])
+	for ally_value in allies:
+		if not (ally_value is Dictionary):
+			continue
+		var ally: Dictionary = ally_value
+		if str(ally.get("id", "")) != threatened_ally_id or int(ally.get("hp", 0)) <= 0:
+			continue
+		if free_for_all and str(ally.get("factionId", "")) != str(actor.get("factionId", "")):
+			return 0.0
+		var health_ratio := float(ally.get("hp", 0)) / maxf(1.0, float(ally.get("maxHp", 1)))
+		var urgency := clampf((0.70 - health_ratio) / 0.70, 0.0, 1.0)
+		return urgency * 54.0
+	return 0.0
 
 func _rear_attack_bonus(attacker: Dictionary, defender: Dictionary) -> float:
 	var horizontal_offset := float(attacker.get("x", 0.0)) - float(defender.get("x", 0.0))
