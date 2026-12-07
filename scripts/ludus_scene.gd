@@ -491,6 +491,7 @@ var _ground_floor_elements: Dictionary = {}
 var _ground_floor_layout: Dictionary = {}
 var _campaign_upgrades: Dictionary = {}
 var _yard_layer: LudusTrainingYard
+var _interface_layer: Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
