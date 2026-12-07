@@ -228,3 +228,12 @@
 - Parent HEAD: `a5c25818a9ce9ea5219df21ba30b5482ad4c93dc`. Skill-tree graph CI run `47832125287` was still in progress when the arena-detail work began; its final result must be checked. New CI for this commit is pending.
 - No fresh rendered capture is claimed yet. Inspect the next arena still/sequence to ensure stone seams and sand grain stay subordinate to gladiator silhouettes, contact flashes and weapon trails. No FPS claim is made.
 - Next: verify CI, visually inspect the updated arena screenshots and skill-tree screenshot; tune pixel detail density from evidence, then tackle remaining 5v5 formation and whole-screen Domina-like composition gaps.
+
+
+## P90 — Godot 4.7.2 sand-alpha compatibility fix (2026-12-07 13:37 UTC)
+
+- CI run `47832493969` failed during Godot import because `Color.with_alpha()` is not available in Godot 4.7.2; the error was isolated to the newly added sand-grain helper at `scripts/arena_stage.gd:700`. Node and native tests did not run in that failed execution.
+- Replaced the unsupported method with explicit `Color(r, g, b, alpha)` construction and a typed `Color` local. Pixel positions, density, deterministic seed and palette choice remain unchanged.
+- Parent HEAD: `92d2db98b5e3ff17612a492944bfaaf32f40bc49`. Earlier P88 skill-tree graph CI `47832125287` completed successfully, including UI screenshot artifact `16063469187`; the 1600×900 skill-tree screenshot was inspected and shows the shared root and two connected branches with all levels/states still represented.
+- This correction is in a new checkpoint commit; its full CI is pending. No updated arena screenshots or FPS claim yet.
+- Next: confirm Godot import, contracts, native simulation, atlas/Allegro and arena captures pass; inspect the updated sand texture at real 1440×810 scale and tune only if it competes with fighter readability.

@@ -1,3 +1,8 @@
+## 2026-12-07 — Godot color-alpha compatibility correction
+
+- Replaced the unsupported `Color.with_alpha()` call in arena sand grain with explicit RGBA constructors supported by the project's Godot 4.7.2 runtime.
+- Previous surface-detail CI run `47832493969` failed during script import on that API mismatch; Node/native tests were skipped. A fresh full CI run must verify the correction.
+
 ## 2026-12-07 — Pixel-scale arena surface detail
 
 - Added deterministic staggered stone-course seams and restrained pixel-sized sand grain to the native arena. The pattern is fixed-hash, weather-aware through the existing sand palette, and uses no generated textures or smoothing.

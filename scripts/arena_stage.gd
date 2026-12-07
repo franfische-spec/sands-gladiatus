@@ -697,7 +697,11 @@ func _draw_sand_grain(w: float, h: float, top_y: float, shadow_sand: Color, ligh
 		var half_width := lerpf(w * 0.30, w * 0.51, depth)
 		var x_ratio := float(posmod(seed_value * 97 + 43, 991)) / 990.0
 		var grain_x := roundf(w * 0.5 + (x_ratio * 2.0 - 1.0) * half_width)
-		var grain_color := shadow_sand.with_alpha(0.18) if grain_index % 3 == 0 else light_sand.with_alpha(0.14)
+		var grain_color: Color
+		if grain_index % 3 == 0:
+			grain_color = Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.18)
+		else:
+			grain_color = Color(light_sand.r, light_sand.g, light_sand.b, 0.14)
 		var grain_width := 2.0 if grain_index % 5 == 0 else 1.0
 		draw_rect(Rect2(grain_x, grain_y, grain_width, 1.0), grain_color)
 
