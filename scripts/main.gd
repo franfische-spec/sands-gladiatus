@@ -8,6 +8,8 @@ const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
 const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
 const YARD_SCRIPT = preload("res://scripts/ludus_yard.gd")
 const RIVAL_SCRIPT = preload("res://scripts/rival_simulation.gd")
+const STABLES_SCRIPT = preload("res://scripts/stables_scene.gd")
+const REPORT_SCRIPT = preload("res://scripts/battle_report.gd")
 
 var database: GameDatabase
 var campaign: CampaignStore
@@ -135,11 +137,18 @@ func show_view(view_id: String) -> void:
 	_skill_node_list = null
 	_arena_deployment_panel = null
 	_arena_start_button = null
+	_arena_format_selector = null
+	_arena_roster_selector = null
+	_arena_command_actor_selector = null
+	_arena_command_target_selector = null
+	_arena_command_order_selector = null
+	_arena_command_apply_button = null
 	for child in _view_container.get_children():
 		child.queue_free()
 	arena_stage = null
 	match view_id:
 		"estate": _build_estate_view()
+		"stables": _build_stables_view()
 		"roster": _build_roster_view()
 		"training": _build_training_view()
 		"arena": _build_arena_view()
@@ -314,7 +323,7 @@ func _build_estate_view() -> void:
 		summary.add_child(metrics[index])
 
 	var actions := VBoxContainer.new()
-	actions.custom_minimum_size = Vector2(168.0, 0.0)
+	actions.custom_minimum_size = Vector2(188.0, 0.0)
 	actions.add_theme_constant_override("separation", 6)
 	actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	inside.add_child(actions)
@@ -326,6 +335,10 @@ func _build_estate_view() -> void:
 	train_button.custom_minimum_size = Vector2(168.0, 34.0)
 	train_button.pressed.connect(show_view.bind("training"))
 	actions.add_child(train_button)
+	var stables_button := _button("VISIT THE STABLES", Color("#745538"))
+	stables_button.custom_minimum_size = Vector2(188.0, 34.0)
+	stables_button.pressed.connect(show_view.bind("stables"))
+	actions.add_child(stables_button)
 
 	var yard_view = YARD_SCRIPT.new()
 	yard_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -344,6 +357,62 @@ func _build_estate_view() -> void:
 	for event in events.slice(maxi(0, events.size() - 3), events.size()):
 		recent.append(str(event))
 	_view_container.add_child(_label("   ·   ".join(recent) if not recent.is_empty() else "No events recorded.", 12, Color("#c7b99f")))
+
+func _build_stables_view() -> void:
+	var stable_data: Dictionary = database.catalog.get("upgrades", {}).get("stable", {})
+	var stable_level := clampi(int(campaign.state.get("upgrades", {}).get("stable", 0)), 0, int(stable_data.get("maxLevel", 3)))
+	_view_container.add_child(_section_heading("THE STABLES", "A separate wing of the ludus, reached from the courtyard and entered as its own place."))
+
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	_view_container.add_child(actions)
+	var back_button := _button("RETURN TO THE LUDUS", Color("#665136"))
+	back_button.pressed.connect(show_view.bind("estate"))
+	actions.add_child(back_button)
+	var improvements_button := _button("HOUSE IMPROVEMENTS", Color("#526044"))
+	improvements_button.pressed.connect(show_view.bind("improvements"))
+	actions.add_child(improvements_button)
+
+	var status_panel := PanelContainer.new()
+	status_panel.name = "StableFacilityStatus"
+	status_panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#80613d"), 0))
+	_view_container.add_child(status_panel)
+	var status_row := HBoxContainer.new()
+	status_row.add_theme_constant_override("separation", 18)
+	status_panel.add_child(_with_margin(status_row, 12, 8))
+	status_row.add_child(_metric("FACILITY", "NOT BUILT" if stable_level <= 0 else "OPERATIONAL"))
+	status_row.add_child(_metric("BUILDING TIER", "%d / %d" % [stable_level, int(stable_data.get("maxLevel", 3))]))
+	status_row.add_child(_metric("HOUSE FUNDS", "%d DENARII" % int(campaign.state.get("denarii", 0))))
+	var stable_costs: Array = stable_data.get("costs", [])
+	var next_cost := int(stable_costs[stable_level]) if stable_level < stable_costs.size() else 0
+	var upgrade_text := "MAXIMUM TIER REACHED" if next_cost <= 0 else "NEXT WORKS · %d DENARII" % next_cost
+	status_row.add_child(_metric("NEXT IMPROVEMENT", upgrade_text))
+
+	if stable_level <= 0:
+		var notice := _label("The stable site is reserved but has not been built. Commission its first tier from House Improvements.", 11, Color("#c58b72"))
+		notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_view_container.add_child(notice)
+	else:
+		var notice := _label("The stable building is open. Its architecture and fittings reflect the current facility tier.", 11, Color("#b8aa91"))
+		notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_view_container.add_child(notice)
+
+	var viewport_scroll := ScrollContainer.new()
+	viewport_scroll.name = "StableInteriorScroll"
+	viewport_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	viewport_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewport_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_view_container.add_child(viewport_scroll)
+	var stable_scene: Control = STABLES_SCRIPT.new()
+	stable_scene.name = "StablesInterior"
+	stable_scene.custom_minimum_size = Vector2(960.0, 540.0)
+	stable_scene.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stable_scene.call("configure_stable", stable_level)
+	viewport_scroll.add_child(stable_scene)
+
+	var registry_note := _label("The native campaign does not yet store owned mounts or horse assignments; this screen shows the stable itself without inventing animals or capacity.", 10, Color("#9f927d"))
+	registry_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_view_container.add_child(registry_note)
 
 func _build_roster_view() -> void:
 	_view_container.add_child(_section_heading("THE GLADIATORS", "Every name is a life in the house: school, scars, loyalty, victories and the equipment carried into the sand."))
