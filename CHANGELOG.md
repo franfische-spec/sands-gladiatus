@@ -1,4 +1,8 @@
 
+## 2026-12-07 — P80 native CI pass and Scissor capture correction
+- Godot Native CI runs 47913796737 and 47914164196 passed all 23 active steps, including Node contracts, native Godot weapon-profile assertions for curved sica/scissor/punch/short dagger, Allegro, atlas validation, 1v1/3v3/5v5 captures and Windows/Linux exports.
+- Visual review caught that the 5v5 Scissor actor was equipped with broadSpatha rather than its class-specific scissorBlade, so the new scissor trail was not exercised in that capture. Corrected the fixture and added a Node contract; commit 85f9952e. CI run 47915070300 is in progress for fresh captures.
+
 ## 2026-12-07 — P80 trail test-contract correction
 - First run 47913428157 imported the Godot project successfully and failed only in two Node contract expectations (undefined `nativeTests` binding and a stale trail-border regex). Corrected both in tests/native-impact-emphasis.test.cjs and tests/native-weapon-trails.test.cjs; no renderer changes were needed for these failures.
 - Contract correction commit 567a3ac3. Replacement run 47913796737 has passed import, Node contracts and native boot; Allegro inspector build is running and the native trail matrix remains pending.

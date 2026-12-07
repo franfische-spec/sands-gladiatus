@@ -923,3 +923,15 @@
 - Replacement CI run `47913796737` is in progress on the exact corrected test commit. Godot import/parse, full Node source-contract step and native boot passed; Allegro inspector build is active. Native profile assertions, atlas, arena captures and Windows/Linux exports remain pending.
 - P80 still includes four separate effects: curved sica, crescent scissor, punch/cestus and short single-pugio; paired/twin weapons alone retain the rapid echo. Combat sim timings/damage/balance/atlas indices are unchanged.
 - Next: poll `47913796737`; diagnose any native trail-profile assertions, then inspect fresh 3v3/5v5 strips for the curved/scissor/punch families before marking P80 complete.
+
+
+## P148 — P80 native verification and Scissor capture fixture correction (2026-12-07 20:47 UTC)
+
+- Live branch before docs update: `migration/godot-4-runtime` at `85f9952e6259e9bf721d7bf938fce51d2b24eb51`.
+- P80 renderer change: `00b1f5e8b5047ed3e638d283302e6d19f32ee59c`; source/native test correction: `567a3ac3b3e76f27644629db23ea346e42204cd3`; corrected team-review fixture: `85f9952e6259e9bf721d7bf938fce51d2b24eb51`.
+- Full CI run `47913796737` passed all 23 workflow steps on the corrected trail tests. The full native profile matrix passed for single sica (curved/no echo), scissor (crescent), cestus (compact punch), and pugio (short single-blade), alongside blade/spear/heavy/twin profiles. Allegro build/self-test, five atlases, deterministic 1v1/3v3/5v5 captures, UI screenshots and Windows/Linux exports also passed. Run `47914164196` passed all 23 active steps on docs commit `64bd0ff8bc59fc540c31b5d0db84d7e74651d593`.
+- Inspected P80 artifacts from run 47914164196: 1v1 `16100489740`, 3v3 `16101103768`, 5v5 `16102371802`, UI `16100744188`, pixel atlases `16101683201`. The 3v3 fixture uses Thraex + sica and 5v5 uses Pugilist + leatherCestus. Visual review of the 5v5 lineup showed the Scissor class was incorrectly equipped with broadSpatha, so the `scissor` trail family had no actual in-fight representation despite passing native profile tests.
+- Corrected `tools/capture_team_combat_review.gd`: Scissor now equips `scissorBlade`, its catalog-defined signature weapon; added a contract in `tests/native-team-arena-capture.test.cjs` to prevent reverting that pairing. Commit `85f9952e6259e9bf721d7bf938fce51d2b24eb51`.
+- Fresh Godot Native CI run `47915070300` is in progress on the corrected fixture commit. It had completed setup/checkout and was installing templates at the first check. The refreshed 5v5 still/sequence must be inspected before P80 can close.
+- P80 remains presentation-only; weapon damage, strike windows, stamina, combat outcomes and atlas indices remain unchanged. No manual desktop launch or measured 60 FPS profiling is claimed.
+- Next: monitor `47915070300`; inspect the 5v5 Scissor trail at native and 3×/4× nearest-neighbour scales and confirm sica/cestus trail readability remains intact; close P80 after that review.
