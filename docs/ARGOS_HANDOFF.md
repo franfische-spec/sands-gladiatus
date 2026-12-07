@@ -470,3 +470,11 @@
 - Extended `tests/godot_native_test.gd` to exercise explicit shifted source/target poses, melee/parry/ranged positions and an opposite-facing mirrored weapon tip. Updated the Node impact contract and `CHANGELOG.md`.
 - P113 CI/screenshots pending. Verify GDScript import and all native shifted-pose assertions; then review new 3v3/5v5 sequences. No damage, combat timing, weapon cadence, saves or balance changed. No FPS p95 or live Ziva playtest claim; MCP owner-side setup remains unverified.
 - Next: validate P113 end-to-end. If clean, continue character reaction polish only where the actual captures show a readability issue.
+
+
+## P114 — Align pose-aware diagnostic contract (2026-12-07 15:04 UTC)
+
+- P113 commit `a928c43766d64661b73fc462b161dc7a70d50af6` CI run `47849309018`: Godot import passed and 88/89 Node contracts passed. One remaining failure was only an outdated expected diagnostic string in `tests/native-impact-emphasis.test.cjs`; the native test itself now uses the newer wording that includes the animated weapon tip.
+- Updated that diagnostic expectation. Pose offset projection, mirrored facing check and native expected coordinates are unchanged.
+- P114 CI pending; verify all Node contracts, then the native Godot suite and arena artifacts.
+- Next: validate P114 end-to-end, inspect weapon sparks while sprites lunge/recoil, and make further renderer changes only if captures show a visible mismatch. No combat balance/timing/save changes; no FPS p95 or live Ziva claim.

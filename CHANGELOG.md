@@ -555,3 +555,8 @@
 - Updated weapon-tip and body contact projection to include each fighter's live pixel pose offset before scale. Contact sparks now follow lunges and recoil displacement instead of anchoring to the static Node2D origin.
 - Extended the native suite with shifted source/target poses and an opposite-facing weapon-tip check. The solo impact anchor also follows the scaled pose offset.
 - No changes to combat timing, simulation, balance, animation frames, damage or saves.
+
+
+## 2026-12-07 — Pose-aware contact assertion wording
+- Updated the impact contract's expected native diagnostic to the pose-aware wording now emitted by the native test. All other 88 Node assertions passed; the sole failing assertion was a stale diagnostic phrase.
+- No product code changed in this test-only correction.
