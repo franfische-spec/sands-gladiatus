@@ -150,6 +150,7 @@ func show_view(view_id: String) -> void:
 	match view_id:
 		"estate": _build_estate_view()
 		"ludus": _build_ludus_view()
+		"architect": _build_architect_view()
 		"stables": _build_stables_view()
 		"roster": _build_roster_view()
 		"training": _build_training_view()
@@ -374,10 +375,162 @@ func _build_ludus_view() -> void:
 func _on_ludus_navigation_requested(view_id: String) -> void:
 	var reachable_views: Array[String] = [
 		"estate", "roster", "training", "arena", "skills",
-		"improvements", "market", "stables", "rivals", "legacy"
+		"improvements", "market", "stables", "rivals", "legacy", "architect"
 	]
 	if view_id in reachable_views:
 		show_view(view_id)
+
+
+func _build_architect_view() -> void:
+	_view_container.add_child(_section_heading("THE ARCHITECT", "Commission optional Ludus buildings, training stations and larger practice grounds. Every purchase changes the estate."))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	_view_container.add_child(actions)
+	var return_button := _button("RETURN TO THE LUDUS", Color("#665136"))
+	return_button.pressed.connect(show_view.bind("ludus"))
+	actions.add_child(return_button)
+	var improvements_button := _button("HOUSE UPGRADES", Color("#526044"))
+	improvements_button.pressed.connect(show_view.bind("improvements"))
+	actions.add_child(improvements_button)
+
+	var capacity := campaign.get_roster_capacity()
+	var housed := campaign.get_housed_fighter_count()
+	var yard_level := int(campaign.state.get("yardExpansionLevel", 0))
+	var buildings: Dictionary = campaign.state.get("ludusBuildings", {})
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 18)
+	_view_container.add_child(summary)
+	summary.add_child(_metric("HOUSE FUNDS", "%d DENARII" % int(campaign.state.get("denarii", 0))))
+	summary.add_child(_metric("GLADIATORS HOUSED", "%d / 50" % housed))
+	summary.add_child(_metric("CURRENT CAPACITY", str(capacity)))
+	summary.add_child(_metric("YARD WORKS", "%d / 7" % yard_level))
+
+	var plans: Dictionary = database.catalog.get("ludusConstruction", {})
+	var expansion: Dictionary = plans.get("yardExpansion", {})
+	var expansion_costs: Array = expansion.get("costs", [])
+	var next_expansion_cost := int(expansion_costs[yard_level]) if yard_level < expansion_costs.size() else 0
+	var next_capacity := mini(50, capacity + 5)
+	var yard_panel := PanelContainer.new()
+	yard_panel.name = "ArchitectYardExpansion"
+	yard_panel.add_theme_stylebox_override("panel", _panel_style(Color("#302922"), Color("#9b7047"), 0))
+	_view_container.add_child(yard_panel)
+	var yard_row := HBoxContainer.new()
+	yard_row.add_theme_constant_override("separation", 12)
+	yard_panel.add_child(_with_margin(yard_row, 12, 9))
+	var yard_info := VBoxContainer.new()
+	yard_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	yard_row.add_child(yard_info)
+	yard_info.add_child(_label("EXPAND THE TRAINING COURTYARD", 14, Color("#ead8b6"), true))
+	yard_info.add_child(_label("CAPACITY %d → %d · EACH PLAN ADDS FIVE HOUSING PLACES · MAXIMUM 50" % [
+		capacity, next_capacity
+	], 10, Color("#b8aa91")))
+	var yard_button := _button("MAXIMUM CAPACITY" if capacity >= 50 else ("EXTEND · %d DEN." % next_expansion_cost), Color("#745538"))
+	yard_button.disabled = capacity >= 50 or yard_level >= expansion_costs.size() or int(campaign.state.get("denarii", 0)) < next_expansion_cost
+	if not yard_button.disabled:
+		yard_button.pressed.connect(_on_purchase_yard_expansion)
+	yard_row.add_child(yard_button)
+
+	var scroll := ScrollContainer.new()
+	scroll.name = "ArchitectPlansScroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "ArchitectPlans"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 7)
+	scroll.add_child(list)
+
+	var facilities: Dictionary = plans.get("facilities", {})
+	var facility_order: Array[String] = [
+		"sanctuary", "privateChambers", "hallOfChampions",
+		"palusLine", "logCarry", "footworkLanes", "shieldWall"
+	]
+	for facility_id in facility_order:
+		var facility: Dictionary = facilities.get(facility_id, {})
+		if facility.is_empty():
+			continue
+		var level := clampi(int(buildings.get(facility_id, 0)), 0, int(facility.get("maxLevel", 1)))
+		var costs: Array = facility.get("costs", [])
+		var max_level := mini(int(facility.get("maxLevel", costs.size())), costs.size())
+		var at_cap := level >= max_level
+		var price := int(costs[level]) if not at_cap else 0
+		var panel := PanelContainer.new()
+		panel.name = "ArchitectPlan_%s" % facility_id
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#66523a"), 0))
+		list.add_child(panel)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		panel.add_child(_with_margin(row, 11, 7))
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		info.add_child(_label("%s · %s" % [str(facility.get("name", facility_id)), str(facility.get("category", "Ludus"))], 13, Color("#ead8b6"), true))
+		info.add_child(_label("BUILT %d / %d · %s" % [level, max_level, str(facility.get("description", ""))], 10, Color("#b8aa91")))
+		var buy := _button("COMPLETED" if at_cap else "COMMISSION · %d DEN." % price, Color("#526044"))
+		buy.disabled = at_cap or int(campaign.state.get("denarii", 0)) < price
+		if not at_cap:
+			buy.pressed.connect(_on_purchase_ludus_facility.bind(facility_id))
+		row.add_child(buy)
+
+	var chamber_count := int(buildings.get("privateChambers", 0))
+	var assignments: Dictionary = campaign.state.get("privateChamberAssignments", {})
+	var room_panel := PanelContainer.new()
+	room_panel.name = "ArchitectPrivateRoomAssignments"
+	room_panel.add_theme_stylebox_override("panel", _panel_style(Color("#26221d"), Color("#80613d"), 0))
+	list.add_child(room_panel)
+	var room_list := VBoxContainer.new()
+	room_list.add_theme_constant_override("separation", 5)
+	room_panel.add_child(_with_margin(room_list, 11, 8))
+	room_list.add_child(_label("ASSIGN PRIVATE CHAMBERS", 13, Color("#ead8b6"), true))
+	room_list.add_child(_label("%d rooms commissioned · %d occupied · choose each occupant yourself." % [
+		chamber_count, assignments.size()
+	], 10, Color("#b8aa91")))
+	for fighter in campaign.state.get("roster", []):
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
+			continue
+		var fighter_id := str(fighter.get("id", ""))
+		var assigned := assignments.has(fighter_id)
+		var fighter_row := HBoxContainer.new()
+		fighter_row.add_theme_constant_override("separation", 10)
+		room_list.add_child(fighter_row)
+		var fighter_label := _label(str(fighter.get("name", "Gladiator")) + (" · ROOM %d" % (int(assignments[fighter_id]) + 1) if assigned else " · NO PRIVATE ROOM"), 10, Color("#d8c7a0"))
+		fighter_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fighter_row.add_child(fighter_label)
+		var assign_button := _button("VACATE" if assigned else "ASSIGN ROOM", Color("#665136") if assigned else Color("#526044"))
+		assign_button.disabled = not assigned and (chamber_count <= assignments.size())
+		if assigned:
+			assign_button.pressed.connect(_on_unassign_private_chamber.bind(fighter_id))
+		else:
+			assign_button.pressed.connect(_on_assign_private_chamber.bind(fighter_id))
+		fighter_row.add_child(assign_button)
+
+
+func _on_purchase_ludus_facility(facility_id: String) -> void:
+	var result: Dictionary = campaign.purchase_ludus_facility(facility_id, database.catalog)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("architect")
+
+
+func _on_purchase_yard_expansion() -> void:
+	var result: Dictionary = campaign.purchase_yard_expansion(database.catalog)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("architect")
+
+
+func _on_assign_private_chamber(fighter_id: String) -> void:
+	var result: Dictionary = campaign.assign_private_chamber(fighter_id)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("architect")
+
+
+func _on_unassign_private_chamber(fighter_id: String) -> void:
+	var result: Dictionary = campaign.unassign_private_chamber(fighter_id)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("architect")
 
 
 func _build_stables_view() -> void:
@@ -438,7 +591,11 @@ func _build_stables_view() -> void:
 
 func _build_roster_view() -> void:
 	_view_container.add_child(_section_heading("THE GLADIATORS", "Every name is a life in the house: school, scars, loyalty, victories and the equipment carried into the sand."))
+	var housed_count := campaign.get_housed_fighter_count()
+	var housing_capacity := campaign.get_roster_capacity()
+	_view_container.add_child(_label("LUDUS HOUSING · %d / %d · COMMISSION COURTYARD SPACE FROM THE ARCHITECT" % [housed_count, housing_capacity], 11, Color("#b08b55"), true))
 	var recruit := _button("RECRUIT A PUGILIST · 70 DENARII", Color("#526044"))
+	recruit.disabled = housed_count >= housing_capacity or int(campaign.state.get("denarii", 0)) < 70
 	recruit.pressed.connect(_on_recruit)
 	_view_container.add_child(recruit)
 	var scroll := ScrollContainer.new()
@@ -2151,6 +2308,8 @@ func _on_advance_week() -> void:
 		show_view(active_view)
 
 func _on_recruit() -> void:
+	if campaign.get_housed_fighter_count() >= campaign.get_roster_capacity():
+		return
 	if int(campaign.state.get("denarii", 0)) < 70:
 		return
 	var roster: Array = campaign.state.get("roster", [])
