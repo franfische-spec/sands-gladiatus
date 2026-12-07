@@ -130,3 +130,23 @@ test('equipped weapon catalogue exposes the force classes used by impact recoil'
   assert.equal(equipment.recurvedBow.weaponType, 'bow');
   assert.equal(equipment.crossbow.weaponType, 'crossbow');
 });
+
+test('curved sica, scissor and blunt cestus strikes have dedicated weapon trail identities', () => {
+  const trailStart = fighter.indexOf('func _weapon_trail_profile');
+  const drawStart = fighter.indexOf('func _draw()', trailStart);
+  const trail = fighter.slice(trailStart, drawStart);
+  const draw = fighter.slice(drawStart);
+  assert.match(trail, /style\.contains\("cestus"\)[\s\S]*?"family": "punch"/);
+  assert.match(trail, /style\.contains\("sica"\)[\s\S]*?"family": "curved"/);
+  assert.match(trail, /style\.contains\("scissor"\)[\s\S]*?"family": "scissor"/);
+  assert.match(trail, /style\.contains\("twin"\)[\s\S]*?"family": "rapid"/);
+  assert.match(trail, /style\.contains\("dagger"\) or style\.contains\("pugio"\)[\s\S]*?"family": "short"/);
+  assert.match(draw, /family == "punch"[\s\S]*?knuckle shock marks/);
+  assert.match(draw, /family == "curved"[\s\S]*?Color\("#f5e1bf"/);
+  assert.match(draw, /family == "scissor"[\s\S]*?Color\("#e6d8b3"/);
+  assert.match(nativeTests, /Single sica attacks did not use the dedicated curved-hook trail/);
+  assert.match(nativeTests, /Scissor catches did not use their short crescent control trail/);
+  assert.match(nativeTests, /Cestus strikes did not use the compact knuckle-impact trail/);
+  assert.match(nativeTests, /Single dagger attacks did not retain a compact one-blade slash trail/);
+});
+

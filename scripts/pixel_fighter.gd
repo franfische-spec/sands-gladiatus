@@ -482,11 +482,39 @@ func _weapon_trail_profile() -> Dictionary:
 			"path": [Vector2i(14, 4), Vector2i(20, 2), Vector2i(27, 8), Vector2i(31, 21)],
 			"width": 2.0
 		}
-	elif style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
+	elif style.contains("cestus") or style.contains("hand-wrap") or style.contains("fist") or style.contains("unarmed"):
+		profile = {
+			"family": "punch",
+			"start": Vector2i(17, 19), "middle": Vector2i(24, 16), "tip": Vector2i(28, 19),
+			"path": [Vector2i(17, 19), Vector2i(20, 16), Vector2i(24, 16), Vector2i(28, 19)],
+			"width": 1.0
+		}
+	elif style.contains("sica"):
+		profile = {
+			"family": "curved",
+			"start": Vector2i(15, 10), "middle": Vector2i(26, 8), "tip": Vector2i(28, 20),
+			"path": [Vector2i(15, 10), Vector2i(21, 6), Vector2i(27, 8), Vector2i(30, 14), Vector2i(28, 20)],
+			"width": 1.0
+		}
+	elif style.contains("scissor"):
+		profile = {
+			"family": "scissor",
+			"start": Vector2i(19, 8), "middle": Vector2i(29, 11), "tip": Vector2i(26, 21),
+			"path": [Vector2i(19, 8), Vector2i(25, 7), Vector2i(29, 11), Vector2i(30, 17), Vector2i(26, 21)],
+			"width": 1.0
+		}
+	elif style.contains("twin"):
 		profile = {
 			"family": "rapid",
 			"start": Vector2i(20, 12), "middle": Vector2i(27, 17), "tip": Vector2i(30, 23),
 			"path": [Vector2i(16, 10), Vector2i(22, 7), Vector2i(27, 14), Vector2i(31, 24)],
+			"width": 1.0
+		}
+	elif style.contains("dagger") or style.contains("pugio"):
+		profile = {
+			"family": "short",
+			"start": Vector2i(19, 9), "middle": Vector2i(26, 13), "tip": Vector2i(30, 20),
+			"path": [Vector2i(19, 9), Vector2i(24, 7), Vector2i(29, 13), Vector2i(30, 20)],
 			"width": 1.0
 		}
 	else:
@@ -554,8 +582,20 @@ func _draw() -> void:
 	elif family == "rapid":
 		trail_color = Color("#f5f4e7", 0.90 * fade)
 		edge_color = Color("#b2b9aa", 0.58 * fade)
+	elif family == "curved":
+		trail_color = Color("#f5e1bf", 0.91 * fade)
+		edge_color = Color("#a8794d", 0.64 * fade)
+	elif family == "scissor":
+		trail_color = Color("#e6d8b3", 0.86 * fade)
+		edge_color = Color("#8d7957", 0.68 * fade)
+	elif family == "punch":
+		trail_color = Color("#f4d4a6", 0.90 * fade)
+		edge_color = Color("#a87853", 0.60 * fade)
+	elif family == "short":
+		trail_color = Color("#eee3c8", 0.84 * fade)
+		edge_color = Color("#ad9470", 0.56 * fade)
 	var trail_width := float(profile.get("width", 1.0))
-	var border_width := 3.0 if family == "heavy" else 2.0 if family in ["blade", "thrust", "rapid"] else 1.0
+	var border_width := 3.0 if family == "heavy" else 2.0 if family in ["blade", "thrust", "rapid", "curved", "scissor"] else 1.0
 	for point_index in range(path_points.size() - 1):
 		draw_line(path_points[point_index], path_points[point_index + 1], edge_color, border_width, false)
 	for point_index in range(path_points.size() - 1):
@@ -571,6 +611,11 @@ func _draw() -> void:
 			rapid_echo[echo_index] = echo_point
 		for echo_index in range(rapid_echo.size() - 1):
 			draw_line(rapid_echo[echo_index].round(), rapid_echo[echo_index + 1].round(), edge_color, 1.0, false)
+	elif family == "punch" and not path_points.is_empty():
+		# Compact knuckle shock marks replace the long blade arc for cestus strikes.
+		var punch_tip := path_points[path_points.size() - 1]
+		draw_line((punch_tip + Vector2(1.0, -3.0)).round(), (punch_tip + Vector2(3.0, -4.0)).round(), trail_color, 1.0, false)
+		draw_line((punch_tip + Vector2(2.0, 2.0)).round(), (punch_tip + Vector2(4.0, 1.0)).round(), edge_color, 1.0, false)
 
 func _update_texture() -> void:
 	if sprite == null or textures.is_empty() or animation_frames.is_empty():

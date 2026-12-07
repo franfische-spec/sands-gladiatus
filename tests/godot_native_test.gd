@@ -709,6 +709,40 @@ func _run_suite() -> void:
 		fighter_view.configure(dual_trail_actor, database.sprites, false, false, 1.0)
 		if str(fighter_view._weapon_trail_profile().get("family", "")) != "rapid":
 			failures.append("Dual-blade attacks did not select the paired rapid-cut trails.")
+		var sica_trail_actor: Dictionary = lean_physique.duplicate(true)
+		var sica_trail_gear: Dictionary = sica_trail_actor.get("gear", {}).duplicate(true)
+		sica_trail_gear["weapon"] = "thraexSica"
+		sica_trail_actor["classId"] = "thraex"
+		sica_trail_actor["gear"] = sica_trail_gear
+		fighter_view.configure(sica_trail_actor, database.sprites, false, false, 1.0)
+		var sica_trail: Dictionary = fighter_view._weapon_trail_profile()
+		if str(sica_trail.get("family", "")) != "curved" or (sica_trail.get("path", []) as Array).size() < 5:
+			failures.append("Single sica attacks did not use the dedicated curved-hook trail.")
+		var scissor_trail_actor: Dictionary = lean_physique.duplicate(true)
+		var scissor_trail_gear: Dictionary = scissor_trail_actor.get("gear", {}).duplicate(true)
+		scissor_trail_gear["weapon"] = "scissorBlade"
+		scissor_trail_actor["classId"] = "scissor"
+		scissor_trail_actor["gear"] = scissor_trail_gear
+		fighter_view.configure(scissor_trail_actor, database.sprites, false, false, 1.0)
+		var scissor_trail: Dictionary = fighter_view._weapon_trail_profile()
+		if str(scissor_trail.get("family", "")) != "scissor" or (scissor_trail.get("path", []) as Array).size() < 5:
+			failures.append("Scissor catches did not use their short crescent control trail.")
+		var cestus_trail_actor: Dictionary = lean_physique.duplicate(true)
+		var cestus_trail_gear: Dictionary = cestus_trail_actor.get("gear", {}).duplicate(true)
+		cestus_trail_gear["weapon"] = "leatherCestus"
+		cestus_trail_actor["classId"] = "pugilist"
+		cestus_trail_actor["gear"] = cestus_trail_gear
+		fighter_view.configure(cestus_trail_actor, database.sprites, false, false, 1.0)
+		var punch_trail: Dictionary = fighter_view._weapon_trail_profile()
+		if str(punch_trail.get("family", "")) != "punch" or float(punch_trail.get("width", 0.0)) != 1.0:
+			failures.append("Cestus strikes did not use the compact knuckle-impact trail.")
+		var pugio_trail_actor: Dictionary = lean_physique.duplicate(true)
+		var pugio_trail_gear: Dictionary = pugio_trail_actor.get("gear", {}).duplicate(true)
+		pugio_trail_gear["weapon"] = "pugio"
+		pugio_trail_actor["gear"] = pugio_trail_gear
+		fighter_view.configure(pugio_trail_actor, database.sprites, false, false, 1.0)
+		if str(fighter_view._weapon_trail_profile().get("family", "")) != "short":
+			failures.append("Single dagger attacks did not retain a compact one-blade slash trail.")
 		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("attack")
 		if fighter_view.pose_offset_target.x <= 0.0:
