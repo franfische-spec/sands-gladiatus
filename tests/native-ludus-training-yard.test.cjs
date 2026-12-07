@@ -56,6 +56,9 @@ test('the review fixture uses real database fighters and captures both logical-s
   assert.match(capture, /Vector2i\(1920, 1080\)/);
   assert.match(capture, /ludus-step6-yard-%dx%d\.png/);
   assert.match(capture, /yard\.call\("get_fighter_count"\)/);
+  assert.match(capture, /get_y_sorted_fighter_ids/);
+  assert.match(capture, /get_visible_fighter_ids/);
+  assert.match(capture, /get_sprite_foot_offset/);
   assert.match(native, /Native Step 6 fighters are not rendered at exact 1x logical pixel scale/);
   assert.match(workflow, /tests\/native-ludus-training-yard\.test\.cjs/);
   assert.match(workflow, /blood-and-laurel-ludus-step6-training-yard/);
