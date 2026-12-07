@@ -515,3 +515,13 @@
 ### P117 validation correction
 - First P117 CI run `47852596851`: Godot project import passed, all 23 Node contracts passed, Allegro self-test passed. The native test script then failed to parse because `strike_texture_index` used inferred typing from a Variant array value.
 - Corrected the test declaration to `var strike_texture_index: int = int(...)`. No production renderer or combat logic changed in this correction. New CI must pass the native suite and exports before visual approval.
+
+
+## P118 — Correct armed fixture in weapon-contact tests (2026-12-07 15:25 UTC)
+
+- Resumed from P117 and verified live branch history. P116 checkpoint CI run 47850690077 passed. New P117 production changes were present in commits 6de6c7a and 121d8774; the latter fixed a GDScript frame-index typing issue.
+- CI run 47853004057: Godot 4.7.2 import/parse, silhouette/material contracts, native boot smoke test, Allegro inspector build and Allegro bitmap/alpha tests all passed. Native suite then failed five weapon-contact assertions.
+- Root cause: the new test calls passed lean_physique, whose gear intentionally sets weapon=__disarmed__, to weapon_tip_for_frame. The renderer correctly returns Vector2.ZERO for disarmed fighters; this invalid fixture caused the apparent pose geometry and atlas lookup failures. It was a test fixture defect, not evidence of production renderer failure.
+- Updated tests/godot_native_test.gd in commit 1632fe24c4f3650813e0de26e7183a4a9e5243e5 to make a separate gladius-equipped duplicate for wind-up/strike/thrust, locomotion/impact lookup and active trail-profile assertions. Existing physique fixture and production code remain untouched. CHANGELOG updated accordingly.
+- Latest validation of this correction is pending. Do not claim weapon geometry fully validated until the new native suite passes. CI run 47853004057 failed before atlas exports, 3v3/5v5 captures, UI captures or desktop exports; none are newly verified by P117.
+- Next: verify the new run; if any further native failures occur, inspect exact diagnostics and fix the real mismatch rather than weakening assertions. Once green, inspect captured 3v3/5v5 and UI screens before visual polish. No FPS p95 or live Ziva session claim.
