@@ -19,11 +19,17 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(capture, /arena-combat-sequence-review-3v3\.png/);
   assert.match(capture, /_save_sequence_strip\(sequence_frames, sequence_output_path\)/);
   assert.match(capture, /var sequence_frames: Array\[Image\] = \[\]/);
+  assert.match(capture, /sequence_capture_started := false/);
+  assert.match(capture, /sequence_frames\.size\(\) < 6/);
+  assert.match(capture, /ARENA_SEQUENCE_TRIGGER_3V3/);
   assert.match(capture, /start_team_bout\(five_players, five_enemies, COMBAT_SEED \+ 5, "grand_melee"\)/);
   assert.match(capture, /arena-combat-review-5v5\.png/);
   assert.match(capture, /arena-combat-sequence-review-5v5\.png/);
   assert.match(capture, /_save_sequence_strip\(five_sequence_frames, five_sequence_output_path\)/);
   assert.match(capture, /var five_sequence_frames: Array\[Image\] = \[\]/);
+  assert.match(capture, /five_sequence_capture_started := false/);
+  assert.match(capture, /five_sequence_frames\.size\(\) < 6/);
+  assert.match(capture, /ARENA_SEQUENCE_TRIGGER_5V5/);
   assert.match(capture, /five_horizontal_span < 180\.0/);
   assert.match(capture, /five_players_alive < 3 or five_enemies_alive < 3/);
   assert.match(native, /Native 5v5 blue lane %d did not initially select its matching red opponent/);

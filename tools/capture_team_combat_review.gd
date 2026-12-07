@@ -48,12 +48,19 @@ func _capture_team_arena() -> void:
 	root.add_child(arena)
 	arena.setup_team_fighters(simulator.battle.get("players", []), simulator.battle.get("enemies", []), database.sprites)
 	var sequence_frames: Array[Image] = []
+	var sequence_capture_started := false
 	for frame_index in range(CAPTURE_FRAMES):
 		if simulator.is_active():
 			simulator.step(1.0 / 60.0)
 		arena.update_battle(simulator.battle)
 		await process_frame
-		if frame_index in [23, 47, 71, 95, 119, 139]:
+		if not sequence_capture_started:
+			for actor_value in simulator.battle.get("players", []) + simulator.battle.get("enemies", []):
+				if actor_value is Dictionary and str(actor_value.get("phase", "")) in ["attack", "riposte"]:
+					sequence_capture_started = true
+					print("ARENA_SEQUENCE_TRIGGER_3V3 frame=%d actor=%s phase=%s" % [frame_index, str(actor_value.get("id", "")), str(actor_value.get("phase", ""))])
+					break
+		if sequence_capture_started and sequence_frames.size() < 6:
 			await RenderingServer.frame_post_draw
 			var sequence_image: Image = root.get_texture().get_image()
 			if sequence_image.is_empty() or sequence_image.get_width() != CAPTURE_SIZE.x or sequence_image.get_height() != CAPTURE_SIZE.y:
@@ -61,6 +68,7 @@ func _capture_team_arena() -> void:
 				quit(1)
 				return
 			sequence_frames.append(sequence_image)
+			print("ARENA_SEQUENCE_SAMPLE_3V3 sample=%d frame=%d" % [sequence_frames.size(), frame_index])
 
 	var impact_events := 0
 	var battle_events: Array = simulator.battle.get("events", [])
@@ -183,12 +191,19 @@ func _capture_team_arena() -> void:
 	root.add_child(five_arena)
 	five_arena.setup_team_fighters(five_simulator.battle.get("players", []), five_simulator.battle.get("enemies", []), database.sprites)
 	var five_sequence_frames: Array[Image] = []
+	var five_sequence_capture_started := false
 	for frame_index in range(180):
 		if five_simulator.is_active():
 			five_simulator.step(1.0 / 60.0)
 		five_arena.update_battle(five_simulator.battle)
 		await process_frame
-		if frame_index in [29, 59, 89, 119, 149, 179]:
+		if not five_sequence_capture_started:
+			for actor_value in five_simulator.battle.get("players", []) + five_simulator.battle.get("enemies", []):
+				if actor_value is Dictionary and str(actor_value.get("phase", "")) in ["attack", "riposte"]:
+					five_sequence_capture_started = true
+					print("ARENA_SEQUENCE_TRIGGER_5V5 frame=%d actor=%s phase=%s" % [frame_index, str(actor_value.get("id", "")), str(actor_value.get("phase", ""))])
+					break
+		if five_sequence_capture_started and five_sequence_frames.size() < 6:
 			await RenderingServer.frame_post_draw
 			var five_sequence_image: Image = root.get_texture().get_image()
 			if five_sequence_image.is_empty() or five_sequence_image.get_width() != CAPTURE_SIZE.x or five_sequence_image.get_height() != CAPTURE_SIZE.y:
@@ -196,6 +211,7 @@ func _capture_team_arena() -> void:
 				quit(1)
 				return
 			five_sequence_frames.append(five_sequence_image)
+			print("ARENA_SEQUENCE_SAMPLE_5V5 sample=%d frame=%d" % [five_sequence_frames.size(), frame_index])
 	var five_impacts := 0
 	var five_events: Array = five_simulator.battle.get("events", [])
 	for event_value in five_events:
