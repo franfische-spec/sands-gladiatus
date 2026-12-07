@@ -55,8 +55,10 @@ test('deterministic review captures exercise actual CombatSimulator parries for 
   assert.match(capture, /str\(event\.get\("kind", ""\)\) == "parry"/);
   for (const kind of ['shield_check', 'scissor_catch', 'net_control']) {
     assert.ok(capture.includes('"kind": "' + kind + '"'), 'missing deterministic scenario ' + kind);
-    assert.ok(capture.includes('defensive-contact-review-' + kind + '.png'));
-    assert.ok(capture.includes('defensive-contact-sequence-review-' + kind + '.png'));
+  }
+  assert.ok(capture.includes('output_directory.path_join("defensive-contact-review-%s.png" % scenario_kind)'));
+  assert.ok(capture.includes('output_directory.path_join("defensive-contact-sequence-review-%s.png" % scenario_kind)'));
+  for (const kind of ['shield_check', 'scissor_catch', 'net_control']) {
   }
   assert.match(capture, /defender_view\.defensive_contact_profile\.get\("kind", ""\)/);
   assert.match(workflow, /art\/generated\/defensive-contact-review-shield_check\.png/);
