@@ -136,6 +136,10 @@ func _capture_review_screens() -> void:
 	review_upgrades["stable"] = 2
 	review_state["upgrades"] = review_upgrades
 	review_campaign.set("state", review_state)
+	# The previous review capture was on the Training page; return to the
+	# Ludus and let its real action button rebuild before exercising the route.
+	_app.call("show_view", "estate")
+	await _settle_frames(4)
 	# Exercise the same button the player uses from the Ludus, rather than
 	# jumping directly to the destination in the review harness.
 	var stables_entry_button := _find_button_by_text(_app, "VISIT THE STABLES")
