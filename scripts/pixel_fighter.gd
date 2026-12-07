@@ -93,6 +93,70 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	set_combat_pose("guard")
 	queue_redraw()
 
+func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left: bool = false, pose: String = "guard", is_rival: bool = false) -> void:
+	# The Ludus yard needs only the active pose track. Full combat retains
+	# configure(), which pre-renders every attack, reaction and movement atlas.
+	fighter_data = data.duplicate(true)
+	sprite_catalog = visual_data
+	facing_left = face_left
+	rival_tint = is_rival
+	scale = Vector2.ONE
+	if sprite == null:
+		sprite = Sprite2D.new()
+		sprite.centered = false
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(sprite)
+	_ensure_defensive_contact_overlay()
+	sprite.flip_h = facing_left
+	sprite.centered = false
+	sprite.position = Vector2.ZERO
+	sprite.rotation = 0.0
+	renderer = RENDERER_SCRIPT.new()
+	renderer.configure(sprite_catalog)
+	textures.clear()
+	defensive_contact_time = 0.0
+	defensive_contact_profile.clear()
+	defensive_contact_overlay.clear_contact()
+
+	var normalized := "strike" if pose == "attack" else pose
+	var templates: Dictionary = sprite_catalog.get("templates", {})
+	var base_frames: Array = templates.get("frames", [])
+	var locomotion_frames: Array = templates.get("locomotionFrames", [])
+	var retreat_frames: Array = templates.get("retreatFrames", [])
+	var impact_frames: Array = templates.get("impactFrames", [])
+	var source_track := _track_for_phase(normalized)
+	animation_frames.clear()
+	for source_frame in source_track:
+		var image: Image
+		if source_frame >= base_frames.size() and source_frame < base_frames.size() + locomotion_frames.size():
+			image = renderer.render_frame(fighter_data, 0, rival_tint, locomotion_frames[source_frame - base_frames.size()])
+		elif source_frame >= base_frames.size() + locomotion_frames.size() and source_frame < base_frames.size() + locomotion_frames.size() + retreat_frames.size():
+			var retreat_index := source_frame - base_frames.size() - locomotion_frames.size()
+			image = renderer.render_frame(fighter_data, 0, rival_tint, retreat_frames[retreat_index])
+		elif source_frame >= base_frames.size() + locomotion_frames.size() + retreat_frames.size() and source_frame < base_frames.size() + locomotion_frames.size() + retreat_frames.size() + impact_frames.size():
+			var impact_index := source_frame - base_frames.size() - locomotion_frames.size() - retreat_frames.size()
+			image = renderer.render_frame(fighter_data, 0, rival_tint, impact_frames[impact_index])
+		else:
+			image = renderer.render_frame(fighter_data, source_frame, rival_tint)
+		textures.append(ImageTexture.create_from_image(image))
+		animation_frames.append(textures.size() - 1)
+
+	frames_per_second = _base_animation_rate()
+	frame_cursor = 0
+	frame_clock = 0.0
+	pose_offset = Vector2.ZERO
+	pose_offset_target = Vector2.ZERO
+	impact_direction = Vector2.ZERO
+	animation_phase = normalized
+	animation_loops = normalized in ["idle", "guard", "approach", "retreat"]
+	var animation_seed := int(fighter_data.get("visualSeed", 0))
+	if animation_loops and not animation_frames.is_empty():
+		frame_cursor = posmod(animation_seed, animation_frames.size())
+	_apply_pose_transform()
+	_update_texture()
+	queue_redraw()
+
+
 func set_facing(direction: int) -> void:
 	facing_left = direction < 0
 	if is_instance_valid(defensive_contact_overlay) and defensive_contact_time > 0.0:
