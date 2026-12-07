@@ -444,17 +444,22 @@ func _run_suite() -> void:
 		if fighter_view.pose_offset_target.x <= 0.0:
 			failures.append("Backpedal lean did not reverse when the gladiator faces left.")
 		fighter_view.set_facing(1)
+		var armed_contact_fighter: Dictionary = lean_physique.duplicate(true)
+		var contact_gear: Dictionary = armed_contact_fighter.get("gear", {}).duplicate(true)
+		contact_gear["weapon"] = "gladius"
+		armed_contact_fighter["gear"] = contact_gear
+		fighter_view.configure(armed_contact_fighter, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("attack")
 		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11, 13, 14] or fighter_view.animation_loops:
 			failures.append("Native attack animation did not select its finite wind-up and strike track.")
-		var strike_frame_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(lean_physique, 10)
-		var windup_frame_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(lean_physique, 6)
-		var thrust_frame_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(lean_physique, 12)
+		var strike_frame_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(armed_contact_fighter, 10)
+		var windup_frame_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(armed_contact_fighter, 6)
+		var thrust_frame_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(armed_contact_fighter, 12)
 		if strike_frame_tip == windup_frame_tip or strike_frame_tip == thrust_frame_tip:
 			failures.append("Weapon contact tip did not follow its authored wind-up, strike and thrust frame geometry.")
-		if fighter_view.renderer.weapon_tip_for_frame(lean_physique, 24) == Vector2.ZERO:
+		if fighter_view.renderer.weapon_tip_for_frame(armed_contact_fighter, 24) == Vector2.ZERO:
 			failures.append("Weapon pose lookup did not resolve the first locomotion atlas frame.")
-		if fighter_view.renderer.weapon_tip_for_frame(lean_physique, 40) == Vector2.ZERO:
+		if fighter_view.renderer.weapon_tip_for_frame(armed_contact_fighter, 40) == Vector2.ZERO:
 			failures.append("Weapon pose lookup did not resolve the first impact atlas frame.")
 		var strike_texture_index: int = int(fighter_view.animation_frames[4])
 		fighter_view.frame_cursor = 0
@@ -462,7 +467,7 @@ func _run_suite() -> void:
 		fighter_view.frame_cursor = 4
 		var active_strike_profile: Dictionary = fighter_view._weapon_trail_profile()
 		var active_strike_profile_tip: Vector2 = active_strike_profile.get("tip", Vector2.ZERO)
-		if active_strike_profile_tip != fighter_view.renderer.weapon_tip_for_frame(lean_physique, strike_texture_index):
+		if active_strike_profile_tip != fighter_view.renderer.weapon_tip_for_frame(armed_contact_fighter, strike_texture_index):
 			failures.append("Active strike contact tip did not match the renderer's authored weapon pixel endpoint.")
 		if active_strike_profile_tip == windup_profile_tip:
 			failures.append("Live weapon contact profile did not move from wind-up to strike.")
