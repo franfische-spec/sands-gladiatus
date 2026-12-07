@@ -1,3 +1,11 @@
+## 2026-12-07 — Ludus Phase 1, Step 7: campaign HUD and complete navigation
+
+- Completed the screen-space HUD over the 480×270 native Ludus with live campaign date/season, denarii, renown, grain stock and morale. HUD text remains at least 16 screen pixels at review resolutions; the pixel-art canvas keeps integer nearest-neighbour scaling.
+- Expanded the bottom bar to ten existing game destinations plus End Week. Added the new Ludus scene as an optional `NEW LUDUS` view in `main.gd`, forwarding existing view signals; the default startup remains the legacy Estate view, so Step 8 was not performed.
+- Made the Tablinum and Triclinium clickable hotspots leading to House Improvements and Household/Legacy. Existing Stable navigation remains a separate screen.
+- Added/expanded native and Node tests for campaign-bound HUD values, ten destinations, both hotspots, End Week signaling, and 3×/4× layout. Captured and inspected the actual scene at 1600×900 and 1920×1080 in artifact `16115294547`.
+- Exact Godot Native CI run `47943937132` on corrective commit `0d74e563de42774ebdbedf9901e064600a1916ae` completed successfully, including Allegro/atlas checks and Windows/Linux exports.
+
 ## 2026-12-07 — Ludus Phase 1, Step 6: animated training-yard layer
 
 - Added a dedicated 480×78 sand yard in `scripts/ludus_training_yard.gd`: Palus posts, sparring ring, iron weights, water trough and weapon rack, with deterministic wear and season/weather material shifts. The Stable remains a separate screen.
