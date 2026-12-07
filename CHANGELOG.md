@@ -1,4 +1,8 @@
 
+## 2026-12-07 — P78 pose-safe school signatures
+- Extended the native Godot signature regression across all 24 authored body/bodyY pose offsets for every school, catching details that clip or disappear during animation.
+- Native test and Node contract commit: 151b8642. CI run 47907044793 is in progress; the new regression has not executed yet.
+
 ## 2026-12-07 — P78 school identity roadmap
 - Added the sixteen-school visual identity milestone, its exact class-signature inventory, source/native regression gates and required atlas/capture review to ROADMAP.md.
 - Current status is explicit: implementation + source contract committed; native raster/atlas/desktop CI and visual sign-off remain pending.
