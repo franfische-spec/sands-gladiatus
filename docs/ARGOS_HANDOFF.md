@@ -728,3 +728,16 @@
 ### P132 integration-table correction
 - Updated INTEGRATION-STATUS.md to claim arena presentation/native runtime work on the active Godot migration branch and record the live PR relationships: PR #26 closed unmerged as superseded; #25 remains stacked on #24; #16/#18/#20/#24 remain unmerged legacy lines.
 - Commit: 95337009d87e5767852b2deb4bf2c67e23c68f80. This corrects the stale P40/P41 active-work rows without rewriting historical notes.
+
+
+## P133 — Arena sand wear and combat-ground readability (2026-12-07 19:37 UTC)
+
+- Continued from P132 on live branch migration/godot-4-runtime. Confirmed repository bootstrap, Godot 4.7.2-only runtime, Domina visual north star, continuity rules and CI contract are present; no owner-side tools or services were enabled.
+- Inspected P130 native captures directly: arena 3v3 still/sequence (artifact 16085425666), 5v5 (16082499975), UI/arena screen (16084286774) and pixel/locomotion atlas (16084507899), all from CI 47873820272. Visual issue: the large central sand circle visually cuts through active combat and reads as a tactical target radius, not a worn arena floor.
+- scripts/arena_stage.gd: removed the prominent central circle and replaced it with fourteen deterministic, perspective-positioned, low-contrast two-tone scrape marks. No random seed, gameplay state or combat calculations are used.
+- tests/native-team-arena-capture.test.cjs: added a source contract ensuring the sand floor uses the scuff pass and has no central draw_arc; validates mark count and both restrained color ramps. Workflow explicitly runs this test.
+- Commits: renderer e730a20a7ace8731b824f8585dba2f2cd3bd7b1d; test 2e9b294b5b17adbfa7b2ba616fd3f8e4f6e3daf4. These changes sit on top of P132 (grounded actor shadows) and do not alter combat, target selection, damage, simulation cadence, sprite indices, progression or saves.
+- P132 workflow attempt 47900882955 completed with startup_failure; GitHub returned no workflow jobs, so no project test step started. This is not a code-test failure and is not a successful validation. The current P133 head has not yet been associated with a new CI run.
+- P132 integration/status updates remain committed (95337009d87e5767852b2deb4bf2c67e23c68f80, fbf52382cb86da483fdc2172aefddd1917aa8c48). PR #26 is closed unmerged as superseded; its target-retention behavior is present in the migration branch.
+- No P133 runtime capture exists yet. Do not claim visual approval, manual desktop playtest or sustained 60 FPS until the updated CI produces and the new images are inspected.
+- Next: obtain a fresh full Godot Native CI run on the P133 head; inspect refreshed 3v3/5v5/solo arena captures for the shadow, scuff density, fighter contact and weapon trails; then continue phase transition and impact-to-recovery polish only where capture evidence warrants it.
