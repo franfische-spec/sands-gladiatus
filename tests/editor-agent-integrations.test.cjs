@@ -14,16 +14,21 @@ const presets = fs.readFileSync(path.join(root, 'export_presets.cfg'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 
-test('OpenCode config is valid and GDAI MCP stays off until local installation', () => {
+test('OpenCode config enables Summer research and keeps GDAI opt-in until local installation', () => {
   assert.equal(config.mcp.servers['gdai-godot'].disabled, true);
   assert.equal(config.mcp.servers['gdai-godot'].protocol, 'legacy');
-  assert.equal(config.mcp.servers['summer-engine'].disabled, true);
+  assert.equal(config.mcp.servers['summer-engine'].type, 'remote');
+  assert.notEqual(config.mcp.servers['summer-engine'].disabled, true);
   assert.equal(config.mcp.servers['summer-engine'].url, 'https://mcp.summerengine.com/mcp');
   assert.deepEqual(config.mcp.servers['gdai-godot'].command.slice(0, 2), ['uv', 'run']);
   assert.ok(config.commands['arena-visual-review']);
   assert.ok(config.commands['combat-playtest']);
   assert.ok(config.commands['godot-regression']);
   assert.ok(config.commands['toolchain-doctor']);
+  assert.ok(config.commands['summer-reference-search']);
+  assert.match(config.commands['arena-visual-review'].template, /Never call both editor servers/);
+  assert.match(config.commands['combat-playtest'].template, /Use ziva-godot first/);
+  assert.match(config.commands['summer-reference-search'].template, /Do not generate images/);
   assert.match(config.commands['toolchain-doctor'].template, /Do not install software/);
 });
 
