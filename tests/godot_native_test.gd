@@ -1640,6 +1640,18 @@ func _run_suite() -> void:
 			failures.append("Native arena stage did not create one visible sprite per team combatant.")
 		stage_combat.step(0.05)
 		team_stage.update_battle(stage_combat.battle)
+		var stage_player_actors: Array = stage_combat.battle.get("players", [])
+		if stage_player_actors.size() >= 3:
+			var far_lane_id := str(stage_player_actors[0].get("id", ""))
+			var near_lane_id := str(stage_player_actors[2].get("id", ""))
+			var far_lane_sprite: PixelFighter = team_stage._team_sprites.get(far_lane_id)
+			var near_lane_sprite: PixelFighter = team_stage._team_sprites.get(near_lane_id)
+			if far_lane_sprite == null or near_lane_sprite == null:
+				failures.append("Native team arena could not resolve sprites for depth-scale validation.")
+			elif far_lane_sprite.scale.x >= near_lane_sprite.scale.x:
+				failures.append("Native arena depth scaling did not make the foreground lane larger than the far lane.")
+			elif not is_equal_approx(far_lane_sprite.scale.x, far_lane_sprite.scale.y) or not is_equal_approx(near_lane_sprite.scale.x, near_lane_sprite.scale.y):
+				failures.append("Native arena depth scaling distorted the sprite aspect ratio.")
 		var parry_source_id := str(stage_combat.battle.get("players", [])[0].get("id", ""))
 		var parry_target_id := str(stage_combat.battle.get("enemies", [])[0].get("id", ""))
 		var source_sprite: PixelFighter = team_stage._team_sprites.get(parry_source_id)

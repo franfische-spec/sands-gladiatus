@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const simulator = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8');
+const arenaStage = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
 
 test('team movement uses deterministic local separation without losing target progress', () => {
@@ -29,4 +30,13 @@ test('team movement uses deterministic local separation without losing target pr
   assert.match(native, /Native team separation overrode the requested retreat direction/);
   assert.match(native, /Free-for-all movement treated a rival faction as a same-side spacing partner/);
   assert.match(native, /Free-for-all movement failed to separate members of the same faction/);
+});
+
+test('team fighters use stable lane-based pixel scale for arena depth', () => {
+  assert.match(arenaStage, /var side_actor_count := players\.size\(\) if side_index == 0 else enemies\.size\(\)/);
+  assert.match(arenaStage, /var depth_ratio := 0\.5/);
+  assert.match(arenaStage, /float\(lane_index\) \/ float\(side_actor_count - 1\)/);
+  assert.match(arenaStage, /_team_display_scale \* lerpf\(0\.92, 1\.08, depth_ratio\)/);
+  assert.match(arenaStage, /fighter\.scale = Vector2\(actor_scale, actor_scale\)/);
+  assert.match(native, /foreground lane larger than the far lane/);
 });

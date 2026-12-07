@@ -183,7 +183,13 @@ func _update_team_battle(battle: Dictionary) -> void:
 			var lane_y := clampf(float(fighter_data.get("y", 185.0)), 105.0, 265.0)
 			var screen_x := roundf(size.x * world_x)
 			var screen_floor := roundf(floor_line + (lane_y - 185.0) * 0.88)
-			var actor_scale := fighter.scale.x
+			var side_actor_count := players.size() if side_index == 0 else enemies.size()
+			var lane_index := int(fighter_data.get("teamLane", -1))
+			var depth_ratio := 0.5
+			if lane_index >= 0 and side_actor_count > 1:
+				depth_ratio = clampf(float(lane_index) / float(side_actor_count - 1), 0.0, 1.0)
+			var actor_scale := _team_display_scale * lerpf(0.92, 1.08, depth_ratio)
+			fighter.scale = Vector2(actor_scale, actor_scale)
 			fighter.position = Vector2(roundf(screen_x - 16.0 * actor_scale), roundf(screen_floor - 40.0 * actor_scale))
 			fighter.z_index = int(screen_floor)
 			if side_index == 0:
