@@ -60,7 +60,7 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 | System | Agent / session | Branch / PR | Since |
 |---|---|---|---|
 | Household legacy | (agent working on #25) | `feat/household-legacy-adoption-honors-07` | 2026-12-05 |
-| Sprites and arena presentation | Argos (P132 grounded arena shadows; visual/animation follow-up) | `migration/godot-4-runtime` | 2026-12-07 |
+| Sprites and arena presentation | Argos (P133 grounded shadows + sand wear; animation/impact polish next) | `migration/godot-4-runtime` | 2026-12-07 |
 | Godot native combat/runtime | Argos | `migration/godot-4-runtime` | 2026-12-05 |
 
 ## Open technical debt worth scheduling
@@ -104,3 +104,9 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 - PR #25 remains open against the unmerged continuous-combat branch; do not assume it is integrated into the Godot migration branch.
 - PRs #16, #18 and #20 remain open/draft and non-mergeable against main; PR #24 remains open and is the base of #25. The migration branch is the active Godot runtime line; reconcile legacy PRs only after checking their exact diffs against this branch.
 - This snapshot is a dated integration note, not a live feed. Re-fetch branch, PR and workflow state before the next integration decision.
+
+
+### P133 validation / CI gate
+- Added tests/arena-faction-markers.test.cjs to the explicit Node contract list in .github/workflows/godot-native.yml; P132's faction-shadow test had existed but was not actually invoked by the Godot Native workflow.
+- P132 run 47900882955 ended startup_failure without creating any jobs. Run 47900958307 is still queued at earlier commit 95337009d87e5767852b2deb4bf2c67e23c68f80 and has no jobs yet; it does not validate P133.
+- P133 renderer/test and updated workflow are on migration/godot-4-runtime. Obtain a new successful run on the current branch head before treating this visual pass as verified.
