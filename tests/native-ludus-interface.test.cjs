@@ -36,9 +36,10 @@ test('every previous view is reachable from the Ludus bottom bar', () => {
 test('Tablinum and Triclinium lead to real House Improvements and Household screens', () => {
   assert.match(ui, /_add_room_hotspot\("tablinum", Rect2i\(60, 52, 56, 43\)/);
   assert.match(ui, /_add_room_hotspot\("triclinium", Rect2i\(364, 52, 56, 43\)/);
+  assert.match(ui, /_add_room_hotspot\("architect", Rect2i\(278, 56, 32, 43\)/);
   assert.match(native, /expected_all_routes/);
   assert.match(main, /func _on_ludus_navigation_requested\(view_id: String\)/);
-  assert.match(main, /"improvements", "market", "stables", "rivals", "legacy"/);
+  assert.match(main, /"improvements", "market", "stables", "rivals", "legacy", "architect"/);
 });
 
 test('the native Ludus is exposed as an optional view until Step 8 is approved', () => {

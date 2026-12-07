@@ -19,12 +19,12 @@ func _run_suite() -> void:
 	root.add_child(ludus_scene_instance)
 	await process_frame
 	var tribune_layer := ludus_scene_instance.get_node_or_null("TribuneLayer") as Node2D
-	if tribune_layer == null or tribune_layer.get_child_count() != 6:
-		failures.append("Native Ludus scene did not create six separate tribune actors and foreground layers.")
+	if tribune_layer == null or tribune_layer.get_child_count() != 7:
+		failures.append("Native Ludus scene did not create seven separate tribune actors and foreground layers.")
 	else:
 		var required_tribune_nodes: Array[String] = [
 			"TribuneCurtainLeft", "TribuneCurtainRight", "Dominus",
-			"Domina", "TribuneAttendant", "TribuneBalustradeFront"
+			"Domina", "Architect", "TribuneAttendant", "TribuneBalustradeFront"
 		]
 		for element_name in required_tribune_nodes:
 			if ludus_scene_instance.call("get_tribune_element", element_name) == null:
@@ -32,6 +32,7 @@ func _run_suite() -> void:
 		var dominus_node := ludus_scene_instance.call("get_tribune_element", "Dominus") as Node2D
 		var domina_node := ludus_scene_instance.call("get_tribune_element", "Domina") as Node2D
 		var attendant_node := ludus_scene_instance.call("get_tribune_element", "TribuneAttendant") as Node2D
+		var architect_node := ludus_scene_instance.call("get_tribune_element", "Architect") as Node2D
 		var curtain_right_node := ludus_scene_instance.call("get_tribune_element", "TribuneCurtainRight") as Node2D
 		if dominus_node == null or str(dominus_node.get("element_role")) != "dominus":
 			failures.append("Native Ludus Dominus does not use its dedicated authored pixel character.")
@@ -39,6 +40,8 @@ func _run_suite() -> void:
 			failures.append("Native Ludus domina does not use her dedicated authored pixel character.")
 		if attendant_node == null or str(attendant_node.get("element_role")) != "attendant":
 			failures.append("Native Ludus attendant does not use a separate authored pixel character.")
+		if architect_node == null or str(architect_node.get("element_role")) != "architect" or architect_node.position.x <= domina_node.position.x:
+			failures.append("Native Ludus architect is not a separate authored pixel character beside the domina.")
 		if dominus_node != null and domina_node != null and attendant_node != null:
 			if dominus_node.z_index <= domina_node.z_index or domina_node.z_index <= attendant_node.z_index:
 				failures.append("Native Ludus Dominus is not the foremost visual focal character.")

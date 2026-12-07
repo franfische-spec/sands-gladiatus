@@ -102,10 +102,15 @@ func _run() -> void:
 			failures.append("Step 7 END WEEK action is missing.")
 		else:
 			end_week.pressed.emit()
+		var architect_hotspot := interface_layer.call("get_room_hotspot", "architect") as Button
+		if architect_hotspot == null or not architect_hotspot.tooltip_text.contains("Architect"):
+			failures.append("The upper-floor architect does not expose an accessible construction hotspot.")
+		else:
+			architect_hotspot.pressed.emit()
 		var expected_all_routes: Array[String] = [
 			"estate", "roster", "training", "arena", "skills",
 			"improvements", "market", "stables", "rivals", "legacy",
-			"improvements", "legacy"
+			"improvements", "legacy", "architect"
 		]
 		if navigation_events != expected_all_routes:
 			failures.append("Step 7 buttons did not emit the expected old-view routes: %s" % str(navigation_events))
@@ -141,7 +146,7 @@ func _run() -> void:
 	database.queue_free()
 	await process_frame
 	if failures.is_empty():
-		print("STEP7_NATIVE_INTERFACE_PASSED campaign_hud=true resources=4 routes=10 hotspots=2 scales=3x,4x")
+		print("STEP7_NATIVE_INTERFACE_PASSED campaign_hud=true resources=4 routes=10 hotspots=3 scales=3x,4x")
 		quit(0)
 	else:
 		for failure in failures:
