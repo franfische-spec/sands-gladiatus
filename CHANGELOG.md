@@ -570,3 +570,9 @@
 ## 2026-12-07 — Pose-aware combat contact validation
 - Confirmed the weapon-tip and target-body contact anchors follow animated pose offsets and mirrored facing in the native suite. Melee, parry and ranged contacts are now CI-verified.
 - Reviewed deterministic 3v3 and 5v5 sequence artifacts; no visible contact misplacement was found. CI run 47849764853 passed all 22 steps on the code/test correction, and final HEAD df2740d9ab3f518b2c63fda017adc1dbec368091 passed all 22 steps in run 47849813937, including desktop exports.
+
+
+## 2026-12-07 — Pose-authored weapon contact geometry
+- Refactored native weapon drawing to share one hand/endpoint geometry resolver with impact-contact queries. Contact points now follow the active 32×40 atlas pose, including wind-up, strike, thrust, follow-through, locomotion and recoil.
+- Added per-style final-pixel selection for falx, sica, hooked blades, katana, hammer, club, axe/mace, spear/trident, cestus, bow/crossbow and lasso. Edge-clipped lines resolve to the last pixel visible inside the 32×40 texture.
+- Live slash/trail path shifts to the current weapon endpoint instead of using a fixed pose-independent tip. Corrected crossbow family precedence so crossbows use their bolt-rail silhouette, not the bow branch. Damage, cadence and saves are unchanged.

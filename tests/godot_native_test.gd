@@ -447,6 +447,26 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("attack")
 		if fighter_view.animation_frames != [6, 7, 8, 9, 10, 11, 13, 14] or fighter_view.animation_loops:
 			failures.append("Native attack animation did not select its finite wind-up and strike track.")
+		var strike_frame_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(lean_physique, 10)
+		var windup_frame_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(lean_physique, 6)
+		var thrust_frame_tip: Vector2 = fighter_view.renderer.weapon_tip_for_frame(lean_physique, 12)
+		if strike_frame_tip == windup_frame_tip or strike_frame_tip == thrust_frame_tip:
+			failures.append("Weapon contact tip did not follow its authored wind-up, strike and thrust frame geometry.")
+		if fighter_view.renderer.weapon_tip_for_frame(lean_physique, 24) == Vector2.ZERO:
+			failures.append("Weapon pose lookup did not resolve the first locomotion atlas frame.")
+		if fighter_view.renderer.weapon_tip_for_frame(lean_physique, 40) == Vector2.ZERO:
+			failures.append("Weapon pose lookup did not resolve the first impact atlas frame.")
+		var strike_texture_index := fighter_view.animation_frames[4]
+		fighter_view.frame_cursor = 0
+		var windup_profile_tip: Vector2 = fighter_view._weapon_trail_profile().get("tip", Vector2.ZERO)
+		fighter_view.frame_cursor = 4
+		var active_strike_profile: Dictionary = fighter_view._weapon_trail_profile()
+		var active_strike_profile_tip: Vector2 = active_strike_profile.get("tip", Vector2.ZERO)
+		if active_strike_profile_tip != fighter_view.renderer.weapon_tip_for_frame(lean_physique, strike_texture_index):
+			failures.append("Active strike contact tip did not match the renderer's authored weapon pixel endpoint.")
+		if active_strike_profile_tip == windup_profile_tip:
+			failures.append("Live weapon contact profile did not move from wind-up to strike.")
+		fighter_view.frame_cursor = 0
 		var blade_trail: Dictionary = fighter_view._weapon_trail_profile()
 		if str(blade_trail.get("family", "")) != "blade":
 			failures.append("Sword attacks did not select the distinct curved slash trail.")

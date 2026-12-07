@@ -499,3 +499,14 @@
 - Latest main branch HEAD at checkpoint: `df2740d9ab3f518b2c63fda017adc1dbec368091` on `migration/godot-4-runtime`. Repo state is committed and CI-verified; no dirty local workspace exists in this workflow.
 - Next priority: audit all weapon-family authored tip coordinates against their actual strike pose frames. Focus on blade, thrust/spear, heavy and rapid classes; keep projectile impacts body-anchored. Then improve the clarity/strength of parry, heavy-hit and knockdown reactions only where captures support it. Preserve simulation and balance during visual-only passes; update tests, screenshot review and handoff.
 - No FPS p95, live Ziva session, or owner-side MCP authorization is claimed.
+
+
+## P117 — Pose-authored weapon contact geometry (2026-12-07 15:14 UTC)
+
+- Bootstrap re-audited at current HEAD `1f3beaa24bfe54fa69d5939ee88b9d919970afd0`; continuity and AGENTS rules remain consistent. P116 head-only CI run `47850690077` passed.
+- Weapon-family audit found that impact contact used fixed blade/thrust/heavy/rapid tip coordinates while `pixel_template_renderer.gd::_draw_weapon()` computed the actual line endpoint from current authored pose fields (body, torso lean, weaponArmX/Y, bodyY and weaponPose). During lunge/recoil those endpoints diverged; attack frames could also extend beyond the 32px sprite edge.
+- Added shared `_weapon_pose_geometry()` in `scripts/pixel_template_renderer.gd`; `_draw_weapon()` and public `weapon_tip_for_frame()` use the same hand/base endpoint. Frame lookup maps exact texture indices across the existing 24 core, 8 locomotion, 8 retreat and 6 impact frames without changing atlas indices. Style-aware contact selects final visible pixels for curved/hooked blades, katana, hammer/club, heavy heads, spear/trident, cestus, bow/crossbow and lasso; edge-clipped lines use the final in-bounds pixel.
+- Updated `scripts/pixel_fighter.gd::_weapon_trail_profile()` to resolve the active texture index using the same `animation_frames` mapping as Sprite2D, request the actual weapon tip and shift the slash trail path to that endpoint. Fixed crossbow render-family precedence so crossbows use the crossbow rail.
+- Added Node and Godot native contracts for dynamic pose tips, texture-index mapping and shared render/contact geometry. No combat damage, timing, cadence, simulation or saves changed.
+- P117 CI and visual captures are pending. Verify GDScript parser/native weapon-profile tests first; then inspect 3v3/5v5 sequences for left/right-facing blade, spear, heavy, rapid and projectile families. If contact tips remain clipped, adjust only after inspecting rendered evidence.
+- Next: validate P117 end-to-end and review actual pixel outputs; then improve parry/heavy-hit/knockdown reactions only where captures reveal a concrete readability gap. No FPS p95 or live Ziva/MCP owner authorization claims.

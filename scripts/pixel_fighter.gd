@@ -379,40 +379,58 @@ func _footfall_dust_profile() -> Dictionary:
 
 func _weapon_trail_profile() -> Dictionary:
 	var style := _weapon_style()
+	var profile: Dictionary
 	if style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
-		return {
+		profile = {
 			"family": "projectile",
 			"start": Vector2i(20, 17), "middle": Vector2i(27, 17), "tip": Vector2i(31, 17),
 			"path": [Vector2i(17, 17), Vector2i(22, 17), Vector2i(27, 17), Vector2i(31, 17)],
 			"width": 1.0
 		}
-	if style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
-		return {
+	elif style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
+		profile = {
 			"family": "thrust",
 			"start": Vector2i(22, 21), "middle": Vector2i(28, 20), "tip": Vector2i(32, 19),
 			"path": [Vector2i(18, 22), Vector2i(23, 19), Vector2i(28, 17), Vector2i(32, 16)],
 			"width": 1.0
 		}
-	if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club"):
-		return {
+	elif style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club"):
+		profile = {
 			"family": "heavy",
 			"start": Vector2i(18, 7), "middle": Vector2i(27, 12), "tip": Vector2i(30, 21),
 			"path": [Vector2i(14, 4), Vector2i(20, 2), Vector2i(27, 8), Vector2i(31, 21)],
 			"width": 2.0
 		}
-	if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
-		return {
+	elif style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
+		profile = {
 			"family": "rapid",
 			"start": Vector2i(20, 12), "middle": Vector2i(27, 17), "tip": Vector2i(30, 23),
 			"path": [Vector2i(16, 10), Vector2i(22, 7), Vector2i(27, 14), Vector2i(31, 24)],
 			"width": 1.0
 		}
-	return {
-		"family": "blade",
-		"start": Vector2i(19, 8), "middle": Vector2i(27, 13), "tip": Vector2i(30, 21),
-		"path": [Vector2i(15, 5), Vector2i(21, 3), Vector2i(27, 9), Vector2i(31, 18)],
-		"width": 1.0
-	}
+	else:
+		profile = {
+			"family": "blade",
+			"start": Vector2i(19, 8), "middle": Vector2i(27, 13), "tip": Vector2i(30, 21),
+			"path": [Vector2i(15, 5), Vector2i(21, 3), Vector2i(27, 9), Vector2i(31, 18)],
+			"width": 1.0
+		}
+	var texture_index := 0
+	if not animation_frames.is_empty():
+		var track_cursor := clampi(frame_cursor, 0, animation_frames.size() - 1)
+		texture_index = posmod(animation_frames[track_cursor], textures.size()) if not textures.is_empty() else animation_frames[track_cursor]
+	if renderer != null and not fighter_data.is_empty():
+		var pose_tip: Vector2 = renderer.weapon_tip_for_frame(fighter_data, texture_index)
+		if pose_tip != Vector2.ZERO:
+			var authored_tip := Vector2(profile.get("tip", pose_tip))
+			var trail_shift := (pose_tip - authored_tip).round()
+			var adjusted_path: Array[Vector2i] = []
+			for path_point in profile.get("path", []):
+				var adjusted_point := (Vector2(path_point) + trail_shift).round()
+				adjusted_path.append(Vector2i(int(adjusted_point.x), int(adjusted_point.y)))
+			profile["path"] = adjusted_path
+			profile["tip"] = pose_tip.round()
+	return profile
 
 func _draw() -> void:
 	var dust_profile := _footfall_dust_profile()

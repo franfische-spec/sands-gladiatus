@@ -498,6 +498,111 @@ func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dicti
 	_set_pixel_safe(image, x + 4, y + 5, palette["g"])
 	_set_pixel_safe(image, x + 4, y + 6, palette["b"])
 
+func _frame_for_texture_index(frame_index: int) -> Dictionary:
+	var index := frame_index
+	for key in ["frames", "locomotionFrames", "retreatFrames", "impactFrames"]:
+		var frames: Array = templates.get(key, [])
+		if index < frames.size():
+			var frame_value = frames[index]
+			return frame_value.duplicate(true) if frame_value is Dictionary else {}
+		index -= frames.size()
+	return {}
+
+func _weapon_pose_geometry(frame: Dictionary) -> Dictionary:
+	var hx := 23 + int(frame.get("body", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5)) + int(frame.get("weaponArmX", 0))
+	var hy := 22 + int(frame.get("weaponArmY", frame.get("armY", 0))) + int(frame.get("bodyY", 0))
+	var tracks := {
+		"guard": [hx, hy, hx + 4, hy - 11],
+		"high": [hx, hy, hx - 3, hy - 14],
+		"windup": [hx, hy, hx - 5, hy - 12],
+		"strike": [hx, hy, hx + 7, hy - 5],
+		"thrust": [hx, hy, 31, hy - 1],
+		"follow": [hx, hy, hx + 7, hy + 2],
+		"recover": [hx, hy, hx + 5, hy - 3],
+		"low": [hx, hy, hx + 6, hy + 4],
+		"evade": [hx, hy, hx + 3, hy - 8]
+	}
+	var point: Array = tracks.get(str(frame.get("weaponPose", "guard")), tracks["guard"])
+	return {
+		"hand": Vector2(hx, hy),
+		"base_tip": Vector2(int(point[2]), int(point[3])),
+		"weapon_pose": str(frame.get("weaponPose", "guard"))
+	}
+
+func _last_visible_line_point(start_value: Vector2, end_value: Vector2) -> Vector2:
+	var x0 := int(start_value.x)
+	var y0 := int(start_value.y)
+	var x1 := int(end_value.x)
+	var y1 := int(end_value.y)
+	var dx := absi(x1 - x0)
+	var sx := 1 if x0 < x1 else -1
+	var dy := -absi(y1 - y0)
+	var sy := 1 if y0 < y1 else -1
+	var error := dx + dy
+	var last_visible := Vector2(-1.0, -1.0)
+	while true:
+		if x0 >= 0 and x0 < GRID_W and y0 >= 0 and y0 < GRID_H:
+			last_visible = Vector2(x0, y0)
+		if x0 == x1 and y0 == y1:
+			break
+		var twice_error := 2 * error
+		if twice_error >= dy:
+			error += dy
+			x0 += sx
+		if twice_error <= dx:
+			error += dx
+			y0 += sy
+	if last_visible.x < 0.0:
+		return Vector2(clampi(x1, 0, GRID_W - 1), clampi(y1, 0, GRID_H - 1))
+	return last_visible
+
+func _weapon_contact_tip(style: String, geometry: Dictionary) -> Vector2:
+	var hand: Vector2 = geometry.get("hand", Vector2.ZERO)
+	var base_tip: Vector2 = geometry.get("base_tip", Vector2.ZERO)
+	var lower_style := style.to_lower()
+	if lower_style.contains("falx"):
+		return _last_visible_line_point(base_tip + Vector2(5.0, 1.0), base_tip + Vector2(2.0, 4.0))
+	if lower_style.contains("sica"):
+		return _last_visible_line_point(base_tip + Vector2(3.0, -2.0), base_tip + Vector2(4.0, 1.0))
+	if lower_style.contains("falcata") or lower_style.contains("kopis") or lower_style.contains("khopesh"):
+		return _last_visible_line_point(base_tip + Vector2(3.0, -3.0), base_tip + Vector2(5.0, -1.0))
+	if lower_style.contains("katana"):
+		return _last_visible_line_point(base_tip + Vector2(-2.0, 2.0), base_tip + Vector2(1.0, -2.0))
+	if lower_style.contains("hammer"):
+		return _last_visible_line_point(base_tip + Vector2(-3.0, -2.0), base_tip + Vector2(3.0, -2.0))
+	if lower_style.contains("club"):
+		return _last_visible_line_point(base_tip + Vector2(-1.0, -3.0), base_tip + Vector2(2.0, -1.0))
+	if lower_style.contains("axe") or lower_style.contains("mace"):
+		return _last_visible_line_point(base_tip, base_tip + Vector2(2.0, 0.0))
+	if lower_style.contains("spear") or lower_style.contains("hasta") or lower_style.contains("pilum") or lower_style.contains("trident") or lower_style.contains("venabulum"):
+		return _last_visible_line_point(base_tip, base_tip + Vector2(0.0, -2.0))
+	if lower_style.contains("cestus") or lower_style.contains("fist") or lower_style.contains("unarmed"):
+		return _last_visible_line_point(hand, hand + Vector2(3.0, 1.0))
+	if lower_style.contains("crossbow") or lower_style.contains("cranequin"):
+		return _last_visible_line_point(hand, hand + Vector2(6.0, -4.0))
+	if lower_style.contains("bow"):
+		return _last_visible_line_point(hand, hand + Vector2(5.0, -6.0))
+	if lower_style.contains("lasso") or lower_style.contains("net"):
+		return _last_visible_line_point(hand, hand + Vector2(8.0, -8.0))
+	return _last_visible_line_point(hand, base_tip)
+
+func weapon_tip_for_frame(fighter: Dictionary, frame_index: int) -> Vector2:
+	var gear: Dictionary = fighter.get("gear", {})
+	if str(gear.get("weapon", "")) == "__disarmed__":
+		return Vector2.ZERO
+	var frame := _frame_for_texture_index(frame_index)
+	if frame.is_empty():
+		return Vector2.ZERO
+	var class_id := str(fighter.get("classId", "murmillo"))
+	if not kits.has(class_id):
+		class_id = "murmillo"
+	var kit: Dictionary = kits.get(class_id, {})
+	var loadout := _resolve_loadout(gear)
+	var style := _weapon_family(loadout, kit).to_lower()
+	if style.is_empty():
+		return Vector2.ZERO
+	return _weapon_contact_tip(style, _weapon_pose_geometry(frame))
+
 func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dictionary, level: int) -> void:
 	var kind := "blade"
 	if style.contains("trident"):
@@ -516,10 +621,10 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 		kind = "blunt"
 	elif style.contains("axe") or style.contains("broad-axe") or style.contains("northern"):
 		kind = "axe"
-	elif style.contains("bow"):
-		kind = "bow"
 	elif style.contains("crossbow") or style.contains("cranequin"):
 		kind = "crossbow"
+	elif style.contains("bow"):
+		kind = "bow"
 	elif style.contains("cestus") or style.contains("fist") or style.contains("unarmed"):
 		kind = "cestus"
 	elif style.contains("scissor"):
@@ -528,24 +633,15 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 		kind = "twin"
 	elif style.contains("lasso") or style.contains("net"):
 		kind = "lasso"
-	var hx := 23 + int(frame.get("body", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5)) + int(frame.get("weaponArmX", 0))
-	var hy := 22 + int(frame.get("weaponArmY", frame.get("armY", 0))) + int(frame.get("bodyY", 0))
-	var tracks := {
-		"guard": [hx, hy, hx + 4, hy - 11],
-		"high": [hx, hy, hx - 3, hy - 14],
-		"windup": [hx, hy, hx - 5, hy - 12],
-		"strike": [hx, hy, hx + 7, hy - 5],
-		"thrust": [hx, hy, 31, hy - 1],
-		"follow": [hx, hy, hx + 7, hy + 2],
-		"recover": [hx, hy, hx + 5, hy - 3],
-		"low": [hx, hy, hx + 6, hy + 4],
-		"evade": [hx, hy, hx + 3, hy - 8]
-	}
-	var point: Array = tracks.get(str(frame.get("weaponPose", "guard")), tracks["guard"])
-	var x0 := int(point[0])
-	var y0 := int(point[1])
-	var x1 := int(point[2])
-	var y1 := int(point[3])
+	var geometry := _weapon_pose_geometry(frame)
+	var hand: Vector2 = geometry.get("hand", Vector2.ZERO)
+	var base_tip: Vector2 = geometry.get("base_tip", Vector2.ZERO)
+	var hx := int(hand.x)
+	var hy := int(hand.y)
+	var x0 := hx
+	var y0 := hy
+	var x1 := int(base_tip.x)
+	var y1 := int(base_tip.y)
 	var shaft_color: Color = palette["v"] if kind in ["spear", "trident"] else palette["u"]
 	_pixel_line(image, x0, y0, x1, y1, shaft_color)
 	if kind in ["blade", "twin", "scissor", "katana", "falx", "curved", "hooked"]:

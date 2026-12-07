@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const renderer = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'pixel_template_renderer.gd'), 'utf8');
 const fighter = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'pixel_fighter.gd'), 'utf8');
 const native = fs.readFileSync(path.join(__dirname, '..', 'tests', 'godot_native_test.gd'), 'utf8');
 
@@ -36,4 +37,23 @@ test('weapon trails use visible authored multi-point pixel arcs per weapon famil
   assert.match(fighter, /Color\("#fff0c4", 0\.90 \* fade\)/);
   assert.match(native, /Sword slash arc was too short to read at arena scale/);
   assert.match(native, /Heavy impact trail did not retain its wider committed stroke/);
+});
+
+
+test('impact tip and weapon sprite share the active authored frame geometry', () => {
+  assert.match(renderer, /func _frame_for_texture_index\(frame_index: int\) -> Dictionary/);
+  assert.match(renderer, /func _weapon_pose_geometry\(frame: Dictionary\) -> Dictionary/);
+  assert.match(renderer, /func weapon_tip_for_frame\(fighter: Dictionary, frame_index: int\) -> Vector2/);
+  assert.match(renderer, /var geometry := _weapon_pose_geometry\(frame\)/);
+  assert.match(renderer, /_pixel_line\(image, x0, y0, x1, y1, shaft_color\)/);
+  assert.match(renderer, /func _weapon_contact_tip\(style: String, geometry: Dictionary\) -> Vector2/);
+  assert.match(renderer, /func _last_visible_line_point\(start_value: Vector2, end_value: Vector2\) -> Vector2/);
+  assert.match(fighter, /var pose_tip: Vector2 = renderer\.weapon_tip_for_frame\(fighter_data, texture_index\)/);
+  assert.match(fighter, /var trail_shift := \(pose_tip - authored_tip\)\.round\(\)/);
+  assert.match(fighter, /profile\["tip"\] = pose_tip\.round\(\)/);
+});
+
+test('all texture atlas sections map into the same weapon-frame lookup as Sprite2D', () => {
+  assert.match(renderer, /for key in \["frames", "locomotionFrames", "retreatFrames", "impactFrames"\]/);
+  assert.match(fighter, /texture_index = posmod\(animation_frames\[track_cursor\], textures\.size\(\)\)/);
 });
