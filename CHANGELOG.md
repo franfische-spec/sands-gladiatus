@@ -1,3 +1,10 @@
+## 2026-12-07 — Mandatory cross-chat continuity checkpoints
+
+- Added `docs/CONTINUITY_PROTOCOL.md`, binding every ChatGPT conversation, OpenCode session, Prometheor worker and editor agent to read the latest handoff, checkpoint at milestones and before ending, commit to the shared repository and verify the remote SHA.
+- Made the rule mandatory in `AGENTS.md`; added a README link and CI contract coverage in `tests/editor-agent-integrations.test.cjs`.
+- Required handoffs to record branch/HEAD, changed paths, commits, exact test/CI status, evidence/artifacts, blockers, owner-side setup and the next 1–3 actions. Historical handoff sections must be preserved.
+- This checkpoint itself must be recorded in the latest `docs/ARGOS_HANDOFF.md` section before this session ends.
+
 ## 2026-12-07 — Editor and agent toolchain integration
 
 - Enabled the remote `summer-engine` MCP entry in OpenCode at the official endpoint; OAuth remains an owner-side step. Added `/summer-reference-search` and enforced an OpenCode permission allowlist that denies every Summer tool except `summer-engine_summer_search`; generation, publishing, engine edits and live-game mutations are blocked.
