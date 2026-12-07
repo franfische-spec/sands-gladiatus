@@ -7,7 +7,7 @@ When any chat, coding agent or autonomous contributor first opens, clones, recei
 
 1. Fetch the active branch and exact remote HEAD. Do not rely on remembered branch names, SHAs or chat context.
 2. Read this file, `docs/CONTINUITY_PROTOCOL.md` and the newest dated section of `docs/ARGOS_HANDOFF.md`.
-3. **Audit and apply the rules before doing project work.** Check that the mandatory project direction, continuity/checkpoint requirements, agent/editor safety boundaries, tool permissions, handoff requirements and CI contract tests are present, consistent and effective across the applicable instructions, documentation, agent configuration and tests.
+3. **Audit and apply the rules before doing project work.** Check that the mandatory project direction, low-interruption communication expectations, continuity/checkpoint requirements, agent/editor safety boundaries, tool permissions, handoff requirements and CI contract tests are present, consistent and effective across the applicable instructions, documentation, agent configuration and tests.
 4. Repair missing or contradictory rule enforcement first: update the authoritative instructions, relevant agent configuration and regression tests together. Do not merely acknowledge or summarize a missing rule. Do not enable owner-authenticated tools, install local software, spend credits, publish, or mutate external accounts as part of this bootstrap.
 5. Run the focused rule/agent integration tests when the environment permits. If local execution is unavailable, make CI enforce the contract and record the verification as pending rather than claiming it passed.
 6. Save and remotely verify a checkpoint for any bootstrap changes. Record any owner-side blockers explicitly.
@@ -15,6 +15,15 @@ When any chat, coding agent or autonomous contributor first opens, clones, recei
 
 This is a **rule-enforcement bootstrap**, not an instruction to implement every item on the gameplay roadmap before each task. Never skip it to get straight to coding.
 
+
+## Communication and work focus — mandatory
+
+- Minimize interruptions. Keep working through clear, authorized implementation, verification and checkpoint steps instead of stopping for routine progress narration or repeated confirmations.
+- Keep user-facing explanations brief and outcome-focused. Do not narrate routine tool calls, internal workflow or implementation mechanics unless they affect a decision, blocker, risk or requested detail.
+- Communicate at meaningful milestones, when a real blocker or material risk appears, and when reporting the result. Avoid filler, repetitive status updates and unnecessary questions.
+- Do not ask for confirmation for routine, reversible repository changes that are already within the request. Ask only when an essential ambiguity, owner approval or safety boundary actually blocks the next step.
+- This communication preference never reduces engineering quality: tests, evidence, changelog entries and technical handoffs must remain complete enough for the next contributor to resume accurately.
+- The mandatory first-action bootstrap must audit and enforce these communication rules along with the technical and safety rules before ordinary project work.
 
 ## Non-negotiable project direction
 - The canonical game project is this repository and its Godot 4.7.2 project. Godot remains the only production runtime.
