@@ -1,3 +1,8 @@
+## 2026-12-07 — P151 defensive parry contact signatures visually signed off
+- Exact implementation commit `17f20b3fea849655bde9e8de011e536493be6cbc` passed Godot Native CI run `47920395439` (all active workflow steps succeeded, including Godot, Node contracts, Allegro/atlas validation, 1v1/3v3/5v5 captures and Windows/Linux exports).
+- Inspected final 1v1 defensive-contact stills and six-frame strips (artifact `16105258735`) at native resolution and 2× nearest-neighbour crops. Shield rim-check, Scissor catch and Retiarius net-control marks are distinct; the compact net lattice remains anchored at the trident tip without covering the fighter's face.
+- Inspected final 5v5 arena still/sequence (artifact `16106265231`); local formation clusters remain a separate readability task. P151 is complete; no combat simulation, timing, damage, stamina, save schema or atlas indices changed.
+
 
 ## 2026-12-07 — P151 defensive parry marks checkpoint (visual sign-off pending)
 - Added presentation-only shield, Scissor and Retiarius contact signatures on successful parry events, drawn by a dedicated foreground pixel overlay.
