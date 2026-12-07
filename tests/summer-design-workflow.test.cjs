@@ -35,7 +35,8 @@ test('Summer references require provenance, explicit usage terms and review befo
 });
 
 test('Summer connector and paid-generation boundaries are documented', () => {
-  assert.match(workflow, /https:\/\/mcp\.summerengine\.com\/chatgpt/);
+  assert.match(workflow, /https:\/\/mcp\.summerengine\.com\/mcp/);
+  assert.doesNotMatch(workflow, /https:\/\/mcp\.summerengine\.com\/chatgpt/);
   assert.match(workflow, /Before any credit-consuming generation[\s\S]*obtain approval/);
   assert.match(workflow, /Do not publish the game/);
 });
