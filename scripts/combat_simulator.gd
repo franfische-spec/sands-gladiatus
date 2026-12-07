@@ -745,7 +745,7 @@ func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 		var actor_lane := int(actor.get("teamLane", -1))
 		var candidate_lane := int(candidate.get("teamLane", -1))
 		if actor_lane >= 0 and candidate_lane >= 0:
-			score += float(abs(actor_lane - candidate_lane)) * 56.0
+			score += float(abs(actor_lane - candidate_lane)) * 140.0
 		score -= minf(4.0, float(candidate.get("pressure", 0.0)) * 0.04)
 		if str(candidate.get("id", "")) == previous_target:
 			score -= 24.0
