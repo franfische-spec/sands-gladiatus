@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..');
 const fighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8');
 const arena = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8');
 
 test('successful parries trigger brief defensive marks on the defending fighter only', () => {
   const eventStart = arena.indexOf('func _process_battle_events');
