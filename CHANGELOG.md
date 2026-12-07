@@ -1,3 +1,10 @@
+## 2026-12-07 — Stable lane-based arena perspective
+- Team sprites now receive a stable depth scale from their assigned lane: 0.92× at the far lane through 1.08× at the foreground lane. Scale is uniform in both axes, uses the existing nearest-neighbour sprite filter and does not animate per frame.
+- Sprite position is recalculated against the scaled 32×40 height so each fighter's feet remain on its assigned sand-floor line; z-index continues to follow the projected floor depth.
+- Added native checks for far/near scale ordering, aspect ratio, foot-contact preservation and foreground draw order, plus a Node source contract.
+- Reviewed refreshed 3v3/5v5 sequence strips; perspective is subtle and stable, while fighter scale/readability can still be improved in a later art pass.
+- Full Godot 4.7.2/native tests, Allegro, atlas validation, 3v3/5v5 sequence/UI captures and Windows/Linux exports passed (run 47810035146; commit bf5bc8e3).
+
 ## 2026-12-07 — Multi-frame native combat review strips
 - The deterministic 3v3 and 5v5 capture tool now samples six full-resolution frames across each fight and composes a 3×2 sequence review PNG for each format.
 - Every sample must be nonempty and remain 1440×810; CI uploads the sequence strips beside the final-frame arena captures.

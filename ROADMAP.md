@@ -945,3 +945,15 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Inspect the strips: 3v3 opens three distinct engagements; 5v5 starts across five lanes and consolidates into local melees after casualties.
 - [x] Full Godot 4.7.2 native/Node tests, Allegro, five atlas checks, 3v3/5v5 captures and strips, five UI screenshots, and Windows/Linux exports passed (run 47808687092; commit 9be46edb).
 - [ ] Tune animation readability across the sampled frames: stronger foot plants, weapon-specific trail timing, visible impact-to-recovery transitions and corpse/cluster readability. Static/sequence capture review is not a substitute for playtest or FPS profiling.
+
+
+## P77 — Stable lane-based arena perspective (2026-12-07)
+- [x] Apply lane-based uniform sprite scale from 0.92× far depth to 1.08× foreground, without per-frame interpolation or scale shimmer.
+- [x] Preserve the native 32×40 sprite aspect ratio and nearest-neighbour sampling.
+- [x] Re-anchor the scaled sprites by their feet so changing scale does not lift or sink fighters relative to the sand-floor line.
+- [x] Keep draw order tied to projected floor depth so foreground fighters render in front of rear-lane fighters.
+- [x] Add native assertions for far/near scale ordering, aspect ratio, foot-contact line and z-order; add Node source contracts.
+- [x] Review the updated 3v3/5v5 sequence strips; lane depth is more legible and remains stable through combat.
+- [x] Full Godot 4.7.2 import/native suite, Node contracts, Allegro, five atlas exports/validations, 3v3/5v5/UI/sequence captures and Windows/Linux exports passed (run 47810035146; commit bf5bc8e3).
+- [ ] Further improve full-screen fighter readability and visual scale without losing the 32×40 pixel-art character or crowding 5v5; review the next scale pass in sequential captures.
+
