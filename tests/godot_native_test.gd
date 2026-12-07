@@ -1811,12 +1811,20 @@ func _run_suite() -> void:
 		var source_sprite: PixelFighter = team_stage._team_sprites.get(parry_source_id)
 		var target_sprite: PixelFighter = team_stage._team_sprites.get(parry_target_id)
 		if source_sprite != null and target_sprite != null:
-			var source_contact := source_sprite.position + Vector2(16.0 * source_sprite.scale.x, 20.0 * source_sprite.scale.y)
-			var target_contact := target_sprite.position + Vector2(16.0 * target_sprite.scale.x, 20.0 * target_sprite.scale.y)
+			var source_contact := team_stage._fighter_weapon_contact(source_sprite)
+			var target_contact := team_stage._fighter_weapon_contact(target_sprite)
 			var expected_parry_contact := (source_contact + target_contact) * 0.5
 			var actual_parry_contact: Vector2 = team_stage._team_actor_impact_position(parry_target_id, "parry", parry_source_id)
 			if actual_parry_contact.distance_to(expected_parry_contact) > 0.01:
 				failures.append("Team parry sparks did not appear between the two weapon contacts.")
+			var defender_body_contact := target_sprite.position + Vector2(16.0 * target_sprite.scale.x, 20.0 * target_sprite.scale.y)
+			var expected_hit_contact := (team_stage._fighter_weapon_contact(source_sprite) + defender_body_contact) * 0.5
+			var actual_hit_contact: Vector2 = team_stage._team_actor_impact_position(parry_target_id, "hit", parry_source_id, false)
+			if actual_hit_contact.distance_to(expected_hit_contact) > 0.01:
+				failures.append("Melee impact sparks did not sit between the weapon tip and defender body contact.")
+			var ranged_hit_contact: Vector2 = team_stage._team_actor_impact_position(parry_target_id, "hit", parry_source_id, true)
+			if ranged_hit_contact.distance_to(defender_body_contact) > 0.01:
+				failures.append("Ranged impact sparks did not remain anchored to the defender when no melee blade contact exists.")
 		else:
 			failures.append("Native team arena could not resolve both fighters for parry contact positioning.")
 		if team_stage.staged_actor_count() != 5:

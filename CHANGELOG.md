@@ -538,3 +538,9 @@
 ## 2026-12-07 — Arena sand horizon cleanup
 - Replaced the old viewport-wide fixed-height dust strip with a one-pixel, low-contrast seam bounded to the sand apron’s far edge. This prevents the line from crossing fighters after the arena floor was moved forward.
 - Added a source contract to prevent reintroducing a full-width line through the active combat field.
+
+
+## 2026-12-07 — Weapon-tip anchored combat contacts
+- Replaced center-of-body melee impact placement with a midpoint between the attacker’s authored weapon-trail tip and the defender’s torso contact. The tip mirrors with facing and scales with the fighter’s native pixel sprite.
+- Parry sparks now sit between the two weapons rather than the two body centers. Ranged hits remain anchored to the target body; stagger and fall effects keep their existing reaction anchors.
+- Updated Godot native assertions and the impact-effect Node contract. Damage, attack windows, recoil magnitudes and combat simulation remain unchanged.

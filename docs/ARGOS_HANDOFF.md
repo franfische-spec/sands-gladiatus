@@ -441,3 +441,13 @@
 - Found one composition regression in the screenshots: the previous full-width sand dust line at fixed `h * 0.70` now cut directly through fighters because the floor had moved up. Replaced it with a one-pixel, low-opacity seam bounded to the sand apron edge in `scripts/arena_stage.gd`, and added an assertion in `tests/native-arena-surface-detail.test.cjs` to prevent a full-width line returning. Updated `CHANGELOG.md`.
 - P110 CI and screenshots are pending. Verify the sand edge and ensure the seam no longer crosses fighters; retain the P109 scaling only if 3v3 and 5v5 remain separated/readable.
 - Next: inspect P110 captures; if clear, continue the next arena combat visual pass (weapon contact/anticipation and hit reactions), then maintain handoff/CI as usual. No simulation balance, save schema, FPS p95 or live Ziva playtest claim. Owner-side MCP authentication/setup remains unverified.
+
+
+## P111 — Weapon-tip anchored combat contacts (2026-12-07 14:54 UTC)
+
+- P110 corrective commit `171043cb44e2344f2ead359443a4997d6633f23e` full CI run `47846681718` **passed**. Confirmed updated P110 3v3/5v5 artifacts `16072340957` and `16071299687`: the viewport-wide ground stripe is gone; a subtle one-pixel seam is limited to the far edge of the sand apron. Fighter size and spacing remain acceptable.
+- Continued the combat visual review. Existing weapon trails are weapon-family-specific and the combat key poses already contain wind-up/contact/follow-through. The remaining mismatch was impact placement: melee and parry sparks were anchored to body centers instead of weapon contact.
+- Added `_fighter_weapon_contact()` in `scripts/arena_stage.gd`, using the authored weapon profile tip mirrored by facing and multiplied by sprite scale. Melee hit sparks now sit midway between attacker weapon tip and defender torso contact; parry sparks sit midway between both weapon tips. Ranged impacts stay on the target body; stagger/fall anchoring is unchanged.
+- Updated `tests/godot_native_test.gd` and `tests/native-impact-emphasis.test.cjs` for weapon-tip, parry and ranged target anchoring. Updated `CHANGELOG.md`. No damage, attack duration, recoil amount, combat timing, save schema or balance changed.
+- P111 CI and the new combat screenshots are pending. Verify Godot import/native contact assertions, then inspect impact positions in the deterministic 3v3/5v5 sequences. Check both left- and right-facing weapons for mirrored contact. No FPS p95 or live Ziva playtest claim; owner-side MCP auth/setup remains unverified.
+- Next: fix any test/visual failures first, then continue weapon wind-up and hit-reaction readability without changing combat timings or balance.

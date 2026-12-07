@@ -243,17 +243,21 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 		elif target_sprite != null:
 			target_sprite.set_impact_emphasis(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		if team_mode:
-			var impact_position := _team_actor_impact_position(target_id, kind, source_id)
+			var impact_position := _team_actor_impact_position(target_id, kind, source_id, impact_ranged)
 			if impact_position == Vector2.ZERO:
 				_spawn_impact(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 			else:
 				_spawn_impact_at(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		else:
 			var solo_position := _solo_actor_impact_position(target_sprite, kind)
-			if kind == "parry" and source_sprite != null and target_sprite != null:
-				var defender_contact := _solo_actor_impact_position(source_sprite, "hit")
-				var attacker_contact := _solo_actor_impact_position(target_sprite, "hit")
-				solo_position = (defender_contact + attacker_contact) * 0.5
+			if kind == "hit" and not impact_ranged and source_sprite != null and target_sprite != null:
+				var attacker_contact := _fighter_weapon_contact(source_sprite)
+				var defender_contact := _solo_actor_impact_position(target_sprite, "hit")
+				solo_position = (attacker_contact + defender_contact) * 0.5
+			elif kind == "parry" and source_sprite != null and target_sprite != null:
+				var defender_weapon_contact := _fighter_weapon_contact(source_sprite)
+				var attacker_weapon_contact := _fighter_weapon_contact(target_sprite)
+				solo_position = (defender_weapon_contact + attacker_weapon_contact) * 0.5
 			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0), impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 
 func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2:
@@ -280,7 +284,16 @@ func _event_actor_sprite(battle: Dictionary, actor_id: String, team_mode: bool) 
 			return enemy_sprite
 	return null
 
-func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_id: String = "") -> Vector2:
+func _fighter_weapon_contact(fighter: PixelFighter) -> Vector2:
+	if fighter == null or not is_instance_valid(fighter):
+		return Vector2.ZERO
+	var profile: Dictionary = fighter._weapon_trail_profile()
+	var tip := Vector2(profile.get("tip", Vector2i(30, 21)))
+	if fighter.facing_left:
+		tip.x = 32.0 - tip.x
+	return fighter.position + Vector2(tip.x * fighter.scale.x, tip.y * fighter.scale.y)
+
+func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_id: String = "", ranged: bool = false) -> Vector2:
 	if not _team_sprites.has(actor_id):
 		return Vector2.ZERO
 	var fighter: PixelFighter = _team_sprites[actor_id]
@@ -295,8 +308,13 @@ func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_
 	if kind == "parry" and _team_sprites.has(source_id):
 		var source_fighter: PixelFighter = _team_sprites[source_id]
 		if is_instance_valid(source_fighter):
-			var source_contact := source_fighter.position + Vector2(16.0 * source_fighter.scale.x, 20.0 * source_fighter.scale.y)
-			return (source_contact + target_contact) * 0.5
+			var source_contact := _fighter_weapon_contact(source_fighter)
+			var target_weapon_contact := _fighter_weapon_contact(fighter)
+			return (source_contact + target_weapon_contact) * 0.5
+	if kind == "hit" and not ranged and _team_sprites.has(source_id):
+		var attacker: PixelFighter = _team_sprites[source_id]
+		if is_instance_valid(attacker):
+			return (_fighter_weapon_contact(attacker) + target_contact) * 0.5
 	return target_contact
 
 func _process(delta: float) -> void:

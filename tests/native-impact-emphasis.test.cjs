@@ -12,6 +12,23 @@ const combat = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd')
 const main = fs.readFileSync(path.join(root, 'scripts', 'main.gd'), 'utf8');
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data', 'catalog.json'), 'utf8'));
 
+test('melee hit and parry sparks anchor to authored weapon-tip contacts while ranged impacts stay on target', () => {
+  assert.ok(arena.includes('func _fighter_weapon_contact(fighter: PixelFighter) -> Vector2:'));
+  assert.ok(arena.includes('var profile: Dictionary = fighter._weapon_trail_profile()'));
+  assert.ok(arena.includes('var tip := Vector2(profile.get("tip", Vector2i(30, 21)))'));
+  assert.ok(arena.includes('if fighter.facing_left:\n\t\ttip.x = 32.0 - tip.x'));
+  assert.ok(arena.includes('return fighter.position + Vector2(tip.x * fighter.scale.x, tip.y * fighter.scale.y)'));
+  assert.ok(arena.includes('var impact_position := _team_actor_impact_position(target_id, kind, source_id, impact_ranged)'));
+  assert.ok(arena.includes('return (_fighter_weapon_contact(source_fighter) + _fighter_weapon_contact(fighter)) * 0.5'));
+  assert.ok(arena.includes('if kind == "hit" and not ranged and _team_sprites.has(source_id):'));
+  assert.ok(arena.includes('return (_fighter_weapon_contact(attacker) + target_contact) * 0.5'));
+  assert.ok(arena.includes('if kind == "hit" and not impact_ranged and source_sprite != null and target_sprite != null:'));
+  assert.ok(arena.includes('elif kind == "parry" and source_sprite != null and target_sprite != null:'));
+  assert.match(native, /Melee impact sparks did not sit between the weapon tip and defender body contact/);
+  assert.match(native, /Ranged impact sparks did not remain anchored to the defender/);
+  assert.match(native, /Team parry sparks did not appear between the two weapon contacts/);
+});
+
 test('combat events apply directional emphasis to the actual solo or team fighter', () => {
   assert.match(arena, /func _event_actor_sprite\(battle: Dictionary, actor_id: String, team_mode: bool\)/);
   assert.match(arena, /impact_direction = target_sprite\.position - source_sprite\.position/);
