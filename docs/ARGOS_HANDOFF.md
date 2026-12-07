@@ -723,3 +723,8 @@
 - Commits: 836d7b4ba9fb5e67a41a9a2a8ed24aae1099982e (renderer) and c5ab47e2e3a5da46b27d3e073882a70f81a52fb4 (test). Live branch HEAD verified remotely as c5ab47e2e3a5da46b27d3e073882a70f81a52fb4.
 - Previous head d4659a9311a2f00ac622ac3484e1d339c0dbac6e passed full Godot Native CI run 47879399228 (all 21 workflow steps successful; diagnostics skipped). No workflow run is associated with the P132 head yet, so the new renderer/test change is pending CI and fresh rendered capture review. Do not call it verified until a run on c5ab47e2e3a5da46b27d3e073882a70f81a52fb4 passes.
 - Next: trigger/obtain Godot Native CI for the current head; inspect the refreshed arena captures for the new shadow shape and marker visibility at 1v1/3v3/5v5; adjust only if the native output supports it. Then continue animation/impact-to-recovery polish. Keep the Domina visual north star and do not claim 60 FPS without p95 frame-time evidence.
+
+
+### P132 integration-table correction
+- Updated INTEGRATION-STATUS.md to claim arena presentation/native runtime work on the active Godot migration branch and record the live PR relationships: PR #26 closed unmerged as superseded; #25 remains stacked on #24; #16/#18/#20/#24 remain unmerged legacy lines.
+- Commit: 95337009d87e5767852b2deb4bf2c67e23c68f80. This corrects the stale P40/P41 active-work rows without rewriting historical notes.
