@@ -17,6 +17,16 @@
           "catalog": 45000,
           "execution": 120000
         }
+      },
+      "summer-engine": {
+        "type": "remote",
+        "url": "https://mcp.summerengine.com/mcp",
+        "disabled": true,
+        "timeout": {
+          "startup": 45000,
+          "catalog": 45000,
+          "execution": 120000
+        }
       }
     }
   },
