@@ -692,3 +692,12 @@
 - CI run `47873820272` is **in progress**. Godot 4.7.2 import/parse, Node pixel-art/source contracts (including the corrected stance-aware locomotion contract), and native boot smoke have passed. Allegro inspector build is currently running; native Godot matrix, atlas validation, captures and desktop exports have not yet run.
 - Do not mark P130 visually approved or CI-complete until the full run passes and refreshed 3v3/5v5 strips are inspected.
 
+
+
+### P130 verification completed — 2026-12-07 17:19 UTC
+- Re-fetched the current migration branch instructions and continuity protocol before resuming. P130 implementation head: `075fbf18934d4022de7a5b5948fd2ba170fb1bae`.
+- Godot Native CI run **47873820272** completed successfully. Godot 4.7.2 import/parse, Node contracts (including stance-aware locomotion), native boot, Allegro inspector build and bitmap/alpha checks, native data/save/combat/pixel renderer suite, atlas export and Allegro validation, deterministic 3v3/5v5 and UI captures, and Windows/Linux desktop exports all passed.
+- Artifacts: 3v3 review `16085425666`; 5v5 review `16082499975`; UI review `16084286774`; pixel atlas `16084507899`; Windows/Linux desktop builds `16084762519`.
+- The run's capture artifacts exist, but their image contents were not opened/visually inspected in this session. Therefore P130 has automated verification, not new visual sign-off. No manual desktop playtest or sustained 60 FPS certification is claimed.
+- No gameplay balance, damage, target selection, simulation cadence or save schema changed in P130. The current PR #26 remains draft, open and non-mergeable; it is still 166 commits behind the migration base and is not part of this branch's verified result.
+- Next: inspect the P130 arena/UI/atlas artifact images; if any foot-contact or stance pacing defect is visible, fix it with a narrow native test. Then continue animation/locomotion polish without changing atlas indices or weakening visual contracts.
