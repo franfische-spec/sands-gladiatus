@@ -25,6 +25,7 @@ Install OpenCode on the user's machine and open this repository as the workspace
 - /arena-visual-review — read-only visual review with screenshot evidence.
 - /combat-playtest — read-only input-driven combat review.
 - /godot-regression — test, atlas and Allegro regression workflow.
+- /toolchain-doctor — read-only check of Godot, Node, uv, MCP server states, local editor addons and pixel-art tools; it never installs, authenticates, enables services or spends credits.
 - gdai-godot — a local GDAI MCP server definition, intentionally disabled until the local plugin is installed.
 - summer-engine — a remote Summer MCP server definition, intentionally disabled until the owner opts in and authenticates.
 
