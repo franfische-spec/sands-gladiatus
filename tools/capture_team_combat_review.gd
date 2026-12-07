@@ -7,6 +7,8 @@ const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 const CAPTURE_SIZE := Vector2i(1440, 810)
 const CAPTURE_FRAMES := 140
 const COMBAT_SEED := 20261205
+const REVIEW_STRIP_COLUMNS := 3
+const REVIEW_STRIP_GUTTER := 12
 
 func _initialize() -> void:
 	call_deferred("_capture_team_arena")
@@ -45,11 +47,20 @@ func _capture_team_arena() -> void:
 	arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(arena)
 	arena.setup_team_fighters(simulator.battle.get("players", []), simulator.battle.get("enemies", []), database.sprites)
+	var sequence_frames: Array[Image] = []
 	for frame_index in range(CAPTURE_FRAMES):
 		if simulator.is_active():
 			simulator.step(1.0 / 60.0)
 		arena.update_battle(simulator.battle)
 		await process_frame
+		if frame_index in [23, 47, 71, 95, 119, 139]:
+			await RenderingServer.frame_post_draw
+			var sequence_image: Image = root.get_texture().get_image()
+			if sequence_image.is_empty() or sequence_image.get_width() != CAPTURE_SIZE.x or sequence_image.get_height() != CAPTURE_SIZE.y:
+				push_error("3v3 sequence review produced an empty or incorrectly sized sample at frame %d." % frame_index)
+				quit(1)
+				return
+			sequence_frames.append(sequence_image)
 
 	var impact_events := 0
 	var battle_events: Array = simulator.battle.get("events", [])
@@ -114,6 +125,10 @@ func _capture_team_arena() -> void:
 		push_error("Could not write arena combat review image: %s" % error_string(save_error))
 		quit(1)
 		return
+	var sequence_output_path := output_directory.path_join("arena-combat-sequence-review-3v3.png")
+	if not _save_sequence_strip(sequence_frames, sequence_output_path):
+		quit(1)
+		return
 	var event_count := battle_events.size()
 	print("ARENA_CAPTURE_OK path=%s size=%dx%d frames=%d sim_time=%.2f events=%d impacts=%d alive=%d:%d varied_samples=%d outcome=%s" % [
 		output_path,
@@ -167,11 +182,20 @@ func _capture_team_arena() -> void:
 	five_arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(five_arena)
 	five_arena.setup_team_fighters(five_simulator.battle.get("players", []), five_simulator.battle.get("enemies", []), database.sprites)
+	var five_sequence_frames: Array[Image] = []
 	for frame_index in range(180):
 		if five_simulator.is_active():
 			five_simulator.step(1.0 / 60.0)
 		five_arena.update_battle(five_simulator.battle)
 		await process_frame
+		if frame_index in [29, 59, 89, 119, 149, 179]:
+			await RenderingServer.frame_post_draw
+			var five_sequence_image: Image = root.get_texture().get_image()
+			if five_sequence_image.is_empty() or five_sequence_image.get_width() != CAPTURE_SIZE.x or five_sequence_image.get_height() != CAPTURE_SIZE.y:
+				push_error("5v5 sequence review produced an empty or incorrectly sized sample at frame %d." % frame_index)
+				quit(1)
+				return
+			five_sequence_frames.append(five_sequence_image)
 	var five_impacts := 0
 	var five_events: Array = five_simulator.battle.get("events", [])
 	for event_value in five_events:
@@ -224,6 +248,10 @@ func _capture_team_arena() -> void:
 		push_error("Could not write 5v5 arena combat review image: %s" % error_string(five_save_error))
 		quit(1)
 		return
+	var five_sequence_output_path := output_directory.path_join("arena-combat-sequence-review-5v5.png")
+	if not _save_sequence_strip(five_sequence_frames, five_sequence_output_path):
+		quit(1)
+		return
 	print("ARENA_CAPTURE_5V5_OK path=%s size=%dx%d frames=180 sim_time=%.2f events=%d impacts=%d alive=%d:%d horizontal_span=%.1f varied_samples=%d outcome=%s" % [
 		five_output_path,
 		five_image.get_width(),
@@ -248,6 +276,40 @@ func _capture_team_arena() -> void:
 			str(actor.get("targetId", ""))
 		])
 	quit(0)
+
+func _save_sequence_strip(frames: Array[Image], output_path: String) -> bool:
+	if frames.size() != 6:
+		push_error("Arena sequence review requires exactly six rendered samples; found %d." % frames.size())
+		return false
+	for index in range(frames.size()):
+		var frame: Image = frames[index]
+		if frame.is_empty() or frame.get_width() != CAPTURE_SIZE.x or frame.get_height() != CAPTURE_SIZE.y:
+			push_error("Arena sequence review sample %d is empty or has the wrong dimensions." % index)
+			return false
+	var rows := int(ceil(float(frames.size()) / float(REVIEW_STRIP_COLUMNS)))
+	var strip_width := REVIEW_STRIP_COLUMNS * CAPTURE_SIZE.x + (REVIEW_STRIP_COLUMNS + 1) * REVIEW_STRIP_GUTTER
+	var strip_height := rows * CAPTURE_SIZE.y + (rows + 1) * REVIEW_STRIP_GUTTER
+	var strip := Image.create(strip_width, strip_height, false, Image.FORMAT_RGBA8)
+	strip.fill(Color("#17130f"))
+	for index in range(frames.size()):
+		var column := index % REVIEW_STRIP_COLUMNS
+		var row := int(index / REVIEW_STRIP_COLUMNS)
+		var destination := Vector2i(
+			REVIEW_STRIP_GUTTER + column * (CAPTURE_SIZE.x + REVIEW_STRIP_GUTTER),
+			REVIEW_STRIP_GUTTER + row * (CAPTURE_SIZE.y + REVIEW_STRIP_GUTTER)
+		)
+		strip.blit_rect(frames[index], Rect2i(Vector2i.ZERO, CAPTURE_SIZE), destination)
+	var save_error := strip.save_png(output_path)
+	if save_error != OK:
+		push_error("Could not write arena sequence review strip: %s" % error_string(save_error))
+		return false
+	print("ARENA_SEQUENCE_STRIP_OK path=%s frames=%d size=%dx%d" % [
+		output_path,
+		frames.size(),
+		strip.get_width(),
+		strip.get_height()
+	])
+	return true
 
 func _count_alive(actors: Array) -> int:
 	var total := 0

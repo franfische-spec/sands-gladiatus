@@ -16,8 +16,14 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(capture, /simulator\.step\(1\.0 \/ 60\.0\)/);
   assert.match(capture, /RenderingServer\.frame_post_draw/);
   assert.match(capture, /arena-combat-review-3v3\.png/);
+  assert.match(capture, /arena-combat-sequence-review-3v3\.png/);
+  assert.match(capture, /_save_sequence_strip\(sequence_frames, sequence_output_path\)/);
+  assert.match(capture, /var sequence_frames: Array\[Image\] = \[\]/);
   assert.match(capture, /start_team_bout\(five_players, five_enemies, COMBAT_SEED \+ 5, "grand_melee"\)/);
   assert.match(capture, /arena-combat-review-5v5\.png/);
+  assert.match(capture, /arena-combat-sequence-review-5v5\.png/);
+  assert.match(capture, /_save_sequence_strip\(five_sequence_frames, five_sequence_output_path\)/);
+  assert.match(capture, /var five_sequence_frames: Array\[Image\] = \[\]/);
   assert.match(capture, /five_horizontal_span < 180\.0/);
   assert.match(capture, /five_players_alive < 3 or five_enemies_alive < 3/);
   assert.match(native, /Native 5v5 blue lane %d did not initially select its matching red opponent/);
@@ -29,6 +35,8 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(capture, /impacts=%d.*varied_samples=%d/);
   assert.match(workflow, /xvfb-run -a -s "-screen 0 1600x900x24"/);
   assert.match(workflow, /art\/generated\/arena-combat-review-3v3\.png/);
+  assert.match(workflow, /arena-combat-sequence-review-3v3\.png/);
   assert.match(workflow, /blood-and-laurel-native-5v5-arena-review/);
   assert.match(workflow, /art\/generated\/arena-combat-review-5v5\.png/);
+  assert.match(workflow, /arena-combat-sequence-review-5v5\.png/);
 });
