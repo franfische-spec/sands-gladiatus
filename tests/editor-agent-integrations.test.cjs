@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+const continuity = fs.readFileSync(path.join(root, 'docs/CONTINUITY_PROTOCOL.md'), 'utf8');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'opencode.json'), 'utf8'));
 const skill = fs.readFileSync(path.join(root, '.ziva/skills/blood-laurel-visual-direction/SKILL.md'), 'utf8');
 const integration = fs.readFileSync(path.join(root, 'docs/EDITOR_AGENT_INTEGRATION.md'), 'utf8');
@@ -80,4 +81,13 @@ test('local proprietary editor addons are ignored and excluded from both desktop
 
 test('editor integration contracts are enforced in native Godot CI', () => {
   assert.match(workflow, /tests\/editor-agent-integrations\.test\.cjs/);
+});
+
+test('every agent must commit a durable handoff before ending a session', () => {
+  assert.match(agents, /every conversation and autonomous agent must safeguard progress/i);
+  assert.match(agents, /before every session ends/i);
+  assert.match(continuity, /This protocol applies to \*\*every ChatGPT conversation, OpenCode session, Prometheor worker, editor agent and other autonomous contributor\*\*/);
+  assert.match(continuity, /verify the resulting commit SHA/);
+  assert.match(continuity, /Append a dated, numbered section to/);
+  assert.match(continuity, /The next agent must begin by fetching the latest branch HEAD/);
 });
