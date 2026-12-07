@@ -29,9 +29,8 @@ class YardFighterActor extends Node2D:
 		name = "YardFighter_%s" % fighter_id.validate_node_name()
 		fighter_visual = PIXEL_FIGHTER_SCRIPT.new() as PixelFighter
 		fighter_visual.name = "PixelFighter"
-		fighter_visual.configure(fighter, sprite_data, face_left, false, 1.0)
+		fighter_visual.configure_yard_preview(fighter, sprite_data, face_left, pose)
 		fighter_visual.position = Vector2(-16, -40)
-		fighter_visual.set_combat_pose(pose)
 		add_child(fighter_visual)
 		queue_redraw()
 
