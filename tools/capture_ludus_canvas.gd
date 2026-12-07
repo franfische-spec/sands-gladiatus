@@ -1,6 +1,7 @@
 extends SceneTree
 
 const LUDUS_SCENE = preload("res://scenes/ludus.tscn")
+const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
 const CAPTURE_SIZES: Array[Vector2i] = [Vector2i(1600, 900), Vector2i(1920, 1080)]
 const OUTPUT_DIRECTORY := "res://art/generated/ui-review"
 const REVIEW_CAMPAIGN_STATE: Dictionary = {
@@ -12,11 +13,17 @@ const REVIEW_CAMPAIGN_STATE: Dictionary = {
 		"baths": 0,
 		"doctore": 1,
 		"barracks": 2
-	}
+	},
+	"season": "summer",
+	"weather": "clear"
 }
+
+var _database: GameDatabase
+
 
 func _initialize() -> void:
 	call_deferred("_capture_resolutions")
+
 
 func _capture_resolutions() -> void:
 	var output_path := ProjectSettings.globalize_path(OUTPUT_DIRECTORY)
@@ -25,6 +32,20 @@ func _capture_resolutions() -> void:
 		_fail("Could not create Ludus screenshot directory: %s" % error_string(directory_error))
 		return
 
+	_database = DATABASE_SCRIPT.new()
+	root.add_child(_database)
+	await process_frame
+	if not _database.is_ready:
+		_fail("Could not load real Gladiator sprite data for the Step 6 yard capture.")
+		return
+
+	var review_state := REVIEW_CAMPAIGN_STATE.duplicate(true)
+	review_state["roster"] = [
+		_database.make_fighter("murmillo", "Gaius Varro", "yard-varro", 4),
+		_database.make_fighter("retiarius", "Dama of Antioch", "yard-dama", 3),
+		_database.make_fighter("thraex", "Cassian", "yard-cassian", 2)
+	]
+
 	for capture_size in CAPTURE_SIZES:
 		var capture_viewport := SubViewport.new()
 		capture_viewport.name = "LudusCaptureViewport_%dx%d" % [capture_size.x, capture_size.y]
@@ -32,13 +53,14 @@ func _capture_resolutions() -> void:
 		capture_viewport.disable_3d = true
 		capture_viewport.transparent_bg = false
 		capture_viewport.gui_disable_input = true
-		capture_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		capture_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		root.add_child(capture_viewport)
 
 		var scene := LUDUS_SCENE.instantiate() as Control
 		capture_viewport.add_child(scene)
 		scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		scene.configure_campaign_state(REVIEW_CAMPAIGN_STATE)
+		scene.configure_campaign_state(review_state, _database.sprites)
+		await process_frame
 		await process_frame
 		await RenderingServer.frame_post_draw
 
@@ -52,21 +74,26 @@ func _capture_resolutions() -> void:
 			_fail("Expected integer scale %d at %dx%d." % [expected_scale, capture_size.x, capture_size.y])
 			return
 
+		var yard: Node = scene.get_node_or_null("TrainingYardLayer")
+		if yard == null or int(yard.call("get_fighter_count")) != 3:
+			_fail("Ludus Step 6 did not place the three real review roster fighters in the yard.")
+			return
 		var image: Image = capture_viewport.get_texture().get_image()
 		if image.is_empty() or image.get_size() != capture_size:
 			_fail("Invalid screenshot size at %dx%d." % [capture_size.x, capture_size.y])
 			return
-		var file_name := "ludus-ground-floor-step5-%dx%d.png" % [capture_size.x, capture_size.y]
+		var file_name := "ludus-step6-yard-%dx%d.png" % [capture_size.x, capture_size.y]
 		var save_error := image.save_png(output_path.path_join(file_name))
 		if save_error != OK:
 			_fail("Could not save %s: %s" % [file_name, error_string(save_error)])
 			return
-		print("LUDUS_GROUND_FLOOR_STEP5_CAPTURE_OK size=%dx%d scale=%d file=%s" % [
-			capture_size.x, capture_size.y, expected_scale, file_name
+		print("LUDUS_STEP6_YARD_CAPTURE_OK size=%dx%d scale=%d fighters=%d file=%s" % [
+			capture_size.x, capture_size.y, expected_scale, int(yard.call("get_fighter_count")), file_name
 		])
 		capture_viewport.queue_free()
 		await process_frame
 	quit(0)
+
 
 func _fail(message: String) -> void:
 	push_error(message)
