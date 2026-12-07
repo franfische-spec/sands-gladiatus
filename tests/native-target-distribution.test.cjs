@@ -22,4 +22,6 @@ test('team target selection softly distributes allied engagements', () => {
   assert.match(simulator, /if free_for_all and str\(ally\.get\("factionId", ""\)\) != actor_faction_id:/);
   assert.match(native, /Native team targeting stacked both allies onto one equally viable opponent/);
   assert.match(native, /Native free-for-all incorrectly counted a rival faction's engagement as allied target load/);
+  assert.match(native, /Native target selection switched away from a still-viable opponent over a minor distance advantage/);
+  assert.match(native, /Native target retention prevented reassessment when another opponent became substantially more accessible/);
 });
