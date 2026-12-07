@@ -6,6 +6,17 @@ This protocol applies to **every ChatGPT conversation, OpenCode session, Prometh
 
 Never finish a work session with meaningful progress existing only in chat context, tool output, a local uncommitted diff or an agent's private workspace. Safeguard it in the shared Git repository so the next chat can resume without asking the owner to repeat context.
 
+## LOW-INTERRUPTION EXECUTION AND CONCISE COMMUNICATION
+
+This is a mandatory working rule for every chat and autonomous contributor.
+
+- Minimize interruptions: continue through clear, authorized work, focused verification and durable checkpointing without pausing for routine narration or repeated permission requests.
+- Keep user-facing explanations short and focused on outcomes. Explain implementation details only when they materially affect a decision, blocker, risk, limitation or when the owner asks.
+- Send updates only when they provide useful information: a meaningful milestone, a real blocker/material risk, or the completed result. Avoid filler, repetitive progress messages and unnecessary questions.
+- Do not ask for confirmation for ordinary, reversible repository edits already authorized by the task. Ask only when an essential ambiguity, required owner approval or safety boundary genuinely prevents progress.
+- This rule governs communication, not engineering rigor. Continue to run appropriate tests, inspect evidence, update the changelog and preserve a technically complete handoff; do not omit important facts merely to make the chat shorter.
+- The first-action rule bootstrap must check that this communication standard is present and enforced in the project instructions and CI contract tests before any ordinary implementation begins.
+
 ## MANDATORY FIRST ACTION — RULE BOOTSTRAP
 
 Before any feature, gameplay, art, cleanup, refactor or implementation task, the first action on every repository visit is to **audit and apply the repository's existing rules**. Reading them without enforcing them is not sufficient.
