@@ -46,6 +46,7 @@ test('the stable interior is a separate sharp 480x270 pixel-art scene with three
 test('the native UI review opens the stables through the real Ludus button', () => {
   assert.match(capture, /"stables-area\.png"/);
   assert.match(capture, /_find_button_by_text\(_app, "VISIT THE STABLES"\)/);
+  assert.match(capture, /_app\.call\("show_view", "estate"\)/);
   assert.match(capture, /stables_entry_button\.pressed\.emit\(\)/);
   assert.match(capture, /active_view.*"stables"/);
   assert.doesNotMatch(capture, /_app\.call\("show_view", "stables"\)/);
