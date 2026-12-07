@@ -14,6 +14,10 @@ const ignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
 const presets = fs.readFileSync(path.join(root, 'export_presets.cfg'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const architecture = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
+const projectContext = fs.readFileSync(path.join(root, 'PROJECT_CONTEXT.md'), 'utf8');
+const godotProject = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
+const mainScene = fs.readFileSync(path.join(root, 'scenes/main.tscn'), 'utf8');
 const nativeUi = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
 
 test('OpenCode config enables Summer research and keeps GDAI opt-in until local installation', () => {
@@ -145,6 +149,18 @@ test('all agents minimize interruptions and keep owner-facing explanations brief
   assert.match(readme, /Minimize interruptions and keep owner-facing explanations brief/i);
 });
 
+
+test('Godot remains the only production runtime and legacy Electron handoffs are historical', () => {
+  assert.match(godotProject, /; Production baseline: Godot 4\.7\.2 stable\./);
+  assert.match(godotProject, /run\/main_scene="res:\/\/scenes\/main\.tscn"/);
+  assert.match(mainScene, /res:\/\/scripts\/main\.gd/);
+  assert.match(architecture, /Godot 4\.7\.2 is the only production runtime/i);
+  assert.match(architecture, /do not treat old handoffs that call Electron the target runtime as current instructions/i);
+  assert.match(architecture, /Allegro is used only for atlas\/bitmap validation/i);
+  assert.match(projectContext, /Godot 4\.7\.2 is the only production runtime/i);
+  assert.match(projectContext, /Do not treat Electron-target instructions in older handoffs as current/i);
+  assert.match(agents, /Godot remains the only production runtime/i);
+});
 
 test('migration README identifies Godot as production runtime and Electron as temporary compatibility', () => {
   assert.match(readme, /On the `migration\/godot-4-runtime` branch, \*\*Godot 4\.7\.2 is the canonical production runtime\*\*/);

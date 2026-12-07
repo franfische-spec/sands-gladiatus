@@ -1067,3 +1067,16 @@
 - Product rule for future work: **the Stables remain a separate screen, not a courtyard prop or part of the Ludus canvas**. Step 6 should render the yard sand, Palus posts, sparring ring, weights and real roster only; keep stables out of that courtyard. The next implementation task remains Ludus guide Step 6, with fighters at 1× on the 480×270 canvas, Y-sorted, shadows and feet in contact with the sand.
 - Owner-requested sanctuary, architect, private chambers, Hall of Champions and specialized training stations remain design/roadmap tasks; they are not made playable by this screen checkpoint.
 
+
+
+## P162 — Godot runtime remains authoritative; Electron handoff superseded (2026-12-07)
+
+- Owner explicitly confirmed: **Godot is retained**. Godot 4.7.2 remains the only production runtime on `migration/godot-4-runtime`; no architecture rollback or switch to Electron is authorized.
+- Reviewed the uploaded `_tree.txt` and `CHATGPT_HANDOFF_SANDS_GLADIATUS.md`. They describe the recovered JavaScript/browser/Electron project tree and an earlier architectural snapshot. Their statements that Electron is the target desktop runtime and that the browser is only a preview are historical context predating the Godot migration. Do not use them to override current repository instructions.
+- Current source of truth was rechecked: `AGENTS.md` states Godot 4.7.2 is canonical; `project.godot` sets the application entry to `scenes/main.tscn`; `scenes/main.tscn` attaches `scripts/main.gd`; `README.md` describes Electron/browser as temporary compatibility reference only.
+- Updated `docs/ARCHITECTURE.md` with the current native runtime path, build/verification boundaries, Allegro's auxiliary role and a clearly historical description of Iteration 07 JavaScript/Electron files. Updated `PROJECT_CONTEXT.md` with an authoritative current-runtime section and relabelled the recovered Iteration 07 baseline/import notes as historical. Updated `CHANGELOG.md`.
+- Added an architecture regression contract to `tests/editor-agent-integrations.test.cjs`; the existing Godot Native workflow already runs this test file, so no workflow change is required.
+- No production runtime, gameplay, save schema or player data were changed. The existing Godot project configuration remains untouched.
+- Verification to perform on this checkpoint: Node contract suite via the Godot Native CI; CI must confirm the architecture contract and all existing Godot build/tests. No local test claim is made here.
+- Next task remains the Ludus guide's Step 6: implement yard sand, Palus posts, sparring ring, weights and real-roster placement at 1×, Y-sorted on the 480×270 canvas, with shadows/foot contact. Keep Stables as a separate screen. Preserve the user's Domina-first visual direction.
+

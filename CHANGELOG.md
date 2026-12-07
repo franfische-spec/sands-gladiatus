@@ -1,3 +1,9 @@
+## 2026-12-07 — Godot runtime authority confirmed
+
+- Confirmed with the owner that Godot 4.7.2 remains the only production runtime. The uploaded Electron-era `CHATGPT_HANDOFF_SANDS_GLADIATUS.md` and JavaScript `_tree.txt` are historical pre-migration context, not instructions to switch architecture.
+- Updated `docs/ARCHITECTURE.md` and `PROJECT_CONTEXT.md` to distinguish the native Godot production path from the retained JavaScript/Electron compatibility source. Added a CI-enforced regression contract for `project.godot`, `scenes/main.tscn`, the architecture notes and agent direction.
+- No gameplay code, save data or runtime settings were changed.
+
 ## 2026-12-07 — Independent Stables screen and Skip Fight
 
 - Added a dedicated 480×270 pixel-art Stables interior in `scripts/stables_scene.gd`, routed from the Ludus with `VISIT THE STABLES`. The screen includes `RETURN TO THE LUDUS` and `HOUSE IMPROVEMENTS`; its three stall bays and fixtures change with the saved `upgrades.stable` tier. No horse roster/assignment data is fabricated.
