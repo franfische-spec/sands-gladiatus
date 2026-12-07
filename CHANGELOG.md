@@ -1,4 +1,10 @@
 
+## 2026-12-07 — P79 stagger-to-recovery continuity
+- Changed stagger from a looping track to a finite reaction that holds its low terminal frame until the simulator advances to recovery.
+- Preserved the 0.38-second combat stagger, recovery track, 24-pose atlas indices, weapon cadence and combat outcomes.
+- Added Node and native Godot regressions. Code/test commit 3ae497a2; full Godot Native CI run 47908620528 is in progress, with captures pending.
+
+
 ## 2026-12-07 — P78 verified: all sixteen school identities
 - Full Godot Native CI run 47907044793 passed all 22 workflow steps on code commit 151b8642: Godot 4.7.2, Node contracts, native 24-pose signature checks, Allegro, atlas export/validation, 3v3/5v5 captures, seven management/combat screens, and Windows/Linux exports.
 - Reviewed P78 artifacts: atlas 16099351396, 3v3 16099316421, 5v5 16099870189, UI 16099675698, desktop 16098888023. Production and pure-black silhouette atlases were inspected at native and nearest-neighbour enlargement; arena stills and six-frame strips were inspected at both team sizes.

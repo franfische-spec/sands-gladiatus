@@ -846,3 +846,14 @@
 - The separate user-provided test-results.txt reports 322/322 legacy Node tests passed but is not used as P78 evidence because it has no commit/workflow provenance and covers Electron/browser compatibility plus older school counts.
 - PR #25 remains open/unmerged and PR #26 remains closed/unmerged. No unrelated PR merge performed.
 - Next: continue the planned impact-to-recovery animation polish, starting with the native phase transitions and comparing strike/recoil/fall/recovery strips at 1v1, 3v3 and 5v5. Preserve 24-pose indices and weapon-specific timing; rerun complete native CI and inspect fresh strips after changes.
+
+
+## P141 — Stagger terminal hold and recovery handoff (2026-12-07 20:12 UTC)
+
+- Live branch migration/godot-4-runtime; code/test commit 3ae497a233316cb5d0a896389609e551ef99233d.
+- Visual inspection of the P78 3v3/5v5 six-frame strips and the 32×40 impact atlas confirmed the prior stagger animation used [41,42,43,42,44] as a looping track. The 0.38s combat stagger is longer than one pass through the five-frame track, causing the deep final pose 44 to loop back to the earlier, more upright pose 41 before recovery.
+- scripts/pixel_fighter.gd: removed stagger from the looping phase set. It now reaches and holds terminal pose 44 until the simulator transitions to recover. The existing finite recover track [12,13,14,15,16,17] restarts at frame zero on the transition; no atlas indices or combat simulator timings changed.
+- tests/godot_native_test.gd: advances the native fighter through the entire stagger track, asserts terminal frame 44 is reached and held, then asserts recovery resets to its finite first frame. tests/native-combat-animation-tracks.test.cjs protects the phase-loop and transition contract.
+- Code/test commit: 3ae497a233316cb5d0a896389609e551ef99233d. Godot Native CI run 47908620528 targets this exact SHA. At 20:12 UTC it was in progress at Checkout after runner setup; Node contracts, Godot native suite, Allegro, atlas, capture and desktop-export steps had not yet completed. Do not claim the change is validated until CI passes and new captures are inspected.
+- P78 remains complete: full CI run 47907044793 passed all 22 steps on 151b8642117b312eb0624713465d41fb12a59f12. P78 atlas and 3v3/5v5 visual inspection remains the accepted baseline.
+- Next: poll run 47908620528; inspect new 3v3/5v5 strips for stagger pose continuity and recovery restart. If visual output is clean, decide whether dedicated solo 1v1 transition capture is needed before closing P79. No measured 60 FPS claim is made.

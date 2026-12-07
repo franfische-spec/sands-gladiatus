@@ -60,7 +60,7 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 | System | Agent / session | Branch / PR | Since |
 |---|---|---|---|
 | Household legacy | (agent working on #25) | `feat/household-legacy-adoption-honors-07` | 2026-12-05 |
-| Sprites and arena presentation | Argos (P78 complete and CI/art reviewed; impact-to-recovery animation polish next) | `migration/godot-4-runtime` | 2026-12-07 |
+| Sprites and arena presentation | Argos (P79 finite stagger terminal hold and recovery restart; CI 47908620528/captures pending) | `migration/godot-4-runtime` | 2026-12-07 |
 | Godot native combat/runtime | Argos | `migration/godot-4-runtime` | 2026-12-05 |
 
 ## Open technical debt worth scheduling

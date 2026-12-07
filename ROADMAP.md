@@ -971,3 +971,15 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Inspect left- and right-facing examples of mobile, heavy, ranged and shielded schools in 3v3/5v5 captures; tune signatures only where the actual rendered view shows a readability problem.
 
 **Status:** Complete. Implementation and 24-pose native regression: 151b8642117b312eb0624713465d41fb12a59f12. Full Godot Native CI run 47907044793 passed all 22 steps on that commit, including the 16-school signature mask matrix, Node source contracts, Allegro validation, atlas exports, 3v3/5v5 captures, UI screenshots, and Windows/Linux builds. Inspected production/silhouette atlases at 1× and 4× nearest-neighbour scale and both arena sequence strips; no signature clipping or unreadable collisions were found. This does not certify manual desktop launch or sustained 60 FPS.
+
+
+## P79 — Stagger-to-recovery animation continuity
+
+- [x] Make the balance-loss/stagger track finite so it reaches its authored low terminal pose instead of looping back to a more upright frame during one stagger window.
+- [x] Hold the final stagger pose until the combat simulator transitions the actor into recovery; do not change the simulator's 0.38-second stagger duration or combat outcomes.
+- [x] Restart the existing finite recovery track from its first authored frame on the phase transition; preserve the 24-pose atlas indices and all weapon-specific strike/riposte timings.
+- [x] Add Node source-contract and Godot-native frame-cursor regressions for terminal-pose hold and stagger-to-recovery restart.
+- [ ] Pass the complete Godot 4.7.2 / Node / native Godot / Allegro / atlas / 3v3-5v5 capture / Windows-Linux export CI on the implementation commit.
+- [ ] Inspect fresh 1v1, 3v3 and 5v5 transitions at native scale and nearest-neighbour enlargement, checking left/right-facing recoil, heavy/mobile schools, and melee/ranged reactions for pops, early recovery or held poses that outlast their phase.
+
+**Status:** implementation and regression tests are committed in 3ae497a233316cb5d0a896389609e551ef99233d. Godot Native CI run 47908620528 is in progress on that exact commit; only runner setup had completed at the last check. Runtime captures and visual sign-off remain pending.
