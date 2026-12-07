@@ -289,3 +289,15 @@
 - Updated `tests/godot_native_test.gd`, `tests/native-team-separation.test.cjs` and `tests/native-target-distribution.test.cjs` to assert the depth-safe spacing. No combat range, target selection or renderer clamp changed.
 - Parent HEAD: `88f5f34c134dc86e927002598a13e30183142702`. The full CI for this depth correction is pending.
 - Next: verify native 5v5 foot contact and asymmetric 3v5 force, then inspect new 5v5 capture and sequence before accepting the formation adjustment.
+
+
+## P96 — Verified large-team spacing and arena render (2026-12-07 13:52 UTC)
+
+- Final scope-safe 5v5 spacing commit: `e52275e87da93ca8dda70c3657fd139e3e004606`.
+- Full Godot Native CI run `47834827739` **passed**. Confirmed: import/parse; 65 Node contracts; boot; native save/combat/renderer tests including 2v2, 5v5 foot contact and asymmetric 3v5 separation; Allegro build and bitmap/alpha self-test; atlas export/validation; deterministic 3v3/5v5 captures; entry, villa, skill-tree, market and arena UI captures; Windows/Linux desktop exports.
+- Reviewed the fresh P95 stills at 1440×810: the 5v5 allied groups have more horizontal separation and read as clearer engagement pockets, while 3v3 staging is unchanged. The subtle stone seams and sand grain remain subordinate to fighters; the arena still needs richer authored environmental pixel art and stronger focal depth.
+- Artifacts from run `47834827739`: UI `16067495637`, 3v3 `16066317194`, 5v5 `16066917083`, pixel atlas `16065379166`, desktop builds `16067515752`. Screenshots/sequence strips were generated; the 5v5 still and 3v3 still were inspected in this chat.
+- P90 alpha compatibility correction and P95 depth-safe lane adjustment are both included in the tested commit. The 5v5-friendly separation threshold is 64 only for each side with at least five fighters; enemy engagement range remains 26; 1v1–4v4 and FFA keep their prior friendly spacing behavior. 4v4 vertical/horizontal deployment remains 38/48, and 5v5+ is now 40/64 to stay within the renderer's y-depth clamp.
+- No FPS p95 measurement or live Ziva playtest is claimed. Desktop binaries were exported by CI, but not profiled.
+- Next: improve `scripts/ludus_yard.gd` from broad vector geometry to original, authored low-resolution Roman courtyard pixel art—masonry, deeper arch shadows, mosaic/stone floor, training props and restrained house identity—while preserving the roster's 32×40 sprites, seasonal palette and legibility. Add source/native capture contracts and review the actual 1600×900 villa screenshot.
+

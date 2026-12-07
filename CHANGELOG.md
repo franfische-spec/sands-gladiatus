@@ -1,3 +1,9 @@
+## 2026-12-07 — Verify five-a-side formation and arena presentation
+
+- Full Godot Native CI run 47834827739 passed on the depth-safe 5v5 formation commit. This included 65 Node contracts, Godot import/boot/native simulation, Allegro bitmap/alpha, atlas export/validation, 3v3/5v5 renders, five UI captures and Windows/Linux exports.
+- Reviewed the 1440×810 P95 5v5 still: allied silhouettes have more horizontal room and split into clearer engagement pockets; the 3v3 staging remains unchanged. Sand grain and masonry seams are visible but restrained.
+- No performance/FPS sign-off is implied; Windows/Linux outputs were built, not profiled to a p95 frame-time target.
+
 ## 2026-12-07 — Keep five-a-side lanes inside arena depth bounds
 
 - Adjusted the 5v5+ vertical lane spacing from 48 to 40 world units after the native foot-contact regression exposed clipping at the arena stage's 105–265 lane-depth bounds. The wider 64-unit horizontal spacing and five-only friendly separation field remain.
