@@ -660,3 +660,13 @@
 
 ### P129 CI correction — explicit native test types
 - CI run `47871890659` (test commit `43716913226a6833992f2c23e27472c26dc51251`) passed import, Node contracts and boot, then failed when Godot 4.7.2 could not infer the types of six motion-response locals because `fighter_view` is dynamically loaded. This was a native test-script parse issue, not a production renderer error. The fix declares each returned response as `float`; no assertions are removed or weakened.
+
+ 
+### P129 verification completed
+- Full branch-head Godot Native CI run `47872293250` passed on commit `d70b212194dd399df1edeea40394441028c4e0f0`. Godot 4.7.2 import/parse, Node pixel-art contracts, native boot, Allegro inspector and bitmap/alpha pipeline, native data/save/combat/renderer tests, production atlas export + Allegro validation, 3v3/5v5 captures, UI captures, Windows/Linux desktop exports and artifact upload all passed. Diagnostics were skipped because the workflow had no failures.
+- An earlier intermediate native-test commit `43716913226a6833992f2c23e27472c26dc51251` failed because Godot could not infer six values returned through a dynamically loaded script. The test now declares them as `float`; no assertions were weakened. The final full-head run passed the native suite.
+- Artifact IDs: UI screens `16081629322`; 3v3 still/sequence `16081289961`; 5v5 still/sequence `16084605037`; atlases `16083746071`; Windows/Linux builds `16083032074`.
+- Inspected the refreshed arena UI screenshot and 3v3/5v5 sequence strips at native capture scale and zoomed fighter crops. Both formations preserve readable engagements and successive motion; the new easing did not make the sampled movement look sluggish. These six-frame strips are not a substitute for a live high-frame-rate playtest, so continuous interpolation quality is not fully certified yet.
+- No `ARENA_FRAME_BUDGET` p95/p99 was emitted. 60 FPS remains a configured target, not a measured performance claim.
+- Next: refine stance-specific footwork and locomotion cadence using the current 8-frame advance/retreat catalogue; preserve the new weapon/physique motion response, 32×40 pixels and native frame indices. Capture a dedicated 1v1 motion review when the workflow supports it.
+
