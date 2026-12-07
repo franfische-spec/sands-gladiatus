@@ -1,3 +1,8 @@
+## 2026-12-07 — Pixel-scale arena surface detail
+
+- Added deterministic staggered stone-course seams and restrained pixel-sized sand grain to the native arena. The pattern is fixed-hash, weather-aware through the existing sand palette, and uses no generated textures or smoothing.
+- Added a Node contract and included it in Godot Native CI. The next 3v3/5v5 captures are required to judge whether the detail supports the fighters rather than adding noise.
+
 ## 2026-12-07 — Connected native skill-tree presentation
 
 - Replaced the flat skill-node list with a clear shared-root layout that splits into two connected specialization columns. Each branch shows its ordered prerequisite chain, required level, description and current state.

@@ -556,6 +556,13 @@ func _draw_amphitheatre(w: float, h: float) -> void:
 		draw_rect(Rect2(0, y, 2, height), STONE_LIGHT)
 		draw_rect(Rect2(w - 2, y, 2, height), STONE_DARK)
 		draw_line(Vector2(0, y), Vector2(w, y), STONE_LIGHT.darkened(0.15), 1.0)
+		# Staggered ashlar seams and tiny worn highlights break up the broad flat tiers.
+		for block in range(1, 15):
+			var seam_offset := w / 28.0 if tier % 2 == 1 else 0.0
+			var seam_x := roundf(fposmod(float(block) * w / 14.0 + seam_offset, w))
+			draw_rect(Rect2(seam_x, y + 5.0, 1.0, height - 10.0), Color("#28221e", 0.22))
+			if (block + tier) % 3 == 0:
+				draw_rect(Rect2(seam_x + 3.0, y + height - 7.0, 5.0, 1.0), Color("#b59a76", 0.16))
 		_draw_audience_row(w, y, tier)
 	# Arches and arcade piers on the upper galleries.
 	for row in range(2):
@@ -678,6 +685,21 @@ func _draw_sand_floor(w: float, h: float) -> void:
 		draw_rect(Rect2(x, h * 0.993 - float(block % 2) * 2.0, width, 2.0), shadow_sand)
 	# Dust cloud along the ground line.
 	draw_rect(Rect2(0, h * 0.70, w, 1.0), shadow_sand)
+	_draw_sand_grain(w, h, top_y, shadow_sand, light_sand)
+
+func _draw_sand_grain(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:
+	# Fixed integer hashes keep the sand texture deterministic across captures and saves.
+	for grain_index in range(240):
+		var seed_value := grain_index * 73 + 29
+		var y_ratio := float(posmod(seed_value * 37, 997)) / 996.0
+		var grain_y := roundf(lerpf(top_y + 12.0, h * 0.98, y_ratio))
+		var depth := clampf((grain_y - top_y) / maxf(1.0, h - top_y), 0.0, 1.0)
+		var half_width := lerpf(w * 0.30, w * 0.51, depth)
+		var x_ratio := float(posmod(seed_value * 97 + 43, 991)) / 990.0
+		var grain_x := roundf(w * 0.5 + (x_ratio * 2.0 - 1.0) * half_width)
+		var grain_color := shadow_sand.with_alpha(0.18) if grain_index % 3 == 0 else light_sand.with_alpha(0.14)
+		var grain_width := 2.0 if grain_index % 5 == 0 else 1.0
+		draw_rect(Rect2(grain_x, grain_y, grain_width, 1.0), grain_color)
 
 func _draw_contact_shadows() -> void:
 	if not _team_sprites.is_empty():

@@ -218,3 +218,13 @@
 - Parent HEAD: `a13f268cd5def6f0c5ac7bc79cba6be304a39478`. UI framing CI run `47831670101` is still in progress when this update was prepared; its latest status must be checked. The skill-tree graph and capture changes are awaiting their new CI and rendered screenshot.
 - No local Godot/editor session is available; no new rendered graph screenshot is claimed. Validate that both columns fit 1600×900, scroll cleanly, and show all root/branch nodes; verify node purchase callbacks and blocked states remain functional.
 - Next: inspect the new full UI screenshot, tune branch spacing/card dimensions only from evidence, then continue with arena environment pixel texture and 5v5 formation separation.
+
+
+## P89 — Pixel-scale arena surface texture (2026-12-07 13:35 UTC)
+
+- Added staggered ashlar seams and small worn stone highlights to the six amphitheatre seating tiers in `scripts/arena_stage.gd`.
+- Added 240 fixed-hash 1–2px sand grains, bounded to the trapezoidal floor and colored from the active weather/season sand ramp. The positions are deterministic across captures; no random state, generated bitmap, filtering or runtime asset imports are used.
+- Added `tests/native-arena-surface-detail.test.cjs` to the native Godot CI Node contract step. Changelog and handoff updated. No combat math or fighter assets changed.
+- Parent HEAD: `a5c25818a9ce9ea5219df21ba30b5482ad4c93dc`. Skill-tree graph CI run `47832125287` was still in progress when the arena-detail work began; its final result must be checked. New CI for this commit is pending.
+- No fresh rendered capture is claimed yet. Inspect the next arena still/sequence to ensure stone seams and sand grain stay subordinate to gladiator silhouettes, contact flashes and weapon trails. No FPS claim is made.
+- Next: verify CI, visually inspect the updated arena screenshots and skill-tree screenshot; tune pixel detail density from evidence, then tackle remaining 5v5 formation and whole-screen Domina-like composition gaps.
