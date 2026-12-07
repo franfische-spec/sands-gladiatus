@@ -1,4 +1,8 @@
 
+## 2026-12-07 — P79 solo capture cadence correction
+- The first 1v1 capture exposed a fixture timing mismatch: CombatSimulator clamps calls to 0.05s, while the visual sample loop passed 1/60s. Corrected it to advance simulation at 20Hz and render at 60Hz, with the defender held in autonomous recovery by a high cooldown so the sample contains one clean hit/stagger/recover sequence.
+- Capture and Node contract correction commit 5356a7ea; replacement full CI run 47911926999 is in progress. The first two capture runs failed before UI/artifact/export stages; no solo image artifact was published.
+
 ## 2026-12-07 — P79 dedicated 1v1 stagger/recovery review
 - Added a deterministic native 1v1 visual fixture to the existing arena capture tool. It triggers a hit/stagger via the production combat resolver, then advances the production simulator and PixelFighter renderer to capture the terminal pose hold and recovery restart.
 - CI now verifies and uploads the 1v1 still and six-sample sequence alongside existing 3v3/5v5 captures. Capture/test/workflow commit 6d20f3d8; Godot Native CI run 47911006696 is in progress.
