@@ -1,3 +1,7 @@
+## 2026-12-07 — Ludus Phase 1, Step 4 visually signed off
+- Inspected the final native Godot captures from artifact 16109140442 at 1600×900 and 1920×1080. The Dominus is the clearest focal character (centered ivory toga, stepped red stripe and olive laurel); domina and attendant have distinct teal/ochre costumes and separate silhouettes. Curtains are individually mirrored, the rail overlays the lower bodies, and the 32×40 pixel-grid characters remain crisp at 3×/4×.
+- Runtime composition test confirmed six independent nodes, the correct actor roles, Dominus depth priority, right-curtain mirroring and inherited integer scaling. Exact full Godot Native CI run 47928378702 passed, including Godot import/boot/native tests, Node contracts, Allegro/atlas validation, Ludus captures, UI review captures and Windows/Linux exports.
+- Step 4 closes Phase 1's central tribune only; ground-floor room interiors, barracks cells and yard props/roster are not included and remain for Steps 5–6.
 ## 2026-12-07 — Ludus Phase 1, Step 4: Dominus tribune implementation
 - Added a central recessed tribune, two independently mirrored red curtain nodes, and separate native 32×40 pixel-grid nodes for Dominus, domina and attendant. The Dominus is the visual focal point through his laurel, ivory toga, scale and foreground character depth; the limestone rail is redrawn above the people to preserve foreground occlusion.
 - Added Node source contracts and runtime Godot composition checks for six independent nodes, character roles, integer layer scale, mirroring and Dominus depth.
