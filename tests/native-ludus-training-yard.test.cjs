@@ -61,7 +61,7 @@ test('the review fixture uses real database fighters and captures both logical-s
   assert.match(capture, /get_sprite_foot_offset/);
   assert.match(native, /STEP6_NATIVE_YARD_PASSED/);
   assert.match(native, /exact 1x logical scale/);
-  assert.match(native, /rendered foot\/sand contact line/);
+  assert.match(native, /rendered shadow\/sand contact line/);
   assert.match(workflow, /tests\/native-ludus-training-yard\.test\.cjs/);
   assert.match(workflow, /blood-and-laurel-ludus-step6-training-yard/);
 });
