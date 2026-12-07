@@ -87,12 +87,13 @@ jobs:
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-silhouette-review-atlas-32x40.png 32 40
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-impact-review-atlas-32x40.png 32 40
 
-      - name: Capture deterministic native 3v3 arena review
+      - name: Capture deterministic native 3v3 and 5v5 arena reviews
         shell: bash
         run: |
           set -euo pipefail
           xvfb-run -a -s "-screen 0 1600x900x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --script res://tools/capture_team_combat_review.gd
           test -s art/generated/arena-combat-review-3v3.png
+          test -s art/generated/arena-combat-review-5v5.png
 
       - name: Capture native entry, villa, skill tree, market and combat screens
         shell: bash
@@ -118,6 +119,13 @@ jobs:
         with:
           name: blood-and-laurel-native-3v3-arena-review
           path: art/generated/arena-combat-review-3v3.png
+
+      - name: Upload native 5v5 arena capture
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-and-laurel-native-5v5-arena-review
+          path: art/generated/arena-combat-review-5v5.png
 
       - name: Upload native pixel atlases for artistic review
         if: success()

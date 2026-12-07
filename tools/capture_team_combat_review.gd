@@ -138,6 +138,115 @@ func _capture_team_arena() -> void:
 			float(actor.get("y", 0.0)),
 			str(actor.get("targetId", ""))
 		])
+	arena.queue_free()
+	await process_frame
+
+	var five_players: Array = [
+		_equip_fighter(database, "murmillo", "Aulus Varro", "capture-5-blue-1", "gladius"),
+		_equip_fighter(database, "retiarius", "Dama of Antioch", "capture-5-blue-2", "barbedTrident"),
+		_equip_fighter(database, "thraex", "Gaius Priscus", "capture-5-blue-3", "sica"),
+		_equip_fighter(database, "hoplomachus", "Marcus Vero", "capture-5-blue-4", "ironHasta"),
+		_equip_fighter(database, "scissor", "Lucius Varo", "capture-5-blue-5", "broadSpatha")
+	]
+	var five_enemies: Array = [
+		_equip_fighter(database, "norse_raider", "Hrothgar", "capture-5-red-1", "northernAxe"),
+		_equip_fighter(database, "samurai", "Takeshi", "capture-5-red-2", "foreignKatana"),
+		_equip_fighter(database, "sagittarius", "Artemis", "capture-5-red-3", "recurvedBow"),
+		_equip_fighter(database, "ballistarius", "Balin", "capture-5-red-4", "crossbow"),
+		_equip_fighter(database, "pugilist", "Crispus", "capture-5-red-5", "leatherCestus")
+	]
+	var five_simulator = COMBAT_SCRIPT.new()
+	var five_start: Dictionary = five_simulator.start_team_bout(five_players, five_enemies, COMBAT_SEED + 5, "grand_melee")
+	if not bool(five_start.get("ok", false)):
+		push_error("5v5 arena capture could not start: %s" % str(five_start))
+		quit(1)
+		return
+	var five_arena = ARENA_SCRIPT.new()
+	five_arena.name = "NativeFiveVersusFiveReview"
+	five_arena.position = Vector2.ZERO
+	five_arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(five_arena)
+	five_arena.setup_team_fighters(five_simulator.battle.get("players", []), five_simulator.battle.get("enemies", []), database.sprites)
+	for frame_index in range(180):
+		if five_simulator.is_active():
+			five_simulator.step(1.0 / 60.0)
+		five_arena.update_battle(five_simulator.battle)
+		await process_frame
+	var five_impacts := 0
+	var five_events: Array = five_simulator.battle.get("events", [])
+	for event_value in five_events:
+		if event_value is Dictionary and str(event_value.get("kind", "")) in ["hit", "stagger", "parry", "fall"]:
+			five_impacts += 1
+	if five_impacts == 0:
+		push_error("5v5 arena capture did not produce any combat impact events.")
+		quit(1)
+		return
+	var five_actors: Array = five_simulator.battle.get("players", []) + five_simulator.battle.get("enemies", [])
+	var five_minimum_x := INF
+	var five_maximum_x := -INF
+	for actor_value in five_actors:
+		if actor_value is Dictionary:
+			var actor: Dictionary = actor_value
+			five_minimum_x = minf(five_minimum_x, float(actor.get("x", 0.0)))
+			five_maximum_x = maxf(five_maximum_x, float(actor.get("x", 0.0)))
+	var five_horizontal_span := five_maximum_x - five_minimum_x
+	if five_horizontal_span < 180.0:
+		push_error("5v5 arena capture collapsed into a narrow horizontal cluster (span %.1f)." % five_horizontal_span)
+		quit(1)
+		return
+	var five_players_alive := _count_alive(five_simulator.battle.get("players", []))
+	var five_enemies_alive := _count_alive(five_simulator.battle.get("enemies", []))
+	if five_players_alive < 3 or five_enemies_alive < 3:
+		push_error("5v5 arena capture reached a terminal pile-up before a useful mid-fight composition (%d:%d alive)." % [five_players_alive, five_enemies_alive])
+		quit(1)
+		return
+	await RenderingServer.frame_post_draw
+	var five_image: Image = root.get_texture().get_image()
+	if five_image.is_empty() or five_image.get_width() != CAPTURE_SIZE.x or five_image.get_height() != CAPTURE_SIZE.y:
+		push_error("5v5 arena capture returned an empty or incorrectly sized image.")
+		quit(1)
+		return
+	var five_reference: Color = five_image.get_pixel(0, 0)
+	var five_varied_pixels := 0
+	for y in range(0, five_image.get_height(), 3):
+		for x in range(0, five_image.get_width(), 3):
+			var sample: Color = five_image.get_pixel(x, y)
+			var color_delta := absf(sample.r - five_reference.r) + absf(sample.g - five_reference.g) + absf(sample.b - five_reference.b)
+			if color_delta > 0.08:
+				five_varied_pixels += 1
+	if five_varied_pixels < 1200:
+		push_error("5v5 arena capture appears blank or lacks rendered arena detail (%d varied samples)." % five_varied_pixels)
+		quit(1)
+		return
+	var five_output_path := output_directory.path_join("arena-combat-review-5v5.png")
+	var five_save_error := five_image.save_png(five_output_path)
+	if five_save_error != OK:
+		push_error("Could not write 5v5 arena combat review image: %s" % error_string(five_save_error))
+		quit(1)
+		return
+	print("ARENA_CAPTURE_5V5_OK path=%s size=%dx%d frames=180 sim_time=%.2f events=%d impacts=%d alive=%d:%d horizontal_span=%.1f varied_samples=%d outcome=%s" % [
+		five_output_path,
+		five_image.get_width(),
+		five_image.get_height(),
+		float(five_simulator.battle.get("elapsed", 0.0)),
+		five_events.size(),
+		five_impacts,
+		five_players_alive,
+		five_enemies_alive,
+		five_horizontal_span,
+		five_varied_pixels,
+		str(five_simulator.battle.get("outcome", "ongoing"))
+	])
+	for actor_value in five_actors:
+		var actor: Dictionary = actor_value
+		print("ARENA_ACTOR_5V5 id=%s hp=%d phase=%s position=(%.1f,%.1f) target=%s" % [
+			str(actor.get("id", "")),
+			int(actor.get("hp", 0)),
+			str(actor.get("phase", "")),
+			float(actor.get("x", 0.0)),
+			float(actor.get("y", 0.0)),
+			str(actor.get("targetId", ""))
+		])
 	quit(0)
 
 func _count_alive(actors: Array) -> int:

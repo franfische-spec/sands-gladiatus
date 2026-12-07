@@ -15,6 +15,10 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(capture, /simulator\.step\(1\.0 \/ 60\.0\)/);
   assert.match(capture, /RenderingServer\.frame_post_draw/);
   assert.match(capture, /arena-combat-review-3v3\.png/);
+  assert.match(capture, /start_team_bout\(five_players, five_enemies, COMBAT_SEED \+ 5, "grand_melee"\)/);
+  assert.match(capture, /arena-combat-review-5v5\.png/);
+  assert.match(capture, /five_horizontal_span < 180\.0/);
+  assert.match(capture, /five_players_alive < 3 or five_enemies_alive < 3/);
   assert.match(capture, /varied_pixels < 1200/);
   assert.match(capture, /if impact_events == 0/);
   assert.match(capture, /players_alive < 2 or enemies_alive < 2/);
@@ -22,4 +26,6 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(capture, /impacts=%d.*varied_samples=%d/);
   assert.match(workflow, /xvfb-run -a -s "-screen 0 1600x900x24"/);
   assert.match(workflow, /art\/generated\/arena-combat-review-3v3\.png/);
+  assert.match(workflow, /blood-and-laurel-native-5v5-arena-review/);
+  assert.match(workflow, /art\/generated\/arena-combat-review-5v5\.png/);
 });
