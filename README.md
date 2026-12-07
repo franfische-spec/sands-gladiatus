@@ -19,6 +19,10 @@ The test suite runs with Node's built-in test runner and GitHub Actions on Ubunt
 The GitHub repository is currently public. Do not commit personal saves, credentials, signing keys, or private release material.
 
 
+## Autonomous work and communication
+
+Every repository visit begins by fetching the active branch HEAD and reading `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md` and the latest `docs/ARGOS_HANDOFF.md` section; apply the rules before implementation. **Minimize interruptions and keep owner-facing explanations brief and outcome-focused.** Continue through clear, authorized work without routine status narration or repeated confirmations. Preserve full technical tests, evidence and handoffs even when chat updates are short.
+
 ## Godot development tooling
 
 The branch `migration/godot-4-runtime` carries the Godot 4.7.2 runtime migration and native pixel-art renderer. Its editor-agent workflow is documented in [Editor agent integration](docs/EDITOR_AGENT_INTEGRATION.md). The first action on every repository visit is the rule-enforcement bootstrap: audit and apply the project rules before resuming implementation, as required by [AGENTS.md](AGENTS.md) and the [continuity protocol](docs/CONTINUITY_PROTOCOL.md). All chats and autonomous agents must follow the [mandatory continuity protocol](docs/CONTINUITY_PROTOCOL.md) and append a verified checkpoint to [the Argos handoff](docs/ARGOS_HANDOFF.md) before ending.
