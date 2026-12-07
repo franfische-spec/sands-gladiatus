@@ -43,9 +43,12 @@ test('the stable interior is a separate sharp 480x270 pixel-art scene with three
   assert.match(scene, /no horse is fabricated in the absence of a horse roster/);
 });
 
-test('the native UI review captures the actual independent stables screen', () => {
+test('the native UI review opens the stables through the real Ludus button', () => {
   assert.match(capture, /"stables-area\.png"/);
-  assert.match(capture, /show_view", "stables"/);
+  assert.match(capture, /_find_button_by_text\(_app, "VISIT THE STABLES"\)/);
+  assert.match(capture, /stables_entry_button\.pressed\.emit\(\)/);
+  assert.match(capture, /active_view.*"stables"/);
+  assert.doesNotMatch(capture, /_app\.call\("show_view", "stables"\)/);
   assert.match(capture, /StablesInterior/);
   assert.match(capture, /STABLES_SCREEN_CAPTURE_OK/);
 });
