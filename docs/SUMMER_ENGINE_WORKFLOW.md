@@ -22,25 +22,25 @@ Domina remains a high-level reference for readability, pacing, palette restraint
 
 ### 1. ChatGPT asset/design connector
 
-The curated ChatGPT connector is:
+The current official Summer MCP address for ChatGPT and other supported clients is:
 
-`https://mcp.summerengine.com/chatgpt`
+`https://mcp.summerengine.com/mcp`
 
-Summer documents this endpoint as the ChatGPT connector for games, assets, and generation. Its reviewed tool set is narrower than the full Summer MCP server and excludes publishing and billing links. Asset generation can still consume Summer credits.
+Summer's current MCP catalog covers asset search and generation, engine operations, game/store metadata, analytics, publishing and other account actions. Do not assume a custom connector exposes a restricted asset-only tool set. Keep use limited to read-only research and asset search unless the owner explicitly authorizes a specific change. Cloud asset generation consumes credits; publishing, pricing, team, and live-game operations are out of scope for Blood & Laurel's reference workflow.
 
-To connect it in ChatGPT, open Settings → Connectors, choose the option to add a custom connector (when available), enter the URL above, and complete Summer sign-in/authorization. Connector availability and labels can vary by account.
+To connect it in ChatGPT, enable Settings → Apps → Advanced settings → Developer mode, select Create app, enter the URL above, and complete Summer sign-in/authorization. Tool and permission surfaces may change; inspect the available tools and account permissions before making any call.
 
 This connection is not currently available in the active ChatGPT tool set. Do not pretend to have called Summer or to have generated assets until the connector is connected and its tools appear in the session.
 
 ### 2. Local Summer Engine editor
 
-The full editor workflow uses the local `summer mcp` server to build scenes, run the game, capture screenshots, and inspect diagnostics. The Summer CLI can set up that local server for a supported agent. It requires a local Node.js 22+ environment and downloads the Summer Engine desktop application if it is not present.
+The full editor workflow uses the local `summer mcp` server to build scenes, run the game, capture screenshots, and inspect diagnostics. The Summer CLI can set up that local server for a supported agent. The current CLI requires Node.js 20 or newer. The documented OpenCode setup is `npx -y summer-engine@latest setup opencode --yes`; local engine installation uses `npx -y summer-engine@latest install`, sign-in uses `npx -y summer-engine@latest login`, and `npx -y summer-engine@latest doctor --json` checks the local setup.
 
-The local editor is optional. Do not install the desktop application, alter the user's machine, or create a second project as part of this repository-only workflow. Before any future editor-driven work, verify the installed Summer build and its Godot compatibility against this project's Godot 4.7.2 baseline.
+The local editor is optional. Do not install the desktop application, alter the user's machine, or create a second project as part of this repository-only workflow. Summer's local editor tools drive the Summer Engine desktop app rather than the stock Godot editor; Ziva remains the preferred in-editor route for live work in the existing stock Godot project. Verify compatibility against this project's Godot 4.7.2 baseline before any editor-driven use.
 
 ## What to design first
 
-When the ChatGPT connector is available, the first useful visual batch should be:
+Once the owner connects Summer and explicitly approves any credit spend, the first useful visual batch should be:
 
 1. **Arena environment board:** original side-on Roman amphitheatre variations, sand, stone, stands, distant city/temple silhouettes, standards, crowd shapes, and lighting states. Favor the restrained earthy palette and strong staging needed behind small fighters.
 2. **School identity board:** distinct full-body silhouette and equipment concepts for the sixteen combat schools. Show the weapon, shield, helmet, armor material, and body profile clearly; avoid tiny ornamental noise.
@@ -68,4 +68,4 @@ These are design references, not automatic production sprites. Generate only the
 
 ## Current connection boundary
 
-This session can edit and validate the GitHub repository through its connected GitHub tools, but no Summer Engine tools are presently connected. The workflow and manifest template are prepared in the repository; direct Summer asset generation and live-editor inspection remain pending the user's connector setup.
+The GitHub repository is writable through the connected GitHub tools. No Summer Engine tools are presently connected. The official MCP endpoint and local OpenCode setup command have been documented, but neither has been connected or installed from this session. Summer is an optional art/research companion only; Godot 4.7.2 remains the production runtime. Direct Summer asset generation remains blocked on connection and explicit per-batch credit approval.
