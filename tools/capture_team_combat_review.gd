@@ -310,7 +310,10 @@ func _sequence_shows_motion(frames: Array[Image], label: String) -> bool:
 		var changed_pixels := 0
 		for y in range(220, CAPTURE_SIZE.y, 3):
 			for x in range(0, CAPTURE_SIZE.x, 3):
-				if reference.get_pixel(x, y).distance_to(sample.get_pixel(x, y)) > 0.12:
+				var reference_color := reference.get_pixel(x, y)
+				var sample_color := sample.get_pixel(x, y)
+				var color_delta := absf(reference_color.r - sample_color.r) + absf(reference_color.g - sample_color.g) + absf(reference_color.b - sample_color.b) + absf(reference_color.a - sample_color.a)
+				if color_delta > 0.36:
 					changed_pixels += 1
 		if changed_pixels >= 12:
 			meaningful_samples += 1
