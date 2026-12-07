@@ -10,12 +10,12 @@
 | Tool | Primary job | Connection |
 |---|---|---|
 | OpenCode | Repository coding coordinator, bounded tasks, tests and worktrees | Reads AGENTS.md and opencode.json |
-| Ziva | Live Godot editor context, scene/node edits, screenshots, input playtests and optional image/sprite exploration | Install Ziva in the existing project, then use its dock to install ziva-godot into OpenCode |
-| GDAI MCP | Alternative/fallback Godot editor MCP for scenes, nodes, scripts, logs, screenshots and simulated input | Install the local GDAI addon; the tracked OpenCode entry is disabled by default |
-| Summer Engine | Optional art-reference search and asset research; never a second production runtime | Remote OpenCode entry is configured but disabled; ChatGPT custom connector is a separate owner action |
+| Ziva | Preferred live Godot editor context, scene/node edits, screenshots and input playtests | Install into the existing project; its dock installs `ziva-godot` into OpenCode with the machine-specific bridge |
+| GDAI MCP | Alternative/fallback Godot editor MCP for scenes, nodes, scripts, logs, screenshots and simulated input | Install the local addon and `uv`; enable `gdai-godot` only when Ziva is not the active editor writer |
+| Summer Engine | Read-only art-reference and asset research; never a second production runtime | Remote OpenCode MCP is enabled in project config; OAuth sign-in is still required in OpenCode |
 | Pixelorama / Aseprite | Optional authored 32×40 pixel animation source and sprite-sheet export | Local desktop editor; not connected to the game runtime |
 | Runway | Optional motion/choreography reference clips | ChatGPT suggestion pending owner connection; generation may use credits |
-| Prometheor | Delegate bounded tasks to connected coding agents | No agents are currently connected |
+| Prometheor | Delegate bounded tasks to connected coding agents | This ChatGPT session is connected; no other agents are registered yet and this normal chat cannot wait for background tasks |
 
 Ziva and GDAI overlap in their authority over the Godot editor. Do not run both as active editor writers at the same time. Prefer Ziva for visual inspection and playtests when installed; enable GDAI only as an alternative connection. OpenCode coordinates source changes and merges; it must not let multiple agents mutate one checkout concurrently.
 
@@ -25,15 +25,18 @@ Install OpenCode on the user's machine and open this repository as the workspace
 - /arena-visual-review — read-only visual review with screenshot evidence.
 - /combat-playtest — read-only input-driven combat review.
 - /godot-regression — test, atlas and Allegro regression workflow.
-- /toolchain-doctor — read-only check of Godot, Node, uv, MCP server states, local editor addons and pixel-art tools; it never installs, authenticates, enables services or spends credits.
-- gdai-godot — a local GDAI MCP server definition, intentionally disabled until the local plugin is installed.
-- summer-engine — a remote Summer MCP server definition, intentionally disabled until the owner opts in and authenticates.
+- /toolchain-doctor — read-only check of Godot, Node, uv, MCP server states, local editor addons and pixel-art tools; it never installs, authenticates, changes permissions or spends credits.
+- /summer-reference-search — read-only Summer discovery only; generation, publishing, metadata edits and account operations are prohibited.
+- gdai-godot — a local GDAI MCP server definition, intentionally disabled until its local plugin is installed and selected as the sole editor writer.
+- summer-engine — enabled remote Summer MCP at the official endpoint; OpenCode still requires owner-side OAuth sign-in via `/mcps` or `opencode mcp auth summer-engine`.
 
-OpenCode reads project AGENTS.md and local/remote MCP servers from mcp.servers. After installing Ziva, use its in-editor dock: Settings → Models & Providers → Ziva as an MCP server → Running → AI application → OpenCode → Install. Restart OpenCode and check opencode mcp list or /mcps for ziva-godot. Ziva generates the machine-specific command and arguments; do not replace them with guessed paths.
+OpenCode reads project AGENTS.md and local/remote MCP servers from mcp.servers. Summer is enabled as a remote server and uses OAuth; from the project run `opencode mcp list`, then select `summer-engine` in `/mcps` and sign in (or run `opencode mcp auth summer-engine`). Restart OpenCode and verify `summer-engine` is connected before using `/summer-reference-search`.
+
+Install Ziva on Windows with `irm https://ziva.sh/install.ps1 | iex` (macOS uses the official installer; Linux: `curl -fsSL https://ziva.sh/install.sh | bash`). Choose this existing Blood & Laurel project in its installer, sign in in the Godot dock, then open Settings → Models & Providers → Ziva as an MCP server, confirm Running, choose OpenCode and click Install. Restart OpenCode and verify `ziva-godot` is present. Ziva generates the machine-specific bridge command; never replace it with a guessed path.
 
 ## 2. Ziva
 
-Ziva supports Godot 4.2+ and can be installed into an existing Godot project. Select the existing Blood & Laurel project in its installer; do not create a new starter or fork. Its project-level AGENTS.md is this repository's root file. The repository also contains:
+Ziva supports Godot 4.2+ on Windows, macOS and Linux and can be installed into an existing project. On Windows, the official installer command is `irm https://ziva.sh/install.ps1 | iex`; choose the existing Blood & Laurel project, not a new starter or fork. Sign in through the Godot dock, then Settings → Models & Providers → Ziva as an MCP server → Running → OpenCode → Install. Restart OpenCode and confirm `ziva-godot` appears. Ziva provides a local bridge (no hosted MCP URL); Godot must be open with Ziva signed in. Its project-level AGENTS.md is this repository's root file. The repository also contains:
 - .ziva/skills/blood-laurel-visual-direction/SKILL.md
 - .ziva/commands/arena-visual-review.md
 - .ziva/commands/combat-playtest.md
@@ -47,12 +50,10 @@ For Blood & Laurel, use Ziva mainly to inspect the actual 2D scene, compare silh
 
 GDAI MCP is a third-party Godot 4.2+ editor plugin. It can inspect project/files/scenes, add or edit nodes/resources/scripts, read debugger errors, play scenes and simulate input. It requires the GDAI Godot addon and uv.
 
-The addon is not vendored in this public project. Obtain and install it from its official source on the user's machine, then copy addons/gdai-mcp-plugin-godot/ into the project locally. That path is gitignored and excluded from Windows/Linux production exports. In Godot's GDAI dock:
+The addon is not vendored in this public project. With Godot closed, download the current plugin ZIP from the official GDAI site, extract it and copy `addons/gdai-mcp-plugin-godot/` into the existing project's `res://addons/`. Reopen Godot, enable **GDAI MCP** in Project → Project Settings → Plugins, and start the server in its bottom dock. Install `uv` if `uv --version` is not available. This path is gitignored and excluded from Windows/Linux production exports. In Godot's GDAI dock:
 1. Enable the GDAI MCP plugin and start its server.
 2. Copy the server path shown in its dock and confirm uv --version.
-3. The tracked OpenCode config expects the default layout addons/gdai-mcp-plugin-godot/gdai_mcp_server.py; enable gdai-godot by setting disabled to false.
-4. If the installed version shows a different path or command, use the exact command generated by the GDAI dock instead.
-5. Check the connection and call a read-only project/scene inspection before allowing edits.
+3. The tracked OpenCode config expects the default layout `addons/gdai-mcp-plugin-godot/gdai_mcp_server.py`; enable `gdai-godot` only after installing the addon and choosing GDAI instead of Ziva. If the installed version shows a different path or command, use the exact command generated by the GDAI dock instead. Check the connection and call a read-only project/scene inspection before allowing edits. Official installation requires the addon in Godot and an MCP client; the client config is shown in the dock.
 
 GDAI's documented default ports are MCP 3571 and runtime 3572. Keep the defaults unless there is a real conflict. If custom ports are needed, use the GDAI dock's override config and update the exact client settings it displays. Local gdai_mcp_project_config.json is gitignored.
 
@@ -60,11 +61,11 @@ GDAI's official export guide says to exclude res://addons/gdai-mcp-plugin-godot/
 
 ## 4. Summer Engine (optional companion)
 
-The tracked OpenCode entry is named `summer-engine` and points to `https://mcp.summerengine.com/mcp`. It is deliberately `disabled: true`. OpenCode V2 supports remote MCP servers with `type: "remote"`, `url`, and `disabled`; the owner may enable it and complete OAuth from `/mcps` only after deciding to connect Summer.
+The tracked OpenCode entry is named `summer-engine` and points to `https://mcp.summerengine.com/mcp`. It is now enabled (`disabled` is not true) at the owner's explicit request to integrate Summer. OpenCode remote MCP uses OAuth by default; run `opencode mcp list`, then `/mcps` → `summer-engine` → sign in, or `opencode mcp auth summer-engine`. Restart OpenCode and verify the connection before using it. No token or account key belongs in the repository.
 
 ChatGPT setup is a separate custom app: Settings → Apps → Advanced settings → Developer mode → Create app, then enter the same official URL and finish Summer sign-in. The current official endpoint is `/mcp`; do not use the obsolete `/chatgpt` route.
 
-Summer's current catalog is broad and may include asset generation, local engine operations, game/store metadata, analytics, publishing and account actions. Keep this project's usage limited to read-only research and asset search. Obtain explicit approval before any credit-consuming generation; never publish, alter prices, enable auto-top-up, change permissions, invite people or modify live games. The Node.js requirement for the current CLI is 20+. Local desktop setup is optional and must not replace the stock Godot 4.7.2 project/editor.
+Summer's catalog is broad and may include asset generation, local engine operations, game/store metadata, analytics, publishing and account actions. The `/summer-reference-search` command limits use to available read-only discovery tools. Do not generate assets, edit projects or metadata, publish, alter prices, enable auto-top-up, change permissions, invite people or modify live games. The Node.js 20+ requirement applies to the optional local CLI, not this remote MCP endpoint. Do not install Summer's separate desktop engine for this Godot project; use Summer only as a reference/search companion, never as a replacement for stock Godot 4.7.2.
 
 ## 5. Pixel-art authoring tools (optional)
 
@@ -90,5 +91,6 @@ Pixelorama is a candidate local editor for hand-authored 32×40 frames and anima
 - GDAI MCP configuration: https://gdaimcp.com/docs/configuration
 - GDAI MCP export exclusion: https://gdaimcp.com/docs/exporting
 - Summer Engine MCP and local CLI: https://www.summerengine.com/mcp
+- Summer's current OpenCode remote MCP setup and OAuth: https://opencode.ai/docs/mcp-servers
 - Pixelorama releases: https://github.com/Orama-Interactive/Pixelorama/releases
 - Aseprite CLI sprite-sheet export: https://aseprite.org/docs/cli/
