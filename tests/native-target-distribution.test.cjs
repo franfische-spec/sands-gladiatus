@@ -14,8 +14,8 @@ test('team target selection softly distributes allied engagements', () => {
   assert.match(simulator, /score \+= minf\(384\.0, float\(engagement_load\) \* 192\.0\)/);
   assert.match(simulator, /var horizontal_lane_spacing := 110\.0 if player_sources\.size\(\) == 3 else 48\.0 if player_sources\.size\(\) >= 4 else 64\.0 if player_sources\.size\(\) == 2 else 0\.0/);
   assert.match(simulator, /actor\["teamLane"\] = index/);
-  assert.match(simulator, /score \\+= float\\(abs\\(actor_lane - candidate_lane\\)\\) \\* 56\\.0/);
-  assert.match(simulator, /score -= 24\\.0/);
+  assert.match(simulator, /score \+= float\(abs\(actor_lane - candidate_lane\)\) \* 56\.0/);
+  assert.match(simulator, /score -= 24\.0/);
   assert.match(simulator, /var horizontal_lane_spacing := 110\.0 if enemy_sources\.size\(\) == 3 else 48\.0 if enemy_sources\.size\(\) >= 4 else 64\.0 if enemy_sources\.size\(\) == 2 else 0\.0/);
   assert.match(simulator, /var lane_spacing := 76\.0 if player_sources\.size\(\) <= 3 else 38\.0/);
   assert.match(simulator, /var lane_spacing := 76\.0 if enemy_sources\.size\(\) <= 3 else 38\.0/);
