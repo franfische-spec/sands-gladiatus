@@ -33,7 +33,7 @@ test('melee hit and parry sparks anchor to authored weapon-tip contacts while ra
   assert.ok(arena.includes('if kind == "hit" and not impact_ranged and source_sprite != null and target_sprite != null:'));
   assert.ok(arena.includes('elif kind == "parry" and source_sprite != null and target_sprite != null:'));
   assert.match(native, /Melee impact sparks did not sit between the animated weapon tip and defender body contact/);
-  assert.match(native, /Ranged impact sparks did not remain anchored to the defender/);
+  assert.match(native, /Ranged impact sparks did not remain anchored to the animated defender/);
   assert.match(native, /Team parry sparks did not appear between the two weapon contacts/);
 });
 
