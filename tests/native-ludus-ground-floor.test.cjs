@@ -52,7 +52,7 @@ test('all ground-floor room IDs map to existing campaign upgrade keys', () => {
 test('scene loads its room positions from JSON and renders only campaign-built facilities', () => {
   assert.match(script, /LUDUS_LAYOUT_PATH := "res:\/\/data\/ludus_layout\.json"/);
   assert.match(script, /func _load_ground_floor_layout\(\)/);
-  assert.match(script, /func configure_campaign_state\\(campaign_state: Dictionary(?:, sprite_data: Dictionary = \\{\\})?\\)/);
+  assert.match(script, /func configure_campaign_state\(campaign_state: Dictionary(?:, sprite_data: Dictionary = \{\})?\)/);
   assert.match(script, /var room_level := int\(_campaign_upgrades\.get\(upgrade_id, 0\)\)/);
   assert.match(script, /func _draw_bricked_door\(interior: Rect2i\)/);
   assert.match(script, /func is_bricked\(\) -> bool/);
@@ -83,7 +83,7 @@ test('Step 6 screenshot uses real review-roster fighters and captures both deskt
   assert.match(capture, /REVIEW_CAMPAIGN_STATE/);
   assert.match(capture, /"medicus": 2/);
   assert.match(capture, /"barracks": 2/);
-  assert.match(capture, /scene\\.configure_campaign_state\\(review_state, _database\\.sprites\\)/);
+  assert.match(capture, /scene\.configure_campaign_state\(review_state, _database\.sprites\)/);
   assert.match(capture, /Vector2i\(1600, 900\)/);
   assert.match(capture, /Vector2i\(1920, 1080\)/);
   assert.match(capture, /ludus-step6-yard-%dx%d\.png/);
