@@ -23,3 +23,9 @@
 - Commits: `033993ff205eb8a1e82c1529117794baf5571811` (workflow doc), `1317a7ec3cb81f2fbdc44c460417fae56a8ff7f7` (contract test).
 - This repairs the confirmed Summer endpoint mismatch only. The broader pixel-art and renderer contract failures still need triage against the Godot renderer; do not loosen the 32×40 pixel-art, articulation, silhouette, or continuous-combat requirements.
 - Re-run full CI on the updated PR head before making any claim that the fix is verified.
+
+## PR #26 integration status — 2026-12-07 17:14Z
+- After the Summer contract repair, compared the complete PR branch to its base. The PR head is `6ff9006209a799285f585c2673c820bf76095d8f`; base is `2e930b215494d4495b08bf8b0352366bf8bd7183`.
+- The branch is **166 commits behind** `migration/godot-4-runtime`; GitHub reports `mergeable=false`. No CI runs are attached to the updated head yet.
+- Updated PR #26 description to accurately state this integration blocker and keep it draft. Do not attempt a blind merge or claim the new endpoint fix passed CI.
+- Next safe step: reconstruct/rebase only the narrow targeting change and its tests onto the current base, preserving the current base's latest docs, renderer and gameplay changes. Re-run focused target tests, then the complete cross-platform Godot/Allegro/atlas/desktop pipeline.
