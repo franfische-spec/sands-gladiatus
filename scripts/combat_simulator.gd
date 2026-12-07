@@ -749,7 +749,9 @@ func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 		score -= minf(4.0, float(candidate.get("pressure", 0.0)) * 0.04)
 		score -= _rescue_priority(actor, candidate)
 		if str(candidate.get("id", "")) == previous_target:
-			score -= 8.0
+			# Retain a viable engagement through minor positional fluctuations.
+			# A clearly better tactical opportunity can still replace it.
+			score -= 24.0
 		if score < best_score:
 			best_score = score
 			best_target = candidate
