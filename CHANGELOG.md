@@ -1,3 +1,12 @@
+## 2026-12-07 — Editor and agent toolchain integration
+
+- Enabled the remote `summer-engine` MCP entry in OpenCode at the official endpoint; OAuth remains an owner-side step. Added `/summer-reference-search` for read-only discovery only and strengthened project-wide restrictions against asset generation, publishing and live-game mutations without separate approval.
+- Made Ziva the preferred Godot editor MCP and documented its official Windows installer plus its one-click OpenCode bridge installation from the running Godot dock.
+- Kept GDAI MCP configured as a disabled alternative; its addon and `uv` must be installed locally, and it must not be active alongside Ziva as a second editor writer.
+- Initialized the Prometheor plugin in this ChatGPT session. No other agents are connected; a normal ChatGPT chat cannot wait for background tasks, so another coding app must connect itself to enable delegation.
+- Added OpenCode commands and CI contracts for the Summer read-only workflow, Ziva-first visual/playtest flow, GDAI fallback and the updated toolchain setup guide.
+- No local desktop software was installed and no external account was authenticated from this repository session. Owner-side authentication/install steps remain explicit.
+
 ## 2026-12-07 — Stable lane-based arena perspective
 - Team sprites now receive a stable depth scale from their assigned lane: 0.92× at the far lane through 1.08× at the foreground lane. Scale is uniform in both axes, uses the existing nearest-neighbour sprite filter and does not animate per frame.
 - Sprite position is recalculated against the scaled 32×40 height so each fighter's feet remain on its assigned sand-floor line; z-index continues to follow the projected floor depth.
