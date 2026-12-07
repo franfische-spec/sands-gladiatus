@@ -234,7 +234,7 @@ func _rebuild_yard_texture() -> void:
 		var scuff_y := 52 + posmod(scuff * 7, 15)
 		_yard_rect(image, scuff_x, scuff_y, 2 + posmod(scuff, 3), 1, sand_shadow)
 
-	_draw_palus_posts(image, wood)
+	_draw_palus_posts(image, wood, sand_shadow)
 	_draw_sparring_ring(image, sand_shadow, sand_light)
 	_draw_weights_station(image, iron)
 	_draw_water_trough(image)
@@ -242,7 +242,7 @@ func _rebuild_yard_texture() -> void:
 	_yard_texture = ImageTexture.create_from_image(image)
 
 
-func _draw_palus_posts(image: Image, wood: Color) -> void:
+func _draw_palus_posts(image: Image, wood: Color, sand_shadow: Color) -> void:
 	for post_x in [52, 88]:
 		# Ground shadow, three-tone post, leather striking crossbar and bronze collars.
 		_yard_rect(image, post_x - 5, 60, 18, 2, sand_shadow)
