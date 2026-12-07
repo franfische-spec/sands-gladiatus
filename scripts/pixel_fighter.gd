@@ -456,10 +456,11 @@ func _draw() -> void:
 		trail_color = Color("#e6e0d3", 0.64 * fade)
 		edge_color = Color("#a3a9a0", 0.4 * fade)
 	var trail_width := float(profile.get("width", 1.0))
+	var border_width := 3.0 if family == "heavy" else 2.0 if family in ["blade", "thrust", "rapid"] else 1.0
 	for point_index in range(path_points.size() - 1):
-		var segment_color := edge_color if point_index < path_points.size() - 2 else trail_color
-		var segment_width := trail_width if point_index == 0 else 1.0
-		draw_line(path_points[point_index], path_points[point_index + 1], segment_color, segment_width, false)
+		draw_line(path_points[point_index], path_points[point_index + 1], edge_color, border_width, false)
+	for point_index in range(path_points.size() - 1):
+		draw_line(path_points[point_index], path_points[point_index + 1], trail_color, trail_width, false)
 	if family == "rapid":
 		var rapid_echo: Array[Vector2] = [
 			Vector2(20.0, 17.0), Vector2(24.0, 16.0), Vector2(28.0, 21.0), Vector2(30.0, 27.0)

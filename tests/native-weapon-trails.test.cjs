@@ -11,8 +11,9 @@ test('native strike and riposte draw crisp weapon-family trails on the pixel gri
   assert.match(fighter, /func _weapon_trail_profile\(\) -> Dictionary/);
   assert.match(fighter, /func _draw\(\) -> void:[\s\S]*?animation_phase not in \["strike", "riposte"\]/);
   assert.match(fighter, /var path_points: Array\[Vector2\] = \[\]/);
-  assert.match(fighter, /for point_index in range\(path_points\.size\(\) - 1\)/);
-  assert.match(fighter, /draw_line\(path_points\[point_index\], path_points\[point_index \+ 1\], segment_color, segment_width, false\)/);
+  assert.match(fighter, /var border_width := 3\.0 if family == "heavy" else 2\.0 if family in \["blade", "thrust", "rapid"\] else 1\.0/);
+  assert.match(fighter, /draw_line\(path_points\[point_index\], path_points\[point_index \+ 1\], edge_color, border_width, false\)/);
+  assert.match(fighter, /draw_line\(path_points\[point_index\], path_points\[point_index \+ 1\], trail_color, trail_width, false\)/);
   assert.match(fighter, /if facing_left:[\s\S]*?point\.x = 32\.0 - point\.x/);
   assert.match(fighter, /queue_redraw\(\)/);
 });
