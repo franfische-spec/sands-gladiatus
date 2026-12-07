@@ -471,6 +471,7 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 			"kind": kind,
 			"index": index,
 			"origin": center,
+			"heading": impact_heading,
 			"position": center + particle_offset,
 			"velocity": velocity,
 			"gravity": gravity,
@@ -782,6 +783,7 @@ func _draw_effects() -> void:
 		var pixel_size := float(effect.get("size", 2.0))
 		var kind := str(effect.get("kind", "hit"))
 		var life := clampf(float(effect.get("life", 0.0)), 0.0, 0.5)
+		var impact_heading: Vector2 = effect.get("heading", Vector2.ZERO)
 		var tint := Color(color.r, color.g, color.b, clampf(life * 4.0, 0.18, 1.0))
 		match kind:
 			"parry":
@@ -800,8 +802,19 @@ func _draw_effects() -> void:
 			_:
 				draw_rect(Rect2(roundf(position.x), roundf(position.y), pixel_size, pixel_size), tint)
 				if kind == "hit" and int(effect.get("index", -1)) == 0:
-					var flash_size := 2.0 + float(effect.get("impactScale", 1.0))
+					var impact_scale := float(effect.get("impactScale", 1.0))
+					var flash_size := 2.0 + impact_scale
 					draw_rect(Rect2(roundf(origin.x - flash_size), roundf(origin.y - flash_size), flash_size * 2.0, flash_size * 2.0), tint)
+					if impact_heading.length_squared() > 0.001:
+						var slash_length := 4.0 + impact_scale * 2.0
+						var slash_start := (origin - impact_heading * slash_length).round()
+						var slash_end := (origin + impact_heading * slash_length * 1.25).round()
+						var slash_normal := Vector2(-impact_heading.y, impact_heading.x)
+						draw_line(slash_start, slash_end, Color("#8f4938", tint.a), 2.0, false)
+						draw_line((slash_start - slash_normal).round(), (slash_end - slash_normal).round(), Color("#fff0c4", tint.a), 1.0, false)
+					else:
+						draw_line(Vector2(roundf(origin.x - 3.0), roundf(origin.y)), Vector2(roundf(origin.x + 3.0), roundf(origin.y)), Color("#fff0c4", tint.a), 1.0, false)
+						draw_line(Vector2(roundf(origin.x), roundf(origin.y - 3.0)), Vector2(roundf(origin.x), roundf(origin.y + 3.0)), Color("#fff0c4", tint.a), 1.0, false)
 					if bool(effect.get("critical", false)):
 						var critical_ray := 5.0 * float(effect.get("impactScale", 1.0))
 						var critical_tint := Color("#fff0b8", tint.a)
