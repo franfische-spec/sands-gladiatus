@@ -17,7 +17,13 @@ test('melee hit and parry sparks anchor to authored weapon-tip contacts while ra
   assert.ok(arena.includes('var profile: Dictionary = fighter._weapon_trail_profile()'));
   assert.ok(arena.includes('var tip := Vector2(profile.get("tip", Vector2i(30, 21)))'));
   assert.ok(arena.includes('if fighter.facing_left:\n\t\ttip.x = 32.0 - tip.x'));
-  assert.ok(arena.includes('return fighter.position + Vector2(tip.x * fighter.scale.x, tip.y * fighter.scale.y)'));
+  assert.ok(arena.includes('var pose_adjusted_tip := tip + fighter.pose_offset'));
+  assert.ok(arena.includes('return fighter.position + Vector2(pose_adjusted_tip.x * fighter.scale.x, pose_adjusted_tip.y * fighter.scale.y)'));
+  assert.ok(arena.includes('var pose_screen_offset := Vector2(fighter.pose_offset.x * fighter.scale.x, fighter.pose_offset.y * fighter.scale.y)'));
+  assert.ok(arena.includes('var pose_adjusted_contact := contact_offset + fighter.pose_offset'));
+  assert.ok(arena.includes('var target_contact := fighter.position + Vector2(pose_adjusted_contact.x * fighter.scale.x, pose_adjusted_contact.y * fighter.scale.y)'));
+  assert.match(native, /Weapon contact did not follow the sprite.s animated pose offset/);
+  assert.match(native, /Mirrored weapon contact did not follow the opposite-facing animated weapon tip/);
   assert.ok(arena.includes('var impact_position := _team_actor_impact_position(target_id, kind, source_id, impact_ranged)'));
   assert.ok(arena.includes('var source_contact := _fighter_weapon_contact(source_fighter)'));
   assert.ok(arena.includes('var target_weapon_contact := _fighter_weapon_contact(fighter)'));

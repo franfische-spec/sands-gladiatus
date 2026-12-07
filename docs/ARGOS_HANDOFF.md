@@ -460,3 +460,13 @@
 - Updated the assertions to require the actual variables and midpoint formulas for both team and solo parry, as well as the solo melee weapon-tip-to-body midpoint. No product source or gameplay behavior changed.
 - P112 CI is pending; this corrective test commit must pass import and the complete Node/native suite before any visual approval. Then inspect deterministic 3v3/5v5 combat sequence artifacts for strike/parry spark placement, including left-facing mirrored weapons.
 - Next: fix any remaining test or visual failure, then continue impact/weapon readability without touching combat balance or save schema. No FPS p95 or live Ziva playtest claim; MCP owner-side auth/setup remains unverified.
+
+
+## P113 — Pose-aware combat contact anchors (2026-12-07 15:00 UTC)
+
+- P112 corrective test commit `1b4c6274e1dbe4a44441b9c7f58158a222393933` full CI run `47848361756` **passed** (89/89 Node contracts, Godot import/boot/native suite, Allegro, atlas validation, 3v3/5v5/UI captures and Windows/Linux exports).
+- Inspected real P112 3v3 and 5v5 stills and contact sheets: 3v3 artifact `16072398673`, 5v5 artifact `16072726565`. Weapon-tip hit and two-weapon parry sparks are visible in the engagement; teams remain readable and the P110 sand seam remains clear. Close crops reviewed at `/mnt/data/p112-3v3-combat-crop.png` and `/mnt/data/p112-5v5-combat-crop.png`.
+- Found a remaining spatial accuracy gap: `_fighter_weapon_contact()` and target-body contact projection used the fighter's root position and scale but omitted the animated `pose_offset` applied to the child Sprite2D during lunge/recoil. Updated team weapon tips, team body contacts and solo impact anchors to include the live pose offset before scale.
+- Extended `tests/godot_native_test.gd` to exercise explicit shifted source/target poses, melee/parry/ranged positions and an opposite-facing mirrored weapon tip. Updated the Node impact contract and `CHANGELOG.md`.
+- P113 CI/screenshots pending. Verify GDScript import and all native shifted-pose assertions; then review new 3v3/5v5 sequences. No damage, combat timing, weapon cadence, saves or balance changed. No FPS p95 or live Ziva playtest claim; MCP owner-side setup remains unverified.
+- Next: validate P113 end-to-end. If clean, continue character reaction polish only where the actual captures show a readability issue.

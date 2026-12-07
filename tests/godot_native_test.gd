@@ -1811,20 +1811,52 @@ func _run_suite() -> void:
 		var source_sprite: PixelFighter = team_stage._team_sprites.get(parry_source_id)
 		var target_sprite: PixelFighter = team_stage._team_sprites.get(parry_target_id)
 		if source_sprite != null and target_sprite != null:
+			var original_source_offset := source_sprite.pose_offset
+			var original_target_offset := target_sprite.pose_offset
+			source_sprite.pose_offset = Vector2(1.0, 2.0)
+			target_sprite.pose_offset = Vector2(-1.0, 1.0)
+			var source_weapon_profile: Dictionary = source_sprite._weapon_trail_profile()
+			var source_tip := Vector2(source_weapon_profile.get("tip", Vector2i(30, 21)))
+			if source_sprite.facing_left:
+				source_tip.x = 32.0 - source_tip.x
+			var expected_source_contact := source_sprite.position + Vector2(
+				(source_tip.x + source_sprite.pose_offset.x) * source_sprite.scale.x,
+				(source_tip.y + source_sprite.pose_offset.y) * source_sprite.scale.y
+			)
 			var source_contact := team_stage._fighter_weapon_contact(source_sprite)
+			if source_contact.distance_to(expected_source_contact) > 0.01:
+				failures.append("Weapon contact did not follow the sprite's animated pose offset.")
 			var target_contact := team_stage._fighter_weapon_contact(target_sprite)
 			var expected_parry_contact := (source_contact + target_contact) * 0.5
 			var actual_parry_contact: Vector2 = team_stage._team_actor_impact_position(parry_target_id, "parry", parry_source_id)
 			if actual_parry_contact.distance_to(expected_parry_contact) > 0.01:
 				failures.append("Team parry sparks did not appear between the two weapon contacts.")
-			var defender_body_contact := target_sprite.position + Vector2(16.0 * target_sprite.scale.x, 20.0 * target_sprite.scale.y)
-			var expected_hit_contact := (team_stage._fighter_weapon_contact(source_sprite) + defender_body_contact) * 0.5
+			var defender_body_contact := target_sprite.position + Vector2(
+				(16.0 + target_sprite.pose_offset.x) * target_sprite.scale.x,
+				(20.0 + target_sprite.pose_offset.y) * target_sprite.scale.y
+			)
+			var expected_hit_contact := (source_contact + defender_body_contact) * 0.5
 			var actual_hit_contact: Vector2 = team_stage._team_actor_impact_position(parry_target_id, "hit", parry_source_id, false)
 			if actual_hit_contact.distance_to(expected_hit_contact) > 0.01:
-				failures.append("Melee impact sparks did not sit between the weapon tip and defender body contact.")
+				failures.append("Melee impact sparks did not sit between the animated weapon tip and defender body contact.")
 			var ranged_hit_contact: Vector2 = team_stage._team_actor_impact_position(parry_target_id, "hit", parry_source_id, true)
 			if ranged_hit_contact.distance_to(defender_body_contact) > 0.01:
-				failures.append("Ranged impact sparks did not remain anchored to the defender when no melee blade contact exists.")
+				failures.append("Ranged impact sparks did not remain anchored to the animated defender when no melee blade contact exists.")
+			var original_facing := source_sprite.facing_left
+			source_sprite.set_facing(-1 if not original_facing else 1)
+			var mirrored_profile: Dictionary = source_sprite._weapon_trail_profile()
+			var mirrored_tip := Vector2(mirrored_profile.get("tip", Vector2i(30, 21)))
+			if source_sprite.facing_left:
+				mirrored_tip.x = 32.0 - mirrored_tip.x
+			var expected_mirrored_contact := source_sprite.position + Vector2(
+				(mirrored_tip.x + source_sprite.pose_offset.x) * source_sprite.scale.x,
+				(mirrored_tip.y + source_sprite.pose_offset.y) * source_sprite.scale.y
+			)
+			if team_stage._fighter_weapon_contact(source_sprite).distance_to(expected_mirrored_contact) > 0.01:
+				failures.append("Mirrored weapon contact did not follow the opposite-facing animated weapon tip.")
+			source_sprite.set_facing(-1 if original_facing else 1)
+			source_sprite.pose_offset = original_source_offset
+			target_sprite.pose_offset = original_target_offset
 		else:
 			failures.append("Native team arena could not resolve both fighters for parry contact positioning.")
 		if team_stage.staged_actor_count() != 5:

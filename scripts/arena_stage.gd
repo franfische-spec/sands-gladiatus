@@ -268,7 +268,8 @@ func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2
 		local_center.y = 118.0
 	elif kind == "fall":
 		local_center.y = 154.0
-	return fighter.position + local_center
+	var pose_screen_offset := Vector2(fighter.pose_offset.x * fighter.scale.x, fighter.pose_offset.y * fighter.scale.y)
+	return fighter.position + pose_screen_offset + local_center
 
 func _event_actor_sprite(battle: Dictionary, actor_id: String, team_mode: bool) -> PixelFighter:
 	if actor_id.is_empty():
@@ -291,7 +292,8 @@ func _fighter_weapon_contact(fighter: PixelFighter) -> Vector2:
 	var tip := Vector2(profile.get("tip", Vector2i(30, 21)))
 	if fighter.facing_left:
 		tip.x = 32.0 - tip.x
-	return fighter.position + Vector2(tip.x * fighter.scale.x, tip.y * fighter.scale.y)
+	var pose_adjusted_tip := tip + fighter.pose_offset
+	return fighter.position + Vector2(pose_adjusted_tip.x * fighter.scale.x, pose_adjusted_tip.y * fighter.scale.y)
 
 func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_id: String = "", ranged: bool = false) -> Vector2:
 	if not _team_sprites.has(actor_id):
@@ -304,7 +306,8 @@ func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_
 		contact_offset = Vector2(16.0, 27.0)
 	elif kind == "fall":
 		contact_offset = Vector2(16.0, 39.0)
-	var target_contact := fighter.position + Vector2(contact_offset.x * fighter.scale.x, contact_offset.y * fighter.scale.y)
+	var pose_adjusted_contact := contact_offset + fighter.pose_offset
+	var target_contact := fighter.position + Vector2(pose_adjusted_contact.x * fighter.scale.x, pose_adjusted_contact.y * fighter.scale.y)
 	if kind == "parry" and _team_sprites.has(source_id):
 		var source_fighter: PixelFighter = _team_sprites[source_id]
 		if is_instance_valid(source_fighter):

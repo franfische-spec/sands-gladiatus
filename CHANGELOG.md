@@ -549,3 +549,9 @@
 ## 2026-12-07 — Weapon-contact contract alignment
 - Updated the impact-emphasis Node contract to validate the named source/target weapon-tip midpoint used by the renderer and the revised solo parry path. Two previous assertions still expected the old body-centre expression; Godot import itself was clean and the mismatch was confined to stale test expectations.
 - No gameplay or renderer behavior changed in this correction.
+
+
+## 2026-12-07 — Animation-offset aware weapon contact
+- Updated weapon-tip and body contact projection to include each fighter's live pixel pose offset before scale. Contact sparks now follow lunges and recoil displacement instead of anchoring to the static Node2D origin.
+- Extended the native suite with shifted source/target poses and an opposite-facing weapon-tip check. The solo impact anchor also follows the scaled pose offset.
+- No changes to combat timing, simulation, balance, animation frames, damage or saves.
