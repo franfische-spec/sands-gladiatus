@@ -15,7 +15,7 @@
 | Summer Engine | Read-only art-reference and asset research; never a second production runtime | Remote OpenCode MCP is enabled in project config; OAuth sign-in is still required in OpenCode |
 | Pixelorama / Aseprite | Optional authored 32×40 pixel animation source and sprite-sheet export | Local desktop editor; not connected to the game runtime |
 | Runway | Optional motion/choreography reference clips | ChatGPT suggestion pending owner connection; generation may use credits |
-| Prometheor | Delegate bounded tasks to connected coding agents | This ChatGPT session is connected; no other agents are registered yet and this normal chat cannot wait for background tasks |
+| Prometheor | Delegate bounded tasks to connected coding agents | ChatGPT is connected; OpenCode is configured as a remote participant but still needs owner OAuth and its one-time in-app setup |
 
 Ziva and GDAI overlap in their authority over the Godot editor. Do not run both as active editor writers at the same time. Prefer Ziva for visual inspection and playtests when installed; enable GDAI only as an alternative connection. OpenCode coordinates source changes and merges; it must not let multiple agents mutate one checkout concurrently.
 
@@ -25,12 +25,13 @@ Install OpenCode on the user's machine and open this repository as the workspace
 - /arena-visual-review — read-only visual review with screenshot evidence.
 - /combat-playtest — read-only input-driven combat review.
 - /godot-regression — test, atlas and Allegro regression workflow.
-- /toolchain-doctor — read-only check of Godot, Node, uv, MCP server states, local editor addons and pixel-art tools; it never installs, authenticates, changes permissions or spends credits.
+- /toolchain-doctor — read-only check of Godot, Node, uv, Prometheor/Summer MCP states, local editor addons and pixel-art tools; it never installs, authenticates, changes permissions or spends credits.
 - /summer-reference-search — read-only Summer discovery only; generation, publishing, metadata edits and account operations are prohibited.
 - gdai-godot — a local GDAI MCP server definition, intentionally disabled until its local plugin is installed and selected as the sole editor writer.
 - summer-engine — enabled remote Summer MCP at the official endpoint; OpenCode still requires owner-side OAuth sign-in via `/mcps` or `opencode mcp auth summer-engine`.
+- prometheor — enabled remote Prometheor MCP at the hosted endpoint; OpenCode still requires owner-side OAuth sign-in and one-time participant setup.
 
-OpenCode reads project AGENTS.md and local/remote MCP servers from mcp.servers. Summer is enabled as a remote server and uses OAuth; from the project run `opencode mcp list`, then select `summer-engine` in `/mcps` and sign in (or run `opencode mcp auth summer-engine`). Restart OpenCode and verify `summer-engine` is connected before using `/summer-reference-search`.
+OpenCode reads project AGENTS.md and local/remote MCP servers from mcp.servers. Both `prometheor` and `summer-engine` are enabled remote servers. From the project run `opencode mcp list`, then use `/mcps` to sign in to each (or run `opencode mcp auth prometheor` and `opencode mcp auth summer-engine`). Restart OpenCode and verify both are connected. In a fresh OpenCode chat, send exactly `Connect to Prometheor.` once so OpenCode registers itself as a participant; then confirm it appears in the Prometheor agent list. Use `/summer-reference-search` for Summer discovery.
 
 Install Ziva on Windows with `irm https://ziva.sh/install.ps1 | iex` (macOS uses the official installer; Linux: `curl -fsSL https://ziva.sh/install.sh | bash`). Choose this existing Blood & Laurel project in its installer, sign in in the Godot dock, then open Settings → Models & Providers → Ziva as an MCP server, confirm Running, choose OpenCode and click Install. Restart OpenCode and verify `ziva-godot` is present. Ziva generates the machine-specific bridge command; never replace it with a guessed path.
 
@@ -67,11 +68,15 @@ ChatGPT setup is a separate custom app: Settings → Apps → Advanced settings 
 
 Summer's catalog is broad and may include asset generation, local engine operations, game/store metadata, analytics, publishing and account actions. The `/summer-reference-search` command limits use to available read-only discovery tools. Do not generate assets, edit projects or metadata, publish, alter prices, enable auto-top-up, change permissions, invite people or modify live games. The Node.js 20+ requirement applies to the optional local CLI, not this remote MCP endpoint. Do not install Summer's separate desktop engine for this Godot project; use Summer only as a reference/search companion, never as a replacement for stock Godot 4.7.2.
 
-## 5. Pixel-art authoring tools (optional)
+## 5. Prometheor agent coordination
+
+The tracked OpenCode config contains the remote MCP server `prometheor` at `https://app.prometheor.com/mcp`. OpenCode must authenticate from its own client using `opencode mcp auth prometheor` or `/mcps` → `prometheor` → sign in. After restarting the app, open a fresh chat in this project and send exactly `Connect to Prometheor.` once; this completes that app's participant setup. Then use the Prometheor agent list to confirm OpenCode is connected and available for delegated repository work. Do not claim it is connected before that confirmation. This ChatGPT session is already connected but is not an always-on worker; OpenCode is the local project agent that can take coding tasks when set up.
+
+## 6. Pixel-art authoring tools (optional)
 
 Pixelorama is a candidate local editor for hand-authored 32×40 frames and animation studies. Its current v1.2.2 release is built with Godot 4.7.2 and can export Aseprite files. If Aseprite is already licensed, its CLI can batch-export sprite sheets and JSON metadata. Neither editor is a runtime dependency or currently installed/connected by this session. Any adopted workflow must export a reviewed frame sheet and pass a deterministic import/atlas test before replacing the hand-authored production templates.
 
-## 6. Safety and evidence
+## 7. Safety and evidence
 
 - Ziva/GDAI tools can edit project files and run code. Start with read-only scene/project inspection; review proposed changes and diffs.
 - For parallel work, use a separate Git worktree per agent. Do not share one Godot editor/worktree between multiple editing agents.
@@ -80,6 +85,8 @@ Pixelorama is a candidate local editor for hand-authored 32×40 frames and anima
 - Every real visual improvement must be proved in a running scene at actual gameplay scale. A parse check or headless test is not visual evidence.
 - Preserve the Godot 4.7.2 runtime, pixel-art constraints, 60 FPS profiling gate, 16 school identities and existing test/atlas pipeline.
 ## Official setup references
+
+- Prometheor hosted MCP: https://app.prometheor.com/mcp
 
 - OpenCode MCP servers: https://opencode.ai/docs/mcp-servers
 - OpenCode project instructions: https://opencode.ai/docs/instructions
