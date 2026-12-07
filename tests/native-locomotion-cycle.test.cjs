@@ -58,6 +58,13 @@ test('approach animation uses a fluid stance-aware cadence rather than a slow-mo
   assert.match(fighter, /"ranged":[\s\S]*?return 0\.58/);
   assert.doesNotMatch(fighter, /animation_phase in \["approach", "retreat"\][\s\S]*?return 0\.1[6-9]/);
   assert.match(fighter, /func _stance_locomotion_profile\(\) -> Dictionary/);
+  assert.match(fighter, /var gait_key := "locomotionFrames" if animation_phase == "approach" else "retreatFrames"/);
+  assert.match(fighter, /renderer\._physique_profile\(fighter_data, kit\)/);
+  assert.match(fighter, /renderer\._stance_profile\(fighter_data, kit\)/);
+  assert.match(fighter, /var back_contact_y := int\(gait_frame\.get\("backY", 0\)\)/);
+  assert.match(fighter, /var front_contact_y := int\(gait_frame\.get\("frontY", 0\)\)/);
+  assert.match(fighter, /foot_x = 32\.0 - foot_x/);
+  assert.doesNotMatch(fighter, /var foot_x := 9\.0 if frame_cursor == 2 else 23\.0/);
   assert.match(fighter, /"approach":[\s\S]*?target = Vector2\(forward \* float\(locomotion_profile\.get\("advance", 0\.28\)\), 0\.08\)/);
   assert.match(fighter, /"retreat":[\s\S]*?target = Vector2\(-forward \* float\(locomotion_profile\.get\("retreat", 0\.22\)\), 0\.12\)/);
   assert.match(native, /Mobile, hunting and planted-wide schools did not retain distinct forward footwork distances/);
