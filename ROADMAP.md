@@ -55,6 +55,7 @@ Tracking:
 - [ ] Build a data-driven facility catalog and save-safe estate state while preserving all existing upgrade IDs and effects.
 - [ ] Add optional construction projects, land parcels, footprint previews, staffing, materials, upkeep, repairs, and weekly operation.
 - [ ] Add the first playable optional facilities across martial training, care, craft, villa/social, and productive-ground categories.
+- [ ] Add the requested optional estate features: gladiators' sanctuary, architect's office/works yard, player-assigned private chambers, physical Hall of Champions building, and specialized training stations such as Palus posts and log carries.
 - [ ] Render built and upgraded structures as physical changes to the ludus/villa map; unbuilt facilities must not appear.
 - [ ] Connect villa and estate development to visitors, patrons, household events, rival houses, and long-term legacy without duplicating fighter skill-tree progression.
 - Tracking: [Ludus, villa, and optional estate development design](docs/DESIGN-LUDUS-VILLA-EXPANSIONS.md)
