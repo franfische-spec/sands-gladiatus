@@ -1,4 +1,10 @@
 
+## 2026-12-07 — P136 sixteen school pixel signatures
+- Added distinct small 32×40 pixel signature details for all sixteen gladiator schools, building on each school's existing armor, helmet, shield and weapon identity.
+- Added Node source-contract coverage and a native Godot raster-mask test requiring 16 nonempty, distinct signature silhouettes. Existing school body/physique and full black-silhouette checks remain intact.
+- Implementation commit 15e467a8. Godot Native CI run 47905501846 is in progress; Node source contracts passed, native mask/atlas/capture/export verification pending.
+
+
 ### 2026-12-07 — Godot runtime README alignment
 - Corrected README's opening runtime description on migration/godot-4-runtime: Godot 4.7.2 is canonical; Electron/browser is retained only as a temporary compatibility reference during parity work.
 - Added an editor-agent integration regression so the migration branch cannot silently revert to Electron-as-shipping-runtime wording. CI is pending on this docs/test correction.
