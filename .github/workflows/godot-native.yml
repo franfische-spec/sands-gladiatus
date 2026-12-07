@@ -76,6 +76,9 @@ jobs:
       - name: Run native data, save, combat, and pixel renderer tests
         run: godot --headless --path . --script res://tests/godot_native_test.gd
 
+      - name: Run dedicated native Ludus Step 6 training-yard test
+        run: godot --headless --path . --script res://tests/ludus_training_yard_native_test.gd
+
       - name: Export production pixel atlas from Godot renderer
         run: godot --headless --path . --script res://tools/export_gladiator_atlas.gd
 
@@ -107,7 +110,7 @@ jobs:
           test -s art/generated/ui-review/ludus-step6-yard-1600x900.png
           test -s art/generated/ui-review/ludus-step6-yard-1920x1080.png
 
-      - name: Upload Ludus Step 5 ground-floor screenshots
+      - name: Upload Ludus Step 6 training-yard screenshots
         if: success()
         uses: actions/upload-artifact@v4
         with:
