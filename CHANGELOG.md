@@ -590,3 +590,9 @@
 ## 2026-12-07 — Pose-authored weapon contacts verified
 - Latest HEAD dc4577a24d0b5cec090d4383db8ef6f15951230a passed the full 22-step CI workflow, including native weapon-contact tests, Allegro/atlas validation, 3v3/5v5/UI captures and desktop exports.
 - Reviewed real P117 skill-tree and combat artifacts. No visible pose-tip clipping was found in the deterministic samples; family-specific contact coverage remains the next test gap.
+
+
+## 2026-12-07 — Expand weapon-family contact validation
+- Aligned authored contact lookup with spear variants (pike/lance/javelin), hand-wrap weapons and the drawn sling endpoint; lasso contact now resolves to the actual final loop pixel.
+- Added a native matrix across every weapon entry in `equipmentVisuals`, checking resolved family tips, 32×40 bounds and visible-pixel contact. No combat damage, cadence, simulation or save behavior changed.
+- Full CI validation is running on HEAD `6df8d26d93b861ae7c9df1123bb45f03c5191529`; family-wide geometry is not approved until the native matrix passes.
