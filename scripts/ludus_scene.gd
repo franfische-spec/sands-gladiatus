@@ -456,6 +456,7 @@ class GroundFloorRoom extends Node2D:
 
 
 const LOGICAL_SIZE := Vector2i(480, 270)
+const YARD_SCRIPT = preload("res://scripts/ludus_training_yard.gd")
 const LUDUS_LAYOUT_PATH := "res://data/ludus_layout.json"
 const BACKGROUND := Color("#17130f")
 const ZONE_BANDS: Array[Dictionary] = [
@@ -485,6 +486,7 @@ var _ground_floor_layer: Node2D
 var _ground_floor_elements: Dictionary = {}
 var _ground_floor_layout: Dictionary = {}
 var _campaign_upgrades: Dictionary = {}
+var _yard_layer: LudusTrainingYard
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -492,12 +494,14 @@ func _ready() -> void:
 	_create_tribune_layer()
 	_load_ground_floor_layout()
 	_create_ground_floor_layer()
+	_create_yard_layer()
 	queue_redraw()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_node_ready():
 		_sync_tribune_layer_transform()
 		_sync_ground_floor_layer_transform()
+		_sync_yard_layer_transform()
 		queue_redraw()
 
 func get_integer_scale() -> int:
@@ -562,10 +566,17 @@ func _create_ground_floor_layer() -> void:
 	_sync_ground_floor_layer_transform()
 	_rebuild_ground_floor_rooms()
 
-func configure_campaign_state(campaign_state: Dictionary) -> void:
+func configure_campaign_state(campaign_state: Dictionary, sprite_data: Dictionary = {}) -> void:
 	var upgrades: Variant = campaign_state.get("upgrades", {})
 	_campaign_upgrades = upgrades.duplicate(true) if upgrades is Dictionary else {}
 	_rebuild_ground_floor_rooms()
+	if is_instance_valid(_yard_layer):
+		_yard_layer.configure(
+			campaign_state.get("roster", []),
+			sprite_data,
+			str(campaign_state.get("season", "summer")),
+			str(campaign_state.get("weather", "clear"))
+		)
 
 func _rebuild_ground_floor_rooms() -> void:
 	if not is_instance_valid(_ground_floor_layer):
@@ -607,6 +618,23 @@ func get_ground_floor_room(room_id: String) -> Node2D:
 
 func get_ground_floor_layout() -> Dictionary:
 	return _ground_floor_layout.duplicate(true)
+
+func _create_yard_layer() -> void:
+	_yard_layer = YARD_SCRIPT.new() as LudusTrainingYard
+	_yard_layer.name = "TrainingYardLayer"
+	add_child(_yard_layer)
+	_sync_yard_layer_transform()
+
+func _sync_yard_layer_transform() -> void:
+	if not is_instance_valid(_yard_layer):
+		return
+	var scale_value := float(get_integer_scale())
+	_yard_layer.position = get_canvas_rect().position + Vector2(0, 172 * scale_value)
+	_yard_layer.scale = Vector2.ONE * scale_value
+
+func get_yard_layer() -> LudusTrainingYard:
+	return _yard_layer
+
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND, true)
