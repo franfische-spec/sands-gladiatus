@@ -553,39 +553,47 @@ func _last_visible_line_point(start_value: Vector2, end_value: Vector2) -> Vecto
 			error += dx
 			y0 += sy
 	if last_visible.x < 0.0:
-		return Vector2(clampi(x1, 0, GRID_W - 1), clampi(y1, 0, GRID_H - 1))
+		return Vector2(-1.0, -1.0)
 	return last_visible
+
+func _weapon_contact_with_fallback(start_value: Vector2, end_value: Vector2, geometry: Dictionary) -> Vector2:
+	var tip := _last_visible_line_point(start_value, end_value)
+	if tip.x >= 0.0:
+		return tip
+	var hand: Vector2 = geometry.get("hand", Vector2.ZERO)
+	var base_tip: Vector2 = geometry.get("base_tip", Vector2.ZERO)
+	return _last_visible_line_point(hand, base_tip)
 
 func _weapon_contact_tip(style: String, geometry: Dictionary) -> Vector2:
 	var hand: Vector2 = geometry.get("hand", Vector2.ZERO)
 	var base_tip: Vector2 = geometry.get("base_tip", Vector2.ZERO)
 	var lower_style := style.to_lower()
 	if lower_style.contains("falx"):
-		return _last_visible_line_point(base_tip + Vector2(5.0, 1.0), base_tip + Vector2(2.0, 4.0))
+		return _weapon_contact_with_fallback(base_tip + Vector2(5.0, 1.0), base_tip + Vector2(2.0, 4.0), geometry)
 	if lower_style.contains("sica"):
-		return _last_visible_line_point(base_tip + Vector2(3.0, -2.0), base_tip + Vector2(4.0, 1.0))
+		return _weapon_contact_with_fallback(base_tip + Vector2(3.0, -2.0), base_tip + Vector2(4.0, 1.0), geometry)
 	if lower_style.contains("falcata") or lower_style.contains("kopis") or lower_style.contains("khopesh"):
-		return _last_visible_line_point(base_tip + Vector2(3.0, -3.0), base_tip + Vector2(5.0, -1.0))
+		return _weapon_contact_with_fallback(base_tip + Vector2(3.0, -3.0), base_tip + Vector2(5.0, -1.0), geometry)
 	if lower_style.contains("katana"):
-		return _last_visible_line_point(base_tip + Vector2(-2.0, 2.0), base_tip + Vector2(1.0, -2.0))
+		return _weapon_contact_with_fallback(base_tip + Vector2(-2.0, 2.0), base_tip + Vector2(1.0, -2.0), geometry)
 	if lower_style.contains("hammer"):
-		return _last_visible_line_point(base_tip + Vector2(-3.0, -2.0), base_tip + Vector2(3.0, -2.0))
+		return _weapon_contact_with_fallback(base_tip + Vector2(-3.0, -2.0), base_tip + Vector2(3.0, -2.0), geometry)
 	if lower_style.contains("club"):
-		return _last_visible_line_point(base_tip + Vector2(-1.0, -3.0), base_tip + Vector2(2.0, -1.0))
+		return _weapon_contact_with_fallback(base_tip + Vector2(-1.0, -3.0), base_tip + Vector2(2.0, -1.0), geometry)
 	if lower_style.contains("axe") or lower_style.contains("mace"):
-		return _last_visible_line_point(base_tip, base_tip + Vector2(2.0, 0.0))
+		return _weapon_contact_with_fallback(base_tip, base_tip + Vector2(2.0, 0.0), geometry)
 	if lower_style.contains("spear") or lower_style.contains("hasta") or lower_style.contains("pilum") or lower_style.contains("trident") or lower_style.contains("venabulum") or lower_style.contains("pike") or lower_style.contains("lance") or lower_style.contains("javelin"):
-		return _last_visible_line_point(base_tip, base_tip + Vector2(0.0, -2.0))
+		return _weapon_contact_with_fallback(base_tip, base_tip + Vector2(0.0, -2.0), geometry)
 	if lower_style.contains("cestus") or lower_style.contains("fist") or lower_style.contains("unarmed") or lower_style.contains("hand-wrap"):
-		return _last_visible_line_point(hand, hand + Vector2(3.0, 1.0))
+		return _weapon_contact_with_fallback(hand, hand + Vector2(3.0, 1.0), geometry)
 	if lower_style.contains("crossbow") or lower_style.contains("cranequin"):
-		return _last_visible_line_point(hand, hand + Vector2(6.0, -4.0))
+		return _weapon_contact_with_fallback(hand, hand + Vector2(6.0, -4.0), geometry)
 	if lower_style.contains("bow"):
-		return _last_visible_line_point(hand, hand + Vector2(5.0, -6.0))
+		return _weapon_contact_with_fallback(hand, hand + Vector2(5.0, -6.0), geometry)
 	if lower_style.contains("lasso") or lower_style.contains("net"):
-		return _last_visible_line_point(hand + Vector2(8.0, -8.0), hand + Vector2(4.0, -5.0))
+		return _weapon_contact_with_fallback(hand + Vector2(8.0, -8.0), hand + Vector2(4.0, -5.0), geometry)
 	if lower_style.contains("sling"):
-		return _last_visible_line_point(hand + Vector2(1.0, -9.0), hand + Vector2(7.0, -3.0))
+		return _weapon_contact_with_fallback(hand + Vector2(1.0, -9.0), hand + Vector2(7.0, -3.0), geometry)
 	return _last_visible_line_point(hand, base_tip)
 
 func weapon_tip_for_frame(fighter: Dictionary, frame_index: int) -> Vector2:
