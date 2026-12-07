@@ -21,7 +21,7 @@
       "summer-engine": {
         "type": "remote",
         "url": "https://mcp.summerengine.com/mcp",
-        "disabled": true,
+        "disabled": false,
         "timeout": {
           "startup": 45000,
           "catalog": 45000,
@@ -33,11 +33,11 @@
   "commands": {
     "arena-visual-review": {
       "description": "Inspect the running arena and report visual issues against Blood & Laurel's pixel-art direction",
-      "template": "Use the available Ziva Godot tools to inspect the current running arena, capture a screenshot and review it at native scale and nearest-neighbour enlargement. Check Domina-like readability without copying assets, plus arena staging, silhouettes, crowd, lighting, camera, foot contact and frame pacing. Do not modify files. Return the three highest-impact visual fixes with evidence."
+      "template": "Use ziva-godot first to inspect the running arena, capture a screenshot and review it at native scale and nearest-neighbour enlargement. If Ziva is unavailable, use gdai-godot only when it is the sole active Godot editor MCP. Never call both editor servers in one task. Check Domina-like readability without copying assets, plus arena staging, silhouettes, crowd, lighting, camera, foot contact and frame pacing. Do not modify files. Return the three highest-impact visual fixes with evidence."
     },
     "combat-playtest": {
       "description": "Run a focused input-driven combat playtest in Godot and report evidence",
-      "template": "Use the available Ziva Godot tools to run the current combat scene and exercise guard, approach, retreat, strike, parry, hit reaction, stagger and knockdown where supported. Capture evidence and read Godot errors. Do not edit code or scenes during the test. Report what actually happened, blockers and the smallest reproducible defect."
+      "template": "Use ziva-godot first to run the current combat scene and exercise guard, approach, retreat, strike, parry, hit reaction, stagger and knockdown where supported. If Ziva is unavailable, use gdai-godot only when it is the sole active Godot editor MCP. Never call both editor servers in one task. Capture evidence and read Godot errors. Do not edit code or scenes during the test. Report what actually happened, blockers and the smallest reproducible defect."
     },
     "godot-regression": {
       "description": "Run the Godot and pixel-art validation workflow",
@@ -46,6 +46,10 @@
     "toolchain-doctor": {
       "description": "Check local game-development tools and MCP connection states without installing, authenticating or spending credits",
       "template": "Run a read-only toolchain audit for Blood & Laurel. Confirm the active project path and Godot version (must be 4.7.2), then inspect `opencode mcp list`, Node.js version (Summer needs 20+), `uv --version` (GDAI prerequisite), and presence of the local Ziva/GDAI addon folders and Pixelorama/Aseprite executables where discoverable. Report whether Ziva and GDAI are both active; if so, stop before any editor-changing call and recommend selecting one writer. Check that `summer-engine` remains disabled unless the owner explicitly connected it. Never print secrets, tokens or environment values. Do not install software, edit config, sign in, enable MCP servers, generate assets, spend credits, publish, or change permissions. Return a concise table of ready / missing / owner action with exact evidence and safe next steps."
+    },
+    "summer-reference-search": {
+      "description": "Search Summer Engine for references relevant to Blood & Laurel without generating assets or changing games",
+      "template": "Use the connected Summer Engine MCP only for read-only reference/asset discovery relevant to the existing Godot game: original Roman arena architecture, crowd and environment dressing, gladiator equipment silhouettes, weapon profiles, material references and combat choreography. Inspect the available tool descriptions first and call only search/list/read tools. Do not generate images, sprites, sound, models or videos; do not modify projects, engine scenes, game/store metadata, analytics, permissions, prices, team membership or publishing. Do not download or import anything automatically. Return the exact result identifiers, returned usage/license terms and why each candidate helps the native 32×40 pixel-art production workflow. If no read-only search tool is available, stop and report that fact."
     }
   }
 }
