@@ -1,3 +1,8 @@
+## 2026-12-07 — Visual-direction CI assertion correction
+
+- Corrected a regression-test matcher to use the wording actually present in the visual-agent guide ("menus" rather than "title/menu"). The failed run was a test expectation mismatch, not a source or gameplay failure.
+- Re-run the full Godot Native CI before treating the Domina-first policy contract as green.
+
 ## 2026-12-07 — Domina-first whole-game visual direction
 
 - Clarified that Domina is the primary visual reference for every screen and the entire presentation, not only combat readability: menus, ludus, roster, progression, shops, arena HUD, fighter scale, atmosphere and combat staging.

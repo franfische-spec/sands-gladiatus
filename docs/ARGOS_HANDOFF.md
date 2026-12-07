@@ -180,3 +180,21 @@
 - Parent HEAD: `a2777948119b3bf8adc942ac959202cc4d49f9b8`. CI run `47830539575` for the enlarged 3v3/5v5 fighter scale was still installing Godot export templates when checked; its full result and artifacts are pending. Previous rule-bootstrap CI `47829863145` passed.
 - No local Godot/editor or fresh screenshot inspection is available here. Do not treat the enlarged fighter scale as visually approved until the 3v3/5v5 artifacts are inspected. No FPS claim is made.
 - Next: verify the P84 runtime scale assertions and arena captures; inspect the resulting screenshots; continue bringing every screen toward the Domina visual direction, keeping original assets and 32×40 combat sprites.
+
+
+## P86 — Rendered arena review and visual-contract test correction (2026-12-07 13:28 UTC)
+
+### Rendered evidence reviewed
+- Downloaded and inspected the real 1440×810 Godot captures from successful P84 run `47830539575`: 3v3 artifact `16064376844` and 5v5 artifact `16064496692`; both include a still and a six-frame sequence strip.
+- The enlarged fighter scale is effective: silhouettes, armor/color identity and weapon direction are easier to distinguish without changing the 32×40 source grid. Native stage scale/foot-contact checks, Godot import/parse, Node renderer contracts, boot smoke test, Allegro build/bitmap-alpha self-test, renderer atlas export/validation, deterministic 3v3/5v5 captures and Windows/Linux desktop exports all passed in run `47830539575` (completed/success).
+- Visual review remains **not signed off**. The 5v5 still/sequence show some small groups converging into tight clusters, while the 3v3 reads more cleanly. The arena background and sand remain broad, flat shapes with repeated structural lines; environment pixel-art texture, crowd depth, and focal hierarchy need more work to reach the Domina-like target. Do not keep scaling sprites blindly; next improvements should address staging/separation and arena environmental treatment.
+
+### Visual-rule CI correction
+- Run `47830743955` failed at the Node contract step (59/60 tests passed). Logs identify only one mismatch in `tests/editor-agent-integrations.test.cjs`: the test expected the exact string `title/menu`, while the authored guide correctly says `menus`. This is a faulty test matcher, not a broken visual direction or runtime regression.
+- Corrected that matcher in `tests/editor-agent-integrations.test.cjs`; added this clarification to `CHANGELOG.md`. The corrective commit's full CI result is pending.
+
+### Repository / next actions
+- Repo: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`.
+- Parent HEAD: `1fe1b94bfbe73106a3aaaf7960be2456eb2be7e0`.
+- No local Godot editor or input playtest was available. Visual review here is limited to CI-rendered deterministic captures; no live Ziva inspection or frame-time profiling is claimed.
+- Next: verify CI for this matcher fix; then improve 5v5 actor separation and replace some flat arena geometry with restrained pixel-native environmental detail, without copying Domina assets or layouts. Keep the enlarged 3v3/5v5 scale only if subsequent screenshots retain weapon/fighter separation.

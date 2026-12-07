@@ -109,6 +109,6 @@ test('Domina is enforced as the whole-game visual north star, while Gladiatus in
   assert.match(agents, /Gladiatus primarily as a source of progression\/reward\/system inspiration, not as the visual target/i);
   assert.match(readme, /Domina\* is the primary visual and combat reference for the entire experience/);
   assert.match(skill, /Domina is the primary visual reference for the whole product/);
-  assert.match(skill, /title\/menu, ludus, roster, progression, markets, HUD, arena staging/);
+  assert.match(skill, /menus, ludus, roster, progression, markets, HUD, arena staging/);
   assert.match(skill, /All art, characters, interface and compositions must remain original/);
 });
