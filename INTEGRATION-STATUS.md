@@ -62,6 +62,7 @@ As of 2026-12-05, several agents are working on the repository in parallel, and 
 | Household legacy | (agent working on #25) | `feat/household-legacy-adoption-honors-07` | 2026-12-05 |
 | Sprites and art | Argos (P40 hand-authored 32 × 40 pixel sprites; current session) | `feat/household-legacy-adoption-honors-07` / existing PR #25 branch; no second PR opened | 2026-12-05 |
 | Godot native combat runtime (P41 domain verified; P42 team-stage/UI next) | Argos | `migration/godot-4-runtime` | 2026-12-05 |
+| Native combat targeting / target-retention hysteresis (P78) | Argos | `feature/team-targeting-flank-balance` / PR #26 | 2026-12-07 |
 
 ## Open technical debt worth scheduling
 
