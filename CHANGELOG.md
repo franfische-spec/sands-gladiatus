@@ -1,4 +1,9 @@
 
+### 2026-12-07 — Godot runtime README alignment
+- Corrected README's opening runtime description on migration/godot-4-runtime: Godot 4.7.2 is canonical; Electron/browser is retained only as a temporary compatibility reference during parity work.
+- Added an editor-agent integration regression so the migration branch cannot silently revert to Electron-as-shipping-runtime wording. CI is pending on this docs/test correction.
+
+
 
 ### P132 visual verification completed — 2026-12-07
 

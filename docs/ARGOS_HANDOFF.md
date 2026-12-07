@@ -772,3 +772,19 @@
 - Source-level audit passed the 12 checks already recorded in P133. This is not a substitute for Node/Godot CI. Local full test execution is unavailable (no Godot binary and GitHub DNS unavailable in the local container).
 - The push retry commit is 73f8cf89fe4a3d7818fce82476daf67387602ebf, verified as live HEAD. No workflow run for that exact SHA had appeared at the time of this checkpoint; earlier queued push events were still draining. P133 must not be called validated until a full run on current P133 source completes and new captures are inspected.
 - Next: poll the exact current-head workflow; inspect new arena/UI/atlas artifacts after successful completion; then continue impact-to-recovery animation refinement from rendered evidence. No 60 FPS certification is claimed.
+
+
+## P135 — Bootstrap consistency: Godot runtime in README (2026-12-07 19:50 UTC)
+
+- Mandatory first-action audit found a real contradiction: README's opening paragraph still described Electron as the installable production game, while AGENTS.md and docs/GODOT-MIGRATION.md establish Godot 4.7.2 as the sole production runtime on migration/godot-4-runtime.
+- Updated README.md to describe Godot 4.7.2 as the canonical runtime on this branch and Electron/browser as temporary compatibility references during gameplay, presentation and save parity.
+- Added a regression to tests/editor-agent-integrations.test.cjs. It rejects the retired Electron-shipping wording and requires the migration-branch Godot/compatibility language. Existing Godot Native CI already includes this editor-agent contract test.
+- Commit containing README and regression: e1bff7f8e95b4155ab83e7b873be04777881ae1c. Live branch HEAD was verified at that SHA before this documentation checkpoint.
+- P133 validation is advancing:
+  - Run 47903571058 on source/test commit 2e9b294b5b17adbfa7b2ba616fd3f8e4f6e3daf4 had passed import/Node contracts/boot and was building Allegro. This includes the deterministic arena scuff contract.
+  - Run 47903804838 on workflow update ca3434a70989f0ed77e5eb654136cffc4a3b2ef1 had passed import and the Node contract step, including arena-faction-markers.test.cjs, then was building Allegro.
+  - Run 47903580959 on renderer commit e730a20a7ace8731b824f8585dba2f2cd3bd7b1d had generated 3v3/5v5 captures and was in the UI capture step.
+  - Run 47903686302 on docs commit 9eff76759eb41afb0777247712360a5beb846152 was in the arena capture step.
+  These were in-progress at the time of this checkpoint; no full P133 completion is claimed.
+- P132 full renderer CI succeeded: run 47902720621 on 836d7b4ba9fb5e67a41a9a2a8ed24aae1099982e. Inspected UI artifact 16097492293, 3v3 16095564387, 5v5 16096782547; the grounded shadows are visually quieter. The broad sand circle remained in P132 and was removed only in P133.
+- Next: complete/inspect P133 CI and its fresh arena/UI captures; then proceed to evidence-led impact-to-recovery and multi-fighter spacing polish. Manual desktop launch and measured 60 FPS remain unverified.
