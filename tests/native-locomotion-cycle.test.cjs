@@ -33,7 +33,7 @@ test('the pixel renderer accepts a pose override without changing the combat atl
   assert.match(fighter, /var locomotion_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
   assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, locomotion_frames\[locomotion_index\]\)/);
   assert.ok(fighter.includes('return [24, 25, 26, 27, 28, 29, 30, 31]'));
-  assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
+  assert.match(fighter, /normalized in \["idle", "guard", "approach", "retreat"\]/);
 });
 
 test('retreat uses eight guarded reverse-step poses and stays separate from a dodge', () => {
@@ -44,7 +44,7 @@ test('retreat uses eight guarded reverse-step poses and stays separate from a do
   assert.match(fighter, /var retreat_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("retreatFrames", \[\]\)/);
   assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, retreat_frames\[retreat_index\]\)/);
   assert.ok(fighter.includes('return [32, 33, 34, 35, 36, 37, 38, 39]'));
-  assert.match(fighter, /normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
+  assert.match(fighter, /normalized in \["idle", "guard", "approach", "retreat"\]/);
   assert.ok(combat.includes('actor["phase"] = "retreat"'), 'continuous retreat has its own combat phase');
   assert.ok(combat.includes('defender["phase"] = "evade"'), 'brief evasions keep their separate phase');
   assert.match(native, /Sustained retreat did not select and loop its dedicated eight-frame backpedal track/);
@@ -93,4 +93,11 @@ test('Godot runtime and combat physics target 60 updates per second', () => {
 test('fighter preview viewports do not redraw static portraits every frame', () => {
   const view = fs.readFileSync(path.join(root, 'scripts/fighter_sprite_view.gd'), 'utf8');
   assert.match(view, /viewport\.render_target_update_mode = SubViewport\.UPDATE_WHEN_VISIBLE if animated else SubViewport\.UPDATE_ONCE/);
+});
+
+
+test('stagger is a finite reaction that holds its terminal frame instead of looping', () => {
+  assert.match(fighter, /animation_loops = normalized in \["idle", "guard", "approach", "retreat"\]/);
+  assert.match(native, /Native stagger did not select its finite balance-loss track/);
+  assert.match(native, /Native stagger wrapped back upright instead of holding its terminal reaction pose/);
 });
