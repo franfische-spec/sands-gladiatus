@@ -1,4 +1,9 @@
 
+## 2026-12-07 — P80 verified: weapon-specific pixel trails
+- Added distinct hooked sica, crescent scissor, cestus punch/impact and compact pugio trails; only twin weapons retain the rapid echo.
+- Corrected the 5v5 review fixture to give the Scissor its class-specific scissorBlade and added a source contract for that pairing.
+- Godot Native CI run 47915070300 passed all 23 active steps on 85f9952e, including native trail-profile assertions, Allegro, five atlases, 1v1/3v3/5v5 captures and Windows/Linux exports. Inspected 3v3/5v5 strips and enlarged crops; no clipping or disruptive trail overlap observed.
+
 ## 2026-12-07 — P80 native CI pass and Scissor capture correction
 - Godot Native CI runs 47913796737 and 47914164196 passed all 23 active steps, including Node contracts, native Godot weapon-profile assertions for curved sica/scissor/punch/short dagger, Allegro, atlas validation, 1v1/3v3/5v5 captures and Windows/Linux exports.
 - Visual review caught that the 5v5 Scissor actor was equipped with broadSpatha rather than its class-specific scissorBlade, so the new scissor trail was not exercised in that capture. Corrected the fixture and added a Node contract; commit 85f9952e. CI run 47915070300 is in progress for fresh captures.
