@@ -1,4 +1,8 @@
 
+## 2026-12-07 — P79 inherited test contract correction
+- CI run 47908620528 correctly rejected an outdated matcher in tests/native-locomotion-cycle.test.cjs that still required stagger to loop. Updated both legacy expectations and added a finite-stagger regression assertion.
+- Test correction commit bb8c3402. Replacement full Godot Native CI run 47909041583 is in progress; capture review remains pending.
+
 ## 2026-12-07 — P79 stagger-to-recovery continuity
 - Changed stagger from a looping track to a finite reaction that holds its low terminal frame until the simulator advances to recovery.
 - Preserved the 0.38-second combat stagger, recovery track, 24-pose atlas indices, weapon cadence and combat outcomes.

@@ -857,3 +857,13 @@
 - Code/test commit: 3ae497a233316cb5d0a896389609e551ef99233d. Godot Native CI run 47908620528 targets this exact SHA. At 20:12 UTC it was in progress at Checkout after runner setup; Node contracts, Godot native suite, Allegro, atlas, capture and desktop-export steps had not yet completed. Do not claim the change is validated until CI passes and new captures are inspected.
 - P78 remains complete: full CI run 47907044793 passed all 22 steps on 151b8642117b312eb0624713465d41fb12a59f12. P78 atlas and 3v3/5v5 visual inspection remains the accepted baseline.
 - Next: poll run 47908620528; inspect new 3v3/5v5 strips for stagger pose continuity and recovery restart. If visual output is clean, decide whether dedicated solo 1v1 transition capture is needed before closing P79. No measured 60 FPS claim is made.
+
+
+## P142 — Correct inherited stagger-loop contract (2026-12-07 20:14 UTC)
+
+- P79 code commit 3ae497a233316cb5d0a896389609e551ef99233d changed stagger to a finite terminal-hold track and added native cursor assertions. First CI run 47908620528 failed at the Node source-contract step before native tests.
+- Retrieved the failed job log: the failure was in tests/native-locomotion-cycle.test.cjs, test 'the pixel renderer accepts a pose override without changing the combat atlas indexing'. Two assertions still required the old animation loop list containing stagger. This was a stale test contract, not a GDScript parse/runtime failure.
+- Updated both expectations to the new living loop list (idle, guard, approach, retreat) and added a direct regression check that stagger remains finite and holds its terminal frame. File: tests/native-locomotion-cycle.test.cjs. Commit: bb8c3402082d07729d10f25bda7dda8beef86610.
+- The replacement Godot Native CI run 47909041583 targets the corrected test commit. At checkpoint, it had passed runner setup, checkout and Godot 4.7.2 installation and was installing export templates; Node/native/Allegro/capture/export steps were pending.
+- P79 implementation remains presentation-only; the combat simulator's 0.38s stagger timer, weapon timings, combat results and 24-pose indices are unchanged. No visual capture has yet been generated for the changed stagger behavior.
+- Next: poll 47909041583 through Node and native Godot; inspect fresh 3v3/5v5 sequence strips for stagger-terminal hold and stagger→recover restart; then mark P79 status accurately.
