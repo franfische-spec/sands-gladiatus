@@ -741,3 +741,10 @@
 - P132 integration/status updates remain committed (95337009d87e5767852b2deb4bf2c67e23c68f80, fbf52382cb86da483fdc2172aefddd1917aa8c48). PR #26 is closed unmerged as superseded; its target-retention behavior is present in the migration branch.
 - No P133 runtime capture exists yet. Do not claim visual approval, manual desktop playtest or sustained 60 FPS until the updated CI produces and the new images are inspected.
 - Next: obtain a fresh full Godot Native CI run on the P133 head; inspect refreshed 3v3/5v5/solo arena captures for the shadow, scuff density, fighter contact and weapon trails; then continue phase transition and impact-to-recovery polish only where capture evidence warrants it.
+
+
+### P133 CI contract audit correction
+- Found that tests/arena-faction-markers.test.cjs (including P132 shadow/marker assertions) was not in the explicit Node test list in .github/workflows/godot-native.yml. Added it to the Godot Native CI command so the P132 regression is actually enforced alongside the P133 sand-scuff test.
+- Source-contract spot checks were run in the tool runtime and passed for the typed faction hash, elliptical shadow, compact ground marker, removal of fighter target arcs, deterministic two-tone sand scuffs, centre-ring removal and both workflow test entries. This is a manual source-contract audit, not a local Node/Godot execution.
+- Workflow file commit: ca3434a70989f0ed77e5eb654136cffc4a3b2ef1. Active-work/CI note: fbcc1287726386f414d7547016d0ee9c329f21a5.
+- The GitHub Actions queue remains blocked: run 47900958307 is queued on older commit 95337009d87e5767852b2deb4bf2c67e23c68f80 with no jobs; run 47900882955 is startup_failure with no jobs. No local clone or Godot binary is available in this execution environment (GitHub clone DNS failed; node exists but cannot access repository files). Treat full CI and rendered P133 captures as pending.
