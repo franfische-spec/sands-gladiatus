@@ -34,10 +34,16 @@ class TribuneElement extends Node2D:
 		for fold_y in range(8, 39, 6):
 			_pixel(4, fold_y, 2, 2, Color("#c04a40"))
 			_pixel(13, fold_y + 2, 2, 2, Color("#b4473d"))
+		# Gold tieback wraps each curtain at the same height on both sides.
 		_pixel(1, 40, 17, 3, Color("#4e2021"))
 		_pixel(3, 43, 13, 2, Color("#a13a37"))
 		_pixel(5, 45, 9, 2, Color("#792a2d"))
 		_pixel(8, 47, 3, 1, Color("#d4b06b"))
+		_pixel(2, 27, 4, 3, Color("#6e4f26"))
+		_pixel(5, 28, 11, 2, Color("#b88a4c"))
+		_pixel(15, 27, 3, 3, Color("#6e4f26"))
+		_pixel(8, 29, 4, 3, Color("#e6c56f"))
+		_pixel(9, 32, 2, 4, Color("#b88a4c"))
 
 	func _draw_dominus() -> void:
 		_draw_shadow()
@@ -179,7 +185,7 @@ const BACKGROUND := Color("#17130f")
 const ZONE_BANDS: Array[Dictionary] = [
 	{"name": "top_hud", "rect": Rect2i(0, 0, 480, 16), "color": Color("#201b17")},
 	{"name": "sky", "rect": Rect2i(0, 16, 480, 38), "color": Color("#5a3446")},
-	{"name": "upper_floor", "rect": Rect2i(0, 54, 480, 51), "color": Color("#6a2f2c")},
+	{"name": "upper_floor", "rect": Rect2i(0, 54, 480, 51), "color": Color("#40352b")},
 	{"name": "ground_floor", "rect": Rect2i(0, 105, 480, 67), "color": Color("#6d5a45")},
 	{"name": "training_yard", "rect": Rect2i(0, 172, 480, 78), "color": Color("#b98d58")},
 	{"name": "bottom_navigation", "rect": Rect2i(0, 250, 480, 20), "color": Color("#201b17")}
@@ -224,8 +230,8 @@ func _create_tribune_layer() -> void:
 	_tribune_layer = Node2D.new()
 	_tribune_layer.name = "TribuneLayer"
 	add_child(_tribune_layer)
-	_add_tribune_element("TribuneCurtainLeft", "curtain", Vector2(177, 45), -2)
-	var right_curtain := _add_tribune_element("TribuneCurtainRight", "curtain", Vector2(302, 45), -2)
+	_add_tribune_element("TribuneCurtainLeft", "curtain", Vector2(177, 45), 0)
+	var right_curtain := _add_tribune_element("TribuneCurtainRight", "curtain", Vector2(302, 45), 0)
 	right_curtain.scale = Vector2(-1.0, 1.0)
 	_add_tribune_element("TribuneAttendant", "attendant", Vector2(202, 57), 0)
 	_add_tribune_element("Domina", "domina", Vector2(250, 55), 1)
@@ -258,8 +264,10 @@ func _draw() -> void:
 	draw_set_transform(canvas_origin, 0.0, Vector2.ONE * float(get_integer_scale()))
 	_draw_zone_bands()
 	_draw_sky()
+	_draw_exterior_hills_and_outer_wall()
 	_draw_roof()
 	_draw_upper_floor_walls()
+	_draw_upper_side_rooms()
 	_draw_tribune_backdrop()
 	_draw_columns()
 	_draw_banners()
@@ -299,11 +307,110 @@ func _draw_roof() -> void:
 	_fill_rect(40, 43, 400, 2, Color("#8d7654"))
 
 func _draw_upper_floor_walls() -> void:
+	# The plaster and brick wall is confined to the villa footprint, x=46..434.
 	_fill_rect(46, 45, 388, 50, Color("#6a2f2c"))
+	_fill_rect(46, 45, 388, 5, Color("#341a1a"))
 	for detail_x in range(54, 430, 14):
 		_fill_rect(detail_x, 52, 6, 3, Color("#8c4a35"))
 		_fill_rect(detail_x + 2, 55, 2, 2, Color("#b88a4c"))
-	_fill_rect(46, 45, 388, 5, Color("#341a1a"))
+	# Exterior margins remain visible as sky, low hills and the enclosing estate wall.
+func _draw_exterior_hills_and_outer_wall() -> void:
+	# The side margins sit outside the villa: distant hills above an enclosed stone wall.
+	for side_x in [0, 440]:
+		_fill_rect(side_x, 54, 40, 7, Color("#5a3446"))
+		_fill_rect(side_x, 60, 40, 15, Color("#4a2f38"))
+		_fill_rect(side_x + 2, 58, 9, 3, Color("#5a3446"))
+		_fill_rect(side_x + 11, 62, 10, 3, Color("#5a3446"))
+		_fill_rect(side_x + 24, 57, 11, 4, Color("#5a3446"))
+		_fill_rect(side_x + 4, 67, 13, 4, Color("#3b2a3f"))
+		_fill_rect(side_x + 22, 65, 14, 5, Color("#3b2a3f"))
+		_fill_rect(side_x, 75, 40, 30, Color("#6d5a45"))
+		_fill_rect(side_x, 75, 40, 3, Color("#927a5a"))
+		_fill_rect(side_x, 78, 40, 2, Color("#40352b"))
+		for block_y in [83, 93]:
+			_fill_rect(side_x, block_y, 40, 1, Color("#554638"))
+			for joint_x in range(side_x + 5, side_x + 40, 10):
+				_fill_rect(joint_x, block_y - 4, 1, 4, Color("#927a5a"))
+				_fill_rect(joint_x + 5, block_y + 1, 1, 5, Color("#554638"))
+		_fill_rect(side_x, 102, 40, 3, Color("#40352b"))
+
+func _draw_upper_side_rooms() -> void:
+	_draw_tablinum()
+	_draw_triclinium()
+
+func _draw_tablinum() -> void:
+	# Recessed study, drawn from the mockup's exact x=60, y=52, 56×43 footprint.
+	_fill_rect(60, 52, 56, 43, Color("#2a1a18"))
+	_fill_rect(64, 56, 48, 39, Color("#3d241d"))
+	_fill_rect(64, 86, 48, 9, Color("#4a2f1c"))
+	_fill_rect(65, 57, 46, 2, Color("#6d4b32"))
+	# Wall shelf, rolled documents and wax tablet.
+	_fill_rect(68, 66, 20, 2, Color("#6b4528"))
+	_fill_rect(70, 63, 5, 3, Color("#d8cfae"))
+	_fill_rect(77, 62, 7, 4, Color("#c9a25a"))
+	_fill_rect(85, 64, 2, 3, Color("#efe6cc"))
+	_fill_rect(92, 65, 16, 2, Color("#6b4528"))
+	_fill_rect(94, 61, 6, 3, Color("#d8cfae"))
+	_fill_rect(102, 61, 5, 3, Color("#b88a4c"))
+	# Writing desk, apron and legs.
+	_fill_rect(72, 78, 31, 4, Color("#4a2f1c"))
+	_fill_rect(73, 78, 29, 2, Color("#9b7047"))
+	_fill_rect(76, 82, 3, 9, Color("#4a2f1c"))
+	_fill_rect(96, 82, 3, 9, Color("#4a2f1c"))
+	_fill_rect(78, 83, 17, 2, Color("#6b4528"))
+	# Strongbox with a bronze lock.
+	_fill_rect(91, 72, 13, 7, Color("#3b3b3a"))
+	_fill_rect(92, 73, 11, 5, Color("#6a645c"))
+	_fill_rect(96, 75, 3, 3, Color("#b88a4c"))
+	_fill_rect(97, 75, 1, 2, Color("#e6c56f"))
+	# Oil lamp and a restrained warm flame.
+	_fill_rect(105, 68, 5, 2, Color("#6e4f26"))
+	_fill_rect(106, 65, 3, 3, Color("#b88a4c"))
+	_fill_rect(107, 63, 1, 2, Color("#e6c56f"))
+	_fill_rect(108, 61, 1, 2, Color("#e09a4e"))
+	# Ledge shadow and a small limestone floor strip.
+	_fill_rect(64, 92, 48, 3, Color("#2b201a"))
+	_fill_rect(66, 93, 44, 1, Color("#8d7654"))
+
+func _draw_triclinium() -> void:
+	# Formal dining chamber at the mockup's x=364, y=52, 56×43 footprint.
+	_fill_rect(364, 52, 56, 43, Color("#2a1a18"))
+	_fill_rect(368, 56, 48, 39, Color("#3d241d"))
+	_fill_rect(368, 86, 48, 9, Color("#4a2f1c"))
+	_fill_rect(369, 57, 46, 2, Color("#6d4b32"))
+	# Two low couches with linen cushions and bronze feet.
+	_fill_rect(370, 72, 15, 12, Color("#4a2f1c"))
+	_fill_rect(371, 72, 13, 5, Color("#8d7654"))
+	_fill_rect(372, 73, 11, 3, Color("#d8cfae"))
+	_fill_rect(370, 82, 3, 5, Color("#6b4528"))
+	_fill_rect(382, 82, 3, 5, Color("#6b4528"))
+	_fill_rect(399, 72, 15, 12, Color("#4a2f1c"))
+	_fill_rect(400, 72, 13, 5, Color("#8d7654"))
+	_fill_rect(401, 73, 11, 3, Color("#d8cfae"))
+	_fill_rect(399, 82, 3, 5, Color("#6b4528"))
+	_fill_rect(411, 82, 3, 5, Color("#6b4528"))
+	# Central dining table and shallow fruit dish.
+	_fill_rect(386, 80, 12, 3, Color("#6b4528"))
+	_fill_rect(387, 83, 2, 7, Color("#4a2f1c"))
+	_fill_rect(395, 83, 2, 7, Color("#4a2f1c"))
+	_fill_rect(388, 79, 8, 2, Color("#9b7047"))
+	_fill_rect(390, 77, 5, 2, Color("#b88a4c"))
+	_fill_rect(391, 76, 2, 2, Color("#a8523a"))
+	_fill_rect(394, 76, 2, 2, Color("#6f8a55"))
+	_fill_rect(389, 78, 2, 1, Color("#e6c56f"))
+	# Amphora at the back wall, with handles and a dark neck.
+	_fill_rect(406, 63, 7, 2, Color("#7d4429"))
+	_fill_rect(407, 65, 5, 8, Color("#a65f3a"))
+	_fill_rect(406, 67, 7, 4, Color("#86392a"))
+	_fill_rect(405, 66, 2, 4, Color("#b88a4c"))
+	_fill_rect(412, 66, 2, 4, Color("#b88a4c"))
+	_fill_rect(408, 61, 4, 2, Color("#4a2f1c"))
+	# Oil lamp and bronze wall fittings.
+	_fill_rect(373, 64, 5, 2, Color("#6e4f26"))
+	_fill_rect(374, 61, 3, 3, Color("#b88a4c"))
+	_fill_rect(375, 59, 1, 2, Color("#e6c56f"))
+	_fill_rect(369, 92, 46, 2, Color("#2b201a"))
+	_fill_rect(371, 93, 42, 1, Color("#8d7654"))
 
 func _draw_tribune_backdrop() -> void:
 	_fill_rect(180, 45, 120, 50, Color("#241412"))
@@ -311,6 +418,34 @@ func _draw_tribune_backdrop() -> void:
 	_fill_rect(190, 52, 100, 31, Color("#3c2119"))
 	_fill_rect(193, 53, 94, 27, Color("#2a1713"))
 	_fill_rect(198, 54, 84, 23, Color("#382018"))
+	# Warm stage light: hard nested bands, no blur or gradient.
+	_fill_rect(210, 50, 60, 38, Color("#4a2f1c"))
+	_fill_rect(214, 52, 52, 33, Color("#7a4630"))
+	_fill_rect(219, 55, 42, 27, Color("#a55440"))
+	_fill_rect(224, 58, 32, 20, Color("#8e2f30"))
+	# High-backed carved chair behind the Dominus.
+	_fill_rect(221, 52, 38, 32, Color("#2b201a"))
+	_fill_rect(224, 50, 32, 28, Color("#4a2f1c"))
+	_fill_rect(227, 52, 26, 23, Color("#6b4528"))
+	_fill_rect(230, 54, 20, 18, Color("#9b7047"))
+	_fill_rect(232, 55, 16, 15, Color("#6b4528"))
+	_fill_rect(234, 57, 12, 11, Color("#4a2f1c"))
+	_fill_rect(221, 53, 4, 30, Color("#b88a4c"))
+	_fill_rect(255, 53, 4, 30, Color("#6e4f26"))
+	_fill_rect(219, 49, 8, 4, Color("#6e4f26"))
+	_fill_rect(253, 49, 8, 4, Color("#b88a4c"))
+	_fill_rect(220, 47, 6, 3, Color("#e6c56f"))
+	_fill_rect(254, 47, 6, 3, Color("#e6c56f"))
+	# Red awning over the throne, edged with bronze and stepped valance.
+	_fill_rect(204, 44, 72, 4, Color("#4a1c1f"))
+	_fill_rect(207, 45, 66, 3, Color("#8e2f30"))
+	_fill_rect(210, 46, 60, 2, Color("#c25044"))
+	for awning_x in range(210, 270, 8):
+		_fill_rect(awning_x, 46, 3, 2, Color("#e6c56f"))
+		_fill_rect(awning_x + 2, 48, 4, 2, Color("#8e2f30"))
+	_fill_rect(204, 49, 72, 2, Color("#6e4f26"))
+	for valance_x in range(206, 274, 6):
+		_fill_rect(valance_x, 51, 3, 2, Color("#b88a4c"))
 	_fill_rect(198, 54, 84, 2, Color("#7a302d"))
 	_fill_rect(198, 77, 84, 3, Color("#5a2b24"))
 	_fill_rect(180, 45, 120, 3, Color("#a23a36"))
