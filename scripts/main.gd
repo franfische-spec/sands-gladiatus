@@ -374,7 +374,7 @@ func _build_arena_view() -> void:
 	arena_stage = ARENA_SCRIPT.new()
 	arena_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	arena_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	arena_stage.custom_minimum_size = Vector2(680, 370)
+	arena_stage.custom_minimum_size = Vector2(680, 420)
 	arena_stage.set_reduced_motion(_reduced_motion)
 	var region_id := str(campaign.state.get("selectedRegion", "rome"))
 	var week := int(campaign.state.get("week", 1))
@@ -1154,6 +1154,8 @@ func _on_start_bout() -> void:
 		_arena_deployment_panel.visible = false
 	if is_instance_valid(_arena_start_button):
 		_arena_start_button.disabled = true
+	if is_instance_valid(arena_stage):
+		arena_stage.custom_minimum_size = Vector2(680, 420)
 
 func _apply_arena_weather(fighter: Dictionary, arena_weather: Dictionary) -> void:
 	var modifiers: Dictionary = campaign.combat_weather_modifiers(fighter, arena_weather)
@@ -1268,6 +1270,8 @@ func _apply_bout_result() -> void:
 		_arena_deployment_panel.visible = true
 	if is_instance_valid(_arena_start_button):
 		_arena_start_button.disabled = false
+	if is_instance_valid(arena_stage):
+		arena_stage.custom_minimum_size = Vector2(680, 370)
 
 func _refresh_arena_hud() -> void:
 	if combat.battle.is_empty():

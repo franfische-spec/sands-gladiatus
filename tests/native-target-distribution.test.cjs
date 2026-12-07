@@ -11,7 +11,9 @@ const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'),
 test('team target selection softly distributes allied engagements', () => {
   assert.match(simulator, /func _engagement_load\(actor: Dictionary, target_id: String\) -> int:/);
   assert.match(simulator, /var engagement_load := _engagement_load\(actor, str\(candidate\.get\("id", ""\)\)\)/);
-  assert.match(simulator, /score \+= minf\(36\.0, float\(engagement_load\) \* 18\.0\)/);
+  assert.match(simulator, /score \+= minf\(144\.0, float\(engagement_load\) \* 72\.0\)/);
+  assert.match(simulator, /var lane_spacing := 76\.0 if player_sources\.size\(\) <= 3 else 38\.0/);
+  assert.match(simulator, /var lane_spacing := 76\.0 if enemy_sources\.size\(\) <= 3 else 38\.0/);
   assert.match(simulator, /if free_for_all and str\(ally\.get\("factionId", ""\)\) != actor_faction_id:/);
   assert.match(native, /Native team targeting stacked both allies onto one equally viable opponent/);
   assert.match(native, /Native free-for-all incorrectly counted a rival faction's engagement as allied target load/);

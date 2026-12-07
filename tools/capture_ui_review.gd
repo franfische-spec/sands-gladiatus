@@ -124,7 +124,7 @@ func _capture_review_screens() -> void:
 		_app.call("_refresh_arena_hud")
 		await process_frame
 	await RenderingServer.frame_post_draw
-	if arena.size.y < 390.0:
+	if arena.size.y < 410.0:
 		_fail("Active arena viewport is too short after deployment collapse: %.1f px." % arena.size.y)
 		return
 	if not await _save_view("arena-fight.png"):

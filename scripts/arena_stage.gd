@@ -34,7 +34,7 @@ var _season := "summer"
 var _weather := "clear"
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(680, 370)
+	custom_minimum_size = Vector2(680, 420)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	player_sprite = FIGHTER_SCRIPT.new()
 	enemy_sprite = FIGHTER_SCRIPT.new()
@@ -182,7 +182,7 @@ func _update_team_battle(battle: Dictionary) -> void:
 			var world_x := clampf(float(fighter_data.get("x", 512.0)) / 1024.0, 0.08, 0.92)
 			var lane_y := clampf(float(fighter_data.get("y", 185.0)), 105.0, 265.0)
 			var screen_x := roundf(size.x * world_x)
-			var screen_floor := roundf(floor_line + (lane_y - 185.0) * 0.72)
+			var screen_floor := roundf(floor_line + (lane_y - 185.0) * 0.88)
 			var actor_scale := fighter.scale.x
 			fighter.position = Vector2(roundf(screen_x - 16.0 * actor_scale), roundf(screen_floor - 40.0 * actor_scale))
 			fighter.z_index = int(screen_floor)

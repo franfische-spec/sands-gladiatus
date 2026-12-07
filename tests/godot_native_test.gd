@@ -1310,6 +1310,39 @@ func _run_suite() -> void:
 		if absf(close_range_gap - close_range_gap_before) > 0.5:
 			failures.append("Native melee shoulder footwork did not preserve the exact attack radius while orbiting.")
 
+	var triple_distribution_test = COMBAT_SCRIPT.new()
+	var triple_players: Array = [
+		database.make_fighter("murmillo", "Blue One", "native-3v3-blue-1", 3),
+		database.make_fighter("retiarius", "Blue Two", "native-3v3-blue-2", 3),
+		database.make_fighter("thraex", "Blue Three", "native-3v3-blue-3", 3)
+	]
+	var triple_enemies: Array = [
+		database.make_fighter("secutor", "Red One", "native-3v3-red-1", 3),
+		database.make_fighter("hoplomachus", "Red Two", "native-3v3-red-2", 3),
+		database.make_fighter("norse_raider", "Red Three", "native-3v3-red-3", 3)
+	]
+	var triple_start: Dictionary = triple_distribution_test.start_team_bout(triple_players, triple_enemies, 91135, "triple_melee")
+	if not bool(triple_start.get("ok", false)):
+		failures.append("Native 3v3 target-distribution fixture could not start.")
+	else:
+		var triple_blue: Array = triple_distribution_test.battle.get("players", [])
+		var triple_red: Array = triple_distribution_test.battle.get("enemies", [])
+		for actor_value in triple_blue:
+			var actor: Dictionary = actor_value
+			actor["x"] = 400.0
+			actor["y"] = 185.0
+		for target_value in triple_red:
+			var target: Dictionary = target_value
+			target["x"] = 600.0
+			target["y"] = 185.0
+		var assigned_targets: Dictionary = {}
+		for actor_value in triple_blue:
+			var actor: Dictionary = actor_value
+			var selected: Dictionary = triple_distribution_test._select_target(actor, triple_red)
+			assigned_targets[str(selected.get("id", ""))] = true
+		if assigned_targets.size() != 3:
+			failures.append("Native 3v3 target selection failed to distribute three equally viable opponents across three allies (assigned %d targets)." % assigned_targets.size())
+
 	var ffa_distribution_test = COMBAT_SCRIPT.new()
 	var distribution_factions: Array = [
 		{"id": "target_blue", "name": "Blue House", "fighters": [

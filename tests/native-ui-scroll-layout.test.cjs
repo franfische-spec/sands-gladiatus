@@ -38,5 +38,6 @@ test("active bouts collapse deployment and return it when the bout resolves", ()
 });
 
 test("native arena screenshot requires the expanded live battlefield", () => {
-  assert.match(capture, /if arena\.size\.y < 390\.0/);
+  assert.match(capture, /if arena\.size\.y < 410\.0/);
+  assert.match(main, /arena_stage\.custom_minimum_size = Vector2\(680, 420\)/);
 });
