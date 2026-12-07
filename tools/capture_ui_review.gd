@@ -89,9 +89,18 @@ func _capture_review_screens() -> void:
 	await _settle_frames(4)
 	var skill_nodes := _app.get("_skill_node_list") as VBoxContainer
 	var skill_node_cards: Array[Node] = skill_nodes.find_children("SkillNode_*", "PanelContainer", true, false) if skill_nodes != null else []
+	var skill_dossier := _app.find_child("SkillFighterDossier", true, false) as PanelContainer
+	var skill_portraits := _app.find_children("SkillPortrait_*", "Control", true, false)
+	var skill_xp := _app.find_children("SkillXP_*", "ProgressBar", true, false)
+	var skill_vitality := _app.find_children("SkillVitality_*", "ProgressBar", true, false)
+	var skill_learned := _app.find_children("SkillLearned_*", "Label", true, false)
 	if skill_nodes == null or skill_node_cards.size() < 20:
 		_fail("Skill tree graph did not render its root and both specialization branches (found %d nodes)." % skill_node_cards.size())
 		return
+	if skill_dossier == null or skill_portraits.size() < 1 or skill_xp.size() < 1 or skill_vitality.size() < 1 or skill_learned.size() < 1:
+		_fail("Skill tree did not render the selected fighter dossier (portrait=%d xp=%d vitality=%d learned=%d)." % [skill_portraits.size(), skill_xp.size(), skill_vitality.size(), skill_learned.size()])
+		return
+	print("UI_SKILL_TREE_DOSSIER_OK portraits=%d xp=%d vitality=%d learned=%d" % [skill_portraits.size(), skill_xp.size(), skill_vitality.size(), skill_learned.size()])
 	print("UI_SKILL_TREE_OK nodes=%d branches=%d" % [skill_node_cards.size(), 2])
 	if not await _save_view("skill-trees.png"):
 		return

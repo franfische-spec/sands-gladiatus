@@ -404,3 +404,13 @@
 - Added `training-yard.png` to `tools/capture_ui_review.gd` with runtime checks for at least three dossiers and XP/health bars; added `tests/native-training-dossier.test.cjs`, extended `tests/native-ui-scroll-layout.test.cjs`, and wired both the test and screenshot into `.github/workflows/godot-native.yml`. Updated `CHANGELOG.md`.
 - P106 CI and actual training screenshot are pending. Inspect clipping, portrait scale, XP/vitality bar legibility and vertical scroll before visual approval. No gameplay changes or FPS p95 claim.
 - Next: verify P106 CI and `training-yard.png`; refine if needed, then improve fighter-specific progression presentation in the skill-tree/detail view.
+
+
+## P107 — Fighter-specific doctrine dossiers (2026-12-07 14:38 UTC)
+
+- Resumed P106 from remote branch HEAD `b5a3be805a825e6a59e3470f7b6f83e243a56592`; re-read AGENTS.md, docs/CONTINUITY_PROTOCOL.md and the P106 handoff. Rule bootstrap audit passed: README and OpenCode configuration preserve engine/visual/tool boundaries; editor-agent CI contracts enforce the bootstrap and mandatory cross-chat checkpoints. No rule repair required.
+- P106 CI run `47842984434` **passed** in full. Reviewed actual artifact `16069044723`, `training-yard.png` at 1600×900: all three scale-4 fighter portraits are visible, dossier rows and right-side career panels fit, XP/vitality bars remain aligned, and there is no clipping in the captured viewport.
+- Reviewed the P106 `skill-trees.png` baseline. Added a fighter-specific dossier above the doctrine graph in `scripts/main.gd`: native pixel portrait, physique/level/record, XP and vitality progress, learned discipline count, available skill points and committed path. It follows the active fighter selector; off-school browsing is marked as catalogue preview. Existing skill-node state, specialization/prerequisite gates, learning callback and campaign save path are unchanged.
+- Updated `tools/capture_ui_review.gd` to require the dossier and its portrait/progress elements; added `tests/native-skill-tree-dossier.test.cjs`; wired it into `.github/workflows/godot-native.yml`; updated this changelog.
+- P107 CI and its actual updated screenshot are pending. Visual approval is not claimed until the new 1600×900 `skill-trees.png` is inspected. No balance, save schema, combat or runtime changes; no FPS p95 or Ziva live-playtest claim. Owner-side MCP authentication/setup remains unverified.
+- Next: verify P107 CI and inspect the new skill-tree screenshot for portrait fit, dossier density and tree scroll/readability; fix any clipping. Then continue the next highest-impact Domina-style visual pass on the fighter detail/roster-to-arena presentation.

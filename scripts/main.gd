@@ -923,15 +923,12 @@ func _render_skill_nodes(school_id: String) -> void:
 	list.add_child(_label(str(school.get("name", school_id)).to_upper() + " · " + str(school.get("style", "Fighting doctrine")), 17, Color("#ead8b6"), true))
 	if fighter.is_empty():
 		list.add_child(_label("Recruit a gladiator to learn school skills.", 11, Color("#b8aa91")))
-	elif not matching_fighter:
-		list.add_child(_label("Select a %s fighter to purchase these nodes. The catalogue remains visible for planning." % str(school.get("name", school_id)), 11, Color("#d1a779")))
 	else:
-		list.add_child(_label("%s · LEVEL %d · %d SKILL POINTS · PATH: %s" % [
-			str(fighter.get("name", "Fighter")),
-			int(fighter.get("level", 1)),
-			int(fighter.get("skillPoints", 0)),
-			str(fighter.get("schoolPath", "UNCOMMITTED")).to_upper() if not str(fighter.get("schoolPath", "")).is_empty() else "UNCOMMITTED"
-		], 10, Color("#b08b55"), true))
+		list.add_child(_skill_fighter_dossier(fighter, school_id, matching_fighter))
+		if matching_fighter:
+			list.add_child(_label("PERSONAL DOCTRINE · THIS GLADIATOR CAN LEARN THE DISCIPLINES BELOW", 9, Color("#b08b55"), true))
+		else:
+			list.add_child(_label("CATALOGUE STUDY · SELECT A %s TO PURCHASE THESE NODES" % str(school.get("name", school_id)).to_upper(), 9, Color("#d1a779"), true))
 
 	var root_node: Dictionary = {}
 	var path_ids: Array[String] = []
@@ -994,7 +991,101 @@ func _skill_tree_link(vertical: bool, length: float) -> ColorRect:
 	var link := ColorRect.new()
 	link.color = Color("#806342")
 	if vertical:
-		link.custom_minimum_size = Vector2(2.0, length)
+		link.custom_minimum_
+func _skill_fighter_dossier(fighter: Dictionary, school_id: String, matching_fighter: bool) -> PanelContainer:
+	var fighter_id := str(fighter.get("id", "unknown"))
+	var school: Dictionary = database.school_info(school_id)
+	var panel := PanelContainer.new()
+	panel.name = "SkillFighterDossier"
+	panel.custom_minimum_size = Vector2(0.0, 132.0)
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#25211d"), Color("#80613d"), 0))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	panel.add_child(_with_margin(row, 8, 6))
+
+	var portrait_frame := PanelContainer.new()
+	portrait_frame.custom_minimum_size = Vector2(108.0, 120.0)
+	portrait_frame.add_theme_stylebox_override("panel", _panel_style(Color("#171513"), Color("#685239"), 0))
+	row.add_child(portrait_frame)
+	var portrait = SPRITE_VIEW_SCRIPT.new()
+	portrait.name = "SkillPortrait_%s" % fighter_id
+	portrait.configure(fighter, database.sprites, false, false, 3, "guard", false)
+	portrait_frame.add_child(portrait)
+
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", 4)
+	row.add_child(identity)
+	identity.add_child(_label(str(fighter.get("name", "Gladiator")), 18, Color("#ead8b6"), true))
+	identity.add_child(_label("%s · %s" % [
+		str(school.get("name", school_id)).to_upper(),
+		str(school.get("style", "FIGHTING DOCTRINE")).to_upper()
+	], 9, Color("#b18b57"), true))
+	identity.add_child(_label("%s BUILD · LEVEL %d · RECORD %s" % [
+		str(fighter.get("physique", "athletic")).to_upper(),
+		int(fighter.get("level", 1)),
+		str(fighter.get("record", "0–0"))
+	], 9, Color("#aaa08d")))
+	identity.add_child(_skill_dossier_progress("SkillXP_%s" % fighter_id, "EXPERIENCE", int(fighter.get("xp", 0)), maxi(1, int(fighter.get("level", 1)) * 40), Color("#b18a56")))
+	identity.add_child(_skill_dossier_progress("SkillVitality_%s" % fighter_id, "VITALITY", int(fighter.get("hp", 0)), maxi(1, int(fighter.get("maxHp", 1))), Color("#87936a") if int(fighter.get("hp", 0)) >= int(fighter.get("maxHp", 1)) * 0.65 else Color("#b18a56")))
+
+	var school_nodes: Array = database.skill_nodes(school_id)
+	var learned: Array = fighter.get("skills", [])
+	var learned_count := 0
+	var path_name := "UNCOMMITTED"
+	var saved_path := str(fighter.get("schoolPath", ""))
+	for node_value in school_nodes:
+		if not (node_value is Dictionary):
+			continue
+		var node: Dictionary = node_value
+		var node_id := str(node.get("id", ""))
+		if learned.has(node_id):
+			learned_count += 1
+		if not saved_path.is_empty() and str(node.get("path", "")) == saved_path:
+			path_name = str(node.get("pathName", saved_path)).to_upper()
+
+	var career_panel := PanelContainer.new()
+	career_panel.custom_minimum_size = Vector2(212.0, 0.0)
+	career_panel.add_theme_stylebox_override("panel", _panel_style(Color("#29241e"), Color("#574633"), 0))
+	row.add_child(career_panel)
+	var career := VBoxContainer.new()
+	career.add_theme_constant_override("separation", 6)
+	career_panel.add_child(_with_margin(career, 9, 8))
+	career.add_child(_label("DOCTRINE RECORD", 9, Color("#b18b57"), true))
+	var count := _label("%d / %d DISCIPLINES LEARNED" % [learned_count, school_nodes.size()], 12, Color("#ead8b6"), true)
+	count.name = "SkillLearned_%s" % fighter_id
+	career.add_child(count)
+	career.add_child(_metric("SKILL POINTS", str(fighter.get("skillPoints", 0))))
+	var path_label := _label("PATH · " + path_name, 9, Color("#a98a5d"), true)
+	path_label.name = "SkillPath_%s" % fighter_id
+	path_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	career.add_child(path_label)
+	career.add_child(_label("MATCHED SCHOOL" if matching_fighter else "OFF-SCHOOL PREVIEW", 9, Color("#87936a") if matching_fighter else Color("#d1a779"), true))
+	return panel
+
+func _skill_dossier_progress(node_name: String, caption: String, current: int, maximum: int, fill_color: Color) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var heading := _label(caption, 8, Color("#a98a5d"), true)
+	heading.custom_minimum_size = Vector2(66.0, 0.0)
+	row.add_child(heading)
+	var bar := ProgressBar.new()
+	bar.name = node_name
+	bar.min_value = 0.0
+	bar.max_value = float(maxi(1, maximum))
+	bar.value = clampf(float(current), 0.0, bar.max_value)
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0.0, 9.0)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_theme_stylebox_override("background", _panel_style(Color("#171513"), Color("#4b4032"), 0))
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = fill_color
+	fill.set_corner_radius_all(0)
+	bar.add_theme_stylebox_override("fill", fill)
+	row.add_child(bar)
+	row.add_child(_label("%d / %d" % [current, maximum], 9, Color("#e0cfad"), true))
+	return row
+size = Vector2(2.0, length)
 		link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	else:
 		link.custom_minimum_size = Vector2(0.0, 2.0)

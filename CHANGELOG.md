@@ -521,3 +521,9 @@
 
 ## 2026-12-05 — 3v3 capture contract correction
 - Relaxed the capture-output source matcher to accept the live actor-count telemetry between impact and pixel-sample fields. The capture output itself was correct; the stale test pattern caused CI to stop before Allegro, atlas export, and desktop packaging.
+
+
+## 2026-12-07 — Fighter-specific skill-tree dossiers
+- Added a selected-gladiator dossier above the doctrine graph: native pixel portrait, level/build/record identity, XP and vitality tracks, learned-discipline count, skill points and committed path.
+- The dossier follows the current fighter and school selectors; off-school browsing is explicitly marked as catalogue preview. Existing node availability, prerequisite, specialization and learn/save callbacks are unchanged.
+- Added native UI capture assertions and a Node regression contract for the dossier and its progression data.
