@@ -195,6 +195,89 @@ func _make_house_crest() -> TextureRect:
 	return crest
 
 
+
+func _make_armoury_icon(slot: String, rarity: String) -> TextureRect:
+	var image := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	image.fill(Color("#171513"))
+	var outline := Color("#392f26")
+	var metal := Color("#b9a37d")
+	var accent := Color("#87936a")
+	match rarity:
+		"uncommon":
+			accent = Color("#87936a")
+		"rare":
+			accent = Color("#c19a60")
+		_:
+			accent = Color("#a99b83")
+	match slot:
+		"weapon":
+			image.fill_rect(Rect2i(10, 3, 4, 13), outline)
+			image.fill_rect(Rect2i(11, 2, 2, 12), metal)
+			image.fill_rect(Rect2i(7, 14, 10, 2), accent)
+			image.fill_rect(Rect2i(11, 16, 3, 5), outline)
+			image.fill_rect(Rect2i(12, 17, 1, 4), metal)
+		"offhandWeapon":
+			image.fill_rect(Rect2i(9, 6, 5, 10), outline)
+			image.fill_rect(Rect2i(11, 4, 2, 11), metal)
+			image.fill_rect(Rect2i(7, 14, 9, 2), accent)
+			image.fill_rect(Rect2i(11, 16, 3, 4), outline)
+		"head":
+			image.fill_rect(Rect2i(4, 7, 16, 9), outline)
+			image.fill_rect(Rect2i(6, 6, 12, 8), metal)
+			image.fill_rect(Rect2i(3, 14, 18, 3), accent)
+			image.fill_rect(Rect2i(9, 10, 7, 2), outline)
+		"chest":
+			image.fill_rect(Rect2i(5, 5, 14, 15), outline)
+			image.fill_rect(Rect2i(7, 6, 10, 12), metal)
+			image.fill_rect(Rect2i(9, 8, 6, 2), accent)
+			image.fill_rect(Rect2i(10, 11, 4, 6), accent.darkened(0.18))
+		"shoulders":
+			image.fill_rect(Rect2i(3, 7, 18, 10), outline)
+			image.fill_rect(Rect2i(5, 8, 6, 7), metal)
+			image.fill_rect(Rect2i(13, 8, 6, 7), metal)
+			image.fill_rect(Rect2i(8, 11, 8, 3), accent)
+		"waist":
+			image.fill_rect(Rect2i(5, 5, 14, 4), outline)
+			image.fill_rect(Rect2i(6, 6, 12, 2), accent)
+			image.fill_rect(Rect2i(6, 9, 4, 11), metal)
+			image.fill_rect(Rect2i(10, 9, 4, 13), outline)
+			image.fill_rect(Rect2i(14, 9, 4, 11), metal)
+		"legs":
+			image.fill_rect(Rect2i(5, 4, 6, 17), outline)
+			image.fill_rect(Rect2i(13, 4, 6, 17), outline)
+			image.fill_rect(Rect2i(6, 6, 4, 12), metal)
+			image.fill_rect(Rect2i(14, 6, 4, 12), metal)
+			image.fill_rect(Rect2i(6, 16, 4, 3), accent)
+			image.fill_rect(Rect2i(14, 16, 4, 3), accent)
+		"shield":
+			image.fill_rect(Rect2i(5, 3, 14, 18), outline)
+			image.fill_rect(Rect2i(7, 4, 10, 14), metal)
+			image.fill_rect(Rect2i(9, 7, 6, 8), accent)
+			image.fill_rect(Rect2i(11, 5, 2, 12), outline)
+		_:
+			image.fill_rect(Rect2i(7, 4, 10, 16), outline)
+			image.fill_rect(Rect2i(9, 6, 6, 12), metal)
+	var icon := TextureRect.new()
+	icon.name = "ArmouryIcon"
+	icon.texture = ImageTexture.create_from_image(image)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(40.0, 40.0)
+	return icon
+
+func _equipment_modifier_summary(modifiers: Dictionary) -> String:
+	var keys: Array = modifiers.keys()
+	keys.sort()
+	var entries := PackedStringArray()
+	for key in keys:
+		var amount := int(modifiers[key])
+		if amount == 0:
+			continue
+		var sign := "+" if amount > 0 else ""
+		entries.append("%s %s" % [sign + str(amount), str(key).replace("_", " ").to_upper()])
+	return " · ".join(entries) if not entries.is_empty() else "NO ATTRIBUTE CHANGE"
+
 func _build_estate_view() -> void:
 	_view_container.add_child(_section_heading("THE LUDUS", "A place of discipline, ambition, rivalry and memory."))
 	var hero := PanelContainer.new()
@@ -1069,17 +1152,32 @@ func _build_market_view() -> void:
 				var item: Dictionary = equipment[item_id]
 				var slot := str(item.get("slot", ""))
 				var owned := str(gear.get(slot, "")) == item_id
+				var rarity := str(item.get("rarity", "common"))
+				var rarity_border := Color("#655b49")
+				if rarity == "uncommon":
+					rarity_border = Color("#718363")
+				elif rarity == "rare":
+					rarity_border = Color("#a27b4e")
 				var panel := PanelContainer.new()
-				panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 7))
+				panel.name = "ArmouryItem_%s" % item_id
+				panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), rarity_border, 0))
 				equipment_list.add_child(panel)
 				var row := HBoxContainer.new()
-				row.add_theme_constant_override("separation", 10)
+				row.add_theme_constant_override("separation", 12)
 				panel.add_child(_with_margin(row, 10, 7))
+				var icon_frame := PanelContainer.new()
+				icon_frame.custom_minimum_size = Vector2(52.0, 52.0)
+				icon_frame.add_theme_stylebox_override("panel", _panel_style(Color("#171513"), rarity_border, 0))
+				row.add_child(icon_frame)
+				icon_frame.add_child(_with_margin(_make_armoury_icon(slot, rarity), 6, 6))
 				var info := VBoxContainer.new()
 				info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				info.add_theme_constant_override("separation", 2)
 				row.add_child(info)
 				info.add_child(_label("%s · %s" % [str(item.get("name", item_id)), slot.to_upper()], 11, Color("#ead8b6"), true))
 				info.add_child(_label(str(item.get("description", "")), 9, Color("#b8aa91")))
+				var modifier_summary := _equipment_modifier_summary(item.get("modifiers", {}))
+				info.add_child(_label("%s  ·  %s" % [rarity.to_upper(), modifier_summary], 8, rarity_border, true))
 				var price := int(item.get("cost", 0))
 				var buy := _button("EQUIPPED" if owned else "BUY · %d" % price, Color("#526044"))
 				buy.disabled = owned or int(campaign.state.get("denarii", 0)) < price

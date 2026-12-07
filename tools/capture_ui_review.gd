@@ -98,10 +98,11 @@ func _capture_review_screens() -> void:
 	_app.call("show_view", "market")
 	await _settle_frames(4)
 	var equipment_nodes := _app.find_child("EquipmentList", true, false) as VBoxContainer
-	if equipment_nodes == null or equipment_nodes.get_child_count() < 5:
-		_fail("Market equipment did not render compatible items (found %d)." % (equipment_nodes.get_child_count() if equipment_nodes else 0))
+	var armoury_icons := _app.find_children("ArmouryIcon", "TextureRect", true, false)
+	if equipment_nodes == null or equipment_nodes.get_child_count() < 5 or armoury_icons.size() < 5:
+		_fail("Market armoury did not render five compatible pixel equipment icons (items=%d icons=%d)." % [equipment_nodes.get_child_count() if equipment_nodes else 0, armoury_icons.size()])
 		return
-	print("UI_MARKET_EQUIPMENT_OK items=%d" % equipment_nodes.get_child_count())
+	print("UI_MARKET_ARMOURY_OK items=%d pixel_icons=%d" % [equipment_nodes.get_child_count(), armoury_icons.size()])
 	if not await _save_view("market-shop.png"):
 		return
 

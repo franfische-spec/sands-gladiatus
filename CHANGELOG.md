@@ -1,3 +1,9 @@
+## 2026-12-07 — Roman pixel-art market armoury
+
+- Replaced text-only equipment rows with original 24×24 nearest-neighbour slot glyphs, rarity-framed item rows and explicit modifier summaries.
+- Preserved school compatibility, ownership state, denarii affordability and the existing purchase callback.
+- Extended the native 1600×900 market capture to require at least five rendered equipment glyphs and added a dedicated Node contract.
+
 ## 2026-12-07 — Repair roster dossier contract after column rebalance
 
 - Updated the UI layout regression contract to assert the new career-panel metrics container rather than the removed footer container. Production UI behavior was not changed.

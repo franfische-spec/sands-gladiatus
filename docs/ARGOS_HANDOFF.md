@@ -375,3 +375,13 @@
 - P101 full CI `47838680189` passed; P102 run `47839519352` failed before Godot boot/native tests, Allegro, atlas, UI captures and desktop exports, so no P102 screenshot exists and no visual sign-off is claimed.
 - Open PRs #26, #25, #24, #20 and other older PRs remain unmerged; do not merge stale branches as part of this task. No owner-side MCP authentication or live Ziva editor session was verified. No FPS p95 profile is claimed.
 - Next: run the focused Node layout/roster contracts and full Godot Native CI; inspect the new `gladiator-roster.png` artifact at 1600×900; only then proceed to fighter progression/market visual work.
+
+
+## P104 — Roman pixel-art market armoury (2026-12-07 14:27 UTC)
+
+- P103 repair commit `39f975b701b8642529ec69bb42fe67e9ae3824f7` was remotely verified. Full Godot Native CI run `47841188750` **passed**: Godot import/parse, Node contracts, boot, Allegro build/self-test, native data/save/combat/renderer suite, atlas export and validation, deterministic 3v3/5v5 captures, all six native UI captures, pixel atlas upload, Windows/Linux exports. Artifact IDs: UI `16068524972`, 3v3 `16068864044`, 5v5 `16069288290`, atlas `16068769573`, desktop `16068213957`.
+- Downloaded and visually inspected the 1600×900 `gladiator-roster.png`: three dossiers are balanced; portrait pixels remain crisp; health, attributes, condition, loyalty, skill points and selected-fighter shortcuts are readable. Inspected market and skill-tree captures: the market's equipment shelf still reads as plain text inventory rows; the doctrine graph is dense but legible.
+- P104 implements a native market presentation pass in `scripts/main.gd`: original 24×24 pixel glyphs for weapon/offhand/head/chest/shoulders/waist/legs/shield slots; rarity-framed equipment rows; explicit stat modifier summaries. Existing class compatibility, equipped state, affordability and purchase callback remain intact.
+- Extended `tools/capture_ui_review.gd` with `UI_MARKET_ARMOURY_OK` and a five-icon runtime assertion; added `tests/native-market-armoury.test.cjs`; extended `tests/native-ui-scroll-layout.test.cjs`; wired the new contract into `.github/workflows/godot-native.yml`; updated `CHANGELOG.md`.
+- P104 is not yet verified: new GDScript parse, Node tests, rendered screenshot and full CI are pending. Do not claim the glyphs are visually approved until the new `market-shop.png` is inspected.
+- Next: inspect P104 CI and actual market screenshot; correct glyph geometry/spacing or clipping if needed; then continue fighter detail/progression visual integration. No gameplay balance, save schema or combat changes are intended.

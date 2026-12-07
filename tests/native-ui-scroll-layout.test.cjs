@@ -101,3 +101,15 @@ test("native UI review captures and validates the gladiator dossier screen", () 
   assert.match(capture, /RosterHealth_\*/);
   assert.match(capture, /UI_GLADIATOR_DOSSIERS_OK/);
 });
+
+
+test("market equipment rows carry authored pixel glyphs and stat-aware rarity labels", () => {
+  const start = main.indexOf("func _build_market_view");
+  const end = main.indexOf("func _on_shop_fighter_selected", start);
+  const market = main.slice(start, end);
+  assert.match(market, /ArmouryItem_%s/);
+  assert.match(market, /_make_armoury_icon\(slot, rarity\)/);
+  assert.match(market, /_equipment_modifier_summary/);
+  assert.match(market, /rarity_border/);
+  assert.match(market, /_on_purchase_equipment\.bind\(item_id, _selected_shop_fighter_id\)/);
+});
