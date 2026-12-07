@@ -42,6 +42,10 @@
     "godot-regression": {
       "description": "Run the Godot and pixel-art validation workflow",
       "template": "Inspect the repository test and CI commands, then run the available Godot import/parse, native tests, Node contracts, atlas exports and Allegro validation. Do not claim rendered FPS or visual quality from headless results. Report exact commands and pass/fail results."
+    },
+    "toolchain-doctor": {
+      "description": "Check local game-development tools and MCP connection states without installing, authenticating or spending credits",
+      "template": "Run a read-only toolchain audit for Blood & Laurel. Confirm the active project path and Godot version (must be 4.7.2), then inspect `opencode mcp list`, Node.js version (Summer needs 20+), `uv --version` (GDAI prerequisite), and presence of the local Ziva/GDAI addon folders and Pixelorama/Aseprite executables where discoverable. Report whether Ziva and GDAI are both active; if so, stop before any editor-changing call and recommend selecting one writer. Check that `summer-engine` remains disabled unless the owner explicitly connected it. Never print secrets, tokens or environment values. Do not install software, edit config, sign in, enable MCP servers, generate assets, spend credits, publish, or change permissions. Return a concise table of ready / missing / owner action with exact evidence and safe next steps."
     }
   }
 }
