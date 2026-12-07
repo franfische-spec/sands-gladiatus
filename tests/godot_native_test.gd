@@ -504,18 +504,34 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("approach")
 		fighter_view.frame_cursor = 2
 		var advance_dust: Dictionary = fighter_view._footfall_dust_profile()
+		var advance_anchor: Vector2 = advance_dust.get("anchor", Vector2.ZERO)
 		if advance_dust.is_empty() or float(advance_dust.get("direction", 0.0)) >= 0.0:
 			failures.append("Forward footfalls did not emit dust trailing behind the planted foot.")
+		if not is_equal_approx(advance_anchor.x, 23.0) or not is_equal_approx(advance_anchor.y, 40.0):
+			failures.append("Forward footfall dust did not anchor to the authored planted lead foot.")
 		fighter_view.set_facing(-1)
 		var mirrored_advance_dust: Dictionary = fighter_view._footfall_dust_profile()
-		if not is_equal_approx(float(mirrored_advance_dust.get("anchor", Vector2.ZERO).x), 23.0):
-			failures.append("Footfall dust anchor did not mirror with the gladiator's facing direction.")
+		if not is_equal_approx(float(mirrored_advance_dust.get("anchor", Vector2.ZERO).x), 9.0):
+			failures.append("Footfall dust did not mirror from the authored lead foot for a left-facing gladiator.")
 		fighter_view.set_facing(1)
+		fighter_view.frame_cursor = 6
+		var alternate_advance_dust: Dictionary = fighter_view._footfall_dust_profile()
+		var alternate_advance_anchor: Vector2 = alternate_advance_dust.get("anchor", Vector2.ZERO)
+		if not is_equal_approx(alternate_advance_anchor.x, 14.0) or not is_equal_approx(alternate_advance_anchor.y, 39.0):
+			failures.append("The second walking footfall did not follow the authored rear-foot contact and stance offset.")
 		fighter_view.set_combat_pose("retreat")
 		fighter_view.frame_cursor = 2
 		var retreat_dust: Dictionary = fighter_view._footfall_dust_profile()
+		var retreat_anchor: Vector2 = retreat_dust.get("anchor", Vector2.ZERO)
 		if float(retreat_dust.get("direction", 0.0)) <= 0.0:
 			failures.append("Retreat footfalls did not throw sand in the reverse travel direction.")
+		if not is_equal_approx(retreat_anchor.x, 14.0) or not is_equal_approx(retreat_anchor.y, 39.0):
+			failures.append("Retreat dust did not follow the authored planted rear foot.")
+		fighter_view.frame_cursor = 6
+		var alternate_retreat_dust: Dictionary = fighter_view._footfall_dust_profile()
+		var alternate_retreat_anchor: Vector2 = alternate_retreat_dust.get("anchor", Vector2.ZERO)
+		if not is_equal_approx(alternate_retreat_anchor.x, 23.0) or not is_equal_approx(alternate_retreat_anchor.y, 40.0):
+			failures.append("The second retreat footfall did not follow the authored planted lead foot.")
 		fighter_view.set_combat_pose("guard")
 		if not fighter_view._footfall_dust_profile().is_empty():
 			failures.append("Idle guard stances emitted locomotion dust without a footfall.")
