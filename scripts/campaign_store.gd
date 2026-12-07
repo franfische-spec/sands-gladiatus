@@ -62,6 +62,9 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"selectedRegion": "rome",
 		"selectedMode": "exhibition",
 		"upgrades": {"medicus": 0, "trainingYard": 0, "granary": 0, "armory": 0, "doctore": 0, "baths": 0, "barracks": 0, "kitchen": 0, "stable": 0},
+		"ludusBuildings": {"sanctuary": 0, "privateChambers": 0, "hallOfChampions": 0, "palusLine": 0, "logCarry": 0, "footworkLanes": 0, "shieldWall": 0},
+		"yardExpansionLevel": 0,
+		"privateChamberAssignments": {},
 		"settings": {"reducedMotion": false, "animationSpeed": "normal", "confirmReset": true, "theme": "imperial", "bloodEffects": "full", "damageNumbers": true, "compactUi": false, "audioEnabled": false, "audioVolume": 35},
 		"lanista": {"level": 1, "xp": 0, "skillPoints": 1, "skills": {}},
 		"doctore": {"fighterId": null, "level": 1, "xp": 0, "skillPoints": 0, "skills": {}},
@@ -135,6 +138,36 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 			normalized[key] = []
 	if not normalized.get("legacyImport") is Dictionary:
 		normalized["legacyImport"] = {}
+	var raw_buildings: Variant = normalized.get("ludusBuildings", {})
+	var buildings: Dictionary = raw_buildings.duplicate(true) if raw_buildings is Dictionary else {}
+	var building_caps := {
+		"sanctuary": 1, "privateChambers": 4, "hallOfChampions": 1,
+		"palusLine": 3, "logCarry": 2, "footworkLanes": 1, "shieldWall": 1
+	}
+	for building_id in building_caps:
+		buildings[building_id] = clampi(int(buildings.get(building_id, 0)), 0, int(building_caps[building_id]))
+	normalized["ludusBuildings"] = buildings
+	normalized["yardExpansionLevel"] = clampi(int(normalized.get("yardExpansionLevel", 0)), 0, 7)
+
+	var housed_ids: Dictionary = {}
+	for fighter_value in normalized.get("roster", []):
+		if not fighter_value is Dictionary:
+			continue
+		var fighter_id := str(fighter_value.get("id", ""))
+		if not fighter_id.is_empty() and not bool(fighter_value.get("freed", false)) and not bool(fighter_value.get("executed", false)):
+			housed_ids[fighter_id] = true
+	var raw_assignments: Variant = normalized.get("privateChamberAssignments", {})
+	var assignments: Dictionary = raw_assignments.duplicate(true) if raw_assignments is Dictionary else {}
+	var valid_assignments: Dictionary = {}
+	var occupied_chambers: Dictionary = {}
+	var chamber_count := int(buildings.get("privateChambers", 0))
+	for fighter_id_value in assignments.keys():
+		var fighter_id := str(fighter_id_value)
+		var chamber_index := int(assignments[fighter_id_value])
+		if housed_ids.has(fighter_id) and chamber_index >= 0 and chamber_index < chamber_count and not occupied_chambers.has(chamber_index):
+			valid_assignments[fighter_id] = chamber_index
+			occupied_chambers[chamber_index] = true
+	normalized["privateChamberAssignments"] = valid_assignments
 	return normalized
 
 func advance_week(database: GameDatabase) -> void:
@@ -422,6 +455,111 @@ func purchase_upgrade(upgrade_id: String, catalog: Dictionary) -> Dictionary:
 	state["upgrades"] = upgrades
 	_append_event("%s upgraded to level %d." % [str(upgrade.get("name", upgrade_id)), level + 1])
 	return {"ok": true, "cost": cost, "level": level + 1, "upgrade": upgrade}
+
+func get_housed_fighter_count() -> int:
+	var count := 0
+	for fighter_value in state.get("roster", []):
+		if not fighter_value is Dictionary:
+			continue
+		if bool(fighter_value.get("fallen", false)) or bool(fighter_value.get("freed", false)) or bool(fighter_value.get("executed", false)):
+			continue
+		count += 1
+	return count
+
+
+func get_roster_capacity() -> int:
+	var upgrades_value: Variant = state.get("upgrades", {})
+	var upgrades: Dictionary = upgrades_value if upgrades_value is Dictionary else {}
+	var barracks_level := clampi(int(upgrades.get("barracks", 0)), 0, 3)
+	var yard_level := clampi(int(state.get("yardExpansionLevel", 0)), 0, 7)
+	return mini(50, 15 + barracks_level * 2 + yard_level * 5)
+
+
+func purchase_ludus_facility(facility_id: String, catalog: Dictionary) -> Dictionary:
+	var construction: Dictionary = catalog.get("ludusConstruction", {})
+	var facilities: Dictionary = construction.get("facilities", {})
+	var facility: Dictionary = facilities.get(facility_id, {})
+	if facility.is_empty():
+		return {"ok": false, "reason": "unknown-facility"}
+	var raw_levels: Variant = state.get("ludusBuildings", {})
+	var levels: Dictionary = raw_levels.duplicate(true) if raw_levels is Dictionary else {}
+	var level := maxi(0, int(levels.get(facility_id, 0)))
+	var costs: Array = facility.get("costs", [])
+	var max_level := mini(int(facility.get("maxLevel", costs.size())), costs.size())
+	if level >= max_level:
+		return {"ok": false, "reason": "max-level"}
+	var cost := int(costs[level])
+	if int(state.get("denarii", 0)) < cost:
+		return {"ok": false, "reason": "funds", "cost": cost}
+	state["denarii"] = int(state.get("denarii", 0)) - cost
+	levels[facility_id] = level + 1
+	state["ludusBuildings"] = levels
+	_append_event("The architect commissioned %s." % str(facility.get("name", facility_id)))
+	return {"ok": true, "cost": cost, "level": level + 1, "facility": facility}
+
+
+func purchase_yard_expansion(catalog: Dictionary) -> Dictionary:
+	var expansion: Dictionary = catalog.get("ludusConstruction", {}).get("yardExpansion", {})
+	if expansion.is_empty():
+		return {"ok": false, "reason": "missing-yard-plan"}
+	var current_capacity := get_roster_capacity()
+	if current_capacity >= 50:
+		return {"ok": false, "reason": "capacity-reached", "capacity": current_capacity}
+	var level := clampi(int(state.get("yardExpansionLevel", 0)), 0, 7)
+	var costs: Array = expansion.get("costs", [])
+	var max_level := mini(int(expansion.get("maxLevel", costs.size())), costs.size())
+	if level >= max_level:
+		return {"ok": false, "reason": "max-level"}
+	var cost := int(costs[level])
+	if int(state.get("denarii", 0)) < cost:
+		return {"ok": false, "reason": "funds", "cost": cost}
+	state["denarii"] = int(state.get("denarii", 0)) - cost
+	state["yardExpansionLevel"] = level + 1
+	var new_capacity := get_roster_capacity()
+	_append_event("The architect expanded the training courtyard. Housing capacity is now %d." % new_capacity)
+	return {"ok": true, "cost": cost, "level": level + 1, "capacity": new_capacity}
+
+
+func assign_private_chamber(fighter_id: String) -> Dictionary:
+	var raw_buildings: Variant = state.get("ludusBuildings", {})
+	var buildings: Dictionary = raw_buildings if raw_buildings is Dictionary else {}
+	var chamber_count := clampi(int(buildings.get("privateChambers", 0)), 0, 4)
+	if chamber_count <= 0:
+		return {"ok": false, "reason": "no-private-chambers"}
+	var eligible := false
+	for fighter in state.get("roster", []):
+		if str(fighter.get("id", "")) == fighter_id and not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)):
+			eligible = true
+			break
+	if not eligible:
+		return {"ok": false, "reason": "fighter-not-eligible"}
+	var raw_assignments: Variant = state.get("privateChamberAssignments", {})
+	var assignments: Dictionary = raw_assignments.duplicate(true) if raw_assignments is Dictionary else {}
+	if assignments.has(fighter_id):
+		return {"ok": false, "reason": "already-assigned"}
+	var occupied: Dictionary = {}
+	for chamber_value in assignments.values():
+		occupied[int(chamber_value)] = true
+	for chamber_index in range(chamber_count):
+		if not occupied.has(chamber_index):
+			assignments[fighter_id] = chamber_index
+			state["privateChamberAssignments"] = assignments
+			_append_event("A private chamber was assigned to %s." % fighter_id)
+			return {"ok": true, "chamber": chamber_index}
+	return {"ok": false, "reason": "no-vacant-chamber"}
+
+
+func unassign_private_chamber(fighter_id: String) -> Dictionary:
+	var raw_assignments: Variant = state.get("privateChamberAssignments", {})
+	var assignments: Dictionary = raw_assignments.duplicate(true) if raw_assignments is Dictionary else {}
+	if not assignments.has(fighter_id):
+		return {"ok": false, "reason": "not-assigned"}
+	var chamber_index := int(assignments[fighter_id])
+	assignments.erase(fighter_id)
+	state["privateChamberAssignments"] = assignments
+	_append_event("Private chamber %d was vacated." % (chamber_index + 1))
+	return {"ok": true, "chamber": chamber_index}
+
 
 func purchase_market_item(item_id: String, catalog: Dictionary) -> Dictionary:
 	var market: Dictionary = catalog.get("marketItems", {})
