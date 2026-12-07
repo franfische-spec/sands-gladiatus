@@ -90,7 +90,7 @@ test("gladiator roster renders original pixel dossiers with live condition, heal
   assert.match(roster, /actions\.add_child\(doctrine_button\)/);
   assert.match(roster, /actions\.add_child\(equipment_button\)/);
   assert.match(roster, /equipped_names\.append/);
-  assert.match(roster, /footer\.add_child\(_metric\("LOYALTY"/);
+  assert.match(roster, /career_metrics\.add_child\(_metric\("LOYALTY"/);
   assert.match(main, /func _on_open_fighter_skills\(fighter_id: String\)/);
   assert.match(main, /func _on_open_fighter_market\(fighter_id: String\)/);
 });

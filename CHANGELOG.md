@@ -1,3 +1,7 @@
+## 2026-12-07 — Repair roster dossier contract after column rebalance
+
+- Updated the UI layout regression contract to assert the new career-panel metrics container rather than the removed footer container. Production UI behavior was not changed.
+
 ## 2026-12-07 — Balance Roman roster dossier columns
 
 - Rebalanced the roster cards into three explicit zones: fighter identity/vitality/equipment, a bounded six-attribute panel, and a career/action panel.

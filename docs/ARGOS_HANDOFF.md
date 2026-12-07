@@ -365,3 +365,13 @@
 - Parent HEAD: `dede5df34e5df55d39b1fc5cd0bdbb7a3ed51f81`. P101 commit CI `47838680189` passed in full, including the rendered roster artifact inspected at 1600×900. This rebalance's full CI and screenshot are pending.
 - Next: inspect the new three-zone roster capture for text clipping, portrait scale and balanced horizontal spacing; verify doctrine/equipment shortcuts and scroll behavior remain intact. No gameplay or FPS change is claimed.
 
+
+
+## P103 — Repair stale roster layout contract (2026-12-07 14:22 UTC)
+
+- Resumed at live branch HEAD `9e58a6415fda478c7a7576d620a2c150f8f19ef0`, re-read `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md`, and the newest P102 handoff; confirmed Godot remains the only production runtime and the required CI/visual evidence rules are intact.
+- P102 CI run `47839519352` failed at Node contract step `Test native pixel-art silhouette and material contracts`; Godot 4.7.2 import/parse succeeded. Downloaded job logs and identified the exact stale assertion in `tests/native-ui-scroll-layout.test.cjs:93`: it expected loyalty under the removed `footer` container after P102 moved it into `career_metrics`. This was a test-only failure, not a GDScript parse or runtime failure.
+- Corrected the assertion to target `career_metrics.add_child(_metric("LOYALTY"...)`; no production source changed. Updated this changelog and handoff.
+- P101 full CI `47838680189` passed; P102 run `47839519352` failed before Godot boot/native tests, Allegro, atlas, UI captures and desktop exports, so no P102 screenshot exists and no visual sign-off is claimed.
+- Open PRs #26, #25, #24, #20 and other older PRs remain unmerged; do not merge stale branches as part of this task. No owner-side MCP authentication or live Ziva editor session was verified. No FPS p95 profile is claimed.
+- Next: run the focused Node layout/roster contracts and full Godot Native CI; inspect the new `gladiator-roster.png` artifact at 1600×900; only then proceed to fighter progression/market visual work.
