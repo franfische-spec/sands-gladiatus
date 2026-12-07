@@ -627,3 +627,13 @@
 - `tests/editor-agent-integrations.test.cjs` now asserts the new standard in the instructions, continuity protocol, README and bootstrap requirements. GitHub Actions verification is pending for this checkpoint; no local test execution is claimed.
 - Next: verify CI for this rules checkpoint. Apply the low-interruption style going forward while preserving durable technical checkpoints.
 
+
+ 
+## P128 — Distinct school body silhouettes (2026-12-07 16:45 UTC)
+
+- Resumed from verified HEAD `d51e1ddd4cd3009bab8ee0c0bd140c6bc41c3b34`; re-read the mandatory rule bootstrap files and confirmed low-interruption communication is present. P127 full branch-head CI run `47869427604` passed. An earlier intermediate test-only commit `38f80ec2` failed because it preceded the README rule update; the full head includes the README and test together and is green.
+- `scripts/pixel_template_renderer.gd`: strengthened the sixteen `CLASS_SILHOUETTE_OFFSETS` so school identity shapes the actual 32×40 body, not only helmets/weapons. Profiles now more clearly distinguish broad/heavy, lithe/long-legged, compact, and arm-specialist builds, while combining with each recruit's own physique.
+- `tests/godot_native_test.gd` and `tests/native-silhouette-contract.test.cjs`: native matrix now requires all sixteen schools to produce distinct body-proportion signatures under each of the four recruit physiques (lean, athletic, stocky, heavy). Existing full rendered silhouette uniqueness checks remain.
+- `CHANGELOG.md` records P128. Tests/builds and new native atlas/screenshots are pending. No combat mechanics, simulation, damage, attack cadence, save state or balance changed.
+- Next: run and inspect the full Godot Native CI, especially physique/silhouette atlas and left/right fight screenshots; adjust any profile that looks exaggerated or loses identity; then move to animation-weight polish. FPS performance certification remains separate and unclaimed.
+
