@@ -620,3 +620,5 @@
 
 ## 2026-12-07 — Consecutive team-combat motion validation
 - The successful P124 capture review produced six frames per formation at 12 simulation-tick intervals; all five 3v3 and 5v5 comparisons passed against the trigger frame. Tightened the gate to compare each frame with its immediate predecessor, proving continuous visible change across the strip rather than only divergence from the first frame. Added Node contract assertions for the consecutive-sample rule. Runtime combat and rendering are unchanged; new CI verification is pending.
+
+- Follow-up CI caught an over-escaped bracket in the new Node regex assertion (test-only contract issue; the Godot capture script parsed successfully). Corrected the regex in `tests/native-team-arena-capture.test.cjs`; rerun pending.
