@@ -180,6 +180,281 @@ class TribuneElement extends Node2D:
 		draw_rect(Rect2(Rect2i(x, y, width, height)), color, true)
 
 
+
+class GroundFloorRoom extends Node2D:
+	var room_data: Dictionary = {}
+	var upgrade_level := 0
+	var room_id := ""
+	var room_kind := ""
+	var action_frame := 0
+	var action_clock := 0.0
+
+	func configure(layout_data: Dictionary, level: int) -> void:
+		room_data = layout_data.duplicate(true)
+		room_id = str(room_data.get("id", "unknown"))
+		room_kind = str(room_data.get("kind", ""))
+		upgrade_level = clampi(level, 0, 3)
+		action_frame = posmod(hash(room_id), 2)
+		action_clock = 0.0
+		queue_redraw()
+
+	func is_built() -> bool:
+		return upgrade_level > 0
+
+	func is_bricked() -> bool:
+		return upgrade_level <= 0 and not is_open_parcel()
+
+	func is_open_parcel() -> bool:
+		return room_kind == "parcel_or_baths" and upgrade_level <= 0
+
+	func _process(delta: float) -> void:
+		if upgrade_level <= 0 or room_kind in ["barracks_cells", "parcel_or_baths"]:
+			return
+		action_clock += delta
+		if action_clock >= 0.34:
+			action_clock = fmod(action_clock, 0.34)
+			action_frame = 1 - action_frame
+			queue_redraw()
+
+	func _draw() -> void:
+		_draw_bay_shell()
+		var interior := _layout_rect(room_data.get("interior", {}))
+		if is_open_parcel():
+			_draw_empty_plot(interior)
+			return
+		if upgrade_level <= 0:
+			_draw_bricked_door(interior)
+			return
+
+		match room_kind:
+			"medicus":
+				_draw_medicus(interior)
+			"kitchen":
+				_draw_kitchen(interior)
+			"granary":
+				_draw_granary(interior)
+			"armory":
+				_draw_armory(interior)
+			"doctore":
+				_draw_doctore(interior)
+			"parcel_or_baths":
+				_draw_baths(interior)
+			"barracks_cells":
+				_draw_barracks(interior)
+			_:
+				_draw_bricked_door(interior)
+		_draw_level_finish(interior)
+
+	func _draw_bay_shell() -> void:
+		var frame := _layout_rect(room_data.get("frame", {}))
+		var header := _layout_rect(room_data.get("header", {}))
+		var interior := _layout_rect(room_data.get("interior", {}))
+		_fill(frame, Color("#b9a47c"))
+		var arch_insets: Array[int] = [16, 9, 5, 2, 0]
+		for index in range(arch_insets.size()):
+			var inset := arch_insets[index]
+			_fill(Rect2i(frame.position.x + inset, frame.position.y + 1 + index * 2, frame.size.x - inset * 2, 2), Color("#2b201a"))
+		_fill(interior, Color("#2b201a"))
+		_fill(Rect2i(interior.position.x, interior.position.y, interior.size.x, 2), Color("#3a2a23"))
+		_fill(header, Color("#3a2c20"))
+		_fill(Rect2i(header.position.x, header.position.y, header.size.x, 1), Color("#8d7654"))
+		_fill(Rect2i(header.position.x, header.position.y + header.size.y - 1, header.size.x, 1), Color("#241a15"))
+
+	func _draw_bricked_door(interior: Rect2i) -> void:
+		_fill(interior, Color("#40352b"))
+		_fill(Rect2i(interior.position.x, interior.position.y, interior.size.x, 2), Color("#6d5a45"))
+		for row in range(0, interior.size.y, 6):
+			var offset := 0 if int(row / 6) % 2 == 0 else 7
+			_fill(Rect2i(interior.position.x + offset, interior.position.y + row, interior.size.x - offset, 1), Color("#927a5a"))
+			for column in range(offset + 2, interior.size.x, 16):
+				_fill(Rect2i(interior.position.x + column, interior.position.y + row + 1, 1, 5), Color("#554638"))
+				_fill(Rect2i(interior.position.x + column - 5, interior.position.y + row + 5, 6, 1), Color("#554638"))
+		# A sealed doorway remains legible beneath the infilled masonry.
+		var door_x := interior.position.x + int((interior.size.x - 20) / 2)
+		var door_y := interior.position.y + 12
+		_fill(Rect2i(door_x - 2, door_y - 2, 24, 34), Color("#8d7654"))
+		_fill(Rect2i(door_x, door_y, 20, 32), Color("#33271f"))
+		for brick_row in range(0, 32, 6):
+			var start_x := door_x + (0 if int(brick_row / 6) % 2 == 0 else 5)
+			for brick_x in range(start_x, door_x + 20, 10):
+				_fill(Rect2i(brick_x, door_y + brick_row, mini(8, door_x + 20 - brick_x), 4), Color("#6d5a45"))
+				_fill(Rect2i(brick_x, door_y + brick_row + 4, mini(8, door_x + 20 - brick_x), 1), Color("#40352b"))
+		_fill(Rect2i(door_x + 8, door_y + 26, 3, 2), Color("#b88a4c"))
+
+	func _draw_level_finish(interior: Rect2i) -> void:
+		if upgrade_level >= 2:
+			_fill(Rect2i(interior.position.x + 2, interior.position.y + 3, interior.size.x - 4, 2), Color("#927a5a"))
+			_fill(Rect2i(interior.position.x + 2, interior.position.y + 4, interior.size.x - 4, 1), Color("#40352b"))
+			_fill(Rect2i(interior.position.x + 2, interior.position.y + interior.size.y - 4, interior.size.x - 4, 2), Color("#6a645c"))
+		if upgrade_level >= 3:
+			_fill(Rect2i(interior.position.x + 2, interior.position.y + 2, interior.size.x - 4, 1), Color("#efe0ba"))
+			_fill(Rect2i(interior.position.x + 2, interior.position.y + 5, interior.size.x - 4, 1), Color("#b88a4c"))
+			_fill(Rect2i(interior.position.x + interior.size.x - 5, interior.position.y + 7, 2, 12), Color("#e6c56f"))
+
+	func _draw_medicus(interior: Rect2i) -> void:
+		_fill(Rect2i(interior.position.x + 4, interior.position.y + 4, 20, 2), Color("#6b4528"))
+		for herb_index in range(4):
+			_fill(Rect2i(interior.position.x + 5 + herb_index * 5, interior.position.y + 1 + herb_index % 2, 3, 4), Color("#6f8a55") if herb_index % 2 == 0 else Color("#a0552f"))
+		_fill(Rect2i(interior.position.x + 4, interior.position.y + 29, 24, 5), Color("#d8cfae"))
+		_fill(Rect2i(interior.position.x + 5, interior.position.y + 29, 22, 2), Color("#efe6cc"))
+		_fill(Rect2i(interior.position.x + 5, interior.position.y + 34, 3, 9), Color("#5a3a24"))
+		_fill(Rect2i(interior.position.x + 24, interior.position.y + 34, 3, 9), Color("#5a3a24"))
+		_fill(Rect2i(interior.position.x + 8, interior.position.y + 25, 14, 3), Color("#a8705a"))
+		_fill(Rect2i(interior.position.x + 7, interior.position.y + 23, 7, 5), Color("#c58d68"))
+		_fill(Rect2i(interior.position.x + 4, interior.position.y + 18, 18, 2), Color("#8d7654"))
+		_draw_worker(interior, Color("#7c8a72"), Color("#d8cfae"))
+
+	func _draw_kitchen(interior: Rect2i) -> void:
+		_fill(Rect2i(interior.position.x + 3, interior.position.y + 27, 23, 19), Color("#7d4a33"))
+		_fill(Rect2i(interior.position.x + 7, interior.position.y + 34, 15, 12), Color("#1c120d"))
+		_fill(Rect2i(interior.position.x + 10, interior.position.y + 39, 9, 7), Color("#e8742f"))
+		_fill(Rect2i(interior.position.x + 12, interior.position.y + 35, 5, 7), Color("#f6c25a"))
+		_fill(Rect2i(interior.position.x + 6, interior.position.y + 20, 17, 7), Color("#3b3b3a"))
+		for item_index in range(3):
+			var item_x := interior.position.x + 31 + item_index * 8
+			_fill(Rect2i(item_x, interior.position.y + 7, 2, 7), Color("#8d7654"))
+			_fill(Rect2i(item_x - 2, interior.position.y + 14, 6, 8), Color("#9b3d2e") if item_index != 1 else Color("#c9a25a"))
+		_draw_worker(interior, Color("#a4764e"), Color("#d8cfae"))
+
+	func _draw_granary(interior: Rect2i) -> void:
+		for shelf_y in [interior.position.y + 16, interior.position.y + 30]:
+			_fill(Rect2i(interior.position.x + 3, shelf_y, interior.size.x - 6, 2), Color("#7a5433"))
+		for amphora_index in range(4):
+			var amphora_x := interior.position.x + 4 + amphora_index * 10
+			_fill(Rect2i(amphora_x, interior.position.y + 6, 6, 10), Color("#a65f3a"))
+			_fill(Rect2i(amphora_x + 2, interior.position.y + 3, 2, 3), Color("#7d4429"))
+			_fill(Rect2i(amphora_x, interior.position.y + 20, 6, 9), Color("#a65f3a"))
+		for sack_index in range(2):
+			_fill(Rect2i(interior.position.x + 3 + sack_index * 13, interior.position.y + 33, 11, 12), Color("#b89a68"))
+			_fill(Rect2i(interior.position.x + 6 + sack_index * 13, interior.position.y + 31, 5, 3), Color("#8d7654"))
+		_draw_worker(interior, Color("#8a6747"), Color("#d8cfae"))
+		_draw_granary_cat(interior)
+
+	func _draw_granary_cat(interior: Rect2i) -> void:
+		var cat_x := interior.position.x + 39
+		var cat_y := interior.position.y + 34
+		_fill(Rect2i(cat_x, cat_y, 9, 5), Color("#4a2f1c"))
+		_fill(Rect2i(cat_x + 6, cat_y - 3, 5, 5), Color("#6b4528"))
+		_fill(Rect2i(cat_x + 6, cat_y - 5, 2, 3), Color("#6b4528"))
+		_fill(Rect2i(cat_x + 10, cat_y - 5, 2, 3), Color("#6b4528"))
+		var tail_offset := 0 if action_frame == 0 else -3
+		_fill(Rect2i(cat_x - 3, cat_y + tail_offset, 4, 1), Color("#6b4528"))
+
+	func _draw_armory(interior: Rect2i) -> void:
+		_fill(Rect2i(interior.position.x + 3, interior.position.y + 9, 25, 3), Color("#65442f"))
+		_fill(Rect2i(interior.position.x + 3, interior.position.y + 36, 25, 3), Color("#65442f"))
+		for weapon_index in range(3):
+			var weapon_x := interior.position.x + 6 + weapon_index * 8
+			_fill(Rect2i(weapon_x, interior.position.y + 5, 2, 38), Color("#8d6a44"))
+			_fill(Rect2i(weapon_x - 1, interior.position.y + 5, 4, 6), Color("#c2c6bc"))
+		_fill(Rect2i(interior.position.x + 22, interior.position.y + 21, 5, 13), Color("#8e2f30"))
+		_fill(Rect2i(interior.position.x + 23, interior.position.y + 25, 3, 5), Color("#d6ad55"))
+		_draw_worker(interior, Color("#6a645c"), Color("#d8cfae"))
+
+	func _draw_doctore(interior: Rect2i) -> void:
+		_fill(Rect2i(interior.position.x + 4, interior.position.y + 31, 24, 4), Color("#8a5a34"))
+		_fill(Rect2i(interior.position.x + 6, interior.position.y + 35, 3, 9), Color("#5a3a24"))
+		_fill(Rect2i(interior.position.x + 25, interior.position.y + 35, 3, 9), Color("#5a3a24"))
+		_fill(Rect2i(interior.position.x + 8, interior.position.y + 26, 9, 4), Color("#d8cfae"))
+		_fill(Rect2i(interior.position.x + 19, interior.position.y + 27, 7, 3), Color("#c9a25a"))
+		for tablet_index in range(3):
+			var tablet_x := interior.position.x + 4 + tablet_index * 9
+			_fill(Rect2i(tablet_x, interior.position.y + 6, 7, 9), Color("#d8cfae"))
+			_fill(Rect2i(tablet_x + 2, interior.position.y + 9, 3, 1), Color("#7a2b2f"))
+		_fill(Rect2i(interior.position.x + 5, interior.position.y + 19, 21, 2), Color("#6b4528"))
+		_fill(Rect2i(interior.position.x + 9, interior.position.y + 18, 2, 10), Color("#9b7047"))
+		_draw_worker(interior, Color("#5f3a28"), Color("#b88a4c"))
+
+	func _draw_baths(interior: Rect2i) -> void:
+		_fill(Rect2i(interior.position.x + 3, interior.position.y + 27, 24, 17), Color("#d8c7a0"))
+		_fill(Rect2i(interior.position.x + 5, interior.position.y + 30, 20, 13), Color("#2f6a74"))
+		for ripple_index in range(5):
+			var ripple_x := interior.position.x + 7 + ripple_index * 4
+			_fill(Rect2i(ripple_x, interior.position.y + 32 + ripple_index % 3 * 3, 3, 1), Color("#8cc0c0"))
+		_fill(Rect2i(interior.position.x + 5, interior.position.y + 13, 18, 2), Color("#8d7654"))
+		_fill(Rect2i(interior.position.x + 7, interior.position.y + 8, 14, 4), Color("#d8cfae"))
+		_draw_worker(interior, Color("#52766d"), Color("#d8cfae"))
+
+	func _draw_empty_plot(interior: Rect2i) -> void:
+		for post_x in [interior.position.x + 8, interior.position.x + 30, interior.position.x + 52]:
+			_fill(Rect2i(post_x, interior.position.y + 6, 2, 39), Color("#8d6a44"))
+		_fill(Rect2i(interior.position.x + 6, interior.position.y + 16, 50, 2), Color("#a4814f"))
+		_fill(Rect2i(interior.position.x + 6, interior.position.y + 32, 50, 2), Color("#a4814f"))
+		for rubble_index in range(8):
+			var rubble_x := interior.position.x + 7 + (rubble_index * 11) % 43
+			_fill(Rect2i(rubble_x, interior.position.y + 40 - rubble_index % 4, 3, 2), Color("#7b6c58"))
+		_fill(Rect2i(interior.position.x + 22, interior.position.y + 18, 18, 13), Color("#d6ad55"))
+		_fill(Rect2i(interior.position.x + 30, interior.position.y + 20, 2, 9), Color("#3a2619"))
+		_fill(Rect2i(interior.position.x + 26, interior.position.y + 24, 10, 2), Color("#3a2619"))
+
+	func _draw_barracks(interior: Rect2i) -> void:
+		_fill(interior, Color("#15100d"))
+		_fill(Rect2i(interior.position.x + 2, interior.position.y + 3, interior.size.x - 4, 2), Color("#3b3028"))
+		var bars: Dictionary = room_data.get("cell_bars", {})
+		var x_start := int(bars.get("x_start", interior.position.x + 5))
+		var x_end := int(bars.get("x_end", interior.position.x + interior.size.x))
+		var step := 8 if upgrade_level < 3 else 6
+		for bar_x in range(x_start, x_end, step):
+			_fill(Rect2i(bar_x, interior.position.y, 2, interior.size.y), Color("#4b4743"))
+			_fill(Rect2i(bar_x, interior.position.y + 1, 1, interior.size.y - 2), Color("#77716a"))
+		for rail_y in bars.get("rails", [130, 150]):
+			_fill(Rect2i(interior.position.x, int(rail_y), interior.size.x, 2), Color("#4b4743"))
+			_fill(Rect2i(interior.position.x, int(rail_y) + 1, interior.size.x, 1), Color("#77716a"))
+		for cell_x in [interior.position.x + 8, interior.position.x + 37, interior.position.x + 65]:
+			_fill(Rect2i(cell_x, interior.position.y + 33, 13, 8), Color("#8d7654"))
+			_fill(Rect2i(cell_x + 1, interior.position.y + 31, 11, 3), Color("#d8cfae"))
+			_fill(Rect2i(cell_x + 1, interior.position.y + 41, 11, 2), Color("#4a2f1c"))
+
+	func _draw_worker(interior: Rect2i, tunic_color: Color, trim_color: Color) -> void:
+		var worker_x := interior.position.x + interior.size.x - 32
+		var worker_y := interior.position.y + 8
+		# 32×40 worker, upper-left lighting and a one-pixel dark outline.
+		_fill(Rect2i(worker_x + 7, worker_y + 37, 18, 2), Color("#4a3322"))
+		_fill(Rect2i(worker_x + 10, worker_y + 36, 12, 1), Color("#725033"))
+		_fill(Rect2i(worker_x + 10, worker_y + 31, 4, 6), Color("#30211a"))
+		_fill(Rect2i(worker_x + 21, worker_y + 31, 4, 6), Color("#30211a"))
+		_fill(Rect2i(worker_x + 9, worker_y + 34, 6, 2), Color("#6b4528"))
+		_fill(Rect2i(worker_x + 20, worker_y + 34, 6, 2), Color("#6b4528"))
+		_fill(Rect2i(worker_x + 7, worker_y + 16, 19, 17), Color("#1a110c"))
+		_fill(Rect2i(worker_x + 9, worker_y + 16, 15, 15), tunic_color)
+		_fill(Rect2i(worker_x + 10, worker_y + 17, 4, 11), trim_color)
+		_fill(Rect2i(worker_x + 20, worker_y + 17, 3, 11), trim_color.darkened(0.25))
+		_fill(Rect2i(worker_x + 8, worker_y + 26, 17, 2), Color("#4a3226"))
+		_fill(Rect2i(worker_x + 14, worker_y + 26, 4, 2), Color("#b88a4c"))
+		# Forearms stay connected to the shoulders; action is a two-pose pixel loop.
+		var arm_y := worker_y + (19 if action_frame == 0 else 22)
+		_fill(Rect2i(worker_x + 4, worker_y + 19, 5, 10), Color("#1a110c"))
+		_fill(Rect2i(worker_x + 5, worker_y + 20, 3, 8), tunic_color.lightened(0.08))
+		_fill(Rect2i(worker_x + 24, arm_y, 5, 10), Color("#1a110c"))
+		_fill(Rect2i(worker_x + 25, arm_y + 1, 3, 8), tunic_color)
+		_fill(Rect2i(worker_x + 5, worker_y + 25, 4, 4), Color("#c58d68"))
+		_fill(Rect2i(worker_x + 25, arm_y + 8, 4, 3), Color("#c58d68"))
+		# Three-quarter head with a dark outline and a visible nose edge.
+		_fill(Rect2i(worker_x + 11, worker_y + 4, 11, 12), Color("#1a110c"))
+		_fill(Rect2i(worker_x + 12, worker_y + 5, 9, 10), Color("#3a2619"))
+		_fill(Rect2i(worker_x + 13, worker_y + 6, 7, 8), Color("#c58d68"))
+		_fill(Rect2i(worker_x + 13, worker_y + 7, 2, 5), Color("#9c6a4a"))
+		_fill(Rect2i(worker_x + 18, worker_y + 7, 2, 3), Color("#e2ae85"))
+		_fill(Rect2i(worker_x + 15, worker_y + 9, 1, 1), Color("#1a110c"))
+		_fill(Rect2i(worker_x + 20, worker_y + 10, 2, 2), Color("#9c6a4a"))
+		_fill(Rect2i(worker_x + 11, worker_y + 3, 11, 3), Color("#2a1c15"))
+		_fill(Rect2i(worker_x + 12, worker_y + 2, 7, 2), trim_color)
+
+	func _fill(rect: Rect2i, color: Color) -> void:
+		draw_rect(Rect2(rect), color, true)
+
+	func _layout_rect(value: Variant) -> Rect2i:
+		if not value is Dictionary:
+			return Rect2i()
+		var rect: Dictionary = value
+		return Rect2i(
+			int(rect.get("x", 0)),
+			int(rect.get("y", 0)),
+			int(rect.get("width", 0)),
+			int(rect.get("height", 0))
+		)
+
+
 const LOGICAL_SIZE := Vector2i(480, 270)
 const BACKGROUND := Color("#17130f")
 const ZONE_BANDS: Array[Dictionary] = [
