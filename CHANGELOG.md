@@ -1,3 +1,9 @@
+## 2026-12-07 — Connected native skill-tree presentation
+
+- Replaced the flat skill-node list with a clear shared-root layout that splits into two connected specialization columns. Each branch shows its ordered prerequisite chain, required level, description and current state.
+- Preserved the existing skill-system resolver, path commitment, point checks and learning callbacks; every catalog node remains available in the graph.
+- Updated deterministic UI capture validation to check all rendered graph nodes rather than the number of container children, and added layout/interaction regression contracts. Rendered screenshot review is pending CI.
+
 ## 2026-12-07 — Native UI square-frame presentation pass
 
 - Updated the shared Godot UI helpers so panels and controls use crisp square-cut frames with restrained inset edges instead of rounded modern cards.

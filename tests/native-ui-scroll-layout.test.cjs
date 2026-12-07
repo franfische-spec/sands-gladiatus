@@ -13,12 +13,19 @@ test("main view margin propagates expand flags to the VBox shell", () => {
   assert.match(main, /margin\.size_flags_horizontal = child\.size_flags_horizontal/);
 });
 
-test("skill tree rendering retains the current list instead of searching queued old views", () => {
+test("skill tree rendering uses a root and two connected specialization columns", () => {
   assert.match(main, /var _skill_node_list: VBoxContainer/);
   assert.match(main, /_skill_node_list = node_list/);
   assert.match(main, /var list := _skill_node_list[\s\S]*?if not is_instance_valid\(list\):/);
   assert.match(main, /_skill_node_list = null/);
+  assert.match(main, /var root_node: Dictionary = \{\}/);
+  assert.match(main, /var path_nodes: Dictionary = \{\}/);
+  assert.match(main, /var branches := HBoxContainer\.new\(\)/);
+  assert.match(main, /branches\.add_child\(column\)/);
+  assert.match(main, /func _skill_tree_link\(vertical: bool, length: float\) -> ColorRect/);
+  assert.match(main, /panel\.name = "SkillNode_%s"/);
 });
+
 
 test("market equipment uses an expandable named content list", () => {
   assert.match(main, /equipment_list\.name = "EquipmentList"/);
@@ -26,7 +33,8 @@ test("market equipment uses an expandable named content list", () => {
 });
 
 test("native screenshot capture refuses empty skill trees or equipment shelves", () => {
-  assert.match(capture, /skill_nodes\.get_child_count\(\) < 10/);
+  assert.match(capture, /skill_node_cards\.size\(\) < 20/);
+  assert.match(capture, /SkillNode_\*/);
   assert.match(capture, /equipment_nodes\.get_child_count\(\) < 5/);
 });
 
@@ -42,4 +50,10 @@ test("active bouts collapse deployment and return it when the bout resolves", ()
 test("native arena screenshot requires the expanded live battlefield", () => {
   assert.match(capture, /if arena\.size\.y < 410\.0/);
   assert.match(main, /arena_stage\.custom_minimum_size = Vector2\(680, 420\)/);
+});
+
+test("native skill tree capture verifies every root and specialization node, not container count", () => {
+  assert.match(capture, /find_children\("SkillNode_\*", "PanelContainer", true, false\)/);
+  assert.match(capture, /skill_node_cards\.size\(\) < 20/);
+  assert.match(capture, /UI_SKILL_TREE_OK nodes=%d branches=%d/);
 });

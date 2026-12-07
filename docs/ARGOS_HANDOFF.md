@@ -208,3 +208,13 @@
 - Parent HEAD: `748b5106d419d90def989d60ac36dae634d7ac17`. Visual policy/matcher correction CI `47831199131` passed. P84 gameplay/scale pipeline `47830539575` passed, including native stage assertions, renderer/Allegro/atlas validation, 3v3/5v5 captures and Windows/Linux exports. The new UI framing commit's CI/rendered captures are pending.
 - No local Godot runtime/editor is available; do not claim the altered UI has passed a rendered screenshot comparison until CI captures are inspected. No gameplay changes or FPS claims.
 - Next: inspect the new UI screenshots at 1600×900 to confirm the square frames read cleanly, then prioritize a custom skill-tree presentation (connected branches, roots and progression paths) and authored pixel-like arena/environment detail. Preserve game functionality and original art.
+
+
+## P88 — Connected skill-tree UI prototype (2026-12-07 13:33 UTC)
+
+- Replaced the native Godot skill page's flat 21-row catalogue with a graph-like presentation: a shared root node, a bronze connector and two specialization columns, with each branch ordered by its existing prerequisite sequence.
+- Every node remains visible and named for deterministic capture, with the same level requirement, description, learned/available/locked state, skill-point rules and original `_on_learn_skill` purchase callback. No skill data or balance rules changed.
+- `tools/capture_ui_review.gd` now validates at least 20 actual named skill node panels instead of requiring ten direct children on the root VBox. Updated `tests/native-ui-scroll-layout.test.cjs` and added integration coverage in `tests/editor-agent-integrations.test.cjs`.
+- Parent HEAD: `a13f268cd5def6f0c5ac7bc79cba6be304a39478`. UI framing CI run `47831670101` is still in progress when this update was prepared; its latest status must be checked. The skill-tree graph and capture changes are awaiting their new CI and rendered screenshot.
+- No local Godot/editor session is available; no new rendered graph screenshot is claimed. Validate that both columns fit 1600×900, scroll cleanly, and show all root/branch nodes; verify node purchase callbacks and blocked states remain functional.
+- Next: inspect the new full UI screenshot, tune branch spacing/card dimensions only from evidence, then continue with arena environment pixel texture and 5v5 formation separation.

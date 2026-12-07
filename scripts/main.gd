@@ -556,45 +556,142 @@ func _render_skill_nodes(school_id: String) -> void:
 			int(fighter.get("skillPoints", 0)),
 			str(fighter.get("schoolPath", "UNCOMMITTED")).to_upper() if not str(fighter.get("schoolPath", "")).is_empty() else "UNCOMMITTED"
 		], 10, Color("#b08b55"), true))
-	for node in database.skill_nodes(school_id):
-		var panel := PanelContainer.new()
-		panel.add_theme_stylebox_override("panel", _panel_style(Color("#2b2823"), Color("#514632"), 6))
-		list.add_child(panel)
-		var row := HBoxContainer.new()
-		panel.add_child(_with_margin(row, 10, 7))
-		row.add_child(_label("LVL %02d" % int(node.get("requiredLevel", 1)), 10, Color("#b08b55"), true))
-		var description := VBoxContainer.new()
-		description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(description)
-		description.add_child(_label(str(node.get("name", "Unnamed technique")), 12, Color("#ead8b6"), true))
-		description.add_child(_label(str(node.get("description", "")), 10, Color("#b8aa91")))
-		var status_text := "VIEW ONLY"
-		var available := false
-		if matching_fighter:
-			var state := skill_system.node_state(fighter, database.catalog, str(node.get("id", "")))
-			var reason := str(state.get("reason", ""))
-			match str(state.get("state", "locked")):
-				"learned":
-					status_text = "LEARNED"
-				"available":
-					status_text = "LEARN · 1 SP"
-					available = true
-				"points":
-					status_text = "NEED SKILL POINT"
-				"locked":
-					if reason == "level":
-						status_text = "REQUIRES LEVEL %d" % int(node.get("requiredLevel", 1))
-					elif reason == "path":
-						status_text = "OTHER PATH"
-					elif reason == "prerequisite":
-						status_text = "PREREQUISITE"
-					else:
-						status_text = "LOCKED"
-		var learn_button := _button(status_text, Color("#526044") if available else Color("#403a32"))
-		learn_button.disabled = not available
-		if available:
-			learn_button.pressed.connect(_on_learn_skill.bind(str(fighter.get("id", "")), str(node.get("id", ""))))
-		row.add_child(learn_button)
+
+	var root_node: Dictionary = {}
+	var path_ids: Array[String] = []
+	var path_nodes: Dictionary = {}
+	for node_value in database.skill_nodes(school_id):
+		if not (node_value is Dictionary):
+			continue
+		var node: Dictionary = node_value
+		var path_id := str(node.get("path", ""))
+		if path_id.is_empty():
+			root_node = node
+			continue
+		if not path_nodes.has(path_id):
+			path_ids.append(path_id)
+			path_nodes[path_id] = []
+		var grouped_nodes: Array = path_nodes[path_id]
+		grouped_nodes.append(node)
+		path_nodes[path_id] = grouped_nodes
+
+	if not root_node.is_empty():
+		var root_holder := CenterContainer.new()
+		root_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var root_card := _skill_node_card(root_node, fighter, matching_fighter)
+		root_card.custom_minimum_size = Vector2(520.0, 54.0)
+		root_holder.add_child(root_card)
+		list.add_child(root_holder)
+
+	if path_ids.is_empty():
+		return
+	list.add_child(_label("THE SHARED DOCTRINE OPENS TWO SPECIALIZATIONS · COMMIT TO ONE PATH", 9, Color("#a98a5d"), true))
+	list.add_child(_skill_tree_link(true, 10.0))
+	list.add_child(_skill_tree_link(false, 0.0))
+	var branches := HBoxContainer.new()
+	branches.add_theme_constant_override("separation", 14)
+	branches.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for path_id in path_ids:
+		var column := VBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.add_theme_constant_override("separation", 0)
+		var path_title := ""
+		var branch_nodes: Array = path_nodes[path_id]
+		if not branch_nodes.is_empty():
+			path_title = str(branch_nodes[0].get("pathName", path_id))
+		var branch_header := PanelContainer.new()
+		branch_header.add_theme_stylebox_override("panel", _panel_style(Color("#342d24"), Color("#856941"), 0))
+		var header_label := _label(path_title.to_upper() + " · %d DISCIPLINES" % branch_nodes.size(), 10, Color("#d8ba83"), true)
+		header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		branch_header.add_child(_with_margin(header_label, 6, 7))
+		column.add_child(_skill_tree_link(true, 8.0))
+		column.add_child(branch_header)
+		column.add_child(_skill_tree_link(true, 8.0))
+		for index in range(branch_nodes.size()):
+			if index > 0:
+				column.add_child(_skill_tree_link(true, 6.0))
+			column.add_child(_skill_node_card(branch_nodes[index], fighter, matching_fighter))
+		branches.add_child(column)
+	list.add_child(branches)
+
+func _skill_tree_link(vertical: bool, length: float) -> ColorRect:
+	var link := ColorRect.new()
+	link.color = Color("#806342")
+	if vertical:
+		link.custom_minimum_size = Vector2(2.0, length)
+		link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	else:
+		link.custom_minimum_size = Vector2(0.0, 2.0)
+		link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return link
+
+func _skill_node_card(node: Dictionary, fighter: Dictionary, matching_fighter: bool) -> PanelContainer:
+	var status_text := "VIEW ONLY"
+	var state_id := "view"
+	var available := false
+	if matching_fighter:
+		var state := skill_system.node_state(fighter, database.catalog, str(node.get("id", "")))
+		var reason := str(state.get("reason", ""))
+		state_id = str(state.get("state", "locked"))
+		match state_id:
+			"learned":
+				status_text = "LEARNED"
+			"available":
+				status_text = "LEARN · 1 SP"
+				available = true
+			"points":
+				status_text = "NEED SKILL POINT"
+			"locked":
+				if reason == "level":
+					status_text = "REQUIRES LEVEL %d" % int(node.get("requiredLevel", 1))
+				elif reason == "path":
+					status_text = "OTHER PATH"
+				elif reason == "prerequisite":
+					status_text = "PREREQUISITE"
+				else:
+					status_text = "LOCKED"
+	var fill := Color("#28251f")
+	var frame := Color("#554b3b")
+	match state_id:
+		"learned":
+			fill = Color("#30382c")
+			frame = Color("#78825b")
+		"available":
+			fill = Color("#3c3325")
+			frame = Color("#b48b51")
+		"points":
+			fill = Color("#302b24")
+			frame = Color("#776347")
+		"locked":
+			fill = Color("#272521")
+			frame = Color("#484238")
+	var panel := PanelContainer.new()
+	panel.name = "SkillNode_%s" % str(node.get("id", "unknown"))
+	panel.custom_minimum_size = Vector2(0.0, 52.0)
+	panel.add_theme_stylebox_override("panel", _panel_style(fill, frame, 0))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	panel.add_child(_with_margin(row, 7, 5))
+	var level := _label("L%02d" % int(node.get("requiredLevel", 1)), 9, Color("#c29c64"), true)
+	level.custom_minimum_size = Vector2(34.0, 0.0)
+	level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(level)
+	var description := VBoxContainer.new()
+	description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	description.add_theme_constant_override("separation", 1)
+	row.add_child(description)
+	description.add_child(_label(str(node.get("name", "Unnamed technique")), 11, Color("#ead8b6"), true))
+	var detail := _label(str(node.get("description", "")), 9, Color("#b8aa91"))
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.add_child(detail)
+	var learn_button := _button(status_text, Color("#526044") if available else Color("#403a32"))
+	learn_button.custom_minimum_size = Vector2(126.0, 32.0)
+	learn_button.disabled = not available
+	if available:
+		learn_button.pressed.connect(_on_learn_skill.bind(str(fighter.get("id", "")), str(node.get("id", ""))))
+	row.add_child(learn_button)
+	return panel
 
 func _on_school_selected(index: int) -> void:
 	if _school_selector == null or index < 0:

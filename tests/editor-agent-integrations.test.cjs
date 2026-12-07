@@ -124,3 +124,12 @@ test('native UI uses compact square-cut Roman frames instead of modern rounded c
   assert.match(nativeUi, /style\.border_width_bottom = 2/);
   assert.match(nativeUi, /style\.border_width_right = 2/);
 });
+
+test('Domina-first skill tree presentation preserves every progression node and unlock interaction', () => {
+  assert.match(nativeUi, /func _render_skill_nodes\(school_id: String\)/);
+  assert.match(nativeUi, /func _skill_node_card\(node: Dictionary, fighter: Dictionary, matching_fighter: bool\)/);
+  assert.match(nativeUi, /skill_system\.node_state\(fighter, database\.catalog/);
+  assert.match(nativeUi, /_on_learn_skill\.bind\(str\(fighter\.get\("id", ""\)\), str\(node\.get\("id", ""\)\)\)/);
+  assert.match(nativeUi, /THE SHARED DOCTRINE OPENS TWO SPECIALIZATIONS/);
+  assert.match(nativeUi, /branches\.add_child\(column\)/);
+});

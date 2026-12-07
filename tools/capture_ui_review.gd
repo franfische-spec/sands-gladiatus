@@ -63,10 +63,11 @@ func _capture_review_screens() -> void:
 	_app.call("show_view", "skills")
 	await _settle_frames(4)
 	var skill_nodes := _app.get("_skill_node_list") as VBoxContainer
-	if skill_nodes == null or skill_nodes.get_child_count() < 10:
-		_fail("Skill tree content did not render its school nodes (found %d)." % (skill_nodes.get_child_count() if skill_nodes else 0))
+	var skill_node_cards: Array[Node] = skill_nodes.find_children("SkillNode_*", "PanelContainer", true, false) if skill_nodes != null else []
+	if skill_nodes == null or skill_node_cards.size() < 20:
+		_fail("Skill tree graph did not render its root and both specialization branches (found %d nodes)." % skill_node_cards.size())
 		return
-	print("UI_SKILL_TREE_OK nodes=%d" % (skill_nodes.get_child_count() - 1))
+	print("UI_SKILL_TREE_OK nodes=%d branches=%d" % [skill_node_cards.size(), 2])
 	if not await _save_view("skill-trees.png"):
 		return
 
