@@ -107,3 +107,15 @@ test('combat keeps weapon-specific riposte and recovery phases visible until the
   assert.match(nativeTests, /expired riposte did not transition into a visible recovery phase/);
   assert.match(nativeTests, /recovery animation was cut short by the remaining attack cooldown/);
 });
+
+test('pose interpolation carries physique mass, weapon momentum and reaction phase weight', () => {
+  assert.match(fighter, /func _pose_motion_response\(\) -> float/);
+  assert.match(fighter, /var motion_response := _pose_motion_response\(\)/);
+  assert.match(fighter, /response \*= 0\.78/);
+  assert.match(fighter, /response \*= 1\.16/);
+  assert.match(fighter, /"stagger":[\s\S]*?response \*= 0\.78/);
+  assert.match(fighter, /"parry", "evade":[\s\S]*?response \*= 1\.10/);
+  assert.match(nativeTests, /Rapid cuts did not settle faster than blade strikes and heavy weapon swings/);
+  assert.match(nativeTests, /Heavy recruits did not carry more visual momentum than lean recruits/);
+  assert.match(nativeTests, /Stagger recoil did not settle more deliberately than a quick evasion/);
+});
