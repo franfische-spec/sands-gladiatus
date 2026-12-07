@@ -574,3 +574,11 @@
 - Commit e57be2ad2206cb743eb258c1e7af97022d12b276 updates the contract to `% 12 == 0` and asserts the sequence motion helper, pixel-change threshold and cadence marker. Changelog updated in commit ad30fb607fff192de8bfb211b6b0f195a19a733e.
 - Latest branch HEAD should be confirmed after this checkpoint commit; CI runs for the code/test/changelog/handoff commits are expected. Do not claim the new sequence evidence is validated until the latest run completes, all capture steps pass, and new strips are inspected.
 - Next: poll latest CI. If Node contracts pass but Godot capture motion gate fails, inspect sample diagnostics and adjust cadence or comparison threshold only on evidence. Then inspect refreshed 3v3/5v5 strips. The combatant spacing gap remains a candidate only if refreshed captures confirm overlapping allies. No runtime combat behavior changed in P122/P123.
+
+
+## P124 — Fix Godot sequence color-delta API (2026-12-07 15:56 UTC)
+
+- P123 Node contract alignment is now in place. CI run 47859672901 (commit e57be2ad2206cb743eb258c1e7af97022d12b276) reached the arena capture and failed because Godot 4.7.2 does not provide Color.distance_to(); the sequence script failed to parse. This was an API misuse in the new QA helper, not a combat or renderer regression.
+- Renderer/capture commit 392cd4cab50f17f65461fecc0feaf3852b30ac1e replaces Color.distance_to() with explicit RGBA channel deltas; motion threshold remains 0.36 combined channel difference per sampled pixel, 12 changed sample pixels per frame, 6 frames, cadence 12 simulation ticks. Changelog updated in commit 1f11eaa4a873c434f20b2a35310049d09eac8512.
+- The previous latest-head CI run 47859729323 was still in progress at the time of this fix (Allegro inspector build). Poll the latest run for current branch HEAD after the code and documentation commits. The motion gate and refreshed 3v3/5v5 sequence evidence remain unverified.
+- Next: confirm Godot import/parse, Node contracts, arena sequence captures and motion gate; inspect new strips; only then consider runtime spacing changes. No combat simulation, positioning, damage, balance, save or rendering behavior changed. No FPS p95 or Ziva playtest claimed.
