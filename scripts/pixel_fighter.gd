@@ -2,6 +2,7 @@ extends Node2D
 class_name PixelFighter
 
 const RENDERER_SCRIPT = preload("res://scripts/pixel_template_renderer.gd")
+const DEFENSIVE_CONTACT_OVERLAY_SCRIPT = preload("res://scripts/pixel_contact_overlay.gd")
 
 var fighter_data: Dictionary = {}
 var sprite_catalog: Dictionary = {}
@@ -22,6 +23,7 @@ var frames_per_second := 24.0
 var textures: Array[Texture2D] = []
 var defensive_contact_time := 0.0
 var defensive_contact_profile: Dictionary = {}
+var defensive_contact_overlay: Node2D
 
 func _ready() -> void:
 	if sprite == null:
@@ -29,6 +31,15 @@ func _ready() -> void:
 		sprite.centered = false
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(sprite)
+	_ensure_defensive_contact_overlay()
+
+func _ensure_defensive_contact_overlay() -> void:
+	if is_instance_valid(defensive_contact_overlay):
+		return
+	defensive_contact_overlay = DEFENSIVE_CONTACT_OVERLAY_SCRIPT.new()
+	defensive_contact_overlay.name = "DefensiveContactOverlay"
+	defensive_contact_overlay.z_index = 1
+	add_child(defensive_contact_overlay)
 
 func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = false, is_rival: bool = false, display_scale: float = 4.0) -> void:
 	fighter_data = data.duplicate(true)
@@ -41,6 +52,7 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 		sprite.centered = false
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(sprite)
+	_ensure_defensive_contact_overlay()
 	sprite.flip_h = facing_left
 	sprite.centered = false
 	sprite.position = Vector2.ZERO
@@ -50,6 +62,7 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	textures.clear()
 	defensive_contact_time = 0.0
 	defensive_contact_profile.clear()
+	defensive_contact_overlay.clear_contact()
 	var frame_count := int(sprite_catalog.get("pixelArt", {}).get("width", 32))
 	var frames: Array = sprite_catalog.get("templates", {}).get("frames", [])
 	frame_count = frames.size()
@@ -82,6 +95,8 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 
 func set_facing(direction: int) -> void:
 	facing_left = direction < 0
+	if is_instance_valid(defensive_contact_overlay) and defensive_contact_time > 0.0:
+		defensive_contact_overlay.set_mirrored(facing_left)
 	if sprite != null:
 		sprite.flip_h = facing_left
 		_apply_pose_transform()
@@ -172,45 +187,15 @@ func _defensive_contact_anchor() -> Vector2:
 		anchor.x = 32.0 - anchor.x
 	return anchor.round()
 
-func _defensive_contact_point(anchor: Vector2, offset: Vector2) -> Vector2:
-	var point := anchor + offset
-	if facing_left:
-		point.x = 32.0 - point.x
-	return point.round()
-
 func set_defensive_contact() -> void:
 	var profile := _defensive_contact_profile()
 	if profile.is_empty():
 		return
 	defensive_contact_profile = profile
 	defensive_contact_time = float(profile.get("duration", 0.16))
-	queue_redraw()
+	_ensure_defensive_contact_overlay()
+	defensive_contact_overlay.set_contact(defensive_contact_profile, defensive_contact_time, facing_left)
 
-func _draw_defensive_contact() -> void:
-	if defensive_contact_time <= 0.0 or defensive_contact_profile.is_empty():
-		return
-	var anchor := Vector2(defensive_contact_profile.get("anchor", Vector2.ZERO))
-	var duration := maxf(0.01, float(defensive_contact_profile.get("duration", 0.16)))
-	var fade := clampf(defensive_contact_time / duration, 0.0, 1.0)
-	var kind := str(defensive_contact_profile.get("kind", ""))
-	var edge_color: Color = defensive_contact_profile.get("edgeColor", Color("#55432f"))
-	var light_color: Color = defensive_contact_profile.get("lightColor", Color("#ddbd80"))
-	edge_color.a *= fade * 0.78
-	light_color.a *= fade
-	for segment_value in defensive_contact_profile.get("segments", []):
-		var segment: Array = segment_value
-		if segment.size() < 2:
-			continue
-		var start_point := _defensive_contact_point(anchor, Vector2(segment[0]))
-		var end_point := _defensive_contact_point(anchor, Vector2(segment[1]))
-		draw_line(start_point, end_point, edge_color, 2.0, false)
-		draw_line(start_point, end_point, light_color, 1.0, false)
-	var flash_point := _defensive_contact_point(anchor, Vector2.ZERO)
-	draw_rect(Rect2(flash_point, Vector2.ONE), light_color, true)
-	if kind == "net_control":
-		var barb_left := _defensive_contact_point(anchor, Vector2(4.0, 3.0))
-		var barb_right := _defensive_contact_point(anchor, Vector2(6.0, 1.0))
-		draw_line(barb_left, barb_right, light_color, 1.0, false)
 
 func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO, weapon_type: String = "melee", weapon_damage: float = 2.0, ranged: bool = false) -> void:
 	impact_direction = direction.normalized() if direction.length_squared() > 0.001 else Vector2.ZERO
@@ -518,7 +503,9 @@ func _process(delta: float) -> void:
 		defensive_contact_time = maxf(0.0, defensive_contact_time - delta)
 		if defensive_contact_time <= 0.0:
 			defensive_contact_profile.clear()
-		queue_redraw()
+			defensive_contact_overlay.clear_contact()
+		else:
+			defensive_contact_overlay.update_contact_time(defensive_contact_time)
 	if textures.is_empty() or animation_frames.is_empty():
 		return
 	frame_clock += delta
@@ -666,7 +653,6 @@ func _draw() -> void:
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction, 0.0)).round(), Vector2(1.0, 1.0)), Color("#d6b17b", 0.44))
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction * 3.0, -1.0)).round(), Vector2(1.0, 1.0)), Color("#eed09a", 0.36))
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction * 4.0, 1.0)).round(), Vector2(2.0, 1.0)), Color("#aa8056", 0.30))
-	_draw_defensive_contact()
 	if animation_phase not in ["strike", "riposte"] or animation_frames.size() < 2:
 		return
 	var progress := float(frame_cursor) / float(animation_frames.size() - 1)

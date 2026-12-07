@@ -744,6 +744,12 @@ func _run_suite() -> void:
 		if str(shield_contact.get("kind", "")) != "shield_check" or (shield_contact.get("segments", []) as Array).size() != 3:
 			failures.append("Shield-bearing schools did not resolve the compact rim-check contact signature.")
 		fighter_view.set_defensive_contact()
+		if fighter_view.defensive_contact_overlay == null:
+			failures.append("Defensive contact overlay did not create its front-layer child.")
+		elif fighter_view.defensive_contact_overlay.get_index() <= fighter_view.sprite.get_index() or fighter_view.defensive_contact_overlay.z_index <= fighter_view.sprite.z_index:
+			failures.append("Defensive contact marks were not ordered above the fighter sprite.")
+		if fighter_view.defensive_contact_overlay != null and fighter_view.defensive_contact_overlay.contact_time <= 0.0:
+			failures.append("Defensive contact front-layer child did not receive the active profile.")
 		var shield_anchor_right: Vector2 = fighter_view._defensive_contact_anchor()
 		if str(fighter_view.defensive_contact_profile.get("kind", "")) != "shield_check" or fighter_view.defensive_contact_time <= 0.0:
 			failures.append("A live shield parry did not arm its short defensive contact overlay.")
@@ -778,11 +784,15 @@ func _run_suite() -> void:
 		fighter_view.configure(shield_contact_actor, database.sprites, false, false, 1.0)
 		fighter_view.set_defensive_contact()
 		fighter_view._process(0.08)
+		if fighter_view.defensive_contact_overlay.contact_time <= 0.0 or fighter_view.defensive_contact_overlay.contact_time >= 0.16:
+			failures.append("Defensive contact front-layer child did not follow the short decay timer.")
 		if fighter_view.defensive_contact_time <= 0.0 or fighter_view.defensive_contact_time >= 0.16:
 			failures.append("Defensive contact overlays did not decay smoothly over their brief visual window.")
 		fighter_view._process(0.20)
 		if fighter_view.defensive_contact_time > 0.0 or not fighter_view.defensive_contact_profile.is_empty():
 			failures.append("Defensive contact overlays did not cleanly expire without a lingering mark.")
+		if not fighter_view.defensive_contact_overlay.contact_profile.is_empty() or fighter_view.defensive_contact_overlay.contact_time > 0.0:
+			failures.append("Defensive contact front-layer child did not clear after the mark expired.")
 
 		var pugio_trail_actor: Dictionary = lean_physique.duplicate(true)
 		var pugio_trail_gear: Dictionary = pugio_trail_actor.get("gear", {}).duplicate(true)

@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const fighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8');
+const contactOverlay = fs.readFileSync(path.join(root, 'scripts', 'pixel_contact_overlay.gd'), 'utf8');
 const arena = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8');
@@ -40,9 +41,15 @@ test('shield, Scissor and Retiarius defences resolve distinct pixel-contact geom
 test('defensive contact marks use hard pixel lines, brief decay and reduced-motion gating', () => {
   assert.match(fighter, /func set_defensive_contact\(\) -> void/);
   assert.match(fighter, /defensive_contact_time = float\(profile\.get\("duration", 0\.16\)\)/);
-  assert.match(fighter, /func _draw_defensive_contact\(\) -> void/);
-  assert.match(fighter, /draw_line\(start_point, end_point, edge_color, 2\.0, false\)/);
-  assert.match(fighter, /draw_line\(start_point, end_point, light_color, 1\.0, false\)/);
+  assert.match(fighter, /const DEFENSIVE_CONTACT_OVERLAY_SCRIPT = preload\("res:\/\/scripts\/pixel_contact_overlay\.gd"\)/);
+  assert.match(fighter, /_ensure_defensive_contact_overlay\(\)/);
+  assert.match(fighter, /defensive_contact_overlay\.z_index = 1/);
+  assert.match(fighter, /defensive_contact_overlay\.set_contact\(defensive_contact_profile, defensive_contact_time, facing_left\)/);
+  assert.match(contactOverlay, /func _draw\(\) -> void/);
+  assert.match(contactOverlay, /draw_line\(start_point, end_point, edge_color, 2\.0, false\)/);
+  assert.match(contactOverlay, /draw_line\(start_point, end_point, light_color, 1\.0, false\)/);
+  assert.match(native, /Defensive contact marks were not ordered above the fighter sprite/);
+  assert.match(native, /Defensive contact front-layer child did not receive the active profile/);
   assert.match(fighter, /defensive_contact_time = maxf\(0\.0, defensive_contact_time - delta\)/);
   assert.match(fighter, /defensive_contact_profile\.clear\(\)/);
   assert.match(native, /Defensive contact overlays did not cleanly expire/);
