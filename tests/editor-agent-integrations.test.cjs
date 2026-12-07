@@ -14,6 +14,7 @@ const ignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
 const presets = fs.readFileSync(path.join(root, 'export_presets.cfg'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const nativeUi = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
 
 test('OpenCode config enables Summer research and keeps GDAI opt-in until local installation', () => {
   assert.equal(config.mcp.servers['gdai-godot'].disabled, true);
@@ -111,4 +112,15 @@ test('Domina is enforced as the whole-game visual north star, while Gladiatus in
   assert.match(skill, /Domina is the primary visual reference for the whole product/);
   assert.match(skill, /menus, ludus, roster, progression, markets, HUD, arena staging/);
   assert.match(skill, /All art, characters, interface and compositions must remain original/);
+});
+
+test('native UI uses compact square-cut Roman frames instead of modern rounded cards', () => {
+  assert.match(nativeUi, /button\.custom_minimum_size = Vector2\(0, 32\)/);
+  assert.match(nativeUi, /button\.add_theme_font_size_override\("font_size", 10\)/);
+  assert.match(nativeUi, /button\.add_theme_stylebox_override\("disabled"/);
+  assert.match(nativeUi, /button\.add_theme_stylebox_override\("focus"/);
+  assert.match(nativeUi, /func _panel_style\(background: Color, border: Color, _radius: int\)/);
+  assert.match(nativeUi, /style\.set_corner_radius_all\(0\)/);
+  assert.match(nativeUi, /style\.border_width_bottom = 2/);
+  assert.match(nativeUi, /style\.border_width_right = 2/);
 });

@@ -1,3 +1,9 @@
+## 2026-12-07 — Native UI square-frame presentation pass
+
+- Updated the shared Godot UI helpers so panels and controls use crisp square-cut frames with restrained inset edges instead of rounded modern cards.
+- Reduced button height from 38px to 32px, tightened global panel margins and added explicit disabled/focus states while preserving existing screen flow and campaign interactions.
+- Added a CI contract for the shared UI style. Rendered comparison screenshots remain the acceptance criterion; this pass is not yet visually signed off.
+
 ## 2026-12-07 — Visual-direction CI assertion correction
 
 - Corrected a regression-test matcher to use the wording actually present in the visual-agent guide ("menus" rather than "title/menu"). The failed run was a test expectation mismatch, not a source or gameplay failure.

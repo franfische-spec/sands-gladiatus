@@ -1555,25 +1555,30 @@ func _label(text_value: String, font_size: int, color: Color, bold: bool = false
 func _button(text_value: String, color: Color) -> Button:
 	var button := Button.new()
 	button.text = text_value
-	button.custom_minimum_size = Vector2(0, 38)
-	button.add_theme_font_size_override("font_size", 11)
+	button.custom_minimum_size = Vector2(0, 32)
+	button.add_theme_font_size_override("font_size", 10)
 	button.add_theme_color_override("font_color", Color("#f0dfbd"))
 	button.add_theme_color_override("font_hover_color", Color("#fff0d4"))
-	button.add_theme_stylebox_override("normal", _panel_style(color, color.lightened(0.18), 7))
-	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.10), color.lightened(0.28), 7))
-	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.12), color, 7))
+	button.add_theme_color_override("font_disabled_color", Color("#81745f"))
+	button.add_theme_stylebox_override("normal", _panel_style(color, color.lightened(0.18), 0))
+	button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.10), color.lightened(0.28), 0))
+	button.add_theme_stylebox_override("pressed", _panel_style(color.darkened(0.12), color, 0))
+	button.add_theme_stylebox_override("disabled", _panel_style(color.darkened(0.24), color.darkened(0.12), 0))
+	button.add_theme_stylebox_override("focus", _panel_style(Color(0.0, 0.0, 0.0, 0.0), Color("#d8b46c"), 0))
 	return button
 
-func _panel_style(background: Color, border: Color, radius: int) -> StyleBoxFlat:
+func _panel_style(background: Color, border: Color, _radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = background
 	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
+	style.border_width_bottom = 2
+	style.border_width_right = 2
+	style.set_corner_radius_all(0)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 6
+	style.content_margin_bottom = 6
 	return style
 
 func _with_margin(child: Control, horizontal: int, vertical: int) -> MarginContainer:

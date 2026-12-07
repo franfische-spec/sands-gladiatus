@@ -9,7 +9,7 @@ Treat the root AGENTS.md as authoritative. **Domina is the primary visual refere
 
 ## Whole-game visual target
 - Review the game as a coherent set of screens: title/menu, villa/ludus, roster and fighter detail, skill trees, shops, arena preparation, live combat and results.
-- Use a restrained Roman palette built around dark stone/iron, warm sand/parchment, muted bronze and deep house colors; maintain consistent panel framing, ornament, typography hierarchy, lighting and transitions.
+- Use a restrained Roman palette built around dark stone/iron, warm sand/parchment, muted bronze and deep house colors; maintain consistent panel framing, ornament, typography hierarchy, lighting and transitions. Prefer compact square-cut frames, thin bronze/iron borders and crisp inset edges over rounded modern cards; keep navigation and action controls low-profile and information-dense.
 - Prioritize authored pixel-art character/environment shapes, compact purposeful interface layouts and arena compositions where fighters remain the immediate focal point.
 - Reject vector-clipart silhouettes, glossy gradient-heavy UI, generic oversized cards, mobile-dashboard styling, photorealistic/high-resolution combat cutouts and gratuitous glows or particles.
 - Use screenshots of Domina only as high-level visual reference; translate principles into original Blood & Laurel assets and layouts.

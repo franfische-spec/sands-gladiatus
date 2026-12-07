@@ -198,3 +198,13 @@
 - Parent HEAD: `1fe1b94bfbe73106a3aaaf7960be2456eb2be7e0`.
 - No local Godot editor or input playtest was available. Visual review here is limited to CI-rendered deterministic captures; no live Ziva inspection or frame-time profiling is claimed.
 - Next: verify CI for this matcher fix; then improve 5v5 actor separation and replace some flat arena geometry with restrained pixel-native environmental detail, without copying Domina assets or layouts. Keep the enlarged 3v3/5v5 scale only if subsequent screenshots retain weapon/fighter separation.
+
+
+## P87 — First Domina-style native UI framing pass (2026-12-07 13:31 UTC)
+
+- Inspected run `47830539575` UI artifacts: entry screen `16064411764` (1600×900), with villa/ludus, skill-tree, market and arena captures. Current UI already has a restrained dark Roman palette, but modern rounded panels/buttons and large card surfaces are a major visual mismatch against the Domina-first target; the skill-tree list also remains a plain vertical catalogue.
+- Applied a shared, conservative visual pass in `scripts/main.gd`: square-cut panel corners, thin crisp borders with a restrained bottom/right inset edge, tighter 8×6 panel content margins, 32px buttons (previously 38px), compact 10px button labels, and explicit disabled/focus states. Existing game navigation, button callbacks and screen content are unchanged.
+- Updated `.ziva/skills/blood-laurel-visual-direction/SKILL.md` with square-frame/compact-control guidance and added a Node CI contract in `tests/editor-agent-integrations.test.cjs`. Changelog updated.
+- Parent HEAD: `748b5106d419d90def989d60ac36dae634d7ac17`. Visual policy/matcher correction CI `47831199131` passed. P84 gameplay/scale pipeline `47830539575` passed, including native stage assertions, renderer/Allegro/atlas validation, 3v3/5v5 captures and Windows/Linux exports. The new UI framing commit's CI/rendered captures are pending.
+- No local Godot runtime/editor is available; do not claim the altered UI has passed a rendered screenshot comparison until CI captures are inspected. No gameplay changes or FPS claims.
+- Next: inspect the new UI screenshots at 1600×900 to confirm the square frames read cleanly, then prioritize a custom skill-tree presentation (connected branches, roots and progression paths) and authored pixel-like arena/environment detail. Preserve game functionality and original art.
