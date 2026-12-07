@@ -80,3 +80,17 @@ test('all sixteen school body profiles remain mechanically distinct across every
   assert.match(native, /Schools %s and %s share the same body profile for %s recruits/);
   assert.match(native, /All sixteen school body profiles must remain distinct for %s recruits/);
 });
+
+
+test('all sixteen schools render a compact native class-signature layer', () => {
+  const blockStart = renderer.indexOf('func _draw_class_signature');
+  const blockEnd = renderer.indexOf('func render_silhouette', blockStart);
+  const block = renderer.slice(blockStart, blockEnd);
+  for (const school of schools) {
+    assert.match(block, new RegExp(`"${school}"\\s*:`), `${school} has an authored equipment signature`);
+  }
+  for (const family of ['sode shoulder plates', 'fur mantle', 'back quiver', 'bolt case', 'knuckle caps', 'Lambda crest']) {
+    assert.ok(block.includes(family), `missing signature treatment: ${family}`);
+  }
+  assert.match(native, /All sixteen class-signature masks must be distinct/);
+});

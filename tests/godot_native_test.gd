@@ -178,6 +178,35 @@ func _run_suite() -> void:
 			silhouette_masks[silhouette_signature] = silhouette_school
 		if silhouette_masks.size() != database.school_ids().size():
 			failures.append("Every fighting school must remain identifiable without its material colours.")
+
+		var signature_templates: Dictionary = database.sprites.get("templates", {})
+		var signature_skins: Array = signature_templates.get("skinRamps", [])
+		var signature_hairs: Array = signature_templates.get("hairRamps", [])
+		if signature_skins.is_empty() or signature_hairs.is_empty():
+			failures.append("Native class signatures could not load their material ramps.")
+		else:
+			var signature_kit: Dictionary = database.sprites.get("kits", {}).get("murmillo", {})
+			var signature_palette: Dictionary = pixel_renderer._material_palette(signature_kit, signature_skins[0], signature_hairs[0])
+			var class_signature_masks: Dictionary = {}
+			for signature_school in database.school_ids():
+				var signature_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+				signature_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+				pixel_renderer._draw_class_signature(signature_image, signature_school, signature_palette, 0, 0)
+				var signature_key := ""
+				var signature_pixel_count := 0
+				for signature_y in range(40):
+					for signature_x in range(32):
+						var signature_pixel := signature_image.get_pixel(signature_x, signature_y)
+						signature_key += "1" if signature_pixel.a > 0.0 else "0"
+						if signature_pixel.a > 0.0:
+							signature_pixel_count += 1
+				if signature_pixel_count < 4:
+					failures.append("School %s has no readable native equipment signature." % signature_school)
+				if class_signature_masks.has(signature_key):
+					failures.append("Schools %s and %s share the same standalone class signature." % [class_signature_masks[signature_key], signature_school])
+				class_signature_masks[signature_key] = signature_school
+			if class_signature_masks.size() != database.school_ids().size():
+				failures.append("All sixteen class-signature masks must be distinct.")
 		var champion_visual_fighter: Dictionary = lean_physique.duplicate(true)
 		champion_visual_fighter["honorTitle"] = "Champion of Rome"
 		var champion_visual_image: Image = pixel_renderer.render_frame(champion_visual_fighter, 0)
