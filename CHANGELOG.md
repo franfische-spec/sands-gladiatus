@@ -1,3 +1,10 @@
+## 2026-12-07 — Native 5v5 arena review and five-lane targeting
+- Extended the deterministic Godot arena review to produce both 3v3 and 5v5 captures using ten distinct fighters, ten school-specific weapons and the production CombatSimulator/ArenaStage path.
+- The 5v5 capture validates combat impacts, at least three survivors per side, a horizontal combat span of at least 180 simulation units, correct viewport dimensions and nonblank rendered pixels.
+- Added native 5v5 lane-target assertions for all five opposing pairs on both sides, alongside the existing 3v3 lane-target checks.
+- Reviewed the 5v5 image: all five initial lanes are present, and two fighters per side fall during the nine-second sample. As opponents disappear, engagements naturally consolidate, but the upper-left melee still becomes visually dense and needs tuning.
+- Full Godot 4.7.2 import/native tests, Node contracts, Allegro pipeline, five atlas exports/validations, 3v3/5v5 and five UI captures, and Windows/Linux desktop exports passed (run 47807115707; commit 4fa47e46).
+
 ## 2026-12-07 — Distributed 3v3 arena staging and live-bout viewport
 - Team combatants now enter staggered horizontal/depth lanes; each actor keeps a lane preference while its opponent remains available, and engagement load discourages allied dogpiles.
 - Manual target orders still override automatic selection; a defeated/unavailable lane opponent can be replaced. Damage, hit chance, cooldowns and initiative cadence are unchanged.

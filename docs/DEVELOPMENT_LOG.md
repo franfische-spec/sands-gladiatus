@@ -1,3 +1,11 @@
+## Native 5v5 arena capture and lane tests — 2026-12-07
+
+- Expanded the deterministic capture utility to run the prior 3v3 and a new 5v5 grand melee in sequence, using ten catalog schools and distinct school-compatible weapons. The 5v5 image is saved as a separate review artifact.
+- Added capture-time checks for impacts, three survivors per side, minimum horizontal spread, viewport size and nonblank image detail.
+- Added a native 5v5 fixture that verifies stable lane identity and matching initial target choices across all five lanes for both sides.
+- Inspected the resulting 5v5 frame: formations occupy five distinct initial sectors; after two casualties per side, lanes consolidate into a denser upper-left melee. The capture is useful for review, but more visual tuning is warranted.
+- Full Godot 4.7.2/native, Node contracts, Allegro, atlas, 3v3/5v5/UI captures and Windows/Linux exports passed (run 47807115707; commit 4fa47e46).
+
 ## Team arena lane staging and live viewport — 2026-12-07
 
 - Inspected deterministic 3v3 captures and found that symmetric x spawns plus distance-driven retargeting pulled all six actors into one central knot. Added stable team-lane identity, lane-aware target scoring and a stronger engagement-load penalty; manual orders and defeated-target replacement remain supported.

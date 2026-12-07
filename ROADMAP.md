@@ -914,4 +914,17 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Keep the long team health summary hidden during the live view while retaining the live battle status, latest event and manual orders.
 - [x] Require at least 160 simulation units of horizontal actor span in the deterministic 3v3 capture; native tests also assert three distinct matching-lane targets.
 - [x] Full Godot 4.7.2 import/native tests, Allegro, five atlas exports and validations, deterministic 3v3, five UI screenshots and Windows/Linux desktop builds passed (run 47805740661; commit 0b24f3b2).
-- [ ] Add 5v5 capture and review crowd depth, weapon trails, impact bursts and school-specific animation at full desktop scale. Visual/FPS sign-off remains open.
+- [x] Add deterministic 5v5 capture with five schools and weapons per side, alive-count, event, horizontal-span and nonblank-image validation.
+- [x] Add native initial target assertions for all five matched lanes on both sides.
+- [x] Inspect the exported 5v5 frame: initial lines occupy five sectors; fallen opponents permit sensible lane consolidation.
+- [ ] Improve the upper-left multi-fighter pile-up, and review crowd depth, weapon trails, impact bursts and school-specific animation at full desktop scale. Visual/FPS sign-off remains open.
+
+
+## P74 — Deterministic native 5v5 capture and lane validation (2026-12-07)
+- [x] Extend the native Godot SceneTree review tool to run a second 5v5 bout after 3v3, using ten fighters from ten schools and distinct weapons (gladius, trident, sica, hasta, spatha, axe, katana, bow, crossbow and cestus).
+- [x] Capture nine seconds of the production team-combat simulator and ArenaStage at 1440×810; save arena-combat-review-5v5.png as a dedicated artifact.
+- [x] Reject captures without impact events, at least three living fighters per side, 180 simulation units of horizontal span, correct dimensions and nonblank rendered pixels.
+- [x] Add native initial target tests verifying all five lane identities and matching-opponent choices for both sides; retain the 3v3 lane test.
+- [x] Add the 5v5 capture artifact to the same Godot CI workflow as the 3v3 and full UI review captures.
+- [x] Full Godot 4.7.2 import/native tests, source contracts, Allegro pipeline, five atlas export/validation checks, 3v3/5v5 capture, five UI screenshots and Windows/Linux desktop exports passed (run 47807115707; commit 4fa47e46).
+- [ ] Tune five-person lane density and the upper-left post-casualty cluster; continue visual review of weapon trails, crowd depth and impact effects. Artistic and FPS sign-off remain open.
