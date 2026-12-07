@@ -1,3 +1,7 @@
+## 2026-12-07 — Ludus Phase 1, Steps 2–3
+- Step 2 visually verified from real Godot captures at 1600×900 and 1920×1080 (artifact 16106758237, successful full CI run 47925673532): centered 3×/4× integer scaling, sharp nearest-neighbour edges, no stretch.
+- Step 3 adds independent native draw functions for sunset sky, deterministic skyline/cypresses, tiled roof/cornice, upper-floor wall, six columns, two house banners and the balustrade. No Dominus/attendant, curtain, room furnishing, yard props, text HUD, navigation or live-view replacement has been added.
+- Exact Step 3 CI run 47926312714 has passed Godot import, source/Node contracts and boot smoke; Allegro, screenshot capture and desktop-export gates remain pending.
 ## 2026-12-07 — Ludus Phase 1, Step 2: empty canvas scaffold
 - Added a dedicated 480×270 Godot Ludus scene with nearest filtering, centered integer scaling and six flat zone bands only.
 - Added automated 1600×900 and 1920×1080 screenshot capture, a focused Node contract test and CI artifact upload. Screenshot review and exact-checkpoint CI are pending; no live-screen integration or architecture art is included yet.
