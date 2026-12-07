@@ -1,3 +1,12 @@
+## Team arena lane staging and live viewport — 2026-12-07
+
+- Inspected deterministic 3v3 captures and found that symmetric x spawns plus distance-driven retargeting pulled all six actors into one central knot. Added stable team-lane identity, lane-aware target scoring and a stronger engagement-load penalty; manual orders and defeated-target replacement remain supported.
+- Offset player and rival formations horizontally while preserving depth lanes. The 3v3 capture now spans multiple sand sectors instead of one central contact patch.
+- During active combat, deployment folds, the start button disables, the arena grows to a 420px minimum, and the long roster health summary is hidden; the live status, event line and manual command panel remain visible. Result state restores deployment and detailed health.
+- Added native assertions for lane-matched targeting on both sides and a capture-time minimum horizontal actor span of 160 units.
+- Reviewed the refreshed 1440×810 arena and 1600×900 full-interface images. The new formation is more readable; school-specific animation, crowd/weapon/effect density and 5v5 scale still need further visual work.
+- Full Godot 4.7.2/native, Allegro, atlas export/validation, screenshot and Windows/Linux build CI passed (run 47805740661).
+
 ## Native UI scroll layout repair — 2026-12-06
 
 - Inspected the first full Godot UI captures and traced the empty skill-tree and market equipment shelves to the main view's non-expanding MarginContainer wrapper.

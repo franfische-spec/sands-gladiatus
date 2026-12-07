@@ -1,3 +1,10 @@
+## 2026-12-07 — Distributed 3v3 arena staging and live-bout viewport
+- Team combatants now enter staggered horizontal/depth lanes; each actor keeps a lane preference while its opponent remains available, and engagement load discourages allied dogpiles.
+- Manual target orders still override automatic selection; a defeated/unavailable lane opponent can be replaced. Damage, hit chance, cooldowns and initiative cadence are unchanged.
+- The active fight folds deployment controls, expands the arena stage to 420px and hides the long roster summary until the bout resolves, keeping live orders and event status visible.
+- The native capture rejects 3v3 scenes whose horizontal actor span collapses below 160 simulation units. Reviewed the refreshed 3v3 and full-interface captures.
+- Full Godot 4.7.2, native simulation/UI contracts, Allegro, five atlas exports/validations, 3v3 capture, five UI screenshots and Windows/Linux builds passed (run 47805740661; commit 0b24f3b2).
+
 ## 2026-12-06 — Native management UI scroll repair
 - Fixed the main view margin wrapper so it propagates horizontal and vertical expand flags; nested ScrollContainers now receive real viewport height.
 - Skill-tree rendering now holds a direct reference to the active node list instead of searching through descendants that may already be queued for deletion.

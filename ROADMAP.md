@@ -887,7 +887,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Validate output resolution and reject blank/near-blank viewport images.
 - [x] Add Node source contract and CI execution via Xvfb + Mesa software OpenGL; upload the screenshot as an artifact.
 - [x] Inspect the first captured arena image and record the current composition defects: the six fighters still converge into a tight central cluster, much of the sand remains unused, and the full Arena page clips the lower part of its battlefield panel.
-- [ ] Tune the 3v3 lanes, target distribution and arena viewport from the inspected capture; keep visual sign-off pending until fighters read clearly at native scale.
+- [x] Tune 3v3 lanes and target distribution: three horizontal/depth positions, persistent opposing-lane preference, and engagement-load balancing; native capture rejects narrow central pile-ups.
+- [x] Expand the live battlefield to 420px, fold deployment while the bout is active, and hide the long roster summary until the result so the arena and event feed remain visible.
+- [x] Inspect the refreshed 3v3 arena and full-interface captures; three engagements now occupy distinct sectors across the sand.
+- [ ] Further tune weapon trails, impact density, crowd layering and school-specific combat animation from exported 3v3/5v5 frames.
 - [ ] Add 5v5 capture after the 3v3 layout/render path is stable.
 
 - [x] Correct the source-contract matcher to allow the additional alive-count telemetry between impact and pixel-sample metrics; fresh CI required.
@@ -900,4 +903,15 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Make the native screenshot runner fail when skill-tree nodes or compatible equipment rows are missing.
 - [x] Inspect the refreshed native entry, villa, skill-tree, market and arena screenshots; confirm the previously empty skill and equipment sections now render.
 - [x] Full Godot 4.7.2 import/native suite, Allegro pipeline, atlas export/validation and Windows/Linux desktop exports passed (run 47585426274, commit d72c08e3).
-- [ ] Improve the Arena page's available battlefield height and prevent the lower action area from being clipped at standard 1600×900.
+- [x] Improve the active Arena page's battlefield height and prevent the roster summary from clipping the live view at standard 1600×900 (fold deployment, 420px stage, compact live status).
+
+
+## P73 — Distributed team engagements and readable live arena (2026-12-07)
+- [x] Give each team actor a stable lane identity in standard team bouts; prefer the corresponding opposing lane while that opponent remains available.
+- [x] Spawn teams in staggered horizontal positions and depth lanes; use engagement-load balancing to discourage same-target pile-ups without overriding manual orders.
+- [x] Preserve target replacement when a lane opponent is defeated; free-for-all actors without team-lane metadata retain their existing faction-bound target selection.
+- [x] Collapse deployment controls during an active bout, disable duplicate bout starts and expand ArenaStage to 420px; restore deployment and roster details after the result.
+- [x] Keep the long team health summary hidden during the live view while retaining the live battle status, latest event and manual orders.
+- [x] Require at least 160 simulation units of horizontal actor span in the deterministic 3v3 capture; native tests also assert three distinct matching-lane targets.
+- [x] Full Godot 4.7.2 import/native tests, Allegro, five atlas exports and validations, deterministic 3v3, five UI screenshots and Windows/Linux desktop builds passed (run 47805740661; commit 0b24f3b2).
+- [ ] Add 5v5 capture and review crowd depth, weapon trails, impact bursts and school-specific animation at full desktop scale. Visual/FPS sign-off remains open.
