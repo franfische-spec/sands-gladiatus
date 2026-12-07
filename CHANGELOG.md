@@ -1,3 +1,8 @@
+## 2026-12-07 — Low-interruption autonomous work rule
+
+- Made it mandatory for every chat and repository agent to minimize routine interruptions and keep owner-facing explanations brief, outcome-focused and free of unnecessary process narration.
+- Added the communication standard to the first-action rule bootstrap and CI regression contracts. Technical verification, evidence and durable handoffs remain complete; concise chat updates do not excuse incomplete engineering records.
+
 ## 2026-12-07 — Directional pixel contact flashes (P126)
 
 - Arena hit sparks now retain the normalized incoming contact heading and render a short two-tone pixel slash aligned to the weapon impact; directionless hits use a compact cross-shaped glint. Critical-hit rays remain layered on top.
