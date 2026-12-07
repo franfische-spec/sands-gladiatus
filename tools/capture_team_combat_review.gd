@@ -345,7 +345,8 @@ func _capture_solo_stagger_review(database: Node, output_directory: String) -> b
 	defender["facing"] = -1
 	defender["phase"] = "recover"
 	defender["phaseTime"] = 0.25
-	defender["cooldown"] = 1.0
+	defender["cooldown"] = 10.0
+	defender["manualOrder"] = "autonomous"
 	defender["balance"] = 22.0
 	defender["stamina"] = 100.0
 	defender["hp"] = 500
@@ -391,11 +392,13 @@ func _capture_solo_stagger_review(database: Node, output_directory: String) -> b
 	var sampled_pose_ids: Array[int] = []
 	for sample_index in range(6):
 		if sample_index > 0:
-			for _tick in range(6):
-				simulator.step(1.0 / 60.0)
+			for _simulation_tick in range(2):
+				# CombatSimulator clamps a step to 0.05s; render the fighter three times at 60Hz per sim step.
+				simulator.step(0.05)
 				arena.update_battle(simulator.battle)
-				target_view._process(1.0 / 60.0)
-				await process_frame
+				for _render_tick in range(3):
+					target_view._process(1.0 / 60.0)
+					await process_frame
 		else:
 			await process_frame
 		await RenderingServer.frame_post_draw

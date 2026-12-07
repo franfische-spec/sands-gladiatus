@@ -81,15 +81,23 @@ test('arena sand uses subtle footwork scuffs instead of a dominant centre ring',
 
 
 test('native 1v1 review captures the deterministic stagger hold and recovery restart', () => {
-  assert.match(capture, /func _capture_solo_stagger_review\(database: Node, output_directory: String\) -> bool/);
-  assert.match(capture, /simulator\.start_bout\(player_source, enemy_source, COMBAT_SEED \+ 11\)/);
-  assert.match(capture, /simulator\._perform_attack\(attacker, defender, profile, 50\.0\)/);
-  assert.match(capture, /target_view\.set_process\(false\)/);
-  assert.match(capture, /target_view\._process\(1\.0 \/ 60\.0\)/);
-  assert.match(capture, /sampled_pose_ids\[2\] != 44 or sampled_pose_ids\[3\] != 44/);
-  assert.match(capture, /sampled_phases\[4\] != "recover"/);
-  assert.match(capture, /arena-combat-review-1v1\.png/);
-  assert.match(capture, /arena-combat-sequence-review-1v1\.png/);
+  const start = capture.indexOf('func _capture_solo_stagger_review');
+  const end = capture.indexOf('func _sequence_shows_motion', start);
+  const solo = capture.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'dedicated 1v1 phase review exists');
+  assert.match(solo, /simulator\.start_bout\(player_source, enemy_source, COMBAT_SEED \+ 11\)/);
+  assert.match(solo, /simulator\._perform_attack\(attacker, defender, profile, 50\.0\)/);
+  assert.match(solo, /target_view\.set_process\(false\)/);
+  assert.match(solo, /defender\["manualOrder"\] = "autonomous"/);
+  assert.match(solo, /defender\["cooldown"\] = 10\.0/);
+  assert.match(solo, /simulator\.step\(0\.05\)/);
+  assert.match(solo, /for _render_tick in range\(3\)/);
+  assert.doesNotMatch(solo, /simulator\.step\(1\.0 \/ 60\.0\)/);
+  assert.match(solo, /target_view\._process\(1\.0 \/ 60\.0\)/);
+  assert.match(solo, /sampled_pose_ids\[2\] != 44 or sampled_pose_ids\[3\] != 44/);
+  assert.match(solo, /sampled_phases\[4\] != "recover"/);
+  assert.match(solo, /arena-combat-review-1v1\.png/);
+  assert.match(solo, /arena-combat-sequence-review-1v1\.png/);
   assert.match(workflow, /blood-and-laurel-native-1v1-arena-review/);
   assert.match(workflow, /art\/generated\/arena-combat-review-1v1\.png/);
   assert.match(workflow, /arena-combat-sequence-review-1v1\.png/);
