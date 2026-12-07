@@ -616,3 +616,7 @@
 
 ## 2026-12-07 — Fix sequence motion color comparison for Godot
 - The first updated capture run reached the arena review but Godot rejected `Color.distance_to()` during script parsing; Color does not expose that method in the pinned engine. Replaced it with explicit RGBA channel deltas while retaining the six-frame, 12-tick cadence and strict visible-change threshold. No runtime combat behavior changed.
+
+
+## 2026-12-07 — Consecutive team-combat motion validation
+- The successful P124 capture review produced six frames per formation at 12 simulation-tick intervals; all five 3v3 and 5v5 comparisons passed against the trigger frame. Tightened the gate to compare each frame with its immediate predecessor, proving continuous visible change across the strip rather than only divergence from the first frame. Added Node contract assertions for the consecutive-sample rule. Runtime combat and rendering are unchanged; new CI verification is pending.
