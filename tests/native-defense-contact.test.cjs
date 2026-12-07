@@ -1,0 +1,49 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const fighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8');
+const arena = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
+const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
+
+test('successful parries trigger brief defensive marks on the defending fighter only', () => {
+  const eventStart = arena.indexOf('func _process_battle_events');
+  const eventEnd = arena.indexOf('\nfunc _solo_actor_impact_position', eventStart);
+  const eventHandler = arena.slice(eventStart, eventEnd);
+  assert.ok(eventStart >= 0 && eventEnd > eventStart, 'battle event handler exists');
+  assert.match(eventHandler, /if kind == "parry":[\s\S]*?source_sprite\.set_impact_emphasis\("parry"\)[\s\S]*?source_sprite\.set_defensive_contact\(\)/);
+  assert.match(eventHandler, /if not _reduced_motion:[\s\S]*?source_sprite\.set_defensive_contact\(\)/);
+  assert.match(eventHandler, /if kind == "parry":[\s\S]*?target_sprite\.set_impact_emphasis\("stagger"/);
+  assert.doesNotMatch(eventHandler, /target_sprite\.set_defensive_contact\(\)/);
+});
+
+test('shield, Scissor and Retiarius defences resolve distinct pixel-contact geometry', () => {
+  assert.match(fighter, /func _defensive_contact_profile\(\) -> Dictionary/);
+  assert.match(fighter, /class_id == "scissor" and weapon_style\.contains\("scissor"\)[\s\S]*?"kind": "scissor_catch"/);
+  assert.match(fighter, /class_id == "retiarius"[\s\S]*?"kind": "net_control"/);
+  assert.match(fighter, /"kind": "shield_check"/);
+  assert.match(fighter, /"segments": \[/);
+  assert.match(fighter, /"edgeColor": Color\("#244d4a"\)/);
+  assert.match(fighter, /"lightColor": Color\("#9bc4b2"\)/);
+  assert.match(fighter, /func _defensive_contact_anchor\(\) -> Vector2/);
+  assert.match(fighter, /if facing_left:[\s\S]*?anchor\.x = 32\.0 - anchor\.x/);
+  assert.match(native, /Shield-bearing schools did not resolve the compact rim-check contact signature/);
+  assert.match(native, /Scissor parries did not resolve the dedicated opposed-blade catch marks/);
+  assert.match(native, /Retiarius trident parries did not resolve the compact net-control lattice/);
+  assert.match(native, /Shield contact glint did not mirror to the opposite-facing pixel anchor/);
+});
+
+test('defensive contact marks use hard pixel lines, brief decay and reduced-motion gating', () => {
+  assert.match(fighter, /func set_defensive_contact\(\) -> void/);
+  assert.match(fighter, /defensive_contact_time = float\(profile\.get\("duration", 0\.16\)\)/);
+  assert.match(fighter, /func _draw_defensive_contact\(\) -> void/);
+  assert.match(fighter, /draw_line\(start_point, end_point, edge_color, 2\.0, false\)/);
+  assert.match(fighter, /draw_line\(start_point, end_point, light_color, 1\.0, false\)/);
+  assert.match(fighter, /defensive_contact_time = maxf\(0\.0, defensive_contact_time - delta\)/);
+  assert.match(fighter, /defensive_contact_profile\.clear\(\)/);
+  assert.match(native, /Defensive contact overlays did not cleanly expire/);
+  assert.match(arena, /if not _reduced_motion:[\s\S]*?source_sprite\.set_defensive_contact\(\)/);
+});

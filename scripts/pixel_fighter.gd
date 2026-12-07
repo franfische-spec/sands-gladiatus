@@ -20,6 +20,8 @@ var impact_emphasis := 1.0
 var impact_direction := Vector2.ZERO
 var frames_per_second := 24.0
 var textures: Array[Texture2D] = []
+var defensive_contact_time := 0.0
+var defensive_contact_profile: Dictionary = {}
 
 func _ready() -> void:
 	if sprite == null:
@@ -46,6 +48,8 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	renderer = RENDERER_SCRIPT.new()
 	renderer.configure(sprite_catalog)
 	textures.clear()
+	defensive_contact_time = 0.0
+	defensive_contact_profile.clear()
 	var frame_count := int(sprite_catalog.get("pixelArt", {}).get("width", 32))
 	var frames: Array = sprite_catalog.get("templates", {}).get("frames", [])
 	frame_count = frames.size()
@@ -99,6 +103,114 @@ func set_combat_pose(pose: String) -> void:
 	frame_cursor = posmod(animation_seed, animation_frames.size()) if normalized in ["idle", "guard", "approach", "retreat"] and not animation_frames.is_empty() else 0
 	_apply_pose_transform()
 	_update_texture()
+
+func _defensive_contact_profile() -> Dictionary:
+	var class_id := str(fighter_data.get("classId", "murmillo")).to_lower()
+	var kit: Dictionary = sprite_catalog.get("kits", {}).get(class_id, {})
+	var gear: Dictionary = fighter_data.get("gear", {})
+	var weapon_style := _weapon_style()
+	if class_id == "scissor" and weapon_style.contains("scissor"):
+		var scissor_weapon: Dictionary = _weapon_trail_profile()
+		var scissor_anchor := Vector2(scissor_weapon.get("tip", Vector2i(26, 21))) + Vector2(-2.0, 1.0)
+		return {
+			"kind": "scissor_catch",
+			"anchor": scissor_anchor.round(),
+			"segments": [
+				[Vector2(-4.0, -3.0), Vector2.ZERO],
+				[Vector2.ZERO, Vector2(4.0, -3.0)],
+				[Vector2(-4.0, 3.0), Vector2.ZERO],
+				[Vector2.ZERO, Vector2(4.0, 3.0)]
+			],
+			"edgeColor": Color("#3d4548"),
+			"lightColor": Color("#e2d5b5"),
+			"duration": 0.18
+		}
+	if class_id == "retiarius" and (weapon_style.contains("trident") or str(kit.get("shield", "")) == "net"):
+		var trident_weapon: Dictionary = _weapon_trail_profile()
+		var trident_anchor := Vector2(trident_weapon.get("tip", Vector2i(32, 16))) + Vector2(-5.0, 2.0)
+		return {
+			"kind": "net_control",
+			"anchor": trident_anchor.round(),
+			"segments": [
+				[Vector2(-5.0, -3.0), Vector2(4.0, 3.0)],
+				[Vector2(-5.0, 3.0), Vector2(4.0, -3.0)],
+				[Vector2(-2.0, -3.0), Vector2(-2.0, 3.0)],
+				[Vector2(2.0, -3.0), Vector2(2.0, 3.0)]
+			],
+			"edgeColor": Color("#244d4a"),
+			"lightColor": Color("#9bc4b2"),
+			"duration": 0.20
+		}
+	var shield_style := str(kit.get("shield", "none")).to_lower()
+	var shield_id := str(gear.get("shield", ""))
+	if not shield_id.is_empty():
+		var shield_visual: Dictionary = sprite_catalog.get("equipmentVisuals", {}).get(shield_id, {})
+		if str(shield_visual.get("slot", "")) == "shield":
+			shield_style = str(shield_visual.get("family", shield_visual.get("style", "shield"))).to_lower()
+		else:
+			shield_style = "none"
+	if shield_style in ["none", "net", "lasso"]:
+		return {}
+	return {
+		"kind": "shield_check",
+		"anchor": Vector2(6.0, 21.0),
+		"segments": [
+			[Vector2(-3.0, -5.0), Vector2(2.0, -3.0)],
+			[Vector2(2.0, -3.0), Vector2(4.0, 1.0)],
+			[Vector2(4.0, 1.0), Vector2(0.0, 4.0)]
+		],
+		"edgeColor": Color("#55432f"),
+		"lightColor": Color("#ddbd80"),
+		"duration": 0.16
+	}
+
+func _defensive_contact_anchor() -> Vector2:
+	if defensive_contact_profile.is_empty():
+		return Vector2.ZERO
+	var anchor := Vector2(defensive_contact_profile.get("anchor", Vector2.ZERO))
+	if facing_left:
+		anchor.x = 32.0 - anchor.x
+	return anchor.round()
+
+func _defensive_contact_point(anchor: Vector2, offset: Vector2) -> Vector2:
+	var point := anchor + offset
+	if facing_left:
+		point.x = 32.0 - point.x
+	return point.round()
+
+func set_defensive_contact() -> void:
+	var profile := _defensive_contact_profile()
+	if profile.is_empty():
+		return
+	defensive_contact_profile = profile
+	defensive_contact_time = float(profile.get("duration", 0.16))
+	queue_redraw()
+
+func _draw_defensive_contact() -> void:
+	if defensive_contact_time <= 0.0 or defensive_contact_profile.is_empty():
+		return
+	var anchor := Vector2(defensive_contact_profile.get("anchor", Vector2.ZERO))
+	var duration := maxf(0.01, float(defensive_contact_profile.get("duration", 0.16)))
+	var fade := clampf(defensive_contact_time / duration, 0.0, 1.0)
+	var kind := str(defensive_contact_profile.get("kind", ""))
+	var edge_color: Color = defensive_contact_profile.get("edgeColor", Color("#55432f"))
+	var light_color: Color = defensive_contact_profile.get("lightColor", Color("#ddbd80"))
+	edge_color.a *= fade * 0.78
+	light_color.a *= fade
+	for segment_value in defensive_contact_profile.get("segments", []):
+		var segment: Array = segment_value
+		if segment.size() < 2:
+			continue
+		var start_point := _defensive_contact_point(anchor, Vector2(segment[0]))
+		var end_point := _defensive_contact_point(anchor, Vector2(segment[1]))
+		draw_line(start_point, end_point, edge_color, 2.0, false)
+		draw_line(start_point, end_point, light_color, 1.0, false)
+	var flash_point := _defensive_contact_point(anchor, Vector2.ZERO)
+	draw_rect(Rect2(flash_point, Vector2.ONE), light_color, true)
+	if kind == "net_control":
+		var barb_left := _defensive_contact_point(anchor, Vector2(4.0, 3.0))
+		var barb_right := _defensive_contact_point(anchor, Vector2(6.0, 1.0))
+		draw_line(barb_left, barb_right, light_color, 1.0, false)
 
 func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO, weapon_type: String = "melee", weapon_damage: float = 2.0, ranged: bool = false) -> void:
 	impact_direction = direction.normalized() if direction.length_squared() > 0.001 else Vector2.ZERO
@@ -402,6 +514,11 @@ func _process(delta: float) -> void:
 	var motion_blend := 1.0 - exp(-motion_response * delta)
 	pose_offset = pose_offset.lerp(pose_offset_target, motion_blend)
 	_sync_sprite_transform()
+	if defensive_contact_time > 0.0:
+		defensive_contact_time = maxf(0.0, defensive_contact_time - delta)
+		if defensive_contact_time <= 0.0:
+			defensive_contact_profile.clear()
+		queue_redraw()
 	if textures.is_empty() or animation_frames.is_empty():
 		return
 	frame_clock += delta
@@ -549,6 +666,7 @@ func _draw() -> void:
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction, 0.0)).round(), Vector2(1.0, 1.0)), Color("#d6b17b", 0.44))
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction * 3.0, -1.0)).round(), Vector2(1.0, 1.0)), Color("#eed09a", 0.36))
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction * 4.0, 1.0)).round(), Vector2(2.0, 1.0)), Color("#aa8056", 0.30))
+	_draw_defensive_contact()
 	if animation_phase not in ["strike", "riposte"] or animation_frames.size() < 2:
 		return
 	var progress := float(frame_cursor) / float(animation_frames.size() - 1)

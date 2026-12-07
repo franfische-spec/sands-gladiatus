@@ -736,6 +736,54 @@ func _run_suite() -> void:
 		var punch_trail: Dictionary = fighter_view._weapon_trail_profile()
 		if str(punch_trail.get("family", "")) != "punch" or float(punch_trail.get("width", 0.0)) != 1.0:
 			failures.append("Cestus strikes did not use the compact knuckle-impact trail.")
+		var shield_contact_actor: Dictionary = lean_physique.duplicate(true)
+		shield_contact_actor["classId"] = "murmillo"
+		shield_contact_actor["gear"] = {"weapon": "gladius"}
+		fighter_view.configure(shield_contact_actor, database.sprites, false, false, 1.0)
+		var shield_contact: Dictionary = fighter_view._defensive_contact_profile()
+		var shield_anchor_right: Vector2 = fighter_view._defensive_contact_anchor()
+		if str(shield_contact.get("kind", "")) != "shield_check" or (shield_contact.get("segments", []) as Array).size() != 3:
+			failures.append("Shield-bearing schools did not resolve the compact rim-check contact signature.")
+		fighter_view.set_defensive_contact()
+		if str(fighter_view.defensive_contact_profile.get("kind", "")) != "shield_check" or fighter_view.defensive_contact_time <= 0.0:
+			failures.append("A live shield parry did not arm its short defensive contact overlay.")
+		fighter_view.set_facing(-1)
+		var shield_anchor_left: Vector2 = fighter_view._defensive_contact_anchor()
+		if not is_equal_approx(shield_anchor_right.x + shield_anchor_left.x, 32.0):
+			failures.append("Shield contact glint did not mirror to the opposite-facing pixel anchor.")
+		var scissor_contact_actor: Dictionary = lean_physique.duplicate(true)
+		var scissor_contact_gear: Dictionary = scissor_contact_actor.get("gear", {}).duplicate(true)
+		scissor_contact_actor["classId"] = "scissor"
+		scissor_contact_gear["weapon"] = "scissorBlade"
+		scissor_contact_actor["gear"] = scissor_contact_gear
+		fighter_view.configure(scissor_contact_actor, database.sprites, false, false, 1.0)
+		var scissor_contact: Dictionary = fighter_view._defensive_contact_profile()
+		if str(scissor_contact.get("kind", "")) != "scissor_catch" or (scissor_contact.get("segments", []) as Array).size() != 4:
+			failures.append("Scissor parries did not resolve the dedicated opposed-blade catch marks.")
+		var net_contact_actor: Dictionary = lean_physique.duplicate(true)
+		var net_contact_gear: Dictionary = net_contact_actor.get("gear", {}).duplicate(true)
+		net_contact_actor["classId"] = "retiarius"
+		net_contact_gear["weapon"] = "barbedTrident"
+		net_contact_actor["gear"] = net_contact_gear
+		fighter_view.configure(net_contact_actor, database.sprites, false, false, 1.0)
+		var net_contact: Dictionary = fighter_view._defensive_contact_profile()
+		if str(net_contact.get("kind", "")) != "net_control" or (net_contact.get("segments", []) as Array).size() != 4:
+			failures.append("Retiarius trident parries did not resolve the compact net-control lattice.")
+		var unshielded_contact_actor: Dictionary = lean_physique.duplicate(true)
+		unshielded_contact_actor["classId"] = "pugilist"
+		unshielded_contact_actor["gear"] = {"weapon": "leatherCestus"}
+		fighter_view.configure(unshielded_contact_actor, database.sprites, false, false, 1.0)
+		if not fighter_view._defensive_contact_profile().is_empty():
+			failures.append("An unshielded Pugilist incorrectly received a shield or specialist catch overlay.")
+		fighter_view.configure(shield_contact_actor, database.sprites, false, false, 1.0)
+		fighter_view.set_defensive_contact()
+		fighter_view._process(0.08)
+		if fighter_view.defensive_contact_time <= 0.0 or fighter_view.defensive_contact_time >= 0.16:
+			failures.append("Defensive contact overlays did not decay smoothly over their brief visual window.")
+		fighter_view._process(0.20)
+		if fighter_view.defensive_contact_time > 0.0 or not fighter_view.defensive_contact_profile.is_empty():
+			failures.append("Defensive contact overlays did not cleanly expire without a lingering mark.")
+
 		var pugio_trail_actor: Dictionary = lean_physique.duplicate(true)
 		var pugio_trail_gear: Dictionary = pugio_trail_actor.get("gear", {}).duplicate(true)
 		pugio_trail_gear["weapon"] = "pugio"

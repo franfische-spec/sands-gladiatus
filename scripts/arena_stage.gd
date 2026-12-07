@@ -238,6 +238,8 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 		if kind == "parry":
 			if source_sprite != null:
 				source_sprite.set_impact_emphasis("parry")
+				if not _reduced_motion:
+					source_sprite.set_defensive_contact()
 			if target_sprite != null:
 				target_sprite.set_impact_emphasis("stagger", 0.0, 0.0, false, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		elif target_sprite != null:
