@@ -72,3 +72,11 @@ test('pure-black class silhouette masks are exported and validated as a separate
   assert.match(native, /Persistent career scars did not alter the gladiator's visible sprite/);
   assert.match(native, /Persistent injuries did not add visible bandaging to the fighter/);
 });
+
+test('all sixteen school body profiles remain mechanically distinct across every recruit physique', () => {
+  assert.match(renderer, /School offsets deliberately alter body proportions, not only equipment silhouettes/);
+  assert.match(native, /var silhouette_physiques := \["lean", "athletic", "stocky", "heavy"\]/);
+  assert.match(native, /pixel_renderer\._physique_profile\(school_profile_fighter, \{\}\)/);
+  assert.match(native, /Schools %s and %s share the same body profile for %s recruits/);
+  assert.match(native, /All sixteen school body profiles must remain distinct for %s recruits/);
+});
