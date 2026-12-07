@@ -773,8 +773,20 @@ func _run_suite() -> void:
 		if spear_recoil >= standard_weapon_recoil or spear_recoil <= projectile_recoil:
 			failures.append("Spear thrust recoil did not remain between projectile and standard melee force.")
 		fighter_view.set_combat_pose("stagger")
-		if fighter_view.animation_frames != [41, 42, 43, 42, 44] or not fighter_view.animation_loops:
-			failures.append("Native stagger did not select its own looping balance-loss track.")
+		if fighter_view.animation_frames != [41, 42, 43, 42, 44] or fighter_view.animation_loops:
+			failures.append("Native stagger did not select its finite balance-loss track.")
+		fighter_view._process(0.24)
+		if int(fighter_view.frame_cursor) != fighter_view.animation_frames.size() - 1:
+			failures.append("Native stagger did not reach its final low balance-loss pose.")
+		var final_stagger_frame := int(fighter_view.animation_frames[fighter_view.frame_cursor])
+		if final_stagger_frame != 44:
+			failures.append("Native stagger did not settle on the authored low terminal reaction pose.")
+		fighter_view._process(0.16)
+		if int(fighter_view.frame_cursor) != fighter_view.animation_frames.size() - 1:
+			failures.append("Native stagger wrapped back upright instead of holding its terminal reaction pose.")
+		fighter_view.set_combat_pose("recover")
+		if fighter_view.frame_cursor != 0 or fighter_view.animation_frames != [12, 13, 14, 15, 16, 17] or fighter_view.animation_loops:
+			failures.append("Native recovery did not restart its finite authored return-to-guard track after stagger.")
 		fighter_view.set_combat_pose("guard")
 		if not fighter_view.animation_loops:
 			failures.append("Native guard animation should remain in a living idle loop.")

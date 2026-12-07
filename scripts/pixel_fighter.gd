@@ -94,7 +94,7 @@ func set_combat_pose(pose: String) -> void:
 	frame_clock = 0.0
 	frame_cursor = 0
 	animation_frames = _track_for_phase(normalized)
-	animation_loops = normalized in ["idle", "guard", "stagger", "approach", "retreat"]
+	animation_loops = normalized in ["idle", "guard", "approach", "retreat"]
 	var animation_seed := int(fighter_data.get("visualSeed", 0))
 	frame_cursor = posmod(animation_seed, animation_frames.size()) if normalized in ["idle", "guard", "approach", "retreat"] and not animation_frames.is_empty() else 0
 	_apply_pose_transform()

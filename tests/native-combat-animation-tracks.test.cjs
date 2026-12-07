@@ -23,7 +23,7 @@ test('native animation follows phase-specific authored sequences instead of loop
   assert.match(nativeTests, /guard loops on the same frame instead of a deterministic personal offset/);
   assert.match(nativeTests, /walking cycles in lockstep instead of a deterministic personal offset/);
   assert.match(nativeTests, /attack did not begin at its authored first frame/);
-  assert.match(fighter, /animation_loops = normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
+  assert.match(fighter, /animation_loops = normalized in \["idle", "guard", "approach", "retreat"\]/);
   assert.doesNotMatch(fighter, /frame_cursor = \(frame_cursor \+ 1\) % textures\.size\(\)/);
 });
 
@@ -131,4 +131,13 @@ test('stance-specific approach and retreat retain mobile, planted and ranged foo
   assert.match(nativeTests, /Mobile, hunting and planted-wide schools did not retain distinct forward footwork distances/);
   assert.match(nativeTests, /Ranged footwork did not favor a restrained advance and longer guarded backpedal/);
   assert.match(nativeTests, /Stance-weighted forward footwork did not mirror for a left-facing fighter/);
+});
+
+
+test('stagger is finite, holds its low terminal pose and yields cleanly into recovery', () => {
+  assert.match(fighter, /"stagger":[\s\S]*?return \[41, 42, 43, 42, 44\]/);
+  assert.match(fighter, /animation_loops = normalized in \["idle", "guard", "approach", "retreat"\]/);
+  assert.match(nativeTests, /Native stagger did not select its finite balance-loss track/);
+  assert.match(nativeTests, /Native stagger wrapped back upright instead of holding its terminal reaction pose/);
+  assert.match(nativeTests, /Native recovery did not restart its finite authored return-to-guard track after stagger/);
 });
