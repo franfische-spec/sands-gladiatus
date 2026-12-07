@@ -680,3 +680,8 @@
 - `CHANGELOG.md` records P130. The eight advance/retreat atlas frames, frame indices, phase animation speed, damage, targeting, simulation, balance and save data were not changed. CI and rendered captures are pending.
 - Next: validate the native matrix and inspect new 3v3/5v5 sequences; reject any stance profile that causes sliding, unnatural lunges or breaks spacing. Keep the 32×40 pixel grid and the new P129 weapon/physique momentum response.
 
+
+ 
+### P130 CI correction — update locomotion contract to stance profiles
+- CI run `47873462742` on initial P130 head passed Godot import/parse, then failed the Node source-contract suite because `tests/native-locomotion-cycle.test.cjs` still required the old fixed 0.28 advance offset. Production code now correctly reads the stance profile. Replaced the obsolete literal assertion with direct checks for stance-profile-driven advance/retreat offsets and the native mobile/hunter/wide/ranged matrix; no test coverage was removed.
+
