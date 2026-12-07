@@ -701,3 +701,13 @@
 - The run's capture artifacts exist, but their image contents were not opened/visually inspected in this session. Therefore P130 has automated verification, not new visual sign-off. No manual desktop playtest or sustained 60 FPS certification is claimed.
 - No gameplay balance, damage, target selection, simulation cadence or save schema changed in P130. The current PR #26 remains draft, open and non-mergeable; it is still 166 commits behind the migration base and is not part of this branch's verified result.
 - Next: inspect the P130 arena/UI/atlas artifact images; if any foot-contact or stance pacing defect is visible, fix it with a narrow native test. Then continue animation/locomotion polish without changing atlas indices or weakening visual contracts.
+
+
+## P131 — Retire superseded target-retention PR (2026-12-07 17:22 UTC)
+
+- Re-read the current rule bootstrap and resumed from the P130 verification checkpoint. Compared PR #26's exact patches against the live `migration/godot-4-runtime` base before changing PR state.
+- Confirmed the current base already contains the entire functional change: `scripts/combat_simulator.gd` uses the 24-point target-retention penalty (no 8-point legacy penalty); `tests/godot_native_test.gd` contains both minor-distance retention and substantial-opportunity reassessment fixtures; `tests/native-target-distribution.test.cjs` asserts the same; and `tests/native-weapon-trails.test.cjs` contains the PR's multi-point trail and geometry contracts.
+- Current-base CI run **47873820272** passed end-to-end on implementation head `075fbf18934d4022de7a5b5948fd2ba170fb1bae`, including native combat, Node contracts, Allegro, atlas validation, 3v3/5v5 and UI capture generation, and Windows/Linux exports.
+- Added the supersession evidence to PR #26 and closed it as superseded. No functional changes were discarded; the old branch's 166-commit divergence is no longer a blocker or a candidate for merging. PR comment ID: 7490216237. PR state after update: closed; merged: false.
+- P130 artifacts exist (3v3 `16085425666`, 5v5 `16082499975`, UI `16084286774`, atlas `16084507899`, desktop `16084762519`), but image contents still need visual inspection. No manual desktop playtest or measured 60 FPS certification is claimed.
+- Next: inspect the P130 image artifacts and continue the next visual/animation milestone on the current migration branch. Keep combat targeting stable and avoid reopening the stale PR.
