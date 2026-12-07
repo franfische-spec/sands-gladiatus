@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const capture = fs.readFileSync(path.join(root, 'tools', 'capture_team_combat_review.gd'), 'utf8');
+const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8');
 
 test('native 3v3 arena capture uses the real deterministic combat and renderer paths', () => {
