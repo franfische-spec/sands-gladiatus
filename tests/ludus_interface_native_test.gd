@@ -23,6 +23,8 @@ func _run() -> void:
 	campaign_state["week"] = 3
 	campaign_state["season"] = "summer"
 	campaign_state["denarii"] = 742
+	campaign_state["food"] = 58
+	campaign_state["morale"] = 83
 	campaign_state["renown"] = 12
 
 	var viewport := SubViewport.new()
@@ -46,13 +48,19 @@ func _run() -> void:
 		var brand := interface_layer.call("get_hud_label", "HUD_Brand") as Label
 		var date_label := interface_layer.call("get_hud_label", "HUD_CampaignDate") as Label
 		var treasury_label := interface_layer.call("get_hud_label", "HUD_Treasury") as Label
+		var grain_label := interface_layer.call("get_hud_label", "HUD_Grain") as Label
+		var morale_label := interface_layer.call("get_hud_label", "HUD_Morale") as Label
 		if brand == null or brand.text != "BLOOD & LAUREL":
 			failures.append("Step 7 HUD brand label is missing.")
 		if date_label == null or date_label.text != "YEAR 2  ·  WEEK 03  ·  SUMMER":
 			failures.append("Step 7 campaign date is not bound to live campaign state.")
 		if treasury_label == null or treasury_label.text != "742 DEN.  ·  RENOWN 12":
 			failures.append("Step 7 treasury and renown are not bound to live campaign state.")
-		for label in [brand, date_label, treasury_label]:
+		if grain_label == null or grain_label.text != "GRAIN 58":
+			failures.append("Step 7 grain stock is not bound to live campaign state.")
+		if morale_label == null or morale_label.text != "MORALE 83%":
+			failures.append("Step 7 morale is not bound to live campaign state.")
+		for label in [brand, date_label, grain_label, morale_label, treasury_label]:
 			if label != null and label.get_theme_font_size("font_size") < 16:
 				failures.append("Step 7 HUD text is smaller than the 16 screen-pixel readability target.")
 
@@ -60,8 +68,14 @@ func _run() -> void:
 		var advance_events: Array[String] = []
 		scene.navigation_requested.connect(_capture_navigation.bind(navigation_events))
 		scene.advance_week_requested.connect(_capture_advance_week.bind(advance_events))
-		var expected_routes: Array[String] = ["estate", "roster", "training", "improvements", "market", "arena"]
-		var expected_labels: Array[String] = ["LUDUS", "GLADIATORS", "TRAINING", "BUILD", "MARKET", "ARENA"]
+		var expected_routes: Array[String] = [
+			"estate", "roster", "training", "arena", "skills",
+			"improvements", "market", "stables", "rivals", "legacy"
+		]
+		var expected_labels: Array[String] = [
+			"LUDUS", "GLADIATORS", "TRAINING", "ARENA", "SKILLS",
+			"BUILD", "MARKET", "STABLES", "RIVALS", "HOUSEHOLD"
+		]
 		for index in range(expected_routes.size()):
 			var view_id := expected_routes[index]
 			var button := interface_layer.call("get_navigation_button", view_id) as Button
@@ -88,7 +102,11 @@ func _run() -> void:
 			failures.append("Step 7 END WEEK action is missing.")
 		else:
 			end_week.pressed.emit()
-		var expected_all_routes: Array[String] = ["estate", "roster", "training", "improvements", "market", "arena", "improvements", "legacy"]
+		var expected_all_routes: Array[String] = [
+			"estate", "roster", "training", "arena", "skills",
+			"improvements", "market", "stables", "rivals", "legacy",
+			"improvements", "legacy"
+		]
 		if navigation_events != expected_all_routes:
 			failures.append("Step 7 buttons did not emit the expected old-view routes: %s" % str(navigation_events))
 		if advance_events.size() != 1:
@@ -123,7 +141,7 @@ func _run() -> void:
 	database.queue_free()
 	await process_frame
 	if failures.is_empty():
-		print("STEP7_NATIVE_INTERFACE_PASSED campaign_hud=true routes=8 hotspots=2 scales=3x,4x")
+		print("STEP7_NATIVE_INTERFACE_PASSED campaign_hud=true resources=4 routes=10 hotspots=2 scales=3x,4x")
 		quit(0)
 	else:
 		for failure in failures:

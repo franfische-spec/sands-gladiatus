@@ -8,9 +8,13 @@ const NAV_ITEMS: Array[Dictionary] = [
 	{"id": "estate", "label": "LUDUS", "color": Color("#7a2b2f")},
 	{"id": "roster", "label": "GLADIATORS", "color": Color("#443a30")},
 	{"id": "training", "label": "TRAINING", "color": Color("#526044")},
+	{"id": "arena", "label": "ARENA", "color": Color("#7b3737")},
+	{"id": "skills", "label": "SKILLS", "color": Color("#5a4d39")},
 	{"id": "improvements", "label": "BUILD", "color": Color("#556040")},
 	{"id": "market", "label": "MARKET", "color": Color("#443a30")},
-	{"id": "arena", "label": "ARENA", "color": Color("#7b3737")}
+	{"id": "stables", "label": "STABLES", "color": Color("#745538")},
+	{"id": "rivals", "label": "RIVALS", "color": Color("#4e4640")},
+	{"id": "legacy", "label": "HOUSEHOLD", "color": Color("#514033")}
 ]
 
 var _canvas_rect := Rect2(Vector2.ZERO, Vector2(480.0, 270.0))
@@ -99,6 +103,16 @@ func _build_top_bar() -> void:
 	campaign_date.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_top_row.add_child(campaign_date)
 
+	var grain := _make_hud_label("", "HUD_Grain", 16, Color("#d8cfae"), false)
+	grain.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	grain.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_top_row.add_child(grain)
+
+	var morale := _make_hud_label("", "HUD_Morale", 16, Color("#c6d08a"), true)
+	morale.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	morale.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_top_row.add_child(morale)
+
 	var treasury := _make_hud_label("", "HUD_Treasury", 16, Color("#e6c56f"), true)
 	treasury.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	treasury.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -183,7 +197,7 @@ func _layout_controls() -> void:
 func _configure_navigation_button(button: Button) -> void:
 	if button == null:
 		return
-	button.custom_minimum_size = Vector2(64.0 * float(_integer_scale), 14.0 * float(_integer_scale))
+	button.custom_minimum_size = Vector2(38.0 * float(_integer_scale), 14.0 * float(_integer_scale))
 	button.add_theme_font_size_override("font_size", 16)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -228,8 +242,14 @@ func _refresh_campaign_text() -> void:
 	var renown := maxi(0, int(_campaign_state.get("renown", 0)))
 	var campaign_date := _hud_labels.get("HUD_CampaignDate") as Label
 	var treasury := _hud_labels.get("HUD_Treasury") as Label
+	var grain := _hud_labels.get("HUD_Grain") as Label
+	var morale := _hud_labels.get("HUD_Morale") as Label
 	if is_instance_valid(campaign_date):
 		campaign_date.text = "YEAR %d  ·  WEEK %02d  ·  %s" % [year, week, season]
+	if is_instance_valid(grain):
+		grain.text = "GRAIN %d" % maxi(0, int(_campaign_state.get("food", 0)))
+	if is_instance_valid(morale):
+		morale.text = "MORALE %d%%" % clampi(int(_campaign_state.get("morale", 50)), 0, 100)
 	if is_instance_valid(treasury):
 		treasury.text = "%d DEN.  ·  RENOWN %d" % [denarii, renown]
 

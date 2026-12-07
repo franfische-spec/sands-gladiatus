@@ -9,6 +9,7 @@ const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
 const YARD_SCRIPT = preload("res://scripts/ludus_yard.gd")
 const RIVAL_SCRIPT = preload("res://scripts/rival_simulation.gd")
 const STABLES_SCRIPT = preload("res://scripts/stables_scene.gd")
+const LUDUS_SCENE_SCRIPT = preload("res://scenes/ludus.tscn")
 const REPORT_SCRIPT = preload("res://scripts/battle_report.gd")
 
 var database: GameDatabase
@@ -123,7 +124,7 @@ func _build_navigation(parent: VBoxContainer) -> void:
 	var nav := HBoxContainer.new()
 	nav.add_theme_constant_override("separation", 6)
 	for item in [
-		["estate", "THE ESTATE"], ["roster", "GLADIATORS"], ["training", "TRAINING"],
+		["estate", "THE ESTATE"], ["ludus", "NEW LUDUS"], ["roster", "GLADIATORS"], ["training", "TRAINING"],
 		["arena", "ARENA"], ["skills", "SKILL TREES"], ["improvements", "BUILD"], ["market", "MARKET"], ["rivals", "RIVAL HOUSES"], ["legacy", "HOUSEHOLD"]
 	]:
 		var button := _button(item[1], Color("#463b30"))
@@ -148,6 +149,7 @@ func show_view(view_id: String) -> void:
 	arena_stage = null
 	match view_id:
 		"estate": _build_estate_view()
+		"ludus": _build_ludus_view()
 		"stables": _build_stables_view()
 		"roster": _build_roster_view()
 		"training": _build_training_view()
@@ -357,6 +359,26 @@ func _build_estate_view() -> void:
 	for event in events.slice(maxi(0, events.size() - 3), events.size()):
 		recent.append(str(event))
 	_view_container.add_child(_label("   ·   ".join(recent) if not recent.is_empty() else "No events recorded.", 12, Color("#c7b99f")))
+
+func _build_ludus_view() -> void:
+	var ludus_view = LUDUS_SCENE_SCRIPT.instantiate()
+	ludus_view.name = "NativeLudusPreview"
+	ludus_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ludus_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ludus_view.connect("navigation_requested", Callable(self, "_on_ludus_navigation_requested"))
+	ludus_view.connect("advance_week_requested", Callable(self, "_on_advance_week"))
+	_view_container.add_child(ludus_view)
+	ludus_view.call("configure_campaign_state", campaign.state, database.sprites)
+
+
+func _on_ludus_navigation_requested(view_id: String) -> void:
+	var reachable_views: Array[String] = [
+		"estate", "roster", "training", "arena", "skills",
+		"improvements", "market", "stables", "rivals", "legacy"
+	]
+	if view_id in reachable_views:
+		show_view(view_id)
+
 
 func _build_stables_view() -> void:
 	var stable_data: Dictionary = database.catalog.get("upgrades", {}).get("stable", {})
@@ -2125,7 +2147,7 @@ func _on_advance_week() -> void:
 		campaign.state["eventLog"] = event_log
 	campaign.save_campaign()
 	_refresh_header()
-	if active_view in ["estate", "rivals"]:
+	if active_view in ["estate", "rivals", "ludus"]:
 		show_view(active_view)
 
 func _on_recruit() -> void:

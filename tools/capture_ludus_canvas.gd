@@ -48,6 +48,8 @@ func _capture_resolutions() -> void:
 	review_state["year"] = 1
 	review_state["week"] = 3
 	review_state["denarii"] = 280
+	review_state["food"] = 67
+	review_state["morale"] = 84
 	review_state["renown"] = 12
 	review_state["roster"] = [
 		_database.make_fighter("murmillo", "Gaius Varro", "yard-varro", 4),
@@ -77,13 +79,21 @@ func _capture_resolutions() -> void:
 			return
 		var campaign_label: Label = interface_layer.call("get_hud_label", "HUD_CampaignDate")
 		var treasury_label: Label = interface_layer.call("get_hud_label", "HUD_Treasury")
+		var grain_label: Label = interface_layer.call("get_hud_label", "HUD_Grain")
+		var morale_label: Label = interface_layer.call("get_hud_label", "HUD_Morale")
 		if campaign_label == null or campaign_label.text != "YEAR 1  ·  WEEK 03  ·  SUMMER":
 			_fail("Ludus Step 7 HUD date is not bound to the real campaign state.")
 			return
 		if treasury_label == null or treasury_label.text != "280 DEN.  ·  RENOWN 12":
 			_fail("Ludus Step 7 HUD treasury/renown is not bound to the real campaign state.")
 			return
-		for view_id in ["estate", "roster", "training", "improvements", "market", "arena"]:
+		if grain_label == null or grain_label.text != "GRAIN 67":
+			_fail("Ludus Step 7 HUD grain is not bound to the real campaign state.")
+			return
+		if morale_label == null or morale_label.text != "MORALE 84%":
+			_fail("Ludus Step 7 HUD morale is not bound to the real campaign state.")
+			return
+		for view_id in ["estate", "roster", "training", "arena", "skills", "improvements", "market", "stables", "rivals", "legacy"]:
 			if interface_layer.call("get_navigation_button", view_id) == null:
 				_fail("Ludus Step 7 bottom navigation is missing route %s." % view_id)
 				return
