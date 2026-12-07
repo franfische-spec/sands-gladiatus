@@ -1,3 +1,8 @@
+
+### P130 verification — 2026-12-07
+
+- Godot Native CI run 47873820272 passed end-to-end on implementation head 075fbf18934d4022de7a5b5948fd2ba170fb1bae: Godot import/boot/native tests, Node contracts, Allegro validation, 3v3/5v5 and UI capture generation, atlas export, and Windows/Linux desktop exports.
+- Artifacts: 3v3 16085425666; 5v5 16082499975; UI 16084286774; pixel atlas 16084507899; desktop builds 16084762519. Capture contents still require human/visual inspection; no manual playtest or 60 FPS certification is claimed.
 ### P130 CI correction
 
 - Initial CI run 47873462742 exposed an outdated locomotion source-contract assertion that still expected the previous fixed advance offset. Updated `tests/native-locomotion-cycle.test.cjs` to assert the new stance-profile lookup and the native stance matrix; implementation and coverage remain intact.
