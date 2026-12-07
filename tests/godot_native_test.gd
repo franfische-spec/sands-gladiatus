@@ -1495,11 +1495,11 @@ func _run_suite() -> void:
 		var small_side_a: Dictionary = {"id": "small-side-a", "side": 0, "hp": 40, "x": 500.0, "y": 185.0}
 		var small_side_b: Dictionary = {"id": "small-side-b", "side": 0, "hp": 40, "x": 555.0, "y": 185.0}
 		var small_side_c: Dictionary = {"id": "small-side-c", "side": 0, "hp": 40, "x": 850.0, "y": 300.0}
-		var large_side_a: Dictionary = {"id": "large-side-a", "side": 1, "hp": 40, "x": 500.0, "y": 185.0}
-		var large_side_b: Dictionary = {"id": "large-side-b", "side": 1, "hp": 40, "x": 555.0, "y": 185.0}
-		var large_side_c: Dictionary = {"id": "large-side-c", "side": 1, "hp": 40, "x": 850.0, "y": 300.0}
-		var large_side_d: Dictionary = {"id": "large-side-d", "side": 1, "hp": 40, "x": 900.0, "y": 320.0}
-		var large_side_e: Dictionary = {"id": "large-side-e", "side": 1, "hp": 40, "x": 950.0, "y": 340.0}
+		var large_side_a: Dictionary = {"id": "large-side-a", "side": 1, "hp": 40, "x": 900.0, "y": 185.0}
+		var large_side_b: Dictionary = {"id": "large-side-b", "side": 1, "hp": 40, "x": 955.0, "y": 185.0}
+		var large_side_c: Dictionary = {"id": "large-side-c", "side": 1, "hp": 40, "x": 1200.0, "y": 300.0}
+		var large_side_d: Dictionary = {"id": "large-side-d", "side": 1, "hp": 40, "x": 1300.0, "y": 320.0}
+		var large_side_e: Dictionary = {"id": "large-side-e", "side": 1, "hp": 40, "x": 1400.0, "y": 340.0}
 		asymmetric_spacing_test.battle = {
 			"freeForAll": false,
 			"players": [small_side_a, small_side_b, small_side_c],

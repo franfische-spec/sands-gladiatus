@@ -264,3 +264,11 @@
 - Added native asymmetric 3v5 runtime assertions for both sides and updated the source contract to protect 4v4/3v5 scope.
 - Parent HEAD: `977267dc13bfa0f71070eba01e5753a80e7c15a4`. P90 surface-detail run `47832735863` passed fully, including fresh 3v3/5v5 screenshots and desktop exports. The new scoped-spacing commit CI is pending.
 - Next: verify import/Node/native tests and inspect new 5v5 screenshot/sequence at 1440×810. Confirm tighter groups open up without reducing enemy strike engagement. No FPS claim.
+
+
+## P93 — Isolate asymmetric spacing test fixture (2026-12-07 13:43 UTC)
+
+- Adjusted only the native asymmetric 3v5 fixture coordinates so the three-person side is not accidentally within the opposing side's 26-unit engagement radius. The test now isolates the intended same-side 46-vs-64-unit comparison.
+- Parent HEAD: `4050807543825e95273ba34afeefdbd81a7f4c05`. The P92 correction commit's CI is in progress; this follow-up test-fixture commit has its own full CI pending.
+- No runtime game logic changed in this checkpoint.
+- Next: verify CI and review the fresh five-a-side capture; confirm small-side behavior, larger-side separation and normal opponent engagement.

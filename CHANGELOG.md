@@ -1,3 +1,8 @@
+## 2026-12-07 — Isolate asymmetric 3v5 separation regression fixtures
+
+- Positioned the opposing test side outside the smaller side's 46-unit spacing radius so the 3v5 test independently measures friendly separation on each roster, rather than accidental enemy contact.
+- No game logic changed; the native test now isolates the intended same-side thresholds.
+
 ## 2026-12-07 — Scope large-team spacing to five-a-side only
 
 - Tightened the 5v5 formation adjustment so 4v4 and smaller layouts retain their previous spacing. In asymmetric formats such as 3v5, only the five-fighter side receives the larger 64-unit allied separation field.
