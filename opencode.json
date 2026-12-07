@@ -60,5 +60,17 @@
       "description": "Search Summer Engine for references relevant to Blood & Laurel without generating assets or changing games",
       "template": "Use the connected Summer Engine MCP only for read-only reference/asset discovery relevant to the existing Godot game: original Roman arena architecture, crowd and environment dressing, gladiator equipment silhouettes, weapon profiles, material references and combat choreography. Inspect the available tool descriptions first and call only search/list/read tools. Do not generate images, sprites, sound, models or videos; do not modify projects, engine scenes, game/store metadata, analytics, permissions, prices, team membership or publishing. Do not download or import anything automatically. Return the exact result identifiers, returned usage/license terms and why each candidate helps the native 32×40 pixel-art production workflow. If no read-only search tool is available, stop and report that fact."
     }
-  }
+  },
+  "permissions": [
+    {
+      "action": "summer-engine_*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "summer-engine_summer_search",
+      "resource": "*",
+      "effect": "allow"
+    }
+  ]
 }
