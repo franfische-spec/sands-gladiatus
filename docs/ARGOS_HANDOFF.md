@@ -646,3 +646,13 @@
 - Inspected the 3v3/5v5 stills and six-sample sequence strips. Both retain consecutive motion and readable engagements; no combat spacing, lane, target-selection or damage change is justified by these captures.
 - No frame-budget p95/p99 was emitted. The 60 FPS desktop target remains configured, not performance-certified.
 
+
+
+## P129 — Weight-aware pixel combat motion (2026-12-07 16:49 UTC)
+
+- Resumed from live HEAD `74fb41452d3b5a3d1454775f8b32ed79b545080f`; verified the rule bootstrap and P128 verification checkpoint. P128 full CI run `47870811935` passed; UI/arena/atlas/desktop artifacts were inspected. Some school anatomy distinctions are still subtle under armour, so this task continues the animation-weight direction recorded in P128.
+- `scripts/pixel_fighter.gd`: replaced the fixed `22.0` pose-offset interpolation response with bounded `_pose_motion_response()`, using recruit physique, weapon family and reaction phase. Heavy weapon swings and staggers settle more deliberately; rapid cuts, parries and evasions respond faster; knockdowns settle slowly.
+- `tests/godot_native_test.gd` and `tests/native-combat-animation-tracks.test.cjs`: added native and source contracts for rapid/blade/heavy response ordering, heavy-vs-lean physique weight, stagger-vs-evade response and safe response bounds.
+- `CHANGELOG.md` records P129. No authored atlas pose index, sprite frame cadence, combat simulation, damage, targeting, balance or save data changed. Godot/Node/Allegro and rendered capture verification are pending.
+- Next: verify the full CI and inspect 1v1/3v3/5v5 combat captures for controlled weight without sluggish reaction or foot sliding. Then continue to stance/locomotion timing refinement. Do not claim 60 FPS without measured desktop frame-time evidence.
+
