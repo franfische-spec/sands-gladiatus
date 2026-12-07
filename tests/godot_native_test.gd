@@ -741,10 +741,10 @@ func _run_suite() -> void:
 		shield_contact_actor["gear"] = {"weapon": "gladius"}
 		fighter_view.configure(shield_contact_actor, database.sprites, false, false, 1.0)
 		var shield_contact: Dictionary = fighter_view._defensive_contact_profile()
-		var shield_anchor_right: Vector2 = fighter_view._defensive_contact_anchor()
 		if str(shield_contact.get("kind", "")) != "shield_check" or (shield_contact.get("segments", []) as Array).size() != 3:
 			failures.append("Shield-bearing schools did not resolve the compact rim-check contact signature.")
 		fighter_view.set_defensive_contact()
+		var shield_anchor_right: Vector2 = fighter_view._defensive_contact_anchor()
 		if str(fighter_view.defensive_contact_profile.get("kind", "")) != "shield_check" or fighter_view.defensive_contact_time <= 0.0:
 			failures.append("A live shield parry did not arm its short defensive contact overlay.")
 		fighter_view.set_facing(-1)
