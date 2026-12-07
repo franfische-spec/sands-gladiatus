@@ -55,7 +55,8 @@ Tracking:
 - [ ] Build a data-driven facility catalog and save-safe estate state while preserving all existing upgrade IDs and effects.
 - [ ] Add optional construction projects, land parcels, footprint previews, staffing, materials, upkeep, repairs, and weekly operation.
 - [ ] Add the first playable optional facilities across martial training, care, craft, villa/social, and productive-ground categories.
-- [ ] Add the requested optional estate features: gladiators' sanctuary, architect's office/works yard, player-assigned private chambers, physical Hall of Champions building, and specialized training stations such as Palus posts and log carries.
+- [x] Record the requested optional estate additions in the design specification: gladiators' sanctuary, architect's office/works yard, player-assigned private chambers, a physical Hall of Champions, Palus posts, log carries, footwork lanes and shield-wall stations.
+- [ ] Implement those additions as visible, save-safe, buildable facilities with assignments, capacity, staffing, material/upkeep costs, progression and contextual events.
 - [ ] Render built and upgraded structures as physical changes to the ludus/villa map; unbuilt facilities must not appear.
 - [ ] Connect villa and estate development to visitors, patrons, household events, rival houses, and long-term legacy without duplicating fighter skill-tree progression.
 - Tracking: [Ludus, villa, and optional estate development design](docs/DESIGN-LUDUS-VILLA-EXPANSIONS.md)
@@ -1013,7 +1014,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **Status:** Complete. Implementation commit `17f20b3fea849655bde9e8de011e536493be6cbc`; exact-commit Godot Native CI run `47920395439` passed. Reviewed final-commit artifacts: 1v1 `16105258735` (shield, Scissor and Retiarius stills plus six-frame strips), 3v3 `16104653004`, and 5v5 `16106265231`. Inspected each defensive mark at native resolution and 2× nearest-neighbour crops: the compact Retiarius net lattice is anchored to the trident tip and no longer obscures the face; shield rim-check and Scissor catch remain distinct and readable. The 5v5 arena remains spatially busy in a few local clusters, so formation separation/environment readability remain separate follow-up work. No combat timing, damage, stamina, save data, atlas indices or combat outcomes changed.
 
 
-## P153 — Native Ludus scene foundation (Phase 1, Steps 2–4 complete)
+## P153 — Native Ludus scene foundation (Phase 1, Steps 2–5 complete)
 
 - [x] Step 2: create the dedicated 480×270 Godot canvas with six flat zone bands, nearest filtering, centered integer scaling and automated 1600×900 / 1920×1080 captures.
 - [x] Inspect both actual Godot screenshots: 1600×900 uses a centered 3× canvas with even outer margins; 1920×1080 fills the frame at 4×. Hard pixel edges remain crisp and the 16:9 composition is not stretched. Full CI run 47925673532 passed; artifact 16106758237 contains both PNGs.
@@ -1021,3 +1022,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Step 4 implementation: add the central stage recess, independently mirrored curtain nodes, and independent 32×40 native-grid Dominus, domina and attendant character nodes. The Dominus is centered, wears an olive laurel and contrasting ivory toga, and occupies the frontmost character depth; the rail is redrawn as a foreground node.
 - [x] Inspect the native Step 4 screenshots at 1600×900 and 1920×1080 (artifact 16109140442); verify the Dominus is the clear first focal point, the three figures retain crisp 32×40 pixel density, and the rail cleanly occludes their lower bodies.
 - [x] Pass the exact Step 4 Godot Native CI run 47928378702, including native scene composition, Node contracts, Allegro validation, both screenshot artifacts and Windows/Linux exports.
+- [x] Step 5: add the six coordinate-driven ground-floor bays and central barracks cells from `data/ludus_layout.json`; bind each built room to its existing campaign upgrade ID. Level 0 facilities display as bricked doors; the baths parcel remains an open build plot until upgraded.
+- [x] Add room-specific furniture/back-wall details and small two-pose worker loops for the medicus, kitchen, granary, armory, doctore and bathhouse; add barracks cell bars/bunks and keep the empty parcel visibly buildable.
+- [x] Inspect actual Godot captures at 1600×900 and 1920×1080 (artifact `16110541928`); exact full CI run `47931579179` passed including native campaign-state tests, Node contracts, Allegro, captures and Windows/Linux exports.
+- [ ] Step 6: yard sand, palus posts, sparring ring, weights and stable; place the real roster at 1× on the logical canvas, sorted by Y. Check shadows and foot contact.
