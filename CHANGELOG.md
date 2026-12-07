@@ -1,4 +1,8 @@
 
+## 2026-12-07 — P80 trail test-contract correction
+- First run 47913428157 imported the Godot project successfully and failed only in two Node contract expectations (undefined `nativeTests` binding and a stale trail-border regex). Corrected both in tests/native-impact-emphasis.test.cjs and tests/native-weapon-trails.test.cjs; no renderer changes were needed for these failures.
+- Contract correction commit 567a3ac3. Replacement run 47913796737 has passed import, Node contracts and native boot; Allegro inspector build is running and the native trail matrix remains pending.
+
 ## 2026-12-07 — P80 weapon-specific trail identities
 - Added native curved sica, crescent scissor, compact cestus punch and single pugio trails; only paired/twin weapons retain the rapid-cut echo.
 - Added native profile tests and Node source contracts. No combat timing, weapon damage, balance, hit resolution or atlas frame indices changed.

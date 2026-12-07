@@ -913,3 +913,13 @@
 - Added P80 to ROADMAP.md. Code/test CI `47913428157` targets this exact commit; when checked, Godot setup/templates were complete and project import/parse was in progress. Node contracts, native Godot trail assertions, Allegro, atlases, combat captures and desktop exports were pending. Do not claim P80 validated yet.
 - P79 remains complete with full CI `47911926999` and reviewed 1v1/3v3/5v5 sequence captures.
 - Next: monitor `47913428157`; fix any native test/profile parse failures; inspect fresh strike/riposte captures for curved/scissor/punch trails in both facings and at 3v3/5v5 density; only then close P80.
+
+
+## P147 — P80 regression contract correction (2026-12-07 20:40 UTC)
+
+- Live branch `migration/godot-4-runtime`, active code commit `00b1f5e8b5047ed3e638d283302e6d19f32ee59c`; test correction commit `567a3ac3b3e76f27644629db23ea346e42204cd3`.
+- CI run `47913428157` passed Godot 4.7.2 project import/parse, then failed in the Node source-contract step (native Godot/Allegro steps skipped). Exact failures: new test in `tests/native-impact-emphasis.test.cjs` referenced undefined `nativeTests` (the file binds it as `native`); existing `tests/native-weapon-trails.test.cjs` expected the old border-width family list `blade/thrust/rapid`, not new `curved/scissor` families.
+- Corrected the binding references and updated the border/family/path source contracts; no renderer changes were required for those test failures. Verified branch commit `567a3ac3b3e76f27644629db23ea346e42204cd3`.
+- Replacement CI run `47913796737` is in progress on the exact corrected test commit. Godot import/parse, full Node source-contract step and native boot passed; Allegro inspector build is active. Native profile assertions, atlas, arena captures and Windows/Linux exports remain pending.
+- P80 still includes four separate effects: curved sica, crescent scissor, punch/cestus and short single-pugio; paired/twin weapons alone retain the rapid echo. Combat sim timings/damage/balance/atlas indices are unchanged.
+- Next: poll `47913796737`; diagnose any native trail-profile assertions, then inspect fresh 3v3/5v5 strips for the curved/scissor/punch families before marking P80 complete.
