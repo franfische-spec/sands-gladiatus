@@ -1,6 +1,6 @@
 # Blood & Laurel
 
-A desktop-first Roman ludus management roguelite, packaged as an installable Electron game. Steam is the intended release target; the project does not yet have Steamworks integration or a public store release. The browser build is a development preview, not the intended way to ship the game.
+A desktop-first Roman ludus management roguelite. On the `migration/godot-4-runtime` branch, **Godot 4.7.2 is the canonical production runtime**. The existing Electron/browser implementation is retained as a temporary compatibility reference while gameplay, presentation and save parity are completed; it is not the target shipping runtime. Steam is the intended release target; Steamworks integration and a public store release are not yet implemented.
 
 ## Design direction
 

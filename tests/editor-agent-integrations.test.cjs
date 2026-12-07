@@ -144,3 +144,11 @@ test('all agents minimize interruptions and keep owner-facing explanations brief
   assert.match(continuity, /This rule governs communication, not engineering rigor/i);
   assert.match(readme, /Minimize interruptions and keep owner-facing explanations brief/i);
 });
+
+
+test('migration README identifies Godot as production runtime and Electron as temporary compatibility', () => {
+  assert.match(readme, /On the `migration\/godot-4-runtime` branch, \*\*Godot 4\.7\.2 is the canonical production runtime\*\*/);
+  assert.match(readme, /Electron\/browser implementation is retained as a temporary compatibility reference/i);
+  assert.match(readme, /not the target shipping runtime/i);
+  assert.doesNotMatch(readme.slice(0, 700), /packaged as an installable Electron game/);
+});
