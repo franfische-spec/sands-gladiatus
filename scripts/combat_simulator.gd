@@ -37,8 +37,10 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
 		used_ids[fighter_id] = true
 		var lane_spacing := 76.0 if player_sources.size() <= 3 else 38.0
+		var horizontal_lane_spacing := 90.0 if player_sources.size() == 3 else 48.0 if player_sources.size() >= 4 else 64.0 if player_sources.size() == 2 else 0.0
 		var lane_y := 185.0 + (float(index) - float(player_sources.size() - 1) * 0.5) * lane_spacing
-		player_actors.append(_prepare_actor(source, 0, 260.0, lane_y))
+		var horizontal_offset := (float(index) - float(player_sources.size() - 1) * 0.5) * horizontal_lane_spacing
+		player_actors.append(_prepare_actor(source, 0, 260.0 + horizontal_offset, lane_y))
 	for index in range(enemy_sources.size()):
 		if not (enemy_sources[index] is Dictionary):
 			return {"ok": false, "reason": "invalid-fighter", "side": "enemies", "index": index}
@@ -54,8 +56,10 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
 		used_ids[fighter_id] = true
 		var lane_spacing := 76.0 if enemy_sources.size() <= 3 else 38.0
+		var horizontal_lane_spacing := 90.0 if enemy_sources.size() == 3 else 48.0 if enemy_sources.size() >= 4 else 64.0 if enemy_sources.size() == 2 else 0.0
 		var lane_y := 185.0 + (float(index) - float(enemy_sources.size() - 1) * 0.5) * lane_spacing
-		enemy_actors.append(_prepare_actor(source, 1, 760.0, lane_y))
+		var horizontal_offset := (float(index) - float(enemy_sources.size() - 1) * 0.5) * horizontal_lane_spacing
+		enemy_actors.append(_prepare_actor(source, 1, 760.0 + horizontal_offset, lane_y))
 	battle = {
 		"elapsed": 0.0,
 		"phase": "combat",
@@ -733,7 +737,7 @@ func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 		var health_ratio := float(candidate.get("hp", 0)) / maxf(1.0, float(candidate.get("maxHp", 1)))
 		var score := _distance(actor, candidate) + health_ratio * 8.0
 		var engagement_load := _engagement_load(actor, str(candidate.get("id", "")))
-		score += minf(144.0, float(engagement_load) * 72.0)
+		score += minf(384.0, float(engagement_load) * 192.0)
 		score -= minf(4.0, float(candidate.get("pressure", 0.0)) * 0.04)
 		if str(candidate.get("id", "")) == previous_target:
 			score -= 8.0

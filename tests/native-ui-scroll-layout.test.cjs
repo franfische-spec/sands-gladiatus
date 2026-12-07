@@ -33,6 +33,8 @@ test("native screenshot capture refuses empty skill trees or equipment shelves",
 test("active bouts collapse deployment and return it when the bout resolves", () => {
   assert.match(main, /selection_panel\.visible = not combat\.is_active\(\)/);
   assert.match(main, /_arena_deployment_panel\.visible = false/);
+  assert.match(main, /health_label\.visible = false/);
+  assert.match(main, /health_label\.visible = true/);
   assert.match(main, /_arena_deployment_panel\.visible = true/);
   assert.match(main, /start\.disabled = combat\.is_active\(\)/);
 });

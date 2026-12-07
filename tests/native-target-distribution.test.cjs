@@ -11,7 +11,9 @@ const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'),
 test('team target selection softly distributes allied engagements', () => {
   assert.match(simulator, /func _engagement_load\(actor: Dictionary, target_id: String\) -> int:/);
   assert.match(simulator, /var engagement_load := _engagement_load\(actor, str\(candidate\.get\("id", ""\)\)\)/);
-  assert.match(simulator, /score \+= minf\(144\.0, float\(engagement_load\) \* 72\.0\)/);
+  assert.match(simulator, /score \+= minf\(384\.0, float\(engagement_load\) \* 192\.0\)/);
+  assert.match(simulator, /var horizontal_lane_spacing := 90\.0 if player_sources\.size\(\) == 3 else 48\.0 if player_sources\.size\(\) >= 4 else 64\.0 if player_sources\.size\(\) == 2 else 0\.0/);
+  assert.match(simulator, /var horizontal_lane_spacing := 90\.0 if enemy_sources\.size\(\) == 3 else 48\.0 if enemy_sources\.size\(\) >= 4 else 64\.0 if enemy_sources\.size\(\) == 2 else 0\.0/);
   assert.match(simulator, /var lane_spacing := 76\.0 if player_sources\.size\(\) <= 3 else 38\.0/);
   assert.match(simulator, /var lane_spacing := 76\.0 if enemy_sources\.size\(\) <= 3 else 38\.0/);
   assert.match(simulator, /if free_for_all and str\(ally\.get\("factionId", ""\)\) != actor_faction_id:/);

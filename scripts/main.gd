@@ -384,6 +384,7 @@ func _build_arena_view() -> void:
 	_view_container.add_child(arena_stage)
 	health_label = _label("Choose your deployment and begin the bout.", 12, Color("#d6c7a9"))
 	health_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	health_label.visible = not combat.is_active()
 	_view_container.add_child(health_label)
 	arena_log = _label("", 12, Color("#b59c78"))
 	arena_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1154,6 +1155,8 @@ func _on_start_bout() -> void:
 		_arena_deployment_panel.visible = false
 	if is_instance_valid(_arena_start_button):
 		_arena_start_button.disabled = true
+	if is_instance_valid(health_label):
+		health_label.visible = false
 	if is_instance_valid(arena_stage):
 		arena_stage.custom_minimum_size = Vector2(680, 420)
 
@@ -1270,6 +1273,8 @@ func _apply_bout_result() -> void:
 		_arena_deployment_panel.visible = true
 	if is_instance_valid(_arena_start_button):
 		_arena_start_button.disabled = false
+	if is_instance_valid(health_label):
+		health_label.visible = true
 	if is_instance_valid(arena_stage):
 		arena_stage.custom_minimum_size = Vector2(680, 370)
 

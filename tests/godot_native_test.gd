@@ -1327,14 +1327,14 @@ func _run_suite() -> void:
 	else:
 		var triple_blue: Array = triple_distribution_test.battle.get("players", [])
 		var triple_red: Array = triple_distribution_test.battle.get("enemies", [])
-		for actor_value in triple_blue:
-			var actor: Dictionary = actor_value
-			actor["x"] = 400.0
-			actor["y"] = 185.0
-		for target_value in triple_red:
-			var target: Dictionary = target_value
-			target["x"] = 600.0
-			target["y"] = 185.0
+		for actor_index in range(triple_blue.size()):
+			var blue_actor: Dictionary = triple_blue[actor_index]
+			blue_actor["x"] = 310.0 + float(actor_index) * 90.0
+			blue_actor["y"] = 109.0 + float(actor_index) * 76.0
+		for target_index in range(triple_red.size()):
+			var red_target: Dictionary = triple_red[target_index]
+			red_target["x"] = 710.0 + float(target_index) * 90.0
+			red_target["y"] = 109.0 + float(target_index) * 76.0
 		var assigned_targets: Dictionary = {}
 		for actor_value in triple_blue:
 			var actor: Dictionary = actor_value
