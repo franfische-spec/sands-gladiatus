@@ -1,3 +1,7 @@
+## 2026-12-07 — Ludus Phase 1, Step 2: empty canvas scaffold
+- Added a dedicated 480×270 Godot Ludus scene with nearest filtering, centered integer scaling and six flat zone bands only.
+- Added automated 1600×900 and 1920×1080 screenshot capture, a focused Node contract test and CI artifact upload. Screenshot review and exact-checkpoint CI are pending; no live-screen integration or architecture art is included yet.
+
 ## 2026-12-07 — P151 defensive parry contact signatures visually signed off
 - Exact implementation commit `17f20b3fea849655bde9e8de011e536493be6cbc` passed Godot Native CI run `47920395439` (all active workflow steps succeeded, including Godot, Node contracts, Allegro/atlas validation, 1v1/3v3/5v5 captures and Windows/Linux exports).
 - Inspected final 1v1 defensive-contact stills and six-frame strips (artifact `16105258735`) at native resolution and 2× nearest-neighbour crops. Shield rim-check, Scissor catch and Retiarius net-control marks are distinct; the compact net lattice remains anchored at the trident tip without covering the fighter's face.
