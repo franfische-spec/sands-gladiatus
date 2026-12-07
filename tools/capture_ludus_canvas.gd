@@ -1,0 +1,50 @@
+extends SceneTree
+
+const LUDUS_SCENE = preload("res://scenes/ludus.tscn")
+const CAPTURE_SIZES: Array[Vector2i] = [Vector2i(1600, 900), Vector2i(1920, 1080)]
+const OUTPUT_DIRECTORY := "res://art/generated/ui-review"
+
+func _initialize() -> void:
+	call_deferred("_capture_resolutions")
+
+func _capture_resolutions() -> void:
+	var output_path := ProjectSettings.globalize_path(OUTPUT_DIRECTORY)
+	var directory_error := DirAccess.make_dir_recursive_absolute(output_path)
+	if directory_error != OK:
+		_fail("Could not create Ludus screenshot directory: %s" % error_string(directory_error))
+		return
+
+	for capture_size in CAPTURE_SIZES:
+		root.size = capture_size
+		var scene := LUDUS_SCENE.instantiate() as Control
+		root.add_child(scene)
+		scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		await process_frame
+		await RenderingServer.frame_post_draw
+
+		if scene.size != Vector2(capture_size):
+			_fail("Ludus root size mismatch at %dx%d: %s" % [capture_size.x, capture_size.y, str(scene.size)])
+			return
+		var expected_scale := 3 if capture_size.x == 1600 else 4
+		if scene.call("get_integer_scale") != expected_scale:
+			_fail("Expected integer scale %d at %dx%d." % [expected_scale, capture_size.x, capture_size.y])
+			return
+		var image: Image = root.get_texture().get_image()
+		if image.is_empty() or image.get_size() != capture_size:
+			_fail("Invalid screenshot size at %dx%d." % [capture_size.x, capture_size.y])
+			return
+		var file_name := "ludus-empty-canvas-%dx%d.png" % [capture_size.x, capture_size.y]
+		var save_error := image.save_png(output_path.path_join(file_name))
+		if save_error != OK:
+			_fail("Could not save %s: %s" % [file_name, error_string(save_error)])
+			return
+		print("LUDUS_EMPTY_CANVAS_CAPTURE_OK size=%dx%d scale=%d file=%s" % [
+			capture_size.x, capture_size.y, expected_scale, file_name
+		])
+		scene.queue_free()
+		await process_frame
+	quit(0)
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
