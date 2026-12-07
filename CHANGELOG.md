@@ -1,3 +1,9 @@
+## 2026-12-07 — Directional pixel contact flashes (P126)
+
+- Arena hit sparks now retain the normalized incoming contact heading and render a short two-tone pixel slash aligned to the weapon impact; directionless hits use a compact cross-shaped glint. Critical-hit rays remain layered on top.
+- Kept the existing particle counts, lifetimes, force profiles, contact anchors, reduced-motion behavior and combat simulation unchanged. Added source-contract coverage for heading propagation and both directional/fallback flash paths.
+- Full Godot/Allegro, screenshot and desktop CI verification is pending for this checkpoint; no rendered visual approval or FPS claim is made yet.
+
 ## 2026-12-07 — Fighter progression dossiers in the training yard
 
 - Rebuilt training rows as scrollable fighter dossiers with scale-4 original portraits, XP and vitality progress bars, school/physique/level identity, career and skill-point context, and explicit injury/condition states.
