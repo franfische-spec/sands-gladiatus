@@ -456,6 +456,7 @@ class GroundFloorRoom extends Node2D:
 
 
 const LOGICAL_SIZE := Vector2i(480, 270)
+const LUDUS_LAYOUT_PATH := "res://data/ludus_layout.json"
 const BACKGROUND := Color("#17130f")
 const ZONE_BANDS: Array[Dictionary] = [
 	{"name": "top_hud", "rect": Rect2i(0, 0, 480, 16), "color": Color("#201b17")},
@@ -480,16 +481,23 @@ const HOUSE_BANNER_POSITIONS: Array[int] = [146, 328]
 
 var _tribune_layer: Node2D
 var _tribune_elements: Dictionary = {}
+var _ground_floor_layer: Node2D
+var _ground_floor_elements: Dictionary = {}
+var _ground_floor_layout: Dictionary = {}
+var _campaign_upgrades: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_create_tribune_layer()
+	_load_ground_floor_layout()
+	_create_ground_floor_layer()
 	queue_redraw()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_node_ready():
 		_sync_tribune_layer_transform()
+		_sync_ground_floor_layer_transform()
 		queue_redraw()
 
 func get_integer_scale() -> int:
@@ -532,6 +540,73 @@ func _sync_tribune_layer_transform() -> void:
 
 func get_tribune_element(node_name: String) -> Node2D:
 	return _tribune_elements.get(node_name) as Node2D
+
+func _load_ground_floor_layout() -> void:
+	var layout_text := FileAccess.get_file_as_string(LUDUS_LAYOUT_PATH)
+	if layout_text.is_empty():
+		push_error("Ludus ground-floor layout is missing: %s" % LUDUS_LAYOUT_PATH)
+		return
+	var parsed_layout: Variant = JSON.parse_string(layout_text)
+	if not parsed_layout is Dictionary:
+		push_error("Ludus ground-floor layout is not a valid JSON object.")
+		return
+	_ground_floor_layout = parsed_layout.get("ground_floor", {})
+	if not _ground_floor_layout is Dictionary:
+		_ground_floor_layout = {}
+		push_error("Ludus ground-floor section is invalid.")
+
+func _create_ground_floor_layer() -> void:
+	_ground_floor_layer = Node2D.new()
+	_ground_floor_layer.name = "GroundFloorLayer"
+	add_child(_ground_floor_layer)
+	_sync_ground_floor_layer_transform()
+	_rebuild_ground_floor_rooms()
+
+func configure_campaign_state(campaign_state: Dictionary) -> void:
+	var upgrades: Variant = campaign_state.get("upgrades", {})
+	_campaign_upgrades = upgrades.duplicate(true) if upgrades is Dictionary else {}
+	_rebuild_ground_floor_rooms()
+
+func _rebuild_ground_floor_rooms() -> void:
+	if not is_instance_valid(_ground_floor_layer):
+		return
+	for child in _ground_floor_layer.get_children():
+		_ground_floor_layer.remove_child(child)
+		child.free()
+	_ground_floor_elements.clear()
+
+	var rooms: Array = _ground_floor_layout.get("room_bays", [])
+	for room_data in rooms:
+		if not room_data is Dictionary:
+			continue
+		var upgrade_id := str(room_data.get("upgrade_id", ""))
+		var room_level := int(_campaign_upgrades.get(upgrade_id, 0)) if not upgrade_id.is_empty() else 0
+		_add_ground_floor_room(room_data, room_level)
+
+	var barracks_data: Variant = _ground_floor_layout.get("barracks", {})
+	if barracks_data is Dictionary and not barracks_data.is_empty():
+		var barracks_level := int(_campaign_upgrades.get(str(barracks_data.get("upgrade_id", "barracks")), 0))
+		_add_ground_floor_room(barracks_data, barracks_level)
+
+func _add_ground_floor_room(room_data: Dictionary, room_level: int) -> void:
+	var room := GroundFloorRoom.new()
+	var room_id := str(room_data.get("id", "unknown"))
+	room.name = "GroundFloor_%s" % room_id
+	room.configure(room_data, room_level)
+	_ground_floor_layer.add_child(room)
+	_ground_floor_elements[room_id] = room
+
+func _sync_ground_floor_layer_transform() -> void:
+	if not is_instance_valid(_ground_floor_layer):
+		return
+	_ground_floor_layer.position = get_canvas_rect().position
+	_ground_floor_layer.scale = Vector2.ONE * float(get_integer_scale())
+
+func get_ground_floor_room(room_id: String) -> Node2D:
+	return _ground_floor_elements.get(room_id) as Node2D
+
+func get_ground_floor_layout() -> Dictionary:
+	return _ground_floor_layout.duplicate(true)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND, true)
