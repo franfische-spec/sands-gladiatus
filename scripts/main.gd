@@ -63,9 +63,9 @@ func _process(delta: float) -> void:
 	if combat == null or not combat.is_active():
 		return
 	_combat_accumulator += delta
-	while _combat_accumulator >= 0.05:
-		combat.step(0.05)
-		_combat_accumulator -= 0.05
+	while _combat_accumulator >= COMBAT_SCRIPT.LIVE_STEP:
+		combat.step(COMBAT_SCRIPT.LIVE_STEP)
+		_combat_accumulator -= COMBAT_SCRIPT.LIVE_STEP
 	if active_view == "arena" and arena_stage != null:
 		arena_stage.update_battle(combat.battle)
 		_refresh_arena_hud()
@@ -707,7 +707,7 @@ func _build_arena_view() -> void:
 	var pause := _button("PAUSE / RESUME", Color("#665136"))
 	pause.pressed.connect(_on_toggle_pause)
 	controls.add_child(pause)
-	var quick := _button("QUICK RESOLUTION", Color("#526044"))
+	var quick := _button("SKIP FIGHT", Color("#526044"))
 	quick.pressed.connect(_on_quick_resolution)
 	controls.add_child(quick)
 
@@ -745,14 +745,14 @@ func _build_arena_view() -> void:
 			"players": 3,
 			"enemies": 0
 		})
-	var first_format := 0
+	var first_format := -1
 	for format in formats:
 		if eligible.size() < int(format["players"]):
 			continue
 		var index := _arena_format_selector.item_count
 		_arena_format_selector.add_item(str(format["label"]))
 		_arena_format_selector.set_item_metadata(index, str(format["id"]))
-		if first_format == 0:
+		if first_format < 0:
 			first_format = index
 	if _arena_format_selector.item_count > 0:
 		_arena_format_selector.select(first_format)
@@ -1853,25 +1853,58 @@ func _on_toggle_pause() -> void:
 	_refresh_arena_hud()
 
 func _on_quick_resolution() -> void:
-	if combat.battle.is_empty() or combat.battle.get("outcome", "ongoing") != "ongoing":
+	if not combat.is_active():
 		_on_start_bout()
-	if combat.battle.is_empty():
+	if not combat.is_active():
 		return
-	var safety := 0
-	while combat.is_active() and safety < 6000:
-		combat.set_paused(false)
-		combat.step(0.12)
-		safety += 1
-	if combat.battle.get("outcome", "ongoing") == "ongoing":
-		arena_status.text = "Safety step limit reached; the bout remains active."
-	else:
-		_apply_bout_result()
+	if not combat.resolve_to_end():
+		if is_instance_valid(arena_status):
+			arena_status.text = "Safety step limit reached; the bout remains active."
+		return
+	_combat_accumulator = 0.0
+	if is_instance_valid(arena_stage):
+		arena_stage.update_battle(combat.battle)
+	if active_view == "arena":
 		_refresh_arena_hud()
+	_apply_bout_result()
+
+func _show_battle_report(report: Dictionary) -> void:
+	var overlay := ColorRect.new()
+	overlay.name = "BattleReport"
+	overlay.color = Color(0.03, 0.02, 0.02, 0.82)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	overlay.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(620.0, 0.0)
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#8b6b43"), 0))
+	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	panel.add_child(_with_margin(column, 22, 18))
+	column.add_child(_label(REPORT_SCRIPT.title(report), 24, Color("#e6c56f"), true))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(576.0, 340.0)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll)
+	var report_text := _label(REPORT_SCRIPT.body(report), 13, Color("#ead8b6"))
+	report_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	report_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	scroll.add_child(report_text)
+	var close := _button("CONTINUE", Color("#665136"))
+	close.name = "BattleReportContinue"
+	close.pressed.connect(overlay.queue_free)
+	column.add_child(close)
 
 func _apply_bout_result() -> void:
 	if _reward_applied or combat.battle.is_empty():
 		return
 	_reward_applied = true
+	var before: Dictionary = REPORT_SCRIPT.snapshot(campaign.state)
+	var rival_events: Array = []
 	var outcome := str(combat.battle.get("outcome", "ongoing"))
 	if bool(combat.battle.get("freeForAll", false)):
 		var rival_state: Dictionary = campaign.state.get("rivalHouses", database.rivals)
@@ -1879,7 +1912,8 @@ func _apply_bout_result() -> void:
 		if bool(rival_result.get("ok", false)):
 			campaign.state["rivalHouses"] = rival_result.get("state", rival_state)
 			var event_log: Array = campaign.state.get("eventLog", [])
-			for rival_event in rival_result.get("events", []):
+			rival_events = rival_result.get("events", [])
+			for rival_event in rival_events:
 				event_log.append(str(rival_event))
 			campaign.state["eventLog"] = event_log
 	var players: Array = combat.battle.get("players", [])
@@ -1901,20 +1935,23 @@ func _apply_bout_result() -> void:
 		campaign.record_fighter_result(fighter_id, outcome == "players_win")
 		if outcome == "players_win":
 			campaign.award_fighter_experience(fighter_id, 18)
+	var status_text := ""
 	if outcome == "players_win":
 		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + 32
 		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + 8
-		arena_status.text = "VICTORY · %d GLADIATORS · 32 DENARII · 8 RENOWN" % participant_ids.size()
+		status_text = "VICTORY · %d GLADIATORS · 32 DENARII · 8 RENOWN" % participant_ids.size()
 		campaign.state["eventLog"].append("The house won an arena bout with %d gladiators." % participant_ids.size())
 	elif outcome == "draw":
 		campaign.state["morale"] = maxi(0, int(campaign.state.get("morale", 50)) - 2)
-		arena_status.text = "DRAW · BOTH SIDES LEFT THE SAND EXHAUSTED"
+		status_text = "DRAW · BOTH SIDES LEFT THE SAND EXHAUSTED"
 		campaign.state["eventLog"].append("An arena bout ended without a surviving side.")
 	else:
 		campaign.state["morale"] = maxi(0, int(campaign.state.get("morale", 50)) - 4)
-		arena_status.text = "DEFEAT · THE HOUSE MUST RECOVER"
+		status_text = "DEFEAT · THE HOUSE MUST RECOVER"
 		campaign.state["eventLog"].append("The arena bout ended in defeat.")
 	campaign.save_campaign()
+	if is_instance_valid(arena_status):
+		arena_status.text = status_text
 	_refresh_header()
 	_refresh_arena_command_controls()
 	if is_instance_valid(_arena_deployment_panel):
@@ -1925,6 +1962,7 @@ func _apply_bout_result() -> void:
 		health_label.visible = true
 	if is_instance_valid(arena_stage):
 		arena_stage.custom_minimum_size = Vector2(680, 370)
+	_show_battle_report(REPORT_SCRIPT.build(combat.battle, before, campaign.state, rival_events))
 
 func _refresh_arena_hud() -> void:
 	if combat.battle.is_empty():
@@ -1981,7 +2019,7 @@ func _refresh_arena_hud() -> void:
 			arena_status.text = "LIVE DUEL · %.1f SECONDS" % float(combat.battle.get("elapsed", 0.0))
 
 func _refresh_arena_command_controls() -> void:
-	if _arena_command_actor_selector == null or _arena_command_target_selector == null or _arena_command_apply_button == null:
+	if not is_instance_valid(_arena_command_actor_selector) or not is_instance_valid(_arena_command_target_selector) or not is_instance_valid(_arena_command_apply_button):
 		return
 	_arena_command_actor_selector.clear()
 	_arena_command_target_selector.clear()
