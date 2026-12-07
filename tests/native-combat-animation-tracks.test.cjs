@@ -119,3 +119,16 @@ test('pose interpolation carries physique mass, weapon momentum and reaction pha
   assert.match(nativeTests, /Heavy recruits did not carry more visual momentum than lean recruits/);
   assert.match(nativeTests, /Stagger recoil did not settle more deliberately than a quick evasion/);
 });
+
+test('stance-specific approach and retreat retain mobile, planted and ranged footwork identities', () => {
+  assert.match(fighter, /func _stance_locomotion_profile\(\) -> Dictionary/);
+  assert.match(fighter, /"mobile":[\s\S]*?advance": 0\.40, "retreat": 0\.28, "response": 1\.12/);
+  assert.match(fighter, /"hunter":[\s\S]*?advance": 0\.38, "retreat": 0\.26/);
+  assert.match(fighter, /"wide":[\s\S]*?advance": 0\.20, "retreat": 0\.16/);
+  assert.match(fighter, /"ranged":[\s\S]*?advance": 0\.16, "retreat": 0\.30/);
+  assert.match(fighter, /"approach":[\s\S]*?locomotion_profile\.get\("advance"/);
+  assert.match(fighter, /"retreat":[\s\S]*?locomotion_profile\.get\("retreat"/);
+  assert.match(nativeTests, /Mobile, hunting and planted-wide schools did not retain distinct forward footwork distances/);
+  assert.match(nativeTests, /Ranged footwork did not favor a restrained advance and longer guarded backpedal/);
+  assert.match(nativeTests, /Stance-weighted forward footwork did not mirror for a left-facing fighter/);
+});
