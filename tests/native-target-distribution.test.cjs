@@ -19,8 +19,8 @@ test('team target selection softly distributes allied engagements', () => {
   assert.match(simulator, /var lane_spacing := 76\.0 if player_sources\.size\(\) <= 3 else 38\.0/);
   assert.match(simulator, /var lane_spacing := 76\.0 if enemy_sources\.size\(\) <= 3 else 38\.0/);
   assert.match(simulator, /if free_for_all and str\(ally\.get\("factionId", ""\)\) != actor_faction_id:/);
-  assert.match(simulator, /score -= _rescue_priority\\(actor, candidate\\)/);
-  assert.match(simulator, /func _rescue_priority\\(actor: Dictionary, candidate: Dictionary\\) -> float:/);
+  assert.ok(simulator.includes("score -= _rescue_priority(actor, candidate)"));
+  assert.ok(simulator.includes("func _rescue_priority(actor: Dictionary, candidate: Dictionary) -> float:"));
   assert.ok(simulator.includes("var urgency := clampf((0.70 - health_ratio) / 0.70, 0.0, 1.0)"));
   assert.ok(simulator.includes("return urgency * 190.0"));
   assert.match(native, /Native rescue targeting did not prioritize an opponent threatening a wounded ally/);
