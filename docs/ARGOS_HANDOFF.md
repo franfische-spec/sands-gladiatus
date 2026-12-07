@@ -656,3 +656,7 @@
 - `CHANGELOG.md` records P129. No authored atlas pose index, sprite frame cadence, combat simulation, damage, targeting, balance or save data changed. Godot/Node/Allegro and rendered capture verification are pending.
 - Next: verify the full CI and inspect 1v1/3v3/5v5 combat captures for controlled weight without sluggish reaction or foot sliding. Then continue to stance/locomotion timing refinement. Do not claim 60 FPS without measured desktop frame-time evidence.
 
+
+
+### P129 CI correction — explicit native test types
+- CI run `47871890659` (test commit `43716913226a6833992f2c23e27472c26dc51251`) passed import, Node contracts and boot, then failed when Godot 4.7.2 could not infer the types of six motion-response locals because `fighter_view` is dynamically loaded. This was a native test-script parse issue, not a production renderer error. The fix declares each returned response as `float`; no assertions are removed or weakened.
