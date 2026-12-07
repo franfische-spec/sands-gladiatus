@@ -46,6 +46,9 @@ test('Ziva skill and integration guide establish visual review and safe role bou
   assert.match(integration, /Do not run both as active editor writers at the same time/);
   assert.match(integration, /Settings → Models & Providers → Ziva as an MCP server/);
   assert.match(integration, /ziva-godot/);
+  assert.match(integration, /irm https:\\/\\/ziva\\.sh\\/install\\.ps1 \\| iex/);
+  assert.match(integration, /opencode mcp auth summer-engine/);
+  assert.match(integration, /enable \`gdai-godot\` only after installing the addon and choosing GDAI instead of Ziva/);
   assert.match(readme, /## Godot development tooling/);
   assert.match(readme, /docs\/EDITOR_AGENT_INTEGRATION\.md/);
 });
