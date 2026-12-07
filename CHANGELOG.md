@@ -576,3 +576,7 @@
 - Refactored native weapon drawing to share one hand/endpoint geometry resolver with impact-contact queries. Contact points now follow the active 32×40 atlas pose, including wind-up, strike, thrust, follow-through, locomotion and recoil.
 - Added per-style final-pixel selection for falx, sica, hooked blades, katana, hammer, club, axe/mace, spear/trident, cestus, bow/crossbow and lasso. Edge-clipped lines resolve to the last pixel visible inside the 32×40 texture.
 - Live slash/trail path shifts to the current weapon endpoint instead of using a fixed pose-independent tip. Corrected crossbow family precedence so crossbows use their bolt-rail silhouette, not the bow branch. Damage, cadence and saves are unchanged.
+
+
+## 2026-12-07 — Type the active weapon-frame index explicitly
+- Fixed a Godot native-test parse issue: `animation_frames` is dynamically typed, so the strike texture index now declares `int` explicitly. Production scripts and the Node contracts had already passed.

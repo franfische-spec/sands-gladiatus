@@ -456,7 +456,7 @@ func _run_suite() -> void:
 			failures.append("Weapon pose lookup did not resolve the first locomotion atlas frame.")
 		if fighter_view.renderer.weapon_tip_for_frame(lean_physique, 40) == Vector2.ZERO:
 			failures.append("Weapon pose lookup did not resolve the first impact atlas frame.")
-		var strike_texture_index := fighter_view.animation_frames[4]
+		var strike_texture_index: int = int(fighter_view.animation_frames[4])
 		fighter_view.frame_cursor = 0
 		var windup_profile_tip: Vector2 = fighter_view._weapon_trail_profile().get("tip", Vector2.ZERO)
 		fighter_view.frame_cursor = 4

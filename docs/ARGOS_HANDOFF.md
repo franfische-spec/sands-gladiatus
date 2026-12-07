@@ -510,3 +510,8 @@
 - Added Node and Godot native contracts for dynamic pose tips, texture-index mapping and shared render/contact geometry. No combat damage, timing, cadence, simulation or saves changed.
 - P117 CI and visual captures are pending. Verify GDScript parser/native weapon-profile tests first; then inspect 3v3/5v5 sequences for left/right-facing blade, spear, heavy, rapid and projectile families. If contact tips remain clipped, adjust only after inspecting rendered evidence.
 - Next: validate P117 end-to-end and review actual pixel outputs; then improve parry/heavy-hit/knockdown reactions only where captures reveal a concrete readability gap. No FPS p95 or live Ziva/MCP owner authorization claims.
+
+
+### P117 validation correction
+- First P117 CI run `47852596851`: Godot project import passed, all 23 Node contracts passed, Allegro self-test passed. The native test script then failed to parse because `strike_texture_index` used inferred typing from a Variant array value.
+- Corrected the test declaration to `var strike_texture_index: int = int(...)`. No production renderer or combat logic changed in this correction. New CI must pass the native suite and exports before visual approval.
