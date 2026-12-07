@@ -20,7 +20,7 @@ test('Step 2 retains the six flat zone-band definitions on the 480x270 logical c
   const expected = [
     ['top_hud', '0, 0, 480, 16', '#201b17'],
     ['sky', '0, 16, 480, 38', '#5a3446'],
-    ['upper_floor', '0, 54, 480, 51', '#6a2f2c'],
+    ['upper_floor', '0, 54, 480, 51', '#40352b'],
     ['ground_floor', '0, 105, 480, 67', '#6d5a45'],
     ['training_yard', '0, 172, 480, 78', '#b98d58'],
     ['bottom_navigation', '0, 250, 480, 20', '#201b17'],
@@ -38,8 +38,10 @@ test('Step 3 composes the roofline and architectural layers in the mockup order'
   const orderedLayers = [
     '_draw_zone_bands()',
     '_draw_sky()',
+    '_draw_exterior_hills_and_outer_wall()',
     '_draw_roof()',
     '_draw_upper_floor_walls()',
+    '_draw_upper_side_rooms()',
     '_draw_tribune_backdrop()',
     '_draw_columns()',
     '_draw_banners()',
@@ -54,8 +56,12 @@ test('Step 3 composes the roofline and architectural layers in the mockup order'
 
   for (const fn of [
     '_draw_sky',
+    '_draw_exterior_hills_and_outer_wall',
     '_draw_roof',
     '_draw_upper_floor_walls',
+    '_draw_upper_side_rooms',
+    '_draw_tablinum',
+    '_draw_triclinium',
     '_draw_tribune_backdrop',
     '_draw_columns',
     '_draw_banners',
@@ -75,6 +81,29 @@ test('Step 3 composes the roofline and architectural layers in the mockup order'
   assert.match(script, /HOUSE_BANNER_POSITIONS: Array\[int\] = \[146, 328\]/);
   assert.match(script, /_fill_rect\(40, 86, 400, 3, Color\("#efe0ba"\)\)/);
   assert.match(script, /func _fill_rect\(x: int, y: int, width: int, height: int, color: Color\)/);
+});
+
+test('ART-SPEC 1.1 confines the villa wall and restores the upper-side environments and Dominus stage', () => {
+  assert.match(script, /func _draw_exterior_hills_and_outer_wall\(\)/);
+  assert.match(script, /func _draw_upper_side_rooms\(\)/);
+  assert.match(script, /func _draw_tablinum\(\)/);
+  assert.match(script, /func _draw_triclinium\(\)/);
+  assert.match(script, /_fill_rect\(46, 45, 388, 50, Color\("#6a2f2c"\)\)/);
+  assert.match(script, /_fill_rect\(side_x, 75, 40, 30, Color\("#6d5a45"\)\)/);
+  assert.match(script, /_fill_rect\(60, 52, 56, 43, Color\("#2a1a18"\)\)/);
+  assert.match(script, /_fill_rect\(364, 52, 56, 43, Color\("#2a1a18"\)\)/);
+  assert.match(script, /_fill_rect\(72, 78, 31, 4, Color\("#4a2f1c"\)\)/);
+  assert.match(script, /_fill_rect\(91, 72, 13, 7, Color\("#3b3b3a"\)\)/);
+  assert.match(script, /_fill_rect\(108, 61, 1, 2, Color\("#e09a4e"\)\)/);
+  assert.match(script, /_fill_rect\(370, 72, 15, 12, Color\("#4a2f1c"\)\)/);
+  assert.match(script, /_fill_rect\(406, 63, 7, 2, Color\("#7d4429"\)\)/);
+  assert.match(script, /_fill_rect\(221, 52, 38, 32, Color\("#2b201a"\)\)/);
+  assert.match(script, /_fill_rect\(204, 44, 72, 4, Color\("#4a1c1f"\)\)/);
+  assert.match(script, /_pixel\(5, 28, 11, 2, Color\("#b88a4c"\)\)/);
+  assert.match(script, /TribuneCurtainLeft/, 'left curtain node remains independent');
+  assert.match(script, /TribuneCurtainRight/, 'right curtain node remains independent');
+  assert.match(script, /right_curtain\.scale = Vector2\(-1\.0, 1\.0\)/);
+  assert.match(script, /_add_tribune_element\("TribuneCurtainLeft", "curtain", Vector2\(177, 45\), 0\)/);
 });
 
 test('Step 4 creates curtains, three distinct character nodes and a foreground rail at 32x40 pixel density', () => {
