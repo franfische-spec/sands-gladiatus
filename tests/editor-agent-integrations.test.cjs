@@ -20,6 +20,9 @@ test('OpenCode config enables Summer research and keeps GDAI opt-in until local 
   assert.equal(config.mcp.servers['summer-engine'].type, 'remote');
   assert.notEqual(config.mcp.servers['summer-engine'].disabled, true);
   assert.equal(config.mcp.servers['summer-engine'].url, 'https://mcp.summerengine.com/mcp');
+  assert.equal(config.mcp.servers.prometheor.type, 'remote');
+  assert.equal(config.mcp.servers.prometheor.url, 'https://app.prometheor.com/mcp');
+  assert.notEqual(config.mcp.servers.prometheor.disabled, true);
   assert.deepEqual(config.mcp.servers['gdai-godot'].command.slice(0, 2), ['uv', 'run']);
   assert.ok(config.commands['arena-visual-review']);
   assert.ok(config.commands['combat-playtest']);
@@ -48,6 +51,8 @@ test('Ziva skill and integration guide establish visual review and safe role bou
   assert.match(integration, /ziva-godot/);
   assert.ok(integration.includes('irm https://ziva.sh/install.ps1 | iex'));
   assert.ok(integration.includes('opencode mcp auth summer-engine'));
+  assert.ok(integration.includes('Connect to Prometheor.'));
+  assert.ok(integration.includes('https://app.prometheor.com/mcp'));
   assert.ok(integration.includes('enable `gdai-godot` only after installing the addon and choosing GDAI instead of Ziva'));
   assert.match(readme, /## Godot development tooling/);
   assert.match(readme, /docs\/EDITOR_AGENT_INTEGRATION\.md/);
