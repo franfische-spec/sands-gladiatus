@@ -1,3 +1,9 @@
+## 2026-12-07 — Stance-weighted gladiator footwork (P130)
+
+- Gave each native fighting stance a distinct visual advance/retreat profile: mobile and hunter schools drive forward; wide and compact stances stay planted; ranged fighters advance cautiously and backpedal farther.
+- The same stance profile now shapes pose-offset settling so movement weight matches the school's footwork. Left/right facing remains mirrored; 8-frame locomotion tracks, frame indices, pixel scale, combat simulation, damage and balance are unchanged.
+- Added native coverage for mobile/hunter/wide distance ordering, ranged retreat emphasis, stance response ordering and facing mirroring. Full CI and capture review pending.
+
 ## 2026-12-07 — Weight-aware pixel combat motion (P129)
 
 - Replaced the fixed sprite-offset easing response with a bounded, phase-aware response driven by recruit physique and weapon family. Heavy swings carry more momentum; rapid cuts settle faster; staggers and knockdowns use heavier settling while parries/evasions remain responsive.
