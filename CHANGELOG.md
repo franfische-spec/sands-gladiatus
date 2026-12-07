@@ -612,3 +612,7 @@
 
 ## 2026-12-07 — Align capture contract with wider review cadence
 - The first CI run of the new sequence cadence correctly exposed a stale Node contract test that still required the old three-frame interval. Updated the contract to require the 12-frame interval and the new sequence-motion validation markers. Runtime capture code and combat logic are unchanged by this follow-up.
+
+
+## 2026-12-07 — Fix sequence motion color comparison for Godot
+- The first updated capture run reached the arena review but Godot rejected `Color.distance_to()` during script parsing; Color does not expose that method in the pinned engine. Replaced it with explicit RGBA channel deltas while retaining the six-frame, 12-tick cadence and strict visible-change threshold. No runtime combat behavior changed.
