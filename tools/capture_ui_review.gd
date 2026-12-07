@@ -9,6 +9,7 @@ const OUTPUT_NAMES := [
 	"gladiator-roster.png",
 	"training-yard.png",
 	"skill-trees.png",
+	"stables-area.png",
 	"market-shop.png",
 	"arena-fight.png"
 ]
@@ -126,6 +127,27 @@ func _capture_review_screens() -> void:
 		return
 	print("UI_TRAINING_DOSSIERS_OK cards=%d xp=%d vitality=%d" % [training_cards.size(), training_xp.size(), training_health.size()])
 	if not await _save_view("training-yard.png"):
+		return
+
+	# A review-only state displays the built stables without changing the saved campaign.
+	var review_campaign: Object = _app.get("campaign")
+	var review_state: Dictionary = review_campaign.get("state")
+	var review_upgrades: Dictionary = review_state.get("upgrades", {})
+	review_upgrades["stable"] = 2
+	review_state["upgrades"] = review_upgrades
+	review_campaign.set("state", review_state)
+	_app.call("show_view", "stables")
+	await _settle_frames(4)
+	var stable_interior := _app.find_child("StablesInterior", true, false) as Control
+	var stable_status := _app.find_child("StableFacilityStatus", true, false) as PanelContainer
+	if stable_interior == null or stable_status == null:
+		_fail("The independent Stables screen did not render its interior and facility status.")
+		return
+	if int(stable_interior.call("get_stable_level")) != 2:
+		_fail("Stables review fixture did not render the expected level-two facility.")
+		return
+	print("STABLES_SCREEN_CAPTURE_OK level=2 stalls=%d" % int(stable_interior.call("get_stall_count")))
+	if not await _save_view("stables-area.png"):
 		return
 
 	_app.call("show_view", "arena")
