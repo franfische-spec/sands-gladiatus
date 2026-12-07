@@ -49,3 +49,73 @@
 - CI runs for the combat change and toolchain integration are pending at the latest branch head; do not mark this set complete until the newest full Godot Native CI passes.
 - Keep PR #26 as a stale, non-mergeable draft; the clean target-retention change now lives on the current migration branch, not the old experimental branch.
 
+
+## P82 — Mandatory continuity protocol and complete handoff (2026-12-07 13:09 UTC)
+
+> **Rule for every future chat:** before doing new work, fetch the branch HEAD and read `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md` and this newest handoff section. Before the session ends, append a new checkpoint and commit it. Chat memory alone is never a save.
+
+### Current repository state at checkpoint
+
+- Repository: `franfische-spec/sands-gladiatus`
+- Active branch: `migration/godot-4-runtime`
+- Verified HEAD immediately before this handoff append: `baf4541fbcc0f818113e6b904c6dc257785731b9` (`Record mandatory autonomous continuity checkpoints`).
+- The handoff append itself creates a new Git commit; on resume, the live branch HEAD fetched from GitHub supersedes the pre-append SHA above.
+- No local desktop machine, Godot editor or user filesystem was available to this chat. GitHub repository writes and CI were available.
+
+### Permanent cross-chat rule added
+
+- New `docs/CONTINUITY_PROTOCOL.md`: requires every ChatGPT chat, OpenCode session, Prometheor worker and editor agent to read the latest handoff, checkpoint after milestones/results/blockers and before ending, append a dated numbered handoff, commit to the shared repository and verify the remote SHA.
+- `AGENTS.md`: now makes the continuity rule mandatory for every agent. It requires branch/HEAD, changed paths, commits, exact test/CI status, artifact evidence, blockers, owner-side setup and next 1–3 actions in every handoff.
+- `README.md`: links the protocol and Argos handoff.
+- `tests/editor-agent-integrations.test.cjs`: now asserts that the continuity rule is enforced and that the protocol includes the durable commit/next-agent requirements.
+- `CHANGELOG.md`: records this durable process rule.
+- Protocol does not permit vague “saved” claims: only a remotely verified commit is a saved checkpoint. Old handoff sections remain history; append new facts rather than rewriting historical claims.
+
+### Toolchain integration state
+
+- `opencode.json` contains enabled remote MCP entries:
+  - `prometheor` → `https://app.prometheor.com/mcp`
+  - `summer-engine` → `https://mcp.summerengine.com/mcp`
+- `gdai-godot` is a local MCP entry, still deliberately disabled until the local GDAI addon and `uv` are installed and GDAI is chosen instead of Ziva.
+- Summer's OpenCode permissions deny all `summer-engine_*` actions, then allow only `summer-engine_summer_search` (last matching rule wins). Confirm that the actual connected server exposes exactly that read-only search tool after OAuth. If not, keep Summer blocked and inspect the exact tool before modifying this allowlist. No generation, imports, mutations, metadata, publishing, account, pricing or permissions tools are enabled by this rule.
+- OpenCode commands available in project config: `/arena-visual-review`, `/combat-playtest`, `/godot-regression`, `/toolchain-doctor`, `/summer-reference-search`.
+- Arena review and combat playtest commands prefer Ziva and use GDAI only as a sole active alternative editor writer. Never operate Ziva and GDAI as simultaneous writers.
+- Project docs: `docs/EDITOR_AGENT_INTEGRATION.md` and `docs/SUMMER_ENGINE_WORKFLOW.md`. Root rules: `AGENTS.md`.
+
+### Prometheor status (verified 2026-12-07)
+
+- This ChatGPT session initialized its Prometheor plugin and is connected, but it is a normal chat and cannot wait in the background for a delegated task.
+- Latest `list_agents(connect:true)` returned zero additional agents, no chats and `orchestration_enabled:false`. Do not imply OpenCode is already registered.
+- OpenCode is configured as a potential second Prometheor participant but still needs owner-side OAuth: `opencode mcp auth prometheor` or OpenCode `/mcps` → `prometheor` → sign in. Restart OpenCode, open a fresh chat in this project and send exactly `Connect to Prometheor.` once. Verify its name appears in the Prometheor agent list before delegating. Nothing on the owner's machine was installed or authenticated by this chat.
+
+### Owner-side setup still pending
+
+1. **Ziva (preferred):** close Godot first. Windows install: `irm https://ziva.sh/install.ps1 | iex`. Select the existing Blood & Laurel project. Sign in from the Godot dock; Settings → Models & Providers → Ziva as an MCP server → Running → OpenCode → Install. Restart OpenCode; verify `ziva-godot`. Then run `/toolchain-doctor` and `/arena-visual-review`. This remains owner-side because the session has no desktop access.
+2. **Summer:** `opencode mcp auth summer-engine` or `/mcps` → `summer-engine` → sign in. Verify connection using `opencode mcp list`, then verify the exact read-only tool name before any search. No Summer MCP tools were available in this ChatGPT session. Do not generate assets or spend credits without separate explicit batch approval.
+3. **Prometheor/OpenCode:** complete OAuth and the one-time `Connect to Prometheor.` action above; verify agent availability.
+4. **GDAI (optional, only instead of Ziva):** install `uv`; copy the addon into `res://addons/gdai-mcp-plugin-godot/`; enable/start it in Godot; use the exact command/path provided by its dock; enable `gdai-godot` only after Ziva is not active.
+5. Pixelorama/Aseprite remain optional authoring tools, not runtime requirements. No Runway or Patch-generated assets were imported. No paid asset batch, local application install or account mutation occurred.
+
+### Implementation progress from this continuation
+
+- Autonomous target retention: `scripts/combat_simulator.gd` changed the existing-target bias from 8 to 24. Native tests in `tests/godot_native_test.gd` verify that a small distance advantage does not cause switching but a materially better position still can. `tests/native-target-distribution.test.cjs` validates both cases and the score threshold.
+- Toolchain and continuity work touched: `opencode.json`, `AGENTS.md`, `docs/EDITOR_AGENT_INTEGRATION.md`, `docs/SUMMER_ENGINE_WORKFLOW.md`, `docs/CONTINUITY_PROTOCOL.md`, `docs/ARGOS_HANDOFF.md`, `tests/editor-agent-integrations.test.cjs`, `tests/native-target-distribution.test.cjs`, `README.md`, `CHANGELOG.md`.
+- Important recent commits:
+  - `a1f7b9a96af4ad1433888af896a8c5d3286f25e2` — corrected literal target-retention contract; CI passed.
+  - `565e13fa8b00e387fc166b5395a3b86df27c2fbd` — corrected literal Summer doctor allowlist contract; CI passed.
+  - `333f98b1127bc31acf755a9cdcb281d625499097` — Prometheor project-agent coordination test; CI passed.
+  - `2938ffff562e60679ddff1c685f33caf5c18b751` — new continuity protocol.
+  - `3e7496c805dc76084e03d62fd9b4540e211a2e2f` — mandatory continuity rule in AGENTS.
+  - `0d49dc86244ea942727f3c2080808520f5f6b246` — continuity tests.
+  - `034063b74a838c07fcff231e867351dcffe9c20e` — README continuity link.
+  - `baf4541fbcc0f818113e6b904c6dc257785731b9` — changelog continuity entry.
+- CI status at the pre-handoff HEAD: run `47827387771` queued for `baf4541...`; `47827365926`, `47827346180`, `47827306360`, `47827280366` were in progress. Earlier complete runs `47827037995`, `47827019603`, `47826938076`, `47826872512`, `47826701883`, `47826683432` succeeded. Earlier failed runs on intermediate commits were caused by contracts authored with incorrect regex escaping or stale assertions; the corrections were subsequently tested by green runs listed above. Recheck latest runs before declaring the current HEAD green.
+- Prior visual/desktop evidence remains available from successful run `47813958968` (entry, villa, skill-tree, market and combat screen artifacts) and `47814066862` (six-frame 3v3/5v5 live-attack review). These screenshots were generated and inspected in the previous work session; no new screenshot is claimed from this toolchain-only pass.
+- PR #26 remains a stale, draft, non-mergeable experiment (`feature/team-targeting-flank-balance`, head `079af402fc5eed64bfdd485124bfd5483793c804`, base SHA `2e930b215494d4495b08bf8b0352366bf8bd7183`). Do not merge it; the current target-retention implementation and tests are on `migration/godot-4-runtime`.
+
+### Next actions in priority order
+
+1. Fetch the new branch HEAD and finish CI for the handoff commits. Inspect run `47827387771` and its descendants; fix any actual test failures, append the result and commit again.
+2. Complete owner-side OpenCode OAuth for Prometheor and Summer; register OpenCode as a Prometheor participant. Install Ziva into the existing Godot project, then use its dock to install `ziva-godot`. Verify every connection with `opencode mcp list`, Prometheor `list_agents` and `/toolchain-doctor`.
+3. Resume game work with a Ziva-evidenced readability pass: increase fighter readability relative to the 1440×810 arena capture while preserving 32×40 authored sprites, lane staging, foot contact, weapon trails and 5v5 spacing. Re-run full native/Allegro/atlas/UI/3v3/5v5/Windows/Linux CI. Do not claim FPS sign-off without p95 measurements.
+
