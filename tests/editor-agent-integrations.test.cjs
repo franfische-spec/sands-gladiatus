@@ -133,3 +133,14 @@ test('Domina-first skill tree presentation preserves every progression node and 
   assert.match(nativeUi, /THE SHARED DOCTRINE OPENS TWO SPECIALIZATIONS/);
   assert.match(nativeUi, /branches\.add_child\(column\)/);
 });
+
+test('all agents minimize interruptions and keep owner-facing explanations brief without weakening technical handoffs', () => {
+  assert.match(agents, /Minimize interruptions/i);
+  assert.match(agents, /user-facing explanations brief and outcome-focused/i);
+  assert.match(agents, /tests, evidence, changelog entries and technical handoffs must remain complete/i);
+  assert.match(agents, /bootstrap must audit and enforce these communication rules/i);
+  assert.match(continuity, /LOW-INTERRUPTION EXECUTION AND CONCISE COMMUNICATION/);
+  assert.match(continuity, /Avoid filler, repetitive progress messages and unnecessary questions/i);
+  assert.match(continuity, /This rule governs communication, not engineering rigor/i);
+  assert.match(readme, /Minimize interruptions and keep owner-facing explanations brief/i);
+});
