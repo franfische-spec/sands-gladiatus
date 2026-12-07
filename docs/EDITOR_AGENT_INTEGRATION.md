@@ -26,7 +26,7 @@ Install OpenCode on the user's machine and open this repository as the workspace
 - /combat-playtest — read-only input-driven combat review.
 - /godot-regression — test, atlas and Allegro regression workflow.
 - /toolchain-doctor — read-only check of Godot, Node, uv, Prometheor/Summer MCP states, local editor addons and pixel-art tools; it never installs, authenticates, changes permissions or spends credits.
-- /summer-reference-search — read-only Summer discovery only; generation, publishing, metadata edits and account operations are prohibited.
+- /summer-reference-search — read-only Summer discovery only; generation, publishing, metadata edits and account operations are denied by tool permissions, not merely discouraged by the prompt.
 - gdai-godot — a local GDAI MCP server definition, intentionally disabled until its local plugin is installed and selected as the sole editor writer.
 - summer-engine — enabled remote Summer MCP at the official endpoint; OpenCode still requires owner-side OAuth sign-in via `/mcps` or `opencode mcp auth summer-engine`.
 - prometheor — enabled remote Prometheor MCP at the hosted endpoint; OpenCode still requires owner-side OAuth sign-in and one-time participant setup.
@@ -66,7 +66,7 @@ The tracked OpenCode entry is named `summer-engine` and points to `https://mcp.s
 
 ChatGPT setup is a separate custom app: Settings → Apps → Advanced settings → Developer mode → Create app, then enter the same official URL and finish Summer sign-in. The current official endpoint is `/mcp`; do not use the obsolete `/chatgpt` route.
 
-Summer's catalog is broad and may include asset generation, local engine operations, game/store metadata, analytics, publishing and account actions. The `/summer-reference-search` command limits use to available read-only discovery tools. Do not generate assets, edit projects or metadata, publish, alter prices, enable auto-top-up, change permissions, invite people or modify live games. The Node.js 20+ requirement applies to the optional local CLI, not this remote MCP endpoint. Do not install Summer's separate desktop engine for this Godot project; use Summer only as a reference/search companion, never as a replacement for stock Godot 4.7.2.
+Summer's catalog is broad and may include asset generation, local engine operations, game/store metadata, analytics, publishing and account actions. The tracked OpenCode permission rules deny all `summer-engine_*` tools and then allow only `summer-engine_summer_search`; OpenCode applies the last matching rule. The `/summer-reference-search` command is also restricted to read-only discovery. If the connected catalog uses a different search tool name, keep Summer blocked until the allowlist is reviewed. Do not generate assets, edit projects or metadata, publish, alter prices, enable auto-top-up, change permissions, invite people or modify live games. The Node.js 20+ requirement applies to the optional local CLI, not this remote MCP endpoint. Do not install Summer's separate desktop engine for this Godot project; use Summer only as a reference/search companion, never as a replacement for stock Godot 4.7.2.
 
 ## 5. Prometheor agent coordination
 
