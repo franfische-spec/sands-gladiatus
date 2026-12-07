@@ -608,3 +608,7 @@
 - Inspected the successful 3v3/5v5 arena screenshots and the six-frame sequence strips. The UI and arena composition render consistently, but sequence samples were only three simulation frames apart (0.05 s at 60 Hz), making the panels nearly duplicate and unsuitable for judging attack/recovery motion.
 - Increased sample cadence to 12 simulation frames (0.20 s) and added a strict arena-region pixel-difference check so each of the six panels must show meaningful visual change. This changes review capture tooling only; no combat simulation, fighter spacing, balance or runtime rendering behavior changed.
 - Validation is pending on the new CI run; do not treat the new sequence evidence as approved until capture and motion checks pass.
+
+
+## 2026-12-07 — Align capture contract with wider review cadence
+- The first CI run of the new sequence cadence correctly exposed a stale Node contract test that still required the old three-frame interval. Updated the contract to require the 12-frame interval and the new sequence-motion validation markers. Runtime capture code and combat logic are unchanged by this follow-up.
