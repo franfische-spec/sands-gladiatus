@@ -1,6 +1,9 @@
 extends Control
 class_name LudusScene
 
+signal navigation_requested(view_id: String)
+signal advance_week_requested
+
 class TribuneElement extends Node2D:
 	const PIXEL_GRID_SIZE := Vector2i(32, 40)
 	var element_role := ""
@@ -457,6 +460,7 @@ class GroundFloorRoom extends Node2D:
 
 const LOGICAL_SIZE := Vector2i(480, 270)
 const YARD_SCRIPT = preload("res://scripts/ludus_training_yard.gd")
+const INTERFACE_SCRIPT = preload("res://scripts/ludus_interface.gd")
 const LUDUS_LAYOUT_PATH := "res://data/ludus_layout.json"
 const BACKGROUND := Color("#17130f")
 const ZONE_BANDS: Array[Dictionary] = [
@@ -495,6 +499,7 @@ func _ready() -> void:
 	_load_ground_floor_layout()
 	_create_ground_floor_layer()
 	_create_yard_layer()
+	_create_interface_layer()
 	queue_redraw()
 
 func _notification(what: int) -> void:
@@ -502,6 +507,7 @@ func _notification(what: int) -> void:
 		_sync_tribune_layer_transform()
 		_sync_ground_floor_layer_transform()
 		_sync_yard_layer_transform()
+		_sync_interface_layer_transform()
 		queue_redraw()
 
 func get_integer_scale() -> int:
@@ -577,6 +583,8 @@ func configure_campaign_state(campaign_state: Dictionary, sprite_data: Dictionar
 			str(campaign_state.get("season", "summer")),
 			str(campaign_state.get("weather", "clear"))
 		)
+	if is_instance_valid(_interface_layer):
+		_interface_layer.call("configure_campaign_state", campaign_state)
 
 func _rebuild_ground_floor_rooms() -> void:
 	if not is_instance_valid(_ground_floor_layer):
@@ -634,6 +642,34 @@ func _sync_yard_layer_transform() -> void:
 
 func get_yard_layer() -> LudusTrainingYard:
 	return _yard_layer
+
+
+func _create_interface_layer() -> void:
+	_interface_layer = INTERFACE_SCRIPT.new() as Control
+	_interface_layer.name = "LudusInterface"
+	add_child(_interface_layer)
+	_interface_layer.connect("navigation_requested", Callable(self, "_forward_navigation_requested"))
+	_interface_layer.connect("advance_week_requested", Callable(self, "_forward_advance_week_requested"))
+	_sync_interface_layer_transform()
+
+
+func _sync_interface_layer_transform() -> void:
+	if not is_instance_valid(_interface_layer):
+		return
+	_interface_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_interface_layer.call("set_canvas_frame", get_canvas_rect(), get_integer_scale())
+
+
+func _forward_navigation_requested(view_id: String) -> void:
+	navigation_requested.emit(view_id)
+
+
+func _forward_advance_week_requested() -> void:
+	advance_week_requested.emit()
+
+
+func get_interface_layer() -> Control:
+	return _interface_layer
 
 
 func _draw() -> void:
