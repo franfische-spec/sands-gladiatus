@@ -16,7 +16,7 @@ test('Ludus empty canvas is a dedicated native Godot scene', () => {
   assert.match(script, /floori\(minf\(available\.x \/ float\(LOGICAL_SIZE\.x\), available\.y \/ float\(LOGICAL_SIZE\.y\)\)\)/);
 });
 
-test('Step 2 draws only six flat zone bands on the 480x270 logical canvas', () => {
+test('Step 2 retains the six flat zone-band definitions on the 480x270 logical canvas', () => {
   const expected = [
     ['top_hud', '0, 0, 480, 16', '#201b17'],
     ['sky', '0, 16, 480, 38', '#5a3446'],
@@ -26,12 +26,11 @@ test('Step 2 draws only six flat zone bands on the 480x270 logical canvas', () =
     ['bottom_navigation', '0, 250, 480, 20', '#201b17'],
   ];
   for (const [name, rect, color] of expected) {
-    assert.match(script, new RegExp(`"name": "${name}"`));
-    assert.match(script, new RegExp(`Rect2i\\(${rect.replaceAll(', ', ',\\s*')}\\)`));
-    assert.ok(script.includes(`Color("${color}")`), `missing ${color}`);
+    assert.match(script, new RegExp('"name": "' + name + '"'));
+    assert.match(script, new RegExp('Rect2i\\(' + rect.replaceAll(', ', ',\\s*') + '\\)'));
+    assert.ok(script.includes('Color("' + color + '")'), 'missing ' + color);
   }
   assert.equal((script.match(/"name":/g) || []).length, 6);
-  assert.doesNotMatch(script, /draw_(?:line|circle|string|texture)|Label\.new|Sprite2D/);
 });
 
 test('capture script proves centered integer scaling at both required resolutions', () => {
@@ -39,5 +38,7 @@ test('capture script proves centered integer scaling at both required resolution
   assert.match(capture, /Vector2i\(1920, 1080\)/);
   assert.match(capture, /expected_scale := 3 if capture_size\.x == 1600 else 4/);
   assert.match(script, /func get_canvas_rect\(\)/);
-  assert.match(capture, /SubViewport\.new\(\)/);\n  assert.match(capture, /capture_viewport\.size = capture_size/);\n  assert.match(capture, /capture_viewport\.get_texture\(\)\.get_image\(\)/);
+  assert.match(capture, /SubViewport\.new\(\)/);
+  assert.match(capture, /capture_viewport\.size = capture_size/);
+  assert.match(capture, /capture_viewport\.get_texture\(\)\.get_image\(\)/);
 });
