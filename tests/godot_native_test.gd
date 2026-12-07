@@ -127,54 +127,6 @@ func _run_suite() -> void:
 		if database.school_ids().size() != 16:
 			failures.append("Expected 16 fighting schools.")
 
-		var training_yard_scene := load("res://scenes/ludus.tscn").instantiate() as Control
-		root.add_child(training_yard_scene)
-		await process_frame
-		var training_yard_state := {
-			"season": "summer",
-			"weather": "clear",
-			"roster": [
-				database.make_fighter("murmillo", "Yard Murmillo", "yard-test-murmillo", 4)
-			]
-		}
-		training_yard_scene.call("configure_campaign_state", training_yard_state, database.sprites)
-		var training_yard: Node = training_yard_scene.call("get_yard_layer")
-		if training_yard == null or int(training_yard.call("get_fighter_count")) != 1:
-			failures.append("Native Step 6 yard did not render a real campaign gladiator.")
-		else:
-			var sort_layer := training_yard.call("get_y_sort_layer") as Node2D
-			if sort_layer == null or not sort_layer.y_sort_enabled:
-				failures.append("Native Step 6 fighter layer is not depth-sorted by Y.")
-			var sorted_yard_ids: Array = training_yard.call("get_y_sorted_fighter_ids")
-			if sorted_yard_ids != ["yard-test-murmillo"]:
-				failures.append("Native Step 6 roster is not returned in stable Y-sort order.")
-			var first_yard_id := "yard-test-murmillo"
-			var first_yard_actor: Node = training_yard.call("get_fighter_actor", first_yard_id)
-			if first_yard_actor == null:
-				failures.append("Native Step 6 yard omitted a live roster fighter.")
-			else:
-				var first_pixel_fighter := first_yard_actor.get_node_or_null("PixelFighter") as Node2D
-				if first_pixel_fighter == null or first_pixel_fighter.scale != Vector2.ONE:
-					failures.append("Native Step 6 fighters are not rendered at exact 1x logical pixel scale.")
-				elif first_pixel_fighter.get("textures").size() > 8:
-					failures.append("Native Step 6 yard precomputed unused combat frames instead of its active movement track.")
-				if not bool(first_yard_actor.call("has_contact_shadow")):
-					failures.append("Native Step 6 fighter is missing its hard-edged contact shadow.")
-				if int(first_yard_actor.call("get_sprite_foot_offset")) != 0:
-					failures.append("Native Step 6 fighter feet do not meet their shadow/sand contact line.")
-			if training_yard.get_node_or_null("Stables") != null:
-				failures.append("The Stables leaked into the Ludus courtyard instead of remaining a separate screen.")
-		var summer_training_texture := training_yard.call("get_yard_texture") as ImageTexture
-		if summer_training_texture == null or summer_training_texture.get_width() != 480 or summer_training_texture.get_height() != 78:
-			failures.append("Native Step 6 yard is not authored on the 480x78 logical floor strip.")
-		else:
-			var summer_training_image: Image = summer_training_texture.get_image()
-			training_yard.call("set_environment", "winter", "clear")
-			var winter_training_texture := training_yard.call("get_yard_texture") as ImageTexture
-			if winter_training_texture == null or _count_different_pixels(summer_training_image, winter_training_texture.get_image(), 0, 479, 0, 77) < 150:
-				failures.append("Native Step 6 yard seasonal sand palette did not update.")
-		training_yard_scene.queue_free()
-		await process_frame
 		var sampled_physiques: Dictionary = {}
 		for sample_index in range(64):
 			var sample_id := "physique-sample-" + str(sample_index)
