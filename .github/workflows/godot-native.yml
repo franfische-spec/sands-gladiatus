@@ -51,7 +51,7 @@ jobs:
           fi
 
       - name: Test native pixel-art silhouette and material contracts
-        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-pixel-detail.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs
+        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-pixel-detail.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-roster-presentation.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs
 
       - name: Run native boot smoke test
         shell: bash
@@ -103,6 +103,7 @@ jobs:
           set -euo pipefail
           xvfb-run -a -s "-screen 0 1600x900x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --script res://tools/capture_ui_review.gd
           test -s art/generated/ui-review/entry-screen.png
+          test -s art/generated/ui-review/gladiator-roster.png
           test -s art/generated/ui-review/villa-courtyard.png
           test -s art/generated/ui-review/skill-trees.png
           test -s art/generated/ui-review/market-shop.png

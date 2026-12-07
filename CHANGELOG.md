@@ -1,3 +1,9 @@
+## 2026-12-07 — Domina-first gladiator dossier roster
+
+- Rebuilt native roster rows as Roman fighter dossiers: enlarged 32×40 pixel portraits, live condition and health bars, six core attributes, equipped kit, loyalty, skill points and career record.
+- Added Doctrines and Equipment shortcuts that retain the selected fighter; fallen, freed and executed fighters remain visible but cannot use active-fighter shortcuts.
+- Extended native UI capture and CI contracts with a dedicated 1600×900 gladiator roster screenshot.
+
 ## 2026-12-07 — Verify compact heraldic Estate plaque
 
 - Godot Native CI run 47837769863 passed in full, including the new 24×32 nearest-neighbour house crest contract/capture assertion, Node suite, Godot import/boot/native tests, Allegro, atlas, 3v3/5v5 captures, five UI screens and Windows/Linux desktop exports.

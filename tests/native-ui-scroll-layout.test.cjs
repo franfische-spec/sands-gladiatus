@@ -72,3 +72,27 @@ test("estate house plaque uses a compact heraldic pixel crest with aligned house
   assert.match(estate, /actions\.add_child\(arena_button\)/);
   assert.match(capture, /UI_HOUSE_CREST_OK/);
 });
+
+
+test("gladiator roster renders original pixel dossiers with live condition, health, stats and navigation", () => {
+  const roster = main.slice(main.indexOf("func _build_roster_view"), main.indexOf("func _on_open_fighter_skills"));
+  assert.match(roster, /panel\.name = "RosterFighter_%s"/);
+  assert.match(roster, /portrait\.configure\(fighter, database\.sprites, false, false, 4, "guard", false\)/);
+  assert.match(roster, /portrait_frame\.name = "RosterPortrait_%s"/);
+  assert.match(roster, /health_bar\.name = "RosterHealth_%s"/);
+  assert.match(roster, /ProgressBar\.new\(\)/);
+  assert.match(roster, /"FALLEN · REMEMBERED"/);
+  assert.match(roster, /"RECOVERING · %d DAYS"/);
+  assert.match(roster, /stats\.columns = 3/);
+  assert.match(roster, /equipped_names\.append/);
+  assert.match(roster, /footer\.add_child\(_metric\("LOYALTY"/);
+  assert.match(main, /func _on_open_fighter_skills\(fighter_id: String\)/);
+  assert.match(main, /func _on_open_fighter_market\(fighter_id: String\)/);
+});
+
+test("native UI review captures and validates the gladiator dossier screen", () => {
+  assert.match(capture, /"gladiator-roster\.png"/);
+  assert.match(capture, /RosterFighter_\*/);
+  assert.match(capture, /RosterHealth_\*/);
+  assert.match(capture, /UI_GLADIATOR_DOSSIERS_OK/);
+});

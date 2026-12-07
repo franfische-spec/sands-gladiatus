@@ -344,3 +344,14 @@
 - Desktop outputs are exported but not profiled to a p95 frame budget; no editor-side playtest is claimed.
 - Next: refine roster fighter cards into compact Roman dossiers with school insignia, physique/condition and clear combat identity, keeping selection/progression interactions intact. Add a roster UI capture and verify real screenshots before sign-off.
 
+
+
+## P101 — Domina-first gladiator dossier roster (2026-12-07)
+
+- Continued from verified P100 Estate plaque checkpoint at branch HEAD `fb6e2a2ad9d82ab1154918c91fea4ba24ff4f8d5`. Repeated the mandatory repository bootstrap: fetched live HEAD, read project rules/continuity/latest handoff and checked agent/editor permissions before implementation.
+- Implemented in `scripts/main.gd`: fighter dossiers with scale-4 nearest-neighbour 32×40 portraits, condition labels, live health bars, six core attributes, equipped kit, loyalty, skill points and career record. Added Doctrines/Equipment shortcuts that retain the selected fighter; inactive career entries remain visible but their shortcuts are disabled.
+- Extended `tools/capture_ui_review.gd` with `gladiator-roster.png` and runtime assertions for three dossier cards/health bars; added `tests/native-roster-presentation.test.cjs`, expanded `tests/native-ui-scroll-layout.test.cjs`, and wired the new Node contract plus screenshot check into `.github/workflows/godot-native.yml`. Updated `CHANGELOG.md`.
+- No local Godot/Node execution was available; no tests are claimed locally. New CI run must verify GDScript parsing, Node contracts, rendered roster capture, native suite, Allegro, atlas and desktop exports. No new roster screenshot is claimed until the artifact is downloaded and inspected.
+- Prior checkpoint P100: P99 commit `7e394733ad19e5c02fb8f5877642b4f5a5680538`; CI run `47837769863` passed and entry screenshot artifact `16067978129` was inspected. P100 commit `fb6e2a2ad9d82ab1154918c91fea4ba24ff4f8d5` records that verification.
+- Risks: verify portrait clipping/centering, three-card vertical fit, progress-bar rendering and equipment-label overflow; confirm selected fighter persists when opening doctrine/market; PR #26 remains stale and unmerged. No live Ziva playtest or FPS p95 profile is claimed.
+- Next: inspect the P101 CI result and roster screenshot; correct any runtime/layout regressions; then carry the same dossier treatment into fighter progression/detail and market equipment without changing campaign behavior.

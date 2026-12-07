@@ -6,6 +6,7 @@ const OUTPUT_DIRECTORY := "res://art/generated/ui-review"
 const OUTPUT_NAMES := [
 	"entry-screen.png",
 	"villa-courtyard.png",
+	"gladiator-roster.png",
 	"skill-trees.png",
 	"market-shop.png",
 	"arena-fight.png"
@@ -68,6 +69,17 @@ func _capture_review_screens() -> void:
 		return
 	print("UI_LUDUS_PIXEL_ART_OK size=%dx%d crop=%dx%d" % [courtyard_texture.get_width(), courtyard_texture.get_height(), courtyard_image.get_width(), courtyard_image.get_height()])
 	if not _save_image(courtyard_image, "villa-courtyard.png"):
+		return
+
+	_app.call("show_view", "roster")
+	await _settle_frames(4)
+	var roster_cards := _app.find_children("RosterFighter_*", "PanelContainer", true, false)
+	var roster_bars := _app.find_children("RosterHealth_*", "ProgressBar", true, false)
+	if roster_cards.size() < 3 or roster_bars.size() < 3:
+		_fail("The native Gladiators page did not render three fighter dossiers and health bars (cards=%d bars=%d)." % [roster_cards.size(), roster_bars.size()])
+		return
+	print("UI_GLADIATOR_DOSSIERS_OK cards=%d health_bars=%d" % [roster_cards.size(), roster_bars.size()])
+	if not await _save_view("gladiator-roster.png"):
 		return
 
 	_app.call("show_view", "skills")
