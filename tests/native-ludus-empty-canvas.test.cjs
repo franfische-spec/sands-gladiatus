@@ -112,4 +112,5 @@ test('capture script proves centered integer scaling at both required resolution
   assert.match(capture, /SubViewport\.new\(\)/);
   assert.match(capture, /capture_viewport\.size = capture_size/);
   assert.match(capture, /capture_viewport\.get_texture\(\)\.get_image\(\)/);
+  assert.match(capture, /ludus-tribune-step4-%dx%d\.png/);
 });
