@@ -292,8 +292,8 @@ func _draw_weights_station(image: Image, iron: Color) -> void:
 		_yard_rect(image, plate_x + 1, 36, 2, 18, iron)
 		_yard_rect(image, plate_x + 1, 36, 1, 5, IRON_LIGHT)
 		_yard_rect(image, plate_x, 42, 4, 2, Color("#3b3b3a"))
-	_yard_rect(image, plate_x + 1, 54, 2, 3, Color("#3b3b3a"))
-	_yard_rect(image, plate_x + 1, 58, 2, 1, Color("#c2c6bc"))
+		_yard_rect(image, plate_x + 1, 54, 2, 3, Color("#3b3b3a"))
+		_yard_rect(image, plate_x + 1, 58, 2, 1, Color("#c2c6bc"))
 
 
 func _draw_water_trough(image: Image) -> void:
