@@ -17,6 +17,8 @@ const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 test('OpenCode config is valid and GDAI MCP stays off until local installation', () => {
   assert.equal(config.mcp.servers['gdai-godot'].disabled, true);
   assert.equal(config.mcp.servers['gdai-godot'].protocol, 'legacy');
+  assert.equal(config.mcp.servers['summer-engine'].disabled, true);
+  assert.equal(config.mcp.servers['summer-engine'].url, 'https://mcp.summerengine.com/mcp');
   assert.deepEqual(config.mcp.servers['gdai-godot'].command.slice(0, 2), ['uv', 'run']);
   assert.ok(config.commands['arena-visual-review']);
   assert.ok(config.commands['combat-playtest']);
