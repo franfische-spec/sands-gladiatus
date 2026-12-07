@@ -86,5 +86,5 @@ test('Step 5 screenshot uses a review-only campaign fixture and captures both de
   assert.match(capture, /scene\.configure_campaign_state\(REVIEW_CAMPAIGN_STATE\)/);
   assert.match(capture, /Vector2i\(1600, 900\)/);
   assert.match(capture, /Vector2i\(1920, 1080\)/);
-  assert.match(capture, /ludus-ground-floor-step5-%dx%d\.png/);
+  assert.match(capture, /ludus-step6-yard-%dx%d\.png/);
 });
