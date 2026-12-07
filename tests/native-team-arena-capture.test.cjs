@@ -21,7 +21,7 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(capture, /_save_sequence_strip\(sequence_frames, sequence_output_path\)/);
   assert.match(capture, /_sequence_shows_motion/);
   assert.match(capture, /changed_pixels >= 12/);
-  assert.match(capture, /var reference: Image = frames\\[sample_index - 1\\]/);
+  assert.match(capture, /var reference: Image = frames\[sample_index - 1\]/);
   assert.match(capture, /previous sample/);
   assert.match(capture, /consecutive_motion_samples=%d cadence_frames=12/);
   assert.match(capture, /cadence_frames=12/);
