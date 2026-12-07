@@ -19,6 +19,8 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(capture, /arena-combat-review-5v5\.png/);
   assert.match(capture, /five_horizontal_span < 180\.0/);
   assert.match(capture, /five_players_alive < 3 or five_enemies_alive < 3/);
+  assert.match(native, /Native 5v5 blue lane %d did not initially select its matching red opponent/);
+  assert.match(native, /Native 5v5 red lane %d did not initially select its matching blue opponent/);
   assert.match(capture, /varied_pixels < 1200/);
   assert.match(capture, /if impact_events == 0/);
   assert.match(capture, /players_alive < 2 or enemies_alive < 2/);

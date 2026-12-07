@@ -1352,6 +1352,43 @@ func _run_suite() -> void:
 		if assigned_targets.size() != 3:
 			failures.append("Native 3v3 target selection failed to distribute three equally viable opponents across three allies (assigned %d targets)." % assigned_targets.size())
 
+	var five_lane_test = COMBAT_SCRIPT.new()
+	var five_lane_players: Array = [
+		database.make_fighter("murmillo", "Blue Lane One", "native-5v5-blue-1", 3),
+		database.make_fighter("retiarius", "Blue Lane Two", "native-5v5-blue-2", 3),
+		database.make_fighter("thraex", "Blue Lane Three", "native-5v5-blue-3", 3),
+		database.make_fighter("hoplomachus", "Blue Lane Four", "native-5v5-blue-4", 3),
+		database.make_fighter("scissor", "Blue Lane Five", "native-5v5-blue-5", 3)
+	]
+	var five_lane_enemies: Array = [
+		database.make_fighter("norse_raider", "Red Lane One", "native-5v5-red-1", 3),
+		database.make_fighter("samurai", "Red Lane Two", "native-5v5-red-2", 3),
+		database.make_fighter("sagittarius", "Red Lane Three", "native-5v5-red-3", 3),
+		database.make_fighter("ballistarius", "Red Lane Four", "native-5v5-red-4", 3),
+		database.make_fighter("pugilist", "Red Lane Five", "native-5v5-red-5", 3)
+	]
+	var five_lane_start: Dictionary = five_lane_test.start_team_bout(five_lane_players, five_lane_enemies, 55135, "grand_melee")
+	if not bool(five_lane_start.get("ok", false)):
+		failures.append("Native 5v5 lane-targeting fixture could not start.")
+	else:
+		var five_blue: Array = five_lane_test.battle.get("players", [])
+		var five_red: Array = five_lane_test.battle.get("enemies", [])
+		var five_lane_targets: Dictionary = {}
+		for lane_index in range(5):
+			var blue_actor: Dictionary = five_blue[lane_index]
+			var red_actor: Dictionary = five_red[lane_index]
+			if int(blue_actor.get("teamLane", -1)) != lane_index or int(red_actor.get("teamLane", -1)) != lane_index:
+				failures.append("Native 5v5 fighter %d did not retain its stable team lane." % lane_index)
+			var blue_target: Dictionary = five_lane_test._select_target(blue_actor, five_red)
+			var red_target: Dictionary = five_lane_test._select_target(red_actor, five_blue)
+			if str(blue_target.get("id", "")) != str(red_actor.get("id", "")):
+				failures.append("Native 5v5 blue lane %d did not initially select its matching red opponent." % lane_index)
+			if str(red_target.get("id", "")) != str(blue_actor.get("id", "")):
+				failures.append("Native 5v5 red lane %d did not initially select its matching blue opponent." % lane_index)
+			five_lane_targets[str(blue_target.get("id", ""))] = true
+		if five_lane_targets.size() != 5:
+			failures.append("Native 5v5 target selection did not distribute five allies across five opponents.")
+
 	var ffa_distribution_test = COMBAT_SCRIPT.new()
 	var distribution_factions: Array = [
 		{"id": "target_blue", "name": "Blue House", "fighters": [
