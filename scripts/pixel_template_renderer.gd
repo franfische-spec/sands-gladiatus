@@ -4,22 +4,24 @@ class_name PixelTemplateRenderer
 const GRID_W := 32
 const GRID_H := 40
 const INK := Color("#191719")
+# School offsets deliberately alter body proportions, not only equipment silhouettes.
+# Every school remains recognisable at the native 32×40 scale across all four recruit physiques.
 const CLASS_SILHOUETTE_OFFSETS := {
-	"murmillo": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
+	"murmillo": {"torsoWidth": 1, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
 	"secutor": {"torsoWidth": 0, "waistWidth": 0, "armWidth": 0, "shoulderSpan": 0, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
-	"thraex": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": -1, "torsoHeight": 0, "legHeight": 1},
-	"hoplomachus": {"torsoWidth": -1, "waistWidth": -1, "armWidth": 0, "shoulderSpan": -1, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
-	"provocator": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
-	"retiarius": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": -1, "legHeight": 2},
+	"thraex": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": -1, "torsoHeight": -1, "legHeight": 1},
+	"hoplomachus": {"torsoWidth": -2, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": 0, "torsoHeight": -1, "legHeight": 2},
+	"provocator": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 1, "legHeight": -1},
+	"retiarius": {"torsoWidth": -2, "waistWidth": -2, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": -1, "legHeight": 2},
 	"dimachaerus": {"torsoWidth": -1, "waistWidth": -1, "armWidth": 0, "shoulderSpan": -1, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
-	"bestiarius": {"torsoWidth": 0, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 1, "legHeight": 0},
-	"laquearius": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": -1, "torsoHeight": 0, "legHeight": 1},
-	"scissor": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 1, "legWidth": 1, "torsoHeight": 0, "legHeight": -1},
+	"bestiarius": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 1, "legHeight": 0},
+	"laquearius": {"torsoWidth": -2, "waistWidth": -2, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": -1, "legHeight": 1},
+	"scissor": {"torsoWidth": 2, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 1, "legHeight": -1},
 	"samurai": {"torsoWidth": -1, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 0, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
-	"norse_raider": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 1, "legWidth": 1, "torsoHeight": 1, "legHeight": -1},
-	"sagittarius": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": -1, "torsoHeight": 0, "legHeight": 1},
-	"ballistarius": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 0, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
-	"pugilist": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
+	"norse_raider": {"torsoWidth": 2, "waistWidth": 1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 2, "legHeight": -1},
+	"sagittarius": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": 0, "legHeight": 2},
+	"ballistarius": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 1, "legHeight": 0},
+	"pugilist": {"torsoWidth": 1, "waistWidth": -1, "armWidth": 2, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 0, "legHeight": 1},
 	"spartan": {"torsoWidth": 1, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 0, "legHeight": 0}
 }
 
