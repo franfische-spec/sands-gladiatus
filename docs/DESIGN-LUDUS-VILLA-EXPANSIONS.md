@@ -25,6 +25,10 @@ The player begins with the essential compound and decides what kind of school to
 
 #### Training and martial facilities
 - **Palaestra expansion:** larger practice yard, more simultaneous drills, improved routine variety.
+- **Palus practice line:** individual wooden posts and padded targets for repeated measure, distance, guard transitions, precision and weapon-control drills. The selected weapon/school determines the exercise; technique grows through assigned sessions, not a permanent building-wide stat bonus.
+- **Log-carry yard:** weighted logs, carries and controlled lifts for strength and load-bearing endurance. Weight and route length progress with the station's tier, while fatigue and recovery prevent unlimited grinding.
+- **Footwork lanes:** marked steps, turns, low hurdles and paired movement drills for agility, balance and evasive footwork.
+- **Shield-wall station:** coordinated brace, angle and impact drills for shield discipline and defensive technique.
 - **Covered training hall:** year-round practice during rain, heat, and winter; higher upkeep and land cost.
 - **Weapon courts:** dedicated sword, spear, shield, dual-wield, and polearm practice spaces; choose which disciplines receive space.
 - **Ranged range:** bow and crossbow lanes, moving targets, safe backstop; ammunition and maintenance costs.
@@ -40,10 +44,12 @@ The player begins with the essential compound and decides what kind of school to
 - **Expanded thermae:** cold plunge, hot room, massage chamber, and recovery pool; different recovery services and water costs.
 - **Convalescent courtyard:** quiet recovery space with limited capacity and morale benefits.
 - **Nutrition kitchen:** specialized meals, pantry, bakery, and food storage; trade food cost against recovery and household resilience.
+- **Gladiators' sanctuary:** a modest, optional shrine where fighters can pray, leave votive offerings, take part in rites, and remember fallen comrades. Access is voluntary and can reflect different personal traditions; it supports roleplay, stress relief and occasional household events, never a compulsory religion or direct combat-stat exploit.
 - **Veteran quarters:** suitable accommodation for retired instructors and staff, making their service posts easier to sustain.
 
 #### Housing and daily life
 - **Dormitory wings:** basic, standard, or private accommodation; capacity, comfort, privacy, and upkeep trade-offs.
+- **Assigned private chambers:** a limited number of better rooms that the player explicitly assigns to selected gladiators. Room quality, privacy, quiet and personal possessions can support rest, comfort and relationship scenes; capacity, denarii and upkeep limit how many fighters receive one. Assignment must never happen automatically or replace the fighter's actual roster identity.
 - **Dining hall:** communal meals and household cohesion.
 - **Common room:** recreation, conversation, and social events.
 - **Doctore residence:** instructor capacity and mentorship routines.
@@ -62,6 +68,7 @@ The player begins with the essential compound and decides what kind of school to
 
 #### Administration, security, and commerce
 - **Lanista's office:** contracts, records, weekly planning, and household administration.
+- **Architect's office and works yard:** a visible, staffed construction office with a hired architect, plans, measuring tools and a small crew. The architect unlocks and oversees structural renovations, extensions and higher building tiers; plans, wages, materials and construction time remain explicit costs rather than instant upgrades.
 - **Ledger archive:** career records, equipment provenance, contracts, and house history.
 - **Guardhouse and walls:** security, incident response, and protection against theft or sabotage.
 - **Workshop row:** rentable artisan spaces or in-house production; recurring income versus wages and oversight.
@@ -176,7 +183,7 @@ Estate development should also express who belongs to the household and who shap
 - Never turn rewards into mandatory stat inflation. Their strongest value is identity, agency, social standing, and long-term consequence.
 
 ### Hall of Champions
-- Add an optional **Hall of Champions** as a major villa/ludus landmark, commissioned once the house has earned sufficient renown, resources, or patron support.
+- Add an optional **Hall of Champions** as a major villa/ludus landmark, commissioned once the house has earned sufficient renown, resources, or patron support. Treat it as a distinct, visitable building on the estate map, not just a button or a collection of portraits.
 - The hall can contain statues, busts, engraved plaques, mosaics, weapons, wreaths, and champion banners. Each monument is tied to a real fighter and verified career record.
 - Honor both living champions and those who have fallen. Living champions may be celebrated in person; fallen champions may be commemorated through funeral honors, memorial commissions, and annual remembrance.
 - Give each monument a distinct inscription summarizing the fighter's epithet, school, signature achievements, major victories, scars or sacrifice where relevant, and fate. Let the player choose among respectful epitaphs rather than inventing achievements.
@@ -227,6 +234,17 @@ Use bounded weekly production and event resolution. Do not simulate every worker
 5. **Visible construction:** render owned structures, construction stages, footprint previews, physical upgrades, and estate activity from the same state used by simulation.
 6. **Staff and operations:** add bounded staffing assignments, wages, supply chains, repairs, and weekly reports.
 7. **Campaign depth:** connect estates to patrons, rival houses, property ownership, succession, and multi-city expansion.
+
+## Owner-requested estate additions — 2026-12-07
+
+The following additions are explicit priorities for future estate implementation:
+- **Sanctuary:** a dedicated prayer and remembrance place for gladiators, with optional visits, offerings and contextual events.
+- **Architect's office:** hire/house an architect who plans and oversees Ludus expansions, repairs and higher-tier structural improvements.
+- **Private gladiator rooms:** assign limited, upgraded chambers to named fighters chosen by the player; show each occupied room and its resident in the estate.
+- **Hall of Champions building:** carry the existing legacy/memorial data into a physical hall with curated wings, individual plaques, busts and statues for the house's most important proven champions, living or fallen.
+- **Specialized training stations:** buildable/upgradeable Palus posts for technique and weapon handling, log-carry stations for strength, footwork lanes for agility/balance, and shield-wall or endurance stations for their matching disciplines. A gladiator is assigned to a station; the exercise, fatigue, trainer and weekly cadence govern the result.
+
+These additions are optional, visible and save-safe. They extend the existing estate and legacy design; they do not replace the 350-node fighter specialization trees or grant uncontrolled passive bonuses.
 
 ## First playable slice recommendation
 
