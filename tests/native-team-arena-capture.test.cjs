@@ -31,6 +31,9 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(capture, /sequence_frames\.size\(\) < 6/);
   assert.match(capture, /ARENA_SEQUENCE_TRIGGER_3V3/);
   assert.match(capture, /start_team_bout\(five_players, five_enemies, COMBAT_SEED \+ 5, "grand_melee"\)/);
+  assert.match(capture, /_equip_fighter\(database, "scissor", "Lucius Varo", "capture-5-blue-5", "scissorBlade"\)/);
+  assert.match(capture, /_equip_fighter\(database, "pugilist", "Crispus", "capture-5-red-5", "leatherCestus"\)/);
+
   assert.match(capture, /arena-combat-review-5v5\.png/);
   assert.match(capture, /arena-combat-sequence-review-5v5\.png/);
   assert.match(capture, /_save_sequence_strip\(five_sequence_frames, five_sequence_output_path\)/);

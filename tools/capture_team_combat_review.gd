@@ -175,7 +175,7 @@ func _capture_team_arena() -> void:
 		_equip_fighter(database, "retiarius", "Dama of Antioch", "capture-5-blue-2", "barbedTrident"),
 		_equip_fighter(database, "thraex", "Gaius Priscus", "capture-5-blue-3", "sica"),
 		_equip_fighter(database, "hoplomachus", "Marcus Vero", "capture-5-blue-4", "ironHasta"),
-		_equip_fighter(database, "scissor", "Lucius Varo", "capture-5-blue-5", "broadSpatha")
+		_equip_fighter(database, "scissor", "Lucius Varo", "capture-5-blue-5", "scissorBlade")
 	]
 	var five_enemies: Array = [
 		_equip_fighter(database, "norse_raider", "Hrothgar", "capture-5-red-1", "northernAxe"),
