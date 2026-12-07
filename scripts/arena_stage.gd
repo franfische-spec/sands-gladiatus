@@ -685,8 +685,8 @@ func _draw_sand_floor(w: float, h: float) -> void:
 		var x := float(block) * w / 30.0
 		var width := 3.0 + float(block % 4)
 		draw_rect(Rect2(x, h * 0.993 - float(block % 2) * 2.0, width, 2.0), shadow_sand)
-	# Dust cloud along the ground line.
-	draw_rect(Rect2(0, h * 0.70, w, 1.0), shadow_sand)
+	# A narrow far-edge seam grounds the sand without cutting across the combatants.
+	draw_rect(Rect2(w * 0.16, top_y - 1.0, w * 0.68, 1.0), Color(shadow_sand, 0.45))
 	_draw_sand_grain(w, h, top_y, shadow_sand, light_sand)
 
 func _draw_sand_grain(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:

@@ -533,3 +533,8 @@
 - Compressed the amphitheatre/sky/city/track backdrop to 74% of the arena's vertical canvas and brought the sand floor forward to 56% height, giving the actual engagement a larger, clearer share of the frame.
 - Increased team fighter display scale moderately: 3v3 from 3.1x to 3.35x and 5v5 from 2.5x to 2.7x. Kept world coordinates, simulation movement, lane depth, z-order and exact foot-contact anchoring intact.
 - Updated native and Node regression checks for the enlarged 3v3/5v5 sprites and the new arena framing. No combat balance, timing, save data or campaign rules changed.
+
+
+## 2026-12-07 — Arena sand horizon cleanup
+- Replaced the old viewport-wide fixed-height dust strip with a one-pixel, low-contrast seam bounded to the sand apron’s far edge. This prevents the line from crossing fighters after the arena floor was moved forward.
+- Added a source contract to prevent reintroducing a full-width line through the active combat field.

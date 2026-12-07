@@ -33,3 +33,9 @@ test('arena framing compresses the galleries so the sand and fighters own the co
   assert.match(stage, /var floor_line := size\.y \* 0\.80/);
   assert.match(stage, /else 3\.35 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 2\.7/);
 });
+
+
+test('sand horizon seam stays inside the arena apron instead of crossing combatants', () => {
+  assert.match(stage, /draw_rect\(Rect2\(w \* 0\.16, top_y - 1\.0, w \* 0\.68, 1\.0\), Color\(shadow_sand, 0\.45\)\)/);
+  assert.doesNotMatch(stage, /Rect2\(0, h \* 0\.70, w, 1\.0\)/);
+});

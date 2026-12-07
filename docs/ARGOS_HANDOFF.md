@@ -432,3 +432,12 @@
 - Updated `tests/godot_native_test.gd`, `tests/native-team-arena-capture.test.cjs` and `tests/native-arena-surface-detail.test.cjs` to lock exact scales, depth scaling, foot contact and backdrop/floor composition. Updated `CHANGELOG.md`.
 - P109 CI and actual 3v3/5v5 captures are pending. Verify that zoomed team sprites retain clear separation and exact feet, and inspect sand/bleacher balance. No combat balance, save schema, FPS p95 or live Ziva playtest claim. Owner-side MCP authentication/setup remains unverified.
 - Next: verify P109 full CI and inspect its new 3v3/5v5 screenshots; adjust only if actual output shows overlap/clipping. Then continue fighter identity/animation readability and arena hit-contact visual polish.
+
+
+## P110 — Arena sand horizon cleanup (2026-12-07 14:49 UTC)
+
+- P109 commit `516a63693a4f2a350b2c2b2af672517511783397` full CI run `47845980426` **passed**: Godot import, Node contracts, boot, Allegro, native data/save/combat/pixel suite, atlas validation, 3v3/5v5 and UI captures, Windows/Linux exports.
+- Inspected real P109 arena artifacts: 3v3 `16072250583` and 5v5 `16072685173`. The 74%-height backdrop, 56%-height sand start and 3.35x/2.7x fighter scale successfully gave the engagement more screen space and improved fighter prominence. All team members remained visible and depth/foot-contact checks passed.
+- Found one composition regression in the screenshots: the previous full-width sand dust line at fixed `h * 0.70` now cut directly through fighters because the floor had moved up. Replaced it with a one-pixel, low-opacity seam bounded to the sand apron edge in `scripts/arena_stage.gd`, and added an assertion in `tests/native-arena-surface-detail.test.cjs` to prevent a full-width line returning. Updated `CHANGELOG.md`.
+- P110 CI and screenshots are pending. Verify the sand edge and ensure the seam no longer crosses fighters; retain the P109 scaling only if 3v3 and 5v5 remain separated/readable.
+- Next: inspect P110 captures; if clear, continue the next arena combat visual pass (weapon contact/anticipation and hit reactions), then maintain handoff/CI as usual. No simulation balance, save schema, FPS p95 or live Ziva playtest claim. Owner-side MCP authentication/setup remains unverified.
