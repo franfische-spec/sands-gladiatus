@@ -38,6 +38,6 @@ test('capture script proves centered integer scaling at both required resolution
   assert.match(capture, /Vector2i\(1600, 900\)/);
   assert.match(capture, /Vector2i\(1920, 1080\)/);
   assert.match(capture, /expected_scale := 3 if capture_size\.x == 1600 else 4/);
-  assert.match(capture, /get_canvas_rect/);
+  assert.match(script, /func get_canvas_rect\(\)/);
   assert.match(capture, /get_texture\(\)\.get_image\(\)/);
 });
