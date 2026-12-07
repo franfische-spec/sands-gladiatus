@@ -172,11 +172,6 @@ func get_yard_texture() -> ImageTexture:
 	return _yard_texture
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED and is_node_ready():
-		queue_redraw()
-
-
 func _process(delta: float) -> void:
 	_clock += delta
 	if _weather not in ["rain", "snow"]:
