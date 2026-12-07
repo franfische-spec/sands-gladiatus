@@ -280,3 +280,12 @@
 - Updated the older target-distribution contracts to require the 5+ lane spacing while keeping the original 4-fighter spacing in the expression. P93's asymmetric fixture isolation remains in place.
 - Parent HEAD: `695ddd5131ab84e1349909456d4fb750815a48b3`. This test-only correction commit's full CI is pending.
 - Next: verify all Node contracts, then native 3v5 asymmetry checks and fresh 5v5 capture; inspect the result before retaining the spacing adjustment.
+
+ 
+## P95 — Keep expanded 5v5 lanes within renderer depth limits (2026-12-07 13:47 UTC)
+
+- P94 run `47834216830` passed import, all 65 Node contracts, boot smoke, Allegro build/self-test and atlas export/validation, but the Godot native suite found one regression: outer 5v5 lanes at y=89/281 exceeded the renderer's existing 105–265 depth clamp, shifting their floor anchors and failing exact foot-contact validation.
+- Reduced 5v5+ vertical lane spacing from 48 to 40 world units; outer lane y positions now land exactly at 105 and 265. Kept 64 horizontal spacing and the 64-unit same-side separation threshold for five-fighter sides. 4v4 and smaller remain unchanged.
+- Updated `tests/godot_native_test.gd`, `tests/native-team-separation.test.cjs` and `tests/native-target-distribution.test.cjs` to assert the depth-safe spacing. No combat range, target selection or renderer clamp changed.
+- Parent HEAD: `88f5f34c134dc86e927002598a13e30183142702`. The full CI for this depth correction is pending.
+- Next: verify native 5v5 foot contact and asymmetric 3v5 force, then inspect new 5v5 capture and sequence before accepting the formation adjustment.

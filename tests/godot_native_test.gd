@@ -1480,7 +1480,7 @@ func _run_suite() -> void:
 			failures.append("Native 5v5 target selection did not distribute five allies across five opponents.")
 		var initial_five_lane_x_gap := absf(float(five_blue[1].get("x", 0.0)) - float(five_blue[0].get("x", 0.0)))
 		var initial_five_lane_y_gap := absf(float(five_blue[1].get("y", 0.0)) - float(five_blue[0].get("y", 0.0)))
-		if initial_five_lane_x_gap < 63.0 or initial_five_lane_y_gap < 47.0:
+		if initial_five_lane_x_gap < 63.0 or initial_five_lane_y_gap < 39.0:
 			failures.append("Native 5v5 deployment still starts with overlapping adjacent formation lanes.")
 		var spacing_blue: Dictionary = five_blue[0]
 		var spacing_blue_ally: Dictionary = five_blue[1]

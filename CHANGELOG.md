@@ -1,3 +1,8 @@
+## 2026-12-07 — Keep five-a-side lanes inside arena depth bounds
+
+- Adjusted the 5v5+ vertical lane spacing from 48 to 40 world units after the native foot-contact regression exposed clipping at the arena stage's 105–265 lane-depth bounds. The wider 64-unit horizontal spacing and five-only friendly separation field remain.
+- Updated the native formation threshold and both source contracts. This preserves 4v4 and smaller lane spacing and keeps all five lanes within the renderer's supported depth range.
+
 ## 2026-12-07 — Update target-distribution contracts for five-a-side lanes
 
 - Updated the older target-distribution source contracts to reflect the new 5v5-only lane dimensions while explicitly preserving 4v4 values.

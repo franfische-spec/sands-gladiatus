@@ -36,7 +36,7 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 		if int(source.get("hp", source.get("maxHp", 40))) <= 0:
 			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
 		used_ids[fighter_id] = true
-		var lane_spacing := 76.0 if player_sources.size() <= 3 else 48.0 if player_sources.size() >= 5 else 38.0
+		var lane_spacing := 76.0 if player_sources.size() <= 3 else 40.0 if player_sources.size() >= 5 else 38.0
 		var horizontal_lane_spacing := 110.0 if player_sources.size() == 3 else 64.0 if player_sources.size() >= 5 else 48.0 if player_sources.size() == 4 else 64.0 if player_sources.size() == 2 else 0.0
 		var lane_y := 185.0 + (float(index) - float(player_sources.size() - 1) * 0.5) * lane_spacing
 		var horizontal_offset := (float(index) - float(player_sources.size() - 1) * 0.5) * horizontal_lane_spacing
@@ -57,7 +57,7 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 		if int(source.get("hp", source.get("maxHp", 40))) <= 0:
 			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
 		used_ids[fighter_id] = true
-		var lane_spacing := 76.0 if enemy_sources.size() <= 3 else 48.0 if enemy_sources.size() >= 5 else 38.0
+		var lane_spacing := 76.0 if enemy_sources.size() <= 3 else 40.0 if enemy_sources.size() >= 5 else 38.0
 		var horizontal_lane_spacing := 110.0 if enemy_sources.size() == 3 else 64.0 if enemy_sources.size() >= 5 else 48.0 if enemy_sources.size() == 4 else 64.0 if enemy_sources.size() == 2 else 0.0
 		var lane_y := 185.0 + (float(index) - float(enemy_sources.size() - 1) * 0.5) * lane_spacing
 		var horizontal_offset := (float(index) - float(enemy_sources.size() - 1) * 0.5) * horizontal_lane_spacing

@@ -16,8 +16,8 @@ test('team target selection softly distributes allied engagements', () => {
   assert.match(simulator, /actor\["teamLane"\] = index/);
   assert.match(simulator, /score \+= float\(abs\(actor_lane - candidate_lane\)\) \* 140\.0/);
   assert.match(simulator, /var horizontal_lane_spacing := 110\.0 if enemy_sources\.size\(\) == 3 else 64\.0 if enemy_sources\.size\(\) >= 5 else 48\.0 if enemy_sources\.size\(\) == 4 else 64\.0 if enemy_sources\.size\(\) == 2 else 0\.0/);
-  assert.match(simulator, /var lane_spacing := 76\.0 if player_sources\.size\(\) <= 3 else 48\.0 if player_sources\.size\(\) >= 5 else 38\.0/);
-  assert.match(simulator, /var lane_spacing := 76\.0 if enemy_sources\.size\(\) <= 3 else 48\.0 if enemy_sources\.size\(\) >= 5 else 38\.0/);
+  assert.match(simulator, /var lane_spacing := 76\.0 if player_sources\.size\(\) <= 3 else 40\.0 if player_sources\.size\(\) >= 5 else 38\.0/);
+  assert.match(simulator, /var lane_spacing := 76\.0 if enemy_sources\.size\(\) <= 3 else 40\.0 if enemy_sources\.size\(\) >= 5 else 38\.0/);
   assert.match(simulator, /if free_for_all and str\(ally\.get\("factionId", ""\)\) != actor_faction_id:/);
   assert.ok(simulator.includes("score -= _rescue_priority(actor, candidate)"));
   assert.ok(simulator.includes("func _rescue_priority(actor: Dictionary, candidate: Dictionary) -> float:"));

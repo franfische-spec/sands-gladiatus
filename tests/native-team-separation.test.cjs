@@ -16,7 +16,7 @@ test('team movement uses deterministic local separation without losing target pr
   assert.match(simulator, /var own_side_actors: Array = battle\.get\("players", \[\]\) if int\(actor\.get\("side", 0\)\) == 0 else battle\.get\("enemies", \[\]\)/);
   assert.match(simulator, /if own_side_actors\.size\(\) >= 5:[\s\S]*?friendly_minimum_gap = 64\.0/);
   assert.match(simulator, /var minimum_gap := friendly_minimum_gap if friendly else 26\.0/);
-  assert.match(simulator, /var lane_spacing := 76\.0 if player_sources\.size\(\) <= 3 else 48\.0 if player_sources\.size\(\) >= 5 else 38\.0/);
+  assert.match(simulator, /var lane_spacing := 76\.0 if player_sources\.size\(\) <= 3 else 40\.0 if player_sources\.size\(\) >= 5 else 38\.0/);
   assert.match(simulator, /var horizontal_lane_spacing := 110\.0 if player_sources\.size\(\) == 3 else 64\.0 if player_sources\.size\(\) >= 5 else 48\.0 if player_sources\.size\(\) == 4/);
   assert.match(native, /Native 3v5 smaller side incorrectly inherited the 64-unit allied separation radius/);
   assert.match(native, /Native 3v5 larger side did not receive its 64-unit allied separation radius/);
