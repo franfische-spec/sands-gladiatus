@@ -1491,6 +1491,26 @@ func _run_suite() -> void:
 		var five_team_spacing: Vector2 = five_lane_test._separation_force(spacing_blue, Vector2.RIGHT)
 		if five_team_spacing.length_squared() <= 0.001:
 			failures.append("Native 5v5 movement did not begin lateral separation at the enlarged 64-unit allied gap.")
+		var asymmetric_spacing_test = COMBAT_SCRIPT.new()
+		var small_side_a: Dictionary = {"id": "small-side-a", "side": 0, "hp": 40, "x": 500.0, "y": 185.0}
+		var small_side_b: Dictionary = {"id": "small-side-b", "side": 0, "hp": 40, "x": 555.0, "y": 185.0}
+		var small_side_c: Dictionary = {"id": "small-side-c", "side": 0, "hp": 40, "x": 850.0, "y": 300.0}
+		var large_side_a: Dictionary = {"id": "large-side-a", "side": 1, "hp": 40, "x": 500.0, "y": 185.0}
+		var large_side_b: Dictionary = {"id": "large-side-b", "side": 1, "hp": 40, "x": 555.0, "y": 185.0}
+		var large_side_c: Dictionary = {"id": "large-side-c", "side": 1, "hp": 40, "x": 850.0, "y": 300.0}
+		var large_side_d: Dictionary = {"id": "large-side-d", "side": 1, "hp": 40, "x": 900.0, "y": 320.0}
+		var large_side_e: Dictionary = {"id": "large-side-e", "side": 1, "hp": 40, "x": 950.0, "y": 340.0}
+		asymmetric_spacing_test.battle = {
+			"freeForAll": false,
+			"players": [small_side_a, small_side_b, small_side_c],
+			"enemies": [large_side_a, large_side_b, large_side_c, large_side_d, large_side_e]
+		}
+		var small_side_force: Vector2 = asymmetric_spacing_test._separation_force(small_side_a, Vector2.RIGHT)
+		var large_side_force: Vector2 = asymmetric_spacing_test._separation_force(large_side_a, Vector2.RIGHT)
+		if small_side_force.length_squared() > 0.001:
+			failures.append("Native 3v5 smaller side incorrectly inherited the 64-unit allied separation radius.")
+		if large_side_force.length_squared() <= 0.001:
+			failures.append("Native 3v5 larger side did not receive its 64-unit allied separation radius.")
 		var rescue_actor: Dictionary = five_blue[0]
 		var threatened_ally: Dictionary = five_blue[1]
 		var rescue_opponent: Dictionary = five_red[0]

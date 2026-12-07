@@ -36,8 +36,8 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 		if int(source.get("hp", source.get("maxHp", 40))) <= 0:
 			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
 		used_ids[fighter_id] = true
-		var lane_spacing := 76.0 if player_sources.size() <= 3 else 48.0
-		var horizontal_lane_spacing := 110.0 if player_sources.size() == 3 else 64.0 if player_sources.size() >= 4 else 64.0 if player_sources.size() == 2 else 0.0
+		var lane_spacing := 76.0 if player_sources.size() <= 3 else 48.0 if player_sources.size() >= 5 else 38.0
+		var horizontal_lane_spacing := 110.0 if player_sources.size() == 3 else 64.0 if player_sources.size() >= 5 else 48.0 if player_sources.size() == 4 else 64.0 if player_sources.size() == 2 else 0.0
 		var lane_y := 185.0 + (float(index) - float(player_sources.size() - 1) * 0.5) * lane_spacing
 		var horizontal_offset := (float(index) - float(player_sources.size() - 1) * 0.5) * horizontal_lane_spacing
 		var player_actor := _prepare_actor(source, 0, 260.0 + horizontal_offset, lane_y)
@@ -57,8 +57,8 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 		if int(source.get("hp", source.get("maxHp", 40))) <= 0:
 			return {"ok": false, "reason": "fighter-defeated", "fighterId": fighter_id}
 		used_ids[fighter_id] = true
-		var lane_spacing := 76.0 if enemy_sources.size() <= 3 else 48.0
-		var horizontal_lane_spacing := 110.0 if enemy_sources.size() == 3 else 64.0 if enemy_sources.size() >= 4 else 64.0 if enemy_sources.size() == 2 else 0.0
+		var lane_spacing := 76.0 if enemy_sources.size() <= 3 else 48.0 if enemy_sources.size() >= 5 else 38.0
+		var horizontal_lane_spacing := 110.0 if enemy_sources.size() == 3 else 64.0 if enemy_sources.size() >= 5 else 48.0 if enemy_sources.size() == 4 else 64.0 if enemy_sources.size() == 2 else 0.0
 		var lane_y := 185.0 + (float(index) - float(enemy_sources.size() - 1) * 0.5) * lane_spacing
 		var horizontal_offset := (float(index) - float(enemy_sources.size() - 1) * 0.5) * horizontal_lane_spacing
 		var enemy_actor := _prepare_actor(source, 1, 760.0 + horizontal_offset, lane_y)
@@ -861,9 +861,8 @@ func _separation_force(actor: Dictionary, heading: Vector2) -> Vector2:
 	var actor_id := str(actor.get("id", ""))
 	var friendly_minimum_gap := 46.0
 	if not free_for_all:
-		var players: Array = battle.get("players", [])
-		var enemies: Array = battle.get("enemies", [])
-		if maxi(players.size(), enemies.size()) >= 5:
+		var own_side_actors: Array = battle.get("players", []) if int(actor.get("side", 0)) == 0 else battle.get("enemies", [])
+		if own_side_actors.size() >= 5:
 			friendly_minimum_gap = 64.0
 	var force := Vector2.ZERO
 	for other_value in candidates:

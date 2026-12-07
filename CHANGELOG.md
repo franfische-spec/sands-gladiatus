@@ -1,3 +1,8 @@
+## 2026-12-07 — Scope large-team spacing to five-a-side only
+
+- Tightened the 5v5 formation adjustment so 4v4 and smaller layouts retain their previous spacing. In asymmetric formats such as 3v5, only the five-fighter side receives the larger 64-unit allied separation field.
+- Added a native asymmetric 3v5 regression that verifies both sides independently, while preserving the 2v2 and 5v5 checks.
+
 ## 2026-12-07 — 5v5 formation separation pass
 
 - The rendered 5v5 review showed allied sprites converging into overlapping clusters. Increased only large-team friendly separation from 46 to 64 simulation units, retained the 46-unit radius for 1v1–3v3/4v4 and preserved the 26-unit enemy engagement gap.

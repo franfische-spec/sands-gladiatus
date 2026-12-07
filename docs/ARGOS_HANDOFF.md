@@ -255,3 +255,12 @@
 1. Validate the new native 5v5 spacing assertions and all Godot Native CI.
 2. Inspect fresh 5v5 still/sequence captures at 1440×810; retain the change only if allied silhouettes and weapon arcs have more room without breaking target engagement.
 3. Continue bringing arena and other screens closer to Domina's visual language with original assets and clear focal hierarchy.
+
+
+## P92 — Scope large-team spacing correction (2026-12-07 13:42 UTC)
+
+- P91 CI `47833355830` failed at the Node source-contract step because the existing test still expected the former 4+-fighter lane expression. Godot import had passed; no native tests ran in that attempt.
+- Corrected the large-team change to apply **only to sides with five or more fighters**. 4v4 keeps its previous 38-unit vertical/48-unit horizontal lanes. In asymmetric 3v5, the three-fighter side keeps the legacy 46-unit friendly gap; only the five-fighter side receives 64. Enemy engagement gap remains 26, and FFA remains unchanged.
+- Added native asymmetric 3v5 runtime assertions for both sides and updated the source contract to protect 4v4/3v5 scope.
+- Parent HEAD: `977267dc13bfa0f71070eba01e5753a80e7c15a4`. P90 surface-detail run `47832735863` passed fully, including fresh 3v3/5v5 screenshots and desktop exports. The new scoped-spacing commit CI is pending.
+- Next: verify import/Node/native tests and inspect new 5v5 screenshot/sequence at 1440×810. Confirm tighter groups open up without reducing enemy strike engagement. No FPS claim.
