@@ -503,7 +503,7 @@ func _run_suite() -> void:
 			if expected_family_tip.x < 0.0 or expected_family_tip.x >= 32.0 or expected_family_tip.y < 0.0 or expected_family_tip.y >= 40.0:
 				failures.append("Weapon contact endpoint escaped the 32x40 frame for %s (%s)." % [weapon_id, weapon_style])
 			elif family_probe.get_pixel(int(expected_family_tip.x), int(expected_family_tip.y)).a < 0.5:
-				failures.append("Weapon contact endpoint did not land on a drawn pixel for %s (%s)." % [weapon_id, weapon_style])
+				failures.append("Weapon contact endpoint missed drawn pixels for %s (%s): tip=%s used_rect=%s alpha=%.2f." % [weapon_id, weapon_style, expected_family_tip, family_probe.get_used_rect(), family_probe.get_pixel(int(expected_family_tip.x), int(expected_family_tip.y)).a])
 			checked_weapon_families += 1
 		if checked_weapon_families < 30:
 			failures.append("Weapon contact matrix covered too few authored equipment variants (%d)." % checked_weapon_families)
