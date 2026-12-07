@@ -44,12 +44,12 @@ func _capture_resolutions() -> void:
 		if image.is_empty() or image.get_size() != capture_size:
 			_fail("Invalid screenshot size at %dx%d." % [capture_size.x, capture_size.y])
 			return
-		var file_name := "ludus-empty-canvas-%dx%d.png" % [capture_size.x, capture_size.y]
+		var file_name := "ludus-tribune-step4-%dx%d.png" % [capture_size.x, capture_size.y]
 		var save_error := image.save_png(output_path.path_join(file_name))
 		if save_error != OK:
 			_fail("Could not save %s: %s" % [file_name, error_string(save_error)])
 			return
-		print("LUDUS_EMPTY_CANVAS_CAPTURE_OK size=%dx%d scale=%d file=%s" % [
+		print("LUDUS_TRIBUNE_STEP4_CAPTURE_OK size=%dx%d scale=%d file=%s" % [
 			capture_size.x, capture_size.y, expected_scale, file_name
 		])
 		capture_viewport.queue_free()
