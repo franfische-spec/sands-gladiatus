@@ -565,3 +565,8 @@
 ## 2026-12-07 — Align ranged impact diagnostic contract
 - Updated the Node source contract to match the native test's pose-aware ranged-impact diagnostic (`animated defender`). The prior failure was a stale assertion only; Godot 4.7.2 import/parse passed.
 - No production code, combat behavior, timing, balance or save data changed.
+
+
+## 2026-12-07 — Pose-aware combat contact validation
+- Confirmed the weapon-tip and target-body contact anchors follow animated pose offsets and mirrored facing in the native suite. Melee, parry and ranged contacts are now CI-verified.
+- Reviewed deterministic 3v3 and 5v5 sequence artifacts; no visible contact misplacement was found. CI run 47849764853 passed all 22 steps on the code/test correction, and final HEAD df2740d9ab3f518b2c63fda017adc1dbec368091 passed all 22 steps in run 47849813937, including desktop exports.
