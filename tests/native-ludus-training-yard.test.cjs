@@ -24,6 +24,8 @@ test('Step 6 renders a separate 480x78 hard-pixel yard with the requested statio
 
 test('the real roster uses native PixelFighter at 1x with foot-contact shadows and Y sorting', () => {
   assert.match(yard, /PIXEL_FIGHTER_SCRIPT\.new\(\)/);
+  assert.match(yard, /fighter_visual\.configure_yard_preview\(fighter, sprite_data, face_left, pose\)/);
+  assert.match(fs.readFileSync(path.join(root, "scripts/pixel_fighter.gd"), "utf8"), /func configure_yard_preview\(/);
   assert.match(yard, /fighter_visual\.configure\(fighter, sprite_data, face_left, false, 1\.0\)/);
   assert.match(yard, /fighter_visual\.position = Vector2\(-16, -40\)/);
   assert.match(yard, /fighter_layer\.y_sort_enabled = true/);
