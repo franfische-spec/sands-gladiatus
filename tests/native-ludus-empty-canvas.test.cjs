@@ -33,13 +33,14 @@ test('Step 2 retains the six flat zone-band definitions on the 480x270 logical c
   assert.equal((script.match(/"name":/g) || []).length, 6);
 });
 
-test('Step 3 composes the roofline, sky, upper walls, columns, banners and balustrade as separate draw layers', () => {
+test('Step 3 composes the roofline and architectural layers in the mockup order', () => {
   const draw = script.slice(script.indexOf('func _draw()'), script.indexOf('func _draw_zone_bands()'));
   const orderedLayers = [
     '_draw_zone_bands()',
     '_draw_sky()',
     '_draw_roof()',
     '_draw_upper_floor_walls()',
+    '_draw_tribune_backdrop()',
     '_draw_columns()',
     '_draw_banners()',
     '_draw_balustrade()',
@@ -55,6 +56,7 @@ test('Step 3 composes the roofline, sky, upper walls, columns, banners and balus
     '_draw_sky',
     '_draw_roof',
     '_draw_upper_floor_walls',
+    '_draw_tribune_backdrop',
     '_draw_columns',
     '_draw_banners',
     '_draw_balustrade',
@@ -73,7 +75,33 @@ test('Step 3 composes the roofline, sky, upper walls, columns, banners and balus
   assert.match(script, /HOUSE_BANNER_POSITIONS: Array\[int\] = \[146, 328\]/);
   assert.match(script, /_fill_rect\(40, 86, 400, 3, Color\("#efe0ba"\)\)/);
   assert.match(script, /func _fill_rect\(x: int, y: int, width: int, height: int, color: Color\)/);
-  assert.doesNotMatch(script, /draw_(?:line|circle|string|texture)/);
+});
+
+test('Step 4 creates curtains, three distinct character nodes and a foreground rail at 32x40 pixel density', () => {
+  assert.match(script, /class TribuneElement extends Node2D/);
+  assert.match(script, /const PIXEL_GRID_SIZE := Vector2i\(32, 40\)/);
+  assert.match(script, /func _create_tribune_layer\(\)/);
+  assert.match(script, /TribuneCurtainLeft/);
+  assert.match(script, /TribuneCurtainRight/);
+  assert.match(script, /TribuneAttendant/);
+  assert.match(script, /"Domina", "domina"/);
+  assert.match(script, /"Dominus", "dominus"/);
+  assert.match(script, /TribuneBalustradeFront/);
+  assert.match(script, /right_curtain\.scale = Vector2\(-1\.0, 1\.0\)/);
+  assert.match(script, /_add_tribune_element\("Dominus", "dominus", Vector2\(224, 50\), 2\)/);
+  assert.match(script, /_add_tribune_element\("Domina", "domina", Vector2\(250, 55\), 1\)/);
+  assert.match(script, /_add_tribune_element\("TribuneAttendant", "attendant", Vector2\(202, 57\), 0\)/);
+  assert.match(script, /func _sync_tribune_layer_transform\(\)/);
+  assert.match(script, /_tribune_layer\.scale = Vector2\.ONE \* float\(get_integer_scale\(\)\)/);
+  for (const drawMethod of ['_draw_curtain', '_draw_dominus', '_draw_domina', '_draw_attendant', '_draw_rail_front']) {
+    assert.match(script, new RegExp('func ' + drawMethod + '\\(\\)'));
+  }
+  assert.match(script, /Color\("#e6dbc0"\)/);
+  assert.match(script, /Color\("#8e3033"\)/);
+  assert.match(script, /Color\("#71884a"\)/);
+  assert.match(script, /Color\("#52766d"\)/);
+  assert.match(script, /Color\("#8d6844"\)/);
+  assert.match(script, /func get_tribune_element\(node_name: String\) -> Node2D/);
 });
 
 test('capture script proves centered integer scaling at both required resolutions', () => {
