@@ -737,7 +737,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve integer point placement and disable antialiasing on trail strokes.
 - [x] Add native family-selection tests and CI coverage.
 - [ ] Tune trail timing/length against runtime combat captures at 2.2×, 2.8× and 3.5× sprite scales.
-- [ ] Add defensive contact trails for shield checks, scissor catches and net/trident control moves.
+- [ ] Visually sign off defensive contact marks for shield checks, scissor catches and net/trident control moves after final artifact review (implementation and native capture path added; P151 CI/visual closeout pending).
 
 
 ## P55 — Foot contact and sand response
@@ -998,3 +998,15 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Inspect fresh 3v3/5v5 strike/riposte strips and magnified battlefield crops; curved sica/scissor effects remain attached to combat paths and cestus effects stay compact without obscuring fighters.
 
 **Status:** Complete. Renderer commit `00b1f5e8b5047ed3e638d283302e6d19f32ee59c`; Node contract corrections `567a3ac3b3e76f27644629db23ea346e42204cd3`; signature-weapon 5v5 fixture correction `85f9952e6259e9bf721d7bf938fce51d2b24eb51`. Full Godot Native CI run `47915070300` passed all 23 active steps on the corrected fixture commit: Godot 4.7.2 import/boot, Node contracts, native trail-profile assertions, Allegro build/self-test, five atlas exports/validations, 1v1/3v3/5v5 captures, seven UI captures and Windows/Linux desktop exports. Inspected 3v3 and corrected 5v5 stills/sequence strips with 2×/3× nearest-neighbour crops; the curved sica/scissor paths remain distinct, and cestus impact remains compact without obscuring fighters. Pugio's short single-blade profile is covered by the native profile test but is not included in the 5v5 fixture. Manual desktop launch and p95 60 FPS profiling remain separate acceptance gates.
+
+
+## P151 — Defensive parry contact signatures (in progress)
+
+- [x] Trigger defensive contact presentation only from a real `parry` event on the defending fighter; preserve target stagger feedback and reduced-motion behavior.
+- [x] Add distinct shield rim-check, Scissor opposed-blade catch and Retiarius trident/net-control pixel marks.
+- [x] Draw contact marks in a dedicated nearest-neighbour Node2D child above the fighter Sprite2D; keep the native 32×40 sprite renderer untouched.
+- [x] Add facing-aware mirroring, short bounded fade/expiry and native/Node regression coverage for routing, profile geometry, overlay draw order and cleanup.
+- [x] Add deterministic capture scenarios that invoke CombatSimulator's real attack resolver, require a real parry event for each school and save stills plus six-frame strips.
+- [ ] Pass full CI and inspect the final compact Retiarius net-control artifact at native and enlarged nearest-neighbour scale; keep the milestone open until that visual review is complete.
+
+**Status:** Implementation is committed through `17f20b3fea849655bde9e8de011e536493be6cbc`. The underlying parry/profile and real-capture path passed run `47918526341`; the front-layer overlay passed full CI run `47919645039` on `d79d3820697c3c620b4cb2fcd39839cb69cc0aae`. The final Retiarius contact anchor was tightened to the active trident tip plus (1,2) and its lattice reduced to a 7×5 pixel footprint; the exact final-commit run `47920395439` is currently stalled at the Allegro inspector build step with no failure reported. Final-commit artifacts have not yet been reviewed. No combat timing, damage, stamina, save data, atlas indices or combat outcomes changed.

@@ -1,4 +1,11 @@
 
+## 2026-12-07 — P151 defensive parry marks checkpoint (visual sign-off pending)
+- Added presentation-only shield, Scissor and Retiarius contact signatures on successful parry events, drawn by a dedicated foreground pixel overlay.
+- Added real-simulator deterministic 1v1 showcase captures and regressions for defender-only routing, reduced motion, mirrored anchors, bounded fade, overlay draw order and profile geometry.
+- Core parry/capture CI passed run 47918526341; the foreground overlay passed full CI run 47919645039. The final Retiarius geometry commit is 17f20b3fea849655bde9e8de011e536493be6cbc; run 47920395439 is in progress at the Allegro inspector build step and has not reported a failure.
+- Final compact-net capture has not yet been visually reviewed. P151 remains open until final-commit CI and artifact review complete. No combat simulation, attack timing, balance, damage, stamina, save schema or atlas-index behavior changed.
+
+
 ## 2026-12-07 — P80 verified: weapon-specific pixel trails
 - Added distinct hooked sica, crescent scissor, cestus punch/impact and compact pugio trails; only twin weapons retain the rapid echo.
 - Corrected the 5v5 review fixture to give the Scissor its class-specific scissorBlade and added a source contract for that pairing.
