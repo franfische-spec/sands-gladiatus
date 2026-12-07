@@ -748,3 +748,15 @@
 - Source-contract spot checks were run in the tool runtime and passed for the typed faction hash, elliptical shadow, compact ground marker, removal of fighter target arcs, deterministic two-tone sand scuffs, centre-ring removal and both workflow test entries. This is a manual source-contract audit, not a local Node/Godot execution.
 - Workflow file commit: ca3434a70989f0ed77e5eb654136cffc4a3b2ef1. Active-work/CI note: fbcc1287726386f414d7547016d0ee9c329f21a5.
 - The GitHub Actions queue remains blocked: run 47900958307 is queued on older commit 95337009d87e5767852b2deb4bf2c67e23c68f80 with no jobs; run 47900882955 is startup_failure with no jobs. No local clone or Godot binary is available in this execution environment (GitHub clone DNS failed; node exists but cannot access repository files). Treat full CI and rendered P133 captures as pending.
+
+
+### P133 end-of-session checkpoint — 2026-12-07 19:44 UTC
+- Live branch before this checkpoint: migration/godot-4-runtime at 01d199cd9eade9e767f58c901f2321f9a6d32ccb.
+- P132 renderer/test commits: 836d7b4ba9fb5e67a41a9a2a8ed24aae1099982e, c5ab47e2e3a5da46b27d3e073882a70f81a52fb4.
+- P133 renderer/test/workflow commits: e730a20a7ace8731b824f8585dba2f2cd3bd7b1d, 2e9b294b5b17adbfa7b2ba616fd3f8e4f6e3daf4, ca3434a70989f0ed77e5eb654136cffc4a3b2ef1.
+- Checkpoint/doc commits: P132 integration/hand-off 95337009d87e5767852b2deb4bf2c67e23c68f80, P133 handoff eab2195b610c9f1bf32068f2cd7538547710ead4, CI audit/status fbcc1287726386f414d7547016d0ee9c329f21a5, final changelog/handoff e9754a13c21f6f604adf58bfa40c0bd67f32d641, 01d199cd9eade9e767f58c901f2321f9a6d32ccb.
+- Source-contract audit in the tool runtime passed 12 explicit checks covering faction colors/hash/fallback, ellipse shadows, compact marker, no selection arcs, 14 deterministic sand marks, removed centre ring and CI test-list entries. This is not a Node test-runner result or Godot runtime validation.
+- Godot Native CI run 47900882955 ended startup_failure with no jobs. Run 47900958307 is queued on older head 95337009d87e5767852b2deb4bf2c67e23c68f80, with no jobs; it cannot certify P133. No new run is attached to current P133 code yet.
+- Local full test execution is unavailable: this runtime has Node 22 but no Godot binary, and GitHub clone access failed DNS resolution. The project CI is the required full verification path.
+- PR #26 remains closed unmerged as superseded. PR #25 remains open and stacked on unmerged #24; #16/#18/#20/#24 remain legacy open lines. No PR was merged in this pass.
+- Next actions: (1) obtain a new successful Godot Native CI run on the current branch HEAD; (2) inspect fresh 1v1/3v3/5v5 and UI captures for P132/P133; (3) continue animation phase transitions/impact-to-recovery only after inspecting those captures. Never claim FPS certification without p95 frame-time evidence.
