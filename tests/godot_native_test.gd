@@ -13,6 +13,40 @@ func _run_suite() -> void:
 		failures.append("Native runtime is not capped at the 60 FPS presentation target.")
 	if int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 0)) != 60:
 		failures.append("Native combat physics is not configured for 60 ticks per second.")
+	var ludus_scene_instance := load("res://scenes/ludus.tscn").instantiate() as Control
+	root.add_child(ludus_scene_instance)
+	await process_frame
+	var tribune_layer := ludus_scene_instance.get_node_or_null("TribuneLayer") as Node2D
+	if tribune_layer == null or tribune_layer.get_child_count() != 6:
+		failures.append("Native Ludus scene did not create six separate tribune actors and foreground layers.")
+	else:
+		var required_tribune_nodes: Array[String] = [
+			"TribuneCurtainLeft", "TribuneCurtainRight", "Dominus",
+			"Domina", "TribuneAttendant", "TribuneBalustradeFront"
+		]
+		for element_name in required_tribune_nodes:
+			if ludus_scene_instance.call("get_tribune_element", element_name) == null:
+				failures.append("Native Ludus tribune is missing independent node %s." % element_name)
+		var dominus_node := ludus_scene_instance.call("get_tribune_element", "Dominus") as Node2D
+		var domina_node := ludus_scene_instance.call("get_tribune_element", "Domina") as Node2D
+		var attendant_node := ludus_scene_instance.call("get_tribune_element", "TribuneAttendant") as Node2D
+		var curtain_right_node := ludus_scene_instance.call("get_tribune_element", "TribuneCurtainRight") as Node2D
+		if dominus_node == null or str(dominus_node.get("element_role")) != "dominus":
+			failures.append("Native Ludus Dominus does not use its dedicated authored pixel character.")
+		if domina_node == null or str(domina_node.get("element_role")) != "domina":
+			failures.append("Native Ludus domina does not use her dedicated authored pixel character.")
+		if attendant_node == null or str(attendant_node.get("element_role")) != "attendant":
+			failures.append("Native Ludus attendant does not use a separate authored pixel character.")
+		if dominus_node != null and domina_node != null and attendant_node != null:
+			if dominus_node.z_index <= domina_node.z_index or domina_node.z_index <= attendant_node.z_index:
+				failures.append("Native Ludus Dominus is not the foremost visual focal character.")
+		if curtain_right_node == null or not is_equal_approx(curtain_right_node.scale.x, -1.0):
+			failures.append("Native Ludus right curtain is not independently mirrored.")
+		var expected_layer_scale := float(ludus_scene_instance.call("get_integer_scale"))
+		if not is_equal_approx(tribune_layer.scale.x, expected_layer_scale) or not is_equal_approx(tribune_layer.scale.y, expected_layer_scale):
+			failures.append("Native Ludus tribune layer does not inherit the integer pixel scale.")
+	ludus_scene_instance.queue_free()
+	await process_frame
 	var yard_script = load("res://scripts/ludus_yard.gd")
 	var ludus_yard = yard_script.new()
 	root.add_child(ludus_yard)
