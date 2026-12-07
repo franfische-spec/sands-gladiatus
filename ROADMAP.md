@@ -984,3 +984,17 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Inspect the dedicated 1v1 stagger/recovery strip, then the 3v3/5v5 strips at native scale and nearest-neighbour enlargement, checking recoil, heavy/mobile schools and melee/ranged reactions for pops or held poses that outlast their phase.
 
 **Status:** Complete. Finite stagger and terminal-pose hold: `3ae497a233316cb5d0a896389609e551ef99233d`; inherited Node matcher correction: `bb8c3402082d07729d10f25bda7dda8beef86610`; deterministic 1v1 capture and CI upload: `6d20f3d85e369d0c143c9b1fc0563e7042bbea7e`; simulator-cadence correction: `5356a7ea181bcf7b2a13b5a6d386b118e6091e9c`. Full Godot Native CI run `47911926999` passed all 23 active workflow steps on the implementation commit; diagnostics upload was skipped. The 1v1 sequence sampled phases `[stagger, stagger, stagger, stagger, recover, recover]` and pose IDs `[41, 43, 44, 44, 13, 15]`, verifying the low terminal pose is held before recovery advances. Reviewed 1v1, 3v3 and 5v5 stills/sequence strips; no visible pop or disruptive recovery transition found. Manual desktop launch and p95 60 FPS profiling remain separate gates.
+
+
+## P80 — Weapon-specific pixel combat trails
+
+- [x] Separate the single curved sica from twin-blade rapid-cut effects: sica uses one hooked, curved slash without a duplicate echo.
+- [x] Give the scissor a compact crescent/catch trail instead of the generic sword slash.
+- [x] Give cestus and hand-wrap fighters a short knuckle-impact trail with small shock ticks rather than a long blade arc.
+- [x] Keep a single pugio/dagger on a compact one-blade slash; reserve the rapid echo for paired/twin weapons.
+- [x] Add dedicated Godot-native trail-profile assertions for sica, scissor, cestus and pugio; retain existing blade, spear, heavy and twin-family checks.
+- [x] Add Node source-contract coverage for the new families, color/material treatments and punch shock marks.
+- [ ] Pass full Godot 4.7.2 / Node / native Godot / Allegro / atlas / arena capture / Windows-Linux export CI on the implementation commit.
+- [ ] Inspect fresh strike/riposte strips at native scale and nearest-neighbour enlargement, ensuring curved and scissor trails stay attached to the authored weapon tip in both facing directions and cestus effects remain compact at 3v3/5v5 density.
+
+**Status:** implementation and source/native regressions are committed in `00b1f5e8b5047ed3e638d283302e6d19f32ee59c`. Godot Native CI run `47913428157` is in progress on that exact commit; import/parse and Node contracts have not yet completed at this checkpoint. No new capture has been reviewed; P80 remains incomplete until the full pipeline passes and its rendered strips are inspected.

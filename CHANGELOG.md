@@ -1,4 +1,9 @@
 
+## 2026-12-07 — P80 weapon-specific trail identities
+- Added native curved sica, crescent scissor, compact cestus punch and single pugio trails; only paired/twin weapons retain the rapid-cut echo.
+- Added native profile tests and Node source contracts. No combat timing, weapon damage, balance, hit resolution or atlas frame indices changed.
+- Code/test commit 00b1f5e8; Godot Native CI run 47913428157 is in progress, with fresh combat captures pending.
+
 ## 2026-12-07 — P79 verified: stagger hold and recovery
 - Corrected the solo capture fixture to honor the combat simulator's 0.05s minimum step while advancing PixelFighter at 60Hz. It now freezes secondary engagement without suppressing the defender's recovery/balance phase.
 - Godot Native CI run 47911926999 passed all 23 active workflow steps: 1v1/3v3/5v5 captures, UI/atlas validation and Windows/Linux exports included.

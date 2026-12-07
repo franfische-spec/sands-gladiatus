@@ -902,3 +902,14 @@
 - P79 is complete in ROADMAP.md. No gameplay timing, weapon cadence, damage, simulation outcome or atlas index changed in this visual correction. First two 1v1 capture attempts failed because the fixture advanced simulation at 0.05s while expecting 1/60s; the cause and fix are preserved in P144. The successful rerun supersedes them.
 - Manual desktop launch and measured p95 ≤16.67ms under 1v1/3v3/5v5 were not performed. Do not claim sustained 60 FPS.
 - Next: continue evidence-led weapon-specific impact / recovery and reaction polish from the reviewed atlas and sequence captures, preserving the current finite stagger hold and 24-pose indices. Re-run full native CI and image review on any subsequent changes.
+
+
+## P146 — Weapon-family trail signatures (2026-12-07 20:38 UTC)
+
+- Active branch `migration/godot-4-runtime`; code/test commit `00b1f5e8b5047ed3e638d283302e6d19f32ee59c`.
+- Inspected the existing `_weapon_trail_profile()` and `_draw()` family routing. Single `sica` was grouped with twin/dagger rapid cuts and received the secondary echo; cestus fell through to the generic sword slash; scissor had no dedicated trail. Updated `scripts/pixel_fighter.gd` to add `curved` (single hooked sica, no echo), `scissor` (short crescent/catch), `punch` (short cestus/hand-wrap path with compact shock ticks), and `short` (single pugio/dagger). Only `twin` retains `rapid` echo.
+- Kept existing projectile/thrust/heavy/blade/twin profiles. No simulation timing, hit resolution, damage, balance, stamina or pose-index changes.
+- Added native Godot profile tests for Thraex sica, Scissor, Pugilist cestus and single pugio in `tests/godot_native_test.gd`; extended Node source contracts in `tests/native-impact-emphasis.test.cjs`.
+- Added P80 to ROADMAP.md. Code/test CI `47913428157` targets this exact commit; when checked, Godot setup/templates were complete and project import/parse was in progress. Node contracts, native Godot trail assertions, Allegro, atlases, combat captures and desktop exports were pending. Do not claim P80 validated yet.
+- P79 remains complete with full CI `47911926999` and reviewed 1v1/3v3/5v5 sequence captures.
+- Next: monitor `47913428157`; fix any native test/profile parse failures; inspect fresh strike/riposte captures for curved/scissor/punch trails in both facings and at 3v3/5v5 density; only then close P80.
