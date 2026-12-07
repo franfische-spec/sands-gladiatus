@@ -23,7 +23,7 @@ var frames_per_second := 24.0
 var textures: Array[Texture2D] = []
 var defensive_contact_time := 0.0
 var defensive_contact_profile: Dictionary = {}
-var defensive_contact_overlay: Node2D
+var defensive_contact_overlay
 
 func _ready() -> void:
 	if sprite == null:
