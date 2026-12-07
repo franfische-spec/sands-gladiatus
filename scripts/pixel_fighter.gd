@@ -243,6 +243,11 @@ func _pose_motion_response() -> float:
 			response *= 0.78
 		"parry", "evade":
 			response *= 1.10
+		"approach", "retreat":
+			var locomotion_profile := _stance_locomotion_profile()
+			response *= float(locomotion_profile.get("response", 1.0))
+			if animation_phase == "retreat":
+				response *= 0.94
 		"recover":
 			response *= 0.86
 		"fallen":
@@ -331,14 +336,35 @@ func _weapon_lunge_factor() -> float:
 		return 0.7
 	return 1.0
 
+func _stance_locomotion_profile() -> Dictionary:
+	# Advance and retreat distances preserve each school’s planted or mobile fighting identity.
+	match _stance_id():
+		"mobile":
+			return {"advance": 0.40, "retreat": 0.28, "response": 1.12}
+		"hunter":
+			return {"advance": 0.38, "retreat": 0.26, "response": 1.08}
+		"pressing":
+			return {"advance": 0.34, "retreat": 0.22, "response": 1.04}
+		"bladed":
+			return {"advance": 0.30, "retreat": 0.24, "response": 1.00}
+		"wide":
+			return {"advance": 0.20, "retreat": 0.16, "response": 0.90}
+		"compact":
+			return {"advance": 0.22, "retreat": 0.18, "response": 0.94}
+		"ranged":
+			return {"advance": 0.16, "retreat": 0.30, "response": 0.88}
+		_:
+			return {"advance": 0.28, "retreat": 0.22, "response": 1.00}
+
 func _pose_motion_target() -> Vector2:
 	var forward := -1.0 if facing_left else 1.0
 	var target := Vector2.ZERO
+	var locomotion_profile := _stance_locomotion_profile()
 	match animation_phase:
 		"approach":
-			target = Vector2(forward * 0.28, 0.08)
+			target = Vector2(forward * float(locomotion_profile.get("advance", 0.28)), 0.08)
 		"retreat":
-			target = Vector2(-forward * 0.22, 0.12)
+			target = Vector2(-forward * float(locomotion_profile.get("retreat", 0.22)), 0.12)
 		"strike", "riposte":
 			target = Vector2(forward * 1.8 * _weapon_lunge_factor(), -0.15)
 		"parry":
