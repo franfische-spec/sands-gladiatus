@@ -222,6 +222,33 @@ func _phase_rate_multiplier() -> float:
 		_:
 			return 1.0
 
+func _pose_motion_response() -> float:
+	# Higher response values settle faster; recruit mass and weapon weight shape the visual momentum.
+	var physique_weight := clampf((frames_per_second - 22.5) / 4.0, 0.0, 1.0)
+	var response := lerpf(16.0, 24.0, physique_weight)
+	match animation_phase:
+		"strike", "riposte":
+			var style := _weapon_style()
+			if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club") or style.contains("scissor"):
+				response *= 0.78
+			elif style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
+				response *= 0.90
+			elif style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum"):
+				response *= 1.08
+			elif style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio") or style.contains("cestus") or style.contains("fist"):
+				response *= 1.16
+		"hit":
+			response *= 0.92
+		"stagger":
+			response *= 0.78
+		"parry", "evade":
+			response *= 1.10
+		"recover":
+			response *= 0.86
+		"fallen":
+			response *= 0.68
+	return clampf(response, 12.0, 30.0)
+
 func _weapon_style() -> String:
 	var gear: Dictionary = fighter_data.get("gear", {})
 	var weapon_id := str(gear.get("weapon", ""))
@@ -345,7 +372,8 @@ func _sync_sprite_transform() -> void:
 		sprite.rotation = 0.0
 
 func _process(delta: float) -> void:
-	var motion_blend := 1.0 - exp(-22.0 * delta)
+	var motion_response := _pose_motion_response()
+	var motion_blend := 1.0 - exp(-motion_response * delta)
 	pose_offset = pose_offset.lerp(pose_offset_target, motion_blend)
 	_sync_sprite_transform()
 	if textures.is_empty() or animation_frames.is_empty():
