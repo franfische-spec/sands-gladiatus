@@ -544,3 +544,8 @@
 - Replaced center-of-body melee impact placement with a midpoint between the attacker’s authored weapon-trail tip and the defender’s torso contact. The tip mirrors with facing and scales with the fighter’s native pixel sprite.
 - Parry sparks now sit between the two weapons rather than the two body centers. Ranged hits remain anchored to the target body; stagger and fall effects keep their existing reaction anchors.
 - Updated Godot native assertions and the impact-effect Node contract. Damage, attack windows, recoil magnitudes and combat simulation remain unchanged.
+
+
+## 2026-12-07 — Weapon-contact contract alignment
+- Updated the impact-emphasis Node contract to validate the named source/target weapon-tip midpoint used by the renderer and the revised solo parry path. Two previous assertions still expected the old body-centre expression; Godot import itself was clean and the mismatch was confined to stale test expectations.
+- No gameplay or renderer behavior changed in this correction.

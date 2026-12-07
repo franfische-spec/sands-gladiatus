@@ -451,3 +451,12 @@
 - Updated `tests/godot_native_test.gd` and `tests/native-impact-emphasis.test.cjs` for weapon-tip, parry and ranged target anchoring. Updated `CHANGELOG.md`. No damage, attack duration, recoil amount, combat timing, save schema or balance changed.
 - P111 CI and the new combat screenshots are pending. Verify Godot import/native contact assertions, then inspect impact positions in the deterministic 3v3/5v5 sequences. Check both left- and right-facing weapons for mirrored contact. No FPS p95 or live Ziva playtest claim; owner-side MCP auth/setup remains unverified.
 - Next: fix any test/visual failures first, then continue weapon wind-up and hit-reaction readability without changing combat timings or balance.
+
+
+## P112 — Correct impact-test expectations (2026-12-07 14:58 UTC)
+
+- P111 commit `1af31492379b03d370651ea7f1f49868e839410f` CI run `47848018052` failed in the Node source-contract step after Godot 4.7.2 import/parse passed. Root cause: two assertions in `tests/native-impact-emphasis.test.cjs` still expected prior formulas (direct expression for team parry and body-center solo parry), while the implementation intentionally names the weapon-tip positions and computes their midpoint in local variables.
+- The failure did not implicate the GDScript parser or runtime logic; 87 of 89 Node tests passed, with both failures limited to those stale impact-contract expectations.
+- Updated the assertions to require the actual variables and midpoint formulas for both team and solo parry, as well as the solo melee weapon-tip-to-body midpoint. No product source or gameplay behavior changed.
+- P112 CI is pending; this corrective test commit must pass import and the complete Node/native suite before any visual approval. Then inspect deterministic 3v3/5v5 combat sequence artifacts for strike/parry spark placement, including left-facing mirrored weapons.
+- Next: fix any remaining test or visual failure, then continue impact/weapon readability without touching combat balance or save schema. No FPS p95 or live Ziva playtest claim; MCP owner-side auth/setup remains unverified.

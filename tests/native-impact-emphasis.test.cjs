@@ -19,7 +19,9 @@ test('melee hit and parry sparks anchor to authored weapon-tip contacts while ra
   assert.ok(arena.includes('if fighter.facing_left:\n\t\ttip.x = 32.0 - tip.x'));
   assert.ok(arena.includes('return fighter.position + Vector2(tip.x * fighter.scale.x, tip.y * fighter.scale.y)'));
   assert.ok(arena.includes('var impact_position := _team_actor_impact_position(target_id, kind, source_id, impact_ranged)'));
-  assert.ok(arena.includes('return (_fighter_weapon_contact(source_fighter) + _fighter_weapon_contact(fighter)) * 0.5'));
+  assert.ok(arena.includes('var source_contact := _fighter_weapon_contact(source_fighter)'));
+  assert.ok(arena.includes('var target_weapon_contact := _fighter_weapon_contact(fighter)'));
+  assert.ok(arena.includes('return (source_contact + target_weapon_contact) * 0.5'));
   assert.ok(arena.includes('if kind == "hit" and not ranged and _team_sprites.has(source_id):'));
   assert.ok(arena.includes('return (_fighter_weapon_contact(attacker) + target_contact) * 0.5'));
   assert.ok(arena.includes('if kind == "hit" and not impact_ranged and source_sprite != null and target_sprite != null:'));
@@ -63,7 +65,8 @@ test('combat events apply directional emphasis to the actual solo or team fighte
   assert.match(arena, /func _solo_actor_impact_position\(fighter: PixelFighter, kind: String\)/);
   assert.match(arena, /_spawn_impact_at\(kind, solo_position/);
   assert.match(arena, /_spawn_impact_at\(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged\)/);
-  assert.match(arena, /solo_position = \(defender_contact \+ attacker_contact\) \* 0\.5/);
+  assert.match(arena, /solo_position = \(defender_weapon_contact \+ attacker_weapon_contact\) \* 0\.5/);
+  assert.match(arena, /solo_position = \(attacker_contact \+ defender_contact\) \* 0\.5/);
 });
 
 test('hit, stagger and parry reactions scale the existing whole-pixel recoil', () => {
