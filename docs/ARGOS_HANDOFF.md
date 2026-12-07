@@ -478,3 +478,14 @@
 - Updated that diagnostic expectation. Pose offset projection, mirrored facing check and native expected coordinates are unchanged.
 - P114 CI pending; verify all Node contracts, then the native Godot suite and arena artifacts.
 - Next: validate P114 end-to-end, inspect weapon sparks while sprites lunge/recoil, and make further renderer changes only if captures show a visible mismatch. No combat balance/timing/save changes; no FPS p95 or live Ziva claim.
+
+
+## P115 — Align ranged impact diagnostic contract (2026-12-07 15:06 UTC)
+
+- Resumed from P114 and re-fetched the live migration/godot-4-runtime branch. The latest prior code commit was b618f78a4b5aa40781d0ba85311653030f168ffd (Update pose-aware impact test diagnostics).
+- Repeated the mandatory bootstrap: read AGENTS.md, docs/CONTINUITY_PROTOCOL.md and the newest handoff; audited README, OpenCode configuration and CI rule contracts. The mandatory Domina-first whole-game direction, Godot-only runtime, 32×40 pixel-art constraints, owner approvals, evidence standards and durable checkpoint tests remain present. No rule repair or owner-side tool authorization was needed.
+- CI run 47849558798 failed at the Node contract stage after Godot 4.7.2 import/parse passed. 88/89 Node contracts passed. The sole failure was a stale expected string in tests/native-impact-emphasis.test.cjs: it expected the ranged-impact diagnostic to say “anchored to the defender”, while the native test correctly says “anchored to the animated defender”. This is a test wording mismatch, not a GDScript or gameplay defect.
+- Corrected that assertion in commit 7fcca67ab728c9b816cfbb1ac49d7792a2cb7350; updated CHANGELOG.md in commit 0696699e657aa8f6869da9515f150990e4656948. No production source, combat behavior, timing, balance or save data changed.
+- The handoff update itself is being committed now; the final live branch HEAD must be fetched and recorded after this commit. The new CI run for the correction is pending. No native suite, Allegro validation, atlas, 3v3/5v5 capture, UI screenshot or desktop export is claimed for P115; those stages were skipped after the Node contract failed.
+- No FPS p95 measurement or live Ziva playtest is claimed. Prometheor has no connected agents; Ziva/Summer/GDAI owner-side authentication/setup remains unverified. PR #26 and other stale PRs remain unmerged.
+- Next: (1) verify the latest CI for the ranged diagnostic correction; (2) if green, inspect actual 3v3/5v5 combat sequences for lunge/recoil-aware strike, parry and ranged spark placement; (3) continue weapon wind-up/hit-reaction readability only where rendered evidence shows a gap.
