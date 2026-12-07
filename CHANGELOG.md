@@ -560,3 +560,8 @@
 ## 2026-12-07 — Pose-aware contact assertion wording
 - Updated the impact contract's expected native diagnostic to the pose-aware wording now emitted by the native test. All other 88 Node assertions passed; the sole failing assertion was a stale diagnostic phrase.
 - No product code changed in this test-only correction.
+
+
+## 2026-12-07 — Align ranged impact diagnostic contract
+- Updated the Node source contract to match the native test's pose-aware ranged-impact diagnostic (`animated defender`). The prior failure was a stale assertion only; Godot 4.7.2 import/parse passed.
+- No production code, combat behavior, timing, balance or save data changed.
