@@ -47,3 +47,18 @@ test('defensive contact marks use hard pixel lines, brief decay and reduced-moti
   assert.match(native, /Defensive contact overlays did not cleanly expire/);
   assert.match(arena, /if not _reduced_motion:[\s\S]*?source_sprite\.set_defensive_contact\(\)/);
 });
+
+test('deterministic review captures exercise actual CombatSimulator parries for all defensive signatures', () => {
+  const capture = fs.readFileSync(path.join(root, 'tools', 'capture_team_combat_review.gd'), 'utf8');
+  assert.match(capture, /func _capture_defensive_contact_review\(database: Node, output_directory: String\) -> bool/);
+  assert.match(capture, /simulator\._perform_attack\(attacker, defender_actor, attack_profile, 50\.0\)/);
+  assert.match(capture, /str\(event\.get\("kind", ""\)\) == "parry"/);
+  for (const kind of ['shield_check', 'scissor_catch', 'net_control']) {
+    assert.ok(capture.includes('"kind": "' + kind + '"'), 'missing deterministic scenario ' + kind);
+    assert.ok(capture.includes('defensive-contact-review-' + kind + '.png'));
+    assert.ok(capture.includes('defensive-contact-sequence-review-' + kind + '.png'));
+  }
+  assert.match(capture, /defender_view\.defensive_contact_profile\.get\("kind", ""\)/);
+  assert.match(workflow, /art\/generated\/defensive-contact-review-shield_check\.png/);
+  assert.match(workflow, /art\/generated\/defensive-contact-sequence-review-net_control\.png/);
+});

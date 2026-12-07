@@ -127,6 +127,12 @@ jobs:
           path: |
             art/generated/arena-combat-review-1v1.png
             art/generated/arena-combat-sequence-review-1v1.png
+            art/generated/defensive-contact-review-shield_check.png
+            art/generated/defensive-contact-sequence-review-shield_check.png
+            art/generated/defensive-contact-review-scissor_catch.png
+            art/generated/defensive-contact-sequence-review-scissor_catch.png
+            art/generated/defensive-contact-review-net_control.png
+            art/generated/defensive-contact-sequence-review-net_control.png
 
       - name: Upload native 3v3 arena capture
         if: success()

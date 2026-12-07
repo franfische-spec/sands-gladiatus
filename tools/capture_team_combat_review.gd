@@ -169,6 +169,9 @@ func _capture_team_arena() -> void:
 	if not await _capture_solo_stagger_review(database, output_directory):
 		quit(1)
 		return
+	if not await _capture_defensive_contact_review(database, output_directory):
+		quit(1)
+		return
 
 	var five_players: Array = [
 		_equip_fighter(database, "murmillo", "Aulus Varro", "capture-5-blue-1", "gladius"),
@@ -457,6 +460,153 @@ func _capture_solo_stagger_review(database: Node, output_directory: String) -> b
 	arena.queue_free()
 	await process_frame
 	return true
+
+func _capture_defensive_contact_review(database: Node, output_directory: String) -> bool:
+	var scenarios: Array[Dictionary] = [
+		{"kind": "shield_check", "classId": "murmillo", "name": "Aulus Varro", "weapon": "gladius"},
+		{"kind": "scissor_catch", "classId": "scissor", "name": "Lucius Varo", "weapon": "scissorBlade"},
+		{"kind": "net_control", "classId": "retiarius", "name": "Dama of Antioch", "weapon": "barbedTrident"}
+	]
+	for scenario_index in range(scenarios.size()):
+		var scenario: Dictionary = scenarios[scenario_index]
+		var scenario_kind := str(scenario.get("kind", ""))
+		var defender: Dictionary = _equip_fighter(
+			database,
+			str(scenario.get("classId", "murmillo")),
+			str(scenario.get("name", "The defender")),
+			"capture-defender-" + scenario_kind,
+			str(scenario.get("weapon", "gladius"))
+		)
+		var attacker_source: Dictionary = _equip_fighter(
+			database,
+			"secutor",
+			"Decimus Ferox",
+			"capture-attacker-" + scenario_kind,
+			"broadSpatha"
+		)
+		attacker_source["strength"] = 6
+		attacker_source["technique"] = 8
+		attacker_source["perception"] = 8
+		defender["technique"] = 20
+		defender["reflexes"] = 20
+		defender["stamina"] = 100.0
+		defender["hp"] = 1200
+		defender["maxHp"] = 1200
+		attacker_source["hp"] = 1200
+		attacker_source["maxHp"] = 1200
+
+		var simulator = COMBAT_SCRIPT.new()
+		var start_result: Dictionary = simulator.start_bout(attacker_source, defender, COMBAT_SEED + 21 + scenario_index)
+		if start_result.is_empty():
+			push_error("Defensive-contact %s showcase could not start a real combat bout." % scenario_kind)
+			return false
+		var attackers: Array = simulator.battle.get("players", [])
+		var defenders: Array = simulator.battle.get("enemies", [])
+		if attackers.size() != 1 or defenders.size() != 1:
+			push_error("Defensive-contact %s showcase did not create one fighter per side." % scenario_kind)
+			return false
+		var attacker: Dictionary = attackers[0]
+		var defender_actor: Dictionary = defenders[0]
+		attacker["x"] = 500.0
+		attacker["y"] = 170.0
+		attacker["phase"] = "guard"
+		attacker["phaseTime"] = 0.0
+		attacker["cooldown"] = 0.0
+		attacker["stamina"] = 100.0
+		attacker["hp"] = 1200
+		attacker["maxHp"] = 1200
+		defender_actor["x"] = 550.0
+		defender_actor["y"] = 170.0
+		defender_actor["facing"] = -1
+		defender_actor["phase"] = "guard"
+		defender_actor["phaseTime"] = 0.0
+		defender_actor["cooldown"] = 0.0
+		defender_actor["stamina"] = 100.0
+		defender_actor["technique"] = 20
+		defender_actor["reflexes"] = 20
+		defender_actor["hp"] = 1200
+		defender_actor["maxHp"] = 1200
+		var attack_profile: Dictionary = simulator._weapon_profile(attacker)
+		var parry_triggered := false
+		for attempt in range(128):
+			attacker["phase"] = "guard"
+			attacker["phaseTime"] = 0.0
+			attacker["cooldown"] = 0.0
+			attacker["stamina"] = 100.0
+			defender_actor["phase"] = "guard"
+			defender_actor["phaseTime"] = 0.0
+			defender_actor["stamina"] = 100.0
+			defender_actor["hp"] = 1200
+			simulator._perform_attack(attacker, defender_actor, attack_profile, 50.0)
+			if str(defender_actor.get("phase", "")) == "parry":
+				parry_triggered = true
+				break
+		if not parry_triggered:
+			push_error("CombatSimulator did not resolve a valid %s parry in the deterministic review window." % scenario_kind)
+			return false
+		var confirmed_parry := false
+		for event_value in simulator.battle.get("events", []):
+			if event_value is Dictionary:
+				var event: Dictionary = event_value
+				if str(event.get("kind", "")) == "parry" and str(event.get("sourceId", "")) == str(defender_actor.get("id", "")):
+					confirmed_parry = true
+					break
+		if not confirmed_parry:
+			push_error("Defensive-contact %s showcase did not retain its simulator parry event." % scenario_kind)
+			return false
+
+		var arena = ARENA_SCRIPT.new()
+		arena.name = "NativeDefensiveContactReview_%s" % scenario_kind
+		arena.position = Vector2.ZERO
+		arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		root.add_child(arena)
+		await process_frame
+		arena.setup_fighters(attacker, defender_actor, database.sprites)
+		arena.update_battle(simulator.battle)
+		var defender_view: PixelFighter = arena.enemy_sprite
+		if defender_view == null:
+			push_error("Defensive-contact %s showcase could not resolve its defender sprite." % scenario_kind)
+			arena.queue_free()
+			return false
+		defender_view.set_process(false)
+		if str(defender_view.defensive_contact_profile.get("kind", "")) != scenario_kind or defender_view.defensive_contact_time <= 0.0:
+			push_error("A live %s parry did not trigger the matching fighter contact signature." % scenario_kind)
+			arena.queue_free()
+			return false
+
+		var sequence_frames: Array[Image] = []
+		for sample_index in range(6):
+			if sample_index > 0:
+				defender_view._process(0.025)
+			await process_frame
+			await RenderingServer.frame_post_draw
+			var sample_image: Image = root.get_texture().get_image()
+			if sample_image.is_empty() or sample_image.get_width() != CAPTURE_SIZE.x or sample_image.get_height() != CAPTURE_SIZE.y:
+				push_error("Defensive-contact %s sample %d was empty or had the wrong dimensions." % [scenario_kind, sample_index])
+				arena.queue_free()
+				return false
+			sequence_frames.append(sample_image)
+		var still_path := output_directory.path_join("defensive-contact-review-%s.png" % scenario_kind)
+		var still_error := sequence_frames[0].save_png(still_path)
+		if still_error != OK:
+			push_error("Could not write defensive-contact %s still: %s" % [scenario_kind, error_string(still_error)])
+			arena.queue_free()
+			return false
+		var sequence_path := output_directory.path_join("defensive-contact-sequence-review-%s.png" % scenario_kind)
+		if not _save_sequence_strip(sequence_frames, sequence_path):
+			arena.queue_free()
+			return false
+		print("DEFENSIVE_CONTACT_REVIEW_OK kind=%s defender=%s parry_events=%d still=%s sequence=%s" % [
+			scenario_kind,
+			str(defender_actor.get("id", "")),
+			int(simulator.battle.get("events", []).size()),
+			still_path,
+			sequence_path
+		])
+		arena.queue_free()
+		await process_frame
+	return true
+
 
 func _sequence_shows_motion(frames: Array[Image], label: String) -> bool:
 	if frames.size() != 6:
