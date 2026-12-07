@@ -40,7 +40,9 @@ class YardFighterActor extends Node2D:
 		draw_rect(Rect2(-7, 1, 14, 1), Color("#4a3322"), true)
 
 	func get_sprite_foot_offset() -> int:
-		return int(fighter_visual.position.y) + 40 if is_instance_valid(fighter_visual) else -1
+		if not is_instance_valid(fighter_visual) or not is_instance_valid(fighter_visual.sprite):
+			return -1
+		return roundi(fighter_visual.position.y + fighter_visual.sprite.position.y + 40.0)
 
 	func has_contact_shadow() -> bool:
 		return true
