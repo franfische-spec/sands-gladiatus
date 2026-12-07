@@ -580,3 +580,8 @@
 
 ## 2026-12-07 — Type the active weapon-frame index explicitly
 - Fixed a Godot native-test parse issue: `animation_frames` is dynamically typed, so the strike texture index now declares `int` explicitly. Production scripts and the Node contracts had already passed.
+
+
+## 2026-12-07 — Correct weapon-contact native test fixture
+- Native validation exposed that the new authored weapon-tip checks reused the deliberately disarmed physique fixture. Since weapon-tip lookup correctly returns no endpoint for a disarmed fighter, the tests were exercising the wrong fixture.
+- Created a separate gladius-equipped copy for wind-up/strike/thrust, locomotion/impact atlas lookup and live trail-profile assertions. Production renderer and combat behavior are unchanged.
