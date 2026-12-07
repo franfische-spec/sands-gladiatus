@@ -617,3 +617,13 @@
 - `CHANGELOG.md` records P126. Implementation commit `37c2171f9fb05e8bc58810994f894fd295637db3`; test commit `b245509e0c96bdba0795ec8cf4da2e21b3fea342`; changelog commit `abd3e90f67afa6f82591f0c352285dda5fdb0751`. This handoff append is a separate checkpoint commit. CI run `47867817951` for the renderer commit was in progress when this note was written; the final branch-head run must be polled. Rendered captures and Windows/Linux export verification remain pending. No live Ziva playtest or 60 FPS performance certification is claimed.
 - External setup remains owner-side: Summer Engine OAuth, Ziva installation/sign-in, optional GDAI installation (not concurrent with Ziva), OpenCode MCP authentication and a second Prometheor agent connection. No external tool connection is newly claimed.
 - Next: (1) inspect final-head CI logs and fix any real contract/parse issue; (2) inspect refreshed arena screenshots and confirm the slash reads clearly at native capture scale without obscuring sprites; (3) proceed to school/physique silhouette differentiation with native atlas tests and visual evidence.
+
+ 
+## P127 — Low-interruption communication rule (2026-12-07 16:39 UTC)
+
+- Fetched current branch HEAD `053ffe43315be46dde3477cab30da27e4e71159b`; re-read `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md` and the latest P126 handoff before changing rules. P126 implementation/test CI: runs `47867817951` and `47867826895` passed; run `47867836451` for the P126 changelog commit was still in progress at this checkpoint.
+- Added a mandatory low-interruption communication standard to `AGENTS.md` and `docs/CONTINUITY_PROTOCOL.md`: minimize routine interruptions and progress narration, keep owner-facing explanations short and outcome-focused, avoid unnecessary questions/confirmations, and communicate at meaningful milestones or real blockers.
+- Updated the first-action bootstrap to audit this rule, and added the same instruction to `README.md`. The rule explicitly preserves full technical tests, evidence, changelog entries and handoffs; only user-facing narration is minimized.
+- `tests/editor-agent-integrations.test.cjs` now asserts the new standard in the instructions, continuity protocol, README and bootstrap requirements. GitHub Actions verification is pending for this checkpoint; no local test execution is claimed.
+- Next: verify CI for this rules checkpoint. Apply the low-interruption style going forward while preserving durable technical checkpoints.
+
