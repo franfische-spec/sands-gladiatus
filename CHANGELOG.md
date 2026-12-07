@@ -1,3 +1,16 @@
+## 2026-12-07 — Ludus Phase 1, Step 5: data-driven ground floor
+- Added `data/ludus_layout.json` with the six exact 480×270 mockup bay coordinates and the central barracks footprint. `scripts/ludus_scene.gd` now loads this layout and maps each bay to the existing campaign upgrade IDs; unbuilt rooms render as bricked doors while the baths slot remains an open build plot until purchased.
+- Added native pixel interiors for medicus, kitchen, granary, armory, baths, doctore and barracks, plus distinct two-pose worker loops and a granary cat. Room-level finishes progress visually without modifying the existing upgrade effects or save schema. Labels remain for Step 7.
+- Added `tests/native-ludus-ground-floor.test.cjs` and native scene assertions for coordinates, campaign levels, bricked doors, parcel behavior and barracks cells. Review captures use a read-only campaign fixture; no saved campaign is changed.
+- Inspected actual captures at 1600×900 and 1920×1080 (artifact `16110541928`). Full CI run `47931579179` passed, including Godot import/boot, Node contracts, native tests, Allegro/atlas validation, Ludus/UI/arena captures and Windows/Linux exports.
+
+## 2026-12-07 — ART-SPEC 1.1 corrections before Step 5
+- Corrected the facade wall spill into the side margins; added exterior hills and an estate wall, gold curtain tiebacks, warm stepped stage lighting, a high-backed Dominus chair and awning, and furnished tablinum/triclinium interiors.
+- Inspected native captures at 1600×900 and 1920×1080 (artifact `16108537971`). Exact full CI run `47930388924` passed. The production Ludus still uses one 480×270 pixel grid, whole-pixel coordinates and hard bands; no gradient/blur/AA.
+
+## 2026-12-07 — Requested estate expansion designs
+- Added design and roadmap requirements for an optional gladiator sanctuary; an architect and works yard to manage renovations; player-assigned private chambers; a physical Hall of Champions using existing legacy/memorial records; and specialized stations for technique (Palus), strength (log carries), agility/balance (footwork) and shield discipline.
+- These are design-tracked, not yet playable. Implementation remains an estate-development task; no new passive stat bonuses or save fields were introduced in this checkpoint.
 ## 2026-12-07 — Ludus Phase 1, Step 4 visually signed off
 - Inspected the final native Godot captures from artifact 16109140442 at 1600×900 and 1920×1080. The Dominus is the clearest focal character (centered ivory toga, stepped red stripe and olive laurel); domina and attendant have distinct teal/ochre costumes and separate silhouettes. Curtains are individually mirrored, the rail overlays the lower bodies, and the 32×40 pixel-grid characters remain crisp at 3×/4×.
 - Runtime composition test confirmed six independent nodes, the correct actor roles, Dominus depth priority, right-curtain mirroring and inherited integer scaling. Exact full Godot Native CI run 47928378702 passed, including Godot import/boot/native tests, Node contracts, Allegro/atlas validation, Ludus captures, UI review captures and Windows/Linux exports.
