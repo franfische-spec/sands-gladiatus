@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..');
 const capture = fs.readFileSync(path.join(root, 'tools', 'capture_team_combat_review.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8');
+const stage = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
 
 test('native 3v3 arena capture uses the real deterministic combat and renderer paths', () => {
   assert.match(capture, /const COMBAT_SEED := 20261205/);
@@ -47,4 +48,14 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
   assert.match(workflow, /blood-and-laurel-native-5v5-arena-review/);
   assert.match(workflow, /art\/generated\/arena-combat-review-5v5\.png/);
   assert.match(workflow, /arena-combat-sequence-review-5v5\.png/);
+});
+
+
+test('3v3 and 5v5 fighters are enlarged for native desktop readability without breaking depth scaling', () => {
+  assert.match(stage, /_team_display_scale = 3\.5 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 2 else 3\.1 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 2\.5/);
+  assert.match(stage, /var actor_scale := _team_display_scale \* lerpf\(0\.92, 1\.08, depth_ratio\)/);
+  assert.match(stage, /screen_floor - 40\.0 \* actor_scale/);
+  assert.match(native, /Native 3v3 arena did not apply the enlarged 3\.1x fighter readability scale/);
+  assert.match(native, /Native 5v5 arena did not apply the enlarged 2\.5x fighter readability scale/);
+  assert.match(native, /Native 5v5 enlarged sprites lost exact foot contact/);
 });

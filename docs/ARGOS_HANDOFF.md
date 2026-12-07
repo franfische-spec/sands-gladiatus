@@ -148,3 +148,24 @@
 2. On every later repo visit, complete this rule bootstrap first, then resume the visual readability pass from P82: improve fighter scale against the 1440×810 arena while preserving the authored 32×40 silhouettes and 5v5 spacing.
 3. Complete owner-side tool authorization/installation only when the owner performs the required local steps; verify each connection before delegation.
 
+
+
+## P84 — Larger 3v3/5v5 fighter readability pass (2026-12-07 13:24 UTC)
+
+### Change
+- Enlarged the native team staging baseline in `scripts/arena_stage.gd`: 3v3 (and any team with a maximum side roster of three) from 2.8x to 3.1x; 5v5 and larger from 2.2x to 2.5x. The 1v1/2v2 size remains 3.5x.
+- The native pixel-art source remains 32×40, nearest-neighbour filtered and unmodified. Existing 0.92–1.08 lane depth multiplier, z-index order, floor anchoring, shadow scale and impact positioning remain driven by the same per-fighter scale.
+- Added native Godot assertions for exact 3v3/5v5 scale ranges and 5v5 foot contact at 1440×810, plus Node CI coverage in `tests/native-team-arena-capture.test.cjs`.
+- Updated `CHANGELOG.md`. No roadmap status changed; actual visual approval is pending rendered CI artifacts.
+
+### Repository / verification
+- Repo: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`.
+- Parent HEAD: `7b7587e130e213fa10f732c5ff0d70236c02e89b` (rule-bootstrap commit).
+- Rule-bootstrap audit completed at session start. Its CI run `47829863145` had completed the focused Node contract step successfully and was still in the Allegro build stage when checked; full workflow result remains pending at this checkpoint.
+- No local Godot runtime/editor or rendered screenshot is available in this chat. Do not claim visual sign-off, successful runtime native tests, or FPS improvement until the new CI and rendered artifacts are inspected.
+- Previous owner-side blockers unchanged: OpenCode OAuth for Prometheor/Summer, Prometheor agent registration, and local Ziva install/sign-in (preferred) or mutually exclusive GDAI setup. Do not merge stale draft PR #26.
+
+### Next actions
+1. Verify this commit's Godot Native CI, including native stage-scale assertions and 1440×810 3v3/5v5 captures.
+2. Inspect the newly uploaded 3v3 and 5v5 review artifacts at native size; tune only if the larger silhouettes collide, obscure team lanes or lose weapon readability.
+3. Continue the arena readability pass and record evidence before making any 60 FPS claim; the p95 target still requires rendered Windows/Linux measurements.

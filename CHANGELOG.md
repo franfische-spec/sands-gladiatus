@@ -1,3 +1,9 @@
+## 2026-12-07 — Larger team-fighter arena presentation
+
+- Increased the native 3v3 fighter scale from 2.8x to 3.1x and 5v5 from 2.2x to 2.5x, keeping the 32×40 authored pixel grid and nearest-neighbour rendering unchanged.
+- Preserved lane depth scaling, z-order and exact foot-to-floor anchoring; added native runtime checks for both team sizes and a CI source contract.
+- Rendered screenshots and desktop performance still require the CI artifact review; this change is not a 60 FPS sign-off.
+
 ## 2026-12-07 — Mandatory first-action rule bootstrap
 
 - Strengthened the repository startup contract: every chat and coding agent must audit and apply the existing project, continuity, safety, tooling and checkpoint rules before any gameplay, art or feature work.

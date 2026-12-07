@@ -80,7 +80,7 @@ func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary
 	_team_sprite_catalog = sprite_data.duplicate(true)
 	_last_event_count = 0
 	_last_event_sequence = 0
-	_team_display_scale = 3.5 if maxi(players.size(), enemies.size()) <= 2 else 2.8 if maxi(players.size(), enemies.size()) <= 3 else 2.2
+	_team_display_scale = 3.5 if maxi(players.size(), enemies.size()) <= 2 else 3.1 if maxi(players.size(), enemies.size()) <= 3 else 2.5
 	for actor in players:
 		if actor is Dictionary:
 			_ensure_team_sprite(actor, false, sprite_data)
