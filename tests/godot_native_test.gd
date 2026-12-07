@@ -364,6 +364,26 @@ func _run_suite() -> void:
 			float(physique_animation_rates.get("heavy", 0.0))
 		):
 			failures.append("Visual animation cadence does not become more deliberate as physique mass increases.")
+		var seeded_guard_a: Dictionary = lean_physique.duplicate(true)
+		var seeded_guard_b: Dictionary = lean_physique.duplicate(true)
+		seeded_guard_a["visualSeed"] = 1
+		seeded_guard_b["visualSeed"] = 4
+		fighter_view.configure(seeded_guard_a, database.sprites, false, false, 1.0)
+		var guard_cursor_a := int(fighter_view.frame_cursor)
+		fighter_view.configure(seeded_guard_b, database.sprites, false, false, 1.0)
+		var guard_cursor_b := int(fighter_view.frame_cursor)
+		if guard_cursor_a == guard_cursor_b:
+			failures.append("Identically posed gladiators began their guard loops on the same frame instead of a deterministic personal offset.")
+		fighter_view.set_combat_pose("approach")
+		var approach_cursor_b := int(fighter_view.frame_cursor)
+		fighter_view.configure(seeded_guard_a, database.sprites, false, false, 1.0)
+		fighter_view.set_combat_pose("approach")
+		var approach_cursor_a := int(fighter_view.frame_cursor)
+		if approach_cursor_a == approach_cursor_b:
+			failures.append("Identically posed gladiators began their walking cycles in lockstep instead of a deterministic personal offset.")
+		fighter_view.set_combat_pose("attack")
+		if fighter_view.frame_cursor != 0:
+			failures.append("A committed attack did not begin at its authored first frame after an offset locomotion cycle.")
 		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("approach")
 		fighter_view.frame_cursor = 2

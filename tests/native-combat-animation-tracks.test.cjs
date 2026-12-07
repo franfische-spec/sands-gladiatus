@@ -18,6 +18,11 @@ test('native animation follows phase-specific authored sequences instead of loop
   assert.match(fighter, /"fallen":[\s\S]*?return \[43, 44, 45\]/);
   assert.match(fighter, /var impact_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("impactFrames", \[\]\)/);
   assert.match(fighter, /animation_frames = _track_for_phase\(normalized\)/);
+  assert.match(fighter, /var animation_seed := int\(fighter_data\.get\("visualSeed", 0\)\)/);
+  assert.match(fighter, /frame_cursor = posmod\(animation_seed, animation_frames\.size\(\)\) if normalized in \["idle", "guard", "approach", "retreat"\] and not animation_frames\.is_empty\(\) else 0/);
+  assert.match(nativeTests, /guard loops on the same frame instead of a deterministic personal offset/);
+  assert.match(nativeTests, /walking cycles in lockstep instead of a deterministic personal offset/);
+  assert.match(nativeTests, /attack did not begin at its authored first frame/);
   assert.match(fighter, /animation_loops = normalized in \["idle", "guard", "stagger", "approach", "retreat"\]/);
   assert.doesNotMatch(fighter, /frame_cursor = \(frame_cursor \+ 1\) % textures\.size\(\)/);
 });
