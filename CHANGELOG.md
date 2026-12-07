@@ -1,3 +1,9 @@
+## 2026-12-07 — P132 grounded arena shadows
+
+- Replaced large circular fighter target rings with flattened, compact contact shadows and a short faction-color ground pip, shared by solo/team staging.
+- Updated the faction-marker source contract and added coverage for the new grounding treatment. Combat, targeting, balance, saves and atlas indices are unchanged.
+- Renderer/test commits: 836d7b4b and c5ab47e2. Full CI and fresh capture review are pending on the new head.
+
 
 ### P130 verification — 2026-12-07
 
