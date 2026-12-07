@@ -1,3 +1,9 @@
+## 2026-12-07 — Domina-first whole-game visual direction
+
+- Clarified that Domina is the primary visual reference for every screen and the entire presentation, not only combat readability: menus, ludus, roster, progression, shops, arena HUD, fighter scale, atmosphere and combat staging.
+- Positioned Gladiatus as secondary inspiration for progression/rewards only; Blood & Laurel's art, interface, characters and compositions remain original.
+- Updated root agent rules, README, visual-agent skill and roadmap pixel-art wording; added a CI contract to prevent the visual hierarchy from drifting.
+
 ## 2026-12-07 — Larger team-fighter arena presentation
 
 - Increased the native 3v3 fighter scale from 2.8x to 3.1x and 5v5 from 2.2x to 2.5x, keeping the 32×40 authored pixel grid and nearest-neighbour rendering unchanged.

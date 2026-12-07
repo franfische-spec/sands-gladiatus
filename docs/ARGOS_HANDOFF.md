@@ -169,3 +169,14 @@
 1. Verify this commit's Godot Native CI, including native stage-scale assertions and 1440×810 3v3/5v5 captures.
 2. Inspect the newly uploaded 3v3 and 5v5 review artifacts at native size; tune only if the larger silhouettes collide, obscure team lanes or lose weapon readability.
 3. Continue the arena readability pass and record evidence before making any 60 FPS claim; the p95 target still requires rendered Windows/Linux measurements.
+
+
+## P85 — Domina-first whole-game visual direction (2026-12-07 13:26 UTC)
+
+- Reaffirmed the owner's primary art direction: **Blood & Laurel must be substantially closer to Domina visually across the whole game**, not only in the arena or fighter readability. This applies to title/menu, ludus, roster, progression, skill trees, shops, HUD, combat framing, pixel-art scale, palette, atmosphere and effects.
+- Clarified hierarchy: Domina is the visual/combat north star; Gladiatus is secondary inspiration for progression and rewards only. Every sprite, interface element, icon, screen composition and text remains original—no asset/layout cloning.
+- Encoded practical guardrails: restrained dark stone/iron, warm sand/parchment, muted bronze and house colors; low-resolution authored pixel art, compact purposeful interface framing, clear fighter focal hierarchy; avoid generic card/dashboard UI, vector clipart, glossy gradients and gratuitous glow/noise.
+- Updated `AGENTS.md`, `README.md`, `ROADMAP.md`, `.ziva/skills/blood-laurel-visual-direction/SKILL.md`, `tests/editor-agent-integrations.test.cjs` and `CHANGELOG.md`. Added a CI assertion for the reference hierarchy and originality rules. No runtime/gameplay code changed in this checkpoint.
+- Parent HEAD: `a2777948119b3bf8adc942ac959202cc4d49f9b8`. CI run `47830539575` for the enlarged 3v3/5v5 fighter scale was still installing Godot export templates when checked; its full result and artifacts are pending. Previous rule-bootstrap CI `47829863145` passed.
+- No local Godot/editor or fresh screenshot inspection is available here. Do not treat the enlarged fighter scale as visually approved until the 3v3/5v5 artifacts are inspected. No FPS claim is made.
+- Next: verify the P84 runtime scale assertions and arena captures; inspect the resulting screenshots; continue bringing every screen toward the Domina visual direction, keeping original assets and 32×40 combat sprites.

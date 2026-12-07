@@ -102,3 +102,13 @@ test('every repository visit begins with a rule-enforcement bootstrap before imp
   assert.match(continuity, /Do not start ordinary game work until this audit is complete/i);
   assert.match(readme, /first action on every repository visit is the rule-enforcement bootstrap/i);
 });
+
+
+test('Domina is enforced as the whole-game visual north star, while Gladiatus informs systems only', () => {
+  assert.match(agents, /Domina is the primary visual reference for the whole game/i);
+  assert.match(agents, /Gladiatus primarily as a source of progression\/reward\/system inspiration, not as the visual target/i);
+  assert.match(readme, /Domina\* is the primary visual and combat reference for the entire experience/);
+  assert.match(skill, /Domina is the primary visual reference for the whole product/);
+  assert.match(skill, /title\/menu, ludus, roster, progression, markets, HUD, arena staging/);
+  assert.match(skill, /All art, characters, interface and compositions must remain original/);
+});

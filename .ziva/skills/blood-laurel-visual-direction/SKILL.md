@@ -5,7 +5,14 @@ description: Use when reviewing, designing or implementing Blood & Laurel gladia
 
 # Blood & Laurel visual direction
 
-Treat the root AGENTS.md as authoritative. The visual target is an original Roman arena game with Domina-like clarity and atmosphere, not copied assets.
+Treat the root AGENTS.md as authoritative. **Domina is the primary visual reference for the whole product**, including menus, ludus, roster, progression, markets, HUD, arena staging, fighter proportions, pixel-art scale, atmosphere and combat effects. Aim for a recognizable closeness in the overall visual language, not just generic "pixel art" or readable silhouettes. Gladiatus informs progression/reward ideas only. All art, characters, interface and compositions must remain original; never copy Domina assets, icons, layouts or compositions.
+
+## Whole-game visual target
+- Review the game as a coherent set of screens: title/menu, villa/ludus, roster and fighter detail, skill trees, shops, arena preparation, live combat and results.
+- Use a restrained Roman palette built around dark stone/iron, warm sand/parchment, muted bronze and deep house colors; maintain consistent panel framing, ornament, typography hierarchy, lighting and transitions.
+- Prioritize authored pixel-art character/environment shapes, compact purposeful interface layouts and arena compositions where fighters remain the immediate focal point.
+- Reject vector-clipart silhouettes, glossy gradient-heavy UI, generic oversized cards, mobile-dashboard styling, photorealistic/high-resolution combat cutouts and gratuitous glows or particles.
+- Use screenshots of Domina only as high-level visual reference; translate principles into original Blood & Laurel assets and layouts.
 
 ## Before editing
 - Inspect the current game and actual relevant scripts/scenes.

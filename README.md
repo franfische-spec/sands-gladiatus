@@ -4,7 +4,7 @@ A desktop-first Roman ludus management roguelite, packaged as an installable Ele
 
 ## Design direction
 
-The game takes broad inspiration from *Domina*'s animated gladiator bouts and ludus management, and *Gladiatus*'s character progression and arena-driven rewards. The scenarios, rules, writing, visuals, and implementation are original; no source code or game assets are reused.
+*Domina* is the primary visual and combat reference for the entire experience: the title/menu, ludus, roster, progression screens, markets, arena presentation, pixel-art character scale, atmosphere and fight readability should all move substantially toward its visual language. *Gladiatus* is a secondary inspiration for progression and arena-driven rewards, not the visual target. Blood & Laurel must create its own characters, pixel art, interface, writing, systems and compositions; no Domina assets, icons, layouts or source code are to be reused.
 
 The core is the ludus and its gladiators. Politics, economy, family, religion, and mythology should deepen the school-management experience rather than displace it.
 

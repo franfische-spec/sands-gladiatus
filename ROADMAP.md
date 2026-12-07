@@ -6,11 +6,11 @@
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
-- [ ] Establish a coherent modern pixel-art art direction: grounded Roman atmosphere, expressive high-detail pixel characters and environments, readable silhouettes, nuanced color ramps, layered lighting, restrained ornament, and a memorable palette.
+- [ ] Bring the full game's visual identity substantially closer to Domina: grounded Roman pixel-art atmosphere, bold readable character silhouettes, restrained earthy/stone/iron palette, compact purposeful interfaces, coherent menu/ludus/roster/market/skill-tree framing, dramatic but legible arena staging and restrained combat effects. Keep every asset and composition original.
 - [ ] Make the ludus feel inhabited: visible gladiators and staff, training, idle routines, recovery, social encounters, and small ambient moments.
 - [ ] Give important people visual continuity through portraits, equipment, scars, age, reputation, and recognizable combat styles.
 - [x] Make estate buildings feel like distinct physical places in a coherent courtyard, not only upgrade cards or isolated menus (first spatial map pass).
-- [ ] Establish the modern pixel-art presentation: high-resolution layered sprites, expressive silhouettes, nuanced material ramps, readable animation, cool stone/marble, heraldic reds, garden greens, and restrained bronze accents.
+- [ ] Establish native-resolution layered pixel art on deliberate low-resolution grids (including the 32×40 fighter pipeline), displayed with integer nearest-neighbour scaling: expressive silhouettes, nuanced limited material ramps, readable animation, cool stone/marble, heraldic reds, garden greens and restrained bronze accents.
 - [ ] Build atmosphere through seasonal lighting, weather, ambient sound, music, and meaningful transitions between management and combat.
 - [x] Add restrained native arena crowd motion: staggered pixel-scale spectator movement, sparse cheers, bounded ambient redraw cadence, and reduced-motion support.
 - [ ] Capture the native arena at normal desktop scale and verify crowd motion never competes with gladiator silhouettes or combat readability.
