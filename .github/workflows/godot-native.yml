@@ -93,6 +93,8 @@ jobs:
           set -euo pipefail
           xvfb-run -a -s "-screen 0 1600x900x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --script res://tools/capture_team_combat_review.gd
           test -s art/generated/arena-combat-review-3v3.png
+          test -s art/generated/arena-combat-review-1v1.png
+          test -s art/generated/arena-combat-sequence-review-1v1.png
           test -s art/generated/arena-combat-review-5v5.png
           test -s art/generated/arena-combat-sequence-review-3v3.png
           test -s art/generated/arena-combat-sequence-review-5v5.png
@@ -116,6 +118,15 @@ jobs:
         with:
           name: blood-and-laurel-native-ui-review
           path: art/generated/ui-review/*.png
+
+      - name: Upload native 1v1 arena capture
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-and-laurel-native-1v1-arena-review
+          path: |
+            art/generated/arena-combat-review-1v1.png
+            art/generated/arena-combat-sequence-review-1v1.png
 
       - name: Upload native 3v3 arena capture
         if: success()

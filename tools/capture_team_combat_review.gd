@@ -166,6 +166,9 @@ func _capture_team_arena() -> void:
 		])
 	arena.queue_free()
 	await process_frame
+	if not await _capture_solo_stagger_review(database, output_directory):
+		quit(1)
+		return
 
 	var five_players: Array = [
 		_equip_fighter(database, "murmillo", "Aulus Varro", "capture-5-blue-1", "gladius"),
@@ -298,6 +301,159 @@ func _capture_team_arena() -> void:
 			str(actor.get("targetId", ""))
 		])
 	quit(0)
+
+
+func _capture_solo_stagger_review(database: Node, output_directory: String) -> bool:
+	var player_source := _equip_fighter(database, "murmillo", "Aulus Varro", "capture-solo-attacker", "gladius")
+	var enemy_source := _equip_fighter(database, "secutor", "Decimus Ferox", "capture-solo-defender", "broadSpatha")
+	player_source["strength"] = 9
+	player_source["technique"] = 10
+	player_source["perception"] = 10
+	player_source["weaponDamage"] = 5
+	player_source["hp"] = 500
+	player_source["maxHp"] = 500
+	enemy_source["agility"] = 1
+	enemy_source["reflexes"] = 1
+	enemy_source["defense"] = 1
+	enemy_source["hp"] = 500
+	enemy_source["maxHp"] = 500
+
+	var simulator = COMBAT_SCRIPT.new()
+	var start_result: Dictionary = simulator.start_bout(player_source, enemy_source, COMBAT_SEED + 11)
+	if start_result.is_empty():
+		push_error("1v1 stagger review could not start the native duel.")
+		return false
+	var players: Array = simulator.battle.get("players", [])
+	var enemies: Array = simulator.battle.get("enemies", [])
+	if players.size() != 1 or enemies.size() != 1:
+		push_error("1v1 stagger review did not create exactly one actor per side.")
+		return false
+	var attacker: Dictionary = players[0]
+	var defender: Dictionary = enemies[0]
+	attacker["x"] = 500.0
+	attacker["y"] = 170.0
+	attacker["facing"] = 1
+	attacker["phase"] = "guard"
+	attacker["phaseTime"] = 0.0
+	attacker["cooldown"] = 0.0
+	attacker["stamina"] = 100.0
+	attacker["hp"] = 500
+	attacker["maxHp"] = 500
+	attacker["manualOrder"] = "hold"
+	defender["x"] = 550.0
+	defender["y"] = 170.0
+	defender["facing"] = -1
+	defender["phase"] = "recover"
+	defender["phaseTime"] = 0.25
+	defender["cooldown"] = 1.0
+	defender["balance"] = 22.0
+	defender["stamina"] = 100.0
+	defender["hp"] = 500
+	defender["maxHp"] = 500
+	var profile: Dictionary = simulator._weapon_profile(attacker)
+	var stagger_triggered := false
+	for attempt in range(12):
+		defender["phase"] = "recover"
+		defender["phaseTime"] = 0.25
+		defender["balance"] = 22.0
+		defender["hp"] = 500
+		attacker["phase"] = "guard"
+		attacker["phaseTime"] = 0.0
+		attacker["cooldown"] = 0.0
+		attacker["stamina"] = 100.0
+		simulator._perform_attack(attacker, defender, profile, 50.0)
+		if str(defender.get("phase", "")) == "stagger":
+			stagger_triggered = true
+			break
+	if not stagger_triggered:
+		push_error("Deterministic 1v1 review did not produce the required hit-to-stagger transition.")
+		return false
+	# Keep the source actor visually present but prevent a second strike during the six-frame review.
+	attacker["cooldown"] = 2.0
+
+	var arena = ARENA_SCRIPT.new()
+	arena.name = "NativeSoloStaggerRecoveryReview"
+	arena.position = Vector2.ZERO
+	arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(arena)
+	await process_frame
+	arena.setup_fighters(attacker, defender, database.sprites)
+	arena.update_battle(simulator.battle)
+	var target_view: PixelFighter = arena.enemy_sprite
+	if target_view == null:
+		push_error("1v1 stagger review could not resolve the impacted defender sprite.")
+		arena.queue_free()
+		return false
+	target_view.set_process(false)
+
+	var sequence_frames: Array[Image] = []
+	var sampled_phases: Array[String] = []
+	var sampled_pose_ids: Array[int] = []
+	for sample_index in range(6):
+		if sample_index > 0:
+			for _tick in range(6):
+				simulator.step(1.0 / 60.0)
+				arena.update_battle(simulator.battle)
+				target_view._process(1.0 / 60.0)
+				await process_frame
+		else:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var sample_image: Image = root.get_texture().get_image()
+		if sample_image.is_empty() or sample_image.get_width() != CAPTURE_SIZE.x or sample_image.get_height() != CAPTURE_SIZE.y:
+			push_error("1v1 stagger review produced an empty or incorrectly sized sample at index %d." % sample_index)
+			arena.queue_free()
+			return false
+		sequence_frames.append(sample_image)
+		sampled_phases.append(str(target_view.animation_phase))
+		if target_view.animation_frames.is_empty() or target_view.frame_cursor < 0 or target_view.frame_cursor >= target_view.animation_frames.size():
+			push_error("1v1 stagger review lost its authored pose track at sample %d." % sample_index)
+			arena.queue_free()
+			return false
+		sampled_pose_ids.append(int(target_view.animation_frames[target_view.frame_cursor]))
+		print("ARENA_SEQUENCE_SAMPLE_1V1 sample=%d phase=%s pose=%d" % [
+			sample_index + 1,
+			sampled_phases[sample_index],
+			sampled_pose_ids[sample_index]
+		])
+
+	for index in range(4):
+		if sampled_phases[index] != "stagger":
+			push_error("1v1 review expected stagger to remain active through sample %d; got %s." % [index + 1, sampled_phases[index]])
+			arena.queue_free()
+			return false
+	if sampled_phases[4] != "recover" or sampled_phases[5] != "recover":
+		push_error("1v1 review did not show the stagger-to-recovery phase transition in its final samples: %s" % str(sampled_phases))
+		arena.queue_free()
+		return false
+	if sampled_pose_ids[2] != 44 or sampled_pose_ids[3] != 44:
+		push_error("1v1 review did not hold impact pose 44 across the terminal stagger samples: %s" % str(sampled_pose_ids))
+		arena.queue_free()
+		return false
+	if sampled_pose_ids[4] not in [12, 13] or sampled_pose_ids[5] <= sampled_pose_ids[4]:
+		push_error("1v1 recovery did not restart and advance its authored track: %s" % str(sampled_pose_ids))
+		arena.queue_free()
+		return false
+
+	var sequence_path := output_directory.path_join("arena-combat-sequence-review-1v1.png")
+	if not _save_sequence_strip(sequence_frames, sequence_path):
+		arena.queue_free()
+		return false
+	var review_path := output_directory.path_join("arena-combat-review-1v1.png")
+	var save_error := sequence_frames[5].save_png(review_path)
+	if save_error != OK:
+		push_error("Could not write 1v1 arena combat review image: %s" % error_string(save_error))
+		arena.queue_free()
+		return false
+	print("ARENA_CAPTURE_1V1_STAGGER_OK still=%s sequence=%s phases=%s poses=%s" % [
+		review_path,
+		sequence_path,
+		str(sampled_phases),
+		str(sampled_pose_ids)
+	])
+	arena.queue_free()
+	await process_frame
+	return true
 
 func _sequence_shows_motion(frames: Array[Image], label: String) -> bool:
 	if frames.size() != 6:

@@ -78,3 +78,19 @@ test('arena sand uses subtle footwork scuffs instead of a dominant centre ring',
   assert.match(stage, /Color\(light_sand\.r, light_sand\.g, light_sand\.b, 0\.13\)/);
   assert.match(stage, /Color\(shadow_sand\.r, shadow_sand\.g, shadow_sand\.b, 0\.10\)/);
 });
+
+
+test('native 1v1 review captures the deterministic stagger hold and recovery restart', () => {
+  assert.match(capture, /func _capture_solo_stagger_review\(database: Node, output_directory: String\) -> bool/);
+  assert.match(capture, /simulator\.start_bout\(player_source, enemy_source, COMBAT_SEED \+ 11\)/);
+  assert.match(capture, /simulator\._perform_attack\(attacker, defender, profile, 50\.0\)/);
+  assert.match(capture, /target_view\.set_process\(false\)/);
+  assert.match(capture, /target_view\._process\(1\.0 \/ 60\.0\)/);
+  assert.match(capture, /sampled_pose_ids\[2\] != 44 or sampled_pose_ids\[3\] != 44/);
+  assert.match(capture, /sampled_phases\[4\] != "recover"/);
+  assert.match(capture, /arena-combat-review-1v1\.png/);
+  assert.match(capture, /arena-combat-sequence-review-1v1\.png/);
+  assert.match(workflow, /blood-and-laurel-native-1v1-arena-review/);
+  assert.match(workflow, /art\/generated\/arena-combat-review-1v1\.png/);
+  assert.match(workflow, /arena-combat-sequence-review-1v1\.png/);
+});
