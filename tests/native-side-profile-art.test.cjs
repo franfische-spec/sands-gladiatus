@@ -98,7 +98,7 @@ test('shield-side support arm keeps its shield grip anchored while the elbow art
   assert.ok(offsets.every(([x, y]) => Number.isInteger(x) && Number.isInteger(y)));
   assert.ok(new Set(offsets.map(([x, y]) => x + ',' + y)).size >= 8,
     'too many shield-side combat poses share the same elbow bend');
-  assert.match(renderer, /var shield_support_grip := _shield_grip_point/);
+  assert.match(renderer, /shield_support_grip = _shield_grip_point/);
   assert.match(renderer, /_draw_shield_support_hand\(data, far_palette, shield_support_grip\)/);
   assert.match(renderer, /_shield_origin\(frame, support_arm_x, support_arm_y\)/);
 });
