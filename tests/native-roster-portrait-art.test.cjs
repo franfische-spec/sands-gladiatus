@@ -6,7 +6,8 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8');
-const view = fs.readFileSync(path.join(root, 'scripts/fighter_portrait_view.gd'), 'utf8');
+const viewPath = path.join(root, 'scripts/fighter_portrait_view.gd');
+const view = fs.existsSync(viewPath) ? fs.readFileSync(viewPath, 'utf8') : '';
 const main = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
 const capture = fs.readFileSync(path.join(root, 'tools/capture_ui_review.gd'), 'utf8');

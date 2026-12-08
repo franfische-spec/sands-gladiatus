@@ -5,7 +5,8 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const main = fs.readFileSync(path.join(root, "scripts/main.gd"), "utf8");
-const portraitView = fs.readFileSync(path.join(root, "scripts/fighter_portrait_view.gd"), "utf8");
+const portraitViewPath = path.join(root, "scripts/fighter_portrait_view.gd");
+const portraitView = fs.existsSync(portraitViewPath) ? fs.readFileSync(portraitViewPath, "utf8") : "";
 const capture = fs.readFileSync(path.join(root, "tools/capture_ui_review.gd"), "utf8");
 const workflow = fs.readFileSync(path.join(root, ".github/workflows/godot-native.yml"), "utf8");
 

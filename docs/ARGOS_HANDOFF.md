@@ -1625,3 +1625,10 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Historical Node failure audit to complete against the exact failed-run logs; current exact-head Godot Native CI at base run \`48177832606\` passed on \`759729e616d32979f85fc96d564cb56fe7778acc\`. The saved old \`test-results.txt\` reports 322/322 passing and does not contain ten failures.
 - No local Godot CLI or repository clone is available in this host; implementation and verification will use committed sources and GitHub CI. Actual roster capture must be inspected after CI exports it.
 - Next: implement connected bust rendering, dedicated view and capture assertions; then run exact-head CI and append the final numbered closure with ten historical failure explanations and current-state evidence.
+
+
+### P191 test harness correction — 2026-12-08
+
+- CI run `48181567157` intentionally reached the RED Node contract but the two new test modules aborted during module initialization because they unconditionally read the not-yet-created `scripts/fighter_portrait_view.gd` file (`ENOENT`). That tested filesystem setup, not the missing portrait behavior.
+- Corrected both test modules to treat the absent production view as an empty source string, so their actual assertions fail with a clear missing-view contract. This is a test-only correction; no production renderer was added in this commit.
+- Exact expected-red rerun will verify a normal assertion failure before implementing the view and renderer.
