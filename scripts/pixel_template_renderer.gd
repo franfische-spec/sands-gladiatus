@@ -1112,12 +1112,20 @@ func _draw_profile_weapon_arm_guard(image: Image, palette: Dictionary, style: St
 	var axis := direction.normalized()
 	var normal := Vector2(-axis.y, axis.x)
 	var band_offsets: Array[float] = [0.0]
+	var band_progress := 0.68
 	match style:
 		"segmented-bronze", "scale-splint", "lamellar-bracer":
 			band_offsets = [-0.8, 0.8]
 		"heavy-manica", "steel-manica":
 			band_offsets = [-1.0, 0.0, 1.0]
-	var band_anchor := Vector2(elbow).lerp(Vector2(wrist), 0.68)
+		"linen-wrap", "dual-wrap", "cord-wrap":
+			band_offsets = [-0.7, 0.7]
+		"cestus-wrap":
+			# The cestus fist is drawn over the wrist; keep both linen turns on the
+			# compact forearm, nearer the elbow, instead of hiding them under the glove.
+			band_offsets = [-0.8, 0.8]
+			band_progress = 0.25
+	var band_anchor := Vector2(elbow).lerp(Vector2(wrist), band_progress)
 	for offset in band_offsets:
 		var center := (band_anchor + axis * offset).round()
 		_draw_profile_arm_guard_band(image, palette, style, center, normal, arm_width)
