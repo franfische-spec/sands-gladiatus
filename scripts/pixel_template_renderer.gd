@@ -950,10 +950,20 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 func _draw_weapon_grip(image: Image, palette: Dictionary, hand_x: int, hand_y: int, kind: String) -> void:
 	if kind == "cestus":
 		return
+	# Test and fallback renderers may provide partial palettes; keep the grip visible without unsafe lookups.
+	var outline_color: Color = palette.get("K", palette.get("#", INK))
+	var skin_color: Color = palette.get("s", palette.get("S", Color("#b77b5b")))
+	var glove_color: Color = palette.get("u", palette.get("v", outline_color))
 	# The hand wraps around the haft instead of letting the blade or shaft float beside the wrist.
-	_stamp(image, [".KK.", "KssK", ".KK."], hand_x - 1, hand_y - 1, palette)
-	_set_pixel_safe(image, hand_x, hand_y, palette["s"])
-	_set_pixel_safe(image, hand_x + 1, hand_y, palette["u"])
+	_set_pixel_safe(image, hand_x - 1, hand_y - 1, outline_color)
+	_set_pixel_safe(image, hand_x, hand_y - 1, glove_color)
+	_set_pixel_safe(image, hand_x + 1, hand_y - 1, outline_color)
+	_set_pixel_safe(image, hand_x - 1, hand_y, outline_color)
+	_set_pixel_safe(image, hand_x, hand_y, skin_color)
+	_set_pixel_safe(image, hand_x + 1, hand_y, skin_color)
+	_set_pixel_safe(image, hand_x + 2, hand_y, outline_color)
+	_set_pixel_safe(image, hand_x, hand_y + 1, outline_color)
+	_set_pixel_safe(image, hand_x + 1, hand_y + 1, outline_color)
 
 func _draw_offhand(image: Image, style: String, palette: Dictionary, frame: Dictionary) -> void:
 	var off := style.split("::")[0]
