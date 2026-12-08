@@ -18,8 +18,8 @@ const schools = [
 ];
 
 test('the 32x40 body profile is narrow, tapered, and longer-legged than the old blocky base', () => {
-  assert.match(renderer, /"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 14/);
-  assert.match(renderer, /"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 11/);
+  assert.match(renderer, /"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 15/);
+  assert.match(renderer, /"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 12/);
   assert.match(renderer, /profile\["waistWidth"\] = clampi\(int\(profile\["waistWidth"\]\), 6, int\(profile\["torsoWidth"\]\) - 1\)/);
   assert.match(renderer, /_stamp_scaled_rows\(data, layers\.get\("pteruges", \[\]\), waist_left - 1, 24 \+ body_y, palette, profile_waist_width \+ 1/);
 });
@@ -63,8 +63,8 @@ test('pure-black class silhouette masks are exported and validated as a separate
   assert.match(renderer, /func render_silhouette\(fighter: Dictionary, frame_index: int = 0, pose_override: Dictionary = \{\}\)/);
   assert.match(renderer, /silhouette\.set_pixel\(x, y, INK\)/);
   assert.ok(renderer.includes('if style in ["none", "net", "lasso"]:\n\t\treturn'));
-  assert.match(renderer, /A draped mesh bundle rides behind the left shoulder, not as a held shield/);
-  assert.ok(renderer.includes('A draped mesh bundle rides behind the left shoulder, not as a held shield'));
+  assert.match(renderer, /The galerus is carried on one shoulder; weighted mesh hangs behind the back/);
+  assert.match(renderer, /func _draw_profile_shield[\s\S]*?match style/);
   assert.match(exporter, /gladiator-silhouette-review-atlas-32x40\.png/);
   assert.match(exporter, /renderer\.render_silhouette\(fighter, 0\)/);
   assert.match(exporter, /renderer\.render_silhouette\(fighter, 12\)/);
@@ -89,7 +89,7 @@ test('all sixteen schools render a compact native class-signature layer', () => 
   for (const school of schools) {
     assert.match(block, new RegExp(`"${school}"\\s*:`), `${school} has an authored equipment signature`);
   }
-  for (const family of ['sode shoulder plates', 'fur mantle', 'back quiver', 'bolt case', 'knuckle caps', 'Lambda crest']) {
+  for (const family of ['sode lames', 'fur mantle', 'back quiver', 'bolt case', 'wrapped hands', 'Lambda is a narrow chest mark']) {
     assert.ok(block.includes(family), `missing signature treatment: ${family}`);
   }
   assert.match(native, /All sixteen class-signature masks must be distinct/);
