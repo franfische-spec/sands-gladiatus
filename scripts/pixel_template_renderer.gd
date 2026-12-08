@@ -196,6 +196,11 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_set_pixel_safe(data, 13 + body_x + arm_lean, 25 + body_y, palette["R"])
 
 	data = _fit_silhouette(data, 32)
+	# Apply persistent armour damage after silhouette fitting so the scar remains visible at native pixels.
+	if bool(fighter.get("visualArmorDamaged", false)):
+		_pixel_line(data, 11 + body_x, 15 + body_y, 14 + body_x, 18 + body_y, palette["R"])
+		_set_pixel_safe(data, 15 + body_x, 17 + body_y, palette["a"])
+		_set_pixel_safe(data, 17 + body_x, 19 + body_y, palette["K"])
 	if str(fighter.get("birthright", "")) == "titan":
 		_set_pixel_safe(data, 9 + body_x + arm_lean, 14 + body_y, palette["y"])
 		_set_pixel_safe(data, 22 + body_x + arm_lean, 14 + body_y, palette["y"])
@@ -349,9 +354,7 @@ func _draw_wear_and_scars(image: Image, fighter: Dictionary, palette: Dictionary
 			_stamp(image, [".KKK.", "KlllK", ".KKK."], 7 + body_x, 18 + body_y, palette)
 		else:
 			_stamp(image, [".KKK.", "KlllK", ".KKK."], 12 + body_x, 29 + body_y, palette)
-	if bool(fighter.get("visualArmorDamaged", false)):
-		_pixel_line(image, 12 + body_x, 17 + body_y, 15 + body_x, 20 + body_y, palette["a"])
-		_set_pixel_safe(image, 18 + body_x, 19 + body_y, palette["K"])
+
 
 func _draw_champion_cape(image: Image, palette: Dictionary, body_x: int, body_y: int) -> void:
 	var cape_rows := [
