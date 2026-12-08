@@ -3021,13 +3021,13 @@ func _update_arena_command_apply_state() -> void:
 					actor = candidate
 					break
 			var weapon_type := str(actor.get("weaponType", "melee"))
-				var is_solo_duel := not bool(combat.battle.get("teamBattle", false)) and not bool(combat.battle.get("freeForAll", false))
-				if order == "sidearm":
-					disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow"] or not bool(actor.get("hasSidearm", false))
-				elif order == "ranged":
-					disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow"]
-				elif order == "reload":
-					disabled = actor.is_empty() or not is_solo_duel or weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0
+			var is_solo_duel := not bool(combat.battle.get("teamBattle", false)) and not bool(combat.battle.get("freeForAll", false))
+			if order == "sidearm":
+				disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow"] or not bool(actor.get("hasSidearm", false))
+			elif order == "ranged":
+				disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow"]
+			elif order == "reload":
+				disabled = actor.is_empty() or not is_solo_duel or weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0
 		_arena_command_apply_button.disabled = disabled
 
 
