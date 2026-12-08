@@ -59,7 +59,7 @@ test('near and far limbs remain separate and the forward arm reaches the weapon 
   assert.match(renderer, /far_arm_rows/);
   assert.match(renderer, /func _draw_articulated_arm_segment/);
   assert.match(renderer, /var far_palette := _profile_shadow_palette\(palette\)/);
-  assert.match(renderer, /var shoulder_x := torso_left \\+ profile_torso_width - 1/);
+  assert.ok(renderer.includes("var shoulder_x := torso_left + profile_torso_width - 1"));
   assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)/);
   assert.match(fighter, /sprite\.flip_h = facing_left/);
   assert.match(fighter, /sprite\.texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
