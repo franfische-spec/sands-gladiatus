@@ -970,3 +970,12 @@
 - Documented verified ChatGPT-side access for GitHub, Figma, GameGene, Patch, Prometheor and Automations, plus pending Context7/Superpowers connections and the owner-side OpenCode/Ziva/GDAI/Summer setup path.
 - Added explicit cost and owner-confirmation boundaries for Patch cloud Blender sessions, global Prometheor orchestration, local editor installation, external publishing and scheduled automations. No paid session, external publication or global permission change was made.
 - Added a Node regression contract so future contributors preserve the capability-maximization rule without weakening least-privilege or game-runtime constraints.
+
+
+## 2026-12-08 — Give each school its own forearm protection
+
+- Added sixteen distinct forearm guard treatments to the native 32×40 renderer: segmented bronze, scale splints, leather/metal vambraces, linen/dual/cord wraps, plate vambraces, heavy/steel manica, lamellar bracers, hide/fur guards, archer/crossbow guards and cestus wraps.
+- All guard bands are drawn as whole pixels along the articulated weapon forearm; the authored wrist, hand, weapon grip and contact endpoint remain fixed. The pugilist's twin cestus wraps sit nearer the elbow so the overlaid fist cannot hide them.
+- Added source contracts for all sixteen unique school styles and renderer use, plus native rendered-image checks for Murmillo, Retiarius, Sagittarius, Pugilist and Spartan. No combat resolution, damage, stats, save data or animation frame indices changed.
+- Exact-code-head Godot Native CI `48172862446` passed on `639736b19ea188f92dd57f41a54089d9dba4ff60`: import/parse/boot; 172 Node contracts (172 passed, 0 failed); native combat, renderer, save, progression, all Ludus/facility/sanctuary/relationship suites; Allegro build/self-test; production atlas export/validation; 1v1/3v3/5v5 and UI/Ludus captures; Windows/Linux desktop exports.
+- Reviewed all sixteen school rows in the regenerated atlas at 8× nearest-neighbour and a selected set (Murmillo, Retiarius, Sagittarius, Pugilist and Spartan) at 24×. Pixel edges remain crisp and the guard bands remain clear of the grip. This is atlas-level visual QA, not a live in-game playtest or final art approval; manual desktop launch and p95 profiling remain open.

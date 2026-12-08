@@ -1572,3 +1572,30 @@ The owner asked to audit and use the available tools at maximum useful capacity.
 1. Check the exact-head P189 CI 48169359794; fix any real failure and do not close P189 before the full pipeline is green.
 2. Review the regenerated native atlas for all 16 school guard variants and four physiques; keep any accepted designs native 32×40 and nearest-neighbour.
 3. Continue shield-rim/manica layering, then use Ziva for live game capture and OpenCode for desktop launch/p95 profiling once the owner-side tools are connected. Sustained 60 FPS remains unverified.
+
+
+## P189 — School-specific forearm protection: verification closure (2026-12-08)
+
+This section closes the P189 implementation status recorded above. The earlier pending CI state and failed experiments remain preserved as history.
+
+### Final correction
+
+- Final code commit: `639736b19ea188f92dd57f41a54089d9dba4ff60` — `fix: keep cestus forearm wraps clear of the fist`.
+- The Pugilist's cestus fist is intentionally drawn over the wrist. Its school-specific linen wraps therefore use two whole-pixel bands closer to the elbow (25% along the articulated forearm), while every other guard family retains its own positions/band pattern. The fist, wrist, weapon geometry and combat contact anchor do not move.
+- Updated the Node contract to require this Cestus-specific placement rather than relying only on a rendered pixel threshold.
+
+### Exact verification
+
+- Godot Native CI run `48172862446` completed `success` on the exact code HEAD `639736b19ea188f92dd57f41a54089d9dba4ff60`.
+- Godot import/parse/boot passed; Node suite reported **172 tests, 172 passed, 0 failed**; the native combat/render/save/progression suite and dedicated Ludus Step 6/7, architect/50-fighter courtyard, commissioned training, sanctuary/Hall of Champions and relationship suites all passed.
+- Allegro compiled and both its bitmap/alpha self-test and production-atlas validations passed. Godot exported the 32×40 production atlas plus physique, locomotion, silhouette and impact review atlases.
+- CI produced native 1v1/3v3/5v5 arena captures; entry/villa/skill-tree/market/combat UI captures; Ludus Step 6 and 7 captures; maximum 50-fighter courtyard captures; and Windows/Linux desktop builds. Export completion does not prove manual desktop launch.
+- Artifacts: production pixel atlas `16223626626`; 1v1 `16223711434`; 3v3 `16222837815`; 5v5 `16222907915`; UI review `16223831393`; Windows/Linux desktop builds `16223297501`; Ludus Step 6 `16223716432`; Step 7 `16223042796`; fully expanded 50-fighter courtyard `16223212663`.
+- Visual QA: downloaded `gladiator-atlas-32x40.png`; inspected the complete 16-school row contact sheet at 8× nearest-neighbour and Murmillo, Retiarius, Sagittarius, Pugilist and Spartan at 24×. Pixel edges remain crisp; the guard families are readable as compact material/equipment details, and the Cestus wraps are visible on the distal forearm without hiding the fist. This is atlas-only review, not a live arena playtest or final art approval.
+
+### Remaining
+
+1. Continue improving guard/armour overlaps and anatomy at gameplay scale, checking both facings, all four physiques and live 1v1/3v3/5v5 contact. Current evidence is the exported atlas and deterministic CI captures, not manual input-driven playtest.
+2. Manually launch the exported Windows/Linux builds and profile p95 frame time for 1v1/3v3/5v5 against 16.67 ms. These owner-machine checks remain pending; sustained 60 FPS is not confirmed.
+3. Next visual pass: connect school-specific forearm protection and manica/greave details into shield-rim overlap, recoil and fall continuity without changing the fixed wrist/contact geometry.
+
