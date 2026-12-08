@@ -1,10 +1,16 @@
-## 2026-12-08 — Native reciprocal bonds and personal relationship history
+## 2026-12-08 — Companion-assisted Medicus care and bond provenance
+
+- Added an optional recovery companion selector to Market salve treatment. The player can choose an existing active reciprocal partner to attend the injured gladiator; treating alone remains unchanged and creates no bond event.
+- The explicit companion-assisted salve action applies the bounded `medicus_care` relationship event to both partners and their individual career histories. Invalid, inactive, unbonded or non-salve companion choices are rejected before consuming the item.
+- Added native coverage for solo care, symmetric relationship changes, career-history provenance, invalid companion rejection and item consumption. The review fixture captures the actual companion selector.
+
+## 2026-12-08 — Native reciprocal bonds and personal relationship history (verified)
 
 - Ported safe legacy bond normalization, reciprocal stable partner IDs, five bounded relationship dimensions, an eight-bond roster limit and six recent shared events into the native Godot campaign store.
 - Real shared station sessions create reciprocal respect events. Trusted/strained ties adjust weekly training effort by a bounded ±4%; fractional effort carries over daily ticks. Two or more supportive/strained pairs can change weekly household morale by at most one point.
 - Connected continuous combat to relationship quality: trusted companions gain rescue priority and coordinate focus against shared targets. Successful team victories and cooldown-limited rescue interventions persist as campaign events.
-- Added a per-fighter BONDS & SHARED HISTORY view with five dimensions, recent events, the three strongest active ties and a former-companion section. Added a dedicated UI screenshot to native review.
-- Added native and Node regression suites for migration, reciprocity, bounds, training, morale, save/load, combat and screenshot/CI contracts. Full validation is pending.
+- Added a per-fighter BONDS & SHARED HISTORY view with five dimensions, recent events, the three strongest active partners and a former-companion section.
+- Full Godot Native CI run 47977218595 passed on exact HEAD 54f632e4fa2794c6072ed97eecdf94e5a7a832fc. Artifact 16129689770 includes the actual 1600×900 relationship capture, which was inspected and showed the reciprocal bond card, five dimensions and recent event records.
 
 ## 2026-12-08 — Readable fifty-gladiator Ludus courtyard (verified)
 

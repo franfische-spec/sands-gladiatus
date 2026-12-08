@@ -1185,3 +1185,18 @@
 - Remaining event sources: drill-conflict/betrayal choices, Medicus care, fair reward consequences and formal partner death remain disconnected until their true native gameplay decisions exist; no synthetic UI-only events were added.
 - Next: verify the exact current SHA through full Godot Native CI, fix every native parser/test/capture issue, inspect `relationships.png`, then update this P170 checkpoint with the passing run and artifact.
 
+
+
+## P171 — Companion-assisted Medicus care and P170 verification (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; code commit: `30487a11571e80e5045c3b1a6e9762c67f0aa498`; parent HEAD: `30487a11571e80e5045c3b1a6e9762c67f0aa498`.
+- Mandatory bootstrap: live branch fetched; `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md`, newest P170 handoff, README, OpenCode roles/permissions and CI agent contracts reviewed. No rule repair required. Domina is still the whole-game visual north star; Godot 4.7.2 remains the only production runtime.
+- P170 is fully verified on the prior exact SHA `54f632e4fa2794c6072ed97eecdf94e5a7a832fc`: GitHub Actions run `47977218595` completed success (single Godot job). UI artifact `16129689770` was downloaded and `relationships.png` at 1600×900 inspected. It shows the live selected gladiator, reciprocal partner, five dimensions and recent event provenance. One-bond layout has spare vertical space; no functional problem observed.
+- P171 `scripts/campaign_store.gd`: `use_consumable` accepts optional stable `companion_id`. Only salve treatment accepts a companion. Both fighters must be active and already have reciprocal bond records. Successful care preserves normal healing/injury reduction, then records the bounded `medicus_care` event and both career-history entries. Solo salve use does not mutate relationships. Invalid/self/inactive/unbonded/missing/manual companion combinations are rejected without consuming inventory.
+- P171 `scripts/main.gd`: Market exposes `MedicusCareCompanionSelector`, listing active reciprocal companions and defaulting to `TREAT ALONE`; the chosen stable ID is passed only on the salve action.
+- P171 `tests/relationship_bonds_native_test.gd` and `tests/native-relationship-bonds.test.cjs`: cover solo and companion care, symmetric trust/history, career provenance, inactive/unbonded rejection, no inventory or healing on rejected choices and manual-item restriction.
+- P171 `tools/capture_ui_review.gd`: market review fixture stages an injured fighter and a real reciprocal relationship in memory, then asserts the selector offers that companion. It does not save or modify any player's campaign.
+- P171 `docs/PHASE-02-RELATIONSHIPS.md`, `ROADMAP.md`, `CHANGELOG.md`: mark the actual Medicus care source complete and keep fair-reward/betrayal decisions and permanent partner-death resolution open until their native gameplay sources exist.
+- Verification: P171 code is committed; full Godot Native CI and the refreshed Market screenshot are pending on the exact current HEAD. Do not claim P171 validated until its exact run passes and artifact is inspected.
+- Next actions: (1) run/verify full CI and inspect the Market recovery companion selector; (2) connect fair-reward relationship consequences once individual reward allocation is a real player decision; (3) add drill conflict/betrayal and partner-death events only when their corresponding native gameplay decisions/resolution exist.
+

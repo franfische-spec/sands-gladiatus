@@ -120,7 +120,8 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Record bounded recent event provenance and reciprocal relationship changes.
 - [x] Connect sustained Doctore mentorship to trust, respect, admiration, and obligation; expose trust/respect in the roster.
 - [x] Let trusted or strained active bonds modestly influence daily training effort.
-- [x] Connect bonds to shared arena victories and partner deaths; trusted active partners coordinate in team combat, while a death affects bonded survivors and household morale.
+- [x] Connect bonds to shared arena victories and rescue interventions; trusted active partners coordinate in team combat and record successful protection events.
+- [ ] Connect permanent partner-death outcomes after native arena death/injury resolution is authoritative and persistent, then record grief in each surviving reciprocal bond and household morale.
 - [x] Expand bond-driven morale and combat effects beyond the first arena hooks: real paired drills create reciprocal respect; trusted/strained active ties modestly shape weekly training effort and household atmosphere; continuous combat uses reciprocal bonds for rescue priority and coordinated focus; team victories and rescue events persist in personal histories.
 - [x] Add a richer personal relationship-history UI showing trust, respect, resentment, admiration, obligation, and recent event provenance.
 
@@ -354,7 +355,8 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Require active, non-retired partners and reciprocal records; neutral legacy bonds and one isolated friendship/rivalry remain neutral.
 - [x] Compare supportive and strained pairs, and cap the entire daily effect at ±1 so relationship count cannot create runaway morale swings.
 - [x] Add deterministic core tests for thresholds, reciprocity, inactive partners, mixed social climates and the daily cap.
-- [ ] Continue connecting rescue, medical care, fair rewards and betrayal to their real campaign event sources; event primitives alone are not enough.
+- [x] Connect companion-assisted Medicus care to the actual salve-use decision: a player-selected existing reciprocal partner can attend an injured gladiator, recording `medicus_care` for both; solo treatment creates no relationship event.
+- [ ] Connect fair-reward consequences and drill-conflict/betrayal choices to their real native decision sources; event primitives alone are not enough. Formal partner death remains gated on persistent native death resolution.
 
 
 ## P18 — Illustrated estate and visible world presentation

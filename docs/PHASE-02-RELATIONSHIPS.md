@@ -105,6 +105,7 @@ The relationship model is now active in the production Godot campaign store and 
 
 - `tests/relationship_bonds_native_test.gd` covers malformed legacy migration, reciprocal events, magnitude/affinity/dimension bounds, six-event history, 99-event count, eight-partner eviction/unlinking, real paired-station sources, injury exclusion, fractional weekly XP, training effort, morale thresholds/weekly integration, save/load and arena rescue/focus behavior.
 - `tests/native-relationship-bonds.test.cjs` covers source, UI and workflow integration. `tools/capture_ui_review.gd` produces `relationships.png` from a review-only in-memory campaign fixture.
-- Remaining event sources: drill-conflict/betrayal decisions, Medicus care, fair-reward consequences and formal partner-death resolution must be connected only when their real native gameplay decisions occur. Do not synthesize events from generic UI visits.
-- Full Godot Native CI and the actual relationship-screen capture are pending verification for this checkpoint.
+- Medicus care is connected to an explicit companion-assisted salve action: only an existing active reciprocal partner selected by the player receives the `medicus_care` event; solo treatment has no relationship side-effect. The native market review fixture exposes the companion selector.
+- Remaining event sources: drill-conflict/betrayal choices, fair-reward consequences and formal partner-death resolution must be connected only when their real native gameplay decisions occur. Do not synthesize events from generic UI visits.
+- P170 relationship verification: GitHub Actions run `47977218595` passed on exact HEAD `54f632e4fa2794c6072ed97eecdf94e5a7a832fc`. The real 1600×900 `relationships.png` from artifact `16129689770` was inspected; all five dimensions, partner status and recent event provenance rendered correctly.
 
