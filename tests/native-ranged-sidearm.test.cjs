@@ -1,0 +1,96 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const main = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
+const simulator = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8');
+const database = fs.readFileSync(path.join(root, 'scripts/game_database.gd'), 'utf8');
+const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+
+function block(source, declaration) {
+  const start = source.indexOf(declaration);
+  assert.ok(start >= 0, 'missing ' + declaration);
+  const end = source.indexOf('\nfunc ', start + declaration.length);
+  return source.slice(start, end < 0 ? source.length : end);
+}
+
+test('combat preparation carries a compatible offhand sidearm into the native actor', () => {
+  const prepare = block(main, 'func _prepare_combat_fighter(');
+  assert.match(prepare, /offhandWeapon/);
+  assert.match(prepare, /sidearmWeaponType/);
+  assert.match(prepare, /sidearmWeaponDamage/);
+  assert.match(prepare, /sidearmWeaponId/);
+  assert.match(prepare, /weaponType.*sidearm/);
+});
+
+test('native actor tracks the primary ranged weapon and active close-combat weapon independently', () => {
+  const prepare = block(simulator, 'func _prepare_actor(');
+  assert.match(prepare, /activeWeaponType/);
+  assert.match(prepare, /activeWeaponDamage/);
+  assert.match(prepare, /sidearmWeaponType/);
+  assert.match(prepare, /hasSidearm/);
+  assert.match(prepare, /ammoCapacity/);
+});
+
+test('solo weapon profiles distinguish bow, crossbow, sidearm and unarmed fallback', () => {
+  const profile = block(simulator, 'func _weapon_profile(');
+  assert.match(profile, /activeWeaponType/);
+  assert.match(profile, /"sidearm"/);
+  assert.match(profile, /"unarmed"/);
+  assert.match(profile, /"crossbow"/);
+  assert.match(profile, /"bow"/);
+});
+
+test('solo command validation allows ranged, sidearm and reload intentions without changing team combat', () => {
+  const orders = block(simulator, 'func set_actor_order(');
+  assert.match(orders, /"sidearm"/);
+  assert.match(orders, /"ranged"/);
+  assert.match(orders, /"reload"/);
+  assert.match(orders, /teamBattle/);
+  assert.match(orders, /hasSidearm/);
+});
+
+test('continuous combat automatically changes to sidearm or unarmed when projectiles are exhausted', () => {
+  const advance = block(simulator, 'func _advance_actor(');
+  assert.match(advance, /manualOrder == "sidearm"/);
+  assert.match(advance, /ammo/);
+  assert.match(advance, /hasSidearm/);
+  assert.match(advance, /activeWeaponType/);
+  assert.match(advance, /reload/);
+});
+
+test('melee damage and event payloads use the active weapon, while sidearm use leaves ammunition untouched', () => {
+  const attack = block(simulator, 'func _perform_attack(');
+  assert.match(attack, /activeWeaponType/);
+  assert.match(attack, /activeWeaponDamage/);
+  assert.match(attack, /weaponType/);
+  assert.match(attack, /ranged/);
+  assert.match(native, /sidearm order fired a ranged projectile/);
+  assert.match(native, /sidearm fallback did not preserve the remaining ammunition/);
+});
+
+test('Arena Command exposes ranged mode, sidearm and crossbow reload intentions and shows the active weapon', () => {
+  assert.match(main, /\["DRAW SIDEARM", "sidearm"\]/);
+  assert.match(main, /\["RANGED MODE", "ranged"\]/);
+  assert.match(main, /\["RELOAD CROSSBOW", "reload"\]/);
+  assert.match(main, /activeWeaponType/);
+  assert.match(main, /SIDEARM/);
+});
+
+test('the native Godot suite verifies manual sidearm, exhausted-ammo fallback and team isolation', () => {
+  assert.match(native, /Native sidearm command did not activate the equipped sidearm/);
+  assert.match(native, /Exhausted bow did not switch to its sidearm/);
+  assert.match(native, /Ranged fallback without a sidearm did not switch to unarmed combat/);
+  assert.match(native, /Team combat accepted a solo-only sidearm command/);
+  assert.match(workflow, /tests\/native-ranged-sidearm\.test\.cjs/);
+});
+
+test('Godot remains the sole production runtime for the solo ranged command path', () => {
+  assert.match(main, /const COMBAT_SCRIPT = preload\("res:\/\/scripts\/combat_simulator\.gd"\)/);
+  assert.match(workflow, /godot --headless --path \\. --script res:\/\/tests\/godot_native_test\.gd/);
+  assert.doesNotMatch(workflow, /electron-builder/);
+});
