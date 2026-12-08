@@ -243,6 +243,8 @@ func _run_suite() -> void:
 				failures.append("All sixteen school body profiles must remain distinct for %s recruits." % silhouette_physique)
 
 		var silhouette_masks: Dictionary = {}
+		var full_silhouette_images: Array[Image] = []
+		var full_silhouette_schools: Array[String] = []
 		for silhouette_school in database.school_ids():
 			var silhouette_fighter := {
 				"id": "silhouette-" + silhouette_school,
@@ -266,6 +268,16 @@ func _run_suite() -> void:
 						silhouette_signature += "0"
 			if silhouette_pixels < 70:
 				failures.append("School %s has an incomplete black silhouette." % silhouette_school)
+			for comparison_index in range(full_silhouette_images.size()):
+				var full_silhouette_difference := _count_different_pixels(
+					full_silhouette_images[comparison_index], silhouette_image, 0, 31, 0, 39
+				)
+				if full_silhouette_difference < 40:
+					failures.append("Schools %s and %s are too close in full-body silhouette (%d differing pixels)." % [
+						full_silhouette_schools[comparison_index], silhouette_school, full_silhouette_difference
+					])
+			full_silhouette_images.append(silhouette_image)
+			full_silhouette_schools.append(silhouette_school)
 			if silhouette_masks.has(silhouette_signature):
 				failures.append("Schools %s and %s share the same pure-black silhouette." % [silhouette_masks[silhouette_signature], silhouette_school])
 			silhouette_masks[silhouette_signature] = silhouette_school
