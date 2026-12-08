@@ -1407,3 +1407,36 @@
 - The same run successfully captured 1v1, 3v3 and 5v5 arenas; entry, roster, relationships, training yard, sanctuary, Hall of Champions, stables, villa, skill tree, market and combat UI; plus Ludus yard/50-fighter expansion screens. Windows and Linux desktop exports completed successfully. Artifacts: pixel atlas `16207873489`; 1v1 `16207908506`; 3v3 `16208208413`; 5v5 `16209470454`; UI `16209590451`; desktop builds `16209985212`; Step 6 `16207568473`; Step 7 `16210000177`; 50-fighter Ludus `16207028530`.
 - Visual QA: inspected the regenerated impact atlas at enlarged nearest-neighbour scale for Murmillo, Retiarius, Provocator and Spartan, applying the same 90-degree fall orientation used by the in-game sprite transform. The terminal pose reads more settled: the knees open, both feet return to ground level and the arms rest closer to the body. The 1v1 capture verifies the arena stage, but it does not contain a live knockout moment; do not claim a captured in-game fall sequence.
 - Remaining QA: manually launch the Windows/Linux exports, measure p95 frame time under 1v1/3v3/5v5 against the 16.67 ms target, and continue refining the full strike/retreat/recoil/fall tracks, weapon grips and contact. Sustained 60 FPS is still unverified.
+
+
+## P186 — Articulated shoulder, elbow and weapon wrist (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; active branch: `migration/godot-4-runtime`; exact verified code HEAD: `184a6c218ff920690eab83e0c80376887f4af557`.
+- Mandatory bootstrap was repeated before implementation: live branch HEAD, `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md`, this handoff, README, editor integration config and the current Ziva visual-direction skill were reviewed. Godot 4.7.2 remains the sole production runtime; Allegro remains an auxiliary atlas validator. No owner-side MCP authentication or editor session was assumed.
+
+### Implementation
+
+- `scripts/pixel_template_renderer.gd`: removed the rigid `near_arm_rows` arm block. The shoulder is now anchored to the profile torso; the upper arm and forearm are rendered independently through `shoulder → elbow → wrist` pixel-grid segments. Each segment uses integer interpolation with a dark outline, skin mass and restrained highlight. The wrist position deliberately reuses `_weapon_pose_geometry()`'s hand coordinate, preserving the grip/haft/contact relationship.
+- `data/sprites.json`: added integer `weaponElbowX` / `weaponElbowY` offsets to the existing 24 `templates.frames` combat descriptors (14 distinct offset pairs). Existing frame order, indices, locomotion/retreat/impact tracks and legacy `poseFrames` summary remain unchanged.
+- `tests/godot_native_test.gd`: added a rendered-image check that holds the shoulder and wrist fixed, changes only the elbow bend, and requires a visible pixel difference in the arm region.
+- `tests/native-side-profile-art.test.cjs`: now checks the fixed torso shoulder anchor, articulated two-segment renderer, 24 integer elbow offsets, at least eight distinct bend values and the native elbow regression.
+
+### Commits and CI
+
+- Core implementation and native test: `27f396e9073d6310c276ad9ec232c3fb9ddf185d`.
+- Node contract updates / corrections during CI hardening: `7305fe1319d7cfe6e3095954551dd978f6347c0a`, `6727cab810237d88aa063884dd769df3b1dc3e26`, `adfcc71a30a68c7b2770065707aeeb1d29e578f7`, and final corrected contract `184a6c218ff920690eab83e0c80376887f4af557`.
+- Exact-head Godot Native CI run `48150065540` completed `success` on `184a6c218ff920690eab83e0c80376887f4af557`. Godot import/parse/boot, pixel-art Node contracts, native combat/render/save/progression tests (including the fixed-shoulder/fixed-wrist elbow test), Ludus Step 6/7, architect/50-fighter courtyard, training-facility, sanctuary/Hall of Champions and relationship tests all passed. Allegro built and passed self-test; the production atlas exported and validated.
+- The same run passed deterministic 1v1/3v3/5v5 captures, Ludus yard/ground-floor/50-fighter captures, entry/roster/relationships/training/sanctuary/Hall/stables/villa/skill-tree/market/combat UI captures, and Windows/Linux desktop exports.
+- Artifacts: pixel atlas `16209573957`; 1v1 `16210741308`; 3v3 `16210876284`; 5v5 `16210363692`; UI `16210438504`; Windows/Linux desktop `16210298718`; Ludus Step 6 `16210946116`; Step 7 `16210248588`; 50-fighter courtyard `16210621371`.
+
+### Visual review and remaining QA
+
+- Inspected the regenerated 32×40 atlas and 10× nearest-neighbour pose strips for Murmillo and Retiarius across guard/wind-up/strike/follow-through. The hard pixel edges remain crisp; the shoulder is fixed relative to the torso while the arm line changes through the elbow offsets. This is atlas-level visual review, not a claim of a manual in-game playtest or a final art approval.
+- Continue refining elbow shape/material articulation for each school and weapon family; review both facing directions and all physiques at actual gameplay scale. Improve contact, retreat/recoil/fall transitions and 5v5 spacing.
+- Windows/Linux exports exist, but manual launch remains unverified. p95 frame-time profiling under 1v1/3v3/5v5 against 16.67 ms remains open; do not claim sustained 60 FPS.
+
+### Next actions
+
+1. Refine weapon-family-specific elbow silhouettes and shield-side arm overlap without moving the grip/contact anchor.
+2. Inspect both-facing 1v1/3v3/5v5 running captures at native desktop scale and correct any clipping/contact issues.
+3. Manually launch Windows/Linux exports and profile p95 frame time under 1v1/3v3/5v5.

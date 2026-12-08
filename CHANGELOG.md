@@ -929,3 +929,11 @@
 - Preserved the existing six-frame atlas contract, frame indices, horizontal fallen transform, facing behavior, weapon/equipment identity, and all combat and campaign systems.
 - Expanded Godot-native visual regression coverage to all 16 schools and four recruit physiques, checking each adjacent impact pose for visible pixel change and checking the final prone posture for grounded feet and settled joints.
 - Exact-commit Godot Native CI run `48146549971` passed: import/parse/boot, Node contracts, native combat/render/save/progression tests, Allegro self-test and atlas validation, 1v1/3v3/5v5 and UI captures, plus Windows/Linux desktop exports. Manual desktop launch and p95 frame-time profiling remain separate QA.
+
+
+## 2026-12-08 — Articulate the weapon arm through shoulder, elbow and wrist
+
+- Replaced the rigid seven-row near-arm placement with two crisp 32×40 arm segments: shoulder-to-elbow and elbow-to-wrist. The shoulder remains rooted to the torso; the elbow uses integer offsets authored for each of the 24 combat poses.
+- Kept the wrist at the existing weapon-hand geometry so the wrapped grip, haft/blade and combat contact tip stay connected. Preserved the 24-frame atlas indices, school equipment/signatures, facing mirror, combat resolution, attributes and save schema.
+- Added a native rendered-image regression that holds shoulder and wrist fixed while requiring a visible elbow-only change, plus Node source/data contracts requiring 24 integer elbow descriptors and at least eight distinct bends.
+- Exact-commit Godot Native CI `48150065540` passed: import/boot, Node contracts, native combat/render/save/progression suites, Allegro self-test and atlas validation, 1v1/3v3/5v5 and UI/Ludus captures, and Windows/Linux desktop exports. Reviewed the regenerated atlas at 10× nearest-neighbour for Murmillo and Retiarius guard, wind-up, strike and follow-through. Manual desktop launch and p95 frame-time profiling remain open.
