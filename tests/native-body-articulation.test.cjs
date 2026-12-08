@@ -25,6 +25,14 @@ test('the 24 authored poses include whole-pixel torso lean and vertical body mov
   );
 });
 
+test('the head and footwear stay proportionate instead of reading as chibi anatomy', () => {
+  assert.match(renderer, /var face_rows := \[\s*"\.\.KKKK\.\.", "\.KHHMMK\.", "KHHMMMMK", "KMMMMMMK", "\.KMMMMK\.", "\.\.KSSK\.\."/);
+  assert.match(renderer, /head_x, body_y, palette, 8, 0, 0, 0, 7/);
+  assert.match(renderer, /var far_foot_rows := \["\.\.KK\.", "\.Kuuu", "\.\.KK\."\]/);
+  assert.match(renderer, /var near_foot_rows := \["\.KKK\.", "Kuuuv", "\.KKK\."\]/);
+  assert.match(nativeTests, /Unhelmeted head-to-body ratio is still oversized/);
+});
+
 test('native composition uses a narrow side profile with staggered limbs and a forward weapon arm', () => {
   assert.match(renderer, /A right-facing fighting profile/);
   assert.match(renderer, /var profile_torso_width := clampi/);
