@@ -1,3 +1,8 @@
+## 2026-12-08 — Market review visibly demonstrates companion-assisted recovery
+
+- Updated the in-memory UI review fixture to select an existing reciprocal partner in the recovery companion selector before saving `market-shop.png`. The shipped gameplay default remains `TREAT ALONE` and no treatment is executed.
+- Added a Node contract that requires the captured option to belong to a different, existing bonded gladiator and be visibly selected.
+
 ## 2026-12-08 — Companion-assisted Medicus care and bond provenance
 
 - Added an optional recovery companion selector to Market salve treatment. The player can choose an existing active reciprocal partner to attend the injured gladiator; treating alone remains unchanged and creates no bond event.

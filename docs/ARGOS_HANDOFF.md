@@ -1213,3 +1213,14 @@
 - Verification: code/harness commit `8da80e8...` is remotely verified. New full Godot Native CI run is pending; no pass claim for P172 until its exact run finishes and the refreshed Market artifact is inspected.
 - Next actions: (1) verify full CI including the Arena capture and Windows/Linux exports; (2) inspect `market-shop.png` and confirm the companion choice is visible; (3) then continue the next relationship source only when an actual campaign decision exists.
 
+
+
+## P173 — Explicit companion visible in the Market review screenshot (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; capture/test commit: `4fc34fca3ae8241bf0d3bad8c9b8c7083b420197`; parent HEAD: `4fc34fca3ae8241bf0d3bad8c9b8c7083b420197`.
+- Verification of the P172 capture-fixture fix: GitHub Actions run `47978924577` passed on exact HEAD `58a9b82de8c509f455bedc2d6398f664e1a8131a`, including all native/Node tests, arena and Ludus captures, UI review, Allegro validation and Windows/Linux exports. Code-run attempt `47978878293` for SHA `8da80e8...` also completed success. UI artifact `16130294945` was downloaded; `market-shop.png` was inspected at 1600×900. The new recovery selector was present and defaulted to `TREAT ALONE`; the harness had already asserted at least one existing companion option was available.
+- P173 improves proof quality rather than changing gameplay: `tools/capture_ui_review.gd` now reads the second, known reciprocal companion option, validates its stable ID is distinct from the patient and its label starts with `WITH · `, selects it for the review-only Market screenshot and prints `UI_MEDICUS_COMPANION_OK`. The actual game default remains `TREAT ALONE`; player choice remains explicit and optional.
+- `tests/native-relationship-bonds.test.cjs` now requires the selected companion to be visible in the capture while asserting the production Market still adds `TREAT ALONE` first. No campaign simulation or saved-game data is changed by the fixture.
+- Verification: implementation/test commit `4fc34f...` is remotely committed. Full Godot Native CI on the exact latest HEAD and the refreshed Market screenshot artifact are pending; do not claim this new capture proof passed until inspected.
+- Next actions: (1) verify the exact HEAD CI; (2) inspect `market-shop.png` and confirm the capture visibly selects `WITH · <partner>`; (3) resume the next relationship-source feature only when it has a real native campaign decision.
+
