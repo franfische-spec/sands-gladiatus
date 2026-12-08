@@ -417,14 +417,22 @@ func _run_suite() -> void:
 		var leaning_pose: Image = articulation_renderer.render_frame(lean_physique, 1)
 		if _count_different_pixels(neutral_pose, leaning_pose, 8, 24, 10, 28) < 4:
 			failures.append("Whole-body lean and crouch descriptors did not visibly alter the torso pixel composition.")
-		var bent_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		# Isolate knee articulation from the school-specific guard crouch. Guard adds
+		# deliberate knee preload, so comparing it to a second guard with fully bent
+		# knees can mask the descriptor delta for compact/hunter stances.
+		var neutral_knee_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		neutral_knee_descriptor["weaponPose"] = "strike"
+		neutral_knee_descriptor["backKnee"] = 0
+		neutral_knee_descriptor["frontKnee"] = 0
+		var bent_descriptor: Dictionary = neutral_knee_descriptor.duplicate(true)
 		bent_descriptor["backKnee"] = 2
 		bent_descriptor["frontKnee"] = 2
-		articulation_templates["frames"] = [neutral_descriptor, bent_descriptor]
+		articulation_templates["frames"] = [neutral_knee_descriptor, bent_descriptor]
 		articulation_data["templates"] = articulation_templates
 		articulation_renderer.configure(articulation_data)
+		var neutral_knee_pose: Image = articulation_renderer.render_frame(lean_physique, 0)
 		var bent_legs_pose: Image = articulation_renderer.render_frame(lean_physique, 1)
-		if _count_different_pixels(neutral_pose, bent_legs_pose, 8, 24, 29, 39) < 3:
+		if _count_different_pixels(neutral_knee_pose, bent_legs_pose, 8, 24, 29, 39) < 3:
 			failures.append("Rear and lead knee bends did not visibly alter the lower-leg and foot pixel composition.")
 		var stance_render: Image = pixel_renderer.render_frame(lean_physique, 0)
 		var stance_descriptor: Dictionary = pixel_renderer._stance_profile(lean_physique, detail_kit)
