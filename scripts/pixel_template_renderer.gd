@@ -201,6 +201,10 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_profile_armor_finish(data, palette, armor, armor_left, armor_top, armor_width, armor_height)
 	if armor in ["leather", "hide"] and not bare_torso:
 		_draw_tunic_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
+	if has_two_handed_trident_arm:
+		# The support forearm crosses the ribs but stays behind the near weapon arm.
+		_draw_articulated_arm_segment(data, trident_support_elbow, trident_support_grip, far_palette, support_arm_width)
+		_draw_profile_weapon_arm_guard(data, far_palette, arm_guard_style, trident_support_elbow, trident_support_grip, support_arm_width)
 	# Keep the shoulder rooted to the ribcage; only the elbow, forearm and wrist move.
 	var shoulder_x := torso_left + profile_torso_width - 1
 	var shoulder_y := arm_top_y + body_y + 1
@@ -248,11 +252,6 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_draw_profile_head(data, palette, seed, _helmet_family(loadout, kit), helmet_art, layers, body_x + arm_lean, body_y)
 	if str(kit.get("shoulderGuard", "")) == "galerus":
 		_draw_retiarius_galerus(data, palette, support_shoulder)
-	if has_two_handed_trident_arm:
-		# The lower support arm crosses the ribs to meet the trident shaft; it is
-		# layered over the torso but behind the forward weapon arm and haft.
-		_draw_articulated_arm_segment(data, trident_support_elbow, trident_support_grip, far_palette, support_arm_width)
-		_draw_profile_weapon_arm_guard(data, far_palette, arm_guard_style, trident_support_elbow, trident_support_grip, support_arm_width)
 	_draw_shield(data, palette, shield_style, frame, shield_art, support_arm_x, support_arm_y)
 	if has_shield_support_arm:
 		_draw_articulated_arm_segment(data, shield_support_elbow, shield_support_grip, far_palette, shield_support_arm_width)
@@ -884,7 +883,8 @@ func _draw_trident_support_hand(image: Image, far_palette: Dictionary, grip: Vec
 func _trident_support_grip_point(frame: Dictionary, primary_hand: Vector2i) -> Vector2i:
 	var geometry := _weapon_pose_geometry(frame)
 	var shaft_delta: Vector2 = geometry.get("base_tip", Vector2.ZERO) - geometry.get("hand", Vector2.ZERO)
-	return (Vector2(primary_hand) + shaft_delta * 0.42).round()
+	var grip_point := (Vector2(primary_hand) + shaft_delta * 0.42).round()
+	return Vector2i(int(grip_point.x), int(grip_point.y))
 
 
 func _frame_for_texture_index(frame_index: int) -> Dictionary:
