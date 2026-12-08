@@ -61,3 +61,11 @@ Remaining work:
 - Add persistent rival-house rosters and named lanista competition to the weekly event programme.
 - Add the player's own games organiser with budgets, programmes, invitations, prizes and civic consequences.
 - Expand event variety beyond the first three weekly opportunity templates and add long-run campaign playtesting.
+
+## Godot-native status — 2026-12-08
+
+The weekly invitation and multi-bout paragraphs above describe the imported design/legacy implementation target. They are **not** a statement that the current Godot runtime already supports chained cards.
+
+The current Godot Arena starts one bout per `BEGIN BOUT`. It has no persistent active-card record, between-bout intermission, next-opponent transition or ranged-ammunition rearm lifecycle. Native solo sidearm controls and the Sagittarius/Ballistarius signature shots are implemented for a single bout; their CI verification is recorded in `docs/ARGOS_HANDOFF.md` P195–P197.
+
+The proposed native card lifecycle, save contract, recovery rules, resource ledger and implementation gates are documented in [Godot-native chained arena cards](ARENA-CHAINED-CARDS-DESIGN.md). Production gameplay/save-schema implementation remains pending owner approval of the first playable card and recovery/economy rules.
