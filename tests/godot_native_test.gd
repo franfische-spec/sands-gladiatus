@@ -1457,6 +1457,47 @@ func _run_suite() -> void:
 	if bool(unfunded_upgrade.get("ok", false)):
 		failures.append("Native facility shop accepted an unaffordable upgrade.")
 
+	var death_store = STORE_SCRIPT.new()
+	root.add_child(death_store)
+	death_store.save_path = "user://godot_arena_death_test.json"
+	death_store.backup_path = "user://godot_arena_death_test.backup.json"
+	death_store.state = death_store.create_new_campaign(database)
+	death_store.state["morale"] = 65
+	death_store.state["renown"] = 20
+	var death_bond: Dictionary = death_store.apply_bond_event("glad-varro", "glad-dama", "shared_victory")
+	if not bool(death_bond.get("ok", false)):
+		failures.append("Could not establish the relationship fixture for arena-death testing.")
+	var death_result: Dictionary = death_store.apply_fighter_combat_progress("glad-varro", {"hp": 0, "tacticalExperience": 7})
+	var death_roster: Array = death_store.state.get("roster", [])
+	var fallen_fighter: Dictionary = death_roster[0]
+	if not bool(death_result.get("ok", false)) or not bool(death_result.get("newlyFallen", false)) or not bool(fallen_fighter.get("fallen", false)):
+		failures.append("A native arena fighter reduced to zero HP was not persistently marked fallen.")
+	if int(death_store.state.get("morale", 0)) != 47 or int(death_store.state.get("renown", 0)) != 15:
+		failures.append("Arena death did not apply its one-time house morale and renown consequences.")
+	var fallen_history: Array = fallen_fighter.get("careerHistory", [])
+	var has_fallen_entry := false
+	for career_event in fallen_history:
+		if career_event is Dictionary and str(career_event.get("type", "")) == "fallen":
+			has_fallen_entry = true
+	if not has_fallen_entry:
+		failures.append("Arena death was not added to the gladiator's permanent career history.")
+	var partner_bonds: Array = death_roster[1].get("bonds", [])
+	var partner_remembers_death := false
+	for bond_value in partner_bonds:
+		if bond_value is Dictionary and str(bond_value.get("partnerId", "")) == "glad-varro":
+			for bond_event in bond_value.get("history", []):
+				if bond_event is Dictionary and str(bond_event.get("type", "")) == "partner_death":
+					partner_remembers_death = true
+	if not partner_remembers_death:
+		failures.append("The fallen fighter's bonded companion did not record the partner-death event.")
+	var repeated_death: Dictionary = death_store.apply_fighter_combat_progress("glad-varro", {"hp": 0, "tacticalExperience": 7})
+	if bool(repeated_death.get("newlyFallen", false)) or int(death_store.state.get("morale", 0)) != 47 or int(death_store.state.get("renown", 0)) != 15:
+		failures.append("Repeated combat settlement duplicated arena-death consequences.")
+	if not death_store.save_campaign() or not death_store.load_campaign():
+		failures.append("Arena death and memorial consequences did not survive save/load.")
+	elif not bool(death_store.state.get("roster", [])[0].get("fallen", false)):
+		failures.append("Campaign reload lost the fighter's fallen status.")
+
 	var legacy_store = STORE_SCRIPT.new()
 	root.add_child(legacy_store)
 	legacy_store.state = legacy_store.create_new_campaign(database)
