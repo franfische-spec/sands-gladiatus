@@ -284,6 +284,8 @@ func _run_suite() -> void:
 			var signature_kit: Dictionary = database.sprites.get("kits", {}).get("murmillo", {})
 			var signature_palette: Dictionary = pixel_renderer._material_palette(signature_kit, signature_skins[0], signature_hairs[0])
 			var class_signature_masks: Dictionary = {}
+			var class_signature_images: Array[Image] = []
+			var class_signature_schools: Array[String] = []
 			for signature_school in database.school_ids():
 				var signature_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 				signature_image.fill(Color(0.0, 0.0, 0.0, 0.0))
@@ -316,6 +318,16 @@ func _run_suite() -> void:
 								pose_signature_pixels += 1
 					if pose_signature_pixels < 4:
 						failures.append("School %s signature clipped or vanished in pose %d." % [signature_school, signature_pose_index])
+				for comparison_index in range(class_signature_images.size()):
+					var signature_difference := _count_different_pixels(
+						class_signature_images[comparison_index], signature_image, 0, 31, 0, 39
+					)
+					if signature_difference < 16:
+						failures.append("School %s signature is visually too close to %s (%d differing pixels)." % [
+							signature_school, class_signature_schools[comparison_index], signature_difference
+						])
+				class_signature_images.append(signature_image)
+				class_signature_schools.append(signature_school)
 				if class_signature_masks.has(signature_key):
 					failures.append("Schools %s and %s share the same standalone class signature." % [class_signature_masks[signature_key], signature_school])
 				class_signature_masks[signature_key] = signature_school
