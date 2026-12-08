@@ -612,7 +612,7 @@ func _build_roster_view() -> void:
 		var class_data: Dictionary = database.school_info(class_id)
 		var panel := PanelContainer.new()
 		panel.name = "RosterFighter_%s" % fighter_id
-		panel.custom_minimum_size = Vector2(0.0, 178.0)
+		panel.custom_minimum_size = Vector2(0.0, 244.0)
 		panel.add_theme_stylebox_override("panel", _panel_style(Color("#25211d"), Color("#80613d"), 0))
 		list.add_child(panel)
 		var body := HBoxContainer.new()
@@ -869,7 +869,61 @@ func _build_training_view() -> void:
 		career.add_child(_label(condition, 9, condition_color, true))
 		career.add_child(_metric("SKILL POINTS", str(fighter.get("skillPoints", 0))))
 		career.add_child(_metric("CAREER RECORD", str(fighter.get("record", "0–0"))))
+
+		var buildings_value: Variant = campaign.state.get("ludusBuildings", {})
+		var buildings: Dictionary = buildings_value if buildings_value is Dictionary else {}
+		var current_assignment: Dictionary = campaign.get_training_assignment(fighter_id)
+		var current_station_id := str(current_assignment.get("stationId", ""))
+		var station_selector := OptionButton.new()
+		station_selector.name = "TrainingStation_%s" % fighter_id
+		station_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		station_selector.custom_minimum_size = Vector2(0.0, 27.0)
+		station_selector.add_item("REST · NO ASSIGNMENT")
+		station_selector.set_item_metadata(0, "")
+		var selected_station_index := 0
+		var station_options: Array[Dictionary] = [
+			{"id": "palusLine", "label": "PALUS · TECHNIQUE"},
+			{"id": "logCarry", "label": "LOG CARRY · STRENGTH"},
+			{"id": "footworkLanes", "label": "FOOTWORK · AGILITY"},
+			{"id": "shieldWall", "label": "SHIELD WALL · DEFENCE"}
+		]
+		for station in station_options:
+			var station_id := str(station.get("id", ""))
+			var station_level := int(buildings.get(station_id, 0))
+			if station_level <= 0:
+				continue
+			var option_index := station_selector.item_count
+			station_selector.add_item("%s · LV %d" % [str(station.get("label", station_id)), station_level])
+			station_selector.set_item_metadata(option_index, station_id)
+			if station_id == current_station_id:
+				selected_station_index = option_index
+		station_selector.select(selected_station_index)
+		career.add_child(station_selector)
+
+		var assignment_status := "NO SPECIALIST STATION ASSIGNED"
+		if not current_assignment.is_empty():
+			assignment_status = "%s · %d/%d SESSIONS · FATIGUE %d/3 · %s %d/10" % [
+				str(current_assignment.get("stationName", current_station_id)),
+				int(current_assignment.get("progress", 0)),
+				int(current_assignment.get("requiredSessions", 6)),
+				int(current_assignment.get("fatigue", 0)),
+				str(current_assignment.get("attribute", "STAT")),
+				int(current_assignment.get("statValue", 0))
+			]
+			if bool(current_assignment.get("atCap", false)):
+				assignment_status = "%s · MASTERED" % assignment_status
+		var assignment_label := _label(assignment_status, 8, Color("#c4a16b"), true)
+		assignment_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		career.add_child(assignment_label)
+		var can_practise := not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)) and int(fighter.get("injured", 0)) <= 0 and hp > 0
+		var station_button := _button("SET / CHANGE STATION", Color("#745538"))
+		station_button.disabled = station_selector.item_count <= 1 and current_station_id.is_empty()
+		station_button.disabled = station_button.disabled or (not can_practise and not current_station_id.is_empty() and selected_station_index > 0)
+		station_button.pressed.connect(_on_assign_training_station.bind(fighter_id, station_selector))
+		career.add_child(station_button)
+
 		var drill := _button("FOCUSED DRILL · +12 XP / +4 HP", Color("#526044"))
+		drill.disabled = not can_practise
 		drill.pressed.connect(_on_train_fighter.bind(fighter_id))
 		career.add_child(drill)
 
@@ -2304,7 +2358,7 @@ func _on_advance_week() -> void:
 		campaign.state["eventLog"] = event_log
 	campaign.save_campaign()
 	_refresh_header()
-	if active_view in ["estate", "rivals", "ludus"]:
+	if active_view in ["estate", "rivals", "ludus", "training", "architect"]:
 		show_view(active_view)
 
 func _on_recruit() -> void:
@@ -2336,6 +2390,27 @@ func _on_train_fighter(fighter_id: String) -> void:
 	campaign.state["eventLog"].append("A focused drill was completed.")
 	campaign.save_campaign()
 	show_view("training")
+
+func _on_assign_training_station(fighter_id: String, selector: OptionButton) -> void:
+	if selector == null or selector.item_count == 0 or selector.selected < 0:
+		return
+	var station_id := str(selector.get_item_metadata(selector.selected))
+	var result: Dictionary = campaign.assign_training_station(fighter_id, station_id)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+		show_view("training")
+		return
+	var messages := {
+		"fighter-ineligible": "This gladiator cannot be assigned to training.",
+		"station-not-built": "Commission the corresponding station through the architect first.",
+		"station-full": "Every place at this station is already assigned.",
+		"stat-capped": "This attribute has reached the training ceiling of 10.",
+		"unknown-station": "That training station is not recognised."
+	}
+	var notice := AcceptDialog.new()
+	notice.dialog_text = str(messages.get(str(result.get("reason", "")), "The training assignment could not be changed."))
+	add_child(notice)
+	notice.popup_centered()
 
 func _on_import_legacy() -> void:
 	var dialog := FileDialog.new()

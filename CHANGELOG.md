@@ -1,3 +1,10 @@
+## 2026-12-07 — Playable specialist training stations
+
+- Connected architect-built Palus posts, log-carry, footwork lanes and shield-wall stations to the native Training screen. Assign individual living gladiators to a station; station capacity scales with its commissioned level and assignments persist in campaign saves.
+- Weekly campaign advancement now applies station-specific technique, strength, agility or defence practice. Training progress is session-based, bounded at attribute 10, and shaped by fatigue/rest, injuries and low vitality; switching stations resets only that drill's progress.
+- Legacy saves safely receive an empty assignment map; load normalization removes invalid/unbuilt/over-capacity assignments and clamps progress/fatigue. End Week refreshes the Training dossier immediately.
+- Added a dedicated native campaign progression/save test and Node/CI contracts. Full workflow verification is pending for this checkpoint.
+
 ## 2026-12-07 — Architect-led Ludus construction and 50-gladiator housing
 
 - Added an original architect pixel character beside the Domina on the upper floor and a direct clickable entry to the construction office.

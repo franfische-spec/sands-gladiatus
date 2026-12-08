@@ -65,6 +65,7 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"ludusBuildings": {"sanctuary": 0, "privateChambers": 0, "hallOfChampions": 0, "palusLine": 0, "logCarry": 0, "footworkLanes": 0, "shieldWall": 0},
 		"yardExpansionLevel": 0,
 		"privateChamberAssignments": {},
+		"trainingAssignments": {},
 		"settings": {"reducedMotion": false, "animationSpeed": "normal", "confirmReset": true, "theme": "imperial", "bloodEffects": "full", "damageNumbers": true, "compactUi": false, "audioEnabled": false, "audioVolume": 35},
 		"lanista": {"level": 1, "xp": 0, "skillPoints": 1, "skills": {}},
 		"doctore": {"fighterId": null, "level": 1, "xp": 0, "skillPoints": 0, "skills": {}},
@@ -168,6 +169,45 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 			valid_assignments[fighter_id] = chamber_index
 			occupied_chambers[chamber_index] = true
 	normalized["privateChamberAssignments"] = valid_assignments
+
+	# Validate specialist-station assignments against the built facilities, active roster and station capacity.
+	var active_training_ids: Dictionary = {}
+	for fighter_value in normalized.get("roster", []):
+		if not fighter_value is Dictionary:
+			continue
+		var fighter_id := str(fighter_value.get("id", ""))
+		if not fighter_id.is_empty() and not bool(fighter_value.get("fallen", false)) and not bool(fighter_value.get("freed", false)) and not bool(fighter_value.get("executed", false)):
+			active_training_ids[fighter_id] = fighter_value
+	var raw_training_assignments: Variant = normalized.get("trainingAssignments", {})
+	var training_assignments: Dictionary = raw_training_assignments.duplicate(true) if raw_training_assignments is Dictionary else {}
+	var valid_training_assignments: Dictionary = {}
+	var station_occupancy: Dictionary = {}
+	for fighter_id_value in training_assignments.keys():
+		var fighter_id := str(fighter_id_value)
+		var assignment_value: Variant = training_assignments[fighter_id_value]
+		if not active_training_ids.has(fighter_id) or not assignment_value is Dictionary:
+			continue
+		var station_id := str(assignment_value.get("stationId", ""))
+		var station_definition := _training_station_definition(station_id)
+		var station_level := int(buildings.get(station_id, 0))
+		if station_definition.is_empty() or station_level <= 0:
+			continue
+		var occupied := int(station_occupancy.get(station_id, 0))
+		if occupied >= station_level * 2:
+			continue
+		var stat_name := str(station_definition.get("stat", ""))
+		var fighter: Dictionary = active_training_ids[fighter_id]
+		var progress := clampi(int(assignment_value.get("progress", 0)), 0, _training_sessions_required(station_level) - 1)
+		var fatigue := clampi(int(assignment_value.get("fatigue", 0)), 0, 3)
+		if int(fighter.get(stat_name, 0)) >= 10:
+			progress = 0
+		valid_training_assignments[fighter_id] = {
+			"stationId": station_id,
+			"progress": progress,
+			"fatigue": fatigue
+		}
+		station_occupancy[station_id] = occupied + 1
+	normalized["trainingAssignments"] = valid_training_assignments
 	return normalized
 
 func advance_week(database: GameDatabase) -> void:
@@ -466,6 +506,173 @@ func get_housed_fighter_count() -> int:
 		count += 1
 	return count
 
+
+const TRAINING_STATIONS := {
+	"palusLine": {"name": "PALUS POSTS", "stat": "technique", "attribute": "TECHNIQUE"},
+	"logCarry": {"name": "LOG CARRY", "stat": "strength", "attribute": "STRENGTH"},
+	"footworkLanes": {"name": "FOOTWORK LANES", "stat": "agility", "attribute": "AGILITY"},
+	"shieldWall": {"name": "SHIELD WALL", "stat": "defense", "attribute": "DEFENCE"}
+}
+
+func _training_station_definition(station_id: String) -> Dictionary:
+	return TRAINING_STATIONS.get(station_id, {})
+
+func _training_sessions_required(station_level: int) -> int:
+	return clampi(7 - clampi(station_level, 1, 3), 4, 6)
+
+func assign_training_station(fighter_id: String, station_id: String) -> Dictionary:
+	var roster: Array = state.get("roster", [])
+	var fighter_index := -1
+	for index in range(roster.size()):
+		var candidate: Dictionary = roster[index]
+		if str(candidate.get("id", "")) == fighter_id:
+			fighter_index = index
+			break
+	if fighter_index < 0:
+		return {"ok": false, "reason": "fighter-not-found"}
+	var fighter: Dictionary = roster[fighter_index]
+	if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
+		return {"ok": false, "reason": "fighter-ineligible"}
+
+	var raw_assignments: Variant = state.get("trainingAssignments", {})
+	var assignments: Dictionary = raw_assignments.duplicate(true) if raw_assignments is Dictionary else {}
+	if station_id.is_empty():
+		assignments.erase(fighter_id)
+		state["trainingAssignments"] = assignments
+		_append_event("%s was released from specialist training." % str(fighter.get("name", "A gladiator")))
+		return {"ok": true, "stationId": "", "reason": "unassigned"}
+
+	var definition := _training_station_definition(station_id)
+	if definition.is_empty():
+		return {"ok": false, "reason": "unknown-station"}
+	var raw_buildings: Variant = state.get("ludusBuildings", {})
+	var buildings: Dictionary = raw_buildings if raw_buildings is Dictionary else {}
+	var station_level := int(buildings.get(station_id, 0))
+	if station_level <= 0:
+		return {"ok": false, "reason": "station-not-built"}
+	var stat_name := str(definition.get("stat", ""))
+	if int(fighter.get(stat_name, 0)) >= 10:
+		return {"ok": false, "reason": "stat-capped"}
+	var existing: Dictionary = assignments.get(fighter_id, {})
+	if str(existing.get("stationId", "")) == station_id:
+		return {"ok": true, "stationId": station_id, "reason": "already-assigned"}
+
+	var occupied := 0
+	for assigned_fighter_id in assignments.keys():
+		if str(assigned_fighter_id) == fighter_id:
+			continue
+		var assigned_value: Variant = assignments[assigned_fighter_id]
+		if assigned_value is Dictionary and str(assigned_value.get("stationId", "")) == station_id:
+			occupied += 1
+	if occupied >= station_level * 2:
+		return {"ok": false, "reason": "station-full", "capacity": station_level * 2}
+	assignments[fighter_id] = {"stationId": station_id, "progress": 0, "fatigue": 0}
+	state["trainingAssignments"] = assignments
+	_append_event("%s began %s drills." % [str(fighter.get("name", "A gladiator")), str(definition.get("name", station_id))])
+	return {"ok": true, "stationId": station_id, "level": station_level}
+
+func get_training_assignment(fighter_id: String) -> Dictionary:
+	var raw_assignments: Variant = state.get("trainingAssignments", {})
+	if not raw_assignments is Dictionary:
+		return {}
+	var assignment_value: Variant = raw_assignments.get(fighter_id, {})
+	if not assignment_value is Dictionary:
+		return {}
+	var station_id := str(assignment_value.get("stationId", ""))
+	var definition := _training_station_definition(station_id)
+	if definition.is_empty():
+		return {}
+	var raw_buildings: Variant = state.get("ludusBuildings", {})
+	var buildings: Dictionary = raw_buildings if raw_buildings is Dictionary else {}
+	var station_level := int(buildings.get(station_id, 0))
+	if station_level <= 0:
+		return {}
+	var fighter: Dictionary = {}
+	for fighter_value in state.get("roster", []):
+		if fighter_value is Dictionary and str(fighter_value.get("id", "")) == fighter_id:
+			fighter = fighter_value
+			break
+	if fighter.is_empty():
+		return {}
+	var stat_name := str(definition.get("stat", ""))
+	return {
+		"stationId": station_id,
+		"stationName": str(definition.get("name", station_id)),
+		"stat": stat_name,
+		"attribute": str(definition.get("attribute", stat_name.to_upper())),
+		"progress": clampi(int(assignment_value.get("progress", 0)), 0, _training_sessions_required(station_level)),
+		"requiredSessions": _training_sessions_required(station_level),
+		"fatigue": clampi(int(assignment_value.get("fatigue", 0)), 0, 3),
+		"facilityLevel": station_level,
+		"statValue": int(fighter.get(stat_name, 0)),
+		"atCap": int(fighter.get(stat_name, 0)) >= 10
+	}
+
+func _advance_facility_training(roster: Array) -> void:
+	var raw_assignments: Variant = state.get("trainingAssignments", {})
+	if not raw_assignments is Dictionary or raw_assignments.is_empty():
+		return
+	var assignments: Dictionary = raw_assignments.duplicate(true)
+	var raw_buildings: Variant = state.get("ludusBuildings", {})
+	var buildings: Dictionary = raw_buildings if raw_buildings is Dictionary else {}
+	for fighter_index in range(roster.size()):
+		var fighter_value: Variant = roster[fighter_index]
+		if not fighter_value is Dictionary:
+			continue
+		var fighter: Dictionary = fighter_value
+		var fighter_id := str(fighter.get("id", ""))
+		if not assignments.has(fighter_id):
+			continue
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
+			assignments.erase(fighter_id)
+			continue
+		var assignment_value: Variant = assignments.get(fighter_id, {})
+		if not assignment_value is Dictionary:
+			assignments.erase(fighter_id)
+			continue
+		var assignment: Dictionary = assignment_value.duplicate(true)
+		var station_id := str(assignment.get("stationId", ""))
+		var definition := _training_station_definition(station_id)
+		var station_level := int(buildings.get(station_id, 0))
+		if definition.is_empty() or station_level <= 0:
+			assignments.erase(fighter_id)
+			continue
+		var stat_name := str(definition.get("stat", ""))
+		var fatigue := clampi(int(assignment.get("fatigue", 0)), 0, 3)
+		fatigue = maxi(0, fatigue - 1)
+		var max_hp := maxi(1, int(fighter.get("maxHp", 1)))
+		if int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", 0)) < int(float(max_hp) * 0.55):
+			assignment["fatigue"] = maxi(0, fatigue - 1)
+			assignments[fighter_id] = assignment
+			continue
+		if fatigue >= 2:
+			assignment["fatigue"] = maxi(0, fatigue - 1)
+			assignments[fighter_id] = assignment
+			continue
+		var stat_value := int(fighter.get(stat_name, 0))
+		if stat_value >= 10:
+			assignment["progress"] = 0
+			assignment["fatigue"] = fatigue
+			assignments[fighter_id] = assignment
+			continue
+		var progress := maxi(0, int(assignment.get("progress", 0))) + 1
+		fatigue = mini(3, fatigue + 2)
+		var required_sessions := _training_sessions_required(station_level)
+		if progress >= required_sessions:
+			var improved_value := mini(10, stat_value + 1)
+			fighter[stat_name] = improved_value
+			roster[fighter_index] = fighter
+			progress = 0
+			_append_event("%s improved %s to %d through %s drills." % [
+				str(fighter.get("name", "A gladiator")),
+				str(definition.get("attribute", stat_name.to_upper())),
+				improved_value,
+				str(definition.get("name", station_id))
+			])
+		assignment["progress"] = progress
+		assignment["fatigue"] = fatigue
+		assignments[fighter_id] = assignment
+	state["trainingAssignments"] = assignments
 
 func get_roster_capacity() -> int:
 	var upgrades_value: Variant = state.get("upgrades", {})
