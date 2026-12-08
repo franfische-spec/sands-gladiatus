@@ -155,6 +155,40 @@ func _run_suite() -> void:
 		var renderer_script = load("res://scripts/pixel_template_renderer.gd")
 		var pixel_renderer = renderer_script.new()
 		pixel_renderer.configure(database.sprites)
+		for portrait_school_id in database.school_ids():
+			var portrait_fighter: Dictionary = {
+				"id": "portrait-test-" + portrait_school_id,
+				"classId": portrait_school_id,
+				"gear": {},
+				"hp": 40,
+				"maxHp": 40
+			}
+			var portrait_image: Image = pixel_renderer.render_portrait(portrait_fighter, "healthy")
+			if portrait_image.get_width() != 64 or portrait_image.get_height() != 64:
+				failures.append("School %s did not render a native 64x64 roster portrait." % portrait_school_id)
+				continue
+			var portrait_image_components := _count_opaque_components(portrait_image)
+			if portrait_image_components != 1:
+				failures.append("School %s has disconnected body parts in roster portrait (components=%d)." % [portrait_school_id, portrait_image_components])
+			if _count_opaque_pixels(portrait_image, 0, 63) < 500:
+				failures.append("School %s roster portrait has an incomplete or empty bust." % portrait_school_id)
+		var expression_fighter: Dictionary = {
+			"id": "portrait-expression-test",
+			"classId": "murmillo",
+			"gear": {},
+			"hp": 40,
+			"maxHp": 40
+		}
+		var healthy_portrait: Image = pixel_renderer.render_portrait(expression_fighter, "healthy")
+		for expression_id in ["hurt", "proud", "broken"]:
+			var expression_image: Image = pixel_renderer.render_portrait(expression_fighter, expression_id)
+			if _count_opaque_components(expression_image) != 1:
+				failures.append("Portrait expression %s disconnected the bust silhouette." % expression_id)
+			if _count_different_pixels(healthy_portrait, expression_image, 0, 63, 0, 63) < 3:
+				failures.append("Portrait expression %s did not visibly change the face." % expression_id)
+		var repeated_portrait: Image = pixel_renderer.render_portrait(expression_fighter, "healthy")
+		if _count_different_pixels(healthy_portrait, repeated_portrait, 0, 63, 0, 63) != 0:
+			failures.append("portrait variation is deterministic only when its fighter identity remains stable.")
 		for school_id in database.school_ids():
 			var sprite_fighter := {"id": "pixel-test-" + school_id, "classId": school_id, "gear": {}, "hp": 40, "maxHp": 40}
 			for frame_index in range(24):
@@ -2587,4 +2621,37 @@ func _check_skip_fight(failures: Array[String]) -> void:
 		if report_script.title(report).is_empty():
 			failures.append("Battle report did not provide an outcome title.")
 	database.queue_free()
+
+
+func _count_opaque_components(image: Image) -> int:
+	var width := image.get_width()
+	var height := image.get_height()
+	var visited := PackedByteArray()
+	visited.resize(width * height)
+	visited.fill(0)
+	var component_count := 0
+	for y in range(height):
+		for x in range(width):
+			var start_index := y * width + x
+			if visited[start_index] == 1 or image.get_pixel(x, y).a <= 0.0:
+				continue
+			component_count += 1
+			var pending: Array[Vector2i] = [Vector2i(x, y)]
+			visited[start_index] = 1
+			while not pending.is_empty():
+				var point: Vector2i = pending.pop_back()
+				for offset_y in range(-1, 2):
+					for offset_x in range(-1, 2):
+						if offset_x == 0 and offset_y == 0:
+							continue
+						var sample_x := point.x + offset_x
+						var sample_y := point.y + offset_y
+						if sample_x < 0 or sample_y < 0 or sample_x >= width or sample_y >= height:
+							continue
+						var sample_index := sample_y * width + sample_x
+						if visited[sample_index] == 1 or image.get_pixel(sample_x, sample_y).a <= 0.0:
+							continue
+						visited[sample_index] = 1
+						pending.append(Vector2i(sample_x, sample_y))
+	return component_count
 

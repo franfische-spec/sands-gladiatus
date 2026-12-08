@@ -6,6 +6,7 @@ const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
 const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
+const PORTRAIT_VIEW_SCRIPT = preload("res://scripts/fighter_portrait_view.gd")
 const YARD_SCRIPT = preload("res://scripts/ludus_yard.gd")
 const RIVAL_SCRIPT = preload("res://scripts/rival_simulation.gd")
 const STABLES_SCRIPT = preload("res://scripts/stables_scene.gd")
@@ -649,8 +650,16 @@ func _build_roster_view() -> void:
 		portrait_frame.custom_minimum_size = Vector2(144.0, 164.0)
 		portrait_frame.add_theme_stylebox_override("panel", _panel_style(Color("#171513"), Color("#685239"), 0))
 		body.add_child(portrait_frame)
-		var portrait = SPRITE_VIEW_SCRIPT.new()
-		portrait.configure(fighter, database.sprites, false, false, 4, "guard", false)
+		var portrait = PORTRAIT_VIEW_SCRIPT.new()
+		portrait.name = "RosterPortraitImage_%s" % fighter_id
+		var portrait_expression := "healthy"
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)):
+			portrait_expression = "broken"
+		elif int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", 0)) < int(fighter.get("maxHp", 1)):
+			portrait_expression = "hurt"
+		elif bool(fighter.get("visualChampion", fighter.get("isChampion", false))) or str(fighter.get("honorTitle", "")).to_lower().contains("champion"):
+			portrait_expression = "proud"
+		portrait.configure(fighter, database.sprites, portrait_expression)
 		portrait_frame.add_child(portrait)
 
 		# Left centre: the fighter's identity, signature condition and equipped kit.

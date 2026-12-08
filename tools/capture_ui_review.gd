@@ -79,13 +79,21 @@ func _capture_review_screens() -> void:
 	_app.call("show_view", "roster")
 	await _settle_frames(4)
 	var roster_cards := _app.find_children("RosterFighter_*", "PanelContainer", true, false)
+	var roster_portraits := _app.find_children("RosterPortraitImage_*", "TextureRect", true, false)
 	var roster_bars := _app.find_children("RosterHealth_*", "ProgressBar", true, false)
 	var roster_attributes := _app.find_children("RosterAttributes_*", "PanelContainer", true, false)
 	var roster_career := _app.find_children("RosterCareer_*", "PanelContainer", true, false)
-	if roster_cards.size() < 3 or roster_bars.size() < 3 or roster_attributes.size() < 3 or roster_career.size() < 3:
-		_fail("The native Gladiators page did not render three complete dossiers (cards=%d bars=%d attributes=%d career=%d)." % [roster_cards.size(), roster_bars.size(), roster_attributes.size(), roster_career.size()])
+	if roster_cards.size() < 3 or roster_portraits.size() < 3 or roster_bars.size() < 3 or roster_attributes.size() < 3 or roster_career.size() < 3:
+		_fail("The native Gladiators page did not render three complete dossiers and three portraits (cards=%d portraits=%d bars=%d attributes=%d career=%d)." % [roster_cards.size(), roster_portraits.size(), roster_bars.size(), roster_attributes.size(), roster_career.size()])
 		return
-	print("UI_GLADIATOR_DOSSIERS_OK cards=%d health_bars=%d attributes=%d career=%d" % [roster_cards.size(), roster_bars.size(), roster_attributes.size(), roster_career.size()])
+	for roster_portrait in roster_portraits:
+		var portrait_view := roster_portrait as TextureRect
+		var portrait_texture: Texture2D = portrait_view.texture if portrait_view != null else null
+		if portrait_texture == null or portrait_texture.get_width() != 64 or portrait_texture.get_height() != 64:
+			_fail("Roster portrait view did not expose its native 64x64 authored bust texture.")
+			return
+	print("UI_GLADIATOR_DOSSIERS_OK cards=%d portraits=%d health_bars=%d attributes=%d career=%d" % [roster_cards.size(), roster_portraits.size(), roster_bars.size(), roster_attributes.size(), roster_career.size()])
+	print("UI_GLADIATOR_PORTRAITS_OK count=%d size=64x64" % roster_portraits.size())
 	if not await _save_view("gladiator-roster.png"):
 		return
 
