@@ -16,7 +16,7 @@ test('combatants use a side-facing profile rather than a symmetric frontal body'
   assert.match(renderer, /var far_leg_x := 9 \+ back_x/);
   assert.match(renderer, /var near_leg_x := 15 \+ front_x/);
   assert.match(renderer, /func _draw_profile_head/);
-  assert.match(renderer, /One opponent-facing eye, a projecting nose and a jawline/);
+  assert.match(renderer, /One recessed eye slit follows the opponent-facing plane/);
   assert.match(native, /Native fighter body still reads as a front-facing symmetric sprite/);
 });
 
@@ -52,7 +52,7 @@ test('near and far limbs remain separate and the forward arm reaches the weapon 
   assert.match(renderer, /far_arm_rows/);
   assert.match(renderer, /near_arm_rows/);
   assert.match(renderer, /var far_palette := _profile_shadow_palette\(palette\)/);
-  assert.match(renderer, /17 \+ body_x \+ arm_lean \+ weapon_arm_x, arm_top_y \+ weapon_arm_y \+ body_y/);
+  assert.match(renderer, /var near_arm_left := weapon_hand_x - profile_arm_width \+ 1/);
   assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)/);
   assert.match(fighter, /sprite\.flip_h = facing_left/);
   assert.match(fighter, /sprite\.texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
