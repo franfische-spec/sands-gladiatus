@@ -516,6 +516,18 @@ func _run_suite() -> void:
 		if _count_different_pixels(neutral_armed_pose, weapon_arm_pose, 5, 12, 15, 24) != 0:
 			failures.append("Weapon-arm articulation incorrectly moved the support arm.")
 
+		# Hold shoulder and wrist fixed while changing only the authored elbow bend.
+		var straight_elbow_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		straight_elbow_descriptor["weaponElbowX"] = -2
+		straight_elbow_descriptor["weaponElbowY"] = -2
+		var tucked_elbow_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		tucked_elbow_descriptor["weaponElbowX"] = 2
+		tucked_elbow_descriptor["weaponElbowY"] = 2
+		var straight_elbow_image: Image = articulation_renderer.render_frame(armed_fighter, 0, false, straight_elbow_descriptor)
+		var tucked_elbow_image: Image = articulation_renderer.render_frame(armed_fighter, 0, false, tucked_elbow_descriptor)
+		if _count_different_pixels(straight_elbow_image, tucked_elbow_image, 17, 31, 11, 28) < 8:
+			failures.append("A fixed shoulder and wrist did not produce a visibly articulated elbow bend.")
+
 		var support_arm_descriptor: Dictionary = neutral_descriptor.duplicate(true)
 		support_arm_descriptor["weaponArmY"] = 0
 		support_arm_descriptor["weaponArmX"] = 0

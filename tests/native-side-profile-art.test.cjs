@@ -25,7 +25,14 @@ test('profile proportions, helmet and shield no longer reuse broad frontal silho
   assert.match(renderer, /var head_x := 14 \+ body_x/);
   assert.match(renderer, /var profile_leg_width := clampi\(leg_width - 1, 3, 5\)/);
   assert.match(renderer, /var near_leg_x := 15 \+ front_x/);
-  assert.match(renderer, /var near_arm_left := weapon_hand_x - profile_arm_width \+ 1/);
+  assert.match(renderer, /var shoulder_x := torso_left \+ profile_torso_width - 1/);
+  assert.match(renderer, /var shoulder_y := arm_top_y \+ body_y \+ 1/);
+  assert.match(renderer, /func _draw_articulated_arm_segment/);
+  assert.match(renderer, /frame\.get\("weaponElbowX", 0\)/);
+  assert.match(renderer, /frame\.get\("weaponElbowY", 0\)/);
+  assert.match(renderer, /_draw_articulated_arm_segment\(data, shoulder, elbow, palette\)[\s\S]*?_draw_articulated_arm_segment\(data, elbow, wrist, palette\)/);
+  assert.match(renderer, /shoulder_x - 2, shoulder_y - 2/);
+  assert.doesNotMatch(renderer, /var near_arm_rows/);
   assert.match(renderer, /func _draw_profile_armor_finish/);
   assert.match(renderer, /func _draw_profile_shield/);
   assert.match(renderer, /profile_arm_width, arm_lean/);
@@ -56,6 +63,13 @@ test('near and far limbs remain separate and the forward arm reaches the weapon 
   assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)/);
   assert.match(fighter, /sprite\.flip_h = facing_left/);
   assert.match(fighter, /sprite\.texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
+  const frames = require('../data/sprites.json').templates.frames;
+  const elbowOffsets = frames.map(frame => [frame.weaponElbowX, frame.weaponElbowY]);
+  assert.equal(elbowOffsets.length, 24);
+  assert.ok(elbowOffsets.every(([x, y]) => Number.isInteger(x) && Number.isInteger(y)));
+  assert.ok(new Set(elbowOffsets.map(([x, y]) => x + ',' + y)).size >= 8,
+    'too many combat poses share the same elbow bend');
+  assert.match(native, /fixed shoulder and wrist did not produce a visibly articulated elbow bend/);
 });
 
 test('5v5 retains a smaller integer scale than 1v1 and 3v3', () => {

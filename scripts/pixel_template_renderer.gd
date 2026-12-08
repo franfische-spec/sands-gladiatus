@@ -166,15 +166,30 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_profile_armor_finish(data, palette, armor, armor_left, armor_top, armor_width, armor_height)
 	if armor in ["leather", "hide"] and not bare_torso:
 		_draw_tunic_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
+	# Keep the shoulder rooted to the ribcage; only the elbow, forearm and wrist move.
+	var shoulder_x := torso_left + profile_torso_width - 1
+	var shoulder_y := arm_top_y + body_y + 1
 	if not loadout.get("shoulders", {}).is_empty() or bool(physique.get("shoulderCaps", false)):
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], 18 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_x - 2, shoulder_y - 2, palette)
 
-	# The near arm bends forward into the weapon's authored hand point.
+	# The forward arm is a two-bone silhouette: shoulder → elbow → weapon hand.
+	# The hand coordinate matches _weapon_pose_geometry(), so the grip remains
+	# attached to the exact same pixel as the rendered haft and weapon-contact tip.
 	var weapon_hand_x := 23 + body_x + arm_lean + weapon_arm_x
-	var near_arm_rows := ["....KK.", "...KmmmK", "..KmmmmK", ".KmmmhmK", "..KssK.", "...KmmK.", "....KK.."]
-	var near_arm_left := weapon_hand_x - profile_arm_width + 1
-	_stamp_scaled_rows(data, near_arm_rows, near_arm_left, arm_top_y + weapon_arm_y + body_y, palette, profile_arm_width, arm_lean)
 	var weapon_hand_y := 22 + weapon_arm_y + body_y
+	var shoulder := Vector2i(shoulder_x, shoulder_y)
+	var wrist := Vector2i(weapon_hand_x, weapon_hand_y)
+	var elbow_midpoint := (Vector2(shoulder) + Vector2(wrist)) * 0.5
+	var elbow_x := clampi(int(round(elbow_midpoint.x)) + int(frame.get("weaponElbowX", 0)), 0, GRID_W - 1)
+	var elbow_y := clampi(int(round(elbow_midpoint.y)) + int(frame.get("weaponElbowY", 0)), 0, GRID_H - 1)
+	var elbow := Vector2i(elbow_x, elbow_y)
+	_draw_articulated_arm_segment(data, shoulder, elbow, palette)
+	_draw_articulated_arm_segment(data, elbow, wrist, palette)
+	# A small lit elbow plane gives the joint a readable hinge at native scale.
+	_set_pixel_safe(data, elbow.x, elbow.y, palette["H"])
+	_set_pixel_safe(data, elbow.x + 1, elbow.y, palette["m"])
+	_set_pixel_safe(data, elbow.x, elbow.y + 1, palette["s"])
+	# The wrist and wrapped fingers sit above the forearm; weapon art is layered last.
 	_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 2, palette["u"])
 	_set_pixel_safe(data, weapon_hand_x, weapon_hand_y - 2, palette["s"])
 	_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 1, palette["s"])
@@ -1037,6 +1052,28 @@ func _draw_offhand(image: Image, style: String, palette: Dictionary, frame: Dict
 		_pixel_line(image, x - 1, y - 2, x - 4, y - 11, palette["j"])
 		_pixel_line(image, x - 2, y - 3, x - 5, y - 11, palette["k"])
 		_pixel_line(image, x - 4, y - 2, x + 1, y - 5, palette["b"])
+
+func _draw_articulated_arm_segment(image: Image, start: Vector2i, finish: Vector2i, palette: Dictionary) -> void:
+	# Integer Bresenham-like interpolation with a three-pixel cross-section keeps
+	# the skin mass crisp while allowing the elbow and forearm to rotate separately.
+	var delta := finish - start
+	var steps := maxi(absi(delta.x), absi(delta.y))
+	if steps <= 0:
+		_set_pixel_safe(image, start.x, start.y, palette["m"])
+		return
+	var normal := Vector2(-float(delta.y), float(delta.x)).normalized()
+	for step in range(steps + 1):
+		var progress := float(step) / float(steps)
+		var point := (Vector2(start) + Vector2(delta) * progress).round()
+		var shadow_edge := (point + normal).round()
+		var lit_edge := (point - normal).round()
+		_set_pixel_safe(image, int(shadow_edge.x), int(shadow_edge.y), palette["K"])
+		_set_pixel_safe(image, int(lit_edge.x), int(lit_edge.y), palette["K"])
+		_set_pixel_safe(image, int(point.x), int(point.y), palette["m"])
+		if step % 2 == 0:
+			var highlight := (point - normal * 0.5).round()
+			_set_pixel_safe(image, int(highlight.x), int(highlight.y), palette["H"])
+
 
 func _stamp(image: Image, rows_value: Variant, start_x: int, start_y: int, palette: Dictionary) -> void:
 	if not rows_value is Array:
