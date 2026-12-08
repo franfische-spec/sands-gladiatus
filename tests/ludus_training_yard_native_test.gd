@@ -38,10 +38,14 @@ func _run() -> void:
 		var sorted_ids: Array = yard.call("get_y_sorted_fighter_ids")
 		if sorted_ids != ["yard-test-murmillo"]:
 			failures.append("Native Step 6 roster is not returned in stable Y-sort order.")
+		if int(yard.call("get_compact_fighter_count")) != 0:
+			failures.append("A starter Ludus with one fighter should retain the original full-size preview.")
 		var actor: Node = yard.call("get_fighter_actor", "yard-test-murmillo")
 		if actor == null:
 			failures.append("Native Step 6 yard omitted its live roster fighter.")
 		else:
+			if actor.call("get_preview_size") != Vector2i(32, 40):
+				failures.append("A starter Ludus did not retain its full-size 32x40 fighter preview.")
 			var fighter := actor.get_node_or_null("PixelFighter") as Node2D
 			if fighter == null or fighter.scale != Vector2.ONE:
 				failures.append("Native Step 6 fighter is not rendered at exact 1x logical scale.")

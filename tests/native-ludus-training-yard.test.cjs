@@ -27,7 +27,10 @@ test('Step 6 renders a separate 480x78 hard-pixel yard with the requested statio
 test('the real roster uses native PixelFighter at 1x with foot-contact shadows and Y sorting', () => {
   assert.match(yard, /PIXEL_FIGHTER_SCRIPT\.new\(\)/);
   assert.match(yard, /fighter_visual\.configure_yard_preview\(fighter, sprite_data, face_left, pose\)/);
-  assert.match(fs.readFileSync(path.join(root, "scripts/pixel_fighter.gd"), "utf8"), /func configure_yard_preview\(/);
+  const pixelFighter = fs.readFileSync(path.join(root, "scripts/pixel_fighter.gd"), "utf8");
+  assert.match(pixelFighter, /func configure_yard_preview\(/);
+  assert.match(pixelFighter, /func compact_yard_preview\(target_size: Vector2i = Vector2i\(16, 20\)\)/);
+  assert.match(pixelFighter, /Image\.INTERPOLATE_NEAREST/);
   assert.match(yard, /fighter_visual\.position = Vector2\(-16, -40\)/);
   assert.match(yard, /fighter_layer\.y_sort_enabled = true/);
   assert.match(yard, /draw_rect\(Rect2\(-10, 0, 20, 1\)/);
@@ -66,4 +69,13 @@ test('the review fixture uses real database fighters and captures both logical-s
   assert.match(native, /rendered shadow\/sand contact line/);
   assert.match(workflow, /tests\/native-ludus-training-yard\.test\.cjs/);
   assert.match(workflow, /blood-and-laurel-ludus-step6-training-yard/);
+});
+
+test('large rosters use true 16x20 nearest-neighbour fighter textures at 1x instead of fractional sprite scaling', () => {
+  assert.match(yard, /var compact_previews := visible_count > 26/);
+  assert.match(yard, /var _compact_fighter_count := 0/);
+  assert.match(yard, /func get_sprite_bounds\(\)/);
+  assert.match(native, /get_compact_fighter_count/);
+  assert.match(native, /exact 16x20 nearest-neighbour texture/);
+  assert.match(native, /compact fighter sprite was clipped/);
 });

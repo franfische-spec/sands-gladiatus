@@ -51,10 +51,11 @@ test('the expanded yard renders up to fifty authentic sprites in Y-sorted rows',
   assert.match(yard, /const MAX_VISIBLE_FIGHTERS := 50/);
   assert.match(yard, /const BASE_YARD_CAPACITY := 15/);
   assert.match(yard, /fighter_layer\.y_sort_enabled = true/);
-  assert.match(yard, /func _station_for_roster_index\(index: int\)/);
+  assert.match(yard, /func _station_for_roster_index\(index: int, visible_count: int = -1, compact_previews: bool = false\)/);
   assert.match(yard, /func get_fighter_capacity\(\)/);
   assert.match(native, /get_fighter_count/);
   assert.match(native, /get_omitted_fighter_count/);
+  assert.match(native, /exact 16x20 nearest-neighbour texture/);
 });
 
 test('purchased buildings and training stations become visible native pixel structures', () => {

@@ -68,6 +68,9 @@ func _capture() -> void:
 		if int(yard.call("get_omitted_fighter_count")) != 0:
 			_fail("Expanded yard omitted eligible fighters.")
 			return
+		if int(yard.call("get_compact_fighter_count")) != 50:
+			_fail("Maximum-capacity preview did not keep all fifty fighters in compact pixel form.")
+			return
 		var image: Image = viewport.get_texture().get_image()
 		if image.is_empty() or image.get_size() != capture_size:
 			_fail("Invalid expanded yard screenshot at %dx%d." % [capture_size.x, capture_size.y])

@@ -1,3 +1,9 @@
+## 2026-12-08 — Readable fifty-gladiator Ludus courtyard
+
+- Kept the original 32×40 full-size fighter previews for a starter Ludus and medium rosters; above 26 visible gladiators the yard now switches to authored 16×20 nearest-neighbour textures, not fractional Sprite2D scaling.
+- Re-spaced the maximum roster into a 13-column, four-row layout with checked sprite bounds, per-actor foot contact and unchanged 50/50 visibility. All pixels remain hard-edged and the yard remains 480×78 logical.
+- Added native checks for exact 32×40 starter previews, all-fifty 16×20 compact previews, whole-yard bounds and contact alignment. Full CI and rendered captures are pending.
+
 ## 2026-12-08 — Sanctuary rituals and campaign-driven Hall of Champions
 
 - Added voluntary sanctuary visits for living gladiators: courage prayers reduce fear, gratitude prayers improve loyalty, and rest prayers ease specialist-training fatigue. Each fighter has a seven-day cooldown; active bouts and unbuilt sanctuaries are rejected.

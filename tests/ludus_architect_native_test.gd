@@ -124,10 +124,23 @@ func _run() -> void:
 			failures.append("Yard renderer was not given fifty places.")
 		if int(yard.call("get_fighter_count")) != 50 or int(yard.call("get_omitted_fighter_count")) != 0:
 			failures.append("Expanded yard did not render all fifty real campaign gladiators.")
+		if int(yard.call("get_compact_fighter_count")) != 50:
+			failures.append("A fifty-gladiator yard did not switch every fighter to the crisp compact preview.")
 		for fighter in reloaded.state.get("roster", []):
 			var actor: Node = yard.call("get_fighter_actor", str(fighter.get("id", "")))
-			if actor == null or actor.position.x < 16.0 or actor.position.x > 464.0 or actor.position.y < 40.0 or actor.position.y > 76.0:
-				failures.append("A gladiator fell outside the expanded depth-row layout.")
+			if actor == null or actor.position.x < 16.0 or actor.position.x > 464.0 or actor.position.y < 20.0 or actor.position.y > 77.0:
+				failures.append("A gladiator fell outside the compact expanded depth-row layout.")
+				break
+			var actor_bounds: Rect2 = actor.call("get_sprite_bounds")
+			var world_bounds := Rect2(actor.position + actor_bounds.position, actor_bounds.size)
+			if world_bounds.position.x < 0.0 or world_bounds.end.x > 480.0 or world_bounds.position.y < 0.0 or world_bounds.end.y > 78.0:
+				failures.append("A compact fighter sprite was clipped by the 480x78 pixel yard.")
+				break
+			if actor.call("get_preview_size") != Vector2i(16, 20) or not bool(actor.call("is_compact_preview")):
+				failures.append("A maximum-capacity gladiator did not use its exact 16x20 nearest-neighbour texture.")
+				break
+			if int(actor.call("get_sprite_foot_offset")) != 0:
+				failures.append("A compact gladiator lost its exact foot-contact alignment.")
 				break
 		if (yard.call("get_y_sorted_fighter_ids") as Array).size() != 50:
 			failures.append("The complete yard roster was not depth sorted.")

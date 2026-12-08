@@ -1147,3 +1147,15 @@
 - Run `47967684943` failed in the architect suite because legacy `hall.builtDay` may be null. The fix is in `58ee2cd...`; do not describe the earlier run as passing. Full CI on the fixed code and final UI/capture checkpoint is pending at this handoff.
 - Remaining limits: the physical Ludus Hall facade has three plinths and renders the first three saved monuments; the Hall screen lists the whole saved ledger (bounded at 80). Sanctuary effects are deliberately modest and grant no combat attribute increases. There is no compulsion to pray. The original Estate remains the startup view.
 - Next actions: (1) verify full CI and inspect both new UI captures; (2) improve max-capacity courtyard/station readability without hiding any of the 50 gladiators; (3) continue the broader Ludus/villa progression and career-history systems.
+
+
+## P168 — Readable fifty-gladiator courtyard (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; parent HEAD: `c94de29caaacb17b92bd7aef61567cf99f714f32`. Rule bootstrap completed again: live branch fetched; `AGENTS.md`, continuity protocol and newest handoff read; visual direction, Godot-only runtime, agent permissions and CI contracts audited. No rule changes required.
+- P167 full Godot Native CI run `47968278000` passed, including Sanctuary/Hall native tests, Node contracts, Godot import/boot, Allegro/atlas validation, actual sanctuary/Hall captures, arena/Ludus captures and Windows/Linux exports. Artifact `16127171089` was visually inspected; both new screens rendered correctly. The prior full-yard capture showed heavy overlap among the fifty 32×40 sprites.
+- `scripts/pixel_fighter.gd`: added `compact_yard_preview`, resizing all authored frames to exact 16×20 ImageTextures with nearest-neighbour interpolation. PixelFighter nodes remain at Vector2.ONE scale.
+- `scripts/ludus_training_yard.gd`: starter/medium rosters retain the full 32×40 preview; above 26 visible fighters, the yard uses 13 columns and four compact rows at maximum capacity. All fifty remain real, sorted and visible; compact shadows, sprite bounds and foot-contact accessors added.
+- Updated native Step 6 and maximum-roster tests, Node contracts and the real two-resolution architect screenshot fixture to require full-size starter sprites and fifty exact 16×20 previews, with bounds and foot-contact assertions.
+- Verification at handoff: code/test and documentation checkpoint is committed; full CI and visual inspection of the new 50-fighter captures are pending. Do not claim the crowd readability improvement as visually verified until both images are inspected.
+- Next actions: check full CI and inspect both 50-fighter captures; adjust preview scale/spacing if still crowded while retaining fifty actors and nearest-neighbour pixels; continue Ludus/villa progression.
+
