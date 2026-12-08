@@ -28,7 +28,7 @@ func _run() -> void:
 	}
 	scene.call("configure_campaign_state", state, database.sprites)
 	await process_frame
-\tvar yard: Node = scene.call("get_yard_layer")
+	var yard: Node = scene.call("get_yard_layer")
 	if yard == null or int(yard.call("get_fighter_count")) != 1:
 		failures.append("Native Step 6 yard did not render a real campaign gladiator.")
 	else:
