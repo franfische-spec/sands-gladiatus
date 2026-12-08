@@ -109,7 +109,8 @@ test('Arena Command disables weapon orders that are invalid for the selected fig
 test('Arena HUD reports real target distance and a readable combat range band', () => {
   const hud = block(main, 'func _arena_side_hud(');
   assert.match(hud, /distance_to/);
-  assert.match(hud, /RANGE CLOSE/);
+  assert.match(hud, /"CLOSE" if distance <= 58\.0/);
+  assert.match(hud, /"RANGE %s · %.0f"/);
   assert.match(hud, /ENGAGED/);
   assert.match(hud, /LONG/);
   assert.match(hud, /EXTREME/);

@@ -90,7 +90,7 @@ test('hit, stagger and parry reactions scale the existing whole-pixel recoil', (
   assert.ok(combat.includes('"damage": damage'));
   assert.ok(combat.includes('"maxHp": int(defender.get("maxHp", current_hp))'));
   assert.ok(combat.includes('"critical": critical'));
-  assert.ok(combat.includes('"weaponDamage": int(attacker.get("weaponDamage", 2))'));
+  assert.ok(combat.includes('"weaponDamage": active_weapon_damage'));
   assert.ok(main.includes('fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1))'));
   assert.ok(main.includes('fighter["weaponType"] = str(weapon.get("weaponType", "melee"))'));
   assert.ok(main.includes('var weapon_modifiers: Dictionary = weapon.get("modifiers", {})'));
