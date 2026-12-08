@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const data = require('../data/sprites.json');
 
 const root = path.join(__dirname, '..');
 const fighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'utf8');
@@ -140,4 +141,21 @@ test('stagger is finite, holds its low terminal pose and yields cleanly into rec
   assert.match(nativeTests, /Native stagger did not select its finite balance-loss track/);
   assert.match(nativeTests, /Native stagger wrapped back upright instead of holding its terminal reaction pose/);
   assert.match(nativeTests, /Native recovery did not restart its finite authored return-to-guard track after stagger/);
+});
+
+
+test('knockdown settles into a grounded, extended prone pose after the impact recoil', () => {
+  const impact = data.templates.impactFrames;
+  assert.equal(impact.length, 6);
+  const settled = impact[5];
+  assert.equal(settled.backKnee, 0);
+  assert.equal(settled.frontKnee, 0);
+  assert.equal(settled.backFootY, 0);
+  assert.equal(settled.frontFootY, 0);
+  assert.equal(settled.weaponArmY, 0);
+  assert.equal(settled.supportArmY, 0);
+  assert.match(fighter, /"fallen":[\\s\\S]*?return \\[43, 44, 45\\]/);
+  assert.match(nativeTests, /terminal prone pose did not let both legs settle/);
+  assert.match(nativeTests, /terminal prone pose left a foot suspended/);
+  assert.match(nativeTests, /Impact animation frames %d and %d collapsed for %s/);
 });
