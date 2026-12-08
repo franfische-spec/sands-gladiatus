@@ -66,6 +66,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var shield_art: Dictionary = templates.get("shieldArt", {})
 	var gear: Dictionary = fighter.get("gear", {})
 	var loadout := _resolve_loadout(gear)
+	var armor := _armor_family(loadout, kit)
+	var chest_gear: Dictionary = loadout.get("chest", {})
 	var body_x := int(frame.get("body", 0))
 	var back_x := int(frame.get("backX", 0))
 	var back_y := int(frame.get("backY", 0))
@@ -125,14 +127,24 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_stamp_scaled_rows(data, layers.get("arm", []), shoulder_left_x + body_x + support_arm_x, arm_top_y + support_arm_y + body_y, palette, arm_width, arm_lean)
 	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x + weapon_arm_x, arm_top_y + weapon_arm_y + body_y, palette, arm_width, arm_lean)
 	_stamp(data, layers.get("neck", []), 14 + body_x + arm_lean, 10 + body_y, palette)
-	_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, torso_top_y + body_y, palette, torso_width, torso_lean, 0, 0, torso_height)
+	var bare_torso := armor == "none" and chest_gear.is_empty()
+	if bare_torso:
+		var bare_skin_rows := [
+			"..KKKKKK..", ".KHHMMHHK.", "KHHMMMMHHK", "KHHMMMMHHK",
+			"KMMMSMMMK.", ".KMMsMMK..", "..KSSSK...", "...KKK...."
+		]
+		_stamp_scaled_rows(data, bare_skin_rows, center_x + body_x, torso_top_y + body_y, palette, torso_width, torso_lean, 0, 0, torso_height)
+		_draw_bare_torso_finish(data, palette, center_x + body_x, torso_top_y + body_y, torso_width, torso_height)
+	else:
+		_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, torso_top_y + body_y, palette, torso_width, torso_lean, 0, 0, torso_height)
 	_stamp_scaled_rows(data, layers.get("belt", []), waist_x + body_x, 22 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.25)))
 	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_x + body_x, 24 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.35)))
 
-	var armor := _armor_family(loadout, kit)
 	if armor_art.has(armor) and armor != "none":
 		_stamp_scaled_rows(data, armor_art[armor], center_x + 1 + body_x, torso_top_y + 2 + body_y, palette, maxi(8, torso_width - 2), torso_lean, 0, 0, maxi(7, torso_height - 6))
 		_draw_armor_finish(data, palette, armor, center_x + 1 + body_x, torso_top_y + 2 + body_y, maxi(8, torso_width - 2), maxi(7, torso_height - 6))
+	if armor in ["leather", "hide"] and not bare_torso:
+		_draw_tunic_finish(data, palette, center_x + body_x, torso_top_y + body_y, torso_width, torso_height)
 	if not loadout.get("shoulders", {}).is_empty():
 		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, arm_top_y - 1 + body_y + support_arm_y, palette)
 		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
@@ -197,49 +209,116 @@ func _draw_armor_finish(image: Image, palette: Dictionary, armor: String, left: 
 	var right := left + width - 1
 	var center := left + int(width / 2)
 	match armor:
-		"plate", "segment":
-			# Small brass rivets and a raised center ridge keep broad metal plates from reading flat.
+		"plate":
+			# A shaped breastplate: rolled rim, raised sternum and paired hammered rivets.
+			_pixel_line(image, left + 1, top + 1, center - 1, top + 2, palette["g"])
+			_pixel_line(image, center + 1, top + 2, right - 1, top + 1, palette["b"])
+			_pixel_line(image, left + 1, top + 2, left + 1, top + height - 2, palette["a"])
+			_pixel_line(image, right - 1, top + 2, right - 1, top + height - 2, palette["g"])
 			for rivet_x in [left + 2, right - 2]:
 				_set_pixel_safe(image, rivet_x, top + 2, palette["g"])
 				_set_pixel_safe(image, rivet_x, top + 5, palette["b"])
 			_pixel_line(image, center, top + 2, center, top + mini(5, height - 2), palette["g"])
 			_set_pixel_safe(image, center - 1, top + 4, palette["a"])
 			_set_pixel_safe(image, center + 1, top + 4, palette["a"])
+			if height > 6:
+				_pixel_line(image, left + 2, top + height - 2, right - 2, top + height - 2, palette["a"])
+		"segment":
+			# Three overlapping horizontal lames with a dark joint under each bright edge.
+			for row in range(1, height - 1, 2):
+				_pixel_line(image, left + 1, top + row, right - 1, top + row, palette["g"] if row == 1 else palette["b"])
+				_pixel_line(image, left + 2, top + row + 1, right - 2, top + row + 1, palette["a"])
+			for rivet_x in [left + 2, right - 2]:
+				_set_pixel_safe(image, rivet_x, top + 2, palette["g"])
 		"scale", "lamellar":
-			# Offset glints catch the upper edge of alternating scales without smoothing the pattern.
-			for column in range(1, width - 1, 3):
-				_set_pixel_safe(image, left + column, top + 2, palette["g"])
-				_set_pixel_safe(image, left + mini(width - 2, column + 1), top + 4, palette["b"])
+			# Small overlapping scale rows; alternating highlights and shadow notches give each plate volume.
+			for row in range(1, height - 1, 2):
+				var stagger := 1 if row % 4 == 1 else 0
+				for column in range(1 + stagger, width - 1, 3):
+					_set_pixel_safe(image, left + column, top + row, palette["g"])
+					_set_pixel_safe(image, left + mini(width - 2, column + 1), top + row + 1, palette["b"])
+					_set_pixel_safe(image, left + mini(width - 2, column + 2), top + row + 1, palette["a"])
 		"mail":
-			for column in range(2, width - 1, 3):
-				_set_pixel_safe(image, left + column, top + 3, palette["k"])
+			# Alternating chain rings replace the old sparse three-pixel sparkle row.
+			for row in range(1, height - 1, 2):
+				var stagger := row % 4 == 1
+				for column in range(1 + int(stagger), width - 1, 2):
+					_set_pixel_safe(image, left + column, top + row, palette["k"])
+					_set_pixel_safe(image, left + mini(width - 2, column + 1), top + row + 1, palette["i"])
 		"leather", "hide":
+			# Stitched seams, worn grain and brass lacing are kept to deliberate pixel clusters.
+			_pixel_line(image, left + 1, top + 2, left + 1, top + height - 2, palette["u"])
 			_pixel_line(image, left + 2, top + 2, right - 2, top + height - 2, palette["w"])
-			_set_pixel_safe(image, center, top + int(height / 2), palette["g"])
-			_set_pixel_safe(image, center + 1, top + int(height / 2), palette["b"])
+			_pixel_line(image, right - 2, top + 2, right - 2, top + height - 2, palette["b"])
+			for rivet_y in range(3, height - 1, 3):
+				_set_pixel_safe(image, center, top + rivet_y, palette["g"])
+		"mesh":
+			for row in range(1, height - 1, 2):
+				for column in range(1, width - 1, 2):
+					_set_pixel_safe(image, left + column, top + row, palette["w"])
+					_set_pixel_safe(image, left + column + 1, top + row + 1, palette["u"])
+
+func _draw_bare_torso_finish(image: Image, palette: Dictionary, left: int, top: int, width: int, height: int) -> void:
+	# Pugilists expose a sculpted ribcage and abdominal line rather than a generic tunic block.
+	var center := left + int(width / 2)
+	var chest_y := top + mini(4, height - 2)
+	_pixel_line(image, left + 2, chest_y, center - 1, chest_y + 1, palette["s"])
+	_pixel_line(image, center + 1, chest_y + 1, left + width - 3, chest_y, palette["s"])
+	_set_pixel_safe(image, center - 1, chest_y - 1, palette["H"])
+	_set_pixel_safe(image, center + 1, chest_y - 1, palette["H"])
+	var abdomen_y := top + mini(7, height - 2)
+	_set_pixel_safe(image, center, abdomen_y, palette["s"])
+	_set_pixel_safe(image, center - 1, abdomen_y + 1, palette["H"])
+	_set_pixel_safe(image, center + 1, abdomen_y + 1, palette["H"])
+
+func _draw_tunic_finish(image: Image, palette: Dictionary, left: int, top: int, width: int, height: int) -> void:
+	# Leather harness and tunic receive a stitched neckline, side seam and a restrained house clasp.
+	var right := left + width - 1
+	var center := left + int(width / 2)
+	_pixel_line(image, left + 2, top + 1, center - 1, top + 2, palette["l"])
+	_pixel_line(image, center + 1, top + 2, right - 2, top + 1, palette["l"])
+	_pixel_line(image, left + 1, top + 4, left + 1, top + height - 3, palette["d"])
+	_pixel_line(image, right - 1, top + 4, right - 1, top + height - 3, palette["d"])
+	_set_pixel_safe(image, center, top + mini(8, height - 2), palette["y"])
+	_set_pixel_safe(image, center + 1, top + mini(8, height - 2), palette["g"])
 
 func _draw_face_details(image: Image, palette: Dictionary, seed: int, helmet_style: String, body_x: int = 0, body_y: int = 0) -> void:
 	if helmet_style not in ["none", "open", "hood"]:
 		return
 	var face_x := 11 + body_x
 	var face_y := 4 + body_y
-	# Two one-pixel eyes and brow shadows add expression at the native 32×40 scale.
+	# Face planes: heavy brows, two dark eyes, a turned nose and four identity-seeded beard reads.
+	_set_pixel_safe(image, face_x + 2, face_y + 2, palette["u"])
+	_set_pixel_safe(image, face_x + 3, face_y + 2, palette["v"])
+	_set_pixel_safe(image, face_x + 7, face_y + 2, palette["v"])
+	_set_pixel_safe(image, face_x + 8, face_y + 2, palette["u"])
 	_set_pixel_safe(image, face_x + 3, face_y + 3, palette["u"])
 	_set_pixel_safe(image, face_x + 7, face_y + 3, palette["u"])
 	_set_pixel_safe(image, face_x + 4, face_y + 4, palette["#"])
 	_set_pixel_safe(image, face_x + 7, face_y + 4, palette["#"])
+	_set_pixel_safe(image, face_x + 5, face_y + 4, palette["H"])
 	_set_pixel_safe(image, face_x + 5, face_y + 5, palette["s"])
+	_set_pixel_safe(image, face_x + 6, face_y + 5, palette["H"])
 	_set_pixel_safe(image, face_x + 6, face_y + 6, palette["u"])
 	match seed % 4:
 		0:
-			_pixel_line(image, face_x + 4, face_y + 6, face_x + 7, face_y + 7, palette["1"])
+			# Split moustache and pointed beard.
+			_pixel_line(image, face_x + 3, face_y + 6, face_x + 5, face_y + 6, palette["1"])
+			_pixel_line(image, face_x + 6, face_y + 6, face_x + 8, face_y + 6, palette["1"])
 			_set_pixel_safe(image, face_x + 5, face_y + 7, palette["2"])
+			_set_pixel_safe(image, face_x + 6, face_y + 7, palette["1"])
 		1:
+			# Full close-cropped beard with a lighter chin break.
+			_pixel_line(image, face_x + 3, face_y + 6, face_x + 8, face_y + 6, palette["1"])
+			_pixel_line(image, face_x + 4, face_y + 7, face_x + 7, face_y + 7, palette["2"])
+		2:
+			# Weathered cheek scar and stubble, leaving the jaw readable.
+			_pixel_line(image, face_x + 3, face_y + 5, face_x + 4, face_y + 6, palette["r"])
+			_set_pixel_safe(image, face_x + 7, face_y + 6, palette["1"])
+		_:
+			# Short moustache and a single jaw shadow.
 			_set_pixel_safe(image, face_x + 4, face_y + 6, palette["1"])
 			_set_pixel_safe(image, face_x + 7, face_y + 6, palette["1"])
-		2:
-			_pixel_line(image, face_x + 3, face_y + 5, face_x + 4, face_y + 6, palette["r"])
-		_:
 			_set_pixel_safe(image, face_x + 6, face_y + 7, palette["s"])
 
 func _draw_wear_and_scars(image: Image, fighter: Dictionary, palette: Dictionary, body_x: int, body_y: int) -> void:

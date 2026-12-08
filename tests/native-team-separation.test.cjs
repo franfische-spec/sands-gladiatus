@@ -44,8 +44,10 @@ test('team movement uses deterministic local separation without losing target pr
 });
 
 test('team fighters preserve sharp pixels with uniform integer scaling and lane depth sorting', () => {
-  assert.match(arenaStage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 2 else 3\.0/);
+  assert.match(arenaStage, /_team_display_scale = 4\.0/);
   assert.match(arenaStage, /var actor_scale := _team_display_scale/);
+  assert.match(arenaStage, /var backdrop_height := h \* 0\.64/);
+  assert.match(arenaStage, /var top_y := h \* 0\.52/);
   assert.match(arenaStage, /fighter\.scale = Vector2\(actor_scale, actor_scale\)/);
   assert.match(arenaStage, /roundf\(screen_x - 16\.0 \* actor_scale\)/);
   assert.match(arenaStage, /roundf\(screen_floor - 40\.0 \* actor_scale\)/);

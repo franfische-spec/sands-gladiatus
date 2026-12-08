@@ -26,12 +26,12 @@ test('arena sand uses deterministic, bounded pixel grain instead of a flat fill'
 
 
 test('arena framing compresses the galleries so the sand and fighters own the combat frame', () => {
-  assert.match(stage, /var backdrop_height := h \* 0\.74/);
+  assert.match(stage, /var backdrop_height := h \* 0\.64/);
   assert.match(stage, /_draw_amphitheatre\(w, backdrop_height\)/);
   assert.match(stage, /_draw_track_wall\(w, backdrop_height\)/);
-  assert.match(stage, /var top_y := h \* 0\.56/);
+  assert.match(stage, /var top_y := h \* 0\.52/);
   assert.match(stage, /var floor_line := size\.y \* 0\.80/);
-  assert.match(stage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 2 else 3\.0/);
+  assert.match(stage, /_team_display_scale = 4\.0/);
   assert.match(stage, /var actor_scale := _team_display_scale/);
   assert.doesNotMatch(stage, /lerpf\(0\.92, 1\.08/);
 });

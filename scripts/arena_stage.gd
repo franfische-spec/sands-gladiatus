@@ -81,7 +81,8 @@ func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary
 	_last_event_count = 0
 	_last_event_sequence = 0
 	# Keep source pixels on an integer grid at every team size; lane depth remains in floor position and draw order.
-	_team_display_scale = 4.0 if maxi(players.size(), enemies.size()) <= 2 else 3.0
+	# Keep every team fighter prominent at desktop distance with a crisp, uniform pixel footprint.
+	_team_display_scale = 4.0
 	for actor in players:
 		if actor is Dictionary:
 			_ensure_team_sprite(actor, false, sprite_data)
@@ -501,7 +502,7 @@ func _draw() -> void:
 	var w := size.x
 	var h := size.y
 	# Keep the Roman galleries present, but let the sand and fighters command the frame.
-	var backdrop_height := h * 0.74
+	var backdrop_height := h * 0.64
 	_draw_sky(w, backdrop_height)
 	_draw_city(w, backdrop_height)
 	_draw_amphitheatre(w, backdrop_height)
@@ -592,9 +593,14 @@ func _draw_amphitheatre(w: float, h: float) -> void:
 		for arch in range(11):
 			var cx := w * 0.045 + float(arch) * w * 0.091
 			var radius := h * 0.043
+			# Recessed vomitoria give the gallery real wall thickness instead of a flat stripe.
+			draw_rect(Rect2(cx - radius + 4.0, base_y + 8.0, radius * 2.0 - 8.0, h * 0.066), Color("#302925"))
+			draw_rect(Rect2(cx - radius + 7.0, base_y + 11.0, radius * 2.0 - 14.0, h * 0.052), Color("#211f1e"))
 			draw_arc(Vector2(cx, base_y), radius, PI, TAU, 14, STONE_LIGHT, 3.0, false)
+			draw_arc(Vector2(cx, base_y + 2.0), radius - 5.0, PI, TAU, 12, Color("#b08f68"), 1.0, false)
 			draw_rect(Rect2(cx - radius, base_y, 3.0, h * 0.095), STONE_DARK)
 			draw_rect(Rect2(cx + radius - 3.0, base_y, 3.0, h * 0.095), STONE_DARK)
+			draw_rect(Rect2(cx - radius + 1.0, base_y + h * 0.078, radius * 2.0 - 2.0, 2.0), STONE_LIGHT)
 	# Broad parapet caps make the structure read as stacked masonry.
 	for row in range(3):
 		var y := h * (0.46 + float(row) * 0.055)
@@ -663,7 +669,7 @@ func _draw_track_wall(w: float, h: float) -> void:
 
 func _draw_sand_floor(w: float, h: float) -> void:
 	_floor_y = h * 0.80
-	var top_y := h * 0.56
+	var top_y := h * 0.52
 	var sand := Color("#b68b56")
 	var shadow_sand := Color("#896647")
 	var light_sand := Color("#d2aa70")

@@ -18,12 +18,24 @@ test('native renderer adds readable face features only where the helmet leaves t
   assert.match(native, /Open-faced and closed-helmet facial detail rules were not kept distinct/);
 });
 
+test('open faces carry readable brow, eye, nose and identity-seeded beard planes', () => {
+  assert.match(renderer, /Face planes: heavy brows, two dark eyes, a turned nose and four identity-seeded beard reads/);
+  assert.match(renderer, /Split moustache and pointed beard/);
+  assert.match(renderer, /Full close-cropped beard with a lighter chin break/);
+  assert.match(native, /Unhelmeted face detail pass did not render two discrete eye pixels/);
+});
+
 test('armour material families receive discrete pixel finishing details', () => {
   assert.match(renderer, /func _draw_armor_finish\(image: Image, palette: Dictionary, armor: String/);
   for (const family of ['"plate", "segment"', '"scale", "lamellar"', '"mail"', '"leather", "hide"']) {
     assert.ok(renderer.includes(family), 'missing finish pass for ' + family);
   }
   assert.match(renderer, /_draw_armor_finish\(data, palette, armor,/);
-  assert.match(renderer, /Small brass rivets and a raised center ridge/);
-  assert.match(renderer, /Offset glints catch the upper edge of alternating scales/);
+  assert.match(renderer, /A shaped breastplate: rolled rim, raised sternum and paired hammered rivets/);
+  assert.match(renderer, /Three overlapping horizontal lames/);
+  assert.match(renderer, /Small overlapping scale rows/);
+  assert.match(renderer, /Alternating chain rings/);
+  assert.match(renderer, /Stitched seams, worn grain and brass lacing/);
+  assert.match(renderer, /func _draw_bare_torso_finish/);
+  assert.match(renderer, /func _draw_tunic_finish/);
 });
