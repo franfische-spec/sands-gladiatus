@@ -1683,3 +1683,36 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Balance safety: keep the existing bow/crossbow base damage formulas, six-arrow/four-bolt capacities and ammo consumption unchanged. Distinguish the two techniques through tactical effects only (shot accuracy for Piercing Volley; balance pressure for Crushing Bolt), then test the one-use/one-projectile rule. Do not tune baseline damage or drift while Issue #19's weather-sensitive Sagittarius cause remains unresolved.
 - TDD setup commit adds `tests/native-ranged-signatures.test.cjs` to the Godot Native CI Node contract list. This is expected to fail until the Godot simulator/UI/native test implementation is added.
 - Next: add signature identity/eligibility to the combat actor; validate a solo `signature` order; consume one normal projectile; add the distinct precision/balance effects without changing base damage; surface the command and readiness/used state; add native tests for both schools, one-use, ammo preservation and team isolation; run exact-head CI.
+
+
+## P197 — Native ranged signatures verified and checkpointed (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; implementation source head: `6ea2f34ccc224de5b8078497ebeb00817ab9bacc`.
+- Owner boundary respected: no gladiator model, sprite, silhouette, portrait, animation or other character-art changes were made. The P193 delegation pause remains active.
+- Production changes:
+  - `scripts/combat_simulator.gd`: assigns the native signature by exact class/weapon pairing; adds one-use-per-bout signature readiness; validates a solo-only signature order; consumes one ordinary projectile; adds Piercing Volley precision (+0.10 hit probability) or Crushing Bolt balance pressure (+14); returns the fighter to ranged mode; emits signature technique metadata in combat events. Existing base damage formulas and ordinary ammo capacities remain unchanged.
+  - `scripts/main.gd`: adds SIGNATURE SHOT to Arena Command, gates it by solo format, native class signature, ammo, crossbow loaded state and used state; the live HUD shows signature name and READY/USED state.
+  - `tests/godot_native_test.gd`: direct runtime coverage for Sagittarius Piercing Volley, Ballistarius Crushing Bolt, one-projectile consumption, one-use limit, event metadata, base weapon damage preservation and rejection of signature orders in team combat.
+  - `tests/native-ranged-signatures.test.cjs` and `.github/workflows/godot-native.yml`: static/CI contracts for pairing, UI gating, one-use state and unchanged base damage/ammo constants.
+  - `ROADMAP.md` and `CHANGELOG.md`: record P196, its verification and remaining work.
+- Commits:
+  - `65cb08f1db86a58ec4cab9a4a81e0313434b1221` — TDD contract and expected-red CI gate.
+  - `5e6a46c633ae8e4178cf6efe492751c9ea518322` — native signature implementation and first native regression coverage.
+  - `6ea2f34ccc224de5b8078497ebeb00817ab9bacc` — exact assertion wording correction and explicit team-signature rejection test.
+- Verification: exact-head GitHub Actions run **48186640996** completed with conclusion **success** on `6ea2f34ccc224de5b8078497ebeb00817ab9bacc`. Godot 4.7.2 import/parse and boot passed; all Node contracts passed; native save/combat/pixel renderer tests passed, including the signature tests; dedicated Ludus/training/architect/sanctuary/relationship tests passed; Allegro self-tests, atlas export and validation passed; native entry/villa/skill tree/market/combat, Ludus, 1v1, 3v3 and 5v5 captures passed; Windows/Linux desktop exports and artifact uploads passed.
+- Artifacts from run 48186640996:
+  - desktop builds: `16229742294`
+  - native UI review: `16229931816`
+  - Godot pixel atlas: `16229737339`
+  - native 1v1 arena: `16229038563`
+  - native 3v3 arena: `16228828703`
+  - native 5v5 arena: `16229732349`
+  - Ludus architect expansion with 50 fighters: `16228983624`
+  - Ludus Step 7 interface: `16228653798`
+  - Ludus Step 6 yard: `16228623802`
+- This is CI/build/capture evidence, not a hands-on desktop playtest. The Arena Command controls have not been manually exercised in a locally launched Windows/Linux build.
+- Issue #13 remains **open/partially addressed**. Legacy PR #18 targets the retired JavaScript runtime and must not be merged. The remaining between-opponent ammo recovery depends on a real chained multi-bout arena card and save lifecycle, neither of which exists in the current Godot arena (which launches one bout per BEGIN BOUT). Do not silently refill a new duel or add speculative persistent ammo state. Issue #19 remains a separate weather-sensitive Sagittarius balance investigation; no baseline damage/ammo values were retuned here.
+- Next actions:
+  1. When designing the chained arena card feature, add an explicit between-bout transition and save-safe equipment/ammo lifecycle before implementing recovery.
+  2. Perform a hands-on desktop Arena Command playtest when a local Windows/Linux runner is available.
+  3. Preserve the P193 pause on gladiator visual work until the owner explicitly reopens it.

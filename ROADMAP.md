@@ -1069,6 +1069,19 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Verify sidearm damage/event metadata uses the active weapon, while primary ammunition remains untouched; use unarmed fallback if no sidearm exists.
 - [x] Run direct Godot tests for manual and automatic transitions, a melee fighter with an offhand sidearm being rejected, manual crossbow reload completion, and team-order isolation.
 - [x] Full exact-head CI [48185242575](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48185242575) passed, including Godot import/boot, Node contracts, native data/save/combat tests, Allegro, atlas validation, native captures and Windows/Linux exports.
-- [ ] Finish the remaining ranged-school signature projectile techniques and any between-opponent ammunition resupply in the native single-fighter campaign flow; preserve Issue #19's instruction not to retune damage/ammo until the weather-sensitive Sagittarius baseline is isolated.
+- [x] Port the native solo ranged-school signatures: Sagittarius Piercing Volley and Ballistarius Crushing Bolt. Each is once per bout and consumes one normal projectile; base weapon damage formulas and six-arrow/four-bolt capacities remain unchanged. Full verification is recorded in P196 below.
+- [ ] Add between-opponent ammunition recovery only when a real chained multi-bout event/card flow and its save lifecycle are implemented. The current Godot arena launches one bout per BEGIN BOUT; do not fabricate a reset or persistent ammo state before that flow exists. Preserve Issue #19's instruction not to retune damage/ammo until the weather-sensitive Sagittarius baseline is isolated.
 - [ ] Complete a hands-on Arena Command playtest in the exported desktop builds. No local desktop launch was available in this session.
 - [ ] Keep bespoke reload animation/art review paused with the owner-delegated gladiator visual work.
+
+
+## P196 — Native ranged signature shots (2026-12-08)
+- [x] Assign Piercing Volley only to Sagittarius using a bow, and Crushing Bolt only to Ballistarius using a crossbow.
+- [x] Add a solo-duel-only SIGNATURE SHOT Arena Command order with native simulator validation and UI gating for class, ammo, loaded crossbow and once-per-bout readiness.
+- [x] Piercing Volley adds a precision bonus; Crushing Bolt adds balance pressure. Both consume exactly one ordinary arrow/bolt, return to ranged mode, and do not retune the existing weapon damage formulas or 6-arrow/4-bolt capacity.
+- [x] Preserve team battles and free-for-all: signature orders are rejected outside solo duels.
+- [x] Add deterministic Node source contracts and direct Godot native tests for both schools, ammo use, one-use limits, active technique metadata, unchanged base weapon damage and team isolation.
+- [x] Exact-head Godot Native CI run [48186640996](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48186640996) passed: import/parse, boot, Node contracts, native combat/save/render suites, Allegro self-tests, atlas export/validation, native UI/Ludus/1v1/3v3/5v5 captures, and Windows/Linux desktop exports.
+- [ ] Do a hands-on Arena Command playtest in the exported Windows/Linux builds when a local desktop runner is available. CI simulations and captures passed, but no manual desktop playtest was performed.
+- [ ] Keep all gladiator visual work paused under P193. No model, sprite, portrait, silhouette or animation work was changed in this phase.
+- [ ] Keep between-opponent ammo recovery deferred until a real chained multi-bout arena card and save lifecycle exist. Issue #13 remains open/partially addressed; legacy PR #18 targets the retired JavaScript runtime and must not be merged.

@@ -1,3 +1,12 @@
+## 2026-12-08 — P196: native ranged school signature shots
+
+- Added solo-duel signature orders for Sagittarius (Piercing Volley) and Ballistarius (Crushing Bolt) in the Godot continuous combat simulator and Arena Command. The UI gates availability by school, weapon, ammunition, crossbow load state and once-per-bout use; the simulator independently validates the same constraints.
+- Piercing Volley adds a precision bonus; Crushing Bolt adds balance pressure. Both consume one ordinary projectile and return the actor to ranged mode. Team battles and free-for-all reject the solo-only command.
+- Preserved existing bow/crossbow base damage, arrow/bolt capacity and ordinary projectile consumption. No Issue #19 weather-sensitive Sagittarius balance constants were changed.
+- Added deterministic source contracts and direct Godot native tests for both techniques, one-use limits, ammo consumption, unchanged weapon damage and team isolation.
+- Exact-head CI run 48186640996 passed Godot import/boot, Node contracts, native gameplay/save suites, Allegro/atlas checks, native UI/Ludus/1v1/3v3/5v5 captures and Windows/Linux desktop exports.
+- Remaining: hands-on desktop playtest when a local runner is available. Between-opponent resupply is deferred because the current Godot arena has no chained multi-bout card/save lifecycle. Gladiator visual work remains paused under the owner's delegation instruction.
+
 ## 2026-12-08 — P195: native solo ranged sidearm controls
 
 - Ported solo-only sidearm state into Godot's continuous combat simulator. A Sagittarius/Ballistarius with a compatible offhand blade can draw it manually or automatically when ranged ammunition is exhausted; the primary quiver is preserved, and a fighter without a sidearm falls back to unarmed combat.
