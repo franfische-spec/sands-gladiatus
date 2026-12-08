@@ -592,10 +592,6 @@ func assign_training_station(fighter_id: String, station_id: String) -> Dictiona
 	if station_id.is_empty():
 		assignments.erase(fighter_id)
 		state["trainingAssignments"] = assignments
-
-	_advance_paired_training_bonds(roster)
-
-
 		_append_event("%s was released from specialist training." % str(fighter.get("name", "A gladiator")))
 		return {"ok": true, "stationId": "", "reason": "unassigned"}
 
@@ -670,6 +666,7 @@ func _advance_facility_training(roster: Array) -> void:
 	if not raw_assignments is Dictionary or raw_assignments.is_empty():
 		return
 	var assignments: Dictionary = raw_assignments.duplicate(true)
+	var active_drills: Dictionary = {}
 	var raw_buildings: Variant = state.get("ludusBuildings", {})
 	var buildings: Dictionary = raw_buildings if raw_buildings is Dictionary else {}
 	for fighter_index in range(roster.size()):
@@ -712,6 +709,7 @@ func _advance_facility_training(roster: Array) -> void:
 			assignment["fatigue"] = fatigue
 			assignments[fighter_id] = assignment
 			continue
+		active_drills[fighter_id] = station_id
 		var progress := maxi(0, int(assignment.get("progress", 0))) + 1
 		fatigue = mini(3, fatigue + 2)
 		var required_sessions := _training_sessions_required(station_level)
@@ -730,6 +728,7 @@ func _advance_facility_training(roster: Array) -> void:
 		assignment["fatigue"] = fatigue
 		assignments[fighter_id] = assignment
 	state["trainingAssignments"] = assignments
+	_advance_paired_training_bonds(roster, active_drills)
 
 func get_roster_capacity() -> int:
 	var upgrades_value: Variant = state.get("upgrades", {})
@@ -1222,35 +1221,30 @@ func _is_active_relationship_fighter(fighter: Dictionary) -> bool:
 	return not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)) and not bool(fighter.get("retired", false))
 
 
-func _advance_paired_training_bonds(roster: Array) -> void:
-	var raw_assignments: Variant = state.get("trainingAssignments", {})
-	if not raw_assignments is Dictionary or raw_assignments.is_empty():
+func _advance_paired_training_bonds(roster: Array, active_drills: Dictionary) -> void:
+	if active_drills.is_empty():
 		return
-	var raw_buildings: Variant = state.get("ludusBuildings", {})
-	var buildings: Dictionary = raw_buildings if raw_buildings is Dictionary else {}
 	var station_groups: Dictionary = {}
-	var assignment_ids: Array = raw_assignments.keys()
-	assignment_ids.sort()
-	for fighter_id_value in assignment_ids:
+	var fighter_ids: Array = active_drills.keys()
+	fighter_ids.sort()
+	for fighter_id_value in fighter_ids:
 		var fighter_id := str(fighter_id_value)
-		var assignment_value: Variant = raw_assignments[fighter_id_value]
-		if not assignment_value is Dictionary:
+		var station_id := str(active_drills[fighter_id_value])
+		if _find_roster_fighter_index(roster, fighter_id) < 0:
 			continue
-		var station_id := str(assignment_value.get("stationId", ""))
-		if int(buildings.get(station_id, 0)) <= 0 or _find_roster_fighter_index(roster, fighter_id) < 0:
-			continue
-		var station_members: Array = station_groups.get(station_id, [])
-		station_members.append(fighter_id)
-		station_groups[station_id] = station_members
+		var members: Array = station_groups.get(station_id, [])
+		members.append(fighter_id)
+		station_groups[station_id] = members
 	var station_ids: Array = station_groups.keys()
 	station_ids.sort()
 	for station_id_value in station_ids:
-		var station_members: Array = station_groups[str(station_id_value)]
-		if station_members.size() < 2:
+		var members: Array = station_groups[str(station_id_value)]
+		if members.size() < 2:
 			continue
-		for first_index in range(station_members.size()):
-			for second_index in range(first_index + 1, station_members.size()):
-				_apply_bond_event_to_roster(roster, str(station_members[first_index]), str(station_members[second_index]), "training_respect")
+		for first_index in range(members.size()):
+			for second_index in range(first_index + 1, members.size()):
+				_apply_bond_event_to_roster(roster, str(members[first_index]), str(members[second_index]), "training_respect")
+
 
 
 func _append_fighter_career_event(fighter: Dictionary, event_type: String, message: String) -> void:
