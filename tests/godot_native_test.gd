@@ -2347,7 +2347,7 @@ func _run_suite() -> void:
 		if not is_equal_approx(team_stage.player_sprite.scale.x, 6.0) or not is_equal_approx(team_stage.enemy_sprite.scale.x, 6.0):
 			failures.append("Native 1v1 duelists did not use the enlarged 6x integer hero scale.")
 		var solo_floor := team_stage.size.y * 0.80
-		if absf(team_stage.player_sprite.position.y + 40.0 * 6.0 - solo_floor) > 0.51 or absf(team_stage.enemy_sprite.position.y + 40.0 * 5.0 - solo_floor) > 0.51:
+		if absf(team_stage.player_sprite.position.y + 40.0 * 6.0 - solo_floor) > 0.51 or absf(team_stage.enemy_sprite.position.y + 40.0 * 6.0 - solo_floor) > 0.51:
 			failures.append("Native 1v1 enlarged sprites lost exact foot contact with the arena floor.")
 		if absf(team_stage.player_sprite.position.x + 16.0 * 6.0 - team_stage._player_x) > 0.51 or absf(team_stage.enemy_sprite.position.x + 16.0 * 6.0 - team_stage._enemy_x) > 0.51:
 			failures.append("Native 1v1 enlarged sprites drifted away from their centre anchor.")
