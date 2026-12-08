@@ -33,7 +33,7 @@ test('profile proportions, helmet and shield no longer reuse broad frontal silho
   assert.match(renderer, /"parmula":/);
   assert.match(renderer, /"hoplon", "round"/);
   assert.match(renderer, /var x := 7 \+ int\(frame\.get\("body", 0\)\)/);
-  assert.match(renderer, /vertical, slightly curved profile rather than a/);
+  assert.match(renderer, /Side-on shield edges are school-specific/);
 });
 
 test('neutral guard crouches by school and its weapon is carried forward from a connected grip', () => {
