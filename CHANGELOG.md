@@ -1,3 +1,10 @@
+## 2026-12-08 — P183/P184: improve human anatomy and separate all sixteen school silhouettes
+
+- Refined the 32×40 side-facing fighter renderer: narrower torso/waist and limbs, longer legs, compact head/helmet, tighter footwear and weapon-arm width tied to the school/physique profile.
+- Added distinct side-profile equipment cues across all sixteen schools, including the Provocator parmula, Bestiarius hide mantle, Retiarius galerus/net, Dimachaerus paired blades, Scissor manica, Sagittarius quiver and Ballistarius bolt case. Murmillo's fish-fin crest and Secutor's enclosed throat-guard helmet now have separate contours.
+- Arena framing uses integer 6× for 1v1, 4× for 3v3 and 3× for 5v5. No combat statistics, outcome rules or save schema changed.
+- Native regressions require distinct school body profiles across four physiques, visible class signatures across 24 poses, at least 16 pixels of separation between signature masks and at least 40 pixels between full-body black silhouettes. Exact-HEAD CI #1082 passed, including atlas validation, captures and Windows/Linux exports. Full evidence is in P183–P184 of the Argos handoff. This is still an ongoing visual pass, not final art approval.
+
 ## 2026-12-08 — P182: introduce a side-facing gladiator base
 
 - Rebuilt the native 32×40 composition around a right-facing combat profile: narrower torso/waist, staggered feet, recessed far limbs, a forward weapon arm, one visible eye and a projecting nose. The existing class/equipment/animation catalogue remains attached to the renderer.
