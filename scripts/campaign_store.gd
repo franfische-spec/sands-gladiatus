@@ -71,7 +71,7 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"settings": {"reducedMotion": false, "animationSpeed": "normal", "confirmReset": true, "theme": "imperial", "bloodEffects": "full", "damageNumbers": true, "compactUi": false, "audioEnabled": false, "audioVolume": 35},
 		"lanista": {"level": 1, "xp": 0, "skillPoints": 1, "skills": {}},
 		"doctore": {"fighterId": null, "level": 1, "xp": 0, "skillPoints": 0, "skills": {}},
-		"legacy": {"nextCheckDay": 35, "active": null, "history": [], "family": [], "honors": [], "hall": {"built": false, "builtDay": null, "monuments": []}},
+		"legacy": {"nextCheckDay": 35, "active": null, "history": [], "family": [], "honors": [], "sharedHonors": [], "hall": {"built": false, "builtDay": null, "monuments": []}},
 		"politics": {"officeTier": 0, "influence": 0, "issuePositions": {}, "campaign": null, "lastElection": null},
 		"inventory": {"salves": 0, "manuals": 0},
 		"equipmentInventory": [],
@@ -175,7 +175,7 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 		hall["built"] = true
 		hall["builtDay"] = _safe_campaign_day(hall.get("builtDay", null), int(normalized.get("day", 1)))
 	legacy["hall"] = hall
-	for key in ["family", "honors", "history"]:
+	for key in ["family", "honors", "history", "sharedHonors"]:
 		if not legacy.get(key, []) is Array:
 			legacy[key] = []
 	normalized["legacy"] = legacy
@@ -1361,8 +1361,10 @@ func grant_champion_reward(fighter_id: String, reward_kind: String) -> Dictionar
 			continue
 		if bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)) or not is_champion_candidate(fighter):
 			return {"ok": false, "reason": "not-champion"}
-		var legacy: Dictionary = state.get("legacy", {})
-		var honors: Array = legacy.get("honors", [])
+		var legacy_value: Variant = state.get("legacy", {})
+		var legacy: Dictionary = legacy_value.duplicate(true) if legacy_value is Dictionary else {}
+		var honors_value: Variant = legacy.get("honors", [])
+		var honors: Array = honors_value.duplicate(true) if honors_value is Array else []
 		for existing in honors:
 			if str(existing.get("fighterId", "")) == fighter_id and str(existing.get("kind", "")) == reward_kind:
 				return {"ok": false, "reason": "already-awarded"}
@@ -1370,12 +1372,18 @@ func grant_champion_reward(fighter_id: String, reward_kind: String) -> Dictionar
 		var cost := int(reward.get("cost", 0))
 		if int(state.get("denarii", 0)) < cost:
 			return {"ok": false, "reason": "funds", "cost": cost}
+		var reward_day := maxi(1, int(state.get("day", 1)))
 		state["denarii"] = int(state.get("denarii", 0)) - cost
-		honors.push_front({"fighterId": fighter_id, "name": str(fighter.get("name", "")), "kind": reward_kind, "day": int(state.get("day", 1)), "value": int(reward.get("value", 0))})
+		honors.push_front({
+			"fighterId": fighter_id,
+			"name": str(fighter.get("name", "")),
+			"kind": reward_kind,
+			"day": reward_day,
+			"value": int(reward.get("value", 0))
+		})
 		while honors.size() > 120:
 			honors.pop_back()
 		legacy["honors"] = honors
-		state["legacy"] = legacy
 		match reward_kind:
 			"purse":
 				fighter["personalSavings"] = mini(10000, int(fighter.get("personalSavings", 0)) + int(reward.get("value", 0)))
@@ -1386,11 +1394,83 @@ func grant_champion_reward(fighter_id: String, reward_kind: String) -> Dictionar
 		fighter["loyalty"] = mini(100, int(fighter.get("loyalty", 50)) + 2)
 		_append_fighter_career_event(fighter, "honor", str(reward.get("text", "")))
 		roster[index] = fighter
+		var fair_reward_pairs := _record_same_day_fair_reward_pairs(roster, legacy, fighter_id, reward_kind, reward_day)
+		state["legacy"] = legacy
 		state["roster"] = roster
 		_append_event("%s received %s." % [str(fighter.get("name", "A champion")), str(reward.get("title", reward_kind))])
-		return {"ok": true, "cost": cost, "reward": reward}
+		if fair_reward_pairs > 0:
+			_append_event("Equal %s honours were recognised across %d existing champion bond%s." % [
+				reward_kind.replace("_", " "),
+				fair_reward_pairs,
+				"" if fair_reward_pairs == 1 else "s"
+			])
+		return {"ok": true, "cost": cost, "reward": reward, "fairRewardPairs": fair_reward_pairs}
 	return {"ok": false, "reason": "fighter-not-found"}
 
+
+func _record_same_day_fair_reward_pairs(roster: Array, legacy: Dictionary, rewarded_fighter_id: String, reward_kind: String, reward_day: int) -> int:
+	var recipient_index := _find_roster_fighter_index(roster, rewarded_fighter_id)
+	if recipient_index < 0:
+		return 0
+	var recipient: Dictionary = roster[recipient_index]
+	if not _is_active_relationship_fighter(recipient):
+		return 0
+	var honors_value: Variant = legacy.get("honors", [])
+	var honors: Array = honors_value if honors_value is Array else []
+	var shared_value: Variant = legacy.get("sharedHonors", [])
+	var shared_honors: Array = shared_value.duplicate(true) if shared_value is Array else []
+	var recorded_pair_days: Dictionary = {}
+	for shared_entry in shared_honors:
+		if not shared_entry is Dictionary:
+			continue
+		recorded_pair_days[str(shared_entry.get("key", ""))] = true
+	var new_shared_pairs := 0
+	for partner_value in roster:
+		if not partner_value is Dictionary:
+			continue
+		var partner: Dictionary = partner_value
+		var partner_id := str(partner.get("id", ""))
+		if partner_id.is_empty() or partner_id == rewarded_fighter_id or not _is_active_relationship_fighter(partner):
+			continue
+		var matching_honor := false
+		for honor in honors:
+			if not honor is Dictionary:
+				continue
+			if str(honor.get("fighterId", "")) == partner_id and str(honor.get("kind", "")) == reward_kind and int(honor.get("day", -1)) == reward_day:
+				matching_honor = true
+				break
+		if not matching_honor:
+			continue
+		if _find_bond_index(recipient, partner_id) < 0 or _find_bond_index(partner, rewarded_fighter_id) < 0:
+			continue
+		var pair_ids: Array[String] = [rewarded_fighter_id, partner_id]
+		pair_ids.sort()
+		# One fair-reward memory per pair per day prevents repeated relationship gains
+		# from multiple different reward types during the same player session.
+		var pair_day_key := "%s|%s|%d" % [pair_ids[0], pair_ids[1], reward_day]
+		if recorded_pair_days.has(pair_day_key):
+			continue
+		var event_result: Dictionary = _apply_bond_event_to_roster(roster, rewarded_fighter_id, partner_id, "fair_reward")
+		if not bool(event_result.get("ok", false)):
+			continue
+		shared_honors.push_front({
+			"key": pair_day_key,
+			"firstFighterId": pair_ids[0],
+			"secondFighterId": pair_ids[1],
+			"kind": reward_kind,
+			"day": reward_day
+		})
+		recorded_pair_days[pair_day_key] = true
+		new_shared_pairs += 1
+		_append_event("A fair %s was recognised between %s and %s." % [
+			reward_kind.replace("_", " "),
+			str(recipient.get("name", rewarded_fighter_id)),
+			str(partner.get("name", partner_id))
+		])
+	while shared_honors.size() > 120:
+		shared_honors.pop_back()
+	legacy["sharedHonors"] = shared_honors
+	return new_shared_pairs
 func pray_at_sanctuary(fighter_id: String, intention: String) -> Dictionary:
 	if _has_active_run():
 		return {"ok": false, "reason": "arena-active"}
