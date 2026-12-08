@@ -56,7 +56,7 @@ test('solo command validation allows ranged, sidearm and reload intentions witho
 
 test('continuous combat automatically changes to sidearm or unarmed when projectiles are exhausted', () => {
   const advance = block(simulator, 'func _advance_actor(');
-  assert.match(advance, /manualOrder == "sidearm"/);
+  assert.match(advance, /manual_order == "sidearm"/);
   assert.match(advance, /ammo/);
   assert.match(advance, /hasSidearm/);
   assert.match(advance, /activeWeaponType/);
@@ -69,7 +69,7 @@ test('melee damage and event payloads use the active weapon, while sidearm use l
   assert.match(attack, /activeWeaponDamage/);
   assert.match(attack, /weaponType/);
   assert.match(attack, /ranged/);
-  assert.match(native, /sidearm order fired a ranged projectile/);
+  assert.match(native, /sidearm order fired a ranged projectile/i);
   assert.match(native, /sidearm fallback did not preserve the remaining ammunition/);
 });
 

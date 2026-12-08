@@ -2715,7 +2715,7 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var sidearm_id := str(gear.get("offhandWeapon", ""))
 	var sidearm: Dictionary = equipment.get(sidearm_id, {})
 	var sidearm_classes: Array = sidearm.get("classes", []) if sidearm.get("classes", []) is Array else []
-	var sidearm_compatible := sidearm.get("slot", "") == "offhandWeapon" and sidearm.get("weaponType", "") == "sidearm" and (sidearm_classes.is_empty() or sidearm_classes.has(str(fighter.get("classId", "murmillo"))))
+	var sidearm_compatible: bool = sidearm.get("slot", "") == "offhandWeapon" and sidearm.get("weaponType", "") == "sidearm" and (sidearm_classes.is_empty() or sidearm_classes.has(str(fighter.get("classId", "murmillo"))))
 	fighter["sidearmWeaponId"] = sidearm_id if sidearm_compatible else ""
 	fighter["sidearmWeaponType"] = str(sidearm.get("weaponType", "")) if sidearm_compatible else ""
 	fighter["sidearmWeaponDamage"] = int(sidearm.get("modifiers", {}).get("damage", 0)) if sidearm_compatible else 0
