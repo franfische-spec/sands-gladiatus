@@ -35,7 +35,8 @@ test('profile proportions, helmet and shield no longer reuse broad frontal silho
   assert.match(renderer, /cross_width := clampi\(target_width, 3, 5\)/);
   assert.match(renderer, /frame\.get\("weaponElbowX", 0\)/);
   assert.match(renderer, /frame\.get\("weaponElbowY", 0\)/);
-  assert.match(renderer, /_draw_articulated_arm_segment\(data, shoulder, elbow, palette\)[\s\S]*?_draw_articulated_arm_segment\(data, elbow, wrist, palette\)/);
+  assert.ok(renderer.includes("_draw_articulated_arm_segment(data, shoulder, elbow, palette, arm_segment_width)"));
+  assert.ok(renderer.includes("_draw_articulated_arm_segment(data, elbow, wrist, palette, arm_segment_width)"));
   assert.match(renderer, /shoulder_x - 2, shoulder_y - 2/);
   assert.doesNotMatch(renderer, /var near_arm_rows/);
   assert.match(renderer, /func _draw_profile_armor_finish/);
