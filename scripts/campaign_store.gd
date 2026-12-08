@@ -291,7 +291,11 @@ func advance_week(database: GameDatabase) -> void:
 			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + healing)
 			var base_xp := int(round(float(daily_experience) * training_factor))
 			var bond_effort := get_bond_training_multiplier(fighter, roster)
-			var experience: int = maxi(0, int(round(float(base_xp) * bond_effort)))
+			# Carry fractional effort across the seven native daily ticks; otherwise
+			# a modest +4%/-4% modifier would be rounded away every day.
+			var bond_xp_pool := maxf(0.0, float(fighter.get("bondTrainingRemainder", 0.0))) + float(base_xp) * bond_effort
+			var experience: int = maxi(0, int(floor(bond_xp_pool)))
+			fighter["bondTrainingRemainder"] = clampf(bond_xp_pool - float(experience), 0.0, 0.999999)
 			var xp: int = maxi(0, int(fighter.get("xp", 0))) + experience
 			var level := maxi(1, int(fighter.get("level", 1)))
 			var levels_gained := 0
@@ -1153,21 +1157,30 @@ func get_fighter_relationships(fighter_id: String) -> Array[Dictionary]:
 func get_bond_training_multiplier(fighter: Dictionary, roster: Array) -> float:
 	if fighter.is_empty():
 		return 1.0
-	var active_ids: Dictionary = {}
+	var active_by_id: Dictionary = {}
 	for entry in roster:
 		if entry is Dictionary and _is_active_relationship_fighter(entry):
-			active_ids[str(entry.get("id", ""))] = true
+			active_by_id[str(entry.get("id", ""))] = entry
+	var fighter_id := str(fighter.get("id", ""))
 	var cooperative := false
 	var strained := false
 	for bond_value in fighter.get("bonds", []):
 		if not bond_value is Dictionary:
 			continue
 		var partner_id := str(bond_value.get("partnerId", ""))
-		if not active_ids.has(partner_id):
+		if partner_id.is_empty() or not active_by_id.has(partner_id):
+			continue
+		var partner: Dictionary = active_by_id[partner_id]
+		var reciprocal_index := _find_bond_index(partner, fighter_id)
+		if reciprocal_index < 0:
 			continue
 		var bond: Dictionary = _normalize_bond(bond_value, partner_id)
-		cooperative = cooperative or (int(bond.get("trust", 50)) >= 70 and int(bond.get("respect", 50)) >= 70 and int(bond.get("resentment", 0)) < 60)
-		strained = strained or int(bond.get("trust", 50)) < 25 or int(bond.get("resentment", 0)) >= 75
+		var reciprocal: Dictionary = _normalize_bond(partner["bonds"][reciprocal_index], fighter_id)
+		var trust := mini(int(bond.get("trust", 50)), int(reciprocal.get("trust", 50)))
+		var respect := mini(int(bond.get("respect", 50)), int(reciprocal.get("respect", 50)))
+		var resentment := maxi(int(bond.get("resentment", 0)), int(reciprocal.get("resentment", 0)))
+		cooperative = cooperative or (trust >= 70 and respect >= 70 and resentment < 60)
+		strained = strained or trust < 25 or resentment >= 75
 	if cooperative and not strained:
 		return 1.04
 	if strained and not cooperative:
