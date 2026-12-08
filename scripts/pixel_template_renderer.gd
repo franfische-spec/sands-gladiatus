@@ -170,10 +170,10 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], 18 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
 
 	# The near arm bends forward into the weapon's authored hand point.
+	var weapon_hand_x := 23 + body_x + arm_lean + weapon_arm_x
 	var near_arm_rows := ["....KK.", "...KmmmK", "..KmmmmK", ".KmmmhmK", "..KssK.", "...KmmK.", "....KK.."]
 	var near_arm_left := weapon_hand_x - profile_arm_width + 1
 	_stamp_scaled_rows(data, near_arm_rows, near_arm_left, arm_top_y + weapon_arm_y + body_y, palette, profile_arm_width, arm_lean)
-	var weapon_hand_x := 23 + body_x + arm_lean + weapon_arm_x
 	var weapon_hand_y := 22 + weapon_arm_y + body_y
 	_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 2, palette["u"])
 	_set_pixel_safe(data, weapon_hand_x, weapon_hand_y - 2, palette["s"])
