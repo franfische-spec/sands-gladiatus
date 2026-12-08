@@ -236,26 +236,54 @@ func _profile_shadow_palette(palette: Dictionary) -> Dictionary:
 
 
 func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_style: String, helmet_art: Dictionary, layers: Dictionary, body_x: int = 0, body_y: int = 0) -> void:
-	# A narrow jaw, projecting nasal bridge and rear skull establish a true fighting profile.
+	# A compact cranial wedge, brow, nose bridge and jaw avoid the oversized spherical head.
 	var face_rows := [
 		"..KKKKK..", ".KHHMMMK.", "KHHMMMMMK", "KMMMMMMMK",
-		"KMMMMMMMMK", ".KMMMMMK..", "..KSSK...", "...KK...."
+		".KMMMMMMK", "..KMMMMK..", "...KSSK...", "....KK...."
 	]
 	var head_x := 14 + body_x
 	var head_y := 4 + body_y
 	_stamp(image, face_rows, head_x, head_y, palette)
 	if helmet_style == "none":
-		_stamp_scaled_rows(image, layers.get("hair", []), head_x, head_y - 2, palette, 9)
+		_stamp_scaled_rows(image, layers.get("hair", []), head_x + 1, head_y - 2, palette, 7)
 	else:
 		var helmet_rows: Variant = helmet_art.get(helmet_style, helmet_art.get("crest", []))
-		_stamp_scaled_rows(image, helmet_rows, head_x - 1, body_y, palette, 10, 0, 0, 0, 8)
+		_stamp_scaled_rows(image, helmet_rows, head_x, body_y, palette, 8, 0, 0, 0, 8)
 		if helmet_style != "hood":
-			# A recessed single eye, cheek guard and nose point face the opponent.
+			# One recessed eye slit follows the opponent-facing plane of the face.
 			_pixel_line(image, head_x + 5, head_y + 3, head_x + 6, head_y + 3, palette["#"])
 			_set_pixel_safe(image, head_x + 7, head_y + 4, palette["g"])
 			_pixel_line(image, head_x + 1, head_y + 7, head_x + 5, head_y + 7, palette["a"])
+		# Each helmet family gets a distinct edge profile rather than the same rounded cap.
+		match helmet_style:
+			"crest":
+				_pixel_line(image, head_x - 2, head_y - 1, head_x + 3, head_y - 3, palette["K"])
+				_pixel_line(image, head_x + 3, head_y - 3, head_x + 8, head_y - 2, palette["K"])
+				_pixel_line(image, head_x - 1, head_y - 1, head_x + 4, head_y - 2, palette["g"])
+			"high":
+				_pixel_line(image, head_x - 1, head_y - 1, head_x + 2, head_y - 5, palette["K"])
+				_pixel_line(image, head_x + 2, head_y - 5, head_x + 7, head_y - 2, palette["b"])
+			"attic":
+				_pixel_line(image, head_x - 1, head_y + 1, head_x + 4, head_y - 1, palette["K"])
+				_pixel_line(image, head_x + 4, head_y - 1, head_x + 8, head_y + 1, palette["g"])
+				_pixel_line(image, head_x + 7, head_y + 4, head_x + 8, head_y + 8, palette["K"])
+			"nasal":
+				_pixel_line(image, head_x + 7, head_y + 2, head_x + 8, head_y + 7, palette["K"])
+				_set_pixel_safe(image, head_x + 8, head_y + 4, palette["g"])
+			"kabuto":
+				_pixel_line(image, head_x + 1, head_y + 1, head_x - 2, head_y - 2, palette["K"])
+				_pixel_line(image, head_x - 2, head_y - 2, head_x + 2, head_y - 1, palette["g"])
+				_pixel_line(image, head_x + 6, head_y + 6, head_x + 9, head_y + 9, palette["K"])
+				_pixel_line(image, head_x + 2, head_y + 7, head_x + 6, head_y + 8, palette["b"])
+			"closed":
+				_pixel_line(image, head_x + 6, head_y + 5, head_x + 8, head_y + 8, palette["K"])
+				_set_pixel_safe(image, head_x + 7, head_y + 7, palette["b"])
+			"open":
+				_pixel_line(image, head_x + 3, head_y + 1, head_x + 8, head_y + 1, palette["K"])
+			"hood":
+				_pixel_line(image, head_x - 1, head_y + 2, head_x + 1, head_y + 7, palette["u"])
+				_pixel_line(image, head_x + 1, head_y + 7, head_x + 7, head_y + 8, palette["u"])
 	_draw_face_details(image, palette, seed, helmet_style, body_x, body_y)
-
 
 func _draw_armor_finish(image: Image, palette: Dictionary, armor: String, left: int, top: int, width: int, height: int) -> void:
 	var right := left + width - 1
@@ -429,124 +457,112 @@ func _draw_champion_cape(image: Image, palette: Dictionary, body_x: int, body_y:
 	_stamp(image, cape_rows, 4 + body_x, 13 + body_y, palette)
 
 func _draw_class_signature(image: Image, class_id: String, palette: Dictionary, body_x: int, body_y: int) -> void:
+	# These are equipment silhouettes and anatomical cues, placed on the side-facing
+	# body planes. Their outlines are deliberately visible without relying on house colour.
 	match class_id:
 		"murmillo":
-			# A short fish-fin crest ridge catches light above the heavy cheeked helmet.
-			_pixel_line(image, 13 + body_x, 3 + body_y, 16 + body_x, 1 + body_y, palette["K"])
-			_pixel_line(image, 16 + body_x, 1 + body_y, 21 + body_x, 2 + body_y, palette["K"])
-			_pixel_line(image, 14 + body_x, 3 + body_y, 19 + body_x, 2 + body_y, palette["g"])
-			_set_pixel_safe(image, 20 + body_x, 3 + body_y, palette["b"])
+			# Heavy fish-fin crest and a short raised rim over the brow.
+			_pixel_line(image, 14 + body_x, 4 + body_y, 17 + body_x, 1 + body_y, palette["K"])
+			_pixel_line(image, 17 + body_x, 1 + body_y, 23 + body_x, 2 + body_y, palette["K"])
+			_pixel_line(image, 15 + body_x, 3 + body_y, 21 + body_x, 2 + body_y, palette["g"])
+			_pixel_line(image, 19 + body_x, 3 + body_y, 22 + body_x, 4 + body_y, palette["b"])
 		"secutor":
-			# Layered neck plates reinforce the sealed pursuit helmet silhouette.
-			_pixel_line(image, 9 + body_x, 8 + body_y, 12 + body_x, 12 + body_y, palette["K"])
-			_pixel_line(image, 12 + body_x, 12 + body_y, 20 + body_x, 12 + body_y, palette["K"])
-			_pixel_line(image, 11 + body_x, 9 + body_y, 13 + body_x, 12 + body_y, palette["j"])
-			_pixel_line(image, 14 + body_x, 12 + body_y, 18 + body_x, 12 + body_y, palette["k"])
-			_set_pixel_safe(image, 19 + body_x, 11 + body_y, palette["b"])
+			# Enclosed pursuit helmet with a long articulated neck and jaw guard.
+			_stamp(image, [".KKKK.", "KbbbbK", "KbbggK", ".KKKK."], 12 + body_x, 9 + body_y, palette)
+			_pixel_line(image, 13 + body_x, 13 + body_y, 21 + body_x, 13 + body_y, palette["K"])
+			_pixel_line(image, 16 + body_x, 12 + body_y, 20 + body_x, 12 + body_y, palette["j"])
 		"thraex":
-			# Curved knee and shin plates make the forward duelist leg unmistakable.
-			_pixel_line(image, 20 + body_x, 26 + body_y, 24 + body_x, 28 + body_y, palette["K"])
-			_pixel_line(image, 24 + body_x, 28 + body_y, 23 + body_x, 33 + body_y, palette["K"])
-			_pixel_line(image, 21 + body_x, 27 + body_y, 23 + body_x, 29 + body_y, palette["g"])
-			_pixel_line(image, 23 + body_x, 29 + body_y, 22 + body_x, 32 + body_y, palette["b"])
-			_set_pixel_safe(image, 21 + body_x, 28 + body_y, palette["a"])
+			# One long curved greave and raised knee rim on the leading leg.
+			_pixel_line(image, 18 + body_x, 27 + body_y, 22 + body_x, 28 + body_y, palette["K"])
+			_pixel_line(image, 22 + body_x, 28 + body_y, 21 + body_x, 35 + body_y, palette["K"])
+			_pixel_line(image, 19 + body_x, 28 + body_y, 21 + body_x, 30 + body_y, palette["g"])
+			_pixel_line(image, 21 + body_x, 30 + body_y, 20 + body_x, 34 + body_y, palette["b"])
+			_set_pixel_safe(image, 19 + body_x, 31 + body_y, palette["a"])
 		"hoplomachus":
-			# A leather cross-body baldric balances the spear and small parmula.
-			_pixel_line(image, 9 + body_x, 13 + body_y, 18 + body_x, 21 + body_y, palette["u"])
-			_pixel_line(image, 10 + body_x, 13 + body_y, 19 + body_x, 21 + body_y, palette["w"])
-			_set_pixel_safe(image, 17 + body_x, 20 + body_y, palette["g"])
-			_set_pixel_safe(image, 18 + body_x, 21 + body_y, palette["b"])
+			# Raised Attic crest and a diagonal leather baldric across the narrow torso.
+			_pixel_line(image, 14 + body_x, 3 + body_y, 17 + body_x, 1 + body_y, palette["K"])
+			_pixel_line(image, 17 + body_x, 1 + body_y, 21 + body_x, 3 + body_y, palette["g"])
+			_pixel_line(image, 11 + body_x, 13 + body_y, 18 + body_x, 21 + body_y, palette["u"])
+			_pixel_line(image, 12 + body_x, 13 + body_y, 19 + body_x, 21 + body_y, palette["w"])
+			_set_pixel_safe(image, 18 + body_x, 20 + body_y, palette["g"])
 		"provocator":
-			_stamp(image, [".KKK.", "KbbgK", "KbbgK", ".KKK."], 21 + body_x, 14 + body_y, palette)
+			# A forward shoulder plate and reinforced breastplate edge.
+			_stamp(image, [".KKKK.", "KbbbgK", "KbaagK", ".KbbK."], 19 + body_x, 13 + body_y, palette)
+			_pixel_line(image, 19 + body_x, 18 + body_y, 23 + body_x, 20 + body_y, palette["g"])
 		"retiarius":
-			var net_x := 5 + body_x
-			var net_y := 10 + body_y
-			# A draped mesh bundle rides behind the left shoulder, not as a held shield.
-			_pixel_line(image, net_x, net_y, net_x + 7, net_y + 4, palette["K"])
-			_pixel_line(image, net_x + 7, net_y + 4, net_x + 9, net_y + 12, palette["K"])
-			_pixel_line(image, net_x + 9, net_y + 12, net_x + 4, net_y + 16, palette["K"])
-			_pixel_line(image, net_x + 4, net_y + 16, net_x - 1, net_y + 11, palette["K"])
-			_pixel_line(image, net_x - 1, net_y + 11, net_x, net_y, palette["K"])
-			_pixel_line(image, net_x, net_y + 4, net_x + 7, net_y + 13, palette["w"])
+			# The galerus is carried on one shoulder; weighted mesh hangs behind the back.
+			_stamp(image, ["..KKKK.", ".KbbbgK", "KbbggbbK", ".KKKKK.."], 18 + body_x, 10 + body_y, palette)
+			var net_x := 6 + body_x
+			var net_y := 12 + body_y
+			_pixel_line(image, net_x, net_y, net_x + 7, net_y + 3, palette["K"])
+			_pixel_line(image, net_x + 7, net_y + 3, net_x + 8, net_y + 12, palette["K"])
+			_pixel_line(image, net_x + 8, net_y + 12, net_x + 3, net_y + 16, palette["K"])
+			_pixel_line(image, net_x + 3, net_y + 16, net_x - 1, net_y + 10, palette["K"])
+			_pixel_line(image, net_x, net_y + 2, net_x + 7, net_y + 12, palette["w"])
 			_pixel_line(image, net_x + 3, net_y + 1, net_x + 2, net_y + 14, palette["v"])
-			_pixel_line(image, net_x + 7, net_y + 4, net_x - 1, net_y + 11, palette["w"])
-			_pixel_line(image, net_x + 1, net_y + 10, net_x + 8, net_y + 8, palette["v"])
-			_set_pixel_safe(image, net_x + 4, net_y + 16, palette["K"])
-			_set_pixel_safe(image, net_x + 2, net_y + 18, palette["b"])
+			_set_pixel_safe(image, net_x + 4, net_y + 16, palette["b"])
 		"dimachaerus":
-			_pixel_line(image, 10 + body_x, 26 + body_y, 4 + body_x, 9 + body_y, palette["K"])
-			_pixel_line(image, 11 + body_x, 25 + body_y, 5 + body_x, 9 + body_y, palette["b"])
-			_pixel_line(image, 3 + body_x, 12 + body_y, 7 + body_x, 10 + body_y, palette["g"])
+			# A second short blade is held independently by the recessed hand.
+			_pixel_line(image, 12 + body_x, 20 + body_y, 8 + body_x, 8 + body_y, palette["K"])
+			_pixel_line(image, 13 + body_x, 19 + body_y, 9 + body_x, 8 + body_y, palette["j"])
+			_pixel_line(image, 8 + body_x, 8 + body_y, 5 + body_x, 6 + body_y, palette["g"])
+			_pixel_line(image, 22 + body_x, 21 + body_y, 27 + body_x, 10 + body_y, palette["K"])
 		"bestiarius":
-			# Short hide mantle and paired beast-hunter horn trophies.
-			_pixel_line(image, 6 + body_x, 12 + body_y, 10 + body_x, 16 + body_y, palette["K"])
-			_pixel_line(image, 6 + body_x, 12 + body_y, 11 + body_x, 14 + body_y, palette["w"])
-			_pixel_line(image, 21 + body_x, 14 + body_y, 26 + body_x, 12 + body_y, palette["w"])
-			_pixel_line(image, 8 + body_x, 14 + body_y, 6 + body_x, 11 + body_y, palette["K"])
-			_pixel_line(image, 6 + body_x, 11 + body_y, 10 + body_x, 13 + body_y, palette["u"])
-			_pixel_line(image, 23 + body_x, 13 + body_y, 26 + body_x, 11 + body_y, palette["K"])
-			_pixel_line(image, 26 + body_x, 11 + body_y, 24 + body_x, 15 + body_y, palette["u"])
-			_set_pixel_safe(image, 7 + body_x, 15 + body_y, palette["K"])
-			_set_pixel_safe(image, 25 + body_x, 15 + body_y, palette["K"])
+			# Broken hide mantle covers the rear shoulder and leaves the weapon arm free.
+			_stamp(image, ["..KKKK..", ".KuuwwuK", "KuwuwuwK", ".KuuwwK."], 8 + body_x, 9 + body_y, palette)
+			_pixel_line(image, 8 + body_x, 13 + body_y, 6 + body_x, 17 + body_y, palette["K"])
+			_pixel_line(image, 10 + body_x, 16 + body_y, 8 + body_x, 20 + body_y, palette["w"])
 		"laquearius":
+			# A large rope loop trails behind the shoulder, separate from the held line.
 			var loop_points: Array[Vector2i] = [
-				Vector2i(6, 10), Vector2i(9, 11), Vector2i(11, 14), Vector2i(10, 17),
-				Vector2i(7, 19), Vector2i(4, 18), Vector2i(2, 15), Vector2i(3, 12)
+				Vector2i(9, 10), Vector2i(13, 12), Vector2i(14, 17), Vector2i(12, 22),
+				Vector2i(8, 23), Vector2i(5, 20), Vector2i(5, 15), Vector2i(7, 11)
 			]
 			for point_index in range(loop_points.size()):
 				var next_point: Vector2i = loop_points[(point_index + 1) % loop_points.size()]
-				_pixel_line(image, loop_points[point_index].x + body_x, loop_points[point_index].y + body_y, next_point.x + body_x, next_point.y + body_y, palette["b"])
-			_pixel_line(image, 10 + body_x, 16 + body_y, 15 + body_x, 20 + body_y, palette["b"])
-			_set_pixel_safe(image, 2 + body_x, 15 + body_y, palette["g"])
+				_pixel_line(image, loop_points[point_index].x + body_x, loop_points[point_index].y + body_y, next_point.x + body_x, next_point.y + body_y, palette["w"])
+			_pixel_line(image, 13 + body_x, 19 + body_y, 19 + body_x, 22 + body_y, palette["b"])
 		"scissor":
-			_stamp(image, ["KKKK.", "KbbgK", "KbbgK", ".KKK."], 5 + body_x, 16 + body_y, palette)
-			_pixel_line(image, 7 + body_x, 24 + body_y, 3 + body_x, 31 + body_y, palette["K"])
-			_pixel_line(image, 8 + body_x, 24 + body_y, 4 + body_x, 31 + body_y, palette["g"])
+			# A rigid manica and projecting blade guard make the protected arm asymmetric.
+			_stamp(image, ["KKKKK.", "KbbbgK", "KbbbgK", "KbbbgK", ".KKKK."], 20 + body_x, 14 + body_y, palette)
+			_pixel_line(image, 23 + body_x, 20 + body_y, 28 + body_x, 26 + body_y, palette["K"])
+			_pixel_line(image, 24 + body_x, 20 + body_y, 29 + body_x, 25 + body_y, palette["g"])
+			_pixel_line(image, 28 + body_x, 26 + body_y, 27 + body_x, 30 + body_y, palette["K"])
 		"samurai":
-			# Segmented sode shoulder plates echo the lamellar armour without adding bulk.
+			# Three overlapping sode lames protect the near shoulder instead of both sides.
 			for plate_index in range(3):
 				var plate_y := 12 + body_y + plate_index * 2
-				_pixel_line(image, 4 + body_x, plate_y, 9 + body_x, plate_y, palette["K"])
-				_pixel_line(image, 5 + body_x, plate_y + 1, 9 + body_x, plate_y + 1, palette["b"])
-				_pixel_line(image, 22 + body_x, plate_y, 27 + body_x, plate_y, palette["K"])
-				_pixel_line(image, 22 + body_x, plate_y + 1, 26 + body_x, plate_y + 1, palette["g"])
+				_pixel_line(image, 19 + body_x, plate_y, 25 + body_x, plate_y, palette["K"])
+				_pixel_line(image, 20 + body_x, plate_y + 1, 25 + body_x, plate_y + 1, palette["b"])
+				_set_pixel_safe(image, 25 + body_x, plate_y + 1, palette["g"])
 		"norse_raider":
-			# A rough fur mantle gives the mail-clad raider a broad, broken shoulder edge.
-			_stamp(image, ["u.vvwu.", "vwwuwwv", ".wuvwu."], 5 + body_x, 10 + body_y, palette)
-			_stamp(image, [".uvvwu.", "vwwuwwv", "u.wuvw."], 20 + body_x, 10 + body_y, palette)
-			_set_pixel_safe(image, 5 + body_x, 12 + body_y, palette["K"])
-			_set_pixel_safe(image, 26 + body_x, 12 + body_y, palette["K"])
+			# Fur mantle sits across the rear shoulder; beard and nasal guard stay close to the head.
+			_stamp(image, ["..KKKK..", ".KuuwwuK", "KuwuwuwK", ".KuuwwK."], 8 + body_x, 9 + body_y, palette)
+			_pixel_line(image, 18 + body_x, 10 + body_y, 22 + body_x, 11 + body_y, palette["u"])
+			_pixel_line(image, 19 + body_x, 11 + body_y, 22 + body_x, 13 + body_y, palette["1"])
 		"sagittarius":
-			# A narrow back quiver with visible fletching, separate from the bow in hand.
-			_pixel_line(image, 5 + body_x, 8 + body_y, 7 + body_x, 10 + body_y, palette["K"])
-			_pixel_line(image, 7 + body_x, 10 + body_y, 7 + body_x, 22 + body_y, palette["K"])
-			_pixel_line(image, 7 + body_x, 22 + body_y, 4 + body_x, 22 + body_y, palette["K"])
-			_pixel_line(image, 4 + body_x, 22 + body_y, 4 + body_x, 10 + body_y, palette["K"])
-			_pixel_line(image, 5 + body_x, 11 + body_y, 6 + body_x, 20 + body_y, palette["v"])
-			_pixel_line(image, 4 + body_x, 10 + body_y, 2 + body_x, 6 + body_y, palette["K"])
-			_pixel_line(image, 5 + body_x, 10 + body_y, 4 + body_x, 5 + body_y, palette["g"])
-			_pixel_line(image, 6 + body_x, 10 + body_y, 7 + body_x, 5 + body_y, palette["K"])
-			_set_pixel_safe(image, 4 + body_x, 5 + body_y, palette["y"])
+			# A quiver and three arrow heads create a long, narrow back profile.
+			_stamp(image, ["KKKK.", "KbbgK", "KbbgK", "KbbgK", "KbbgK", "KKKK."], 7 + body_x, 12 + body_y, palette)
+			_pixel_line(image, 8 + body_x, 12 + body_y, 8 + body_x, 5 + body_y, palette["K"])
+			_pixel_line(image, 10 + body_x, 12 + body_y, 11 + body_x, 5 + body_y, palette["g"])
+			_pixel_line(image, 12 + body_x, 13 + body_y, 14 + body_x, 7 + body_y, palette["K"])
 		"ballistarius":
-			# A rigid bolt case and metal end caps distinguish the heavy crossbow crew.
-			_stamp(image, ["KKKKK", "Kbbbg", "Kbaag", "Kbbbg", "KgggK"], 3 + body_x, 13 + body_y, palette)
-			_pixel_line(image, 4 + body_x, 11 + body_y, 7 + body_x, 8 + body_y, palette["K"])
-			_pixel_line(image, 5 + body_x, 11 + body_y, 8 + body_x, 8 + body_y, palette["g"])
-			_set_pixel_safe(image, 5 + body_x, 15 + body_y, palette["a"])
-			_set_pixel_safe(image, 5 + body_x, 18 + body_y, palette["a"])
+			# Rigid bolt case and a visible rear loading brace identify the crossbow crew.
+			_stamp(image, ["KKKKK", "Kbbbg", "Kbaag", "Kbbbg", "KgggK"], 8 + body_x, 14 + body_y, palette)
+			_pixel_line(image, 9 + body_x, 12 + body_y, 12 + body_x, 8 + body_y, palette["K"])
+			_pixel_line(image, 10 + body_x, 12 + body_y, 13 + body_x, 8 + body_y, palette["g"])
 		"pugilist":
-			# Leather wraps and blunt knuckle caps identify the unarmed boxing school.
-			_stamp(image, ["KKKK", "KwwK", "KbbK", "KKKK"], 3 + body_x, 20 + body_y, palette)
-			_stamp(image, ["KKKK", "KwwK", "KbbK", "KKKK"], 24 + body_x, 20 + body_y, palette)
-			_set_pixel_safe(image, 2 + body_x, 19 + body_y, palette["g"])
-			_set_pixel_safe(image, 28 + body_x, 19 + body_y, palette["g"])
+			# Unarmoured torso with two compact wrapped hands, not enlarged shoulder pads.
+			_stamp(image, [".KKK.", "KwwuK", "KbbgK", ".KKK."], 11 + body_x, 21 + body_y, palette)
+			_stamp(image, [".KKK.", "KwwuK", "KbbgK", ".KKK."], 22 + body_x, 18 + body_y, palette)
 		"spartan":
-			# A compact Lambda crest on the chest plate is the school mark, not UI decoration.
-			_pixel_line(image, 13 + body_x, 20 + body_y, 16 + body_x, 14 + body_y, palette["g"])
-			_pixel_line(image, 16 + body_x, 14 + body_y, 19 + body_x, 20 + body_y, palette["g"])
-			_pixel_line(image, 16 + body_x, 17 + body_y, 17 + body_x, 20 + body_y, palette["b"])
-			_set_pixel_safe(image, 16 + body_x, 13 + body_y, palette["K"])
-
+			# The Lambda is a narrow chest mark; the tall crest and broad hoplon define the outline.
+			_pixel_line(image, 19 + body_x, 20 + body_y, 22 + body_x, 13 + body_y, palette["g"])
+			_pixel_line(image, 22 + body_x, 13 + body_y, 25 + body_x, 20 + body_y, palette["g"])
+			_pixel_line(image, 22 + body_x, 16 + body_y, 23 + body_x, 20 + body_y, palette["b"])
+			_set_pixel_safe(image, 22 + body_x, 12 + body_y, palette["K"])
+			_pixel_line(image, 14 + body_x, 3 + body_y, 18 + body_x, 1 + body_y, palette["K"])
+			_pixel_line(image, 18 + body_x, 1 + body_y, 22 + body_x, 3 + body_y, palette["g"])
 
 func render_silhouette(fighter: Dictionary, frame_index: int = 0, pose_override: Dictionary = {}) -> Image:
 	var silhouette := render_frame(fighter, frame_index, false, pose_override)
