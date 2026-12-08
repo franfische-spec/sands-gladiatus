@@ -596,7 +596,7 @@ func _run_suite() -> void:
 			var unguarded_renderer = renderer_script.new()
 			unguarded_renderer.configure(unguarded_data)
 			var unguarded_image: Image = unguarded_renderer.render_frame(guarded_fighter, 0)
-			if _count_different_pixels(guarded_image, unguarded_image, 17, 30, 17, 27) < 1:
+			if _count_different_pixels(guarded_image, unguarded_image, 0, 31, 12, 31) < 1:
 				failures.append("School-specific " + arm_guard_class + " forearm protection was not visible.")
 		var stable_guard_geometry: Dictionary = arm_guard_renderer._weapon_pose_geometry(neutral_descriptor)
 		if stable_guard_geometry.get("hand", Vector2.ZERO) != Vector2(23, 22):

@@ -1107,7 +1107,7 @@ func _draw_profile_weapon_arm_guard(image: Image, palette: Dictionary, style: St
 	if style.is_empty() or style == "none":
 		return
 	var direction := Vector2(wrist - elbow)
-	if direction.length() < 3.0:
+	if direction.length() < 1.0:
 		return
 	var axis := direction.normalized()
 	var normal := Vector2(-axis.y, axis.x)
