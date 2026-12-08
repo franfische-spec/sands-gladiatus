@@ -508,7 +508,7 @@ func _draw_class_signature(image: Image, class_id: String, palette: Dictionary, 
 			_pixel_line(image, 8 + body_x, 8 + body_y, 5 + body_x, 6 + body_y, palette["g"])
 			_pixel_line(image, 22 + body_x, 21 + body_y, 27 + body_x, 10 + body_y, palette["K"])
 		"bestiarius":
-			# Broken hide mantle covers the rear shoulder and leaves the weapon arm free.
+			# Fur mantle covers the rear shoulder and leaves the weapon arm free.
 			_stamp(image, ["..KKKK..", ".KuuwwuK", "KuwuwuwK", ".KuuwwK."], 8 + body_x, 9 + body_y, palette)
 			_pixel_line(image, 8 + body_x, 13 + body_y, 6 + body_x, 17 + body_y, palette["K"])
 			_pixel_line(image, 10 + body_x, 16 + body_y, 8 + body_x, 20 + body_y, palette["w"])
