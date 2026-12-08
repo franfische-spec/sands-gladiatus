@@ -1632,3 +1632,9 @@ This section closes the P189 implementation status recorded above. The earlier p
 - CI run `48181567157` intentionally reached the RED Node contract but the two new test modules aborted during module initialization because they unconditionally read the not-yet-created `scripts/fighter_portrait_view.gd` file (`ENOENT`). That tested filesystem setup, not the missing portrait behavior.
 - Corrected both test modules to treat the absent production view as an empty source string, so their actual assertions fail with a clear missing-view contract. This is a test-only correction; no production renderer was added in this commit.
 - Exact expected-red rerun will verify a normal assertion failure before implementing the view and renderer.
+
+
+### P192 CI contract alignment — 2026-12-08
+
+- Exact-head CI run `48182480332` parsed/imported Godot successfully, then exposed three stale Node source assertions introduced by the portrait TDD contract: expression tests looked inside the call-site wrapper rather than the expression renderer; view tests used the pre-normalized argument names `fighter/expression` rather than `fighter_data/portrait_expression`; and `native-ui-scroll-layout.test.cjs` still required the removed 32×40 combat-sprite configure call.
+- Updated these assertions to follow the actual implementation boundaries while retaining 64×64 output, nearest-neighbour rendering, dedicated TextureRect use, and native roster capture checks. No production behavior changed in this correction.

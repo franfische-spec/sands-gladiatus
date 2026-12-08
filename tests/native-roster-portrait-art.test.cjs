@@ -57,10 +57,11 @@ test('all sixteen school kits supply portrait-specific equipment identity', () =
 
 test('healthy, hurt, proud and broken portrait expressions are authored states', () => {
   const portrait = functionBlock(renderer, 'func render_portrait(');
+  const expressionRenderer = functionBlock(renderer, 'func _draw_portrait_expression(');
   for (const expression of ['healthy', 'hurt', 'proud', 'broken']) {
-    assert.ok(portrait.includes('"' + expression + '"'), 'missing portrait expression ' + expression);
+    assert.ok(expressionRenderer.includes('"' + expression + '"'), 'missing portrait expression ' + expression);
   }
-  assert.match(renderer, /func _draw_portrait_expression/);
+  assert.match(portrait, /_draw_portrait_expression/);
 });
 
 test('portrait identity variation is deterministic and does not modify combat stats', () => {
