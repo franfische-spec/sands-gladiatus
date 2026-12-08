@@ -1469,3 +1469,32 @@
 1. Refine arm/shoulder layering and weapon-side contact under live arena overlap, including both facing directions and 1v1/3v3/5v5 formations.
 2. Continue school-specific forearm guards, manica/greave overlaps and strike/recoil/fall continuity without changing weapon contact geometry.
 3. Manually launch exported Windows/Linux builds and measure p95 frame time under 1v1/3v3/5v5 against 16.67 ms. Sustained 60 FPS remains unverified.
+
+
+## P187 — Physique volume and weapon-family elbow articulation (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; active branch: `migration/godot-4-runtime`; exact verified code HEAD: `dc14a51c70baedc51cea8e327ca0318111ffc711`.
+- Continued from P186 without changing engine/runtime boundaries. Godot 4.7.2 remains the only production runtime; Allegro remains an auxiliary atlas validator. The branch's mandatory bootstrap and owner/editor permission boundaries remain in force.
+
+### Implementation
+
+- `scripts/pixel_template_renderer.gd`: arm cross-section width now follows `profile_arm_width` across 3, 4 and 5 hard pixels, with outline/skin midtone/highlight clusters. The shoulder and wrist remain fixed to the body and weapon-hand geometry.
+- Added `_weapon_elbow_bias()` to distinguish thrusting spear/trident handling, ranged bow/crossbow draw, heavy axe/mace/club loading, rapid twin/scissor/dagger cuts, and cestus/unarmed posture. Biases alter only the elbow line; they do not move the grip or weapon-contact anchor.
+- `tests/godot_native_test.gd`: added exact assertions for all three arm widths and the gladius, spear/trident, heavy axe, bow and twin-blade elbow biases.
+- `tests/native-side-profile-art.test.cjs`: asserts the physique-width and family-bias helpers and their use by the articulated arm renderer.
+- No combat resolution, damage, attributes, weapon statistics, saves, class availability, atlas frame order or frame indices were changed.
+
+### Commits and verification
+
+- Implementation/native tests: `a9326ea398f14608479b80a2616f2e9996b8b240`.
+- Final source-contract signature alignment: `dc14a51c70baedc51cea8e327ca0318111ffc711`.
+- Exact-commit Godot Native CI run `48151433675` completed `success` on `dc14a51c70baedc51cea8e327ca0318111ffc711`. Godot import/parse/boot, all Node pixel-art/editor contracts, full native combat/render/save/progression tests (including physique arm width and weapon-family elbow bias), dedicated Ludus Step 6/7, architect/50-fighter courtyard, training-facility, sanctuary/Hall of Champions and relationship tests passed. Allegro build/self-test, renderer atlas export and all Allegro atlas checks passed.
+- The same run passed native 1v1/3v3/5v5 and UI/Ludus captures and Windows/Linux desktop exports.
+- Artifacts: pixel atlas `16211810471`; 1v1 `16211481955`; 3v3 `16211351946`; 5v5 `16211805520`; UI `16211765417`; Windows/Linux desktop `16211422030`; Ludus Step 6 `16211351922`; Step 7 `16211381953`; 50-fighter courtyard `16211247039`.
+- Visual review: inspected the regenerated atlas at 12× nearest-neighbour for Murmillo, Norse raider, Retiarius, Sagittarius, Dimachaerus and Pugilist, comparing guard, wind-up, strike and follow-through. Pixel edges remained crisp; arm mass and elbow line now vary by physique and weapon family while keeping the weapon-hand anchor. This is atlas review, not a manual in-game playtest or final art approval.
+
+### Remaining QA and next actions
+
+1. Refine arm/shoulder layering and weapon-side contact under live arena overlap, including both facing directions and 1v1/3v3/5v5 formations.
+2. Continue school-specific forearm guards, manica/greave overlaps and strike/recoil/fall continuity without changing weapon contact geometry.
+3. Manually launch exported Windows/Linux builds and measure p95 frame time under 1v1/3v3/5v5 against 16.67 ms. Sustained 60 FPS remains unverified.

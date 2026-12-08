@@ -945,3 +945,11 @@
 - Added distinct elbow-line biases for thrusting weapons, bows/crossbows, heavy axes/maces, rapid dual blades and cestus/unarmed styles. The existing weapon wrist, wrapped grip, haft/blade geometry and contact anchor remain unchanged.
 - Added native assertions for all three arm widths and the five family-specific elbow behaviors, plus Node source contracts for the width and bias helpers.
 - Exact-commit Godot Native CI `48151433675` passed on `dc14a51c70baedc51cea8e327ca0318111ffc711`: Godot import/boot, Node contracts, native renderer/combat/save/progression tests, Allegro self-test and atlas validation, 1v1/3v3/5v5 and UI/Ludus captures, and Windows/Linux desktop exports. Reviewed the regenerated atlas at 12× nearest-neighbour for Murmillo, Norse raider, Retiarius, Sagittarius, Dimachaerus and Pugilist across guard, wind-up, strike and follow-through. Manual desktop launch and p95 profiling remain open.
+
+
+## 2026-12-08 — Match articulated arm volume and elbow line to physique and weapon
+
+- Extended the P186 two-bone arm renderer so its cross-section follows the recruit's physique across three, four and five whole pixels, retaining dark outlines and limited skin ramps on the 32×40 grid.
+- Added distinct elbow-line biases for thrusting weapons, bows/crossbows, heavy axes/maces, rapid dual blades and cestus/unarmed styles. The existing weapon wrist, wrapped grip, haft/blade geometry and contact anchor remain unchanged.
+- Added native assertions for all three arm widths and the five family-specific elbow behaviors, plus Node source contracts for the width and bias helpers.
+- Exact-commit Godot Native CI `48151433675` passed on `dc14a51c70baedc51cea8e327ca0318111ffc711`: Godot import/boot, Node contracts, native renderer/combat/save/progression tests, Allegro self-test and atlas validation, 1v1/3v3/5v5 and UI/Ludus captures, and Windows/Linux desktop exports. Reviewed the regenerated atlas at 12× nearest-neighbour for Murmillo, Norse raider, Retiarius, Sagittarius, Dimachaerus and Pugilist across guard, wind-up, strike and follow-through. Manual desktop launch and p95 profiling remain open.
