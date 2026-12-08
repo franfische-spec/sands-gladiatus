@@ -75,8 +75,8 @@ test('1v1 camera uses a larger integer hero scale with matching origins, effects
   assert.match(stage, /const SOLO_DISPLAY_SCALE := 5\.0/);
   assert.match(stage, /player_sprite\.configure\(player, sprite_data, false, false, SOLO_DISPLAY_SCALE\)/);
   assert.match(stage, /enemy_sprite\.configure\(enemy, sprite_data, true, true, SOLO_DISPLAY_SCALE\)/);
-  assert.match(stage, /_player_x - 16\.0 \* solo_scale/);
-  assert.match(stage, /_floor_y - 40\.0 \* solo_scale/);
+  assert.match(stage, /_player_x - 16\.0 \* player_scale/);
+  assert.match(stage, /_floor_y - 40\.0 \* player_scale/);
   assert.match(stage, /var local_scale := fighter\.scale\.x \/ 4\.0/);
   assert.match(stage, /_draw_ground_shadow\(Vector2\(_player_x, _floor_y - 3\.0\), player_sprite\.scale\.x\)/);
   assert.match(stage, /_draw_ground_shadow\(Vector2\(_enemy_x, _floor_y - 3\.0\), enemy_sprite\.scale\.x\)/);
