@@ -46,8 +46,8 @@ test('profile proportions, helmet and shield no longer reuse broad frontal silho
   assert.match(renderer, /func _draw_shield_support_hand/);
   assert.match(renderer, /supportElbowX/);
   assert.match(renderer, /supportElbowY/);
-  assert.ok(renderer.includes("_draw_articulated_arm_segment(data, support_shoulder, support_elbow, far_palette, support_arm_width)"));
-  assert.ok(renderer.includes("_draw_articulated_arm_segment(data, support_elbow, shield_support_grip, far_palette, support_arm_width)"));
+  assert.ok(renderer.includes("_draw_articulated_arm_segment(data, support_shoulder, shield_support_elbow, far_palette, shield_support_arm_width)"));
+  assert.match(renderer, /_draw_shield\(data, palette, shield_style,[\s\S]*?_draw_articulated_arm_segment\(data, shield_support_elbow, shield_support_grip, far_palette, shield_support_arm_width\)/);
   assert.match(renderer, /profile_arm_width, arm_lean/);
   assert.match(renderer, /"scutum":/);
   assert.match(renderer, /"parmula":/);
