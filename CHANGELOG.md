@@ -921,3 +921,11 @@
 
 - Expanded the deterministic Ludus station rotation with two retreat/footwork assignments. In both starter and compact expanded rosters, those gladiators now loop the authored eight-frame retreat animation instead of repeating only guard, idle and approach poses.
 - Preserved the existing fighter identities, positions, 32×40 source art, 16×20 compact textures, combat resolution, attributes and save data. Added Node contract and native runtime coverage for the retreat assignments and looping animation track.
+
+
+## 2026-12-08 — Settle the terminal knockdown pose
+
+- Reworked the final frame of the six-pose hit/stagger/knockdown track so both legs extend, both feet rest, and the arms settle beside the body after the impact sequence.
+- Preserved the existing six-frame atlas contract, frame indices, horizontal fallen transform, facing behavior, weapon/equipment identity, and all combat and campaign systems.
+- Expanded Godot-native visual regression coverage to all 16 schools and four recruit physiques, checking each adjacent impact pose for visible pixel change and checking the final prone posture for grounded feet and settled joints.
+- Exact-head Godot/Allegro/export CI is pending; no pass is claimed yet.
