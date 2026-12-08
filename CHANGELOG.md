@@ -928,4 +928,4 @@
 - Reworked the final frame of the six-pose hit/stagger/knockdown track so both legs extend, both feet rest, and the arms settle beside the body after the impact sequence.
 - Preserved the existing six-frame atlas contract, frame indices, horizontal fallen transform, facing behavior, weapon/equipment identity, and all combat and campaign systems.
 - Expanded Godot-native visual regression coverage to all 16 schools and four recruit physiques, checking each adjacent impact pose for visible pixel change and checking the final prone posture for grounded feet and settled joints.
-- Exact-head Godot/Allegro/export CI is pending; no pass is claimed yet.
+- Exact-commit Godot Native CI run `48146549971` passed: import/parse/boot, Node contracts, native combat/render/save/progression tests, Allegro self-test and atlas validation, 1v1/3v3/5v5 and UI captures, plus Windows/Linux desktop exports. Manual desktop launch and p95 frame-time profiling remain separate QA.
