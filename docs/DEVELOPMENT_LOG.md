@@ -562,3 +562,12 @@ This is the first systemic layer of social life, not the final personality simul
 - Preserved pointer transparency, responsive sizing, and reduced-motion fallbacks. The implementation adds presentation markup and CSS only; no simulation state, save schema, or combat resolver was changed.
 - Added regression coverage for solo/team atmosphere markup, action-driven visual selectors, critical/block/evade impact variants, regional treatments, and reduced motion.
 - Browser/Electron visual timing inspection remains outstanding.
+
+
+## Visual quality checkpoint — 2026-12-08
+
+- Re-established the visual acceptance target: Blood & Laurel should approach Domina's grounded, readable side-view presentation while retaining its own Roman identity and modern pixel-art detail.
+- Current renderer audit target: the 128×160 shared sprite construction and school kits need a proportion pass; the user reports soft/blurred characters, oversized attendants, overly caricatured anatomy, and insufficient class readability.
+- Next implementation slice: (1) correct render sampling/scaling and eliminate blur, (2) reduce attendant scale relative to gladiators, (3) rebuild body proportions and individual body variation, (4) make school-specific silhouette/stance/guard/weapon actions distinct, and (5) inspect a normal-scale lineup and actual combat capture before further expansion.
+- Acceptance is based on readability at normal gameplay size, not enlarged previews or palette differences alone. Preserve equipment mapping, deterministic identity, animation states, and save compatibility.
+- Repository state at checkpoint: PR #24 (continuous combat, Duelist/Titan/Spartan) and PR #25 (adoption/champion honours/Hall of Champions) remain open; PR #25 is stacked on PR #24. Do not assume their changes are merged into main until GitHub confirms it.
