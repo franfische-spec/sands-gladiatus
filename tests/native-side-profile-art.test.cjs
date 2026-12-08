@@ -21,13 +21,17 @@ test('combatants use a side-facing profile rather than a symmetric frontal body'
 });
 
 test('profile proportions, helmet and shield no longer reuse broad frontal silhouettes', () => {
-  assert.match(renderer, /float\(torso_width\) \* 0\.82\)\), 8, 10/);
+  assert.match(renderer, /var profile_torso_width := clampi\(torso_width - 2, 6, 9\)/);
   assert.match(renderer, /var head_x := 14 \+ body_x/);
-  assert.match(renderer, /var profile_leg_width := clampi\(int\(round\(float\(leg_width\) \* 0\.88\)\), 4, 5\)/);
+  assert.match(renderer, /var profile_leg_width := clampi\(leg_width - 1, 3, 5\)/);
   assert.match(renderer, /var near_leg_x := 15 \+ front_x/);
-  assert.match(renderer, /18 \+ body_x \+ arm_lean \+ weapon_arm_x/);
+  assert.match(renderer, /var near_arm_left := weapon_hand_x - profile_arm_width \+ 1/);
   assert.match(renderer, /func _draw_profile_armor_finish/);
   assert.match(renderer, /func _draw_profile_shield/);
+  assert.match(renderer, /profile_arm_width, arm_lean/);
+  assert.match(renderer, /"scutum":/);
+  assert.match(renderer, /"parmula":/);
+  assert.match(renderer, /"hoplon", "round"/);
   assert.match(renderer, /var x := 7 \+ int\(frame\.get\("body", 0\)\)/);
   assert.match(renderer, /vertical, slightly curved profile rather than a/);
 });
