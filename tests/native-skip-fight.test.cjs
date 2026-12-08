@@ -23,6 +23,10 @@ test('Skip Fight uses the normal reward pipeline and produces a read-only battle
   assert.match(main, /func _show_battle_report\(report: Dictionary\)/);
   assert.match(main, /REPORT_SCRIPT\.snapshot\(campaign\.state\)/);
   assert.match(main, /_show_battle_report\(REPORT_SCRIPT\.build\(combat\.battle, before, campaign\.state, rival_events\)\)/);
+  assert.match(main, /func _arena_reward\(outcome: String, format_id: String = ""\) -> Dictionary/);
+  assert.match(main, /var reward := _arena_reward\(outcome\)/);
+  assert.match(main, /format\.get\("rewardMultiplier", 1\.0\)/);
+  assert.match(main, /_arena_reward_preview\(str\(_arena_format_selector\.get_item_metadata\(_arena_format_selector\.get_selected\(\)\)\)\)/);
   assert.match(report, /class_name BattleReport/);
   assert.match(report, /static func snapshot\(state: Dictionary\)/);
   assert.match(report, /static func build\(battle: Dictionary, before: Dictionary, state: Dictionary, rival_events: Array = \[\]\)/);
@@ -44,5 +48,5 @@ test('a watched bout that ends after leaving the Arena avoids stale UI reference
 test('the Arena defaults to the first eligible format rather than a skipped index', () => {
   assert.match(main, /var first_format := -1/);
   assert.match(main, /if first_format < 0:/);
-  assert.match(main, /"SKIP FIGHT"/);
+  assert.match(main, /"RESOLVE INSTANTLY"/);
 });

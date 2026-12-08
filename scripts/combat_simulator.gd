@@ -410,16 +410,16 @@ func _weapon_profile(actor: Dictionary) -> Dictionary:
 	var weapon_type := str(actor.get("weaponType", "melee"))
 	var class_id := str(actor.get("classId", "murmillo"))
 	if weapon_type == "crossbow":
-		return {"ranged": true, "minimum": 105.0, "maximum": 330.0, "reach": 330.0, "interval": 1.85, "strikeDuration": 0.28, "riposteDuration": 0.26, "staminaCost": 9.0, "damageScale": 1.42, "skillKey": "crossbowDamage"}
+		return {"ranged": true, "minimum": 105.0, "maximum": 330.0, "reach": 330.0, "interval": 1.85, "strikeDuration": 0.28, "riposteDuration": 0.26, "staminaCost": 8.5, "damageScale": 1.38, "skillKey": "crossbowDamage"}
 	if weapon_type == "bow":
-		return {"ranged": true, "minimum": 82.0, "maximum": 285.0, "reach": 285.0, "interval": 1.18, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 7.0, "damageScale": 1.02, "skillKey": "bowDamage"}
+		return {"ranged": true, "minimum": 82.0, "maximum": 285.0, "reach": 285.0, "interval": 1.18, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 6.5, "damageScale": 1.0, "skillKey": "bowDamage"}
 	if weapon_type == "spear" or class_id in ["hoplomachus", "retiarius", "bestiarius", "spartan"]:
 		return {"ranged": false, "minimum": 42.0, "maximum": 82.0, "reach": 82.0, "interval": 1.15, "strikeDuration": 0.36, "riposteDuration": 0.22, "staminaCost": 11.5, "damageScale": 1.12, "skillKey": "damage"}
 	if weapon_type == "unarmed" or class_id == "pugilist":
-		return {"ranged": false, "minimum": 28.0, "maximum": 50.0, "reach": 50.0, "interval": 0.83, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 8.0, "damageScale": 0.90, "skillKey": "unarmedDamage"}
+		return {"ranged": false, "minimum": 28.0, "maximum": 50.0, "reach": 50.0, "interval": 0.83, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 7.0, "damageScale": 0.90, "skillKey": "unarmedDamage"}
 	if class_id in ["scissor", "norse_raider", "spartan"]:
 		return {"ranged": false, "minimum": 38.0, "maximum": 64.0, "reach": 64.0, "interval": 1.30, "strikeDuration": 0.42, "riposteDuration": 0.37, "staminaCost": 12.5, "damageScale": 1.25, "skillKey": "damage"}
-	return {"ranged": false, "minimum": 35.0, "maximum": BASE_MELEE_RANGE, "reach": BASE_MELEE_RANGE, "interval": 1.02, "strikeDuration": 0.32, "riposteDuration": 0.25, "staminaCost": 10.0, "damageScale": 1.0, "skillKey": "damage"}
+	return {"ranged": false, "minimum": 35.0, "maximum": BASE_MELEE_RANGE, "reach": BASE_MELEE_RANGE, "interval": 1.02, "strikeDuration": 0.32, "riposteDuration": 0.25, "staminaCost": 9.0, "damageScale": 1.0, "skillKey": "damage"}
 
 func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	if int(actor.get("hp", 0)) <= 0 or int(target.get("hp", 0)) <= 0:
@@ -507,7 +507,7 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 		_apply_close_range_spacing(actor, target, movement_speed, dt, desired_max)
 		gap = _distance(actor, target)
 	if float(actor["stamina"]) < 13.0:
-		var rest_rate := 5.0 + endurance * 0.72 + discipline * 0.24 + float(bonuses.get("staminaRecovery", 0)) * 0.6
+		var rest_rate := 5.6 + endurance * 0.76 + discipline * 0.24 + float(bonuses.get("staminaRecovery", 0)) * 0.6
 		actor["stamina"] = minf(100.0, float(actor["stamina"]) + dt * rest_rate)
 		actor["phase"] = "recover"
 		actor["lastMove"] = "recover"
@@ -576,7 +576,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var read_bonus := _tactical_read_bonus(defender, attacker, observed_pattern)
 
 	# A guarded fighter can make a timed parry before the attack roll resolves.
-	if not ranged and str(defender.get("phase", "guard")) == "guard" and float(defender.get("stamina", 0.0)) >= 12.0:
+	if not ranged and str(defender.get("phase", "guard")) == "guard" and float(defender.get("stamina", 0.0)) >= 10.0:
 		var parry_chance := clampf(0.055 + float(defender.get("technique", 4)) * 0.012 + float(defender.get("reflexes", 4)) * 0.009 + parry_bonus * 0.004 + float(read_bonus.get("parry", 0.0)), 0.06, 0.48)
 		if rear_attack_bonus > 0.0:
 			parry_chance *= 0.65

@@ -882,20 +882,26 @@ func use_consumable(item_id: String, fighter_id: String) -> Dictionary:
 		var fighter: Dictionary = roster[index]
 		if str(fighter.get("id", "")) != fighter_id:
 			continue
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)):
+			return {"ok": false, "reason": "ineligible"}
 		if item_id == "salves":
-			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 18)
-			fighter["injured"] = maxi(0, int(fighter.get("injured", 0)) - 1)
+			var max_hp := int(fighter.get("maxHp", 1))
+			var injured := int(fighter.get("injured", 0))
+			if int(fighter.get("hp", 0)) >= max_hp and injured <= 0:
+				return {"ok": false, "reason": "not-needed"}
+			fighter["hp"] = mini(max_hp, int(fighter.get("hp", 0)) + 18)
+			fighter["injured"] = maxi(0, injured - 1)
+			roster[index] = fighter
+			_append_event("%s was treated with a salve." % str(fighter.get("name", "A gladiator")))
 		else:
 			var award: Dictionary = award_fighter_experience(fighter_id, 30)
 			if not bool(award.get("ok", false)):
 				return award
 			roster = state.get("roster", [])
+			_append_event("%s studied a training manual (+30 XP)." % str(fighter.get("name", "A gladiator")))
 		inventory[item_id] = count - 1
 		state["inventory"] = inventory
-		if item_id == "salves":
-			roster[index] = fighter
 		state["roster"] = roster
-		_append_event("%s used %s." % [str(fighter.get("name", "A gladiator")), item_id])
 		return {"ok": true}
 	return {"ok": false, "reason": "fighter-not-found"}
 

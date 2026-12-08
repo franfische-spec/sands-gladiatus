@@ -27,6 +27,8 @@ var money_label: Label
 var _combat_accumulator := 0.0
 var _reward_applied := false
 var _reduced_motion := false
+var _arena_speed := 1
+var _suppress_roster_signal := false
 var _school_selector: OptionButton
 var _skill_fighter_selector: OptionButton
 var _selected_skill_fighter_id := ""
@@ -38,10 +40,13 @@ var _arena_format_selector: OptionButton
 var _arena_deployment_panel: PanelContainer
 var _arena_start_button: Button
 var _arena_roster_selector: ItemList
+var _arena_reward_preview_label: Label
+var _arena_selection_hint_label: Label
 var _arena_command_actor_selector: OptionButton
 var _arena_command_target_selector: OptionButton
 var _arena_command_order_selector: OptionButton
 var _arena_command_apply_button: Button
+var _arena_speed_button: Button
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -63,10 +68,17 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if combat == null or not combat.is_active():
 		return
-	_combat_accumulator += delta
-	while _combat_accumulator >= COMBAT_SCRIPT.LIVE_STEP:
+	_combat_accumulator += delta * float(maxi(1, _arena_speed))
+	var steps := 0
+	while _combat_accumulator >= COMBAT_SCRIPT.LIVE_STEP and steps < 240:
 		combat.step(COMBAT_SCRIPT.LIVE_STEP)
 		_combat_accumulator -= COMBAT_SCRIPT.LIVE_STEP
+		steps += 1
+		if combat.battle.get("outcome", "ongoing") != "ongoing":
+			break
+	if steps >= 240:
+		# Avoid a long catch-up spiral after stalls; keep remainder bounded.
+		_combat_accumulator = minf(_combat_accumulator, COMBAT_SCRIPT.LIVE_STEP)
 	if active_view == "arena" and arena_stage != null:
 		arena_stage.update_battle(combat.battle)
 		_refresh_arena_hud()
@@ -924,6 +936,8 @@ func _build_training_view() -> void:
 
 		var drill := _button("FOCUSED DRILL · +12 XP / +4 HP", Color("#526044"))
 		drill.disabled = not can_practise
+		if not can_practise:
+			drill.tooltip_text = "This fighter cannot train until they are healthy and available."
 		drill.pressed.connect(_on_train_fighter.bind(fighter_id))
 		career.add_child(drill)
 
@@ -934,13 +948,25 @@ func _build_arena_view() -> void:
 	_view_container.add_child(controls)
 	var start := _button("BEGIN BOUT", Color("#7b3737"))
 	start.disabled = combat.is_active()
+	if _eligible_arena_roster().is_empty():
+		start.disabled = true
 	_arena_start_button = start
 	start.pressed.connect(_on_start_bout)
 	controls.add_child(start)
+	_refresh_arena_start_button()
 	var pause := _button("PAUSE / RESUME", Color("#665136"))
 	pause.pressed.connect(_on_toggle_pause)
 	controls.add_child(pause)
-	var quick := _button("SKIP FIGHT", Color("#526044"))
+	_arena_speed_button = _button("SPEED x%d" % _arena_speed, Color("#5a4a33"))
+	_arena_speed_button.tooltip_text = "Cycle watch speed (1x/2x/4x). Rewards and simulation outcome are unchanged."
+	_arena_speed_button.pressed.connect(_on_cycle_arena_speed)
+	controls.add_child(_arena_speed_button)
+	var auto_pick := _button("AUTO-PICK", Color("#5a4a33"))
+	auto_pick.tooltip_text = "Select the strongest eligible fighters for this format."
+	auto_pick.pressed.connect(_on_auto_pick_arena_roster)
+	controls.add_child(auto_pick)
+	var quick := _button("RESOLVE INSTANTLY", Color("#526044"))
+	quick.tooltip_text = "Resolves the bout using the same combat simulation (no RNG shortcut). Rewards are identical to watching."
 	quick.pressed.connect(_on_quick_resolution)
 	controls.add_child(quick)
 
@@ -962,26 +988,50 @@ func _build_arena_view() -> void:
 	_arena_format_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	selection_row.add_child(_arena_format_selector)
 	var eligible := _eligible_arena_roster()
-	var formats := [
-		{"id": "duel", "label": "Duel · 1 vs 1", "players": 1, "enemies": 1},
-		{"id": "pairs", "label": "Pairs · 2 vs 2", "players": 2, "enemies": 2},
-		{"id": "triple_melee", "label": "Three-a-side · 3 vs 3", "players": 3, "enemies": 3},
-		{"id": "grand_melee", "label": "Grand melee · 5 vs 5", "players": 5, "enemies": 5},
-		{"id": "arena_champion", "label": "Champion challenge · 3 vs 1", "players": 3, "enemies": 1},
-		{"id": "teams_2v3", "label": "Outnumbered · 2 vs 3", "players": 2, "enemies": 3}
-	]
-	var available_ffa_houses := _available_ffa_houses()
-	if eligible.size() >= 3 and available_ffa_houses.size() >= 2:
+	var formats: Array = []
+	var format_ids: Array = database.catalog.get("combatFormats", {}).keys()
+	format_ids.sort_custom(func(a, b):
+		var fa: Dictionary = database.catalog.get("combatFormats", {}).get(str(a), {})
+		var fb: Dictionary = database.catalog.get("combatFormats", {}).get(str(b), {})
+		var pa := int(fa.get("playerCount", 0))
+		var pb := int(fb.get("playerCount", 0))
+		if pa != pb:
+			return pa < pb
+		var ea := int(fa.get("enemyCount", 0))
+		var eb := int(fb.get("enemyCount", 0))
+		if ea != eb:
+			return ea < eb
+		return str(fa.get("name", a)) < str(fb.get("name", b))
+	)
+	for format_id_value in format_ids:
+		var format_id := str(format_id_value)
+		var format: Dictionary = database.catalog.get("combatFormats", {}).get(format_id, {})
+		var players := int(format.get("playerCount", 0))
+		var enemies := int(format.get("enemyCount", 0))
+		if players <= 0:
+			continue
+		if format_id == "free_for_all":
+			var available_ffa_houses := _available_ffa_houses()
+			if eligible.size() < players or available_ffa_houses.size() < 2:
+				continue
+			formats.append({
+				"id": format_id,
+				"label": "Grand Crucible - %d rival houses - free-for-all" % (available_ffa_houses.size() + 1),
+				"players": players,
+				"enemies": enemies
+			})
+			continue
+		if eligible.size() < players:
+			continue
+		var fname := str(format.get("name", format_id))
 		formats.append({
-			"id": "free_for_all",
-			"label": "Grand Crucible · %d rival houses · free-for-all" % (available_ffa_houses.size() + 1),
-			"players": 3,
-			"enemies": 0
+			"id": format_id,
+			"label": "%s - %d vs %d" % [fname, players, enemies],
+			"players": players,
+			"enemies": enemies
 		})
 	var first_format := -1
 	for format in formats:
-		if eligible.size() < int(format["players"]):
-			continue
 		var index := _arena_format_selector.item_count
 		_arena_format_selector.add_item(str(format["label"]))
 		_arena_format_selector.set_item_metadata(index, str(format["id"]))
@@ -996,6 +1046,7 @@ func _build_arena_view() -> void:
 	_arena_roster_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_arena_roster_selector.select_mode = ItemList.SELECT_MULTI
 	_arena_roster_selector.max_columns = 1
+	_arena_roster_selector.multi_selected.connect(_on_arena_roster_multi_selected)
 	for fighter in eligible:
 		var item_index := _arena_roster_selector.item_count
 		_arena_roster_selector.add_item("%s  ·  %s  ·  %d/%d HP" % [
@@ -1008,10 +1059,19 @@ func _build_arena_view() -> void:
 	selection_row.add_child(_arena_roster_selector)
 	if not eligible.is_empty():
 		_select_default_arena_roster(1)
+	_arena_reward_preview_label = _label("", 10, Color("#d8c7a2"))
+	_arena_reward_preview_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	selection_body.add_child(_arena_reward_preview_label)
+	_arena_selection_hint_label = _label("", 10, Color("#b8aa91"))
+	_arena_selection_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	selection_body.add_child(_arena_selection_hint_label)
+	if _arena_format_selector.item_count > 0:
+		_arena_reward_preview_label.text = _arena_reward_preview(str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected())))
+	_update_arena_selection_hint()
 	if eligible.is_empty():
 		selection_body.add_child(_label("No eligible gladiators. Recover injured fighters or recruit a new member of the house.", 11, Color("#c58b72")))
 	else:
-		selection_body.add_child(_label("Select exactly the number of fighters required by the chosen format. Injured, fallen and freed fighters cannot deploy.", 10, Color("#b8aa91")))
+		selection_body.add_child(_label("Injured, fallen and freed fighters cannot deploy. Rewards scale with format, region and risk.", 10, Color("#b8aa91")))
 
 	var command_panel := PanelContainer.new()
 	command_panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 7))
@@ -1049,6 +1109,15 @@ func _build_arena_view() -> void:
 	command_row.add_child(_arena_command_apply_button)
 	arena_status = _label("The sand is raked. The gates are closed.", 12, Color("#d1bd99"), true)
 	_view_container.add_child(arena_status)
+	var weather_note: Dictionary = campaign.resolve_arena_weather(database, str(campaign.state.get("selectedRegion", "rome")))
+	var weather_name := str(weather_note.get("name", "Clear"))
+	var weather_fx := campaign.combat_weather_modifiers({"classId": "murmillo"}, weather_note)
+	var weather_hint := "Arena weather: %s. Footing/ranged conditions may affect the bout." % weather_name
+	if float(weather_fx.get("slip", 0.0)) > 0.0:
+		weather_hint += " Slick ground increases slips."
+	if not weather_fx.get("ranged", {}).is_empty():
+		weather_hint += " Ranged accuracy is affected."
+	_view_container.add_child(_label(weather_hint, 10, Color("#b8aa91")))
 	arena_stage = ARENA_SCRIPT.new()
 	arena_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	arena_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1107,29 +1176,116 @@ func _available_ffa_houses() -> Array:
 	return available
 
 func _arena_format_counts(format_id: String) -> Vector2i:
-	match format_id:
-		"free_for_all":
-			return Vector2i(3, 0)
-		"duel":
-			return Vector2i(1, 1)
-		"pairs":
-			return Vector2i(2, 2)
-		"triple_melee":
-			return Vector2i(3, 3)
-		"grand_melee":
-			return Vector2i(5, 5)
-		"arena_champion":
-			return Vector2i(3, 1)
-		"teams_2v3":
-			return Vector2i(2, 3)
+	if format_id == "free_for_all":
+		var ffa: Dictionary = database.catalog.get("combatFormats", {}).get("free_for_all", {})
+		return Vector2i(int(ffa.get("playerCount", 3)), int(ffa.get("enemyCount", 0)))
+	var format: Dictionary = database.catalog.get("combatFormats", {}).get(format_id, {})
+	if not format.is_empty():
+		return Vector2i(maxi(0, int(format.get("playerCount", 0))), maxi(0, int(format.get("enemyCount", 0))))
 	return Vector2i.ZERO
+
+func _format_entry(format_id: String) -> Dictionary:
+	return database.catalog.get("combatFormats", {}).get(format_id, {})
+
+func _arena_reward_preview(format_id: String) -> String:
+	var reward := _arena_reward("players_win", format_id)
+	var draw := _arena_reward("draw", format_id)
+	var defeat := _arena_reward("enemies_win", format_id)
+	var format: Dictionary = _format_entry(format_id)
+	var region: Dictionary = database.world.get("regions", {}).get(str(campaign.state.get("selectedRegion", "rome")), {})
+	var region_name := str(region.get("name", "Rome"))
+	var format_name := str(format.get("name", format_id.replace("_", " ")))
+	var multiplier := float(format.get("rewardMultiplier", 1.0))
+	return "%s  |  Region: %s  |  Format x%.2f\nWin: +%d denarii, +%d renown, +%d XP each  -  Draw: +%d denarii, +%d XP each, %+d morale  -  Defeat: +%d XP each, %+d morale" % [
+		format_name,
+		region_name,
+		multiplier,
+		int(reward.get("denarii", 0)), int(reward.get("renown", 0)), int(reward.get("xp", 0)),
+		int(draw.get("denarii", 0)), int(draw.get("xp", 0)), int(draw.get("morale", 0)),
+		int(defeat.get("xp", 0)), int(defeat.get("morale", 0))
+	]
+
+func _arena_reward(outcome: String, format_id: String = "") -> Dictionary:
+	var resolved_format := format_id
+	if resolved_format.is_empty() and not combat.battle.is_empty():
+		resolved_format = str(combat.battle.get("formatId", "duel"))
+	if resolved_format.is_empty() and _arena_format_selector != null and _arena_format_selector.get_selected() >= 0:
+		resolved_format = str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected()))
+	var format: Dictionary = _format_entry(resolved_format)
+	var multiplier := maxf(0.5, float(format.get("rewardMultiplier", 1.0)))
+	var player_count := maxi(1, int(format.get("playerCount", 1)))
+	var enemy_count := maxi(1, int(format.get("enemyCount", 1)))
+	if not combat.battle.is_empty() and str(combat.battle.get("formatId", "")) == resolved_format:
+		player_count = maxi(1, int(combat.battle.get("players", []).size()))
+		var enemies: Array = combat.battle.get("enemies", [])
+		enemy_count = maxi(1, enemies.size())
+	var region_id := str(campaign.state.get("selectedRegion", "rome"))
+	var region: Dictionary = database.world.get("regions", {}).get(region_id, {})
+	var region_reward := maxf(0.75, float(region.get("reward", 1.0)))
+	var renown := maxi(0, int(campaign.state.get("renown", 0)))
+	var difficulty := 0.9 + (float(enemy_count) / float(maxi(1, player_count))) * 0.35 + minf(0.35, float(renown) / 1200.0)
+	var format_scale := 0.85 + multiplier * 0.45
+	var base_denarii := int(round((18.0 + enemy_count * 5.0 + player_count * 1.5) * format_scale * region_reward * difficulty))
+	var base_renown := maxi(1, int(round((2.5 + enemy_count * 1.2 + multiplier * 1.2) * region_reward)))
+	var base_xp := maxi(6, int(round((10.0 + enemy_count * 2.5 + multiplier * 2.0) * (0.9 + region_reward * 0.1))))
+	base_denarii = clampi(base_denarii, 8, 450)
+	base_renown = clampi(base_renown, 1, 60)
+	base_xp = clampi(base_xp, 6, 80)
+	if outcome == "players_win":
+		return {"denarii": base_denarii, "renown": base_renown, "xp": base_xp, "morale": clampi(2 + enemy_count, 2, 8)}
+	if outcome == "draw":
+		return {"denarii": maxi(2, int(round(float(base_denarii) * 0.25))), "renown": maxi(1, int(round(float(base_renown) * 0.35))), "xp": maxi(4, int(round(float(base_xp) * 0.45))), "morale": -1}
+	return {"denarii": maxi(0, int(round(float(base_denarii) * 0.08))), "renown": 0, "xp": maxi(3, int(round(float(base_xp) * 0.3))), "morale": -3}
 
 func _select_default_arena_roster(required_count: int) -> void:
 	if _arena_roster_selector == null:
 		return
+	_suppress_roster_signal = true
 	_arena_roster_selector.deselect_all()
-	for index in range(mini(required_count, _arena_roster_selector.item_count)):
-		_arena_roster_selector.select(index, false)
+	_suppress_roster_signal = false
+	# Prefer highest-level, then healthiest fighters for the default deployment.
+	var scored: Array = []
+	for index in range(_arena_roster_selector.item_count):
+		var fighter_id := str(_arena_roster_selector.get_item_metadata(index))
+		var level := 1
+		var hp_ratio := 0.0
+		for fighter in campaign.state.get("roster", []):
+			if str(fighter.get("id", "")) != fighter_id:
+				continue
+			level = int(fighter.get("level", 1))
+			var max_hp := maxi(1, int(fighter.get("maxHp", 1)))
+			hp_ratio = float(int(fighter.get("hp", max_hp))) / float(max_hp)
+			break
+		scored.append({"index": index, "level": level, "hpRatio": hp_ratio})
+	scored.sort_custom(func(a, b):
+		if int(a.get("level", 0)) != int(b.get("level", 0)):
+			return int(a.get("level", 0)) > int(b.get("level", 0))
+		return float(a.get("hpRatio", 0.0)) > float(b.get("hpRatio", 0.0))
+	)
+	for i in range(mini(required_count, scored.size())):
+		_suppress_roster_signal = true
+		_arena_roster_selector.select(int(scored[i].get("index", i)), false)
+		_suppress_roster_signal = false
+	_update_arena_selection_hint()
+	_refresh_arena_start_button()
+
+func _on_arena_roster_multi_selected(index: int, selected: bool) -> void:
+	if _suppress_roster_signal:
+		return
+	if _arena_format_selector == null or _arena_roster_selector == null:
+		return
+	if _arena_format_selector.get_selected() < 0:
+		_update_arena_selection_hint()
+		return
+	var format_id := str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected()))
+	var required := _arena_format_counts(format_id).x
+	var selected_items := _arena_roster_selector.get_selected_items()
+	if selected and selected_items.size() > required:
+		# Keep selection size exact for the chosen format.
+		_suppress_roster_signal = true
+		_arena_roster_selector.deselect(index)
+		_suppress_roster_signal = false
+	_update_arena_selection_hint()
 
 func _on_arena_format_selected(index: int) -> void:
 	if _arena_format_selector == null:
@@ -1138,6 +1294,27 @@ func _on_arena_format_selected(index: int) -> void:
 	var counts := _arena_format_counts(format_id)
 	if _arena_roster_selector.get_selected_items().size() != counts.x:
 		_select_default_arena_roster(counts.x)
+	if is_instance_valid(_arena_reward_preview_label):
+		_arena_reward_preview_label.text = _arena_reward_preview(format_id)
+	_update_arena_selection_hint()
+
+func _update_arena_selection_hint() -> void:
+	if not is_instance_valid(_arena_selection_hint_label) or _arena_format_selector == null or _arena_roster_selector == null:
+		return
+	if _arena_format_selector.get_selected() < 0:
+		_arena_selection_hint_label.text = ""
+		_refresh_arena_start_button()
+		return
+	var format_id := str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected()))
+	var required := _arena_format_counts(format_id).x
+	var selected := _arena_roster_selector.get_selected_items().size()
+	if selected == required:
+		_arena_selection_hint_label.text = "Deployment ready: %d/%d fighters selected." % [selected, required]
+		_arena_selection_hint_label.modulate = Color("#9fc08a")
+	else:
+		_arena_selection_hint_label.text = "Select %d fighters for this format (%d selected)." % [required, selected]
+		_arena_selection_hint_label.modulate = Color("#e0b07a")
+	_refresh_arena_start_button()
 
 func _build_skills_view() -> void:
 	_view_container.add_child(_section_heading("SCHOOL DOCTRINES", "Choose a fighter, commit to a specialization path and spend earned skill points."))
@@ -1578,12 +1755,15 @@ func _build_market_view() -> void:
 		var consumables := HBoxContainer.new()
 		consumables.add_theme_constant_override("separation", 8)
 		_view_container.add_child(consumables)
-		var salve := _button("USE SALVE · +18 HP", Color("#526044"))
-		salve.disabled = int(inventory.get("salves", 0)) <= 0
+		var fighter := _fighter_by_id(_selected_shop_fighter_id)
+		var max_hp := int(fighter.get("maxHp", 1))
+		var needs_salve := not fighter.is_empty() and (int(fighter.get("hp", 0)) < max_hp or int(fighter.get("injured", 0)) > 0)
+		var salve := _button("USE SALVE · +18 HP" + ("" if needs_salve else " (NOT NEEDED)"), Color("#526044"))
+		salve.disabled = int(inventory.get("salves", 0)) <= 0 or not needs_salve
 		salve.pressed.connect(_on_use_consumable.bind("salves", _selected_shop_fighter_id))
 		consumables.add_child(salve)
 		var manual := _button("USE TABLETS · +30 XP", Color("#665136"))
-		manual.disabled = int(inventory.get("manuals", 0)) <= 0
+		manual.disabled = int(inventory.get("manuals", 0)) <= 0 or fighter.is_empty() or bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false))
 		manual.pressed.connect(_on_use_consumable.bind("manuals", _selected_shop_fighter_id))
 		consumables.add_child(manual)
 	var goods_panel := PanelContainer.new()
@@ -1662,8 +1842,13 @@ func _build_market_view() -> void:
 				info.add_child(_label(str(item.get("description", "")), 9, Color("#b8aa91")))
 				var modifier_summary := _equipment_modifier_summary(item.get("modifiers", {}))
 				info.add_child(_label("%s  ·  %s" % [rarity.to_upper(), modifier_summary], 8, rarity_border, true))
-				var price := int(item.get("cost", 0))
-				var buy := _button("EQUIPPED" if owned else "BUY · %d" % price, Color("#526044"))
+				var base_price := int(item.get("cost", 0))
+				var armory_level := int(campaign.state.get("upgrades", {}).get("armory", 0))
+				var price := maxi(1, int(ceil(float(base_price) * maxf(0.70, 1.0 - float(armory_level) * 0.10))))
+				var label := "EQUIPPED" if owned else "BUY - %d" % price
+				if not owned and price != base_price:
+					label = "BUY - %d (was %d)" % [price, base_price]
+				var buy := _button(label, Color("#526044"))
 				buy.disabled = owned or int(campaign.state.get("denarii", 0)) < price
 				if not owned:
 					buy.pressed.connect(_on_purchase_equipment.bind(item_id, _selected_shop_fighter_id))
@@ -1685,11 +1870,25 @@ func _on_purchase_upgrade(upgrade_id: String) -> void:
 	var result: Dictionary = campaign.purchase_upgrade(upgrade_id, database.catalog)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
+	else:
+		var reason := str(result.get("reason", ""))
+		if reason == "funds":
+			campaign.state["eventLog"].append("Not enough denarii for that improvement (%d needed)." % int(result.get("cost", 0)))
+		elif reason == "max-level":
+			campaign.state["eventLog"].append("That improvement is already at maximum level.")
+		campaign.save_campaign()
 	show_view("improvements")
 
 func _on_purchase_market_item(item_id: String) -> void:
 	var result: Dictionary = campaign.purchase_market_item(item_id, database.catalog)
 	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	else:
+		var reason := str(result.get("reason", ""))
+		if reason == "funds":
+			campaign.state["eventLog"].append("Not enough denarii for that purchase (%d needed)." % int(result.get("cost", 0)))
+		elif reason == "out-of-stock":
+			campaign.state["eventLog"].append("That market item is out of stock.")
 		campaign.save_campaign()
 	show_view("market")
 
@@ -1698,6 +1897,15 @@ func _on_use_consumable(item_id: String, fighter_id: String) -> void:
 	var result: Dictionary = campaign.use_consumable(item_id, fighter_id)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
+	else:
+		var reason := str(result.get("reason", "unavailable"))
+		if reason == "not-needed":
+			campaign.state["eventLog"].append("That fighter does not need a salve right now.")
+		elif reason == "unavailable":
+			campaign.state["eventLog"].append("No consumable of that type is available.")
+		elif reason == "ineligible":
+			campaign.state["eventLog"].append("That fighter cannot use consumables right now.")
+		campaign.save_campaign()
 	show_view("market")
 
 func _on_purchase_equipment(item_id: String, fighter_id: String) -> void:
@@ -1705,6 +1913,16 @@ func _on_purchase_equipment(item_id: String, fighter_id: String) -> void:
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
 		show_view("market")
+		return
+	var reason := str(result.get("reason", ""))
+	if reason == "funds":
+		campaign.state["eventLog"].append("Not enough denarii for that equipment (%d needed)." % int(result.get("cost", 0)))
+	elif reason == "incompatible":
+		campaign.state["eventLog"].append("That equipment is not compatible with this fighter's school.")
+	elif reason == "fighter-not-found":
+		campaign.state["eventLog"].append("Select a fighter before buying equipment.")
+	campaign.save_campaign()
+	show_view("market")
 
 
 
@@ -1991,6 +2209,13 @@ func _on_start_bout() -> void:
 	else:
 		var enemy_schools: Array[String] = ["thraex", "retiarius", "secutor", "murmillo", "pugilist"]
 		var enemy_names: Array[String] = ["The Syrian Falcon", "Carthage's Red Bear", "The Ashen Spear", "The Copper Jackal", "The Arena Veteran"]
+		var avg_player_level := 1.0
+		if not player_team.is_empty():
+			var total_level := 0
+			for fighter in player_team:
+				total_level += int(fighter.get("level", 1))
+			avg_player_level = float(total_level) / float(player_team.size())
+		var enemy_level := int(round(clampf(avg_player_level + 0.5 + float(required.y - required.x) * 0.35 + minf(1.5, float(campaign.state.get("renown", 0)) / 180.0), 1.0, 12.0)))
 		for index in range(required.y):
 			var school_id := enemy_schools[index % enemy_schools.size()]
 			var enemy_name := enemy_names[index % enemy_names.size()] if required.y > 1 else "The Syrian Falcon"
@@ -1998,7 +2223,7 @@ func _on_start_bout() -> void:
 				school_id,
 				enemy_name,
 				"arena-%s-%d-%d" % [format_id, week, index + 1],
-				3 + mini(2, int(float(campaign.state.get("renown", 0)) / 100.0))
+				enemy_level
 			)
 			enemy_team.append(_prepare_combat_fighter(enemy_source))
 
@@ -2028,9 +2253,11 @@ func _on_start_bout() -> void:
 	else:
 		arena_stage.setup_fighters(players[0], enemies[0], database.sprites)
 	arena_stage.update_battle(combat.battle)
-	arena_status.text = "THE GRAND CRUCIBLE · %d HOUSES · %d GLADIATORS" % [faction_sources.size(), players.size() + enemies.size()] if is_free_for_all else "THE GATES ARE OPEN · %d AGAINST %d" % [players.size(), enemies.size()]
-	arena_log.text = str(combat.battle.get("lastEvent", "Both sides enter the sand."))
-	_refresh_arena_hud()
+	var fmt_name := str(_format_entry(format_id).get("name", format_id)).to_upper()
+	if is_free_for_all:
+		arena_status.text = "THE GRAND CRUCIBLE - %d HOUSES - %d GLADIATORS" % [faction_sources.size(), players.size() + enemies.size()]
+	else:
+		arena_status.text = "THE GATES ARE OPEN - %s - %d vs %d" % [fmt_name, players.size(), enemies.size()]
 	_refresh_arena_command_controls()
 	if is_instance_valid(_arena_deployment_panel):
 		_arena_deployment_panel.visible = false
@@ -2084,6 +2311,35 @@ func _on_toggle_pause() -> void:
 	combat.set_paused(not bool(combat.battle.get("paused", false)))
 	arena_status.text = "COMBAT PAUSED" if combat.battle["paused"] else "COMBAT RESUMED"
 	_refresh_arena_hud()
+
+func _on_auto_pick_arena_roster() -> void:
+	if _arena_format_selector == null or _arena_format_selector.get_selected() < 0:
+		return
+	var format_id := str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected()))
+	var required := _arena_format_counts(format_id).x
+	_select_default_arena_roster(required)
+
+func _on_cycle_arena_speed() -> void:
+	_arena_speed = 2 if _arena_speed == 1 else 4 if _arena_speed == 2 else 1
+	if is_instance_valid(_arena_speed_button):
+		_arena_speed_button.text = "SPEED x%d" % _arena_speed
+	if is_instance_valid(arena_status) and not combat.battle.is_empty() and not bool(combat.battle.get("paused", false)):
+		arena_status.text = "WATCH SPEED x%d" % _arena_speed
+
+func _refresh_arena_start_button() -> void:
+	if not is_instance_valid(_arena_start_button):
+		return
+	if combat.is_active() or _eligible_arena_roster().is_empty():
+		_arena_start_button.disabled = true
+		return
+	var required := 1
+	if _arena_format_selector != null and _arena_format_selector.get_selected() >= 0:
+		var format_id := str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected()))
+		required = _arena_format_counts(format_id).x
+	var selected := 0
+	if _arena_roster_selector != null:
+		selected = _arena_roster_selector.get_selected_items().size()
+	_arena_start_button.disabled = selected != required
 
 func _on_quick_resolution() -> void:
 	if not combat.is_active():
@@ -2166,22 +2422,30 @@ func _apply_bout_result() -> void:
 	campaign.state["roster"] = roster
 	for fighter_id in participant_ids:
 		campaign.record_fighter_result(fighter_id, outcome == "players_win")
-		if outcome == "players_win":
-			campaign.award_fighter_experience(fighter_id, 18)
+	var reward := _arena_reward(outcome)
+	for fighter_id in participant_ids:
+		campaign.award_fighter_experience(fighter_id, int(reward.get("xp", 0)))
 	var status_text := ""
 	if outcome == "players_win":
-		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + 32
-		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + 8
-		status_text = "VICTORY · %d GLADIATORS · 32 DENARII · 8 RENOWN" % participant_ids.size()
-		campaign.state["eventLog"].append("The house won an arena bout with %d gladiators." % participant_ids.size())
+		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + int(reward.get("denarii", 0))
+		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + int(reward.get("renown", 0))
+		campaign.state["morale"] = clampi(int(campaign.state.get("morale", 50)) + int(reward.get("morale", 0)), 0, 100)
+		status_text = "VICTORY - %d GLADIATORS - +%d DENARII - +%d RENOWN - +%d XP" % [participant_ids.size(), int(reward.get("denarii", 0)), int(reward.get("renown", 0)), int(reward.get("xp", 0))]
+		campaign.state["eventLog"].append("The house won an arena bout with %d gladiators and earned %d denarii and %d renown." % [participant_ids.size(), int(reward.get("denarii", 0)), int(reward.get("renown", 0))])
 	elif outcome == "draw":
-		campaign.state["morale"] = maxi(0, int(campaign.state.get("morale", 50)) - 2)
-		status_text = "DRAW · BOTH SIDES LEFT THE SAND EXHAUSTED"
-		campaign.state["eventLog"].append("An arena bout ended without a surviving side.")
+		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + int(reward.get("denarii", 0))
+		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + int(reward.get("renown", 0))
+		campaign.state["morale"] = clampi(int(campaign.state.get("morale", 50)) + int(reward.get("morale", 0)), 0, 100)
+		status_text = "DRAW - BOTH SIDES EXHAUSTED - +%d DENARII - +%d XP" % [int(reward.get("denarii", 0)), int(reward.get("xp", 0))]
+		campaign.state["eventLog"].append("An arena bout ended without a surviving side. The crowd still tossed %d denarii." % int(reward.get("denarii", 0)))
 	else:
-		campaign.state["morale"] = maxi(0, int(campaign.state.get("morale", 50)) - 4)
-		status_text = "DEFEAT · THE HOUSE MUST RECOVER"
-		campaign.state["eventLog"].append("The arena bout ended in defeat.")
+		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + int(reward.get("denarii", 0))
+		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + int(reward.get("renown", 0))
+		campaign.state["morale"] = clampi(int(campaign.state.get("morale", 50)) + int(reward.get("morale", 0)), 0, 100)
+		status_text = "DEFEAT - THE HOUSE MUST RECOVER - +%d XP" % int(reward.get("xp", 0))
+		if int(reward.get("denarii", 0)) > 0:
+			status_text += " - +%d DENARII" % int(reward.get("denarii", 0))
+		campaign.state["eventLog"].append("The arena bout ended in defeat. The survivors gain %d XP and the house plans the next card." % int(reward.get("xp", 0)))
 	campaign.save_campaign()
 	if is_instance_valid(arena_status):
 		arena_status.text = status_text
@@ -2377,17 +2641,25 @@ func _on_recruit() -> void:
 	show_view("roster")
 
 func _on_train_fighter(fighter_id: String) -> void:
-	var roster: Array = campaign.state.get("roster", [])
-	for fighter in roster:
+	var target: Dictionary = {}
+	for fighter in campaign.state.get("roster", []):
 		if str(fighter.get("id", "")) == fighter_id:
+			target = fighter
 			break
+	if target.is_empty():
+		return
+	if bool(target.get("fallen", false)) or bool(target.get("freed", false)) or bool(target.get("executed", false)) or int(target.get("injured", 0)) > 0:
+		campaign.state["eventLog"].append("%s cannot train until recovered and available." % str(target.get("name", "This fighter")))
+		campaign.save_campaign()
+		show_view("training")
+		return
 	campaign.award_fighter_experience(fighter_id, 12)
 	for fighter in campaign.state.get("roster", []):
 		if str(fighter.get("id", "")) == fighter_id:
 			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4)
 			break
 	campaign.state["morale"] = mini(100, int(campaign.state.get("morale", 50)) + 1)
-	campaign.state["eventLog"].append("A focused drill was completed.")
+	campaign.state["eventLog"].append("A focused drill was completed in the training yard.")
 	campaign.save_campaign()
 	show_view("training")
 

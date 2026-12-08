@@ -47,6 +47,7 @@ static func build(battle: Dictionary, before: Dictionary, state: Dictionary, riv
 			opponents_down += 1
 	return {
 		"outcome": str(battle.get("outcome", "ongoing")),
+		"formatId": str(battle.get("formatId", "duel")),
 		"duration": float(battle.get("elapsed", 0.0)),
 		"fighters": fighters,
 		"opponentsDown": opponents_down,
@@ -69,7 +70,9 @@ static func title(report: Dictionary) -> String:
 
 static func body(report: Dictionary) -> String:
 	var lines := PackedStringArray()
-	lines.append("%.1f seconds on the sand · %d of %d opponents down" % [
+	var format_id := str(report.get("formatId", "duel")).replace("_", " ").to_upper()
+	lines.append("%s - %.1f seconds on the sand - %d of %d opponents down" % [
+		format_id,
 		float(report.get("duration", 0.0)), int(report.get("opponentsDown", 0)), int(report.get("opponentsTotal", 0))
 	])
 	lines.append("")
