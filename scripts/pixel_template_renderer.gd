@@ -138,9 +138,26 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_stamp_scaled_rows(data, layers.get("greave", []), far_leg_x, leg_top_y + 4 + back_y, far_palette, profile_leg_width, 0, -back_knee, back_foot_y)
 		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), near_leg_x, leg_top_y + 4 + front_y, palette, profile_leg_width, 0, front_knee, front_foot_y)
 
-	# The recessed support arm stays behind the ribs and shield hand.
+	# The shield-side arm is a separate, recessed two-bone limb. Its wrist is
+	# anchored to the shield grip; only the elbow bend changes through the pose.
 	var far_arm_rows := [".KKK.", "KmmmK", ".KmmK.", "..KssK.", "...KmmK", "....KK."]
-	_stamp_scaled_rows(data, far_arm_rows, 10 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
+	var shield_style := _shield_family(loadout, kit)
+	var has_shield_support_arm := shield_style not in ["none", "net", "lasso"]
+	var shield_support_grip := Vector2i.ZERO
+	if has_shield_support_arm:
+		shield_support_grip = _shield_grip_point(shield_style, frame, support_arm_x, support_arm_y)
+		var support_shoulder := Vector2i(torso_left + 1, arm_top_y + body_y + 1)
+		var support_midpoint := (Vector2(support_shoulder) + Vector2(shield_support_grip)) * 0.5
+		var support_elbow_x := clampi(int(round(support_midpoint.x)) + int(frame.get("supportElbowX", -1)), 0, GRID_W - 1)
+		var support_elbow_y := clampi(int(round(support_midpoint.y)) + int(frame.get("supportElbowY", 1)), 0, GRID_H - 1)
+		var support_elbow := Vector2i(support_elbow_x, support_elbow_y)
+		var support_arm_width := clampi(profile_arm_width, 3, 4)
+		_draw_articulated_arm_segment(data, support_shoulder, support_elbow, far_palette, support_arm_width)
+		_draw_articulated_arm_segment(data, support_elbow, shield_support_grip, far_palette, support_arm_width)
+		_set_pixel_safe(data, support_elbow.x, support_elbow.y, far_palette["m"])
+	else:
+		# Net, lasso and shieldless schools retain their compact rear-arm silhouette.
+		_stamp_scaled_rows(data, far_arm_rows, 10 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
 	_stamp(data, layers.get("neck", []), 13 + body_x, 11 + body_y, palette)
 
 	var bare_torso := armor == "none" and chest_gear.is_empty()
@@ -209,7 +226,9 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_set_pixel_safe(data, 18 + body_x, 22 + body_y, palette["y"])
 
 	_draw_profile_head(data, palette, seed, _helmet_family(loadout, kit), helmet_art, layers, body_x + arm_lean, body_y)
-	_draw_shield(data, palette, _shield_family(loadout, kit), frame, shield_art, support_arm_x, support_arm_y)
+	_draw_shield(data, palette, shield_style, frame, shield_art, support_arm_x, support_arm_y)
+	if has_shield_support_arm:
+		_draw_shield_support_hand(data, far_palette, shield_support_grip)
 	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
 	if weapon != "none":
 		# Use the same resolved torso lean and guard drop as the wrist, so the haft cannot drift away.
@@ -762,8 +781,9 @@ func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dicti
 
 func _draw_profile_shield(image: Image, palette: Dictionary, style: String, frame: Dictionary, support_arm_x: int = 0, support_arm_y: int = 0) -> void:
 	# Side-on shield edges are school-specific: tall scutum, short parmula and rounded hoplon.
-	var x := 7 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0)) + support_arm_x
-	var y := 16 + int(frame.get("shieldY", 0)) + int(frame.get("bodyY", 0)) + support_arm_y
+	var origin := _shield_origin(frame, support_arm_x, support_arm_y)
+	var x := origin.x
+	var y := origin.y
 	match style:
 		"scutum":
 			_stamp(image, [
@@ -790,6 +810,27 @@ func _draw_profile_shield(image: Image, palette: Dictionary, style: String, fram
 		_:
 			_stamp(image, ["..KK..", ".KbbK.", "KbbgbK", "Kbc#bK", "KbbgbK", ".KbbK.", "..KK.."], x, y + 2, palette)
 			_set_pixel_safe(image, x + 3, y + 5, palette["y"])
+
+func _shield_origin(frame: Dictionary, support_arm_x: int = 0, support_arm_y: int = 0) -> Vector2i:
+	return Vector2i(
+		7 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0)) + support_arm_x,
+		16 + int(frame.get("shieldY", 0)) + int(frame.get("bodyY", 0)) + support_arm_y
+	)
+
+
+func _shield_grip_point(style: String, frame: Dictionary, support_arm_x: int = 0, support_arm_y: int = 0) -> Vector2i:
+	# Grip points sit just inside each school shield's inner rim, behind its face.
+	var origin := _shield_origin(frame, support_arm_x, support_arm_y)
+	var grip_offset_x := 5 if style in ["scutum", "hoplon", "round"] else 4
+	return Vector2i(origin.x + grip_offset_x, origin.y + 5)
+
+
+func _draw_shield_support_hand(image: Image, far_palette: Dictionary, grip: Vector2i) -> void:
+	# A restrained shadowed knuckle cluster sits over the shield's inner rim.
+	_set_pixel_safe(image, grip.x - 1, grip.y, far_palette["s"])
+	_set_pixel_safe(image, grip.x, grip.y, far_palette["m"])
+	_set_pixel_safe(image, grip.x, grip.y - 1, far_palette["u"])
+
 
 func _frame_for_texture_index(frame_index: int) -> Dictionary:
 	var index := frame_index

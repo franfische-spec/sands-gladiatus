@@ -557,6 +557,25 @@ func _run_suite() -> void:
 			failures.append("Support-arm pose offsets did not move the shield and arm together.")
 		if _count_different_pixels(neutral_shield_pose, support_arm_pose, 20, 31, 15, 24) != 0:
 			failures.append("Support-arm articulation incorrectly moved the weapon arm.")
+		if pixel_renderer._shield_grip_point("scutum", neutral_descriptor) != Vector2i(12, 21):
+			failures.append("Scutum support wrist is not anchored to its inner grip point.")
+		if pixel_renderer._shield_grip_point("parmula", neutral_descriptor) != Vector2i(11, 21):
+			failures.append("Parmula support wrist is not anchored to its inner grip point.")
+		if pixel_renderer._shield_grip_point("hoplon", neutral_descriptor) != Vector2i(12, 21):
+			failures.append("Hoplon support wrist is not anchored to its inner grip point.")
+
+		var bent_support_elbow_descriptor: Dictionary = neutral_descriptor.duplicate(true)
+		bent_support_elbow_descriptor["supportElbowX"] = -2
+		bent_support_elbow_descriptor["supportElbowY"] = -1
+		articulation_templates["frames"] = [neutral_descriptor, bent_support_elbow_descriptor]
+		articulation_data["templates"] = articulation_templates
+		articulation_renderer.configure(articulation_data)
+		var neutral_support_elbow: Image = articulation_renderer.render_frame(shielded_fighter, 0)
+		var bent_support_elbow: Image = articulation_renderer.render_frame(shielded_fighter, 1)
+		if _count_different_pixels(neutral_support_elbow, bent_support_elbow, 7, 16, 10, 25) < 4:
+			failures.append("Shield-side support elbow did not visibly articulate between fixed shoulder and grip anchors.")
+		if _count_different_pixels(neutral_support_elbow, bent_support_elbow, 20, 31, 15, 24) != 0:
+			failures.append("Shield-side elbow articulation moved the weapon-side arm or grip.")
 
 		var has_full_body_pose := false
 		for pose_descriptor in database.sprites.get("templates", {}).get("frames", []):

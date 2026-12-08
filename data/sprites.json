@@ -2119,7 +2119,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": -1,
+        "supportElbowY": 1
       },
       {
         "body": 0,
@@ -2142,7 +2144,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": -1,
+        "supportElbowY": 0
       },
       {
         "body": 1,
@@ -2165,7 +2169,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 2
+        "weaponElbowY": 2,
+        "supportElbowX": 0,
+        "supportElbowY": 0
       },
       {
         "body": 0,
@@ -2188,7 +2194,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": -1,
+        "supportElbowY": 1
       },
       {
         "body": -1,
@@ -2211,7 +2219,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": -1
+        "weaponElbowY": -1,
+        "supportElbowX": -1,
+        "supportElbowY": -1
       },
       {
         "body": -1,
@@ -2234,7 +2244,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -2,
-        "weaponElbowY": -1
+        "weaponElbowY": -1,
+        "supportElbowX": -1,
+        "supportElbowY": -1
       },
       {
         "body": -1,
@@ -2257,7 +2269,9 @@
         "backFootY": -2,
         "frontFootY": -1,
         "weaponElbowX": 0,
-        "weaponElbowY": -2
+        "weaponElbowY": -2,
+        "supportElbowX": -2,
+        "supportElbowY": 0
       },
       {
         "body": -1,
@@ -2280,7 +2294,9 @@
         "backFootY": -2,
         "frontFootY": -1,
         "weaponElbowX": 1,
-        "weaponElbowY": -2
+        "weaponElbowY": -2,
+        "supportElbowX": -2,
+        "supportElbowY": 1
       },
       {
         "body": 0,
@@ -2303,7 +2319,9 @@
         "backFootY": -2,
         "frontFootY": -1,
         "weaponElbowX": 1,
-        "weaponElbowY": -1
+        "weaponElbowY": -1,
+        "supportElbowX": -1,
+        "supportElbowY": 1
       },
       {
         "body": 1,
@@ -2326,7 +2344,9 @@
         "backFootY": -1,
         "frontFootY": -1,
         "weaponElbowX": 1,
-        "weaponElbowY": 0
+        "weaponElbowY": 0,
+        "supportElbowX": 0,
+        "supportElbowY": 1
       },
       {
         "body": 2,
@@ -2349,7 +2369,9 @@
         "backFootY": -2,
         "frontFootY": 0,
         "weaponElbowX": 0,
-        "weaponElbowY": 0
+        "weaponElbowY": 0,
+        "supportElbowX": 1,
+        "supportElbowY": 0
       },
       {
         "body": 2,
@@ -2372,7 +2394,9 @@
         "backFootY": -2,
         "frontFootY": 0,
         "weaponElbowX": 0,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": 1,
+        "supportElbowY": -1
       },
       {
         "body": 2,
@@ -2395,7 +2419,9 @@
         "backFootY": -2,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 0
+        "weaponElbowY": 0,
+        "supportElbowX": 1,
+        "supportElbowY": -1
       },
       {
         "body": 1,
@@ -2418,7 +2444,9 @@
         "backFootY": -1,
         "frontFootY": -1,
         "weaponElbowX": -1,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": 1,
+        "supportElbowY": -1
       },
       {
         "body": -1,
@@ -2441,7 +2469,9 @@
         "backFootY": 0,
         "frontFootY": -1,
         "weaponElbowX": -1,
-        "weaponElbowY": 2
+        "weaponElbowY": 2,
+        "supportElbowX": 0,
+        "supportElbowY": -1
       },
       {
         "body": -1,
@@ -2464,7 +2494,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": -1,
+        "supportElbowY": 0
       },
       {
         "body": 0,
@@ -2487,7 +2519,9 @@
         "backFootY": -1,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": -1,
+        "supportElbowY": 1
       },
       {
         "body": 1,
@@ -2510,7 +2544,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": 0,
-        "weaponElbowY": 2
+        "weaponElbowY": 2,
+        "supportElbowX": -1,
+        "supportElbowY": 1
       },
       {
         "body": 1,
@@ -2533,7 +2569,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 2
+        "weaponElbowY": 2,
+        "supportElbowX": 0,
+        "supportElbowY": 1
       },
       {
         "body": 0,
@@ -2556,7 +2594,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": -1,
+        "supportElbowY": 1
       },
       {
         "body": -1,
@@ -2579,7 +2619,9 @@
         "backFootY": -1,
         "frontFootY": -1,
         "weaponElbowX": -2,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": -2,
+        "supportElbowY": 0
       },
       {
         "body": -2,
@@ -2602,7 +2644,9 @@
         "backFootY": -2,
         "frontFootY": -2,
         "weaponElbowX": -2,
-        "weaponElbowY": 2
+        "weaponElbowY": 2,
+        "supportElbowX": -2,
+        "supportElbowY": 1
       },
       {
         "body": -1,
@@ -2625,7 +2669,9 @@
         "backFootY": -1,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": -1,
+        "supportElbowY": 0
       },
       {
         "body": 0,
@@ -2648,7 +2694,9 @@
         "backFootY": 0,
         "frontFootY": 0,
         "weaponElbowX": -1,
-        "weaponElbowY": 1
+        "weaponElbowY": 1,
+        "supportElbowX": -1,
+        "supportElbowY": 1
       }
     ],
     "pixelLayers": {

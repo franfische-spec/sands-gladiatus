@@ -41,6 +41,13 @@ test('profile proportions, helmet and shield no longer reuse broad frontal silho
   assert.doesNotMatch(renderer, /var near_arm_rows/);
   assert.match(renderer, /func _draw_profile_armor_finish/);
   assert.match(renderer, /func _draw_profile_shield/);
+  assert.match(renderer, /func _shield_origin/);
+  assert.match(renderer, /func _shield_grip_point/);
+  assert.match(renderer, /func _draw_shield_support_hand/);
+  assert.match(renderer, /supportElbowX/);
+  assert.match(renderer, /supportElbowY/);
+  assert.ok(renderer.includes("_draw_articulated_arm_segment(data, support_shoulder, support_elbow, far_palette, support_arm_width)"));
+  assert.ok(renderer.includes("_draw_articulated_arm_segment(data, support_elbow, shield_support_grip, far_palette, support_arm_width)"));
   assert.match(renderer, /profile_arm_width, arm_lean/);
   assert.match(renderer, /"scutum":/);
   assert.match(renderer, /"parmula":/);
@@ -82,4 +89,16 @@ test('5v5 retains a smaller integer scale than 1v1 and 3v3', () => {
   assert.match(stage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 3\.0/);
   assert.match(native, /Native 5v5 arena did not reduce to the 3x integer scale for team readability/);
   assert.match(native, /Native 3v3 arena did not apply the 4x hero scale for desktop readability/);
+});
+
+test('shield-side support arm keeps its shield grip anchored while the elbow articulates', () => {
+  const frames = require('../data/sprites.json').templates.frames;
+  const offsets = frames.map(frame => [frame.supportElbowX, frame.supportElbowY]);
+  assert.equal(offsets.length, 24);
+  assert.ok(offsets.every(([x, y]) => Number.isInteger(x) && Number.isInteger(y)));
+  assert.ok(new Set(offsets.map(([x, y]) => x + ',' + y)).size >= 8,
+    'too many shield-side combat poses share the same elbow bend');
+  assert.match(renderer, /var shield_support_grip := _shield_grip_point/);
+  assert.match(renderer, /_draw_shield_support_hand\(data, far_palette, shield_support_grip\)/);
+  assert.match(renderer, /_shield_origin\(frame, support_arm_x, support_arm_y\)/);
 });
