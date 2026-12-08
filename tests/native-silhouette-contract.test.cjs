@@ -75,6 +75,8 @@ test('pure-black class silhouette masks are exported and validated as a separate
   assert.match(workflow, /allegro_sprite_lab --check art\/generated\/gladiator-silhouette-review-atlas-32x40\.png 32 40/);
   assert.match(native, /Persistent career scars did not alter the gladiator's visible sprite/);
   assert.match(native, /Persistent injuries did not add visible bandaging to the fighter/);
+  assert.match(native, /too close in full-body silhouette/);
+  assert.match(native, /full_silhouette_difference < 40/);
 });
 
 test('all sixteen school body profiles remain mechanically distinct across every recruit physique', () => {
