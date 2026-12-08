@@ -53,6 +53,8 @@ test('weapon trails use visible authored multi-point pixel arcs per weapon famil
 test('impact tip and weapon sprite share the active authored frame geometry', () => {
   assert.match(renderer, /func _frame_for_texture_index\(frame_index: int\) -> Dictionary/);
   assert.match(renderer, /func _weapon_pose_geometry\(frame: Dictionary\) -> Dictionary/);
+  assert.match(renderer, /"guard": \\[hx, hy, hx \\+ 8, hy - 4\\]/);
+  assert.match(renderer, /func _draw_weapon_grip\(image: Image, palette: Dictionary, hand_x: int, hand_y: int, kind: String\)/);
   assert.match(renderer, /func weapon_tip_for_frame\(fighter: Dictionary, frame_index: int\) -> Vector2/);
   assert.match(renderer, /var geometry := _weapon_pose_geometry\(frame\)/);
   assert.match(renderer, /_pixel_line\(image, x0, y0, x1, y1, shaft_color\)/);

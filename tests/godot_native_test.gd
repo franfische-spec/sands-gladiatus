@@ -426,6 +426,13 @@ func _run_suite() -> void:
 		var bent_legs_pose: Image = articulation_renderer.render_frame(lean_physique, 1)
 		if _count_different_pixels(neutral_pose, bent_legs_pose, 8, 24, 29, 39) < 3:
 			failures.append("Rear and lead knee bends did not visibly alter the lower-leg and foot pixel composition.")
+		var stance_render: Image = pixel_renderer.render_frame(lean_physique, 0)
+		var stance_descriptor: Dictionary = pixel_renderer._stance_profile(lean_physique, detail_kit)
+		var stance_render_again: Image = pixel_renderer.render_frame(lean_physique, 0, false, {"weaponPose": "strike", "body": 0})
+		if _count_different_pixels(stance_render, stance_render_again, 8, 24, 10, 39) < 8:
+			failures.append("Neutral school guard stance did not visibly lower and load the fighter compared with a committed strike pose.")
+		if int(stance_descriptor.get("guardRearKnee", 0)) < 1 or int(stance_descriptor.get("guardLeadKnee", 0)) < 1:
+			failures.append("School stance profile does not define a loaded two-leg guard.")
 		var lifted_foot_descriptor: Dictionary = neutral_descriptor.duplicate(true)
 		lifted_foot_descriptor["backFootY"] = -1
 		lifted_foot_descriptor["frontFootY"] = 0
@@ -437,6 +444,17 @@ func _run_suite() -> void:
 			failures.append("Rear foot lift did not visibly change the ankle and foot pixels.")
 		if _count_different_pixels(neutral_pose, lifted_rear_foot_pose, 17, 24, 32, 39) != 0:
 			failures.append("Rear foot lift incorrectly moved the lead foot.")
+
+		var guard_geometry: Dictionary = pixel_renderer._weapon_pose_geometry(neutral_descriptor)
+		var guard_hand: Vector2 = guard_geometry.get("hand", Vector2.ZERO)
+		var guard_tip: Vector2 = guard_geometry.get("base_tip", Vector2.ZERO)
+		if guard_tip.x - guard_hand.x < 7.0 or guard_tip.y - guard_hand.y > -2.0:
+			failures.append("Neutral guard weapon did not point forward at a readable fighting angle.")
+		var grip_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+		grip_image.fill(Color(0, 0, 0, 0))
+		pixel_renderer._draw_weapon(grip_image, "gladius", detail_palette, neutral_descriptor, 0)
+		if grip_image.get_pixel(int(guard_hand.x), int(guard_hand.y)).a <= 0.0:
+			failures.append("Weapon grip was not visibly closed around the sword handle.")
 
 		var weapon_arm_descriptor: Dictionary = neutral_descriptor.duplicate(true)
 		weapon_arm_descriptor["weaponArmY"] = 2

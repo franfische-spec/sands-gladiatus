@@ -93,6 +93,12 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	front_y += int(stance.get("leadY", 0))
 	back_knee = clampi(back_knee + int(stance.get("rearKneeBias", 0)), 0, 2)
 	front_knee = clampi(front_knee + int(stance.get("leadKneeBias", 0)), 0, 2)
+	if str(frame.get("weaponPose", "guard")) == "guard":
+		torso_lean = clampi(torso_lean + int(stance.get("guardLean", 1)), -3, 3)
+		body_y += int(stance.get("guardBodyY", 1))
+		back_knee = maxi(back_knee, int(stance.get("guardRearKnee", 1)))
+		front_knee = maxi(front_knee, int(stance.get("guardLeadKnee", 1)))
+	arm_lean = int(round(float(torso_lean) * 0.5))
 
 	# A right-facing fighting profile: narrow ribs, offset hips, one forward arm and a
 	# recessed far side. PixelFighter mirrors this authored pose for left-facing actors.
@@ -166,8 +172,12 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	# The near arm bends forward into the weapon's authored hand point.
 	var near_arm_rows := ["....KK.", "...KmmmK", "..KmmmmK", ".KmmmhmK", "..KssK.", "...KmmK.", "....KK.."]
 	_stamp_scaled_rows(data, near_arm_rows, 17 + body_x + arm_lean + weapon_arm_x, arm_top_y + weapon_arm_y + body_y, palette, 7, arm_lean)
-	_set_pixel_safe(data, 22 + body_x + weapon_arm_x, 20 + weapon_arm_y + body_y, palette["s"])
-	_set_pixel_safe(data, 23 + body_x + weapon_arm_x, 21 + weapon_arm_y + body_y, palette["u"])
+	var weapon_hand_x := 23 + body_x + arm_lean + weapon_arm_x
+	var weapon_hand_y := 22 + weapon_arm_y + body_y
+	_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 2, palette["u"])
+	_set_pixel_safe(data, weapon_hand_x, weapon_hand_y - 2, palette["s"])
+	_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 1, palette["s"])
+	_set_pixel_safe(data, weapon_hand_x, weapon_hand_y - 1, palette["s"])
 
 	if not loadout.get("waist", {}).is_empty():
 		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_left, 22 + body_y, palette, profile_waist_width, int(round(float(torso_lean) * 0.2)))
@@ -573,21 +583,21 @@ func _stance_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	var stance_id := str(fighter.get("stanceProfile", kit.get("stanceProfile", "square"))).to_lower()
 	match stance_id:
 		"wide":
-			return {"rearX": -2, "leadX": 2, "rearY": 0, "leadY": 0, "rearKneeBias": 0, "leadKneeBias": 0}
+			return {"rearX": -2, "leadX": 2, "rearY": 0, "leadY": 0, "rearKneeBias": 0, "leadKneeBias": 0, "guardLean": 2, "guardBodyY": 1, "guardRearKnee": 2, "guardLeadKnee": 1}
 		"bladed":
-			return {"rearX": -2, "leadX": 1, "rearY": 1, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 0}
+			return {"rearX": -2, "leadX": 1, "rearY": 1, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 0, "guardLean": 2, "guardBodyY": 1, "guardRearKnee": 1, "guardLeadKnee": 1}
 		"pressing":
-			return {"rearX": -1, "leadX": 2, "rearY": 0, "leadY": 0, "rearKneeBias": 1, "leadKneeBias": 0}
+			return {"rearX": -1, "leadX": 2, "rearY": 0, "leadY": 0, "rearKneeBias": 1, "leadKneeBias": 0, "guardLean": 3, "guardBodyY": 1, "guardRearKnee": 2, "guardLeadKnee": 1}
 		"mobile":
-			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 1}
+			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 1, "guardLean": 2, "guardBodyY": 1, "guardRearKnee": 1, "guardLeadKnee": 2}
 		"hunter":
-			return {"rearX": -2, "leadX": 2, "rearY": 0, "leadY": -1, "rearKneeBias": 1, "leadKneeBias": 1}
+			return {"rearX": -2, "leadX": 2, "rearY": 0, "leadY": -1, "rearKneeBias": 1, "leadKneeBias": 1, "guardLean": 2, "guardBodyY": 1, "guardRearKnee": 2, "guardLeadKnee": 2}
 		"compact":
-			return {"rearX": 0, "leadX": 0, "rearY": 0, "leadY": 0, "rearKneeBias": 1, "leadKneeBias": 1}
+			return {"rearX": 0, "leadX": 0, "rearY": 0, "leadY": 0, "rearKneeBias": 1, "leadKneeBias": 1, "guardLean": 2, "guardBodyY": 1, "guardRearKnee": 2, "guardLeadKnee": 2}
 		"ranged":
-			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 0}
+			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 0, "guardLean": 1, "guardBodyY": 1, "guardRearKnee": 1, "guardLeadKnee": 1}
 		_:
-			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": 0, "rearKneeBias": 0, "leadKneeBias": 0}
+			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": 0, "rearKneeBias": 0, "leadKneeBias": 0, "guardLean": 2, "guardBodyY": 1, "guardRearKnee": 1, "guardLeadKnee": 1}
 
 func _material_palette(kit: Dictionary, skin_values: Array, hair_values: Array) -> Dictionary:
 	var skin := [Color(str(skin_values[0])), Color(str(skin_values[1])), Color(str(skin_values[2]))]
@@ -728,15 +738,15 @@ func _weapon_pose_geometry(frame: Dictionary) -> Dictionary:
 	var hx := 23 + int(frame.get("body", 0)) + int(round(float(frame.get("torsoLean", 0)) * 0.5)) + int(frame.get("weaponArmX", 0))
 	var hy := 22 + int(frame.get("weaponArmY", frame.get("armY", 0))) + int(frame.get("bodyY", 0))
 	var tracks := {
-		"guard": [hx, hy, hx + 4, hy - 11],
-		"high": [hx, hy, hx - 3, hy - 14],
-		"windup": [hx, hy, hx - 5, hy - 12],
-		"strike": [hx, hy, hx + 7, hy - 5],
-		"thrust": [hx, hy, 31, hy - 1],
-		"follow": [hx, hy, hx + 7, hy + 2],
-		"recover": [hx, hy, hx + 5, hy - 3],
-		"low": [hx, hy, hx + 6, hy + 4],
-		"evade": [hx, hy, hx + 3, hy - 8]
+		"guard": [hx, hy, hx + 8, hy - 4],
+		"high": [hx, hy, hx + 3, hy - 12],
+		"windup": [hx, hy, hx - 3, hy - 11],
+		"strike": [hx, hy, hx + 9, hy - 2],
+		"thrust": [hx, hy, 31, hy],
+		"follow": [hx, hy, hx + 8, hy + 1],
+		"recover": [hx, hy, hx + 7, hy - 2],
+		"low": [hx, hy, hx + 8, hy + 4],
+		"evade": [hx, hy, hx + 4, hy - 7]
 	}
 	var point: Array = tracks.get(str(frame.get("weaponPose", "guard")), tracks["guard"])
 	return {
@@ -928,8 +938,18 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 		_pixel_line(image, hx + 1, hy - 10, hx + 6, hy - 13, palette["w"])
 		_pixel_line(image, hx + 6, hy - 13, hx + 8, hy - 8, palette["w"])
 		_pixel_line(image, hx + 8, hy - 8, hx + 4, hy - 5, palette["w"])
+	_draw_weapon_grip(image, palette, hx, hy, kind)
 	if level > 0 and hy - 2 >= 0 and hx < GRID_W:
 		image.set_pixel(hx, hy - 2, palette["y"])
+
+
+func _draw_weapon_grip(image: Image, palette: Dictionary, hand_x: int, hand_y: int, kind: String) -> void:
+	if kind == "cestus":
+		return
+	# The hand wraps around the haft instead of letting the blade or shaft float beside the wrist.
+	_stamp(image, [".KK.", "KssK", ".KK."], hand_x - 1, hand_y - 1, palette)
+	_set_pixel_safe(image, hand_x, hand_y, palette["s"])
+	_set_pixel_safe(image, hand_x + 1, hand_y, palette["u"])
 
 func _draw_offhand(image: Image, style: String, palette: Dictionary, frame: Dictionary) -> void:
 	var off := style.split("::")[0]

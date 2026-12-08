@@ -32,6 +32,17 @@ test('profile proportions, helmet and shield no longer reuse broad frontal silho
   assert.match(renderer, /vertical, slightly curved profile rather than a/);
 });
 
+test('neutral guard crouches by school and its weapon is carried forward from a connected grip', () => {
+  assert.match(renderer, /guardLean/);
+  assert.match(renderer, /guardBodyY/);
+  assert.match(renderer, /guardRearKnee/);
+  assert.match(renderer, /guardLeadKnee/);
+  assert.match(renderer, /"guard": \\[hx, hy, hx \\+ 8, hy - 4\\]/);
+  assert.match(renderer, /var weapon_hand_x := 23 \\+ body_x \\+ arm_lean \\+ weapon_arm_x/);
+  assert.match(renderer, /func _draw_weapon_grip/);
+  assert.match(renderer, /hand wraps around the haft/);
+});
+
 test('near and far limbs remain separate and the forward arm reaches the weapon hand', () => {
   assert.match(renderer, /far_arm_rows/);
   assert.match(renderer, /near_arm_rows/);
