@@ -163,6 +163,8 @@ func show_view(view_id: String) -> void:
 		"estate": _build_estate_view()
 		"ludus": _build_ludus_view()
 		"architect": _build_architect_view()
+		"sanctuary": _build_sanctuary_view()
+		"hall": _build_champions_hall_view()
 		"stables": _build_stables_view()
 		"roster": _build_roster_view()
 		"training": _build_training_view()
@@ -387,7 +389,7 @@ func _build_ludus_view() -> void:
 func _on_ludus_navigation_requested(view_id: String) -> void:
 	var reachable_views: Array[String] = [
 		"estate", "roster", "training", "arena", "skills",
-		"improvements", "market", "stables", "rivals", "legacy", "architect"
+		"improvements", "market", "stables", "rivals", "legacy", "architect", "sanctuary", "hall"
 	]
 	if view_id in reachable_views:
 		show_view(view_id)
@@ -404,6 +406,15 @@ func _build_architect_view() -> void:
 	var improvements_button := _button("HOUSE UPGRADES", Color("#526044"))
 	improvements_button.pressed.connect(show_view.bind("improvements"))
 	actions.add_child(improvements_button)
+	var commissioned_buildings: Dictionary = campaign.state.get("ludusBuildings", {})
+	if int(commissioned_buildings.get("sanctuary", 0)) > 0:
+		var sanctuary_button := _button("ENTER THE SANCTUARY", Color("#665136"))
+		sanctuary_button.pressed.connect(show_view.bind("sanctuary"))
+		actions.add_child(sanctuary_button)
+	if bool(campaign.state.get("legacy", {}).get("hall", {}).get("built", false)):
+		var hall_button := _button("ENTER HALL OF CHAMPIONS", Color("#745538"))
+		hall_button.pressed.connect(show_view.bind("hall"))
+		actions.add_child(hall_button)
 
 	var capacity := campaign.get_roster_capacity()
 	var housed := campaign.get_housed_fighter_count()
@@ -2070,36 +2081,17 @@ func _build_legacy_view() -> void:
 			actions.add_child(button)
 	if champion_count == 0:
 		champion_list.add_child(_label("No gladiator yet meets the recognition threshold: three victories, level eight, or a veteran influence score of sixty-five.", 10, Color("#b8aa91")))
-	_view_container.add_child(_section_heading("THE HALL OF CHAMPIONS", "A permanent memorial for living champions and fallen heroes."))
+		_view_container.add_child(_section_heading("THE HALL OF CHAMPIONS", "A permanent memorial for living champions and fallen heroes, commissioned through the Ludus architect."))
 	if not bool(hall.get("built", false)):
-		var build := _button("FOUND THE HALL · 300 DENARII · 100 RENOWN", Color("#76532f"))
-		build.disabled = active_run or int(campaign.state.get("renown", 0)) < 100 or int(campaign.state.get("denarii", 0)) < 300
-		build.pressed.connect(_on_build_champion_hall)
-		_view_container.add_child(build)
-		_view_container.add_child(_label("The hall is optional. Once established, each eligible champion can receive one plaque, bust or statue.", 10, Color("#b8aa91")))
+		_view_container.add_child(_label("The hall has not been commissioned. Its construction is managed by the architect.", 10, Color("#b8aa91")))
+		var architect_button := _button("VISIT THE ARCHITECT", Color("#76532f"))
+		architect_button.pressed.connect(show_view.bind("architect"))
+		_view_container.add_child(architect_button)
 	else:
 		_view_container.add_child(_label("ESTABLISHED DAY %d · %d MEMORIALS" % [int(hall.get("builtDay", 1)), monuments.size()], 10, Color("#b08b55"), true))
-		for monument in monuments:
-			var memorial := _info_card("%s · %s" % [str(monument.get("name", "Champion")), str(monument.get("kind", "plaque")).to_upper()], "%s · %s · %s · DAY %d" % [str(monument.get("school", "")), str(monument.get("record", "0–0")), str(monument.get("fate", "living")).to_upper(), int(monument.get("day", 1))] + "\n" + str(monument.get("inscription", "")), Color("#6d5637"))
-			_view_container.add_child(memorial)
-		for fighter in roster:
-			if not campaign.is_champion_candidate(fighter):
-				continue
-			var already_memorialized := false
-			for monument in monuments:
-				if str(monument.get("fighterId", "")) == str(fighter.get("id", "")):
-					already_memorialized = true
-					break
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 8)
-			_view_container.add_child(row)
-			row.add_child(_label(str(fighter.get("name", "Champion")), 11, Color("#ead8b6")))
-			for item in [["plaque", "PLAQUE · 45"], ["bust", "BUST · 110"], ["statue", "STATUE · 240"]]:
-				var commission := _button("COMMEMORATED" if already_memorialized else item[1], Color("#665136"))
-				commission.disabled = already_memorialized or active_run
-				if not already_memorialized:
-					commission.pressed.connect(_on_commission_monument.bind(str(fighter.get("id", "")), item[0]))
-				row.add_child(commission)
+		var hall_button := _button("ENTER HALL OF CHAMPIONS", Color("#665136"))
+		hall_button.pressed.connect(show_view.bind("hall"))
+		_view_container.add_child(hall_button)
 	var import_button := _button("IMPORT LEGACY CAMPAIGN JSON", Color("#665136"))
 	import_button.pressed.connect(_on_import_legacy)
 	_view_container.add_child(import_button)
@@ -2127,13 +2119,241 @@ func _on_build_champion_hall() -> void:
 	var result: Dictionary = campaign.build_champion_hall()
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
-	show_view("legacy")
+	show_view("hall")
+
+func _build_sanctuary_view() -> void:
+	_view_container.add_child(_section_heading("THE SANCTUARY", "Prayer is voluntary. A quiet visit can steady a gladiator, strengthen trust or give a weary trainee a moment of rest."))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	_view_container.add_child(actions)
+	var back_button := _button("RETURN TO THE ARCHITECT", Color("#665136"))
+	back_button.pressed.connect(show_view.bind("architect"))
+	actions.add_child(back_button)
+	var household_button := _button("HOUSEHOLD HISTORY", Color("#526044"))
+	household_button.pressed.connect(show_view.bind("legacy"))
+	actions.add_child(household_button)
+
+	var buildings: Dictionary = campaign.state.get("ludusBuildings", {})
+	if int(buildings.get("sanctuary", 0)) <= 0:
+		_view_container.add_child(_label("The sanctuary has not yet been commissioned. The architect can build this quiet place of remembrance.", 11, Color("#b8aa91")))
+		return
+	var visits: Array = campaign.state.get("sanctuaryVisits", [])
+	var remembrances: Array = campaign.state.get("sanctuaryRemembrances", [])
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 18)
+	_view_container.add_child(summary)
+	summary.add_child(_metric("HOUSEHOLD MORALE", str(int(campaign.state.get("morale", 50)))))
+	summary.add_child(_metric("PRAYER VISITS", str(visits.size())))
+	summary.add_child(_metric("REMEMBRANCES", str(remembrances.size())))
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "SanctuaryRoster"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 7)
+	scroll.add_child(list)
+	list.add_child(_label("THE LIVING · A VOLUNTARY PRAYER", 12, Color("#c4a16b"), true))
+	var current_day := int(campaign.state.get("day", 1))
+	for fighter in campaign.state.get("roster", []):
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)):
+			continue
+		var fighter_id := str(fighter.get("id", ""))
+		var row := PanelContainer.new()
+		row.name = "SanctuaryPrayerRow_%s" % fighter_id
+		row.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#66523a"), 0))
+		list.add_child(row)
+		var content := HBoxContainer.new()
+		content.add_theme_constant_override("separation", 10)
+		row.add_child(_with_margin(content, 10, 7))
+		var fighter_info := VBoxContainer.new()
+		fighter_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		content.add_child(fighter_info)
+		fighter_info.add_child(_label(str(fighter.get("name", "Gladiator")), 12, Color("#ead8b6"), true))
+		fighter_info.add_child(_label("LOYALTY %d · FEAR %d · %s" % [
+			int(fighter.get("loyalty", 50)),
+			int(fighter.get("fear", 0)),
+			"TRAINING ASSIGNED" if campaign.get_training_assignment(fighter_id).size() > 0 else "AT REST"
+		], 9, Color("#b8aa91")))
+		var last_prayer_day := int(fighter.get("sanctuaryLastPrayerDay", -1000))
+		var days_remaining := maxi(0, 7 - (current_day - last_prayer_day))
+		var intention_selector := OptionButton.new()
+		intention_selector.name = "SanctuaryIntention_%s" % fighter_id
+		intention_selector.add_item("COURAGE")
+		intention_selector.set_item_metadata(0, "courage")
+		intention_selector.add_item("GRATITUDE")
+		intention_selector.set_item_metadata(1, "gratitude")
+		if campaign.get_training_assignment(fighter_id).size() > 0:
+			intention_selector.add_item("REST FROM TRAINING")
+			intention_selector.set_item_metadata(intention_selector.item_count - 1, "rest")
+		content.add_child(intention_selector)
+		var prayer_button := _button("PRAY" if days_remaining == 0 else "PRAY AGAIN IN %d DAYS" % days_remaining, Color("#526044"))
+		prayer_button.name = "SanctuaryPrayer_%s" % fighter_id
+		prayer_button.disabled = days_remaining > 0 or bool(campaign.call("_has_active_run"))
+		prayer_button.pressed.connect(_on_sanctuary_prayer.bind(fighter_id, intention_selector))
+		content.add_child(prayer_button)
+
+	list.add_child(_label("THE FALLEN · THEIR NAMES ARE KEPT", 12, Color("#c4a16b"), true))
+	for fighter in campaign.state.get("roster", []):
+		if not bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)):
+			continue
+		var fighter_id := str(fighter.get("id", ""))
+		var already_remembered := false
+		for entry in remembrances:
+			if str(entry.get("fighterId", "")) == fighter_id:
+				already_remembered = true
+				break
+		var remembrance_row := HBoxContainer.new()
+		remembrance_row.name = "SanctuaryRemembrance_%s" % fighter_id
+		list.add_child(remembrance_row)
+		var fallen_identity := _label(str(fighter.get("name", "A fallen gladiator")) + " · " + str(fighter.get("record", "0–0")), 10, Color("#d8c7a0"))
+		fallen_identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		remembrance_row.add_child(fallen_identity)
+		var remember_button := _button("REMEMBERED" if already_remembered else "REMEMBER", Color("#665136"))
+		remember_button.disabled = already_remembered or bool(campaign.call("_has_active_run"))
+		if not already_remembered:
+			remember_button.pressed.connect(_on_sanctuary_remembrance.bind(fighter_id))
+		remembrance_row.add_child(remember_button)
+
+	list.add_child(_label("RECENT VISITS", 11, Color("#c4a16b"), true))
+	for visit in visits.slice(0, mini(5, visits.size())):
+		list.add_child(_label("%s · %s · DAY %d" % [
+			str(visit.get("name", "A gladiator")),
+			str(visit.get("intention", "prayer")).to_upper(),
+			int(visit.get("day", 1))
+		], 9, Color("#b8aa91")))
+
+
+func _on_sanctuary_prayer(fighter_id: String, selector: OptionButton) -> void:
+	if selector == null or selector.selected < 0:
+		return
+	var intention := str(selector.get_item_metadata(selector.selected))
+	var result: Dictionary = campaign.pray_at_sanctuary(fighter_id, intention)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+		show_view("sanctuary")
+		return
+	var messages := {
+		"prayer-cooldown": "This gladiator has recently visited the sanctuary.",
+		"no-training-assignment": "Assign a training station before requesting rest.",
+		"sanctuary-not-built": "The sanctuary must be commissioned by the architect.",
+		"arena-active": "The sanctuary is quiet during an active bout."
+	}
+	var notice := AcceptDialog.new()
+	notice.dialog_text = str(messages.get(str(result.get("reason", "")), "The prayer could not be completed."))
+	add_child(notice)
+	notice.popup_centered()
+
+
+func _on_sanctuary_remembrance(fighter_id: String) -> void:
+	var result: Dictionary = campaign.remember_at_sanctuary(fighter_id)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	show_view("sanctuary")
+
+
+func _build_champions_hall_view() -> void:
+	_view_container.add_child(_section_heading("HALL OF CHAMPIONS", "The house keeps the names, records and final standing of its greatest gladiators. Every inscription is drawn from a real campaign career."))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	_view_container.add_child(actions)
+	var architect_button := _button("THE ARCHITECT", Color("#665136"))
+	architect_button.pressed.connect(show_view.bind("architect"))
+	actions.add_child(architect_button)
+	var household_button := _button("HOUSEHOLD HISTORY", Color("#526044"))
+	household_button.pressed.connect(show_view.bind("legacy"))
+	actions.add_child(household_button)
+
+	var legacy: Dictionary = campaign.state.get("legacy", {})
+	var hall: Dictionary = legacy.get("hall", {})
+	if not bool(hall.get("built", false)):
+		_view_container.add_child(_label("The hall is not yet commissioned. Return to the architect to build it.", 11, Color("#b8aa91")))
+		return
+	var monuments: Array = hall.get("monuments", [])
+	var roster: Array = campaign.state.get("roster", [])
+	var champion_count := 0
+	for fighter in roster:
+		if campaign.is_champion_candidate(fighter):
+			champion_count += 1
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 18)
+	_view_container.add_child(summary)
+	summary.add_child(_metric("ESTABLISHED DAY", str(int(hall.get("builtDay", 1)))))
+	summary.add_child(_metric("MEMORIALS", str(monuments.size())))
+	summary.add_child(_metric("CHAMPIONS", str(champion_count)))
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "ChampionsHallRecords"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	list.add_child(_label("THE HOUSE'S MEMORIALS", 12, Color("#c4a16b"), true))
+	for monument in monuments:
+		var fighter_id := str(monument.get("fighterId", ""))
+		var panel := PanelContainer.new()
+		panel.name = "ChampionMemorial_%s" % fighter_id.validate_node_name()
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#80613d"), 0))
+		list.add_child(panel)
+		var memorial_info := VBoxContainer.new()
+		memorial_info.add_theme_constant_override("separation", 4)
+		panel.add_child(_with_margin(memorial_info, 11, 8))
+		memorial_info.add_child(_label("%s · %s" % [
+			str(monument.get("name", "Champion")),
+			str(monument.get("kind", "plaque")).to_upper()
+		], 13, Color("#ead8b6"), true))
+		memorial_info.add_child(_label("%s · %s · %s · DAY %d" % [
+			str(monument.get("school", "Unknown school")),
+			str(monument.get("record", "0–0")),
+			str(monument.get("fate", "living")).to_upper(),
+			int(monument.get("day", 1))
+		], 9, Color("#b08b55")))
+		var inscription := _label(str(monument.get("inscription", "")), 11, Color("#d8c7a0"))
+		inscription.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		memorial_info.add_child(inscription)
+	if monuments.is_empty():
+		list.add_child(_label("The plinths are empty. The first champions will earn their place here.", 10, Color("#b8aa91")))
+
+	list.add_child(_label("ELIGIBLE CHAMPIONS · ONE MEMORIAL PER CAREER", 12, Color("#c4a16b"), true))
+	for fighter in roster:
+		if not campaign.is_champion_candidate(fighter):
+			continue
+		var fighter_id := str(fighter.get("id", ""))
+		var already_memorialized := false
+		for monument in monuments:
+			if str(monument.get("fighterId", "")) == fighter_id:
+				already_memorialized = true
+				break
+		var candidate_row := HBoxContainer.new()
+		candidate_row.name = "ChampionCandidate_%s" % fighter_id.validate_node_name()
+		candidate_row.add_theme_constant_override("separation", 7)
+		list.add_child(candidate_row)
+		var identity := _label("%s · %s · %s · %s" % [
+			str(fighter.get("name", "Champion")),
+			str(fighter.get("classId", "unknown")).to_upper(),
+			str(fighter.get("record", "0–0")),
+			"FALLEN" if bool(fighter.get("fallen", false)) else "LIVING"
+		], 10, Color("#ead8b6"))
+		identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		candidate_row.add_child(identity)
+		for item in [["plaque", "PLAQUE · 45"], ["bust", "BUST · 110"], ["statue", "STATUE · 240"]]:
+			var commission := _button("COMMEMORATED" if already_memorialized else item[1], Color("#665136"))
+			commission.disabled = already_memorialized or bool(campaign.call("_has_active_run"))
+			if not already_memorialized:
+				commission.pressed.connect(_on_commission_monument.bind(fighter_id, item[0]))
+			candidate_row.add_child(commission)
+
 
 func _on_commission_monument(fighter_id: String, kind: String) -> void:
 	var result: Dictionary = campaign.commission_champion_monument(fighter_id, kind)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
-	show_view("legacy")
+	show_view("hall")
+
+
 
 func _on_start_bout() -> void:
 	if _arena_format_selector == null or _arena_roster_selector == null:
