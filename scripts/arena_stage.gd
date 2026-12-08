@@ -16,7 +16,7 @@ var player_sprite: PixelFighter
 var enemy_sprite: PixelFighter
 var _team_sprites: Dictionary = {}
 var _team_sprite_catalog: Dictionary = {}
-const SOLO_DISPLAY_SCALE := 5.0
+const SOLO_DISPLAY_SCALE := 6.0
 var _team_display_scale := 4.0
 var _floor_y := 0.0
 var _player_x := 0.0
