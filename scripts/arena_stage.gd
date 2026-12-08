@@ -675,29 +675,59 @@ func _draw_track_wall(w: float, h: float) -> void:
 func _draw_sand_floor(w: float, h: float) -> void:
 	_floor_y = h * 0.80
 	var top_y := h * 0.52
-	var sand := Color("#b68b56")
-	var shadow_sand := Color("#896647")
-	var light_sand := Color("#d2aa70")
+	# The arena sits inside the stone perimeter; fill the entire lower stage first so
+	# the perspective wedge never exposes a black void at either side.
+	var outer_ground := Color("#40352f")
+	var outer_edge := Color("#2c2521")
+	var sand := Color("#98764f")
+	var shadow_sand := Color("#70563e")
+	var light_sand := Color("#b4946b")
 	if _weather == "rain":
-		sand = Color("#806f5f")
-		shadow_sand = Color("#5b534a")
-		light_sand = Color("#a0907e")
+		outer_ground = Color("#373532")
+		outer_edge = Color("#242321")
+		sand = Color("#74675b")
+		shadow_sand = Color("#514a43")
+		light_sand = Color("#938574")
 	elif _climate == "arid":
-		sand = Color("#c29a61")
-		shadow_sand = Color("#916b45")
-		light_sand = Color("#e0bb7c")
+		outer_ground = Color("#4b392c")
+		outer_edge = Color("#30251f")
+		sand = Color("#a98455")
+		shadow_sand = Color("#795b3d")
+		light_sand = Color("#c3a06d")
 	elif _season == "winter":
-		sand = Color("#9d866e")
-		shadow_sand = Color("#6e5e50")
-		light_sand = Color("#b8a18a")
+		outer_ground = Color("#403b37")
+		outer_edge = Color("#292726")
+		sand = Color("#8b7966")
+		shadow_sand = Color("#655847")
+		light_sand = Color("#aa987f")
+	draw_rect(Rect2(0.0, top_y - 2.0, w, h - top_y + 2.0), outer_ground)
+	# Dark retaining shoulders frame the sand, with a worn inner lip on each side.
+	draw_line(Vector2(w * 0.16, top_y), Vector2(0.0, h), outer_edge, 10.0, true)
+	draw_line(Vector2(w * 0.84, top_y), Vector2(w, h), outer_edge, 10.0, true)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(w * 0.16, top_y), Vector2(w * 0.84, top_y),
 		Vector2(w, h), Vector2(0, h)
 	]), sand)
+	# Slightly raised far edge, worn down toward the foreground rather than a bright flat stripe.
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(w * 0.16, top_y), Vector2(w * 0.84, top_y),
-		Vector2(w * 0.78, top_y + 8), Vector2(w * 0.22, top_y + 8)
-	]), light_sand)
+		Vector2(w * 0.78, top_y + 6), Vector2(w * 0.22, top_y + 6)
+	]), light_sand.darkened(0.10))
+	# Broad, low-contrast rake bands establish depth without adding a centre-ring graphic.
+	for band in range(7):
+		var t0 := float(band) / 7.0
+		var t1 := float(band + 1) / 7.0
+		var y0 := lerpf(top_y + 14.0, h * 0.985, t0)
+		var y1 := lerpf(top_y + 14.0, h * 0.985, t1)
+		var half0 := lerpf(w * 0.30, w * 0.51, t0)
+		var half1 := lerpf(w * 0.30, w * 0.51, t1)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(w * 0.5 - half0, y0), Vector2(w * 0.5 + half0, y0),
+			Vector2(w * 0.5 + half1, y1), Vector2(w * 0.5 - half1, y1)
+		]), Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.025 + t0 * 0.025))
+	# Narrow edge highlights and shadows make the packed sand read as a bounded fighting floor.
+	draw_line(Vector2(w * 0.16, top_y + 1), Vector2(0.0, h - 1.0), Color(light_sand, 0.30), 2.0, true)
+	draw_line(Vector2(w * 0.84, top_y + 1), Vector2(w, h - 1.0), Color(outer_edge, 0.60), 3.0, true)
 	# Sand rake lines converge toward the far end to support perspective.
 	for line in range(30):
 		var t := float(line) / 29.0
@@ -722,7 +752,7 @@ func _draw_sand_floor(w: float, h: float) -> void:
 
 func _draw_arena_scuffs(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:
 	# Deterministic short scrape marks follow the floor perspective and remain below fighter contrast.
-	for scuff_index in range(14):
+	for scuff_index in range(24):
 		var seed_value := scuff_index * 47 + 23
 		var depth := 0.22 + float(posmod(seed_value * 17, 73)) / 100.0
 		var y := roundf(lerpf(top_y + 24.0, h * 0.94, depth))
@@ -730,7 +760,7 @@ func _draw_arena_scuffs(w: float, h: float, top_y: float, shadow_sand: Color, li
 		var x_ratio := float(posmod(seed_value * 29 + 11, 97)) / 96.0
 		var x := roundf(w * 0.5 + (x_ratio * 2.0 - 1.0) * half_width)
 		var direction := -1.0 if scuff_index % 2 == 0 else 1.0
-		var mark_length := 5.0 + float(scuff_index % 4) * 2.0
+		var mark_length := 6.0 + float(scuff_index % 4) * 2.5
 		var tilt := float((scuff_index % 3) - 1)
 		draw_line(Vector2(x, y), Vector2(x + direction * mark_length, y + tilt), Color(light_sand.r, light_sand.g, light_sand.b, 0.13), 1.0)
 		draw_line(Vector2(x + direction * 2.0, y + 1.0), Vector2(x + direction * (mark_length - 1.0), y + tilt + 1.0), Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.10), 1.0)
