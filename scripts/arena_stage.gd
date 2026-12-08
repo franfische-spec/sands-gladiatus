@@ -16,6 +16,7 @@ var player_sprite: PixelFighter
 var enemy_sprite: PixelFighter
 var _team_sprites: Dictionary = {}
 var _team_sprite_catalog: Dictionary = {}
+const SOLO_DISPLAY_SCALE := 5.0
 var _team_display_scale := 4.0
 var _floor_y := 0.0
 var _player_x := 0.0
@@ -66,8 +67,8 @@ func set_environment(region_id: String, season_id: String, weather_id: String, w
 
 func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictionary) -> void:
 	clear_fighters()
-	player_sprite.configure(player, sprite_data, false, false)
-	enemy_sprite.configure(enemy, sprite_data, true, true)
+	player_sprite.configure(player, sprite_data, false, false, SOLO_DISPLAY_SCALE)
+	enemy_sprite.configure(enemy, sprite_data, true, true, SOLO_DISPLAY_SCALE)
 	player_sprite.visible = true
 	enemy_sprite.visible = true
 	_player_x = size.x * 0.34
@@ -263,11 +264,12 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2:
 	if fighter == null or not is_instance_valid(fighter):
 		return Vector2.ZERO
-	var local_center := Vector2(64.0, 80.0)
+	var local_scale := fighter.scale.x / 4.0
+	var local_center := Vector2(64.0, 80.0) * local_scale
 	if kind == "stagger":
-		local_center.y = 118.0
+		local_center.y = 118.0 * local_scale
 	elif kind == "fall":
-		local_center.y = 154.0
+		local_center.y = 154.0 * local_scale
 	var pose_screen_offset := Vector2(fighter.pose_offset.x * fighter.scale.x, fighter.pose_offset.y * fighter.scale.y)
 	return fighter.position + pose_screen_offset + local_center
 
@@ -495,9 +497,11 @@ func _notification(what: int) -> void:
 func _layout_fighters() -> void:
 	_floor_y = size.y * 0.80
 	if player_sprite:
-		player_sprite.position = Vector2(roundf(_player_x - 64.0), roundf(_floor_y - 160.0))
+		var solo_scale := player_sprite.scale.x
+		player_sprite.position = Vector2(roundf(_player_x - 16.0 * solo_scale), roundf(_floor_y - 40.0 * solo_scale))
 	if enemy_sprite:
-		enemy_sprite.position = Vector2(roundf(_enemy_x - 64.0), roundf(_floor_y - 160.0))
+		var solo_scale := enemy_sprite.scale.x
+		enemy_sprite.position = Vector2(roundf(_enemy_x - 16.0 * solo_scale), roundf(_floor_y - 40.0 * solo_scale))
 
 func _draw() -> void:
 	var w := size.x
@@ -759,9 +763,9 @@ func _draw_contact_shadows() -> void:
 				_draw_ground_shadow(ground, actor_scale, marker_color)
 		return
 	if player_sprite and player_sprite.visible:
-		_draw_ground_shadow(Vector2(_player_x, _floor_y - 3.0), 4.0)
+		_draw_ground_shadow(Vector2(_player_x, _floor_y - 3.0), player_sprite.scale.x)
 	if enemy_sprite and enemy_sprite.visible:
-		_draw_ground_shadow(Vector2(_enemy_x, _floor_y - 3.0), 4.0)
+		_draw_ground_shadow(Vector2(_enemy_x, _floor_y - 3.0), enemy_sprite.scale.x)
 
 func _draw_ground_shadow(ground: Vector2, actor_scale: float, marker_color: Color = Color.TRANSPARENT) -> void:
 	# Domina-inspired grounding: a compact sand-darkened ellipse, not a tactical target ring.

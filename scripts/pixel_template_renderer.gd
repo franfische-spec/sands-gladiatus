@@ -102,17 +102,17 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var leg_width := int(physique.get("legWidth", 6))
 	var torso_height := int(physique.get("torsoHeight", 14))
 	var leg_height := int(physique.get("legHeight", 10))
-	var profile_torso_width := clampi(int(round(float(torso_width) * 0.66)), 6, 8)
-	var profile_waist_width := clampi(int(round(float(waist_width) * 0.68)), 5, 7)
-	var profile_arm_width := clampi(int(round(float(arm_width) * 0.70)), 3, 4)
-	var profile_leg_width := clampi(int(round(float(leg_width) * 0.70)), 3, 4)
+	var profile_torso_width := clampi(int(round(float(torso_width) * 0.82)), 8, 10)
+	var profile_waist_width := clampi(int(round(float(waist_width) * 0.78)), 6, 8)
+	var profile_arm_width := clampi(int(round(float(arm_width) * 0.85)), 3, 5)
+	var profile_leg_width := clampi(int(round(float(leg_width) * 0.88)), 4, 5)
 	var torso_top_y: int = 24 - torso_height
 	var leg_top_y: int = 37 - leg_height
 	var arm_top_y: int = torso_top_y + 2
-	var torso_left := 14 + body_x + arm_lean
+	var torso_left := 12 + body_x + arm_lean
 	var waist_left := 14 + body_x
-	var far_leg_x := 12 + back_x
-	var near_leg_x := 14 + front_x
+	var far_leg_x := 9 + back_x
+	var near_leg_x := 15 + front_x
 	var far_leg_y := leg_top_y + back_y + 1
 	var near_leg_y := leg_top_y + front_y
 	var far_palette := _profile_shadow_palette(palette)
@@ -134,7 +134,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 
 	# The recessed support arm stays behind the ribs and shield hand.
 	var far_arm_rows := [".KKK.", "KmmmK", ".KmmK.", "..KssK.", "...KmmK", "....KK."]
-	_stamp_scaled_rows(data, far_arm_rows, 11 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
+	_stamp_scaled_rows(data, far_arm_rows, 10 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
 	_stamp(data, layers.get("neck", []), 13 + body_x, 11 + body_y, palette)
 
 	var bare_torso := armor == "none" and chest_gear.is_empty()
@@ -161,11 +161,11 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if armor in ["leather", "hide"] and not bare_torso:
 		_draw_tunic_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
 	if not loadout.get("shoulders", {}).is_empty() or bool(physique.get("shoulderCaps", false)):
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], 19 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], 18 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
 
 	# The near arm bends forward into the weapon's authored hand point.
 	var near_arm_rows := ["....KK.", "...KmmmK", "..KmmmmK", ".KmmmhmK", "..KssK.", "...KmmK.", "....KK.."]
-	_stamp_scaled_rows(data, near_arm_rows, 17 + body_x + arm_lean + weapon_arm_x, arm_top_y + weapon_arm_y + body_y, palette, 6, arm_lean)
+	_stamp_scaled_rows(data, near_arm_rows, 17 + body_x + arm_lean + weapon_arm_x, arm_top_y + weapon_arm_y + body_y, palette, 7, arm_lean)
 	_set_pixel_safe(data, 22 + body_x + weapon_arm_x, 20 + weapon_arm_y + body_y, palette["s"])
 	_set_pixel_safe(data, 23 + body_x + weapon_arm_x, 21 + weapon_arm_y + body_y, palette["u"])
 
@@ -230,10 +230,10 @@ func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_sty
 	var head_y := 4 + body_y
 	_stamp(image, face_rows, head_x, head_y, palette)
 	if helmet_style == "none":
-		_stamp_scaled_rows(image, layers.get("hair", []), head_x + 1, head_y - 2, palette, 7)
+		_stamp_scaled_rows(image, layers.get("hair", []), head_x, head_y - 2, palette, 9)
 	else:
 		var helmet_rows: Variant = helmet_art.get(helmet_style, helmet_art.get("crest", []))
-		_stamp_scaled_rows(image, helmet_rows, head_x, body_y, palette, 8, 0, 0, 0, 8)
+		_stamp_scaled_rows(image, helmet_rows, head_x - 1, body_y, palette, 10, 0, 0, 0, 8)
 		if helmet_style != "hood":
 			# A recessed single eye, cheek guard and nose point face the opponent.
 			_pixel_line(image, head_x + 5, head_y + 3, head_x + 6, head_y + 3, palette["#"])
@@ -701,7 +701,7 @@ func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dicti
 func _draw_profile_shield(image: Image, palette: Dictionary, style: String, frame: Dictionary, support_arm_x: int = 0, support_arm_y: int = 0) -> void:
 	# Keep shields tight to the supporting arm: a vertical, slightly curved profile rather than a
 	# broad front-facing slab floating beside the fighter.
-	var x := 8 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0)) + support_arm_x
+	var x := 7 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0)) + support_arm_x
 	var y := 16 + int(frame.get("shieldY", 0)) + int(frame.get("bodyY", 0)) + support_arm_y
 	var shield_rows := [
 		"..KK..", ".KbbK.", "KbbgbK", "Kbg#bK", "KbbgbK", "Kbg#bK",
