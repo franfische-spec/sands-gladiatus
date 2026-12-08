@@ -86,10 +86,15 @@ test('arena sand uses subtle footwork scuffs instead of a dominant centre ring',
   const floorStart = stage.indexOf('func _draw_sand_floor');
   const floorEnd = stage.indexOf('func _draw_arena_scuffs', floorStart);
   const floor = stage.slice(floorStart, floorEnd);
+  assert.match(floor, /draw_rect\(Rect2\(0\.0, top_y - 2\.0, w, h - top_y \+ 2\.0\), outer_ground\)/);
+  assert.match(floor, /outer_edge = Color/);
+  assert.match(floor, /var sand := Color\("#98764f"\)/);
+  assert.match(floor, /draw_line\(Vector2\(w \* 0\.16, top_y\), Vector2\(0\.0, h\), outer_edge, 10\.0, true\)/);
+  assert.match(floor, /for band in range\(7\)/);
   assert.match(floor, /_draw_arena_scuffs\(w, h, top_y, shadow_sand, light_sand\)/);
   assert.doesNotMatch(floor, /draw_arc\(/);
   assert.match(stage, /func _draw_arena_scuffs\(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color\)/);
-  assert.match(stage, /for scuff_index in range\(14\)/);
+  assert.match(stage, /for scuff_index in range\(24\)/);
   assert.match(stage, /Color\(light_sand\.r, light_sand\.g, light_sand\.b, 0\.13\)/);
   assert.match(stage, /Color\(shadow_sand\.r, shadow_sand\.g, shadow_sand\.b, 0\.10\)/);
 });
