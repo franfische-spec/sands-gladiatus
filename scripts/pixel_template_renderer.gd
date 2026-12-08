@@ -237,7 +237,7 @@ func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_sty
 			# A single narrow eye slit opens toward the opponent.
 			_pixel_line(image, head_x + 4, head_y + 3, head_x + 8, head_y + 3, palette["#"])
 			_set_pixel_safe(image, head_x + 8, head_y + 4, palette["g"])
-	return data
+	_draw_face_details(image, palette, seed, helmet_style, body_x, body_y)
 
 
 func _draw_armor_finish(image: Image, palette: Dictionary, armor: String, left: int, top: int, width: int, height: int) -> void:
