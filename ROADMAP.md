@@ -356,7 +356,8 @@ The goal is a broad, replayable calendar of exceptional spectacles, not a handfu
 - [x] Compare supportive and strained pairs, and cap the entire daily effect at ±1 so relationship count cannot create runaway morale swings.
 - [x] Add deterministic core tests for thresholds, reciprocity, inactive partners, mixed social climates and the daily cap.
 - [x] Connect companion-assisted Medicus care to the actual salve-use decision: a player-selected existing reciprocal partner can attend an injured gladiator, recording `medicus_care` for both; solo treatment creates no relationship event.
-- [ ] Connect fair-reward consequences and drill-conflict/betrayal choices to their real native decision sources; event primitives alone are not enough. Formal partner death remains gated on persistent native death resolution.
+- [x] Connect fair champion honours to the real player award action: equal reward kind, same in-game day and an existing active reciprocal bond are required; one pair can record at most one fair-reward relationship event per day.
+- [ ] Connect drill-conflict/betrayal choices to their real native decision sources; event primitives alone are not enough. Formal partner death remains gated on persistent native death resolution.
 
 
 ## P18 — Illustrated estate and visible world presentation

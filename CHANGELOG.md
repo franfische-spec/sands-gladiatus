@@ -1,3 +1,9 @@
+## 2026-12-08 — Fair same-day champion honours become relationship events
+
+- When both members of an existing active reciprocal bond receive the same champion honour on the same in-game day, their relationship records a bounded `fair_reward` event in both histories.
+- Matching is tied to actual player-directed purse, laurel or retirement awards. One-sided awards, unbonded/inactive pairs and awards on different days do not alter relationships.
+- A persistent stable-pair/day ledger limits this consequence to one event per pair per day, preventing repeated bond farming across multiple reward types. Legacy saves gain an empty ledger safely.
+
 ## 2026-12-08 — Verify rendered Medicus companion selection in UI review
 
 - The Market capture fixture now waits for the redraw after selecting an existing reciprocal partner and checks the button's displayed label before saving. This prevents a stale `TREAT ALONE` screenshot from being accepted as proof of the selected companion.
