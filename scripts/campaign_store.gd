@@ -147,6 +147,12 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 	for key in ["roster", "adoptions", "honours", "monuments", "relationshipHistory", "eventLog"]:
 		if not normalized.get(key) is Array:
 			normalized[key] = []
+
+	var normalized_roster: Array = normalized.get("roster", [])
+	for fighter_value in normalized_roster:
+		if fighter_value is Dictionary:
+			_normalize_fighter_bonds(fighter_value)
+	normalized["roster"] = normalized_roster
 	if not normalized.get("legacyImport") is Dictionary:
 		normalized["legacyImport"] = {}
 	var raw_buildings: Variant = normalized.get("ludusBuildings", {})
@@ -284,7 +290,8 @@ func advance_week(database: GameDatabase) -> void:
 			var healing := maxi(0, daily_recovery + recovery_penalty)
 			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + healing)
 			var base_xp := int(round(float(daily_experience) * training_factor))
-			var experience: int = maxi(0, base_xp)
+			var bond_effort := get_bond_training_multiplier(fighter, roster)
+			var experience: int = maxi(0, int(round(float(base_xp) * bond_effort)))
 			var xp: int = maxi(0, int(fighter.get("xp", 0))) + experience
 			var level := maxi(1, int(fighter.get("level", 1)))
 			var levels_gained := 0
@@ -305,7 +312,10 @@ func advance_week(database: GameDatabase) -> void:
 	_advance_facility_training(roster)
 	state["roster"] = roster
 	state["food"] = food
-	state["morale"] = clampi(int(state.get("morale", 50)) - 1, 0, 100)
+	# Native turns resolve a whole week at once, so relationship atmosphere is
+	# deliberately applied once per weekly turn (not seven stacked day ticks).
+	var relationship_morale := get_bond_morale_adjustment(roster)
+	state["morale"] = clampi(int(state.get("morale", 50)) - 1 + relationship_morale, 0, 100)
 	var weather_label := str(weather.get("label", weather_id.to_upper()))
 	_append_event("Week %d of year %d begins · %s · %s." % [next_week, year, season_id.to_upper(), weather_label])
 
@@ -544,6 +554,19 @@ const TRAINING_STATIONS := {
 	"shieldWall": {"name": "SHIELD WALL", "stat": "defense", "attribute": "DEFENCE"}
 }
 
+const BOND_DIMENSIONS := ["trust", "respect", "resentment", "admiration", "obligation"]
+const BOND_EVENT_EFFECTS := {
+	"training_respect": {"affinity": 8, "trust": 2, "respect": 5, "resentment": -1, "admiration": 3, "obligation": 1},
+	"drill_conflict": {"affinity": -8, "trust": -2, "respect": 0, "resentment": 5, "admiration": -1, "obligation": 0},
+	"shared_victory": {"affinity": 5, "trust": 4, "respect": 3, "resentment": -1, "admiration": 4, "obligation": 1},
+	"arena_rescue": {"affinity": 12, "trust": 9, "respect": 4, "resentment": -3, "admiration": 8, "obligation": 12},
+	"betrayal": {"affinity": -14, "trust": -12, "respect": -3, "resentment": 12, "admiration": -5, "obligation": -4},
+	"partner_death": {"affinity": 0, "trust": 0, "respect": 3, "resentment": 0, "admiration": 5, "obligation": 2},
+	"fair_reward": {"affinity": 3, "trust": 2, "respect": 2, "resentment": -1, "admiration": 2, "obligation": 0},
+	"medicus_care": {"affinity": 4, "trust": 4, "respect": 1, "resentment": -2, "admiration": 2, "obligation": 2},
+	"mentorship": {"affinity": 6, "trust": 5, "respect": 7, "resentment": -1, "admiration": 6, "obligation": 5}
+}
+
 func _training_station_definition(station_id: String) -> Dictionary:
 	return TRAINING_STATIONS.get(station_id, {})
 
@@ -569,6 +592,10 @@ func assign_training_station(fighter_id: String, station_id: String) -> Dictiona
 	if station_id.is_empty():
 		assignments.erase(fighter_id)
 		state["trainingAssignments"] = assignments
+
+	_advance_paired_training_bonds(roster)
+
+
 		_append_event("%s was released from specialist training." % str(fighter.get("name", "A gladiator")))
 		return {"ok": true, "stationId": "", "reason": "unassigned"}
 
@@ -923,6 +950,308 @@ func _has_active_run() -> bool:
 	if run_value is Array:
 		return not run_value.is_empty()
 	return bool(run_value)
+
+func _normalize_bond(raw_bond: Dictionary, partner_id: String = "") -> Dictionary:
+	var affinity := clampi(int(raw_bond.get("affinity", 0)), -100, 100)
+	var resolved_partner_id := partner_id if not partner_id.is_empty() else str(raw_bond.get("partnerId", ""))
+	var raw_kind := str(raw_bond.get("kind", ""))
+	var kind := raw_kind if raw_kind in ["acquaintance", "friend", "rival"] else "friend" if affinity >= 45 else "rival" if affinity <= -45 else "acquaintance"
+	var history: Array = []
+	var history_value: Variant = raw_bond.get("history", [])
+	if history_value is Array:
+		for event_value in history_value:
+			if not event_value is Dictionary:
+				continue
+			var event_type := str(event_value.get("type", "")).strip_edges()
+			if event_type.is_empty():
+				continue
+			history.append({
+				"type": event_type.substr(0, 32),
+				"day": maxi(1, int(event_value.get("day", 1))),
+				"delta": clampi(int(event_value.get("delta", 0)), -20, 20)
+			})
+		if history.size() > 6:
+			history = history.slice(history.size() - 6, history.size())
+	return {
+		"partnerId": resolved_partner_id,
+		"affinity": affinity,
+		"kind": kind,
+		"lastDay": maxi(1, int(raw_bond.get("lastDay", 1))),
+		"events": clampi(int(raw_bond.get("events", 0)), 0, 99),
+		"trust": clampi(int(raw_bond.get("trust", 50 + roundi(float(affinity) * 0.25))), 0, 100),
+		"respect": clampi(int(raw_bond.get("respect", 50 + roundi(float(affinity) * 0.3))), 0, 100),
+		"resentment": clampi(int(raw_bond.get("resentment", maxi(0, roundi(float(-affinity) * 0.5)))), 0, 100),
+		"admiration": clampi(int(raw_bond.get("admiration", 50 + roundi(float(maxi(0, affinity)) * 0.2))), 0, 100),
+		"obligation": clampi(int(raw_bond.get("obligation", 0)), 0, 100),
+		"history": history
+	}
+
+
+func _normalize_fighter_bonds(fighter: Dictionary) -> void:
+	var raw_bonds: Variant = fighter.get("bonds", [])
+	var bonds: Array = []
+	var seen: Dictionary = {}
+	if raw_bonds is Array:
+		for raw_bond in raw_bonds:
+			if not raw_bond is Dictionary:
+				continue
+			var partner_id := str(raw_bond.get("partnerId", "")).strip_edges()
+			if partner_id.is_empty() or partner_id == str(fighter.get("id", "")) or seen.has(partner_id):
+				continue
+			seen[partner_id] = true
+			bonds.append(_normalize_bond(raw_bond, partner_id))
+	while bonds.size() > 8:
+		bonds.pop_front()
+	fighter["bonds"] = bonds
+
+
+func _find_bond_index(fighter: Dictionary, partner_id: String) -> int:
+	var raw_bonds: Variant = fighter.get("bonds", [])
+	if not raw_bonds is Array:
+		return -1
+	for index in range(raw_bonds.size()):
+		var bond_value: Variant = raw_bonds[index]
+		if bond_value is Dictionary and str(bond_value.get("partnerId", "")) == partner_id:
+			return index
+	return -1
+
+
+func _remove_bond_link(fighter: Dictionary, partner_id: String) -> void:
+	var raw_bonds: Variant = fighter.get("bonds", [])
+	var retained: Array = []
+	if raw_bonds is Array:
+		for bond_value in raw_bonds:
+			if not bond_value is Dictionary or str(bond_value.get("partnerId", "")) != partner_id:
+				retained.append(bond_value)
+	fighter["bonds"] = retained
+
+
+func _find_roster_fighter_index(roster: Array, fighter_id: String) -> int:
+	for index in range(roster.size()):
+		var fighter_value: Variant = roster[index]
+		if fighter_value is Dictionary and str(fighter_value.get("id", "")) == fighter_id:
+			return index
+	return -1
+
+
+func _apply_bond_event_to_owner(owner: Dictionary, partner_id: String, event_id: String, effect: Dictionary, magnitude: int, event_day: int) -> String:
+	_normalize_fighter_bonds(owner)
+	var bonds: Array = owner.get("bonds", [])
+	var bond_index := _find_bond_index(owner, partner_id)
+	var dropped_partner_id := ""
+	if bond_index < 0:
+		if bonds.size() >= 8:
+			dropped_partner_id = str(bonds[0].get("partnerId", ""))
+			bonds.pop_front()
+		var new_bond := _normalize_bond({"partnerId": partner_id, "lastDay": event_day, "events": 0}, partner_id)
+		bonds.append(new_bond)
+		bond_index = bonds.size() - 1
+	else:
+		bonds[bond_index] = _normalize_bond(bonds[bond_index], partner_id)
+	var bond: Dictionary = bonds[bond_index]
+	bond["affinity"] = clampi(int(bond.get("affinity", 0)) + int(effect.get("affinity", 0)) * magnitude, -100, 100)
+	for dimension in BOND_DIMENSIONS:
+		bond[dimension] = clampi(int(bond.get(dimension, 50)) + int(effect.get(dimension, 0)) * magnitude, 0, 100)
+	bond["kind"] = "friend" if int(bond["affinity"]) >= 45 else "rival" if int(bond["affinity"]) <= -45 else "acquaintance"
+	bond["lastDay"] = event_day
+	bond["events"] = mini(99, int(bond.get("events", 0)) + 1)
+	var history: Array = bond.get("history", [])
+	history.append({"type": event_id, "day": event_day, "delta": clampi(int(effect.get("affinity", 0)) * magnitude, -20, 20)})
+	while history.size() > 6:
+		history.pop_front()
+	bond["history"] = history
+	bonds[bond_index] = bond
+	owner["bonds"] = bonds
+	return dropped_partner_id
+
+
+func _apply_bond_event_to_roster(roster: Array, first_id: String, second_id: String, event_id: String, magnitude: int = 1) -> Dictionary:
+	var effect_value: Variant = BOND_EVENT_EFFECTS.get(event_id, {})
+	if not effect_value is Dictionary or effect_value.is_empty():
+		return {"ok": false, "reason": "unknown-event"}
+	if first_id.is_empty() or second_id.is_empty() or first_id == second_id:
+		return {"ok": false, "reason": "invalid-pair"}
+	var first_index := _find_roster_fighter_index(roster, first_id)
+	var second_index := _find_roster_fighter_index(roster, second_id)
+	if first_index < 0 or second_index < 0:
+		return {"ok": false, "reason": "fighter-not-found"}
+	var first: Dictionary = roster[first_index]
+	var second: Dictionary = roster[second_index]
+	var event_day := maxi(1, int(state.get("day", 1)))
+	var applied_magnitude := clampi(magnitude, 1, 3)
+	var effect: Dictionary = effect_value
+	var dropped_first := _apply_bond_event_to_owner(first, second_id, event_id, effect, applied_magnitude, event_day)
+	var dropped_second := _apply_bond_event_to_owner(second, first_id, event_id, effect, applied_magnitude, event_day)
+	roster[first_index] = first
+	roster[second_index] = second
+	if not dropped_first.is_empty() and dropped_first != second_id:
+		var dropped_index := _find_roster_fighter_index(roster, dropped_first)
+		if dropped_index >= 0:
+			var dropped_fighter: Dictionary = roster[dropped_index]
+			_remove_bond_link(dropped_fighter, first_id)
+			roster[dropped_index] = dropped_fighter
+	if not dropped_second.is_empty() and dropped_second != first_id:
+		var dropped_index := _find_roster_fighter_index(roster, dropped_second)
+		if dropped_index >= 0:
+			var dropped_fighter: Dictionary = roster[dropped_index]
+			_remove_bond_link(dropped_fighter, second_id)
+			roster[dropped_index] = dropped_fighter
+	first = roster[first_index]
+	second = roster[second_index]
+	if _find_bond_index(first, second_id) < 0 or _find_bond_index(second, first_id) < 0:
+		_remove_bond_link(first, second_id)
+		_remove_bond_link(second, first_id)
+		roster[first_index] = first
+		roster[second_index] = second
+		return {"ok": false, "reason": "bond-capacity"}
+	_append_fighter_career_event(first, "relationship", "%s: %s." % [event_id.replace("_", " ").capitalize(), str(second.get("name", second_id))])
+	_append_fighter_career_event(second, "relationship", "%s: %s." % [event_id.replace("_", " ").capitalize(), str(first.get("name", first_id))])
+	roster[first_index] = first
+	roster[second_index] = second
+	return {"ok": true, "event": event_id, "magnitude": applied_magnitude, "affinityDelta": int(effect.get("affinity", 0)) * applied_magnitude}
+
+
+func apply_bond_event(first_id: String, second_id: String, event_id: String, magnitude: int = 1) -> Dictionary:
+	var roster: Array = state.get("roster", [])
+	var result := _apply_bond_event_to_roster(roster, first_id, second_id, event_id, magnitude)
+	if bool(result.get("ok", false)):
+		state["roster"] = roster
+		_append_event("A relationship changed between %s and %s: %s." % [first_id, second_id, event_id.replace("_", " ")])
+	return result
+
+
+func get_fighter_relationships(fighter_id: String) -> Array[Dictionary]:
+	var roster: Array = state.get("roster", [])
+	var fighter_index := _find_roster_fighter_index(roster, fighter_id)
+	var results: Array[Dictionary] = []
+	if fighter_index < 0:
+		return results
+	var fighter: Dictionary = roster[fighter_index]
+	_normalize_fighter_bonds(fighter)
+	for bond_value in fighter.get("bonds", []):
+		if not bond_value is Dictionary:
+			continue
+		var bond: Dictionary = _normalize_bond(bond_value)
+		var partner_id := str(bond.get("partnerId", ""))
+		var partner_index := _find_roster_fighter_index(roster, partner_id)
+		var partner: Dictionary = roster[partner_index] if partner_index >= 0 else {}
+		var active := not partner.is_empty() and not bool(partner.get("fallen", false)) and not bool(partner.get("freed", false)) and not bool(partner.get("executed", false)) and not bool(partner.get("retired", false))
+		var score := int(bond.get("trust", 50)) + int(bond.get("respect", 50)) + int(bond.get("admiration", 50)) + int(bond.get("obligation", 0)) - int(bond.get("resentment", 0)) + roundi(absf(float(bond.get("affinity", 0))) * 0.15)
+		results.append({
+			"partnerId": partner_id,
+			"partnerName": str(partner.get("name", "Unknown gladiator")),
+			"partnerStatus": "ACTIVE" if active else "FALLEN" if bool(partner.get("fallen", false)) else "FREED" if bool(partner.get("freed", false)) else "EXECUTED" if bool(partner.get("executed", false)) else "FORMER / DEPARTED",
+			"active": active,
+			"score": score,
+			"bond": bond
+		})
+	results.sort_custom(func(first: Dictionary, second: Dictionary) -> bool:
+		return int(first.get("score", 0)) > int(second.get("score", 0))
+	)
+	return results
+
+
+func get_bond_training_multiplier(fighter: Dictionary, roster: Array) -> float:
+	if fighter.is_empty():
+		return 1.0
+	var active_ids: Dictionary = {}
+	for entry in roster:
+		if entry is Dictionary and _is_active_relationship_fighter(entry):
+			active_ids[str(entry.get("id", ""))] = true
+	var cooperative := false
+	var strained := false
+	for bond_value in fighter.get("bonds", []):
+		if not bond_value is Dictionary:
+			continue
+		var partner_id := str(bond_value.get("partnerId", ""))
+		if not active_ids.has(partner_id):
+			continue
+		var bond: Dictionary = _normalize_bond(bond_value, partner_id)
+		cooperative = cooperative or (int(bond.get("trust", 50)) >= 70 and int(bond.get("respect", 50)) >= 70 and int(bond.get("resentment", 0)) < 60)
+		strained = strained or int(bond.get("trust", 50)) < 25 or int(bond.get("resentment", 0)) >= 75
+	if cooperative and not strained:
+		return 1.04
+	if strained and not cooperative:
+		return 0.96
+	return 1.0
+
+
+func get_bond_morale_adjustment(roster: Array) -> int:
+	var active_roster: Array = []
+	var active_by_id: Dictionary = {}
+	for fighter_value in roster:
+		if fighter_value is Dictionary and _is_active_relationship_fighter(fighter_value):
+			active_roster.append(fighter_value)
+			active_by_id[str(fighter_value.get("id", ""))] = fighter_value
+	var counted_pairs: Dictionary = {}
+	var supportive_pairs := 0
+	var strained_pairs := 0
+	for owner in active_roster:
+		var owner_id := str(owner.get("id", ""))
+		for bond_value in owner.get("bonds", []):
+			if not bond_value is Dictionary:
+				continue
+			var partner_id := str(bond_value.get("partnerId", ""))
+			if partner_id.is_empty() or partner_id == owner_id or not active_by_id.has(partner_id):
+				continue
+			var pair_key := "%s|%s" % [owner_id, partner_id] if owner_id < partner_id else "%s|%s" % [partner_id, owner_id]
+			if counted_pairs.has(pair_key):
+				continue
+			counted_pairs[pair_key] = true
+			var partner: Dictionary = active_by_id[partner_id]
+			var reciprocal_index := _find_bond_index(partner, owner_id)
+			if reciprocal_index < 0:
+				continue
+			var bond: Dictionary = _normalize_bond(bond_value, partner_id)
+			var reciprocal: Dictionary = _normalize_bond(partner["bonds"][reciprocal_index], owner_id)
+			var trust := mini(int(bond.get("trust", 50)), int(reciprocal.get("trust", 50)))
+			var respect := mini(int(bond.get("respect", 50)), int(reciprocal.get("respect", 50)))
+			var resentment := maxi(int(bond.get("resentment", 0)), int(reciprocal.get("resentment", 0)))
+			if trust >= 70 and respect >= 65 and resentment < 50:
+				supportive_pairs += 1
+			elif trust < 30 or resentment >= 70:
+				strained_pairs += 1
+	if supportive_pairs >= 2 and supportive_pairs > strained_pairs:
+		return 1
+	if strained_pairs >= 2 and strained_pairs > supportive_pairs:
+		return -1
+	return 0
+
+
+func _is_active_relationship_fighter(fighter: Dictionary) -> bool:
+	return not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)) and not bool(fighter.get("retired", false))
+
+
+func _advance_paired_training_bonds(roster: Array) -> void:
+	var raw_assignments: Variant = state.get("trainingAssignments", {})
+	if not raw_assignments is Dictionary or raw_assignments.is_empty():
+		return
+	var raw_buildings: Variant = state.get("ludusBuildings", {})
+	var buildings: Dictionary = raw_buildings if raw_buildings is Dictionary else {}
+	var station_groups: Dictionary = {}
+	var assignment_ids: Array = raw_assignments.keys()
+	assignment_ids.sort()
+	for fighter_id_value in assignment_ids:
+		var fighter_id := str(fighter_id_value)
+		var assignment_value: Variant = raw_assignments[fighter_id_value]
+		if not assignment_value is Dictionary:
+			continue
+		var station_id := str(assignment_value.get("stationId", ""))
+		if int(buildings.get(station_id, 0)) <= 0 or _find_roster_fighter_index(roster, fighter_id) < 0:
+			continue
+		var station_members: Array = station_groups.get(station_id, [])
+		station_members.append(fighter_id)
+		station_groups[station_id] = station_members
+	var station_ids: Array = station_groups.keys()
+	station_ids.sort()
+	for station_id_value in station_ids:
+		var station_members: Array = station_groups[str(station_id_value)]
+		if station_members.size() < 2:
+			continue
+		for first_index in range(station_members.size()):
+			for second_index in range(first_index + 1, station_members.size()):
+				_apply_bond_event_to_roster(roster, str(station_members[first_index]), str(station_members[second_index]), "training_respect")
+
 
 func _append_fighter_career_event(fighter: Dictionary, event_type: String, message: String) -> void:
 	var history: Array = fighter.get("careerHistory", [])
