@@ -1270,3 +1270,20 @@
 - Verification: implementation and focused contract are committed together below. Full Godot Native CI, the refreshed 1600×900 / 1920×1080 Ludus captures and visual inspection of the new artifact are pending; do not claim the rendered result is verified until the new screenshot is inspected.
 - Risks: source-level scale matches the compact fighter's 16×20 footprint, but final visual balance must be confirmed in the native screenshots. No fighter sprite, arena actor, upper-floor household figure, room geometry or campaign state was changed.
 - Next actions: (1) verify full CI on this exact commit; (2) inspect the refreshed Ludus Step 8 screenshots at both desktop sizes; (3) adjust only if the on-screen staff/gladiator proportion still reads too large, then continue the arena/Ludus visual pass.
+
+
+## P178 — Retreat drills animate the living Ludus yard (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; verified starting HEAD: `ebfe183c799f21130fe412dcdf157d080648cd99`.
+- Mandatory bootstrap: re-fetched branch and exact HEAD; re-read `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md` and full P177 handoff. Re-audited Godot-only production runtime, Domina-wide original pixel-art direction, low-interruption communication, continuity/checkpoint rules, OpenCode permissions, Summer read-only boundary and CI-backed agent integration contracts. No rule repair required.
+- P177 verification: GitHub Actions run `47982006251` / #1026 completed `success` on exact implementation commit `ac121f6f8a916c42261248708af3b2338b434c33`. All Godot import/parse, native and Node tests, Allegro validation, captures, and Windows/Linux exports passed.
+- P177 visual review: downloaded and inspected artifact `16133680021` at 1600×900 and 1920×1080. The Medicus, kitchen, granary, armory, baths and Doctore attendants now read smaller than the courtyard gladiators, with their lower-right floor contact preserved. Also inspected 5v5 artifact `16131998629`, including its six-frame sequence; both formations converge into multiple engagements, with room for a later arena framing/contact pass.
+- P178 implementation commit: `55d3b0034e2b80688ffeacc02eaf38aa54060ac5`; native-test indentation correction: `ebfe183c799f21130fe412dcdf157d080648cd99`.
+- `scripts/ludus_training_yard.gd`: added two deterministic retreat/footwork entries to `STATION_LAYOUT`. The yard now distributes looping approach, guard, idle and retreat poses across starter and large rosters; the native 32×40 source and 16×20 nearest-neighbour compact previews are unchanged.
+- `tests/native-ludus-training-yard.test.cjs`: requires at least two retreat/footwork assignments and confirms the 8-frame retreat track loops.
+- `tests/ludus_training_yard_native_test.gd`: covers retreat assignments in both starter and compact expanded layout results.
+- `CHANGELOG.md`: records the additional Ludus movement variety.
+- Verification state at checkpoint: corrected exact HEAD CI run `47983486735` was `in_progress` at the last query (Godot installation completed; project import/parse was starting). Earlier intermediate run `47983458151` targets the pre-correction commit `55d3b003`; it is not authoritative after the native test whitespace fix. Do not claim P178 passed until run `47983486735` completes successfully and its fresh Ludus screenshot is inspected.
+- Risks: retreat frames are looped through the existing native PixelFighter animation track; visual intensity at full expanded-yard capacity still needs confirmation from the refreshed CI capture. No combat resolution, attributes, progression or save schema changed.
+- Next actions: (1) verify exact-HEAD P178 CI and inspect the refreshed 1600×900 / 1920×1080 Ludus captures; (2) continue arena staging/contact visual review from the 5v5 sequence; (3) measure p95 frame time on rendered Windows/Linux builds under 1v1, 3v3 and 5v5 before claiming the 60 FPS floor.
+- External/editor status: Prometheor delegation remains unavailable until at least one agent connects; do not assume Ziva/GDAI or a local live editor session is active.
