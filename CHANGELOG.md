@@ -1,3 +1,8 @@
+## 2026-12-08 — P181: deepen gladiator materials and bring the arena closer
+
+- Distinct pixel finishes for plate, segment, scale/lamellar, mail, mesh and leather/hide; Pugilist bare-torso anatomy; more legible face planes and seed-specific facial hair; persistent armour damage survives silhouette fitting.
+- Team arena heroes enlarged to integer 4×, with a closer sand horizon and recessed amphitheatre openings. Full verification is recorded in P181 of the Argos handoff. The 5v5 4× crowding and still-front-facing sprite base remain open visual issues, not accepted as finished.
+
 ## 2026-12-08 — Restore crisp integer-scaled arena gladiators
 
 - Replaced fractional team-fighter scales (3.5×, 3.35× and 2.7× plus per-lane fractional depth scaling) with integer-only 4× for up to two fighters per side and 3× for larger team battles. Native 32×40 nearest-neighbour sprites now keep consistent pixel footprints; lane depth remains conveyed by floor position and z-order, with exact foot anchoring preserved.

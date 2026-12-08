@@ -8,6 +8,7 @@ Blood & Laurel must be more than a mechanically complete management simulator. I
 
 - [ ] Bring the full game's visual identity substantially closer to Domina: grounded Roman pixel-art atmosphere, bold readable character silhouettes, restrained earthy/stone/iron palette, compact purposeful interfaces, coherent menu/ludus/roster/market/skill-tree framing, dramatic but legible arena staging and restrained combat effects. Keep every asset and composition original.
 - [ ] Make the ludus feel inhabited: visible gladiators and staff, training, idle routines, recovery, social encounters, and small ambient moments.
+- [ ] Rebuild the 32×40 gladiator base in an original side-facing combat profile: readable near/far shoulder and arm layering, one-eye head profile, staggered legs and weapon-side silhouette across guard, movement, strike, recoil and falls. Existing front-facing class sprites are not accepted as the final visual direction.
 - [ ] Give important people visual continuity through portraits, equipment, scars, age, reputation, and recognizable combat styles.
 - [x] Make estate buildings feel like distinct physical places in a coherent courtyard, not only upgrade cards or isolated menus (first spatial map pass).
 - [ ] Establish native-resolution layered pixel art on deliberate low-resolution grids (including the 32×40 fighter pipeline), displayed with integer nearest-neighbour scaling: expressive silhouettes, nuanced limited material ramps, readable animation, cool stone/marble, heraldic reds, garden greens and restrained bronze accents.
