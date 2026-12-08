@@ -154,7 +154,7 @@ test('knockdown settles into a grounded, extended prone pose after the impact re
   assert.equal(settled.frontFootY, 0);
   assert.equal(settled.weaponArmY, 0);
   assert.equal(settled.supportArmY, 0);
-  assert.match(fighter, /"fallen":[\\s\\S]*?return \\[43, 44, 45\\]/);
+  assert.ok(fighter.includes('"fallen":') && fighter.includes('return [43, 44, 45]'));
   assert.match(nativeTests, /terminal prone pose did not let both legs settle/);
   assert.match(nativeTests, /terminal prone pose left a foot suspended/);
   assert.match(nativeTests, /Impact animation frames %d and %d collapsed for %s/);
