@@ -74,12 +74,10 @@ test("estate house plaque uses a compact heraldic pixel crest with aligned house
 });
 
 
-test("gladiator roster uses connected 64x64 authored bust portraits with live condition, health, stats and navigation", () => {
+test("gladiator roster renders original pixel dossiers with live condition, health, stats and navigation", () => {
   const roster = main.slice(main.indexOf("func _build_roster_view"), main.indexOf("func _on_open_fighter_skills"));
   assert.match(roster, /panel\.name = "RosterFighter_%s"/);
-  assert.match(main, /const PORTRAIT_VIEW_SCRIPT = preload\("res:\/\/scripts\/fighter_portrait_view\.gd"\)/);
-  assert.match(roster, /portrait\.configure\(fighter, database\.sprites, portrait_expression\)/);
-  assert.match(roster, /RosterPortraitImage_%s/);
+  assert.match(roster, /portrait\.configure\(fighter, database\.sprites, false, false, 4, "guard", false\)/);
   assert.match(roster, /portrait_frame\.name = "RosterPortrait_%s"/);
   assert.match(roster, /health_bar\.name = "RosterHealth_%s"/);
   assert.match(roster, /ProgressBar\.new\(\)/);
@@ -100,8 +98,6 @@ test("gladiator roster uses connected 64x64 authored bust portraits with live co
 test("native UI review captures and validates the gladiator dossier screen", () => {
   assert.match(capture, /"gladiator-roster\.png"/);
   assert.match(capture, /RosterFighter_\*/);
-  assert.match(capture, /RosterPortraitImage_\*/);
-  assert.match(capture, /portrait_texture\.get_width\(\) != 64/);
   assert.match(capture, /RosterHealth_\*/);
   assert.match(capture, /UI_GLADIATOR_DOSSIERS_OK/);
 });
