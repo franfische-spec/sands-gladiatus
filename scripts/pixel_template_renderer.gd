@@ -130,8 +130,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	# The far leg is darker and planted behind the advancing near leg.
 	_stamp_scaled_rows(data, layers.get("leg", []), far_leg_x, far_leg_y, far_palette, profile_leg_width, 0, -back_knee, back_foot_y, leg_height)
 	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), near_leg_x, near_leg_y, palette, profile_leg_width, 0, front_knee, front_foot_y, leg_height)
-	var far_foot_rows := ["..KK..", ".Kuuuv.", "..KK.."]
-	var near_foot_rows := [".KKKK.", "KuuuvK", ".KKKK."]
+	var far_foot_rows := ["..KK.", ".Kuuu", "..KK."]
+	var near_foot_rows := [".KKK.", "Kuuuv", ".KKK."]
 	_stamp(data, far_foot_rows, far_leg_x - 1 - back_knee, 36 + back_y + back_foot_y, far_palette)
 	_stamp(data, near_foot_rows, near_leg_x - 1 + front_knee, 36 + front_y + front_foot_y, palette)
 	if not loadout.get("legs", {}).is_empty():
@@ -238,17 +238,17 @@ func _profile_shadow_palette(palette: Dictionary) -> Dictionary:
 func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_style: String, helmet_art: Dictionary, layers: Dictionary, body_x: int = 0, body_y: int = 0) -> void:
 	# A compact cranial wedge, brow, nose bridge and jaw avoid the oversized spherical head.
 	var face_rows := [
-		"..KKKKK..", ".KHHMMMK.", "KHHMMMMMK", "KMMMMMMMK",
-		".KMMMMMMK", "..KMMMMK..", "...KSSK...", "....KK...."
+		"..KKKK..", ".KHHMMK.", "KHHMMMMK", "KMMMMMMK",
+		".KMMMMK.", "..KSSK.."
 	]
 	var head_x := 14 + body_x
 	var head_y := 4 + body_y
 	_stamp(image, face_rows, head_x, head_y, palette)
 	if helmet_style == "none":
-		_stamp_scaled_rows(image, layers.get("hair", []), head_x + 1, head_y - 2, palette, 7)
+		_stamp_scaled_rows(image, layers.get("hair", []), head_x + 1, head_y - 1, palette, 8, 0, 0, 0, 6)
 	else:
 		var helmet_rows: Variant = helmet_art.get(helmet_style, helmet_art.get("crest", []))
-		_stamp_scaled_rows(image, helmet_rows, head_x, body_y, palette, 8, 0, 0, 0, 8)
+		_stamp_scaled_rows(image, helmet_rows, head_x, body_y, palette, 8, 0, 0, 0, 7)
 		if helmet_style != "hood":
 			# One recessed eye slit follows the opponent-facing plane of the face.
 			_pixel_line(image, head_x + 5, head_y + 3, head_x + 6, head_y + 3, palette["#"])
