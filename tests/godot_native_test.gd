@@ -528,6 +528,19 @@ func _run_suite() -> void:
 		if _count_different_pixels(straight_elbow_image, tucked_elbow_image, 17, 31, 11, 28) < 8:
 			failures.append("A fixed shoulder and wrist did not produce a visibly articulated elbow bend.")
 
+		if pixel_renderer._arm_segment_width(2) != 3 or pixel_renderer._arm_segment_width(3) != 4 or pixel_renderer._arm_segment_width(4) != 5:
+			failures.append("Weapon-arm thickness did not preserve the three physique-driven pixel widths.")
+		if pixel_renderer._weapon_elbow_bias("gladius") != Vector2i.ZERO:
+			failures.append("Straight blade elbow bias unexpectedly changed the neutral weapon arm.")
+		if pixel_renderer._weapon_elbow_bias("spear") != Vector2i(0, -1) or pixel_renderer._weapon_elbow_bias("trident") != Vector2i(0, -1):
+			failures.append("Spear and trident handling did not use the extended elbow line.")
+		if pixel_renderer._weapon_elbow_bias("northern-axe") != Vector2i(-1, 1):
+			failures.append("Heavy axe handling did not load the elbow back and down.")
+		if pixel_renderer._weapon_elbow_bias("composite-bow") != Vector2i(-1, -1):
+			failures.append("Ranged draw posture did not tuck the elbow.")
+		if pixel_renderer._weapon_elbow_bias("twin-blades") != Vector2i(1, -1):
+			failures.append("Rapid dual-blade posture did not raise and advance the elbow.")
+
 		var support_arm_descriptor: Dictionary = neutral_descriptor.duplicate(true)
 		support_arm_descriptor["weaponArmY"] = 0
 		support_arm_descriptor["weaponArmX"] = 0

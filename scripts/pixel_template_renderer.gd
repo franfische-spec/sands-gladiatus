@@ -180,11 +180,14 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var shoulder := Vector2i(shoulder_x, shoulder_y)
 	var wrist := Vector2i(weapon_hand_x, weapon_hand_y)
 	var elbow_midpoint := (Vector2(shoulder) + Vector2(wrist)) * 0.5
-	var elbow_x := clampi(int(round(elbow_midpoint.x)) + int(frame.get("weaponElbowX", 0)), 0, GRID_W - 1)
-	var elbow_y := clampi(int(round(elbow_midpoint.y)) + int(frame.get("weaponElbowY", 0)), 0, GRID_H - 1)
+	var arm_weapon_style := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit).to_lower()
+	var family_elbow_bias := _weapon_elbow_bias(arm_weapon_style)
+	var elbow_x := clampi(int(round(elbow_midpoint.x)) + int(frame.get("weaponElbowX", 0)) + family_elbow_bias.x, 0, GRID_W - 1)
+	var elbow_y := clampi(int(round(elbow_midpoint.y)) + int(frame.get("weaponElbowY", 0)) + family_elbow_bias.y, 0, GRID_H - 1)
 	var elbow := Vector2i(elbow_x, elbow_y)
-	_draw_articulated_arm_segment(data, shoulder, elbow, palette)
-	_draw_articulated_arm_segment(data, elbow, wrist, palette)
+	var arm_segment_width := _arm_segment_width(profile_arm_width)
+	_draw_articulated_arm_segment(data, shoulder, elbow, palette, arm_segment_width)
+	_draw_articulated_arm_segment(data, elbow, wrist, palette, arm_segment_width)
 	# A small lit elbow plane gives the joint a readable hinge at native scale.
 	_set_pixel_safe(data, elbow.x, elbow.y, palette["H"])
 	_set_pixel_safe(data, elbow.x + 1, elbow.y, palette["m"])
@@ -1053,26 +1056,52 @@ func _draw_offhand(image: Image, style: String, palette: Dictionary, frame: Dict
 		_pixel_line(image, x - 2, y - 3, x - 5, y - 11, palette["k"])
 		_pixel_line(image, x - 4, y - 2, x + 1, y - 5, palette["b"])
 
-func _draw_articulated_arm_segment(image: Image, start: Vector2i, finish: Vector2i, palette: Dictionary) -> void:
-	# Integer Bresenham-like interpolation with a three-pixel cross-section keeps
-	# the skin mass crisp while allowing the elbow and forearm to rotate separately.
+func _arm_segment_width(profile_arm_width: int) -> int:
+	# Lean recruits retain a compact arm; stocky/heavy physiques gain pixel volume.
+	return clampi(profile_arm_width + 1, 3, 5)
+
+
+func _weapon_elbow_bias(style: String) -> Vector2i:
+	# The weapon changes the loaded elbow line, but never moves the authored wrist/grip.
+	var key := style.to_lower()
+	if key.contains("spear") or key.contains("hasta") or key.contains("pilum") or key.contains("trident") or key.contains("venabulum") or key.contains("pike") or key.contains("lance"):
+		return Vector2i(0, -1)
+	if key.contains("bow") or key.contains("crossbow") or key.contains("cranequin"):
+		return Vector2i(-1, -1)
+	if key.contains("axe") or key.contains("hammer") or key.contains("mace") or key.contains("club"):
+		return Vector2i(-1, 1)
+	if key.contains("twin") or key.contains("scissor") or key.contains("dagger") or key.contains("sica") or key.contains("pugio"):
+		return Vector2i(1, -1)
+	if key.contains("cestus") or key.contains("fist") or key.contains("unarmed") or key.contains("hand-wrap"):
+		return Vector2i(1, 0)
+	return Vector2i.ZERO
+
+
+func _draw_articulated_arm_segment(image: Image, start: Vector2i, finish: Vector2i, palette: Dictionary, target_width: int = 3) -> void:
+	# Width is authored in whole pixels and follows the recruit's physique; outlines,
+	# midtone and highlight remain discrete clusters with no sub-pixel filtering.
+	var cross_width := clampi(target_width, 3, 5)
 	var delta := finish - start
 	var steps := maxi(absi(delta.x), absi(delta.y))
 	if steps <= 0:
 		_set_pixel_safe(image, start.x, start.y, palette["m"])
 		return
 	var normal := Vector2(-float(delta.y), float(delta.x)).normalized()
+	var first_offset := -int(cross_width / 2)
 	for step in range(steps + 1):
 		var progress := float(step) / float(steps)
 		var point := (Vector2(start) + Vector2(delta) * progress).round()
-		var shadow_edge := (point + normal).round()
-		var lit_edge := (point - normal).round()
-		_set_pixel_safe(image, int(shadow_edge.x), int(shadow_edge.y), palette["K"])
-		_set_pixel_safe(image, int(lit_edge.x), int(lit_edge.y), palette["K"])
-		_set_pixel_safe(image, int(point.x), int(point.y), palette["m"])
-		if step % 2 == 0:
-			var highlight := (point - normal * 0.5).round()
-			_set_pixel_safe(image, int(highlight.x), int(highlight.y), palette["H"])
+		for cross_index in range(cross_width):
+			var offset := first_offset + cross_index
+			var sample := (point + normal * float(offset)).round()
+			var color: Color = palette["m"]
+			if cross_index == 0 or cross_index == cross_width - 1:
+				color = palette["K"]
+			elif cross_index == 1:
+				color = palette["s"]
+			elif cross_index == cross_width - 2:
+				color = palette["H"]
+			_set_pixel_safe(image, int(sample.x), int(sample.y), color)
 
 
 func _stamp(image: Image, rows_value: Variant, start_x: int, start_y: int, palette: Dictionary) -> void:
