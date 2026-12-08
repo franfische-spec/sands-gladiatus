@@ -195,6 +195,19 @@ func _capture_review_screens() -> void:
 	if not await _save_view("market-shop.png"):
 		return
 
+	# Restore the review-only patient's health before later training/arena captures.
+	# The salve companion selector stays visible in the saved Market screenshot,
+	# but a separate view must not inherit the temporary medical scenario.
+	var post_market_state: Dictionary = care_review_campaign.get("state")
+	var post_market_roster: Array = post_market_state.get("roster", [])
+	if not post_market_roster.is_empty():
+		var post_market_patient: Dictionary = post_market_roster[0].duplicate(true)
+		post_market_patient["hp"] = int(post_market_patient.get("maxHp", 1))
+		post_market_patient["injured"] = 0
+		post_market_roster[0] = post_market_patient
+		post_market_state["roster"] = post_market_roster
+		care_review_campaign.set("state", post_market_state)
+
 	_app.call("show_view", "training")
 	await _settle_frames(4)
 	var training_cards := _app.find_children("TrainingFighter_*", "PanelContainer", true, false)

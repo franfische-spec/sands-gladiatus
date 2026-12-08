@@ -81,3 +81,13 @@ test('Medicus salve care can be deliberately shared with an existing active reci
   assert.match(native, /A solo salve treatment fabricated a relationship event/);
   assert.match(native, /rejected unbonded companion consumed a salve/);
 });
+
+test('the market review fixture restores its temporary salve injury before the later three-a-side arena capture', () => {
+  assert.match(capture, /UI_MARKET_ARMOURY_OK/);
+  assert.match(capture, /MedicusCareCompanionSelector/);
+  assert.match(capture, /Restore the review-only patient's health before later training\/arena captures/);
+  assert.match(capture, /post_market_patient\["hp"\] = int\(post_market_patient\.get\("maxHp", 1\)\)/);
+  assert.match(capture, /post_market_patient\["injured"\] = 0/);
+  assert.ok(capture.indexOf('if not await _save_view("market-shop.png")') < capture.indexOf('post_market_patient["injured"] = 0'));
+  assert.ok(capture.indexOf('post_market_patient["injured"] = 0') < capture.indexOf('_app.call("show_view", "arena")'));
+});
