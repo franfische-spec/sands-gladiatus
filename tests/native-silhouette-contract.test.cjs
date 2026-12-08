@@ -89,7 +89,7 @@ test('all sixteen schools render a compact native class-signature layer', () => 
   for (const school of schools) {
     assert.match(block, new RegExp(`"${school}"\\s*:`), `${school} has an authored equipment signature`);
   }
-  for (const family of ['sode lames', 'fur mantle', 'back quiver', 'bolt case', 'wrapped hands', 'Lambda is a narrow chest mark']) {
+  for (const family of ['sode lames', 'fur mantle', 'quiver and three arrow heads', 'bolt case', 'wrapped hands', 'Lambda is a narrow chest mark']) {
     assert.ok(block.includes(family), `missing signature treatment: ${family}`);
   }
   assert.match(native, /All sixteen class-signature masks must be distinct/);
