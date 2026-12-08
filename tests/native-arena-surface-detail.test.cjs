@@ -31,7 +31,9 @@ test('arena framing compresses the galleries so the sand and fighters own the co
   assert.match(stage, /_draw_track_wall\(w, backdrop_height\)/);
   assert.match(stage, /var top_y := h \* 0\.56/);
   assert.match(stage, /var floor_line := size\.y \* 0\.80/);
-  assert.match(stage, /else 3\.35 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 2\.7/);
+  assert.match(stage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 2 else 3\.0/);
+  assert.match(stage, /var actor_scale := _team_display_scale/);
+  assert.doesNotMatch(stage, /lerpf\(0\.92, 1\.08/);
 });
 
 
