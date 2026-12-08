@@ -68,6 +68,8 @@ test('melee damage and event payloads use the active weapon, while sidearm use l
   assert.match(attack, /activeWeaponType/);
   assert.match(attack, /activeWeaponDamage/);
   assert.match(attack, /weaponType/);
+  assert.match(attack, /"weaponType": active_weapon_type/);
+  assert.match(attack, /"weaponDamage": active_weapon_damage/);
   assert.match(attack, /ranged/);
   assert.match(native, /sidearm order fired a ranged projectile/i);
   assert.match(native, /sidearm fallback did not preserve the remaining ammunition/i);
