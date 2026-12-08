@@ -9,6 +9,7 @@ const yard = fs.readFileSync(path.join(root, 'scripts/ludus_training_yard.gd'), 
 const ludus = fs.readFileSync(path.join(root, 'scripts/ludus_scene.gd'), 'utf8');
 const capture = fs.readFileSync(path.join(root, 'tools/capture_ludus_canvas.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/ludus_training_yard_native_test.gd'), 'utf8');
+const architectNative = fs.readFileSync(path.join(root, 'tests/ludus_architect_native_test.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
 
 test('Step 6 renders a separate 480x78 hard-pixel yard with the requested stations', () => {
@@ -36,7 +37,7 @@ test('the real roster uses native PixelFighter at 1x with foot-contact shadows a
   assert.match(yard, /draw_rect\(Rect2\(-10, 0, 20, 1\)/);
   assert.match(yard, /draw_rect\(Rect2\(-7, 1, 14, 1\)/);
   assert.match(yard, /get_sprite_foot_offset\(\)/);
-  assert.match(yard, /fighter_visual\.sprite\.position\.y \+ 40\.0/);
+  assert.match(yard, /fighter_visual\.sprite\.texture\.get_height\(\)/);
   assert.match(yard, /fallen/);
   assert.match(yard, /freed/);
   assert.match(yard, /executed/);
@@ -75,7 +76,7 @@ test('large rosters use true 16x20 nearest-neighbour fighter textures at 1x inst
   assert.match(yard, /var compact_previews := visible_count > 26/);
   assert.match(yard, /var _compact_fighter_count := 0/);
   assert.match(yard, /func get_sprite_bounds\(\)/);
-  assert.match(native, /get_compact_fighter_count/);
-  assert.match(native, /exact 16x20 nearest-neighbour texture/);
-  assert.match(native, /compact fighter sprite was clipped/);
+  assert.match(architectNative, /get_compact_fighter_count/);
+  assert.match(architectNative, /exact 16x20 nearest-neighbour texture/);
+  assert.match(architectNative, /compact fighter sprite was clipped/);
 });
