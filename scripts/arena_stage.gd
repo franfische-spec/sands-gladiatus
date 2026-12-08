@@ -80,7 +80,8 @@ func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary
 	_team_sprite_catalog = sprite_data.duplicate(true)
 	_last_event_count = 0
 	_last_event_sequence = 0
-	_team_display_scale = 3.5 if maxi(players.size(), enemies.size()) <= 2 else 3.35 if maxi(players.size(), enemies.size()) <= 3 else 2.7
+	# Keep source pixels on an integer grid at every team size; lane depth remains in floor position and draw order.
+	_team_display_scale = 4.0 if maxi(players.size(), enemies.size()) <= 2 else 3.0
 	for actor in players:
 		if actor is Dictionary:
 			_ensure_team_sprite(actor, false, sprite_data)
@@ -183,12 +184,7 @@ func _update_team_battle(battle: Dictionary) -> void:
 			var lane_y := clampf(float(fighter_data.get("y", 185.0)), 105.0, 265.0)
 			var screen_x := roundf(size.x * world_x)
 			var screen_floor := roundf(floor_line + (lane_y - 185.0) * 0.88)
-			var side_actor_count := players.size() if side_index == 0 else enemies.size()
-			var lane_index := int(fighter_data.get("teamLane", -1))
-			var depth_ratio := 0.5
-			if lane_index >= 0 and side_actor_count > 1:
-				depth_ratio = clampf(float(lane_index) / float(side_actor_count - 1), 0.0, 1.0)
-			var actor_scale := _team_display_scale * lerpf(0.92, 1.08, depth_ratio)
+			var actor_scale := _team_display_scale
 			fighter.scale = Vector2(actor_scale, actor_scale)
 			fighter.position = Vector2(roundf(screen_x - 16.0 * actor_scale), roundf(screen_floor - 40.0 * actor_scale))
 			fighter.z_index = int(screen_floor)

@@ -60,12 +60,13 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
 });
 
 
-test('3v3 and 5v5 fighters are enlarged for native desktop readability without breaking depth scaling', () => {
-  assert.match(stage, /_team_display_scale = 3\.5 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 2 else 3\.35 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 2\.7/);
-  assert.match(stage, /var actor_scale := _team_display_scale \* lerpf\(0\.92, 1\.08, depth_ratio\)/);
+test('3v3 and 5v5 captures use crisp integer fighter scales', () => {
+  assert.match(stage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 2 else 3\.0/);
+  assert.match(stage, /var actor_scale := _team_display_scale/);
   assert.match(stage, /screen_floor - 40\.0 \* actor_scale/);
-  assert.match(native, /Native 3v3 arena did not apply the enlarged 3\.35x fighter readability scale/);
-  assert.match(native, /Native 5v5 arena did not apply the enlarged 2\.7x fighter readability scale/);
+  assert.doesNotMatch(stage, /lerpf\(0\.92, 1\.08/);
+  assert.match(native, /Native 3v3 arena did not apply the integer fighter scale to keep arena pixels crisp/);
+  assert.match(native, /Native 5v5 arena did not apply the integer fighter scale to keep arena pixels crisp/);
   assert.match(native, /Native 5v5 enlarged sprites lost exact foot contact/);
 });
 

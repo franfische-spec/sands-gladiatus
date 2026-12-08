@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..');
 const simulator = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8');
 const arenaStage = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
+const pixelFighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8');
 
 test('team movement uses deterministic local separation without losing target progress', () => {
   assert.match(simulator, /var separation := _separation_force\(actor, direction\)/);
@@ -42,13 +43,15 @@ test('team movement uses deterministic local separation without losing target pr
   assert.match(native, /Free-for-all movement failed to separate members of the same faction/);
 });
 
-test('team fighters use stable lane-based pixel scale for arena depth', () => {
-  assert.match(arenaStage, /var side_actor_count := players\.size\(\) if side_index == 0 else enemies\.size\(\)/);
-  assert.match(arenaStage, /var depth_ratio := 0\.5/);
-  assert.match(arenaStage, /float\(lane_index\) \/ float\(side_actor_count - 1\)/);
-  assert.match(arenaStage, /_team_display_scale \* lerpf\(0\.92, 1\.08, depth_ratio\)/);
+test('team fighters preserve sharp pixels with uniform integer scaling and lane depth sorting', () => {
+  assert.match(arenaStage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 2 else 3\.0/);
+  assert.match(arenaStage, /var actor_scale := _team_display_scale/);
   assert.match(arenaStage, /fighter\.scale = Vector2\(actor_scale, actor_scale\)/);
-  assert.match(native, /foreground lane larger than the far lane/);
+  assert.match(arenaStage, /roundf\(screen_x - 16\.0 \* actor_scale\)/);
+  assert.match(arenaStage, /roundf\(screen_floor - 40\.0 \* actor_scale\)/);
+  assert.doesNotMatch(arenaStage, /depth_ratio|lerpf\(0\.92, 1\.08/);
+  assert.match(pixelFighter, /sprite\.texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
+  assert.match(native, /integer fighter scale to keep arena pixels crisp/);
   assert.match(native, /foot contact away from its assigned sand-floor lane/);
   assert.match(native, /depth sorting did not place the foreground fighter above the background lane/);
 });

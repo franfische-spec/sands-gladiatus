@@ -1,3 +1,8 @@
+## 2026-12-08 — Restore crisp integer-scaled arena gladiators
+
+- Replaced fractional team-fighter scales (3.5×, 3.35× and 2.7× plus per-lane fractional depth scaling) with integer-only 4× for up to two fighters per side and 3× for larger team battles. Native 32×40 nearest-neighbour sprites now keep consistent pixel footprints; lane depth remains conveyed by floor position and z-order, with exact foot anchoring preserved.
+- Expanded Node and Godot native regressions to reject fractional team scales while retaining arena depth-sort and ground-contact checks.
+
 ## 2026-12-08 — Fair same-day champion honours become relationship events
 
 - When both members of an existing active reciprocal bond receive the same champion honour on the same in-game day, their relationship records a bounded `fair_reward` event in both histories.

@@ -1287,3 +1287,19 @@
 - Risks: retreat frames are looped through the existing native PixelFighter animation track; visual intensity at full expanded-yard capacity still needs confirmation from the refreshed CI capture. No combat resolution, attributes, progression or save schema changed.
 - Next actions: (1) verify exact-HEAD P178 CI and inspect the refreshed 1600×900 / 1920×1080 Ludus captures; (2) continue arena staging/contact visual review from the 5v5 sequence; (3) measure p95 frame time on rendered Windows/Linux builds under 1v1, 3v3 and 5v5 before claiming the 60 FPS floor.
 - External/editor status: Prometheor delegation remains unavailable until at least one agent connects; do not assume Ziva/GDAI or a local live editor session is active.
+
+
+## P179 — Restore crisp integer-scaled arena gladiators (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; starting live HEAD: `a9950d9c9586cc42f71f1724699be432f98d29fe`.
+- Mandatory bootstrap: fetched live branch/HEAD, read `AGENTS.md`, continuity protocol and P178 handoff; audited README, OpenCode tool roles, Summer read-only permission boundary and CI regression contracts. No rule repair required. Godot 4.7.2 remains the only production runtime; pixel art remains original and 32×40.
+- P178 exact-HEAD verification: GitHub Actions run `47983633355` / #1029 completed success on `a9950d9c9586cc42f71f1724699be432f98d29fe`; the single job passed import/parse, native and Node suites, Allegro atlas validation, Ludus/arena/UI captures, Windows/Linux desktop exports.
+- Visual diagnosis: inspected the P178 1v1 arena capture (artifact `16133168268`) and the exported physique atlas (artifact `16134126793`). The native atlas source pixels are hard-edged and nearest-neighbour; the arena's team path introduced fractional scales: 3.5× / 3.35× / 2.7× combined with a 0.92–1.08 per-lane multiplier. This caused uneven source-pixel footprints even though `PixelFighter` already uses `TEXTURE_FILTER_NEAREST`.
+- `scripts/arena_stage.gd`: team fighters now use a uniform integer-only 4× scale for up to two fighters per side and 3× for larger team battles. Removed fractional lane scale interpolation. Perspective remains in each fighter's floor position and z-order; all sprite transforms remain axis-aligned, screen positions rounded, and feet planted on their assigned floor line.
+- `tests/native-team-separation.test.cjs` and `tests/native-team-arena-capture.test.cjs`: source contracts now require integer-only scales, nearest-neighbour filtering, rounded placement and unchanged depth/contact expectations.
+- `tests/godot_native_test.gd`: 3v3/5v5 rendered stage fixtures now reject fractional scale, confirm the new 3× team scale, and retain foot-contact/depth-order checks.
+- `CHANGELOG.md`: records the pixel-sharpness correction.
+- Verification state at this implementation checkpoint: code and regression tests are committed below; the full Godot Native CI for the resulting SHA and refreshed 1v1/3v3/5v5 visual captures are pending. Do not claim rendered improvement validated until new captures are inspected.
+- Open visual work: sprite identity/detail still needs a separate art pass after the scaling correction; do not conflate authored 32×40 pixel design shortcomings with interpolation blur. The P179 change does not alter combat simulation, roster data, progression, saves or atlas indices.
+- Next actions: (1) verify exact-commit full CI and inspect the refreshed arena captures; (2) compare left/right-facing light/heavy school sprites at native scale and nearest-neighbour enlargement, then refine original anatomy/material details as evidence supports; (3) continue Windows/Linux rendered frame-time profiling for 1v1/3v3/5v5.
+- External/editor status: Prometheor still requires owner-side participant connection; no Ziva/GDAI live editor session is assumed.

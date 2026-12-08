@@ -1887,16 +1887,16 @@ func _run_suite() -> void:
 		five_visual_stage.size = Vector2(1440.0, 810.0)
 		five_visual_stage.setup_team_fighters(five_lane_test.battle.get("players", []), five_lane_test.battle.get("enemies", []), database.sprites)
 		five_visual_stage.update_battle(five_lane_test.battle)
-		if not is_equal_approx(five_visual_stage._team_display_scale, 2.7):
-			failures.append("Native 5v5 arena did not apply the enlarged 2.7x fighter readability scale.")
+		if not is_equal_approx(five_visual_stage._team_display_scale, 3.0):
+			failures.append("Native 5v5 arena did not apply the integer fighter scale to keep arena pixels crisp.")
 		var five_visual_players: Array = five_lane_test.battle.get("players", [])
 		var five_far_sprite: PixelFighter = five_visual_stage._team_sprites.get(str(five_visual_players[0].get("id", "")))
 		var five_near_sprite: PixelFighter = five_visual_stage._team_sprites.get(str(five_visual_players[4].get("id", "")))
 		if five_far_sprite == null or five_near_sprite == null:
 			failures.append("Native 5v5 arena could not resolve both depth-scale review fighters.")
 		else:
-			if not is_equal_approx(five_far_sprite.scale.x, 2.7 * 0.92) or not is_equal_approx(five_near_sprite.scale.x, 2.7 * 1.08):
-				failures.append("Native 5v5 arena did not preserve the enlarged 2.48x–2.92x depth scale range.")
+			if not is_equal_approx(five_far_sprite.scale.x, 3.0) or not is_equal_approx(five_near_sprite.scale.x, 3.0) or not is_equal_approx(five_far_sprite.scale.x, roundf(five_far_sprite.scale.x)) or not is_equal_approx(five_near_sprite.scale.x, roundf(five_near_sprite.scale.x)):
+				failures.append("Native 5v5 arena used a fractional fighter scale that softened pixel edges.")
 			var five_far_actor: Dictionary = five_visual_players[0]
 			var five_near_actor: Dictionary = five_visual_players[4]
 			var five_floor_line := five_visual_stage.size.y * 0.80
@@ -2204,8 +2204,8 @@ func _run_suite() -> void:
 		team_stage.setup_team_fighters(stage_combat.battle.get("players", []), stage_combat.battle.get("enemies", []), database.sprites)
 		if team_stage.staged_actor_count() != 5:
 			failures.append("Native arena stage did not create one visible sprite per team combatant.")
-		if not is_equal_approx(team_stage._team_display_scale, 3.35):
-			failures.append("Native 3v3 arena did not apply the enlarged 3.35x fighter readability scale.")
+		if not is_equal_approx(team_stage._team_display_scale, 3.0):
+			failures.append("Native 3v3 arena did not apply the integer fighter scale to keep arena pixels crisp.")
 		stage_combat.step(0.05)
 		team_stage.update_battle(stage_combat.battle)
 		var stage_player_actors: Array = stage_combat.battle.get("players", [])
@@ -2216,12 +2216,12 @@ func _run_suite() -> void:
 			var near_lane_sprite: PixelFighter = team_stage._team_sprites.get(near_lane_id)
 			if far_lane_sprite == null or near_lane_sprite == null:
 				failures.append("Native team arena could not resolve sprites for depth-scale validation.")
-			elif far_lane_sprite.scale.x >= near_lane_sprite.scale.x:
-				failures.append("Native arena depth scaling did not make the foreground lane larger than the far lane.")
+			elif not is_equal_approx(far_lane_sprite.scale.x, 3.0) or not is_equal_approx(near_lane_sprite.scale.x, 3.0):
+				failures.append("Native 3v3 arena used a fractional fighter scale that softened pixel edges.")
+			elif not is_equal_approx(far_lane_sprite.scale.x, roundf(far_lane_sprite.scale.x)) or not is_equal_approx(near_lane_sprite.scale.x, roundf(near_lane_sprite.scale.x)):
+				failures.append("Native arena fighters must use integer-only pixel scaling.")
 			elif not is_equal_approx(far_lane_sprite.scale.x, far_lane_sprite.scale.y) or not is_equal_approx(near_lane_sprite.scale.x, near_lane_sprite.scale.y):
 				failures.append("Native arena depth scaling distorted the sprite aspect ratio.")
-			elif not is_equal_approx(far_lane_sprite.scale.x, 3.35 * 0.92) or not is_equal_approx(near_lane_sprite.scale.x, 3.35 * 1.08):
-				failures.append("Native 3v3 arena did not preserve the enlarged far-to-foreground scale range.")
 			else:
 				var far_actor: Dictionary = stage_player_actors[0]
 				var near_actor: Dictionary = stage_player_actors[2]
