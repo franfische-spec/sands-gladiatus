@@ -1,3 +1,11 @@
+## 2026-12-08 — P195: native solo ranged sidearm controls
+
+- Ported solo-only sidearm state into Godot's continuous combat simulator. A Sagittarius/Ballistarius with a compatible offhand blade can draw it manually or automatically when ranged ammunition is exhausted; the primary quiver is preserved, and a fighter without a sidearm falls back to unarmed combat.
+- Added solo-only Arena Command orders for sidearm, ranged mode and manual crossbow reload, with compatibility gating in the UI and validation in the simulator. Team battles and free-for-all reject the solo-only commands.
+- The live arena HUD now reports the measured target distance/range band, active weapon and remaining ammunition. Combat impact events carry the active weapon metadata for sidearm hits and parries.
+- Added native regressions for manual/automatic sidearm use, ammo preservation, unarmed fallback, melee eligibility, manual crossbow reload completion and team isolation. Exact-head CI run 48185242575 passed Node, Godot native, Allegro/atlas, native screenshot capture and Windows/Linux export steps.
+- Still open: school-specific ranged signature techniques, between-opponent ammo resupply, and manual desktop playtesting. No weapon damage/ammo balance constants were retuned; the ART-SPEC/gladiator visual work remains paused at the owner's direction.
+
 ## 2026-12-08 — P183/P184: improve human anatomy and separate all sixteen school silhouettes
 
 - Refined the 32×40 side-facing fighter renderer: narrower torso/waist and limbs, longer legs, compact head/helmet, tighter footwear and weapon-arm width tied to the school/physique profile.

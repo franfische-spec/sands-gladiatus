@@ -678,6 +678,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Display remaining ammunition in both individual-duel and team-bout HUDs.
 - [x] Add native regression fixtures for bow capacity/shot consumption and crossbow capacity, firing, reload phase, reload completion and event emission.
 - [x] Pass Godot Native CI run [47546726431](https://github.com/franfische-spec/sands-gladiatus/actions/runs/47546726431): import/boot, Allegro self-tests, native combat/save/renderer suite, atlas export and validation, Windows/Linux release exports, and artifact uploads.
+- [x] Port solo-only sidearm state into the Godot continuous simulator: use a compatible offhand sidearm when ordered or after ranged ammunition is exhausted; fall back to unarmed combat when no sidearm is equipped; preserve the remaining arrows/bolts and leave team/free-for-all combat unchanged.
+- [x] Expose DRAW SIDEARM, RANGED MODE and RELOAD CROSSBOW in Arena Command. Disable orders that do not match the selected fighter or solo duel, and retain simulator-side validation as a second guard.
+- [x] Show the real target distance/range band (close, engaged, long or extreme), active weapon and remaining ammunition in the live combat HUD.
+- [x] Add deterministic native coverage for manual/automatic sidearm transition, ammo preservation, unarmed fallback, invalid melee sidearm requests, team isolation and manual crossbow reload returning to ranged mode. Exact-head CI [48185242575](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48185242575) passed all Node contracts, Godot native tests, Allegro/atlas checks, screenshot captures and Windows/Linux exports.
+- [ ] Manually play the new Arena Command controls in downloaded Windows/Linux builds. The automated capture and headless simulation passed; no hands-on desktop playtest has been performed.
 - [ ] Manually inspect the reload presentation and ranged spacing in the downloaded desktop builds; the current sprite pose deliberately falls back to guard during reload and does not yet have a bespoke hand-authored reload animation.
 
 
@@ -1055,3 +1060,15 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Make commissioned Palus, log-carry, footwork and shield-wall stations playable: assign named gladiators, enforce station capacity, persist assignments/progress/fatigue, apply injury/rest recovery and grant bounded weekly technique/strength/agility/defence gains up to attribute 10. Dedicated Godot and Node contracts cover save/load and progression.
 - [x] Add voluntary sanctuary prayer intentions (courage, gratitude and rest) with a seven-day personal cooldown, small morale/loyalty/fear or training-fatigue effects, career-history provenance and a one-time remembrance record for fallen gladiators.
 - [x] Unify the architect-built Hall of Champions with the legacy memorial ledger; migrate older hall saves safely, render actual plaque/bust/statue types for saved living/fallen champions in the Ludus pixel yard, and expose campaign records and inscriptions in a dedicated hall view.
+
+
+## P195 — Native solo ranged sidearm controls and live range readout (2026-12-08)
+- [x] Keep the primary ranged weapon and active close-combat weapon as separate actor state; use an equipped compatible sidearm on command or automatically when the quiver empties.
+- [x] Permit solo duel-only orders for sidearm, ranged stance and manual crossbow reload; disable incompatible Arena Command choices and reject them in the simulator as well.
+- [x] Display live target distance/range band, active weapon and remaining ammunition in the native Arena HUD.
+- [x] Verify sidearm damage/event metadata uses the active weapon, while primary ammunition remains untouched; use unarmed fallback if no sidearm exists.
+- [x] Run direct Godot tests for manual and automatic transitions, a melee fighter with an offhand sidearm being rejected, manual crossbow reload completion, and team-order isolation.
+- [x] Full exact-head CI [48185242575](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48185242575) passed, including Godot import/boot, Node contracts, native data/save/combat tests, Allegro, atlas validation, native captures and Windows/Linux exports.
+- [ ] Finish the remaining ranged-school signature projectile techniques and any between-opponent ammunition resupply in the native single-fighter campaign flow; preserve Issue #19's instruction not to retune damage/ammo until the weather-sensitive Sagittarius baseline is isolated.
+- [ ] Complete a hands-on Arena Command playtest in the exported desktop builds. No local desktop launch was available in this session.
+- [ ] Keep bespoke reload animation/art review paused with the owner-delegated gladiator visual work.
