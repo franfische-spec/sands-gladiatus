@@ -1346,3 +1346,51 @@
 - Quality status: this is the first successful side-profile base pass, **not** completion of the gladiator redesign or whole-game art direction. Next pass must improve profile anatomy per school (helmet/jaw, shoulder armour, bent elbows, knee shapes and weapon grips) and review every locomotion/strike/recoil/fall track at 8× nearest-neighbour enlargement. Then continue unified entry/Ludus/roster/market framing and arena camera/contact staging. Keep the explicit Domina visual north star and original-art restriction.
 - No combat resolution, stats, roster data, save schema, progression or atlas indexing changed. Continue measuring, not assuming, the effect of the 5v5 scale adjustment on real combat. Windows/Linux rendered p95 ≤16.67 ms under 1v1/3v3/5v5 remains unmeasured.
 - External/editor status: Prometheor still requires owner-side participant connection; no Ziva/GDAI editor session is assumed active.
+
+## P183–P184 — Human proportions, distinct school identities and arena focus (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; exact verified code HEAD before this documentation checkpoint: `ef9e2555741082204629306f3f6ae86dcbb78445`.
+- Mandatory bootstrap was completed: live branch/HEAD, `AGENTS.md`, continuity protocol and previous P182 handoff were checked before implementation. Godot 4.7.2 remains the only production runtime; 32×40 original pixel art, nearest-neighbour scaling and Domina as the primary visual reference remain mandatory.
+
+### What changed
+
+- `scripts/pixel_template_renderer.gd`: refined all 16 school anatomy profiles across lean, athletic, stocky and heavy physiques. Narrowed ribcage/waist and arm/leg masses, lengthened legs, moved the near arm from a fixed-width block to the actual school-specific width, compacted the head/helmet, and reduced oversized footwear. The 16 school body-profile vectors are now required to remain distinct for all four physiques.
+- The class-specific 32×40 equipment/signature pass now gives every school its own profile cues: Murmillo fish-fin crest; Secutor enclosed mask and throat guard; Thraex curved greave; Hoplomachus Attic crest and baldric; Provocator parmula; Retiarius one-sided galerus and weighted net; Dimachaerus paired blades; Bestiarius ragged animal-hide mantle; Laquearius rope loop; Scissor manica; Samurai sode lames; Norse fur mantle and axe; Sagittarius quiver; Ballistarius bolt case; Pugilist wrapped hands; Spartan crest and Lambda mark.
+- `data/sprites.json`: changed Provocator's visual kit shield from scutum to parmula. This is a renderer/catalogue distinction only; it does not change combat statistics or equipment mechanics.
+- `scripts/arena_stage.gd`: 1v1 presentation is now integer 6×; 3v3 remains 4× and 5v5 remains 3×. Source-pixel edges stay nearest-neighbour, with floor/center anchors updated and tested. The earlier P183 floor pass also fills the arena wedge, adds worn stone retaining shoulders and soft sand rake bands.
+- `tests/godot_native_test.gd`: all 16 body profiles must remain different across four physiques; compact head geometry is checked on a rendered native image; class signatures must remain visible through all 24 base poses; every pair of standalone school-signature masks must differ by at least 16 pixels; every pair of complete black silhouettes must differ by at least 40 pixels.
+- `tests/native-silhouette-contract.test.cjs`, `tests/native-side-profile-art.test.cjs`, `tests/native-body-articulation.test.cjs`, `tests/native-team-arena-capture.test.cjs`: source contracts now cover the distinct class motifs, compact anatomy, Provocator shield, Bestiarius mantle, six-times 1v1 scale and minimum silhouette-distance gates.
+
+### Main implementation commits
+
+- Body proportions and class profiles: `0526bc5964daf290a9028f2d8faf05a75305e0b7`, with follow-up weapon-hand placement `eb2e0f6292747fe9f21cc13457871391a45854f5`.
+- Class signatures and profile shields: `dfd8393b7b6d304efcf8b6325483fc5858b16b3e`, `abcc7637737e833e42756fd3a20c9ce6dd661fb`.
+- Four-physique profile collision correction: `6942e4ce8266156aade6c122db030ae17cde76c3`.
+- Compact head/feet: `fef23ad7d19242c4f137ca61cee5896548634270`.
+- Provocator parmula / Bestiarius hide mantle: `4b25039c1e3cd0e787f284f2c0cfa43b855229bf`, `5591164052a66129fa7b344cf4510366efe6e2bb`.
+- Murmillo/Secutor helmet separation: `0869eee0058b7fa998b8b319fc3ace709a0a0c27`.
+- Full-body 40-pixel silhouette gate and Node contract: `e93fec44ed03e937c44611284701fd41fed5d822`, `ef9e2555741082204629306f3f6ae86dcbb78445`.
+- 1v1 integer 6× presentation and anchor verification are in `e5022f781b973ff2614aefe8abb45f563b01b66c`, `a6ceff0bda15eac59054a8099a64f6810fe6fa70`, and `9eeba6d0b4f40ca661e7ad8d7a37a33b9ee199e2`. The arena ground/perimeter pass is in `10d372e4961a2b5cdf2c3b53c15a10de519af2cd`.
+
+### Verification and visual evidence
+
+- CI #1065 `48139120696` passed on `6942e4ce8266156aade6c122db030ae17cde76c3`: unique 16-school profiles across all four physiques plus the native combat/render and campaign suites.
+- CI #1067 `48140145126` passed the rendered compact-head geometry gate.
+- CI #1072 `48140756845` passed the 1v1 6× scale, both fighters' floor/center anchors, native suites, captures and Windows/Linux desktop exports.
+- CI #1073–#1076 (`48141590968`, `48141601670`, `48141670480`, `48141680114`) passed the Provocator parmula, Bestiarius mantle and related source/native regressions.
+- CI #1078 `48141939180` passed the pairwise 16-pixel class-signature distance gate. CI #1079 `48142911254` passed the Murmillo/Secutor helmet silhouette pass. CI #1081 `48143230600` passed the stricter 40-pixel full-body silhouette distance gate.
+- **Exact current code HEAD verification:** CI #1082 `48143300168` completed `success` on `ef9e2555741082204629306f3f6ae86dcbb78445`. The exact-HEAD job passed Godot import/parse/boot, Node contracts, native combat/render/save/progression tests, dedicated Ludus Step 6/7 and architect tests, sanctuary/Hall of Champions/relationship tests, Allegro build/self-test, Godot atlas export and Allegro validation, 1v1/3v3/5v5 and UI/Ludus captures, and Windows/Linux desktop exports.
+- Inspected exact-HEAD artifacts: pixel atlas `16206762422`; 1v1 `16205888219`; 3v3 `16206617484`; 5v5 `16206557501`; UI `16205683280`; expanded 50-fighter Ludus `16205943075`; Step 6 yard `16207382480`; Step 7 interface `16207406799`; desktop builds `16206797445`.
+- Generated and visually inspected 12× nearest-neighbour comparison sheets for all 16 schools from the exact-HEAD atlas. The closest complete black-silhouette pair is Dimachaerus/Pugilist at 71 differing pixels; the regression floor is 40. The closest standalone class-signature pair also clears the 16-pixel floor. The side-profile guard and gear marks remain readable in the real atlas.
+- The 1v1 capture shows increased fighter presence at 6× without fractional interpolation. 3v3 at 4× and 5v5 at 3× retain integer pixel blocks and grounded floor placement.
+- Intermediate CI failures were caught and corrected rather than ignored: stale tests still expected 5× when 1v1 moved to 6×, one rival floor-anchor assertion still used 5×, and earlier class-profile values collided after clamping. The exact-HEAD CI above passed after those corrections.
+
+### Quality status and next work
+
+- This is a meaningful anatomy and school-recognition improvement, **not final art approval** and not a claim that the whole game has reached Domina's visual quality. The game remains original; no Domina assets or compositions were copied.
+- Continue improving muscular/joint articulation, school-specific attack/retreat/recoil/fall silhouettes, weapon grips and contact; inspect all animation tracks and both facing directions at native and nearest-neighbour enlarged scale. Continue the wider entry/Ludus/roster/market/skill-tree UI unification and improve 5v5 contact spacing after real captures.
+- No combat outcome, attributes, equipment stats, class acquisition, save schema, progression or atlas indices were changed by this art pass. The Provocator shield change is visual kit data only.
+- Do not claim sustained 60 FPS: rendered Windows/Linux p95 ≤16.67 ms under 1v1/3v3/5v5 remains unmeasured.
+
+- Next 1–3 actions: (1) refine 24-frame animation silhouettes and joint articulation across the 16 schools; (2) unify the remaining management screens with the same compact stone/parchment/pixel visual language; (3) measure Windows/Linux p95 frame time under 1v1/3v3/5v5 and manually launch the exported builds.
+- External/editor status remains unchanged: Prometheor still requires owner-side participant connection; do not assume a Ziva or GDAI live editor session is active.
