@@ -1498,3 +1498,36 @@
 1. Refine arm/shoulder layering and weapon-side contact under live arena overlap, including both facing directions and 1v1/3v3/5v5 formations.
 2. Continue school-specific forearm guards, manica/greave overlaps and strike/recoil/fall continuity without changing weapon contact geometry.
 3. Manually launch exported Windows/Linux builds and measure p95 frame time under 1v1/3v3/5v5 against 16.67 ms. Sustained 60 FPS remains unverified.
+
+
+## P188 — Shield-side arm connected to inner grip (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; exact implementation head: `ff800a7395704ff681adab8eca413e80949cab88`. Godot 4.7.2 remains the sole production runtime; Allegro remains an auxiliary atlas validator. The root rules and editor-writer boundaries remain in force.
+
+### Implementation
+
+- `scripts/pixel_template_renderer.gd`: shield-bearing schools now draw a recessed shoulder-to-elbow segment behind the ribs and an elbow-to-grip forearm over the inner shield face. The new layer order prevents the torso and shield from hiding the complete support-arm articulation. Net, lasso and shieldless schools preserve the compact rear-arm fallback.
+- Added `_shield_origin()`, `_shield_grip_point()` and `_draw_shield_support_hand()`. The grip resolves against the silhouette: scutum and hoplon/round anchors are inside the inner rim, and parmula uses its own inset. Shield placement and support wrist use the same origin; the weapon-side arm, weapon hand, haft/blade and contact point are unchanged.
+- `data/sprites.json`: each of the 24 combat descriptors now has integer `supportElbowX/Y` offsets, with varied elbow bends. The original 24-frame order/indices and locomotion, retreat and impact tracks are unchanged.
+- `tests/godot_native_test.gd`: checks exact scutum/parmula/hoplon grip anchors, requires a visibly different support-elbow bend with fixed shoulder/grip and verifies the weapon-side region does not move.
+- `tests/native-side-profile-art.test.cjs`: checks shared shield-origin/grip calculations, the forearm's post-shield draw order, support-hand layer and 24 integer pose offsets.
+- No combat resolution, damage, attributes, equipment stats, class availability, saves or frame indices changed.
+
+### Commits and verification
+
+- Main P188 renderer/data/native-test implementation: `59385bb5469095f88242f38f18636f2ecb545adc`.
+- Contract alignment for the grip assignment: `4c3be4d68fa757f3e0ef29b3ce067652d12d0dab`.
+- Forearm layered above the shield inner face: `b2bb6ea168223e44b55013fcc49553c95b592ecd`.
+- Native elbow regression uses a clearly distinct bend: `e3cc57ba76252136cdd77ac0f13eda9f7cdb82dd`.
+- Final Node layer-order contract: `ff800a7395704ff681adab8eca413e80949cab88`.
+- Exact-final-code-head Godot Native CI run `48167703162` completed `success` on `ff800a7395704ff681adab8eca413e80949cab88`. Godot import/parse/boot; 170 Node pixel-art/editor contracts; native combat, renderer, save and progression tests; Ludus Step 6/7, architect/50-fighter courtyard, commissioned training stations, sanctuary/Hall of Champions and relationship suites passed. Allegro compiled, its self-test passed, the production atlas exported and all Allegro atlas checks passed.
+- The same run captured native 1v1/3v3/5v5 arena and entry/villa/skill-tree/market/combat UI, Ludus Step 6/7 and the fully expanded 50-fighter courtyard; Windows and Linux desktop exports completed successfully.
+- Artifacts: pixel atlas `16219109081`; 1v1 `16218804251`; 3v3 `16221865966`; 5v5 `16220259013`; UI review `16219039135`; Windows/Linux desktop builds `16221851038`; Ludus Step 6 `16221736028`; Step 7 `16222025690`; fully expanded 50-fighter courtyard `16222180462`.
+- Visual QA: downloaded and inspected `gladiator-atlas-32x40.png` and an 8× nearest-neighbour crop sheet of guard, wind-up, strike, committed strike, follow-through and recovery for Murmillo, Thraex, Hoplomachus, Provocator and Spartan. The 32×40 pixel edges remain crisp; the forearm is now readable over the inner shield face and the support elbow offsets vary while the shield grip stays anchored. This is atlas review only, not a live in-game playtest or final art approval.
+- Earlier P188 CI attempts exposed stale source-contract expectations and an obscured support forearm; those were corrected in the commits above. The final exact-head run is green; do not report earlier failed attempts as unresolved code failures.
+
+### Remaining QA and next actions
+
+1. Continue school-specific forearm protection/manica and shield-rim overlap so equipment reads by school without turning the 32×40 sprites into bulky silhouettes; inspect all shield classes and four physiques.
+2. Inspect both facings and shield/weapon contact during actual arena overlap in 1v1/3v3/5v5 captures; atlas review alone is not a live playtest.
+3. Manually launch the exported Windows/Linux builds and measure p95 frame time in 1v1/3v3/5v5 against 16.67 ms. Those checks remain open; sustained 60 FPS is not confirmed.
