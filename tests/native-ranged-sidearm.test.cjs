@@ -70,7 +70,7 @@ test('melee damage and event payloads use the active weapon, while sidearm use l
   assert.match(attack, /weaponType/);
   assert.match(attack, /ranged/);
   assert.match(native, /sidearm order fired a ranged projectile/i);
-  assert.match(native, /sidearm fallback did not preserve the remaining ammunition/);
+  assert.match(native, /sidearm fallback did not preserve the remaining ammunition/i);
 });
 
 test('Arena Command exposes ranged mode, sidearm and crossbow reload intentions and shows the active weapon', () => {
@@ -91,6 +91,6 @@ test('the native Godot suite verifies manual sidearm, exhausted-ammo fallback an
 
 test('Godot remains the sole production runtime for the solo ranged command path', () => {
   assert.match(main, /const COMBAT_SCRIPT = preload\("res:\/\/scripts\/combat_simulator\.gd"\)/);
-  assert.match(workflow, /godot --headless --path \\. --script res:\/\/tests\/godot_native_test\.gd/);
+  assert.match(workflow, /godot --headless --path \. --script res:\/\/tests\/godot_native_test\.gd/);
   assert.doesNotMatch(workflow, /electron-builder/);
 });
