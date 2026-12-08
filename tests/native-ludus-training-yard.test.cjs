@@ -80,3 +80,13 @@ test('large rosters use true 16x20 nearest-neighbour fighter textures at 1x inst
   assert.match(architectNative, /exact 16x20 nearest-neighbour texture/);
   assert.match(architectNative, /compact fighter sprite was clipped/);
 });
+
+
+test('the living yard cycles more fighters through looping footwork and retreat poses', () => {
+  const retreats = [...yard.matchAll(/"pose": "retreat", "station": "footwork"/g)];
+  assert.ok(retreats.length >= 2, 'expanded roster should include multiple retreat/footwork assignments');
+  const pixelFighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8');
+  assert.match(pixelFighter, /"retreat":\s*return \[32, 33, 34, 35, 36, 37, 38, 39\]/);
+  assert.match(pixelFighter, /animation_loops = normalized in \["idle", "guard", "approach", "retreat"\]/);
+  assert.match(yard, /"pose": str\(base\.get\("pose", "guard"\)\)/);
+});

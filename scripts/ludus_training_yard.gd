@@ -81,7 +81,9 @@ const STATION_LAYOUT: Array[Dictionary] = [
 	{"x": 394, "y": 66, "face_left": true, "pose": "guard", "station": "weights"},
 	{"x": 148, "y": 56, "face_left": false, "pose": "approach", "station": "footwork"},
 	{"x": 270, "y": 58, "face_left": true, "pose": "guard", "station": "footwork"},
-	{"x": 438, "y": 62, "face_left": false, "pose": "idle", "station": "footwork"}
+	{"x": 438, "y": 62, "face_left": false, "pose": "idle", "station": "footwork"},
+	{"x": 314, "y": 64, "face_left": true, "pose": "retreat", "station": "footwork"},
+	{"x": 374, "y": 62, "face_left": false, "pose": "retreat", "station": "footwork"}
 ]
 
 var _yard_texture: ImageTexture

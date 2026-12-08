@@ -893,3 +893,9 @@
 - Reduced the attendants drawn inside the Medicus, kitchen, granary, armory, baths and Doctore bays from 32×40 to a crisp 16×20 on-screen footprint, matching the compact gladiator scale used in the expanded courtyard.
 - Anchored each worker to the lower-right of its room so the smaller figure remains grounded and no longer competes visually with the gladiators.
 - Preserved each facility's clothing palette, two-pose work animation, furniture and room layout; added a native visual contract for scale, anchoring and transform reset.
+
+
+## 2026-12-08 — Add visible retreat drills to Ludus yard routines
+
+- Expanded the deterministic Ludus station rotation with two retreat/footwork assignments. In both starter and compact expanded rosters, those gladiators now loop the authored eight-frame retreat animation instead of repeating only guard, idle and approach poses.
+- Preserved the existing fighter identities, positions, 32×40 source art, 16×20 compact textures, combat resolution, attributes and save data. Added Node contract and native runtime coverage for the retreat assignments and looping animation track.

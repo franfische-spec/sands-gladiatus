@@ -28,10 +28,16 @@ func _run() -> void:
 	}
 	scene.call("configure_campaign_state", state, database.sprites)
 	await process_frame
-	var yard: Node = scene.call("get_yard_layer")
+\tvar yard: Node = scene.call("get_yard_layer")
 	if yard == null or int(yard.call("get_fighter_count")) != 1:
 		failures.append("Native Step 6 yard did not render a real campaign gladiator.")
 	else:
+		var retreat_station: Dictionary = yard.call("_station_for_roster_index", 9, 12, false)
+		var compact_retreat_station: Dictionary = yard.call("_station_for_roster_index", 10, 40, true)
+		if str(retreat_station.get("pose", "")) != "retreat":
+			failures.append("The starter courtyard routine rotation omitted the retreat/footwork loop.")
+		if str(compact_retreat_station.get("pose", "")) != "retreat" or not bool(compact_retreat_station.get("compact", false)):
+			failures.append("Expanded compact rosters did not preserve the retreat/footwork loop.")
 		var sort_layer := yard.call("get_y_sort_layer") as Node2D
 		if sort_layer == null or not sort_layer.y_sort_enabled:
 			failures.append("Native Step 6 fighter layer is not depth-sorted by Y.")
