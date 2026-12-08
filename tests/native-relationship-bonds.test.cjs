@@ -101,3 +101,19 @@ test('the Market review screenshot visibly selects the real companion without ch
   assert.match(capture, /UI_MEDICUS_COMPANION_OK %s" % care_selector\.text/);
   assert.ok(capture.indexOf('care_selector.select(1)') < capture.indexOf('if not await _save_view("market-shop.png")'));
 });
+
+test('fair reward is sourced only from equal same-day player-issued honours to an existing active reciprocal pair', () => {
+  assert.match(store, /func _record_same_day_fair_reward_pairs\(/);
+  assert.match(store, /_apply_bond_event_to_roster\(roster, rewarded_fighter_id, partner_id, "fair_reward"\)/);
+  assert.match(store, /int\(honor\.get\("day", -1\)\) == reward_day/);
+  assert.match(store, /_find_bond_index\(recipient, partner_id\) < 0 or _find_bond_index\(partner, rewarded_fighter_id\) < 0/);
+  assert.match(store, /var pair_day_key := "%s\|%s\|%d"/);
+  assert.match(store, /legacy\["sharedHonors"\] = shared_honors/);
+  assert.match(main, /FAIR PAIR HONOURS/);
+  assert.match(main, /Equal honours granted to both members of an active reciprocal bond on the same day/);
+  assert.match(native, /A champion's individual purse award incorrectly triggered a shared fair-reward event/);
+  assert.match(native, /Matching same-day honours for a reciprocal active champion pair/);
+  assert.match(native, /A pair received more than one fair-reward relationship gain on the same day/);
+  assert.match(native, /Champion rewards issued on different days/);
+  assert.match(native, /Unbonded champions incorrectly generated a fair-reward relationship event/);
+});

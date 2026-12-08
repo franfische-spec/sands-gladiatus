@@ -2164,6 +2164,7 @@ func _build_legacy_view() -> void:
 	var legacy: Dictionary = campaign.state.get("legacy", {})
 	var family: Array = legacy.get("family", [])
 	var honors: Array = legacy.get("honors", [])
+	var shared_honors: Array = legacy.get("sharedHonors", [])
 	var hall: Dictionary = legacy.get("hall", {})
 	var monuments: Array = hall.get("monuments", [])
 	var stats := HBoxContainer.new()
@@ -2171,8 +2172,22 @@ func _build_legacy_view() -> void:
 	_view_container.add_child(stats)
 	stats.add_child(_metric("FAMILY TIES", str(family.size())))
 	stats.add_child(_metric("CHAMPION HONOURS", str(honors.size())))
+	stats.add_child(_metric("FAIR PAIR HONOURS", str(shared_honors.size())))
 	stats.add_child(_metric("MEMORIALS", str(monuments.size())))
 	stats.add_child(_metric("HALL", "BUILT" if bool(hall.get("built", false)) else "NOT BUILT"))
+	if not shared_honors.is_empty():
+		_view_container.add_child(_section_heading("FAIR PAIR HONOURS", "Matching champion honours recognised between existing companions."))
+		var fair_pair_list := VBoxContainer.new()
+		fair_pair_list.add_theme_constant_override("separation", 4)
+		_view_container.add_child(fair_pair_list)
+		for entry in shared_honors.slice(0, 4):
+			var first_fighter := _fighter_by_id(str(entry.get("firstFighterId", "")))
+			var second_fighter := _fighter_by_id(str(entry.get("secondFighterId", "")))
+			var first_name := str(first_fighter.get("name", entry.get("firstFighterId", "Champion")))
+			var second_name := str(second_fighter.get("name", entry.get("secondFighterId", "Champion")))
+			fair_pair_list.add_child(_label("%s & %s · %s · DAY %d" % [
+				first_name, second_name, str(entry.get("kind", "honour")).to_upper(), int(entry.get("day", 1))
+			], 9, Color("#d8c7a0")))
 	var active_run_value = campaign.state.get("run", null)
 	var active_run: bool = false
 	if active_run_value is Dictionary:
@@ -2224,6 +2239,9 @@ func _build_legacy_view() -> void:
 	var champion_list := VBoxContainer.new()
 	champion_list.add_theme_constant_override("separation", 6)
 	_view_container.add_child(champion_list)
+	var fair_reward_note := _label("Equal honours granted to both members of an active reciprocal bond on the same day are remembered as a fair shared reward.", 9, Color("#b8aa91"))
+	fair_reward_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	champion_list.add_child(fair_reward_note)
 	var honored: Array = honors
 	var champion_count := 0
 	for fighter in roster:

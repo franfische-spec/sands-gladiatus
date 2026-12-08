@@ -25,6 +25,7 @@ func _run() -> void:
 	_test_persistence(database, failures)
 	_test_arena_bond_coordination(database, failures)
 	_test_medicus_care_companion(database, failures)
+	_test_fair_reward_champion_awards(database, failures)
 
 	database.queue_free()
 	if failures.is_empty():
@@ -436,6 +437,128 @@ func _test_medicus_care_companion(database: GameDatabase, failures: Array[String
 		failures.append("A fallen gladiator was allowed to attend a partner's medical treatment.")
 	if int(inactive.state.get("inventory", {}).get("salves", 0)) != 1:
 		failures.append("Rejected inactive medical companion consumed a salve.")
+
+
+func _test_fair_reward_champion_awards(database: GameDatabase, failures: Array[String]) -> void:
+	var paired = STORE_SCRIPT.new()
+	paired.state = paired.create_new_campaign(database)
+	paired.state["denarii"] = 1000
+	paired.state["day"] = 18
+	var roster: Array = paired.state.get("roster", [])
+	var first: Dictionary = roster[0]
+	var second: Dictionary = roster[1]
+	first["level"] = 8
+	second["level"] = 8
+	roster[0] = first
+	roster[1] = second
+	paired.state["roster"] = roster
+	var bond_created: Dictionary = paired.apply_bond_event("glad-varro", "glad-dama", "training_respect")
+	if not bool(bond_created.get("ok", false)):
+		failures.append("Could not create the active reciprocal bond for the fair-champion-reward scenario.")
+		return
+	var first_before := _bond_for(paired.state["roster"][0], "glad-dama")
+	var second_before := _bond_for(paired.state["roster"][1], "glad-varro")
+	var first_reward: Dictionary = paired.grant_champion_reward("glad-varro", "purse")
+	if not bool(first_reward.get("ok", false)) or int(first_reward.get("fairRewardPairs", -1)) != 0:
+		failures.append("A champion's individual purse award incorrectly triggered a shared fair-reward event.")
+	elif _bond_history_has(_bond_for(paired.state["roster"][0], "glad-dama"), "fair_reward"):
+		failures.append("A one-sided champion honour changed an existing relationship.")
+	var second_reward: Dictionary = paired.grant_champion_reward("glad-dama", "purse")
+	if not bool(second_reward.get("ok", false)) or int(second_reward.get("fairRewardPairs", 0)) != 1:
+		failures.append("Matching same-day honours for a reciprocal active champion pair did not create one fair-reward event.")
+	var first_after := _bond_for(paired.state["roster"][0], "glad-dama")
+	var second_after := _bond_for(paired.state["roster"][1], "glad-varro")
+	if int(first_after.get("trust", 0)) != int(first_before.get("trust", 0)) + 2 or int(second_after.get("trust", 0)) != int(second_before.get("trust", 0)) + 2:
+		failures.append("The fair-reward event did not change both partners' trust symmetrically.")
+	if not _bond_history_has(first_after, "fair_reward") or not _bond_history_has(second_after, "fair_reward"):
+		failures.append("The fair-reward provenance was not written to both reciprocal bonds.")
+	var shared_honors: Array = paired.state.get("legacy", {}).get("sharedHonors", [])
+	if shared_honors.size() != 1 or str(shared_honors[0].get("firstFighterId", "")) != "glad-dama" or str(shared_honors[0].get("secondFighterId", "")) != "glad-varro" or int(shared_honors[0].get("day", 0)) != 18:
+		failures.append("The same-day fair-honour ledger did not preserve the stable sorted pair and reward day.")
+	if int(paired.state["roster"][0].get("personalSavings", 0)) != 25 or int(paired.state["roster"][1].get("personalSavings", 0)) != 25:
+		failures.append("Fairly honoured champions did not each receive their original personal purse value.")
+	if int(paired.state.get("denarii", 0)) != 940:
+		failures.append("Paired champion rewards did not charge the normal individual honour cost twice.")
+
+	# More matching honours on the same day cannot farm another bond gain.
+	var first_laurel: Dictionary = paired.grant_champion_reward("glad-varro", "laurel")
+	var second_laurel: Dictionary = paired.grant_champion_reward("glad-dama", "laurel")
+	if not bool(first_laurel.get("ok", false)) or not bool(second_laurel.get("ok", false)):
+		failures.append("The pair could not receive the existing one-time laurel honours.")
+	if paired.state.get("legacy", {}).get("sharedHonors", []).size() != 1:
+		failures.append("A bonded champion pair farmed repeated fair-reward events on the same day.")
+	if _bond_history_count(_bond_for(paired.state["roster"][0], "glad-dama"), "fair_reward") != 1 or _bond_history_count(_bond_for(paired.state["roster"][1], "glad-varro"), "fair_reward") != 1:
+		failures.append("A pair received more than one fair-reward relationship gain on the same day.")
+
+	var apart = STORE_SCRIPT.new()
+	apart.state = apart.create_new_campaign(database)
+	apart.state["denarii"] = 1000
+	apart.state["day"] = 18
+	var apart_roster: Array = apart.state.get("roster", [])
+	var apart_first: Dictionary = apart_roster[0]
+	var apart_second: Dictionary = apart_roster[1]
+	apart_first["level"] = 8
+	apart_second["level"] = 8
+	apart_roster[0] = apart_first
+	apart_roster[1] = apart_second
+	apart.state["roster"] = apart_roster
+	apart.apply_bond_event("glad-varro", "glad-dama", "training_respect")
+	apart.grant_champion_reward("glad-varro", "purse")
+	apart.state["day"] = 19
+	apart.grant_champion_reward("glad-dama", "purse")
+	if not apart.state.get("legacy", {}).get("sharedHonors", []).is_empty() or _bond_history_has(_bond_for(apart.state["roster"][0], "glad-dama"), "fair_reward"):
+		failures.append("Champion rewards issued on different days were incorrectly treated as a fair simultaneous allocation.")
+
+	var unbonded = STORE_SCRIPT.new()
+	unbonded.state = unbonded.create_new_campaign(database)
+	unbonded.state["denarii"] = 1000
+	unbonded.state["day"] = 18
+	var unbonded_roster: Array = unbonded.state.get("roster", [])
+	var unbonded_first: Dictionary = unbonded_roster[0]
+	var unbonded_second: Dictionary = unbonded_roster[1]
+	unbonded_first["level"] = 8
+	unbonded_second["level"] = 8
+	unbonded_roster[0] = unbonded_first
+	unbonded_roster[1] = unbonded_second
+	unbonded.state["roster"] = unbonded_roster
+	unbonded.grant_champion_reward("glad-varro", "purse")
+	unbonded.grant_champion_reward("glad-dama", "purse")
+	if not unbonded.state.get("legacy", {}).get("sharedHonors", []).is_empty():
+		failures.append("Unbonded champions incorrectly generated a fair-reward relationship event.")
+
+	var legacy_before: Dictionary = paired.state.duplicate(true)
+	legacy_before["legacy"].erase("sharedHonors")
+	var migrated: Dictionary = paired.call("_normalize_native_state", legacy_before)
+	if not migrated.get("legacy", {}).get("sharedHonors", []) is Array:
+		failures.append("Legacy campaigns did not normalize their new shared-honour ledger.")
+	var save_path := "user://fair_reward_relationship_native_test.json"
+	var backup_path := "user://fair_reward_relationship_native_test.backup.json"
+	paired.save_path = save_path
+	paired.backup_path = backup_path
+	if not paired.save_campaign():
+		failures.append("Fair-reward provenance did not save: %s" % paired.last_error)
+	var loaded = STORE_SCRIPT.new()
+	loaded.save_path = save_path
+	loaded.backup_path = backup_path
+	if not loaded.load_campaign():
+		failures.append("Fair-reward provenance did not reload.")
+	elif loaded.state.get("legacy", {}).get("sharedHonors", []).size() != 1 or not _bond_history_has(_bond_for(loaded.state["roster"][0], "glad-dama"), "fair_reward"):
+		failures.append("Fair-reward pair memory or reciprocal bond history did not persist through save/load.")
+	for path in [save_path, backup_path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _bond_history_has(bond: Dictionary, event_id: String) -> bool:
+	return _bond_history_count(bond, event_id) > 0
+
+
+func _bond_history_count(bond: Dictionary, event_id: String) -> int:
+	var count := 0
+	for event in bond.get("history", []):
+		if str(event.get("type", "")) == event_id:
+			count += 1
+	return count
 
 
 func _bond_for(fighter: Dictionary, partner_id: String) -> Dictionary:
