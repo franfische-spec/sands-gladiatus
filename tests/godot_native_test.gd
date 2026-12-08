@@ -1750,6 +1750,79 @@ func _run_suite() -> void:
 		if not bow_fired:
 			failures.append("Bow did not expend an arrow on a ranged attack.")
 
+	var solo_sidearm_sim = COMBAT_SCRIPT.new()
+	solo_sidearm_sim.battle = {"events": [], "eventSequence": 0}
+	solo_sidearm_sim.rng.seed = 42019
+	var solo_sidearm_source: Dictionary = database.make_fighter("sagittarius", "Sextus the Archer", "native-sidearm-user", 4)
+	solo_sidearm_source["weaponType"] = "bow"
+	solo_sidearm_source["weaponDamage"] = 2
+	solo_sidearm_source["sidearmWeaponType"] = "sidearm"
+	solo_sidearm_source["sidearmWeaponId"] = "shortSword"
+	solo_sidearm_source["sidearmWeaponDamage"] = 1
+	var solo_sidearm_actor: Dictionary = solo_sidearm_sim._prepare_actor(solo_sidearm_source, 0, 720.0)
+	var solo_sidearm_target_source: Dictionary = database.make_fighter("murmillo", "Close Opponent", "native-sidearm-target", 4)
+	solo_sidearm_target_source["hp"] = 500
+	solo_sidearm_target_source["maxHp"] = 500
+	var solo_sidearm_target: Dictionary = solo_sidearm_sim._prepare_actor(solo_sidearm_target_source, 1, 760.0)
+	solo_sidearm_actor["manualOrder"] = "sidearm"
+	solo_sidearm_actor["cooldown"] = 0.0
+	solo_sidearm_actor["phaseTime"] = 0.0
+	solo_sidearm_target["phase"] = "attack"
+	var sidearm_ammo_before := int(solo_sidearm_actor.get("ammo", 0))
+	solo_sidearm_sim._advance_actor(solo_sidearm_actor, solo_sidearm_target, 0.05)
+	if not bool(solo_sidearm_actor.get("usingSidearm", false)) or str(solo_sidearm_actor.get("activeWeaponType", "")) != "sidearm":
+		failures.append("Native sidearm command did not activate the equipped sidearm.")
+	if int(solo_sidearm_actor.get("ammo", -1)) != sidearm_ammo_before:
+		failures.append("Sidearm order fired a ranged projectile instead of preserving the quiver.")
+	if int(solo_sidearm_actor.get("attacks", 0)) <= 0:
+		failures.append("Native sidearm command did not attack from close range.")
+
+	var exhausted_sidearm_actor: Dictionary = solo_sidearm_sim._prepare_actor(solo_sidearm_source, 0, 720.0)
+	exhausted_sidearm_actor["ammo"] = 0
+	exhausted_sidearm_actor["manualOrder"] = "autonomous"
+	exhausted_sidearm_actor["cooldown"] = 0.0
+	exhausted_sidearm_actor["phaseTime"] = 0.0
+	var exhausted_target: Dictionary = solo_sidearm_sim._prepare_actor(solo_sidearm_target_source, 1, 760.0)
+	exhausted_target["phase"] = "attack"
+	solo_sidearm_sim._advance_actor(exhausted_sidearm_actor, exhausted_target, 0.05)
+	if not bool(exhausted_sidearm_actor.get("usingSidearm", false)) or str(exhausted_sidearm_actor.get("activeWeaponType", "")) != "sidearm":
+		failures.append("Exhausted bow did not switch to its sidearm.")
+	if int(exhausted_sidearm_actor.get("ammo", -1)) != 0:
+		failures.append("Sidearm fallback did not preserve the remaining ammunition.")
+
+	var no_sidearm_source: Dictionary = solo_sidearm_source.duplicate(true)
+	no_sidearm_source["sidearmWeaponType"] = ""
+	no_sidearm_source["sidearmWeaponId"] = ""
+	no_sidearm_source["sidearmWeaponDamage"] = 0
+	var no_sidearm_actor: Dictionary = solo_sidearm_sim._prepare_actor(no_sidearm_source, 0, 720.0)
+	no_sidearm_actor["ammo"] = 0
+	no_sidearm_actor["cooldown"] = 0.0
+	no_sidearm_actor["phaseTime"] = 0.0
+	var no_sidearm_target: Dictionary = solo_sidearm_sim._prepare_actor(solo_sidearm_target_source, 1, 760.0)
+	no_sidearm_target["phase"] = "attack"
+	solo_sidearm_sim._advance_actor(no_sidearm_actor, no_sidearm_target, 0.05)
+	if str(no_sidearm_actor.get("activeWeaponType", "")) != "unarmed":
+		failures.append("Ranged fallback without a sidearm did not switch to unarmed combat.")
+
+	var solo_order_sim = COMBAT_SCRIPT.new()
+	var solo_order_result: Dictionary = solo_order_sim.start_bout(solo_sidearm_source, solo_sidearm_target_source, 42020)
+	if bool(solo_order_result.get("ok", false)):
+		var solo_sidearm_order: Dictionary = solo_order_sim.set_actor_order("native-sidearm-user", "sidearm", "native-sidearm-target")
+		var solo_ranged_order: Dictionary = solo_order_sim.set_actor_order("native-sidearm-user", "ranged", "native-sidearm-target")
+		if not bool(solo_sidearm_order.get("ok", false)) or not bool(solo_ranged_order.get("ok", false)):
+			failures.append("Solo Arena Command rejected a valid sidearm or ranged mode intention.")
+
+	var team_order_sim = COMBAT_SCRIPT.new()
+	var team_sidearm_one: Dictionary = solo_sidearm_source.duplicate(true)
+	var team_sidearm_two: Dictionary = database.make_fighter("murmillo", "Team Mate", "native-sidearm-teammate", 4)
+	var team_enemy_one: Dictionary = solo_sidearm_target_source.duplicate(true)
+	var team_enemy_two: Dictionary = database.make_fighter("secutor", "Second Opponent", "native-sidearm-target-two", 4)
+	var team_order_result: Dictionary = team_order_sim.start_team_bout([team_sidearm_one, team_sidearm_two], [team_enemy_one, team_enemy_two], 42021, "pairs")
+	if bool(team_order_result.get("ok", false)):
+		var team_sidearm_order: Dictionary = team_order_sim.set_actor_order("native-sidearm-user", "sidearm", "native-sidearm-target")
+		if bool(team_sidearm_order.get("ok", false)) or str(team_sidearm_order.get("reason", "")) != "solo-only-order":
+			failures.append("Team combat accepted a solo-only sidearm command.")
+
 	var ffa_factions: Array = [
 		{"id": "ludus", "name": "House of the Laurel", "fighters": [
 			database.make_fighter("murmillo", "Laurel One", "native-ffa-player-1", 4),

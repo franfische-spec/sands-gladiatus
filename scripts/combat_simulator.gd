@@ -333,7 +333,7 @@ func set_paused(value: bool) -> void:
 func set_actor_order(fighter_id: String, order: String, target_id: String = "") -> Dictionary:
 	if battle.is_empty() or battle.get("outcome", "ongoing") != "ongoing":
 		return {"ok": false, "reason": "battle-ended"}
-	if order not in ["autonomous", "advance", "retreat", "guard", "hold"]:
+	if order not in ["autonomous", "advance", "retreat", "guard", "hold", "sidearm", "ranged", "reload"]:
 		return {"ok": false, "reason": "invalid-order"}
 	var found_side := ""
 	var actor_index := -1
@@ -361,6 +361,17 @@ func set_actor_order(fighter_id: String, order: String, target_id: String = "") 
 	var actor: Dictionary = actors[actor_index]
 	if int(actor.get("hp", 0)) <= 0:
 		return {"ok": false, "reason": "fighter-defeated"}
+	if order in ["sidearm", "ranged", "reload"]:
+		var solo_bout := not bool(battle.get("teamBattle", false)) and not bool(battle.get("freeForAll", false))
+		if not solo_bout or found_side != "players":
+			return {"ok": false, "reason": "solo-only-order"}
+		var primary_weapon_type := str(actor.get("weaponType", "melee"))
+		if order == "sidearm" and not bool(actor.get("hasSidearm", false)):
+			return {"ok": false, "reason": "no-compatible-sidearm"}
+		if order == "ranged" and primary_weapon_type not in ["bow", "crossbow"]:
+			return {"ok": false, "reason": "not-a-ranged-fighter"}
+		if order == "reload" and (primary_weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0):
+			return {"ok": false, "reason": "reload-unavailable"}
 	actor["manualOrder"] = order
 	actor["manualTargetId"] = target_id if not target_id.is_empty() and order != "autonomous" else ""
 	if order == "autonomous":
@@ -396,6 +407,13 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	actor["side"] = side
 	actor["weaponType"] = str(actor.get("weaponType", "melee"))
 	actor["weaponDamage"] = int(actor.get("weaponDamage", 2))
+	actor["sidearmWeaponType"] = str(actor.get("sidearmWeaponType", ""))
+	actor["sidearmWeaponDamage"] = maxi(0, int(actor.get("sidearmWeaponDamage", 0)))
+	actor["sidearmWeaponId"] = str(actor.get("sidearmWeaponId", ""))
+	actor["hasSidearm"] = actor["sidearmWeaponType"] == "sidearm" and not str(actor["sidearmWeaponId"]).is_empty()
+	actor["usingSidearm"] = false
+	actor["activeWeaponType"] = actor["weaponType"]
+	actor["activeWeaponDamage"] = actor["weaponDamage"]
 	var ranged_state: Dictionary = actor.get("rangedState", {}) if actor.get("rangedState", {}) is Dictionary else {}
 	var ranged_capacity := 4 if actor["weaponType"] == "crossbow" else 6 if actor["weaponType"] == "bow" else 0
 	actor["ammoCapacity"] = ranged_capacity
@@ -409,8 +427,12 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	return actor
 
 func _weapon_profile(actor: Dictionary) -> Dictionary:
-	var weapon_type := str(actor.get("weaponType", "melee"))
+	var weapon_type := str(actor.get("activeWeaponType", actor.get("weaponType", "melee")))
 	var class_id := str(actor.get("classId", "murmillo"))
+	if weapon_type == "sidearm":
+		return {"ranged": false, "minimum": 28.0, "maximum": 58.0, "reach": 58.0, "interval": 0.88, "strikeDuration": 0.24, "riposteDuration": 0.22, "staminaCost": 7.5, "damageScale": 1.0, "skillKey": "damage"}
+	if weapon_type == "unarmed":
+		return {"ranged": false, "minimum": 26.0, "maximum": 48.0, "reach": 48.0, "interval": 0.92, "strikeDuration": 0.24, "riposteDuration": 0.22, "staminaCost": 7.0, "damageScale": 0.84, "skillKey": "unarmedDamage"}
 	if weapon_type == "crossbow":
 		return {"ranged": true, "minimum": 105.0, "maximum": 330.0, "reach": 330.0, "interval": 1.85, "strikeDuration": 0.28, "riposteDuration": 0.26, "staminaCost": 8.5, "damageScale": 1.38, "skillKey": "crossbowDamage"}
 	if weapon_type == "bow":
@@ -426,15 +448,34 @@ func _weapon_profile(actor: Dictionary) -> Dictionary:
 func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	if int(actor.get("hp", 0)) <= 0 or int(target.get("hp", 0)) <= 0:
 		return
-	var profile := _weapon_profile(actor)
 	var gap := _distance(actor, target)
+	var manual_order := str(actor.get("manualOrder", "autonomous"))
+	var primary_weapon_type := str(actor.get("weaponType", "melee"))
+	var ranged_primary := primary_weapon_type in ["bow", "crossbow"]
+	var solo_bout := not bool(battle.get("teamBattle", false)) and not bool(battle.get("freeForAll", false))
+	var choose_sidearm := solo_bout and ranged_primary and (manual_order == "sidearm" or (int(actor.get("ammo", 0)) <= 0 and bool(actor.get("hasSidearm", false))))
+	if ranged_primary and solo_bout:
+		actor["usingSidearm"] = choose_sidearm
+		if choose_sidearm:
+			actor["activeWeaponType"] = "sidearm"
+			actor["activeWeaponDamage"] = int(actor.get("sidearmWeaponDamage", 0))
+		elif int(actor.get("ammo", 0)) <= 0:
+			actor["activeWeaponType"] = "unarmed"
+			actor["activeWeaponDamage"] = 0
+		else:
+			actor["activeWeaponType"] = primary_weapon_type
+			actor["activeWeaponDamage"] = int(actor.get("weaponDamage", 2))
+	else:
+		actor["usingSidearm"] = false
+		actor["activeWeaponType"] = primary_weapon_type
+		actor["activeWeaponDamage"] = int(actor.get("weaponDamage", 2))
+	var profile := _weapon_profile(actor)
 	var agility := float(actor.get("agility", 4))
 	var endurance := float(actor.get("endurance", 4))
 	var discipline := float(actor.get("discipline", 4))
 	var bonuses: Dictionary = actor.get("skillBonuses", {})
 	var stamina_ratio := float(actor.get("stamina", 0.0)) / maxf(1.0, float(actor.get("maxStamina", 100.0)))
 	var movement_speed := (48.0 + agility * 4.4) * lerpf(0.68, 1.0, stamina_ratio)
-	var manual_order := str(actor.get("manualOrder", "autonomous"))
 	if manual_order == "advance":
 		movement_speed *= 1.18
 	actor["facing"] = 1 if float(target["x"]) > float(actor["x"]) else -1
@@ -448,6 +489,8 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 			actor["loaded"] = true
 			actor["cooldown"] = maxf(float(actor.get("cooldown", 0.0)), 0.18)
 			actor["lastMove"] = "reload"
+			if str(actor.get("manualOrder", "")) == "reload":
+				actor["manualOrder"] = "ranged"
 			_emit("reload-complete", "%s finishes loading the crossbow and settles the next shot." % str(actor.get("name", "The gladiator")), str(actor.get("id", "")), str(actor.get("targetId", "")))
 		elif actor["phase"] in ["attack", "riposte", "hit", "evade", "parry", "stagger"]:
 			actor["phase"] = "recover"
@@ -474,6 +517,24 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 		actor["stamina"] = minf(100.0, float(actor.get("stamina", 0.0)) + dt * guard_recovery)
 		actor["phase"] = "guard"
 		actor["lastMove"] = manual_order
+		return
+	if manual_order == "reload" and str(actor.get("weaponType", "")) == "crossbow" and int(actor.get("ammo", 0)) > 0 and not bool(actor.get("loaded", true)) and str(actor.get("phase", "")) != "reload":
+		if gap < desired_min:
+			_move_actor(actor, target, movement_speed * 0.72, dt, false)
+			actor["phase"] = "retreat"
+			actor["lastMove"] = "reload-retreat"
+			return
+		if gap > desired_max:
+			_move_actor(actor, target, movement_speed, dt, true)
+			actor["phase"] = "approach"
+			actor["lastMove"] = "reload-advance"
+			return
+		actor["phase"] = "reload"
+		actor["phaseTime"] = 0.62
+		actor["cooldown"] = 0.62
+		actor["stamina"] = maxf(0.0, float(actor.get("stamina", 0.0)) - 4.0)
+		actor["lastMove"] = "reload"
+		_emit("reload", "%s begins reloading the crossbow on command." % str(actor.get("name", "The gladiator")), str(actor.get("id", "")), str(target.get("id", "")))
 		return
 	if manual_order == "retreat":
 		var retreat_distance := maxf(desired_max * 1.45, desired_max + 28.0)
@@ -543,6 +604,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var perception := float(attacker.get("perception", 4))
 	var defense := float(defender.get("defense", 3))
 	var reflexes := float(defender.get("reflexes", 4))
+	var active_weapon_type := str(attacker.get("activeWeaponType", attacker.get("weaponType", "melee")))
+	var active_weapon_damage := int(attacker.get("activeWeaponDamage", attacker.get("weaponDamage", 2)))
 	var attack_bonuses: Dictionary = attacker.get("skillBonuses", {})
 	var defense_bonuses: Dictionary = defender.get("skillBonuses", {})
 	var fatigue := 1.0 - (100.0 - float(attacker["stamina"])) / 230.0
@@ -592,7 +655,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 			attacker["balance"] = maxf(0.0, float(attacker.get("balance", 100.0)) - 20.0 - parry_bonus)
 			defender["stamina"] = maxf(0.0, float(defender["stamina"]) - 4.0)
 			_emit("parry", "%s turns aside %s's attack and threatens a riposte." % [str(defender["name"]), str(attacker["name"])], str(defender.get("id", "")), str(attacker.get("id", "")), {
-				"weaponType": str(attacker.get("weaponType", "melee")),
+				"weaponType": active_weapon_type,
 				"weaponDamage": int(attacker.get("weaponDamage", 2)),
 				"ranged": false
 			})
@@ -609,7 +672,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		return
 
 	var damage_bonus := float(attack_bonuses.get(str(profile.get("skillKey", "damage")), 0))
-	var base_damage := 2.0 + strength * 0.72 + technique * 0.22 + float(attacker.get("weaponDamage", 2))
+	var base_damage := 2.0 + strength * 0.72 + technique * 0.22 + float(active_weapon_damage)
 	base_damage *= float(profile.get("damageScale", 1.0))
 	base_damage += damage_bonus + technique_bonus
 	var combo := mini(4, int(attacker.get("combo", 0)))

@@ -1264,7 +1264,10 @@ func _build_arena_view() -> void:
 		["ADVANCE", "advance"],
 		["RETREAT", "retreat"],
 		["GUARD", "guard"],
-		["HOLD POSITION", "hold"]
+		["HOLD POSITION", "hold"],
+		["DRAW SIDEARM", "sidearm"],
+		["RANGED MODE", "ranged"],
+		["RELOAD CROSSBOW", "reload"]
 	]:
 		var order_index := _arena_command_order_selector.item_count
 		_arena_command_order_selector.add_item(str(order[0]))
@@ -2709,6 +2712,13 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var weapon_modifiers: Dictionary = weapon.get("modifiers", {})
 	fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1))
 	fighter["weaponType"] = str(weapon.get("weaponType", "melee"))
+	var sidearm_id := str(gear.get("offhandWeapon", ""))
+	var sidearm: Dictionary = equipment.get(sidearm_id, {})
+	var sidearm_classes: Array = sidearm.get("classes", []) if sidearm.get("classes", []) is Array else []
+	var sidearm_compatible := sidearm.get("slot", "") == "offhandWeapon" and sidearm.get("weaponType", "") == "sidearm" and (sidearm_classes.is_empty() or sidearm_classes.has(str(fighter.get("classId", "murmillo"))))
+	fighter["sidearmWeaponId"] = sidearm_id if sidearm_compatible else ""
+	fighter["sidearmWeaponType"] = str(sidearm.get("weaponType", "")) if sidearm_compatible else ""
+	fighter["sidearmWeaponDamage"] = int(sidearm.get("modifiers", {}).get("damage", 0)) if sidearm_compatible else 0
 	fighter["skillBonuses"] = bonuses
 	return fighter
 
@@ -3026,16 +3036,19 @@ func _arena_side_hud(actors: Array, opponents: Array) -> String:
 		if not faction_name.is_empty():
 			display_name += " · " + faction_name
 		var weapon_type := str(actor.get("weaponType", "melee"))
+		var active_weapon_type := str(actor.get("activeWeaponType", weapon_type))
+		var weapon_label := "SIDEARM" if active_weapon_type == "sidearm" else "UNARMED" if active_weapon_type == "unarmed" else "CROSSBOW" if active_weapon_type == "crossbow" else "BOW" if active_weapon_type == "bow" else active_weapon_type.to_upper()
 		var ammunition := ""
 		if weapon_type in ["bow", "crossbow"]:
 			ammunition = "  ·  AMMO %d/%d" % [int(actor.get("ammo", 0)), int(actor.get("ammoCapacity", 0))]
+		var active_weapon_readout := "  ·  %s" % weapon_label
 		lines.append("%s  %d/%d HP  ·  %d%% STA  ·  %s%s  ·  %s" % [
 			display_name,
 			int(actor.get("hp", 0)),
 			int(actor.get("maxHp", 1)),
 			int(actor.get("stamina", 0)),
 			status,
-			ammunition,
+			ammunition + active_weapon_readout,
 			target_name
 		])
 	return "\n".join(lines)
