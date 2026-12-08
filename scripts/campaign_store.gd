@@ -126,6 +126,14 @@ func save_campaign() -> bool:
 	file.flush()
 	return true
 
+func _safe_campaign_day(value: Variant, fallback_day: int) -> int:
+	if value is int or value is float:
+		return maxi(1, int(value))
+	if value is String and str(value).is_valid_int():
+		return maxi(1, str(value).to_int())
+	return maxi(1, fallback_day)
+
+
 func _normalize_native_state(source: Dictionary) -> Dictionary:
 	var normalized := source.duplicate(true)
 	normalized["schemaVersion"] = 1
@@ -159,7 +167,7 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 		buildings["hallOfChampions"] = maxi(1, int(buildings.get("hallOfChampions", 0)))
 	elif int(buildings.get("hallOfChampions", 0)) > 0:
 		hall["built"] = true
-		hall["builtDay"] = maxi(1, int(hall.get("builtDay", normalized.get("day", 1))))
+		hall["builtDay"] = _safe_campaign_day(hall.get("builtDay", null), int(normalized.get("day", 1)))
 	legacy["hall"] = hall
 	for key in ["family", "honors", "history"]:
 		if not legacy.get(key, []) is Array:
@@ -730,7 +738,7 @@ func purchase_ludus_facility(facility_id: String, catalog: Dictionary) -> Dictio
 		var hall: Dictionary = hall_value.duplicate(true) if hall_value is Dictionary else {}
 		var first_commission := not bool(hall.get("built", false))
 		hall["built"] = true
-		hall["builtDay"] = maxi(1, int(hall.get("builtDay", state.get("day", 1))))
+		hall["builtDay"] = _safe_campaign_day(hall.get("builtDay", null), int(state.get("day", 1)))
 		if not hall.get("monuments", []) is Array:
 			hall["monuments"] = []
 		legacy["hall"] = hall
