@@ -612,7 +612,7 @@ func _build_roster_view() -> void:
 		var class_data: Dictionary = database.school_info(class_id)
 		var panel := PanelContainer.new()
 		panel.name = "RosterFighter_%s" % fighter_id
-		panel.custom_minimum_size = Vector2(0.0, 244.0)
+		panel.custom_minimum_size = Vector2(0.0, 178.0)
 		panel.add_theme_stylebox_override("panel", _panel_style(Color("#25211d"), Color("#80613d"), 0))
 		list.add_child(panel)
 		var body := HBoxContainer.new()
@@ -776,7 +776,7 @@ func _build_training_view() -> void:
 		var class_data: Dictionary = database.school_info(class_id)
 		var panel := PanelContainer.new()
 		panel.name = "TrainingFighter_%s" % fighter_id
-		panel.custom_minimum_size = Vector2(0.0, 178.0)
+		panel.custom_minimum_size = Vector2(0.0, 244.0)
 		panel.add_theme_stylebox_override("panel", _panel_style(Color("#25211d"), Color("#80613d"), 0))
 		list.add_child(panel)
 		var row := HBoxContainer.new()

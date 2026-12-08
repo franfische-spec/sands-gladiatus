@@ -21,7 +21,10 @@ test("training yard presents a scrollable Roman fighter progression dossier for 
   assert.match(training, /FALLEN · REMEMBERED/);
   assert.match(training, /RECOVERING · %d DAYS/);
   assert.match(training, /_metric\("SKILL POINTS"/);
-  assert.match(training, /_metric\("CAREER RECORD"/);\n  assert.match(training, /TrainingStation_%s/);\n  assert.match(training, /NO SPECIALIST STATION ASSIGNED/);\n  assert.match(training, /SET \/ CHANGE STATION/);
+  assert.match(training, /_metric\("CAREER RECORD"/);
+  assert.match(training, /TrainingStation_%s/);
+  assert.match(training, /NO SPECIALIST STATION ASSIGNED/);
+  assert.match(training, /SET \/ CHANGE STATION/);
 });
 
 test("focused drill keeps its original campaign callback and states its real reward", () => {

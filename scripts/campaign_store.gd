@@ -273,6 +273,7 @@ func advance_week(database: GameDatabase) -> void:
 				fighter["hp"] = mini(int(fighter["maxHp"]), int(fighter.get("hp", 0)) + levels_gained * 2)
 			roster[fighter_index] = fighter
 		food = maxi(0, food - roster.size() * grain_per_fighter + kitchen_provision)
+	_advance_facility_training(roster)
 	state["roster"] = roster
 	state["food"] = food
 	state["morale"] = clampi(int(state.get("morale", 50)) - 1, 0, 100)
@@ -551,11 +552,11 @@ func assign_training_station(fighter_id: String, station_id: String) -> Dictiona
 	if station_level <= 0:
 		return {"ok": false, "reason": "station-not-built"}
 	var stat_name := str(definition.get("stat", ""))
-	if int(fighter.get(stat_name, 0)) >= 10:
-		return {"ok": false, "reason": "stat-capped"}
 	var existing: Dictionary = assignments.get(fighter_id, {})
 	if str(existing.get("stationId", "")) == station_id:
 		return {"ok": true, "stationId": station_id, "reason": "already-assigned"}
+	if int(fighter.get(stat_name, 0)) >= 10:
+		return {"ok": false, "reason": "stat-capped"}
 
 	var occupied := 0
 	for assigned_fighter_id in assignments.keys():
