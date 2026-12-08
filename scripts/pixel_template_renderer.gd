@@ -932,6 +932,9 @@ func _draw_weapon(image: Image, style: String, palette: Dictionary, frame: Dicti
 		_pixel_line(image, hx + 2, hy - 8, hx + 4, hy + 2, palette["k"])
 		_set_pixel_safe(image, hx + 7, hy - 3, palette["g"])
 	elif kind == "crossbow":
+		# The stock rises from the wrist into the bow rail; keep the authored contact pixel
+		# on this visible diagonal so ranged impacts land on the actual weapon silhouette.
+		_pixel_line(image, hx, hy, hx + 6, hy - 4, palette["u"])
 		_pixel_line(image, hx - 4, hy - 4, hx + 6, hy - 4, palette["b"])
 		_pixel_line(image, hx + 1, hy - 9, hx + 1, hy + 1, palette["j"])
 		if hy - 5 >= 0 and hx + 1 < GRID_W:
