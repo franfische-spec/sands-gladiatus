@@ -21,13 +21,14 @@ func _run() -> void:
 	campaign.state = campaign.create_new_campaign(database)
 	if int(campaign.call("get_roster_capacity")) != 15:
 		failures.append("A new Ludus must start with housing for exactly fifteen gladiators.")
+	campaign.state["denarii"] = 0
+	var poor_state: Dictionary = campaign.call("purchase_ludus_facility", "hallOfChampions", database.catalog)
+	if bool(poor_state.get("ok", false)) or str(poor_state.get("reason", "")) != "funds":
+		failures.append("An unaffordable construction plan was purchased.")
 	campaign.state["denarii"] = 12000
 	campaign.state["upgrades"]["barracks"] = 2
 	if int(campaign.call("get_roster_capacity")) != 19:
 		failures.append("The existing level-two barracks capacity bonus was not preserved.")
-	var poor_state: Dictionary = campaign.call("purchase_ludus_facility", "hallOfChampions", database.catalog)
-	if bool(poor_state.get("ok", false)):
-		failures.append("An unaffordable construction plan was purchased.")
 
 	var purchased_ids: Array[String] = [
 		"sanctuary", "privateChambers", "privateChambers", "hallOfChampions",
