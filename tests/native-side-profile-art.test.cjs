@@ -117,3 +117,15 @@ test('every school has a distinct pixel-scale weapon forearm guard family', () =
   assert.match(renderer, /"cestus-wrap":[\s\S]*?band_offsets = \[-0\.8, 0\.8\][\s\S]*?band_progress = 0\.25/);
   assert.match(renderer, /band_anchor := Vector2\(elbow\)\.lerp\(Vector2\(wrist\), band_progress\)/);
 });
+
+test('retiarius places its manica on the support arm and adds a galerus at that shoulder', () => {
+  const kit = require('../data/sprites.json').kits.retiarius;
+  assert.equal(kit.armGuardSide, 'support');
+  assert.equal(kit.shoulderGuard, 'galerus');
+  assert.match(renderer, /func _draw_retiarius_galerus/);
+  assert.match(renderer, /func _draw_trident_support_hand/);
+  assert.match(renderer, /func _trident_support_grip_point/);
+  assert.match(renderer, /has_two_handed_trident_arm/);
+  assert.match(renderer, /_draw_profile_weapon_arm_guard\(data, far_palette, arm_guard_style, trident_support_elbow, trident_support_grip, support_arm_width\)/);
+  assert.match(renderer, /arm_guard_side in \["weapon", "both"\]/);
+});

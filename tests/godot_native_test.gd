@@ -602,6 +602,26 @@ func _run_suite() -> void:
 		if stable_guard_geometry.get("hand", Vector2.ZERO) != Vector2(23, 22):
 			failures.append("Forearm guard changed the weapon wrist/grip anchor.")
 
+		var trident_guard_fighter: Dictionary = {"id": "retiarius-support-manica", "classId": "retiarius"}
+		var trident_support_image: Image = pixel_renderer.render_frame(trident_guard_fighter, 0)
+		var no_left_manica_data: Dictionary = database.sprites.duplicate(true)
+		var no_left_manica_kits: Dictionary = no_left_manica_data.get("kits", {})
+		var no_left_manica_kit: Dictionary = no_left_manica_kits.get("retiarius", {}).duplicate(true)
+		no_left_manica_kit["armGuardSide"] = "weapon"
+		no_left_manica_kit["shoulderGuard"] = "none"
+		no_left_manica_kits["retiarius"] = no_left_manica_kit
+		no_left_manica_data["kits"] = no_left_manica_kits
+		var no_left_manica_renderer = renderer_script.new()
+		no_left_manica_renderer.configure(no_left_manica_data)
+		var weapon_side_manica_image: Image = no_left_manica_renderer.render_frame(trident_guard_fighter, 0)
+		if _count_different_pixels(trident_support_image, weapon_side_manica_image, 7, 16, 10, 28) < 5:
+			failures.append("Retiarius support-side manica and galerus did not visibly replace the weapon-side guard.")
+		if pixel_renderer._trident_support_grip_point(neutral_descriptor, Vector2i(23, 22)) != Vector2i(26, 20):
+			failures.append("Retiarius second hand is not anchored to the trident shaft.")
+		var trident_geometry: Dictionary = pixel_renderer._weapon_pose_geometry(neutral_descriptor)
+		if trident_geometry.get("hand", Vector2.ZERO) != Vector2(23, 22):
+			failures.append("Retiarius support-arm authoring changed the primary trident hand.")
+
 		var has_full_body_pose := false
 		for pose_descriptor in database.sprites.get("templates", {}).get("frames", []):
 			if abs(int(pose_descriptor.get("torsoLean", 0))) >= 2 and int(pose_descriptor.get("bodyY", 0)) != 0:

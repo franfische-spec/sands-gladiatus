@@ -132,7 +132,9 @@
       "armor": "mesh",
       "build": "lean",
       "stanceProfile": "mobile",
-      "armGuard": "heavy-manica"
+      "armGuard": "heavy-manica",
+      "armGuardSide": "support",
+      "shoulderGuard": "galerus"
     },
     "dimachaerus": {
       "cloth": "#514567",

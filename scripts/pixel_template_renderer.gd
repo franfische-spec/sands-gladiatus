@@ -142,23 +142,39 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	# anchored to the shield grip; only the elbow bend changes through the pose.
 	var far_arm_rows := [".KKK.", "KmmmK", ".KmmK.", "..KssK.", "...KmmK", "....KK."]
 	var shield_style := _shield_family(loadout, kit)
+	var weapon_hand_x := 23 + body_x + arm_lean + weapon_arm_x
+	var weapon_hand_y := 22 + weapon_arm_y + body_y
+	var arm_guard_style := str(kit.get("armGuard", "none"))
+	var arm_guard_side := str(kit.get("armGuardSide", "weapon"))
 	var has_shield_support_arm := shield_style not in ["none", "net", "lasso"]
+	var has_two_handed_trident_arm := class_id == "retiarius" and arm_guard_side == "support" and _weapon_family(loadout, kit).contains("trident")
 	var shield_support_grip := Vector2i.ZERO
 	var shield_support_elbow := Vector2i.ZERO
-	var shield_support_arm_width := 3
+	var trident_support_grip := Vector2i.ZERO
+	var trident_support_elbow := Vector2i.ZERO
+	var support_shoulder := Vector2i(torso_left + 1, arm_top_y + body_y + 1)
+	var support_arm_width := clampi(profile_arm_width, 3, 4)
 	if has_shield_support_arm:
 		shield_support_grip = _shield_grip_point(shield_style, frame, support_arm_x, support_arm_y)
-		var support_shoulder := Vector2i(torso_left + 1, arm_top_y + body_y + 1)
 		var support_midpoint := (Vector2(support_shoulder) + Vector2(shield_support_grip)) * 0.5
 		var support_elbow_x := clampi(int(round(support_midpoint.x)) + int(frame.get("supportElbowX", -1)), 0, GRID_W - 1)
 		var support_elbow_y := clampi(int(round(support_midpoint.y)) + int(frame.get("supportElbowY", 1)), 0, GRID_H - 1)
 		shield_support_elbow = Vector2i(support_elbow_x, support_elbow_y)
-		shield_support_arm_width = clampi(profile_arm_width, 3, 4)
 		# The upper segment remains behind the ribs; the forearm is layered across
 		# the shield's inner face so its elbow bend remains legible at 32×40.
-		_draw_articulated_arm_segment(data, support_shoulder, shield_support_elbow, far_palette, shield_support_arm_width)
+		_draw_articulated_arm_segment(data, support_shoulder, shield_support_elbow, far_palette, support_arm_width)
+	elif has_two_handed_trident_arm:
+		# A Retiarius uses the far/left hand to brace the trident shaft, leaving
+		# the manica on that support forearm rather than on the weapon-side arm.
+		trident_support_grip = _trident_support_grip_point(frame, Vector2i(weapon_hand_x, weapon_hand_y))
+		var trident_midpoint := (Vector2(support_shoulder) + Vector2(trident_support_grip)) * 0.5
+		trident_support_elbow = Vector2i(
+			clampi(int(round(trident_midpoint.x)) + int(frame.get("supportElbowX", -1)), 0, GRID_W - 1),
+			clampi(int(round(trident_midpoint.y)) + int(frame.get("supportElbowY", 1)), 0, GRID_H - 1)
+		)
+		_draw_articulated_arm_segment(data, support_shoulder, trident_support_elbow, far_palette, support_arm_width)
 	else:
-		# Net, lasso and shieldless schools retain their compact rear-arm silhouette.
+		# Other shieldless schools retain their compact rear-arm silhouette.
 		_stamp_scaled_rows(data, far_arm_rows, 10 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
 	_stamp(data, layers.get("neck", []), 13 + body_x, 11 + body_y, palette)
 
@@ -194,8 +210,6 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	# The forward arm is a two-bone silhouette: shoulder → elbow → weapon hand.
 	# The hand coordinate matches _weapon_pose_geometry(), so the grip remains
 	# attached to the exact same pixel as the rendered haft and weapon-contact tip.
-	var weapon_hand_x := 23 + body_x + arm_lean + weapon_arm_x
-	var weapon_hand_y := 22 + weapon_arm_y + body_y
 	var shoulder := Vector2i(shoulder_x, shoulder_y)
 	var wrist := Vector2i(weapon_hand_x, weapon_hand_y)
 	var elbow_midpoint := (Vector2(shoulder) + Vector2(wrist)) * 0.5
@@ -207,8 +221,10 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var arm_segment_width := _arm_segment_width(profile_arm_width)
 	_draw_articulated_arm_segment(data, shoulder, elbow, palette, arm_segment_width)
 	_draw_articulated_arm_segment(data, elbow, wrist, palette, arm_segment_width)
-	# School-specific arm protection rides on the forearm without shifting the wrist.
-	_draw_profile_weapon_arm_guard(data, palette, str(kit.get("armGuard", "none")), elbow, wrist, arm_segment_width)
+	# Most schools wear the manica on the weapon-side forearm; Retiarius is
+	# the historical exception and protects the support/left arm instead.
+	if arm_guard_side in ["weapon", "both"]:
+		_draw_profile_weapon_arm_guard(data, palette, arm_guard_style, elbow, wrist, arm_segment_width)
 	# A small lit elbow plane gives the joint a readable hinge at native scale.
 	_set_pixel_safe(data, elbow.x, elbow.y, palette["H"])
 	_set_pixel_safe(data, elbow.x + 1, elbow.y, palette["m"])
@@ -230,6 +246,13 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_set_pixel_safe(data, 18 + body_x, 22 + body_y, palette["y"])
 
 	_draw_profile_head(data, palette, seed, _helmet_family(loadout, kit), helmet_art, layers, body_x + arm_lean, body_y)
+	if str(kit.get("shoulderGuard", "")) == "galerus":
+		_draw_retiarius_galerus(data, palette, support_shoulder)
+	if has_two_handed_trident_arm:
+		# The lower support arm crosses the ribs to meet the trident shaft; it is
+		# layered over the torso but behind the forward weapon arm and haft.
+		_draw_articulated_arm_segment(data, trident_support_elbow, trident_support_grip, far_palette, support_arm_width)
+		_draw_profile_weapon_arm_guard(data, far_palette, arm_guard_style, trident_support_elbow, trident_support_grip, support_arm_width)
 	_draw_shield(data, palette, shield_style, frame, shield_art, support_arm_x, support_arm_y)
 	if has_shield_support_arm:
 		_draw_articulated_arm_segment(data, shield_support_elbow, shield_support_grip, far_palette, shield_support_arm_width)
@@ -241,6 +264,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		weapon_draw_frame["bodyY"] = body_y
 		weapon_draw_frame["torsoLean"] = torso_lean
 		_draw_weapon(data, weapon, palette, weapon_draw_frame, clampi(int(gear.get("weaponLevel", 0)), 0, 3))
+	if has_two_handed_trident_arm:
+		_draw_trident_support_hand(data, far_palette, trident_support_grip)
 	if not loadout.get("offhandWeapon", {}).is_empty():
 		_draw_offhand(data, str(loadout["offhandWeapon"].get("style", "")), palette, frame)
 	_draw_class_signature(data, class_id, palette, body_x + 3, body_y)
@@ -835,6 +860,31 @@ func _draw_shield_support_hand(image: Image, far_palette: Dictionary, grip: Vect
 	_set_pixel_safe(image, grip.x - 1, grip.y, far_palette["s"])
 	_set_pixel_safe(image, grip.x, grip.y, far_palette["m"])
 	_set_pixel_safe(image, grip.x, grip.y - 1, far_palette["u"])
+
+
+func _draw_retiarius_galerus(image: Image, palette: Dictionary, support_shoulder: Vector2i) -> void:
+	# A compact metal shoulder plate guards the support-side neck/shoulder.
+	var left := support_shoulder.x - 4
+	var top := support_shoulder.y - 3
+	_stamp(image, ["..KKK.", ".KbbgK", "KbbgggK", ".KbbK."], left, top, palette)
+	_set_pixel_safe(image, left + 2, top + 1, palette["k"])
+
+
+func _draw_trident_support_hand(image: Image, far_palette: Dictionary, grip: Vector2i) -> void:
+	# The off-side fingers close around the trident shaft; the primary hand stays fixed.
+	_set_pixel_safe(image, grip.x - 1, grip.y - 1, far_palette["K"])
+	_set_pixel_safe(image, grip.x, grip.y - 1, far_palette["u"])
+	_set_pixel_safe(image, grip.x + 1, grip.y - 1, far_palette["K"])
+	_set_pixel_safe(image, grip.x - 1, grip.y, far_palette["s"])
+	_set_pixel_safe(image, grip.x, grip.y, far_palette["m"])
+	_set_pixel_safe(image, grip.x + 1, grip.y, far_palette["s"])
+	_set_pixel_safe(image, grip.x, grip.y + 1, far_palette["K"])
+
+
+func _trident_support_grip_point(frame: Dictionary, primary_hand: Vector2i) -> Vector2i:
+	var geometry := _weapon_pose_geometry(frame)
+	var shaft_delta: Vector2 = geometry.get("base_tip", Vector2.ZERO) - geometry.get("hand", Vector2.ZERO)
+	return (Vector2(primary_hand) + shaft_delta * 0.42).round()
 
 
 func _frame_for_texture_index(frame_index: int) -> Dictionary:
