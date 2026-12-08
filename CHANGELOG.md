@@ -1,9 +1,17 @@
+## 2026-12-08 — Sanctuary rituals and campaign-driven Hall of Champions
+
+- Added voluntary sanctuary visits for living gladiators: courage prayers reduce fear, gratitude prayers improve loyalty, and rest prayers ease specialist-training fatigue. Each fighter has a seven-day cooldown; active bouts and unbuilt sanctuaries are rejected.
+- Added one-time sanctuary remembrance records for fallen gladiators with persistent names, schools, arena records, career-history provenance and a restrained household-morale effect.
+- Architect construction of the Hall of Champions now synchronizes with the legacy memorial ledger. Older saves migrate in either direction without a second building purchase or loss of existing monuments.
+- The Ludus pixel-yard hall consumes actual memorial records and draws commissioned plaque/bust/statue forms with different living/fallen material treatment. A dedicated Hall view exposes saved names, schools, records, fates and inscriptions and supports one-time commissions.
+- Added native ritual/persistence/migration tests, Node contracts and 1600×900 UI review captures for the sanctuary and Hall. Full CI verification is pending for this checkpoint.
+
 ## 2026-12-07 — Playable specialist training stations
 
 - Connected architect-built Palus posts, log-carry, footwork lanes and shield-wall stations to the native Training screen. Assign individual living gladiators to a station; station capacity scales with its commissioned level and assignments persist in campaign saves.
 - Weekly campaign advancement now applies station-specific technique, strength, agility or defence practice. Training progress is session-based, bounded at attribute 10, and shaped by fatigue/rest, injuries and low vitality; switching stations resets only that drill's progress.
 - Legacy saves safely receive an empty assignment map; load normalization removes invalid/unbuilt/over-capacity assignments and clamps progress/fatigue. End Week refreshes the Training dossier immediately.
-- Added a dedicated native campaign progression/save test and Node/CI contracts. Full workflow verification is pending for this checkpoint.
+- Added a dedicated native campaign progression/save test and Node/CI contracts. Full Godot Native CI run 47964057270 passed, including all 145 Node contracts, dedicated training/architect native suites, atlas/Allegro checks, visual captures and Windows/Linux exports.
 
 ## 2026-12-07 — Architect-led Ludus construction and 50-gladiator housing
 

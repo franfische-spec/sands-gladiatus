@@ -8,6 +8,8 @@ const OUTPUT_NAMES := [
 	"villa-courtyard.png",
 	"gladiator-roster.png",
 	"training-yard.png",
+	"sanctuary.png",
+	"hall-of-champions.png",
 	"skill-trees.png",
 	"stables-area.png",
 	"market-shop.png",
@@ -127,6 +129,56 @@ func _capture_review_screens() -> void:
 		return
 	print("UI_TRAINING_DOSSIERS_OK cards=%d xp=%d vitality=%d" % [training_cards.size(), training_xp.size(), training_health.size()])
 	if not await _save_view("training-yard.png"):
+		return
+
+	# Commission optional rooms only in this review-only in-memory campaign.
+	var hall_review_campaign: Object = _app.get("campaign")
+	var hall_review_state: Dictionary = hall_review_campaign.get("state")
+	var hall_review_buildings: Dictionary = hall_review_state.get("ludusBuildings", {})
+	hall_review_buildings["sanctuary"] = 1
+	hall_review_buildings["hallOfChampions"] = 1
+	hall_review_state["ludusBuildings"] = hall_review_buildings
+	var hall_review_roster: Array = hall_review_state.get("roster", [])
+	if not hall_review_roster.is_empty():
+		var review_champion: Dictionary = hall_review_roster[0].duplicate(true)
+		review_champion["level"] = maxi(8, int(review_champion.get("level", 1)))
+		review_champion["record"] = "3–1"
+		hall_review_roster[0] = review_champion
+		hall_review_state["roster"] = hall_review_roster
+	var hall_review_legacy: Dictionary = hall_review_state.get("legacy", {})
+	var hall_review_hall: Dictionary = hall_review_legacy.get("hall", {})
+	hall_review_hall["built"] = true
+	hall_review_hall["builtDay"] = 1
+	hall_review_hall["monuments"] = [{
+		"fighterId": "glad-varro",
+		"name": "Gaius Varro",
+		"school": "Murmillo",
+		"record": "3–1",
+		"kind": "statue",
+		"inscription": "Gaius Varro. A victor of the house, remembered in bronze.",
+		"fate": "living",
+		"day": 1
+	}]
+	hall_review_legacy["hall"] = hall_review_hall
+	hall_review_state["legacy"] = hall_review_legacy
+	hall_review_campaign.set("state", hall_review_state)
+
+	_app.call("show_view", "sanctuary")
+	await _settle_frames(4)
+	var sanctuary_prayer_buttons := _app.find_children("SanctuaryPrayer_*", "Button", true, false)
+	if sanctuary_prayer_buttons.size() < 3:
+		_fail("The sanctuary did not render voluntary prayer actions for the living roster.")
+		return
+	if not await _save_view("sanctuary.png"):
+		return
+
+	_app.call("show_view", "hall")
+	await _settle_frames(4)
+	var memorial_cards := _app.find_children("ChampionMemorial_*", "PanelContainer", true, false)
+	if memorial_cards.size() != 1:
+		_fail("The Hall of Champions did not render the campaign memorial record.")
+		return
+	if not await _save_view("hall-of-champions.png"):
 		return
 
 	# A review-only state displays the built stables without changing the saved campaign.
