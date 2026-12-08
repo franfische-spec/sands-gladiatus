@@ -577,13 +577,13 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	var profile: Dictionary = {}
 	match physique_id:
 		"lean", "lithe", "slight":
-			profile = {"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 14}
+			profile = {"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 15}
 		"heavy", "powerful", "muscular":
-			profile = {"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 11}
+			profile = {"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 12}
 		"stocky", "compact":
-			profile = {"torsoWidth": 11, "waistWidth": 9, "armWidth": 5, "shoulderSpan": 17, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 12}
+			profile = {"torsoWidth": 11, "waistWidth": 9, "armWidth": 5, "shoulderSpan": 17, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 13}
 		"athletic":
-			profile = {"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 13}
+			profile = {"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 14}
 		_:
 			profile = {"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 13}
 	var class_id := str(fighter.get("classId", "murmillo"))
