@@ -193,7 +193,11 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_draw_shield(data, palette, _shield_family(loadout, kit), frame, shield_art, support_arm_x, support_arm_y)
 	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
 	if weapon != "none":
-		_draw_weapon(data, weapon, palette, frame, clampi(int(gear.get("weaponLevel", 0)), 0, 3))
+		# Use the same resolved torso lean and guard drop as the wrist, so the haft cannot drift away.
+		var weapon_draw_frame := frame.duplicate(true)
+		weapon_draw_frame["bodyY"] = body_y
+		weapon_draw_frame["torsoLean"] = torso_lean
+		_draw_weapon(data, weapon, palette, weapon_draw_frame, clampi(int(gear.get("weaponLevel", 0)), 0, 3))
 	if not loadout.get("offhandWeapon", {}).is_empty():
 		_draw_offhand(data, str(loadout["offhandWeapon"].get("style", "")), palette, frame)
 	_draw_class_signature(data, class_id, palette, body_x + 3, body_y)

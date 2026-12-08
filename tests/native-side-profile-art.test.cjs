@@ -39,6 +39,7 @@ test('neutral guard crouches by school and its weapon is carried forward from a 
   assert.match(renderer, /guardLeadKnee/);
   assert.match(renderer, /"guard": \[hx, hy, hx \+ 8, hy - 4\]/);
   assert.match(renderer, /var weapon_hand_x := 23 \+ body_x \+ arm_lean \+ weapon_arm_x/);
+  assert.match(renderer, /var weapon_draw_frame := frame\.duplicate\(true\)[\s\S]*?weapon_draw_frame\["bodyY"\] = body_y[\s\S]*?weapon_draw_frame\["torsoLean"\] = torso_lean[\s\S]*?_draw_weapon\(data, weapon, palette, weapon_draw_frame/);
   assert.match(renderer, /func _draw_weapon_grip/);
   assert.match(renderer, /hand wraps around the haft/);
 });
