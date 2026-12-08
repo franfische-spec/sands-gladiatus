@@ -67,3 +67,17 @@ test('native relationship suites and UI artifact are mandatory CI steps', () => 
   assert.match(workflow, /res:\/\/tests\/relationship_bonds_native_test\.gd/);
   assert.match(phase, /Native Godot runtime port — 2026-12-08/);
 });
+
+test('Medicus salve care can be deliberately shared with an existing active reciprocal companion only', () => {
+  assert.match(store, /func use_consumable\(item_id: String, fighter_id: String, companion_id: String = ""\)/);
+  assert.match(store, /_apply_bond_event_to_roster\(roster, fighter_id, companion_id, "medicus_care"\)/);
+  assert.match(store, /companion-not-bonded/);
+  assert.match(store, /companion-inactive/);
+  assert.match(store, /companion-only-for-salve/);
+  assert.match(main, /MedicusCareCompanionSelector/);
+  assert.match(main, /campaign\.use_consumable\(item_id, fighter_id, companion_id\)/);
+  assert.match(main, /WITH · %s/);
+  assert.match(native, /salve encounter did not leave reciprocal Medicus-care event provenance/);
+  assert.match(native, /A solo salve treatment fabricated a relationship event/);
+  assert.match(native, /rejected unbonded companion consumed a salve/);
+});

@@ -24,6 +24,7 @@ func _run() -> void:
 	_test_training_and_morale_effects(database, failures)
 	_test_persistence(database, failures)
 	_test_arena_bond_coordination(database, failures)
+	_test_medicus_care_companion(database, failures)
 
 	database.queue_free()
 	if failures.is_empty():
@@ -337,6 +338,104 @@ func _test_arena_bond_coordination(database: GameDatabase, failures: Array[Strin
 			rescue_count += 1
 	if rescue_count != 1:
 		failures.append("A successful rescue intervention did not produce exactly one cooldown-limited bond event.")
+
+
+func _test_medicus_care_companion(database: GameDatabase, failures: Array[String]) -> void:
+	var solo_campaign = STORE_SCRIPT.new()
+	solo_campaign.state = solo_campaign.create_new_campaign(database)
+	solo_campaign.state["inventory"]["salves"] = 2
+	var solo_roster: Array = solo_campaign.state.get("roster", [])
+	var solo_patient: Dictionary = solo_roster[0]
+	solo_patient["hp"] = maxi(1, int(solo_patient.get("maxHp", 1)) - 16)
+	solo_patient["injured"] = 2
+	solo_roster[0] = solo_patient
+	solo_campaign.state["roster"] = solo_roster
+	var solo_hp_before := int(solo_patient.get("hp", 0))
+	var solo: Dictionary = solo_campaign.use_consumable("salves", "glad-varro")
+	if not bool(solo.get("ok", false)):
+		failures.append("A normal solo salve treatment stopped working.")
+	else:
+		var solo_after: Dictionary = solo_campaign.state["roster"][0]
+		if int(solo_after.get("hp", 0)) != mini(int(solo_after.get("maxHp", 1)), solo_hp_before + 18) or int(solo_after.get("injured", 0)) != 1:
+			failures.append("Solo salve treatment changed its established HP/injury effect.")
+		if not _bond_for(solo_after, "glad-dama").is_empty():
+			failures.append("A solo salve treatment fabricated a relationship event.")
+	if int(solo_campaign.state.get("inventory", {}).get("salves", 0)) != 1:
+		failures.append("Solo salve treatment did not consume exactly one salve.")
+
+	var accompanied = STORE_SCRIPT.new()
+	accompanied.state = accompanied.create_new_campaign(database)
+	accompanied.state["inventory"]["salves"] = 1
+	var paired_roster: Array = accompanied.state.get("roster", [])
+	var paired_patient: Dictionary = paired_roster[0]
+	paired_patient["hp"] = 1
+	paired_patient["injured"] = 3
+	paired_roster[0] = paired_patient
+	accompanied.state["roster"] = paired_roster
+	var initial_bond: Dictionary = accompanied.apply_bond_event("glad-varro", "glad-dama", "training_respect")
+	if not bool(initial_bond.get("ok", false)):
+		failures.append("Could not create the reciprocal bond used by the medical-care scenario.")
+		return
+	var first_before := _bond_for(accompanied.state["roster"][0], "glad-dama")
+	var second_before := _bond_for(accompanied.state["roster"][1], "glad-varro")
+	var treated: Dictionary = accompanied.use_consumable("salves", "glad-varro", "glad-dama")
+	if not bool(treated.get("ok", false)) or str(treated.get("companionId", "")) != "glad-dama":
+		failures.append("A selected active reciprocal partner could not attend a real salve treatment.")
+	else:
+		var patient_after: Dictionary = accompanied.state["roster"][0]
+		var varro_bond := _bond_for(patient_after, "glad-dama")
+		var dama_bond := _bond_for(accompanied.state["roster"][1], "glad-varro")
+		if int(patient_after.get("hp", 0)) != mini(int(patient_after.get("maxHp", 1)), 19):
+			failures.append("Companion-assisted salve treatment did not preserve the normal healing amount.")
+		if int(patient_after.get("injured", 0)) != 2:
+			failures.append("Companion-assisted salve treatment did not reduce injury severity by one.")
+		if int(varro_bond.get("trust", 0)) != int(first_before.get("trust", 0)) + 4 or int(dama_bond.get("trust", 0)) != int(second_before.get("trust", 0)) + 4:
+			failures.append("Medicus care did not update both partners' trust symmetrically.")
+		var first_history: Array = varro_bond.get("history", [])
+		var second_history: Array = dama_bond.get("history", [])
+		if first_history.is_empty() or second_history.is_empty() or str(first_history[first_history.size() - 1].get("type", "")) != "medicus_care" or str(second_history[second_history.size() - 1].get("type", "")) != "medicus_care":
+			failures.append("The salve encounter did not leave reciprocal Medicus-care event provenance.")
+		if accompanied.state["roster"][0].get("careerHistory", []).is_empty() or accompanied.state["roster"][1].get("careerHistory", []).is_empty():
+			failures.append("Companion-assisted care did not appear in both fighters' career histories.")
+	if int(accompanied.state.get("inventory", {}).get("salves", 0)) != 0:
+		failures.append("Companion-assisted salve treatment did not consume one salve.")
+
+	var blocked = STORE_SCRIPT.new()
+	blocked.state = blocked.create_new_campaign(database)
+	blocked.state["inventory"]["salves"] = 1
+	var blocked_roster: Array = blocked.state.get("roster", [])
+	var blocked_patient: Dictionary = blocked_roster[0]
+	blocked_patient["hp"] = maxi(1, int(blocked_patient.get("maxHp", 1)) - 18)
+	blocked_patient["injured"] = 2
+	blocked_roster[0] = blocked_patient
+	blocked.state["roster"] = blocked_roster
+	var unknown_companion: Dictionary = blocked.use_consumable("salves", "glad-varro", "glad-cassian")
+	if bool(unknown_companion.get("ok", false)) or str(unknown_companion.get("reason", "")) != "companion-not-bonded":
+		failures.append("Medical care accepted an unbonded companion and fabricated a relationship.")
+	if int(blocked.state.get("inventory", {}).get("salves", 0)) != 1 or int(blocked.state["roster"][0].get("hp", 0)) != int(blocked_patient.get("hp", 0)):
+		failures.append("A rejected unbonded companion consumed a salve or applied treatment.")
+	var manual_with_companion: Dictionary = blocked.use_consumable("manuals", "glad-varro", "glad-dama")
+	if bool(manual_with_companion.get("ok", false)) or str(manual_with_companion.get("reason", "")) != "companion-only-for-salve":
+		failures.append("A training manual incorrectly accepted a medical recovery companion.")
+
+	var inactive = STORE_SCRIPT.new()
+	inactive.state = inactive.create_new_campaign(database)
+	inactive.state["inventory"]["salves"] = 1
+	var inactive_roster: Array = inactive.state.get("roster", [])
+	var inactive_patient: Dictionary = inactive_roster[0]
+	inactive_patient["hp"] = maxi(1, int(inactive_patient.get("maxHp", 1)) - 18)
+	inactive_patient["injured"] = 1
+	inactive_roster[0] = inactive_patient
+	var inactive_partner: Dictionary = inactive_roster[1]
+	inactive_partner["fallen"] = true
+	inactive_roster[1] = inactive_partner
+	inactive.state["roster"] = inactive_roster
+	inactive.apply_bond_event("glad-varro", "glad-dama", "training_respect")
+	var fallen_companion: Dictionary = inactive.use_consumable("salves", "glad-varro", "glad-dama")
+	if bool(fallen_companion.get("ok", false)) or str(fallen_companion.get("reason", "")) != "companion-inactive":
+		failures.append("A fallen gladiator was allowed to attend a partner's medical treatment.")
+	if int(inactive.state.get("inventory", {}).get("salves", 0)) != 1:
+		failures.append("Rejected inactive medical companion consumed a salve.")
 
 
 func _bond_for(fighter: Dictionary, partner_id: String) -> Dictionary:

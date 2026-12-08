@@ -166,8 +166,26 @@ func _capture_review_screens() -> void:
 	if not await _save_view("skill-trees.png"):
 		return
 
+	# Review-only market state: one injured fighter with an already reciprocal companion bond.
+	var care_review_campaign: Object = _app.get("campaign")
+	var care_review_state: Dictionary = care_review_campaign.get("state")
+	var care_review_roster: Array = care_review_state.get("roster", [])
+	var care_patient: Dictionary = care_review_roster[0].duplicate(true)
+	care_patient["hp"] = maxi(1, int(care_patient.get("maxHp", 1)) - 18)
+	care_patient["injured"] = 2
+	care_review_roster[0] = care_patient
+	care_review_state["roster"] = care_review_roster
+	var care_inventory: Dictionary = care_review_state.get("inventory", {})
+	care_inventory["salves"] = 1
+	care_review_state["inventory"] = care_inventory
+	care_review_campaign.set("state", care_review_state)
+	_app.set("_selected_shop_fighter_id", str(care_patient.get("id", "")))
 	_app.call("show_view", "market")
 	await _settle_frames(4)
+	var care_selector := _app.find_child("MedicusCareCompanionSelector", true, false) as OptionButton
+	if care_selector == null or care_selector.item_count < 2:
+		_fail("The Market did not expose an existing relationship as a medical recovery companion option.")
+		return
 	var equipment_nodes := _app.find_child("EquipmentList", true, false) as VBoxContainer
 	var armoury_icons := _app.find_children("ArmouryIcon", "TextureRect", true, false)
 	if equipment_nodes == null or equipment_nodes.get_child_count() < 5 or armoury_icons.size() < 5:

@@ -910,10 +910,14 @@ func purchase_equipment(item_id: String, fighter_id: String, database: GameDatab
 	_append_event("%s equipped %s." % [str(fighter.get("name", "A gladiator")), str(item.get("name", item_id))])
 	return {"ok": true, "cost": price, "item": item, "fighter": fighter}
 
-func use_consumable(item_id: String, fighter_id: String) -> Dictionary:
+func use_consumable(item_id: String, fighter_id: String, companion_id: String = "") -> Dictionary:
+	if not item_id in ["salves", "manuals"]:
+		return {"ok": false, "reason": "unavailable"}
+	if not companion_id.is_empty() and item_id != "salves":
+		return {"ok": false, "reason": "companion-only-for-salve"}
 	var inventory: Dictionary = state.get("inventory", {})
 	var count := int(inventory.get(item_id, 0))
-	if count <= 0 or not item_id in ["salves", "manuals"]:
+	if count <= 0:
 		return {"ok": false, "reason": "unavailable"}
 	var roster: Array = state.get("roster", [])
 	for index in range(roster.size()):
@@ -927,10 +931,29 @@ func use_consumable(item_id: String, fighter_id: String) -> Dictionary:
 			var injured := int(fighter.get("injured", 0))
 			if int(fighter.get("hp", 0)) >= max_hp and injured <= 0:
 				return {"ok": false, "reason": "not-needed"}
+			var care_companion_name := ""
+			if not companion_id.is_empty():
+				if companion_id == fighter_id:
+					return {"ok": false, "reason": "invalid-companion"}
+				var companion_index := _find_roster_fighter_index(roster, companion_id)
+				if companion_index < 0:
+					return {"ok": false, "reason": "companion-not-found"}
+				var selected_companion: Dictionary = roster[companion_index]
+				if not _is_active_relationship_fighter(fighter) or not _is_active_relationship_fighter(selected_companion):
+					return {"ok": false, "reason": "companion-inactive"}
+				if _find_bond_index(fighter, companion_id) < 0 or _find_bond_index(selected_companion, fighter_id) < 0:
+					return {"ok": false, "reason": "companion-not-bonded"}
+				care_companion_name = str(selected_companion.get("name", "a companion"))
 			fighter["hp"] = mini(max_hp, int(fighter.get("hp", 0)) + 18)
 			fighter["injured"] = maxi(0, injured - 1)
 			roster[index] = fighter
-			_append_event("%s was treated with a salve." % str(fighter.get("name", "A gladiator")))
+			if not companion_id.is_empty():
+				var care_event: Dictionary = _apply_bond_event_to_roster(roster, fighter_id, companion_id, "medicus_care")
+				if not bool(care_event.get("ok", false)):
+					return care_event
+				_append_event("%s received salve care with %s at their side." % [str(fighter.get("name", "A gladiator")), care_companion_name])
+			else:
+				_append_event("%s was treated with a salve." % str(fighter.get("name", "A gladiator")))
 		else:
 			var award: Dictionary = award_fighter_experience(fighter_id, 30)
 			if not bool(award.get("ok", false)):
@@ -940,10 +963,8 @@ func use_consumable(item_id: String, fighter_id: String) -> Dictionary:
 		inventory[item_id] = count - 1
 		state["inventory"] = inventory
 		state["roster"] = roster
-		return {"ok": true}
+		return {"ok": true, "companionId": companion_id}
 	return {"ok": false, "reason": "fighter-not-found"}
-
-
 func _has_active_run() -> bool:
 	var run_value = state.get("run", null)
 	if run_value == null:

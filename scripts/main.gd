@@ -1926,9 +1926,22 @@ func _build_market_view() -> void:
 		var fighter := _fighter_by_id(_selected_shop_fighter_id)
 		var max_hp := int(fighter.get("maxHp", 1))
 		var needs_salve := not fighter.is_empty() and (int(fighter.get("hp", 0)) < max_hp or int(fighter.get("injured", 0)) > 0)
+		var care_companion_selector := OptionButton.new()
+		care_companion_selector.name = "MedicusCareCompanionSelector"
+		care_companion_selector.custom_minimum_size = Vector2(190, 32)
+		care_companion_selector.add_item("TREAT ALONE")
+		care_companion_selector.set_item_metadata(0, "")
+		for relationship in campaign.get_fighter_relationships(_selected_shop_fighter_id):
+			if not bool(relationship.get("active", false)):
+				continue
+			var companion_index := care_companion_selector.item_count
+			care_companion_selector.add_item("WITH · %s" % str(relationship.get("partnerName", "COMPANION")))
+			care_companion_selector.set_item_metadata(companion_index, str(relationship.get("partnerId", "")))
+		consumables.add_child(_label("RECOVERY COMPANION", 8, Color("#b08b55"), true))
+		consumables.add_child(care_companion_selector)
 		var salve := _button("USE SALVE · +18 HP" + ("" if needs_salve else " (NOT NEEDED)"), Color("#526044"))
 		salve.disabled = int(inventory.get("salves", 0)) <= 0 or not needs_salve
-		salve.pressed.connect(_on_use_consumable.bind("salves", _selected_shop_fighter_id))
+		salve.pressed.connect(_on_use_consumable.bind("salves", _selected_shop_fighter_id, care_companion_selector))
 		consumables.add_child(salve)
 		var manual := _button("USE TABLETS · +30 XP", Color("#665136"))
 		manual.disabled = int(inventory.get("manuals", 0)) <= 0 or fighter.is_empty() or bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false))
@@ -2061,21 +2074,28 @@ func _on_purchase_market_item(item_id: String) -> void:
 	show_view("market")
 
 
-func _on_use_consumable(item_id: String, fighter_id: String) -> void:
-	var result: Dictionary = campaign.use_consumable(item_id, fighter_id)
+func _on_use_consumable(item_id: String, fighter_id: String, companion_selector: OptionButton = null) -> void:
+	var companion_id := ""
+	if item_id == "salves" and is_instance_valid(companion_selector) and companion_selector.selected >= 0:
+		companion_id = str(companion_selector.get_item_metadata(companion_selector.selected))
+	var result: Dictionary = campaign.use_consumable(item_id, fighter_id, companion_id)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
 	else:
 		var reason := str(result.get("reason", "unavailable"))
-		if reason == "not-needed":
-			campaign.state["eventLog"].append("That fighter does not need a salve right now.")
-		elif reason == "unavailable":
-			campaign.state["eventLog"].append("No consumable of that type is available.")
-		elif reason == "ineligible":
-			campaign.state["eventLog"].append("That fighter cannot use consumables right now.")
+		var messages := {
+			"not-needed": "That fighter does not need a salve right now.",
+			"unavailable": "No consumable of that type is available.",
+			"ineligible": "That fighter cannot use consumables right now.",
+			"companion-only-for-salve": "Only a medical salve can be shared with a recovery companion.",
+			"companion-not-bonded": "Only an existing reciprocal partner can attend the recovery.",
+			"companion-inactive": "That companion is no longer active in the Ludus.",
+			"companion-not-found": "That companion is no longer in the roster.",
+			"invalid-companion": "A gladiator cannot accompany their own treatment."
+		}
+		campaign.state["eventLog"].append(str(messages.get(reason, "The treatment could not be completed.")))
 		campaign.save_campaign()
 	show_view("market")
-
 func _on_purchase_equipment(item_id: String, fighter_id: String) -> void:
 	var result: Dictionary = campaign.purchase_equipment(item_id, fighter_id, database)
 	if bool(result.get("ok", false)):
