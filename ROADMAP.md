@@ -226,7 +226,7 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Add tactical close/engaged/long/extreme range bands, bow and crossbow effective ranges, melee approach, and retreat windows.
 - [x] Add finite arrow/bolt ammunition, bow firing, and a deliberate crossbow reload turn; persist ammunition between team-combat rounds and expose fire/reload controls in the arena HUD.
 - [x] Support secondary sidearms for ranged fighters (short swords, daggers and parrying blades).
-- [x] Persist native arena deaths exactly once: zero-HP fighters become fallen, receive permanent career-history entries, affect house morale/renown once, and notify bonded companions through reciprocal partner-death history; save/load and duplicate-settlement regressions added.
+- [x] Persist native arena deaths exactly once: zero-HP fighters become fallen, receive permanent career-history entries, affect house morale/renown once, and notify bonded companions through reciprocal partner-death history; save/load and duplicate-settlement regressions added ([CI 48190514492](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48190514492)).
 - [ ] Port multi-bout arena cards to Godot with a persistent active-card save lifecycle, exactly-once bout settlement, player-directed intermission recovery and ranged-ammunition continuity; see [native chained-card design](docs/ARENA-CHAINED-CARDS-DESIGN.md).
 - [x] Add dual-wield loadouts and Dimachaerus/Samurai mastery progression.
 - [x] Add persistent per-fighter weapon proficiencies that improve through relevant use, with ten mastery ranks and bounded live-combat gains.
