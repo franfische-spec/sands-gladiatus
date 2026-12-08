@@ -50,6 +50,8 @@ test('head pixels are slightly larger and material layers distinguish metal, mai
 });
 
 test('school signature silhouettes and veteran cosmetics are rendered as independent equipment layers', () => {
+  assert.match(renderer, /Long fish-fin silhouette sweeps rearward/);
+  assert.match(renderer, /Enclosed pursuit helmet carries a reinforced throat guard/);
   for (const marker of ['"retiarius":', '"laquearius":', '"dimachaerus":', '"bestiarius":', '"scissor":', '"provocator":']) {
     assert.ok(renderer.includes(marker), `missing class signature ${marker}`);
   }
