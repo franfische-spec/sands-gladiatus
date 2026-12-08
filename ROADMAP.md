@@ -261,3 +261,13 @@ This phase is a dedicated redesign-and-depth pass for the combat system itself. 
 - [x] Route solo duels, team bouts, sparring preview, roster art and the 1,500-entry archive through the same raster renderer.
 - [ ] Inspect final proportions and silhouettes in browser and packaged Electron at desktop and narrow widths; adjust authored pixel clusters from real screenshots.
 - [ ] Add more authored frames for weapon-specific signature moves after checking each school in live combat.
+
+
+## Visual refinement priority — character readability and scale (2026-12-08)
+
+- [ ] Replace the current broad/heavy shared body construction with more anatomically grounded proportions: smaller heads, clearer shoulder/torso/hip relationships, articulated elbows/knees, and believable limb lengths. Body type must vary by school and individual rather than collapsing into a few exaggerated silhouettes.
+- [ ] Make school identity readable at normal gameplay scale through distinct equipment profiles, stance, guard, reach, footwork, and signature attack silhouettes—not palette alone.
+- [ ] Keep sprites crisp at every display size: integer scaling where possible, nearest-neighbour sampling, no blur filters, fractional transforms, or CSS interpolation that softens pixel clusters.
+- [ ] Reduce the apparent scale of attendants and facility workers so they read as background staff, not peers in the foreground with gladiators.
+- [ ] Validate a side-by-side school lineup and live combat capture at native game resolution before accepting another renderer pass. Reject changes that only look better when enlarged.
+- [ ] Preserve equipment variation, individual identity, animation state coverage, and save compatibility while refining the renderer.
