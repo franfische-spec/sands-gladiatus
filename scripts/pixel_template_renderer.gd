@@ -730,20 +730,35 @@ func _draw_shield(image: Image, palette: Dictionary, style: String, frame: Dicti
 
 
 func _draw_profile_shield(image: Image, palette: Dictionary, style: String, frame: Dictionary, support_arm_x: int = 0, support_arm_y: int = 0) -> void:
-	# Keep shields tight to the supporting arm: a vertical, slightly curved profile rather than a
-	# broad front-facing slab floating beside the fighter.
+	# Side-on shield edges are school-specific: tall scutum, short parmula and rounded hoplon.
 	var x := 7 + int(frame.get("body", 0)) + int(frame.get("shieldX", 0)) + support_arm_x
 	var y := 16 + int(frame.get("shieldY", 0)) + int(frame.get("bodyY", 0)) + support_arm_y
-	var shield_rows := [
-		"..KK..", ".KbbK.", "KbbgbK", "Kbg#bK", "KbbgbK", "Kbg#bK",
-		"KbbgbK", "Kbg#bK", "KbbgbK", "KbbgbK", ".KbbK.", "..KK.."
-	]
-	_stamp(image, shield_rows, x, y, palette)
-	_pixel_line(image, x + 3, y + 2, x + 3, y + 9, palette["g"])
-	if style.contains("round") or style.contains("parma"):
-		_set_pixel_safe(image, x + 3, y + 5, palette["y"])
-	else:
-		_pixel_line(image, x + 1, y + 4, x + 1, y + 8, palette["r"])
+	match style:
+		"scutum":
+			_stamp(image, [
+				".KKKK.", "KbbggK", "KbccccK", "Kbc#ccK", "KbcccbK",
+				"Kbc#ccK", "KbcccbK", "KbcccbK", "KbcccbK", "KbcccbK",
+				"KbcccbK", ".KbbK.", "..KK.."
+			], x, y - 1, palette)
+			_pixel_line(image, x + 4, y + 1, x + 4, y + 11, palette["g"])
+			_pixel_line(image, x + 1, y + 3, x + 1, y + 10, palette["r"])
+		"parmula":
+			_stamp(image, [
+				"..KK..", ".KbbK.", "KbbgbK", "Kbc#bK", "KbbgbK",
+				".KbbK.", "..KK.."
+			], x, y + 2, palette)
+			_set_pixel_safe(image, x + 3, y + 5, palette["y"])
+		"hoplon", "round":
+			_stamp(image, [
+				"...KKK...", "..KbbbgK..", ".KbbcccK.", "KbbccccbK",
+				"Kbc#cccbK", "KbbccccbK", ".KbbcccK.", "..KbbbgK..",
+				"...KKK..."
+			], x - 1, y + 1, palette)
+			_pixel_line(image, x + 3, y + 3, x + 3, y + 8, palette["g"])
+			_set_pixel_safe(image, x + 3, y + 5, palette["y"])
+		_:
+			_stamp(image, ["..KK..", ".KbbK.", "KbbgbK", "Kbc#bK", "KbbgbK", ".KbbK.", "..KK.."], x, y + 2, palette)
+			_set_pixel_safe(image, x + 3, y + 5, palette["y"])
 
 func _frame_for_texture_index(frame_index: int) -> Dictionary:
 	var index := frame_index
