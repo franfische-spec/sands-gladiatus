@@ -1860,6 +1860,107 @@ func _run_suite() -> void:
 			if not bool(reload_actor.get("loaded", false)) or str(reload_actor.get("manualOrder", "")) != "ranged":
 				failures.append("Manual crossbow reload did not return the actor to ranged mode.")
 
+	var sag_signature_source: Dictionary = database.make_fighter("sagittarius", "Sextus Signature", "native-sag-signature", 4)
+	sag_signature_source["weaponType"] = "bow"
+	sag_signature_source["weaponDamage"] = 2
+	sag_signature_source["rangedState"] = {"ammo": 6, "ammoCapacity": 6, "loaded": true}
+	var sag_signature_sim = COMBAT_SCRIPT.new()
+	sag_signature_sim.rng.seed = 42024
+	var sag_signature_target_source: Dictionary = database.make_fighter("murmillo", "Volley Target", "native-signature-target", 4)
+	sag_signature_target_source["hp"] = 500
+	sag_signature_target_source["maxHp"] = 500
+	var sag_signature_start: Dictionary = sag_signature_sim.start_bout(sag_signature_source, sag_signature_target_source, 42024)
+	if bool(sag_signature_start.get("ok", false)):
+		var sag_players: Array = sag_signature_sim.battle.get("players", [])
+		var sag_enemies: Array = sag_signature_sim.battle.get("enemies", [])
+		var sag_actor: Dictionary = sag_players[0]
+		var sag_target: Dictionary = sag_enemies[0]
+		sag_actor["x"] = 480.0
+		sag_actor["cooldown"] = 0.0
+		sag_actor["phaseTime"] = 0.0
+		sag_target["x"] = 650.0
+		sag_target["defense"] = 1
+		sag_target["reflexes"] = 1
+		sag_target["agility"] = 1
+		sag_target["phase"] = "attack"
+		sag_players[0] = sag_actor
+		sag_enemies[0] = sag_target
+		sag_signature_sim.battle["players"] = sag_players
+		sag_signature_sim.battle["enemies"] = sag_enemies
+		var sag_signature_order: Dictionary = sag_signature_sim.set_actor_order("native-sag-signature", "signature", "native-signature-target")
+		if not bool(sag_signature_order.get("ok", false)):
+			failures.append("Solo Sagittarius was not allowed to issue Piercing Volley.")
+		else:
+			sag_players = sag_signature_sim.battle.get("players", [])
+			sag_enemies = sag_signature_sim.battle.get("enemies", [])
+			sag_actor = sag_players[0]
+			sag_target = sag_enemies[0]
+			sag_signature_sim._advance_actor(sag_actor, sag_target, 0.05)
+			if not bool(sag_actor.get("signatureShotUsed", false)) or str(sag_actor.get("lastMove", "")) != "signature-shot":
+				failures.append("Sagittarius signature did not use Piercing Volley.")
+			if int(sag_actor.get("ammo", -1)) != 5 or str(sag_actor.get("manualOrder", "")) != "ranged":
+				failures.append("Piercing Volley did not consume exactly one arrow and return to ranged mode.")
+			var sag_signature_event := false
+			for signature_event in sag_signature_sim.battle.get("events", []):
+				if str(signature_event.get("kind", "")) == "signature-shot" and str(signature_event.get("details", {}).get("signatureTechnique", "")) == "piercing_volley":
+					sag_signature_event = true
+			if not sag_signature_event:
+				failures.append("Piercing Volley did not emit its actor-addressable signature event.")
+			var repeated_sag_order: Dictionary = sag_signature_sim.set_actor_order("native-sag-signature", "signature", "native-signature-target")
+			if bool(repeated_sag_order.get("ok", false)):
+				failures.append("A ranged signature was reused in the same bout.")
+			if sag_signature_sim._ranged_signature_hit_bonus("piercing_volley") < 0.099:
+				failures.append("Piercing Volley did not apply its precision bonus.")
+
+	var crushing_source: Dictionary = database.make_fighter("ballistarius", "Gaius Signature", "native-ballista-signature", 4)
+	crushing_source["weaponType"] = "crossbow"
+	crushing_source["weaponDamage"] = 3
+	crushing_source["rangedState"] = {"ammo": 4, "ammoCapacity": 4, "loaded": true}
+	var crushing_sim = COMBAT_SCRIPT.new()
+	crushing_sim.rng.seed = 42025
+	var crushing_start: Dictionary = crushing_sim.start_bout(crushing_source, sag_signature_target_source, 42025)
+	if bool(crushing_start.get("ok", false)):
+		var crushing_players: Array = crushing_sim.battle.get("players", [])
+		var crushing_enemies: Array = crushing_sim.battle.get("enemies", [])
+		var crushing_actor: Dictionary = crushing_players[0]
+		var crushing_target: Dictionary = crushing_enemies[0]
+		crushing_actor["x"] = 500.0
+		crushing_actor["cooldown"] = 0.0
+		crushing_actor["phaseTime"] = 0.0
+		crushing_target["x"] = 670.0
+		crushing_target["defense"] = 0
+		crushing_target["reflexes"] = 0
+		crushing_target["agility"] = 0
+		crushing_target["balance"] = 30.0
+		crushing_target["phase"] = "attack"
+		crushing_players[0] = crushing_actor
+		crushing_enemies[0] = crushing_target
+		crushing_sim.battle["players"] = crushing_players
+		crushing_sim.battle["enemies"] = crushing_enemies
+		var crushing_order: Dictionary = crushing_sim.set_actor_order("native-ballista-signature", "signature", "native-signature-target")
+		if not bool(crushing_order.get("ok", false)):
+			failures.append("Solo Ballistarius was not allowed to issue Crushing Bolt.")
+		else:
+			crushing_players = crushing_sim.battle.get("players", [])
+			crushing_enemies = crushing_sim.battle.get("enemies", [])
+			crushing_actor = crushing_players[0]
+			crushing_target = crushing_enemies[0]
+			crushing_sim._advance_actor(crushing_actor, crushing_target, 0.05)
+			if not bool(crushing_actor.get("signatureShotUsed", false)) or str(crushing_actor.get("lastMove", "")) != "signature-shot":
+				failures.append("Ballistarius signature did not use Crushing Bolt.")
+			if int(crushing_actor.get("ammo", -1)) != 3 or bool(crushing_actor.get("loaded", true)) or str(crushing_actor.get("manualOrder", "")) != "ranged":
+				failures.append("Crushing Bolt did not consume one loaded bolt and return to ranged mode.")
+			var crushing_hit_event := false
+			for crushing_event in crushing_sim.battle.get("events", []):
+				if str(crushing_event.get("kind", "")) == "hit" and str(crushing_event.get("details", {}).get("signatureTechnique", "")) == "crushing_bolt":
+					crushing_hit_event = true
+			if crushing_hit_event and str(crushing_target.get("phase", "")) != "stagger":
+				failures.append("Crushing Bolt did not create its distinct balance-pressure stagger.")
+			if crushing_sim._ranged_signature_balance_bonus("crushing_bolt") < 13.9:
+				failures.append("Crushing Bolt did not apply its balance-pressure bonus.")
+			if int(crushing_actor.get("weaponDamage", -1)) != 3:
+				failures.append("Signature shot changed the primary weapon damage.")
+
 	var team_order_sim = COMBAT_SCRIPT.new()
 	var team_sidearm_one: Dictionary = solo_sidearm_source.duplicate(true)
 	var team_sidearm_two: Dictionary = database.make_fighter("murmillo", "Team Mate", "native-sidearm-teammate", 4)

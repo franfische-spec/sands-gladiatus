@@ -1270,7 +1270,8 @@ func _build_arena_view() -> void:
 		["HOLD POSITION", "hold"],
 		["DRAW SIDEARM", "sidearm"],
 		["RANGED MODE", "ranged"],
-		["RELOAD CROSSBOW", "reload"]
+		["RELOAD CROSSBOW", "reload"],
+		["SIGNATURE SHOT", "signature"]
 	]:
 		var order_index := _arena_command_order_selector.item_count
 		_arena_command_order_selector.add_item(str(order[0]))
@@ -3028,6 +3029,8 @@ func _update_arena_command_apply_state() -> void:
 				disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow"]
 			elif order == "reload":
 				disabled = actor.is_empty() or not is_solo_duel or weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0
+			elif order == "signature":
+				disabled = actor.is_empty() or not is_solo_duel or str(actor.get("rangedSignature", "")).is_empty() or bool(actor.get("signatureShotUsed", false)) or int(actor.get("ammo", 0)) <= 0 or (weapon_type == "crossbow" and not bool(actor.get("loaded", true)))
 		_arena_command_apply_button.disabled = disabled
 
 
@@ -3086,6 +3089,11 @@ func _arena_side_hud(actors: Array, opponents: Array) -> String:
 		if weapon_type in ["bow", "crossbow"]:
 			ammunition = "  ·  AMMO %d/%d" % [int(actor.get("ammo", 0)), int(actor.get("ammoCapacity", 0))]
 		var active_weapon_readout := "  ·  %s" % weapon_label
+		var ranged_signature := str(actor.get("rangedSignature", ""))
+		if not ranged_signature.is_empty():
+			var signature_name := "PIERCING VOLLEY" if ranged_signature == "piercing_volley" else "CRUSHING BOLT"
+			var signature_state := "USED" if bool(actor.get("signatureShotUsed", false)) else "READY"
+			active_weapon_readout += "  ·  %s %s" % [signature_name, signature_state]
 		lines.append("%s  %d/%d HP  ·  %d%% STA  ·  %s  ·  %s  ·  %s%s  ·  %s" % [
 			display_name,
 			int(actor.get("hp", 0)),

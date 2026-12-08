@@ -333,7 +333,7 @@ func set_paused(value: bool) -> void:
 func set_actor_order(fighter_id: String, order: String, target_id: String = "") -> Dictionary:
 	if battle.is_empty() or battle.get("outcome", "ongoing") != "ongoing":
 		return {"ok": false, "reason": "battle-ended"}
-	if order not in ["autonomous", "advance", "retreat", "guard", "hold", "sidearm", "ranged", "reload"]:
+	if order not in ["autonomous", "advance", "retreat", "guard", "hold", "sidearm", "ranged", "reload", "signature"]:
 		return {"ok": false, "reason": "invalid-order"}
 	var found_side := ""
 	var actor_index := -1
@@ -361,7 +361,7 @@ func set_actor_order(fighter_id: String, order: String, target_id: String = "") 
 	var actor: Dictionary = actors[actor_index]
 	if int(actor.get("hp", 0)) <= 0:
 		return {"ok": false, "reason": "fighter-defeated"}
-	if order in ["sidearm", "ranged", "reload"]:
+	if order in ["sidearm", "ranged", "reload", "signature"]:
 		var solo_bout := not bool(battle.get("teamBattle", false)) and not bool(battle.get("freeForAll", false))
 		if not solo_bout or found_side != "players":
 			return {"ok": false, "reason": "solo-only-order"}
@@ -374,6 +374,10 @@ func set_actor_order(fighter_id: String, order: String, target_id: String = "") 
 			return {"ok": false, "reason": "not-a-ranged-fighter"}
 		if order == "reload" and (primary_weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0):
 			return {"ok": false, "reason": "reload-unavailable"}
+		if order == "signature":
+			var signature_id := _ranged_signature_id(actor)
+			if signature_id.is_empty() or bool(actor.get("signatureShotUsed", false)) or int(actor.get("ammo", 0)) <= 0 or (primary_weapon_type == "crossbow" and not bool(actor.get("loaded", true))):
+				return {"ok": false, "reason": "signature-not-ready"}
 	actor["manualOrder"] = order
 	actor["manualTargetId"] = target_id if not target_id.is_empty() and order != "autonomous" else ""
 	if order == "autonomous":
@@ -421,12 +425,40 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	actor["ammoCapacity"] = ranged_capacity
 	actor["ammo"] = clampi(int(ranged_state.get("ammo", actor.get("ammo", ranged_capacity))), 0, ranged_capacity)
 	actor["loaded"] = bool(ranged_state.get("loaded", actor.get("loaded", true))) if actor["weaponType"] == "crossbow" else true
+	actor["rangedSignature"] = _ranged_signature_id(actor)
+	actor["signatureShotUsed"] = false
 	actor["initiativeSeed"] = rng.randf()
 	actor["skillBonuses"] = actor.get("skillBonuses", {}) if actor.get("skillBonuses", {}) is Dictionary else {}
 	actor["combatMemory"] = actor.get("combatMemory", {}).duplicate(true) if actor.get("combatMemory", {}) is Dictionary else {}
 	actor["tacticalExperience"] = maxi(0, int(actor.get("tacticalExperience", 0)))
 	actor["lastMove"] = "guard"
 	return actor
+
+func _ranged_signature_id(actor: Dictionary) -> String:
+	var class_id := str(actor.get("classId", ""))
+	var weapon_type := str(actor.get("weaponType", ""))
+	if class_id == "sagittarius" and weapon_type == "bow":
+		return "piercing_volley"
+	if class_id == "ballistarius" and weapon_type == "crossbow":
+		return "crushing_bolt"
+	return ""
+
+
+func _ranged_signature_hit_bonus(signature_id: String) -> float:
+	return 0.10 if signature_id == "piercing_volley" else 0.0
+
+
+func _ranged_signature_balance_bonus(signature_id: String) -> float:
+	return 14.0 if signature_id == "crushing_bolt" else 0.0
+
+
+func _ranged_signature_name(signature_id: String) -> String:
+	if signature_id == "piercing_volley":
+		return "Piercing Volley"
+	if signature_id == "crushing_bolt":
+		return "Crushing Bolt"
+	return "Ranged Signature"
+
 
 func _weapon_profile(actor: Dictionary) -> Dictionary:
 	var weapon_type := str(actor.get("activeWeaponType", actor.get("weaponType", "melee")))
@@ -619,7 +651,14 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var technique_bonus := float(attack_bonuses.get("techniqueDamage", 0))
 	var weather_evasion := float(defender.get("weatherEvasion", 0.0))
 	var rear_attack_bonus := _rear_attack_bonus(attacker, defender)
-	var hit_chance := clampf(0.75 + (technique + perception - reflexes - defense) * 0.011 + pressure_bonus * 0.001 + rear_attack_bonus - weather_evasion, 0.43, 0.94)
+	var ranged_profile := bool(profile.get("ranged", false))
+	var signature_id := str(attacker.get("rangedSignature", ""))
+	var signature_shot := ranged_profile and str(attacker.get("manualOrder", "autonomous")) == "signature" and not bool(attacker.get("signatureShotUsed", false)) and not signature_id.is_empty()
+	var signature_hit_bonus := _ranged_signature_hit_bonus(signature_id) if signature_shot else 0.0
+	var hit_chance := clampf(0.75 + (technique + perception - reflexes - defense) * 0.011 + pressure_bonus * 0.001 + rear_attack_bonus - weather_evasion + signature_hit_bonus, 0.43, 0.94)
+	if signature_shot:
+		attacker["signatureShotUsed"] = true
+		attacker["manualOrder"] = "ranged"
 	var attack_speed := clampf(float(profile.get("interval", 1.0)) - agility * 0.032 - tempo_bonus * 0.035, 0.58, 1.65)
 	var efficiency := clampf(float(attack_bonuses.get("staminaEfficiency", 0)) * 0.035, 0.0, 0.34)
 	var stamina_cost := float(profile.get("staminaCost", 10.0)) * (1.0 - efficiency) + strength * 0.22
@@ -634,8 +673,15 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		attacker["ammo"] = maxi(0, int(attacker.get("ammo", 0)) - 1)
 		if str(attacker.get("weaponType", "")) == "crossbow":
 			attacker["loaded"] = false
-	var move_name := "shot" if ranged else "strike"
+	var move_name := "signature-shot" if signature_shot else "shot" if ranged else "strike"
 	attacker["lastMove"] = move_name
+	if signature_shot:
+		var projectile_name := "bolt" if str(attacker.get("weaponType", "")) == "crossbow" else "arrow"
+		_emit("signature-shot", "%s unleashes %s with a %s." % [str(attacker.get("name", "The gladiator")), _ranged_signature_name(signature_id), projectile_name], str(attacker.get("id", "")), str(defender.get("id", "")), {
+			"signatureTechnique": signature_id,
+			"projectile": str(attacker.get("weaponType", "")),
+			"ammoRemaining": maxi(0, int(attacker.get("ammo", 0)) - 1)
+		})
 
 	# Each defender records the weapon-school pattern it faces. High-awareness fighters
 	# can convert repeated observations into a bounded defensive response.
@@ -670,7 +716,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		defender["stamina"] = maxf(0.0, float(defender["stamina"]) - 2.2)
 		attacker["combo"] = 0
 		attacker["balance"] = maxf(0.0, float(attacker.get("balance", 100.0)) - 2.0)
-		_emit("evade", "%s slips clear of %s's %s." % [str(defender["name"]), str(attacker["name"]), move_name], str(defender.get("id", "")), str(attacker.get("id", "")))
+		var evade_details: Dictionary = {"signatureTechnique": signature_id} if signature_shot else {}
+		_emit("evade", "%s slips clear of %s's %s." % [str(defender["name"]), str(attacker["name"]), move_name], str(defender.get("id", "")), str(attacker.get("id", "")), evade_details)
 		return
 
 	var damage_bonus := float(attack_bonuses.get(str(profile.get("skillKey", "damage")), 0))
@@ -707,7 +754,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	attacker["combo"] = mini(5, int(attacker.get("combo", 0)) + 1)
 	attacker["hits"] = int(attacker.get("hits", 0)) + 1
 	attacker["pressure"] = minf(100.0, float(attacker.get("pressure", 0.0)) + 7.0 + pressure_bonus)
-	var balance_damage := 5.5 + float(attack_bonuses.get("balanceDamage", 0)) * 0.7 + strength * 0.25
+	var signature_balance_bonus := _ranged_signature_balance_bonus(signature_id) if signature_shot else 0.0
+	var balance_damage := 5.5 + float(attack_bonuses.get("balanceDamage", 0)) * 0.7 + strength * 0.25 + signature_balance_bonus
 	defender["balance"] = maxf(0.0, float(defender.get("balance", 100.0)) - balance_damage)
 	var message := "%s %s %s for %d damage." % [str(attacker["name"]), "shoots" if ranged else "strikes", str(defender["name"]), damage]
 	if critical:
@@ -729,6 +777,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		"ranged": ranged,
 		"rearAttack": rear_attack_bonus > 0.0
 	}
+	if signature_shot:
+		impact_details["signatureTechnique"] = signature_id
 	_emit("hit", message, str(attacker.get("id", "")), str(defender.get("id", "")), impact_details)
 	_record_bond_rescue(attacker, defender)
 	if float(defender["balance"]) < 22.0 and int(defender["hp"]) > 0:
