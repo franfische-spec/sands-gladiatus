@@ -1,3 +1,11 @@
+## 2026-12-07 — Architect-led Ludus construction and 50-gladiator housing
+
+- Added an original architect pixel character beside the Domina on the upper floor and a direct clickable entry to the construction office.
+- Made optional Ludus extras purchasable there: sanctuary, four assignable private chambers, Hall of Champions, additional palus posts, log-carry station, footwork lanes and shield-wall station. Purchases and room assignments persist in campaign saves; commissioned structures are rendered in the Ludus.
+- New campaigns start with space for 15 gladiators. Seven progressively priced courtyard expansions add five places apiece, reaching 50; existing barracks tiers retain their capacity bonus. Recruitment is blocked at the purchased housing limit.
+- Added native/Node regression tests and actual 1600×900 / 1920×1080 captures with 50 real database-generated fighters (artifact 16122503467). Visually inspected both captures.
+- Full Godot Native CI run 47958927216 passed: import/boot, Node contracts, native campaign/combat/renderer, Step 6/7/architect tests, Allegro atlas checks, Ludus and arena captures, and Windows/Linux exports.
+- Training-station stat effects, sanctuary prayer interactions and dynamic Hall of Champions records remain follow-up work; the structures are currently purchasable, persistent and visually represented. The original Estate remains the startup view; Step 8/live-entry replacement was not performed.
 ## 2026-12-07 — Ludus Phase 1, Step 7: campaign HUD and complete navigation
 
 - Completed the screen-space HUD over the 480×270 native Ludus with live campaign date/season, denarii, renown, grain stock and morale. HUD text remains at least 16 screen pixels at review resolutions; the pixel-art canvas keeps integer nearest-neighbour scaling.
