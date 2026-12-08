@@ -1147,7 +1147,7 @@ func _draw_profile_arm_guard_band(image: Image, palette: Dictionary, style: Stri
 			color = palette["g"]
 		_set_pixel_safe(image, int(point.x), int(point.y), color)
 	# A single raised rivet, stitch or leather knot separates each school's guard family.
-	var accent := palette["l"] if textile_style else palette["w"] if hide_style else palette["k"] if archer_style else palette["y"]
+	var accent: Color = palette["l"] if textile_style else palette["w"] if hide_style else palette["k"] if archer_style else palette["y"]
 	_set_pixel_safe(image, int(center.x), int(center.y), accent)
 
 
