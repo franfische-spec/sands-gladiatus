@@ -34,6 +34,7 @@ var _skill_fighter_selector: OptionButton
 var _selected_skill_fighter_id := ""
 var _selected_skill_school_id := ""
 var _selected_shop_fighter_id := ""
+var _selected_relationship_fighter_id := ""
 var _view_container: VBoxContainer
 var _skill_node_list: VBoxContainer
 var _arena_format_selector: OptionButton
@@ -167,6 +168,7 @@ func show_view(view_id: String) -> void:
 		"hall": _build_champions_hall_view()
 		"stables": _build_stables_view()
 		"roster": _build_roster_view()
+		"relationships": _build_relationship_history_view()
 		"training": _build_training_view()
 		"arena": _build_arena_view()
 		"skills": _build_skills_view()
@@ -774,6 +776,161 @@ func _build_roster_view() -> void:
 		equipment_button.disabled = not active_fighter
 		equipment_button.pressed.connect(_on_open_fighter_market.bind(fighter_id))
 		actions.add_child(equipment_button)
+		var relationship_button := _button("BONDS & HISTORY", Color("#665136"))
+		relationship_button.custom_minimum_size = Vector2(184.0, 29.0)
+		relationship_button.pressed.connect(_on_open_fighter_relationships.bind(fighter_id))
+		career.add_child(relationship_button)
+
+func _build_relationship_history_view() -> void:
+	_view_container.add_child(_section_heading("BONDS & SHARED HISTORY", "Friendship, rivalry, trust and debt are built through shared events. Household loyalty and fear remain separate."))
+	var roster: Array = campaign.state.get("roster", [])
+	if roster.is_empty():
+		_view_container.add_child(_label("No gladiator records are available.", 11, Color("#b8aa91")))
+		return
+	var navigation := HBoxContainer.new()
+	navigation.add_theme_constant_override("separation", 9)
+	_view_container.add_child(navigation)
+	var back := _button("RETURN TO ROSTER", Color("#665136"))
+	back.pressed.connect(show_view.bind("roster"))
+	navigation.add_child(back)
+	var selector := OptionButton.new()
+	selector.name = "RelationshipFighterSelector"
+	selector.custom_minimum_size = Vector2(250, 32)
+	var selected_index := 0
+	for index in range(roster.size()):
+		var roster_fighter: Dictionary = roster[index]
+		var roster_id := str(roster_fighter.get("id", ""))
+		selector.add_item(str(roster_fighter.get("name", "Gladiator")))
+		selector.set_item_metadata(index, roster_id)
+		if roster_id == _selected_relationship_fighter_id:
+			selected_index = index
+	selector.select(selected_index)
+	_selected_relationship_fighter_id = str(selector.get_item_metadata(selected_index))
+	selector.item_selected.connect(_on_relationship_fighter_selected.bind(selector))
+	navigation.add_child(selector)
+	var fighter := _fighter_by_id(_selected_relationship_fighter_id)
+	if fighter.is_empty():
+		fighter = roster[0]
+		_selected_relationship_fighter_id = str(fighter.get("id", ""))
+	var condition := "FALLEN" if bool(fighter.get("fallen", false)) else "FREED" if bool(fighter.get("freed", false)) else "EXECUTED" if bool(fighter.get("executed", false)) else "ACTIVE"
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 18)
+	_view_container.add_child(summary)
+	summary.add_child(_metric("GLADIATOR", str(fighter.get("name", "Unknown"))))
+	summary.add_child(_metric("RECORD", str(fighter.get("record", "0–0"))))
+	summary.add_child(_metric("STATUS", condition))
+	var relationships: Array[Dictionary] = campaign.get_fighter_relationships(_selected_relationship_fighter_id)
+	var active_relationships: Array[Dictionary] = []
+	var former_relationships: Array[Dictionary] = []
+	for relationship in relationships:
+		if bool(relationship.get("active", false)):
+			active_relationships.append(relationship)
+		else:
+			former_relationships.append(relationship)
+	_view_container.add_child(_section_heading("CLOSEST ACTIVE BONDS", "The three strongest current ties. Each relationship is reciprocal and carries its own recent event history."))
+	var active_list := VBoxContainer.new()
+	active_list.name = "ActiveRelationshipHistory"
+	active_list.add_theme_constant_override("separation", 8)
+	_view_container.add_child(active_list)
+	for index in range(mini(3, active_relationships.size())):
+		_add_relationship_history_card(active_list, active_relationships[index])
+	if active_relationships.is_empty():
+		active_list.add_child(_label("No active bonds yet. Shared station drills can build respect; arena rescues and team victories leave lasting memories.", 10, Color("#b8aa91")))
+	if active_relationships.size() > 3:
+		active_list.add_child(_label("%d additional active bonds remain in the roster record." % (active_relationships.size() - 3), 9, Color("#b08b55")))
+	if not former_relationships.is_empty():
+		_view_container.add_child(_section_heading("FORMER COMPANIONS", "A fallen or departed gladiator can remain part of someone's personal history."))
+		var former_list := VBoxContainer.new()
+		former_list.name = "FormerRelationshipHistory"
+		former_list.add_theme_constant_override("separation", 8)
+		_view_container.add_child(former_list)
+		for relationship in former_relationships.slice(0, 3):
+			_add_relationship_history_card(former_list, relationship)
+
+
+func _add_relationship_history_card(container: VBoxContainer, relationship: Dictionary) -> void:
+	var bond: Dictionary = relationship.get("bond", {})
+	var partner_id := str(relationship.get("partnerId", "unknown"))
+	var panel := PanelContainer.new()
+	panel.name = "RelationshipBond_%s" % partner_id.validate_node_name()
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#6d5637"), 0))
+	container.add_child(panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 6)
+	panel.add_child(_with_margin(content, 10, 8))
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 12)
+	content.add_child(heading)
+	var name_label := _label(str(relationship.get("partnerName", "Unknown gladiator")), 13, Color("#ead8b6"), true)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(name_label)
+	var kind := str(bond.get("kind", "acquaintance")).to_upper()
+	var kind_color := Color("#82946b") if kind == "FRIEND" else Color("#ad7164") if kind == "RIVAL" else Color("#b08b55")
+	heading.add_child(_label("%s · %s" % [kind, str(relationship.get("partnerStatus", "ACTIVE"))], 9, kind_color, true))
+	content.add_child(_label("AFFINITY %+d · %d SHARED EVENTS" % [int(bond.get("affinity", 0)), int(bond.get("events", 0))], 9, Color("#b8aa91")))
+	var dimensions := GridContainer.new()
+	dimensions.name = "RelationshipDimensions_%s" % partner_id.validate_node_name()
+	dimensions.columns = 5
+	dimensions.add_theme_constant_override("h_separation", 8)
+	dimensions.add_theme_constant_override("v_separation", 4)
+	content.add_child(dimensions)
+	for item in [["TRUST", "trust"], ["RESPECT", "respect"], ["RESENTMENT", "resentment"], ["ADMIRATION", "admiration"], ["OBLIGATION", "obligation"]]:
+		var metric_cell := VBoxContainer.new()
+		metric_cell.custom_minimum_size = Vector2(88, 0)
+		metric_cell.add_child(_label(str(item[0]), 8, Color("#b08b55"), true))
+		var value := clampi(int(bond.get(str(item[1]), 50 if str(item[1]) != "resentment" and str(item[1]) != "obligation" else 0)), 0, 100)
+		var bar := ProgressBar.new()
+		bar.name = "Bond_%s_%s" % [partner_id.validate_node_name(), str(item[1])]
+		bar.min_value = 0
+		bar.max_value = 100
+		bar.value = value
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 8)
+		bar.add_theme_stylebox_override("background", _panel_style(Color("#171513"), Color("#4b4032"), 0))
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color("#a9824f") if str(item[1]) != "resentment" else Color("#98574c")
+		fill.set_corner_radius_all(0)
+		bar.add_theme_stylebox_override("fill", fill)
+		metric_cell.add_child(bar)
+		metric_cell.add_child(_label(str(value), 9, Color("#d8c7a0"), true))
+		dimensions.add_child(metric_cell)
+	var history: Array = bond.get("history", [])
+	content.add_child(_label("RECENT SHARED EVENTS", 9, Color("#c4a16b"), true))
+	var recent_events: Array = history.slice(maxi(0, history.size() - 4), history.size())
+	recent_events.reverse()
+	if recent_events.is_empty():
+		content.add_child(_label("No shared event recorded yet.", 9, Color("#988d7b")))
+	else:
+		var event_names := {
+			"training_respect": "Shared training built respect",
+			"drill_conflict": "A drill ended in conflict",
+			"shared_victory": "Won an arena bout together",
+			"arena_rescue": "Intervened to protect a companion",
+			"betrayal": "A betrayal strained the bond",
+			"partner_death": "Remembered a fallen companion",
+			"fair_reward": "A fair reward was shared",
+			"medicus_care": "Received care during recovery",
+			"mentorship": "A lesson deepened the bond"
+		}
+		for event in recent_events:
+			content.add_child(_label("DAY %d · %s · AFFINITY %+d" % [
+				int(event.get("day", 1)),
+				str(event_names.get(str(event.get("type", "")), str(event.get("type", "Shared event")).replace("_", " ").capitalize())),
+				int(event.get("delta", 0))
+			], 9, Color("#c8b99d")))
+
+
+func _on_open_fighter_relationships(fighter_id: String) -> void:
+	_selected_relationship_fighter_id = fighter_id
+	show_view("relationships")
+
+
+func _on_relationship_fighter_selected(index: int, selector: OptionButton) -> void:
+	if selector == null or index < 0 or index >= selector.item_count:
+		return
+	_selected_relationship_fighter_id = str(selector.get_item_metadata(index))
+	show_view("relationships")
+
 
 func _on_open_fighter_skills(fighter_id: String) -> void:
 	_selected_skill_fighter_id = fighter_id
@@ -2642,6 +2799,28 @@ func _apply_bout_result() -> void:
 	campaign.state["roster"] = roster
 	for fighter_id in participant_ids:
 		campaign.record_fighter_result(fighter_id, outcome == "players_win")
+	if outcome == "players_win":
+		var surviving_players: Array[String] = []
+		for actor in players:
+			var survivor_id := str(actor.get("id", ""))
+			if int(actor.get("hp", 0)) > 0 and participant_ids.has(survivor_id):
+				surviving_players.append(survivor_id)
+		for first_index in range(surviving_players.size()):
+			for second_index in range(first_index + 1, surviving_players.size()):
+				campaign.apply_bond_event(surviving_players[first_index], surviving_players[second_index], "shared_victory")
+	var processed_rescues: Dictionary = {}
+	for battle_event in combat.battle.get("events", []):
+		if str(battle_event.get("kind", "")) != "bond-rescue":
+			continue
+		var rescuer_id := str(battle_event.get("sourceId", ""))
+		var rescued_id := str(battle_event.get("targetId", ""))
+		var rescue_key := "%s|%s" % [rescuer_id, rescued_id]
+		if rescuer_id.is_empty() or rescued_id.is_empty() or processed_rescues.has(rescue_key):
+			continue
+		if not participant_ids.has(rescuer_id) or not participant_ids.has(rescued_id):
+			continue
+		processed_rescues[rescue_key] = true
+		campaign.apply_bond_event(rescuer_id, rescued_id, "arena_rescue")
 	var reward := _arena_reward(outcome)
 	for fighter_id in participant_ids:
 		campaign.award_fighter_experience(fighter_id, int(reward.get("xp", 0)))
