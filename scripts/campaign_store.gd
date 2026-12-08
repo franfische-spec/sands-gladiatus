@@ -66,6 +66,8 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"yardExpansionLevel": 0,
 		"privateChamberAssignments": {},
 		"trainingAssignments": {},
+		"sanctuaryVisits": [],
+		"sanctuaryRemembrances": [],
 		"settings": {"reducedMotion": false, "animationSpeed": "normal", "confirmReset": true, "theme": "imperial", "bloodEffects": "full", "damageNumbers": true, "compactUi": false, "audioEnabled": false, "audioVolume": 35},
 		"lanista": {"level": 1, "xp": 0, "skillPoints": 1, "skills": {}},
 		"doctore": {"fighterId": null, "level": 1, "xp": 0, "skillPoints": 0, "skills": {}},
@@ -147,8 +149,27 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 	}
 	for building_id in building_caps:
 		buildings[building_id] = clampi(int(buildings.get(building_id, 0)), 0, int(building_caps[building_id]))
+	var legacy_value: Variant = normalized.get("legacy", {})
+	var legacy: Dictionary = legacy_value.duplicate(true) if legacy_value is Dictionary else {}
+	var hall_value: Variant = legacy.get("hall", {})
+	var hall: Dictionary = hall_value.duplicate(true) if hall_value is Dictionary else {}
+	if not hall.get("monuments", []) is Array:
+		hall["monuments"] = []
+	if bool(hall.get("built", false)):
+		buildings["hallOfChampions"] = maxi(1, int(buildings.get("hallOfChampions", 0)))
+	elif int(buildings.get("hallOfChampions", 0)) > 0:
+		hall["built"] = true
+		hall["builtDay"] = maxi(1, int(hall.get("builtDay", normalized.get("day", 1))))
+	legacy["hall"] = hall
+	for key in ["family", "honors", "history"]:
+		if not legacy.get(key, []) is Array:
+			legacy[key] = []
+	normalized["legacy"] = legacy
 	normalized["ludusBuildings"] = buildings
 	normalized["yardExpansionLevel"] = clampi(int(normalized.get("yardExpansionLevel", 0)), 0, 7)
+	for sanctuary_key in ["sanctuaryVisits", "sanctuaryRemembrances"]:
+		if not normalized.get(sanctuary_key, []) is Array:
+			normalized[sanctuary_key] = []
 
 	var housed_ids: Dictionary = {}
 	for fighter_value in normalized.get("roster", []):
@@ -702,7 +723,23 @@ func purchase_ludus_facility(facility_id: String, catalog: Dictionary) -> Dictio
 	state["denarii"] = int(state.get("denarii", 0)) - cost
 	levels[facility_id] = level + 1
 	state["ludusBuildings"] = levels
-	_append_event("The architect commissioned %s." % str(facility.get("name", facility_id)))
+	if facility_id == "hallOfChampions":
+		var legacy_value: Variant = state.get("legacy", {})
+		var legacy: Dictionary = legacy_value.duplicate(true) if legacy_value is Dictionary else {}
+		var hall_value: Variant = legacy.get("hall", {})
+		var hall: Dictionary = hall_value.duplicate(true) if hall_value is Dictionary else {}
+		var first_commission := not bool(hall.get("built", false))
+		hall["built"] = true
+		hall["builtDay"] = maxi(1, int(hall.get("builtDay", state.get("day", 1))))
+		if not hall.get("monuments", []) is Array:
+			hall["monuments"] = []
+		legacy["hall"] = hall
+		state["legacy"] = legacy
+		if first_commission:
+			state["morale"] = mini(100, int(state.get("morale", 50)) + 2)
+		_append_event("The Hall of Champions was commissioned by the architect.")
+	else:
+		_append_event("The architect commissioned %s." % str(facility.get("name", facility_id)))
 	return {"ok": true, "cost": cost, "level": level + 1, "facility": facility}
 
 
@@ -981,6 +1018,96 @@ func grant_champion_reward(fighter_id: String, reward_kind: String) -> Dictionar
 		return {"ok": true, "cost": cost, "reward": reward}
 	return {"ok": false, "reason": "fighter-not-found"}
 
+func pray_at_sanctuary(fighter_id: String, intention: String) -> Dictionary:
+	if _has_active_run():
+		return {"ok": false, "reason": "arena-active"}
+	var buildings: Dictionary = state.get("ludusBuildings", {})
+	if int(buildings.get("sanctuary", 0)) <= 0:
+		return {"ok": false, "reason": "sanctuary-not-built"}
+	if not intention in ["courage", "gratitude", "rest"]:
+		return {"ok": false, "reason": "invalid-intention"}
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)):
+			return {"ok": false, "reason": "fighter-ineligible"}
+		var day := maxi(1, int(state.get("day", 1)))
+		var last_prayer_day := int(fighter.get("sanctuaryLastPrayerDay", -1000))
+		if day - last_prayer_day < 7:
+			return {"ok": false, "reason": "prayer-cooldown", "daysRemaining": 7 - (day - last_prayer_day)}
+		if intention == "rest":
+			var training_value: Variant = state.get("trainingAssignments", {})
+			var training: Dictionary = training_value if training_value is Dictionary else {}
+			if not training.has(fighter_id):
+				return {"ok": false, "reason": "no-training-assignment"}
+			var assignment: Dictionary = training[fighter_id].duplicate(true)
+			assignment["fatigue"] = maxi(0, int(assignment.get("fatigue", 0)) - 1)
+			training[fighter_id] = assignment
+			state["trainingAssignments"] = training
+		match intention:
+			"courage":
+				fighter["fear"] = maxi(0, int(fighter.get("fear", 0)) - 2)
+			"gratitude":
+				fighter["loyalty"] = mini(100, int(fighter.get("loyalty", 50)) + 2)
+			"rest":
+				pass
+		fighter["sanctuaryLastPrayerDay"] = day
+		var intention_text := {
+			"courage": "prayed for courage and steadiness",
+			"gratitude": "offered thanks for the household's protection",
+			"rest": "sought calm and respite from training"
+		}
+		_append_fighter_career_event(fighter, "prayer", "At the sanctuary, %s." % str(intention_text.get(intention, "prayed quietly")))
+		roster[index] = fighter
+		state["roster"] = roster
+		state["morale"] = mini(100, int(state.get("morale", 50)) + 1)
+		var visits: Array = state.get("sanctuaryVisits", [])
+		visits.push_front({"fighterId": fighter_id, "name": str(fighter.get("name", "A gladiator")), "intention": intention, "day": day})
+		while visits.size() > 80:
+			visits.pop_back()
+		state["sanctuaryVisits"] = visits
+		_append_event("%s visited the sanctuary and %s." % [str(fighter.get("name", "A gladiator")), str(intention_text.get(intention, "prayed quietly"))])
+		return {"ok": true, "intention": intention, "day": day}
+	return {"ok": false, "reason": "fighter-not-found"}
+
+
+func remember_at_sanctuary(fighter_id: String) -> Dictionary:
+	if _has_active_run():
+		return {"ok": false, "reason": "arena-active"}
+	var buildings: Dictionary = state.get("ludusBuildings", {})
+	if int(buildings.get("sanctuary", 0)) <= 0:
+		return {"ok": false, "reason": "sanctuary-not-built"}
+	for fighter in state.get("roster", []):
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		if not bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)):
+			return {"ok": false, "reason": "not-fallen"}
+		var remembrances: Array = state.get("sanctuaryRemembrances", [])
+		for existing in remembrances:
+			if str(existing.get("fighterId", "")) == fighter_id:
+				return {"ok": false, "reason": "already-remembered"}
+		var day := maxi(1, int(state.get("day", 1)))
+		var entry := {
+			"fighterId": fighter_id,
+			"name": str(fighter.get("name", "A fallen gladiator")),
+			"school": database_school_name(str(fighter.get("classId", ""))),
+			"record": str(fighter.get("record", "0–0")),
+			"day": day,
+			"inscription": "%s. %s in the arena; remembered by the house." % [str(fighter.get("name", "A fallen gladiator")), str(fighter.get("record", "0–0"))]
+		}
+		remembrances.push_front(entry)
+		while remembrances.size() > 80:
+			remembrances.pop_back()
+		state["sanctuaryRemembrances"] = remembrances
+		_append_fighter_career_event(fighter, "remembrance", "The household gathered at the sanctuary to remember this fallen gladiator.")
+		state["morale"] = mini(100, int(state.get("morale", 50)) + 1)
+		_append_event("%s was remembered in the sanctuary." % str(fighter.get("name", "A fallen gladiator")))
+		return {"ok": true, "entry": entry}
+	return {"ok": false, "reason": "fighter-not-found"}
+
+
 func build_champion_hall() -> Dictionary:
 	if _has_active_run():
 		return {"ok": false, "reason": "arena-active"}
@@ -997,6 +1124,10 @@ func build_champion_hall() -> Dictionary:
 		hall["monuments"] = []
 	legacy["hall"] = hall
 	state["legacy"] = legacy
+	var raw_buildings: Variant = state.get("ludusBuildings", {})
+	var buildings: Dictionary = raw_buildings.duplicate(true) if raw_buildings is Dictionary else {}
+	buildings["hallOfChampions"] = 1
+	state["ludusBuildings"] = buildings
 	state["morale"] = mini(100, int(state.get("morale", 50)) + 2)
 	_append_event("The Hall of Champions was founded. Its pedestals await the house's earned names.")
 	return {"ok": true, "builtDay": int(hall["builtDay"])}

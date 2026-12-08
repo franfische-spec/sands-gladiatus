@@ -628,7 +628,8 @@ func configure_campaign_state(campaign_state: Dictionary, sprite_data: Dictionar
 			str(campaign_state.get("weather", "clear")),
 			_yard_expansion_level,
 			int(_campaign_upgrades.get("barracks", 0)),
-			_campaign_ludus_buildings
+			_campaign_ludus_buildings,
+			campaign_state.get("legacy", {}).get("hall", {}).get("monuments", [])
 		)
 	if is_instance_valid(_interface_layer):
 		_interface_layer.call("configure_campaign_state", campaign_state)

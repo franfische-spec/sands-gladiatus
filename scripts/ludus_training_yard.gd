@@ -69,6 +69,7 @@ var _omitted_fighter_count := 0
 var _fighter_capacity := BASE_YARD_CAPACITY
 var _yard_expansion_level := 0
 var _construction_levels: Dictionary = {}
+var _hall_monuments: Array = []
 var _season := "summer"
 var _weather := "clear"
 var _clock := 0.0
@@ -92,12 +93,14 @@ func configure(
 	weather: String = "clear",
 	yard_expansion_level: int = 0,
 	barracks_level: int = 0,
-	construction_levels: Dictionary = {}
+	construction_levels: Dictionary = {},
+	hall_monuments: Array = []
 ) -> void:
 	_season = season
 	_weather = weather
 	_yard_expansion_level = clampi(yard_expansion_level, 0, 7)
 	_construction_levels = construction_levels.duplicate(true)
+	_hall_monuments = hall_monuments.duplicate(true)
 	_fighter_capacity = mini(
 		MAX_VISIBLE_FIGHTERS,
 		BASE_YARD_CAPACITY + clampi(barracks_level, 0, 3) * 2 + _yard_expansion_level * 5
@@ -178,6 +181,13 @@ func get_yard_expansion_level() -> int:
 
 func get_construction_levels() -> Dictionary:
 	return _construction_levels.duplicate(true)
+
+
+func get_hall_monument_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for monument in _hall_monuments:
+		ids.append(str(monument.get("fighterId", "")))
+	return ids
 
 
 func set_environment(season: String, weather: String) -> void:
@@ -348,12 +358,34 @@ func _draw_commissioned_facilities(image: Image, sand_shadow: Color, sand_light:
 		_yard_rect(image, 430, 15, 42, 36, Color("#6d5a45"))
 		_yard_rect(image, 426, 12, 48, 4, Color("#d2bb8e"))
 		_yard_rect(image, 430, 17, 42, 2, Color("#927a5a"))
-		for bust_x in [434, 447, 460]:
-			_yard_rect(image, bust_x, 25, 7, 7, Color("#b9a37d"))
-			_yard_rect(image, bust_x + 1, 22, 5, 4, Color("#d2bb8e"))
-			_yard_rect(image, bust_x + 1, 32, 5, 7, iron)
-			_yard_rect(image, bust_x, 39, 7, 2, Color("#b88a4c"))
+		var bust_positions := [434, 447, 460]
+		for index in range(bust_positions.size()):
+			var bust_x: int = bust_positions[index]
 			_yard_rect(image, bust_x - 1, 42, 9, 4, Color("#40352b"))
+			_yard_rect(image, bust_x, 39, 7, 2, Color("#b88a4c"))
+			if index < _hall_monuments.size():
+				var monument: Dictionary = _hall_monuments[index]
+				var fate := str(monument.get("fate", "living"))
+				var kind := str(monument.get("kind", "bust"))
+				var stone := Color("#9b7650") if fate == "fallen" else Color("#b9a37d")
+				var highlight := Color("#c28b61") if fate == "fallen" else Color("#d2bb8e")
+				if kind == "plaque":
+					_yard_rect(image, bust_x - 1, 26, 9, 11, stone)
+					_yard_rect(image, bust_x, 27, 7, 2, highlight)
+					_yard_rect(image, bust_x + 1, 31, 5, 1, Color("#40352b"))
+					_yard_rect(image, bust_x + 1, 34, 5, 1, Color("#40352b"))
+				elif kind == "statue":
+					_yard_rect(image, bust_x, 18, 7, 21, Color("#40352b"))
+					_yard_rect(image, bust_x + 1, 18, 5, 20, stone)
+					_yard_rect(image, bust_x + 2, 15, 3, 4, highlight)
+					_yard_rect(image, bust_x + 1, 22, 5, 2, highlight)
+				else:
+					_yard_rect(image, bust_x, 25, 7, 7, stone)
+					_yard_rect(image, bust_x + 1, 22, 5, 4, highlight)
+					_yard_rect(image, bust_x + 1, 32, 5, 7, iron)
+			else:
+				_yard_rect(image, bust_x + 1, 26, 5, 9, Color("#40352b"))
+				_yard_rect(image, bust_x + 2, 27, 3, 7, Color("#6d5a45"))
 
 
 func _draw_yard_extensions(image: Image, shadow: Color, highlight: Color, wood: Color) -> void:
