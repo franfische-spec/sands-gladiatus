@@ -3,6 +3,7 @@
 - Added an optional recovery companion selector to Market salve treatment. The player can choose an existing active reciprocal partner to attend the injured gladiator; treating alone remains unchanged and creates no bond event.
 - The explicit companion-assisted salve action applies the bounded `medicus_care` relationship event to both partners and their individual career histories. Invalid, inactive, unbonded or non-salve companion choices are rejected before consuming the item.
 - Added native coverage for solo care, symmetric relationship changes, career-history provenance, invalid companion rejection and item consumption. The review fixture captures the actual companion selector.
+- Corrected the review-only market capture fixture to restore the injured patient's temporary state after the Market screenshot, preserving the subsequent 3v3 Arena capture.
 
 ## 2026-12-08 — Native reciprocal bonds and personal relationship history (verified)
 

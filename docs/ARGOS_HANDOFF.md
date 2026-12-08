@@ -1200,3 +1200,16 @@
 - Verification: P171 code is committed; full Godot Native CI and the refreshed Market screenshot are pending on the exact current HEAD. Do not claim P171 validated until its exact run passes and artifact is inspected.
 - Next actions: (1) run/verify full CI and inspect the Market recovery companion selector; (2) connect fair-reward relationship consequences once individual reward allocation is a real player decision; (3) add drill conflict/betrayal and partner-death events only when their corresponding native gameplay decisions/resolution exist.
 
+
+
+## P172 — Isolate Medicus review fixture from the subsequent Arena capture (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; parent HEAD: `8da80e8e576ea6a54be18300e525dbbc3c617e08`; implementation/harness fix commit: `8da80e8e576ea6a54be18300e525dbbc3c617e08`.
+- Re-fetched branch HEAD and re-read mandatory agent rules, continuity protocol and P171 handoff before changing the capture pipeline. No rule repair required.
+- Exact prior CI run `47978399854` passed Node contracts, Godot import/parse and boot, core/native save/combat/render tests, Ludus Steps 6/7/architect/50, training-facility progression, sanctuary/Hall, native relationship/Medicus tests, atlas export/Allegro validation and arena 3v3/5v5 plus Ludus screenshots. The final broad UI capture generated the entry, villa, roster, relationships, skill tree, market, training, sanctuary, Hall and Stables images successfully, then failed at the three-a-side format assertion. The Arena itself had not lost its format.
+- Root cause: the Market review fixture intentionally lowers the first gladiator's HP and raises injury severity to prove the optional companion-assisted salve selector. The same in-memory campaign is reused for the later 3v3 Arena capture; the temporary injury correctly made that gladiator ineligible, leaving only two deployable fighters. This was a review-fixture state leak, not a gameplay/campaign rule defect.
+- `tools/capture_ui_review.gd`: after successfully saving `market-shop.png` with the injured patient and companion selector visible, restores that review-only patient's HP to max and injury to zero before Training and Arena captures. The captured Market screenshot remains unchanged.
+- `tests/native-relationship-bonds.test.cjs`: adds a contract ensuring the review harness captures Market first, restores temporary medical state, then later reaches the Arena capture.
+- Verification: code/harness commit `8da80e8...` is remotely verified. New full Godot Native CI run is pending; no pass claim for P172 until its exact run finishes and the refreshed Market artifact is inspected.
+- Next actions: (1) verify full CI including the Arena capture and Windows/Linux exports; (2) inspect `market-shop.png` and confirm the companion choice is visible; (3) then continue the next relationship source only when an actual campaign decision exists.
+
