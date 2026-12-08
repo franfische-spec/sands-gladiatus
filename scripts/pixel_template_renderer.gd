@@ -257,7 +257,10 @@ func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_sty
 		# Each helmet family gets a distinct edge profile rather than the same rounded cap.
 		match helmet_style:
 			"crest":
-				_pixel_line(image, head_x - 2, head_y - 1, head_x + 3, head_y - 3, palette["K"])
+				# Murmillo fish-fin ridge sweeps backward above the brow; the open cheek stays visible.
+				_pixel_line(image, head_x - 5, head_y - 2, head_x - 1, head_y - 6, palette["K"])
+				_pixel_line(image, head_x - 1, head_y - 6, head_x + 5, head_y - 4, palette["K"])
+				_pixel_line(image, head_x - 4, head_y - 2, head_x + 3, head_y - 3, palette["g"])
 				_pixel_line(image, head_x + 3, head_y - 3, head_x + 8, head_y - 2, palette["K"])
 				_pixel_line(image, head_x - 1, head_y - 1, head_x + 4, head_y - 2, palette["g"])
 			"high":
@@ -276,8 +279,11 @@ func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_sty
 				_pixel_line(image, head_x + 6, head_y + 6, head_x + 9, head_y + 9, palette["K"])
 				_pixel_line(image, head_x + 2, head_y + 7, head_x + 6, head_y + 8, palette["b"])
 			"closed":
-				_pixel_line(image, head_x + 6, head_y + 5, head_x + 8, head_y + 8, palette["K"])
-				_set_pixel_safe(image, head_x + 7, head_y + 7, palette["b"])
+				# Secutor mask closes the cheek and drops into a long throat/neck guard.
+				_pixel_line(image, head_x + 6, head_y + 4, head_x + 9, head_y + 7, palette["K"])
+				_pixel_line(image, head_x + 9, head_y + 7, head_x + 8, head_y + 11, palette["K"])
+				_pixel_line(image, head_x + 3, head_y + 9, head_x + 8, head_y + 11, palette["K"])
+				_pixel_line(image, head_x + 7, head_y + 7, head_x + 8, head_y + 9, palette["b"])
 			"open":
 				_pixel_line(image, head_x + 3, head_y + 1, head_x + 8, head_y + 1, palette["K"])
 			"hood":
@@ -461,16 +467,19 @@ func _draw_class_signature(image: Image, class_id: String, palette: Dictionary, 
 	# body planes. Their outlines are deliberately visible without relying on house colour.
 	match class_id:
 		"murmillo":
-			# Heavy fish-fin crest and a short raised rim over the brow.
-			_pixel_line(image, 14 + body_x, 4 + body_y, 17 + body_x, 1 + body_y, palette["K"])
-			_pixel_line(image, 17 + body_x, 1 + body_y, 23 + body_x, 2 + body_y, palette["K"])
-			_pixel_line(image, 15 + body_x, 3 + body_y, 21 + body_x, 2 + body_y, palette["g"])
-			_pixel_line(image, 19 + body_x, 3 + body_y, 22 + body_x, 4 + body_y, palette["b"])
+			# Long fish-fin silhouette sweeps rearward from the brow, unique among the Roman helmets.
+			_pixel_line(image, 13 + body_x, 5 + body_y, 10 + body_x, 1 + body_y, palette["K"])
+			_pixel_line(image, 10 + body_x, 1 + body_y, 16 + body_x, -2 + body_y, palette["K"])
+			_pixel_line(image, 16 + body_x, -2 + body_y, 23 + body_x, 0 + body_y, palette["K"])
+			_pixel_line(image, 11 + body_x, 2 + body_y, 20 + body_x, 0 + body_y, palette["g"])
+			_pixel_line(image, 19 + body_x, 2 + body_y, 23 + body_x, 4 + body_y, palette["b"])
 		"secutor":
-			# Enclosed pursuit helmet with a long articulated neck and jaw guard.
-			_stamp(image, [".KKKK.", "KbbbbK", "KbbggK", ".KKKK."], 12 + body_x, 9 + body_y, palette)
-			_pixel_line(image, 13 + body_x, 13 + body_y, 21 + body_x, 13 + body_y, palette["K"])
-			_pixel_line(image, 16 + body_x, 12 + body_y, 20 + body_x, 12 + body_y, palette["j"])
+			# Enclosed pursuit helmet carries a reinforced throat guard and narrow face aperture.
+			_stamp(image, ["..KKKK..", ".KbbbbK.", "KbbggbbK", "KbbbggbK"], 12 + body_x, 9 + body_y, palette)
+			_pixel_line(image, 18 + body_x, 12 + body_y, 22 + body_x, 12 + body_y, palette["j"])
+			_pixel_line(image, 20 + body_x, 12 + body_y, 22 + body_x, 17 + body_y, palette["K"])
+			_pixel_line(image, 16 + body_x, 17 + body_y, 22 + body_x, 17 + body_y, palette["K"])
+			_pixel_line(image, 17 + body_x, 14 + body_y, 21 + body_x, 14 + body_y, palette["b"])
 		"thraex":
 			# One long curved greave and raised knee rim on the leading leg.
 			_pixel_line(image, 18 + body_x, 27 + body_y, 22 + body_x, 28 + body_y, palette["K"])
