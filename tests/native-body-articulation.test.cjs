@@ -28,7 +28,7 @@ test('the 24 authored poses include whole-pixel torso lean and vertical body mov
 test('native composition uses a narrow side profile with staggered limbs and a forward weapon arm', () => {
   assert.match(renderer, /A right-facing fighting profile/);
   assert.match(renderer, /var profile_torso_width := clampi/);
-  assert.match(renderer, /var far_leg_x := 10 \+ back_x/);
+  assert.match(renderer, /var far_leg_x := 12 \+ back_x/);
   assert.match(renderer, /var near_leg_x := 14 \+ front_x/);
   assert.match(renderer, /far_arm_rows/);
   assert.match(renderer, /near_arm_rows/);

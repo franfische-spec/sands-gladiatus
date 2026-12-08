@@ -354,7 +354,7 @@ func _run_suite() -> void:
 		var face_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 		face_detail_image.fill(Color(0, 0, 0, 0))
 		pixel_renderer._draw_face_details(face_detail_image, detail_palette, 0, "none")
-		if face_detail_image.get_pixel(17, 8) != Color("#191719") or face_detail_image.get_pixel(20, 9).a <= 0.0:
+		if face_detail_image.get_pixel(20, 8) != Color("#191719") or face_detail_image.get_pixel(23, 9).a <= 0.0:
 			failures.append("Unhelmeted side-profile face did not render one opponent-facing eye and a projecting nose.")
 		var closed_helmet_face := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 		closed_helmet_face.fill(Color(0, 0, 0, 0))
