@@ -1,8 +1,10 @@
-## 2026-12-08 — Readable fifty-gladiator Ludus courtyard
+## 2026-12-08 — Readable fifty-gladiator Ludus courtyard (verified)
 
-- Kept the original 32×40 full-size fighter previews for a starter Ludus and medium rosters; above 26 visible gladiators the yard now switches to authored 16×20 nearest-neighbour textures, not fractional Sprite2D scaling.
-- Re-spaced the maximum roster into a 13-column, four-row layout with checked sprite bounds, per-actor foot contact and unchanged 50/50 visibility. All pixels remain hard-edged and the yard remains 480×78 logical.
-- Added native checks for exact 32×40 starter previews, all-fifty 16×20 compact previews, whole-yard bounds and contact alignment. Full CI and rendered captures are pending.
+- Kept the original 32×40 full-size fighter previews for starter and medium rosters; above 26 visible gladiators the yard switches to authored 16×20 nearest-neighbour textures, not fractional Sprite2D scaling.
+- Re-spaced the maximum roster into 13 columns and four rows, with exact 1× nodes, checked sprite bounds and foot-contact alignment. The 480×78 logical courtyard still renders all 50 real gladiators.
+- Full Godot Native CI run 47973374892 passed, including all native/Node tests, Godot import/boot, Allegro atlas validation, 3v3/5v5 arena captures, Ludus and UI captures, and Windows/Linux desktop exports.
+- Inspected the real 50-fighter screenshots from artifact 16129785278 at 1600×900 and 1920×1080. All fighters remain distinct and the built training fixtures remain recognizable at both resolutions.
+- The two intermediate CI failures were test-contract defects (fixed-height foot contact and assertions pointed at the Step 6 test instead of the architect suite); both were corrected in commit 7378923 and the full run passed.
 
 ## 2026-12-08 — Sanctuary rituals and campaign-driven Hall of Champions
 
