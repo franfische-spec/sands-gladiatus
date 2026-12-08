@@ -92,6 +92,8 @@ The remaining items below are still planned: richer family-tree and succession U
 - Tracking: [Ludus, villa, adoption, honors, and memorial development design](docs/DESIGN-LUDUS-VILLA-EXPANSIONS.md)
 
 ## P1 — Core ludus gameplay
+
+> **Godot migration status (2026-12-08):** the completed multi-bout/card bullets below describe the imported legacy baseline. The current Godot Arena still runs one bout per `BEGIN BOUT`; the native chained-card lifecycle, intermission and save-safe resource ledger are not yet ported. See [Godot-native chained arena cards](docs/ARENA-CHAINED-CARDS-DESIGN.md).
 - [x] Replace the permanent arena format matrix with a compact weekly docket of three selectable fight invitations.
 - [x] Add a distinct one-bout Pits engagement alongside multi-bout public arena cards and featured games.
 - [x] Make event format, location, entry fee, purse and prestige part of each weekly invitation; expire unclaimed offers when the week advances.
@@ -224,6 +226,7 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Add tactical close/engaged/long/extreme range bands, bow and crossbow effective ranges, melee approach, and retreat windows.
 - [x] Add finite arrow/bolt ammunition, bow firing, and a deliberate crossbow reload turn; persist ammunition between team-combat rounds and expose fire/reload controls in the arena HUD.
 - [x] Support secondary sidearms for ranged fighters (short swords, daggers and parrying blades).
+- [ ] Port multi-bout arena cards to Godot with a persistent active-card save lifecycle, exactly-once bout settlement, player-directed intermission recovery and ranged-ammunition continuity; see [native chained-card design](docs/ARENA-CHAINED-CARDS-DESIGN.md).
 - [x] Add dual-wield loadouts and Dimachaerus/Samurai mastery progression.
 - [x] Add persistent per-fighter weapon proficiencies that improve through relevant use, with ten mastery ranks and bounded live-combat gains.
 - [x] Add unarmed combat proficiency and deterministic disarm attempts; grapples and counters remain open.
