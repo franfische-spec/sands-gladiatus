@@ -450,13 +450,43 @@ func apply_fighter_combat_progress(fighter_id: String, combat_actor: Dictionary)
 		if memory_value is Dictionary:
 			saved_fighter["combatMemory"] = memory_value.duplicate(true)
 		saved_fighter["tacticalExperience"] = clampi(int(combat_actor.get("tacticalExperience", saved_fighter.get("tacticalExperience", 0))), 0, 10000)
+		var newly_fallen := int(saved_fighter.get("hp", 0)) <= 0 and not bool(saved_fighter.get("fallen", false))
+		if newly_fallen:
+			saved_fighter["fallen"] = true
+			_append_fighter_career_event(saved_fighter, "fallen", "Fell in the arena during combat.")
+			state["morale"] = maxi(0, int(state.get("morale", 50)) - 18)
+			state["renown"] = maxi(0, int(state.get("renown", 0)) - 5)
+			_append_event("%s fell in the arena. The ludus mourns a lost gladiator." % str(saved_fighter.get("name", "A gladiator")))
+			var bonds: Array = saved_fighter.get("bonds", [])
+			var partner_ids: Array[String] = []
+			for bond_value in bonds:
+				if bond_value is Dictionary:
+					var partner_id := str(bond_value.get("partnerId", ""))
+					if not partner_id.is_empty() and not partner_ids.has(partner_id):
+						partner_ids.append(partner_id)
+			roster[index] = saved_fighter
+			for partner_id in partner_ids:
+				_apply_bond_event_to_roster(roster, fighter_id, partner_id, "partner_death")
+			# The reciprocal relationship history and the fallen fighter must be
+			# committed together so a reload cannot lose the memorial consequence.
+			state["roster"] = roster
+			return {
+				"ok": true,
+				"fighterId": fighter_id,
+				"hp": 0,
+				"tacticalExperience": int(saved_fighter.get("tacticalExperience", 0)),
+				"newlyFallen": true,
+				"partnerIds": partner_ids
+			}
 		roster[index] = saved_fighter
 		state["roster"] = roster
 		return {
 			"ok": true,
 			"fighterId": fighter_id,
 			"hp": int(saved_fighter.get("hp", 0)),
-			"tacticalExperience": int(saved_fighter.get("tacticalExperience", 0))
+			"tacticalExperience": int(saved_fighter.get("tacticalExperience", 0)),
+			"newlyFallen": false,
+			"partnerIds": []
 		}
 	return {"ok": false, "reason": "fighter-not-found"}
 
