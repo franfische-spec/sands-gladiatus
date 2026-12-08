@@ -346,6 +346,9 @@ func _run_suite() -> void:
 		var intact_armor_image: Image = pixel_renderer.render_frame(intact_armor_fighter, 0)
 		if _count_different_pixels(intact_armor_image, damaged_armor_image, 8, 24, 13, 24) < 2:
 			failures.append("Visible armour wear did not create pixel damage on the chest layer.")
+		var provocator_visual_kit: Dictionary = database.sprites.get("kits", {}).get("provocator", {})
+		if pixel_renderer._shield_family({}, provocator_visual_kit) != "parmula":
+			failures.append("Provocator did not resolve its distinctive round parmula shield silhouette.")
 		var detail_templates: Dictionary = database.sprites.get("templates", {})
 		var detail_kit: Dictionary = database.sprites.get("kits", {}).get("provocator", {})
 		var detail_skin_ramps: Array = detail_templates.get("skinRamps", [])
