@@ -254,7 +254,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_retiarius_galerus(data, palette, support_shoulder)
 	_draw_shield(data, palette, shield_style, frame, shield_art, support_arm_x, support_arm_y)
 	if has_shield_support_arm:
-		_draw_articulated_arm_segment(data, shield_support_elbow, shield_support_grip, far_palette, shield_support_arm_width)
+		_draw_articulated_arm_segment(data, shield_support_elbow, shield_support_grip, far_palette, support_arm_width)
 		_draw_shield_support_hand(data, far_palette, shield_support_grip)
 	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
 	if weapon != "none":
