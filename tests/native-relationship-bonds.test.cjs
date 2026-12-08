@@ -91,3 +91,11 @@ test('the market review fixture restores its temporary salve injury before the l
   assert.ok(capture.indexOf('if not await _save_view("market-shop.png")') < capture.indexOf('post_market_patient["injured"] = 0'));
   assert.ok(capture.indexOf('post_market_patient["injured"] = 0') < capture.indexOf('_app.call("show_view", "arena")'));
 });
+
+test('the Market review screenshot visibly selects the real companion without changing the gameplay default', () => {
+  assert.match(main, /care_companion_selector\.add_item\("TREAT ALONE"\)/);
+  assert.match(capture, /var care_companion_id := str\(care_selector\.get_item_metadata\(1\)\)/);
+  assert.match(capture, /care_selector\.select\(1\)/);
+  assert.match(capture, /UI_MEDICUS_COMPANION_OK/);
+  assert.ok(capture.indexOf('care_selector.select(1)') < capture.indexOf('if not await _save_view("market-shop.png")'));
+});

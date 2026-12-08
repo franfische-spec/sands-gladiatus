@@ -186,6 +186,13 @@ func _capture_review_screens() -> void:
 	if care_selector == null or care_selector.item_count < 2:
 		_fail("The Market did not expose an existing relationship as a medical recovery companion option.")
 		return
+	var care_companion_id := str(care_selector.get_item_metadata(1))
+	var care_companion_label := care_selector.get_item_text(1)
+	if care_companion_id.is_empty() or care_companion_id == str(care_patient.get("id", "")) or not care_companion_label.begins_with("WITH · "):
+		_fail("The Market medical selector did not offer a distinct existing bonded companion.")
+		return
+	care_selector.select(1)
+	print("UI_MEDICUS_COMPANION_OK %s" % care_companion_label)
 	var equipment_nodes := _app.find_child("EquipmentList", true, false) as VBoxContainer
 	var armoury_icons := _app.find_children("ArmouryIcon", "TextureRect", true, false)
 	if equipment_nodes == null or equipment_nodes.get_child_count() < 5 or armoury_icons.size() < 5:
