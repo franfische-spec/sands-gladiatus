@@ -1394,3 +1394,14 @@
 
 - Next 1–3 actions: (1) refine 24-frame animation silhouettes and joint articulation across the 16 schools; (2) unify the remaining management screens with the same compact stone/parchment/pixel visual language; (3) measure Windows/Linux p95 frame time under 1v1/3v3/5v5 and manually launch the exported builds.
 - External/editor status remains unchanged: Prometheor still requires owner-side participant connection; do not assume a Ziva or GDAI live editor session is active.
+
+
+## P185 — Grounded knockdown recovery pose (2026-12-08)
+
+- Active branch: `migration/godot-4-runtime`. This slice modifies only the terminal descriptor in `data/sprites.json` and visual regression coverage; it does not change combat resolution, damage, attributes, weapon stats, save data, progression, or atlas indices.
+- Re-authored impact frame 6 (existing atlas index 45) as the settled prone hold: knees unbent, both feet grounded, arms brought back alongside the torso, and body weight retained low after impact. The preceding five impact frames and the `[43, 44, 45]` finite fallen animation remain in place.
+- `tests/godot_native_test.gd` now validates all six adjacent hit/stagger/knockdown frames across all 16 schools × four physiques, with a 24-pixel minimum visual difference gate, and checks the terminal pose's knee, foot and arm settling.
+- `tests/native-combat-animation-tracks.test.cjs` locks the final prone descriptor and existing fallen-track indices.
+- Code commits: `d759fccb49952ce4a3c96b56904baf4b2d250750` (pose data), `67446e039ec89882c955c2826c33b8f4a0bae2ed` (native all-school visual coverage), `f95ba3aff7804f2f37de37cc63f200023e97d2c5` and `501dd73e5357c81814297fa563ac3b88db982240` (Node animation contract and regex correction).
+- Verification status at handoff: code and tests committed; exact-head CI has not yet been checked. Inspect the new `gladiator-impact-review-atlas-32x40.png` artifact and 1v1 fall sequence before calling the new pose final.
+- Next actions: verify Godot parse/native tests/Node contracts, inspect regenerated fallen frames at 8× and in a runtime combat capture, then update this handoff and roadmap with the exact verified run. If the terminal pose reads awkwardly at native scale, refine only the impact descriptor and rerun the exact suite.
