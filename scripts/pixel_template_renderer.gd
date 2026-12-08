@@ -144,17 +144,19 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var shield_style := _shield_family(loadout, kit)
 	var has_shield_support_arm := shield_style not in ["none", "net", "lasso"]
 	var shield_support_grip := Vector2i.ZERO
+	var shield_support_elbow := Vector2i.ZERO
+	var shield_support_arm_width := 3
 	if has_shield_support_arm:
 		shield_support_grip = _shield_grip_point(shield_style, frame, support_arm_x, support_arm_y)
 		var support_shoulder := Vector2i(torso_left + 1, arm_top_y + body_y + 1)
 		var support_midpoint := (Vector2(support_shoulder) + Vector2(shield_support_grip)) * 0.5
 		var support_elbow_x := clampi(int(round(support_midpoint.x)) + int(frame.get("supportElbowX", -1)), 0, GRID_W - 1)
 		var support_elbow_y := clampi(int(round(support_midpoint.y)) + int(frame.get("supportElbowY", 1)), 0, GRID_H - 1)
-		var support_elbow := Vector2i(support_elbow_x, support_elbow_y)
-		var support_arm_width := clampi(profile_arm_width, 3, 4)
-		_draw_articulated_arm_segment(data, support_shoulder, support_elbow, far_palette, support_arm_width)
-		_draw_articulated_arm_segment(data, support_elbow, shield_support_grip, far_palette, support_arm_width)
-		_set_pixel_safe(data, support_elbow.x, support_elbow.y, far_palette["m"])
+		shield_support_elbow = Vector2i(support_elbow_x, support_elbow_y)
+		shield_support_arm_width = clampi(profile_arm_width, 3, 4)
+		# The upper segment remains behind the ribs; the forearm is layered across
+		# the shield's inner face so its elbow bend remains legible at 32×40.
+		_draw_articulated_arm_segment(data, support_shoulder, shield_support_elbow, far_palette, shield_support_arm_width)
 	else:
 		# Net, lasso and shieldless schools retain their compact rear-arm silhouette.
 		_stamp_scaled_rows(data, far_arm_rows, 10 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
@@ -228,6 +230,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_draw_profile_head(data, palette, seed, _helmet_family(loadout, kit), helmet_art, layers, body_x + arm_lean, body_y)
 	_draw_shield(data, palette, shield_style, frame, shield_art, support_arm_x, support_arm_y)
 	if has_shield_support_arm:
+		_draw_articulated_arm_segment(data, shield_support_elbow, shield_support_grip, far_palette, shield_support_arm_width)
 		_draw_shield_support_hand(data, far_palette, shield_support_grip)
 	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
 	if weapon != "none":
