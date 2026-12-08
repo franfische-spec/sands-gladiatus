@@ -72,7 +72,7 @@ test('3v3 and 5v5 captures use crisp integer fighter scales', () => {
 
 
 test('1v1 camera uses a larger integer hero scale with matching origins, effects and ground shadows', () => {
-  assert.match(stage, /const SOLO_DISPLAY_SCALE := 5\.0/);
+  assert.match(stage, /const SOLO_DISPLAY_SCALE := 6\.0/);
   assert.match(stage, /player_sprite\.configure\(player, sprite_data, false, false, SOLO_DISPLAY_SCALE\)/);
   assert.match(stage, /enemy_sprite\.configure\(enemy, sprite_data, true, true, SOLO_DISPLAY_SCALE\)/);
   assert.match(stage, /_player_x - 16\.0 \* player_scale/);
