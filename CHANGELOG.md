@@ -1,3 +1,10 @@
+## 2026-12-08 — P198: specify the Godot-native chained arena-card lifecycle
+
+- Audited the live Godot Arena and clarified that it currently starts one bout per `BEGIN BOUT`; the older weekly multi-bout description was an imported design target, not a completed native feature.
+- Added `docs/ARENA-CHAINED-CARDS-DESIGN.md` covering the card state machine, deterministic opponent snapshots, save/resume and exactly-once settlement, persistent injuries, player-directed recovery, ammunition/rearm ledger, rewards and regression gates.
+- Updated `docs/ARENA-COMBAT-FORMATS.md` and `ROADMAP.md` to distinguish legacy baseline status from the outstanding Godot port.
+- Design only: no production code, combat balance, save schema, UI or gladiator art changed. Implementation remains gated on owner approval of the first playable card and recovery/economy rules. The P193 pause on all gladiator visual work remains unchanged.
+
 ## 2026-12-08 — P196: native ranged school signature shots
 
 - Added solo-duel signature orders for Sagittarius (Piercing Volley) and Ballistarius (Crushing Bolt) in the Godot continuous combat simulator and Arena Command. The UI gates availability by school, weapon, ammunition, crossbow load state and once-per-bout use; the simulator independently validates the same constraints.
