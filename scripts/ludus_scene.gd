@@ -446,9 +446,21 @@ class GroundFloorRoom extends Node2D:
 			_fill(Rect2i(cell_x + 1, interior.position.y + 41, 11, 2), Color("#4a2f1c"))
 
 	func _draw_worker(interior: Rect2i, tunic_color: Color, trim_color: Color) -> void:
-		var worker_x := interior.position.x + interior.size.x - 32
-		var worker_y := interior.position.y + 8
-		# 32×40 worker, upper-left lighting and a one-pixel dark outline.
+		# Facility staff use the same 16×20 on-screen footprint as compact Ludus gladiators.
+		# The 2× source pixels preserve crisp nearest-neighbour edges at the scene's integer scale.
+		const WORKER_PIXEL_SCALE := 0.5
+		const WORKER_SOURCE_WIDTH := 32
+		const WORKER_SOURCE_HEIGHT := 40
+		var worker_width := roundi(float(WORKER_SOURCE_WIDTH) * WORKER_PIXEL_SCALE)
+		var worker_height := roundi(float(WORKER_SOURCE_HEIGHT) * WORKER_PIXEL_SCALE)
+		var worker_x := interior.position.x + interior.size.x - worker_width - 2
+		var worker_y := interior.position.y + interior.size.y - worker_height
+		draw_set_transform(
+			Vector2(worker_x, worker_y) * (1.0 - WORKER_PIXEL_SCALE),
+			0.0,
+			Vector2.ONE * WORKER_PIXEL_SCALE
+		)
+		# Draw the original 32×40 pixel worker from its own top-left origin.
 		_fill(Rect2i(worker_x + 7, worker_y + 37, 18, 2), Color("#4a3322"))
 		_fill(Rect2i(worker_x + 10, worker_y + 36, 12, 1), Color("#725033"))
 		_fill(Rect2i(worker_x + 10, worker_y + 31, 4, 6), Color("#30211a"))
@@ -461,7 +473,7 @@ class GroundFloorRoom extends Node2D:
 		_fill(Rect2i(worker_x + 20, worker_y + 17, 3, 11), trim_color.darkened(0.25))
 		_fill(Rect2i(worker_x + 8, worker_y + 26, 17, 2), Color("#4a3226"))
 		_fill(Rect2i(worker_x + 14, worker_y + 26, 4, 2), Color("#b88a4c"))
-		# Forearms stay connected to the shoulders; action is a two-pose pixel loop.
+		# Forearms stay connected to the shoulders; action remains a two-pose pixel loop.
 		var arm_y := worker_y + (19 if action_frame == 0 else 22)
 		_fill(Rect2i(worker_x + 4, worker_y + 19, 5, 10), Color("#1a110c"))
 		_fill(Rect2i(worker_x + 5, worker_y + 20, 3, 8), tunic_color.lightened(0.08))
@@ -479,6 +491,7 @@ class GroundFloorRoom extends Node2D:
 		_fill(Rect2i(worker_x + 20, worker_y + 10, 2, 2), Color("#9c6a4a"))
 		_fill(Rect2i(worker_x + 11, worker_y + 3, 11, 3), Color("#2a1c15"))
 		_fill(Rect2i(worker_x + 12, worker_y + 2, 7, 2), trim_color)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	func _fill(rect: Rect2i, color: Color) -> void:
 		draw_rect(Rect2(rect), color, true)

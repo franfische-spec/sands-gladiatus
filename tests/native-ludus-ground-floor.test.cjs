@@ -76,6 +76,15 @@ test('built rooms use distinct furniture and looped workers; the empty plot stay
   assert.match(script, /action_clock >= 0\.34/);
   assert.match(script, /action_frame = 1 - action_frame/);
   assert.match(script, /room_kind == "parcel_or_baths" and upgrade_level <= 0/);
+  assert.match(script, /const WORKER_PIXEL_SCALE := 0\.5/);
+  assert.match(script, /const WORKER_SOURCE_WIDTH := 32/);
+  assert.match(script, /const WORKER_SOURCE_HEIGHT := 40/);
+  assert.match(script, /var worker_width := roundi\(float\(WORKER_SOURCE_WIDTH\) \* WORKER_PIXEL_SCALE\)/);
+  assert.match(script, /var worker_height := roundi\(float\(WORKER_SOURCE_HEIGHT\) \* WORKER_PIXEL_SCALE\)/);
+  assert.match(script, /var worker_x := interior\.position\.x \+ interior\.size\.x - worker_width - 2/);
+  assert.match(script, /var worker_y := interior\.position\.y \+ interior\.size\.y - worker_height/);
+  assert.match(script, /Vector2\.ONE \* WORKER_PIXEL_SCALE/);
+  assert.match(script, /draw_set_transform\(Vector2\.ZERO, 0\.0, Vector2\.ONE\)/);
   assert.match(script, /if upgrade_level <= 0:\s+_draw_bricked_door\(interior\)/);
 });
 
