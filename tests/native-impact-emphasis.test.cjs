@@ -94,7 +94,7 @@ test('hit, stagger and parry reactions scale the existing whole-pixel recoil', (
   assert.ok(main.includes('fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1))'));
   assert.ok(main.includes('fighter["weaponType"] = str(weapon.get("weaponType", "melee"))'));
   assert.ok(main.includes('var weapon_modifiers: Dictionary = weapon.get("modifiers", {})'));
-  assert.match(combat, /_emit\("parry"[\s\S]*?"weaponDamage": int\(attacker\.get\("weaponDamage", 2\)\)/);
+  assert.match(combat, /_emit\("parry"[\s\S]*?"weaponDamage": active_weapon_damage/);
   assert.ok(combat.includes('func _emit(kind: String, message: String, source_id: String = "", target_id: String = "", details: Dictionary = {}) -> void:'));
   assert.ok(combat.includes('for key in details:\n\t\tevent[key] = details[key]'));
   assert.ok(combat.includes(')), impact_details)'));
