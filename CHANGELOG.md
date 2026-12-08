@@ -979,3 +979,10 @@
 - Added source contracts for all sixteen unique school styles and renderer use, plus native rendered-image checks for Murmillo, Retiarius, Sagittarius, Pugilist and Spartan. No combat resolution, damage, stats, save data or animation frame indices changed.
 - Exact-code-head Godot Native CI `48172862446` passed on `639736b19ea188f92dd57f41a54089d9dba4ff60`: import/parse/boot; 172 Node contracts (172 passed, 0 failed); native combat, renderer, save, progression, all Ludus/facility/sanctuary/relationship suites; Allegro build/self-test; production atlas export/validation; 1v1/3v3/5v5 and UI/Ludus captures; Windows/Linux desktop exports.
 - Reviewed all sixteen school rows in the regenerated atlas at 8× nearest-neighbour and a selected set (Murmillo, Retiarius, Sagittarius, Pugilist and Spartan) at 24×. Pixel edges remain crisp and the guard bands remain clear of the grip. This is atlas-level visual QA, not a live in-game playtest or final art approval; manual desktop launch and p95 profiling remain open.
+
+
+## 2026-12-08 — Keep Retiarius support-side manica visible
+
+- Moved the Retiarius heavy-manica bands to the elbow-side 25% of its articulated support forearm, separating this from the steel-manica's existing wrist-side placement. The nearer weapon arm no longer obscures the intended support-arm detail.
+- Kept the support elbow, trident grip, primary wrist/contact geometry, frame indices, combat rules and save data unchanged; added a Node regression contract for the school-specific placement.
+- Exact-head Godot Native CI `48176877835` passed on `8677b676d027fe5c3e080b33e84bbf1ec641168e`: 173 Node tests passed, native Godot combat/render/save/progression and Ludus suites passed, Allegro/atlas validation passed, review captures were exported, and Windows/Linux desktop builds were exported. Manual local launch and p95 profiling remain open.
