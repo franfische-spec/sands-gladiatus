@@ -1613,3 +1613,15 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Open verification: manually launch Windows/Linux builds on the owner's machine and profile p95 frame time in 1v1/3v3/5v5 against 16.67 ms. Sustained 60 FPS is **not** confirmed.
 - Prometheor: the owner's explicit `Connect to Prometheor.` completed the ChatGPT app setup. The current session is a normal chat, not an always-on worker. Live settings show ChatGPT task access in ask mode, chat reading on, global orchestration off, and no other connected agents. No global setting or permission was changed. OpenCode still requires its own owner-side OAuth and one-time `Connect to Prometheor.` in a fresh project chat; Ziva/GDAI/Summer local/editor setup remains unverified. Do not delegate until a suitable agent appears in the live list and orchestration is enabled by the owner.
 - Next actions: (1) refine the overall Domina-inspired screen composition and fighter proportions/readability using native-size screenshots; (2) continue shield/manica/greave overlap checks for both facings and all four physiques; (3) complete owner-machine desktop launch and p95 profiling when local editor access is available.
+
+
+## P191 — Roster portrait diagnosis and TDD setup (2026-12-08)
+
+- Exact base: \`759729e616d32979f85fc96d564cb56fe7778acc\` on \`migration/godot-4-runtime\`.
+- Read and enforced the repository bootstrap rules, newest handoff, ART-SPEC.md §5, CI contracts and current tool limits.
+- ART-SPEC discrepancy confirmed: the roster currently uses FighterSpriteView on the 32×40 combat renderer, enlarged to 4× inside a 144×164 frame. ART-SPEC requires independent 64×64 authored busts and a connected solid silhouette.
+- Added an approved-by-owner-continuation design/implementation plan for an independent native 64×64 PixelTemplateRenderer portrait API plus a dedicated nearest-neighbour TextureRect, used only in the roster. No combat frames, atlas indices, save fields or combat rules will change.
+- TDD setup: added ten Node contracts in \`tests/native-roster-portrait-art.test.cjs\`, updated the roster presentation contract to require authored 64×64 portraits, and wired the new contract into Godot Native CI. These are expected-red tests until Tasks 2–3 are implemented; they have not been claimed as passing.
+- Historical Node failure audit to complete against the exact failed-run logs; current exact-head Godot Native CI at base run \`48177832606\` passed on \`759729e616d32979f85fc96d564cb56fe7778acc\`. The saved old \`test-results.txt\` reports 322/322 passing and does not contain ten failures.
+- No local Godot CLI or repository clone is available in this host; implementation and verification will use committed sources and GitHub CI. Actual roster capture must be inspected after CI exports it.
+- Next: implement connected bust rendering, dedicated view and capture assertions; then run exact-head CI and append the final numbered closure with ten historical failure explanations and current-state evidence.

@@ -5,13 +5,17 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const main = fs.readFileSync(path.join(root, "scripts/main.gd"), "utf8");
+const portraitView = fs.readFileSync(path.join(root, "scripts/fighter_portrait_view.gd"), "utf8");
 const capture = fs.readFileSync(path.join(root, "tools/capture_ui_review.gd"), "utf8");
 const workflow = fs.readFileSync(path.join(root, ".github/workflows/godot-native.yml"), "utf8");
 
-test("roster dossiers retain 32x40 source sprites at nearest-neighbour scale four", () => {
-  assert.match(main, /portrait\.configure\(fighter, database\.sprites, false, false, 4, "guard", false\)/);
+test("roster dossiers use authored 64x64 bust portraits, not enlarged 32x40 combat sprites", () => {
+  assert.match(main, /const PORTRAIT_VIEW_SCRIPT = preload\("res:\/\/scripts\/fighter_portrait_view\.gd"\)/);
+  assert.match(main, /portrait\.configure\(fighter, database\.sprites/);
   assert.match(main, /portrait_frame\.name = "RosterPortrait_%s"/);
   assert.match(main, /portrait_frame\.custom_minimum_size = Vector2\(144\.0, 164\.0\)/);
+  assert.match(portraitView, /renderer\.render_portrait\(fighter, expression\)/);
+  assert.match(portraitView, /TEXTURE_FILTER_NEAREST/);
 });
 
 test("roster dossier presents live fighter condition, health, attributes, equipment and career", () => {
@@ -34,15 +38,15 @@ test("roster shortcuts preserve the selected fighter when opening doctrines or e
   assert.match(main, /func _on_open_fighter_market\(fighter_id: String\)[\s\S]*?_selected_shop_fighter_id = fighter_id[\s\S]*?show_view\("market"\)/);
 });
 
-test("native screenshot capture asserts the full roster dossier three-column composition", () => {
+test("native screenshot capture asserts the full roster dossier and the portrait image source", () => {
   assert.match(capture, /RosterFighter_\*/);
+  assert.match(capture, /RosterPortraitImage_\*/);
   assert.match(capture, /RosterHealth_\*/);
   assert.match(capture, /RosterAttributes_\*/);
   assert.match(capture, /RosterCareer_\*/);
   assert.match(capture, /roster_cards\.size\(\) < 3/);
-  assert.match(capture, /roster_bars\.size\(\) < 3/);
-  assert.match(capture, /roster_attributes\.size\(\) < 3/);
-  assert.match(capture, /roster_career\.size\(\) < 3/);
+  assert.match(capture, /roster_portraits\.size\(\) < 3/);
+  assert.match(capture, /portrait_texture\.get_width\(\) != 64/);
   assert.match(capture, /UI_GLADIATOR_DOSSIERS_OK/);
   assert.match(workflow, /tests\/native-roster-presentation\.test\.cjs/);
 });
