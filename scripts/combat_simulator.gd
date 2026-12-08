@@ -79,6 +79,7 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 		"enemySurvivors": enemy_actors.size(),
 		"players": player_actors,
 		"enemies": enemy_actors,
+		"bondRescueCooldowns": {},
 		"events": [],
 		"eventSequence": 0,
 		"lastEvent": "The gates open. Both sides assess the opposing line.",
@@ -165,6 +166,7 @@ func start_free_for_all(faction_sources: Array, seed_value: int = 0) -> Dictiona
 		"enemies": rival_actors,
 		"allActors": all_actors,
 		"factions": faction_records,
+		"bondRescueCooldowns": {},
 		"events": [],
 		"eventSequence": 0,
 		"lastEvent": "The gates rise. Every house enters the Crucible.",
@@ -663,6 +665,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		"rearAttack": rear_attack_bonus > 0.0
 	}
 	_emit("hit", message, str(attacker.get("id", "")), str(defender.get("id", "")), impact_details)
+	_record_bond_rescue(attacker, defender)
 	if float(defender["balance"]) < 22.0 and int(defender["hp"]) > 0:
 		defender["phase"] = "stagger"
 		defender["phaseTime"] = 0.38
@@ -734,6 +737,7 @@ func _distance(actor: Dictionary, target: Dictionary) -> float:
 func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 	var manual_target_id := str(actor.get("manualTargetId", ""))
 	if not manual_target_id.is_empty():
+		actor["rescuePartnerId"] = ""
 		for candidate_value in candidates:
 			if not (candidate_value is Dictionary):
 				continue
@@ -755,6 +759,7 @@ func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 		var score := _distance(actor, candidate) + health_ratio * 8.0
 		var engagement_load := _engagement_load(actor, str(candidate.get("id", "")))
 		score += minf(384.0, float(engagement_load) * 192.0)
+		score -= _bonded_focus_relief(actor, str(candidate.get("id", "")))
 		var actor_lane := int(actor.get("teamLane", -1))
 		var candidate_lane := int(candidate.get("teamLane", -1))
 		if actor_lane >= 0 and candidate_lane >= 0:
@@ -770,6 +775,8 @@ func _select_target(actor: Dictionary, candidates: Array) -> Dictionary:
 			best_target = candidate
 	if not best_target.is_empty():
 		actor["targetId"] = str(best_target.get("id", ""))
+		var threatened_partner_id := str(best_target.get("targetId", ""))
+		actor["rescuePartnerId"] = threatened_partner_id if _rescue_priority(actor, best_target) > 0.0 else ""
 	return best_target
 
 func _engagement_load(actor: Dictionary, target_id: String) -> int:
@@ -794,6 +801,55 @@ func _engagement_load(actor: Dictionary, target_id: String) -> int:
 			engagement_count += 1
 	return engagement_count
 
+func _reciprocal_bond_support(first: Dictionary, second: Dictionary) -> float:
+	if first.is_empty() or second.is_empty() or str(first.get("id", "")) == str(second.get("id", "")):
+		return 0.0
+	var first_id := str(first.get("id", ""))
+	var second_id := str(second.get("id", ""))
+	var first_bond: Dictionary = {}
+	var second_bond: Dictionary = {}
+	for bond_value in first.get("bonds", []):
+		if bond_value is Dictionary and str(bond_value.get("partnerId", "")) == second_id:
+			first_bond = bond_value
+			break
+	for bond_value in second.get("bonds", []):
+		if bond_value is Dictionary and str(bond_value.get("partnerId", "")) == first_id:
+			second_bond = bond_value
+			break
+	if first_bond.is_empty() or second_bond.is_empty():
+		return 0.0
+	var trust := mini(int(first_bond.get("trust", 50)), int(second_bond.get("trust", 50)))
+	var respect := mini(int(first_bond.get("respect", 50)), int(second_bond.get("respect", 50)))
+	var resentment := maxi(int(first_bond.get("resentment", 0)), int(second_bond.get("resentment", 0)))
+	if trust < 70 or respect < 65 or resentment >= 50:
+		return 0.0
+	var admiration := mini(int(first_bond.get("admiration", 50)), int(second_bond.get("admiration", 50)))
+	var obligation := mini(int(first_bond.get("obligation", 0)), int(second_bond.get("obligation", 0)))
+	return clampf(
+		12.0 + float(maxi(0, trust - 70)) * 0.35 + float(maxi(0, respect - 65)) * 0.25
+		+ float(maxi(0, admiration - 50)) * 0.22 + float(maxi(0, obligation - 40)) * 0.16,
+		12.0, 45.0
+	)
+
+
+func _bonded_focus_relief(actor: Dictionary, target_id: String) -> float:
+	var allies: Array = battle.get("allActors", []) if bool(battle.get("freeForAll", false)) else battle.get("players", []) if int(actor.get("side", 0)) == 0 else battle.get("enemies", [])
+	var relief := 0.0
+	var faction_id := str(actor.get("factionId", ""))
+	for ally_value in allies:
+		if not ally_value is Dictionary:
+			continue
+		var ally: Dictionary = ally_value
+		if str(ally.get("id", "")) == str(actor.get("id", "")) or int(ally.get("hp", 0)) <= 0:
+			continue
+		if bool(battle.get("freeForAll", false)) and str(ally.get("factionId", "")) != faction_id:
+			continue
+		if str(ally.get("targetId", "")) != target_id:
+			continue
+		relief += _reciprocal_bond_support(actor, ally) * 0.75
+	return minf(64.0, relief)
+
+
 func _rescue_priority(actor: Dictionary, candidate: Dictionary) -> float:
 	# Intercept an opponent pressuring a badly wounded ally, without rewarding
 	# a rescue bonus when that opponent is already fighting the acting gladiator.
@@ -816,8 +872,38 @@ func _rescue_priority(actor: Dictionary, candidate: Dictionary) -> float:
 			return 0.0
 		var health_ratio := float(ally.get("hp", 0)) / maxf(1.0, float(ally.get("maxHp", 1)))
 		var urgency := clampf((0.70 - health_ratio) / 0.70, 0.0, 1.0)
-		return urgency * 190.0
+		var bond_support := _reciprocal_bond_support(actor, ally)
+		return urgency * (190.0 + bond_support * 1.2)
 	return 0.0
+
+func _record_bond_rescue(attacker: Dictionary, defender: Dictionary) -> void:
+	var rescued_partner_id := str(attacker.get("rescuePartnerId", ""))
+	if rescued_partner_id.is_empty() or str(defender.get("targetId", "")) != rescued_partner_id:
+		return
+	var allies: Array = battle.get("allActors", []) if bool(battle.get("freeForAll", false)) else battle.get("players", []) if int(attacker.get("side", 0)) == 0 else battle.get("enemies", [])
+	var rescued_partner: Dictionary = {}
+	for ally_value in allies:
+		if ally_value is Dictionary and str(ally_value.get("id", "")) == rescued_partner_id:
+			rescued_partner = ally_value
+			break
+	if rescued_partner.is_empty() or int(rescued_partner.get("hp", 0)) <= 0:
+		return
+	var rescuer_id := str(attacker.get("id", ""))
+	var cooldowns: Dictionary = battle.get("bondRescueCooldowns", {})
+	var pair_key := "%s|%s" % [rescuer_id, rescued_partner_id]
+	var now := float(battle.get("elapsed", 0.0))
+	if now < float(cooldowns.get(pair_key, -1.0)):
+		return
+	cooldowns[pair_key] = now + 10.0
+	battle["bondRescueCooldowns"] = cooldowns
+	_emit(
+		"bond-rescue",
+		"%s intercepts %s to protect %s." % [str(attacker.get("name", "A gladiator")), str(defender.get("name", "an opponent")), str(rescued_partner.get("name", "a companion"))],
+		rescuer_id,
+		rescued_partner_id,
+		{"threatId": str(defender.get("id", ""))}
+	)
+
 
 func _rear_attack_bonus(attacker: Dictionary, defender: Dictionary) -> float:
 	var horizontal_offset := float(attacker.get("x", 0.0)) - float(defender.get("x", 0.0))
