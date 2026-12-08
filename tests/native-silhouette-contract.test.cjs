@@ -33,6 +33,8 @@ test('every fighting school has a dedicated class-specific body silhouette modif
     assert.match(block, new RegExp(`"${school}"\\s*:`), `${school} has a shape profile`);
   }
   assert.equal(Object.keys(sprites.kits).length, 16);
+  assert.equal(sprites.kits.provocator.shield, 'parmula', 'Provocator needs its distinct round shield profile');
+  assert.match(renderer, /A shaggy animal-hide mantle hangs down the rear ribs with an irregular hem/);
 });
 
 test('head pixels are slightly larger and material layers distinguish metal, mail, and leather', () => {
