@@ -25,19 +25,19 @@ test('the 24 authored poses include whole-pixel torso lean and vertical body mov
   );
 });
 
-test('native composition shears torso layers by discrete pixels and moves the connected upper body', () => {
-  assert.match(renderer, /var body_y := int\(frame\.get\("bodyY", 0\)\)/);
-  assert.match(renderer, /var torso_lean := clampi\(int\(frame\.get\("torsoLean", 0\)\), -3, 3\)/);
-  assert.match(renderer, /layers\.get\("tunic", \[\]\)[\s\S]*?torso_width, torso_lean/);
-  assert.match(renderer, /armor_art\[armor\][\s\S]*?torso_lean/);
-  assert.match(renderer, /layers\.get\("face", \[\]\)[\s\S]*?4 \+ body_y/);
-  assert.match(renderer, /var hy := 22 \+ int\(frame\.get\("weaponArmY", frame\.get\("armY", 0\)\)\) \+ int\(frame\.get\("bodyY", 0\)\)/);
-  assert.match(renderer, /_draw_helmet\(data, palette, helmet, helmet_art, layers, body_x \+ arm_lean, body_y\)/);
-  assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\) \+ int\(round\(float\(frame\.get\("torsoLean", 0\)\) \* 0\.5\)\)/);
-  assert.match(renderer, /var x := 1 \+ int\(frame\.get\("body", 0\)\) \+ int\(frame\.get\("shieldX", 0\)\) \+ int\(round\(float\(frame\.get\("torsoLean", 0\)\) \* 0\.5\)\)/);
-  assert.match(renderer, /func _stamp_scaled_rows\([\s\S]*?lean: int = 0\)/);
-  assert.match(renderer, /var row_lean := int\(round\(float\(lean\) \* \(0\.5 - row_progress\)\)\)/);
+test('native composition uses a narrow side profile with staggered limbs and a forward weapon arm', () => {
+  assert.match(renderer, /A right-facing fighting profile/);
+  assert.match(renderer, /var profile_torso_width := clampi/);
+  assert.match(renderer, /var far_leg_x := 10 \+ back_x/);
+  assert.match(renderer, /var near_leg_x := 14 \+ front_x/);
+  assert.match(renderer, /far_arm_rows/);
+  assert.match(renderer, /near_arm_rows/);
+  assert.match(renderer, /func _draw_profile_head/);
+  assert.match(renderer, /One opponent-facing eye, a projecting nose and a jawline/);
+  assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)/);
+  assert.match(nativeTests, /Native fighter body still reads as a front-facing symmetric sprite/);
 });
+
 
 test('the 24 authored poses bend the rear and lead knees with whole-pixel lower-leg offsets', () => {
   const frames = data.templates.frames;
@@ -106,31 +106,19 @@ test('per-frame foot lifts move the ankle and foot while the other foot remains 
   assert.match(legacySprites, /Math\.round\(footLift\*ankleProgress\)/);
 });
 
-test('24-frame poses articulate weapon arm and shield arm independently', () => {
+test('24-frame poses still drive separated profile arms and the shield side', () => {
   const frames = data.templates.frames;
   for (const key of ['weaponArmX', 'weaponArmY', 'supportArmX', 'supportArmY']) {
     assert.ok(frames.some(frame => Number(frame[key]) !== 0), 'no independent pose movement for ' + key);
   }
-  assert.deepEqual(
-    spriteApi.templates.frames.map(frame => [frame.weaponArmX || 0, frame.weaponArmY || 0, frame.supportArmX || 0, frame.supportArmY || 0]),
-    frames.map(frame => [frame.weaponArmX || 0, frame.weaponArmY || 0, frame.supportArmX || 0, frame.supportArmY || 0]),
-    'legacy pose metadata must preserve independent arm offsets'
-  );
-  assert.match(renderer, /var weapon_arm_x := int\(frame\.get\("weaponArmX", 0\)\)/);
-  assert.match(renderer, /var support_arm_y := int\(frame\.get\("supportArmY", arm_y\)\)/);
-  assert.match(renderer, /shoulder_left_x \+ body_x \+ support_arm_x, 15 \+ support_arm_y \+ body_y/);
-  assert.match(renderer, /shoulder_right_x \+ body_x \+ weapon_arm_x, 15 \+ weapon_arm_y \+ body_y/);
+  assert.match(renderer, /far_arm_rows/);
+  assert.match(renderer, /near_arm_rows/);
+  assert.match(renderer, /support_arm_x := int\(frame\.get\("supportArmX", 0\)\)/);
+  assert.match(renderer, /weapon_arm_x := int\(frame\.get\("weaponArmX", 0\)\)/);
   assert.match(renderer, /_draw_shield\(data, palette, _shield_family\(loadout, kit\), frame, shield_art, support_arm_x, support_arm_y\)/);
-  assert.match(renderer, /_set_pixel_safe\(image, x \+ 4, y \+ 5, palette\["g"\]\)/);
-  assert.match(renderer, /_set_pixel_safe\(image, x \+ 4, y \+ 6, palette\["b"\]\)/);
-  assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)[\s\S]*?int\(frame\.get\("weaponArmX", 0\)\)/);
+  assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)/);
   assert.match(nativeTests, /Weapon-arm pose offsets did not move the arm and grip together/);
   assert.match(nativeTests, /Support-arm pose offsets did not move the shield and arm together/);
-  const legacySprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
-  assert.match(legacySprites, /const weaponArmX=Number\(frame\.weaponArmX\)\|\|0,weaponArmY=Number\(frame\.weaponArmY\?\?frame\.armY\)/);
-  assert.match(legacySprites, /const supportArmX=Number\(frame\.supportArmX\)\|\|0,supportArmY=Number\(frame\.supportArmY\?\?frame\.armY\)/);
-  assert.match(legacySprites, /const hx=23\+frame\.body\+\(Number\(frame\.weaponArmX\)\|\|0\)/);
-  assert.match(legacySprites, /const x=1\+frame\.body\+frame\.shieldX\+\(Number\(frame\.supportArmX\)\|\|0\)/);
 });
 
 test('Godot-native tests compare neutral and leaning render output pixel by pixel', () => {

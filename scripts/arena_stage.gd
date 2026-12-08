@@ -82,7 +82,8 @@ func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary
 	_last_event_sequence = 0
 	# Keep source pixels on an integer grid at every team size; lane depth remains in floor position and draw order.
 	# Keep every team fighter prominent at desktop distance with a crisp, uniform pixel footprint.
-	_team_display_scale = 4.0
+	# 1v1 and 3v3 keep the hero scale; 5v5 uses a tighter integer grid to prevent crowding.
+	_team_display_scale = 4.0 if maxi(players.size(), enemies.size()) <= 3 else 3.0
 	for actor in players:
 		if actor is Dictionary:
 			_ensure_team_sprite(actor, false, sprite_data)

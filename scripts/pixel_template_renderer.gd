@@ -69,6 +69,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var armor := _armor_family(loadout, kit)
 	var chest_gear: Dictionary = loadout.get("chest", {})
 	var body_x := int(frame.get("body", 0))
+	var body_y := int(frame.get("bodyY", 0))
 	var back_x := int(frame.get("backX", 0))
 	var back_y := int(frame.get("backY", 0))
 	var front_x := int(frame.get("frontX", 0))
@@ -82,7 +83,6 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var front_knee := clampi(int(frame.get("frontKnee", 0)), 0, 2)
 	var back_foot_y := clampi(int(frame.get("backFootY", 0)), -2, 0)
 	var front_foot_y := clampi(int(frame.get("frontFootY", 0)), -2, 0)
-	var body_y := int(frame.get("bodyY", 0))
 	var torso_lean := clampi(int(frame.get("torsoLean", 0)), -3, 3)
 	var arm_lean := int(round(float(torso_lean) * 0.5))
 	var physique := _physique_profile(fighter, kit)
@@ -93,91 +93,92 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	front_y += int(stance.get("leadY", 0))
 	back_knee = clampi(back_knee + int(stance.get("rearKneeBias", 0)), 0, 2)
 	front_knee = clampi(front_knee + int(stance.get("leadKneeBias", 0)), 0, 2)
+
+	# A right-facing fighting profile: narrow ribs, offset hips, one forward arm and a
+	# recessed far side. PixelFighter mirrors this authored pose for left-facing actors.
 	var torso_width := int(physique.get("torsoWidth", 14))
 	var waist_width := int(physique.get("waistWidth", 12))
 	var arm_width := int(physique.get("armWidth", 6))
-	var shoulder_span := int(physique.get("shoulderSpan", 20))
 	var leg_width := int(physique.get("legWidth", 6))
 	var torso_height := int(physique.get("torsoHeight", 14))
 	var leg_height := int(physique.get("legHeight", 10))
+	var profile_torso_width := clampi(int(round(float(torso_width) * 0.74)), 7, 10)
+	var profile_waist_width := clampi(int(round(float(waist_width) * 0.76)), 6, 9)
+	var profile_arm_width := clampi(int(round(float(arm_width) * 0.78)), 3, 5)
+	var profile_leg_width := clampi(int(round(float(leg_width) * 0.78)), 3, 5)
 	var torso_top_y: int = 24 - torso_height
 	var leg_top_y: int = 37 - leg_height
 	var arm_top_y: int = torso_top_y + 2
-	var center_x := int((GRID_W - torso_width) / 2)
-	var waist_x := int((GRID_W - waist_width) / 2)
-	var shoulder_left_x := int((GRID_W - shoulder_span) / 2)
-	var shoulder_right_x := shoulder_left_x + shoulder_span - arm_width
-	var leg_left_x := 13 - int(leg_width / 2)
-	var leg_right_x := 20 - int(leg_width / 2)
+	var torso_left := 11 + body_x + arm_lean
+	var waist_left := 12 + body_x
+	var far_leg_x := 10 + back_x
+	var near_leg_x := 14 + front_x
+	var far_leg_y := leg_top_y + back_y + 1
+	var near_leg_y := leg_top_y + front_y
+	var far_palette := _profile_shadow_palette(palette)
 	var honor_title := str(fighter.get("honorTitle", "")).to_lower()
 	var champion_visual := bool(fighter.get("visualChampion", fighter.get("isChampion", false))) or honor_title.contains("champion")
 	if champion_visual:
 		_draw_champion_cape(data, palette, body_x, body_y)
 
-	_stamp_scaled_rows(data, layers.get("leg", []), leg_left_x + back_x, leg_top_y + back_y, palette, leg_width, 0, -back_knee, back_foot_y, leg_height)
-	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), leg_right_x + front_x, leg_top_y + front_y, palette, leg_width, 0, front_knee, front_foot_y, leg_height)
-	var back_foot_bend := -back_knee
-	var front_foot_bend := front_knee
-	_stamp(data, layers.get("foot", []), leg_left_x - 1 + back_x + back_foot_bend, 36 + back_y + back_foot_y, palette)
-	_stamp(data, _mirrored(layers.get("foot", [])), leg_right_x - 1 + front_x + front_foot_bend, 36 + front_y + front_foot_y, palette)
+	# The far leg is darker and planted behind the advancing near leg.
+	_stamp_scaled_rows(data, layers.get("leg", []), far_leg_x, far_leg_y, far_palette, profile_leg_width, 0, -back_knee, back_foot_y, leg_height)
+	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), near_leg_x, near_leg_y, palette, profile_leg_width, 0, front_knee, front_foot_y, leg_height)
+	var far_foot_rows := [".KKKKK.", "KuuuvvK", ".KKKKK."]
+	var near_foot_rows := ["..KKKKK.", ".KuuuvvK", "..KKKKKK"]
+	_stamp(data, far_foot_rows, far_leg_x - 2 - back_knee, 36 + back_y + back_foot_y, far_palette)
+	_stamp(data, near_foot_rows, near_leg_x - 1 + front_knee, 36 + front_y + front_foot_y, palette)
 	if not loadout.get("legs", {}).is_empty():
-		_stamp_scaled_rows(data, layers.get("greave", []), leg_left_x + back_x, leg_top_y + 4 + back_y, palette, leg_width, 0, -back_knee, back_foot_y)
-		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), leg_right_x + front_x, leg_top_y + 4 + front_y, palette, leg_width, 0, front_knee, front_foot_y)
+		_stamp_scaled_rows(data, layers.get("greave", []), far_leg_x, leg_top_y + 4 + back_y, far_palette, profile_leg_width, 0, -back_knee, back_foot_y)
+		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), near_leg_x, leg_top_y + 4 + front_y, palette, profile_leg_width, 0, front_knee, front_foot_y)
 
-	_stamp_scaled_rows(data, layers.get("arm", []), shoulder_left_x + body_x + support_arm_x, arm_top_y + support_arm_y + body_y, palette, arm_width, arm_lean)
-	_stamp_scaled_rows(data, _mirrored(layers.get("arm", [])), shoulder_right_x + body_x + weapon_arm_x, arm_top_y + weapon_arm_y + body_y, palette, arm_width, arm_lean)
-	_stamp(data, layers.get("neck", []), 14 + body_x + arm_lean, 10 + body_y, palette)
+	# The recessed support arm stays behind the ribs and shield hand.
+	var far_arm_rows := [".KKK.", "KmmmK", ".KmmK.", "..KssK.", "...KmmK", "....KK."]
+	_stamp_scaled_rows(data, far_arm_rows, 8 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
+	_stamp(data, layers.get("neck", []), 13 + body_x, 11 + body_y, palette)
+
 	var bare_torso := armor == "none" and chest_gear.is_empty()
 	if bare_torso:
-		var bare_skin_rows := [
-			"..KKKKKK..", ".KHHMMHHK.", "KHHMMMMHHK", "KHHMMMMHHK",
-			"KMMMSMMMK.", ".KMMsMMK..", "..KSSSK...", "...KKK...."
+		var bare_profile_rows := [
+			"..KKKKK...", ".KHHMMMMK.", "KHHMMMMMMK", "KMMMMMHHMK",
+			"KMMMMMMSSK", ".KMMMMMMK.", "..KSSSSK..", "...KKK...."
 		]
-		_stamp_scaled_rows(data, bare_skin_rows, center_x + body_x, torso_top_y + body_y, palette, torso_width, torso_lean, 0, 0, torso_height)
-		_draw_bare_torso_finish(data, palette, center_x + body_x, torso_top_y + body_y, torso_width, torso_height)
+		_stamp_scaled_rows(data, bare_profile_rows, torso_left, torso_top_y + body_y, palette, profile_torso_width, torso_lean, 0, 0, torso_height)
+		_draw_bare_torso_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
 	else:
-		_stamp_scaled_rows(data, layers.get("tunic", []), center_x + body_x, torso_top_y + body_y, palette, torso_width, torso_lean, 0, 0, torso_height)
-	_stamp_scaled_rows(data, layers.get("belt", []), waist_x + body_x, 22 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.25)))
-	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_x + body_x, 24 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.35)))
+		_stamp_scaled_rows(data, layers.get("tunic", []), torso_left, torso_top_y + body_y, palette, profile_torso_width, torso_lean, 0, 0, torso_height)
+	_stamp_scaled_rows(data, layers.get("belt", []), waist_left, 22 + body_y, palette, profile_waist_width, int(round(float(torso_lean) * 0.25)))
+	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_left - 1, 24 + body_y, palette, profile_waist_width + 1, int(round(float(torso_lean) * 0.35)))
 
 	if armor_art.has(armor) and armor != "none":
-		_stamp_scaled_rows(data, armor_art[armor], center_x + 1 + body_x, torso_top_y + 2 + body_y, palette, maxi(8, torso_width - 2), torso_lean, 0, 0, maxi(7, torso_height - 6))
-		_draw_armor_finish(data, palette, armor, center_x + 1 + body_x, torso_top_y + 2 + body_y, maxi(8, torso_width - 2), maxi(7, torso_height - 6))
+		var armor_width := maxi(7, profile_torso_width - 1)
+		var armor_left := torso_left + 1
+		var armor_top := torso_top_y + 2 + body_y
+		var armor_height := maxi(7, torso_height - 6)
+		_stamp_scaled_rows(data, armor_art[armor], armor_left, armor_top, palette, armor_width, torso_lean, 0, 0, armor_height)
+		_draw_armor_finish(data, palette, armor, armor_left, armor_top, armor_width, armor_height)
 	if armor in ["leather", "hide"] and not bare_torso:
-		_draw_tunic_finish(data, palette, center_x + body_x, torso_top_y + body_y, torso_width, torso_height)
-	if not loadout.get("shoulders", {}).is_empty():
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, arm_top_y - 1 + body_y + support_arm_y, palette)
-		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
-	elif bool(physique.get("shoulderCaps", false)):
-		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_left_x - 1 + body_x + arm_lean + support_arm_x, arm_top_y - 1 + body_y + support_arm_y, palette)
-		_stamp(data, [".KKK.", "KbbgK", ".KKK."], shoulder_right_x + arm_width - 4 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
+		_draw_tunic_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
+	if not loadout.get("shoulders", {}).is_empty() or bool(physique.get("shoulderCaps", false)):
+		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], 17 + body_x + arm_lean + weapon_arm_x, arm_top_y - 1 + body_y + weapon_arm_y, palette)
+
+	# The near arm bends forward into the weapon's authored hand point.
+	var near_arm_rows := ["....KK.", "...KmmmK", "..KmmmmK", ".KmmmhmK", "..KssK.", "...KmmK.", "....KK.."]
+	_stamp_scaled_rows(data, near_arm_rows, 15 + body_x + arm_lean + weapon_arm_x, arm_top_y + weapon_arm_y + body_y, palette, 7, arm_lean)
+	_set_pixel_safe(data, 22 + body_x + weapon_arm_x, 20 + weapon_arm_y + body_y, palette["s"])
+	_set_pixel_safe(data, 23 + body_x + weapon_arm_x, 21 + weapon_arm_y + body_y, palette["u"])
+
 	if not loadout.get("waist", {}).is_empty():
-		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_x + body_x, 22 + body_y, palette, waist_width, int(round(float(torso_lean) * 0.2)))
+		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_left, 22 + body_y, palette, profile_waist_width, int(round(float(torso_lean) * 0.2)))
 	var armor_level := clampi(int(gear.get("armorLevel", 0)), 0, 3)
 	if armor_level > 0:
-		_set_pixel_safe(data, 14 + body_x, 22 + body_y, palette["y"])
-		if armor_level > 1:
-			_set_pixel_safe(data, 16 + body_x, 22 + body_y, palette["y"])
-		if armor_level > 2:
-			_set_pixel_safe(data, 18 + body_x, 22 + body_y, palette["y"])
+		_set_pixel_safe(data, 15 + body_x, 21 + body_y, palette["y"])
+	if armor_level > 1:
+		_set_pixel_safe(data, 17 + body_x, 21 + body_y, palette["y"])
+	if armor_level > 2:
+		_set_pixel_safe(data, 18 + body_x, 22 + body_y, palette["y"])
 
-	_stamp(data, layers.get("face", []), 11 + body_x + arm_lean, 4 + body_y, palette)
-	var helmet := _helmet_family(loadout, kit)
-	if helmet == "none":
-		_stamp(data, layers.get("hair", []), 11 + body_x + arm_lean, 2 + body_y, palette)
-		var face_variation := (seed >> 9) % 6
-		if face_variation == 1:
-			_set_pixel_safe(data, 14 + body_x + arm_lean, 10 + body_y, palette["#"])
-		elif face_variation == 2:
-			_set_pixel_safe(data, 16 + body_x + arm_lean, 11 + body_y, palette["s"])
-		elif face_variation == 3:
-			_set_pixel_safe(data, 17 + body_x + arm_lean, 10 + body_y, palette["h"])
-		elif face_variation == 4:
-			_set_pixel_safe(data, 13 + body_x + arm_lean, 11 + body_y, palette["s"])
-		elif face_variation == 5:
-			_set_pixel_safe(data, 15 + body_x + arm_lean, 12 + body_y, palette["#"])
-	_draw_helmet(data, palette, helmet, helmet_art, layers, body_x + arm_lean, body_y)
-	_draw_face_details(data, palette, seed, helmet, body_x + arm_lean, body_y)
+	_draw_profile_head(data, palette, seed, _helmet_family(loadout, kit), helmet_art, layers, body_x + arm_lean, body_y)
 	_draw_shield(data, palette, _shield_family(loadout, kit), frame, shield_art, support_arm_x, support_arm_y)
 	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
 	if weapon != "none":
@@ -191,22 +192,51 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	wounded = wounded or int(fighter.get("injured", 0)) > 0
 	wounded = wounded or int(fighter.get("hp", 1)) < int(fighter.get("maxHp", 1))
 	if wounded:
-		_set_pixel_safe(data, 20 + body_x + arm_lean, 17 + body_y, palette["R"])
-		_set_pixel_safe(data, 19 + body_x + arm_lean, 18 + body_y, palette["r"])
+		_set_pixel_safe(data, 19 + body_x + arm_lean, 17 + body_y, palette["R"])
+		_set_pixel_safe(data, 18 + body_x + arm_lean, 18 + body_y, palette["r"])
 		_set_pixel_safe(data, 13 + body_x + arm_lean, 25 + body_y, palette["R"])
 
 	data = _fit_silhouette(data, 32)
-	# Apply persistent armour damage after silhouette fitting so the scar remains visible at native pixels.
 	if bool(fighter.get("visualArmorDamaged", false)):
-		_pixel_line(data, 11 + body_x, 15 + body_y, 14 + body_x, 18 + body_y, palette["R"])
-		_set_pixel_safe(data, 15 + body_x, 17 + body_y, palette["a"])
-		_set_pixel_safe(data, 17 + body_x, 19 + body_y, palette["K"])
+		_pixel_line(data, 12 + body_x, 15 + body_y, 16 + body_x, 18 + body_y, palette["R"])
+		_set_pixel_safe(data, 17 + body_x, 17 + body_y, palette["a"])
+		_set_pixel_safe(data, 18 + body_x, 19 + body_y, palette["K"])
 	if str(fighter.get("birthright", "")) == "titan":
 		_set_pixel_safe(data, 9 + body_x + arm_lean, 14 + body_y, palette["y"])
 		_set_pixel_safe(data, 22 + body_x + arm_lean, 14 + body_y, palette["y"])
 		data = _scale_silhouette(data, 1.15, 1.14)
 	if rival:
 		data = _tint_rival(data)
+	return data
+
+
+func _profile_shadow_palette(palette: Dictionary) -> Dictionary:
+	var shadow := palette.duplicate()
+	for key in ["S", "M", "H", "s", "m", "h", "u", "v", "w", "d", "c", "l", "a", "b", "g", "1", "2", "3", "r", "R", "y"]:
+		if shadow.has(key) and shadow[key] is Color:
+			var base_color: Color = shadow[key]
+			shadow[key] = base_color.darkened(0.25)
+	return shadow
+
+
+func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_style: String, helmet_art: Dictionary, layers: Dictionary, body_x: int = 0, body_y: int = 0) -> void:
+	# A narrow jaw, projecting nasal bridge and rear skull establish a true fighting profile.
+	var face_rows := [
+		"..KKKKK...", ".KHHMMMK..", "KHHMMMMMK.", "KMMMMMMHK.",
+		"KMMMMMMMK.", ".KMMMMMK..", "..KSSSK...", "...KKK...."
+	]
+	var head_x := 11 + body_x
+	var head_y := 4 + body_y
+	_stamp(image, face_rows, head_x, head_y, palette)
+	if helmet_style == "none":
+		_stamp_scaled_rows(image, layers.get("hair", []), head_x, head_y - 2, palette, 9)
+	else:
+		var helmet_rows: Variant = helmet_art.get(helmet_style, helmet_art.get("crest", []))
+		_stamp_scaled_rows(image, helmet_rows, head_x - 1, body_y, palette, 10, 0, 0, 0, 8)
+		if helmet_style != "hood":
+			# A single narrow eye slit opens toward the opponent.
+			_pixel_line(image, head_x + 4, head_y + 3, head_x + 8, head_y + 3, palette["#"])
+			_set_pixel_safe(image, head_x + 8, head_y + 4, palette["g"])
 	return data
 
 
@@ -292,39 +322,32 @@ func _draw_face_details(image: Image, palette: Dictionary, seed: int, helmet_sty
 		return
 	var face_x := 11 + body_x
 	var face_y := 4 + body_y
-	# Face planes: heavy brows, two dark eyes, a turned nose and four identity-seeded beard reads.
-	_set_pixel_safe(image, face_x + 2, face_y + 2, palette["u"])
-	_set_pixel_safe(image, face_x + 3, face_y + 2, palette["v"])
-	_set_pixel_safe(image, face_x + 7, face_y + 2, palette["v"])
-	_set_pixel_safe(image, face_x + 8, face_y + 2, palette["u"])
-	_set_pixel_safe(image, face_x + 3, face_y + 3, palette["u"])
-	_set_pixel_safe(image, face_x + 7, face_y + 3, palette["u"])
-	_set_pixel_safe(image, face_x + 4, face_y + 4, palette["#"])
-	_set_pixel_safe(image, face_x + 7, face_y + 4, palette["#"])
-	_set_pixel_safe(image, face_x + 5, face_y + 4, palette["H"])
-	_set_pixel_safe(image, face_x + 5, face_y + 5, palette["s"])
-	_set_pixel_safe(image, face_x + 6, face_y + 5, palette["H"])
-	_set_pixel_safe(image, face_x + 6, face_y + 6, palette["u"])
+	# One opponent-facing eye, a projecting nose and a jawline replace the old frontal pair.
+	_set_pixel_safe(image, face_x + 5, face_y + 3, palette["u"])
+	_set_pixel_safe(image, face_x + 6, face_y + 3, palette["v"])
+	_set_pixel_safe(image, face_x + 6, face_y + 4, palette["#"])
+	_set_pixel_safe(image, face_x + 8, face_y + 5, palette["H"])
+	_set_pixel_safe(image, face_x + 9, face_y + 5, palette["s"])
+	_set_pixel_safe(image, face_x + 7, face_y + 6, palette["u"])
 	match seed % 4:
 		0:
 			# Split moustache and pointed beard.
-			_pixel_line(image, face_x + 3, face_y + 6, face_x + 5, face_y + 6, palette["1"])
-			_pixel_line(image, face_x + 6, face_y + 6, face_x + 8, face_y + 6, palette["1"])
-			_set_pixel_safe(image, face_x + 5, face_y + 7, palette["2"])
-			_set_pixel_safe(image, face_x + 6, face_y + 7, palette["1"])
+			_pixel_line(image, face_x + 4, face_y + 6, face_x + 6, face_y + 6, palette["1"])
+			_set_pixel_safe(image, face_x + 6, face_y + 7, palette["2"])
+			_set_pixel_safe(image, face_x + 7, face_y + 7, palette["1"])
 		1:
 			# Full close-cropped beard with a lighter chin break.
-			_pixel_line(image, face_x + 3, face_y + 6, face_x + 8, face_y + 6, palette["1"])
-			_pixel_line(image, face_x + 4, face_y + 7, face_x + 7, face_y + 7, palette["2"])
+			_pixel_line(image, face_x + 4, face_y + 6, face_x + 7, face_y + 6, palette["1"])
+			_pixel_line(image, face_x + 5, face_y + 7, face_x + 7, face_y + 7, palette["2"])
 		2:
 			# Weathered cheek scar and stubble, leaving the jaw readable.
-			_pixel_line(image, face_x + 3, face_y + 5, face_x + 4, face_y + 6, palette["r"])
+			_pixel_line(image, face_x + 5, face_y + 4, face_x + 6, face_y + 6, palette["r"])
 			_set_pixel_safe(image, face_x + 7, face_y + 6, palette["1"])
 		_:
 			# Short moustache and a single jaw shadow.
-			_set_pixel_safe(image, face_x + 4, face_y + 6, palette["1"])
-			_set_pixel_safe(image, face_x + 7, face_y + 6, palette["1"])
-			_set_pixel_safe(image, face_x + 6, face_y + 7, palette["s"])
+			_set_pixel_safe(image, face_x + 5, face_y + 6, palette["1"])
+			_set_pixel_safe(image, face_x + 7, face_y + 7, palette["s"])
+
 
 func _draw_wear_and_scars(image: Image, fighter: Dictionary, palette: Dictionary, body_x: int, body_y: int) -> void:
 	var scars_array: Array = []

@@ -354,13 +354,21 @@ func _run_suite() -> void:
 		var face_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 		face_detail_image.fill(Color(0, 0, 0, 0))
 		pixel_renderer._draw_face_details(face_detail_image, detail_palette, 0, "none")
-		if face_detail_image.get_pixel(15, 8) != Color("#191719") or face_detail_image.get_pixel(18, 8) != Color("#191719"):
-			failures.append("Unhelmeted face detail pass did not render two discrete eye pixels.")
+		if face_detail_image.get_pixel(17, 8) != Color("#191719") or face_detail_image.get_pixel(20, 9).a <= 0.0:
+			failures.append("Unhelmeted side-profile face did not render one opponent-facing eye and a projecting nose.")
 		var closed_helmet_face := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 		closed_helmet_face.fill(Color(0, 0, 0, 0))
 		pixel_renderer._draw_face_details(closed_helmet_face, detail_palette, 0, "closed")
 		if _count_different_pixels(face_detail_image, closed_helmet_face, 0, 31, 0, 39) < 2:
 			failures.append("Open-faced and closed-helmet facial detail rules were not kept distinct.")
+		var profile_body_image: Image = pixel_renderer.render_frame(lean_physique, 0)
+		var profile_mirror_difference := 0
+		for profile_y in range(40):
+			for profile_x in range(16):
+				if profile_body_image.get_pixel(profile_x, profile_y) != profile_body_image.get_pixel(31 - profile_x, profile_y):
+					profile_mirror_difference += 1
+		if profile_mirror_difference < 24:
+			failures.append("Native fighter body still reads as a front-facing symmetric sprite instead of a side profile.")
 		var armor_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 		armor_detail_image.fill(Color(0, 0, 0, 0))
 		pixel_renderer._draw_armor_finish(armor_detail_image, detail_palette, "plate", 10, 12, 10, 8)
@@ -1897,16 +1905,16 @@ func _run_suite() -> void:
 		five_visual_stage.size = Vector2(1440.0, 810.0)
 		five_visual_stage.setup_team_fighters(five_lane_test.battle.get("players", []), five_lane_test.battle.get("enemies", []), database.sprites)
 		five_visual_stage.update_battle(five_lane_test.battle)
-		if not is_equal_approx(five_visual_stage._team_display_scale, 4.0):
-			failures.append("Native 5v5 arena did not apply the 4x hero scale for desktop readability.")
+		if not is_equal_approx(five_visual_stage._team_display_scale, 3.0):
+			failures.append("Native 5v5 arena did not reduce to the 3x integer scale for team readability.")
 		var five_visual_players: Array = five_lane_test.battle.get("players", [])
 		var five_far_sprite: PixelFighter = five_visual_stage._team_sprites.get(str(five_visual_players[0].get("id", "")))
 		var five_near_sprite: PixelFighter = five_visual_stage._team_sprites.get(str(five_visual_players[4].get("id", "")))
 		if five_far_sprite == null or five_near_sprite == null:
 			failures.append("Native 5v5 arena could not resolve both depth-scale review fighters.")
 		else:
-			if not is_equal_approx(five_far_sprite.scale.x, 4.0) or not is_equal_approx(five_near_sprite.scale.x, 4.0) or not is_equal_approx(five_far_sprite.scale.x, roundf(five_far_sprite.scale.x)) or not is_equal_approx(five_near_sprite.scale.x, roundf(five_near_sprite.scale.x)):
-				failures.append("Native 5v5 hero sprites lost their sharp 4x integer pixel scale.")
+			if not is_equal_approx(five_far_sprite.scale.x, 3.0) or not is_equal_approx(five_near_sprite.scale.x, 3.0) or not is_equal_approx(five_far_sprite.scale.x, roundf(five_far_sprite.scale.x)) or not is_equal_approx(five_near_sprite.scale.x, roundf(five_near_sprite.scale.x)):
+				failures.append("Native 5v5 hero sprites lost their sharp 3x integer pixel scale.")
 			var five_far_actor: Dictionary = five_visual_players[0]
 			var five_near_actor: Dictionary = five_visual_players[4]
 			var five_floor_line := five_visual_stage.size.y * 0.80

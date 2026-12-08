@@ -61,12 +61,12 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
 
 
 test('3v3 and 5v5 captures use crisp integer fighter scales', () => {
-  assert.match(stage, /_team_display_scale = 4\.0/);
+  assert.match(stage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 3\.0/);
   assert.match(stage, /var actor_scale := _team_display_scale/);
   assert.match(stage, /screen_floor - 40\.0 \* actor_scale/);
   assert.doesNotMatch(stage, /lerpf\(0\.92, 1\.08/);
   assert.match(native, /Native 3v3 arena did not apply the 4x hero scale for desktop readability/);
-  assert.match(native, /Native 5v5 arena did not apply the 4x hero scale for desktop readability/);
+  assert.match(native, /Native 5v5 arena did not reduce to the 3x integer scale for team readability/);
   assert.match(native, /Native 5v5 enlarged sprites lost exact foot contact/);
 });
 
