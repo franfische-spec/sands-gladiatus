@@ -497,11 +497,11 @@ func _notification(what: int) -> void:
 func _layout_fighters() -> void:
 	_floor_y = size.y * 0.80
 	if player_sprite:
-		var solo_scale := player_sprite.scale.x
-		player_sprite.position = Vector2(roundf(_player_x - 16.0 * solo_scale), roundf(_floor_y - 40.0 * solo_scale))
+		var player_scale := player_sprite.scale.x
+		player_sprite.position = Vector2(roundf(_player_x - 16.0 * player_scale), roundf(_floor_y - 40.0 * player_scale))
 	if enemy_sprite:
-		var solo_scale := enemy_sprite.scale.x
-		enemy_sprite.position = Vector2(roundf(_enemy_x - 16.0 * solo_scale), roundf(_floor_y - 40.0 * solo_scale))
+		var enemy_scale := enemy_sprite.scale.x
+		enemy_sprite.position = Vector2(roundf(_enemy_x - 16.0 * enemy_scale), roundf(_floor_y - 40.0 * enemy_scale))
 
 func _draw() -> void:
 	var w := size.x
