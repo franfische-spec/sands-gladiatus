@@ -1812,6 +1812,54 @@ func _run_suite() -> void:
 		if not bool(solo_sidearm_order.get("ok", false)) or not bool(solo_ranged_order.get("ok", false)):
 			failures.append("Solo Arena Command rejected a valid sidearm or ranged mode intention.")
 
+	var melee_with_sidearm: Dictionary = database.make_fighter("murmillo", "Melee with sidearm", "native-melee-sidearm", 4)
+	melee_with_sidearm["weaponType"] = "melee"
+	melee_with_sidearm["sidearmWeaponType"] = "sidearm"
+	melee_with_sidearm["sidearmWeaponId"] = "shortSword"
+	melee_with_sidearm["sidearmWeaponDamage"] = 1
+	var melee_sidearm_sim = COMBAT_SCRIPT.new()
+	var melee_sidearm_result: Dictionary = melee_sidearm_sim.start_bout(melee_with_sidearm, solo_sidearm_target_source, 42022)
+	if bool(melee_sidearm_result.get("ok", false)):
+		var invalid_sidearm_order: Dictionary = melee_sidearm_sim.set_actor_order("native-melee-sidearm", "sidearm", "native-sidearm-target")
+		if bool(invalid_sidearm_order.get("ok", false)) or str(invalid_sidearm_order.get("reason", "")) != "not-a-ranged-fighter":
+			failures.append("Melee fighter with an offhand blade accepted the ranged sidearm transition.")
+
+	var crossbow_reload_source: Dictionary = database.make_fighter("ballistarius", "Gaius the Bolt", "native-manual-reload", 4)
+	crossbow_reload_source["weaponType"] = "crossbow"
+	crossbow_reload_source["weaponDamage"] = 3
+	crossbow_reload_source["rangedState"] = {"ammo": 3, "ammoCapacity": 4, "loaded": false}
+	var manual_reload_sim = COMBAT_SCRIPT.new()
+	var manual_reload_result: Dictionary = manual_reload_sim.start_bout(crossbow_reload_source, solo_sidearm_target_source, 42023)
+	if bool(manual_reload_result.get("ok", false)):
+		var reload_players: Array = manual_reload_sim.battle.get("players", [])
+		var reload_enemies: Array = manual_reload_sim.battle.get("enemies", [])
+		var reload_actor: Dictionary = reload_players[0]
+		var reload_target: Dictionary = reload_enemies[0]
+		reload_actor["x"] = 580.0
+		reload_actor["ammo"] = 3
+		reload_actor["loaded"] = false
+		reload_actor["cooldown"] = 0.0
+		reload_actor["phaseTime"] = 0.0
+		reload_players[0] = reload_actor
+		manual_reload_sim.battle["players"] = reload_players
+		var manual_reload_order: Dictionary = manual_reload_sim.set_actor_order("native-manual-reload", "reload", "native-sidearm-target")
+		if not bool(manual_reload_order.get("ok", false)):
+			failures.append("Solo Arena Command rejected a valid manual crossbow reload.")
+		else:
+			reload_players = manual_reload_sim.battle.get("players", [])
+			reload_enemies = manual_reload_sim.battle.get("enemies", [])
+			reload_actor = reload_players[0]
+			reload_target = reload_enemies[0]
+			manual_reload_sim._advance_actor(reload_actor, reload_target, 0.05)
+			if str(reload_actor.get("phase", "")) != "reload" or bool(reload_actor.get("loaded", true)):
+				failures.append("Manual crossbow reload command did not begin the loading phase.")
+			for reload_step in range(20):
+				if bool(reload_actor.get("loaded", false)):
+					break
+				manual_reload_sim._advance_actor(reload_actor, reload_target, 0.05)
+			if not bool(reload_actor.get("loaded", false)) or str(reload_actor.get("manualOrder", "")) != "ranged":
+				failures.append("Manual crossbow reload did not return the actor to ranged mode.")
+
 	var team_order_sim = COMBAT_SCRIPT.new()
 	var team_sidearm_one: Dictionary = solo_sidearm_source.duplicate(true)
 	var team_sidearm_two: Dictionary = database.make_fighter("murmillo", "Team Mate", "native-sidearm-teammate", 4)

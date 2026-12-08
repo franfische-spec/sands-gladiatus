@@ -88,6 +88,9 @@ test('the native Godot suite verifies manual sidearm, exhausted-ammo fallback an
   assert.match(native, /Exhausted bow did not switch to its sidearm/);
   assert.match(native, /Ranged fallback without a sidearm did not switch to unarmed combat/);
   assert.match(native, /Team combat accepted a solo-only sidearm command/);
+  assert.match(native, /Melee fighter with an offhand blade accepted the ranged sidearm transition/);
+  assert.match(native, /Manual crossbow reload command did not begin the loading phase/);
+  assert.match(native, /Manual crossbow reload did not return the actor to ranged mode/);
   assert.match(workflow, /tests\/native-ranged-sidearm\.test\.cjs/);
 });
 
