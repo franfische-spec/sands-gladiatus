@@ -1,3 +1,11 @@
+## 2026-12-08 — P199: persist native arena deaths and their consequences
+
+- Ported the missing death transition into the Godot campaign result path: a participant reaching zero HP is marked fallen, receives a permanent career-history entry, and applies the established -18 house morale / -5 renown consequence once.
+- Reciprocal bonds now record the partner-death event for every bonded companion; duplicate result application does not repeat consequences.
+- Added direct Godot regression coverage for fallen state, career history, morale/renown, reciprocal bond history, duplicate settlement and save/load persistence.
+- No injury-balance tuning, chained-card implementation, save-schema change, or gladiator visual work was included. The P193 visual delegation pause remains in force.
+- Exact-head Godot Native CI run 48190514492 is currently running; do not treat this checkpoint as verified until it completes.
+
 ## 2026-12-08 — P198: specify the Godot-native chained arena-card lifecycle
 
 - Audited the live Godot Arena and clarified that it currently starts one bout per `BEGIN BOUT`; the older weekly multi-bout description was an imported design target, not a completed native feature.
