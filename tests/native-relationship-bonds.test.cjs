@@ -1,0 +1,69 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const store = fs.readFileSync(path.join(root, 'scripts/campaign_store.gd'), 'utf8');
+const main = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
+const combat = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8');
+const capture = fs.readFileSync(path.join(root, 'tools/capture_ui_review.gd'), 'utf8');
+const native = fs.readFileSync(path.join(root, 'tests/relationship_bonds_native_test.gd'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+const phase = fs.readFileSync(path.join(root, 'docs/PHASE-02-RELATIONSHIPS.md'), 'utf8');
+
+test('native relationship records normalize legacy saves and preserve reciprocal bounded history', () => {
+  assert.match(store, /func _normalize_bond\(raw_bond: Dictionary/);
+  assert.match(store, /func _normalize_fighter_bonds\(fighter: Dictionary\)/);
+  assert.match(store, /func apply_bond_event\(first_id: String, second_id: String, event_id: String/);
+  assert.match(store, /while history\.size\(\) > 6/);
+  assert.match(store, /while bonds\.size\(\) > 8/);
+  assert.match(native, /Legacy bond normalization did not remove self-links/);
+  assert.match(native, /Long-run relationship simulation exceeded affinity or event-count bounds/);
+  assert.match(native, /did not survive save\/load/);
+});
+
+test('paired station work and relationships affect weekly training and household morale modestly', () => {
+  assert.match(store, /func get_bond_training_multiplier\(fighter: Dictionary, roster: Array\)/);
+  assert.match(store, /return 1\.04/);
+  assert.match(store, /return 0\.96/);
+  assert.match(store, /func get_bond_morale_adjustment\(roster: Array\)/);
+  assert.match(store, /_advance_paired_training_bonds\(roster, active_drills\)/);
+  assert.match(store, /bondTrainingRemainder/);
+  assert.match(native, /real shared Palus session/);
+  assert.match(native, /capped \+1 household morale effect/);
+  assert.match(native, /capped -1 household morale effect/);
+  assert.match(native, /training effort was rounded away/);
+});
+
+test('the relationship chronicle exposes the five dimensions and recent events without duplicating household stats', () => {
+  assert.match(main, /BONDS & HISTORY/);
+  assert.match(main, /func _build_relationship_history_view\(\)/);
+  assert.match(main, /func _add_relationship_history_card\(/);
+  for (const dimension of ['trust', 'respect', 'resentment', 'admiration', 'obligation']) {
+    assert.match(main, new RegExp('"' + dimension.toUpperCase() + '"'));
+  }
+  assert.match(main, /history\.size\(\) - 4/);
+  assert.match(native, /personal relationship query/);
+  assert.match(capture, /"relationships\.png"/);
+  assert.match(workflow, /art\/generated\/ui-review\/relationships\.png/);
+});
+
+test('trusted reciprocal partners affect continuous rescue, shared focus and saved campaign events', () => {
+  assert.match(combat, /func _reciprocal_bond_support\(/);
+  assert.match(combat, /func _bonded_focus_relief\(/);
+  assert.match(combat, /var bond_support := _reciprocal_bond_support\(actor, ally\)/);
+  assert.match(combat, /func _record_bond_rescue\(/);
+  assert.match(main, /campaign\.apply_bond_event\(surviving_players\[first_index\], surviving_players\[second_index\], "shared_victory"\)/);
+  assert.match(main, /campaign\.apply_bond_event\(rescuer_id, rescued_id, "arena_rescue"\)/);
+  assert.match(native, /improve rescue priority in continuous combat/);
+  assert.match(native, /coordinate focus on a shared enemy target/);
+  assert.match(native, /exactly one cooldown-limited bond event/);
+});
+
+test('native relationship suites and UI artifact are mandatory CI steps', () => {
+  assert.match(workflow, /tests\/native-relationship-bonds\.test\.cjs/);
+  assert.match(workflow, /res:\/\/tests\/relationship_bonds_native_test\.gd/);
+  assert.match(phase, /Native Godot runtime port — 2026-12-08/);
+});

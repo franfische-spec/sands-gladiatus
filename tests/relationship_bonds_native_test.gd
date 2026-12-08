@@ -1,0 +1,382 @@
+extends SceneTree
+
+const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
+const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
+const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var failures: Array[String] = []
+	var database = DATABASE_SCRIPT.new()
+	root.add_child(database)
+	await process_frame
+	if not database.is_ready:
+		_fail(failures, "Relationship test could not load the game database.")
+		return
+
+	_test_legacy_normalization(database, failures)
+	_test_event_reciprocity_and_bounds(database, failures)
+	_test_eight_bond_cap(database, failures)
+	_test_weekly_training_source(database, failures)
+	_test_weekly_xp_effect(database, failures)
+	_test_training_and_morale_effects(database, failures)
+	_test_persistence(database, failures)
+	_test_arena_bond_coordination(database, failures)
+
+	database.queue_free()
+	if failures.is_empty():
+		print("NATIVE RELATIONSHIPS PASSED: legacy migration, reciprocal bounded events, eight-bond cap, real shared-drill events, weekly training and morale effects, fractional XP, save/load, continuous combat coordination and rescue.")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		quit(1)
+
+
+func _test_legacy_normalization(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = STORE_SCRIPT.new()
+	campaign.state = campaign.create_new_campaign(database)
+	var legacy_state: Dictionary = campaign.state.duplicate(true)
+	var roster: Array = legacy_state.get("roster", [])
+	var varro: Dictionary = roster[0]
+	varro["loyalty"] = 43
+	varro["fear"] = 12
+	varro["bonds"] = [
+		{
+			"partnerId": "glad-dama",
+			"affinity": -54,
+			"kind": "rival",
+			"lastDay": 17,
+			"events": 8,
+			"history": [
+				{"type": "drill_conflict", "day": 8, "delta": -8},
+				"malformed event"
+			]
+		},
+		{"partnerId": "glad-varro", "affinity": 90},
+		{"partnerId": "glad-dama", "affinity": 70}
+	]
+	varro.erase("careerHistory")
+	roster[0] = varro
+	legacy_state["roster"] = roster
+	var normalized: Dictionary = campaign.call("_normalize_native_state", legacy_state)
+	var normalized_varro: Dictionary = normalized["roster"][0]
+	var bonds: Array = normalized_varro.get("bonds", [])
+	if bonds.size() != 1:
+		failures.append("Legacy bond normalization did not remove self-links, duplicate partners and malformed entries.")
+	else:
+		var bond: Dictionary = bonds[0]
+		if str(bond.get("partnerId", "")) != "glad-dama" or str(bond.get("kind", "")) != "rival" or int(bond.get("affinity", 0)) != -54:
+			failures.append("Legacy bond normalization changed partner identity, classification or affinity.")
+		if int(bond.get("trust", -1)) < 35 or int(bond.get("trust", -1)) > 36 or int(bond.get("respect", -1)) < 33 or int(bond.get("respect", -1)) > 35:
+			failures.append("Missing legacy dimensions were not migrated to sensible affinity-derived defaults.")
+		if bond.get("history", []).size() != 1 or int(bond.get("events", 0)) != 8 or int(bond.get("lastDay", 0)) != 17:
+			failures.append("Legacy event counts/day/recent history did not survive safe migration.")
+	if not normalized_varro.get("careerHistory", []) is Array:
+		failures.append("Legacy fighter normalization did not add a safe career-history array.")
+	if int(normalized_varro.get("loyalty", 0)) != 43 or int(normalized_varro.get("fear", 0)) != 12:
+		failures.append("Bond migration incorrectly rewrote household loyalty or fear.")
+
+
+func _test_event_reciprocity_and_bounds(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = STORE_SCRIPT.new()
+	campaign.state = campaign.create_new_campaign(database)
+	var varro_before: Dictionary = campaign.state["roster"][0]
+	var loyalty_before := int(varro_before.get("loyalty", 0))
+	var fear_before := int(varro_before.get("fear", 0))
+	var result: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "arena_rescue")
+	if not bool(result.get("ok", false)):
+		failures.append("A reciprocal arena-rescue bond event was rejected.")
+	var varro_bond := _bond_for(campaign.state["roster"][0], "glad-dama")
+	var dama_bond := _bond_for(campaign.state["roster"][1], "glad-varro")
+	if varro_bond.is_empty() or dama_bond.is_empty():
+		failures.append("Bond event did not create both reciprocal partner records.")
+	else:
+		if int(varro_bond.get("trust", 0)) != 59 or int(dama_bond.get("trust", 0)) != 59 or int(varro_bond.get("affinity", 0)) != 12:
+			failures.append("Arena rescue did not apply the documented trust/affinity dimensions symmetrically.")
+		if varro_bond.get("history", []).size() != 1 or str(varro_bond.get("history", [])[0].get("type", "")) != "arena_rescue":
+			failures.append("Reciprocal event provenance was not recorded.")
+	var clamped: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "betrayal", 99)
+	if not bool(clamped.get("ok", false)) or int(clamped.get("magnitude", 0)) != 3 or int(clamped.get("affinityDelta", 0)) != -42:
+		failures.append("Event magnitude was not clamped to the documented maximum of three.")
+	for _event_index in range(110):
+		campaign.apply_bond_event("glad-varro", "glad-dama", "betrayal")
+	var final_bond := _bond_for(campaign.state["roster"][0], "glad-dama")
+	if int(final_bond.get("affinity", 0)) != -100 or int(final_bond.get("events", 0)) != 99:
+		failures.append("Long-run relationship simulation exceeded affinity or event-count bounds.")
+	if final_bond.get("history", []).size() != 6:
+		failures.append("Bond provenance was not bounded to the six most recent events.")
+	for dimension in ["trust", "respect", "resentment", "admiration", "obligation"]:
+		if int(final_bond.get(dimension, -1)) < 0 or int(final_bond.get(dimension, 101)) > 100:
+			failures.append("Relationship dimension %s escaped its 0..100 bound." % dimension)
+	if int(campaign.state["roster"][0].get("loyalty", 0)) != loyalty_before or int(campaign.state["roster"][0].get("fear", 0)) != fear_before:
+		failures.append("Individual bond events changed the fighter's household loyalty or fear.")
+	var invalid: Dictionary = campaign.apply_bond_event("glad-varro", "glad-varro", "shared_victory")
+	var unknown: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "not-a-real-event")
+	if bool(invalid.get("ok", false)) or bool(unknown.get("ok", false)):
+		failures.append("Invalid self-pairs or unknown relationship events were accepted.")
+
+
+func _test_eight_bond_cap(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = STORE_SCRIPT.new()
+	campaign.state = campaign.create_new_campaign(database)
+	var roster: Array = campaign.state.get("roster", [])
+	var partner_ids: Array[String] = ["glad-dama", "glad-cassian"]
+	for index in range(7):
+		var fighter_id := "cap-partner-%d" % index
+		var extra: Dictionary = database.make_fighter("murmillo", "Cap Partner %d" % index, fighter_id, 1)
+		roster.append(extra)
+		partner_ids.append(fighter_id)
+	campaign.state["roster"] = roster
+	for partner_id in partner_ids:
+		var applied: Dictionary = campaign.apply_bond_event("glad-varro", partner_id, "training_respect")
+		if not bool(applied.get("ok", false)):
+			failures.append("The bounded relationship ledger rejected a new partner before reaching its eight-slot cap.")
+			break
+	var first: Dictionary = campaign.state["roster"][0]
+	var first_bonds: Array = first.get("bonds", [])
+	if first_bonds.size() != 8:
+		failures.append("A gladiator retained more than eight active bond records.")
+	if not _bond_for(campaign.state["roster"][1], "glad-varro").is_empty():
+		failures.append("Evicting the oldest bond left an orphaned one-sided link on the former partner.")
+	for bond in first_bonds:
+		var partner_id := str(bond.get("partnerId", ""))
+		var partner_index := -1
+		for index in range(campaign.state["roster"].size()):
+			if str(campaign.state["roster"][index].get("id", "")) == partner_id:
+				partner_index = index
+				break
+		if partner_index < 0 or _bond_for(campaign.state["roster"][partner_index], "glad-varro").is_empty():
+			failures.append("Eight-slot eviction left a non-reciprocal surviving relationship.")
+			break
+
+
+func _test_weekly_training_source(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = STORE_SCRIPT.new()
+	campaign.state = campaign.create_new_campaign(database)
+	campaign.state["ludusBuildings"]["palusLine"] = 1
+	var varro_assignment: Dictionary = campaign.assign_training_station("glad-varro", "palusLine")
+	var dama_assignment: Dictionary = campaign.assign_training_station("glad-dama", "palusLine")
+	if not bool(varro_assignment.get("ok", false)) or not bool(dama_assignment.get("ok", false)):
+		failures.append("Two gladiators could not share the commissioned Palus station.")
+		return
+	campaign.advance_week(database)
+	var first_bond := _bond_for(campaign.state["roster"][0], "glad-dama")
+	var reciprocal := _bond_for(campaign.state["roster"][1], "glad-varro")
+	if int(first_bond.get("events", 0)) != 1 or int(reciprocal.get("events", 0)) != 1:
+		failures.append("A real shared Palus session did not create exactly one reciprocal training-respect event.")
+	var dama: Dictionary = campaign.state["roster"][1]
+	dama["injured"] = 14
+	dama["hp"] = 1
+	campaign.state["roster"][1] = dama
+	campaign.advance_week(database)
+	first_bond = _bond_for(campaign.state["roster"][0], "glad-dama")
+	if int(first_bond.get("events", 0)) != 1:
+		failures.append("A shared-training bond event was created while one partner could not train due to injury.")
+
+
+func _test_weekly_xp_effect(database: GameDatabase, failures: Array[String]) -> void:
+	var neutral = STORE_SCRIPT.new()
+	var cooperative = STORE_SCRIPT.new()
+	neutral.state = neutral.create_new_campaign(database)
+	cooperative.state = cooperative.create_new_campaign(database)
+	var cooperative_roster: Array = cooperative.state.get("roster", [])
+	var varro: Dictionary = cooperative_roster[0]
+	var dama: Dictionary = cooperative_roster[1]
+	_set_pair_bond(varro, dama, 90, 90, 10, 80, 80)
+	cooperative_roster[0] = varro
+	cooperative_roster[1] = dama
+	cooperative.state["roster"] = cooperative_roster
+	neutral.advance_week(database)
+	cooperative.advance_week(database)
+	var neutral_xp := int(neutral.state["roster"][0].get("xp", 0))
+	var cooperative_xp := int(cooperative.state["roster"][0].get("xp", 0))
+	if cooperative_xp <= neutral_xp:
+		failures.append("A cooperative +4% bond effort was rounded away instead of accumulating across the weekly native tick.")
+	if float(cooperative.state["roster"][0].get("bondTrainingRemainder", 0.0)) <= 0.0:
+		failures.append("Fractional relationship training effort was not carried safely across native daily ticks.")
+
+
+func _test_training_and_morale_effects(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = STORE_SCRIPT.new()
+	campaign.state = campaign.create_new_campaign(database)
+	var roster: Array = campaign.state.get("roster", [])
+	var varro: Dictionary = roster[0]
+	var dama: Dictionary = roster[1]
+	_set_pair_bond(varro, dama, 90, 90, 10, 90, 85)
+	roster[0] = varro
+	roster[1] = dama
+	if not is_equal_approx(campaign.get_bond_training_multiplier(varro, roster), 1.04):
+		failures.append("A trusted/respected reciprocal active partner did not grant the modest +4% training effort.")
+	var orphan: Dictionary = varro.duplicate(true)
+	orphan["id"] = "isolated-copy"
+	orphan["bonds"] = varro.get("bonds", []).duplicate(true)
+	orphan["bonds"][0]["partnerId"] = "glad-dama"
+	var reciprocal_missing: Dictionary = dama.duplicate(true)
+	reciprocal_missing["bonds"] = []
+	if not is_equal_approx(campaign.get_bond_training_multiplier(orphan, [orphan, reciprocal_missing]), 1.0):
+		failures.append("A one-sided legacy tie incorrectly modified training effort.")
+	dama["fallen"] = true
+	roster[1] = dama
+	if not is_equal_approx(campaign.get_bond_training_multiplier(varro, roster), 1.0):
+		failures.append("A fallen partner incorrectly continued to modify training effort.")
+	dama["fallen"] = false
+	_set_pair_bond(varro, dama, 15, 30, 82, 30, 20)
+	roster[0] = varro
+	roster[1] = dama
+	if not is_equal_approx(campaign.get_bond_training_multiplier(varro, roster), 0.96):
+		failures.append("A severely strained reciprocal active bond did not apply the bounded -4% training effort.")
+
+	var fourth: Dictionary = database.make_fighter("secutor", "Titus", "glad-titus", 2)
+	roster.append(fourth)
+	var varro_pair: Dictionary = roster[0]
+	var dama_pair: Dictionary = roster[1]
+	var cassian_pair: Dictionary = roster[2]
+	var titus_pair: Dictionary = roster[3]
+	_set_pair_bond(varro_pair, dama_pair, 90, 85, 10, 70, 60)
+	_set_pair_bond(cassian_pair, titus_pair, 90, 85, 10, 70, 60)
+	roster[0] = varro_pair
+	roster[1] = dama_pair
+	roster[2] = cassian_pair
+	roster[3] = titus_pair
+	if campaign.get_bond_morale_adjustment(roster) != 1:
+		failures.append("Two strong reciprocal pairs did not yield the capped +1 household morale effect.")
+	if campaign.get_bond_morale_adjustment(roster.slice(0, 3)) != 0:
+		failures.append("One strong reciprocal pair incorrectly changed household morale.")
+	_set_pair_bond(varro_pair, dama_pair, 20, 35, 85, 25, 10)
+	_set_pair_bond(cassian_pair, titus_pair, 20, 35, 85, 25, 10)
+	roster[0] = varro_pair
+	roster[1] = dama_pair
+	roster[2] = cassian_pair
+	roster[3] = titus_pair
+	if campaign.get_bond_morale_adjustment(roster) != -1:
+		failures.append("Two severely strained reciprocal pairs did not yield the capped -1 household morale effect.")
+	campaign.state["roster"] = roster
+	campaign.state["morale"] = 65
+	campaign.advance_week(database)
+	if int(campaign.state.get("morale", 0)) != 63:
+		failures.append("The weekly household atmosphere did not apply one relationship point alongside the ordinary morale baseline.")
+
+
+func _test_persistence(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = STORE_SCRIPT.new()
+	campaign.state = campaign.create_new_campaign(database)
+	campaign.apply_bond_event("glad-varro", "glad-dama", "shared_victory")
+	campaign.apply_bond_event("glad-varro", "glad-dama", "arena_rescue")
+	var save_path := "user://relationship_bonds_native_test.json"
+	var backup_path := "user://relationship_bonds_native_test.backup.json"
+	campaign.save_path = save_path
+	campaign.backup_path = backup_path
+	if not campaign.save_campaign():
+		failures.append("Reciprocal bond dimensions and provenance did not save: %s" % campaign.last_error)
+		return
+	var reloaded = STORE_SCRIPT.new()
+	reloaded.save_path = save_path
+	reloaded.backup_path = backup_path
+	if not reloaded.load_campaign():
+		failures.append("Reciprocal bond records did not reload.")
+	else:
+		var first := _bond_for(reloaded.state["roster"][0], "glad-dama")
+		var second := _bond_for(reloaded.state["roster"][1], "glad-varro")
+		if int(first.get("events", 0)) != 2 or int(second.get("events", 0)) != 2 or first.get("history", []).size() != 2:
+			failures.append("Bond event counts or recent history did not survive save/load.")
+		if reloaded.get_fighter_relationships("glad-varro").size() != 1:
+			failures.append("The personal relationship query did not rebuild the saved partner summary.")
+	for path in [save_path, backup_path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _test_arena_bond_coordination(database: GameDatabase, failures: Array[String]) -> void:
+	var player_one: Dictionary = database.make_fighter("murmillo", "Varro", "arena-varro", 2)
+	var player_two: Dictionary = database.make_fighter("retiarius", "Dama", "arena-dama", 2)
+	var enemy_one: Dictionary = database.make_fighter("thraex", "Enemy One", "arena-enemy-one", 2)
+	var enemy_two: Dictionary = database.make_fighter("secutor", "Enemy Two", "arena-enemy-two", 2)
+	_set_pair_bond(player_one, player_two, 95, 90, 5, 90, 90)
+	var simulator = COMBAT_SCRIPT.new()
+	var started: Dictionary = simulator.start_team_bout([player_one, player_two], [enemy_one, enemy_two], 91477, "pairs")
+	if not bool(started.get("ok", false)):
+		failures.append("Bonded team fighters could not enter the native pair arena.")
+		return
+	var players: Array = simulator.battle.get("players", [])
+	var enemies: Array = simulator.battle.get("enemies", [])
+	var actor: Dictionary = players[0]
+	var ally: Dictionary = players[1]
+	var threat: Dictionary = enemies[0]
+	ally["hp"] = 12
+	threat["targetId"] = str(ally.get("id", ""))
+	players[0] = actor
+	players[1] = ally
+	enemies[0] = threat
+	simulator.battle["players"] = players
+	simulator.battle["enemies"] = enemies
+	var bonded_priority := float(simulator.call("_rescue_priority", actor, threat))
+	var unbonded_actor: Dictionary = actor.duplicate(true)
+	unbonded_actor["bonds"] = []
+	var neutral_priority := float(simulator.call("_rescue_priority", unbonded_actor, threat))
+	if bonded_priority <= neutral_priority:
+		failures.append("Trusted reciprocal bonds did not improve rescue priority in continuous combat.")
+	ally["targetId"] = str(threat.get("id", ""))
+	players[1] = ally
+	simulator.battle["players"] = players
+	var focus_relief := float(simulator.call("_bonded_focus_relief", actor, str(threat.get("id", ""))))
+	if focus_relief <= 0.0:
+		failures.append("Trusted reciprocal bonds did not coordinate focus on a shared enemy target.")
+	actor["rescuePartnerId"] = str(ally.get("id", ""))
+	threat["targetId"] = str(ally.get("id", ""))
+	players[0] = actor
+	enemies[0] = threat
+	simulator.battle["players"] = players
+	simulator.battle["enemies"] = enemies
+	simulator.call("_record_bond_rescue", actor, threat)
+	var rescue_count := 0
+	for event in simulator.battle.get("events", []):
+		if str(event.get("kind", "")) == "bond-rescue":
+			rescue_count += 1
+	if rescue_count != 1:
+		failures.append("A successful rescue intervention did not produce exactly one cooldown-limited bond event.")
+
+
+func _bond_for(fighter: Dictionary, partner_id: String) -> Dictionary:
+	for bond in fighter.get("bonds", []):
+		if bond is Dictionary and str(bond.get("partnerId", "")) == partner_id:
+			return bond
+	return {}
+
+
+func _set_pair_bond(first: Dictionary, second: Dictionary, trust: int, respect: int, resentment: int, admiration: int, obligation: int) -> void:
+	first["bonds"] = [{
+		"partnerId": str(second.get("id", "")),
+		"affinity": 55,
+		"kind": "friend",
+		"lastDay": 1,
+		"events": 1,
+		"trust": trust,
+		"respect": respect,
+		"resentment": resentment,
+		"admiration": admiration,
+		"obligation": obligation,
+		"history": []
+	}]
+	second["bonds"] = [{
+		"partnerId": str(first.get("id", "")),
+		"affinity": 55,
+		"kind": "friend",
+		"lastDay": 1,
+		"events": 1,
+		"trust": trust,
+		"respect": respect,
+		"resentment": resentment,
+		"admiration": admiration,
+		"obligation": obligation,
+		"history": []
+	}]
+
+
+func _fail(failures: Array[String], message: String) -> void:
+	failures.append(message)
+	for failure in failures:
+		push_error(failure)
+	quit(1)

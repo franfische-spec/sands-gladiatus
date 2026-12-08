@@ -7,6 +7,7 @@ const OUTPUT_NAMES := [
 	"entry-screen.png",
 	"villa-courtyard.png",
 	"gladiator-roster.png",
+	"relationships.png",
 	"training-yard.png",
 	"sanctuary.png",
 	"hall-of-champions.png",
@@ -86,6 +87,63 @@ func _capture_review_screens() -> void:
 		return
 	print("UI_GLADIATOR_DOSSIERS_OK cards=%d health_bars=%d attributes=%d career=%d" % [roster_cards.size(), roster_bars.size(), roster_attributes.size(), roster_career.size()])
 	if not await _save_view("gladiator-roster.png"):
+		return
+
+ 	# Review-only fixture: create one real reciprocal tie without touching a save file.
+	var relationship_review_campaign: Object = _app.get("campaign")
+	var relationship_review_state: Dictionary = relationship_review_campaign.get("state")
+	var relationship_review_roster: Array = relationship_review_state.get("roster", [])
+	if relationship_review_roster.size() < 2:
+		_fail("Relationship review capture requires at least two roster fighters.")
+		return
+	var first_relationship_fighter: Dictionary = relationship_review_roster[0].duplicate(true)
+	var second_relationship_fighter: Dictionary = relationship_review_roster[1].duplicate(true)
+	first_relationship_fighter["bonds"] = [{
+		"partnerId": str(second_relationship_fighter.get("id", "")),
+		"affinity": 63,
+		"kind": "friend",
+		"lastDay": 1,
+		"events": 3,
+		"trust": 86,
+		"respect": 78,
+		"resentment": 8,
+		"admiration": 82,
+		"obligation": 54,
+		"history": [
+			{"type": "training_respect", "day": 1, "delta": 8},
+			{"type": "shared_victory", "day": 1, "delta": 5},
+			{"type": "arena_rescue", "day": 1, "delta": 12}
+		]
+	}]
+	second_relationship_fighter["bonds"] = [{
+		"partnerId": str(first_relationship_fighter.get("id", "")),
+		"affinity": 63,
+		"kind": "friend",
+		"lastDay": 1,
+		"events": 3,
+		"trust": 86,
+		"respect": 78,
+		"resentment": 8,
+		"admiration": 82,
+		"obligation": 54,
+		"history": [
+			{"type": "training_respect", "day": 1, "delta": 8},
+			{"type": "shared_victory", "day": 1, "delta": 5},
+			{"type": "arena_rescue", "day": 1, "delta": 12}
+		]
+	}]
+	relationship_review_roster[0] = first_relationship_fighter
+	relationship_review_roster[1] = second_relationship_fighter
+	relationship_review_state["roster"] = relationship_review_roster
+	relationship_review_campaign.set("state", relationship_review_state)
+	_app.call("show_view", "relationships")
+	await _settle_frames(4)
+	var relationship_cards := _app.find_children("RelationshipBond_*", "PanelContainer", true, false)
+	var relationship_bars := _app.find_children("Bond_*", "ProgressBar", true, false)
+	if relationship_cards.size() != 1 or relationship_bars.size() < 5:
+		_fail("Relationship history did not render a real reciprocal bond and all five dimensions.")
+		return
+	if not await _save_view("relationships.png"):
 		return
 
 	_app.call("show_view", "skills")

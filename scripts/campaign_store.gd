@@ -991,6 +991,8 @@ func _normalize_bond(raw_bond: Dictionary, partner_id: String = "") -> Dictionar
 
 
 func _normalize_fighter_bonds(fighter: Dictionary) -> void:
+	if not fighter.get("careerHistory", []) is Array:
+		fighter["careerHistory"] = []
 	var raw_bonds: Variant = fighter.get("bonds", [])
 	var bonds: Array = []
 	var seen: Dictionary = {}
