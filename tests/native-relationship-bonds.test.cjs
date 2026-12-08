@@ -96,6 +96,8 @@ test('the Market review screenshot visibly selects the real companion without ch
   assert.match(main, /care_companion_selector\.add_item\("TREAT ALONE"\)/);
   assert.match(capture, /var care_companion_id := str\(care_selector\.get_item_metadata\(1\)\)/);
   assert.match(capture, /care_selector\.select\(1\)/);
-  assert.match(capture, /UI_MEDICUS_COMPANION_OK/);
+  assert.match(capture, /await _settle_frames\(2\)/);
+  assert.match(capture, /care_selector\.text != care_companion_label/);
+  assert.match(capture, /UI_MEDICUS_COMPANION_OK %s" % care_selector\.text/);
   assert.ok(capture.indexOf('care_selector.select(1)') < capture.indexOf('if not await _save_view("market-shop.png")'));
 });

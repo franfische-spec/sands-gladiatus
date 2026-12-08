@@ -192,7 +192,11 @@ func _capture_review_screens() -> void:
 		_fail("The Market medical selector did not offer a distinct existing bonded companion.")
 		return
 	care_selector.select(1)
-	print("UI_MEDICUS_COMPANION_OK %s" % care_companion_label)
+	await _settle_frames(2)
+	if care_selector.get_selected() != 1 or care_selector.text != care_companion_label:
+		_fail("The Market companion selection did not update its visible OptionButton label before capture.")
+		return
+	print("UI_MEDICUS_COMPANION_OK %s" % care_selector.text)
 	var equipment_nodes := _app.find_child("EquipmentList", true, false) as VBoxContainer
 	var armoury_icons := _app.find_children("ArmouryIcon", "TextureRect", true, false)
 	if equipment_nodes == null or equipment_nodes.get_child_count() < 5 or armoury_icons.size() < 5:
