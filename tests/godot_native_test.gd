@@ -356,6 +356,14 @@ func _run_suite() -> void:
 		pixel_renderer._draw_face_details(face_detail_image, detail_palette, 0, "none")
 		if face_detail_image.get_pixel(20, 8) != Color("#191719") or face_detail_image.get_pixel(23, 9).a <= 0.0:
 			failures.append("Unhelmeted side-profile face did not render one opponent-facing eye and a projecting nose.")
+		var compact_head_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+		compact_head_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+		var detail_helmet_art: Dictionary = detail_templates.get("helmetArt", {})
+		var detail_pixel_layers: Dictionary = detail_templates.get("pixelLayers", {})
+		pixel_renderer._draw_profile_head(compact_head_image, detail_palette, 0, "none", detail_helmet_art, detail_pixel_layers)
+		var compact_head_rect := compact_head_image.get_used_rect()
+		if compact_head_rect.size.x > 12 or compact_head_rect.size.y > 10:
+			failures.append("Unhelmeted head-to-body ratio is still oversized for the 32x40 human profile.")
 		var closed_helmet_face := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 		closed_helmet_face.fill(Color(0, 0, 0, 0))
 		pixel_renderer._draw_face_details(closed_helmet_face, detail_palette, 0, "closed")
