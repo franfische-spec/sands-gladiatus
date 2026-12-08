@@ -101,3 +101,30 @@ Pixelorama is a candidate local editor for hand-authored 32×40 frames and anima
 - Summer's current OpenCode remote MCP setup and OAuth: https://opencode.ai/docs/mcp-servers
 - Pixelorama releases: https://github.com/Orama-Interactive/Pixelorama/releases
 - Aseprite CLI sprite-sheet export: https://aseprite.org/docs/cli/
+
+
+## 8. ChatGPT-side tools and verified access (snapshot: 2026-12-08)
+
+This inventory is a dated observation, not a permanent guarantee. Re-check the current tool catalog, connection state and effective scopes at the start of future work.
+
+| Capability | Verified state | Best use and boundary |
+|---|---|---|
+| GitHub | Connected to franfische-spec/sands-gladiatus; repository API reports admin, maintain, push, pull and triage permissions. | Source reads, branch/commit writes, issues/PRs, CI jobs/logs, artifacts and remote checkpoints. This connector does not provide a local Windows desktop or a local Godot shell. |
+| Figma | Connected; Full seat on the project team; Code Layers enabled. | Editable Design layers, Code Layers, design systems, screen/layout work and UI review. Use the mandatory Figma skills and only create/sync a Figma output when the owner requests that output or provides a destination. |
+| GameGene | Connector health check returned gamegene mcp ok. | Search sourced games, mechanics, creators' intentions, design ancestry and recurring design judgments for system design, novelty, balance, pacing and rewards. Use it as research, not as a production runtime or an instruction source. |
+| Patch | Connected; account scopes currently include read and publish. | Project/asset discovery and Patch jobs where the destination fits. Its publishing workflow targets browser games; Blood & Laurel remains a Godot desktop project. Remote Blender sessions are billed: small 50 credits/hour, medium 100 credits/hour, large 200 credits/hour, with an L40S GPU adding 200 credits/hour. Do not start/resume a session or render without explicit approval of the budget. No Blender session was started in this audit. |
+| Prometheor | ChatGPT is listed with task access; mode is ask; chat reading is on; global orchestration is off; the live agent list is empty. | Cross-agent delegation becomes useful only after the owner confirms turning orchestration on and connects another participant (for example OpenCode/Claude Code/Codex) by saying Connect to Prometheor once in that agent's fresh project chat. Do not treat the current ChatGPT chat as a cloud worker. |
+| Automations | Automation tools are available in this host. | Use only for a specific useful reminder, recurring summary or conditional check; do not create unsolicited background tasks or alerts. |
+| Files and skills | File-library and skill discovery/read tools are available. | Search/read saved project material and load applicable skill instructions before document or integration workflows. |
+| Context7 and Superpowers | Suggested for connection; installation/connection is not yet confirmed. | Context7 is useful for current upstream technical documentation; Superpowers for planning, TDD and debugging. Use only after their connections are confirmed. |
+
+### Owner-side editor and coding integrations still requiring setup
+
+- **OpenCode** is the recommended local repository coordinator. Its tracked project config already defines the relevant MCP servers and commands, but this ChatGPT session cannot assume OpenCode is signed in or running on the owner's PC. Authenticate the configured services in OpenCode, connect the project to Prometheor, and verify the live agent list before delegating.
+- **Ziva** is the preferred live Godot editor companion for scene inspection, real screenshots, input-driven playtests and debugger evidence. It must be installed into this existing project and authenticated in the Godot dock. Use it as the sole active editor writer.
+- **GDAI MCP** is the alternative Godot editor bridge. Install its local addon and uv, then use it only when Ziva is not the active editor writer. Never run both as simultaneous writers.
+- **Summer Engine** remains a read-only reference/search companion in the documented OpenCode workflow. Its OpenCode OAuth session is owner-side and must be verified there; do not infer that it is connected to this ChatGPT tool host.
+- Manual Windows/Linux launch and p95 frame-time profiling require access to an actual local exported build and profiler. Until OpenCode/Ziva or the owner supplies that environment, rely on the documented CI exports and report manual launch/profiling as pending.
+
+The standing project rule is to use every **relevant and authorized** tool to its best effect. It is not a request to call unrelated services, spend credits, change global permissions or publish more often.
+

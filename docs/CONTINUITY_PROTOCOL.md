@@ -31,6 +31,16 @@ Before any feature, gameplay, art, cleanup, refactor or implementation task, the
 
 This gate enforces the rules; it does **not** require implementing every unrelated roadmap feature at every startup.
 
+## TOOL AND SKILL MAXIMIZATION — MANDATORY
+
+As part of the first-action bootstrap, inspect the current tools, installed skills, connected integrations and effective permission scopes available in the present host. Select the strongest relevant tools for the next task and load all mandatory skill prerequisites before use. The rule means **maximize the useful capabilities, evidence and efficiency available**, not call every unrelated tool.
+
+Use the most direct authorized capability for each task (for example GitHub for repository/CI/checkpoint work, Figma for explicitly requested design outputs, GameGene for sourced game-design precedents, Patch for suitable asset/project workflows, Prometheor for bounded delegation after an available agent is verified, and current documentation/search tools for external APIs). Check the live tool catalog again after resuming or when the task changes.
+
+Do not assume that an integration is installed or connected merely because it appears in project configuration or was available in another chat. Verify its current state and scope. If an owner-side setup is missing, state the exact owner action and continue with the best authorized alternative.
+
+**Maximum use does not override permission boundaries:** do not broaden account or plugin permissions, authenticate, install local software, spend credits, start billed cloud compute, publish, mutate live external services or create scheduled notifications without explicit owner authorization and the required confirmation flow. Keep private credentials and owner-confirmation links out of the public repository. Never invent an unavailable permission or report an unverified action as complete.
+
 ## Start of every session
 
 1. Read `AGENTS.md`, this file, and the latest section of `docs/ARGOS_HANDOFF.md` before changing anything.

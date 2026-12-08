@@ -168,3 +168,24 @@ test('migration README identifies Godot as production runtime and Electron as te
   assert.match(readme, /not the target shipping runtime/i);
   assert.doesNotMatch(readme.slice(0, 700), /packaged as an installable Electron game/);
 });
+
+test('agents maximize relevant connected tools while preserving skills, permissions and cost boundaries', () => {
+  assert.match(agents, /Maximum useful use of available tools and integrations/i);
+  assert.match(agents, /Maximize useful capability and evidence, not the number of tool calls/i);
+  assert.match(agents, /load every required skill\/reference before invoking a tool/i);
+  assert.match(agents, /Patch cloud Blender sessions\/renders consume credits/i);
+  assert.match(agents, /Figma/);
+  assert.match(agents, /GameGene/);
+  assert.match(agents, /Context7/);
+  assert.match(agents, /Superpowers/);
+  assert.match(agents, /Prometheor/);
+  assert.match(continuity, /TOOL AND SKILL MAXIMIZATION — MANDATORY/);
+  assert.match(continuity, /Do not assume that an integration is installed or connected/i);
+  assert.match(integration, /ChatGPT-side tools and verified access/);
+  assert.match(integration, /Code Layers enabled/);
+  assert.match(integration, /global orchestration is off/);
+  assert.match(integration, /Do not start\/resume a session or render without explicit approval/i);
+  assert.match(integration, /GameGene/);
+  assert.match(readme, /strongest relevant connected tools and their required skills/);
+});
+

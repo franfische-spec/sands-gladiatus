@@ -1531,3 +1531,44 @@
 1. Continue school-specific forearm protection/manica and shield-rim overlap so equipment reads by school without turning the 32×40 sprites into bulky silhouettes; inspect all shield classes and four physiques.
 2. Inspect both facings and shield/weapon contact during actual arena overlap in 1v1/3v3/5v5 captures; atlas review alone is not a live playtest.
 3. Manually launch the exported Windows/Linux builds and measure p95 frame time in 1v1/3v3/5v5 against 16.67 ms. Those checks remain open; sustained 60 FPS is not confirmed.
+
+
+## P189 — School-specific forearm protection (in progress at 2026-12-08)
+
+- Repository: franfische-spec/sands-gladiatus; branch: migration/godot-4-runtime; exact code HEAD before this tooling-policy checkpoint: 12f64ba5f4e3f4d1455e66e2c88c0723efd9d40d.
+- scripts/pixel_template_renderer.gd: added _draw_profile_weapon_arm_guard() and _draw_profile_arm_guard_band(). Guard details are drawn along the distal weapon forearm as whole-pixel bands, preserving the wrist/grip endpoint; variants cover metal/lamellar plates, hide/leather, archer bracers, cloth wraps and cestus wraps.
+- data/sprites.json: all 16 school kits now carry their own distinct armGuard style: segmented-bronze, scale-splint, leather-metal, linen-wrap, plate-vambrace, heavy-manica, dual-wrap, hide-bracer, cord-wrap, steel-manica, lamellar-bracer, iron-fur-wrap, archer-bracer, crossbow-bracer, cestus-wrap and bronze-vambrace.
+- tests/godot_native_test.gd: native rendered-image coverage checks visible protection on Murmillo, Retiarius, Sagittarius, Pugilist and Spartan while preserving the weapon wrist coordinate.
+- tests/native-side-profile-art.test.cjs: requires all 16 school styles to be unique and verifies that the forearm guard renderer is used.
+- Commits: main P189 renderer/data/test change f367e98410217724edd96313aa37ff7afad4bb2f; strict GDScript Color annotation 7af128f9822a740a6d0d3fcb363302145fc372a3; compact cestus forearm and expanded native proof region 12f64ba5f4e3f4d1455e66e2c88c0723efd9d40d.
+- Exact-HEAD Godot Native CI run 48169359794 is in progress on 12f64ba5f4e3f4d1455e66e2c88c0723efd9d40d. Import/parse, Node silhouette/material contracts and native boot passed; the job was building the Allegro atlas inspector when last checked. Do not mark P189 complete until this exact run and its required downstream steps finish. The earlier run on 7af128f failed the Pugilist forearm visibility assertion; the latest commit widens the guard's minimum segment allowance and the native comparison region to include compact wrists. Its result remains pending.
+- Prior art checkpoint P188 is fully green on exact code head ff800a7395704ff681adab8eca413e80949cab88, CI 48167703162. P188 artifacts remain available as recorded above.
+
+## Tooling audit — maximize every relevant connected capability (2026-12-08)
+
+The owner asked to audit and use the available tools at maximum useful capacity. This is now a mandatory rule in AGENTS.md, docs/CONTINUITY_PROTOCOL.md, README.md and CI-enforced tests/editor-agent-integrations.test.cjs. Read the new section 8 of docs/EDITOR_AGENT_INTEGRATION.md before attempting any newly documented integration. Principle: maximize relevant capabilities, not call volume; load mandatory skills, verify scopes and never bypass owner consent/cost controls.
+
+### Verified account and connector state
+
+- GitHub authenticated access has admin-level repository permissions on franfische-spec/sands-gladiatus (admin/maintain/push/pull/triage). Remote branch and commit operations are available; this does not grant local desktop or local Godot shell access.
+- Figma is connected with a Full team seat and Code Layers enabled. Use its design/code-layer tools and mandatory Figma skills when an explicit design output or UI review warrants them.
+- Patch is connected with read and publish scopes. Its asset/job tools and cloud Blender APIs are available. Blender sessions are billed by the minute (small 50 credits/hour, medium 100, large 200; optional L40S GPU adds 200 credits/hour). No Blender session or render was started; obtain explicit approval of a concrete credit budget first. Patch browser-game publishing is not the Godot desktop release path.
+- GameGene health check returned gamegene mcp ok. Use its source-backed records for mechanics precedents, game design lineages, creator intent, balancing and originality research.
+- Prometheor settings: ChatGPT task access is allowed in ask mode and chat reading is on, but global orchestration is off and the live agent list is empty. An owner-confirmation request was created to switch orchestration on; the owner must confirm it in their account before any orchestration change takes effect. No agent is yet available for delegation. The owner must also connect OpenCode/another coding agent by saying Connect to Prometheor once in its fresh project chat.
+- Superpowers and Context7 plugin suggestions were issued; both still require the owner's installation/connection action. Superpowers can contribute planning/TDD/debugging; Context7 can fetch current upstream technical documentation. Do not assume either is installed.
+- Automations are available but no automation/alert was created in this audit.
+- Ziva, GDAI MCP, OpenCode and Summer Engine require their documented owner-side local installation/authentication/connection before use from the local machine. Ziva remains the preferred live Godot editor writer; GDAI is an alternative, never a concurrent second writer. Summer remains read-only search.
+- Current ChatGPT session can use GitHub and CI artifacts but cannot manually launch the owner's Windows/Linux desktop builds or run a local frame-time profiler. p95 profiling and live desktop playtest remain unverified.
+
+### Owner actions still pending
+
+1. Open the Prometheor confirmation link delivered in chat to turn global orchestration on; the repository does not contain that private confirmation URL.
+2. In a fresh OpenCode/Claude Code/Codex project chat, say Connect to Prometheor once and then verify that the agent appears in the live Prometheor agent list.
+3. Connect Superpowers and Context7 from the plugin suggestions if approved; only then use their capabilities.
+4. Install/authenticate Ziva and OpenCode on the Windows development machine for live editor/playtest/local-build access. Keep GDAI disabled unless chosen as the sole active editor bridge.
+
+### Next actions
+
+1. Check the exact-head P189 CI 48169359794; fix any real failure and do not close P189 before the full pipeline is green.
+2. Review the regenerated native atlas for all 16 school guard variants and four physiques; keep any accepted designs native 32×40 and nearest-neighbour.
+3. Continue shield-rim/manica layering, then use Ziva for live game capture and OpenCode for desktop launch/p95 profiling once the owner-side tools are connected. Sustained 60 FPS remains unverified.

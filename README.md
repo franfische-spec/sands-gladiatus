@@ -31,6 +31,8 @@ The branch `migration/godot-4-runtime` carries the Godot 4.7.2 runtime migration
 - **Ziva** is the preferred live Godot companion for scene inspection, screenshots, input-driven playtests and visual concept exploration. Install it into the existing Godot project, then use its dock to add the `ziva-godot` MCP server to OpenCode.
 - **GDAI MCP** is an optional alternative editor MCP. Its OpenCode entry is disabled until the local addon and `uv` are installed.
 
+Use the strongest relevant connected tools and their required skills for each task; verify permissions first and never spend credits, enable account-wide orchestration, install local software or publish without the required owner approval. The verified ChatGPT-side tool inventory and current connection blockers are recorded in [the editor-agent integration guide](docs/EDITOR_AGENT_INTEGRATION.md).
+
 The editor-agent addons are local development tools: their binaries/config are not committed, and Windows/Linux production exports exclude them. The tools are not active merely because their project configuration is committed; local installation, sign-in and MCP connection are required.
 
 ## Planned game systems in the recovered baseline

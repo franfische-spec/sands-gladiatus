@@ -962,3 +962,11 @@
 - Added Godot-native pixel regressions for the shield grip anchors, visible elbow-only articulation and separation from the weapon arm, plus Node contracts for the layered renderer and all 24 support-elbow descriptors. No combat resolution, damage, stats, equipment rules or save fields changed.
 - Final exact-code-head CI run `48167703162` passed on `ff800a7395704ff681adab8eca413e80949cab88`: Godot import/boot, 170 Node contracts, native combat/render/save/progression and Ludus suites, Allegro build/self-test, production atlas export/validation, 1v1/3v3/5v5 and UI/Ludus captures, and Windows/Linux desktop exports.
 - Reviewed the regenerated 32×40 atlas at 8× nearest-neighbour for shield-bearing schools and guard/wind-up/strike/follow-through/recovery frames. The pixel grid remains crisp and the forearm is visible against the shield's inner face. This is atlas-level review only, not a manual in-game playtest or final art approval. Manual desktop launch and p95 frame-time profiling remain open.
+
+
+## 2026-12-08 — Audit and maximize relevant development tools
+
+- Added a mandatory tool-and-skill inventory check to the repository bootstrap and a capability-first policy: use the strongest relevant connected tool, load mandatory skill prerequisites, verify live permissions, and distinguish a configured integration from a connected one.
+- Documented verified ChatGPT-side access for GitHub, Figma, GameGene, Patch, Prometheor and Automations, plus pending Context7/Superpowers connections and the owner-side OpenCode/Ziva/GDAI/Summer setup path.
+- Added explicit cost and owner-confirmation boundaries for Patch cloud Blender sessions, global Prometheor orchestration, local editor installation, external publishing and scheduled automations. No paid session, external publication or global permission change was made.
+- Added a Node regression contract so future contributors preserve the capability-maximization rule without weakening least-privilege or game-runtime constraints.
