@@ -57,7 +57,7 @@ test('neutral guard crouches by school and its weapon is carried forward from a 
 
 test('near and far limbs remain separate and the forward arm reaches the weapon hand', () => {
   assert.match(renderer, /far_arm_rows/);
-  assert.match(renderer, /near_arm_rows/);
+  assert.match(renderer, /func _draw_articulated_arm_segment/);
   assert.match(renderer, /var far_palette := _profile_shadow_palette\(palette\)/);
   assert.match(renderer, /var near_arm_left := weapon_hand_x - profile_arm_width \+ 1/);
   assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)/);
