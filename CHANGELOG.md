@@ -1,3 +1,8 @@
+## 2026-12-08 — P182: introduce a side-facing gladiator base
+
+- Rebuilt the native 32×40 composition around a right-facing combat profile: narrower torso/waist, staggered feet, recessed far limbs, a forward weapon arm, one visible eye and a projecting nose. The existing class/equipment/animation catalogue remains attached to the renderer.
+- 1v1 and 3v3 remain at integer 4×; 5v5 now uses integer 3× to reduce overlap. The exact CI and visual-review evidence is recorded in P182 of the Argos handoff. This is a first profile pass; per-school anatomy, animation tracks and crowded multi-fighter contacts remain open.
+
 ## 2026-12-08 — P181: deepen gladiator materials and bring the arena closer
 
 - Distinct pixel finishes for plate, segment, scale/lamellar, mail, mesh and leather/hide; Pugilist bare-torso anatomy; more legible face planes and seed-specific facial hair; persistent armour damage survives silhouette fitting.
