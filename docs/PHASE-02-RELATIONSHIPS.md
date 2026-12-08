@@ -88,3 +88,23 @@ This is intentionally a small first step. It makes stable personality observable
 - Only active, non-retired roster members count, and each pair is evaluated once from reciprocal records. One-sided or inactive links cannot change morale.
 - The effect is applied during the ordinary campaign-day simulation after the household's food/supper outcome and is bounded to one point per day. It changes household morale only; fighter loyalty/fear and combat stats are untouched.
 - Deterministic regression coverage lives in `tests/bond-morale-effects.test.cjs`.
+
+
+## Native Godot runtime port — 2026-12-08
+
+The relationship model is now active in the production Godot campaign store and continuous combat simulator. The older `game-core.js` sections above remain historical/import reference rather than the live runtime implementation.
+
+- New and migrated saves receive safe bounded bond records keyed by stable partner IDs. Each record carries affinity/kind and five distinct dimensions: trust, respect, resentment, admiration and obligation. Partner references are unique, self-links and malformed entries are discarded, each gladiator keeps at most eight bonds and each bond retains six recent event records.
+- `CampaignStore.apply_bond_event` updates both partners, clamps event magnitude to 1–3, affinity to −100..100 and dimensions to 0..100, and records the event in both career histories. Bond events do not silently rewrite household loyalty or fear.
+- Actual paired training sessions at the same commissioned station create one weekly `training_respect` event. Injured, exhausted, stat-capped or otherwise ineligible fighters do not produce false shared-drill memories. Strong reciprocal active ties add a bounded +4% training effort; severe strain applies a bounded −4% drag. Fractional effort carries over the native seven daily ticks so it is not rounded away each day. One-sided or inactive links have no training effect.
+- Weekly household morale counts unique reciprocal active pairs. Two or more supportive pairs can offset the ordinary weekly morale drift by +1; two or more severely strained pairs can add −1. The relationship adjustment is capped at one point per native weekly turn.
+- Continuous arena target selection consumes reciprocal trust/respect/resentment: trusted allies receive stronger rescue priority when an opponent threatens them, and companions already focused on the same enemy reduce the shared-target penalty. A successful intervention emits a cooldown-limited `bond-rescue` event. Actual surviving team victories and recorded rescues become `shared_victory` and `arena_rescue` campaign events.
+- Roster cards link to a dedicated `BONDS & SHARED HISTORY` view. It shows the three strongest active partners, all five dimensions and four recent shared events; former companions remain visible in a separate section. Household loyalty/fear remain distinct from personal bonds.
+
+### Native verification coverage
+
+- `tests/relationship_bonds_native_test.gd` covers malformed legacy migration, reciprocal events, magnitude/affinity/dimension bounds, six-event history, 99-event count, eight-partner eviction/unlinking, real paired-station sources, injury exclusion, fractional weekly XP, training effort, morale thresholds/weekly integration, save/load and arena rescue/focus behavior.
+- `tests/native-relationship-bonds.test.cjs` covers source, UI and workflow integration. `tools/capture_ui_review.gd` produces `relationships.png` from a review-only in-memory campaign fixture.
+- Remaining event sources: drill-conflict/betrayal decisions, Medicus care, fair-reward consequences and formal partner-death resolution must be connected only when their real native gameplay decisions occur. Do not synthesize events from generic UI visits.
+- Full Godot Native CI and the actual relationship-screen capture are pending verification for this checkpoint.
+

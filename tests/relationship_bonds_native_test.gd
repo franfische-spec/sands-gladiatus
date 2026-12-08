@@ -194,7 +194,7 @@ func _test_weekly_xp_effect(database: GameDatabase, failures: Array[String]) -> 
 	var neutral_xp := int(neutral.state["roster"][0].get("xp", 0))
 	var cooperative_xp := int(cooperative.state["roster"][0].get("xp", 0))
 	if cooperative_xp <= neutral_xp:
-		failures.append("A cooperative +4% bond effort was rounded away instead of accumulating across the weekly native tick.")
+		failures.append("A cooperative +4% training effort was rounded away instead of accumulating across the weekly native tick.")
 	if float(cooperative.state["roster"][0].get("bondTrainingRemainder", 0.0)) <= 0.0:
 		failures.append("Fractional relationship training effort was not carried safely across native daily ticks.")
 

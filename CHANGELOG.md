@@ -1,3 +1,11 @@
+## 2026-12-08 — Native reciprocal bonds and personal relationship history
+
+- Ported safe legacy bond normalization, reciprocal stable partner IDs, five bounded relationship dimensions, an eight-bond roster limit and six recent shared events into the native Godot campaign store.
+- Real shared station sessions create reciprocal respect events. Trusted/strained ties adjust weekly training effort by a bounded ±4%; fractional effort carries over daily ticks. Two or more supportive/strained pairs can change weekly household morale by at most one point.
+- Connected continuous combat to relationship quality: trusted companions gain rescue priority and coordinate focus against shared targets. Successful team victories and cooldown-limited rescue interventions persist as campaign events.
+- Added a per-fighter BONDS & SHARED HISTORY view with five dimensions, recent events, the three strongest active ties and a former-companion section. Added a dedicated UI screenshot to native review.
+- Added native and Node regression suites for migration, reciprocity, bounds, training, morale, save/load, combat and screenshot/CI contracts. Full validation is pending.
+
 ## 2026-12-08 — Readable fifty-gladiator Ludus courtyard (verified)
 
 - Kept the original 32×40 full-size fighter previews for starter and medium rosters; above 26 visible gladiators the yard switches to authored 16×20 nearest-neighbour textures, not fractional Sprite2D scaling.
