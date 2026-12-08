@@ -1224,3 +1224,13 @@
 - Verification: implementation/test commit `4fc34f...` is remotely committed. Full Godot Native CI on the exact latest HEAD and the refreshed Market screenshot artifact are pending; do not claim this new capture proof passed until inspected.
 - Next actions: (1) verify the exact HEAD CI; (2) inspect `market-shop.png` and confirm the capture visibly selects `WITH · <partner>`; (3) resume the next relationship-source feature only when it has a real native campaign decision.
 
+
+## P174 — Wait for the rendered companion selection before Market capture (2026-12-08)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; code/harness fix: `95e3cca4b094fb441a93c88be65ac8260319807b`; parent HEAD: `95e3cca4b094fb441a93c88be65ac8260319807b`.
+- Reconfirmed P173 exact run `47979455825` completed success on HEAD `bb77d973fcdba20b5301657f4538b4cc43e96cda`. All native and Node suites, arena/Ludus/UI captures, Godot atlas/Allegro validation and Windows/Linux exports passed. Artifact `16130299866` was inspected: the Market image still displayed the default text even though its fixture logged `UI_MEDICUS_COMPANION_OK WITH · Dama of Antioch`.
+- Root cause: the UI fixture changed the OptionButton selection and immediately captured the viewport before the subsequent draw frame. It verified the option metadata, not the rendered selected label.
+- `tools/capture_ui_review.gd`: after selecting the reciprocal partner option, it now waits two frames and asserts both `selected == 1` and the actual visible `OptionButton.text` equals the companion label before saving `market-shop.png`. This ensures a screenshot cannot pass while still showing `TREAT ALONE`.
+- `tests/native-relationship-bonds.test.cjs`: now requires the frame wait and visible-label check. The production game remains unchanged: its selection defaults to `TREAT ALONE`, and only player selection changes the care recipient's companion.
+- Verification: P174 code/harness commit `95e3cca...` is remotely committed. Full Godot Native CI for the exact updated HEAD is pending; do not claim the new screenshot proof has passed until the image is visually inspected.
+- Next actions: (1) run full CI and inspect the refreshed Market screenshot; (2) then continue fair-reward relationship events only through actual player-directed reward decisions; (3) keep conflict/betrayal and partner-death events gated on real decision/persistent outcome systems.

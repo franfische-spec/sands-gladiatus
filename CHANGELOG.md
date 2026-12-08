@@ -1,3 +1,6 @@
+## 2026-12-08 — Verify rendered Medicus companion selection in UI review
+
+- The Market capture fixture now waits for the redraw after selecting an existing reciprocal partner and checks the button's displayed label before saving. This prevents a stale `TREAT ALONE` screenshot from being accepted as proof of the selected companion.
 ## 2026-12-08 — Market review visibly demonstrates companion-assisted recovery
 
 - Updated the in-memory UI review fixture to select an existing reciprocal partner in the recovery companion selector before saving `market-shop.png`. The shipped gameplay default remains `TREAT ALONE` and no treatment is executed.
