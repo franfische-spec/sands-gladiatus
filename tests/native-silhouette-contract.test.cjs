@@ -95,6 +95,8 @@ test('all sixteen schools render a compact native class-signature layer', () => 
     assert.ok(block.includes(family), `missing signature treatment: ${family}`);
   }
   assert.match(native, /All sixteen class-signature masks must be distinct/);
+  assert.match(native, /signature is visually too close/);
+  assert.match(native, /signature_difference < 16/);
 });
 
 
