@@ -1166,7 +1166,12 @@ func _draw_profile_weapon_arm_guard(image: Image, palette: Dictionary, style: St
 	match style:
 		"segmented-bronze", "scale-splint", "lamellar-bracer":
 			band_offsets = [-0.8, 0.8]
-		"heavy-manica", "steel-manica":
+		"heavy-manica":
+			# Retiarius wears this on the support forearm, behind the weapon arm.
+			# Keep the three plates near the elbow so the nearer arm cannot hide them.
+			band_offsets = [-1.0, 0.0, 1.0]
+			band_progress = 0.25
+		"steel-manica":
 			band_offsets = [-1.0, 0.0, 1.0]
 		"linen-wrap", "dual-wrap", "cord-wrap":
 			band_offsets = [-0.7, 0.7]

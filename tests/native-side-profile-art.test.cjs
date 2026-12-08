@@ -116,6 +116,7 @@ test('every school has a distinct pixel-scale weapon forearm guard family', () =
   assert.match(renderer, /if arm_guard_side in \["weapon", "both"\]:\s+_draw_profile_weapon_arm_guard\(data, palette, arm_guard_style, elbow, wrist, arm_segment_width\)/);
   assert.match(renderer, /var band_progress := 0\.68/);
   assert.match(renderer, /"cestus-wrap":[\s\S]*?band_offsets = \[-0\.8, 0\.8\][\s\S]*?band_progress = 0\.25/);
+  assert.match(renderer, /"heavy-manica":[\s\S]*?band_offsets = \[-1\.0, 0\.0, 1\.0\][\s\S]*?band_progress = 0\.25/);
   assert.match(renderer, /band_anchor := Vector2\(elbow\)\.lerp\(Vector2\(wrist\), band_progress\)/);
 });
 
