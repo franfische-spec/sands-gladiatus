@@ -46,7 +46,7 @@ test('profile proportions, helmet and shield no longer reuse broad frontal silho
   assert.match(renderer, /func _draw_shield_support_hand/);
   assert.match(renderer, /supportElbowX/);
   assert.match(renderer, /supportElbowY/);
-  assert.ok(renderer.includes("_draw_articulated_arm_segment(data, support_shoulder, shield_support_elbow, far_palette, shield_support_arm_width)"));
+  assert.ok(renderer.includes("_draw_articulated_arm_segment(data, support_shoulder, shield_support_elbow, far_palette, support_arm_width)"));
   assert.match(renderer, /_draw_shield\(data, palette, shield_style,[\s\S]*?_draw_articulated_arm_segment\(data, shield_support_elbow, shield_support_grip, far_palette, shield_support_arm_width\)/);
   assert.match(renderer, /profile_arm_width, arm_lean/);
   assert.match(renderer, /"scutum":/);
@@ -112,7 +112,7 @@ test('every school has a distinct pixel-scale weapon forearm guard family', () =
   assert.equal(new Set(styles).size, 16, 'each fighting school should own a recognisable forearm guard treatment');
   assert.match(renderer, /func _draw_profile_weapon_arm_guard/);
   assert.match(renderer, /func _draw_profile_arm_guard_band/);
-  assert.match(renderer, /_draw_profile_weapon_arm_guard\(data, palette, str\(kit\.get\("armGuard", "none"\)\), elbow, wrist, arm_segment_width\)/);
+  assert.match(renderer, /if arm_guard_side in \["weapon", "both"\]:\s+_draw_profile_weapon_arm_guard\(data, palette, arm_guard_style, elbow, wrist, arm_segment_width\)/);
   assert.match(renderer, /var band_progress := 0\.68/);
   assert.match(renderer, /"cestus-wrap":[\s\S]*?band_offsets = \[-0\.8, 0\.8\][\s\S]*?band_progress = 0\.25/);
   assert.match(renderer, /band_anchor := Vector2\(elbow\)\.lerp\(Vector2\(wrist\), band_progress\)/);
