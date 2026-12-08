@@ -7,21 +7,21 @@ const INK := Color("#191719")
 # School offsets deliberately alter body proportions, not only equipment silhouettes.
 # Every school remains recognisable at the native 32×40 scale across all four recruit physiques.
 const CLASS_SILHOUETTE_OFFSETS := {
-	"murmillo": {"torsoWidth": 1, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
+	"murmillo": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
 	"secutor": {"torsoWidth": 0, "waistWidth": 0, "armWidth": 0, "shoulderSpan": 0, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
 	"thraex": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": -1, "torsoHeight": -1, "legHeight": 1},
-	"hoplomachus": {"torsoWidth": -2, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -1, "legWidth": 0, "torsoHeight": -1, "legHeight": 2},
-	"provocator": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 1, "legHeight": -1},
+	"hoplomachus": {"torsoWidth": -2, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": -1, "legHeight": 2},
+	"provocator": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 1, "legWidth": 1, "torsoHeight": 0, "legHeight": 0},
 	"retiarius": {"torsoWidth": -2, "waistWidth": -2, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": -1, "legHeight": 2},
-	"dimachaerus": {"torsoWidth": -1, "waistWidth": -1, "armWidth": 0, "shoulderSpan": -1, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
-	"bestiarius": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 1, "legHeight": 0},
-	"laquearius": {"torsoWidth": -2, "waistWidth": -2, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": -1, "legHeight": 1},
-	"scissor": {"torsoWidth": 2, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 1, "legHeight": -1},
+	"dimachaerus": {"torsoWidth": -1, "waistWidth": -1, "armWidth": 0, "shoulderSpan": -1, "legWidth": 0, "torsoHeight": -1, "legHeight": 1},
+	"bestiarius": {"torsoWidth": 1, "waistWidth": 1, "armWidth": 1, "shoulderSpan": 1, "legWidth": 1, "torsoHeight": 0, "legHeight": 0},
+	"laquearius": {"torsoWidth": -2, "waistWidth": -2, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": -1, "legHeight": 2},
+	"scissor": {"torsoWidth": 1, "waistWidth": -1, "armWidth": 2, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 0, "legHeight": 0},
 	"samurai": {"torsoWidth": -1, "waistWidth": -1, "armWidth": 0, "shoulderSpan": 0, "legWidth": 0, "torsoHeight": 0, "legHeight": 1},
-	"norse_raider": {"torsoWidth": 2, "waistWidth": 1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 2, "legHeight": -1},
-	"sagittarius": {"torsoWidth": -1, "waistWidth": -1, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": 0, "legHeight": 2},
-	"ballistarius": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 1, "legHeight": 0},
-	"pugilist": {"torsoWidth": 1, "waistWidth": -1, "armWidth": 2, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 0, "legHeight": 1},
+	"norse_raider": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 1, "shoulderSpan": 1, "legWidth": 1, "torsoHeight": 0, "legHeight": 0},
+	"sagittarius": {"torsoWidth": -2, "waistWidth": -2, "armWidth": -1, "shoulderSpan": -2, "legWidth": -1, "torsoHeight": -1, "legHeight": 2},
+	"ballistarius": {"torsoWidth": 1, "waistWidth": 0, "armWidth": 0, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": 0, "legHeight": 0},
+	"pugilist": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": -1, "legHeight": 1},
 	"spartan": {"torsoWidth": 1, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 0, "legHeight": 0}
 }
 
@@ -108,10 +108,10 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var leg_width := int(physique.get("legWidth", 6))
 	var torso_height := int(physique.get("torsoHeight", 14))
 	var leg_height := int(physique.get("legHeight", 10))
-	var profile_torso_width := clampi(int(round(float(torso_width) * 0.82)), 8, 10)
-	var profile_waist_width := clampi(int(round(float(waist_width) * 0.78)), 6, 8)
-	var profile_arm_width := clampi(int(round(float(arm_width) * 0.85)), 3, 5)
-	var profile_leg_width := clampi(int(round(float(leg_width) * 0.88)), 4, 5)
+	var profile_torso_width := clampi(torso_width - 2, 6, 9)
+	var profile_waist_width := clampi(waist_width - 2, 5, 7)
+	var profile_arm_width := clampi(arm_width - 1, 2, 4)
+	var profile_leg_width := clampi(leg_width - 1, 3, 5)
 	var torso_top_y: int = 24 - torso_height
 	var leg_top_y: int = 37 - leg_height
 	var arm_top_y: int = torso_top_y + 2
@@ -157,7 +157,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_left - 1, 24 + body_y, palette, profile_waist_width + 1, int(round(float(torso_lean) * 0.35)))
 
 	if armor_art.has(armor) and armor != "none":
-		var armor_width := maxi(7, profile_torso_width - 1)
+		var armor_width := maxi(6, profile_torso_width - 1)
 		var armor_left := torso_left + 1
 		var armor_top := torso_top_y + 2 + body_y
 		var armor_height := maxi(7, torso_height - 6)
@@ -171,7 +171,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 
 	# The near arm bends forward into the weapon's authored hand point.
 	var near_arm_rows := ["....KK.", "...KmmmK", "..KmmmmK", ".KmmmhmK", "..KssK.", "...KmmK.", "....KK.."]
-	_stamp_scaled_rows(data, near_arm_rows, 17 + body_x + arm_lean + weapon_arm_x, arm_top_y + weapon_arm_y + body_y, palette, 7, arm_lean)
+	var near_arm_left := weapon_hand_x - profile_arm_width + 1
+	_stamp_scaled_rows(data, near_arm_rows, near_arm_left, arm_top_y + weapon_arm_y + body_y, palette, profile_arm_width, arm_lean)
 	var weapon_hand_x := 23 + body_x + arm_lean + weapon_arm_x
 	var weapon_hand_y := 22 + weapon_arm_y + body_y
 	_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 2, palette["u"])
@@ -578,9 +579,9 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	profile["armWidth"] = clampi(int(profile["armWidth"]), 3, 6)
 	profile["shoulderSpan"] = clampi(int(profile["shoulderSpan"]), int(profile["torsoWidth"]) + 4, 20)
 	profile["legWidth"] = clampi(int(profile["legWidth"]), 3, 6)
-	profile["torsoHeight"] = clampi(int(profile["torsoHeight"]), 11, 15)
-	profile["legHeight"] = clampi(int(profile["legHeight"]), 10, 16)
-	profile["shoulderCaps"] = class_id in ["bestiarius", "scissor"]
+	profile["torsoHeight"] = clampi(int(profile["torsoHeight"]), 11, 14)
+	profile["legHeight"] = clampi(int(profile["legHeight"]), 11, 16)
+	profile["shoulderCaps"] = class_id in ["bestiarius", "scissor", "retiarius", "provocator", "samurai"]
 	return profile
 
 func _stance_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
