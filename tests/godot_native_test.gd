@@ -613,6 +613,36 @@ func _run_suite() -> void:
 				if _count_different_pixels(impact_images[impact_index], impact_images[impact_index + 1], 0, 31, 0, 39) < 8:
 					failures.append("Impact poses %d and %d are not visibly distinct at native pixel scale." % [impact_index, impact_index + 1])
 
+
+		var settled_fall_pose: Dictionary = impact_descriptors[5] if impact_descriptors.size() == 6 else {}
+		if int(settled_fall_pose.get("backKnee", -1)) != 0 or int(settled_fall_pose.get("frontKnee", -1)) != 0:
+			failures.append("The terminal prone pose did not let both legs settle out of the impact tuck.")
+		if int(settled_fall_pose.get("backFootY", -1)) != 0 or int(settled_fall_pose.get("frontFootY", -1)) != 0:
+			failures.append("The terminal prone pose left a foot suspended instead of resting on the arena floor.")
+		if absf(float(settled_fall_pose.get("weaponArmY", 99))) > 1.0 or absf(float(settled_fall_pose.get("supportArmY", 99))) > 1.0:
+			failures.append("The terminal prone pose did not settle both arms alongside the body.")
+
+		# The hit/stagger/knockdown sequence must remain legible for every school
+		# and physique, not only the single lean test fixture above.
+		for impact_school in database.school_ids():
+			for physique_id in ["lean", "athletic", "stocky", "heavy"]:
+				var impact_fighter: Dictionary = database.make_fighter(
+					impact_school,
+					"Impact Review",
+					"impact-review-%s-%s" % [impact_school, physique_id]
+				)
+				impact_fighter["physique"] = physique_id
+				var school_impact_images: Array[Image] = []
+				for impact_descriptor_variant in impact_descriptors:
+					var school_descriptor: Dictionary = impact_descriptor_variant
+					school_impact_images.append(pixel_renderer.render_frame(impact_fighter, 0, false, school_descriptor))
+				for impact_index in range(school_impact_images.size() - 1):
+					if _count_different_pixels(school_impact_images[impact_index], school_impact_images[impact_index + 1], 0, 31, 0, 39) < 24:
+						failures.append("Impact animation frames %d and %d collapsed for %s (%s)." % [
+							impact_index, impact_index + 1, impact_school, physique_id
+						])
+						break
+
 		var fighter_view_script = load("res://scripts/pixel_fighter.gd")
 		var fighter_view = fighter_view_script.new()
 		root.add_child(fighter_view)
