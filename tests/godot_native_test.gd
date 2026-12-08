@@ -1971,6 +1971,9 @@ func _run_suite() -> void:
 		var team_sidearm_order: Dictionary = team_order_sim.set_actor_order("native-sidearm-user", "sidearm", "native-sidearm-target")
 		if bool(team_sidearm_order.get("ok", false)) or str(team_sidearm_order.get("reason", "")) != "solo-only-order":
 			failures.append("Team combat accepted a solo-only sidearm command.")
+		var team_signature_order: Dictionary = team_order_sim.set_actor_order("native-sidearm-user", "signature", "native-sidearm-target")
+		if bool(team_signature_order.get("ok", false)) or str(team_signature_order.get("reason", "")) != "solo-only-order":
+			failures.append("Team combat accepted a solo-only ranged signature.")
 
 	var ffa_factions: Array = [
 		{"id": "ludus", "name": "House of the Laurel", "fighters": [

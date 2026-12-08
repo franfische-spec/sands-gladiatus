@@ -71,7 +71,8 @@ test('Arena Command exposes and gates a signature shot against the selected figh
 test('native combat verifies both signatures, one-shot limits and preservation of the base weapon rules', () => {
   assert.match(native, /Sagittarius signature did not use Piercing Volley/);
   assert.match(native, /Ballistarius signature did not use Crushing Bolt/);
-  assert.match(native, /Signature shot did not consume exactly one projectile/);
+  assert.match(native, /Piercing Volley did not consume exactly one arrow/);
+  assert.match(native, /Crushing Bolt did not consume one loaded bolt/);
   assert.match(native, /A ranged signature was reused in the same bout/);
   assert.match(native, /Signature shot changed the primary weapon damage/);
   assert.match(native, /Team combat accepted a solo-only ranged signature/);
