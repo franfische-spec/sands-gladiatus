@@ -53,7 +53,7 @@ test('team fighters preserve sharp pixels with uniform integer scaling and lane 
   assert.match(arenaStage, /roundf\(screen_floor - 40\.0 \* actor_scale\)/);
   assert.doesNotMatch(arenaStage, /depth_ratio|lerpf\(0\.92, 1\.08/);
   assert.match(pixelFighter, /sprite\.texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
-  assert.match(native, /integer fighter scale to keep arena pixels crisp/);
+  assert.match(native, /4x hero scale for desktop readability/);
   assert.match(native, /foot contact away from its assigned sand-floor lane/);
   assert.match(native, /depth sorting did not place the foreground fighter above the background lane/);
 });

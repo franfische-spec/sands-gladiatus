@@ -27,7 +27,7 @@ test('open faces carry readable brow, eye, nose and identity-seeded beard planes
 
 test('armour material families receive discrete pixel finishing details', () => {
   assert.match(renderer, /func _draw_armor_finish\(image: Image, palette: Dictionary, armor: String/);
-  for (const family of ['"plate", "segment"', '"scale", "lamellar"', '"mail"', '"leather", "hide"']) {
+  for (const family of ['"plate"', '"segment"', '"scale", "lamellar"', '"mail"', '"leather", "hide"', '"mesh"']) {
     assert.ok(renderer.includes(family), 'missing finish pass for ' + family);
   }
   assert.match(renderer, /_draw_armor_finish\(data, palette, armor,/);
