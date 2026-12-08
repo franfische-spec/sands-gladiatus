@@ -785,6 +785,27 @@ func _draw() -> void:
 		draw_line((punch_tip + Vector2(1.0, -3.0)).round(), (punch_tip + Vector2(3.0, -4.0)).round(), trail_color, 1.0, false)
 		draw_line((punch_tip + Vector2(2.0, 2.0)).round(), (punch_tip + Vector2(4.0, 1.0)).round(), edge_color, 1.0, false)
 
+func compact_yard_preview(target_size: Vector2i = Vector2i(16, 20)) -> void:
+	if target_size.x <= 0 or target_size.y <= 0 or textures.is_empty():
+		return
+	var compacted_textures: Array[Texture2D] = []
+	for texture_value in textures:
+		if texture_value == null:
+			return
+		var image := texture_value.get_image()
+		if image == null or image.is_empty():
+			return
+		image.resize(target_size.x, target_size.y, Image.INTERPOLATE_NEAREST)
+		compacted_textures.append(ImageTexture.create_from_image(image))
+	if compacted_textures.size() != textures.size():
+		return
+	textures = compacted_textures
+	if sprite != null:
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_update_texture()
+	queue_redraw()
+
+
 func _update_texture() -> void:
 	if sprite == null or textures.is_empty() or animation_frames.is_empty():
 		return

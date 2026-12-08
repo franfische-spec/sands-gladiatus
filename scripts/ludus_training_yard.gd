@@ -21,29 +21,52 @@ class YardFighterActor extends Node2D:
 	var fighter_name := ""
 	var foot_contact_y := 0.0
 	var fighter_visual: PixelFighter
+	var compact_preview := false
 
-	func configure(fighter: Dictionary, sprite_data: Dictionary, position_x: int, foot_y: int, face_left: bool, pose: String) -> void:
+	func configure(fighter: Dictionary, sprite_data: Dictionary, position_x: int, foot_y: int, face_left: bool, pose: String, use_compact_preview: bool = false) -> void:
 		fighter_id = str(fighter.get("id", ""))
 		fighter_name = str(fighter.get("name", "Gladiator"))
 		foot_contact_y = float(foot_y)
+		compact_preview = use_compact_preview
 		position = Vector2(position_x, foot_y)
 		name = "YardFighter_%s" % fighter_id.validate_node_name()
 		fighter_visual = PIXEL_FIGHTER_SCRIPT.new() as PixelFighter
 		fighter_visual.name = "PixelFighter"
 		fighter_visual.configure_yard_preview(fighter, sprite_data, face_left, pose)
-		fighter_visual.position = Vector2(-16, -40)
+		if compact_preview:
+			# Downsample the authored 32×40 image itself; keep the node at 1x.
+			fighter_visual.compact_yard_preview(Vector2i(16, 20))
+			fighter_visual.position = Vector2(-8, -20)
+		else:
+			fighter_visual.position = Vector2(-16, -40)
 		add_child(fighter_visual)
 		queue_redraw()
 
 	func _draw() -> void:
-		# Two hard-edged shadow bands meet the bottom-most sprite pixel.
-		draw_rect(Rect2(-10, 0, 20, 1), Color("#62472e"), true)
-		draw_rect(Rect2(-7, 1, 14, 1), Color("#4a3322"), true)
+		if compact_preview:
+			draw_rect(Rect2(-6, 0, 12, 1), Color("#62472e"), true)
+			draw_rect(Rect2(-4, 1, 8, 1), Color("#4a3322"), true)
+		else:
+			draw_rect(Rect2(-10, 0, 20, 1), Color("#62472e"), true)
+			draw_rect(Rect2(-7, 1, 14, 1), Color("#4a3322"), true)
 
 	func get_sprite_foot_offset() -> int:
-		if not is_instance_valid(fighter_visual) or not is_instance_valid(fighter_visual.sprite):
+		if not is_instance_valid(fighter_visual) or not is_instance_valid(fighter_visual.sprite) or fighter_visual.sprite.texture == null:
 			return -1
-		return roundi(fighter_visual.position.y + fighter_visual.sprite.position.y + 40.0)
+		return roundi(fighter_visual.position.y + fighter_visual.sprite.position.y + fighter_visual.sprite.texture.get_height())
+
+	func get_sprite_bounds() -> Rect2:
+		if not is_instance_valid(fighter_visual) or not is_instance_valid(fighter_visual.sprite) or fighter_visual.sprite.texture == null:
+			return Rect2()
+		return Rect2(fighter_visual.position + fighter_visual.sprite.position, fighter_visual.sprite.texture.get_size())
+
+	func get_preview_size() -> Vector2i:
+		if not is_instance_valid(fighter_visual) or not is_instance_valid(fighter_visual.sprite) or fighter_visual.sprite.texture == null:
+			return Vector2i.ZERO
+		return Vector2i(fighter_visual.sprite.texture.get_size())
+
+	func is_compact_preview() -> bool:
+		return compact_preview
 
 	func has_contact_shadow() -> bool:
 		return true
@@ -66,6 +89,7 @@ var _fighter_layer: Node2D
 var _fighter_actors: Dictionary = {}
 var _visible_fighter_ids: Array[String] = []
 var _omitted_fighter_count := 0
+var _compact_fighter_count := 0
 var _fighter_capacity := BASE_YARD_CAPACITY
 var _yard_expansion_level := 0
 var _construction_levels: Dictionary = {}
@@ -112,6 +136,7 @@ func configure(
 	_fighter_actors.clear()
 	_visible_fighter_ids.clear()
 	_omitted_fighter_count = 0
+	_compact_fighter_count = 0
 
 	if sprite_data.is_empty():
 		queue_redraw()
@@ -126,11 +151,16 @@ func configure(
 		eligible.append(entry)
 
 	_omitted_fighter_count = maxi(0, eligible.size() - _fighter_capacity)
-	for index in range(mini(eligible.size(), _fighter_capacity)):
+	var visible_count := mini(eligible.size(), _fighter_capacity)
+	# Large rosters use authored 16×20 nearest-neighbour previews to keep all
+	# fifty fighters distinct inside the shallow yard without scaling sprites.
+	var compact_previews := visible_count > 26
+	for index in range(visible_count):
 		var fighter: Dictionary = eligible[index]
-		var station: Dictionary = _station_for_roster_index(index)
+		var station: Dictionary = _station_for_roster_index(index, visible_count, compact_previews)
 		var injured := int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", 1)) < int(fighter.get("maxHp", 1))
 		var actor_pose := "recover" if injured else str(station.get("pose", "guard"))
+		var use_compact_preview := bool(station.get("compact", false))
 		var actor := YardFighterActor.new()
 		actor.configure(
 			fighter,
@@ -138,36 +168,53 @@ func configure(
 			int(station.get("x", 240)),
 			int(station.get("y", 64)),
 			bool(station.get("face_left", false)),
-			actor_pose
+			actor_pose,
+			use_compact_preview
 		)
 		_fighter_layer.add_child(actor)
 		_fighter_actors[str(fighter.get("id", ""))] = actor
 		_visible_fighter_ids.append(str(fighter.get("id", "")))
+		if use_compact_preview:
+			_compact_fighter_count += 1
 	queue_redraw()
 
 
-func _station_for_roster_index(index: int) -> Dictionary:
-	var columns := 8
-	if _fighter_capacity > 15 and _fighter_capacity <= 25:
-		columns = 9
-	elif _fighter_capacity > 25 and _fighter_capacity <= 35:
-		columns = 11
-	elif _fighter_capacity > 35:
-		columns = 13
-	var rows := maxi(1, ceili(float(_fighter_capacity) / float(columns)))
+func _station_for_roster_index(index: int, visible_count: int = -1, compact_previews: bool = false) -> Dictionary:
+	var shown := _fighter_capacity if visible_count < 0 else maxi(0, visible_count)
+	var base: Dictionary = STATION_LAYOUT[posmod(index, STATION_LAYOUT.size())]
+	if shown <= 15:
+		# Preserve the original full-size Step 6 composition for a starter Ludus.
+		var starter_columns := 8
+		var starter_rows := maxi(1, ceili(float(shown) / float(starter_columns)))
+		var starter_row := int(index / starter_columns)
+		var starter_column := posmod(index, starter_columns)
+		var starter_step_x := 390.0 / float(maxi(1, starter_columns - 1))
+		var starter_stagger := starter_step_x * 0.5 if starter_row % 2 == 1 else 0.0
+		var starter_x := clampi(roundi(45.0 + float(starter_column) * starter_step_x + starter_stagger), 16, 464)
+		var starter_row_spacing := 36.0 / float(maxi(1, starter_rows - 1))
+		var starter_foot_y := 40 + roundi(float(starter_row) * starter_row_spacing)
+		return {
+			"x": starter_x,
+			"y": starter_foot_y,
+			"face_left": bool(base.get("face_left", false)) if starter_row % 2 == 0 else starter_column % 2 == 0,
+			"pose": str(base.get("pose", "guard")),
+			"compact": false
+		}
+
+	var columns := 13
+	var rows := maxi(1, ceili(float(shown) / float(columns)))
 	var row := int(index / columns)
 	var column := posmod(index, columns)
-	var step_x := 390.0 / float(maxi(1, columns - 1))
-	var stagger := step_x * 0.5 if row % 2 == 1 else 0.0
-	var position_x := clampi(roundi(45.0 + float(column) * step_x + stagger), 16, 464)
-	var row_spacing := 36.0 / float(maxi(1, rows - 1))
-	var foot_y := 40 + roundi(float(row) * row_spacing)
-	var base: Dictionary = STATION_LAYOUT[posmod(index, STATION_LAYOUT.size())]
+	var position_x := 24 + column * 36
+	var foot_y := 40 + row * 36
+	if compact_previews:
+		foot_y = 20 + roundi(float(row) * 57.0 / float(maxi(1, rows - 1)))
 	return {
 		"x": position_x,
 		"y": foot_y,
 		"face_left": bool(base.get("face_left", false)) if row % 2 == 0 else column % 2 == 0,
-		"pose": str(base.get("pose", "guard"))
+		"pose": str(base.get("pose", "guard")),
+		"compact": compact_previews
 	}
 
 
@@ -203,6 +250,10 @@ func get_fighter_count() -> int:
 
 func get_omitted_fighter_count() -> int:
 	return _omitted_fighter_count
+
+
+func get_compact_fighter_count() -> int:
+	return _compact_fighter_count
 
 
 func get_fighter_actor(fighter_id: String) -> YardFighterActor:
