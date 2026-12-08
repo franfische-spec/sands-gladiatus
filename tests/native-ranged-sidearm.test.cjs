@@ -96,3 +96,23 @@ test('Godot remains the sole production runtime for the solo ranged command path
   assert.match(workflow, /godot --headless --path \. --script res:\/\/tests\/godot_native_test\.gd/);
   assert.doesNotMatch(workflow, /electron-builder/);
 });
+
+test('Arena Command disables weapon orders that are invalid for the selected fighter or bout', () => {
+  const validation = block(main, 'func _update_arena_command_apply_state()');
+  assert.match(validation, /is_solo_duel/);
+  assert.match(validation, /weapon_type not in \["bow", "crossbow"\]/);
+  assert.match(validation, /hasSidearm/);
+  assert.match(validation, /loaded/);
+  assert.match(validation, /ammo/);
+});
+
+test('Arena HUD reports real target distance and a readable combat range band', () => {
+  const hud = block(main, 'func _arena_side_hud(');
+  assert.match(hud, /distance_to/);
+  assert.match(hud, /RANGE CLOSE/);
+  assert.match(hud, /ENGAGED/);
+  assert.match(hud, /LONG/);
+  assert.match(hud, /EXTREME/);
+  assert.match(hud, /active_weapon_type/);
+  assert.match(hud, /AMMO/);
+});

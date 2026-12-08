@@ -366,6 +366,8 @@ func set_actor_order(fighter_id: String, order: String, target_id: String = "") 
 		if not solo_bout or found_side != "players":
 			return {"ok": false, "reason": "solo-only-order"}
 		var primary_weapon_type := str(actor.get("weaponType", "melee"))
+		if order == "sidearm" and primary_weapon_type not in ["bow", "crossbow"]:
+			return {"ok": false, "reason": "not-a-ranged-fighter"}
 		if order == "sidearm" and not bool(actor.get("hasSidearm", false)):
 			return {"ok": false, "reason": "no-compatible-sidearm"}
 		if order == "ranged" and primary_weapon_type not in ["bow", "crossbow"]:

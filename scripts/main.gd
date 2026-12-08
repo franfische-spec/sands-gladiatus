@@ -1253,12 +1253,15 @@ func _build_arena_view() -> void:
 	command_body.add_child(command_row)
 	_arena_command_actor_selector = OptionButton.new()
 	_arena_command_actor_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_arena_command_actor_selector.item_selected.connect(_on_arena_command_selection_changed)
 	command_row.add_child(_arena_command_actor_selector)
 	_arena_command_target_selector = OptionButton.new()
 	_arena_command_target_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_arena_command_target_selector.item_selected.connect(_on_arena_command_selection_changed)
 	command_row.add_child(_arena_command_target_selector)
 	_arena_command_order_selector = OptionButton.new()
 	_arena_command_order_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_arena_command_order_selector.item_selected.connect(_on_arena_command_selection_changed)
 	for order in [
 		["AUTONOMOUS", "autonomous"],
 		["ADVANCE", "advance"],
@@ -2989,7 +2992,44 @@ func _refresh_arena_command_controls() -> void:
 		_arena_command_target_selector.add_item("No living opponent")
 		_arena_command_target_selector.set_item_metadata(0, "")
 		_arena_command_target_selector.select(0)
-	_arena_command_apply_button.disabled = not combat.is_active() or _arena_command_actor_selector.item_count == 0 or _arena_command_target_selector.get_item_metadata(_arena_command_target_selector.get_selected()) == ""
+	_update_arena_command_apply_state()
+
+
+func _on_arena_command_selection_changed(_index: int = -1) -> void:
+	_update_arena_command_apply_state()
+
+
+func _update_arena_command_apply_state() -> void:
+	if not is_instance_valid(_arena_command_actor_selector) or not is_instance_valid(_arena_command_target_selector) or not is_instance_valid(_arena_command_order_selector) or not is_instance_valid(_arena_command_apply_button):
+		return
+	var disabled := not combat.is_active()
+	var actor_index := _arena_command_actor_selector.get_selected()
+	var target_index := _arena_command_target_selector.get_selected()
+	var order_index := _arena_command_order_selector.get_selected()
+	if actor_index < 0 or target_index < 0 or order_index < 0:
+		disabled = true
+	else:
+		var actor_id := str(_arena_command_actor_selector.get_item_metadata(actor_index))
+		var target_id := str(_arena_command_target_selector.get_item_metadata(target_index))
+		var order := str(_arena_command_order_selector.get_item_metadata(order_index))
+		if actor_id.is_empty() or target_id.is_empty():
+			disabled = true
+		else:
+			var actor: Dictionary = {}
+			for candidate in combat.battle.get("players", []):
+				if str(candidate.get("id", "")) == actor_id:
+					actor = candidate
+					break
+			var weapon_type := str(actor.get("weaponType", "melee"))
+				var is_solo_duel := not bool(combat.battle.get("teamBattle", false)) and not bool(combat.battle.get("freeForAll", false))
+				if order == "sidearm":
+					disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow"] or not bool(actor.get("hasSidearm", false))
+				elif order == "ranged":
+					disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow"]
+				elif order == "reload":
+					disabled = actor.is_empty() or not is_solo_duel or weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0
+		_arena_command_apply_button.disabled = disabled
+
 
 func _on_assign_arena_order() -> void:
 	if not combat.is_active() or _arena_command_actor_selector == null or _arena_command_target_selector == null:
@@ -3022,10 +3062,14 @@ func _arena_side_hud(actors: Array, opponents: Array) -> String:
 	var lines := PackedStringArray()
 	for actor in actors:
 		var target_name := "—"
+		var range_readout := "RANGE —"
 		var target_id := str(actor.get("targetId", ""))
 		for opponent in opponents:
 			if str(opponent.get("id", "")) == target_id:
 				target_name = str(opponent.get("name", "opponent"))
+				var distance := Vector2(float(actor.get("x", 0.0)), float(actor.get("y", 0.0))).distance_to(Vector2(float(opponent.get("x", 0.0)), float(opponent.get("y", 0.0))))
+				var range_band := "CLOSE" if distance <= 58.0 else "ENGAGED" if distance <= 105.0 else "LONG" if distance <= 285.0 else "EXTREME"
+				range_readout = "RANGE %s · %.0f" % [range_band, distance]
 				break
 		var status := "FALLEN" if int(actor.get("hp", 0)) <= 0 else str(actor.get("phase", "guard")).to_upper()
 		var order := str(actor.get("manualOrder", "autonomous")).to_upper()
@@ -3042,13 +3086,15 @@ func _arena_side_hud(actors: Array, opponents: Array) -> String:
 		if weapon_type in ["bow", "crossbow"]:
 			ammunition = "  ·  AMMO %d/%d" % [int(actor.get("ammo", 0)), int(actor.get("ammoCapacity", 0))]
 		var active_weapon_readout := "  ·  %s" % weapon_label
-		lines.append("%s  %d/%d HP  ·  %d%% STA  ·  %s%s  ·  %s" % [
+		lines.append("%s  %d/%d HP  ·  %d%% STA  ·  %s  ·  %s  ·  %s%s  ·  %s" % [
 			display_name,
 			int(actor.get("hp", 0)),
 			int(actor.get("maxHp", 1)),
 			int(actor.get("stamina", 0)),
 			status,
-			ammunition + active_weapon_readout,
+			range_readout,
+			ammunition,
+			active_weapon_readout,
 			target_name
 		])
 	return "\n".join(lines)
