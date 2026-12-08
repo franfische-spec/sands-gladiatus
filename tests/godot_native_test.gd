@@ -577,6 +577,31 @@ func _run_suite() -> void:
 		if _count_different_pixels(neutral_support_elbow, bent_support_elbow, 20, 31, 15, 24) != 0:
 			failures.append("Shield-side elbow articulation moved the weapon-side arm or grip.")
 
+		var arm_guard_data: Dictionary = database.sprites.duplicate(true)
+		var arm_guard_renderer = renderer_script.new()
+		var arm_guard_templates: Dictionary = arm_guard_data.get("templates", {})
+		arm_guard_templates["frames"] = [neutral_descriptor]
+		arm_guard_data["templates"] = arm_guard_templates
+		arm_guard_renderer.configure(arm_guard_data)
+		var arm_guard_classes := ["murmillo", "retiarius", "sagittarius", "pugilist", "spartan"]
+		for arm_guard_class in arm_guard_classes:
+			var guarded_fighter: Dictionary = {"id": "arm-guard-" + arm_guard_class, "classId": arm_guard_class}
+			var guarded_image: Image = arm_guard_renderer.render_frame(guarded_fighter, 0)
+			var unguarded_data: Dictionary = arm_guard_data.duplicate(true)
+			var unguarded_kits: Dictionary = unguarded_data.get("kits", {})
+			var unguarded_kit: Dictionary = unguarded_kits.get(arm_guard_class, {}).duplicate(true)
+			unguarded_kit["armGuard"] = "none"
+			unguarded_kits[arm_guard_class] = unguarded_kit
+			unguarded_data["kits"] = unguarded_kits
+			var unguarded_renderer = renderer_script.new()
+			unguarded_renderer.configure(unguarded_data)
+			var unguarded_image: Image = unguarded_renderer.render_frame(guarded_fighter, 0)
+			if _count_different_pixels(guarded_image, unguarded_image, 17, 30, 17, 27) < 1:
+				failures.append("School-specific " + arm_guard_class + " forearm protection was not visible.")
+		var stable_guard_geometry: Dictionary = arm_guard_renderer._weapon_pose_geometry(neutral_descriptor)
+		if stable_guard_geometry.get("hand", Vector2.ZERO) != Vector2(23, 22):
+			failures.append("Forearm guard changed the weapon wrist/grip anchor.")
+
 		var has_full_body_pose := false
 		for pose_descriptor in database.sprites.get("templates", {}).get("frames", []):
 			if abs(int(pose_descriptor.get("torsoLean", 0))) >= 2 and int(pose_descriptor.get("bodyY", 0)) != 0:

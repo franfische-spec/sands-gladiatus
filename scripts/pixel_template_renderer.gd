@@ -207,6 +207,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var arm_segment_width := _arm_segment_width(profile_arm_width)
 	_draw_articulated_arm_segment(data, shoulder, elbow, palette, arm_segment_width)
 	_draw_articulated_arm_segment(data, elbow, wrist, palette, arm_segment_width)
+	# School-specific arm protection rides on the forearm without shifting the wrist.
+	_draw_profile_weapon_arm_guard(data, palette, str(kit.get("armGuard", "none")), elbow, wrist, arm_segment_width)
 	# A small lit elbow plane gives the joint a readable hinge at native scale.
 	_set_pixel_safe(data, elbow.x, elbow.y, palette["H"])
 	_set_pixel_safe(data, elbow.x + 1, elbow.y, palette["m"])
@@ -1099,6 +1101,55 @@ func _draw_offhand(image: Image, style: String, palette: Dictionary, frame: Dict
 		_pixel_line(image, x - 1, y - 2, x - 4, y - 11, palette["j"])
 		_pixel_line(image, x - 2, y - 3, x - 5, y - 11, palette["k"])
 		_pixel_line(image, x - 4, y - 2, x + 1, y - 5, palette["b"])
+
+func _draw_profile_weapon_arm_guard(image: Image, palette: Dictionary, style: String, elbow: Vector2i, wrist: Vector2i, arm_width: int) -> void:
+	# Small whole-pixel bracers sit on the distal forearm, clear of the wrapped hand.
+	if style.is_empty() or style == "none":
+		return
+	var direction := Vector2(wrist - elbow)
+	if direction.length() < 3.0:
+		return
+	var axis := direction.normalized()
+	var normal := Vector2(-axis.y, axis.x)
+	var band_offsets: Array[float] = [0.0]
+	match style:
+		"segmented-bronze", "scale-splint", "lamellar-bracer":
+			band_offsets = [-0.8, 0.8]
+		"heavy-manica", "steel-manica":
+			band_offsets = [-1.0, 0.0, 1.0]
+	var band_anchor := Vector2(elbow).lerp(Vector2(wrist), 0.68)
+	for offset in band_offsets:
+		var center := (band_anchor + axis * offset).round()
+		_draw_profile_arm_guard_band(image, palette, style, center, normal, arm_width)
+
+
+func _draw_profile_arm_guard_band(image: Image, palette: Dictionary, style: String, center: Vector2, normal: Vector2, arm_width: int) -> void:
+	var across_width := clampi(arm_width, 3, 5)
+	var first_offset := -int(across_width / 2)
+	var textile_style := style in ["linen-wrap", "dual-wrap", "cord-wrap", "cestus-wrap"]
+	var hide_style := style in ["hide-bracer", "iron-fur-wrap"]
+	var archer_style := style in ["archer-bracer", "crossbow-bracer"]
+	for index in range(across_width):
+		var offset := first_offset + index
+		var point := (center + normal * float(offset)).round()
+		var color: Color = palette["b"]
+		if index == 0 or index == across_width - 1:
+			color = palette["K"]
+		elif textile_style:
+			color = palette["c"] if index % 2 == 0 else palette["d"]
+		elif hide_style:
+			color = palette["u"] if index == 1 else palette["w"]
+		elif archer_style:
+			color = palette["j"] if index == 1 else palette["i"]
+		elif index == 1:
+			color = palette["a"]
+		elif index == across_width - 2:
+			color = palette["g"]
+		_set_pixel_safe(image, int(point.x), int(point.y), color)
+	# A single raised rivet, stitch or leather knot separates each school's guard family.
+	var accent := palette["l"] if textile_style else palette["w"] if hide_style else palette["k"] if archer_style else palette["y"]
+	_set_pixel_safe(image, int(center.x), int(center.y), accent)
+
 
 func _arm_segment_width(profile_arm_width: int) -> int:
 	# Lean recruits retain a compact arm; stocky/heavy physiques gain pixel volume.

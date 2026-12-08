@@ -56,7 +56,8 @@
       "weapon": "gladius",
       "armor": "segment",
       "build": "heavy",
-      "stanceProfile": "square"
+      "stanceProfile": "square",
+      "armGuard": "segmented-bronze"
     },
     "secutor": {
       "cloth": "#3b5b69",
@@ -70,7 +71,8 @@
       "weapon": "gladius",
       "armor": "scale",
       "build": "heavy",
-      "stanceProfile": "pressing"
+      "stanceProfile": "pressing",
+      "armGuard": "scale-splint"
     },
     "thraex": {
       "cloth": "#684050",
@@ -84,7 +86,8 @@
       "weapon": "sica",
       "armor": "scale",
       "build": "lean",
-      "stanceProfile": "bladed"
+      "stanceProfile": "bladed",
+      "armGuard": "leather-metal"
     },
     "hoplomachus": {
       "cloth": "#596440",
@@ -98,7 +101,8 @@
       "weapon": "spear",
       "armor": "leather",
       "build": "lean",
-      "stanceProfile": "wide"
+      "stanceProfile": "wide",
+      "armGuard": "linen-wrap"
     },
     "provocator": {
       "cloth": "#773f38",
@@ -112,7 +116,8 @@
       "weapon": "gladius",
       "armor": "plate",
       "build": "heavy",
-      "stanceProfile": "square"
+      "stanceProfile": "square",
+      "armGuard": "plate-vambrace"
     },
     "retiarius": {
       "cloth": "#356c67",
@@ -126,7 +131,8 @@
       "weapon": "trident",
       "armor": "mesh",
       "build": "lean",
-      "stanceProfile": "mobile"
+      "stanceProfile": "mobile",
+      "armGuard": "heavy-manica"
     },
     "dimachaerus": {
       "cloth": "#514567",
@@ -140,7 +146,8 @@
       "weapon": "twin-blades",
       "armor": "leather",
       "build": "lean",
-      "stanceProfile": "mobile"
+      "stanceProfile": "mobile",
+      "armGuard": "dual-wrap"
     },
     "bestiarius": {
       "cloth": "#626b43",
@@ -154,7 +161,8 @@
       "weapon": "venabulum",
       "armor": "hide",
       "build": "heavy",
-      "stanceProfile": "hunter"
+      "stanceProfile": "hunter",
+      "armGuard": "hide-bracer"
     },
     "laquearius": {
       "cloth": "#846144",
@@ -168,7 +176,8 @@
       "weapon": "sica",
       "armor": "leather",
       "build": "lean",
-      "stanceProfile": "mobile"
+      "stanceProfile": "mobile",
+      "armGuard": "cord-wrap"
     },
     "scissor": {
       "cloth": "#515f65",
@@ -182,7 +191,8 @@
       "weapon": "scissor",
       "armor": "plate",
       "build": "heavy",
-      "stanceProfile": "compact"
+      "stanceProfile": "compact",
+      "armGuard": "steel-manica"
     },
     "samurai": {
       "cloth": "#514761",
@@ -196,7 +206,8 @@
       "weapon": "katana",
       "armor": "lamellar",
       "build": "lean",
-      "stanceProfile": "bladed"
+      "stanceProfile": "bladed",
+      "armGuard": "lamellar-bracer"
     },
     "norse_raider": {
       "cloth": "#795d3d",
@@ -210,7 +221,8 @@
       "weapon": "axe",
       "armor": "mail",
       "build": "heavy",
-      "stanceProfile": "wide"
+      "stanceProfile": "wide",
+      "armGuard": "iron-fur-wrap"
     },
     "sagittarius": {
       "cloth": "#4e694a",
@@ -224,7 +236,8 @@
       "weapon": "composite-bow",
       "armor": "leather",
       "build": "lean",
-      "stanceProfile": "ranged"
+      "stanceProfile": "ranged",
+      "armGuard": "archer-bracer"
     },
     "ballistarius": {
       "cloth": "#506965",
@@ -238,7 +251,8 @@
       "weapon": "cranequin",
       "armor": "mail",
       "build": "heavy",
-      "stanceProfile": "ranged"
+      "stanceProfile": "ranged",
+      "armGuard": "crossbow-bracer"
     },
     "pugilist": {
       "cloth": "#805d3a",
@@ -252,7 +266,8 @@
       "weapon": "cestus",
       "armor": "none",
       "build": "lean",
-      "stanceProfile": "compact"
+      "stanceProfile": "compact",
+      "armGuard": "cestus-wrap"
     },
     "spartan": {
       "cloth": "#7b3039",
@@ -266,7 +281,8 @@
       "weapon": "spear",
       "armor": "plate",
       "build": "heavy",
-      "stanceProfile": "wide"
+      "stanceProfile": "wide",
+      "armGuard": "bronze-vambrace"
     }
   },
   "equipmentVisuals": {

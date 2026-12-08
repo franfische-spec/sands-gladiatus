@@ -102,3 +102,16 @@ test('shield-side support arm keeps its shield grip anchored while the elbow art
   assert.match(renderer, /_draw_shield_support_hand\(data, far_palette, shield_support_grip\)/);
   assert.match(renderer, /_shield_origin\(frame, support_arm_x, support_arm_y\)/);
 });
+
+test('every school has a distinct pixel-scale weapon forearm guard family', () => {
+  const sprites = require('../data/sprites.json');
+  const kits = sprites.kits;
+  const styles = Object.values(kits).map(kit => kit.armGuard);
+  assert.equal(Object.keys(kits).length, 16);
+  assert.ok(styles.every(style => typeof style === 'string' && style.length > 0));
+  assert.equal(new Set(styles).size, 16, 'each fighting school should own a recognisable forearm guard treatment');
+  assert.match(renderer, /func _draw_profile_weapon_arm_guard/);
+  assert.match(renderer, /func _draw_profile_arm_guard_band/);
+  assert.match(renderer, /_draw_profile_weapon_arm_guard\(data, palette, str\(kit\.get\("armGuard", "none"\)\), elbow, wrist, arm_segment_width\)/);
+  assert.match(renderer, /band_anchor := Vector2\(elbow\)\.lerp\(Vector2\(wrist\), 0\.68\)/);
+});
