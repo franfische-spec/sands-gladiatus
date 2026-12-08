@@ -565,7 +565,7 @@ func _run_suite() -> void:
 			failures.append("Hoplon support wrist is not anchored to its inner grip point.")
 
 		var bent_support_elbow_descriptor: Dictionary = neutral_descriptor.duplicate(true)
-		bent_support_elbow_descriptor["supportElbowX"] = -2
+		bent_support_elbow_descriptor["supportElbowX"] = 2
 		bent_support_elbow_descriptor["supportElbowY"] = -1
 		articulation_templates["frames"] = [neutral_descriptor, bent_support_elbow_descriptor]
 		articulation_data["templates"] = articulation_templates
