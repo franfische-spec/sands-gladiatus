@@ -2087,3 +2087,14 @@ This section closes the P189 implementation status recorded above. The earlier p
 - This ChatGPT session had no local project checkout; all project and native runtime evidence was gathered from the remote GitHub Native CI. Do not claim local desktop playtesting or p95 60 FPS from this work.
 - Next: retain this branch state; when suitable coding agents become available, resume delegation. Continue a separate Ludus/UI improvement only after checking the newest handoff and exact remote HEAD. Do not resume fighter/gladiator art or enable the Step 8 startup/default-view change without the owner changing those gates.
 
+
+
+## P224 — Headless native fixture ownership cleanup (2026-12-09)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; code checkpoint: `d62f6467dd90a3988df8d7ac626132b05b0da35c`.
+- P222 exact-head CI [48381573846](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48381573846) passed all tests, but headless shutdown logs exposed leaked ObjectDB instances/resources in multiple native runners.
+- Owner cleanup commits: `fd90307` tracks/releases all 20 relationship-suite CampaignStore fixtures; `27e8819` does the same for training stations; `bb4fd87` frees temporary PixelFighter gait-driver Nodes. The latest live versions of Ludus Step 7, Architect and Sanctuary/Hall also use owned CampaignStore fixtures and flush deletion before exit.
+- This change updates `tools/export_gladiator_atlas.gd` to funnel every success/error exit through `_finish_export`, which queues the database for deletion, awaits a process frame, then exits. Added `tests/native-physique-atlas-export.test.cjs` assertions for the common cleanup path on both success and failure.
+- No gameplay behavior, save schema, visual output, sprite, character art or UI changed. Human/gladiator art remains paused; Ludus Step 8 startup remains owner-gated.
+- Exact-head Godot Native CI is pending. Do not mark warning cleanup complete until the changed suites and atlas exporter pass and their ObjectDB/resource shutdown diagnostics are compared to the P222 baseline.
+- Next: verify CI for this code checkpoint; record which shutdown warnings disappeared or remain; inspect any remaining warning-producing runner before marking P224 completed.
