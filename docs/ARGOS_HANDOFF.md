@@ -2159,3 +2159,14 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Added tests/github-actions-runtime.test.cjs and included it in Godot Native CI to enforce the approved first-party action majors across active workflows.
 - Exact-head validation is pending. Recheck Godot Native CI plus CI, combat diagnostics, source import, weather balance and Windows build workflows; confirm the Node 20 deprecation warning is absent.
 - No gameplay code, assets, balance, saves, visuals or build targets changed. Human/gladiator artwork remains paused; Ludus Step 8/default screen remains owner-gated.
+
+
+## P227 — Real campaign save/load fixtures (2026-12-09)
+
+- Repository: `franfische-spec/sands-gladiatus`; work branch: `argos/p227-campaign-save-fixtures`; base: `migration/godot-4-runtime`. OpenCode is temporarily unavailable due to the owner's message limit; Prometheor live overview shows only Argos, no available coding worker. Work continued directly through GitHub.
+- Added `tests/fixtures/campaign-save-v1.json`, a committed representative native campaign snapshot with calendar/economy, fighter identity and stats, acute injury/scar, combat-memory learning, household/family history, Hall of Champions monument, commissioned private chamber/occupancy, weekly drills, and unknown legacy payload data.
+- Added `tests/campaign_save_fixtures_native_test.gd`: stages the real fixture into the user data location, loads it with `CampaignStore.load_campaign()`, checks cross-system values, saves/reloads through a second CampaignStore, compares normalized state, and verifies backup rotation against the previous snapshot.
+- Added `tests/native-campaign-save-fixtures.test.cjs` for fixture shape and workflow wiring. Updated `.github/workflows/godot-native.yml` to run the Node contract and dedicated Godot-native fixture test.
+- Updated `CHANGELOG.md`. The P2 roadmap checkbox remains open until exact-head CI passes.
+- No gameplay/runtime code, save schema, combat, balance, UI, art or visual work changed. Gladiator artwork remains paused; Ludus Step 8/default-screen change remains owner-gated. No local Node/Godot execution is available in this ChatGPT-only session; all new test execution is pending CI.
+- Next: (1) create a draft PR into `migration/godot-4-runtime` and inspect exact-head Godot Native CI; (2) fix only observed failures, then mark P2 campaign fixtures complete and append CI evidence; (3) continue the next unlocked save/data parity task without touching the owner-gated visual/arena-card work.
