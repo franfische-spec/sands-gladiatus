@@ -7,13 +7,14 @@ const MAX_STEP := 0.20
 const LIVE_STEP := 0.05
 const SKIP_STEP_LIMIT := 12000
 const BASE_MELEE_RANGE := 58.0
+const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 
 var rng := RandomNumberGenerator.new()
 var battle: Dictionary = {}
 
 func start_bout(player_source: Dictionary, enemy_source: Dictionary, seed_value: int = 0) -> Dictionary:
 	var result := start_team_bout([player_source], [enemy_source], seed_value, "duel")
-	return battle if bool(result.get("ok", false)) else {}
+	return battle if bool(result.get("ok", false)) else result
 
 func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: int = 0, format_id: String = "pairs") -> Dictionary:
 	var expected := _expected_format_counts(format_id)
@@ -29,6 +30,8 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 		if not (player_sources[index] is Dictionary):
 			return {"ok": false, "reason": "invalid-fighter", "side": "players", "index": index}
 		var source: Dictionary = player_sources[index]
+		if BEAST_RULES_SCRIPT.is_beast_actor(source):
+			return {"ok": false, "reason": "beast-rules-primitive-only", "side": "players", "index": index}
 		var fighter_id := str(source.get("id", ""))
 		if fighter_id.is_empty():
 			return {"ok": false, "reason": "missing-fighter-id", "side": "players", "index": index}
@@ -50,6 +53,8 @@ func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: in
 		if not (enemy_sources[index] is Dictionary):
 			return {"ok": false, "reason": "invalid-fighter", "side": "enemies", "index": index}
 		var source: Dictionary = enemy_sources[index]
+		if BEAST_RULES_SCRIPT.is_beast_actor(source):
+			return {"ok": false, "reason": "beast-rules-primitive-only", "side": "enemies", "index": index}
 		var fighter_id := str(source.get("id", ""))
 		if fighter_id.is_empty():
 			return {"ok": false, "reason": "missing-fighter-id", "side": "enemies", "index": index}
@@ -119,6 +124,8 @@ func start_free_for_all(faction_sources: Array, seed_value: int = 0) -> Dictiona
 			if not (fighter_sources[fighter_index] is Dictionary):
 				return {"ok": false, "reason": "invalid-fighter", "factionId": faction_id, "index": fighter_index}
 			var source: Dictionary = fighter_sources[fighter_index]
+			if BEAST_RULES_SCRIPT.is_beast_actor(source):
+				return {"ok": false, "reason": "beast-rules-primitive-only", "factionId": faction_id, "index": fighter_index}
 			var fighter_id := str(source.get("id", ""))
 			if fighter_id.is_empty():
 				return {"ok": false, "reason": "missing-fighter-id", "factionId": faction_id, "index": fighter_index}
@@ -722,6 +729,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		return
 
 	var damage_bonus := float(attack_bonuses.get(str(profile.get("skillKey", "damage")), 0))
+	damage_bonus += float(BEAST_RULES_SCRIPT.target_damage_bonus(attacker, defender))
 	var base_damage := 2.0 + strength * 0.72 + technique * 0.22 + float(active_weapon_damage)
 	base_damage *= float(profile.get("damageScale", 1.0))
 	base_damage += damage_bonus + technique_bonus
