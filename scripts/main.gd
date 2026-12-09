@@ -2902,8 +2902,8 @@ func _on_start_beast_encounter() -> void:
 	_apply_arena_weather(fighter, arena_weather)
 	var beast_weather: Dictionary = campaign.combat_weather_modifiers(beast, arena_weather)
 	var week := int(campaign.state.get("week", 1))
-	var beast_id := str(beast.get("id", "beast"))
-	var seed_value := int(fighter.get("visualSeed", 1)) + week * 7919 + absi(beast_id.hash()) % 65521
+	var selected_beast_index := _arena_beast_selector.get_selected() if is_instance_valid(_arena_beast_selector) else 0
+	var seed_value := int(fighter.get("visualSeed", 1)) + week * 7919 + maxi(0, selected_beast_index) * 101
 	var start_result: Dictionary = combat.start_beast_encounter(fighter, beast, seed_value, beast_weather)
 	if not bool(start_result.get("ok", false)):
 		arena_status.text = "The beast deployment was rejected: %s." % str(start_result.get("reason", "invalid roster"))
