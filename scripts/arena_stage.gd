@@ -3,6 +3,7 @@ class_name ArenaStage
 
 const FIGHTER_SCRIPT = preload("res://scripts/pixel_fighter.gd")
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
+const STATUS_OVERLAY_SCRIPT = preload("res://scripts/arena_status_overlay.gd")
 const STONE_DARK := Color("#302b29")
 const STONE := Color("#625348")
 const STONE_LIGHT := Color("#92775a")
@@ -17,6 +18,7 @@ var player_sprite: PixelFighter
 var enemy_sprite: PixelFighter
 var _team_sprites: Dictionary = {}
 var _team_sprite_catalog: Dictionary = {}
+var _status_overlay
 const SOLO_DISPLAY_SCALE := 6.0
 var _team_display_scale := 4.0
 var _floor_y := 0.0
@@ -42,6 +44,14 @@ func _ready() -> void:
 	enemy_sprite = FIGHTER_SCRIPT.new()
 	add_child(player_sprite)
 	add_child(enemy_sprite)
+	_status_overlay = STATUS_OVERLAY_SCRIPT.new()
+	_status_overlay.name = "CombatantStatusOverlay"
+	_status_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_status_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_overlay.clip_contents = false
+	_status_overlay.z_as_relative = false
+	_status_overlay.z_index = 2047
+	add_child(_status_overlay)
 	player_sprite.visible = false
 	enemy_sprite.visible = false
 	_player_x = size.x * 0.34
@@ -126,6 +136,8 @@ func clear_fighters() -> void:
 	_last_event_count = 0
 	_last_event_sequence = 0
 	_effects.clear()
+	if _status_overlay != null and is_instance_valid(_status_overlay):
+		_status_overlay.clear_statuses()
 	queue_redraw()
 
 func update_battle(battle: Dictionary) -> void:
@@ -157,6 +169,10 @@ func update_battle(battle: Dictionary) -> void:
 	enemy_sprite.set_combat_pose(str(enemy.get("phase", "guard")))
 	_process_battle_events(battle, false)
 	_layout_fighters()
+	var status_entries: Array[Dictionary] = []
+	status_entries.append(_build_actor_status_entry(player, player_sprite, false))
+	status_entries.append(_build_actor_status_entry(enemy, enemy_sprite, true))
+	_status_overlay.set_statuses(status_entries)
 	queue_redraw()
 
 func _update_team_battle(battle: Dictionary) -> void:
@@ -167,6 +183,7 @@ func _update_team_battle(battle: Dictionary) -> void:
 	var enemy_x_total := 0.0
 	var player_count := 0
 	var enemy_count := 0
+	var status_entries: Array[Dictionary] = []
 	var floor_line := size.y * 0.80
 	for side_index in range(2):
 		var actors: Array = players if side_index == 0 else enemies
@@ -192,6 +209,7 @@ func _update_team_battle(battle: Dictionary) -> void:
 			fighter.scale = Vector2(actor_scale, actor_scale)
 			fighter.position = Vector2(roundf(screen_x - 16.0 * actor_scale), roundf(screen_floor - 40.0 * actor_scale))
 			fighter.z_index = int(screen_floor)
+			status_entries.append(_build_actor_status_entry(fighter_data, fighter, side_index == 1))
 			if side_index == 0:
 				player_x_total += screen_x
 				player_count += 1
@@ -208,8 +226,31 @@ func _update_team_battle(battle: Dictionary) -> void:
 		_player_x = player_x_total / float(player_count)
 	if enemy_count > 0:
 		_enemy_x = enemy_x_total / float(enemy_count)
+	_status_overlay.set_statuses(status_entries)
 	_process_battle_events(battle, true)
 	queue_redraw()
+
+func _build_actor_status_entry(actor: Dictionary, fighter: PixelFighter, is_enemy: bool) -> Dictionary:
+	if fighter == null or not is_instance_valid(fighter):
+		return {}
+	var actor_id := str(actor.get("id", "")).strip_edges()
+	if actor_id.is_empty():
+		return {}
+	var fighter_scale := maxf(1.0, fighter.scale.x)
+	var pose_screen_offset := fighter.pose_offset * fighter_scale
+	return {
+		"id": actor_id,
+		"center": Vector2(
+			fighter.position.x + 16.0 * fighter_scale + pose_screen_offset.x,
+			maxf(4.0, fighter.position.y - 8.0 + pose_screen_offset.y)
+		),
+		"hp": float(actor.get("hp", 0.0)),
+		"maxHp": float(actor.get("maxHp", actor.get("hp", 1.0))),
+		"stamina": float(actor.get("stamina", 0.0)),
+		"maxStamina": float(actor.get("maxStamina", 100.0)),
+		"isEnemy": is_enemy,
+		"barWidth": clampf(12.0 * fighter_scale, 36.0, 68.0)
+	}
 
 func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 	var events: Array = battle.get("events", [])

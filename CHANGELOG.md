@@ -1,3 +1,10 @@
+## 2026-12-09 - P216: add live Arena health and stamina bars (validation pending)
+
+- Added a render-only overlay above each active fighter in solo and team Arena combat. Health uses green/amber/red thresholds; stamina uses a separate muted gold bar.
+- Bars update from live simulator values and follow the fighter's on-screen lane position, scale and pose offset. The overlay ignores mouse input and is cleared when combatants are cleared.
+- Added a native SceneTree test and Node source contract; exact-head Godot Native CI is pending.
+- No combat formulas, stats, costs, rewards, save fields, beast lifecycle or human/gladiator art changed.
+
 ## 2026-12-09 - P214: explain unavailable architect actions
 
 - Courtyard expansion, facility commissions and private-chamber assignments now state why they are unavailable: `NEED <cost>` on unaffordable expansion/commission buttons, `NO ROOMS` / `NO VACANCY` on chamber assignments, and mapped event-log feedback from the architect handlers instead of silent no-ops.

@@ -1965,3 +1965,12 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Equipment cost bands are coherent: common 20-54, uncommon 31-98, rare 52-147 denarii.
 - Recommendation: do not equalize school totals or trim spartan in a drive-by change. Any spartan/ranged rebalance needs an explicit design decision plus parity updates in legacy `game-core.js` class data and the balance audit thresholds. Recorded here so the next agent does not repeat the scan.
 - Next safe work remains UI clarity/combat readability; balance-value changes stay owner-gated.
+
+
+## Verified continuation — 2026-12-09 (P213–P216)
+
+- Verified baseline before P216: branch `migration/godot-4-runtime`, HEAD `4d8d7b04a91de8ffb02315f7dbce5049a7859b71`. P213 exact Native CI [48357850803](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48357850803) passed; P214 exact Native CI [48358040500](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48358040500) passed; P215 read-only catalog-audit head exact Native CI [48358127565](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48358127565) passed. P215 found the stat/cost bands coherent and records a do-not-rebalance-by-guesswork decision.
+- P213/P214 close the remaining silent-action feedback audit (recruit/adoption/honours/memorials, architect expansions/commissions/chambers). Costs, eligibility, store logic and save schema were not changed.
+- P216 adds render-only `ArenaStatusOverlay` health/stamina bars above active fighters for solo and team fights. The source is the live simulator actor dictionary each frame; anchors follow fighter lane and pose offsets; width follows integer display scale; overlay renders above fighters and ignores mouse input. Resource ratios are clamped and entries are cleared with the Arena roster.
+- P216 boundaries: no combat math/stat, reward/cost, save, character-art or chained Beast Hunt changes. Human/gladiator art remains delegated and paused. Manual desktop launch and real-load p95 profiling remain separate from CI export validation.
+- P216 exact-head Native CI and screenshots: pending at this checkpoint. Download and inspect 1v1/3v3/5v5 images for bar legibility before checking P216 complete.

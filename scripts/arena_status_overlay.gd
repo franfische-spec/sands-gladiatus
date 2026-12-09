@@ -1,0 +1,95 @@
+extends Control
+class_name ArenaStatusOverlay
+
+const PLATE_COLOR := Color("#171412")
+const BAR_EDGE := Color("#0e0d0c")
+const HEALTH_BACK := Color("#49332d")
+const STAMINA_BACK := Color("#40372a")
+const HEALTH_COLOR := Color("#87965f")
+const HEALTH_WARNING_COLOR := Color("#c19a5a")
+const HEALTH_CRITICAL_COLOR := Color("#a94b3f")
+const STAMINA_COLOR := Color("#c5a36d")
+const FRIEND_ACCENT := Color("#7b8a5a")
+const ENEMY_ACCENT := Color("#8b4140")
+const BAR_HEIGHT := 4.0
+const PLATE_HEIGHT := 13.0
+
+var _entries: Array[Dictionary] = []
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = false
+	set_process(false)
+
+func set_statuses(entries: Array) -> void:
+	_entries.clear()
+	for entry_value in entries:
+		if not (entry_value is Dictionary):
+			continue
+		var entry: Dictionary = entry_value
+		var actor_id := str(entry.get("id", "")).strip_edges()
+		if actor_id.is_empty():
+			continue
+		var center_value: Variant = entry.get("center", Vector2.ZERO)
+		var center := Vector2.ZERO
+		if typeof(center_value) == TYPE_VECTOR2:
+			center = center_value
+		if not is_finite(center.x) or not is_finite(center.y):
+			continue
+		var bar_width := float(entry.get("barWidth", 48.0))
+		if not is_finite(bar_width):
+			bar_width = 48.0
+		bar_width = clampf(bar_width, 36.0, 68.0)
+		_entries.append({
+			"id": actor_id,
+			"center": center,
+			"healthRatio": normalized_ratio(float(entry.get("hp", 0.0)), float(entry.get("maxHp", 0.0))),
+			"staminaRatio": normalized_ratio(float(entry.get("stamina", 0.0)), float(entry.get("maxStamina", 100.0))),
+			"enemy": bool(entry.get("isEnemy", false)),
+			"barWidth": bar_width
+		})
+	queue_redraw()
+
+func clear_statuses() -> void:
+	_entries.clear()
+	queue_redraw()
+
+func status_snapshot() -> Array[Dictionary]:
+	var snapshot: Array[Dictionary] = _entries.duplicate(true)
+	return snapshot
+
+static func normalized_ratio(current: float, maximum: float) -> float:
+	if not is_finite(current) or not is_finite(maximum) or maximum <= 0.0:
+		return 0.0
+	return clampf(current / maximum, 0.0, 1.0)
+
+func _draw() -> void:
+	for entry in _entries:
+		var center: Vector2 = entry.get("center", Vector2.ZERO)
+		var width := float(entry.get("barWidth", 48.0))
+		var left := roundf(center.x - width * 0.5)
+		var top := roundf(center.y)
+		var origin := Vector2(left, top)
+		var plate := Rect2(origin - Vector2(2.0, 2.0), Vector2(width + 4.0, PLATE_HEIGHT))
+		draw_rect(plate, PLATE_COLOR)
+		var accent := ENEMY_ACCENT if bool(entry.get("enemy", false)) else FRIEND_ACCENT
+		draw_rect(Rect2(origin + Vector2(-2.0, -2.0), Vector2(2.0, PLATE_HEIGHT)), accent)
+		var health_ratio := float(entry.get("healthRatio", 0.0))
+		var stamina_ratio := float(entry.get("staminaRatio", 0.0))
+		_draw_resource_bar(origin, width, health_ratio, _health_fill(health_ratio), HEALTH_BACK)
+		_draw_resource_bar(origin + Vector2(0.0, 5.0), width, stamina_ratio, STAMINA_COLOR, STAMINA_BACK)
+
+func _health_fill(ratio: float) -> Color:
+	if ratio <= 0.30:
+		return HEALTH_CRITICAL_COLOR
+	if ratio <= 0.60:
+		return HEALTH_WARNING_COLOR
+	return HEALTH_COLOR
+
+func _draw_resource_bar(origin: Vector2, width: float, ratio: float, fill: Color, background: Color) -> void:
+	var bounds := Rect2(origin, Vector2(width, BAR_HEIGHT))
+	draw_rect(bounds, background)
+	var inner_width := maxf(0.0, (width - 2.0) * clampf(ratio, 0.0, 1.0))
+	if inner_width > 0.0:
+		draw_rect(Rect2(origin + Vector2(1.0, 1.0), Vector2(inner_width, BAR_HEIGHT - 2.0)), fill)
+	draw_rect(bounds, BAR_EDGE, false, 1.0)
