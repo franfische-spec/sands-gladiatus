@@ -117,3 +117,18 @@ test('beasts render as original classless pixel animals with species-specific an
 test('native CI includes the deterministic beast-combat source contract', () => {
   assert.ok(workflow.includes('tests/native-beast-combat-rules.test.cjs'));
 });
+
+test('native beast Arena visual review captures the three telegraphed encounters and uploads rendered screenshots', () => {
+  const capture = fs.readFileSync('tools/capture_beast_arena_review.gd', 'utf8');
+  assert.ok(capture.includes('func _capture_beast_reviews'));
+  assert.ok(capture.includes('simulator.start_beast_encounter'));
+  assert.ok(capture.includes('beastActionState'));
+  assert.ok(capture.includes('RenderingServer.frame_post_draw'));
+  assert.ok(capture.includes('root.get_texture().get_image()'));
+  assert.ok(capture.includes('beast-arena-review-%s.png'));
+  assert.ok(capture.includes('beast-arena-sequence-%s.png'));
+  assert.ok(capture.includes('MAX_APPROACH_STEPS'));
+  assert.ok(workflow.includes('res://tools/capture_beast_arena_review.gd'));
+  assert.ok(workflow.includes('blood-and-laurel-beast-arena-review'));
+  assert.ok(workflow.includes('art/generated/beast-review/*.png'));
+});

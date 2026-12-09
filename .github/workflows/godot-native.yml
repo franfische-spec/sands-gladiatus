@@ -85,6 +85,23 @@ jobs:
       - name: Test native beast pixel sprites and 1v1 Arena setup
         run: godot --headless --path . --script res://tests/beast_visual_native_test.gd
 
+      - name: Capture native wolf and lion Arena review screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1440x810x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --script res://tools/capture_beast_arena_review.gd
+          for beast in syrian-wolf numidian-lion old-lion; do
+            test -s "art/generated/beast-review/beast-arena-review-$beast.png"
+            test -s "art/generated/beast-review/beast-arena-sequence-$beast.png"
+          done
+
+      - name: Upload native Beast Challenge review screenshots
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-and-laurel-beast-arena-review
+          path: art/generated/beast-review/*.png
+
       - name: Run dedicated native Ludus Step 6 training-yard test
         run: godot --headless --path . --script res://tests/ludus_training_yard_native_test.gd
 
