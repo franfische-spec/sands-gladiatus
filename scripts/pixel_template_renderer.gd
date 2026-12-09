@@ -771,14 +771,14 @@ func _render_beast_frame(fighter: Dictionary, frame_index: int, pose_override: D
 		_beast_line(image, Vector2i(knee_x + 1, foot_y - 1), Vector2i(knee_x + 4, foot_y), palette["ink"], 1)
 		_beast_line(image, Vector2i(rear_x, rear_y), Vector2i(knee_x, 29), far_palette, 1)
 	for leg in range(2):
-		var front_x := front_leg_x + leg * 3 - 1
+		var front_leg_origin_x := front_leg_x + leg * 3 - 1
 		var front_y := body_line + (2 if leg == 0 else 1)
-		var knee_x := front_x + (1 if leg == 0 else -1)
-		var foot_y := front_foot_y if leg == 0 else int(clampi(35 - front_lift, 32, 36))
-		_beast_line(image, Vector2i(front_x, front_y), Vector2i(knee_x, 29), palette["shadow"], 2)
-		_beast_line(image, Vector2i(knee_x, 29), Vector2i(knee_x, foot_y - 1), palette["ink"], 2)
-		_beast_line(image, Vector2i(knee_x, foot_y - 1), Vector2i(knee_x + 4, foot_y), palette["ink"], 1)
-		_beast_line(image, Vector2i(front_x, front_y), Vector2i(knee_x, 29), near_palette, 1)
+		var front_knee_x := front_leg_origin_x + (1 if leg == 0 else -1)
+		var front_step_y := front_foot_y if leg == 0 else int(clampi(35 - front_lift, 32, 36))
+		_beast_line(image, Vector2i(front_leg_origin_x, front_y), Vector2i(front_knee_x, 29), palette["shadow"], 2)
+		_beast_line(image, Vector2i(front_knee_x, 29), Vector2i(front_knee_x, front_step_y - 1), palette["ink"], 2)
+		_beast_line(image, Vector2i(front_knee_x, front_step_y - 1), Vector2i(front_knee_x + 4, front_step_y), palette["ink"], 1)
+		_beast_line(image, Vector2i(front_leg_origin_x, front_y), Vector2i(front_knee_x, 29), near_palette, 1)
 	_beast_line(image, Vector2i(6, 35), Vector2i(10, 35), palette["ink"], 1)
 	_beast_line(image, Vector2i(17, 36), Vector2i(22, 36), palette["ink"], 1)
 	if attack_pose:
