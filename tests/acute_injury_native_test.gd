@@ -77,7 +77,7 @@ func _run() -> void:
 	var scars: Array = scar_fighter.get("scars", [])
 	if int(scar_fighter.get("injured", -1)) != 0 or not scar_fighter.get("acuteInjury", {}).is_empty() or scars.size() != 1:
 		failures.append("An untreated severe wound did not recover and produce its deterministic chronic scar.")
-	elif int(scar_store.injury_stat_penalty(scar_fighter, "endurance")) != 1:
+	elif int(scar_store.injury_stat_penalty(scar_fighter, str(scars[0].get("stat", "")))) != 1:
 		failures.append("A recovered chronic scar did not retain its permanent attribute penalty.")
 	var rehab: Dictionary = scar_store.rehabilitate_fighter_scar("glad-varro", 0)
 	scar_fighter = scar_store.state["roster"][0]
