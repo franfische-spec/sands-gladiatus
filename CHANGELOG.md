@@ -1,3 +1,10 @@
+## 2026-12-09 — P227: committed campaign save/load fixture coverage
+
+- Added a representative native campaign snapshot under `tests/fixtures/campaign-save-v1.json`, covering calendar/economy, a persistent fighter, injury/scar state, opponent memory, household legacy, Hall of Champions, room occupancy, weekly drills and preserved unknown legacy payload.
+- Added a dedicated Godot-native test that loads the committed JSON through `CampaignStore.load_campaign()`, checks key campaign domains, saves and reloads through a second store, and verifies backup rotation preserves the previous snapshot.
+- Added a Node contract for fixture integrity and CI wiring; Godot Native CI now runs the dedicated native fixture test.
+- This is test/fixture coverage only: no runtime logic, combat, balance, art or save schema changed. Exact-head CI is pending.
+
 ## 2026-12-09 — P226: migrate active GitHub Actions to Node 24
 
 - Updated all six active workflows to Node 24-compatible action majors: checkout@v7, setup-node@v7, setup-python@v7 and upload-artifact@v7.
