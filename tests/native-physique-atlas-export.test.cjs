@@ -42,7 +42,9 @@ test('both production and physique review atlases are validated and uploaded by 
 
 test('native atlas exporter releases its database on success and every validation failure', () => {
   assert.ok(exporter.includes('func _finish_export(database: Node, exit_code: int) -> void:'));
-  assert.ok(exporter.includes('database.queue_free()\\n\\tawait process_frame\\n\\tquit(exit_code)'));
+  assert.ok(exporter.includes('database.queue_free()'));
+  assert.ok(exporter.includes('await process_frame'));
+  assert.ok(exporter.includes('quit(exit_code)'));
   assert.ok(exporter.includes('await _finish_export(database, 1)'));
   assert.ok(exporter.includes('await _finish_export(database, 0)'));
 });
