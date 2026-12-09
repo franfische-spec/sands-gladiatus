@@ -2,6 +2,7 @@ extends Control
 class_name ArenaStage
 
 const FIGHTER_SCRIPT = preload("res://scripts/pixel_fighter.gd")
+const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 const STONE_DARK := Color("#302b29")
 const STONE := Color("#625348")
 const STONE_LIGHT := Color("#92775a")
@@ -290,6 +291,13 @@ func _event_actor_sprite(battle: Dictionary, actor_id: String, team_mode: bool) 
 func _fighter_weapon_contact(fighter: PixelFighter) -> Vector2:
 	if fighter == null or not is_instance_valid(fighter):
 		return Vector2.ZERO
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter.fighter_data):
+		var muzzle := Vector2(29.0, 17.0)
+		if fighter.facing_left:
+			muzzle.x = 32.0 - muzzle.x
+			muzzle.y -= 1.0
+		muzzle += fighter.pose_offset
+		return fighter.position + Vector2(muzzle.x * fighter.scale.x, muzzle.y * fighter.scale.y)
 	var profile: Dictionary = fighter._weapon_trail_profile()
 	var tip := Vector2(profile.get("tip", Vector2i(30, 21)))
 	if fighter.facing_left:

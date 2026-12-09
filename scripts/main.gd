@@ -11,6 +11,7 @@ const RIVAL_SCRIPT = preload("res://scripts/rival_simulation.gd")
 const STABLES_SCRIPT = preload("res://scripts/stables_scene.gd")
 const LUDUS_SCENE_SCRIPT = preload("res://scenes/ludus.tscn")
 const REPORT_SCRIPT = preload("res://scripts/battle_report.gd")
+const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 
 var database: GameDatabase
 var campaign: CampaignStore
@@ -48,6 +49,10 @@ var _arena_command_target_selector: OptionButton
 var _arena_command_order_selector: OptionButton
 var _arena_command_apply_button: Button
 var _arena_speed_button: Button
+var _arena_beast_panel: PanelContainer
+var _arena_beast_selector: OptionButton
+var _arena_beast_start_button: Button
+var _arena_beast_hint_label: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1225,6 +1230,40 @@ func _build_arena_view() -> void:
 	else:
 		selection_body.add_child(_label("Injured, fallen and freed fighters cannot deploy. Rewards scale with format, region and risk.", 10, Color("#b8aa91")))
 
+	var beast_panel := PanelContainer.new()
+	beast_panel.add_theme_stylebox_override("panel", _panel_style(Color("#29241f"), Color("#8c6540"), 8))
+	beast_panel.visible = not combat.is_active()
+	_arena_beast_panel = beast_panel
+	_view_container.add_child(beast_panel)
+	var beast_body := VBoxContainer.new()
+	beast_body.add_theme_constant_override("separation", 6)
+	beast_panel.add_child(_with_margin(beast_body, 10, 8))
+	beast_body.add_child(_label("BEAST CHALLENGE · ONE CREATURE", 11, Color("#d2a66a"), true))
+	beast_body.add_child(_label("160 renown required. Select one eligible gladiator above. This is one independent encounter with normal single-bout settlement.", 10, Color("#c4b49a")))
+	var beast_row := HBoxContainer.new()
+	beast_row.add_theme_constant_override("separation", 8)
+	beast_body.add_child(beast_row)
+	_arena_beast_selector = OptionButton.new()
+	_arena_beast_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for beast_stage in database.beasts.get("stages", []):
+		if not (beast_stage is Dictionary):
+			continue
+		var beast_index := _arena_beast_selector.item_count
+		_arena_beast_selector.add_item(str(beast_stage.get("name", "Arena beast")))
+		_arena_beast_selector.set_item_metadata(beast_index, str(beast_stage.get("id", "")))
+	if _arena_beast_selector.item_count > 0:
+		_arena_beast_selector.select(0)
+	_arena_beast_selector.item_selected.connect(_on_arena_beast_selected)
+	beast_row.add_child(_arena_beast_selector)
+	_arena_beast_start_button = _button("FIGHT BEAST", Color("#8b5738"))
+	_arena_beast_start_button.tooltip_text = "Deploy one eligible gladiator against the selected arena beast."
+	_arena_beast_start_button.pressed.connect(_on_start_beast_encounter)
+	beast_row.add_child(_arena_beast_start_button)
+	_arena_beast_hint_label = _label("", 10, Color("#bba88d"))
+	_arena_beast_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	beast_body.add_child(_arena_beast_hint_label)
+	_refresh_arena_beast_controls()
+
 	var command_panel := PanelContainer.new()
 	command_panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 7))
 	_view_container.add_child(command_panel)
@@ -1529,6 +1568,7 @@ func _update_arena_selection_hint() -> void:
 		_arena_selection_hint_label.text = "Select %d fighters for this format (%d selected)." % [required, selected]
 		_arena_selection_hint_label.modulate = Color("#e0b07a")
 	_refresh_arena_start_button()
+	_refresh_arena_beast_controls()
 
 func _build_skills_view() -> void:
 	_view_container.add_child(_section_heading("SCHOOL DOCTRINES", "Choose a fighter, commit to a specialization path and spend earned skill points."))
@@ -2747,6 +2787,152 @@ func _on_start_bout() -> void:
 	_refresh_arena_command_controls()
 	if is_instance_valid(_arena_deployment_panel):
 		_arena_deployment_panel.visible = false
+	if is_instance_valid(_arena_beast_panel):
+		_arena_beast_panel.visible = false
+	if is_instance_valid(_arena_start_button):
+		_arena_start_button.disabled = true
+	if is_instance_valid(health_label):
+		health_label.visible = false
+	if is_instance_valid(arena_stage):
+		arena_stage.custom_minimum_size = Vector2(680, 420)
+
+func _selected_beast_profile() -> Dictionary:
+	if not is_instance_valid(_arena_beast_selector) or _arena_beast_selector.get_selected() < 0:
+		return {}
+	var selected_id := str(_arena_beast_selector.get_item_metadata(_arena_beast_selector.get_selected()))
+	for stage_value in database.beasts.get("stages", []):
+		if stage_value is Dictionary and str(stage_value.get("id", "")) == selected_id:
+			return stage_value.duplicate(true)
+	return {}
+
+func _scaled_selected_beast() -> Dictionary:
+	var profile := _selected_beast_profile()
+	if profile.is_empty():
+		return {}
+	var region_id := str(campaign.state.get("selectedRegion", "rome"))
+	var region: Dictionary = database.catalog.get("regions", {}).get(region_id, {})
+	return BEAST_RULES_SCRIPT.scale_profile(
+		profile,
+		float(region.get("enemyHealth", 1.0)),
+		float(region.get("enemyStrength", 1.0))
+	)
+
+func _refresh_arena_beast_controls() -> void:
+	if not is_instance_valid(_arena_beast_start_button) or not is_instance_valid(_arena_beast_hint_label):
+		return
+	var required_renown := int(database.beasts.get("requiredRenown", 160))
+	var renown := int(campaign.state.get("renown", 0))
+	var eligible := _eligible_arena_roster()
+	var scaled_beast := _scaled_selected_beast()
+	var locked := renown < required_renown
+	var active := combat != null and combat.is_active()
+	var ready := not active and not locked and not eligible.is_empty() and not scaled_beast.is_empty()
+	_arena_beast_start_button.disabled = not ready
+	if active:
+		_arena_beast_start_button.tooltip_text = "Finish the current bout before opening a beast challenge."
+	elif locked:
+		_arena_beast_start_button.tooltip_text = "Requires %d house renown." % required_renown
+	elif eligible.is_empty():
+		_arena_beast_start_button.tooltip_text = "No healthy, eligible gladiators are available."
+	else:
+		_arena_beast_start_button.tooltip_text = "Fight one selected creature with one eligible gladiator."
+	if locked:
+		_arena_beast_hint_label.text = "LOCKED · %d / %d renown. No chained stages or intermission recovery are included." % [renown, required_renown]
+	elif scaled_beast.is_empty():
+		_arena_beast_hint_label.text = "No valid creature profile is available."
+	else:
+		var region_id := str(campaign.state.get("selectedRegion", "rome"))
+		var region: Dictionary = database.catalog.get("regions", {}).get(region_id, {})
+		var weather: Dictionary = campaign.resolve_arena_weather(database, region_id)
+		var weather_rules := campaign.combat_weather_modifiers(scaled_beast, weather)
+		var movement: Dictionary = scaled_beast.get("movement", {})
+		var attack: Dictionary = scaled_beast.get("attack", {})
+		_arena_beast_hint_label.text = "%s · %s | %s: %d HP · %d strength · %d defence | %s / %s | Weather: %s (slip %.0f%%)." % [
+			str(scaled_beast.get("name", "Beast")),
+			str(region.get("name", "Rome")),
+			str(scaled_beast.get("style", "Arena beast")),
+			int(scaled_beast.get("hp", 0)),
+			int(scaled_beast.get("strength", 0)),
+			int(scaled_beast.get("defense", 0)),
+			str(movement.get("style", "pursuit")).replace("-", " "),
+			str(attack.get("style", "strike")).replace("-", " "),
+			str(weather.get("name", "Clear")),
+			float(weather_rules.get("slip", 0.0)) * 100.0
+		]
+
+func _on_arena_beast_selected(_index: int) -> void:
+	_refresh_arena_beast_controls()
+
+func _on_start_beast_encounter() -> void:
+	if combat.is_active():
+		if is_instance_valid(arena_status):
+			arena_status.text = "Finish the current bout before deploying against a beast."
+		return
+	var required_renown := int(database.beasts.get("requiredRenown", 160))
+	if int(campaign.state.get("renown", 0)) < required_renown:
+		arena_status.text = "The beast challenge requires %d house renown." % required_renown
+		_refresh_arena_beast_controls()
+		return
+	if not is_instance_valid(_arena_roster_selector):
+		arena_status.text = "Open the Arena deployment panel and select one eligible gladiator."
+		return
+	var eligible := _eligible_arena_roster()
+	if eligible.is_empty():
+		arena_status.text = "No healthy gladiators are available for the beast challenge."
+		return
+	var selected_indices := _arena_roster_selector.get_selected_items()
+	if selected_indices.size() != 1:
+		_select_default_arena_roster(1)
+		selected_indices = _arena_roster_selector.get_selected_items()
+	if selected_indices.size() != 1:
+		arena_status.text = "Select exactly one eligible gladiator for a beast challenge."
+		return
+	var selected_index := int(selected_indices[0])
+	if selected_index < 0 or selected_index >= _arena_roster_selector.item_count:
+		arena_status.text = "The selected gladiator is no longer available."
+		return
+	var fighter_id := str(_arena_roster_selector.get_item_metadata(selected_index))
+	var fighter_source: Dictionary = {}
+	for roster_entry in eligible:
+		if str(roster_entry.get("id", "")) == fighter_id:
+			fighter_source = roster_entry
+			break
+	if fighter_source.is_empty():
+		arena_status.text = "The selected gladiator is no longer eligible."
+		return
+	var beast := _scaled_selected_beast()
+	if beast.is_empty():
+		arena_status.text = "The selected creature could not be prepared."
+		return
+	var fighter := _prepare_combat_fighter(fighter_source)
+	var region_id := str(campaign.state.get("selectedRegion", "rome"))
+	var arena_weather: Dictionary = campaign.resolve_arena_weather(database, region_id)
+	_apply_arena_weather(fighter, arena_weather)
+	var beast_weather: Dictionary = campaign.combat_weather_modifiers(beast, arena_weather)
+	var week := int(campaign.state.get("week", 1))
+	var selected_beast_index := _arena_beast_selector.get_selected() if is_instance_valid(_arena_beast_selector) else 0
+	var seed_value := int(fighter.get("visualSeed", 1)) + week * 7919 + maxi(0, selected_beast_index) * 101
+	var start_result: Dictionary = combat.start_beast_encounter(fighter, beast, seed_value, beast_weather)
+	if not bool(start_result.get("ok", false)):
+		arena_status.text = "The beast deployment was rejected: %s." % str(start_result.get("reason", "invalid roster"))
+		return
+	_reward_applied = false
+	var players: Array = combat.battle.get("players", [])
+	var beasts: Array = combat.battle.get("enemies", [])
+	arena_stage.setup_fighters(players[0], beasts[0], database.sprites)
+	arena_stage.update_battle(combat.battle)
+	arena_status.text = "BEAST CHALLENGE · %s vs %s · %s" % [
+		str(players[0].get("name", "Gladiator")),
+		str(beasts[0].get("name", "Beast")).to_upper(),
+		str(arena_weather.get("name", "Clear")).to_upper()
+	]
+	_refresh_arena_command_controls()
+	if is_instance_valid(_arena_deployment_panel):
+		_arena_deployment_panel.visible = false
+	if is_instance_valid(_arena_beast_panel):
+		_arena_beast_panel.visible = false
+	if is_instance_valid(_arena_beast_start_button):
+		_arena_beast_start_button.disabled = true
 	if is_instance_valid(_arena_start_button):
 		_arena_start_button.disabled = true
 	if is_instance_valid(health_label):
@@ -3003,6 +3189,9 @@ func _apply_bout_result() -> void:
 	_refresh_arena_command_controls()
 	if is_instance_valid(_arena_deployment_panel):
 		_arena_deployment_panel.visible = true
+	if is_instance_valid(_arena_beast_panel):
+		_arena_beast_panel.visible = true
+	_refresh_arena_beast_controls()
 	if is_instance_valid(_arena_start_button):
 		_arena_start_button.disabled = false
 	if is_instance_valid(health_label):

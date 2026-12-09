@@ -1823,3 +1823,17 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Prometheor still reports orchestration off and Argos task access off; no coding worker can receive delegation until the owner completes its connection/confirmation flow. OpenCode/Ziva/GDAI/Summer local/editor integrations remain unverified in this host.
 - Next: (1) inspect final merge-head run 48344985696; (2) begin P206 one-off Beast Hunt briefing/deployment in native Arena, then route the result through ordinary single-bout settlement; (3) keep chained-stage economy/recovery/save decisions owner-approved; (4) keep manual desktop playtest and p95 60 FPS profiling as separate gates.
 
+
+## P206 — Standalone Beast Hunt Arena flow and creature pixel art (2026-12-09)
+
+- Feature branch: `p206-beast-arena-integration`; base production HEAD: `fc5c6ee843862cbe9290d803a2ff487df377c033`. PR #29 is pending/being prepared.
+- Added a dedicated Arena Beast Challenge panel populated from the native schema-2 creature catalogue. It is gated at the catalogue's 160 renown threshold and previews region-scaled HP/strength/defence, movement/attack identity and the current dedicated beast weather row.
+- Deploys exactly one eligible gladiator (auto-picks one if the roster multi-select contains zero or multiple selections) against the selected creature. The fighter gets standard arena weather; beast weather supplies its own evasion/slip channels. The seeded P205 controller starts the encounter.
+- Results pass through the established one-bout campaign settlement and battle report: injury/career progression, XP, standard regional reward/renown, morale and persistence. No legacy Beast Hunt multipliers or champion purse are applied.
+- Added an original native 32×40 pixel creature renderer with visibly different wolf, full-grown lion and old-lion silhouettes, dedicated animation tracks, and no fake gladiator weapons/shields. Arena hit contacts anchor to the beast muzzle. Existing gladiator visual renderer and data were not modified.
+- Added `tests/beast_visual_native_test.gd` for pixel dimensions, opaque footprint, palette range, grounding, frame differences, species silhouette contrast and actual ArenaStage deployment. Registered the script in Godot Native CI; expanded Node source-contract coverage.
+- The initial P206 code commit is `3e337674aaf72685e9430ecb91f5e0850c31831c`; visual grounding assertion hardening follow-up is `1ac9e2abce7e7c35ed8c4e308309cc5bdbca2a3b`. CI pending.
+- Local Godot remains unavailable in the ChatGPT host; exact-head GitHub Godot 4.7.2 CI is required. P205 post-merge run 48344985696 subsequently passed on its exact merge SHA 0ba13d5538a7a2eb9d37dd538b7a24f773a7086a.
+- Owner-delegated gladiator art remains paused. This adds only creature art; no human portraits/silhouettes/equipment/poses have been modified.
+- Economy boundaries remain unchanged: no three-stage chain, recovery/Medicus/salve/ammunition intermission ledger, 1.6× reward/1.5× renown legacy bonuses, champion purse or chained-run save lifecycle.
+- Next: inspect PR #29 Node + Godot CI, fix only observed defects; after passing, merge. Then manually review the real beast arena capture and tune the creature pixel silhouettes/motion separately from gladiator art.

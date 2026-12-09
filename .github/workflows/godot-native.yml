@@ -82,6 +82,9 @@ jobs:
       - name: Run native beast rules and single-beast encounter controller tests
         run: godot --headless --path . --script res://tests/beast_combat_rules_native_test.gd
 
+      - name: Test native beast pixel sprites and 1v1 Arena setup
+        run: godot --headless --path . --script res://tests/beast_visual_native_test.gd
+
       - name: Run dedicated native Ludus Step 6 training-yard test
         run: godot --headless --path . --script res://tests/ludus_training_yard_native_test.gd
 

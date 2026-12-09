@@ -176,3 +176,14 @@ P205 adds a dedicated `CombatSimulator.start_beast_encounter()` path for exactly
 PR #28 is merged into `migration/godot-4-runtime` as `0ba13d5538a7a2eb9d37dd538b7a24f773a7086a`. Exact-head Godot Native CI run 48344429581 passed all 36 executable steps on feature head `e8f7c0fc49dae429f7a234cb526feab0f8f81a98`, including the dedicated single-beast native runtime test and Windows/Linux exports. The post-merge run 48344985696 is the final integration check on the merge commit.
 
 The controller is engine-complete for a single encounter but is not exposed in the Arena UI yet. The next integration presents one creature and one fighter, then routes the result through established single-bout settlement. It must not silently become a three-stage card or introduce the legacy 1.6× rewards / 1.5× renown, intermission healing, Medicus/salve/ammunition settlement, champion purse, or chained-run persistence. Those remain gated by explicit owner approval.
+
+
+## 10. P206 — standalone Arena encounter and creature presentation
+
+P206 exposes the P205 controller through the native Arena as a separate one-creature challenge. It uses the existing 160-renown event gate, a selectable wolf/lion/old-lion profile and one selected eligible gladiator. If the roster list does not contain exactly one selected fighter, the flow auto-selects one eligible member. Beast HP/strength use the selected region multipliers; defence remains unchanged. The frozen arena weather is resolved once and its dedicated beast slip/evasion row is passed to the controller.
+
+On completion, only the gladiator is processed as a campaign participant. The result uses the normal single-bout reward/XP, injury, career, morale, save and battle-report pipeline. It does not grant legacy Beast Hunt custom reward/renown multipliers or champion purse.
+
+The presentation uses original 32×40 classless animal sprites for the wolf, Numidian Lion and Old Lion, with dedicated animal locomotion/attack/reaction tracks and muzzle-anchored impact contacts. No human fighter renderer/art data is changed.
+
+**Still excluded:** the sequential three-stage card, inter-stage recovery, Medicus/salve/ammunition carry, custom Beast Hunt rewards, champion purse and chained-run save/resume. These remain approval-gated.

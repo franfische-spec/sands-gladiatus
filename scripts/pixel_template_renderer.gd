@@ -4,6 +4,7 @@ class_name PixelTemplateRenderer
 const GRID_W := 32
 const GRID_H := 40
 const INK := Color("#191719")
+const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 # School offsets deliberately alter body proportions, not only equipment silhouettes.
 # Every school remains recognisable at the native 32×40 scale across all four recruit physiques.
 const CLASS_SILHOUETTE_OFFSETS := {
@@ -37,6 +38,8 @@ func configure(data: Dictionary) -> void:
 	equipment_visuals = data.get("equipmentVisuals", {})
 
 func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, pose_override: Dictionary = {}) -> Image:
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter):
+		return _render_beast_frame(fighter, frame_index, pose_override)
 	var class_id := str(fighter.get("classId", "murmillo"))
 	if not kits.has(class_id):
 		class_id = "murmillo"
@@ -642,6 +645,178 @@ func _draw_class_signature(image: Image, class_id: String, palette: Dictionary, 
 			_set_pixel_safe(image, 22 + body_x, 12 + body_y, palette["K"])
 			_pixel_line(image, 14 + body_x, 3 + body_y, 18 + body_x, 1 + body_y, palette["K"])
 			_pixel_line(image, 18 + body_x, 1 + body_y, 22 + body_x, 3 + body_y, palette["g"])
+
+func _render_beast_frame(fighter: Dictionary, frame_index: int, pose_override: Dictionary = {}) -> Image:
+	var image := Image.create(GRID_W, GRID_H, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.0, 0.0, 0.0, 0.0))
+	var beast_id := str(fighter.get("id", "")).trim_prefix("beast:")
+	var is_wolf := beast_id == "syrian-wolf"
+	var is_old_lion := beast_id == "old-lion"
+	var palette := {
+		"ink": Color("#211c19"),
+		"shadow": Color("#554238"),
+		"mid": Color("#96765b"),
+		"light": Color("#c6a17b"),
+		"pale": Color("#e0c49a")
+	}
+	if is_wolf:
+		palette = {
+			"ink": Color("#211d1b"),
+			"shadow": Color("#45413b"),
+			"mid": Color("#77756a"),
+			"light": Color("#aaa594"),
+			"pale": Color("#d1c5aa")
+		}
+	elif is_old_lion:
+		palette = {
+			"ink": Color("#28201b"),
+			"shadow": Color("#65513e"),
+			"mid": Color("#9a8061"),
+			"light": Color("#c1a57e"),
+			"pale": Color("#d9c39c")
+		}
+	var body_y := int(pose_override.get("bodyY", 0))
+	var front_x := int(pose_override.get("frontX", 0))
+	var back_x := int(pose_override.get("backX", 0))
+	var front_lift := int(pose_override.get("frontFootY", 0))
+	var back_lift := int(pose_override.get("backFootY", 0))
+	var attack_pose := frame_index >= 6 and frame_index <= 11
+	var impact_pose := frame_index >= 40
+	var stride_phase := posmod(frame_index, 8)
+	if frame_index >= 24 and frame_index <= 31:
+		front_lift = -1 if stride_phase in [1, 2, 5] else 0
+		back_lift = -2 if stride_phase in [3, 6] else 0
+		front_x += 1 if stride_phase in [1, 2] else -1 if stride_phase in [5, 6] else 0
+		back_x += -1 if stride_phase in [1, 2] else 1 if stride_phase in [5, 6] else 0
+		body_y -= 1 if stride_phase in [2, 3, 6] else 0
+	elif frame_index >= 32 and frame_index <= 39:
+		front_lift = -1 if stride_phase in [2, 3] else 0
+		back_lift = -1 if stride_phase in [5, 6] else 0
+		body_y += 1
+	elif attack_pose:
+		body_y -= 1 if frame_index in [8, 9, 10] else 0
+		front_lift = -2 if frame_index in [9, 10] else -1 if frame_index == 8 else 0
+	elif impact_pose:
+		body_y += 2
+		front_lift = 0
+		back_lift = 0
+	var body_line := int(clampi(21 + body_y, 16, 25))
+	var front_leg_x := int(clampi(21 + front_x + (2 if attack_pose else 0), 17, 26))
+	var rear_leg_x := int(clampi(10 + back_x, 6, 14))
+	var front_foot_y := int(clampi(35 + front_lift, 32, 36))
+	var rear_foot_y := int(clampi(35 + back_lift, 32, 36))
+
+	# Rear legs and the long, low tail establish the animal's four-legged silhouette.
+	if is_wolf:
+		_beast_line(image, Vector2i(9, body_line - 2), Vector2i(4, body_line - 7), palette["ink"], 2)
+		_beast_line(image, Vector2i(4, body_line - 7), Vector2i(2, body_line - 5), palette["ink"], 2)
+		_beast_line(image, Vector2i(9, body_line - 2), Vector2i(4, body_line - 7), palette["mid"], 1)
+		_beast_line(image, Vector2i(2, body_line - 5), Vector2i(4, body_line - 4), palette["light"], 1)
+	else:
+		_beast_line(image, Vector2i(9, body_line - 2), Vector2i(4, body_line + 2), palette["ink"], 2)
+		_beast_line(image, Vector2i(4, body_line + 2), Vector2i(3, body_line - 1), palette["ink"], 2)
+		_beast_line(image, Vector2i(4, body_line + 2), Vector2i(3, body_line - 1), palette["shadow"], 1)
+		_beast_disc(image, Vector2i(3, body_line - 1), 2, 2, palette["mid"])
+	_beast_line(image, Vector2i(3, body_line - 1), Vector2i(1, body_line - 3), palette["ink"], 1)
+
+	var body_rx := 7 if is_wolf else 8 if is_old_lion else 7
+	var body_ry := 4 if is_wolf else 5 if is_old_lion else 4
+	_beast_outline_ellipse(image, Vector2i(14, body_line), body_rx, body_ry, palette["mid"], palette["ink"])
+	_beast_disc(image, Vector2i(13, body_line - 2), maxi(2, body_rx - 3), 2, palette["light"])
+	_beast_line(image, Vector2i(9, body_line + 1), Vector2i(18, body_line + 2), palette["shadow"], 1)
+	_beast_disc(image, Vector2i(18, body_line - 1), 3, 3, palette["light"])
+	if is_wolf:
+		_beast_line(image, Vector2i(16, body_line - 3), Vector2i(22, body_line - 7), palette["ink"], 3)
+		_beast_line(image, Vector2i(17, body_line - 3), Vector2i(22, body_line - 7), palette["light"], 1)
+		_beast_line(image, Vector2i(20, body_line - 2), Vector2i(24, body_line - 7), palette["shadow"], 2)
+		_beast_outline_ellipse(image, Vector2i(24, body_line - 7), 4, 3, palette["mid"], palette["ink"])
+		_beast_disc(image, Vector2i(26, body_line - 6), 2, 1, palette["light"])
+		_beast_line(image, Vector2i(26, body_line - 5), Vector2i(30, body_line - 4), palette["ink"], 1)
+		_beast_line(image, Vector2i(30, body_line - 4), Vector2i(31, body_line - 5), palette["ink"], 1)
+		_beast_line(image, Vector2i(22, body_line - 9), Vector2i(21, body_line - 12), palette["ink"], 1)
+		_beast_line(image, Vector2i(22, body_line - 9), Vector2i(24, body_line - 11), palette["ink"], 1)
+		_beast_line(image, Vector2i(26, body_line - 9), Vector2i(27, body_line - 12), palette["ink"], 1)
+		_beast_line(image, Vector2i(26, body_line - 9), Vector2i(28, body_line - 11), palette["ink"], 1)
+		_beast_pixel(image, 27, body_line - 8, palette["ink"])
+	else:
+		var mane_rx := 8 if is_old_lion else 7
+		var mane_ry := 9 if is_old_lion else 8
+		var mane_center := Vector2i(22, body_line - (5 if is_old_lion else 6))
+		_beast_outline_ellipse(image, mane_center, mane_rx, mane_ry, palette["shadow"], palette["ink"])
+		_beast_outline_ellipse(image, mane_center + Vector2i(0, 1), maxi(3, mane_rx - 2), maxi(3, mane_ry - 2), palette["mid"], palette["shadow"])
+		for tuft in range(4):
+			var tx := 17 + tuft * 3
+			var ty := body_line - 13 + (tuft % 2)
+			_beast_line(image, Vector2i(tx, ty + 3), Vector2i(tx - 1, ty), palette["ink"], 1)
+		_beast_outline_ellipse(image, Vector2i(25, body_line - 7), 4, 3, palette["light"], palette["ink"])
+		_beast_disc(image, Vector2i(27, body_line - 6), 2, 1, palette["pale"])
+		_beast_line(image, Vector2i(27, body_line - 5), Vector2i(30, body_line - 4), palette["ink"], 1)
+		_beast_pixel(image, 28, body_line - 8, palette["ink"])
+		_beast_line(image, Vector2i(22, body_line - 10), Vector2i(21, body_line - 13), palette["ink"], 1)
+		_beast_line(image, Vector2i(24, body_line - 10), Vector2i(25, body_line - 13), palette["ink"], 1)
+		if is_old_lion:
+			_beast_line(image, Vector2i(25, body_line - 7), Vector2i(27, body_line - 5), palette["shadow"], 1)
+			_beast_line(image, Vector2i(18, body_line - 12), Vector2i(16, body_line - 9), palette["light"], 1)
+
+	# Four articulated legs and broad paws. The far pair stays darker and recessed.
+	var far_palette: Color = palette["shadow"]
+	var near_palette: Color = palette["light"]
+	for leg in range(2):
+		var rear_x := rear_leg_x + leg * 4
+		var rear_y := body_line + (2 if leg == 0 else 1)
+		var knee_x := rear_x - (1 if leg == 0 else -1)
+		var foot_y := rear_foot_y if leg == 0 else int(clampi(35 - back_lift, 32, 36))
+		_beast_line(image, Vector2i(rear_x, rear_y), Vector2i(knee_x, 29), far_palette, 2)
+		_beast_line(image, Vector2i(knee_x, 29), Vector2i(knee_x + 1, foot_y - 1), palette["ink"], 2)
+		_beast_line(image, Vector2i(knee_x + 1, foot_y - 1), Vector2i(knee_x + 4, foot_y), palette["ink"], 1)
+		_beast_line(image, Vector2i(rear_x, rear_y), Vector2i(knee_x, 29), far_palette, 1)
+	for leg in range(2):
+		var front_leg_origin_x := front_leg_x + leg * 3 - 1
+		var front_y := body_line + (2 if leg == 0 else 1)
+		var front_knee_x := front_leg_origin_x + (1 if leg == 0 else -1)
+		var front_step_y := front_foot_y if leg == 0 else int(clampi(35 - front_lift, 32, 36))
+		_beast_line(image, Vector2i(front_leg_origin_x, front_y), Vector2i(front_knee_x, 29), palette["shadow"], 2)
+		_beast_line(image, Vector2i(front_knee_x, 29), Vector2i(front_knee_x, front_step_y - 1), palette["ink"], 2)
+		_beast_line(image, Vector2i(front_knee_x, front_step_y - 1), Vector2i(front_knee_x + 4, front_step_y), palette["ink"], 1)
+		_beast_line(image, Vector2i(front_leg_origin_x, front_y), Vector2i(front_knee_x, 29), near_palette, 1)
+	_beast_line(image, Vector2i(6, 35), Vector2i(10, 35), palette["ink"], 1)
+	_beast_line(image, Vector2i(17, 36), Vector2i(22, 36), palette["ink"], 1)
+	if attack_pose:
+		_beast_line(image, Vector2i(27, body_line - 4), Vector2i(30, body_line - 2), palette["pale"], 1)
+		_beast_pixel(image, 31, body_line - 3, palette["pale"])
+	if impact_pose:
+		_beast_line(image, Vector2i(20, body_line - 1), Vector2i(25, body_line + 1), palette["ink"], 1)
+	return image
+
+func _beast_outline_ellipse(image: Image, center: Vector2i, radius_x: int, radius_y: int, fill: Color, outline: Color) -> void:
+	_beast_disc(image, center, radius_x + 1, radius_y + 1, outline)
+	_beast_disc(image, center, radius_x, radius_y, fill)
+
+func _beast_disc(image: Image, center: Vector2i, radius_x: int, radius_y: int, color: Color) -> void:
+	var rx := maxi(1, radius_x)
+	var ry := maxi(1, radius_y)
+	for y in range(center.y - ry, center.y + ry + 1):
+		for x in range(center.x - rx, center.x + rx + 1):
+			var nx := float(x - center.x) / float(rx)
+			var ny := float(y - center.y) / float(ry)
+			if nx * nx + ny * ny <= 1.0:
+				_beast_pixel(image, x, y, color)
+
+func _beast_line(image: Image, start: Vector2i, finish: Vector2i, color: Color, thickness: int = 1) -> void:
+	var distance := maxi(absi(finish.x - start.x), absi(finish.y - start.y))
+	var steps := maxi(1, distance)
+	for step in range(steps + 1):
+		var t := float(step) / float(steps)
+		var px := roundi(lerpf(float(start.x), float(finish.x), t))
+		var py := roundi(lerpf(float(start.y), float(finish.y), t))
+		for offset_y in range(-thickness + 1, thickness):
+			for offset_x in range(-thickness + 1, thickness):
+				if abs(offset_x) + abs(offset_y) <= thickness:
+					_beast_pixel(image, px + offset_x, py + offset_y, color)
+
+func _beast_pixel(image: Image, x: int, y: int, color: Color) -> void:
+	if x >= 0 and x < GRID_W and y >= 0 and y < GRID_H:
+		image.set_pixel(x, y, color)
 
 func render_silhouette(fighter: Dictionary, frame_index: int = 0, pose_override: Dictionary = {}) -> Image:
 	var silhouette := render_frame(fighter, frame_index, false, pose_override)
