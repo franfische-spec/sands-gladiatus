@@ -4,6 +4,8 @@ const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
 const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 
+var _owned_campaign_stores: Array[Node] = []
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -28,7 +30,11 @@ func _run() -> void:
 	_test_medicus_care_companion(database, failures)
 	_test_fair_reward_champion_awards(database, failures)
 
+	for campaign_store in _owned_campaign_stores:
+		campaign_store.queue_free()
+	_owned_campaign_stores.clear()
 	database.queue_free()
+	await process_frame
 	if failures.is_empty():
 		print("NATIVE RELATIONSHIPS PASSED: legacy migration, reciprocal bounded events, survivor-safe partner-death provenance, eight-bond cap, real shared-drill events, weekly training and morale effects, fractional XP, save/load, continuous combat coordination and rescue.")
 		quit(0)
@@ -39,7 +45,7 @@ func _run() -> void:
 
 
 func _test_legacy_normalization(database: GameDatabase, failures: Array[String]) -> void:
-	var campaign = STORE_SCRIPT.new()
+	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
 	var legacy_state: Dictionary = campaign.state.duplicate(true)
 	var roster: Array = legacy_state.get("roster", [])
@@ -84,7 +90,7 @@ func _test_legacy_normalization(database: GameDatabase, failures: Array[String])
 
 
 func _test_event_reciprocity_and_bounds(database: GameDatabase, failures: Array[String]) -> void:
-	var campaign = STORE_SCRIPT.new()
+	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
 	var varro_before: Dictionary = campaign.state["roster"][0]
 	var loyalty_before := int(varro_before.get("loyalty", 0))
@@ -123,7 +129,7 @@ func _test_event_reciprocity_and_bounds(database: GameDatabase, failures: Array[
 
 
 func _test_partner_death_provenance(database: GameDatabase, failures: Array[String]) -> void:
-	var campaign = STORE_SCRIPT.new()
+	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
 	var first_bond: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "training_respect")
 	var inactive_bond: Dictionary = campaign.apply_bond_event("glad-varro", "glad-cassian", "training_respect")
@@ -211,7 +217,7 @@ func _test_partner_death_provenance(database: GameDatabase, failures: Array[Stri
 	if not campaign.save_campaign():
 		failures.append("Partner-death relationship provenance did not save: %s" % campaign.last_error)
 	else:
-		var reloaded = STORE_SCRIPT.new()
+		var reloaded = _make_campaign_store()
 		reloaded.save_path = save_path
 		reloaded.backup_path = backup_path
 		if not reloaded.load_campaign():
@@ -224,7 +230,7 @@ func _test_partner_death_provenance(database: GameDatabase, failures: Array[Stri
 
 
 func _test_eight_bond_cap(database: GameDatabase, failures: Array[String]) -> void:
-	var campaign = STORE_SCRIPT.new()
+	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
 	var roster: Array = campaign.state.get("roster", [])
 	var partner_ids: Array[String] = ["glad-dama", "glad-cassian"]
@@ -258,7 +264,7 @@ func _test_eight_bond_cap(database: GameDatabase, failures: Array[String]) -> vo
 
 
 func _test_weekly_training_source(database: GameDatabase, failures: Array[String]) -> void:
-	var campaign = STORE_SCRIPT.new()
+	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
 	campaign.state["ludusBuildings"]["palusLine"] = 1
 	var varro_assignment: Dictionary = campaign.assign_training_station("glad-varro", "palusLine")
@@ -282,8 +288,8 @@ func _test_weekly_training_source(database: GameDatabase, failures: Array[String
 
 
 func _test_weekly_xp_effect(database: GameDatabase, failures: Array[String]) -> void:
-	var neutral = STORE_SCRIPT.new()
-	var cooperative = STORE_SCRIPT.new()
+	var neutral = _make_campaign_store()
+	var cooperative = _make_campaign_store()
 	neutral.state = neutral.create_new_campaign(database)
 	cooperative.state = cooperative.create_new_campaign(database)
 	var cooperative_roster: Array = cooperative.state.get("roster", [])
@@ -304,7 +310,7 @@ func _test_weekly_xp_effect(database: GameDatabase, failures: Array[String]) -> 
 
 
 func _test_training_and_morale_effects(database: GameDatabase, failures: Array[String]) -> void:
-	var campaign = STORE_SCRIPT.new()
+	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
 	var roster: Array = campaign.state.get("roster", [])
 	var varro: Dictionary = roster[0]
@@ -365,7 +371,7 @@ func _test_training_and_morale_effects(database: GameDatabase, failures: Array[S
 
 
 func _test_persistence(database: GameDatabase, failures: Array[String]) -> void:
-	var campaign = STORE_SCRIPT.new()
+	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
 	campaign.apply_bond_event("glad-varro", "glad-dama", "shared_victory")
 	campaign.apply_bond_event("glad-varro", "glad-dama", "arena_rescue")
@@ -376,7 +382,7 @@ func _test_persistence(database: GameDatabase, failures: Array[String]) -> void:
 	if not campaign.save_campaign():
 		failures.append("Reciprocal bond dimensions and provenance did not save: %s" % campaign.last_error)
 		return
-	var reloaded = STORE_SCRIPT.new()
+	var reloaded = _make_campaign_store()
 	reloaded.save_path = save_path
 	reloaded.backup_path = backup_path
 	if not reloaded.load_campaign():
@@ -444,7 +450,7 @@ func _test_arena_bond_coordination(database: GameDatabase, failures: Array[Strin
 
 
 func _test_medicus_care_companion(database: GameDatabase, failures: Array[String]) -> void:
-	var solo_campaign = STORE_SCRIPT.new()
+	var solo_campaign = _make_campaign_store()
 	solo_campaign.state = solo_campaign.create_new_campaign(database)
 	solo_campaign.state["inventory"]["salves"] = 2
 	var solo_roster: Array = solo_campaign.state.get("roster", [])
@@ -466,7 +472,7 @@ func _test_medicus_care_companion(database: GameDatabase, failures: Array[String
 	if int(solo_campaign.state.get("inventory", {}).get("salves", 0)) != 1:
 		failures.append("Solo salve treatment did not consume exactly one salve.")
 
-	var accompanied = STORE_SCRIPT.new()
+	var accompanied = _make_campaign_store()
 	accompanied.state = accompanied.create_new_campaign(database)
 	accompanied.state["inventory"]["salves"] = 1
 	var paired_roster: Array = accompanied.state.get("roster", [])
@@ -503,7 +509,7 @@ func _test_medicus_care_companion(database: GameDatabase, failures: Array[String
 	if int(accompanied.state.get("inventory", {}).get("salves", 0)) != 0:
 		failures.append("Companion-assisted salve treatment did not consume one salve.")
 
-	var blocked = STORE_SCRIPT.new()
+	var blocked = _make_campaign_store()
 	blocked.state = blocked.create_new_campaign(database)
 	blocked.state["inventory"]["salves"] = 1
 	var blocked_roster: Array = blocked.state.get("roster", [])
@@ -521,7 +527,7 @@ func _test_medicus_care_companion(database: GameDatabase, failures: Array[String
 	if bool(manual_with_companion.get("ok", false)) or str(manual_with_companion.get("reason", "")) != "companion-only-for-salve":
 		failures.append("A training manual incorrectly accepted a medical recovery companion.")
 
-	var inactive = STORE_SCRIPT.new()
+	var inactive = _make_campaign_store()
 	inactive.state = inactive.create_new_campaign(database)
 	inactive.state["inventory"]["salves"] = 1
 	var inactive_roster: Array = inactive.state.get("roster", [])
@@ -542,7 +548,7 @@ func _test_medicus_care_companion(database: GameDatabase, failures: Array[String
 
 
 func _test_fair_reward_champion_awards(database: GameDatabase, failures: Array[String]) -> void:
-	var paired = STORE_SCRIPT.new()
+	var paired = _make_campaign_store()
 	paired.state = paired.create_new_campaign(database)
 	paired.state["denarii"] = 1000
 	paired.state["day"] = 18
@@ -592,7 +598,7 @@ func _test_fair_reward_champion_awards(database: GameDatabase, failures: Array[S
 	if _bond_history_count(_bond_for(paired.state["roster"][0], "glad-dama"), "fair_reward") != 1 or _bond_history_count(_bond_for(paired.state["roster"][1], "glad-varro"), "fair_reward") != 1:
 		failures.append("A pair received more than one fair-reward relationship gain on the same day.")
 
-	var apart = STORE_SCRIPT.new()
+	var apart = _make_campaign_store()
 	apart.state = apart.create_new_campaign(database)
 	apart.state["denarii"] = 1000
 	apart.state["day"] = 18
@@ -611,7 +617,7 @@ func _test_fair_reward_champion_awards(database: GameDatabase, failures: Array[S
 	if not apart.state.get("legacy", {}).get("sharedHonors", []).is_empty() or _bond_history_has(_bond_for(apart.state["roster"][0], "glad-dama"), "fair_reward"):
 		failures.append("Champion rewards issued on different days were incorrectly treated as a fair simultaneous allocation.")
 
-	var unbonded = STORE_SCRIPT.new()
+	var unbonded = _make_campaign_store()
 	unbonded.state = unbonded.create_new_campaign(database)
 	unbonded.state["denarii"] = 1000
 	unbonded.state["day"] = 18
@@ -639,7 +645,7 @@ func _test_fair_reward_champion_awards(database: GameDatabase, failures: Array[S
 	paired.backup_path = backup_path
 	if not paired.save_campaign():
 		failures.append("Fair-reward provenance did not save: %s" % paired.last_error)
-	var loaded = STORE_SCRIPT.new()
+	var loaded = _make_campaign_store()
 	loaded.save_path = save_path
 	loaded.backup_path = backup_path
 	if not loaded.load_campaign():
@@ -704,3 +710,10 @@ func _fail(failures: Array[String], message: String) -> void:
 	for failure in failures:
 		push_error(failure)
 	quit(1)
+
+
+func _make_campaign_store():
+	var campaign_store = STORE_SCRIPT.new()
+	root.add_child(campaign_store)
+	_owned_campaign_stores.append(campaign_store)
+	return campaign_store
