@@ -22,7 +22,9 @@ test('campaign persistence normalizes and purchases Lanista doctrines safely', (
   assert.ok(store.includes('lanista_system.normalize('));
   assert.ok(store.includes('func purchase_lanista_skill(skill_id: String)'));
   assert.ok(store.includes('progression.purchase_skill(lanista, skill_id)'));
-  assert.ok(store.includes('lanista_ranks.get("quartermaster", 0)'));
+  assert.ok(store.includes('lanista_effects.get("marketDiscount", 0.0)'));
+  assert.ok(store.includes('lanista_effects.get("dailyRecovery", 0)'));
+  assert.ok(store.includes('lanista_effects.get("grainReduction", 0)'));
 });
 
 test('native game UI applies every Lanista effect and exposes the doctrine screen', () => {
