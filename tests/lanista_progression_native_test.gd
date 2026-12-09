@@ -57,6 +57,18 @@ func _initialize() -> void:
 		failures.append("Yard Prefect and House Steward must be mutually exclusive household policies.")
 	if int(yard_effects.get("trainingSessionReduction", 0)) != 1 or int(yard_effects.get("trainingFoodUpkeep", 0)) != 1 or int(yard_effects.get("grainReduction", 0)) != 0:
 		failures.append("Yard Prefect must trade faster specialist training for additional weekly food upkeep.")
+	var conflicting_legacy_state := progression.normalize({
+		"level": 4, "skillPoints": 0, "skills": {"quartermaster": 1, "stewardship": 2, "yardPrefect": 1}
+	})
+	var conflict_ranks: Dictionary = conflicting_legacy_state.get("skills", {})
+	if int(conflict_ranks.get("stewardship", 0)) != 2 or int(conflict_ranks.get("yardPrefect", -1)) != 0:
+		failures.append("Save normalization must preserve the established House Steward choice if conflicting household policy ranks appear.")
+	var rank_two_yard_state := progression.normalize({
+		"level": 4, "skillPoints": 0, "skills": {"quartermaster": 1, "yardPrefect": 2}
+	})
+	var rank_two_effects: Dictionary = progression.effects(rank_two_yard_state)
+	if int(rank_two_effects.get("trainingSessionReduction", 0)) != 2 or int(rank_two_effects.get("trainingFoodUpkeep", 0)) != 2:
+		failures.append("Yard Prefect rank two must apply the capped second-rank training and upkeep effects.")
 	var steward_policy_state := progression.normalize({
 		"level": 4, "skillPoints": 2, "skills": {"quartermaster": 1}
 	})
