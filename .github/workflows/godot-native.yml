@@ -208,6 +208,7 @@ jobs:
           test -s art/generated/ui-review/stables-area.png
           test -s art/generated/ui-review/villa-courtyard.png
           test -s art/generated/ui-review/skill-trees.png
+          test -s art/generated/ui-review/lanista-doctrines.png
           test -s art/generated/ui-review/market-shop.png
           test -s art/generated/ui-review/arena-fight.png
 
