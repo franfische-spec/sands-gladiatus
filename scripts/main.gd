@@ -2750,6 +2750,8 @@ func _on_rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> void:
 func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var fighter := source.duplicate(true)
 	var bonuses: Dictionary = skill_system.calculate_bonuses(fighter, database.catalog)
+	var school_data: Dictionary = database.school_info(str(fighter.get("classId", "murmillo")))
+	fighter["beastClassBonus"] = int(school_data.get("beastBonus", 0)) if str(fighter.get("classId", "")) == "bestiarius" else 0
 	for stat_name in ["strength", "technique", "defense", "agility", "luck", "reflexes", "intelligence", "endurance", "vitality", "perception", "discipline", "charisma"]:
 		fighter[stat_name] = int(fighter.get(stat_name, 0)) + int(bonuses.get(stat_name, 0)) - campaign.injury_stat_penalty(fighter, stat_name)
 	var equipment: Dictionary = database.catalog.get("equipment", {})
