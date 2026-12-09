@@ -237,6 +237,7 @@ The remaining items below are still planned: richer family-tree and succession U
 - [ ] Integrate equipment tiers, quality, wear, provenance and legacy weapon histories with the economy and generational system.
 
 - [x] P201: re-audit legacy P8 issues #4, #13 and #14 against Godot 4. The solo ranged cadence gap from #13 is implemented by native P195/P196 (range bands, ammunition/reload, sidearm fallback, weather drift and school signatures); automated CI passes, with manual desktop review still open. The #14 Beast Hunt defense-floor finding is legacy-only because Beast Hunt is not yet in the Godot runtime; no native defense tuning was made. Issues #4/#13/#14 remain open with their migration status documented.
+- [x] P202: document the exact legacy Beast Hunt mode, ordered beast profiles, regional/weather scaling, beast-specific damage/guard rules, Bestiarius bonuses, reward formulas and the single/team recovery discrepancy. Add a CI source contract that verifies the legacy reference and explicitly guards that native Beast Hunt gameplay is still absent. No recovery or chained-card lifecycle was implemented; owner approval remains required.
 
 ## P10 — Deep combat simulation and tactical mastery
 

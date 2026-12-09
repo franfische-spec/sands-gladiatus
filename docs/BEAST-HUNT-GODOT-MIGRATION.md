@@ -1,0 +1,143 @@
+# Beast Hunt — Godot migration contract
+
+**Status: P202 contract complete; gameplay is not yet ported.** This document separates the authoritative legacy rules from the current Godot runtime and defines the safe migration boundary. It is a porting specification, not approval to add a chained-card recovery loop.
+
+## 1. Legacy event definition
+
+The authoritative source is `game-core.js`, mode `beasts`:
+
+| Field | Legacy value |
+|---|---:|
+| Mode ID | `beasts` |
+| Unlock | 160 house renown |
+| Ordered stages | 3 |
+| Base between-stage recovery | 15% of max HP |
+| Mode reward multiplier | 1.6× |
+| Mode renown multiplier | 1.5× |
+| Champion purse | 85 denarii |
+
+The encounter order and unscaled Roman baseline are fixed:
+
+| Stage | Beast | Presentation/style | HP | Strength | Defence |
+|---:|---|---|---:|---:|---:|
+| 1 | Syrian Wolf | Starved arena beast | 28 | 6 | 1 |
+| 2 | Numidian Lion | Full-grown lion | 36 | 7 | 2 |
+| 3 | The Old Lion | Arena terror | 46 | 8 | 2 |
+
+Every profile carries `beast: true`. The data is not a roster of gladiators: beasts have no school/class, equipment, weapon proficiency, bonds, career history or recruit identity.
+
+## 2. Legacy combat rules to preserve as the baseline
+
+### Encounter construction
+
+`LudusCore.createEnemy(modeId, index, regionId)` reads the ordered mode profile, then applies regional scaling:
+
+- `hp = round(baseHp × region.enemyHealth)`
+- `strength = round(baseStrength × region.enemyStrength)`
+- Defence is not region-scaled by this helper.
+- The resulting `maxHp` equals the region-adjusted HP.
+- Region rival naming can replace the display name, but must not remove the beast identity flag.
+
+`game-world.js` then applies the frozen arena weather. Its weather modifier selection has a dedicated beast row, separate from generic opponent and heavy/light gladiator rows. Preserve this path; do not turn beasts into ordinary classed gladiators to reuse the normal class weather profile.
+
+### Beast attacks and armour interaction
+
+The legacy `LudusCore.enemyDamage()` rule is:
+
+```text
+roll             = clamp(floor(randomRoll), 0, 3)
+effectiveDefence = floor(gladiatorDefence × 0.65)   // beast attack
+guardValue       = guarding ? 1 + guardBonus : 0
+beastBonus       = 1
+damage           = max(1, beastStrength + roll + beastBonus
+                           - effectiveDefence - guardValue)
+```
+
+`resolveEnemyAttack()` first checks the fighter's weather evasion chance; a successful evasion deals zero. Otherwise it adds the existing guarded-endurance contribution, calls the beast damage rule, and applies the weather slip rule. The 0.65 defence floor is the legacy baseline under investigation in Issue #14, not a value to silently retune during migration.
+
+### Gladiator anti-beast identity
+
+The legacy rules contain three distinct Bestiarius advantages which must not be collapsed into one undocumented multiplier:
+
+- The Bestiarius class passive contributes `beastBonus: 3` to player damage against a beast.
+- The level-gated `Beast Lore` skill contributes `beastDamage: 2` through the normal class-skill bonus path.
+- `Beast-Slayer Lunge` adds `3 + mastery` to its technique damage and a further `4` when its target has `beast: true`.
+
+The general player-damage path also applies weapon/equipment, mastery, class, skill and tactical-pierce effects. Port the target-specific additions at the same point in that pipeline; do not grant them against human opponents.
+
+### Stage/run behavior
+
+The legacy event is a sequential three-stage card. A run tracks the current stage, completed wins, selected fighter or team, region/weather snapshot, manual/autonomous control and the accepted opportunity/reward multipliers. On a cleared stage it advances to the next indexed profile; a dead fighter or unresolved safety-capped stage must not silently skip forward. The deterministic P8 harness uses a 100-turn per-stage cap and stops the run when a stage times out.
+
+The legacy single-fighter and team paths do not have identical inter-stage settlement:
+
+- The single-fighter live path grants the normal per-bout rewards/XP and an immediate +4 HP after a victory, then applies the mode's percentage recovery when the player advances to the next stage.
+- The team path grants per-bout rewards/XP to surviving participants, then applies percentage recovery to each surviving participant at the intermission; it does not use the same +4 HP per-win step.
+- The P8 diagnostic harness models +4 post-bout HP and then percentage recovery. It is an autonomous balance fixture, not a complete authority for every live team-flow branch.
+
+This difference is recorded, not resolved here. A native design must choose one player-readable rule and preserve it consistently across watched and quick-resolved combat.
+
+## 3. Legacy recovery and reward equations
+
+The legacy helper is:
+
+`healing = ceil(maxHp × min(0.5, mode.recovery + medicusLevel × 0.05))`
+
+For Beast Hunt this means a 15% base, +5 percentage points per Medicus level, capped at 50%. The live legacy flow applies this at the stage transition. This is the approval-gated decision: amount, timing, whether the player can choose treatment/rest, and how acute injuries/salves/ammunition interact must be explicitly approved before native implementation.
+
+For traceability, legacy per-stage rewards use:
+
+```text
+denarii = round((8 + stageWinNumber × 5) × 1.6 × region.reward
+                × (1 + patronage × 0.05) × (1 + crowdFavor)
+                × max(0.5, 1 + politics.arenaReward))
+
+renown = round((10 + stageWinNumber × 3) × 1.5 × region.reward
+               × (1 + oratory × 0.05) × (1 + crowdFavor)
+               × max(0.5, 1 + politics.arenaReward + politics.renownReward))
+```
+
+After all three stages, the legacy champion purse is `round(85 × region.reward × (1 + patronage × 0.05) × (1 + crowdFavor) × opportunityRewardMultiplier)`. The final renown award is based on `35 × 1.5 × region.reward × (1 + oratory × 0.05) × (1 + crowdFavor) × opportunityRenownMultiplier`. Team formats add their format reward multiplier. These are legacy reference equations; the Godot one-bout reward helper is different and must not be mixed into this event without a deliberate adapter and regression coverage.
+
+## 4. Current Godot 4 baseline and missing pieces
+
+Verified in the current branch:
+
+- `GameDatabase` loads `data/catalog.json`, `world.json`, `mythology.json`, `sprites.json`, `audio.json` and `rivals.json`. The native catalogue contains the Bestiarius school/passive, but no arena-mode/Beast-Hunt encounter catalogue.
+- `CombatSimulator.start_bout()` delegates to the generic team-bout constructor. Both sides are prepared as generic combat actors; the actor setup, weapon-profile selection, movement, attack cadence and hit resolution are gladiator/weapon-oriented. There is no beast actor kind, beast attack profile or beast-specific armour-bypass branch.
+- `main.gd::_build_arena_view()` exposes the current generic `BEGIN BOUT` flow. `_on_start_bout()` selects a format and roster; `_apply_bout_result()` settles one bout. There is no native Beast Hunt mode selector, three-stage controller, stage intermission or champion-purse settlement.
+- The native combat simulator and arena UI currently contain no Beast Hunt/beast rule branch. Do not treat P8's legacy JavaScript clear rates as native Godot balance evidence.
+
+## 5. Portable work versus approval-gated work
+
+Can be ported and tested independently of an inter-stage recovery decision:
+
+1. A data-only, versioned encounter catalogue with stable mode/stage/beast IDs and the three baseline profiles above.
+2. A first-class `beast` combatant type, separated from fighter identity/equipment, with deterministic movement/attack parameters and its own event metadata.
+3. The baseline beast damage/guard/weather rule and Bestiarius target bonuses, exposed as pure deterministic combat rules with boundary tests.
+4. Region and weather adaptation, stable stage telemetry and a seeded single-stage matchup harness.
+5. Read-only event/stage briefing and combat-report presentation after the event contract is approved.
+
+Requires explicit owner approval before production gameplay/save changes:
+
+- The active three-stage card lifecycle, stage transition timing and save/resume/exactly-once settlement.
+- The 15% recovery plus Medicus scaling, any +4 HP legacy step, field-rest/treatment choices, salve consumption and injury progression between stages.
+- Ranged ammunition carry/re-arm, costs, purchases and resource settlement between stages.
+- Per-stage versus final-only purse/reward timing and failure/withdrawal consequences.
+
+The chained-card proposal in [ARENA-CHAINED-CARDS-DESIGN.md](ARENA-CHAINED-CARDS-DESIGN.md) explicitly requires owner approval for recovery/economy rules. This contract does not waive that gate.
+
+## 6. Required validation when the port is authorized
+
+- Exact data tests for unlock renown, stage order, names, base HP/strength/defence, beast flag and mode multipliers.
+- Region tests for adjusted HP/strength, unchanged baseline defence, and the retained beast marker.
+- Table-driven beast damage tests across defence 0–12, rolls 0–3, guard on/off, guard bonus, endurance contribution, evasion and weather slip. Assert the unmodified legacy formula before proposing Issue #14 tuning; any approved replacement must be monotonic and avoid invulnerability/rounding exploits.
+- Player-damage tests for the Bestiarius passive, Beast Lore and Beast-Slayer Lunge against beast and human targets, plus non-specialist control schools.
+- Stage-order, defeat, timeout, quick-resolution parity and per-stage telemetry tests.
+- After recovery is approved: inter-stage HP/injury/salve/ammo persistence, exactly-once rewards, save/resume, old-save defaults and withdrawal/failure tests.
+- Re-run the P8 2,000-seed baseline and early profiles, all 15 schools, exact starting weapons, stage telemetry, then the six-weather matrix. Keep autonomous results separate from manual Arena Command tests; do not tune all schools toward identical clear rates.
+- Manual Windows/Linux desktop playtest remains a separate gate. No screenshot, visual review or p95 60 FPS claim is implied by this document.
+
+## 7. Migration decision
+
+**P202 deliverable:** this contract and its source-contract regression only. No native Beast Hunt gameplay, save schema, recovery tuning, balance tuning, arena UI, or character/beast art is changed. Next implementation can isolate the beast combatant/rule primitive while the full chained-stage lifecycle remains blocked on owner-approved recovery/economy rules.

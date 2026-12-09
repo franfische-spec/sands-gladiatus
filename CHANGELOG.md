@@ -1,3 +1,10 @@
+## 2026-12-09 — P202: specify the Godot Beast Hunt migration contract
+
+- Documented the exact legacy Beast Hunt data: 160 renown unlock, three named beasts and their baseline stats, region/weather scaling, beast armour-bypass/guard/evasion rules, Bestiarius passive/skill/technique bonuses, reward multipliers and champion purse.
+- Recorded a legacy discrepancy that must not be hidden during the port: single-fighter and team inter-stage recovery paths differ, and the P8 audit fixture includes a separate +4 HP post-bout step. Recovery timing, Medicus scaling, treatment/salves and ranged re-arm remain blocked on owner approval of the chained-card economy.
+- Added a Node source-contract test and registered it in Godot Native CI. It asserts the legacy source facts and guards against claiming Beast Hunt is already in the native runtime.
+- No gameplay, save schema, recovery or balance values, arena UI, or art changed. Next: isolate and test the reusable beast combatant/rule primitive without implementing the chained-stage lifecycle.
+
 ## 2026-12-09 — P201: reconcile legacy combat-balance issues with Godot 4
 
 - Audited open issues #4, #13 and #14 against the current native combat runtime. The P8 win-rate matrix and Beast Hunt defense-floor formula describe the legacy JavaScript path, not current Godot balance.
