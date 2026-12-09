@@ -1,3 +1,10 @@
+## 2026-12-09 — P207: add deterministic Beast Arena visual review captures
+
+- Added `tools/capture_beast_arena_review.gd` to launch seeded native one-fighter/one-beast encounters for all three catalogue animals and capture the real `ArenaStage` viewport at the creature's first telegraphed attack.
+- The harness writes one 1440×810 still and one six-frame contact/animation strip per species, and rejects missing telegraphs, invalid actor staging, blank captures, and sequences without measurable motion.
+- Registered the capture in Godot Native CI and added the `blood-and-laurel-beast-arena-review` artifact plus a Node source contract. Exact-head CI is pending; do not treat captures as produced or visually reviewed until the workflow and artifact are inspected.
+- This is a review harness only. It changes no encounter balance or campaign settlement, does not touch gladiator art, and does not implement chained Beast Hunt recovery/economy.
+
 ## 2026-12-09 — P206: expose single-beast challenge and original creature sprites
 
 - Added a renown-gated, one-creature Arena challenge. It offers the Syrian Wolf, Numidian Lion and Old Lion, scales HP/strength by the selected region, applies the dedicated beast weather row, and deploys exactly one eligible gladiator through P205's native controller.

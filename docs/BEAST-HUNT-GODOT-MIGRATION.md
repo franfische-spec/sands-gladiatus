@@ -196,3 +196,10 @@ PR [#29](https://github.com/franfische-spec/sands-gladiatus/pull/29) merged into
 The parallel Game CI [48348730615](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48348730615) retains the same legacy human-art/source-contract failures seen on P205 (10 Ubuntu, 19 Windows); P206's own new Node tests passed. A dedicated, visually reviewed Beast Challenge screenshot has **not** yet been produced. The native test checks the 32×40 rendered images and two-actor ArenaStage setup, but is not a screenshot/visual QA sign-off. Post-merge exact-head Godot Native CI run [48349677112](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48349677112) was pending at the time of this checkpoint.
 
 All P206 chained-card, recovery, Medicus/salve/ammunition, custom reward/purse and save/resume behavior remains excluded pending explicit owner approval. Human/gladiator art remains under the P193 pause.
+
+
+### P207 — reproducible in-Arena visual evidence (pending)
+
+Added a deterministic showcase script that runs the actual P205 beast encounter controller and renders its actors through the production `ArenaStage`. For each of the three animals it waits until the first telegraphed attack, captures a 1440×810 still, and builds a six-sample image strip. The harness validates the staged actor count, nonblank rendered arena, output dimensions and visible frame-to-frame motion.
+
+Godot Native CI run [48350949969](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48350949969) is the exact-head check and was in progress at this update. No successful artifact production or manual visual review is claimed yet. This capture harness does not modify human/gladiator art or implement approval-gated chained Beast Hunt economy/recovery/save behavior.
