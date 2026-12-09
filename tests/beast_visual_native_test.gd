@@ -41,6 +41,7 @@ func _run() -> void:
 		beast_animation_rates.append(animation_driver._base_animation_rate())
 		var approach_track: Array[int] = animation_driver._track_for_phase("approach")
 		var attack_track: Array[int] = animation_driver._track_for_phase("strike")
+		animation_driver.free()
 		if str(beast.get("id", "")) == "old-lion":
 			if approach_track.size() != 8 or approach_track[2] != approach_track[3]:
 				failures.append("The Old Lion must hold its planted approach steps to convey heavier movement.")
