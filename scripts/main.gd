@@ -624,8 +624,17 @@ func _build_roster_view() -> void:
 	var housed_count := campaign.get_housed_fighter_count()
 	var housing_capacity := campaign.get_roster_capacity()
 	_view_container.add_child(_label("LUDUS HOUSING · %d / %d · COMMISSION COURTYARD SPACE FROM THE ARCHITECT" % [housed_count, housing_capacity], 11, Color("#b08b55"), true))
-	var recruit := _button("RECRUIT A PUGILIST · 70 DENARII", Color("#526044"))
+	var recruit_label := "RECRUIT A PUGILIST · 70 DENARII"
+	if housed_count >= housing_capacity:
+		recruit_label = "LUDUS FULL"
+	elif int(campaign.state.get("denarii", 0)) < 70:
+		recruit_label = "NEED 70"
+	var recruit := _button(recruit_label, Color("#526044"))
 	recruit.disabled = housed_count >= housing_capacity or int(campaign.state.get("denarii", 0)) < 70
+	if housed_count >= housing_capacity:
+		recruit.tooltip_text = "Commission courtyard space from the architect to house another gladiator."
+	elif int(campaign.state.get("denarii", 0)) < 70:
+		recruit.tooltip_text = "Recruiting a pugilist costs 70 denarii."
 	recruit.pressed.connect(_on_recruit)
 	_view_container.add_child(recruit)
 	var scroll := ScrollContainer.new()
@@ -2345,6 +2354,10 @@ func _build_legacy_view() -> void:
 		info.add_child(_label("LOYALTY %d · FEAR %d · TRUST SCORE %d" % [int(fighter.get("loyalty", 50)), int(fighter.get("fear", 0)), int(acceptance)], 9, Color("#b08b55")))
 		var adopt := _button("OFFER ADOPTION" if acceptance >= 55 else "TRUST NOT EARNED", Color("#526044"))
 		adopt.disabled = active_run or acceptance < 55
+		if active_run:
+			adopt.tooltip_text = "Finish the current arena run before offering adoption."
+		elif acceptance < 55:
+			adopt.tooltip_text = "Trust score %d of 55 required." % int(acceptance)
 		adopt.pressed.connect(_on_offer_adoption.bind(str(fighter.get("id", ""))))
 		row.add_child(adopt)
 	_view_container.add_child(_section_heading("CHAMPION HONOURS", "Material support, laurel titles and retirement security reward proven careers without inflating combat attributes."))
@@ -2372,17 +2385,25 @@ func _build_legacy_view() -> void:
 		actions.add_theme_constant_override("separation", 6)
 		box.add_child(actions)
 		for reward in [
-			["purse", "PURSE · 30"],
-			["laurel", "LAUREL · 60"],
-			["retirement", "RETIREMENT · 100"]
+			["purse", "PURSE · 30", 30],
+			["laurel", "LAUREL · 60", 60],
+			["retirement", "RETIREMENT · 100", 100]
 		]:
 			var awarded := false
 			for entry in honored:
 				if str(entry.get("fighterId", "")) == str(fighter.get("id", "")) and str(entry.get("kind", "")) == reward[0]:
 					awarded = true
 					break
-			var button := _button("AWARDED" if awarded else reward[1], Color("#526044"))
-			button.disabled = awarded or active_run or bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false))
+			var cost := int(reward[2])
+			var label := str(reward[1])
+			if awarded:
+				label = "AWARDED"
+			elif int(campaign.state.get("denarii", 0)) < cost:
+				label = "NEED %d" % cost
+			var button := _button(label, Color("#526044"))
+			button.disabled = awarded or active_run or bool(fighter.get("fallen", false)) or bool(fighter.get("executed", false)) or int(campaign.state.get("denarii", 0)) < cost
+			if active_run:
+				button.tooltip_text = "Finish the current arena run before granting honours."
 			if not awarded:
 				button.pressed.connect(_on_grant_champion_reward.bind(str(fighter.get("id", "")), reward[0]))
 			actions.add_child(button)
@@ -2414,11 +2435,30 @@ func _on_offer_adoption(fighter_id: String) -> void:
 	var result: Dictionary = campaign.offer_adoption(fighter_id)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
+	else:
+		var messages := {
+			"arena-active": "Finish the current arena run before offering adoption.",
+			"trust": "Trust is not yet earned; adoption requires a trust score of at least 55.",
+			"already-family": "That gladiator already belongs to the household family.",
+			"ineligible": "Fallen and executed gladiators cannot be adopted."
+		}
+		campaign.state["eventLog"].append(str(messages.get(str(result.get("reason", "unavailable")), "Adoption cannot be offered right now.")))
+		campaign.save_campaign()
 	show_view("legacy")
 
 func _on_grant_champion_reward(fighter_id: String, reward_kind: String) -> void:
 	var result: Dictionary = campaign.grant_champion_reward(fighter_id, reward_kind)
 	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	else:
+		var messages := {
+			"arena-active": "Finish the current arena run before granting honours.",
+			"funds": "The house lacks the %d denarii for that honour." % int(result.get("cost", 0)),
+			"not-champion": "Only a champion (three victories, level eight, or veteran influence sixty-five) can receive honours.",
+			"already-awarded": "That honour has already been granted.",
+			"unknown-reward": "That honour is not recognized by the house."
+		}
+		campaign.state["eventLog"].append(str(messages.get(str(result.get("reason", "unavailable")), "That honour cannot be granted right now.")))
 		campaign.save_campaign()
 	show_view("legacy")
 
@@ -2646,9 +2686,15 @@ func _build_champions_hall_view() -> void:
 		], 10, Color("#ead8b6"))
 		identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		candidate_row.add_child(identity)
-		for item in [["plaque", "PLAQUE · 45"], ["bust", "BUST · 110"], ["statue", "STATUE · 240"]]:
-			var commission := _button("COMMEMORATED" if already_memorialized else item[1], Color("#665136"))
-			commission.disabled = already_memorialized or bool(campaign.call("_has_active_run"))
+		for item in [["plaque", "PLAQUE · 45", 45], ["bust", "BUST · 110", 110], ["statue", "STATUE · 240", 240]]:
+			var cost := int(item[2])
+			var commission_label := str(item[1])
+			if already_memorialized:
+				commission_label = "COMMEMORATED"
+			elif int(campaign.state.get("denarii", 0)) < cost:
+				commission_label = "NEED %d" % cost
+			var commission := _button(commission_label, Color("#665136"))
+			commission.disabled = already_memorialized or bool(campaign.call("_has_active_run")) or int(campaign.state.get("denarii", 0)) < cost
 			if not already_memorialized:
 				commission.pressed.connect(_on_commission_monument.bind(fighter_id, item[0]))
 			candidate_row.add_child(commission)
@@ -2657,6 +2703,16 @@ func _build_champions_hall_view() -> void:
 func _on_commission_monument(fighter_id: String, kind: String) -> void:
 	var result: Dictionary = campaign.commission_champion_monument(fighter_id, kind)
 	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	else:
+		var messages := {
+			"arena-active": "Finish the current arena run before commissioning a memorial.",
+			"funds": "Commissioning that memorial requires %d denarii." % int(result.get("cost", 0)),
+			"hall-not-built": "The Hall of Champions must be built before memorials can be commissioned.",
+			"already-commemorated": "That gladiator already has a memorial in the hall.",
+			"not-champion": "Only champions can be commemorated in the hall."
+		}
+		campaign.state["eventLog"].append(str(messages.get(str(result.get("reason", "unavailable")), "That memorial cannot be commissioned right now.")))
 		campaign.save_campaign()
 	show_view("hall")
 
@@ -3459,8 +3515,14 @@ func _on_advance_week() -> void:
 
 func _on_recruit() -> void:
 	if campaign.get_housed_fighter_count() >= campaign.get_roster_capacity():
+		campaign.state["eventLog"].append("The ludus is full. Commission courtyard space from the architect before recruiting another gladiator.")
+		campaign.save_campaign()
+		show_view("roster")
 		return
 	if int(campaign.state.get("denarii", 0)) < 70:
+		campaign.state["eventLog"].append("Recruiting a pugilist costs 70 denarii.")
+		campaign.save_campaign()
+		show_view("roster")
 		return
 	var roster: Array = campaign.state.get("roster", [])
 	var number := roster.size() + 1

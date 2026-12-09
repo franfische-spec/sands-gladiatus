@@ -32,6 +32,18 @@ test('architect hall and legacy memorial ledger migrate in both directions', () 
   assert.match(native, /Older built Hall did not migrate/);
 });
 
+test('legacy unavailable actions explain themselves instead of failing silently', () => {
+  assert.match(main, /recruit_label = "LUDUS FULL"/);
+  assert.match(main, /recruit_label = "NEED 70"/);
+  assert.match(main, /adopt\.tooltip_text = "Trust score %d of 55 required\."/);
+  assert.match(main, /label = "NEED %d" % cost/);
+  assert.match(main, /commission_label = "NEED %d" % cost/);
+  assert.match(main, /"funds": "The house lacks the %d denarii for that honour\."/);
+  assert.match(main, /"funds": "Commissioning that memorial requires %d denarii\."/);
+  assert.match(main, /"trust": "Trust is not yet earned/);
+  assert.match(main, /The ludus is full\. Commission courtyard space/);
+});
+
 test('pixel-yard memorial facade consumes saved champion identities and monument types', () => {
   assert.match(yard, /hall_monuments: Array = \[\]/);
   assert.match(yard, /func get_hall_monument_ids\(\)/);

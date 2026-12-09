@@ -1,3 +1,9 @@
+## 2026-12-09 - P213: explain unavailable legacy actions
+
+- Recruit, adoption, champion-honour and monument actions that previously disabled silently or failed without feedback now state the reason: `LUDUS FULL` / `NEED 70` on the recruit button, `NEED <cost>` on unaffordable honours and memorials, tooltips for trust/arena-run blocks, and mapped event-log messages when a handler is rejected.
+- No costs, eligibility rules, rewards or save fields changed; the UI now mirrors the existing store reasons (`funds`, `trust`, `arena-active`, `hall-not-built`, ...) instead of dropping them.
+- Extended `tests/native-sanctuary-hall.test.cjs`. Local Node contracts passed: `native-sanctuary-hall`, `native-ui-scroll-layout`, `native-roster-presentation`, `native-campaign-store`, `native-training-dossier`.
+
 ## 2026-12-09 - P212: cap focused drills per week
 
 - Focused drills now consume one of three weekly training actions per gladiator instead of granting unlimited free XP, HP and morale on every click. The cap resets when the week advances and is saved with the campaign.

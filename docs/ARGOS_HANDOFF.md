@@ -1938,3 +1938,12 @@ This section closes the P189 implementation status recorded above. The earlier p
 - P209 Ubuntu 24.04 runner pin remains active; full Allegro and atlas tests are green. Native CI exports Windows/Linux, but this does not prove manual desktop play or 60 FPS under load. Local Godot is not installed in this host.
 - Concurrent updates preserved: Beast Challenge outcome/reward preview (P211) and training weekly budget (P212); previous deployment list fighter-level and upgrade affordability UI changes remain in the branch.
 - Next safe work: continue with combat readability and arena/training usability using existing production captures. Animal work may continue if it is distinct from human character art. Gladiator/human sprite/portrait/anatomy work remains delegated and paused. All chained Beast Hunt reward, inter-stage healing/Medicus/salve/ammo and multi-stage save lifecycle behaviors remain gated by explicit owner approval.
+
+## P213 ? unavailable legacy actions explain themselves (2026-12-09)
+
+- Branch `migration/godot-4-runtime`; implementation commit is the `Explain unavailable legacy actions` commit rebased over `6652274`. Changed `scripts/main.gd`, `tests/native-sanctuary-hall.test.cjs`, `CHANGELOG.md` and this handoff only.
+- Recruit button now reads `LUDUS FULL` or `NEED 70` with an explanatory tooltip, and `_on_recruit` logs the blocking reason instead of returning silently.
+- Adoption, champion honours and monument commissions now show `NEED <cost>` when unaffordable (previously enabled-looking buttons that did nothing on click), tooltips for arena-run/trust blocks, and mapped event-log feedback for store rejection reasons (`arena-active`, `funds`, `trust`, `already-family`, `not-champion`, `hall-not-built`).
+- No store logic, costs, eligibility, rewards or save schema changed. Observed but untouched: `_on_build_champion_hall` in `scripts/main.gd` has no connected button (the hall is built through the architect facility), so it was left as-is rather than inventing new UI.
+- Local Node contracts passed: `native-sanctuary-hall`, `native-ui-scroll-layout`, `native-roster-presentation`, `native-campaign-store`, `native-training-dossier`. Godot Native CI for the rebased head must confirm import/parse and the sanctuary/hall native suites before closing this entry.
+- Next: confirm native CI; then continue with the next silent-action audit (architect facility purchases and private chambers) if any remain.
