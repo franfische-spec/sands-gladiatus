@@ -1,3 +1,10 @@
+## 2026-12-09 - P220: confirm Prometheor orchestration activation
+
+- Re-checked the live Prometheor account after the owner completed activation: global orchestration is now on, ChatGPT delegation is auto, and limit takeover is on.
+- Argos remains registered but task access is off; its cloud chat is idle/scheduled and no active wake channel or separate coding worker is present. Delegation is therefore enabled globally but there is not yet a usable worker to receive a game-development task.
+- Provider still requires the owner to confirm `Let Argos give tasks`, then connect Argos by sending `Connect to Prometheor.` in its own chat or adding its wake link. No task was falsely reported as delegated.
+- Updated the live integration status and appended this checkpoint. CI validation of the P219/P220 documentation and contract changes remains pending.
+
 ## 2026-12-09 - P219: standing authorization for game-improving permissions
 
 - Recorded the owner's standing authorization for project agents to use, enable or request the tool, plugin, account and project permissions reasonably needed to improve, maintain, test, document or ship Blood & Laurel, including relevant agent access, delegation and Prometheor orchestration.

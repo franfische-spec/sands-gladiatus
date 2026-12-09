@@ -2012,3 +2012,14 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Owner actions still required: complete both Prometheor confirmation links delivered in this chat; then open Argos's chat and send `Connect to Prometheor.` once (or add the wake link on the account page). For dedicated coding workers, connect OpenCode/Codex/Claude Code in their own fresh project chat and verify each in `list_agents`.
 - Tests: Node contract added; local test execution unavailable in this GitHub-only session. Exact-head Godot Native CI is pending and must validate `tests/editor-agent-integrations.test.cjs` before this rule update is marked green.
 - Next: verify owner-side Prometheor settings and agent availability; then delegate a bounded repository task only after a suitable coding-capable worker appears. Continue independently with the strongest authorized available tools meanwhile.
+
+
+## P220 — Prometheor orchestration activation verified (2026-12-09)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; base HEAD for this update: `afb626838311c0b94d84ea28a511ef12e9435ee0`.
+- Live Prometheor readback at 2026-12-09 18:30 UTC confirms `orchestration=on`, ChatGPT `access=tasks` and `mode=auto`, and `limit_takeover=on`. The owner completed the global orchestration activation after P219.
+- `list_agents(connect:true)` still returns only Argos as a registered cloud AI, with `access=off`, no active wake connection, app state unknown and last activity at 2026-12-09T01:50:19Z. Agent overview reports Argos idle; no coding agents/chats/projects are connected and there are no open tasks.
+- Attempted to enable Argos task access again. Prometheor requires the owner to confirm `Let Argos give tasks`; exact link was returned in this chat and must be completed by the owner. Afterward, the owner must open Argos's own chat and send `Connect to Prometheor.` once, or add its wake link in the account page. Never report delegation ready until the live agent list says an appropriate worker is ready.
+- Updated `docs/EDITOR_AGENT_INTEGRATION.md` so current setup status no longer says global orchestration is still pending; appended this changelog and handoff checkpoint.
+- Verification: live settings and agent list checked. Repository readback and ref verification follow after commit. No development task was delegated because no eligible worker is available. CI for the P219/P220 contract changes remains pending.
+- Next: owner completes the Argos task-access confirmation, connects Argos in its own chat (or registers a wake link), and connects at least one coding agent such as OpenCode/Codex/Claude Code. Then re-run `list_agents` and delegate a bounded Godot task with a separate worktree.
