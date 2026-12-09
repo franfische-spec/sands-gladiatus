@@ -169,3 +169,10 @@ P205 adds a dedicated `CombatSimulator.start_beast_encounter()` path for exactly
 - The battle advances through the same deterministic `CombatSimulator.step()` clock as ordinary combat. Seeded regression tests compare both sides' health and creature movement, require a telegraph and a bounded terminal result, and reject unavailable fighters. Generic duel/team/FFA constructors continue rejecting beast actors.
 
 **Explicit exclusions:** no three-stage card, stage transitions, healing/recovery, Medicus or salve consumption, ammunition/re-arm ledger, reward/purse settlement, save-schema or resume behavior, Arena UI, Issue #14 retuning or character-art changes. The chained-card economy/recovery gate remains closed pending owner approval. P205 first validates the standalone encounter engine; presentation and campaign integration are later work.
+
+
+### P205 verification and integration status
+
+PR #28 is merged into `migration/godot-4-runtime` as `0ba13d5538a7a2eb9d37dd538b7a24f773a7086a`. Exact-head Godot Native CI run 48344429581 passed all 36 executable steps on feature head `e8f7c0fc49dae429f7a234cb526feab0f8f81a98`, including the dedicated single-beast native runtime test and Windows/Linux exports. The post-merge run 48344985696 is the final integration check on the merge commit.
+
+The controller is engine-complete for a single encounter but is not exposed in the Arena UI yet. The next integration presents one creature and one fighter, then routes the result through established single-bout settlement. It must not silently become a three-stage card or introduce the legacy 1.6× rewards / 1.5× renown, intermission healing, Medicus/salve/ammunition settlement, champion purse, or chained-run persistence. Those remain gated by explicit owner approval.
