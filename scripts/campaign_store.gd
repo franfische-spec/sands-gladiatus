@@ -1159,6 +1159,20 @@ func purchase_equipment(item_id: String, fighter_id: String, database: GameDatab
 	_append_event("%s equipped %s." % [str(fighter.get("name", "A gladiator")), str(item.get("name", item_id))])
 	return {"ok": true, "cost": price, "item": item, "fighter": fighter}
 
+func acute_injury_treatment_cost(raw_wound: Dictionary) -> int:
+	var wound := normalize_acute_injury(raw_wound)
+	if wound.is_empty():
+		return 0
+	var family: Dictionary = ACUTE_INJURY_TYPES.get(str(wound.get("typeId", "")), {})
+	if family.is_empty():
+		return 0
+	var medicus := maxi(0, int(state.get("upgrades", {}).get("medicus", 0)))
+	return maxi(5, int(family.get("treatmentBaseCost", 8)) + (int(wound.get("severity", 1)) - 1) * 4 - medicus * 2)
+
+func scar_rehabilitation_cost() -> int:
+	var medicus := maxi(0, int(state.get("upgrades", {}).get("medicus", 0)))
+	return maxi(16, 28 - medicus * 4)
+
 func treat_fighter_injury(fighter_id: String) -> Dictionary:
 	if _has_active_run():
 		return {"ok": false, "reason": "active-bout"}
@@ -1175,8 +1189,7 @@ func treat_fighter_injury(fighter_id: String) -> Dictionary:
 		var family: Dictionary = ACUTE_INJURY_TYPES.get(str(wound.get("typeId", "")), {})
 		if family.is_empty():
 			return {"ok": false, "reason": "unknown-injury"}
-		var medicus := maxi(0, int(state.get("upgrades", {}).get("medicus", 0)))
-		var cost := maxi(5, int(family.get("treatmentBaseCost", 8)) + (int(wound.get("severity", 1)) - 1) * 4 - medicus * 2)
+		var cost := acute_injury_treatment_cost(wound)
 		if int(state.get("denarii", 0)) < cost:
 			return {"ok": false, "reason": "funds", "cost": cost}
 		state["denarii"] = int(state.get("denarii", 0)) - cost
@@ -1214,8 +1227,7 @@ func rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> Dictionar
 		var scar: Dictionary = scars[scar_index]
 		if bool(scar.get("rehabilitated", false)):
 			return {"ok": false, "reason": "already-rehabilitated"}
-		var medicus := maxi(0, int(state.get("upgrades", {}).get("medicus", 0)))
-		var cost := maxi(16, 28 - medicus * 4)
+		var cost := scar_rehabilitation_cost()
 		if int(state.get("denarii", 0)) < cost:
 			return {"ok": false, "reason": "funds", "cost": cost}
 		state["denarii"] = int(state.get("denarii", 0)) - cost

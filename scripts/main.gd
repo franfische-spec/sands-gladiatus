@@ -793,18 +793,20 @@ func _build_roster_view() -> void:
 		career.add_child(relationship_button)
 		var wound: Dictionary = campaign.normalize_acute_injury(fighter.get("acuteInjury", {}))
 		if active_fighter and not wound.is_empty():
-			var treatment_button := _button("MEDICUS · %s" % str(wound.get("treatmentName", "TREAT WOUND")).to_upper(), Color("#74513a"))
+			var treatment_cost := campaign.acute_injury_treatment_cost(wound)
+			var treatment_button := _button("MEDICUS · %s · %d D" % [str(wound.get("treatmentName", "TREAT WOUND")).to_upper(), treatment_cost], Color("#74513a"))
 			treatment_button.custom_minimum_size = Vector2(184.0, 28.0)
-			treatment_button.disabled = combat.is_active()
+			treatment_button.disabled = combat.is_active() or int(campaign.state.get("denarii", 0)) < treatment_cost
 			treatment_button.pressed.connect(_on_treat_fighter_injury.bind(fighter_id))
 			career.add_child(treatment_button)
 		var scars: Array = fighter.get("scars", [])
 		for scar_index in range(scars.size()):
 			var scar_value: Variant = scars[scar_index]
 			if scar_value is Dictionary and active_fighter and not bool(scar_value.get("rehabilitated", false)):
-				var scar_button := _button("REHABILITATE · %s" % str(scar_value.get("name", "SCAR")).to_upper(), Color("#526044"))
+				var scar_cost := campaign.scar_rehabilitation_cost()
+				var scar_button := _button("REHAB · %s · %d D" % [str(scar_value.get("name", "SCAR")).to_upper(), scar_cost], Color("#526044"))
 				scar_button.custom_minimum_size = Vector2(184.0, 28.0)
-				scar_button.disabled = combat.is_active()
+				scar_button.disabled = combat.is_active() or int(campaign.state.get("denarii", 0)) < scar_cost
 				scar_button.pressed.connect(_on_rehabilitate_fighter_scar.bind(fighter_id, scar_index))
 				career.add_child(scar_button)
 
