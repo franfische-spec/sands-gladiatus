@@ -4,6 +4,7 @@
 - Aligned the Prometheor row in `docs/EDITOR_AGENT_INTEGRATION.md` with the P220 paragraph below it; the table no longer contradicts the activation status.
 - Repository audit in this OpenCode session: local checkout fast-forwarded to remote `c0789a4` and tracking fixed; this session was opened from the parent folder, so the repo's `prometheor` MCP server is not loaded here (`MCP server not found: prometheor`). No delegation is available from this host until OpenCode is opened in `sands-gladiatus/`, the owner authenticates `prometheor` via `/mcps`, and a fresh project chat sends `Connect to Prometheor.`
 - No game runtime, Godot scene, save schema or art changed.
+- Verification: exact-head Godot Native CI [48377989202](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48377989202) on `bc53827c600ff3b61e2305230babad1f8a05dedf` completed with `success` and no failed steps. This documentation-only recording commit has its own exact-head CI (recorded by the next reader; not claimed here).
 
 ## 2026-12-09 - P220: confirm Prometheor orchestration activation
 
