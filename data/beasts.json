@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "modeId": "beasts",
+  "requiredRenown": 160,
+  "legacyRules": {
+    "betweenStageRecoveryFraction": 0.15,
+    "rewardMultiplier": 1.6,
+    "renownMultiplier": 1.5,
+    "championPurse": 85
+  },
+  "stages": [
+    {"id":"syrian-wolf","name":"Syrian Wolf","style":"Starved arena beast","hp":28,"strength":6,"defense":1,"beast":true,"actorKind":"beast"},
+    {"id":"numidian-lion","name":"Numidian Lion","style":"Full-grown lion","hp":36,"strength":7,"defense":2,"beast":true,"actorKind":"beast"},
+    {"id":"old-lion","name":"The Old Lion","style":"Arena terror","hp":46,"strength":8,"defense":2,"beast":true,"actorKind":"beast"}
+  ]
+}
