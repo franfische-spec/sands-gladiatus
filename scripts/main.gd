@@ -1972,8 +1972,11 @@ func _build_improvements_view() -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(info)
 		info.add_child(_label(str(upgrade.get("name", upgrade_id)), 14, Color("#ead8b6"), true))
-		info.add_child(_label("LEVEL %d / %d · %s" % [level, max_level, str(upgrade.get("description", ""))], 10, Color("#b8aa91")))
-		var buy := _button("MAX LEVEL" if at_cap else "UPGRADE · %d" % price, Color("#526044"))
+		info.add_child(_label("LEVEL %d / %d - %s" % [level, max_level, str(upgrade.get("description", ""))], 10, Color("#b8aa91")))
+		var buy_label := "MAX LEVEL" if at_cap else "UPGRADE - %d" % price
+		if not at_cap and int(campaign.state.get("denarii", 0)) < price:
+			buy_label = "NEED %d" % price
+		var buy := _button(buy_label, Color("#526044"))
 		buy.disabled = at_cap or int(campaign.state.get("denarii", 0)) < price
 		if not at_cap:
 			buy.pressed.connect(_on_purchase_upgrade.bind(str(upgrade_id)))
