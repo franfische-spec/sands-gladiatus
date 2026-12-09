@@ -112,16 +112,88 @@ func _run() -> void:
 	if not is_equal_approx(float(wind_mods.get("slip", -1.0)), 0.0) or not is_equal_approx(float(wind_mods.get("evasion", -1.0)), 0.0):
 		failures.append("A missing beast weather row must not inherit generic wind penalties.")
 
+	var guarded_fighter := {
+		"id": "guarded-test-fighter", "hp": 50, "maxHp": 50, "defense": 5,
+		"endurance": 6, "stamina": 80.0, "phase": "guard",
+		"skillBonuses": {"guardBonus": 2}
+	}
+	var guarded_hit: Dictionary = BEAST_RULES.resolve_beast_attack(wolf, guarded_fighter, 3.9, 1.0, 1.0, 0.0)
+	if not bool(guarded_hit.get("ok", false)) or int(guarded_hit.get("damage", 0)) != 3 or not bool(guarded_hit.get("guarded", false)):
+		failures.append("Native beast attack must preserve the legacy armour-bypass and guarded-endurance damage equation.")
+	var exposed_fighter := guarded_fighter.duplicate(true)
+	exposed_fighter["phase"] = "approach"
+	var exposed_hit: Dictionary = BEAST_RULES.resolve_beast_attack(wolf, exposed_fighter, 3.9, 1.0, 1.0, 0.0)
+	if int(exposed_hit.get("damage", 0)) != 7:
+		failures.append("Unblocked beast attacks must use the legacy armour-bypass damage floor.")
+	var evading_fighter := exposed_fighter.duplicate(true)
+	evading_fighter["weatherEvasion"] = 0.2
+	var evaded_hit: Dictionary = BEAST_RULES.resolve_beast_attack(wolf, evading_fighter, 3.9, 0.1, 1.0, 0.0)
+	if not bool(evaded_hit.get("evaded", false)) or int(evaded_hit.get("damage", -1)) != 0:
+		failures.append("A successful weather evasion must prevent beast attack damage.")
+	var slipped_hit: Dictionary = BEAST_RULES.resolve_beast_attack(wolf, exposed_fighter, 3.9, 1.0, 0.1, 0.12)
+	if not bool(slipped_hit.get("slipped", false)) or int(slipped_hit.get("damage", 0)) != 3:
+		failures.append("Beast weather slip must halve damage with floor rounding.")
+
 	var simulator = COMBAT_SCRIPT.new()
 	var generic_attempt: Dictionary = simulator.start_bout(ordinary, wolf, 44127)
 	if bool(generic_attempt.get("ok", false)) or str(generic_attempt.get("reason", "")) != "beast-rules-primitive-only":
 		failures.append("Generic gladiator combat silently accepted a beast without a dedicated beast encounter controller.")
+	var champion := database.make_fighter("bestiarius", "Arena Hunter", "beast-controller-hunter", 4)
+	champion["hp"] = 100
+	champion["maxHp"] = 100
+	champion["strength"] = 18
+	champion["technique"] = 12
+	champion["agility"] = 8
+	champion["defense"] = 8
+	champion["endurance"] = 8
+	champion["vitality"] = 8
+	champion["weaponType"] = "spear"
+	champion["weaponDamage"] = 5
+	champion["beastClassBonus"] = int(database.school_info("bestiarius").get("beastBonus", 0))
+	champion["skillBonuses"] = {"beastDamage": 2}
+	var first_simulator = COMBAT_SCRIPT.new()
+	var second_simulator = COMBAT_SCRIPT.new()
+	var first_encounter: Dictionary = first_simulator.start_beast_encounter(champion, stages[0], 774411, {"slip": 0.12})
+	var second_encounter: Dictionary = second_simulator.start_beast_encounter(champion, stages[0], 774411, {"slip": 0.12})
+	if not bool(first_encounter.get("ok", false)) or not bool(second_encounter.get("ok", false)):
+		failures.append("Dedicated single-beast encounter controller did not accept a valid Bestiarius matchup.")
+	else:
+		if str(first_simulator.battle.get("formatId", "")) != "beast_encounter" or first_simulator.battle.get("players", []).size() != 1 or first_simulator.battle.get("enemies", []).size() != 1:
+			failures.append("Beast encounter must remain a single fighter against one classless beast.")
+		for frame in range(80):
+			first_simulator.step(0.05)
+			second_simulator.step(0.05)
+		var first_player: Dictionary = first_simulator.battle.get("players", [{}])[0]
+		var second_player: Dictionary = second_simulator.battle.get("players", [{}])[0]
+		var first_beast: Dictionary = first_simulator.battle.get("enemies", [{}])[0]
+		var second_beast: Dictionary = second_simulator.battle.get("enemies", [{}])[0]
+		if int(first_player.get("hp", -1)) != int(second_player.get("hp", -2)) or int(first_beast.get("hp", -1)) != int(second_beast.get("hp", -2)) or not is_equal_approx(float(first_beast.get("x", -1.0)), float(second_beast.get("x", -2.0))):
+			failures.append("Seeded single-beast encounters must produce identical health and movement after equal simulation steps.")
+		var encounter_steps := 0
+		while first_simulator.is_active() and encounter_steps < 6000:
+			first_simulator.step(0.05)
+			encounter_steps += 1
+		if first_simulator.is_active() or str(first_simulator.battle.get("outcome", "ongoing")) not in ["players_win", "enemies_win", "draw"]:
+			failures.append("Single-beast encounter did not reach a bounded terminal outcome.")
+		var encounter_events: Array = first_simulator.battle.get("events", [])
+		var saw_telegraph := false
+		for encounter_event in encounter_events:
+			if str(encounter_event.get("kind", "")) == "beast-telegraph":
+				saw_telegraph = true
+				break
+		if not saw_telegraph:
+			failures.append("The beast controller must emit an observable attack telegraph before resolving an attack.")
+	var invalid_controller_fighter := champion.duplicate(true)
+	invalid_controller_fighter["injured"] = 1
+	var invalid_encounter: Dictionary = second_simulator.start_beast_encounter(invalid_controller_fighter, stages[0], 774411)
+	if bool(invalid_encounter.get("ok", false)) or str(invalid_encounter.get("reason", "")) != "fighter-unavailable":
+		failures.append("Single-beast encounters must reject unavailable/injured fighters without starting combat.")
 
 	store.queue_free()
 	database.queue_free()
 	await process_frame
 	if failures.is_empty():
-		print("BEAST_COMBAT_RULES_NATIVE_PASSED data=true identity=true scaling=true damage=true guard=true weather=true bestiarius=true movement=true cadence=true genericCombatGate=true")
+		print("BEAST_COMBAT_RULES_NATIVE_PASSED data=true identity=true scaling=true damage=true guard=true weather=true bestiarius=true movement=true cadence=true singleBeastController=true genericCombatGate=true")
 		quit(0)
 	else:
 		for failure in failures:
