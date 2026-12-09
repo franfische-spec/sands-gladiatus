@@ -2339,8 +2339,8 @@ func _build_market_view() -> void:
 				info.add_child(_label("%s  ·  %s" % [rarity.to_upper(), modifier_summary], 8, rarity_border, true))
 				var base_price := int(item.get("cost", 0))
 				var armory_level := int(campaign.state.get("upgrades", {}).get("armory", 0))
-				var lanista_ranks: Dictionary = campaign.state.get("lanista", {}).get("skills", {})
-				var combined_discount := clampf(float(armory_level) * 0.10 + float(lanista_ranks.get("quartermaster", 0)) * 0.05, 0.0, 0.55)
+				var lanista_effects: Dictionary = lanista_system.effects(campaign.state.get("lanista", {}))
+				var combined_discount := clampf(float(armory_level) * 0.10 + float(lanista_effects.get("marketDiscount", 0.0)), 0.0, 0.55)
 				var price := maxi(1, int(ceil(float(base_price) * (1.0 - combined_discount))))
 				var label := "EQUIPPED" if owned else "BUY - %d" % price
 				if not owned and price != base_price:
