@@ -1,0 +1,98 @@
+extends SceneTree
+
+const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
+const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
+const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
+const BEAST_RULES = preload("res://scripts/beast_combat_rules.gd")
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var failures: Array[String] = []
+	var database = DATABASE_SCRIPT.new()
+	root.add_child(database)
+	await process_frame
+	if not database.is_ready:
+		_fail("Game database failed to load: %s" % str(database.load_errors))
+		return
+
+	var stages: Array = database.beasts.get("stages", [])
+	if stages.size() != 3:
+		failures.append("The native beast catalogue did not load all three legacy profiles.")
+	else:
+		var expected_ids := ["syrian-wolf", "numidian-lion", "old-lion"]
+		var expected_names := ["Syrian Wolf", "Numidian Lion", "The Old Lion"]
+		var expected_hp := [28, 36, 46]
+		var expected_strength := [6, 7, 8]
+		var expected_defense := [1, 2, 2]
+		for index in range(3):
+			var stage: Dictionary = stages[index]
+			if str(stage.get("id", "")) != expected_ids[index] or str(stage.get("name", "")) != expected_names[index]:
+				failures.append("Beast catalogue stage %d changed its stable ID/name/order." % index)
+			if int(stage.get("hp", 0)) != expected_hp[index] or int(stage.get("strength", 0)) != expected_strength[index] or int(stage.get("defense", -1)) != expected_defense[index]:
+				failures.append("Beast catalogue stage %d changed its legacy baseline stats." % index)
+
+	var wolf: Dictionary = BEAST_RULES.normalize_profile(stages[0] if stages.size() > 0 else {})
+	if wolf.is_empty() or not BEAST_RULES.is_beast_actor(wolf):
+		failures.append("Beast profile did not normalize into an explicit classless beast actor.")
+	else:
+		for forbidden_key in ["classId", "weaponType", "weaponDamage", "gear", "proficiencies"]:
+			if wolf.has(forbidden_key):
+				failures.append("Beast actor incorrectly inherited gladiator identity/equipment: %s." % forbidden_key)
+		if str(wolf.get("actorKind", "")) != "beast" or not bool(wolf.get("beast", false)):
+			failures.append("Beast actor kind/legacy target marker was not preserved.")
+
+	var scaled_wolf: Dictionary = BEAST_RULES.scale_profile(stages[0] if stages.size() > 0 else {}, 1.25, 1.5)
+	if int(scaled_wolf.get("hp", 0)) != 35 or int(scaled_wolf.get("maxHp", 0)) != 35 or int(scaled_wolf.get("strength", 0)) != 9 or int(scaled_wolf.get("defense", -1)) != 1:
+		failures.append("Regional scaling must affect beast HP/strength and leave defence unchanged.")
+
+	if not wolf.is_empty():
+		if BEAST_RULES.incoming_damage(wolf, 5, false, 3.0) != 7:
+			failures.append("Legacy beast armour-bypass damage did not preserve floor(defence × 0.65).")
+		if BEAST_RULES.incoming_damage(wolf, 5, true, 3.0, 2, 6.0) != 3:
+			failures.append("Legacy beast guard base value, guard bonus and endurance contribution changed.")
+		if BEAST_RULES.incoming_damage(wolf, 30, false, 3.0) != 1:
+			failures.append("Beast damage must retain its minimum-one rule.")
+		if BEAST_RULES.apply_weather_slip_damage(7, true) != 3 or BEAST_RULES.apply_weather_slip_damage(7, false) != 7:
+			failures.append("Beast weather slip did not halve damage with floor rounding.")
+
+	var hunter := database.make_fighter("bestiarius", "Beast Rule Hunter", "beast-rule-hunter", 4)
+	hunter["beastClassBonus"] = int(database.school_info("bestiarius").get("beastBonus", 0))
+	hunter["skillBonuses"] = {"beastDamage": 2}
+	var ordinary := database.make_fighter("murmillo", "Human Opponent", "beast-rule-human", 4)
+	if BEAST_RULES.target_damage_bonus(hunter, wolf) != 5 or BEAST_RULES.target_damage_bonus(hunter, ordinary) != 0:
+		failures.append("Bestiarius passive/Beast Lore bonuses must apply only against beast targets.")
+	if BEAST_RULES.bestiarius_technique_bonus(hunter, wolf, 0) != 7 or BEAST_RULES.bestiarius_technique_bonus(hunter, ordinary, 0) != 3 or BEAST_RULES.bestiarius_technique_bonus(hunter, wolf, 3) != 10:
+		failures.append("Beast-Slayer Lunge bonus did not preserve its target and mastery scaling.")
+
+	var store = STORE_SCRIPT.new()
+	root.add_child(store)
+	var mud: Dictionary = database.world.get("weather", {}).get("mud", {})
+	var wind: Dictionary = database.world.get("weather", {}).get("wind", {})
+	var mud_mods: Dictionary = store.combat_weather_modifiers(wolf, mud)
+	var wind_mods: Dictionary = store.combat_weather_modifiers(wolf, wind)
+	if not is_equal_approx(float(mud_mods.get("slip", -1.0)), 0.12) or not is_equal_approx(float(mud_mods.get("evasion", -1.0)), 0.0):
+		failures.append("Beast weather must use the dedicated mud beast row, not general/weight rows.")
+	if not is_equal_approx(float(wind_mods.get("slip", -1.0)), 0.0) or not is_equal_approx(float(wind_mods.get("evasion", -1.0)), 0.0):
+		failures.append("A missing beast weather row must not inherit generic wind penalties.")
+
+	var simulator = COMBAT_SCRIPT.new()
+	var generic_attempt: Dictionary = simulator.start_bout(ordinary, wolf, 44127)
+	if bool(generic_attempt.get("ok", false)) or str(generic_attempt.get("reason", "")) != "beast-rules-primitive-only":
+		failures.append("Generic gladiator combat silently accepted a beast without a dedicated beast encounter controller.")
+
+	store.queue_free()
+	database.queue_free()
+	await process_frame
+	if failures.is_empty():
+		print("BEAST_COMBAT_RULES_NATIVE_PASSED data=true identity=true scaling=true damage=true guard=true weather=true bestiarius=true genericCombatGate=true")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		quit(1)
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
