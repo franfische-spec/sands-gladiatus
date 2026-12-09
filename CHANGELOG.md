@@ -1,3 +1,10 @@
+## 2026-12-09 — P226: migrate active GitHub Actions to Node 24
+
+- Updated all six active workflows to Node 24-compatible action majors: checkout@v7, setup-node@v7, setup-python@v7 and upload-artifact@v7.
+- Verified official release manifests: checkout v7.0.1, setup-node v7.2.0, setup-python v7.1.0 and upload-artifact v7.0.2 all declare runs.using: node24.
+- Added tests/github-actions-runtime.test.cjs and included it in Godot Native CI to enforce approved first-party action majors across active workflow YAML files.
+- CI infrastructure only; no game source, assets, runtime, gameplay, balance, saved data or export settings changed. Exact-head validation is pending.
+
 ## 2026-12-09 — P225: counted equipment-slot filters in the Market
 
 - Added a compact armoury filter row for weapon, off-hand, head, chest, shoulders, waist, legs and shield, showing compatible-piece counts for the selected gladiator's school.

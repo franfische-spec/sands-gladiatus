@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Godot 4.7.2 stable
         shell: bash
@@ -51,7 +51,7 @@ jobs:
           fi
 
       - name: Test native pixel-art silhouette and material contracts
-        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-ludus-training-yard.test.cjs tests/native-pixel-detail.test.cjs tests/native-side-profile-art.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-roster-presentation.test.cjs tests/native-market-armoury.test.cjs tests/native-training-dossier.test.cjs tests/native-training-facility-progression.test.cjs tests/native-sanctuary-hall.test.cjs tests/native-skill-tree-dossier.test.cjs tests/native-relationship-bonds.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/native-arena-status-overlay.test.cjs tests/native-defense-contact.test.cjs tests/native-ludus-empty-canvas.test.cjs tests/native-ludus-ground-floor.test.cjs tests/native-ludus-interface.test.cjs tests/native-ludus-architect.test.cjs tests/native-stables-screen.test.cjs tests/native-skip-fight.test.cjs tests/native-arena-reward-balance.test.cjs tests/native-ranged-sidearm.test.cjs tests/native-ranged-signatures.test.cjs tests/native-acute-injury-port.test.cjs tests/native-beast-hunt-migration-contract.test.cjs tests/native-beast-combat-rules.test.cjs tests/arena-faction-markers.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs
+        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-ludus-training-yard.test.cjs tests/native-pixel-detail.test.cjs tests/native-side-profile-art.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-roster-presentation.test.cjs tests/native-market-armoury.test.cjs tests/native-training-dossier.test.cjs tests/native-training-facility-progression.test.cjs tests/native-sanctuary-hall.test.cjs tests/native-skill-tree-dossier.test.cjs tests/native-relationship-bonds.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/native-arena-status-overlay.test.cjs tests/native-defense-contact.test.cjs tests/native-ludus-empty-canvas.test.cjs tests/native-ludus-ground-floor.test.cjs tests/native-ludus-interface.test.cjs tests/native-ludus-architect.test.cjs tests/native-stables-screen.test.cjs tests/native-skip-fight.test.cjs tests/native-arena-reward-balance.test.cjs tests/native-ranged-sidearm.test.cjs tests/native-ranged-signatures.test.cjs tests/native-acute-injury-port.test.cjs tests/native-beast-hunt-migration-contract.test.cjs tests/native-beast-combat-rules.test.cjs tests/arena-faction-markers.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs tests/github-actions-runtime.test.cjs
 
       - name: Run native boot smoke test
         shell: bash
@@ -100,7 +100,7 @@ jobs:
 
       - name: Upload native Beast Challenge review screenshots
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-beast-arena-review
           path: art/generated/beast-review/*.png
@@ -158,7 +158,7 @@ jobs:
 
       - name: Upload Ludus Step 6 training-yard screenshots
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-ludus-step6-training-yard
           path: |
@@ -167,7 +167,7 @@ jobs:
 
       - name: Upload Ludus Step 7 HUD and navigation screenshots
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-ludus-step7-interface
           path: |
@@ -184,7 +184,7 @@ jobs:
 
       - name: Upload fully expanded Ludus review captures
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-ludus-architect-expansion-50
           path: |
@@ -210,14 +210,14 @@ jobs:
 
       - name: Upload native UI review screenshots
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-native-ui-review
           path: art/generated/ui-review/*.png
 
       - name: Upload native 1v1 arena capture
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-native-1v1-arena-review
           path: |
@@ -232,7 +232,7 @@ jobs:
 
       - name: Upload native 3v3 arena capture
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-native-3v3-arena-review
           path: |
@@ -241,7 +241,7 @@ jobs:
 
       - name: Upload native 5v5 arena capture
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-native-5v5-arena-review
           path: |
@@ -250,7 +250,7 @@ jobs:
 
       - name: Upload native pixel atlases for artistic review
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-godot-pixel-atlas
           path: |
@@ -271,7 +271,7 @@ jobs:
 
       - name: Upload native desktop builds
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-godot-desktop
           path: |
@@ -280,7 +280,7 @@ jobs:
 
       - name: Upload Godot diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: godot-diagnostics
           path: |

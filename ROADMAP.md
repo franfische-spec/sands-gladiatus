@@ -1137,3 +1137,9 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve school compatibility, rarity, modifier summaries, ownership state, prices and purchase callbacks.
 - [x] Test selecting a real filter, verifying every displayed item belongs to it, and restoring the full list.
 - [x] Exact-head Godot Native CI [48386907728](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48386907728) on `43817d728642fc34beefbe731ce770b4aff22395` passed all 40 workflow steps and all 230 Node contracts; the capture selected WEAPON (11 items), restored ALL (79 items), and saved the 1600×900 Market review. Final log: zero ObjectDB leaks and zero resources still in use.
+
+
+## P226 — GitHub Actions Node 24 migration (2026-12-09)
+- [x] Upgrade checkout, setup-node, setup-python and upload-artifact actions in all six active workflows to Node 24-compatible major releases.
+- [x] Add an automated contract that checks supported first-party action refs across active workflow files.
+- [ ] Verify exact-head Godot Native CI and other affected workflows; confirm the Node 20 action-runtime deprecation warning is gone.

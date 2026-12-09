@@ -2133,7 +2133,7 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Added counted slot-filter buttons (ALL, weapon, off-hand, head, chest, shoulders, waist, legs and shield). Counts derive only from school-compatible items; the active chip is highlighted, its filter controls the rendered rows, and changing selected fighter resets the filter to ALL. If a filtered slot has no available compatible items, the view recovers to ALL rather than showing an accidental empty panel.
 - Equipment cards retain original 24x24 nearest-neighbour glyphs, rarity borders, modifier summaries, equipped state, prices and existing purchase callbacks. No simulation, campaign data, save format, stock, discounts, balance or art changed.
 - Extended `tests/native-market-armoury.test.cjs` with source contracts and `tools/capture_ui_review.gd` with a native interaction scenario: emit a real filter button signal, assert every displayed equipment node reports the selected slot, restore ALL and capture the full Market screen.
-- Exact-head validation is pending. Review the Node contract and full Godot UI capture workflow, inspect the new `market-shop.png`, and only then close P225. Human/gladiator art remains paused; Ludus Step 8/default screen remains owner-gated.
+- Exact-head validation passed on P225 source commit `43817d728642fc34beefbe731ce770b4aff22395`; see the P225 final verification section below. Human/gladiator art remains paused; Ludus Step 8/default screen remains owner-gated.
 
 
 ### P225 final verification — exact-head CI passed (2026-12-09)
@@ -2147,3 +2147,15 @@ This section closes the P189 implementation status recorded above. The earlier p
 - P225 is closed. Filter state remains UI-only; no campaign data/save, compatibility, price, discount, balance, inventory or purchase behavior changed. Human/gladiator art remains paused; Ludus Step 8/default screen remains owner-gated.
 - CI exported Windows/Linux builds; this is not a manual desktop load/playtest and does not establish measured p95 60 FPS.
 
+
+
+## P226 — GitHub Actions Node 24 migration (2026-12-09)
+
+- Repository: franfische-spec/sands-gladiatus; branch: migration/godot-4-runtime; base HEAD: 2c4a29736510c31fe3fd90cf1612e869be349f14.
+- P225 exact-head CI [48386907728](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48386907728) passed 40 steps and 230/230 Node contracts but emitted an action-runtime deprecation warning for actions/checkout@v4 and actions/upload-artifact@v4 while the runner forced Node 24.
+- Six active workflows were found: ci, combat-diagnostics, godot-native, import-source, weather-balance and windows-build. They used checkout@v4, setup-node@v4, setup-python@v5 and upload-artifact@v4.
+- Official releases checked: [checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1), [setup-node v7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0), [setup-python v7.1.0](https://github.com/actions/setup-python/releases/tag/v7.1.0), [upload-artifact v7.0.2](https://github.com/actions/upload-artifact/releases/tag/v7.0.2). Their action.yml manifests all declare runs.using: node24.
+- All active workflow references have been migrated to the supported major tags @v7. Job commands, runner images, installed Node/Python versions, artifact names and paths are unchanged.
+- Added tests/github-actions-runtime.test.cjs and included it in Godot Native CI to enforce the approved first-party action majors across active workflows.
+- Exact-head validation is pending. Recheck Godot Native CI plus CI, combat diagnostics, source import, weather balance and Windows build workflows; confirm the Node 20 deprecation warning is absent.
+- No gameplay code, assets, balance, saves, visuals or build targets changed. Human/gladiator artwork remains paused; Ludus Step 8/default screen remains owner-gated.
