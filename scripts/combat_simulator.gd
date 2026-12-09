@@ -65,6 +65,7 @@ func start_beast_encounter(
 	beast["beastActionTime"] = 0.0
 	beast["beastCooldown"] = 0.25
 	beast["beastWeatherSlip"] = clampf(float(beast_weather.get("slip", 0.0)), 0.0, 0.2)
+	beast["weatherEvasion"] = clampf(float(beast_weather.get("evasion", 0.0)), -0.1, 0.1)
 	beast["lastMove"] = "approach"
 	battle = {
 		"elapsed": 0.0,

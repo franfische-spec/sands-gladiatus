@@ -84,6 +84,36 @@ test('single-beast controller uses the native creature movement and attack pipel
   assert.ok(nativeTest.includes('singleBeastController=true'));
 });
 
+test('standalone Beast Hunt Arena flow is renown-gated, region-scaled and uses one-bout settlement', () => {
+  assert.ok(main.includes('func _on_start_beast_encounter'));
+  assert.ok(main.includes('func _scaled_selected_beast'));
+  assert.ok(main.includes('func _refresh_arena_beast_controls'));
+  assert.ok(main.includes('database.beasts.get("requiredRenown", 160)'));
+  assert.ok(main.includes('BEAST_RULES_SCRIPT.scale_profile'));
+  assert.ok(main.includes('campaign.combat_weather_modifiers(beast, arena_weather)'));
+  assert.ok(main.includes('combat.start_beast_encounter(fighter, beast, seed_value, beast_weather)'));
+  assert.ok(main.includes('arena_stage.setup_fighters(players[0], beasts[0], database.sprites)'));
+  assert.ok(main.includes('var reward := _arena_reward(outcome)'));
+  assert.ok(simulator.includes('beast["weatherEvasion"] = clampf(float(beast_weather.get("evasion", 0.0))'));
+  assert.ok(!main.includes('1.6'));
+  assert.ok(!main.includes('championPurse'));
+});
+
+test('beasts render as original classless pixel animals with species-specific animation, not gladiators', () => {
+  const renderer = fs.readFileSync('scripts/pixel_template_renderer.gd', 'utf8');
+  const fighter = fs.readFileSync('scripts/pixel_fighter.gd', 'utf8');
+  const arenaStage = fs.readFileSync('scripts/arena_stage.gd', 'utf8');
+  assert.ok(renderer.includes('BEAST_RULES_SCRIPT.is_beast_actor(fighter)'));
+  assert.ok(renderer.includes('func _render_beast_frame'));
+  assert.ok(renderer.includes('var is_wolf := beast_id == "syrian-wolf"'));
+  assert.ok(renderer.includes('var is_old_lion := beast_id == "old-lion"'));
+  assert.ok(fighter.includes('func _track_for_phase'));
+  assert.ok(fighter.includes('BEAST_RULES_SCRIPT.is_beast_actor(fighter_data)'));
+  assert.ok(fighter.includes('if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):\n\t\treturn'));
+  assert.ok(arenaStage.includes('BEAST_RULES_SCRIPT.is_beast_actor(fighter.fighter_data)'));
+  assert.ok(workflow.includes('tests/beast_visual_native_test.gd'));
+});
+
 test('native CI includes the deterministic beast-combat source contract', () => {
   assert.ok(workflow.includes('tests/native-beast-combat-rules.test.cjs'));
 });

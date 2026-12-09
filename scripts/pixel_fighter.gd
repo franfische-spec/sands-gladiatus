@@ -1,4 +1,6 @@
 extends Node2D
+
+const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 class_name PixelFighter
 
 const RENDERER_SCRIPT = preload("res://scripts/pixel_template_renderer.gd")
@@ -184,6 +186,8 @@ func set_combat_pose(pose: String) -> void:
 	_update_texture()
 
 func _defensive_contact_profile() -> Dictionary:
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):
+		return {}
 	var class_id := str(fighter_data.get("classId", "murmillo")).to_lower()
 	var kit: Dictionary = sprite_catalog.get("kits", {}).get(class_id, {})
 	var gear: Dictionary = fighter_data.get("gear", {})
@@ -457,6 +461,30 @@ func _weapon_riposte_track() -> Array[int]:
 	return [6, 8, 10, 12, 13, 15]
 
 func _track_for_phase(phase: String) -> Array[int]:
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):
+		match phase:
+			"idle", "guard":
+				return [0, 1, 2, 1, 3, 4]
+			"approach":
+				return [24, 25, 26, 27, 28, 29, 30, 31]
+			"retreat":
+				return [32, 33, 34, 35, 36, 37, 38, 39]
+			"strike", "riposte":
+				return [6, 7, 8, 9, 10, 11]
+			"attack":
+				return [6, 7, 8, 9, 10, 11]
+			"recover":
+				return [12, 13, 14, 15, 16, 17]
+			"hit":
+				return [40, 41, 40, 42]
+			"stagger":
+				return [41, 42, 43, 42, 44]
+			"evade":
+				return [20, 21, 22, 21, 20, 23]
+			"fallen":
+				return [43, 44, 45]
+			_:
+				return [0, 1, 2, 1, 3, 4]
 	match phase:
 		"idle", "guard":
 			return _guard_track()
@@ -717,6 +745,8 @@ func _draw() -> void:
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction, 0.0)).round(), Vector2(1.0, 1.0)), Color("#d6b17b", 0.44))
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction * 3.0, -1.0)).round(), Vector2(1.0, 1.0)), Color("#eed09a", 0.36))
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction * 4.0, 1.0)).round(), Vector2(2.0, 1.0)), Color("#aa8056", 0.30))
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):
+		return
 	if animation_phase not in ["strike", "riposte"] or animation_frames.size() < 2:
 		return
 	var progress := float(frame_cursor) / float(animation_frames.size() - 1)
