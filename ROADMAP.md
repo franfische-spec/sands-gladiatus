@@ -1121,4 +1121,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Skip missing, self, duplicate, one-sided, fallen, freed, executed and retired links without fabricating new bond records.
 - [x] Preserve the one-time `newlyFallen` transition and the existing campaign morale/renown consequences.
 - [x] Add native coverage for reciprocal survivors, a freed partner, a one-sided link, repeat application and save/load; add a Node source contract.
-- [ ] Confirm the P222 implementation on exact-head Godot Native CI.
+- [x] Exact-head Godot Native CI [48381573846](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48381573846) on `a4e1fddfbc88d569e1e7a6f80245eec433405904` passed Node contracts, the dedicated native relationship suite (including partner-death/save-load), all remaining native suites, Arena/Ludus captures, Allegro atlas checks, and Windows/Linux export/upload.
+- [ ] Investigate non-blocking ObjectDB/resource cleanup warnings emitted at shutdown by multiple headless native test scripts; CI succeeded, but the source has not been isolated.

@@ -2060,11 +2060,17 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Next: (1) verify the exact P222 branch HEAD and Godot Native CI, fixing only observed failures; (2) keep `drill_conflict`/`betrayal` disconnected until real native gameplay choices/outcomes exist; (3) leave Ludus Step 8 and human/gladiator artwork paused unless the owner changes those gates.
 
 
-### P222 validation trigger — 2026-12-09
+### P222 validation — exact-head CI passed (2026-12-09)
 
-- P222 source/test/docs commit `e4246c1fd28856342dd83d1a824c0494b8654ab9` is present on the production branch and its changed paths were read back successfully.
-- No workflow run or combined status was attached to that Git-database ref update. This documentation checkpoint is a normal branch commit immediately after P222 so the repository's push-triggered Godot Native CI validates the P222 tree. The code commit itself is not marked as tested.
-- Once the workflow reports a run for this checkpoint's exact HEAD, record the run ID, conclusion, and any failed step here and in `CHANGELOG.md`.
+- Final tested source/tree head: `a4e1fddfbc88d569e1e7a6f80245eec433405904`; the branch also contains the owner's later documentation-only Ludus checkpoint `0de4ff57c8a62a6af4e30b2f8b3fd9114b9af51c`.
+- The first run on `513bfa88341c149ccf1b7f4eb539db3f2ea15f0e` failed one new Node assertion out of 226 because the assertion's expected phrase used lowercase `partner-death`, whereas the actual native diagnostic starts `Partner-death`. The owner changed only that capitalization in `a4e1fdd`; no gameplay code changed.
+- Exact-head Godot Native CI [48381573846](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48381573846) on `a4e1fddfbc88d569e1e7a6f80245eec433405904` completed `success`: 40 successful steps, no failed steps, one optional diagnostics-upload step skipped. The relationship test log explicitly prints `NATIVE RELATIONSHIPS PASSED: ... survivor-safe partner-death provenance ... save/load ...`.
+- Full run evidence: Godot 4.7.2 project import/boot; Node contracts; native data/save/combat/render; Arena health/stamina; injuries/treatment/scars; beast encounters/sprites; Ludus Step 6 and Step 7; architect/construction/private chambers/50-fighter courtyard; commissioned stations; sanctuary/champion hall; native reciprocal relationships/morale/Arena cooperation; Godot pixel-atlas export and Allegro validation; 1v1/3v3/5v5 captures; Ludus and entry/villa/skill-tree/market/combat review screenshots; Windows and Linux desktop exports and uploads.
+- Ten non-expired artifacts were produced: native UI review, Ludus Step 6 training yard, Ludus Step 7 interface, 50-person architect expansion, 1v1/3v3/5v5 Arena reviews, beast Arena review, pixel atlas, and desktop builds. Desktop export is proven by CI; manual local loading is not.
+- Shutdown diagnostics: multiple native scripts emit non-blocking `ObjectDB instances were leaked` and `1 resources still in use` warnings. The relationship native script reported 21 ObjectDB instances. Tests still returned success, but the source is not yet isolated; track cleanup separately and do not suppress the warnings.
+- This was GitHub CI execution, not a local Godot session. Do not claim manual desktop playtesting, measured p95 60 FPS, or visual sign-off from these exports alone.
+- The P222 validation trigger above is now closed. The remaining follow-up from this test pass is to investigate the headless resource warnings; all other P222 tests are green.
+
 
 
 ## P223 — Private chamber occupancy on the Ludus map (2026-12-09)

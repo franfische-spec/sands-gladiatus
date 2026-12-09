@@ -11,11 +11,13 @@
 
 - Hardened the native campaign death hook: a newly fallen gladiator now records `partner_death` only for a companion who still exists, remains active (not fallen/freed/executed/retired), and already has the reciprocal bond. Missing, one-sided and inactive links no longer get turned into new relationship memories.
 - Preserved the one-time `newlyFallen` transition, existing morale/renown consequences, bond effects, career-history writes and save format. No combat math, rewards, roster eligibility or human/gladiator art changed.
-- Added a Godot-native regression covering reciprocal survivors, freed and one-sided partners, repeated death updates, and save/reload; extended the Node source contract and corrected the relationship-phase status.
-- Preceding exact-head CI [48378570696](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48378570696) on `3801183a71e04d2bfd035d5aa4dce6b2a245821c` passed the P216 native health/stamina overlay test and the complete UI/arena capture and Windows/Linux export workflow.
-- Three owner-authored Ludus commits advanced the branch from `3801183a` to `34451d73`: chamber-marker test coverage at 4× scale, followed by the private-chamber resident map markers. These changes were reviewed as separate scope and preserved.
-- Exact-head CI [48380762075](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48380762075) for the pre-P222 Ludus update was still running when this checkpoint was prepared; P222 must be checked on its own exact head.
-- Local Godot/Node execution is unavailable in this GitHub-only session; no local test run is claimed.
+- Added a Godot-native regression covering reciprocal survivors, a freed companion, a one-sided link, repeat application and save/reload; extended the Node source contract and corrected the relationship-phase status.
+- The first exact-head CI attempt on `513bfa88341c149ccf1b7f4eb539db3f2ea15f0e` failed one of 226 Node contracts because the new assertion expected lowercase `partner-death`, while the real native diagnostic begins `Partner-death`. The owner corrected only that case-sensitive test literal in `a4e1fddfbc88d569e1e7a6f80245eec433405904`; no gameplay source changed for this correction.
+- Exact-head Godot Native CI [48381573846](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48381573846) on `a4e1fddfbc88d569e1e7a6f80245eec433405904` completed `success`: 40 workflow steps succeeded, no step failed, and the optional Godot diagnostics upload was skipped because there were no diagnostic artifacts. The Node contract step passed, and `relationship_bonds_native_test.gd` printed `NATIVE RELATIONSHIPS PASSED`, including survivor-safe partner-death provenance and save/load.
+- The same exact-head run passed the complete Godot 4.7.2 import/boot, combat/data/save, injury, beast, Ludus Steps 6/7, architect/private chambers/50-fighter courtyard, commissioned training, sanctuary/champion hall, Arena 1v1/3v3/5v5 captures, Ludus and UI captures, atlas export/Allegro validation, and Windows/Linux desktop export and upload. Ten non-expired review/build artifacts were produced.
+- CI logs contain non-blocking headless shutdown warnings (`ObjectDB instances were leaked` and `1 resources still in use`) in multiple native test scripts; the relationship suite reported 21 ObjectDB instances. The workflow and assertions passed, but the warning source has not been isolated and remains a cleanup task.
+- No local desktop playtest or measured p95 60 FPS is claimed. Those remain separate evidence gates.
+
 
 ## 2026-12-09 - P221: repair stale Prometheor contract after orchestration activation
 
