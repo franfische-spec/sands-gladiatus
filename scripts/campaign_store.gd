@@ -6,6 +6,7 @@ const BACKUP_PATH := "user://blood_and_laurel_campaign.backup.json"
 const LEGACY_BACKUP_PATH := "user://blood_and_laurel_legacy_import.json"
 const CORRUPT_BACKUP_PATH := "user://blood_and_laurel_campaign.recovery.json"
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
+const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
 const WEEKLY_DRILL_LIMIT := 3
 
 var state: Dictionary = {}
@@ -323,6 +324,8 @@ func _normalize_fighter_injuries(fighter: Dictionary) -> void:
 
 func _normalize_native_state(source: Dictionary) -> Dictionary:
 	var normalized := source.duplicate(true)
+	var lanista_system = LANISTA_SCRIPT.new()
+	normalized["lanista"] = lanista_system.normalize(normalized.get("lanista", {}))
 	normalized["schemaVersion"] = 1
 	normalized["week"] = clampi(int(normalized.get("week", 1)), 1, 52)
 	normalized["day"] = maxi(1, int(normalized.get("day", (int(normalized.get("year", 1)) - 1) * 364 + (int(normalized.get("week", 1)) - 1) * 7 + 1)))
@@ -819,6 +822,20 @@ func purchase_upgrade(upgrade_id: String, catalog: Dictionary) -> Dictionary:
 	_append_event("%s upgraded to level %d." % [str(upgrade.get("name", upgrade_id)), level + 1])
 	return {"ok": true, "cost": cost, "level": level + 1, "upgrade": upgrade}
 
+func purchase_lanista_skill(skill_id: String) -> Dictionary:
+	if _has_active_run():
+		return {"ok": false, "reason": "active-bout"}
+	var lanista_value: Variant = state.get("lanista", {})
+	var lanista: Dictionary = lanista_value.duplicate(true) if lanista_value is Dictionary else {}
+	var progression = LANISTA_SCRIPT.new()
+	var result: Dictionary = progression.purchase_skill(lanista, skill_id)
+	if not bool(result.get("ok", false)):
+		return result
+	state["lanista"] = lanista
+	var skill: Dictionary = result.get("skill", {})
+	_append_event("Lanista learned %s · rank %d." % [str(skill.get("name", skill_id)), int(result.get("rank", 1))])
+	return result
+
 func get_housed_fighter_count() -> int:
 	var count := 0
 	for fighter_value in state.get("roster", []):
@@ -1206,9 +1223,12 @@ func purchase_equipment(item_id: String, fighter_id: String, database: GameDatab
 	var slot := str(item.get("slot", ""))
 	if slot.is_empty():
 		return {"ok": false, "reason": "invalid-slot"}
-	var price := int(item.get("cost", 0))
+	var base_price := int(item.get("cost", 0))
 	var armory_level := int(state.get("upgrades", {}).get("armory", 0))
-	price = maxi(1, int(ceil(float(price) * maxf(0.70, 1.0 - float(armory_level) * 0.10))))
+	var lanista: Dictionary = state.get("lanista", {})
+	var lanista_ranks: Dictionary = lanista.get("skills", {})
+	var total_discount := clampf(float(armory_level) * 0.10 + float(lanista_ranks.get("quartermaster", 0)) * 0.05, 0.0, 0.55)
+	var price := maxi(1, int(ceil(float(base_price) * (1.0 - total_discount))))
 	if int(state.get("denarii", 0)) < price:
 		return {"ok": false, "reason": "funds", "cost": price}
 	state["denarii"] = int(state.get("denarii", 0)) - price
