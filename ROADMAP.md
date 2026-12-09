@@ -153,7 +153,8 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Correct the tree inventory: 16 schools existed at the 80-node baseline; the progression expansion now contains exactly 350 unique nodes.
 - [x] Extend all 16 schools while preserving every original node ID and save value: one level-2 foundation, two long specialization paths through levels 22, and symmetrical level-24 capstones in seven schools.
 - [x] Introduce a bounded deterministic vocabulary of school passives that change tempo, stamina costs/recovery, parry, riposte, evasion, pressure, balance damage, guard penetration, reach, criticals, and weapon-family output; preserve caps and event/log feedback.
-- [ ] Expand Lanista progression into distinct command, household/personnel, and influence/patronage choices with mutually meaningful trade-offs.
+- [x] Port the eight existing Lanista disciplines into Godot: command, household, and influence branches; save normalization; level/XP/point progression; prerequisite/rank validation; native UI; and live campaign effects. Exact-head Godot Native CI `48413207575` passed.
+- [ ] Expand beyond the legacy eight with deeper household/personnel specializations and mutually meaningful strategic trade-offs; review progression pacing and balance across early, mid, and late campaigns.
 - [ ] Deepen Doctore specialization through focused lesson plans, teaching identity, instructor capacity, and limited technique transfer; integrate existing mentorship and veteran instructors.
 - [ ] Preview complete specialization paths and future node costs before commitment; evaluate a costly, limited retraining option that preserves career history.
 - [ ] Add repeatable progression-balance simulations across all 16 schools, both paths, novice/mid/late builds, weapons, combat formats, weather, and mentorship states.
