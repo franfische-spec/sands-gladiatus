@@ -1,0 +1,63 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const beastData = JSON.parse(fs.readFileSync('data/beasts.json', 'utf8'));
+const database = fs.readFileSync('scripts/game_database.gd', 'utf8');
+const rules = fs.readFileSync('scripts/beast_combat_rules.gd', 'utf8');
+const store = fs.readFileSync('scripts/campaign_store.gd', 'utf8');
+const simulator = fs.readFileSync('scripts/combat_simulator.gd', 'utf8');
+const main = fs.readFileSync('scripts/main.gd', 'utf8');
+const nativeTest = fs.readFileSync('tests/beast_combat_rules_native_test.gd', 'utf8');
+const workflow = fs.readFileSync('.github/workflows/godot-native.yml', 'utf8');
+
+test('native beast catalogue contains the exact three legacy encounter profiles', () => {
+  assert.equal(beastData.schemaVersion, 1);
+  assert.equal(beastData.modeId, 'beasts');
+  assert.equal(beastData.requiredRenown, 160);
+  assert.deepEqual(beastData.stages.map(x => [x.id, x.name, x.hp, x.strength, x.defense, x.actorKind]), [
+    ['syrian-wolf', 'Syrian Wolf', 28, 6, 1, 'beast'],
+    ['numidian-lion', 'Numidian Lion', 36, 7, 2, 'beast'],
+    ['old-lion', 'The Old Lion', 46, 8, 2, 'beast']
+  ]);
+  assert.deepEqual(beastData.legacyRules, {
+    betweenStageRecoveryFraction: 0.15,
+    rewardMultiplier: 1.6,
+    renownMultiplier: 1.5,
+    championPurse: 85
+  });
+});
+
+test('beast actor identity is separated from gladiator classes, weapon loadouts and career identity', () => {
+  assert.ok(rules.includes('func normalize_profile'));
+  assert.ok(rules.includes('"actorKind": "beast"'));
+  assert.ok(rules.includes('"beast": true'));
+  assert.ok(rules.includes('func scale_profile'));
+  assert.ok(database.includes('beasts = _read_json("res://data/beasts.json")'));
+  assert.ok(simulator.includes('BEAST_RULES_SCRIPT.is_beast_actor(source)'));
+  assert.ok(simulator.includes('beast-rules-primitive-only'));
+});
+
+test('legacy beast armour, guard, weather and Bestiarius bonuses are native pure rules', () => {
+  assert.ok(rules.includes('0.65'));
+  assert.ok(rules.includes('guard_value = 1 + maxi(0, guard_bonus) + endurance_bonus'));
+  assert.ok(rules.includes('var beast_row'));
+  assert.ok(rules.includes('func target_damage_bonus'));
+  assert.ok(rules.includes('func bestiarius_technique_bonus'));
+  assert.ok(store.includes('BEAST_RULES_SCRIPT.weather_modifiers(weather)'));
+  assert.ok(main.includes('beastClassBonus'));
+});
+
+test('Beast Hunt remains a migration dependency, not a live stage controller or recovery loop', () => {
+  assert.ok(!main.includes('start_beast_hunt'));
+  assert.ok(!main.includes('advance_beast_stage'));
+  assert.ok(!simulator.includes('betweenStageRecovery'));
+  assert.ok(!simulator.includes('championPurse'));
+  assert.ok(nativeTest.includes('genericCombatGate=true'));
+  assert.ok(workflow.includes('tests/beast_combat_rules_native_test.gd'));
+});
+
+test('native CI includes the deterministic beast-combat source contract', () => {
+  assert.ok(workflow.includes('tests/native-beast-combat-rules.test.cjs'));
+});
