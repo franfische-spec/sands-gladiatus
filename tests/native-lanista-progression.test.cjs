@@ -9,9 +9,12 @@ const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'u
 
 test('Lanista progression defines the command, household and influence branches', () => {
   const source = read('scripts/lanista_progression.gd');
-  for (const skill of ['mindControl', 'tactician', 'fieldcraft', 'fieldMedic', 'patronage', 'oratory', 'quartermaster', 'stewardship']) {
+  for (const skill of ['mindControl', 'tactician', 'fieldcraft', 'fieldMedic', 'patronage', 'oratory', 'quartermaster', 'stewardship', 'yardPrefect']) {
     assert.ok(source.includes('"id": "' + skill + '"'), 'missing Lanista skill ' + skill);
   }
+  assert.ok(source.includes('"choiceGroup": "householdTrainingPolicy"'));
+  assert.ok(source.includes('"trainingSessionReduction": yard_prefect'));
+  assert.ok(source.includes('"trainingFoodUpkeep": yard_prefect'));
   for (const method of ['normalize(', 'unlock_status(', 'purchase_skill(', 'award_experience(', 'effects(']) {
     assert.ok(source.includes('func ' + method), 'missing Lanista progression method ' + method);
   }
@@ -25,6 +28,9 @@ test('campaign persistence normalizes and purchases Lanista doctrines safely', (
   assert.ok(store.includes('lanista_effects.get("marketDiscount", 0.0)'));
   assert.ok(store.includes('lanista_effects.get("dailyRecovery", 0)'));
   assert.ok(store.includes('lanista_effects.get("grainReduction", 0)'));
+  assert.ok(store.includes('_training_sessions_required(station_level, training_session_reduction)'));
+  assert.ok(store.includes('training_food_upkeep > 0'));
+  assert.ok(store.includes('missed supervised drills because the household could not provide the extra grain'));
 });
 
 test('native game UI applies every Lanista effect and exposes the doctrine screen', () => {
@@ -39,6 +45,8 @@ test('native game UI applies every Lanista effect and exposes the doctrine scree
     'lanista_effects.get("renownMultiplier", 1.0)',
     'Unlock Arena Command in the Lanista doctrine tree',
     'learn.disabled = str(status.get("state", "")) != "available" or combat.is_active()',
+    'OTHER POLICY CHOSEN',
+    '"exclusive-choice": "The other household policy has already been chosen',
   ]) assert.ok(main.includes(required), 'missing native Lanista integration: ' + required);
 });
 
