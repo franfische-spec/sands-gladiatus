@@ -1,3 +1,10 @@
+## 2026-12-09 — P201: reconcile legacy combat-balance issues with Godot 4
+
+- Audited open issues #4, #13 and #14 against the current native combat runtime. The P8 win-rate matrix and Beast Hunt defense-floor formula describe the legacy JavaScript path, not current Godot balance.
+- Confirmed P195/P196 already port the solo ranged cadence gap: continuous native solo duels share the team combat simulator and include range bands, finite ammo, crossbow reload, sidearm/unarmed fallback, weather drift and Sagittarius/Ballistarius signature shots. Automated regressions pass; manual desktop solo-arena review remains open, so #13 stays open.
+- Confirmed Beast Hunt and its staged beast-damage resolver are not yet in Godot. #14 remains a migration dependency; no native defense/stat/weapon tuning was made. The umbrella #4 remains open.
+- Updated the three GitHub issues and roadmap with this evidence. Next native migration target: port Beast Hunt before applying its old defense-floor findings.
+
 ## 2026-12-09 — P200: port persistent acute injuries and Medicus care to Godot
 
 - Ported the legacy five-family acute injury model into the native campaign: nonfatal arena hits of at least 3 damage can create named wounds; repeated trauma merges severity and aggravation while keeping recovery bounded at six days.
