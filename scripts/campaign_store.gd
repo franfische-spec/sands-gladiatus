@@ -277,7 +277,8 @@ func _record_recovered_scar(fighter: Dictionary, wound: Dictionary) -> Dictionar
 func _recover_fighter_injury(fighter: Dictionary, recovered_days: int) -> void:
 	var previous_days := maxi(0, int(fighter.get("injured", 0)))
 	var recovery := clampi(recovered_days, 0, 6)
-	fighter["injured"] = maxi(0, previous_days - recovery)
+	var remaining_days := maxi(0, previous_days - recovery)
+	fighter["injured"] = remaining_days
 	var wound := normalize_acute_injury(fighter.get("acuteInjury", {}))
 	if wound.is_empty():
 		return
@@ -288,7 +289,7 @@ func _recover_fighter_injury(fighter: Dictionary, recovered_days: int) -> void:
 		fighter["injured"] = maxi(int(fighter["injured"]), next_days)
 		return
 	fighter["acuteInjury"] = {}
-	fighter["injured"] = 0
+	fighter["injured"] = remaining_days
 	_record_recovered_scar(fighter, wound)
 	var recovery_text := "Recovered from %s." % str(wound.get("name", "acute wound")).to_lower()
 	_append_injury_history(fighter, recovery_text)
