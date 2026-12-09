@@ -87,7 +87,7 @@ func _run() -> void:
 		failures.append("The previous campaign snapshot was not retained as a backup.")
 	else:
 		var backup_parser := JSON.new()
-		if backup_parser.parse(backup_file.get_as_text()) != OK or JSON.stringify(backup_parser.data) != baseline:
+		if backup_parser.parse(backup_file.get_as_text()) != OK or not backup_parser.data is Dictionary or backup_parser.data != restored_store.state:
 			failures.append("The rotated campaign backup does not match the previously loaded snapshot.")
 		backup_file.close()
 
