@@ -1,6 +1,8 @@
 extends SceneTree
 
 const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
+const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
+const DB_SCRIPT = preload("res://scripts/game_database.gd")
 
 func _initialize() -> void:
 	var progression = LANISTA_SCRIPT.new()
@@ -56,6 +58,35 @@ func _initialize() -> void:
 	var multi_level: Dictionary = progression.award_experience(experience, 350)
 	if int(multi_level.get("level", 0)) != 4 or int(multi_level.get("levelsGained", 0)) != 2 or int(experience.get("skillPoints", 0)) != 3:
 		failures.append("A large XP award must resolve every earned level and doctrine point.")
+	var store = STORE_SCRIPT.new()
+	store.state = {"lanista": progression.default_state(), "eventLog": []}
+	var store_purchase: Dictionary = store.purchase_lanista_skill("mindControl")
+	if not bool(store_purchase.get("ok", false)) or int(store.state.get("lanista", {}).get("skills", {}).get("mindControl", 0)) != 1:
+		failures.append("CampaignStore must persist successful Lanista doctrine purchases in campaign state.")
+	var market_store = STORE_SCRIPT.new()
+	market_store.state = {
+		"denarii": 100, "food": 0, "marketStock": {"grain": 1}, "eventLog": [],
+		"lanista": {"level": 1, "xp": 0, "skillPoints": 0, "skills": {"quartermaster": 1}}
+	}
+	var market_result: Dictionary = market_store.purchase_market_item("grain", {"marketItems": {"grain": {"cost": 100, "stock": 1, "name": "Grain"}}})
+	if not bool(market_result.get("ok", false)) or int(market_result.get("cost", 0)) != 95:
+		failures.append("Quartermaster rank one must reduce market goods cost by five percent.")
+	var equipment_store = STORE_SCRIPT.new()
+	equipment_store.state = {
+		"denarii": 200, "eventLog": [], "upgrades": {"armory": 0},
+		"lanista": {"level": 1, "xp": 0, "skillPoints": 0, "skills": {"quartermaster": 1}},
+		"roster": [{"id": "test-fighter", "classId": "murmillo", "gear": {}}]
+	}
+	var database = DB_SCRIPT.new()
+	root.add_child(database)
+	database.catalog = {"equipment": {"test-gladius": {"cost": 100, "slot": "weapon", "classes": ["murmillo"], "name": "Test gladius"}}}
+	var equipment_result: Dictionary = equipment_store.purchase_equipment("test-gladius", "test-fighter", database)
+	if not bool(equipment_result.get("ok", false)) or int(equipment_result.get("cost", 0)) != 95:
+		failures.append("Quartermaster rank one must reduce equipment cost by five percent.")
+	database.queue_free()
+	store.free()
+	market_store.free()
+	equipment_store.free()
 	if failures.is_empty():
 		print("LANISTA PROGRESSION PASSED: normalization, prerequisites, purchases, all three branches, effects and level rewards.")
 		quit(0)
