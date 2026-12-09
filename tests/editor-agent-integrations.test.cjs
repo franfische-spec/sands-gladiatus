@@ -183,7 +183,9 @@ test('agents maximize relevant connected tools while preserving skills, permissi
   assert.match(continuity, /Do not assume that an integration is installed or connected/i);
   assert.match(integration, /ChatGPT-side tools and verified access/);
   assert.match(integration, /Code Layers enabled/);
-  assert.match(integration, /global orchestration is off/);
+  assert.match(integration, /global Prometheor orchestration \(`on`\)/);
+  assert.match(integration, /Argos task access remains `off`/);
+  assert.match(integration, /Never claim an agent is available until `list_agents` confirms it/);
   assert.match(integration, /Do not start\/resume a session or render without explicit approval/i);
   assert.match(integration, /GameGene/);
   assert.match(readme, /strongest relevant connected tools and their required skills/);

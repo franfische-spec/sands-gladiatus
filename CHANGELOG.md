@@ -1,3 +1,10 @@
+## 2026-12-09 - P221: repair stale Prometheor contract after orchestration activation
+
+- Fixed the Godot Native CI failure on `afb6268`/`c0789a4`: `tests/editor-agent-integrations.test.cjs` still asserted the obsolete phrase `global orchestration is off` after P220 verified orchestration `on`. The contract now asserts the current verified state (global Prometheor orchestration `on`, Argos task access remains `off`, and no delegation claim until `list_agents` confirms an available agent).
+- Aligned the Prometheor row in `docs/EDITOR_AGENT_INTEGRATION.md` with the P220 paragraph below it; the table no longer contradicts the activation status.
+- Repository audit in this OpenCode session: local checkout fast-forwarded to remote `c0789a4` and tracking fixed; this session was opened from the parent folder, so the repo's `prometheor` MCP server is not loaded here (`MCP server not found: prometheor`). No delegation is available from this host until OpenCode is opened in `sands-gladiatus/`, the owner authenticates `prometheor` via `/mcps`, and a fresh project chat sends `Connect to Prometheor.`
+- No game runtime, Godot scene, save schema or art changed.
+
 ## 2026-12-09 - P220: confirm Prometheor orchestration activation
 
 - Re-checked the live Prometheor account after the owner completed activation: global orchestration is now on, ChatGPT delegation is auto, and limit takeover is on.
