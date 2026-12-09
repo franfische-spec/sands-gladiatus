@@ -78,6 +78,17 @@ The first tactical modifiers should use simple, deterministic predicates and rem
 ## Lanista progression direction
 
 Expand the existing three branches without replacing skill IDs:
+
+### P229 first Household policy fork
+
+- **House Steward** is the lean-provisioning route: its existing ranks reduce daily grain consumed by the active roster.
+- **Yard Prefect** is the supervised-training route. After Quartermaster rank I and Lanista level 4, each rank reduces the specialist-facility training cycle by one session, with a hard four-session floor.
+- Yard Prefect charges one additional food per actively assigned trainee per weekly turn per rank. A trainee does not progress when that extra provision cannot be paid; no hidden debt or free training is created.
+- The two policies share the persistent `householdTrainingPolicy` exclusive-choice group. Once either is purchased, the other remains locked; no save migration rewrites a player's existing House Steward choice.
+- The native UI must show the lock reason, the effect text must state both the benefit and cost, and tests must cover both choice directions, the training-cycle floor, affordability and legacy saves without Yard Prefect.
+- This is a first integrated slice, not completion of the wider Lanista/personnel expansion. Further staff roles, recruitment/retention, Doctore teaching identity and broader progression balance remain open.
+
+Continue the remaining leadership direction:
 - **Command and battlefield doctrine:** orders, target calls, formation planning, tactical preparation, and command flexibility.
 - **Household and personnel:** contracts, staff efficiency, food/storage resilience, recovery planning, recruitment and retention.
 - **Influence and patronage:** better event opportunities, negotiated sponsorship, visitor outcomes, political audiences, and reputation management.
