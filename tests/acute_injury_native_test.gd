@@ -84,6 +84,19 @@ func _run() -> void:
 	if not bool(rehab.get("ok", false)) or int(scar_store.injury_stat_penalty(scar_fighter, str(scars[0].get("stat", "")))) != 0:
 		failures.append("Scar rehabilitation did not remove the lasting penalty while retaining the record.")
 
+	var legacy_timer_store = STORE_SCRIPT.new()
+	root.add_child(legacy_timer_store)
+	legacy_timer_store.state = legacy_timer_store.create_new_campaign(database)
+	var legacy_timer_roster: Array = legacy_timer_store.state.get("roster", [])
+	legacy_timer_roster[0]["injured"] = 5
+	legacy_timer_roster[0]["acuteInjury"] = {
+		"typeId": "sprain", "severity": 2, "daysRemaining": 2, "scarRoll": 1.0, "scarTypeRoll": 0.2
+	}
+	legacy_timer_store.state["roster"] = legacy_timer_roster
+	legacy_timer_store._recover_fighter_injury(legacy_timer_roster[0], 2)
+	if not legacy_timer_roster[0].get("acuteInjury", {}).is_empty() or int(legacy_timer_roster[0].get("injured", 0)) != 3:
+		failures.append("Acute recovery incorrectly erased a longer legacy recovery timer.")
+
 	var compatibility_store = STORE_SCRIPT.new()
 	root.add_child(compatibility_store)
 	compatibility_store.state = compatibility_store._normalize_native_state({
@@ -102,6 +115,7 @@ func _run() -> void:
 	store.queue_free()
 	scar_store.queue_free()
 	compatibility_store.queue_free()
+	legacy_timer_store.queue_free()
 	database.queue_free()
 	await process_frame
 	if failures.is_empty():
