@@ -1706,7 +1706,9 @@ func _build_lanista_view() -> void:
 	summary.add_theme_constant_override("separation", 18)
 	_view_container.add_child(summary)
 	summary.add_child(_metric("LANISTA LEVEL", str(lanista.get("level", 1))))
-	summary.add_child(_metric("EXPERIENCE", str(lanista.get("xp", 0))))
+	var lanista_level := int(lanista.get("level", 1))
+	var next_level_xp := lanista_system.experience_to_next_level(lanista_level)
+	summary.add_child(_metric("EXPERIENCE", "%d / %d" % [int(lanista.get("xp", 0)), next_level_xp]))
 	summary.add_child(_metric("UNSPENT POINTS", str(lanista.get("skillPoints", 0))))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -3480,6 +3482,15 @@ func _apply_bout_result() -> void:
 		processed_rescues[rescue_key] = true
 		campaign.apply_bond_event(rescuer_id, rescued_id, "arena_rescue")
 	var reward := _arena_reward(outcome)
+	var lanista_value: Variant = campaign.state.get("lanista", {})
+	var lanista_state: Dictionary = lanista_value.duplicate(true) if lanista_value is Dictionary else {}
+	var lanista_xp := maxi(5, int(round(float(reward.get("xp", 0)) * 0.5)))
+	var lanista_progress: Dictionary = lanista_system.award_experience(lanista_state, lanista_xp)
+	campaign.state["lanista"] = lanista_state
+	if int(lanista_progress.get("levelsGained", 0)) > 0:
+		var event_log: Array = campaign.state.get("eventLog", [])
+		event_log.append("The Lanista reached level %d and gained %d doctrine point(s)." % [int(lanista_progress.get("level", 1)), int(lanista_progress.get("levelsGained", 0))])
+		campaign.state["eventLog"] = event_log
 	for fighter_id in participant_ids:
 		campaign.award_fighter_experience(fighter_id, int(reward.get("xp", 0)))
 	var beast_bout := str(combat.battle.get("formatId", "")) == "beast_encounter"
