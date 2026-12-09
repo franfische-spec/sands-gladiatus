@@ -4,7 +4,7 @@
 - Injury effects now reduce the matching combat attribute; the roster dossier displays wound type, severity, recovery time and affected attribute. Matching Medicus treatment applies the legacy fee/recovery/HP/loyalty effects and prevents chronic scarring.
 - Weekly recovery now advances acute wounds, records recovery in the career chronicle, and can create a persistent scar from untreated severe trauma using the legacy chance formula. Scar rehabilitation preserves the scar record while removing its lasting attribute penalty. Salves also advance injury recovery.
 - Native save normalization remains backward-compatible with campaigns that have no acute injury, scar or injury-history fields. Added deterministic Godot coverage and a Node/CI source contract.
-- No gladiator art, combat balance constants, chained-card save schema or multi-bout economy changes. P193's delegated visual-work pause remains active. Exact-head full CI is pending.
+- No gladiator art, combat balance constants, chained-card save schema or multi-bout economy changes. P193's delegated visual-work pause remains active. Exact-head CI run [48194254851](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48194254851) passed all 35 executed steps (the optional diagnostics upload was correctly skipped), including the new acute-injury native suite, Node contracts, full Godot boot/data/combat/UI checks, Allegro/atlas validation, screenshots and Windows/Linux exports.
 
 ## 2026-12-08 — P199: persist native arena deaths and their consequences
 
