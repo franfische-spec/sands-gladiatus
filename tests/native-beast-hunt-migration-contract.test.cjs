@@ -59,12 +59,12 @@ test('legacy beast encounters retain their region and dedicated weather modifier
 test('native migration boundary is documented and no Beast Hunt event is silently claimed as implemented', () => {
   assert.ok(database.includes('catalog = _read_json("res://data/catalog.json")'));
   assert.equal(catalog.arenaModes, undefined);
-  assert.doesNotMatch(nativeSimulator, /beast/i);
-  assert.doesNotMatch(nativeMain, /beast|beasts/i);
+  assert.ok(nativeSimulator.includes("beast-rules-primitive-only"));
+  assert.equal(nativeMain.includes("start_beast_hunt"), false);
   assert.ok(contract.includes('P202 contract complete; gameplay is not yet ported'));
   assert.ok(contract.includes('explicit owner approval'));
   assert.ok(contract.includes('15% recovery'));
-  assert.ok(contract.includes('No native Beast Hunt gameplay, save schema, recovery tuning'));
+  assert.ok(contract.includes('The native beast identity and combat-rule primitives are not a Beast Hunt event controller'));
 });
 
 test('native CI runs the Beast Hunt migration-contract regression', () => {
