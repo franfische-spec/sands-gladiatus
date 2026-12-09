@@ -187,3 +187,12 @@ On completion, only the gladiator is processed as a campaign participant. The re
 The presentation uses original 32×40 classless animal sprites for the wolf, Numidian Lion and Old Lion, with dedicated animal locomotion/attack/reaction tracks and muzzle-anchored impact contacts. No human fighter renderer/art data is changed.
 
 **Still excluded:** the sequential three-stage card, inter-stage recovery, Medicus/salve/ammunition carry, custom Beast Hunt rewards, champion purse and chained-run save/resume. These remain approval-gated.
+
+
+### P206 verification and integration status
+
+PR [#29](https://github.com/franfische-spec/sands-gladiatus/pull/29) merged into `migration/godot-4-runtime` as `b66d1f7bc844a87af413a2b29d41883885340c51`. Exact PR-head Godot Native CI run [48348730698](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48348730698) passed the added native beast visual/ArenaStage test and the complete active native workflow, including Godot 4.7.2 import/boot, atlas validation, captures and Windows/Linux exports. The two P206 Node source-contract tests passed on both Ubuntu and Windows.
+
+The parallel Game CI [48348730615](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48348730615) retains the same legacy human-art/source-contract failures seen on P205 (10 Ubuntu, 19 Windows); P206's own new Node tests passed. A dedicated, visually reviewed Beast Challenge screenshot has **not** yet been produced. The native test checks the 32×40 rendered images and two-actor ArenaStage setup, but is not a screenshot/visual QA sign-off. Post-merge exact-head Godot Native CI run [48349677112](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48349677112) was pending at the time of this checkpoint.
+
+All P206 chained-card, recovery, Medicus/salve/ammunition, custom reward/purse and save/resume behavior remains excluded pending explicit owner approval. Human/gladiator art remains under the P193 pause.
