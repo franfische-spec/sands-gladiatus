@@ -1236,3 +1236,9 @@
 - New beast screenshot artifact `blood-and-laurel-beast-arena-review`, ID `16307169324`: all three stills and all three six-frame strips were downloaded/opened. Old Lion now reads with a wider, heavier, weathered mane and larger shoulders/body than the Numidian Lion; both sequences retain clear motion/attack changes. No human/gladiator art was modified.
 - Pinning `runs-on: ubuntu-24.04` avoided the package-availability failure on `ubuntu-latest`/Ubuntu 26.04 observed in run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041). The pinned run installed/compiled Allegro dependencies and passed all later gates.
 - Manual game playthrough and p95 60 FPS profiling are still separate, not covered by CI. No claims made about external agent integration; Prometheor remains disabled/unconnected.
+
+
+### P227 final verification — 2026-12-09
+- Exact-head Godot Native CI [48408632524](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48408632524) passed on `6b655412b02ad3ee9273f3ba608c294b27a61d88`. Its Node contract batch passed 233/233 (including `editor-agent-integrations.test.cjs` and `native-campaign-save-fixtures.test.cjs`), and the dedicated Godot test printed `CAMPAIGN SAVE FIXTURES PASSED`, covering fixture load, normalization, round-trip fidelity and backup rotation.
+- Marked P2 campaign save/load fixtures complete in `ROADMAP.md`. No runtime/save schema or campaign behavior changed.
+- Game CI remains independently red on this branch: Ubuntu 11 Node contract failures and Windows 21, including stale visual/renderer and other source-contract assertions. These are outside P227; no art or renderer changes were made. PR #30 remains draft and unmerged.
