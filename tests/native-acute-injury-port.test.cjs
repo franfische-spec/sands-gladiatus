@@ -22,12 +22,16 @@ test('native injury lifecycle preserves legacy treatment, recovery and scar rule
   assert.match(store, /clampf\(0\.08 \+ \(damage - 8\.0\) \* 0\.045/);
   assert.match(store, /func rehabilitate_fighter_scar/);
   assert.match(store, /func _recover_fighter_injury/);
+  assert.match(store, /var remaining_days := maxi\(0, previous_days - recovery\)/);
+  assert.match(store, /fighter\["injured"\] = remaining_days/);
 });
 
 test('injury penalties affect combat attributes and native roster controls expose medicus care', () => {
   assert.match(main, /campaign\.injury_stat_penalty\(fighter, stat_name\)/);
   assert.match(main, /_on_treat_fighter_injury\.bind\(fighter_id\)/);
   assert.match(main, /_on_rehabilitate_fighter_scar\.bind\(fighter_id, scar_index\)/);
+  assert.match(main, /treatment_button\.disabled = combat\.is_active\(\)/);
+  assert.match(main, /scar_button\.disabled = combat\.is_active\(\)/);
 });
 
 test('Godot Native CI runs the direct acute-injury compatibility suite', () => {
