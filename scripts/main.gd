@@ -5,6 +5,7 @@ const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
+const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
 const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
 const YARD_SCRIPT = preload("res://scripts/ludus_yard.gd")
 const RIVAL_SCRIPT = preload("res://scripts/rival_simulation.gd")
@@ -17,6 +18,7 @@ var database: GameDatabase
 var campaign: CampaignStore
 var combat: CombatSimulator
 var skill_system: SkillSystem
+var lanista_system: LanistaProgression
 var rival_simulation: RivalSimulation
 var active_view := "estate"
 var arena_stage: ArenaStage
@@ -64,6 +66,7 @@ func _ready() -> void:
 	campaign.initialize(database)
 	combat = COMBAT_SCRIPT.new()
 	skill_system = SKILL_SCRIPT.new()
+	lanista_system = LANISTA_SCRIPT.new()
 	rival_simulation = RIVAL_SCRIPT.new()
 	var saved_rivals: Dictionary = campaign.state.get("rivalHouses", {})
 	if saved_rivals.get("houses", []).is_empty():
@@ -178,6 +181,7 @@ func show_view(view_id: String) -> void:
 		"training": _build_training_view()
 		"arena": _build_arena_view()
 		"skills": _build_skills_view()
+		"lanista": _build_lanista_view()
 		"improvements": _build_improvements_view()
 		"market": _build_market_view()
 		"rivals": _build_rivals_view()
@@ -1541,6 +1545,9 @@ func _arena_reward(outcome: String, format_id: String = "") -> Dictionary:
 	var base_xp := maxi(6, int(round((10.0 + enemy_count * 2.5 + multiplier * 2.0) * (0.9 + region_reward * 0.1))))
 	base_denarii = clampi(base_denarii, 8, 450)
 	base_renown = clampi(base_renown, 1, 60)
+	var lanista_effects: Dictionary = lanista_system.effects(campaign.state.get("lanista", {}))
+	base_denarii = mini(450, int(round(float(base_denarii) * float(lanista_effects.get("boutRewardMultiplier", 1.0)))))
+	base_renown = mini(60, int(round(float(base_renown) * float(lanista_effects.get("renownMultiplier", 1.0))))
 	base_xp = clampi(base_xp, 6, 80)
 	if outcome == "players_win":
 		return {"denarii": base_denarii, "renown": base_renown, "xp": base_xp, "morale": clampi(2 + enemy_count, 2, 8)}
@@ -1630,6 +1637,9 @@ func _update_arena_selection_hint() -> void:
 
 func _build_skills_view() -> void:
 	_view_container.add_child(_section_heading("SCHOOL DOCTRINES", "Choose a fighter, commit to a specialization path and spend earned skill points."))
+	var lanista_button := _button("LANISTA COMMAND · HOUSEHOLD · INFLUENCE", Color("#665136"))
+	lanista_button.pressed.connect(show_view.bind("lanista"))
+	_view_container.add_child(lanista_button)
 	var filters := HBoxContainer.new()
 	filters.add_theme_constant_override("separation", 10)
 	_view_container.add_child(filters)
@@ -1684,6 +1694,90 @@ func _build_skills_view() -> void:
 		var school_index := _find_school_index(initial_school)
 		_school_selector.select(maxi(0, school_index))
 		_render_skill_nodes(initial_school)
+
+func _build_lanista_view() -> void:
+	_view_container.add_child(_section_heading("THE LANISTA", "A finite pool of doctrine points defines how your house commands, sustains and influences its fortunes."))
+	var back := _button("RETURN TO GLADIATOR DOCTRINES", Color("#526044"))
+	back.pressed.connect(show_view.bind("skills"))
+	_view_container.add_child(back)
+	var state_value: Variant = campaign.state.get("lanista", {})
+	var lanista: Dictionary = lanista_system.normalize(state_value)
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 18)
+	_view_container.add_child(summary)
+	summary.add_child(_metric("LANISTA LEVEL", str(lanista.get("level", 1))))
+	summary.add_child(_metric("EXPERIENCE", str(lanista.get("xp", 0))))
+	summary.add_child(_metric("UNSPENT POINTS", str(lanista.get("skillPoints", 0))))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 9)
+	scroll.add_child(list)
+	for branch in LANISTA_SCRIPT.BRANCHES:
+		var branch_id := str(branch.get("id", ""))
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#29241e"), Color("#71583a"), 0))
+		list.add_child(panel)
+		var body := VBoxContainer.new()
+		body.add_theme_constant_override("separation", 6)
+		panel.add_child(_with_margin(body, 12, 9))
+		body.add_child(_label(str(branch.get("name", branch_id)).to_upper(), 12, Color("#c49a5d"), true))
+		body.add_child(_label(str(branch.get("description", "")), 9, Color("#b8aa91")))
+		for skill in LANISTA_SCRIPT.SKILLS:
+			if str(skill.get("branch", "")) != branch_id:
+				continue
+			var skill_id := str(skill.get("id", ""))
+			var current_rank := lanista_system.rank(lanista, skill_id)
+			var maximum := int(skill.get("maxRank", 1))
+			var status := lanista_system.skill_state(lanista, skill_id)
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 10)
+			body.add_child(row)
+			var details := VBoxContainer.new()
+			details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			details.add_theme_constant_override("separation", 2)
+			row.add_child(details)
+			details.add_child(_label("%s  ·  %d/%d" % [str(skill.get("name", skill_id)), current_rank, maximum], 11, Color("#ead8b6"), true))
+			details.add_child(_label(str(skill.get("effect", "")), 9, Color("#b8aa91")))
+			var reason := str(status.get("reason", ""))
+			var button_text := "LEARN · 1 SP"
+			if str(status.get("state", "")) == "maxed":
+				button_text = "MASTERED"
+			elif reason == "level":
+				button_text = "LEVEL %d" % int(skill.get("requiredLevel", 1))
+			elif reason == "prerequisite":
+				var missing: Array = status.get("unlock", {}).get("missing", [])
+				var needed := str(missing[0].get("id", "")) if not missing.is_empty() else "PREREQUISITE"
+				button_text = "REQUIRES " + needed.to_upper()
+			elif reason == "points":
+				button_text = "NEED SKILL POINT"
+			elif str(status.get("state", "")) == "locked":
+				button_text = "LOCKED"
+			var learn := _button(button_text, Color("#526044") if str(status.get("state", "")) == "available" else Color("#403a32"))
+			learn.custom_minimum_size = Vector2(150.0, 30.0)
+			learn.disabled = str(status.get("state", "")) != "available"
+			if not learn.disabled:
+				learn.pressed.connect(_on_purchase_lanista_skill.bind(skill_id))
+			row.add_child(learn)
+
+func _on_purchase_lanista_skill(skill_id: String) -> void:
+	var result: Dictionary = campaign.purchase_lanista_skill(skill_id)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+		show_view("lanista")
+		return
+	var reason := str(result.get("reason", ""))
+	var messages := {
+		"points": "The Lanista has no unspent doctrine points.",
+		"level": "The Lanista has not reached the required level.",
+		"prerequisite": "A required discipline has not been learned.",
+		"max-rank": "That discipline is already mastered.",
+		"active-bout": "Lanista doctrines cannot be changed during a live bout."
+	}
+	arena_status.text = str(messages.get(reason, "That doctrine cannot be learned.")) if is_instance_valid(arena_status) else ""
+	show_view("lanista")
 
 func _find_school_index(school_id: String) -> int:
 	if _school_selector == null:
@@ -3196,6 +3290,8 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	fighter["beastClassBonus"] = int(school_data.get("beastBonus", 0)) if str(fighter.get("classId", "")) == "bestiarius" else 0
 	for stat_name in ["strength", "technique", "defense", "agility", "luck", "reflexes", "intelligence", "endurance", "vitality", "perception", "discipline", "charisma"]:
 		fighter[stat_name] = int(fighter.get(stat_name, 0)) + int(bonuses.get(stat_name, 0)) - campaign.injury_stat_penalty(fighter, stat_name)
+	var lanista_effects: Dictionary = lanista_system.effects(campaign.state.get("lanista", {}))
+	fighter["defense"] = int(fighter.get("defense", 0)) + int(lanista_effects.get("defenseBonus", 0))
 	var equipment: Dictionary = database.catalog.get("equipment", {})
 	var gear: Dictionary = fighter.get("gear", {})
 	for slot in ["head", "chest", "shoulders", "waist", "legs", "shield", "offhandWeapon"]:
@@ -3209,7 +3305,7 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	if weapon.is_empty():
 		weapon = _default_weapon_for(str(fighter.get("classId", "murmillo")))
 	var weapon_modifiers: Dictionary = weapon.get("modifiers", {})
-	fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1))
+	fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1)) + int(lanista_effects.get("damageBonus", 0))
 	fighter["weaponType"] = str(weapon.get("weaponType", "melee"))
 	var sidearm_id := str(gear.get("offhandWeapon", ""))
 	var sidearm: Dictionary = equipment.get(sidearm_id, {})
@@ -3529,7 +3625,7 @@ func _on_arena_command_selection_changed(_index: int = -1) -> void:
 func _update_arena_command_apply_state() -> void:
 	if not is_instance_valid(_arena_command_actor_selector) or not is_instance_valid(_arena_command_target_selector) or not is_instance_valid(_arena_command_order_selector) or not is_instance_valid(_arena_command_apply_button):
 		return
-	var disabled := not combat.is_active()
+	var disabled := not combat.is_active() or not bool(lanista_system.effects(campaign.state.get("lanista", {})).get("manualControl", false))
 	var actor_index := _arena_command_actor_selector.get_selected()
 	var target_index := _arena_command_target_selector.get_selected()
 	var order_index := _arena_command_order_selector.get_selected()
@@ -3562,6 +3658,9 @@ func _update_arena_command_apply_state() -> void:
 
 func _on_assign_arena_order() -> void:
 	if not combat.is_active() or _arena_command_actor_selector == null or _arena_command_target_selector == null:
+		return
+	if not bool(lanista_system.effects(campaign.state.get("lanista", {})).get("manualControl", false)):
+		arena_status.text = "Unlock Arena Command in the Lanista doctrine tree before issuing direct orders."
 		return
 	var actor_index := _arena_command_actor_selector.get_selected()
 	var target_index := _arena_command_target_selector.get_selected()
