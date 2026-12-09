@@ -20,7 +20,7 @@ func _export_atlas() -> void:
 	await process_frame
 	if not database.is_ready:
 		push_error("Cannot export sprites: data database failed validation: %s" % str(database.load_errors))
-		quit(1)
+		await _finish_export(database, 1)
 		return
 	var renderer = RENDERER_SCRIPT.new()
 	renderer.configure(database.sprites)
@@ -28,7 +28,7 @@ func _export_atlas() -> void:
 	var pose_frames: Array = database.sprites.get("templates", {}).get("frames", [])
 	if schools.size() != 16 or pose_frames.size() != 24:
 		push_error("Atlas contract must remain 16 schools × 24 frames.")
-		quit(1)
+		await _finish_export(database, 1)
 		return
 	var atlas_width := CELL_WIDTH * pose_frames.size()
 	var atlas_height := CELL_HEIGHT * schools.size()
@@ -51,12 +51,12 @@ func _export_atlas() -> void:
 	var make_directory := DirAccess.make_dir_recursive_absolute(output_directory)
 	if make_directory != OK and make_directory != ERR_ALREADY_EXISTS:
 		push_error("Could not create the generated art directory: %s" % error_string(make_directory))
-		quit(1)
+		await _finish_export(database, 1)
 		return
 	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_PATH))
 	if error != OK:
 		push_error("Could not write the native pixel atlas: %s" % error_string(error))
-		quit(1)
+		await _finish_export(database, 1)
 		return
 	print("NATIVE PIXEL ATLAS EXPORTED: %s" % OUTPUT_PATH)
 	print("ATLAS: %d×%d px · %d schools · %d frames per school · %d cells" % [
@@ -65,35 +65,35 @@ func _export_atlas() -> void:
 	var physique_error := _export_physique_review_atlas(renderer, schools, pose_frames)
 	if physique_error != OK:
 		push_error("Could not export the physique review atlas: %s" % error_string(physique_error))
-		quit(1)
+		await _finish_export(database, 1)
 		return
 	var locomotion_frames: Array = database.sprites.get("templates", {}).get("locomotionFrames", [])
 	var retreat_frames: Array = database.sprites.get("templates", {}).get("retreatFrames", [])
 	if locomotion_frames.size() != 8 or retreat_frames.size() != 8:
 		push_error("Movement review requires eight forward and eight retreat gait frames.")
-		quit(1)
+		await _finish_export(database, 1)
 		return
 	var locomotion_error := _export_locomotion_review_atlas(renderer, schools, locomotion_frames, retreat_frames)
 	if locomotion_error != OK:
 		push_error("Could not export the locomotion review atlas: %s" % error_string(locomotion_error))
-		quit(1)
+		await _finish_export(database, 1)
 		return
 	var silhouette_error := _export_silhouette_review_atlas(renderer, schools)
 	if silhouette_error != OK:
 		push_error("Could not export the silhouette review atlas: %s" % error_string(silhouette_error))
-		quit(1)
+		await _finish_export(database, 1)
 		return
 	var impact_frames: Array = database.sprites.get("templates", {}).get("impactFrames", [])
 	if impact_frames.size() != 6:
 		push_error("Impact review requires six authored hit, stagger and knockdown poses.")
-		quit(1)
+		await _finish_export(database, 1)
 		return
 	var impact_error := _export_impact_review_atlas(renderer, schools, impact_frames)
 	if impact_error != OK:
 		push_error("Could not export the impact review atlas: %s" % error_string(impact_error))
-		quit(1)
+		await _finish_export(database, 1)
 		return
-	quit(0)
+	await _finish_export(database, 0)
 
 func _export_physique_review_atlas(renderer, schools: Array[String], pose_frames: Array) -> int:
 	var atlas_width := CELL_WIDTH * pose_frames.size()
@@ -214,3 +214,9 @@ func _export_silhouette_review_atlas(renderer, schools: Array[String]) -> int:
 		atlas_width, atlas_height, schools.size()
 	])
 	return OK
+
+
+func _finish_export(database: Node, exit_code: int) -> void:
+	database.queue_free()
+	await process_frame
+	quit(exit_code)

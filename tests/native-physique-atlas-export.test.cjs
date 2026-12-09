@@ -39,6 +39,16 @@ test('both production and physique review atlases are validated and uploaded by 
 });
 
 
+
+test('native atlas exporter releases its database on success and every validation failure', () => {
+  assert.match(exporter, /func _finish_export\\(database: Node, exit_code: int\\) -> void:/);
+  assert.match(exporter, /database\\.queue_free\\(\\)\\s+await process_frame\\s+quit\\(exit_code\\)/);
+  assert.match(exporter, /await _finish_export\\(database, 1\\)/);
+  assert.match(exporter, /await _finish_export\\(database, 0\\)/);
+  assert.equal((exporter.match(/^\\s*quit\\(/gm) || []).length, 1);
+});
+
+
 test('movement review atlas covers eight authored advance and retreat poses per school', () => {
   assert.match(exporter, /locomotion_frames\.size\(\) != 8 or retreat_frames\.size\(\) != 8/);
   assert.match(exporter, /locomotion_frames\.size\(\), retreat_frames\.size\(\)/);
