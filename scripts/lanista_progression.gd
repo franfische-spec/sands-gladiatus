@@ -110,11 +110,9 @@ func skill_state(lanista: Dictionary, skill_id: String) -> Dictionary:
 		return {"state": "unknown", "reason": "unknown"}
 	var normalized := normalize(lanista)
 	var current_rank := rank(normalized, skill_id)
-	if current_rank > 0:
-		var unlock := unlock_status(normalized, skill_id)
-		if str(unlock.get("reason", "")) == "max-rank":
-			return {"state": "maxed", "reason": "max-rank", "rank": current_rank}
 	var unlock := unlock_status(normalized, skill_id)
+	if str(unlock.get("reason", "")) == "max-rank":
+		return {"state": "maxed", "reason": "max-rank", "rank": current_rank}
 	if not bool(unlock.get("available", false)):
 		return {"state": "locked", "reason": str(unlock.get("reason", "locked")), "rank": current_rank, "unlock": unlock}
 	if int(normalized.get("skillPoints", 0)) < 1:
