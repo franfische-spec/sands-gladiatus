@@ -23,4 +23,6 @@ test('arena UI previews rewards and supports instant resolution plus watch speed
   assert.match(main, /SPEED x%d/);
   assert.match(main, /_update_arena_selection_hint\(\)/);
   assert.match(main, /_select_default_arena_roster\(required\.x\)/);
+  assert.match(main, /auto_pick\.disabled = _eligible_arena_roster\(\)\.is_empty\(\) or _arena_format_selector == null or _arena_format_selector\.item_count <= 0/);
+  assert.match(main, /quick\.disabled = _eligible_arena_roster\(\)\.is_empty\(\)/);
 });

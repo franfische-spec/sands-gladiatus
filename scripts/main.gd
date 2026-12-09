@@ -1168,10 +1168,12 @@ func _build_arena_view() -> void:
 	controls.add_child(_arena_speed_button)
 	var auto_pick := _button("AUTO-PICK", Color("#5a4a33"))
 	auto_pick.tooltip_text = "Select the strongest eligible fighters for this format."
+	auto_pick.disabled = _eligible_arena_roster().is_empty() or _arena_format_selector == null or _arena_format_selector.item_count <= 0
 	auto_pick.pressed.connect(_on_auto_pick_arena_roster)
 	controls.add_child(auto_pick)
 	var quick := _button("RESOLVE INSTANTLY", Color("#526044"))
 	quick.tooltip_text = "Resolves the bout using the same combat simulation (no RNG shortcut). Rewards are identical to watching."
+	quick.disabled = _eligible_arena_roster().is_empty()
 	quick.pressed.connect(_on_quick_resolution)
 	controls.add_child(quick)
 
@@ -1335,6 +1337,8 @@ func _populate_arena_format_selector() -> void:
 	if _arena_format_selector == null:
 		return
 	_arena_format_selector.clear()
+	if _arena_format_selector.item_selected.is_connected(_on_arena_format_selected):
+		_arena_format_selector.item_selected.disconnect(_on_arena_format_selected)
 	var eligible := _eligible_arena_roster()
 	var format_ids: Array = database.catalog.get("combatFormats", {}).keys()
 	format_ids.sort_custom(func(a, b):
@@ -1378,7 +1382,11 @@ func _populate_arena_format_selector() -> void:
 			first_format = index
 	if _arena_format_selector.item_count > 0:
 		_arena_format_selector.select(first_format)
-	_arena_format_selector.item_selected.connect(_on_arena_format_selected)
+		_arena_format_selector.item_selected.connect(_on_arena_format_selected)
+	else:
+		_arena_format_selector.add_item("No formats available")
+		_arena_format_selector.set_item_disabled(0, true)
+		_arena_format_selector.select(-1)
 
 func _arena_format_counts(format_id: String) -> Vector2i:
 	if format_id == "free_for_all":
