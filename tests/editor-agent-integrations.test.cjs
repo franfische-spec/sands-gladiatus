@@ -189,3 +189,15 @@ test('agents maximize relevant connected tools while preserving skills, permissi
   assert.match(readme, /strongest relevant connected tools and their required skills/);
 });
 
+
+test('owner standing authorization enables game-improving permissions without bypassing provider confirmation or separate cost gates', () => {
+  assert.match(agents, /Standing owner authorization for game-improving permissions/i);
+  assert.match(agents, /expressly authorized this assistant and all project agents/i);
+  assert.match(agents, /including project-related agent access, task delegation and Prometheor orchestration/i);
+  assert.match(agents, /surface its exact confirmation link and wait for the owner to complete it/i);
+  assert.match(agents, /does \*\*not\*\* authorize spending credits, billed compute/i);
+  assert.match(continuity, /STANDING OWNER AUTHORIZATION — BLOOD & LAUREL/);
+  assert.match(continuity, /Do not interrupt the owner for repeated approval/i);
+  assert.match(continuity, /do not open it, impersonate the owner, bypass the check/i);
+  assert.match(readme, /standing authorization for project-improving tool, plugin, agent and permission access/i);
+});

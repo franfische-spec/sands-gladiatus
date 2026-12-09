@@ -1,3 +1,11 @@
+## 2026-12-09 - P219: standing authorization for game-improving permissions
+
+- Recorded the owner's standing authorization for project agents to use, enable or request the tool, plugin, account and project permissions reasonably needed to improve, maintain, test, document or ship Blood & Laurel, including relevant agent access, delegation and Prometheor orchestration.
+- Routine in-scope permissions no longer require repeated prompts. Least privilege, verification and durable handoffs remain mandatory; provider-required owner confirmation links must still be completed by the owner.
+- Spending credits/billed compute, paid services, purchases/subscriptions, publishing/releases, store/live-service changes, destructive deletion, external contact and credentials remain separately gated.
+- Added a Node contract to keep the authorization and its boundaries aligned across AGENTS.md, the continuity protocol and README.
+- Prometheor state check: ChatGPT delegation mode changed to auto. Orchestration and Argos task access were requested but remain pending owner-operated confirmation; no development agent is yet verified as ready to take tasks.
+
 ## 2026-12-09 - P218: explain rejected arena orders
 
 - The Arena command panel no longer shows raw simulator reason codes (`solo-only-order`, `signature-not-ready`, ...). Rejections now read as plain sentences: the target is no longer standing, a fallen gladiator cannot take orders, ranged orders apply only to your gladiator in a solo duel, reload/signature availability, and similar.

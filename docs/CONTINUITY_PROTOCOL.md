@@ -39,7 +39,13 @@ Use the most direct authorized capability for each task (for example GitHub for 
 
 Do not assume that an integration is installed or connected merely because it appears in project configuration or was available in another chat. Verify its current state and scope. If an owner-side setup is missing, state the exact owner action and continue with the best authorized alternative.
 
-**Maximum use does not override permission boundaries:** do not broaden account or plugin permissions, authenticate, install local software, spend credits, start billed cloud compute, publish, mutate live external services or create scheduled notifications without explicit owner authorization and the required confirmation flow. Keep private credentials and owner-confirmation links out of the public repository. Never invent an unavailable permission or report an unverified action as complete.
+**Maximum use does not override permission boundaries or the standing authorization below:** use the least privilege that fits the task, keep access project-scoped where possible, and do not spend credits, start billed cloud compute, purchase, publish, mutate live store/services or create scheduled notifications without the applicable separate approval. Keep private credentials and owner-confirmation links out of the public repository. Never invent an unavailable permission or report an unverified action as complete.
+
+## STANDING OWNER AUTHORIZATION — BLOOD & LAUREL
+
+Effective 2026-12-09, the owner has expressly authorized this assistant and every agent working on Blood & Laurel to use, enable or request any tool, plugin, account or project permission reasonably needed to improve, maintain, test, document or ship this game. This includes relevant agent access, task delegation, editor/research integrations and account-level Prometheor orchestration. Do not interrupt the owner for repeated approval of each routine permission that falls within this project scope. Choose the narrowest useful permission, verify it is active, and record material setup changes in the handoff.
+
+This is standing authorization from the owner, not a bypass of a provider's security model: when a provider requires an owner-operated confirmation link, show the exact link and wait for the owner to complete it; do not open it, impersonate the owner, bypass the check or claim success before verifying the new state. The authorization does not cover spending credits, billed compute, paid services or purchases, subscriptions, publishing/releases, store/live-service changes, destructive deletion, contacting people or handling/committing credentials. Those require separate task-specific approval and remain subject to provider controls.
 
 ## Start of every session
 
