@@ -1237,3 +1237,11 @@
 - Added native GDScript and Node contract tests, wired the regression into Godot Native CI, and extended the real UI review capture to produce `lanista-doctrines.png` at 1600×900.
 - Exact-head Godot Native CI [48413207575](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48413207575) passed on `1eb2c57d6b68dbb0f6ac844527fc8c17c75dc92d`: 236/236 Node contracts, dedicated `LANISTA PROGRESSION PASSED` native test, actual `lanista-doctrines.png` capture, atlas/Allegro checks, full UI/Arena/Ludus captures and Windows/Linux exports.
 - The broader Lanista expansion remains open for new personnel specializations and mutually meaningful trade-offs; this milestone ports and activates the existing eight disciplines. No gladiator art/renderer changes, chained-card migration, or Ludus Step 8/default-screen changes. PR #31 remains draft/unmerged.
+
+## 2026-12-09 — P229: mutually exclusive Household training policy
+
+- Added Yard Prefect as a new Lanista Household specialization requiring Quartermaster rank I and Lanista level 4. Each rank shortens specialist-facility training by one weekly session, down to a four-session floor.
+- Yard Prefect consumes one additional food per actively assigned trainee per weekly turn per rank. If the extra food is unavailable, the affected trainee does not progress; the campaign does not accrue debt or grant free accelerated training.
+- House Steward and Yard Prefect are mutually exclusive persistent choices. The native doctrine screen explains when the other policy has already been selected.
+- Added native Godot and Node regression coverage for both choice directions, training pace bounds, paid progress and unpaid training.
+- Broader Lanista personnel specializations, Doctore identity/lesson plans and progression balance remain open. No gladiator art, renderer, chained-card migration or Ludus Step 8/default-screen work changed.
