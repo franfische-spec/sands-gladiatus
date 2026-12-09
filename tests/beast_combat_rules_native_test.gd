@@ -70,6 +70,18 @@ func _run() -> void:
 	if not wolf.is_empty() and BEAST_RULES.scale_profile(stages[0], 1.25, 1.5).get("movement", {}) != wolf.get("movement", {}):
 		failures.append("Regional HP/strength scaling must not alter the beast movement identity or cadence.")
 
+	var malformed_speed: Dictionary = stages[0].duplicate(true)
+	malformed_speed["movement"]["speed"] = -1.0
+	var malformed_reach: Dictionary = stages[0].duplicate(true)
+	malformed_reach["movement"]["preferredRange"] = 52.0
+	malformed_reach["movement"]["attackReach"] = 40.0
+	var malformed_cadence: Dictionary = stages[0].duplicate(true)
+	malformed_cadence["attack"]["interval"] = 0.0
+	if not BEAST_RULES.normalize_profile(malformed_speed).is_empty() or not BEAST_RULES.normalize_profile(malformed_reach).is_empty() or not BEAST_RULES.normalize_profile(malformed_cadence).is_empty():
+		failures.append("Invalid movement speeds, unreachable preferred ranges and zero attack intervals must be rejected.")
+	if BEAST_RULES.movement_step_distance(malformed_speed, 0.1) != 0.0 or BEAST_RULES.can_attack(malformed_cadence, 20.0, 0.0):
+		failures.append("Invalid beast profiles must never produce movement or attack readiness.")
+
 	if not wolf.is_empty():
 		if BEAST_RULES.incoming_damage(wolf, 5, false, 3.0) != 7:
 			failures.append("Legacy beast armour-bypass damage did not preserve floor(defence × 0.65).")
