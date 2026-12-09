@@ -2190,3 +2190,13 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Project boundaries unchanged: no gladiator artwork/renderer work (still paused); no chained-card migration; no Ludus Step 8 or default-screen changes; no merge or publication. PR #31 stays draft.
 - Prometheor agent list currently shows only Argos scheduled; no OpenCode or other external worker is available. To register OpenCode, the owner must open the OpenCode project chat and send exactly `Connect to Prometheor.` once; then check the agent list again.
 - Next: trigger exact-head Godot Native CI for the updated PR branch and inspect the dedicated Lanista native test plus Node contracts. Fix only verified failures without touching paused art. Once P229 is validated, continue Doctore teaching identity/lesson-plan capacity as the next integrated progression slice, preserving the same low-interruption handoff process.
+
+
+### P229 — stale training contract diagnosis and correction (2026-12-09)
+
+- Branch: `argos/p228-lanista-progression`; PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) remains draft and unmerged.
+- Exact failing source head: `e979012670e923075ef6fa2c4d15b3fe119a265c`. Godot Native CI [48427760394](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48427760394) failed one Node assertion: `tests/native-training-facility-progression.test.cjs` still expected `_training_sessions_required(station_level)`. Inspection of `scripts/campaign_store.gd` confirms the intended P229 signature is `_training_sessions_required(station_level: int, session_reduction: int = 0)`, and weekly progress calls it with `training_session_reduction`. This is stale test expectation, not a runtime defect.
+- Updated only `tests/native-training-facility-progression.test.cjs` to assert the typed optional modifier and the actual training-session reduction call. Test-only commit: `7a6dbec4c98735ae2b5b75bc30a59a1c6020360f`.
+- The existing Game CI failures are separate: ten paused fighter-art/renderer contracts, plus non-art contracts for Windows build automation, team visual-catalogue retention, legacy beast source expectations and Ludus capture cleanup. Preserve the owner's art pause; inspect non-art failures individually rather than changing production behavior to satisfy stale tests.
+- The Contents-API test commit has no associated Actions run/status yet. A new checkpoint commit through the Git data/ref path is being used to request exact-head CI. No corrected-run result is claimed at this point.
+- Next: verify the new exact-head Godot Native CI; if green, update P229's final evidence. Keep PR #31 draft/unmerged and do not touch gladiator art, chained-card migration or Ludus Step 8/default-screen behavior.

@@ -1,3 +1,9 @@
+## 2026-12-09 — P229 CI contract correction
+
+- The first exact-head PR validation exposed one stale source-contract assertion in `tests/native-training-facility-progression.test.cjs`: it expected `_training_sessions_required(station_level)` after the native helper had gained an optional `session_reduction` parameter for Yard Prefect.
+- Updated the contract to assert the actual typed helper signature and the live `training_session_reduction` call path. This is test-only; no gameplay code or training behavior changed.
+- The failing evidence is Godot Native CI [48427760394](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48427760394), which stopped in the Node contract batch before running the dedicated Godot tests. Exact-head CI for the corrected branch is pending; do not mark P229 validated yet.
+
 ## 2026-12-09 — P226: migrate active GitHub Actions to Node 24
 
 - Updated all six active workflows to Node 24-compatible action majors: checkout@v7, setup-node@v7, setup-python@v7 and upload-artifact@v7.
