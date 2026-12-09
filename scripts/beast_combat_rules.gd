@@ -127,6 +127,44 @@ static func weather_modifiers(weather: Dictionary) -> Dictionary:
 		"ranged": {}
 	}
 
+static func resolve_beast_attack(
+	beast: Dictionary,
+	fighter: Dictionary,
+	random_roll: float,
+	evasion_roll: float,
+	slip_roll: float,
+	weather_slip: float = 0.0
+) -> Dictionary:
+	if not is_beast_actor(beast) or is_beast_actor(fighter):
+		return {"ok": false, "reason": "invalid-combatants"}
+	if int(beast.get("hp", 0)) <= 0 or int(fighter.get("hp", 0)) <= 0:
+		return {"ok": false, "reason": "combatant-defeated"}
+	if not is_finite(random_roll) or not is_finite(evasion_roll) or not is_finite(slip_roll) or not is_finite(weather_slip):
+		return {"ok": false, "reason": "invalid-roll"}
+	var evasion_chance := clampf(float(fighter.get("weatherEvasion", 0.0)), 0.0, 0.95)
+	if evasion_roll < evasion_chance:
+		return {"ok": true, "damage": 0, "evaded": true, "slipped": false, "guarded": false}
+	var guarding := str(fighter.get("phase", "approach")) == "guard" and float(fighter.get("stamina", 0.0)) > 0.0
+	var skill_bonuses: Dictionary = fighter.get("skillBonuses", {}) if fighter.get("skillBonuses", {}) is Dictionary else {}
+	var guard_bonus := int(skill_bonuses.get("guardBonus", fighter.get("guardBonus", 0)))
+	var raw_damage := incoming_damage(
+		beast,
+		int(fighter.get("defense", 0)),
+		guarding,
+		random_roll,
+		guard_bonus,
+		float(fighter.get("endurance", 4.0))
+	)
+	var slipped := slip_roll < clampf(weather_slip, 0.0, 0.2)
+	return {
+		"ok": true,
+		"damage": apply_weather_slip_damage(raw_damage, slipped),
+		"rawDamage": raw_damage,
+		"evaded": false,
+		"slipped": slipped,
+		"guarded": guarding
+	}
+
 static func target_damage_bonus(fighter: Dictionary, target: Dictionary) -> int:
 	if not is_beast_actor(target) or str(fighter.get("classId", "")) != "bestiarius":
 		return 0

@@ -16,6 +16,80 @@ func start_bout(player_source: Dictionary, enemy_source: Dictionary, seed_value:
 	var result := start_team_bout([player_source], [enemy_source], seed_value, "duel")
 	return battle if bool(result.get("ok", false)) else result
 
+func start_beast_encounter(
+	fighter_source: Dictionary,
+	beast_source: Dictionary,
+	seed_value: int = 0,
+	beast_weather: Dictionary = {}
+) -> Dictionary:
+	if is_active():
+		return {"ok": false, "reason": "battle-active"}
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_source):
+		return {"ok": false, "reason": "invalid-fighter"}
+	var fighter_id := str(fighter_source.get("id", "")).strip_edges()
+	if fighter_id.is_empty():
+		return {"ok": false, "reason": "missing-fighter-id"}
+	if bool(fighter_source.get("fallen", false)) or bool(fighter_source.get("freed", false)) or bool(fighter_source.get("executed", false)) or int(fighter_source.get("injured", 0)) > 0:
+		return {"ok": false, "reason": "fighter-unavailable"}
+	if int(fighter_source.get("hp", fighter_source.get("maxHp", 40))) <= 0:
+		return {"ok": false, "reason": "fighter-defeated"}
+	var beast := BEAST_RULES_SCRIPT.normalize_profile(beast_source)
+	if beast.is_empty():
+		return {"ok": false, "reason": "invalid-beast-profile"}
+	beast["id"] = "beast:%s" % str(beast.get("id", "unknown"))
+	if str(beast["id"]) == fighter_id:
+		return {"ok": false, "reason": "duplicate-combatant-id"}
+	rng.seed = seed_value if seed_value != 0 else int(Time.get_ticks_usec())
+	var fighter := _prepare_actor(fighter_source, 0, 260.0, 185.0)
+	beast["side"] = 1
+	beast["x"] = 760.0
+	beast["y"] = 185.0
+	beast["facing"] = -1
+	beast["phase"] = "approach"
+	beast["phaseTime"] = 0.0
+	beast["stamina"] = 100.0
+	beast["maxStamina"] = 100.0
+	beast["balance"] = 100.0
+	beast["agility"] = 4
+	beast["reflexes"] = 3
+	beast["technique"] = 3
+	beast["perception"] = 3
+	beast["vitality"] = 5
+	beast["skillBonuses"] = {}
+	beast["combatMemory"] = {}
+	beast["combo"] = 0
+	beast["pressure"] = 0.0
+	beast["attacks"] = 0
+	beast["hits"] = 0
+	beast["beastActionState"] = "approach"
+	beast["beastActionTime"] = 0.0
+	beast["beastCooldown"] = 0.25
+	beast["beastWeatherSlip"] = clampf(float(beast_weather.get("slip", 0.0)), 0.0, 0.2)
+	beast["lastMove"] = "approach"
+	battle = {
+		"elapsed": 0.0,
+		"phase": "combat",
+		"outcome": "ongoing",
+		"formatId": "beast_encounter",
+		"teamBattle": false,
+		"beastEncounter": true,
+		"playerCount": 1,
+		"enemyCount": 1,
+		"playerSurvivors": 1,
+		"enemySurvivors": 1,
+		"players": [fighter],
+		"enemies": [beast],
+		"events": [],
+		"eventSequence": 0,
+		"lastEvent": "The beast is brought into the arena.",
+		"paused": false
+	}
+	_emit("beast-encounter-start", "%s faces %s in a single-beast encounter." % [
+		str(fighter.get("name", "The gladiator")),
+		str(beast.get("name", "The beast"))
+	], fighter_id, str(beast.get("id", "")))
+	return {"ok": true, "formatId": "beast_encounter", "battle": battle}
+
 func start_team_bout(player_sources: Array, enemy_sources: Array, seed_value: int = 0, format_id: String = "pairs") -> Dictionary:
 	var expected := _expected_format_counts(format_id)
 	if expected.x <= 0 or expected.y <= 0:
@@ -224,6 +298,8 @@ func step(delta_seconds: float) -> Dictionary:
 		return battle
 	var dt := clampf(delta_seconds, MIN_STEP, MAX_STEP)
 	battle["elapsed"] = float(battle.get("elapsed", 0.0)) + dt
+	if bool(battle.get("beastEncounter", false)):
+		return _step_beast_encounter(dt)
 	var players: Array = battle.get("players", [])
 	var enemies: Array = battle.get("enemies", [])
 	if players.is_empty() or enemies.is_empty():
@@ -322,6 +398,185 @@ func step(delta_seconds: float) -> Dictionary:
 		battle["phase"] = "result"
 		_emit("victory", "The opposing line is defeated.")
 	return battle
+
+func _step_beast_encounter(dt: float) -> Dictionary:
+	var players: Array = battle.get("players", [])
+	var beasts: Array = battle.get("enemies", [])
+	if players.size() != 1 or beasts.size() != 1:
+		battle["outcome"] = "draw"
+		battle["phase"] = "result"
+		_emit("draw", "The single-beast encounter has an invalid combatant roster.")
+		return battle
+	var fighter: Dictionary = players[0]
+	var beast: Dictionary = beasts[0]
+	if int(fighter.get("hp", 0)) > 0 and int(beast.get("hp", 0)) > 0:
+		_advance_actor(fighter, beast, dt)
+	if int(beast.get("hp", 0)) > 0 and int(fighter.get("hp", 0)) > 0:
+		_advance_beast_actor(beast, fighter, dt)
+	players[0] = fighter
+	beasts[0] = beast
+	battle["players"] = players
+	battle["enemies"] = beasts
+	battle["playerSurvivors"] = 1 if int(fighter.get("hp", 0)) > 0 else 0
+	battle["enemySurvivors"] = 1 if int(beast.get("hp", 0)) > 0 else 0
+	if int(fighter.get("hp", 0)) <= 0 and int(beast.get("hp", 0)) <= 0:
+		battle["outcome"] = "draw"
+		battle["phase"] = "result"
+		_emit("draw", "Both combatants fall in the sand.")
+	elif int(fighter.get("hp", 0)) <= 0:
+		battle["outcome"] = "enemies_win"
+		battle["phase"] = "result"
+		_emit("defeat", "%s is defeated by %s." % [str(fighter.get("name", "The gladiator")), str(beast.get("name", "the beast"))])
+	elif int(beast.get("hp", 0)) <= 0:
+		battle["outcome"] = "players_win"
+		battle["phase"] = "result"
+		_emit("victory", "%s defeats %s." % [str(fighter.get("name", "The gladiator")), str(beast.get("name", "the beast"))])
+	return battle
+
+func _advance_beast_actor(beast: Dictionary, fighter: Dictionary, dt: float) -> void:
+	if int(beast.get("hp", 0)) <= 0 or int(fighter.get("hp", 0)) <= 0:
+		return
+	var action_state := str(beast.get("beastActionState", "approach"))
+	var phase := str(beast.get("phase", "approach"))
+	if phase in ["hit", "stagger"]:
+		beast["phaseTime"] = maxf(0.0, float(beast.get("phaseTime", 0.0)) - dt)
+		if float(beast["phaseTime"]) > 0.0:
+			return
+		beast["phase"] = "recover" if action_state == "recovery" else "approach"
+		if action_state == "windup":
+			beast["beastActionState"] = "approach"
+			beast["beastActionTime"] = 0.0
+			beast["beastCooldown"] = maxf(float(beast.get("beastCooldown", 0.0)), 0.35)
+			action_state = "approach"
+	var cooldown := maxf(0.0, float(beast.get("beastCooldown", 0.0)) - dt)
+	beast["beastCooldown"] = cooldown
+	if action_state == "windup":
+		var windup_remaining := maxf(0.0, float(beast.get("beastActionTime", 0.0)) - dt)
+		beast["beastActionTime"] = windup_remaining
+		beast["phaseTime"] = windup_remaining
+		if windup_remaining > 0.0:
+			return
+		var attack_profile: Dictionary = BEAST_RULES_SCRIPT.attack_profile(beast)
+		if _distance(beast, fighter) <= float(BEAST_RULES_SCRIPT.movement_profile(beast).get("attackReach", 0.0)):
+			_resolve_beast_attack(beast, fighter, attack_profile)
+		beast["beastActionState"] = "recovery"
+		beast["beastActionTime"] = float(attack_profile.get("recovery", 0.3))
+		beast["phase"] = "recover"
+		beast["phaseTime"] = float(attack_profile.get("recovery", 0.3))
+		return
+	if action_state == "recovery":
+		var recovery_remaining := maxf(0.0, float(beast.get("beastActionTime", 0.0)) - dt)
+		beast["beastActionTime"] = recovery_remaining
+		beast["phaseTime"] = recovery_remaining
+		if recovery_remaining <= 0.0:
+			beast["beastActionState"] = "approach"
+			beast["phase"] = "approach"
+		return
+	var movement: Dictionary = BEAST_RULES_SCRIPT.movement_profile(beast)
+	var attack: Dictionary = BEAST_RULES_SCRIPT.attack_profile(beast)
+	if movement.is_empty() or attack.is_empty():
+		return
+	var gap := _distance(beast, fighter)
+	var reach := float(movement.get("attackReach", 0.0))
+	if gap > reach:
+		var current := Vector2(float(beast.get("x", 0.0)), float(beast.get("y", 0.0)))
+		var target := Vector2(float(fighter.get("x", 0.0)), float(fighter.get("y", 0.0)))
+		var direction := current.direction_to(target)
+		var travel := BEAST_RULES_SCRIPT.movement_step_distance(beast, dt)
+		var next_position := current + direction * travel
+		beast["x"] = clampf(next_position.x, 40.0, 984.0)
+		beast["y"] = clampf(next_position.y, 48.0, 322.0)
+		beast["facing"] = 1 if target.x > current.x else -1
+		beast["phase"] = "approach"
+		beast["lastMove"] = str(movement.get("style", "approach"))
+		return
+	if BEAST_RULES_SCRIPT.can_attack(beast, gap, cooldown):
+		beast["beastActionState"] = "windup"
+		beast["beastActionTime"] = float(attack.get("windup", 0.2))
+		beast["beastCooldown"] = float(attack.get("interval", 1.0))
+		beast["phase"] = "attack"
+		beast["phaseTime"] = float(attack.get("windup", 0.2))
+		beast["lastMove"] = str(attack.get("style", "strike"))
+		_emit("beast-telegraph", "%s prepares a %s." % [
+			str(beast.get("name", "The beast")),
+			str(attack.get("style", "strike")).replace("-", " ")
+		], str(beast.get("id", "")), str(fighter.get("id", "")), {
+			"attackStyle": str(attack.get("style", "strike")),
+			"windup": float(attack.get("windup", 0.2)),
+			"reach": reach
+		})
+
+func _resolve_beast_attack(beast: Dictionary, fighter: Dictionary, attack_profile: Dictionary) -> void:
+	var resolution := BEAST_RULES_SCRIPT.resolve_beast_attack(
+		beast,
+		fighter,
+		rng.randf_range(0.0, 3.999),
+		rng.randf(),
+		rng.randf(),
+		float(beast.get("beastWeatherSlip", 0.0))
+	)
+	if not bool(resolution.get("ok", false)):
+		return
+	beast["attacks"] = int(beast.get("attacks", 0)) + 1
+	var attack_style := str(attack_profile.get("style", "strike"))
+	if bool(resolution.get("evaded", false)):
+		fighter["phase"] = "evade"
+		fighter["phaseTime"] = 0.28
+		fighter["stamina"] = maxf(0.0, float(fighter.get("stamina", 0.0)) - 2.2)
+		beast["lastMove"] = "missed-%s" % attack_style
+		_emit("evade", "%s evades %s's %s." % [
+			str(fighter.get("name", "The gladiator")),
+			str(beast.get("name", "the beast")),
+			attack_style.replace("-", " ")
+		], str(fighter.get("id", "")), str(beast.get("id", "")), {
+			"beastAttack": true,
+			"attackStyle": attack_style,
+			"damage": 0
+		})
+		return
+	var damage := int(resolution.get("damage", 0))
+	var old_hp := int(fighter.get("hp", 0))
+	fighter["hp"] = maxi(0, old_hp - damage)
+	fighter["stamina"] = maxf(0.0, float(fighter.get("stamina", 0.0)) - float(damage) * 0.55)
+	fighter["balance"] = maxf(0.0, float(fighter.get("balance", 100.0)) - 5.5 - float(beast.get("strength", 1)) * 0.25)
+	beast["hits"] = int(beast.get("hits", 0)) + 1
+	var injury_events: Array = fighter.get("injuryEvents", [])
+	if damage >= 3 and int(fighter["hp"]) > 0:
+		injury_events.append({
+			"damage": damage,
+			"vitality": float(fighter.get("vitality", 4)),
+			"typeRoll": rng.randf(),
+			"scarRoll": rng.randf(),
+			"scarTypeRoll": rng.randf()
+		})
+	fighter["injuryEvents"] = injury_events
+	var details := {
+		"damage": damage,
+		"maxHp": int(fighter.get("maxHp", old_hp)),
+		"beastAttack": true,
+		"attackStyle": attack_style,
+		"guarded": bool(resolution.get("guarded", false)),
+		"weatherSlip": bool(resolution.get("slipped", false))
+	}
+	fighter["phase"] = "fallen" if int(fighter["hp"]) <= 0 else "hit"
+	fighter["phaseTime"] = 0.28
+	var message := "%s lands a %s on %s for %d damage." % [
+		str(beast.get("name", "The beast")),
+		attack_style.replace("-", " "),
+		str(fighter.get("name", "the gladiator")),
+		damage
+	]
+	if bool(resolution.get("guarded", false)):
+		message += " The guard blunts the impact."
+	if bool(resolution.get("slipped", false)):
+		message += " The wet footing spoils part of the blow."
+	_emit("hit", message, str(beast.get("id", "")), str(fighter.get("id", "")), details)
+	if int(fighter["hp"]) > 0 and float(fighter["balance"]) < 22.0:
+		fighter["phase"] = "stagger"
+		fighter["phaseTime"] = 0.38
+		_emit("stagger", "%s reels under the beast's attack." % str(fighter.get("name", "The gladiator")), str(beast.get("id", "")), str(fighter.get("id", "")), details)
+	if int(fighter["hp"]) <= 0:
+		_emit("fall", "%s falls beneath %s." % [str(fighter.get("name", "The gladiator")), str(beast.get("name", "the beast"))], str(beast.get("id", "")), str(fighter.get("id", "")), details)
 
 func resolve_to_end(step_limit: int = SKIP_STEP_LIMIT) -> bool:
 	if not is_active():
@@ -697,7 +952,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var read_bonus := _tactical_read_bonus(defender, attacker, observed_pattern)
 
 	# A guarded fighter can make a timed parry before the attack roll resolves.
-	if not ranged and str(defender.get("phase", "guard")) == "guard" and float(defender.get("stamina", 0.0)) >= 10.0:
+	if not ranged and not BEAST_RULES_SCRIPT.is_beast_actor(defender) and str(defender.get("phase", "guard")) == "guard" and float(defender.get("stamina", 0.0)) >= 10.0:
 		var parry_chance := clampf(0.055 + float(defender.get("technique", 4)) * 0.012 + float(defender.get("reflexes", 4)) * 0.009 + parry_bonus * 0.004 + float(read_bonus.get("parry", 0.0)), 0.06, 0.48)
 		if rear_attack_bonus > 0.0:
 			parry_chance *= 0.65

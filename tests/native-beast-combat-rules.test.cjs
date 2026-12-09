@@ -72,6 +72,18 @@ test('Beast Hunt remains a migration dependency, not a live stage controller or 
   assert.ok(workflow.includes('tests/beast_combat_rules_native_test.gd'));
 });
 
+test('single-beast controller uses the native creature movement and attack pipeline', () => {
+  const simulator = fs.readFileSync('scripts/combat_simulator.gd', 'utf8');
+  assert.ok(simulator.includes('func start_beast_encounter'));
+  assert.ok(simulator.includes('func _step_beast_encounter'));
+  assert.ok(simulator.includes('func _advance_beast_actor'));
+  assert.ok(simulator.includes('func _resolve_beast_attack'));
+  assert.ok(simulator.includes('BEAST_RULES_SCRIPT.resolve_beast_attack'));
+  assert.ok(simulator.includes('beast-telegraph'));
+  assert.ok(simulator.includes('if bool(battle.get("beastEncounter", false))'));
+  assert.ok(nativeTest.includes('singleBeastController=true'));
+});
+
 test('native CI includes the deterministic beast-combat source contract', () => {
   assert.ok(workflow.includes('tests/native-beast-combat-rules.test.cjs'));
 });
