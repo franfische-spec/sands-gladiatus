@@ -4,6 +4,8 @@ const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
 const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const LUDUS_SCENE = preload("res://scenes/ludus.tscn")
 
+var _owned_campaign_stores: Array[Node] = []
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -17,7 +19,7 @@ func _run() -> void:
 		_fail("Architect test could not load the game database.")
 		return
 
-	var campaign = STORE_SCRIPT.new()
+	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
 	if int(campaign.call("get_roster_capacity")) != 15:
 		failures.append("A new Ludus must start with housing for exactly fifteen gladiators.")
@@ -82,7 +84,7 @@ func _run() -> void:
 	campaign.backup_path = backup_path
 	if not bool(campaign.call("save_campaign")):
 		failures.append("Architect state did not save: %s" % str(campaign.get("last_error")))
-	var reloaded = STORE_SCRIPT.new()
+	var reloaded = _make_campaign_store()
 	reloaded.save_path = save_path
 	reloaded.backup_path = backup_path
 	if not bool(reloaded.call("load_campaign")):
@@ -149,6 +151,9 @@ func _run() -> void:
 		if int(scene_buildings.get(building_id, 0)) < 1:
 			failures.append("Purchased structure %s did not reach the native scene." % building_id)
 
+	for campaign_store in _owned_campaign_stores:
+		campaign_store.queue_free()
+	_owned_campaign_stores.clear()
 	scene.queue_free()
 	database.queue_free()
 	await process_frame
@@ -168,3 +173,10 @@ func _run() -> void:
 func _fail(message: String) -> void:
 	push_error(message)
 	quit(1)
+
+
+func _make_campaign_store():
+	var campaign_store = STORE_SCRIPT.new()
+	root.add_child(campaign_store)
+	_owned_campaign_stores.append(campaign_store)
+	return campaign_store
