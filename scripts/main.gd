@@ -3488,9 +3488,9 @@ func _apply_bout_result() -> void:
 	var lanista_progress: Dictionary = lanista_system.award_experience(lanista_state, lanista_xp)
 	campaign.state["lanista"] = lanista_state
 	if int(lanista_progress.get("levelsGained", 0)) > 0:
-		var event_log: Array = campaign.state.get("eventLog", [])
-		event_log.append("The Lanista reached level %d and gained %d doctrine point(s)." % [int(lanista_progress.get("level", 1)), int(lanista_progress.get("levelsGained", 0))])
-		campaign.state["eventLog"] = event_log
+		var lanista_event_log: Array = campaign.state.get("eventLog", [])
+		lanista_event_log.append("The Lanista reached level %d and gained %d doctrine point(s)." % [int(lanista_progress.get("level", 1)), int(lanista_progress.get("levelsGained", 0))])
+		campaign.state["eventLog"] = lanista_event_log
 	for fighter_id in participant_ids:
 		campaign.award_fighter_experience(fighter_id, int(reward.get("xp", 0)))
 	var beast_bout := str(combat.battle.get("formatId", "")) == "beast_encounter"
