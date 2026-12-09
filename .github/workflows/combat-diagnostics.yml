@@ -33,7 +33,7 @@ jobs:
       - name: Run early-progression audit
         run: node scripts/combat-balance.cjs --profile=early --loadout=starter --runs=2000 --json > combat-diagnostics-early.json
       - name: Upload deterministic reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: combat-diagnostics-${{ github.sha }}
           path: |
