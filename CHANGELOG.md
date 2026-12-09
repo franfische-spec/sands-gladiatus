@@ -1,3 +1,11 @@
+## 2026-12-09 — P200: port persistent acute injuries and Medicus care to Godot
+
+- Ported the legacy five-family acute injury model into the native campaign: nonfatal arena hits of at least 3 damage can create named wounds; repeated trauma merges severity and aggravation while keeping recovery bounded at six days.
+- Injury effects now reduce the matching combat attribute; the roster dossier displays wound type, severity, recovery time and affected attribute. Matching Medicus treatment applies the legacy fee/recovery/HP/loyalty effects and prevents chronic scarring.
+- Weekly recovery now advances acute wounds, records recovery in the career chronicle, and can create a persistent scar from untreated severe trauma using the legacy chance formula. Scar rehabilitation preserves the scar record while removing its lasting attribute penalty. Salves also advance injury recovery.
+- Native save normalization remains backward-compatible with campaigns that have no acute injury, scar or injury-history fields. Added deterministic Godot coverage and a Node/CI source contract.
+- No gladiator art, combat balance constants, chained-card save schema or multi-bout economy changes. P193's delegated visual-work pause remains active. Exact-head full CI is pending.
+
 ## 2026-12-08 — P199: persist native arena deaths and their consequences
 
 - Ported the missing death transition into the Godot campaign result path: a participant reaching zero HP is marked fallen, receives a permanent career-history entry, and applies the established -18 house morale / -5 renown consequence once.

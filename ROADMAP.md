@@ -113,7 +113,7 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Add deterministic individual horse profiles with endurance, speed, strength, temperament, and team bond; these traits now influence charge stamina, acceleration, impact, handling, and overturn risk.
 - [x] Add driver/support crew roles (archer, shield-guard, spotter) and deterministic track surfaces (packed, deep, rutted, damp sand) that modify acceleration, stamina, impact, handling, and overturn risk.
 - [x] Add an optional **Skip Fight / Quick Resolution** flow: resolve the encounter without watching each combat turn, using the same combat rules and RNG/result pipeline, then show a concise battle report with casualties, injuries, rewards, and notable events. Skipping presentation must not make outcomes consequence-free; preserve the normal fight as the default.
-  - Godot uses the same 0.05 s live simulation step for watched and skipped bouts and the normal result pipeline. The read-only report lists fighter HP changes, opponents down, rewards, morale, falls and rival events. Persistent injury/death application from native bouts remains a follow-up.
+  - Godot uses the same 0.05 s live simulation step for watched and skipped bouts and the normal result pipeline. The read-only report lists fighter HP changes, opponents down, rewards, morale, falls and rival events. P199/P200 now persist native deaths, nonfatal injuries, recovery and career consequences for the current one-bout flow; chained-card intermission and its save-safe resource ledger remain separate work.
 
 ## P2 — Gladiator identity (Phase 01)
 - [x] Inspect current fighter data model and save format.
@@ -132,14 +132,15 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Connect sustained Doctore mentorship to trust, respect, admiration, and obligation; expose trust/respect in the roster.
 - [x] Let trusted or strained active bonds modestly influence daily training effort.
 - [x] Connect bonds to shared arena victories and rescue interventions; trusted active partners coordinate in team combat and record successful protection events.
-- [ ] Connect permanent partner-death outcomes after native arena death/injury resolution is authoritative and persistent, then record grief in each surviving reciprocal bond and household morale.
+- [x] P199: persist native arena death outcomes and reciprocal partner-death history exactly once; verified by Godot Native CI run 48190514492.
 - [x] Expand bond-driven morale and combat effects beyond the first arena hooks: real paired drills create reciprocal respect; trusted/strained active ties modestly shape weekly training effort and household atmosphere; continuous combat uses reciprocal bonds for rescue priority and coordinated focus; team victories and rescue events persist in personal histories.
 - [x] Add a richer personal relationship-history UI showing trust, respect, resentment, admiration, obligation, and recent event provenance.
 
 ## P4 — Injuries, mastery, mentorship, and retirement
 - [x] Audit existing scars, injury chronicle, and Doctore career before adding overlapping systems; preserve the existing bounded scar/chronicle and Doctore progression systems.
 - [x] Add paid rehabilitation for chronic scars: the scar stays in the career record while its lasting attribute penalty can be treated; Medicus upgrades reduce cost.
-- [x] Expand acute injuries beyond a generic recovery timer, with named wound types, severity, differentiated treatment, temporary combat effects, and delayed chronic-scar risk.
+- [x] Expand acute injuries beyond a generic recovery timer, with named wound types, severity, differentiated treatment, temporary combat effects, and delayed chronic-scar risk in the legacy runtime.
+- [x] P200: port the full acute-injury lifecycle into Godot: nonfatal-hit creation, repeated-trauma merge, affected-stat penalties, daily recovery, Medicus treatment, severe-trauma scar creation, scar rehabilitation, salve interaction and backward-compatible save normalization. Exact-head CI pending.
 - [x] Add individualized mentorship milestones, instructor knowledge transfer, and school-specific technique teaching; keep transfers individual and reuse the existing cross-school loadout and skill-point cost.
 - [x] Add irreversible veteran retirement with limited Senior Instructor, Veteran Medicus, and House Envoy roles, preserving career influence and post-arena contributions.
 - [x] Expand freedom after retirement, release veteran posts when service ends, reward earned post-ludus influence, and unify arena, injury, mentorship, retirement, and freedom milestones in a persistent career chronicle.
