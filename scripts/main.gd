@@ -2844,12 +2844,16 @@ func _refresh_arena_beast_controls() -> void:
 	var ready := not active and not locked and not eligible.is_empty() and not scaled_beast.is_empty()
 	_arena_beast_start_button.disabled = not ready
 	if active:
+		_arena_beast_start_button.text = "FIGHT BEAST"
 		_arena_beast_start_button.tooltip_text = "Finish the current bout before opening a beast challenge."
 	elif locked:
+		_arena_beast_start_button.text = "NEED %d RENOWN" % maxi(1, required_renown - renown)
 		_arena_beast_start_button.tooltip_text = "Requires %d house renown." % required_renown
 	elif eligible.is_empty():
+		_arena_beast_start_button.text = "NO FIGHTER"
 		_arena_beast_start_button.tooltip_text = "No healthy, eligible gladiators are available."
 	else:
+		_arena_beast_start_button.text = "FIGHT BEAST"
 		_arena_beast_start_button.tooltip_text = "Fight one selected creature with one eligible gladiator."
 	if locked:
 		_arena_beast_hint_label.text = "LOCKED · %d / %d renown. No chained stages or intermission recovery are included." % [renown, required_renown]

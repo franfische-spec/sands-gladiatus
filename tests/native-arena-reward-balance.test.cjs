@@ -43,4 +43,6 @@ test('beast settlement uses beast-specific outcome messaging', () => {
   assert.match(main, /BEAST SLAIN - %s - \+%d DENARII/);
   assert.match(main, /THE BEAST STANDS/);
   assert.match(main, /THE BEAST PREVAILS/);
+  assert.match(main, /_arena_beast_start_button\.text = "NEED %d RENOWN" % maxi\(1, required_renown - renown\)/);
+  assert.match(main, /_arena_beast_start_button\.text = "NO FIGHTER"/);
 });

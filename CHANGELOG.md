@@ -5,6 +5,13 @@
 - Added native assertions for cadence ordering and Old Lion held approach/lunge frames, plus a Node source contract. Exact-head CI pending.
 - Animal renderer/controller only; no human/gladiator art or chained Beast Hunt campaign/economy behavior changed.
 
+## 2026-12-09 — P211: clarify Beast Challenge rewards and outcomes
+
+- The Arena beast panel now reads its renown gate from `data/catalog.json` instead of hardcoding 160, and previews the expected single-bout win/defeat payout from the same `_arena_reward` pipeline used by settlement.
+- Beast bouts now report beast-specific results (`BEAST SLAIN`, `THE BEAST STANDS`, `THE BEAST PREVAILS`) in the Arena status line and event log instead of reusing multi-gladiator arena wording.
+- The disabled beast action now states the remaining renown (`NEED N RENOWN`) or `NO FIGHTER`, matching the market/upgrade affordability labels.
+- Extended `tests/native-arena-reward-balance.test.cjs`. Local Node contracts for arena rewards, instant resolution, UI layout, training dossier and campaign store passed. No reward values, save schema, chained Beast Hunt stage, recovery loop or human/gladiator art was changed.
+
 ## 2026-12-09 — P209: pin Godot Native CI dependency runner
 
 - Changed the Godot Native workflow from the moving `ubuntu-latest` label to `ubuntu-24.04` so the existing Allegro toolchain dependencies (`build-essential`, `cmake`, `liballegro5-dev`, Xvfb and Mesa) resolve from the matching stable Ubuntu package archive.
