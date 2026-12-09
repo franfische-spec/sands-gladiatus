@@ -1,3 +1,13 @@
+## 2026-12-09 — P222: remember a gladiator's death only for surviving reciprocal companions
+
+- Hardened the native campaign death hook: a newly fallen gladiator now records `partner_death` only for a companion who still exists, remains active (not fallen/freed/executed/retired), and already has the reciprocal bond. Missing, one-sided and inactive links no longer get turned into new relationship memories.
+- Preserved the one-time `newlyFallen` transition, existing morale/renown consequences, bond effects, career-history writes and save format. No combat math, rewards, roster eligibility or human/gladiator art changed.
+- Added a Godot-native regression covering reciprocal survivors, freed and one-sided partners, repeated death updates, and save/reload; extended the Node source contract and corrected the relationship-phase status.
+- Preceding exact-head CI [48378570696](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48378570696) on `3801183a71e04d2bfd035d5aa4dce6b2a245821c` passed the P216 native health/stamina overlay test and the complete UI/arena capture and Windows/Linux export workflow.
+- Three owner-authored Ludus commits advanced the branch from `3801183a` to `34451d73`: chamber-marker test coverage at 4× scale, followed by the private-chamber resident map markers. These changes were reviewed as separate scope and preserved.
+- Exact-head CI [48380762075](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48380762075) for the pre-P222 Ludus update was still running when this checkpoint was prepared; P222 must be checked on its own exact head.
+- Local Godot/Node execution is unavailable in this GitHub-only session; no local test run is claimed.
+
 ## 2026-12-09 - P221: repair stale Prometheor contract after orchestration activation
 
 - Fixed the Godot Native CI failure on `afb6268`/`c0789a4`: `tests/editor-agent-integrations.test.cjs` still asserted the obsolete phrase `global orchestration is off` after P220 verified orchestration `on`. The contract now asserts the current verified state (global Prometheor orchestration `on`, Argos task access remains `off`, and no delegation claim until `list_agents` confirms an available agent).

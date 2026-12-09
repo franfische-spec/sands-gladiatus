@@ -1113,4 +1113,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] P213: recruit, adoption, champion honours and memorial actions explain unavailable states and store rejection reasons. Exact Native CI [48357850803](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48357850803) passed.
 - [x] P214: architect expansions, facility commissions and private-chamber assignments explain blocked actions without changing costs or eligibility. Exact Native CI [48358040500](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48358040500) passed.
 - [x] P215: audit school-stat totals and equipment cost bands; preserve distinct elite Spartan and fragile ranged-school identities instead of applying an unsupported balance change. Exact Native CI [48358127565](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48358127565) passed; catalog data unchanged.
-- [ ] P216: show live health and stamina bars above each active Arena combatant in 1v1/3v3/5v5, with pose/lane tracking, clamped ratios and no input interception. Native regression and exact-head CI pending.
+- [x] P216: show live health and stamina bars above each active Arena combatant in 1v1/3v3/5v5, with pose/lane tracking, clamped ratios and no input interception. Exact-head Godot Native CI [48378570696](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48378570696) passed the dedicated native overlay test and the full screenshot/export workflow on `3801183a`; manual desktop playtesting and measured p95 60 FPS remain separate gates.
+
+
+## P222 — Survivor-safe partner-death provenance (2026-12-09)
+- [x] Record the `partner_death` event only for companions still active in the campaign and holding an existing reciprocal bond with the newly fallen fighter.
+- [x] Skip missing, self, duplicate, one-sided, fallen, freed, executed and retired links without fabricating new bond records.
+- [x] Preserve the one-time `newlyFallen` transition and the existing campaign morale/renown consequences.
+- [x] Add native coverage for reciprocal survivors, a freed partner, a one-sided link, repeat application and save/load; add a Node source contract.
+- [ ] Confirm the P222 implementation on exact-head Godot Native CI.

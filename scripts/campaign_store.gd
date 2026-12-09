@@ -693,13 +693,24 @@ func apply_fighter_combat_progress(fighter_id: String, combat_actor: Dictionary)
 			state["morale"] = maxi(0, int(state.get("morale", 50)) - 18)
 			state["renown"] = maxi(0, int(state.get("renown", 0)) - 5)
 			_append_event("%s fell in the arena. The ludus mourns a lost gladiator." % str(saved_fighter.get("name", "A gladiator")))
-			var bonds: Array = saved_fighter.get("bonds", [])
+			var bonds_value: Variant = saved_fighter.get("bonds", [])
+			var bonds: Array = bonds_value if bonds_value is Array else []
 			var partner_ids: Array[String] = []
 			for bond_value in bonds:
-				if bond_value is Dictionary:
-					var partner_id := str(bond_value.get("partnerId", ""))
-					if not partner_id.is_empty() and not partner_ids.has(partner_id):
-						partner_ids.append(partner_id)
+				if not bond_value is Dictionary:
+					continue
+				var partner_id := str(bond_value.get("partnerId", "")).strip_edges()
+				if partner_id.is_empty() or partner_id == fighter_id or partner_ids.has(partner_id):
+					continue
+				var partner_index := _find_roster_fighter_index(roster, partner_id)
+				if partner_index < 0:
+					continue
+				var partner: Dictionary = roster[partner_index]
+				if not _is_active_relationship_fighter(partner):
+					continue
+				if _find_bond_index(partner, fighter_id) < 0:
+					continue
+				partner_ids.append(partner_id)
 			roster[index] = saved_fighter
 			for partner_id in partner_ids:
 				_apply_bond_event_to_roster(roster, fighter_id, partner_id, "partner_death")

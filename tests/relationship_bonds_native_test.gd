@@ -18,6 +18,7 @@ func _run() -> void:
 
 	_test_legacy_normalization(database, failures)
 	_test_event_reciprocity_and_bounds(database, failures)
+	_test_partner_death_provenance(database, failures)
 	_test_eight_bond_cap(database, failures)
 	_test_weekly_training_source(database, failures)
 	_test_weekly_xp_effect(database, failures)
@@ -29,7 +30,7 @@ func _run() -> void:
 
 	database.queue_free()
 	if failures.is_empty():
-		print("NATIVE RELATIONSHIPS PASSED: legacy migration, reciprocal bounded events, eight-bond cap, real shared-drill events, weekly training and morale effects, fractional XP, save/load, continuous combat coordination and rescue.")
+		print("NATIVE RELATIONSHIPS PASSED: legacy migration, reciprocal bounded events, survivor-safe partner-death provenance, eight-bond cap, real shared-drill events, weekly training and morale effects, fractional XP, save/load, continuous combat coordination and rescue.")
 		quit(0)
 	else:
 		for failure in failures:
@@ -119,6 +120,107 @@ func _test_event_reciprocity_and_bounds(database: GameDatabase, failures: Array[
 	var unknown: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "not-a-real-event")
 	if bool(invalid.get("ok", false)) or bool(unknown.get("ok", false)):
 		failures.append("Invalid self-pairs or unknown relationship events were accepted.")
+
+
+func _test_partner_death_provenance(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = STORE_SCRIPT.new()
+	campaign.state = campaign.create_new_campaign(database)
+	var first_bond: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "training_respect")
+	var inactive_bond: Dictionary = campaign.apply_bond_event("glad-varro", "glad-cassian", "training_respect")
+	if not bool(first_bond.get("ok", false)) or not bool(inactive_bond.get("ok", false)):
+		failures.append("Could not create the reciprocal bonds for the partner-death scenario.")
+		return
+
+	var roster: Array = campaign.state.get("roster", [])
+	var cassian_index := -1
+	for index in range(roster.size()):
+		if str(roster[index].get("id", "")) == "glad-cassian":
+			cassian_index = index
+			break
+	if cassian_index < 0:
+		failures.append("The partner-death scenario could not find its inactive bonded companion.")
+		return
+
+	var cassian: Dictionary = roster[cassian_index]
+	cassian["freed"] = true
+	roster[cassian_index] = cassian
+	var one_sided := database.make_fighter("murmillo", "One-sided Partner", "glad-one-sided", 1)
+	roster.append(one_sided)
+	var varro: Dictionary = roster[0]
+	var varro_bonds: Array = varro.get("bonds", [])
+	varro_bonds.append({
+		"partnerId": "glad-one-sided",
+		"affinity": 20,
+		"kind": "acquaintance",
+		"events": 1,
+		"history": []
+	})
+	varro["bonds"] = varro_bonds
+	roster[0] = varro
+	campaign.state["roster"] = roster
+
+	var varro_bond_before := _bond_for(varro, "glad-dama").duplicate(true)
+	var dama_bond_before: Dictionary = _bond_for(roster[1], "glad-varro").duplicate(true)
+	var morale_before := int(campaign.state.get("morale", 50))
+	var renown_before := int(campaign.state.get("renown", 0))
+	var fallen_result: Dictionary = campaign.apply_fighter_combat_progress("glad-varro", {
+		"hp": 0,
+		"tacticalExperience": 7,
+		"injuryEvents": []
+	})
+	if not bool(fallen_result.get("ok", false)) or not bool(fallen_result.get("newlyFallen", false)):
+		failures.append("A newly fallen gladiator did not enter the campaign's one-time fallen transition.")
+		return
+	var recorded_partners: Array = fallen_result.get("partnerIds", [])
+	if recorded_partners.size() != 1 or str(recorded_partners[0]) != "glad-dama":
+		failures.append("Partner-death provenance included an inactive or non-reciprocal companion.")
+	var updated_roster: Array = campaign.state.get("roster", [])
+	var fallen_varro: Dictionary = updated_roster[0]
+	var surviving_dama: Dictionary = updated_roster[1]
+	var freed_cassian: Dictionary = updated_roster[cassian_index]
+	var varro_dama_bond := _bond_for(fallen_varro, "glad-dama")
+	var dama_varro_bond := _bond_for(surviving_dama, "glad-varro")
+	if not bool(fallen_varro.get("fallen", false)) or int(fallen_varro.get("hp", 1)) != 0:
+		failures.append("The fallen fighter's campaign state was not committed with the relationship memory.")
+	if _bond_history_count(varro_dama_bond, "partner_death") != 1 or _bond_history_count(dama_varro_bond, "partner_death") != 1:
+		failures.append("The real partner-death event was not recorded exactly once on both reciprocal bond histories.")
+	if int(varro_dama_bond.get("respect", 0)) != int(varro_bond_before.get("respect", 0)) + 3 or int(dama_varro_bond.get("respect", 0)) != int(dama_bond_before.get("respect", 0)) + 3:
+		failures.append("The partner-death event did not apply its bounded respect effect reciprocally.")
+	if _bond_history_count(_bond_for(freed_cassian, "glad-varro"), "partner_death") != 0 or _bond_history_count(_bond_for(fallen_varro, "glad-cassian"), "partner_death") != 0:
+		failures.append("A freed companion received a fabricated partner-death memory.")
+	var one_sided_fighter: Dictionary = updated_roster[updated_roster.size() - 1]
+	if _bond_history_count(_bond_for(fallen_varro, "glad-one-sided"), "partner_death") != 0 or not _bond_for(one_sided_fighter, "glad-varro").is_empty():
+		failures.append("A one-sided relationship was converted into a reciprocal death memory.")
+	if int(campaign.state.get("morale", 0)) != maxi(0, morale_before - 18) or int(campaign.state.get("renown", 0)) != maxi(0, renown_before - 5):
+		failures.append("The existing fallen-fighter morale or renown consequence changed unexpectedly.")
+
+	var repeated_result: Dictionary = campaign.apply_fighter_combat_progress("glad-varro", {
+		"hp": 0,
+		"tacticalExperience": 7,
+		"injuryEvents": []
+	})
+	if bool(repeated_result.get("newlyFallen", true)) or not repeated_result.get("partnerIds", []).is_empty():
+		failures.append("A repeated fallen-state update emitted a second partner-death event.")
+	if _bond_history_count(_bond_for(campaign.state["roster"][1], "glad-varro"), "partner_death") != 1:
+		failures.append("The partner-death memory was added more than once.")
+
+	var save_path := "user://partner_death_relationship_native_test.json"
+	var backup_path := "user://partner_death_relationship_native_test.backup.json"
+	campaign.save_path = save_path
+	campaign.backup_path = backup_path
+	if not campaign.save_campaign():
+		failures.append("Partner-death relationship provenance did not save: %s" % campaign.last_error)
+	else:
+		var reloaded = STORE_SCRIPT.new()
+		reloaded.save_path = save_path
+		reloaded.backup_path = backup_path
+		if not reloaded.load_campaign():
+			failures.append("Partner-death relationship provenance did not reload.")
+		elif _bond_history_count(_bond_for(reloaded.state["roster"][1], "glad-varro"), "partner_death") != 1:
+			failures.append("The surviving companion's partner-death memory did not survive save/load.")
+	for path in [save_path, backup_path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _test_eight_bond_cap(database: GameDatabase, failures: Array[String]) -> void:

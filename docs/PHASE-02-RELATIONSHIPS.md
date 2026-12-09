@@ -54,12 +54,12 @@ This is intentionally a small first step. It makes stable personality observable
 
 ## Remaining work
 
-- Wire shared arena events, rescues, betrayals, medical care, fair rewards, and partner death into their actual campaign event sources (the event primitives exist; most are not yet called by gameplay).
+- [ ] Connect `drill_conflict` and `betrayal` only to genuine native gameplay decisions/outcomes. Do not synthesize either event from generic UI visits or arbitrary daily chatter.
+- [x] Connect real native sources for paired training, arena shared victories/rescues, player-selected companion Medicus care, same-day fair champion rewards, and a fallen fighter's partner-death event.
+- [x] Restrict partner-death memories to companions who remain active in the roster and already hold a reciprocal bond with the newly fallen fighter. Missing, one-sided, fallen, freed, executed, and retired partners are skipped; repeated fallen-state updates do not duplicate the event.
 - [x] Let reciprocal bonds affect contextual household morale without stacking raw-stat bonuses.
-- Continue to deepen selected combat situations and connect the remaining rescue/medical/reward/betrayal event sources.
 - [x] Expand roster UI with a compact, collapsible relationship history: five dimensions plus the four most recent shared events for each of the three strongest active bonds.
-- Continue connecting actual gameplay sources for rescue, betrayal, medical care, fair rewards and shared victories; event primitives alone are not enough.
-- Add long-run reciprocal-bond stress tests and real campaign save/load fixtures.
+- Add long-run reciprocal-bond stress tests and real campaign save/load fixtures, extending the current native coverage.
 - Run and inspect the latest Ubuntu/Windows CI for the current implementation before marking this slice verified.
 
 

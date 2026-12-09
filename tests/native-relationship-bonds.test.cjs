@@ -24,6 +24,18 @@ test('native relationship records normalize legacy saves and preserve reciprocal
   assert.match(native, /did not survive save\/load/);
 });
 
+test('partner death is remembered once by surviving active reciprocal companions only', () => {
+  assert.match(store, /var newly_fallen := .*not bool\(saved_fighter\.get\("fallen", false\)\)/);
+  assert.match(store, /if not _is_active_relationship_fighter\(partner\):\s+continue/);
+  assert.match(store, /if _find_bond_index\(partner, fighter_id\) < 0:\s+continue/);
+  assert.match(store, /_apply_bond_event_to_roster\(roster, fighter_id, partner_id, "partner_death"\)/);
+  assert.match(native, /func _test_partner_death_provenance\(/);
+  assert.match(native, /A freed companion received a fabricated partner-death memory/);
+  assert.match(native, /A one-sided relationship was converted into a reciprocal death memory/);
+  assert.match(native, /A repeated fallen-state update emitted a second partner-death event/);
+  assert.match(native, /partner-death relationship provenance did not reload/);
+});
+
 test('paired station work and relationships affect weekly training and household morale modestly', () => {
   assert.match(store, /func get_bond_training_multiplier\(fighter: Dictionary, roster: Array\)/);
   assert.match(store, /return 1\.04/);
