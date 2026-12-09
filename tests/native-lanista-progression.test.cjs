@@ -42,6 +42,14 @@ test('native game UI applies every Lanista effect and exposes the doctrine scree
   ]) assert.ok(main.includes(required), 'missing native Lanista integration: ' + required);
 });
 
+test('Lanista doctrine screen is captured as a real native UI review', () => {
+  const capture = read('tools/capture_ui_review.gd');
+  assert.ok(capture.includes('_app.call("show_view", "lanista")'));
+  assert.ok(capture.includes('"lanista-doctrines.png"'));
+  const workflow = read('.github/workflows/godot-native.yml');
+  assert.ok(workflow.includes('art/generated/ui-review/lanista-doctrines.png'));
+});
+
 test('Godot Native CI executes the dedicated Lanista regression', () => {
   const workflow = read('.github/workflows/godot-native.yml');
   assert.ok(workflow.includes('tests/lanista_progression_native_test.gd'));
