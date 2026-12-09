@@ -1,0 +1,157 @@
+extends RefCounted
+class_name LanistaProgression
+
+const SKILLS := [
+	{
+		"id": "mindControl", "name": "Arena Command", "branch": "command",
+		"branchName": "COMMAND", "maxRank": 1, "requiredLevel": 1,
+		"requiresSkills": [], "effect": "Unlock direct orders during live combat."
+	},
+	{
+		"id": "tactician", "name": "Arena Tactician", "branch": "command",
+		"branchName": "COMMAND", "maxRank": 3, "requiredLevel": 1,
+		"requiresSkills": [{"id": "mindControl", "rank": 1}],
+		"effect": "+1 weapon damage per rank."
+	},
+	{
+		"id": "fieldcraft", "name": "Field Commander", "branch": "command",
+		"branchName": "COMMAND", "maxRank": 3, "requiredLevel": 2,
+		"requiresSkills": [{"id": "mindControl", "rank": 1}],
+		"effect": "+1 defense per rank."
+	},
+	{
+		"id": "fieldMedic", "name": "Field Medic", "branch": "command",
+		"branchName": "COMMAND", "maxRank": 3, "requiredLevel": 2,
+		"requiresSkills": [{"id": "fieldcraft", "rank": 1}],
+		"effect": "+2 daily recovery per rank."
+	},
+	{
+		"id": "patronage", "name": "Patron Network", "branch": "influence",
+		"branchName": "INFLUENCE", "maxRank": 3, "requiredLevel": 2,
+		"requiresSkills": [], "effect": "+5% bout purse per rank."
+	},
+	{
+		"id": "oratory", "name": "Voice of the Crowd", "branch": "influence",
+		"branchName": "INFLUENCE", "maxRank": 3, "requiredLevel": 3,
+		"requiresSkills": [{"id": "patronage", "rank": 1}],
+		"effect": "+5% house renown from bouts per rank."
+	},
+	{
+		"id": "quartermaster", "name": "Clever Quartermaster", "branch": "household",
+		"branchName": "HOUSEHOLD", "maxRank": 3, "requiredLevel": 1,
+		"requiresSkills": [], "effect": "Market and equipment goods cost 5% less per rank."
+	},
+	{
+		"id": "stewardship", "name": "House Steward", "branch": "household",
+		"branchName": "HOUSEHOLD", "maxRank": 2, "requiredLevel": 3,
+		"requiresSkills": [{"id": "quartermaster", "rank": 1}],
+		"effect": "Reduce daily grain upkeep by 1 per fighter per rank."
+	}
+]
+
+const BRANCHES := [
+	{"id": "command", "name": "COMMAND", "description": "Direct orders, battlefield preparation and medical readiness."},
+	{"id": "household", "name": "HOUSEHOLD", "description": "Supply discipline, market efficiency and the daily running of the Ludus."},
+	{"id": "influence", "name": "INFLUENCE", "description": "Patronage, public standing and the house's reputation in the arena."}
+]
+
+func default_state() -> Dictionary:
+	return {"level": 1, "xp": 0, "skillPoints": 1, "skills": {}}
+
+func normalize(raw: Variant) -> Dictionary:
+	var state: Dictionary = raw.duplicate(true) if raw is Dictionary else {}
+	state["level"] = clampi(int(state.get("level", 1)), 1, 100)
+	state["xp"] = maxi(0, int(state.get("xp", 0)))
+	state["skillPoints"] = maxi(0, int(state.get("skillPoints", 0)))
+	var raw_ranks: Variant = state.get("skills", {})
+	var ranks: Dictionary = raw_ranks.duplicate(true) if raw_ranks is Dictionary else {}
+	for skill in SKILLS:
+		var skill_id := str(skill.get("id", ""))
+		ranks[skill_id] = clampi(int(ranks.get(skill_id, 0)), 0, int(skill.get("maxRank", 1)))
+	state["skills"] = ranks
+	return state
+
+func find_skill(skill_id: String) -> Dictionary:
+	for skill in SKILLS:
+		if str(skill.get("id", "")) == skill_id:
+			return skill
+	return {}
+
+func rank(lanista: Dictionary, skill_id: String) -> int:
+	var normalized := normalize(lanista)
+	return int(normalized.get("skills", {}).get(skill_id, 0))
+
+func unlock_status(lanista: Dictionary, skill_id: String) -> Dictionary:
+	var skill := find_skill(skill_id)
+	if skill.is_empty():
+		return {"available": false, "reason": "unknown", "missing": []}
+	var normalized := normalize(lanista)
+	var level := int(normalized.get("level", 1))
+	var ranks: Dictionary = normalized.get("skills", {})
+	var current_rank := int(ranks.get(skill_id, 0))
+	if current_rank >= int(skill.get("maxRank", 1)):
+		return {"available": false, "reason": "max-rank", "missing": [], "rank": current_rank}
+	var required_level := int(skill.get("requiredLevel", 1))
+	if level < required_level:
+		return {"available": false, "reason": "level", "requiredLevel": required_level, "missing": [], "rank": current_rank}
+	var missing: Array = []
+	for requirement in skill.get("requiresSkills", []):
+		var required_id := str(requirement.get("id", ""))
+		var required_rank := int(requirement.get("rank", 1))
+		if int(ranks.get(required_id, 0)) < required_rank:
+			missing.append({"id": required_id, "rank": required_rank})
+	if not missing.is_empty():
+		return {"available": false, "reason": "prerequisite", "missing": missing, "rank": current_rank}
+	return {"available": true, "reason": "", "missing": [], "rank": current_rank}
+
+func skill_state(lanista: Dictionary, skill_id: String) -> Dictionary:
+	var skill := find_skill(skill_id)
+	if skill.is_empty():
+		return {"state": "unknown", "reason": "unknown"}
+	var normalized := normalize(lanista)
+	var current_rank := rank(normalized, skill_id)
+	if current_rank > 0:
+		var unlock := unlock_status(normalized, skill_id)
+		if str(unlock.get("reason", "")) == "max-rank":
+			return {"state": "maxed", "reason": "max-rank", "rank": current_rank}
+	var unlock := unlock_status(normalized, skill_id)
+	if not bool(unlock.get("available", false)):
+		return {"state": "locked", "reason": str(unlock.get("reason", "locked")), "rank": current_rank, "unlock": unlock}
+	if int(normalized.get("skillPoints", 0)) < 1:
+		return {"state": "points", "reason": "points", "rank": current_rank}
+	return {"state": "available", "reason": "", "rank": current_rank}
+
+func purchase_skill(lanista: Dictionary, skill_id: String) -> Dictionary:
+	var skill := find_skill(skill_id)
+	if skill.is_empty():
+		return {"ok": false, "reason": "unknown-skill"}
+	var normalized := normalize(lanista)
+	var unlock := unlock_status(normalized, skill_id)
+	if not bool(unlock.get("available", false)):
+		return {"ok": false, "reason": str(unlock.get("reason", "locked")), "unlock": unlock}
+	if int(normalized.get("skillPoints", 0)) < 1:
+		return {"ok": false, "reason": "points"}
+	var ranks: Dictionary = normalized.get("skills", {})
+	var next_rank := int(ranks.get(skill_id, 0)) + 1
+	ranks[skill_id] = next_rank
+	normalized["skills"] = ranks
+	normalized["skillPoints"] = int(normalized.get("skillPoints", 0)) - 1
+	lanista.clear()
+	lanista.merge(normalized, true)
+	return {"ok": true, "skill": skill, "rank": next_rank, "remainingPoints": int(normalized["skillPoints"])}
+
+func effects(lanista: Dictionary) -> Dictionary:
+	var ranks: Dictionary = normalize(lanista).get("skills", {})
+	var patronage := clampi(int(ranks.get("patronage", 0)), 0, 3)
+	var oratory := clampi(int(ranks.get("oratory", 0)), 0, 3)
+	var quartermaster := clampi(int(ranks.get("quartermaster", 0)), 0, 3)
+	return {
+		"manualControl": int(ranks.get("mindControl", 0)) > 0,
+		"damageBonus": clampi(int(ranks.get("tactician", 0)), 0, 3),
+		"defenseBonus": clampi(int(ranks.get("fieldcraft", 0)), 0, 3),
+		"dailyRecovery": clampi(int(ranks.get("fieldMedic", 0)), 0, 3) * 2,
+		"marketDiscount": float(quartermaster) * 0.05,
+		"grainReduction": clampi(int(ranks.get("stewardship", 0)), 0, 2),
+		"boutRewardMultiplier": 1.0 + float(patronage) * 0.05,
+		"renownMultiplier": 1.0 + float(oratory) * 0.05
+	}
