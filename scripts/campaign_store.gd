@@ -473,16 +473,16 @@ func advance_week(database: GameDatabase) -> void:
 	var week_rules: Dictionary = weather.get("week", {})
 	var upgrades: Dictionary = state.get("upgrades", {})
 	var lanista: Dictionary = state.get("lanista", {})
-	var lanista_skills: Dictionary = lanista.get("skills", {})
+	var lanista_effects: Dictionary = LANISTA_SCRIPT.new().effects(lanista)
 	var mitigated_by := str(week_rules.get("mitigatedBy", ""))
 	var recovery_penalty := int(week_rules.get("recovery", 0))
 	if not mitigated_by.is_empty() and int(upgrades.get(mitigated_by, 0)) > 0:
 		recovery_penalty = 0
 	var training_factor := clampf(float(week_rules.get("training", 1.0)), 0.85, 1.05)
-	var daily_recovery := 8 + int(upgrades.get("medicus", 0)) * 4 + int(upgrades.get("baths", 0)) * 2 + int(lanista_skills.get("fieldMedic", 0)) * 2
+	var daily_recovery := 8 + int(upgrades.get("medicus", 0)) * 4 + int(upgrades.get("baths", 0)) * 2 + int(lanista_effects.get("dailyRecovery", 0))
 	var daily_experience := 8 + int(upgrades.get("trainingYard", 0)) * 4 + int(upgrades.get("doctore", 0)) * 2
 	var injury_treatment := 1 + int(floor(float(upgrades.get("medicus", 0)) / 2.0))
-	var grain_per_fighter := maxi(0, 2 - int(upgrades.get("granary", 0)) - int(lanista_skills.get("stewardship", 0)))
+	var grain_per_fighter := maxi(0, 2 - int(upgrades.get("granary", 0)) - int(lanista_effects.get("grainReduction", 0)))
 	var kitchen_provision := mini(3, int(upgrades.get("kitchen", 0))) * 2
 	var roster: Array = state.get("roster", [])
 	var food := maxi(0, int(state.get("food", 0)))
@@ -1183,8 +1183,8 @@ func purchase_market_item(item_id: String, catalog: Dictionary) -> Dictionary:
 		return {"ok": false, "reason": "out-of-stock"}
 	var base_price := int(item.get("cost", 0))
 	var lanista: Dictionary = state.get("lanista", {})
-	var ranks: Dictionary = lanista.get("skills", {})
-	var discount := clampf(float(ranks.get("quartermaster", 0)) * 0.05, 0.0, 0.15)
+	var lanista_effects: Dictionary = LANISTA_SCRIPT.new().effects(lanista)
+	var discount := clampf(float(lanista_effects.get("marketDiscount", 0.0)), 0.0, 0.15)
 	var price := maxi(1, int(ceil(float(base_price) * (1.0 - discount))))
 	if int(state.get("denarii", 0)) < price:
 		return {"ok": false, "reason": "funds", "cost": price}
@@ -1227,8 +1227,8 @@ func purchase_equipment(item_id: String, fighter_id: String, database: GameDatab
 	var base_price := int(item.get("cost", 0))
 	var armory_level := int(state.get("upgrades", {}).get("armory", 0))
 	var lanista: Dictionary = state.get("lanista", {})
-	var lanista_ranks: Dictionary = lanista.get("skills", {})
-	var total_discount := clampf(float(armory_level) * 0.10 + float(lanista_ranks.get("quartermaster", 0)) * 0.05, 0.0, 0.55)
+	var lanista_effects: Dictionary = LANISTA_SCRIPT.new().effects(lanista)
+	var total_discount := clampf(float(armory_level) * 0.10 + float(lanista_effects.get("marketDiscount", 0.0)), 0.0, 0.55)
 	var price := maxi(1, int(ceil(float(base_price) * (1.0 - total_discount))))
 	if int(state.get("denarii", 0)) < price:
 		return {"ok": false, "reason": "funds", "cost": price}
