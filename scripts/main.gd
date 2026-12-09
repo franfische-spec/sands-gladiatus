@@ -1757,14 +1757,18 @@ func _build_lanista_view() -> void:
 				button_text = "NEED SKILL POINT"
 			elif str(status.get("state", "")) == "locked":
 				button_text = "LOCKED"
-			var learn := _button(button_text, Color("#526044") if str(status.get("state", "")) == "available" else Color("#403a32"))
+			if combat.is_active():
+				button_text = "BOUT IN PROGRESS"
+			var learn := _button(button_text, Color("#526044") if str(status.get("state", "")) == "available" and not combat.is_active() else Color("#403a32"))
 			learn.custom_minimum_size = Vector2(150.0, 30.0)
-			learn.disabled = str(status.get("state", "")) != "available"
+			learn.disabled = str(status.get("state", "")) != "available" or combat.is_active()
 			if not learn.disabled:
 				learn.pressed.connect(_on_purchase_lanista_skill.bind(skill_id))
 			row.add_child(learn)
 
 func _on_purchase_lanista_skill(skill_id: String) -> void:
+	if combat.is_active():
+		return
 	var result: Dictionary = campaign.purchase_lanista_skill(skill_id)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
