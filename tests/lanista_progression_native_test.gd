@@ -21,6 +21,9 @@ func _initialize() -> void:
 	var ranks: Dictionary = normalized.get("skills", {})
 	if int(ranks.get("mindControl", 0)) != 1 or int(ranks.get("tactician", -1)) != 0 or int(ranks.get("futureSkill", 0)) != 2:
 		failures.append("Known skill ranks must be clamped without discarding unknown forward-compatible ranks.")
+	var recovered_xp := progression.normalize({"level": 1, "xp": 100, "skillPoints": 0, "skills": {}})
+	if int(recovered_xp.get("level", 0)) != 2 or int(recovered_xp.get("xp", -1)) != 0 or int(recovered_xp.get("skillPoints", 0)) != 1:
+		failures.append("Saved XP that crosses a level threshold must be normalized into a level and doctrine point.")
 	var state := progression.normalize({
 		"level": 3,
 		"xp": 0,
