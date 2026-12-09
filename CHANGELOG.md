@@ -1,3 +1,15 @@
+## 2026-12-09 — P209: pin Godot Native CI dependency runner
+
+- Changed the Godot Native workflow from the moving `ubuntu-latest` label to `ubuntu-24.04` so the existing Allegro toolchain dependencies (`build-essential`, `cmake`, `liballegro5-dev`, Xvfb and Mesa) resolve from the matching stable Ubuntu package archive.
+- Triggered by Native CI run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041), whose Godot import/parse/boot and all 211 Node tests passed before apt failed to locate the three toolchain packages on the new runner image. P208 run [48352137587](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352137587) was also still at the Allegro installation step when the runner pin was prepared; its cause was not yet confirmed from logs.
+- Full pinned-runner validation is pending. Do not mark the runner task complete or claim an Allegro/native build until the new exact-head workflow passes.
+
+## 2026-12-09 — P208: increase Old Lion readability
+
+- Animal-only changes in `scripts/pixel_template_renderer.gd`: desaturated/weathered Old Lion palette, broader/larger mane, six mane tufts, a heavier body and lower jowl, scar/worn muzzle accents, and a more forceful lunge pose. The Numidian Lion remains unchanged.
+- Expanded `tests/beast_visual_native_test.gd` to require a stronger Old-Lion-vs-Numidian silhouette difference and a visibly larger opaque footprint; added a Node source contract for the authored Old Lion distinction.
+- Exact-head Godot Native CI run [48352137587](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352137587) reached the Allegro dependency installation after Godot import/parse/boot and Node contracts passed, but its final native pixel-renderer test and new beast screenshot artifact had not yet been observed. P208 remains visually/technically pending until pinned-runner CI and the new capture artifact are reviewed.
+
 ## 2026-12-09 — P207: add deterministic Beast Arena visual review captures
 
 - Added `tools/capture_beast_arena_review.gd` to launch seeded native one-fighter/one-beast encounters for all three catalogue animals and capture the real `ArenaStage` viewport at the creature's first telegraphed attack.

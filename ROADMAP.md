@@ -1100,3 +1100,5 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Keep between-opponent ammo recovery deferred until a real chained multi-bout arena card and save lifecycle exist. Issue #13 remains open/partially addressed; legacy PR #18 targets the retired JavaScript runtime and must not be merged.
 
 - [ ] P208: strengthen visual separation between the Numidian Lion and Old Lion at actual Arena scale (mane mass, head/jowl profile and older-animal wear) using the P207 screenshots as the regression target. Beast-only work; do not touch delegated human/gladiator art.
+
+- [ ] P209: pin Godot Native CI to the Ubuntu 24.04 runner while preserving Godot 4.7.2, so CMake/Allegro system packages install from the matching Ubuntu archive rather than a moving `ubuntu-latest` image. Verify full native suite and artifact generation on the pinned runner.

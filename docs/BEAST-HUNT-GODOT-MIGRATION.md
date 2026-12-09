@@ -210,3 +210,12 @@ Godot Native CI run [48350949969](https://github.com/franfische-spec/sands-gladi
 Godot Native CI [48350949969](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48350949969) completed successfully on the P207 code commit. The capture/upload steps passed and created artifact `16308603047` (`blood-and-laurel-beast-arena-review`). The six files (three 1440×810 stills and three six-frame strips) were downloaded and opened. They are screenshots of the production `ArenaStage` rendered by Godot with one Bestiarius and one animal actor, not synthetic mockups. The wolf, Numidian Lion and Old Lion are individually readable; the two lion profiles would benefit from a stronger visual distinction at normal Arena scale. This suggests a beast-only P208 visual pass.
 
 The P207 full Native workflow also passed the existing native tests, Allegro atlas checks, capture pipeline and Windows/Linux desktop exports. It did not validate manual desktop play or 60 FPS performance. Human/gladiator art remains paused under P193, and the owner-approval gate for chained Beast Hunt economy/recovery/save behavior remains unchanged.
+
+
+### P208 — Old Lion visual distinction (validation pending)
+
+The Old Lion renderer branch now uses a colder weathered fur palette, a wider and taller mane with more tufts, a heavier body/jowl, visible scar/worn-muzzle accents and a stronger attack lunge. The Numidian Lion renderer stays unchanged. The native visual test enforces greater silhouette difference and a larger opaque footprint for the Old Lion. Exact-head run [48352137587](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352137587) passed project import/parse/boot and Node source contracts but had not yet reached the native beast visual test at the time of this note. Re-run on pinned runner and inspect fresh Arena screenshots before acceptance.
+
+### P209 — Native CI runner stability
+
+Pin the native workflow to `ubuntu-24.04` after `ubuntu-latest` on Ubuntu 26.04 failed to resolve its existing CMake/Allegro build packages in run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041). This pin changes CI infrastructure only; the production engine remains Godot 4.7.2. Validation pending.
