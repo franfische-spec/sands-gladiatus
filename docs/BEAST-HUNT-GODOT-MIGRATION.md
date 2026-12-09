@@ -219,3 +219,12 @@ The Old Lion renderer branch now uses a colder weathered fur palette, a wider an
 ### P209 — Native CI runner stability
 
 Pin the native workflow to `ubuntu-24.04` after `ubuntu-latest` on Ubuntu 26.04 failed to resolve its existing CMake/Allegro build packages in run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041). This pin changes CI infrastructure only; the production engine remains Godot 4.7.2. Validation pending.
+
+
+### P208/P209 — verification complete
+
+P208 strengthens the Old Lion species-specific rendering and visual regression. The Old Lion now has a more desaturated/weathered palette, a larger/broader and heavier mane, increased body mass, a lower jowl, age/scar accents and a stronger attack lunge. Numidian Lion rendering was not changed.
+
+Exact branch-head Godot Native CI [48352652774](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352652774) passed all 39 steps using the pinned Ubuntu 24.04 image. The expanded native test asserts a larger Old Lion opaque footprint and a stronger silhouette difference from the Numidian Lion. The actual Arena stills and six-frame strips in artifact `16307169324` were downloaded and visually reviewed. The two species are visibly more distinct at the Arena camera scale, and both animation strips retain visible changes.
+
+P209 pins the native CI environment to Ubuntu 24.04 after package resolution failed on the moving `ubuntu-latest` image. The pinned run successfully built/tested Allegro, validated the atlas, completed the native suite and screenshot captures, and exported Windows/Linux desktop builds. Manual playtesting and 60 FPS profiling remain separate gates; all human/gladiator art and owner-approval boundaries remain unchanged.

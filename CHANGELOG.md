@@ -2,13 +2,13 @@
 
 - Changed the Godot Native workflow from the moving `ubuntu-latest` label to `ubuntu-24.04` so the existing Allegro toolchain dependencies (`build-essential`, `cmake`, `liballegro5-dev`, Xvfb and Mesa) resolve from the matching stable Ubuntu package archive.
 - Triggered by Native CI run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041), whose Godot import/parse/boot and all 211 Node tests passed before apt failed to locate the three toolchain packages on the new runner image. P208 run [48352137587](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352137587) was also still at the Allegro installation step when the runner pin was prepared; its cause was not yet confirmed from logs.
-- Full pinned-runner validation is pending. Do not mark the runner task complete or claim an Allegro/native build until the new exact-head workflow passes.
+- Exact-head pinned-runner validation [48352652774](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352652774) passed all 39 steps. The Allegro inspector compiled, its bitmap/alpha self-test passed, all atlas checks passed, and the Godot native suite/captures/Windows+Linux exports completed. This also confirms P208's new renderer assertions.
 
 ## 2026-12-09 — P208: increase Old Lion readability
 
 - Animal-only changes in `scripts/pixel_template_renderer.gd`: desaturated/weathered Old Lion palette, broader/larger mane, six mane tufts, a heavier body and lower jowl, scar/worn muzzle accents, and a more forceful lunge pose. The Numidian Lion remains unchanged.
 - Expanded `tests/beast_visual_native_test.gd` to require a stronger Old-Lion-vs-Numidian silhouette difference and a visibly larger opaque footprint; added a Node source contract for the authored Old Lion distinction.
-- Exact-head Godot Native CI run [48352137587](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352137587) reached the Allegro dependency installation after Godot import/parse/boot and Node contracts passed, but its final native pixel-renderer test and new beast screenshot artifact had not yet been observed. P208 remains visually/technically pending until pinned-runner CI and the new capture artifact are reviewed.
+- Exact-head descendant run [48352652774](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352652774), using the P209 Ubuntu 24.04 runner pin, passed all 39 workflow steps. The native beast renderer regression passed (Old Lion silhouette difference and footprint thresholds), the new all-species Arena captures completed and uploaded, and Windows/Linux exports succeeded. Artifact `16307169324` was downloaded and visually inspected: the Old Lion is visibly broader, heavier and more weathered than the Numidian Lion while preserving the animal's four-legged profile and animated contact sequence.
 
 ## 2026-12-09 — P207: add deterministic Beast Arena visual review captures
 
@@ -1097,3 +1097,11 @@
 
 - Preserved the concurrent Arena deployment-list change that displays fighter level alongside name, school and HP.
 - Preserved the concurrent upgrade-panel clarity change: normalized upgrade labels and an explicit `NEED [amount]` state when the treasury cannot afford an upgrade. No combat, economy balance or save rules changed.
+
+## 2026-12-09 — P208/P209 verification complete
+
+- P208 code commit: `84fdcab98b3ffd66bf24347562ab6bf4c5703c69`. P209 runner/docs commit: `e0eb4760205052dcf863666cfe6e70990e092dc3`.
+- Exact branch-head Native CI run [48352652774](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352652774) passed **39/39 steps** on Ubuntu 24.04: Godot 4.7.2 import/parse/boot; all Node source-contract tests; native gameplay/save/combat/pixel renderer tests; beast rules and visual regression; actual capture and upload of all three beast Arena scenes; existing Ludus/UI and 1v1/3v3/5v5 captures; Allegro self-test and atlas validation; Windows/Linux desktop exports.
+- New beast screenshot artifact `blood-and-laurel-beast-arena-review`, ID `16307169324`: all three stills and all three six-frame strips were downloaded/opened. Old Lion now reads with a wider, heavier, weathered mane and larger shoulders/body than the Numidian Lion; both sequences retain clear motion/attack changes. No human/gladiator art was modified.
+- Pinning `runs-on: ubuntu-24.04` avoided the package-availability failure on `ubuntu-latest`/Ubuntu 26.04 observed in run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041). The pinned run installed/compiled Allegro dependencies and passed all later gates.
+- Manual game playthrough and p95 60 FPS profiling are still separate, not covered by CI. No claims made about external agent integration; Prometheor remains disabled/unconnected.
