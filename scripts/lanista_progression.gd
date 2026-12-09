@@ -87,6 +87,18 @@ func normalize(raw: Variant) -> Dictionary:
 	for skill in SKILLS:
 		var skill_id := str(skill.get("id", ""))
 		ranks[skill_id] = clampi(int(ranks.get(skill_id, 0)), 0, int(skill.get("maxRank", 1)))
+	# Preserve the earlier established policy if a save ever contains conflicting
+	# ranks. House Steward predates Yard Prefect and therefore keeps legacy saves.
+	var selected_choice_groups: Dictionary = {}
+	for skill in SKILLS:
+		var choice_group := str(skill.get("choiceGroup", ""))
+		var skill_id := str(skill.get("id", ""))
+		if choice_group.is_empty() or int(ranks.get(skill_id, 0)) <= 0:
+			continue
+		if selected_choice_groups.has(choice_group):
+			ranks[skill_id] = 0
+		else:
+			selected_choice_groups[choice_group] = skill_id
 	state["skills"] = ranks
 	return state
 
