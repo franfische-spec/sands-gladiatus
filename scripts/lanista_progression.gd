@@ -62,9 +62,18 @@ func default_state() -> Dictionary:
 
 func normalize(raw: Variant) -> Dictionary:
 	var state: Dictionary = raw.duplicate(true) if raw is Dictionary else {}
-	state["level"] = clampi(int(state.get("level", 1)), 1, MAX_LEVEL)
-	state["xp"] = maxi(0, int(state.get("xp", 0)))
-	state["skillPoints"] = maxi(0, int(state.get("skillPoints", 0)))
+	var level := clampi(int(state.get("level", 1)), 1, MAX_LEVEL)
+	var xp := maxi(0, int(state.get("xp", 0)))
+	var skill_points := maxi(0, int(state.get("skillPoints", 0)))
+	while level < MAX_LEVEL and xp >= experience_to_next_level(level):
+		xp -= experience_to_next_level(level)
+		level += 1
+		skill_points += 1
+	if level >= MAX_LEVEL:
+		xp = mini(xp, experience_to_next_level(level) - 1)
+	state["level"] = level
+	state["xp"] = xp
+	state["skillPoints"] = skill_points
 	var raw_ranks: Variant = state.get("skills", {})
 	var ranks: Dictionary = raw_ranks.duplicate(true) if raw_ranks is Dictionary else {}
 	for skill in SKILLS:
