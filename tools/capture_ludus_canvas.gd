@@ -21,6 +21,7 @@ const REVIEW_CAMPAIGN_STATE: Dictionary = {
 
 var _database: GameDatabase
 var _review_store: Node
+var _active_viewport: SubViewport
 
 
 func _initialize() -> void:
@@ -67,6 +68,7 @@ func _capture_resolutions() -> void:
 		capture_viewport.transparent_bg = false
 		capture_viewport.gui_disable_input = true
 		capture_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		_active_viewport = capture_viewport
 		root.add_child(capture_viewport)
 
 		var scene := LUDUS_SCENE.instantiate() as Control
@@ -152,13 +154,24 @@ func _capture_resolutions() -> void:
 		])
 		capture_viewport.queue_free()
 		await process_frame
-	_review_store.queue_free()
-	_database.queue_free()
-	await process_frame
-	await process_frame
-	quit(0)
+		_active_viewport = null
+	await _finish_capture(0)
 
 
 func _fail(message: String) -> void:
 	push_error(message)
-	quit(1)
+	call_deferred("_finish_capture", 1)
+
+
+func _finish_capture(exit_code: int) -> void:
+	if is_instance_valid(_active_viewport):
+		_active_viewport.queue_free()
+	_active_viewport = null
+	if is_instance_valid(_review_store):
+		_review_store.queue_free()
+	_review_store = null
+	if is_instance_valid(_database):
+		_database.queue_free()
+	_database = null
+	await process_frame
+	quit(exit_code)
