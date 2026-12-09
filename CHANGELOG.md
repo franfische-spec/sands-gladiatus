@@ -1,3 +1,10 @@
+## 2026-12-09 — P210: species-specific animal gait and attack cadence
+
+- Beast animation cadence now follows each creature's data-driven movement speed (wolf faster than Numidian Lion, Old Lion slowest), aligning visual footfalls and attack frames with their combat profiles.
+- Added species-specific motion shaping for springing wolf pursuit/pounce, low measured Numidian stalking, and Old Lion heavy planted movement/retreat. Old Lion approaches and attacks deliberately hold load-bearing frames.
+- Added native assertions for cadence ordering and Old Lion held approach/lunge frames, plus a Node source contract. Exact-head CI pending.
+- Animal renderer/controller only; no human/gladiator art or chained Beast Hunt campaign/economy behavior changed.
+
 ## 2026-12-09 — P209: pin Godot Native CI dependency runner
 
 - Changed the Godot Native workflow from the moving `ubuntu-latest` label to `ubuntu-24.04` so the existing Allegro toolchain dependencies (`build-essential`, `cmake`, `liballegro5-dev`, Xvfb and Mesa) resolve from the matching stable Ubuntu package archive.

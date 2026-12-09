@@ -1898,3 +1898,12 @@ This section closes the P189 implementation status recorded above. The earlier p
 - P208 touched only the animal-specific renderer branch and beast tests. Human/gladiator art remains delegated/paused. Chained Beast Hunt stages, custom reward/purse multipliers, between-stage recovery/Medicus/salves, ammunition carry/re-arm and chained-run save/resume remain blocked pending explicit owner approval.
 - Remaining separate gates: manual Windows/Linux gameplay review, frame-time/p95 profiling to verify 60 FPS under real use. CI export success is not a manual runtime/performance sign-off.
 - Next safe visual candidate: creature attack reaction/impact clarity and distinct species-specific movement at combat scale, using artifact `16307169324` as reference. Do not reopen human/gladiator art.
+
+
+## P210 — species-specific creature gait and attack cadence (2026-12-09, validation pending)
+
+- Current base: `b3c34a2286cf08e0ad34b34ddf567233708f541f`.
+- Updated `PixelFighter` beast animation cadence to scale from the creature's data-driven movement speed (wolf fastest, Numidian Lion intermediate, Old Lion slowest). Old Lion approach and heavy-lunge tracks deliberately hold key planted/compressed frames.
+- Updated the beast-only renderer gait: wolf springing pursuit and pounce; Numidian low, measured stalking and maul; Old Lion slower weight-shift, braced retreat and held heavy attack. Shared human/gladiator animation path is untouched.
+- Added native visual assertions that check cadence ordering and that Old Lion has held approach/lunge frames; Node contract checks data-to-animation wiring and species-specific renderer branches.
+- Exact-head Godot Native CI must parse/test and regenerate all three Arena stills/strips before P210 is accepted. Use runner Ubuntu 24.04. Inspect artifact, especially gait/attack differences, and then update this handoff. P208/P209 exact-head run [48352652774](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352652774) passed 39/39 and artifact `16307169324` remains the visual reference.

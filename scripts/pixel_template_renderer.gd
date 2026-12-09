@@ -684,24 +684,54 @@ func _render_beast_frame(fighter: Dictionary, frame_index: int, pose_override: D
 	var impact_pose := frame_index >= 40
 	var stride_phase := posmod(frame_index, 8)
 	if frame_index >= 24 and frame_index <= 31:
-		front_lift = -1 if stride_phase in [1, 2, 5] else 0
-		back_lift = -2 if stride_phase in [3, 6] else 0
-		front_x += 1 if stride_phase in [1, 2] else -1 if stride_phase in [5, 6] else 0
-		back_x += -1 if stride_phase in [1, 2] else 1 if stride_phase in [5, 6] else 0
-		body_y -= 1 if stride_phase in [2, 3, 6] else 0
+		if is_wolf:
+			# The wolf uses a springing pursuit gait with a stronger rear-leg push.
+			front_lift = -2 if stride_phase in [1, 2, 5] else 0
+			back_lift = -2 if stride_phase in [3, 6] else 0
+			front_x += 1 if stride_phase in [1, 2] else -1 if stride_phase in [5, 6] else 0
+			back_x += -1 if stride_phase in [1, 2] else 1 if stride_phase in [5, 6] else 0
+			body_y -= 1 if stride_phase in [2, 3, 6] else 0
+		elif is_old_lion:
+			# The Old Lion advances slowly, with planted forequarters and a heavy body sway.
+			front_lift = -1 if stride_phase in [2, 6] else 0
+			back_lift = -1 if stride_phase == 4 else 0
+			front_x += 1 if stride_phase in [2, 3] else -1 if stride_phase in [6, 7] else 0
+			body_y += 1 if stride_phase in [3, 4, 7] else 0
+		else:
+			# The Numidian Lion stalks with a low shoulder line and measured paw placement.
+			front_lift = -1 if stride_phase in [2, 3] else 0
+			back_lift = -1 if stride_phase in [5, 6] else 0
+			front_x += 1 if stride_phase == 2 else -1 if stride_phase == 6 else 0
+			back_x += -1 if stride_phase == 2 else 1 if stride_phase == 6 else 0
+			body_y -= 1 if stride_phase in [1, 5] else 0
 	elif frame_index >= 32 and frame_index <= 39:
-		front_lift = -1 if stride_phase in [2, 3] else 0
-		back_lift = -1 if stride_phase in [5, 6] else 0
-		body_y += 1
-	elif attack_pose:
-		body_y -= 1 if frame_index in [8, 9, 10] else 0
-		front_lift = -2 if frame_index in [9, 10] else -1 if frame_index == 8 else 0
 		if is_old_lion:
-			body_y -= 1
+			# A heavy retreat braces the shoulders and drags the rear quarters.
+			front_lift = 0
+			back_lift = -1 if stride_phase in [4, 5] else 0
+			body_y += 2
+		elif is_wolf:
+			front_lift = -1 if stride_phase in [1, 5] else 0
+			back_lift = -1 if stride_phase in [3, 7] else 0
+			body_y += 1 if stride_phase in [2, 6] else 0
+		else:
+			front_lift = -1 if stride_phase in [2, 3] else 0
+			back_lift = -1 if stride_phase in [5, 6] else 0
+			body_y += 1
+	elif attack_pose:
+		if is_wolf:
+			# The wolf drops and springs through a fast pounce.
+			body_y -= 2 if frame_index in [8, 9, 10] else 0
+			front_lift = -3 if frame_index in [9, 10] else -2 if frame_index == 8 else 0
+		elif is_old_lion:
+			body_y -= 2 if frame_index in [8, 9, 10] else 0
 			front_lift = -3 if frame_index in [9, 10] else -2 if frame_index == 8 else -1
+		else:
+			body_y -= 1 if frame_index in [8, 9, 10] else 0
+			front_lift = -2 if frame_index in [9, 10] else -1 if frame_index == 8 else 0
 	elif impact_pose:
-		body_y += 2
-		front_lift = 0
+		body_y += 3 if is_old_lion else 2
+		front_lift = -1 if is_wolf and frame_index == 41 else 0
 		back_lift = 0
 	var body_line := int(clampi(21 + body_y, 16, 25))
 	var front_leg_x := int(clampi(21 + front_x + (2 if attack_pose else 0), 17, 26))

@@ -228,3 +228,8 @@ P208 strengthens the Old Lion species-specific rendering and visual regression. 
 Exact branch-head Godot Native CI [48352652774](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48352652774) passed all 39 steps using the pinned Ubuntu 24.04 image. The expanded native test asserts a larger Old Lion opaque footprint and a stronger silhouette difference from the Numidian Lion. The actual Arena stills and six-frame strips in artifact `16307169324` were downloaded and visually reviewed. The two species are visibly more distinct at the Arena camera scale, and both animation strips retain visible changes.
 
 P209 pins the native CI environment to Ubuntu 24.04 after package resolution failed on the moving `ubuntu-latest` image. The pinned run successfully built/tested Allegro, validated the atlas, completed the native suite and screenshot captures, and exported Windows/Linux desktop builds. Manual playtesting and 60 FPS profiling remain separate gates; all human/gladiator art and owner-approval boundaries remain unchanged.
+
+
+### P210 — species-specific gait and attack motion (pending)
+
+The beast movement animation now reads movement speed from the normalized creature profile: the Syrian Wolf's 82-speed pursuit produces the fastest sprite cadence, the Numidian Lion's 64-speed stalking is intermediate, and the Old Lion's 50-speed heavy lunge is slowest. Locomotion and retreat poses are species-specific, and the Old Lion holds planted approach/attack frames to convey weight. Native tests enforce cadence ordering and the Old Lion's held gait/lunge; Node contracts cover the renderer paths. Validate with exact-head Ubuntu 24.04 Godot Native CI and inspect the newly generated six Arena review images before acceptance.

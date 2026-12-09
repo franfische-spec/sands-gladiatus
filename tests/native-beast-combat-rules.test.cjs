@@ -144,3 +144,18 @@ test('Old Lion silhouette and palette are deliberately heavier and more weathere
   assert.ok(nativeVisual.includes('The Old Lion must have a heavier, more distinct mane silhouette'));
   assert.ok(nativeVisual.includes('opaque_counts[2] < opaque_counts[1] + 30'));
 });
+
+test('beast animation cadence follows movement speed and Old Lion holds heavy gait and lunge frames', () => {
+  const fighter = fs.readFileSync('scripts/pixel_fighter.gd', 'utf8');
+  const renderer = fs.readFileSync('scripts/pixel_template_renderer.gd', 'utf8');
+  const nativeVisual = fs.readFileSync('tests/beast_visual_native_test.gd', 'utf8');
+  assert.ok(fighter.includes('return clampf(movement_speed * 0.28, 12.0, 24.0)'));
+  assert.ok(fighter.includes('return [24, 25, 26, 26, 28, 29, 30, 30]'));
+  assert.ok(fighter.includes('return [6, 7, 8, 8, 9, 10, 10, 11]'));
+  assert.ok(renderer.includes('The wolf uses a springing pursuit gait'));
+  assert.ok(renderer.includes('The Numidian Lion stalks with a low shoulder line'));
+  assert.ok(renderer.includes('A heavy retreat braces the shoulders'));
+  assert.ok(renderer.includes('The wolf drops and springs through a fast pounce'));
+  assert.ok(nativeVisual.includes('animation cadence must follow their movement speeds'));
+  assert.ok(nativeVisual.includes('hold its planted approach steps'));
+});

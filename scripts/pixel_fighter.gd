@@ -296,6 +296,11 @@ func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0,
 	_apply_pose_transform()
 
 func _base_animation_rate() -> float:
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):
+		var movement: Dictionary = fighter_data.get("movement", {})
+		var movement_speed := float(movement.get("speed", 64.0))
+		# Match sprite cadence to each creature's authored pursuit speed.
+		return clampf(movement_speed * 0.28, 12.0, 24.0)
 	var physique_id := str(fighter_data.get("physique", fighter_data.get("bodyType", fighter_data.get("build", "")))).to_lower()
 	if physique_id.is_empty():
 		var kits: Dictionary = sprite_catalog.get("kits", {})
@@ -462,16 +467,23 @@ func _weapon_riposte_track() -> Array[int]:
 
 func _track_for_phase(phase: String) -> Array[int]:
 	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):
+		var beast_id := str(fighter_data.get("id", "")).trim_prefix("beast:")
 		match phase:
 			"idle", "guard":
 				return [0, 1, 2, 1, 3, 4]
 			"approach":
+				if beast_id == "old-lion":
+					# The Old Lion plants its weight between steps instead of trotting.
+					return [24, 25, 26, 26, 28, 29, 30, 30]
 				return [24, 25, 26, 27, 28, 29, 30, 31]
 			"retreat":
+				if beast_id == "old-lion":
+					return [32, 33, 34, 34, 36, 37, 38, 38]
 				return [32, 33, 34, 35, 36, 37, 38, 39]
-			"strike", "riposte":
-				return [6, 7, 8, 9, 10, 11]
-			"attack":
+			"strike", "riposte", "attack":
+				if beast_id == "old-lion":
+					# Hold the compressed shoulders and extended forelimbs through the heavy lunge.
+					return [6, 7, 8, 8, 9, 10, 10, 11]
 				return [6, 7, 8, 9, 10, 11]
 			"recover":
 				return [12, 13, 14, 15, 16, 17]
