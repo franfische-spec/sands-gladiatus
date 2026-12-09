@@ -4,6 +4,8 @@ const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
 const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const LUDUS_SCENE = preload("res://scenes/ludus.tscn")
 
+var _owned_campaign_stores: Array[Node] = []
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -17,7 +19,7 @@ func _run() -> void:
 		_fail("Step 7 could not load campaign data for the native Ludus HUD.")
 		return
 
-	var store = STORE_SCRIPT.new()
+	var store = _make_campaign_store()
 	var campaign_state: Dictionary = store.create_new_campaign(database)
 	campaign_state["year"] = 2
 	campaign_state["week"] = 3
@@ -181,6 +183,9 @@ func _run() -> void:
 		if scaled_hotspot.position != expected_position or scaled_hotspot.size != Vector2(224, 172):
 			failures.append("Step 7 Tablinum hotspot did not preserve its logical coordinates at 4x.")
 
+	for campaign_store in _owned_campaign_stores:
+		campaign_store.queue_free()
+	_owned_campaign_stores.clear()
 	viewport.queue_free()
 	database.queue_free()
 	await process_frame
@@ -204,3 +209,10 @@ func _capture_advance_week(events: Array[String]) -> void:
 func _fail(message: String) -> void:
 	push_error(message)
 	quit(1)
+
+
+func _make_campaign_store():
+	var campaign_store = STORE_SCRIPT.new()
+	root.add_child(campaign_store)
+	_owned_campaign_stores.append(campaign_store)
+	return campaign_store
