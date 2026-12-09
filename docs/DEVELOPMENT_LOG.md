@@ -1,3 +1,12 @@
+## P228 — Native Lanista progression port — 2026-12-09
+
+- Added `scripts/lanista_progression.gd` with the existing eight disciplines grouped into Command, Household and Influence; safe save normalization; rank/prerequisite/level checks; XP thresholds; and one doctrine point per Lanista level.
+- Added a native Lanista doctrine view from the Skill Trees screen. Doctrine purchases are disabled during live bouts and persist through `CampaignStore`.
+- Connected all eight effects: Arena Command unlocks direct orders; Tactician/Field Commander improve fighter combat values; Field Medic and House Steward affect weekly recovery/upkeep; Patron Network and Voice of the Crowd improve bout purse/renown; Quartermaster discounts market/equipment purchases.
+- Added native and Node contract tests; CI now captures the actual `lanista-doctrines.png` screen at 1600×900.
+- Exact-head Godot Native CI [48413207575](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48413207575) passed on `1eb2c57d6b68dbb0f6ac844527fc8c17c75dc92d` (236/236 Node contracts, dedicated Lanista native regression, full native captures and Windows/Linux exports).
+- Scope is a Godot parity port of the legacy eight skills, not the complete expansion. Personnel specializations and stronger strategic trade-offs remain open. Gladiator art remains paused.
+
 ## Stable lane-based perspective scale — 2026-12-07
 
 - Added a deterministic uniform scale gradient across team lanes, from 0.92× at the rear to 1.08× at the front. It is applied consistently rather than animated, preserving stable pixel edges and preventing scale shimmer.
