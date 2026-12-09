@@ -47,6 +47,48 @@ func _initialize() -> void:
 		failures.append("Arena command and influence ranks must expose their expected effects.")
 	if not is_equal_approx(float(effects.get("marketDiscount", 0.0)), 0.05) or int(effects.get("grainReduction", 0)) != 1:
 		failures.append("Household ranks must expose market and grain effects.")
+	var yard_policy_state := progression.normalize({
+		"level": 4, "skillPoints": 2, "skills": {"quartermaster": 1}
+	})
+	var yard_purchase: Dictionary = progression.purchase_skill(yard_policy_state, "yardPrefect")
+	var steward_after_yard: Dictionary = progression.purchase_skill(yard_policy_state, "stewardship")
+	var yard_effects: Dictionary = progression.effects(yard_policy_state)
+	if not bool(yard_purchase.get("ok", false)) or bool(steward_after_yard.get("ok", true)) or str(steward_after_yard.get("reason", "")) != "exclusive-choice":
+		failures.append("Yard Prefect and House Steward must be mutually exclusive household policies.")
+	if int(yard_effects.get("trainingSessionReduction", 0)) != 1 or int(yard_effects.get("trainingFoodUpkeep", 0)) != 1 or int(yard_effects.get("grainReduction", 0)) != 0:
+		failures.append("Yard Prefect must trade faster specialist training for additional weekly food upkeep.")
+	var steward_policy_state := progression.normalize({
+		"level": 4, "skillPoints": 2, "skills": {"quartermaster": 1}
+	})
+	var steward_purchase: Dictionary = progression.purchase_skill(steward_policy_state, "stewardship")
+	var yard_after_steward: Dictionary = progression.purchase_skill(steward_policy_state, "yardPrefect")
+	if not bool(steward_purchase.get("ok", false)) or bool(yard_after_steward.get("ok", true)) or str(yard_after_steward.get("reason", "")) != "exclusive-choice":
+		failures.append("House Steward must also block the Yard Prefect path once selected.")
+	var training_store = STORE_SCRIPT.new()
+	var training_roster: Array = [{
+		"id": "yard-trainee", "name": "Yard Trainee", "technique": 2,
+		"hp": 100, "maxHp": 100, "bonds": []
+	}]
+	training_store.state = {
+		"lanista": yard_policy_state,
+		"ludusBuildings": {"palusLine": 1},
+		"trainingAssignments": {"yard-trainee": {"stationId": "palusLine", "progress": 4, "fatigue": 0}},
+		"food": 8, "eventLog": [], "roster": training_roster
+	}
+	var yard_assignment: Dictionary = training_store.get_training_assignment("yard-trainee")
+	training_store._advance_facility_training(training_roster)
+	var trained_fighter: Dictionary = training_roster[0]
+	var trained_assignment: Dictionary = training_store.state.get("trainingAssignments", {}).get("yard-trainee", {})
+	if int(yard_assignment.get("requiredSessions", 0)) != 5 or int(trained_fighter.get("technique", 0)) != 3 or int(training_store.state.get("food", 0)) != 7 or int(trained_assignment.get("progress", -1)) != 0:
+		failures.append("Yard Prefect must complete the shortened facility cycle and charge one food per assigned trainee.")
+	training_store.state["food"] = 0
+	training_store.state["trainingAssignments"] = {"yard-trainee": {"stationId": "palusLine", "progress": 4, "fatigue": 0}}
+	training_roster[0]["technique"] = 2
+	training_store._advance_facility_training(training_roster)
+	var unpaid_assignment: Dictionary = training_store.state.get("trainingAssignments", {}).get("yard-trainee", {})
+	if int(training_roster[0].get("technique", 0)) != 2 or int(unpaid_assignment.get("progress", -1)) != 4 or int(training_store.state.get("food", -1)) != 0:
+		failures.append("Yard Prefect cannot run accelerated training when its additional food upkeep cannot be paid.")
+	training_store.free()
 	var no_points := progression.normalize({"level": 1, "skillPoints": 0, "skills": {}})
 	var no_points_purchase: Dictionary = progression.purchase_skill(no_points, "mindControl")
 	if bool(no_points_purchase.get("ok", true)) or str(no_points_purchase.get("reason", "")) != "points":
