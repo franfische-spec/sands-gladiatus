@@ -723,6 +723,16 @@ func _build_roster_view() -> void:
 		var equipment_label := _label("EQUIPPED  ·  " + equipment_text, 9, Color("#b8aa91"))
 		equipment_label.clip_text = true
 		dossier.add_child(equipment_label)
+		var active_wound: Dictionary = campaign.normalize_acute_injury(fighter.get("acuteInjury", {}))
+		if not active_wound.is_empty():
+			var wound_summary := "%s · %s · %d DAYS · %s −%d" % [
+				str(active_wound.get("name", "WOUND")).to_upper(),
+				str(active_wound.get("severityLabel", "MILD")).to_upper(),
+				int(active_wound.get("daysRemaining", 0)),
+				str(active_wound.get("stat", "ATTRIBUTE")).to_upper(),
+				int(active_wound.get("temporaryPenalty", 0))
+			]
+			dossier.add_child(_label(wound_summary, 9, Color("#c28b61"), true))
 
 		# Middle right: all six attributes are grouped in a bounded bronze panel.
 		var stats_panel := PanelContainer.new()
