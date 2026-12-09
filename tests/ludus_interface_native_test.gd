@@ -168,6 +168,7 @@ func _run() -> void:
 	if int(scaled_interface.call("get_canvas_scale")) != 4:
 		failures.append("Step 7 interface did not adopt 4x integer scale at 1920x1080.")
 	var scaled_hotspot := scaled_interface.call("get_room_hotspot", "tablinum") as Button
+	var scaled_rect: Rect2 = scene.call("get_canvas_rect")
 	var scaled_private_hotspot := scaled_interface.call("get_room_hotspot", "private_chamber_1") as Button
 	if scaled_private_hotspot == null:
 		failures.append("A commissioned private chamber lost its map marker after the canvas changed to 4x.")
@@ -175,7 +176,6 @@ func _run() -> void:
 		var expected_private_position := scaled_rect.position + Vector2(130, 67) * 4.0
 		if scaled_private_hotspot.position != expected_private_position or scaled_private_hotspot.size != Vector2(32, 72):
 			failures.append("Private-chamber map markers did not preserve their logical coordinates at 4x.")
-	var scaled_rect: Rect2 = scene.call("get_canvas_rect")
 	if scaled_hotspot != null:
 		var expected_position := scaled_rect.position + Vector2(60, 52) * 4.0
 		if scaled_hotspot.position != expected_position or scaled_hotspot.size != Vector2(224, 172):
