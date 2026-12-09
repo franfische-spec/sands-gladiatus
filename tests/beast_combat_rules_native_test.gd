@@ -65,7 +65,7 @@ func _run() -> void:
 		failures.append("Beast attack intervals must distinguish quick, medium and heavy attack cadence.")
 	if not is_equal_approx(BEAST_RULES.movement_step_distance(wolf, 0.1), 8.2) or not is_equal_approx(BEAST_RULES.movement_step_distance(wolf, 0.3), 16.4) or not is_equal_approx(BEAST_RULES.movement_step_distance(wolf, -0.1), 0.0):
 		failures.append("Beast movement distance must be deterministic and respect the simulator's 0.20-second step cap.")
-	if not BEAST_RULES.can_attack(wolf, 40.0, 0.0) or BEAST_RULES.can_attack(wolf, 40.1, 0.0) or BEAST_RULES.can_attack(wolf, 20.0, 0.01) or BEAST_RULES.can_attack(ordinary, 20.0, 0.0):
+	if not BEAST_RULES.can_attack(wolf, 40.0, 0.0) or BEAST_RULES.can_attack(wolf, 40.1, 0.0) or BEAST_RULES.can_attack(wolf, 20.0, 0.01) or BEAST_RULES.can_attack({"id": "human", "actorKind": "gladiator"}, 20.0, 0.0):
 		failures.append("Beast attacks must require an in-reach target, a ready cadence and a valid beast actor.")
 	if not wolf.is_empty() and BEAST_RULES.scale_profile(stages[0], 1.25, 1.5).get("movement", {}) != wolf.get("movement", {}):
 		failures.append("Regional HP/strength scaling must not alter the beast movement identity or cadence.")
