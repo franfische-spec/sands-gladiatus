@@ -64,7 +64,7 @@ test('native migration boundary is documented and no Beast Hunt event is silentl
   assert.ok(contract.includes('P202 contract complete; gameplay is not yet ported'));
   assert.ok(contract.includes('explicit owner approval'));
   assert.ok(contract.includes('15% recovery'));
-  assert.ok(contract.includes('The native beast identity and combat-rule primitives are not a Beast Hunt event controller'));
+  assert.ok(contract.includes('P203 now adds classless beast identity and pure legacy combat/weather/Bestiarius rule primitives.'));
 });
 
 test('native CI runs the Beast Hunt migration-contract regression', () => {
