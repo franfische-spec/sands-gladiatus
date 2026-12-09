@@ -326,6 +326,7 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 	var normalized := source.duplicate(true)
 	var lanista_system = LANISTA_SCRIPT.new()
 	normalized["lanista"] = lanista_system.normalize(normalized.get("lanista", lanista_system.default_state()))
+	var normalized_lanista_effects: Dictionary = lanista_system.effects(normalized["lanista"])
 	normalized["schemaVersion"] = 1
 	normalized["week"] = clampi(int(normalized.get("week", 1)), 1, 52)
 	normalized["day"] = maxi(1, int(normalized.get("day", (int(normalized.get("year", 1)) - 1) * 364 + (int(normalized.get("week", 1)) - 1) * 7 + 1)))
@@ -423,7 +424,7 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 			continue
 		var stat_name := str(station_definition.get("stat", ""))
 		var fighter: Dictionary = active_training_ids[fighter_id]
-		var progress := clampi(int(assignment_value.get("progress", 0)), 0, _training_sessions_required(station_level) - 1)
+		var progress := clampi(int(assignment_value.get("progress", 0)), 0, _training_sessions_required(station_level, int(normalized_lanista_effects.get("trainingSessionReduction", 0))) - 1)
 		var fatigue := clampi(int(assignment_value.get("fatigue", 0)), 0, 3)
 		if int(fighter.get(stat_name, 0)) >= 10:
 			progress = 0
@@ -519,9 +520,9 @@ func advance_week(database: GameDatabase) -> void:
 				fighter["hp"] = mini(int(fighter["maxHp"]), int(fighter.get("hp", 0)) + levels_gained * 2)
 			roster[fighter_index] = fighter
 		food = maxi(0, food - roster.size() * grain_per_fighter + kitchen_provision)
+	state["food"] = food
 	_advance_facility_training(roster)
 	state["roster"] = roster
-	state["food"] = food
 	# Native turns resolve a whole week at once, so relationship atmosphere is
 	# deliberately applied once per weekly turn (not seven stacked day ticks).
 	var relationship_morale := get_bond_morale_adjustment(roster)
@@ -871,8 +872,9 @@ const BOND_EVENT_EFFECTS := {
 func _training_station_definition(station_id: String) -> Dictionary:
 	return TRAINING_STATIONS.get(station_id, {})
 
-func _training_sessions_required(station_level: int) -> int:
-	return clampi(7 - clampi(station_level, 1, 3), 4, 6)
+func _training_sessions_required(station_level: int, session_reduction: int = 0) -> int:
+	var base_sessions := clampi(7 - clampi(station_level, 1, 3), 4, 6)
+	return maxi(4, base_sessions - clampi(session_reduction, 0, 2))
 
 func assign_training_station(fighter_id: String, station_id: String) -> Dictionary:
 	var roster: Array = state.get("roster", [])
@@ -949,13 +951,14 @@ func get_training_assignment(fighter_id: String) -> Dictionary:
 	if fighter.is_empty():
 		return {}
 	var stat_name := str(definition.get("stat", ""))
+	var training_effects: Dictionary = LANISTA_SCRIPT.new().effects(state.get("lanista", {}))
 	return {
 		"stationId": station_id,
 		"stationName": str(definition.get("name", station_id)),
 		"stat": stat_name,
 		"attribute": str(definition.get("attribute", stat_name.to_upper())),
 		"progress": clampi(int(assignment_value.get("progress", 0)), 0, _training_sessions_required(station_level)),
-		"requiredSessions": _training_sessions_required(station_level),
+		"requiredSessions": _training_sessions_required(station_level, int(training_effects.get("trainingSessionReduction", 0))),
 		"fatigue": clampi(int(assignment_value.get("fatigue", 0)), 0, 3),
 		"facilityLevel": station_level,
 		"statValue": int(fighter.get(stat_name, 0)),
@@ -999,6 +1002,9 @@ func _advance_facility_training(roster: Array) -> void:
 		return
 	var assignments: Dictionary = raw_assignments.duplicate(true)
 	var active_drills: Dictionary = {}
+	var lanista_effects: Dictionary = LANISTA_SCRIPT.new().effects(state.get("lanista", {}))
+	var training_session_reduction := clampi(int(lanista_effects.get("trainingSessionReduction", 0)), 0, 2)
+	var training_food_upkeep := maxi(0, int(lanista_effects.get("trainingFoodUpkeep", 0)))
 	var raw_buildings: Variant = state.get("ludusBuildings", {})
 	var buildings: Dictionary = raw_buildings if raw_buildings is Dictionary else {}
 	for fighter_index in range(roster.size()):
@@ -1041,10 +1047,18 @@ func _advance_facility_training(roster: Array) -> void:
 			assignment["fatigue"] = fatigue
 			assignments[fighter_id] = assignment
 			continue
+		if training_food_upkeep > 0:
+			var available_food := maxi(0, int(state.get("food", 0)))
+			if available_food < training_food_upkeep:
+				assignment["fatigue"] = fatigue
+				assignments[fighter_id] = assignment
+				_append_event("%s missed supervised drills because the household could not provide the extra grain." % str(fighter.get("name", "A gladiator")))
+				continue
+			state["food"] = available_food - training_food_upkeep
 		active_drills[fighter_id] = station_id
 		var progress := maxi(0, int(assignment.get("progress", 0))) + 1
 		fatigue = mini(3, fatigue + 2)
-		var required_sessions := _training_sessions_required(station_level)
+		var required_sessions := _training_sessions_required(station_level, training_session_reduction)
 		if progress >= required_sessions:
 			var improved_value := mini(10, stat_value + 1)
 			fighter[stat_name] = improved_value
