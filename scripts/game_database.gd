@@ -7,6 +7,7 @@ var mythology: Dictionary = {}
 var sprites: Dictionary = {}
 var audio: Dictionary = {}
 var rivals: Dictionary = {}
+var beasts: Dictionary = {}
 var load_errors: Array[String] = []
 var is_ready: bool = false
 
@@ -21,6 +22,7 @@ func load_all() -> bool:
 	sprites = _read_json("res://data/sprites.json")
 	audio = _read_json("res://data/audio.json")
 	rivals = _read_json("res://data/rivals.json")
+	beasts = _read_json("res://data/beasts.json")
 	if not load_errors.is_empty():
 		is_ready = false
 		return false
@@ -28,6 +30,22 @@ func load_all() -> bool:
 	var trees: Dictionary = catalog.get("classSkillTrees", {})
 	if rivals.get("houses", []).size() != 4:
 		load_errors.append("Expected the four persistent rival houses.")
+	var beast_stages: Array = beasts.get("stages", [])
+	if int(beasts.get("schemaVersion", -1)) != 1 or str(beasts.get("modeId", "")) != "beasts":
+		load_errors.append("Beast profile catalogue must use schema version 1 and mode ID 'beasts'.")
+	if int(beasts.get("requiredRenown", -1)) != 160 or beast_stages.size() != 3:
+		load_errors.append("Beast profile catalogue must preserve the three stages and 160-renown legacy gate.")
+	var expected_beast_ids := ["syrian-wolf", "numidian-lion", "old-lion"]
+	for index in range(mini(beast_stages.size(), expected_beast_ids.size())):
+		var stage_value: Variant = beast_stages[index]
+		if not stage_value is Dictionary:
+			load_errors.append("Beast profile %d is not a dictionary." % index)
+			continue
+		var stage: Dictionary = stage_value
+		if str(stage.get("id", "")) != expected_beast_ids[index] or not bool(stage.get("beast", false)) or str(stage.get("actorKind", "")) != "beast":
+			load_errors.append("Beast profile %d lost its stable order or actor identity." % index)
+		if int(stage.get("hp", 0)) <= 0 or int(stage.get("strength", 0)) <= 0 or int(stage.get("defense", -1)) < 0:
+			load_errors.append("Beast profile %d has invalid combat values." % index)
 	var school_count := schools.size()
 	var node_count := 0
 	for school_id in trees:
