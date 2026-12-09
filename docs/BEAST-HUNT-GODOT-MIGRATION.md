@@ -106,7 +106,7 @@ Verified in the current branch:
 - `GameDatabase` loads `data/catalog.json`, `world.json`, `mythology.json`, `sprites.json`, `audio.json` and `rivals.json`. The native catalogue contains the Bestiarius school/passive, but no arena-mode/Beast-Hunt encounter catalogue.
 - `CombatSimulator.start_bout()` delegates to the generic team-bout constructor. Both sides are prepared as generic combat actors; the actor setup, weapon-profile selection, movement, attack cadence and hit resolution are gladiator/weapon-oriented. There is no beast actor kind, beast attack profile or beast-specific armour-bypass branch.
 - `main.gd::_build_arena_view()` exposes the current generic `BEGIN BOUT` flow. `_on_start_bout()` selects a format and roster; `_apply_bout_result()` settles one bout. There is no native Beast Hunt mode selector, three-stage controller, stage intermission or champion-purse settlement.
-- The native combat simulator and arena UI currently contain no Beast Hunt/beast rule branch. Do not treat P8's legacy JavaScript clear rates as native Godot balance evidence.
+- P203 now adds classless beast identity and pure legacy combat/weather/Bestiarius rule primitives. Generic gladiator combat explicitly rejects beast actors until a dedicated movement/attack controller exists. The native Arena still has no Beast Hunt event selector, stage controller, intermission, reward settlement or persistence. Do not treat P8's legacy JavaScript clear rates as native Godot balance evidence.
 
 ## 5. Portable work versus approval-gated work
 
@@ -140,4 +140,5 @@ The chained-card proposal in [ARENA-CHAINED-CARDS-DESIGN.md](ARENA-CHAINED-CARDS
 
 ## 7. Migration decision
 
-**P202 deliverable:** this contract and its source-contract regression only. No native Beast Hunt gameplay, save schema, recovery tuning, balance tuning, arena UI, or character/beast art is changed. Next implementation can isolate the beast combatant/rule primitive while the full chained-stage lifecycle remains blocked on owner-approved recovery/economy rules.
+**P202 deliverable:** this contract and its source-contract regression.
+**P203 progress:** the versioned three-beast data catalogue, classless beast identity normalizer, regional HP/strength scaling, legacy beast defence/guard/slip rule helpers, Bestiarius target/technique bonuses and dedicated beast-weather selection now exist as native primitives. Generic gladiator bout/FFA constructors reject beast actors rather than running them through an incorrect human combat profile. No event selector, stage controller, recovery, reward settlement, save lifecycle, balance tuning, arena UI or art has been added. The full chained-stage lifecycle remains blocked on owner-approved recovery/economy rules.
