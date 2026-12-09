@@ -27,6 +27,7 @@ var _bottom_row: HBoxContainer
 var _hud_labels: Dictionary = {}
 var _navigation_buttons: Dictionary = {}
 var _hotspots: Dictionary = {}
+var _private_chamber_hotspot_ids: Array[String] = []
 var _advance_button: Button
 
 
@@ -44,6 +45,7 @@ func _ready() -> void:
 func configure_campaign_state(campaign_state: Dictionary) -> void:
 	_campaign_state = campaign_state.duplicate(true)
 	_refresh_campaign_text()
+	_refresh_private_chamber_hotspots()
 
 
 func set_canvas_frame(canvas_rect: Rect2, integer_scale: int) -> void:
@@ -194,6 +196,74 @@ func _layout_controls() -> void:
 	_position_hotspot(_hotspots.get("tablinum") as Button, Rect2i(60, 52, 56, 43))
 	_position_hotspot(_hotspots.get("triclinium") as Button, Rect2i(364, 52, 56, 43))
 	_position_hotspot(_hotspots.get("architect") as Button, Rect2i(278, 56, 32, 43))
+	for chamber_index in range(_private_chamber_hotspot_ids.size()):
+		var room_id := _private_chamber_hotspot_ids[chamber_index]
+		var chamber_hotspot := _hotspots.get(room_id) as Button
+		_position_hotspot(chamber_hotspot, Rect2i(130 + chamber_index * 10, 67, 8, 18))
+
+
+func _refresh_private_chamber_hotspots() -> void:
+	var buildings: Variant = _campaign_state.get("ludusBuildings", {})
+	var chamber_count := 0
+	if buildings is Dictionary:
+		chamber_count = clampi(int(buildings.get("privateChambers", 0)), 0, 4)
+
+	var fighter_names: Dictionary = {}
+	var roster: Variant = _campaign_state.get("roster", [])
+	if roster is Array:
+		for fighter in roster:
+			if not fighter is Dictionary:
+				continue
+			var fighter_id := str(fighter.get("id", ""))
+			if not fighter_id.is_empty():
+				fighter_names[fighter_id] = str(fighter.get("name", "Gladiator"))
+
+	var occupants_by_room: Dictionary = {}
+	var assignments: Variant = _campaign_state.get("privateChamberAssignments", {})
+	if assignments is Dictionary:
+		for fighter_id_value in assignments:
+			var room_index := int(assignments[fighter_id_value])
+			if room_index < 0 or room_index >= chamber_count:
+				continue
+			var fighter_id := str(fighter_id_value)
+			occupants_by_room[room_index] = str(fighter_names.get(fighter_id, "Unknown gladiator"))
+
+	var desired_ids: Array[String] = []
+	for chamber_index in range(chamber_count):
+		var room_id := "private_chamber_%d" % (chamber_index + 1)
+		var occupant_name := str(occupants_by_room.get(chamber_index, ""))
+		var tooltip := "PRIVATE CHAMBER %d · VACANT. Select to open the architect and assign a gladiator." % (chamber_index + 1)
+		if not occupant_name.is_empty():
+			tooltip = "PRIVATE CHAMBER %d · OCCUPIED BY %s. Select to manage the assignment with the architect." % [
+				chamber_index + 1,
+				occupant_name
+			]
+		var chamber_hotspot := _hotspots.get(room_id) as Button
+		if chamber_hotspot == null:
+			_add_room_hotspot(room_id, Rect2i(130 + chamber_index * 10, 67, 8, 18), tooltip, "architect")
+			chamber_hotspot = _hotspots.get(room_id) as Button
+		else:
+			chamber_hotspot.tooltip_text = tooltip
+		chamber_hotspot.text = str(chamber_index + 1)
+		chamber_hotspot.add_theme_font_size_override("font_size", 12)
+		chamber_hotspot.add_theme_color_override(
+			"font_color",
+			Color("#e6c56f") if not occupant_name.is_empty() else Color("#c5b79d")
+		)
+		chamber_hotspot.add_theme_color_override("font_hover_color", Color("#fff0d4"))
+		chamber_hotspot.add_theme_color_override("font_pressed_color", Color("#e6c56f"))
+		_position_hotspot(chamber_hotspot, Rect2i(130 + chamber_index * 10, 67, 8, 18))
+		desired_ids.append(room_id)
+
+	for old_room_id in _private_chamber_hotspot_ids:
+		if desired_ids.has(old_room_id):
+			continue
+		var old_hotspot := _hotspots.get(old_room_id) as Button
+		if old_hotspot != null:
+			remove_child(old_hotspot)
+			old_hotspot.queue_free()
+		_hotspots.erase(old_room_id)
+	_private_chamber_hotspot_ids = desired_ids
 
 
 func _configure_navigation_button(button: Button) -> void:
