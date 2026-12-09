@@ -3251,7 +3251,7 @@ func _on_train_fighter(fighter_id: String) -> void:
 			break
 	if target.is_empty():
 		return
-	if bool(target.get("fallen", false)) or bool(target.get("freed", false)) or bool(target.get("executed", false)) or int(target.get("injured", 0)) > 0:
+	if bool(target.get("fallen", false)) or bool(target.get("freed", false)) or bool(target.get("executed", false)) or int(target.get("injured", 0)) > 0 or int(target.get("hp", 0)) <= 0:
 		campaign.state["eventLog"].append("%s cannot train until recovered and available." % str(target.get("name", "This fighter")))
 		campaign.save_campaign()
 		show_view("training")
