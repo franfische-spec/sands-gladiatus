@@ -846,7 +846,10 @@ func _build_roster_view() -> void:
 		var wound: Dictionary = campaign.normalize_acute_injury(fighter.get("acuteInjury", {}))
 		if active_fighter and not wound.is_empty():
 			var treatment_cost := campaign.acute_injury_treatment_cost(wound)
-			var treatment_button := _button("MEDICUS · %s · %d D" % [str(wound.get("treatmentName", "TREAT WOUND")).to_upper(), treatment_cost], Color("#74513a"))
+			var treatment_label := "MEDICUS · %s · %d D" % [str(wound.get("treatmentName", "TREAT WOUND")).to_upper(), treatment_cost]
+			if int(campaign.state.get("denarii", 0)) < treatment_cost:
+				treatment_label = "NEED %d D" % treatment_cost
+			var treatment_button := _button(treatment_label, Color("#74513a"))
 			treatment_button.custom_minimum_size = Vector2(184.0, 28.0)
 			treatment_button.disabled = combat.is_active() or int(campaign.state.get("denarii", 0)) < treatment_cost
 			treatment_button.pressed.connect(_on_treat_fighter_injury.bind(fighter_id))
@@ -856,7 +859,10 @@ func _build_roster_view() -> void:
 			var scar_value: Variant = scars[scar_index]
 			if scar_value is Dictionary and active_fighter and not bool(scar_value.get("rehabilitated", false)):
 				var scar_cost := campaign.scar_rehabilitation_cost()
-				var scar_button := _button("REHAB · %s · %d D" % [str(scar_value.get("name", "SCAR")).to_upper(), scar_cost], Color("#526044"))
+				var scar_label := "REHAB · %s · %d D" % [str(scar_value.get("name", "SCAR")).to_upper(), scar_cost]
+				if int(campaign.state.get("denarii", 0)) < scar_cost:
+					scar_label = "NEED %d D" % scar_cost
+				var scar_button := _button(scar_label, Color("#526044"))
 				scar_button.custom_minimum_size = Vector2(184.0, 28.0)
 				scar_button.disabled = combat.is_active() or int(campaign.state.get("denarii", 0)) < scar_cost
 				scar_button.pressed.connect(_on_rehabilitate_fighter_scar.bind(fighter_id, scar_index))
@@ -2635,7 +2641,18 @@ func _on_sanctuary_remembrance(fighter_id: String) -> void:
 	var result: Dictionary = campaign.remember_at_sanctuary(fighter_id)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
-	show_view("sanctuary")
+		show_view("sanctuary")
+		return
+	var messages := {
+		"arena-active": "The sanctuary is quiet during an active bout.",
+		"sanctuary-not-built": "The sanctuary must be commissioned by the architect.",
+		"not-fallen": "Only fallen gladiators can be remembered here.",
+		"already-remembered": "That gladiator has already been remembered."
+	}
+	var notice := AcceptDialog.new()
+	notice.dialog_text = str(messages.get(str(result.get("reason", "")), "The fallen gladiator could not be remembered."))
+	add_child(notice)
+	notice.popup_centered()
 
 
 func _build_champions_hall_view() -> void:
@@ -3067,10 +3084,18 @@ func _on_treat_fighter_injury(fighter_id: String) -> void:
 	if combat.is_active():
 		return
 	var result: Dictionary = campaign.treat_fighter_injury(fighter_id)
-	if not bool(result.get("ok", false)):
-		if is_instance_valid(arena_status):
-			arena_status.text = "The medicus could not treat that wound: %s." % str(result.get("reason", "unavailable"))
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+		show_view("roster")
 		return
+	var messages := {
+		"active-bout": "The medicus cannot treat wounds during an active bout.",
+		"funds": "The medicus requires %d denarii for that treatment." % int(result.get("cost", 0)),
+		"ineligible": "That gladiator cannot receive medicus treatment.",
+		"no-acute-injury": "That gladiator has no acute wound to treat.",
+		"unknown-injury": "The medicus does not recognize that wound."
+	}
+	campaign.state["eventLog"].append(str(messages.get(str(result.get("reason", "unavailable")), "The medicus could not treat that wound.")))
 	campaign.save_campaign()
 	show_view("roster")
 
@@ -3078,10 +3103,18 @@ func _on_rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> void:
 	if combat.is_active():
 		return
 	var result: Dictionary = campaign.rehabilitate_fighter_scar(fighter_id, scar_index)
-	if not bool(result.get("ok", false)):
-		if is_instance_valid(arena_status):
-			arena_status.text = "Scar rehabilitation could not be completed: %s." % str(result.get("reason", "unavailable"))
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+		show_view("roster")
 		return
+	var messages := {
+		"active-bout": "The medicus cannot rehabilitate scars during an active bout.",
+		"funds": "Scar rehabilitation requires %d denarii." % int(result.get("cost", 0)),
+		"ineligible": "That gladiator cannot receive scar rehabilitation.",
+		"scar-not-found": "That scar is no longer in the fighter record.",
+		"already-rehabilitated": "That scar has already been rehabilitated."
+	}
+	campaign.state["eventLog"].append(str(messages.get(str(result.get("reason", "unavailable")), "Scar rehabilitation could not be completed.")))
 	campaign.save_campaign()
 	show_view("roster")
 

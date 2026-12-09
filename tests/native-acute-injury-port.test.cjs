@@ -36,6 +36,15 @@ test('injury penalties affect combat attributes and native roster controls expos
   assert.match(main, /scar_button\.disabled = combat\.is_active\(\) or int\(campaign\.state\.get\("denarii", 0\)\) < scar_cost/);
 });
 
+test('medicus buttons and handlers explain unaffordable or rejected care', () => {
+  assert.match(main, /treatment_label = "NEED %d D" % treatment_cost/);
+  assert.match(main, /scar_label = "NEED %d D" % scar_cost/);
+  assert.match(main, /"funds": "The medicus requires %d denarii for that treatment\."/);
+  assert.match(main, /"funds": "Scar rehabilitation requires %d denarii\."/);
+  assert.doesNotMatch(main, /arena_status\.text = "The medicus could not treat that wound/);
+  assert.doesNotMatch(main, /arena_status\.text = "Scar rehabilitation could not be completed/);
+});
+
 test('Godot Native CI runs the direct acute-injury compatibility suite', () => {
   assert.match(workflow, /acute_injury_native_test\.gd/);
 });

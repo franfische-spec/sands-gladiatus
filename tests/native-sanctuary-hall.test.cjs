@@ -44,6 +44,11 @@ test('legacy unavailable actions explain themselves instead of failing silently'
   assert.match(main, /The ludus is full\. Commission courtyard space/);
 });
 
+test('sanctuary remembrance failures surface a dialog like prayer failures', () => {
+  assert.match(main, /"already-remembered": "That gladiator has already been remembered\."/);
+  assert.match(main, /_on_sanctuary_remembrance[\s\S]{0,900}AcceptDialog/);
+});
+
 test('pixel-yard memorial facade consumes saved champion identities and monument types', () => {
   assert.match(yard, /hall_monuments: Array = \[\]/);
   assert.match(yard, /func get_hall_monument_ids\(\)/);

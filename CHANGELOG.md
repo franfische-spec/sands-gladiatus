@@ -1,3 +1,10 @@
+## 2026-12-09 - P217: make medicus and remembrance failures visible
+
+- Roster medicus actions (acute-wound treatment and scar rehabilitation) no longer write errors to the Arena status label, which is invisible from the roster: unaffordable buttons now read `NEED <cost> D`, and rejected care appends a mapped message to the event log (insufficient denarii, inactive fighter, active bout, missing wound/scar).
+- Sanctuary remembrance failures now surface through the same dialog pattern as prayer failures instead of rebuilding the view silently.
+- No treatment costs, healing effects, eligibility rules or save fields changed.
+- Extended `tests/native-acute-injury-port.test.cjs` and `tests/native-sanctuary-hall.test.cjs`. Local Node contracts passed: acute-injury port, sanctuary hall, roster presentation, UI scroll layout, campaign store, ludus architect.
+
 ## 2026-12-09 - P216: add live Arena health and stamina bars (validation pending)
 
 - Added a render-only overlay above each active fighter in solo and team Arena combat. Health uses green/amber/red thresholds; stamina uses a separate muted gold bar.
