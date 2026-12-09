@@ -46,8 +46,13 @@ func _run() -> void:
 			failures.append("Beast silhouette occupies an implausible pixel footprint: %s (%d)." % [str(beast.get("id", "")), opaque])
 		if color_count.size() < 4:
 			failures.append("Beast renderer must use several crisp fur/outline tones: %s." % str(beast.get("id", "")))
-		if silhouette.get_pixel(0, 0).a > 0.0 or silhouette.get_pixel(31, 39).a <= 0.0:
-			failures.append("Beast silhouette mask must retain transparency and grounded feet: %s." % str(beast.get("id", "")))
+		var grounded_pixels := 0
+		for y in range(33, 40):
+			for x in range(32):
+				if silhouette.get_pixel(x, y).a > 0.0:
+					grounded_pixels += 1
+		if silhouette.get_pixel(0, 0).a > 0.0 or grounded_pixels < 8:
+			failures.append("Beast silhouette mask must retain transparency and readable grounded paws: %s." % str(beast.get("id", "")))
 		if _image_difference(idle, attack) < 4 or _image_difference(idle, locomotion) < 4:
 			failures.append("Beast attack and locomotion frames must visibly change its stance: %s." % str(beast.get("id", "")))
 		silhouettes.append(silhouette)
