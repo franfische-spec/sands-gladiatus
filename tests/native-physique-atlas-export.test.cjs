@@ -41,11 +41,11 @@ test('both production and physique review atlases are validated and uploaded by 
 
 
 test('native atlas exporter releases its database on success and every validation failure', () => {
-  assert.match(exporter, /func _finish_export\\(database: Node, exit_code: int\\) -> void:/);
-  assert.match(exporter, /database\\.queue_free\\(\\)\\s+await process_frame\\s+quit\\(exit_code\\)/);
-  assert.match(exporter, /await _finish_export\\(database, 1\\)/);
-  assert.match(exporter, /await _finish_export\\(database, 0\\)/);
-  assert.equal((exporter.match(/^\\s*quit\\(/gm) || []).length, 1);
+  assert.match(exporter, /func _finish_export\(database: Node, exit_code: int\) -> void:/);
+  assert.match(exporter, /database\.queue_free\(\)\s+await process_frame\s+quit\(exit_code\)/);
+  assert.match(exporter, /await _finish_export\(database, 1\)/);
+  assert.match(exporter, /await _finish_export\(database, 0\)/);
+  assert.equal((exporter.match(/^\s*quit\(/gm) || []).length, 1);
 });
 
 
