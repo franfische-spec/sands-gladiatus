@@ -1,6 +1,8 @@
 extends RefCounted
 class_name LanistaProgression
 
+const MAX_LEVEL := 20
+
 const SKILLS := [
 	{
 		"id": "mindControl", "name": "Arena Command", "branch": "command",
@@ -60,7 +62,7 @@ func default_state() -> Dictionary:
 
 func normalize(raw: Variant) -> Dictionary:
 	var state: Dictionary = raw.duplicate(true) if raw is Dictionary else {}
-	state["level"] = clampi(int(state.get("level", 1)), 1, 100)
+	state["level"] = clampi(int(state.get("level", 1)), 1, MAX_LEVEL)
 	state["xp"] = maxi(0, int(state.get("xp", 0)))
 	state["skillPoints"] = maxi(0, int(state.get("skillPoints", 0)))
 	var raw_ranks: Variant = state.get("skills", {})
@@ -70,6 +72,27 @@ func normalize(raw: Variant) -> Dictionary:
 		ranks[skill_id] = clampi(int(ranks.get(skill_id, 0)), 0, int(skill.get("maxRank", 1)))
 	state["skills"] = ranks
 	return state
+
+func experience_to_next_level(level: int) -> int:
+	var safe_level := clampi(level, 1, MAX_LEVEL)
+	return 100 + (safe_level - 1) * 50
+
+func award_experience(lanista: Dictionary, amount: int) -> Dictionary:
+	var normalized := normalize(lanista)
+	var gained := maxi(0, amount)
+	var level := int(normalized.get("level", 1))
+	var xp := int(normalized.get("xp", 0)) + gained
+	var points_gained := 0
+	while level < MAX_LEVEL and xp >= experience_to_next_level(level):
+		xp -= experience_to_next_level(level)
+		level += 1
+		points_gained += 1
+	normalized["level"] = level
+	normalized["xp"] = xp if level < MAX_LEVEL else mini(xp, experience_to_next_level(level) - 1)
+	normalized["skillPoints"] = int(normalized.get("skillPoints", 0)) + points_gained
+	lanista.clear()
+	lanista.merge(normalized, true)
+	return {"ok": true, "gained": gained, "levelsGained": points_gained, "level": level, "skillPoints": int(normalized["skillPoints"]), "xp": int(normalized["xp"]), "nextLevelXp": experience_to_next_level(level)}
 
 func find_skill(skill_id: String) -> Dictionary:
 	for skill in SKILLS:
