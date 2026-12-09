@@ -785,6 +785,7 @@ func _build_roster_view() -> void:
 		if active_fighter and not wound.is_empty():
 			var treatment_button := _button("MEDICUS · %s" % str(wound.get("treatmentName", "TREAT WOUND")).to_upper(), Color("#74513a"))
 			treatment_button.custom_minimum_size = Vector2(184.0, 28.0)
+			treatment_button.disabled = combat.is_active()
 			treatment_button.pressed.connect(_on_treat_fighter_injury.bind(fighter_id))
 			career.add_child(treatment_button)
 		var scars: Array = fighter.get("scars", [])
@@ -793,6 +794,7 @@ func _build_roster_view() -> void:
 			if scar_value is Dictionary and active_fighter and not bool(scar_value.get("rehabilitated", false)):
 				var scar_button := _button("REHABILITATE · %s" % str(scar_value.get("name", "SCAR")).to_upper(), Color("#526044"))
 				scar_button.custom_minimum_size = Vector2(184.0, 28.0)
+				scar_button.disabled = combat.is_active()
 				scar_button.pressed.connect(_on_rehabilitate_fighter_scar.bind(fighter_id, scar_index))
 				career.add_child(scar_button)
 
@@ -2712,6 +2714,8 @@ func _apply_arena_weather(fighter: Dictionary, arena_weather: Dictionary) -> voi
 	fighter["weatherRanged"] = modifiers.get("ranged", {})
 
 func _on_treat_fighter_injury(fighter_id: String) -> void:
+	if combat.is_active():
+		return
 	var result: Dictionary = campaign.treat_fighter_injury(fighter_id)
 	if not bool(result.get("ok", false)):
 		if is_instance_valid(arena_status):
@@ -2721,6 +2725,8 @@ func _on_treat_fighter_injury(fighter_id: String) -> void:
 	show_view("roster")
 
 func _on_rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> void:
+	if combat.is_active():
+		return
 	var result: Dictionary = campaign.rehabilitate_fighter_scar(fighter_id, scar_index)
 	if not bool(result.get("ok", false)):
 		if is_instance_valid(arena_status):
