@@ -1957,3 +1957,11 @@ This section closes the P189 implementation status recorded above. The earlier p
 - No store logic, costs, capacities, eligibility or save schema changed. Local Node contracts passed: `native-ludus-architect`, `native-ui-scroll-layout`, `native-sanctuary-hall`, `native-campaign-store`, `native-training-dossier`, `native-arena-reward-balance`.
 - P213 exact-head native CI [48357850803](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48357850803) was in progress at this checkpoint; the rebased P214 head needs its own Godot Native CI run before closing either entry.
 - Next: confirm both CI runs; then move from silent-action UX to the next balance item (data outliers in `data/catalog.json` schools/weapons) only with a small, test-backed change.
+
+## P215 ? catalog balance audit note, no data change (2026-12-09)
+
+- Read-only audit of `data/catalog.json` school stat totals and equipment cost bands. No data was changed.
+- School stat totals range from 96 (retiarius) to 114 (pugilist), with one deliberate elite outlier: spartan at 136 (defense 8, discipline 10, endurance 9, vitality 8, maxHp 54). The legacy JS balance audit (`scripts/combat-balance.cjs`, 4000 runs) also shows spartan dominating (100% win rate, longest bouts), and sagittarius weakest at range (31%). These read as intentional school identities (elite heavy vs fragile ranged), not copy errors.
+- Equipment cost bands are coherent: common 20-54, uncommon 31-98, rare 52-147 denarii.
+- Recommendation: do not equalize school totals or trim spartan in a drive-by change. Any spartan/ranged rebalance needs an explicit design decision plus parity updates in legacy `game-core.js` class data and the balance audit thresholds. Recorded here so the next agent does not repeat the scan.
+- Next safe work remains UI clarity/combat readability; balance-value changes stay owner-gated.
