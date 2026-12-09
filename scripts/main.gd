@@ -1240,7 +1240,7 @@ func _build_arena_view() -> void:
 	beast_body.add_theme_constant_override("separation", 6)
 	beast_panel.add_child(_with_margin(beast_body, 10, 8))
 	beast_body.add_child(_label("BEAST CHALLENGE · ONE CREATURE", 11, Color("#d2a66a"), true))
-	beast_body.add_child(_label("160 renown required. Select one eligible gladiator above. This is one independent encounter with normal single-bout settlement.", 10, Color("#c4b49a")))
+	beast_body.add_child(_label("%d renown required. Select one eligible gladiator above. This is one independent encounter with normal single-bout settlement." % int(database.beasts.get("requiredRenown", 160)), 10, Color("#c4b49a")))
 	var beast_row := HBoxContainer.new()
 	beast_row.add_theme_constant_override("separation", 8)
 	beast_body.add_child(beast_row)
@@ -2821,6 +2821,17 @@ func _scaled_selected_beast() -> Dictionary:
 		float(region.get("enemyStrength", 1.0))
 	)
 
+func _beast_reward_preview() -> String:
+	var win := _arena_reward("players_win", "beast_encounter")
+	var defeat := _arena_reward("enemies_win", "beast_encounter")
+	return "Single bout - Win: +%d denarii, +%d renown, +%d XP  -  Defeat: +%d XP, %+d morale." % [
+		int(win.get("denarii", 0)),
+		int(win.get("renown", 0)),
+		int(win.get("xp", 0)),
+		int(defeat.get("xp", 0)),
+		int(defeat.get("morale", 0))
+	]
+
 func _refresh_arena_beast_controls() -> void:
 	if not is_instance_valid(_arena_beast_start_button) or not is_instance_valid(_arena_beast_hint_label):
 		return
@@ -2851,7 +2862,7 @@ func _refresh_arena_beast_controls() -> void:
 		var weather_rules := campaign.combat_weather_modifiers(scaled_beast, weather)
 		var movement: Dictionary = scaled_beast.get("movement", {})
 		var attack: Dictionary = scaled_beast.get("attack", {})
-		_arena_beast_hint_label.text = "%s · %s | %s: %d HP · %d strength · %d defence | %s / %s | Weather: %s (slip %.0f%%)." % [
+		_arena_beast_hint_label.text = "%s · %s | %s: %d HP · %d strength · %d defence | %s / %s | Weather: %s (slip %.0f%%).\n%s" % [
 			str(scaled_beast.get("name", "Beast")),
 			str(region.get("name", "Rome")),
 			str(scaled_beast.get("style", "Arena beast")),
@@ -2861,7 +2872,8 @@ func _refresh_arena_beast_controls() -> void:
 			str(movement.get("style", "pursuit")).replace("-", " "),
 			str(attack.get("style", "strike")).replace("-", " "),
 			str(weather.get("name", "Clear")),
-			float(weather_rules.get("slip", 0.0)) * 100.0
+			float(weather_rules.get("slip", 0.0)) * 100.0,
+			_beast_reward_preview()
 		]
 
 func _on_arena_beast_selected(_index: int) -> void:
@@ -3165,27 +3177,44 @@ func _apply_bout_result() -> void:
 	var reward := _arena_reward(outcome)
 	for fighter_id in participant_ids:
 		campaign.award_fighter_experience(fighter_id, int(reward.get("xp", 0)))
+	var beast_bout := str(combat.battle.get("formatId", "")) == "beast_encounter"
+	var beast_name := "Arena beast"
+	if beast_bout:
+		var beasts: Array = combat.battle.get("enemies", [])
+		if not beasts.is_empty() and beasts[0] is Dictionary:
+			beast_name = str(beasts[0].get("name", beast_name))
 	var status_text := ""
 	if outcome == "players_win":
 		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + int(reward.get("denarii", 0))
 		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + int(reward.get("renown", 0))
 		campaign.state["morale"] = clampi(int(campaign.state.get("morale", 50)) + int(reward.get("morale", 0)), 0, 100)
-		status_text = "VICTORY - %d GLADIATORS - +%d DENARII - +%d RENOWN - +%d XP" % [participant_ids.size(), int(reward.get("denarii", 0)), int(reward.get("renown", 0)), int(reward.get("xp", 0))]
-		campaign.state["eventLog"].append("The house won an arena bout with %d gladiators and earned %d denarii and %d renown." % [participant_ids.size(), int(reward.get("denarii", 0)), int(reward.get("renown", 0))])
+		if beast_bout:
+			status_text = "BEAST SLAIN - %s - +%d DENARII - +%d RENOWN - +%d XP" % [beast_name.to_upper(), int(reward.get("denarii", 0)), int(reward.get("renown", 0)), int(reward.get("xp", 0))]
+			campaign.state["eventLog"].append("The house felled %s in the arena and earned %d denarii and %d renown." % [beast_name, int(reward.get("denarii", 0)), int(reward.get("renown", 0))])
+		else:
+			status_text = "VICTORY - %d GLADIATORS - +%d DENARII - +%d RENOWN - +%d XP" % [participant_ids.size(), int(reward.get("denarii", 0)), int(reward.get("renown", 0)), int(reward.get("xp", 0))]
+			campaign.state["eventLog"].append("The house won an arena bout with %d gladiators and earned %d denarii and %d renown." % [participant_ids.size(), int(reward.get("denarii", 0)), int(reward.get("renown", 0))])
 	elif outcome == "draw":
 		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + int(reward.get("denarii", 0))
 		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + int(reward.get("renown", 0))
 		campaign.state["morale"] = clampi(int(campaign.state.get("morale", 50)) + int(reward.get("morale", 0)), 0, 100)
-		status_text = "DRAW - BOTH SIDES EXHAUSTED - +%d DENARII - +%d XP" % [int(reward.get("denarii", 0)), int(reward.get("xp", 0))]
-		campaign.state["eventLog"].append("An arena bout ended without a surviving side. The crowd still tossed %d denarii." % int(reward.get("denarii", 0)))
+		if beast_bout:
+			status_text = "THE BEAST STANDS - BOTH SIDES EXHAUSTED - +%d DENARII - +%d XP" % [int(reward.get("denarii", 0)), int(reward.get("xp", 0))]
+			campaign.state["eventLog"].append("%s and the challenger exhausted each other. The crowd still tossed %d denarii." % [beast_name, int(reward.get("denarii", 0))])
+		else:
+			status_text = "DRAW - BOTH SIDES EXHAUSTED - +%d DENARII - +%d XP" % [int(reward.get("denarii", 0)), int(reward.get("xp", 0))]
+			campaign.state["eventLog"].append("An arena bout ended without a surviving side. The crowd still tossed %d denarii." % int(reward.get("denarii", 0)))
 	else:
 		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + int(reward.get("denarii", 0))
 		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + int(reward.get("renown", 0))
 		campaign.state["morale"] = clampi(int(campaign.state.get("morale", 50)) + int(reward.get("morale", 0)), 0, 100)
-		status_text = "DEFEAT - THE HOUSE MUST RECOVER - +%d XP" % int(reward.get("xp", 0))
+		status_text = ("THE BEAST PREVAILS" if beast_bout else "DEFEAT") + " - THE HOUSE MUST RECOVER - +%d XP" % int(reward.get("xp", 0))
 		if int(reward.get("denarii", 0)) > 0:
 			status_text += " - +%d DENARII" % int(reward.get("denarii", 0))
-		campaign.state["eventLog"].append("The arena bout ended in defeat. The survivors gain %d XP and the house plans the next card." % int(reward.get("xp", 0)))
+		if beast_bout:
+			campaign.state["eventLog"].append("%s survived the challenge. The survivors gain %d XP and the house plans the next card." % [beast_name, int(reward.get("xp", 0))])
+		else:
+			campaign.state["eventLog"].append("The arena bout ended in defeat. The survivors gain %d XP and the house plans the next card." % int(reward.get("xp", 0)))
 	campaign.save_campaign()
 	if is_instance_valid(arena_status):
 		arena_status.text = status_text

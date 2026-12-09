@@ -28,3 +28,19 @@ test('arena UI previews rewards and supports instant resolution plus watch speed
   assert.match(main, /quick\.disabled = _eligible_arena_roster\(\)\.is_empty\(\) or not has_format/);
   assert.match(main, /No valid arena format is available for the current roster\./);
 });
+
+test('beast challenge surfaces data-driven gate and expected single-bout rewards', () => {
+  assert.match(main, /func _beast_reward_preview\(\) -> String/);
+  assert.match(main, /_arena_reward\("players_win", "beast_encounter"\)/);
+  assert.match(main, /_arena_reward\("enemies_win", "beast_encounter"\)/);
+  assert.match(main, /_beast_reward_preview\(\)/);
+  assert.match(main, /database\.beasts\.get\("requiredRenown", 160\)/);
+  assert.doesNotMatch(main, /"160 renown required\./);
+});
+
+test('beast settlement uses beast-specific outcome messaging', () => {
+  assert.match(main, /var beast_bout := str\(combat\.battle\.get\("formatId", ""\)\) == "beast_encounter"/);
+  assert.match(main, /BEAST SLAIN - %s - \+%d DENARII/);
+  assert.match(main, /THE BEAST STANDS/);
+  assert.match(main, /THE BEAST PREVAILS/);
+});
