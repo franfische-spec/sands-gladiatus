@@ -20,6 +20,7 @@ const REVIEW_CAMPAIGN_STATE: Dictionary = {
 }
 
 var _database: GameDatabase
+var _review_store: Node
 
 
 func _initialize() -> void:
@@ -40,8 +41,9 @@ func _capture_resolutions() -> void:
 		_fail("Could not load real Gladiator sprite data for the Step 6 yard capture.")
 		return
 
-	var review_store = STORE_SCRIPT.new()
-	var review_state: Dictionary = review_store.create_new_campaign(_database)
+	_review_store = STORE_SCRIPT.new()
+	root.add_child(_review_store)
+	var review_state: Dictionary = _review_store.create_new_campaign(_database)
 	review_state["upgrades"] = REVIEW_CAMPAIGN_STATE.get("upgrades", {}).duplicate(true)
 	review_state["season"] = "summer"
 	review_state["weather"] = "clear"
@@ -150,6 +152,10 @@ func _capture_resolutions() -> void:
 		])
 		capture_viewport.queue_free()
 		await process_frame
+	_review_store.queue_free()
+	_database.queue_free()
+	await process_frame
+	await process_frame
 	quit(0)
 
 
