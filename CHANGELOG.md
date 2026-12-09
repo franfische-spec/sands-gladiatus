@@ -1,3 +1,10 @@
+## 2026-12-09 — P226: GitHub Actions Node 24 migration verified
+
+- Migrated the six active workflows to Node 24-compatible `actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-python@v7` and `actions/upload-artifact@v7` references.
+- Added `tests/github-actions-runtime.test.cjs` and wired it into Godot Native CI so future workflow changes cannot silently reintroduce unsupported first-party action majors.
+- Exact-head Godot Native CI [48388674676](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48388674676) on `331a4db02f393b057becfc2484bd093249b4c12f` passed: 231/231 Node contracts; all native Godot import/boot, combat, save, renderer and Ludus suites; Allegro atlas checks; Arena/Ludus/UI captures; and Windows/Linux desktop exports. The job completed 39 successful steps with only the optional diagnostics upload skipped.
+- Confirmed all six active workflow files reference the approved @v7 action majors and the exact-head job log contains no Node 20 action-runtime deprecation warning. CI exports are not a manual desktop playtest or measured p95 60 FPS result.
+
 ## 2026-12-09 — P226: migrate active GitHub Actions to Node 24
 
 - Updated all six active workflows to Node 24-compatible action majors: checkout@v7, setup-node@v7, setup-python@v7 and upload-artifact@v7.

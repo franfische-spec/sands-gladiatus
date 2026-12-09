@@ -1142,4 +1142,4 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 ## P226 — GitHub Actions Node 24 migration (2026-12-09)
 - [x] Upgrade checkout, setup-node, setup-python and upload-artifact actions in all six active workflows to Node 24-compatible major releases.
 - [x] Add an automated contract that checks supported first-party action refs across active workflow files.
-- [ ] Verify exact-head Godot Native CI and other affected workflows; confirm the Node 20 action-runtime deprecation warning is gone.
+- [x] Verify exact-head Godot Native CI [48388674676](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48388674676) on `331a4db02f393b057becfc2484bd093249b4c12f`: 40 workflow steps (39 successful, optional diagnostics upload skipped), 231/231 Node contracts, all six workflow files checked for Node 24-compatible action refs, zero Node 20 action-runtime deprecation warnings, and successful Windows/Linux desktop exports.
