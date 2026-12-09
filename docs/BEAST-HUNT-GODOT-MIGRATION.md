@@ -157,3 +157,15 @@ The versioned data catalogue is now schema version 2. Each beast carries a separ
 The pure BeastCombatRules helpers validate and expose these profiles, calculate a deterministic movement distance for a bounded integration step (maximum 0.20 s, matching CombatSimulator), and report whether an attack is in reach and its cooldown is ready. They do not choose targets, move an actor, roll damage, emit events, or run a battle. Regional scaling changes HP/strength only and preserves the movement/cadence profile.
 
 These values are a first differentiation contract for future single-stage creature-controller work. They must be measured in a dedicated deterministic matchup harness before being treated as final balance. No Beast Hunt stage controller, event lifecycle, recovery, reward settlement, save state, combat UI, damage tuning or character art is part of P204. The chained-card recovery/economy owner-approval gate remains unchanged.
+
+
+## 9. P205 — single-stage encounter controller
+
+P205 adds a dedicated `CombatSimulator.start_beast_encounter()` path for exactly one eligible gladiator and one normalized beast. It is not a chained card and is not wired into the campaign economy or persistent save lifecycle.
+
+- The gladiator is prepared through the existing combat actor path and attacks using the established weapon/range/stamina/skill pipeline, including Bestiarius target bonuses.
+- The beast retains its classless identity and uses its species-specific P204 movement profile to pursue. Its P204 attack profile drives a visible telegraph, wind-up, reach check, attack resolution and recovery.
+- Beast attacks are resolved through `BeastCombatRules.resolve_beast_attack()`: weather evasion is checked first, then the legacy 0.65 armour-bypass/guard/endurance equation, then the existing weather-slip floor reduction. Beasts do not use gladiator weapon-parry rules.
+- The battle advances through the same deterministic `CombatSimulator.step()` clock as ordinary combat. Seeded regression tests compare both sides' health and creature movement, require a telegraph and a bounded terminal result, and reject unavailable fighters. Generic duel/team/FFA constructors continue rejecting beast actors.
+
+**Explicit exclusions:** no three-stage card, stage transitions, healing/recovery, Medicus or salve consumption, ammunition/re-arm ledger, reward/purse settlement, save-schema or resume behavior, Arena UI, Issue #14 retuning or character-art changes. The chained-card economy/recovery gate remains closed pending owner approval. P205 first validates the standalone encounter engine; presentation and campaign integration are later work.

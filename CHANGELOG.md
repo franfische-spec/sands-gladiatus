@@ -1,8 +1,15 @@
+## 2026-12-09 — P205: implement the single-beast encounter controller
+
+- Added a dedicated one-fighter/one-beast encounter path to the Godot combat simulator. The fighter continues through the established gladiator attack pipeline; beasts pursue using their species movement profile and resolve attacks through telegraph, wind-up, recovery, reach, guard, weather-evasion and weather-slip rules.
+- Added a pure native beast-attack resolution helper that preserves the legacy armour-bypass/guard/endurance equation, plus deterministic Godot regressions for guard, evasion, slip, movement, terminal outcomes and invalid participants. Extended the Node source contract.
+- No chained three-stage event, recovery/reward/economy lifecycle, save schema, Arena UI or character art has been added. P205 PR #28 is open; its exact-head Godot Native CI is still running.
 ## 2026-12-09 — P204: define isolated beast movement and attack cadence
 
 - Versioned the beast catalogue to schema 2 and added distinct, data-driven movement/attack identities for the Syrian Wolf, Numidian Lion and Old Lion.
 - Added pure profile validation, bounded movement-step distance and attack-readiness helpers. Native regressions cover species differentiation, cadence ordering, reach/cooldown gates and regional-scaling invariance; the Node contract checks the exact catalogue.
-- These are initial native tuning baselines, not legacy values or a live combat controller. No stage lifecycle, recovery, rewards, save state, damage tuning, UI or gladiator art changed. CI verification is pending on this commit.
+- These are initial native tuning baselines, not legacy values or a live combat controller. No stage lifecycle, recovery, rewards, save state, damage tuning, UI or gladiator art changed.
+- Exact-head Godot Native CI run [48341346947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48341346947) passed all 36 executable steps on implementation commit 20cca97b58784eca6816b2ea37d1557151bbad29. PR #27 added malformed-profile rejection tests and was merged.
+- The subsequent market/arena UI parse error was fixed in commit 0982e4f90dafcc16ff0a6decb009ecffc92c2aef; exact-head Godot Native CI run [48342293010](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48342293010) passed. The following workflow reward-balance contract update [48342499964](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48342499964) also passed.
 
 ## 2026-12-09 — P203: add native beast combat identity and rule primitives
 
