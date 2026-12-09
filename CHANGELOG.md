@@ -1,3 +1,10 @@
+## 2026-12-09 — P225: counted equipment-slot filters in the Market
+
+- Added a compact armoury filter row for weapon, off-hand, head, chest, shoulders, waist, legs and shield, showing compatible-piece counts for the selected gladiator's school.
+- The active slot is visibly selected; selecting a filter re-renders only matching equipment rows, preserves the existing compatibility/rarity/modifier/price/purchase display, and falls back to ALL when a new fighter has no pieces in the previous slot.
+- Added a native UI-capture interaction check that presses a real slot filter, verifies every visible row belongs to that slot, restores ALL, and captures the complete shop.
+- No campaign/save data, stock, prices, upgrade discounts, equipment stats, school rules or purchase behavior changed. Exact-head Godot Native CI is pending; do not mark P225 verified until the full capture and Node/native tests pass.
+
 ## 2026-12-09 — P224: release native test and capture fixtures before headless shutdown
 
 - The owner added explicit SceneTree ownership and queue-free/frame-flush cleanup to relationship, training-station, Ludus Step 7, Architect and Sanctuary/Hall CampaignStore fixtures; beast visual tests now free temporary PixelFighter gait drivers. These changes were independently reviewed and preserved.

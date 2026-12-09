@@ -35,6 +35,7 @@ var _skill_fighter_selector: OptionButton
 var _selected_skill_fighter_id := ""
 var _selected_skill_school_id := ""
 var _selected_shop_fighter_id := ""
+var _selected_shop_slot_filter := "all"
 var _selected_relationship_fighter_id := ""
 var _view_container: VBoxContainer
 var _skill_node_list: VBoxContainer
@@ -2155,10 +2156,61 @@ func _build_market_view() -> void:
 				if item.get("classes", []).has(str(fighter.get("classId", ""))):
 					compatible.append(str(item_id))
 			compatible.sort()
+			var slot_counts: Dictionary = {}
+			for compatible_item_id in compatible:
+				var compatible_item: Dictionary = equipment[compatible_item_id]
+				var compatible_slot := str(compatible_item.get("slot", ""))
+				slot_counts[compatible_slot] = int(slot_counts.get(compatible_slot, 0)) + 1
+			var slot_order: Array[String] = ["weapon", "offhandWeapon", "head", "chest", "shoulders", "waist", "legs", "shield"]
+			var available_filters: Array[String] = ["all"]
+			for slot_id in slot_order:
+				if slot_counts.has(slot_id):
+					available_filters.append(slot_id)
+			var other_slots: Array[String] = []
+			for slot_value in slot_counts.keys():
+				var other_slot := str(slot_value)
+				if not slot_order.has(other_slot):
+					other_slots.append(other_slot)
+			other_slots.sort()
+			available_filters.append_array(other_slots)
+			if _selected_shop_slot_filter != "all" and not slot_counts.has(_selected_shop_slot_filter):
+				_selected_shop_slot_filter = "all"
+			var filter_header := HBoxContainer.new()
+			filter_header.add_theme_constant_override("separation", 10)
+			filter_header.add_child(_label("BROWSE BY SLOT", 9, Color("#b08b55"), true))
+			var filter_spacer := Control.new()
+			filter_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			filter_header.add_child(filter_spacer)
+			filter_header.add_child(_label("%d COMPATIBLE PIECES" % compatible.size(), 8, Color("#b8aa91")))
+			_view_container.add_child(filter_header)
+			var filter_row := HBoxContainer.new()
+			filter_row.name = "ArmourySlotFilters"
+			filter_row.add_theme_constant_override("separation", 6)
+			_view_container.add_child(filter_row)
+			for slot_id in available_filters:
+				var filter_label := "ALL"
+				var filter_count := compatible.size()
+				if slot_id != "all":
+					filter_label = _armoury_slot_label(slot_id)
+					filter_count = int(slot_counts.get(slot_id, 0))
+				var selected := _selected_shop_slot_filter == slot_id
+				var filter_color := Color("#40372c") if not selected else Color("#725536")
+				var filter_button := _button("%s · %d" % [filter_label, filter_count], filter_color)
+				filter_button.name = "ArmourySlotFilter_%s" % slot_id
+				filter_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				filter_button.toggle_mode = true
+				filter_button.button_pressed = selected
+				filter_button.tooltip_text = "Show only %s equipment for this gladiator." % filter_label.to_lower()
+				filter_button.pressed.connect(_on_shop_slot_filter_selected.bind(slot_id))
+				filter_row.add_child(filter_button)
 			var gear: Dictionary = fighter.get("gear", {})
+			var displayed_equipment_count := 0
 			for item_id in compatible:
 				var item: Dictionary = equipment[item_id]
 				var slot := str(item.get("slot", ""))
+				if _selected_shop_slot_filter != "all" and slot != _selected_shop_slot_filter:
+					continue
+				displayed_equipment_count += 1
 				var owned := str(gear.get(slot, "")) == item_id
 				var rarity := str(item.get("rarity", "common"))
 				var rarity_border := Color("#655b49")
@@ -2168,6 +2220,7 @@ func _build_market_view() -> void:
 					rarity_border = Color("#a27b4e")
 				var panel := PanelContainer.new()
 				panel.name = "ArmouryItem_%s" % item_id
+				panel.set_meta("ArmourySlot", slot)
 				panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), rarity_border, 0))
 				equipment_list.add_child(panel)
 				var row := HBoxContainer.new()
@@ -2199,12 +2252,30 @@ func _build_market_view() -> void:
 				if not owned:
 					buy.pressed.connect(_on_purchase_equipment.bind(item_id, _selected_shop_fighter_id))
 				row.add_child(buy)
+			if displayed_equipment_count == 0:
+				equipment_list.add_child(_label("No compatible equipment is currently listed for this slot.", 10, Color("#b8aa91")))
 
 func _on_shop_fighter_selected(index: int, selector: OptionButton) -> void:
 	if index < 0:
 		return
 	_selected_shop_fighter_id = str(selector.get_item_metadata(index))
+	_selected_shop_slot_filter = "all"
 	show_view("market")
+
+func _on_shop_slot_filter_selected(slot_id: String) -> void:
+	_selected_shop_slot_filter = slot_id
+	show_view("market")
+
+
+func _armoury_slot_label(slot: String) -> String:
+	match slot:
+		"offhandWeapon":
+			return "OFF-HAND"
+		"shoulders":
+			return "SHOULDERS"
+		_:
+			return slot.replace("_", " ").to_upper()
+
 
 func _fighter_by_id(fighter_id: String) -> Dictionary:
 	for fighter in campaign.state.get("roster", []):

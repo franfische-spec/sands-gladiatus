@@ -1130,3 +1130,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Free temporary beast animation-driver Nodes and release the atlas export database on all success/error exits.
 - [x] Release the Ludus screenshot capture's CampaignStore, viewport and GameDatabase on success and failure.
 - [x] Confirmed on exact-head Godot Native CI [48385339032](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48385339032): corrected Node contracts, exporter and capture finalizer passed; all P222/P224 ObjectDB/resource shutdown warnings are gone.
+
+
+## P225 — Market equipment browsing (2026-12-09)
+- [x] Add slot filters with compatible-item counts for every supported equipment slot.
+- [x] Preserve school compatibility, rarity, modifier summaries, ownership state, prices and purchase callbacks.
+- [x] Test selecting a real filter, verifying every displayed item belongs to it, and restoring the full list.
+- [ ] Confirm exact-head Godot Native CI and review the updated Market capture.

@@ -203,6 +203,44 @@ func _capture_review_screens() -> void:
 		_fail("Market armoury did not render five compatible pixel equipment icons (items=%d icons=%d)." % [equipment_nodes.get_child_count() if equipment_nodes else 0, armoury_icons.size()])
 		return
 	print("UI_MARKET_ARMOURY_OK items=%d pixel_icons=%d" % [equipment_nodes.get_child_count(), armoury_icons.size()])
+	var all_filter := _app.find_child("ArmourySlotFilter_all", true, false) as Button
+	var slot_filter_nodes := _app.find_children("ArmourySlotFilter_*", "Button", true, false)
+	if all_filter == null or slot_filter_nodes.size() < 2:
+		_fail("The Market did not render an ALL filter and at least one compatible equipment slot.")
+		return
+	var test_slot_filter: Button
+	for filter_node in slot_filter_nodes:
+		var candidate := filter_node as Button
+		if candidate != null and candidate.name != "ArmourySlotFilter_all":
+			test_slot_filter = candidate
+			break
+	if test_slot_filter == null:
+		_fail("The Market slot filter row had no selectable equipment category.")
+		return
+	var test_slot_id := str(test_slot_filter.name).trim_prefix("ArmourySlotFilter_")
+	test_slot_filter.button_pressed = true
+	test_slot_filter.pressed.emit()
+	await _settle_frames(3)
+	var filtered_list := _app.find_child("EquipmentList", true, false) as VBoxContainer
+	if filtered_list == null or filtered_list.get_child_count() <= 0:
+		_fail("Selecting a Market equipment slot rendered no compatible entries.")
+		return
+	for equipment_node in filtered_list.get_children():
+		if equipment_node is PanelContainer and str(equipment_node.get_meta("ArmourySlot", "")) != test_slot_id:
+			_fail("The Market slot filter displayed an item outside the selected category.")
+			return
+	print("UI_MARKET_SLOT_FILTER_OK slot=%s items=%d" % [test_slot_id, filtered_list.get_child_count()])
+	var all_filter_after := _app.find_child("ArmourySlotFilter_all", true, false) as Button
+	if all_filter_after == null:
+		_fail("The Market could not restore its ALL equipment filter.")
+		return
+	all_filter_after.button_pressed = true
+	all_filter_after.pressed.emit()
+	await _settle_frames(3)
+	equipment_nodes = _app.find_child("EquipmentList", true, false) as VBoxContainer
+	if equipment_nodes == null or equipment_nodes.get_child_count() < 5:
+		_fail("Restoring the ALL equipment filter did not restore the full armoury list.")
+		return
 	if not await _save_view("market-shop.png"):
 		return
 

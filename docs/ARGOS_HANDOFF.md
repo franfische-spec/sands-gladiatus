@@ -2124,3 +2124,13 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Marked the P222 shutdown-warning follow-up and P224 cleanup verification complete in `ROADMAP.md`.
 - No gameplay behavior, save schema, combat outcomes, rewards, roster eligibility, visual output, fighter/gladiator sprites or default startup view changed. Human/gladiator art remains paused; Ludus Step 8 remains owner-gated. Do not claim manual desktop playtesting or measured p95 60 FPS from these tests.
 
+
+
+## P225 — Market equipment browsing (2026-12-09)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; base source HEAD: `0183232b3939b199cb3ba23840dea483b7162ce0`.
+- Reviewed current CI captures for entry, Ludus, skill trees, Market and Arena. The Market had a single long armoury list despite already having per-slot pixel glyphs and school compatibility.
+- Added counted slot-filter buttons (ALL, weapon, off-hand, head, chest, shoulders, waist, legs and shield). Counts derive only from school-compatible items; the active chip is highlighted, its filter controls the rendered rows, and changing selected fighter resets the filter to ALL. If a filtered slot has no available compatible items, the view recovers to ALL rather than showing an accidental empty panel.
+- Equipment cards retain original 24x24 nearest-neighbour glyphs, rarity borders, modifier summaries, equipped state, prices and existing purchase callbacks. No simulation, campaign data, save format, stock, discounts, balance or art changed.
+- Extended `tests/native-market-armoury.test.cjs` with source contracts and `tools/capture_ui_review.gd` with a native interaction scenario: emit a real filter button signal, assert every displayed equipment node reports the selected slot, restore ALL and capture the full Market screen.
+- Exact-head validation is pending. Review the Node contract and full Godot UI capture workflow, inspect the new `market-shop.png`, and only then close P225. Human/gladiator art remains paused; Ludus Step 8/default screen remains owner-gated.
