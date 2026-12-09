@@ -1,7 +1,7 @@
 extends Node2D
+class_name PixelFighter
 
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
-class_name PixelFighter
 
 const RENDERER_SCRIPT = preload("res://scripts/pixel_template_renderer.gd")
 const DEFENSIVE_CONTACT_OVERLAY_SCRIPT = preload("res://scripts/pixel_contact_overlay.gd")
