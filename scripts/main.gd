@@ -740,7 +740,8 @@ func _build_roster_view() -> void:
 			["STRENGTH", "strength"], ["TECHNIQUE", "technique"], ["DEFENCE", "defense"],
 			["ENDURANCE", "endurance"], ["AGILITY", "agility"], ["DISCIPLINE", "discipline"]
 		]:
-			var stat_metric := _metric(str(stat[0]), str(fighter.get(str(stat[1]), 0)))
+			var effective_value := maxi(0, int(fighter.get(str(stat[1]), 0)) - campaign.injury_stat_penalty(fighter, str(stat[1])))
+			var stat_metric := _metric(str(stat[0]), str(effective_value))
 			stat_metric.custom_minimum_size = Vector2(90.0, 0.0)
 			stat_metric.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			stats.add_child(stat_metric)
@@ -780,6 +781,20 @@ func _build_roster_view() -> void:
 		relationship_button.custom_minimum_size = Vector2(184.0, 29.0)
 		relationship_button.pressed.connect(_on_open_fighter_relationships.bind(fighter_id))
 		career.add_child(relationship_button)
+		var wound: Dictionary = campaign.normalize_acute_injury(fighter.get("acuteInjury", {}))
+		if active_fighter and not wound.is_empty():
+			var treatment_button := _button("MEDICUS · %s" % str(wound.get("treatmentName", "TREAT WOUND")).to_upper(), Color("#74513a"))
+			treatment_button.custom_minimum_size = Vector2(184.0, 28.0)
+			treatment_button.pressed.connect(_on_treat_fighter_injury.bind(fighter_id))
+			career.add_child(treatment_button)
+		var scars: Array = fighter.get("scars", [])
+		for scar_index in range(scars.size()):
+			var scar_value: Variant = scars[scar_index]
+			if scar_value is Dictionary and active_fighter and not bool(scar_value.get("rehabilitated", false)):
+				var scar_button := _button("REHABILITATE · %s" % str(scar_value.get("name", "SCAR")).to_upper(), Color("#526044"))
+				scar_button.custom_minimum_size = Vector2(184.0, 28.0)
+				scar_button.pressed.connect(_on_rehabilitate_fighter_scar.bind(fighter_id, scar_index))
+				career.add_child(scar_button)
 
 func _build_relationship_history_view() -> void:
 	_view_container.add_child(_section_heading("BONDS & SHARED HISTORY", "Friendship, rivalry, trust and debt are built through shared events. Household loyalty and fear remain separate."))
@@ -2696,11 +2711,27 @@ func _apply_arena_weather(fighter: Dictionary, arena_weather: Dictionary) -> voi
 	fighter["weatherEvasion"] = float(modifiers.get("evasion", 0.0))
 	fighter["weatherRanged"] = modifiers.get("ranged", {})
 
+func _on_treat_fighter_injury(fighter_id: String) -> void:
+	var result: Dictionary = campaign.treat_fighter_injury(fighter_id)
+	if not bool(result.get("ok", false)):
+		arena_status.text = "The medicus could not treat that wound: %s." % str(result.get("reason", "unavailable"))
+		return
+	campaign.save_campaign()
+	show_view("roster")
+
+func _on_rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> void:
+	var result: Dictionary = campaign.rehabilitate_fighter_scar(fighter_id, scar_index)
+	if not bool(result.get("ok", false)):
+		arena_status.text = "Scar rehabilitation could not be completed: %s." % str(result.get("reason", "unavailable"))
+		return
+	campaign.save_campaign()
+	show_view("roster")
+
 func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var fighter := source.duplicate(true)
 	var bonuses: Dictionary = skill_system.calculate_bonuses(fighter, database.catalog)
 	for stat_name in ["strength", "technique", "defense", "agility", "luck", "reflexes", "intelligence", "endurance", "vitality", "perception", "discipline", "charisma"]:
-		fighter[stat_name] = int(fighter.get(stat_name, 0)) + int(bonuses.get(stat_name, 0))
+		fighter[stat_name] = int(fighter.get(stat_name, 0)) + int(bonuses.get(stat_name, 0)) - campaign.injury_stat_penalty(fighter, stat_name)
 	var equipment: Dictionary = database.catalog.get("equipment", {})
 	var gear: Dictionary = fighter.get("gear", {})
 	for slot in ["head", "chest", "shoulders", "waist", "legs", "shield", "offhandWeapon"]:

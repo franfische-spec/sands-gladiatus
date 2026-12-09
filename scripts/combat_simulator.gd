@@ -430,6 +430,7 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	actor["initiativeSeed"] = rng.randf()
 	actor["skillBonuses"] = actor.get("skillBonuses", {}) if actor.get("skillBonuses", {}) is Dictionary else {}
 	actor["combatMemory"] = actor.get("combatMemory", {}).duplicate(true) if actor.get("combatMemory", {}) is Dictionary else {}
+	actor["injuryEvents"] = []
 	actor["tacticalExperience"] = maxi(0, int(actor.get("tacticalExperience", 0)))
 	actor["lastMove"] = "guard"
 	return actor
@@ -748,6 +749,16 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		damage = maxi(1, int(round(float(damage) * (1.5 + float(attack_bonuses.get("critDamage", 0)) * 0.01))))
 	var current_hp := int(defender.get("hp", 0))
 	defender["hp"] = maxi(0, current_hp - damage)
+	if damage >= 3 and int(defender["hp"]) > 0:
+		var injury_events: Array = defender.get("injuryEvents", [])
+		injury_events.append({
+			"damage": damage,
+			"vitality": float(defender.get("vitality", 4)),
+			"typeRoll": rng.randf(),
+			"scarRoll": rng.randf(),
+			"scarTypeRoll": rng.randf()
+		})
+		defender["injuryEvents"] = injury_events
 	defender["phase"] = "hit"
 	defender["phaseTime"] = 0.28
 	defender["stamina"] = maxf(0.0, float(defender["stamina"]) - damage * 0.55)

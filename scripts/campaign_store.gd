@@ -126,12 +126,196 @@ func save_campaign() -> bool:
 	file.flush()
 	return true
 
+const ACUTE_INJURY_TYPES := {
+	"laceration": {"name": "Laceration", "detail": "An open cut that needs cleaning and careful dressing.", "stat": "endurance", "treatmentId": "dress", "treatmentName": "Clean & stitch", "treatmentBaseCost": 8},
+	"contusion": {"name": "Deep contusion", "detail": "A heavy impact has bruised the muscle and restricted force.", "stat": "strength", "treatmentId": "compress", "treatmentName": "Cold compress", "treatmentBaseCost": 8},
+	"sprain": {"name": "Joint sprain", "detail": "A damaged joint makes footwork and balance unreliable.", "stat": "agility", "treatmentId": "splint", "treatmentName": "Set a splint", "treatmentBaseCost": 10},
+	"hand-trauma": {"name": "Hand trauma", "detail": "Swelling and damaged tendons make weapon handling difficult.", "stat": "technique", "treatmentId": "immobilize", "treatmentName": "Immobilize hand", "treatmentBaseCost": 12},
+	"concussion": {"name": "Concussion", "detail": "A sharp blow has left the fighter dazed and slow to read danger.", "stat": "perception", "treatmentId": "quiet", "treatmentName": "Quiet recovery", "treatmentBaseCost": 14}
+}
+const SCAR_TYPES := [
+	{"id": "split-brow", "name": "Split brow", "detail": "A pale line across the brow; depth perception is slightly impaired.", "stat": "perception"},
+	{"id": "damaged-knee", "name": "Damaged knee", "detail": "An old arena wound stiffens the fighter’s footwork.", "stat": "agility"},
+	{"id": "bruised-ribs", "name": "Rib trauma", "detail": "A badly healed blow makes sustained exertion harder.", "stat": "endurance"},
+	{"id": "nerve-damage", "name": "Nerve damage", "detail": "A hand never fully recovered its precision.", "stat": "technique"},
+	{"id": "shield-arm", "name": "Shield-arm injury", "detail": "The old wound weakens force behind a committed strike.", "stat": "strength"}
+]
+const INJURY_STATS := ["strength", "technique", "agility", "endurance", "perception"]
+
 func _safe_campaign_day(value: Variant, fallback_day: int) -> int:
 	if value is int or value is float:
 		return maxi(1, int(value))
 	if value is String and str(value).is_valid_int():
 		return maxi(1, str(value).to_int())
 	return maxi(1, fallback_day)
+
+func normalize_acute_injury(raw: Variant) -> Dictionary:
+	if not raw is Dictionary:
+		return {}
+	var type_id := str(raw.get("typeId", ""))
+	var family: Dictionary = ACUTE_INJURY_TYPES.get(type_id, {})
+	if family.is_empty():
+		return {}
+	var days := clampi(int(raw.get("daysRemaining", 0)), 0, 6)
+	if days <= 0:
+		return {}
+	var severity := clampi(int(raw.get("severity", 1)), 1, 3)
+	var scar_roll := float(raw.get("scarRoll", 1.0))
+	var scar_type_roll := float(raw.get("scarTypeRoll", 0.0))
+	if not is_finite(scar_roll) or scar_roll < 0.0 or scar_roll >= 1.0:
+		scar_roll = 1.0
+	if not is_finite(scar_type_roll) or scar_type_roll < 0.0 or scar_type_roll >= 1.0:
+		scar_type_roll = 0.0
+	var damage := maxf(0.0, float(raw.get("damage", 0.0)))
+	var vitality := maxf(0.0, float(raw.get("vitality", 0.0)))
+	return {
+		"id": str(raw.get("id", type_id)).substr(0, 80),
+		"typeId": type_id,
+		"name": str(family.get("name", type_id)),
+		"detail": str(family.get("detail", "")),
+		"stat": str(family.get("stat", "")),
+		"severity": severity,
+		"severityLabel": ["Unknown", "Mild", "Moderate", "Severe"][severity],
+		"daysRemaining": days,
+		"temporaryPenalty": 1 if severity >= 2 else 0,
+		"treatmentId": str(family.get("treatmentId", "")),
+		"treatmentName": str(family.get("treatmentName", "")),
+		"damage": damage,
+		"vitality": vitality,
+		"scarDamage": maxf(0.0, float(raw.get("scarDamage", damage))),
+		"scarVitality": maxf(0.0, float(raw.get("scarVitality", vitality))),
+		"scarRoll": scar_roll,
+		"scarTypeRoll": scar_type_roll,
+		"createdDay": maxi(1, int(raw.get("createdDay", 1))),
+		"treated": bool(raw.get("treated", false)),
+		"aggravations": clampi(int(raw.get("aggravations", 0)), 0, 8)
+	}
+
+func _create_acute_injury(damage: float, vitality: float, type_roll: float, scar_roll: float, scar_type_roll: float, day: int) -> Dictionary:
+	if damage < 3.0 or type_roll < 0.0 or type_roll >= 1.0 or scar_roll < 0.0 or scar_roll >= 1.0 or scar_type_roll < 0.0 or scar_type_roll >= 1.0:
+		return {}
+	var type_ids: Array = ACUTE_INJURY_TYPES.keys()
+	var type_id := str(type_ids[mini(type_ids.size() - 1, int(floor(type_roll * type_ids.size())))])
+	var severity := 3 if damage >= 8.0 else 2 if damage >= 5.0 else 1
+	var family: Dictionary = ACUTE_INJURY_TYPES[type_id]
+	return normalize_acute_injury({
+		"id": "%s-%d-%d" % [type_id, maxi(1, day), int(type_roll * 1000.0)],
+		"typeId": type_id, "severity": severity, "daysRemaining": severity,
+		"damage": damage, "vitality": vitality, "scarDamage": damage, "scarVitality": vitality,
+		"scarRoll": scar_roll, "scarTypeRoll": scar_type_roll, "createdDay": maxi(1, day),
+		"treated": false, "aggravations": 0
+	})
+
+func _merge_acute_injuries(current: Dictionary, incoming: Dictionary) -> Dictionary:
+	var left := normalize_acute_injury(current)
+	var right := normalize_acute_injury(incoming)
+	if left.is_empty():
+		return right
+	if right.is_empty():
+		return left
+	var severity := maxi(int(left["severity"]), int(right["severity"]))
+	var primary: Dictionary = right if int(right["severity"]) > int(left["severity"]) else left
+	var scar_source: Dictionary = right if float(right["scarRoll"]) < float(left["scarRoll"]) else left
+	var merged := primary.duplicate(true)
+	merged["severity"] = severity
+	merged["severityLabel"] = ["Unknown", "Mild", "Moderate", "Severe"][severity]
+	merged["daysRemaining"] = mini(6, maxi(int(left["daysRemaining"]), int(right["daysRemaining"])) + 1)
+	merged["temporaryPenalty"] = maxi(int(left["temporaryPenalty"]), int(right["temporaryPenalty"]))
+	for key in ["scarDamage", "scarVitality", "scarRoll", "scarTypeRoll"]:
+		merged[key] = scar_source[key]
+	merged["createdDay"] = mini(int(left["createdDay"]), int(right["createdDay"]))
+	merged["treated"] = bool(left["treated"]) and bool(right["treated"])
+	merged["aggravations"] = mini(8, maxi(int(left["aggravations"]), int(right["aggravations"])) + 1)
+	return merged
+
+func injury_stat_penalty(fighter: Dictionary, stat_name: String) -> int:
+	var penalty := 0
+	for scar_value in fighter.get("scars", []):
+		if scar_value is Dictionary and not bool(scar_value.get("rehabilitated", false)) and str(scar_value.get("stat", "")) == stat_name:
+			penalty = 1
+			break
+	var wound := normalize_acute_injury(fighter.get("acuteInjury", {}))
+	if not wound.is_empty() and str(wound.get("stat", "")) == stat_name:
+		penalty += int(wound.get("temporaryPenalty", 0))
+	return penalty
+
+func _append_injury_history(fighter: Dictionary, message: String) -> void:
+	var history: Array = fighter.get("injuryHistory", [])
+	history.append({"day": maxi(1, int(state.get("day", 1))), "text": message})
+	while history.size() > 12:
+		history.pop_front()
+	fighter["injuryHistory"] = history
+
+func _record_recovered_scar(fighter: Dictionary, wound: Dictionary) -> Dictionary:
+	var damage := float(wound.get("scarDamage", wound.get("damage", 0.0)))
+	var vitality := float(wound.get("scarVitality", wound.get("vitality", 0.0)))
+	var roll := float(wound.get("scarRoll", 1.0))
+	var type_roll := float(wound.get("scarTypeRoll", 0.0))
+	if damage < 8.0:
+		return {}
+	var chance := clampf(0.08 + (damage - 8.0) * 0.045 - maxf(0.0, vitality - 5.0) * 0.015, 0.04, 0.32)
+	if bool(wound.get("treated", false)):
+		roll = maxf(roll, 0.4)
+	if roll >= chance:
+		return {}
+	var scar_index := posmod(int(floor(type_roll * SCAR_TYPES.size())), SCAR_TYPES.size())
+	var scar: Dictionary = SCAR_TYPES[scar_index].duplicate(true)
+	scar["acquiredDamage"] = damage
+	scar["day"] = maxi(1, int(wound.get("createdDay", state.get("day", 1))))
+	scar["healedDay"] = maxi(1, int(state.get("day", 1)))
+	var scars: Array = fighter.get("scars", [])
+	if scars.size() >= 3:
+		return {}
+	scars.append(scar)
+	fighter["scars"] = scars
+	var message := "The untreated %s left a permanent scar: %s. %s" % [str(wound.get("name", "wound")).to_lower(), str(scar.get("name", "scar")), str(scar.get("detail", ""))]
+	_append_injury_history(fighter, message)
+	_append_fighter_career_event(fighter, "scar", "%s left a permanent scar: %s." % [str(wound.get("name", "Wound")), str(scar.get("name", "scar"))])
+	_append_event("%s bears a permanent scar after recovering from %s." % [str(fighter.get("name", "A gladiator")), str(wound.get("name", "a wound")).to_lower()])
+	return scar
+
+func _recover_fighter_injury(fighter: Dictionary, recovered_days: int) -> void:
+	var previous_days := maxi(0, int(fighter.get("injured", 0)))
+	var recovery := clampi(recovered_days, 0, 6)
+	fighter["injured"] = maxi(0, previous_days - recovery)
+	var wound := normalize_acute_injury(fighter.get("acuteInjury", {}))
+	if wound.is_empty():
+		return
+	var next_days := maxi(0, int(wound.get("daysRemaining", 0)) - recovery)
+	if next_days > 0:
+		wound["daysRemaining"] = next_days
+		fighter["acuteInjury"] = wound
+		fighter["injured"] = maxi(int(fighter["injured"]), next_days)
+		return
+	fighter["acuteInjury"] = {}
+	fighter["injured"] = 0
+	_record_recovered_scar(fighter, wound)
+	var recovery_text := "Recovered from %s." % str(wound.get("name", "acute wound")).to_lower()
+	_append_injury_history(fighter, recovery_text)
+	_append_fighter_career_event(fighter, "recovery", recovery_text)
+
+func _normalize_fighter_injuries(fighter: Dictionary) -> void:
+	var wound := normalize_acute_injury(fighter.get("acuteInjury", {}))
+	fighter["acuteInjury"] = wound
+	fighter["injured"] = maxi(0, int(fighter.get("injured", 0)), int(wound.get("daysRemaining", 0)))
+	var scars: Array = []
+	var raw_scars: Variant = fighter.get("scars", [])
+	if raw_scars is Array:
+		for scar_value in raw_scars:
+			if scars.size() >= 3:
+				break
+			if scar_value is Dictionary and str(scar_value.get("id", "")) != "" and INJURY_STATS.has(str(scar_value.get("stat", ""))):
+				var scar: Dictionary = scar_value.duplicate(true)
+				scar["rehabilitated"] = bool(scar.get("rehabilitated", false))
+				scars.append(scar)
+	fighter["scars"] = scars
+	var history: Array = []
+	var raw_history: Variant = fighter.get("injuryHistory", [])
+	if raw_history is Array:
+		for entry in raw_history:
+			if entry is Dictionary and entry.has("text"):
+				history.append(entry)
+	fighter["injuryHistory"] = history.slice(maxi(0, history.size() - 12), history.size())
 
 
 func _normalize_native_state(source: Dictionary) -> Dictionary:
@@ -152,6 +336,7 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 	for fighter_value in normalized_roster:
 		if fighter_value is Dictionary:
 			_normalize_fighter_bonds(fighter_value)
+			_normalize_fighter_injuries(fighter_value)
 	normalized["roster"] = normalized_roster
 	if not normalized.get("legacyImport") is Dictionary:
 		normalized["legacyImport"] = {}
@@ -286,7 +471,7 @@ func advance_week(database: GameDatabase) -> void:
 			if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
 				continue
 			var treatment := injury_treatment
-			fighter["injured"] = maxi(0, int(fighter.get("injured", 0)) - treatment)
+			_recover_fighter_injury(fighter, treatment)
 			var healing := maxi(0, daily_recovery + recovery_penalty)
 			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + healing)
 			var base_xp := int(round(float(daily_experience) * training_factor))
@@ -450,6 +635,37 @@ func apply_fighter_combat_progress(fighter_id: String, combat_actor: Dictionary)
 		if memory_value is Dictionary:
 			saved_fighter["combatMemory"] = memory_value.duplicate(true)
 		saved_fighter["tacticalExperience"] = clampi(int(combat_actor.get("tacticalExperience", saved_fighter.get("tacticalExperience", 0))), 0, 10000)
+		var injury_events: Array = combat_actor.get("injuryEvents", []) if combat_actor.get("injuryEvents", []) is Array else []
+		var new_injuries: Array[Dictionary] = []
+		for injury_event in injury_events:
+			if not injury_event is Dictionary:
+				continue
+			var incoming := _create_acute_injury(
+					float(injury_event.get("damage", 0.0)),
+					float(injury_event.get("vitality", saved_fighter.get("vitality", 4))),
+					float(injury_event.get("typeRoll", -1.0)),
+					float(injury_event.get("scarRoll", 1.0)),
+					float(injury_event.get("scarTypeRoll", 0.0)),
+					int(state.get("day", 1))
+				)
+			if incoming.is_empty():
+				continue
+			var current := normalize_acute_injury(saved_fighter.get("acuteInjury", {}))
+			var merged := _merge_acute_injuries(current, incoming)
+			var legacy_days := maxi(0, int(saved_fighter.get("injured", 0))) if current.is_empty() else 0
+			var total_days := mini(6, maxi(int(merged.get("daysRemaining", 0)), legacy_days))
+			merged["daysRemaining"] = total_days
+			saved_fighter["acuteInjury"] = merged
+			saved_fighter["injured"] = total_days
+			var injury_text := "Suffered %s (%s); %d days of recovery required." % [
+				str(merged.get("name", "injury")).to_lower(),
+				str(merged.get("severityLabel", "mild")).to_lower(),
+				total_days
+			]
+			_append_injury_history(saved_fighter, injury_text)
+			_append_fighter_career_event(saved_fighter, "injury", injury_text)
+			new_injuries.append(merged.duplicate(true))
+			_append_event("%s suffered %s." % [str(saved_fighter.get("name", "A gladiator")), str(merged.get("name", "an injury")).to_lower()])
 		var newly_fallen := int(saved_fighter.get("hp", 0)) <= 0 and not bool(saved_fighter.get("fallen", false))
 		if newly_fallen:
 			saved_fighter["fallen"] = true
@@ -476,7 +692,8 @@ func apply_fighter_combat_progress(fighter_id: String, combat_actor: Dictionary)
 				"hp": 0,
 				"tacticalExperience": int(saved_fighter.get("tacticalExperience", 0)),
 				"newlyFallen": true,
-				"partnerIds": partner_ids
+				"partnerIds": partner_ids,
+				"newInjuries": new_injuries
 			}
 		roster[index] = saved_fighter
 		state["roster"] = roster
@@ -486,7 +703,8 @@ func apply_fighter_combat_progress(fighter_id: String, combat_actor: Dictionary)
 			"hp": int(saved_fighter.get("hp", 0)),
 			"tacticalExperience": int(saved_fighter.get("tacticalExperience", 0)),
 			"newlyFallen": false,
-			"partnerIds": []
+			"partnerIds": [],
+			"newInjuries": new_injuries
 		}
 	return {"ok": false, "reason": "fighter-not-found"}
 
@@ -940,6 +1158,80 @@ func purchase_equipment(item_id: String, fighter_id: String, database: GameDatab
 	_append_event("%s equipped %s." % [str(fighter.get("name", "A gladiator")), str(item.get("name", item_id))])
 	return {"ok": true, "cost": price, "item": item, "fighter": fighter}
 
+func treat_fighter_injury(fighter_id: String) -> Dictionary:
+	if _has_active_run():
+		return {"ok": false, "reason": "active-bout"}
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)) or bool(fighter.get("retired", false)):
+			return {"ok": false, "reason": "ineligible"}
+		var wound := normalize_acute_injury(fighter.get("acuteInjury", {}))
+		if wound.is_empty():
+			return {"ok": false, "reason": "no-acute-injury"}
+		var family: Dictionary = ACUTE_INJURY_TYPES.get(str(wound.get("typeId", "")), {})
+		if family.is_empty():
+			return {"ok": false, "reason": "unknown-injury"}
+		var medicus := maxi(0, int(state.get("upgrades", {}).get("medicus", 0)))
+		var cost := maxi(5, int(family.get("treatmentBaseCost", 8)) + (int(wound.get("severity", 1)) - 1) * 4 - medicus * 2)
+		if int(state.get("denarii", 0)) < cost:
+			return {"ok": false, "reason": "funds", "cost": cost}
+		state["denarii"] = int(state.get("denarii", 0)) - cost
+		var reduction := 2 if int(wound.get("severity", 1)) >= 3 else 1
+		wound["daysRemaining"] = maxi(0, int(wound.get("daysRemaining", 0)) - reduction)
+		wound["treated"] = true
+		fighter["acuteInjury"] = wound if int(wound["daysRemaining"]) > 0 else {}
+		fighter["injured"] = int(wound["daysRemaining"])
+		fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4 + int(wound.get("severity", 1)) * 3)
+		fighter["loyalty"] = mini(100, int(fighter.get("loyalty", 50)) + 3)
+		var message := "The medicus applied %s to %s. Recovery was accelerated and chronic scarring risk was prevented." % [
+			str(family.get("treatmentName", "treatment")).to_lower(), str(wound.get("name", "the wound")).to_lower()
+		]
+		_append_injury_history(fighter, message)
+		_append_fighter_career_event(fighter, "treatment", "Medicus performed %s for %s." % [str(family.get("treatmentName", "treatment")).to_lower(), str(wound.get("name", "the wound")).to_lower()])
+		_append_event("%s received specialized care for %s." % [str(fighter.get("name", "A gladiator")), str(wound.get("name", "the wound")).to_lower()])
+		roster[index] = fighter
+		state["roster"] = roster
+		return {"ok": true, "cost": cost, "fighter": fighter, "remainingDays": int(fighter.get("injured", 0))}
+	return {"ok": false, "reason": "fighter-not-found"}
+
+func rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> Dictionary:
+	if _has_active_run():
+		return {"ok": false, "reason": "active-bout"}
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)) or bool(fighter.get("retired", false)):
+			return {"ok": false, "reason": "ineligible"}
+		var scars: Array = fighter.get("scars", [])
+		if scar_index < 0 or scar_index >= scars.size() or not scars[scar_index] is Dictionary:
+			return {"ok": false, "reason": "scar-not-found"}
+		var scar: Dictionary = scars[scar_index]
+		if bool(scar.get("rehabilitated", false)):
+			return {"ok": false, "reason": "already-rehabilitated"}
+		var medicus := maxi(0, int(state.get("upgrades", {}).get("medicus", 0)))
+		var cost := maxi(16, 28 - medicus * 4)
+		if int(state.get("denarii", 0)) < cost:
+			return {"ok": false, "reason": "funds", "cost": cost}
+		state["denarii"] = int(state.get("denarii", 0)) - cost
+		scar["rehabilitated"] = true
+		scar["rehabilitationDay"] = maxi(1, int(state.get("day", 1)))
+		scars[scar_index] = scar
+		fighter["scars"] = scars
+		fighter["loyalty"] = mini(100, int(fighter.get("loyalty", 50)) + 4)
+		var message := "The medicus rehabilitated %s. The scar remains in the record, but its lasting %s penalty has eased." % [str(scar.get("name", "scar")), str(scar.get("stat", "attribute"))]
+		_append_injury_history(fighter, message)
+		_append_fighter_career_event(fighter, "scar_rehabilitation", "Rehabilitated the lasting effects of %s; the scar remains part of the record." % str(scar.get("name", "scar")))
+		_append_event("%s completed scar rehabilitation for %s." % [str(fighter.get("name", "A gladiator")), str(scar.get("name", "scar"))])
+		roster[index] = fighter
+		state["roster"] = roster
+		return {"ok": true, "cost": cost, "scar": scar}
+	return {"ok": false, "reason": "fighter-not-found"}
+
 func use_consumable(item_id: String, fighter_id: String, companion_id: String = "") -> Dictionary:
 	if not item_id in ["salves", "manuals"]:
 		return {"ok": false, "reason": "unavailable"}
@@ -975,7 +1267,7 @@ func use_consumable(item_id: String, fighter_id: String, companion_id: String = 
 					return {"ok": false, "reason": "companion-not-bonded"}
 				care_companion_name = str(selected_companion.get("name", "a companion"))
 			fighter["hp"] = mini(max_hp, int(fighter.get("hp", 0)) + 18)
-			fighter["injured"] = maxi(0, injured - 1)
+			_recover_fighter_injury(fighter, 1)
 			roster[index] = fighter
 			if not companion_id.is_empty():
 				var care_event: Dictionary = _apply_bond_event_to_roster(roster, fighter_id, companion_id, "medicus_care")
