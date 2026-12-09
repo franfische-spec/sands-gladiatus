@@ -1203,9 +1203,10 @@ func _build_arena_view() -> void:
 	_arena_roster_selector.multi_selected.connect(_on_arena_roster_multi_selected)
 	for fighter in eligible:
 		var item_index := _arena_roster_selector.item_count
-		_arena_roster_selector.add_item("%s  -  %s  -  %d/%d HP" % [
+		_arena_roster_selector.add_item("%s  -  %s  -  Lv %d  -  %d/%d HP" % [
 			str(fighter.get("name", "Gladiator")),
 			str(fighter.get("classId", "unknown")).to_upper(),
+			maxi(1, int(fighter.get("level", 1))),
 			int(fighter.get("hp", 0)),
 			int(fighter.get("maxHp", 1))
 		])
