@@ -3,7 +3,10 @@
 - Added a compact armoury filter row for weapon, off-hand, head, chest, shoulders, waist, legs and shield, showing compatible-piece counts for the selected gladiator's school.
 - The active slot is visibly selected; selecting a filter re-renders only matching equipment rows, preserves the existing compatibility/rarity/modifier/price/purchase display, and falls back to ALL when a new fighter has no pieces in the previous slot.
 - Added a native UI-capture interaction check that presses a real slot filter, verifies every visible row belongs to that slot, restores ALL, and captures the complete shop.
-- No campaign/save data, stock, prices, upgrade discounts, equipment stats, school rules or purchase behavior changed. Exact-head Godot Native CI is pending; do not mark P225 verified until the full capture and Node/native tests pass.
+- No campaign/save data, stock, prices, upgrade discounts, equipment stats, school rules or purchase behavior changed.
+- Exact-head Godot Native CI [48386907728](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48386907728) on `43817d728642fc34beefbe731ce770b4aff22395` completed `success`: 40 steps succeeded, zero failed; all 230 Node contracts passed. The native UI capture logged `UI_MARKET_SLOT_FILTER_OK slot=weapon items=11` and restored the full `ALL` inventory before saving `market-shop.png`.
+- The same job passed Godot 4.7.2 import/boot, native relationships/combat/progression suites, atlas export + Allegro validation, Arena/Ludus/UI review captures, and Windows/Linux export + uploads. The final job log contained zero ObjectDB-leak or resource-in-use warnings; the optional diagnostics upload was skipped. One unrelated GitHub Actions warning notes that checkout@v4 and upload-artifact@v4 use Node.js 20 while runners force Node.js 24.
+- Ten non-expired artifacts were produced, including the updated [native UI review](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48386907728) and desktop builds. The market capture shows 79 school-compatible items split across visible slot counts (including 11 weapons and 10 head pieces). P225 is verified by CI; no local desktop playtest or p95 60 FPS measurement is claimed.
 
 ## 2026-12-09 — P224: release native test and capture fixtures before headless shutdown
 

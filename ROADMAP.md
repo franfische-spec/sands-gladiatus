@@ -1136,4 +1136,4 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add slot filters with compatible-item counts for every supported equipment slot.
 - [x] Preserve school compatibility, rarity, modifier summaries, ownership state, prices and purchase callbacks.
 - [x] Test selecting a real filter, verifying every displayed item belongs to it, and restoring the full list.
-- [ ] Confirm exact-head Godot Native CI and review the updated Market capture.
+- [x] Exact-head Godot Native CI [48386907728](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48386907728) on `43817d728642fc34beefbe731ce770b4aff22395` passed all 40 workflow steps and all 230 Node contracts; the capture selected WEAPON (11 items), restored ALL (79 items), and saved the 1600×900 Market review. Final log: zero ObjectDB leaks and zero resources still in use.

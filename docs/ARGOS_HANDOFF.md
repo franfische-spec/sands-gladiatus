@@ -2134,3 +2134,16 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Equipment cards retain original 24x24 nearest-neighbour glyphs, rarity borders, modifier summaries, equipped state, prices and existing purchase callbacks. No simulation, campaign data, save format, stock, discounts, balance or art changed.
 - Extended `tests/native-market-armoury.test.cjs` with source contracts and `tools/capture_ui_review.gd` with a native interaction scenario: emit a real filter button signal, assert every displayed equipment node reports the selected slot, restore ALL and capture the full Market screen.
 - Exact-head validation is pending. Review the Node contract and full Godot UI capture workflow, inspect the new `market-shop.png`, and only then close P225. Human/gladiator art remains paused; Ludus Step 8/default screen remains owner-gated.
+
+
+### P225 final verification — exact-head CI passed (2026-12-09)
+
+- Source commit: `43817d728642fc34beefbe731ce770b4aff22395`; exact workflow [48386907728](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48386907728) completed `success` with 40 successful steps, no failures and only the optional diagnostics upload skipped.
+- Node TAP summary: 230 tests, 230 passed, zero failed/cancelled/skipped.
+- Native UI review evidence: `UI_MARKET_ARMOURY_OK items=79 pixel_icons=79`; `UI_MARKET_SLOT_FILTER_OK slot=weapon items=11`; screenshot `market-shop.png` was captured at 1600×900 after restoring the ALL filter.
+- The remaining full pipeline passed Godot 4.7.2 import/boot, native combat/data/save/render/relationship/injury/beast/Ludus/Architect/station/sanctuary suites, atlas export + Allegro validation, Arena/Ludus/UI screenshot generation, and Windows/Linux desktop export/upload.
+- Final job-log count: zero `ObjectDB instances were leaked`, zero `resources still in use at exit`. One unrelated GitHub Actions Node.js 20 deprecation warning affected actions/checkout@v4 and actions/upload-artifact@v4, but did not fail the job.
+- Ten non-expired review/build artifacts were created. The updated Market UI was visually inspected from the native review artifact: the filter strip presents ALL (79), WEAPON (11), OFF-HAND (1), HEAD (10), CHEST (12), SHOULDERS (11), WAIST (18), LEGS (9) and SHIELD (7); the 79-item equipment list remains scrollable.
+- P225 is closed. Filter state remains UI-only; no campaign data/save, compatibility, price, discount, balance, inventory or purchase behavior changed. Human/gladiator art remains paused; Ludus Step 8/default screen remains owner-gated.
+- CI exported Windows/Linux builds; this is not a manual desktop load/playtest and does not establish measured p95 60 FPS.
+
