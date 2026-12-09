@@ -4,7 +4,7 @@
 - Each Yard Prefect rank consumes one extra food per trainee completing that week's supervised facility drill. When the household cannot pay, that fighter's progress pauses and the extra food is not taken.
 - House Steward and Yard Prefect are a one-time exclusive policy choice. The native Lanista screen explains the lock after one is selected.
 - Extended the Lanista native suite and Node contracts to cover both selection directions, the training floor, resource payment and the no-food case.
-- Exact-head verification: pending for the final P229 commit. No local Godot run or manual playtest is claimed.
+- Verification against exact source head `f2f2577dd4eea34aff090d64f26c96751bba63f4`: 11 targeted source-consistency checks passed. No GitHub Actions run/status was surfaced for this P229 head; exact-head Godot Native CI remains pending. Local Godot is not installed and the public Git clone could not resolve GitHub DNS, so neither the native GDScript suite nor the Node test runner was executed locally. No manual playtest is claimed.
 
 ## P228 — Native Lanista progression port — 2026-12-09
 
