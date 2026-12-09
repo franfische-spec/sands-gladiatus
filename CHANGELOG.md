@@ -3,7 +3,7 @@
 - Added a versioned, data-only catalogue for the Syrian Wolf, Numidian Lion and Old Lion with their exact legacy stats/order and reference-only event metadata.
 - Added classless beast identity normalization, regional HP/strength scaling (defence unchanged), legacy armour-bypass/guard/endurance damage, weather-slip damage, dedicated beast weather-row selection, and Bestiarius passive/Beast Lore/Beast-Slayer Lunge target bonuses.
 - Generic gladiator bout and free-for-all constructors reject beast actors rather than treating them as equipped humans. The primitives are ready for a later dedicated beast movement/attack controller.
-- Added deterministic Godot native tests and a Node source contract. No Beast Hunt stage controller, recovery, reward settlement, save lifecycle, combat tuning, arena UI or character art was implemented. Exact-head CI pending.
+- Added deterministic Godot native tests and a Node source contract. No Beast Hunt stage controller, recovery, reward settlement, save lifecycle, combat tuning, arena UI or character art was implemented. Exact-head CI run [48207730290](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48207730290) passed all 36 executable steps (the diagnostics upload was correctly skipped), including Godot 4.7.2 parse/boot, native beast/injury/data/combat tests, Allegro validation, all UI/arena captures and Windows/Linux exports. Artifacts: desktop `16238502716`, UI review `16238642500`, architect expansion `16240570005`, atlas `16239112172`, 1v1 `16239137211`, 3v3 `16237708960`, 5v5 `16238787409`, Step 6 `16237793647`, Step 7 `16238577603`.
 
 ## 2026-12-09 — P202: specify the Godot Beast Hunt migration contract
 
