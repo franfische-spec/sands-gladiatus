@@ -203,3 +203,10 @@ All P206 chained-card, recovery, Medicus/salve/ammunition, custom reward/purse a
 Added a deterministic showcase script that runs the actual P205 beast encounter controller and renders its actors through the production `ArenaStage`. For each of the three animals it waits until the first telegraphed attack, captures a 1440×810 still, and builds a six-sample image strip. The harness validates the staged actor count, nonblank rendered arena, output dimensions and visible frame-to-frame motion.
 
 Godot Native CI run [48350949969](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48350949969) is the exact-head check and was in progress at this update. No successful artifact production or manual visual review is claimed yet. This capture harness does not modify human/gladiator art or implement approval-gated chained Beast Hunt economy/recovery/save behavior.
+
+
+### P207 — exact-head success and screenshot review
+
+Godot Native CI [48350949969](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48350949969) completed successfully on the P207 code commit. The capture/upload steps passed and created artifact `16308603047` (`blood-and-laurel-beast-arena-review`). The six files (three 1440×810 stills and three six-frame strips) were downloaded and opened. They are screenshots of the production `ArenaStage` rendered by Godot with one Bestiarius and one animal actor, not synthetic mockups. The wolf, Numidian Lion and Old Lion are individually readable; the two lion profiles would benefit from a stronger visual distinction at normal Arena scale. This suggests a beast-only P208 visual pass.
+
+The P207 full Native workflow also passed the existing native tests, Allegro atlas checks, capture pipeline and Windows/Linux desktop exports. It did not validate manual desktop play or 60 FPS performance. Human/gladiator art remains paused under P193, and the owner-approval gate for chained Beast Hunt economy/recovery/save behavior remains unchanged.

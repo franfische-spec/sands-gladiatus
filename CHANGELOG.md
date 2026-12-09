@@ -1,8 +1,8 @@
 ## 2026-12-09 — P207: add deterministic Beast Arena visual review captures
 
 - Added `tools/capture_beast_arena_review.gd` to launch seeded native one-fighter/one-beast encounters for all three catalogue animals and capture the real `ArenaStage` viewport at the creature's first telegraphed attack.
-- The harness writes one 1440×810 still and one six-frame contact/animation strip per species, and rejects missing telegraphs, invalid actor staging, blank captures, and sequences without measurable motion.
-- Registered the capture in Godot Native CI and added the `blood-and-laurel-beast-arena-review` artifact plus a Node source contract. Exact-head CI is pending; do not treat captures as produced or visually reviewed until the workflow and artifact are inspected.
+- The harness writes one 1440×810 still and one six-frame contact/animation strip per species, and rejects missing telegraphs, invalid actor staging, blank captures, and sequences without measurable motion. The resulting frames show a readable grey wolf, a tan Numidian lion and an older lion with a heavier mane; both attack sequences show changing fighter/creature poses. The two lion silhouettes can be differentiated more strongly at arena size and are a targeted follow-up, not a reason to reopen human art.
+- Registered the capture in Godot Native CI and added the `blood-and-laurel-beast-arena-review` artifact plus a Node source contract. Exact-head run [48350949969](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48350949969) passed the full Godot Native workflow, including capture, upload, all native gameplay tests, Allegro atlas validation, UI/arena captures and Windows/Linux exports. The six-PNG artifact is `16308603047`; three stills and three six-frame strips were downloaded and manually inspected.
 - This is a review harness only. It changes no encounter balance or campaign settlement, does not touch gladiator art, and does not implement chained Beast Hunt recovery/economy.
 
 ## 2026-12-09 — P206: expose single-beast challenge and original creature sprites
@@ -1079,3 +1079,9 @@
 - Moved the Retiarius heavy-manica bands to the elbow-side 25% of its articulated support forearm, separating this from the steel-manica's existing wrist-side placement. The nearer weapon arm no longer obscures the intended support-arm detail.
 - Kept the support elbow, trident grip, primary wrist/contact geometry, frame indices, combat rules and save data unchanged; added a Node regression contract for the school-specific placement.
 - Exact-head Godot Native CI `48176877835` passed on `8677b676d027fe5c3e080b33e84bbf1ec641168e`: 173 Node tests passed, native Godot combat/render/save/progression and Ludus suites passed, Allegro/atlas validation passed, review captures were exported, and Windows/Linux desktop builds were exported. Manual local launch and p95 profiling remain open.
+
+
+## 2026-12-09 — concurrent Arena and upgrade clarity polish
+
+- Preserved the concurrent Arena deployment-list change that displays fighter level alongside name, school and HP.
+- Preserved the concurrent upgrade-panel clarity change: normalized upgrade labels and an explicit `NEED [amount]` state when the treasury cannot afford an upgrade. No combat, economy balance or save rules changed.
