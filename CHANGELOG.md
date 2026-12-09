@@ -1,3 +1,11 @@
+## 2026-12-09 — P206: expose single-beast challenge and original creature sprites
+
+- Added a renown-gated, one-creature Arena challenge. It offers the Syrian Wolf, Numidian Lion and Old Lion, scales HP/strength by the selected region, applies the dedicated beast weather row, and deploys exactly one eligible gladiator through P205's native controller.
+- Beast victories/defeats route through the existing single-bout injury, career, XP, reward and battle-report pipeline; no legacy Beast Hunt bonus multipliers or champion purse are applied.
+- Added original classless 32×40 pixel creature rendering with distinct wolf/lion/old-lion silhouettes, attack/locomotion frames, and beast-specific impact anchoring. Gladiator renderer/art remains untouched.
+- Added a native visual/ArenaStage test and registered it in Godot Native CI. Exact-head validation is pending; do not claim the visual test or full CI passed until inspected.
+- Explicitly excluded: three-stage chaining, inter-stage healing, Medicus/salves, ammunition carry, custom reward settlement and chained-run persistence. Those still require owner approval.
+
 ## 2026-12-09 — P205: implement the single-beast encounter controller
 
 - Added a dedicated one-fighter/one-beast encounter path to the Godot combat simulator. The fighter continues through the established gladiator attack pipeline; beasts pursue using their species movement profile and resolve attacks through telegraph, wind-up, recovery, reach, guard, weather-evasion and weather-slip rules.
