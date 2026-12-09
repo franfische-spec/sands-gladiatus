@@ -2714,7 +2714,8 @@ func _apply_arena_weather(fighter: Dictionary, arena_weather: Dictionary) -> voi
 func _on_treat_fighter_injury(fighter_id: String) -> void:
 	var result: Dictionary = campaign.treat_fighter_injury(fighter_id)
 	if not bool(result.get("ok", false)):
-		arena_status.text = "The medicus could not treat that wound: %s." % str(result.get("reason", "unavailable"))
+		if is_instance_valid(arena_status):
+			arena_status.text = "The medicus could not treat that wound: %s." % str(result.get("reason", "unavailable"))
 		return
 	campaign.save_campaign()
 	show_view("roster")
@@ -2722,7 +2723,8 @@ func _on_treat_fighter_injury(fighter_id: String) -> void:
 func _on_rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> void:
 	var result: Dictionary = campaign.rehabilitate_fighter_scar(fighter_id, scar_index)
 	if not bool(result.get("ok", false)):
-		arena_status.text = "Scar rehabilitation could not be completed: %s." % str(result.get("reason", "unavailable"))
+		if is_instance_valid(arena_status):
+			arena_status.text = "Scar rehabilitation could not be completed: %s." % str(result.get("reason", "unavailable"))
 		return
 	campaign.save_campaign()
 	show_view("roster")
