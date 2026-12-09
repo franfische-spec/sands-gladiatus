@@ -325,7 +325,7 @@ func _normalize_fighter_injuries(fighter: Dictionary) -> void:
 func _normalize_native_state(source: Dictionary) -> Dictionary:
 	var normalized := source.duplicate(true)
 	var lanista_system = LANISTA_SCRIPT.new()
-	normalized["lanista"] = lanista_system.normalize(normalized.get("lanista", {}))
+	normalized["lanista"] = lanista_system.normalize(normalized.get("lanista", lanista_system.default_state()))
 	normalized["schemaVersion"] = 1
 	normalized["week"] = clampi(int(normalized.get("week", 1)), 1, 52)
 	normalized["day"] = maxi(1, int(normalized.get("day", (int(normalized.get("year", 1)) - 1) * 364 + (int(normalized.get("week", 1)) - 1) * 7 + 1)))
@@ -825,8 +825,9 @@ func purchase_upgrade(upgrade_id: String, catalog: Dictionary) -> Dictionary:
 func purchase_lanista_skill(skill_id: String) -> Dictionary:
 	if _has_active_run():
 		return {"ok": false, "reason": "active-bout"}
-	var lanista_value: Variant = state.get("lanista", {})
-	var lanista: Dictionary = lanista_value.duplicate(true) if lanista_value is Dictionary else {}
+	var lanista_system = LANISTA_SCRIPT.new()
+	var lanista_value: Variant = state.get("lanista", lanista_system.default_state())
+	var lanista: Dictionary = lanista_value.duplicate(true) if lanista_value is Dictionary else lanista_system.default_state()
 	var progression = LANISTA_SCRIPT.new()
 	var result: Dictionary = progression.purchase_skill(lanista, skill_id)
 	if not bool(result.get("ok", false)):
