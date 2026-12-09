@@ -26,7 +26,7 @@ test('Step 7 binds the screen-space HUD to real campaign date and resources', ()
 test('Ludus review capture releases temporary Nodes on success and validation failure', () => {
   assert.ok(capture.includes('var _review_store: Node'));
   assert.ok(capture.includes('var _active_viewport: SubViewport'));
-  assert.ok(capture.includes('root.add_child(review_store)'));
+  assert.ok(capture.includes('root.add_child(_review_store)'));
   assert.ok(capture.includes('func _finish_capture(exit_code: int) -> void:'));
   assert.ok(capture.includes('_active_viewport.queue_free()'));
   assert.ok(capture.includes('_review_store.queue_free()'));
