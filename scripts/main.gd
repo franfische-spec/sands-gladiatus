@@ -1547,7 +1547,7 @@ func _arena_reward(outcome: String, format_id: String = "") -> Dictionary:
 	base_renown = clampi(base_renown, 1, 60)
 	var lanista_effects: Dictionary = lanista_system.effects(campaign.state.get("lanista", {}))
 	base_denarii = mini(450, int(round(float(base_denarii) * float(lanista_effects.get("boutRewardMultiplier", 1.0)))))
-	base_renown = mini(60, int(round(float(base_renown) * float(lanista_effects.get("renownMultiplier", 1.0))))
+	base_renown = mini(60, int(round(float(base_renown) * float(lanista_effects.get("renownMultiplier", 1.0)))))
 	base_xp = clampi(base_xp, 6, 80)
 	if outcome == "players_win":
 		return {"denarii": base_denarii, "renown": base_renown, "xp": base_xp, "morale": clampi(2 + enemy_count, 2, 8)}
@@ -1776,7 +1776,9 @@ func _on_purchase_lanista_skill(skill_id: String) -> void:
 		"max-rank": "That discipline is already mastered.",
 		"active-bout": "Lanista doctrines cannot be changed during a live bout."
 	}
-	arena_status.text = str(messages.get(reason, "That doctrine cannot be learned.")) if is_instance_valid(arena_status) else ""
+	var event_log: Array = campaign.state.get("eventLog", [])
+	event_log.append(str(messages.get(reason, "That doctrine cannot be learned.")))
+	campaign.state["eventLog"] = event_log
 	show_view("lanista")
 
 func _find_school_index(school_id: String) -> int:
