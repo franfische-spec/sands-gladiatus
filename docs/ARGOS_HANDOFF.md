@@ -2058,3 +2058,10 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Pre-P222 exact-head CI run [48380762075](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48380762075) on `34451d73` was still in progress when checked.
 - Prometheor remains connected for this ChatGPT chat, with auto delegation/orchestration active, but live `list_agents` previously showed only Argos with task access off/no wake and no available coding worker. No task was falsely marked delegated.
 - Next: (1) verify the exact P222 branch HEAD and Godot Native CI, fixing only observed failures; (2) keep `drill_conflict`/`betrayal` disconnected until real native gameplay choices/outcomes exist; (3) leave Ludus Step 8 and human/gladiator artwork paused unless the owner changes those gates.
+
+
+### P222 validation trigger — 2026-12-09
+
+- P222 source/test/docs commit `e4246c1fd28856342dd83d1a824c0494b8654ab9` is present on the production branch and its changed paths were read back successfully.
+- No workflow run or combined status was attached to that Git-database ref update. This documentation checkpoint is a normal branch commit immediately after P222 so the repository's push-triggered Godot Native CI validates the P222 tree. The code commit itself is not marked as tested.
+- Once the workflow reports a run for this checkpoint's exact HEAD, record the run ID, conclusion, and any failed step here and in `CHANGELOG.md`.
