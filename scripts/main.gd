@@ -2010,7 +2010,6 @@ func _build_market_view() -> void:
 		text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text_col)
 		var base_price := int(item.get("cost", 0))
-		var lanista: Dictionary = campaign.state.get("lanista", {})
 		var ranks: Dictionary = lanista.get("skills", {})
 		var discount := clampf(float(ranks.get("quartermaster", 0)) * 0.05, 0.0, 0.15)
 		var price := maxi(1, int(ceil(float(base_price) * (1.0 - discount))))
