@@ -1173,7 +1173,7 @@ func _build_arena_view() -> void:
 	controls.add_child(auto_pick)
 	var quick := _button("RESOLVE INSTANTLY", Color("#526044"))
 	quick.tooltip_text = "Resolves the bout using the same combat simulation (no RNG shortcut). Rewards are identical to watching."
-	quick.disabled = _eligible_arena_roster().is_empty()
+	quick.disabled = _eligible_arena_roster().is_empty() or _arena_format_selector == null or _arena_format_selector.item_count <= 0
 	quick.pressed.connect(_on_quick_resolution)
 	controls.add_child(quick)
 
@@ -2846,10 +2846,12 @@ func _refresh_arena_start_button() -> void:
 		_arena_start_button.disabled = true
 		_arena_start_button.tooltip_text = "No eligible gladiators are available."
 		return
-	var required := 1
-	if _arena_format_selector != null and _arena_format_selector.get_selected() >= 0:
-		var format_id := str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected()))
-		required = _arena_format_counts(format_id).x
+	if _arena_format_selector == null or _arena_format_selector.get_selected() < 0:
+		_arena_start_button.disabled = true
+		_arena_start_button.tooltip_text = "No valid arena format is available for the current roster."
+		return
+	var format_id := str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected()))
+	var required := _arena_format_counts(format_id).x
 	var selected := 0
 	if _arena_roster_selector != null:
 		selected = _arena_roster_selector.get_selected_items().size()
