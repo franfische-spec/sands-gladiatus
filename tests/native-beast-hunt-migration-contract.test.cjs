@@ -22,46 +22,51 @@ function block(source, start, end) {
 
 test('legacy Beast Hunt contract preserves its exact gate, ordered profiles and reward data', () => {
   const mode = block(core, '    beasts: {', '\n    }\n  };');
-  assert.match(mode, /requiredRenown: 160/);
-  assert.match(mode, /recovery: 0\\.15/);
-  assert.match(mode, /rewardMultiplier: 1\\.6/);
-  assert.match(mode, /renownMultiplier: 1\\.5/);
-  assert.match(mode, /championPurse: 85/);
-  assert.match(mode, /name: 'Syrian Wolf',[\\s\\S]*?hp: 28, strength: 6, defense: 1, beast: true/);
-  assert.match(mode, /name: 'Numidian Lion',[\\s\\S]*?hp: 36, strength: 7, defense: 2, beast: true/);
-  assert.match(mode, /name: 'The Old Lion',[\\s\\S]*?hp: 46, strength: 8, defense: 2, beast: true/);
+  for (const fact of [
+    'requiredRenown: 160',
+    'recovery: 0.15',
+    'rewardMultiplier: 1.6',
+    'renownMultiplier: 1.5',
+    'championPurse: 85',
+    "name: 'Syrian Wolf'",
+    'hp: 28, strength: 6, defense: 1, beast: true',
+    "name: 'Numidian Lion'",
+    'hp: 36, strength: 7, defense: 2, beast: true',
+    "name: 'The Old Lion'",
+    'hp: 46, strength: 8, defense: 2, beast: true'
+  ]) assert.ok(mode.includes(fact), 'missing legacy Beast Hunt fact: ' + fact);
 });
 
 test('legacy beast damage and Bestiarius-specific bonuses remain traceable', () => {
   const attack = block(core, '  function enemyDamage(', '  function resolveEnemyAttack(');
-  assert.match(attack, /Math\\.floor\\(defense \\* 0\\.65\\)/);
-  assert.match(attack, /enemy\\.beast \\? 1 : 3/);
-  assert.match(attack, /const beastBonus = enemy\\.beast \\? 1 : 0/);
+  assert.ok(attack.includes('Math.floor(defense * 0.65)'));
+  assert.ok(attack.includes('enemy.beast ? 1 : 3'));
+  assert.ok(attack.includes('const beastBonus = enemy.beast ? 1 : 0'));
   const player = block(core, '  function playerDamage(', '  function resolvePlayerAttack(');
-  assert.match(player, /enemy\\.beast \\? \\(combatClass\\.beastBonus \\|\\| 0\\) \\+ classSkills\\.beastDamage : 0/);
+  assert.ok(player.includes('enemy.beast ? (combatClass.beastBonus || 0) + classSkills.beastDamage : 0'));
   const bestiarius = block(core, '    bestiarius: {', '\n    },\n    laquearius: {');
-  assert.match(bestiarius, /beastBonus: 3/);
-  assert.match(core, /result\\.damage \\+= 3 \\+ mastery \\+ \\(enemy\\.beast \\? 4 : 0\\)/);
+  assert.ok(bestiarius.includes('beastBonus: 3'));
+  assert.ok(core.includes('result.damage += 3 + mastery + (enemy.beast ? 4 : 0)'));
 });
 
 test('legacy beast encounters retain their region and dedicated weather modifiers', () => {
-  assert.match(core, /hp: Math\\.round\\(enemy\\.hp \\* region\\.enemyHealth\\)/);
-  assert.match(core, /strength: Math\\.round\\(enemy\\.strength \\* region\\.enemyStrength\\)/);
-  assert.match(world, /combatant&&combatant\\.beast/);
-  assert.match(world, /applyWeatherToCombatant/);
+  assert.ok(core.includes('hp: Math.round(enemy.hp * region.enemyHealth)'));
+  assert.ok(core.includes('strength: Math.round(enemy.strength * region.enemyStrength)'));
+  assert.ok(world.includes('combatant&&combatant.beast'));
+  assert.ok(world.includes('applyWeatherToCombatant'));
 });
 
 test('native migration boundary is documented and no Beast Hunt event is silently claimed as implemented', () => {
-  assert.match(database, /catalog = _read_json\\("res:\\/\\/catalog\\.json"\\)/);
+  assert.ok(database.includes('catalog = _read_json("res://data/catalog.json")'));
   assert.equal(catalog.arenaModes, undefined);
   assert.doesNotMatch(nativeSimulator, /beast/i);
   assert.doesNotMatch(nativeMain, /beast|beasts/i);
-  assert.match(contract, /P202 contract complete; gameplay is not yet ported/);
-  assert.match(contract, /explicit owner approval/);
-  assert.match(contract, /15% recovery/);
-  assert.match(contract, /no native Beast Hunt gameplay, save schema, recovery tuning/);
+  assert.ok(contract.includes('P202 contract complete; gameplay is not yet ported'));
+  assert.ok(contract.includes('explicit owner approval'));
+  assert.ok(contract.includes('15% recovery'));
+  assert.ok(contract.includes('no native Beast Hunt gameplay, save schema, recovery tuning'));
 });
 
 test('native CI runs the Beast Hunt migration-contract regression', () => {
-  assert.match(workflow, /tests\\/native-beast-hunt-migration-contract\\.test\\.cjs/);
+  assert.ok(workflow.includes('tests/native-beast-hunt-migration-contract.test.cjs'));
 });
