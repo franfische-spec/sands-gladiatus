@@ -1241,7 +1241,7 @@
 ## 2026-12-09 — P229: mutually exclusive Household training policy
 
 - Added Yard Prefect as a new Lanista Household specialization requiring Quartermaster rank I and Lanista level 4. Each rank shortens specialist-facility training by one weekly session, down to a four-session floor.
-- Yard Prefect consumes one additional food per actively assigned trainee per weekly turn per rank. If the extra food is unavailable, the affected trainee does not progress; the campaign does not accrue debt or grant free accelerated training.
+- Yard Prefect consumes one additional food per trainee completing that week's supervised facility drill per rank. If the extra food is unavailable, the affected trainee does not progress; the campaign does not accrue debt or grant free accelerated training.
 - House Steward and Yard Prefect are mutually exclusive persistent choices. The native doctrine screen explains when the other policy has already been selected.
 - Added native Godot and Node regression coverage for both choice directions, training pace bounds, paid progress and unpaid training.
 - Broader Lanista personnel specializations, Doctore identity/lesson plans and progression balance remain open. No gladiator art, renderer, chained-card migration or Ludus Step 8/default-screen work changed.
