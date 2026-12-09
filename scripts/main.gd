@@ -1166,14 +1166,15 @@ func _build_arena_view() -> void:
 	_arena_speed_button.tooltip_text = "Cycle watch speed (1x/2x/4x). Rewards and simulation outcome are unchanged."
 	_arena_speed_button.pressed.connect(_on_cycle_arena_speed)
 	controls.add_child(_arena_speed_button)
+	var has_format := _arena_format_selector != null and _arena_format_selector.get_selected() >= 0
 	var auto_pick := _button("AUTO-PICK", Color("#5a4a33"))
-	auto_pick.tooltip_text = "Select the strongest eligible fighters for this format."
-	auto_pick.disabled = _eligible_arena_roster().is_empty() or _arena_format_selector == null or _arena_format_selector.item_count <= 0
+	auto_pick.tooltip_text = "Select the strongest eligible fighters for this format." if has_format else "No arena format is available for the current roster."
+	auto_pick.disabled = _eligible_arena_roster().is_empty() or not has_format
 	auto_pick.pressed.connect(_on_auto_pick_arena_roster)
 	controls.add_child(auto_pick)
 	var quick := _button("RESOLVE INSTANTLY", Color("#526044"))
-	quick.tooltip_text = "Resolves the bout using the same combat simulation (no RNG shortcut). Rewards are identical to watching."
-	quick.disabled = _eligible_arena_roster().is_empty() or _arena_format_selector == null or _arena_format_selector.item_count <= 0
+	quick.tooltip_text = "Resolves the bout using the same combat simulation (no RNG shortcut). Rewards are identical to watching." if has_format else "No arena format is available for the current roster."
+	quick.disabled = _eligible_arena_roster().is_empty() or not has_format
 	quick.pressed.connect(_on_quick_resolution)
 	controls.add_child(quick)
 
@@ -2026,7 +2027,12 @@ func _build_market_view() -> void:
 			price_label = "%d denarii (was %d)" % [price, base_price]
 		text_col.add_child(_label("%s · %s · STOCK %d" % [str(item.get("name", item_id)), price_label, remaining], 11, Color("#ead8b6"), true))
 		text_col.add_child(_label(str(item.get("description", "")), 9, Color("#b8aa91")))
-		var buy := _button("BUY", Color("#526044"))
+		var buy_label := "BUY"
+		if remaining <= 0:
+			buy_label = "OUT OF STOCK"
+		elif int(campaign.state.get("denarii", 0)) < price:
+			buy_label = "NEED %d" % price
+		var buy := _button(buy_label, Color("#526044"))
 		buy.disabled = remaining <= 0 or int(campaign.state.get("denarii", 0)) < price
 		buy.pressed.connect(_on_purchase_market_item.bind(item_id))
 		row.add_child(buy)
@@ -2086,6 +2092,8 @@ func _build_market_view() -> void:
 				var label := "EQUIPPED" if owned else "BUY - %d" % price
 				if not owned and price != base_price:
 					label = "BUY - %d (was %d)" % [price, base_price]
+				if not owned and int(campaign.state.get("denarii", 0)) < price:
+					label = "NEED %d" % price
 				var buy := _button(label, Color("#526044"))
 				buy.disabled = owned or int(campaign.state.get("denarii", 0)) < price
 				if not owned:
