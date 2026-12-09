@@ -5,6 +5,7 @@ const SAVE_PATH := "user://blood_and_laurel_campaign.json"
 const BACKUP_PATH := "user://blood_and_laurel_campaign.backup.json"
 const LEGACY_BACKUP_PATH := "user://blood_and_laurel_legacy_import.json"
 const CORRUPT_BACKUP_PATH := "user://blood_and_laurel_campaign.recovery.json"
+const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 
 var state: Dictionary = {}
 var save_path := SAVE_PATH
@@ -555,6 +556,8 @@ func resolve_arena_weather(database: GameDatabase, region_id: String) -> Diction
 	return weather_map.get(resolved_id, weather_map.get("clear", {}))
 
 func combat_weather_modifiers(fighter: Dictionary, weather: Dictionary) -> Dictionary:
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter):
+		return BEAST_RULES_SCRIPT.weather_modifiers(weather)
 	var class_id := str(fighter.get("classId", ""))
 	var heavy_schools := ["murmillo", "secutor", "hoplomachus", "provocator", "scissor", "norse_raider"]
 	var light_schools := ["retiarius", "laquearius", "sagittarius", "pugilist", "dimachaerus"]
