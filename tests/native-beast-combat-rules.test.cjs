@@ -109,7 +109,7 @@ test('beasts render as original classless pixel animals with species-specific an
   assert.ok(renderer.includes('var is_old_lion := beast_id == "old-lion"'));
   assert.ok(fighter.includes('func _track_for_phase'));
   assert.ok(fighter.includes('BEAST_RULES_SCRIPT.is_beast_actor(fighter_data)'));
-  assert.ok(fighter.includes('if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):\n\t\treturn'));
+  assert.match(fighter.replace(/\r\n/g, '\n'), /if BEAST_RULES_SCRIPT\.is_beast_actor\(fighter_data\):\n\t\treturn/);
   assert.ok(arenaStage.includes('BEAST_RULES_SCRIPT.is_beast_actor(fighter.fighter_data)'));
   assert.ok(workflow.includes('tests/beast_visual_native_test.gd'));
 });
