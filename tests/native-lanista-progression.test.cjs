@@ -15,6 +15,8 @@ test('Lanista progression defines the command, household and influence branches'
   assert.ok(source.includes('"choiceGroup": "householdTrainingPolicy"'));
   assert.ok(source.includes('"trainingSessionReduction": yard_prefect'));
   assert.ok(source.includes('"trainingFoodUpkeep": yard_prefect'));
+  assert.ok(source.includes('selected_choice_groups[choice_group]'));
+  assert.ok(source.includes('House Steward predates Yard Prefect'));
   for (const method of ['normalize(', 'unlock_status(', 'purchase_skill(', 'award_experience(', 'effects(']) {
     assert.ok(source.includes('func ' + method), 'missing Lanista progression method ' + method);
   }
@@ -31,6 +33,8 @@ test('campaign persistence normalizes and purchases Lanista doctrines safely', (
   assert.ok(store.includes('_training_sessions_required(station_level, training_session_reduction)'));
   assert.ok(store.includes('training_food_upkeep > 0'));
   assert.ok(store.includes('missed supervised drills because the household could not provide the extra grain'));
+  const weeklyTurn = store.slice(store.indexOf('func advance_week('), store.indexOf('func _base_weather_id('));
+  assert.ok(weeklyTurn.indexOf('state["food"] = food') < weeklyTurn.indexOf('_advance_facility_training(roster)'), 'facility-policy food must be deducted after normal weekly provisions and persist in campaign state');
 });
 
 test('native game UI applies every Lanista effect and exposes the doctrine screen', () => {
