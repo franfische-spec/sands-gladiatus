@@ -2615,7 +2615,13 @@ func _on_start_bout() -> void:
 	var eligible := _eligible_arena_roster()
 	var selected_indices := _arena_roster_selector.get_selected_items()
 	if selected_indices.size() != required.x:
-		arena_status.text = "This format requires exactly %d of your eligible gladiators." % required.x
+		_select_default_arena_roster(required.x)
+		selected_indices = _arena_roster_selector.get_selected_items()
+		if selected_indices.size() == required.x:
+			arena_status.text = "Deployment auto-selected for %d fighter(s)." % required.x
+	if selected_indices.size() != required.x:
+		arena_status.text = "This format requires exactly %d eligible gladiators (%d selected)." % [required.x, selected_indices.size()]
+		_update_arena_selection_hint()
 		return
 	var player_team: Array = []
 	for item_index in selected_indices:

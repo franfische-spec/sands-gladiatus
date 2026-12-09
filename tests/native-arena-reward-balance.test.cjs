@@ -22,4 +22,5 @@ test('arena UI previews rewards and supports instant resolution plus watch speed
   assert.match(main, /func _on_cycle_arena_speed\(\) -> void/);
   assert.match(main, /SPEED x%d/);
   assert.match(main, /_update_arena_selection_hint\(\)/);
+  assert.match(main, /_select_default_arena_roster\(required\.x\)/);
 });
