@@ -38,6 +38,7 @@ test('native game UI applies every Lanista effect and exposes the doctrine scree
     'lanista_effects.get("boutRewardMultiplier", 1.0)',
     'lanista_effects.get("renownMultiplier", 1.0)',
     'Unlock Arena Command in the Lanista doctrine tree',
+    'learn.disabled = str(status.get("state", "")) != "available" or combat.is_active()',
   ]) assert.ok(main.includes(required), 'missing native Lanista integration: ' + required);
 });
 
