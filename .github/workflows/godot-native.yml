@@ -79,7 +79,7 @@ jobs:
       - name: Run native acute injury, treatment, scar and save-compatibility tests
         run: godot --headless --path . --script res://tests/acute_injury_native_test.gd
 
-      - name: Run native beast combat rule and identity tests (no event controller)
+      - name: Run native beast rules and single-beast encounter controller tests
         run: godot --headless --path . --script res://tests/beast_combat_rules_native_test.gd
 
       - name: Run dedicated native Ludus Step 6 training-yard test
