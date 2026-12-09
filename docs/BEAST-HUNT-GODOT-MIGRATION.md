@@ -233,3 +233,6 @@ P209 pins the native CI environment to Ubuntu 24.04 after package resolution fai
 ### P210 — species-specific gait and attack motion (pending)
 
 The beast movement animation now reads movement speed from the normalized creature profile: the Syrian Wolf's 82-speed pursuit produces the fastest sprite cadence, the Numidian Lion's 64-speed stalking is intermediate, and the Old Lion's 50-speed heavy lunge is slowest. Locomotion and retreat poses are species-specific, and the Old Lion holds planted approach/attack frames to convey weight. Native tests enforce cadence ordering and the Old Lion's held gait/lunge; Node contracts cover the renderer paths. Validate with exact-head Ubuntu 24.04 Godot Native CI and inspect the newly generated six Arena review images before acceptance.
+
+
+P211 presentation follow-up (2026-12-09): the standalone Beast Challenge panel reads its renown gate from the normalized beast data, previews single-bout win/defeat payouts from the same shared reward path as settlement, and uses beast-specific outcome and event-log messaging. The disabled action explains the renown shortfall or missing eligible gladiator. Rebased exact-descendant Native CI [48355185517](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48355185517) passed 39/39 steps. No reward multipliers or chained-stage rules were changed.

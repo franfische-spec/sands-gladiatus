@@ -2,13 +2,13 @@
 
 - Focused drills now consume one of three weekly training actions per gladiator instead of granting unlimited free XP, HP and morale on every click. The cap resets when the week advances and is saved with the campaign.
 - The training dossier shows the remaining drills on the action label and explains the disabled state, so the weekly action budget is visible without adding a new panel.
-- Added a save-normalization path for the new `weeklyDrills` map and extended `tests/native-training-dossier.test.cjs`. No combat stats, reward values, human/gladiator art or Beast Hunt chain economy were changed.
+- Added a save-normalization path for the new `weeklyDrills` map and extended `tests/native-training-dossier.test.cjs`. Native CI [48355185517](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48355185517) passed 39/39 steps. Follow-up hardening for malformed `weeklyDrills` values was verified by [48355388727](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48355388727), also 39/39. No combat stats, reward values, human/gladiator art or Beast Hunt chain economy were changed.
 
 ## 2026-12-09 — P210: species-specific animal gait and attack cadence
 
 - Beast animation cadence now follows each creature's data-driven movement speed (wolf faster than Numidian Lion, Old Lion slowest), aligning visual footfalls and attack frames with their combat profiles.
 - Added species-specific motion shaping for springing wolf pursuit/pounce, low measured Numidian stalking, and Old Lion heavy planted movement/retreat. Old Lion approaches and attacks deliberately hold load-bearing frames.
-- Added native assertions for cadence ordering and Old Lion held approach/lunge frames, plus a Node source contract. Exact-head CI pending.
+- Added native assertions for cadence ordering and Old Lion held approach/lunge frames, plus a Node source contract. Exact-head run [48354507010](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48354507010) passed all 39 workflow steps; the updated beast Arena stills/strips are in artifact `16310645570` and were opened for visual review.
 - Animal renderer/controller only; no human/gladiator art or chained Beast Hunt campaign/economy behavior changed.
 
 ## 2026-12-09 — P211: clarify Beast Challenge rewards and outcomes
@@ -16,7 +16,7 @@
 - The Arena beast panel now reads its renown gate from `data/catalog.json` instead of hardcoding 160, and previews the expected single-bout win/defeat payout from the same `_arena_reward` pipeline used by settlement.
 - Beast bouts now report beast-specific results (`BEAST SLAIN`, `THE BEAST STANDS`, `THE BEAST PREVAILS`) in the Arena status line and event log instead of reusing multi-gladiator arena wording.
 - The disabled beast action now states the remaining renown (`NEED N RENOWN`) or `NO FIGHTER`, matching the market/upgrade affordability labels.
-- Extended `tests/native-arena-reward-balance.test.cjs`. Local Node contracts for arena rewards, instant resolution, UI layout, training dossier and campaign store passed. No reward values, save schema, chained Beast Hunt stage, recovery loop or human/gladiator art was changed.
+- Extended `tests/native-arena-reward-balance.test.cjs`. Local Node contracts for arena rewards, instant resolution, UI layout, training dossier and campaign store passed. The rebased descendant Native CI [48355185517](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48355185517) passed 39/39 steps with the full reward preview, data-driven gate and disabled-action messaging. No reward values, save schema, chained Beast Hunt stage, recovery loop or human/gladiator art was changed.
 
 ## 2026-12-09 — P209: pin Godot Native CI dependency runner
 
