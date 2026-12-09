@@ -297,7 +297,7 @@ func _recover_fighter_injury(fighter: Dictionary, recovered_days: int) -> void:
 func _normalize_fighter_injuries(fighter: Dictionary) -> void:
 	var wound := normalize_acute_injury(fighter.get("acuteInjury", {}))
 	fighter["acuteInjury"] = wound
-	fighter["injured"] = maxi(0, int(fighter.get("injured", 0)), int(wound.get("daysRemaining", 0)))
+	fighter["injured"] = maxi(maxi(0, int(fighter.get("injured", 0))), int(wound.get("daysRemaining", 0)))
 	var scars: Array = []
 	var raw_scars: Variant = fighter.get("scars", [])
 	if raw_scars is Array:
