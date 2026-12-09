@@ -3,7 +3,7 @@
 - Added a representative native campaign snapshot under `tests/fixtures/campaign-save-v1.json`, covering calendar/economy, a persistent fighter, injury/scar state, opponent memory, household legacy, Hall of Champions, room occupancy, weekly drills and preserved unknown legacy payload.
 - Added a dedicated Godot-native test that loads the committed JSON through `CampaignStore.load_campaign()`, checks key campaign domains, saves and reloads through a second store, and verifies backup rotation preserves the previous snapshot.
 - Added a Node contract for fixture integrity and CI wiring; Godot Native CI now runs the dedicated native fixture test.
-- This is test/fixture coverage only: no runtime logic, combat, balance, art or save schema changed. The first Godot CI run exposed an incorrect backup assertion: it compared the backup against the mutated in-memory state. The test now snapshots the previously saved Dictionary before mutation and compares against that snapshot. Exact-head CI rerun is pending.
+- This is test/fixture coverage only: no runtime logic, combat, balance, art or save schema changed. The first two Godot CI attempts exposed a test-oracle mistake: `CampaignStore.save_campaign()` backs up the exact serialized file on disk, while a subsequent `load_campaign()` normalizes additional defaults into memory. Comparing the backup with that normalized in-memory Dictionary was invalid. The test now parses and snapshots the exact persisted JSON immediately before the second write, then compares the rotated backup with that on-disk snapshot. Exact-head CI rerun is pending.
 
 ## 2026-12-09 — P226: migrate active GitHub Actions to Node 24
 
