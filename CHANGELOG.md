@@ -1229,3 +1229,11 @@
 - New beast screenshot artifact `blood-and-laurel-beast-arena-review`, ID `16307169324`: all three stills and all three six-frame strips were downloaded/opened. Old Lion now reads with a wider, heavier, weathered mane and larger shoulders/body than the Numidian Lion; both sequences retain clear motion/attack changes. No human/gladiator art was modified.
 - Pinning `runs-on: ubuntu-24.04` avoided the package-availability failure on `ubuntu-latest`/Ubuntu 26.04 observed in run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041). The pinned run installed/compiled Allegro dependencies and passed all later gates.
 - Manual game playthrough and p95 60 FPS profiling are still separate, not covered by CI. No claims made about external agent integration; Prometheor remains disabled/unconnected.
+
+
+## 2026-12-09 — P228: native Lanista progression port
+- Ported the eight existing Lanista disciplines into a native Godot progression model with command, household and influence branches, save normalization, prerequisite/rank/point validation, XP thresholds, level-up doctrine points and a native learning screen.
+- Connected all legacy effects to live Godot systems: direct arena orders, fighter damage and defense, daily recovery, market and equipment discounts, grain upkeep, bout purse and renown. Purchases are blocked during live bouts.
+- Added native GDScript and Node contract tests, wired the regression into Godot Native CI, and extended the real UI review capture to produce `lanista-doctrines.png` at 1600×900.
+- Exact-head Godot Native CI [48413207575](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48413207575) passed on `1eb2c57d6b68dbb0f6ac844527fc8c17c75dc92d`: 236/236 Node contracts, dedicated `LANISTA PROGRESSION PASSED` native test, actual `lanista-doctrines.png` capture, atlas/Allegro checks, full UI/Arena/Ludus captures and Windows/Linux exports.
+- The broader Lanista expansion remains open for new personnel specializations and mutually meaningful trade-offs; this milestone ports and activates the existing eight disciplines. No gladiator art/renderer changes, chained-card migration, or Ludus Step 8/default-screen changes. PR #31 remains draft/unmerged.
