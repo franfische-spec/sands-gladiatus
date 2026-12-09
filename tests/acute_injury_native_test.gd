@@ -50,6 +50,8 @@ func _run() -> void:
 		failures.append("Repeated trauma did not aggravate the existing wound with the legacy bounded timer.")
 
 	var funds_before := int(store.state.get("denarii", 0))
+	if store.acute_injury_treatment_cost(wound) != 18:
+		failures.append("The legacy severity-scaled Medicus fee was not preserved.")
 	var treatment: Dictionary = store.treat_fighter_injury(fighter_id)
 	fighter = store.state["roster"][0]
 	wound = fighter.get("acuteInjury", {})
@@ -79,6 +81,8 @@ func _run() -> void:
 		failures.append("An untreated severe wound did not recover and produce its deterministic chronic scar.")
 	elif int(scar_store.injury_stat_penalty(scar_fighter, str(scars[0].get("stat", "")))) != 1:
 		failures.append("A recovered chronic scar did not retain its permanent attribute penalty.")
+	if scar_store.scar_rehabilitation_cost() != 28:
+		failures.append("The legacy scar-rehabilitation fee was not preserved.")
 	var rehab: Dictionary = scar_store.rehabilitate_fighter_scar("glad-varro", 0)
 	scar_fighter = scar_store.state["roster"][0]
 	if not bool(rehab.get("ok", false)) or int(scar_store.injury_stat_penalty(scar_fighter, str(scars[0].get("stat", "")))) != 0:
