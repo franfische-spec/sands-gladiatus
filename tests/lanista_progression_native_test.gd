@@ -79,8 +79,10 @@ func _initialize() -> void:
 	training_store._advance_facility_training(training_roster)
 	var trained_fighter: Dictionary = training_roster[0]
 	var trained_assignment: Dictionary = training_store.state.get("trainingAssignments", {}).get("yard-trainee", {})
-	if int(yard_assignment.get("requiredSessions", 0)) != 5 or int(trained_fighter.get("technique", 0)) != 3 or int(training_store.state.get("food", 0)) != 7 or int(trained_assignment.get("progress", -1)) != 0:
-		failures.append("Yard Prefect must complete the shortened facility cycle and charge one food per assigned trainee.")
+	if int(yard_assignment.get("requiredSessions", 0)) != 5 or int(yard_assignment.get("progress", -1)) != 4 or int(trained_fighter.get("technique", 0)) != 3 or int(training_store.state.get("food", 0)) != 7 or int(trained_assignment.get("progress", -1)) != 0:
+		failures.append("Yard Prefect must expose the shortened progress target, complete the facility cycle and charge one food per assigned trainee.")
+	if training_store._training_sessions_required(3, 2) != 4 or training_store._training_sessions_required(1, 0) != 6:
+		failures.append("Yard Prefect ranks must respect the four-session floor and preserve the legacy training pace without the doctrine.")
 	training_store.state["food"] = 0
 	training_store.state["trainingAssignments"] = {"yard-trainee": {"stationId": "palusLine", "progress": 4, "fatigue": 0}}
 	training_roster[0]["technique"] = 2
