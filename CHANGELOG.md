@@ -1,3 +1,10 @@
+## 2026-12-09 — P227: committed campaign save/load fixture coverage
+
+- Added a representative native campaign snapshot under `tests/fixtures/campaign-save-v1.json`, covering calendar/economy, a persistent fighter, injury/scar state, opponent memory, household legacy, Hall of Champions, room occupancy, weekly drills and preserved unknown legacy payload.
+- Added a dedicated Godot-native test that loads the committed JSON through `CampaignStore.load_campaign()`, checks key campaign domains, saves and reloads through a second store, and verifies backup rotation preserves the previous snapshot.
+- Added a Node contract for fixture integrity and CI wiring; Godot Native CI now runs the dedicated native fixture test.
+- This is test/fixture coverage only: no runtime logic, combat, balance, art or save schema changed. The first two Godot CI attempts exposed a test-oracle mistake: `CampaignStore.save_campaign()` backs up the exact serialized file on disk, while a subsequent `load_campaign()` normalizes additional defaults into memory. Comparing the backup with that normalized in-memory Dictionary was invalid. The test now parses and snapshots the exact persisted JSON immediately before the second write, then compares the rotated backup with that on-disk snapshot. Exact-head CI rerun is pending.
+
 ## 2026-12-09 — P226: migrate active GitHub Actions to Node 24
 
 - Updated all six active workflows to Node 24-compatible action majors: checkout@v7, setup-node@v7, setup-python@v7 and upload-artifact@v7.
@@ -1229,3 +1236,17 @@
 - New beast screenshot artifact `blood-and-laurel-beast-arena-review`, ID `16307169324`: all three stills and all three six-frame strips were downloaded/opened. Old Lion now reads with a wider, heavier, weathered mane and larger shoulders/body than the Numidian Lion; both sequences retain clear motion/attack changes. No human/gladiator art was modified.
 - Pinning `runs-on: ubuntu-24.04` avoided the package-availability failure on `ubuntu-latest`/Ubuntu 26.04 observed in run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041). The pinned run installed/compiled Allegro dependencies and passed all later gates.
 - Manual game playthrough and p95 60 FPS profiling are still separate, not covered by CI. No claims made about external agent integration; Prometheor remains disabled/unconnected.
+
+
+### P227 final verification — 2026-12-09
+- Exact-head Godot Native CI [48408632524](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48408632524) passed on `6b655412b02ad3ee9273f3ba608c294b27a61d88`. Its Node contract batch passed 233/233 (including `editor-agent-integrations.test.cjs` and `native-campaign-save-fixtures.test.cjs`), and the dedicated Godot test printed `CAMPAIGN SAVE FIXTURES PASSED`, covering fixture load, normalization, round-trip fidelity and backup rotation.
+- Marked P2 campaign save/load fixtures complete in `ROADMAP.md`. No runtime/save schema or campaign behavior changed.
+- Game CI remains independently red on this branch: Ubuntu 11 Node contract failures and Windows 21, including stale visual/renderer and other source-contract assertions. These are outside P227; no art or renderer changes were made. PR #30 remains draft and unmerged.
+
+
+### 2026-12-09 — Cross-platform CI source-line endings
+- Added `.gitattributes` with LF checkout rules for text files and explicit binary exclusions, plus `tests/repository-line-endings.test.cjs` to verify representative JS/GDScript/workflow sources stay LF on both runners. This addresses Windows-only source-contract false negatives caused by CRLF checkout conversion without touching game logic or art.
+- Updated `tests/desktop-visual-packaging.test.cjs` to expect `actions/upload-artifact@v7`, matching the completed Node 24 action migration.
+- Exact-head Game CI [48410362019](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48410362019) on `d4276ec35a7d5eeea283c5fca99dc90368bda2f9` now has the same 10 failures on Ubuntu and Windows; the Windows-only CRLF failures and stale v4 action assertion are resolved. Remaining failures are the paused fighter-art / renderer source contracts (`combat-articulated-poses`, `native-arena-contact-fx`, `native-body-articulation`, `native-physique-profiles`, `native-physique-silhouettes`). They are deliberately untouched pending the owner's art pause. Exact-head Godot Native CI `48410361768` is still running at the time of this entry.
+
+- Final exact-head Godot Native CI [48410361768](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48410361768) passed on `d4276ec35a7d5eeea283c5fca99dc90368bda2f9`, including native imports, runtime tests, Allegro atlas validation, screenshots and Windows/Linux exports. The separate Game CI retains 10 paused art/renderer contract failures per platform.

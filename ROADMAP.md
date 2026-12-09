@@ -122,7 +122,7 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Add gradual, event-driven personality change with bounded rates.
 - [x] Add deterministic generation, bounds, malformed-data, and legacy normalization tests.
 - [x] Present age, origin, primary motivation, and biography in the roster UI.
-- [ ] Add real campaign save/load fixtures.
+- [x] Add real campaign save/load fixtures — committed representative JSON, Godot-native load/normalize/save/reload and backup-rotation regression; exact-head Godot Native CI `48408632524` passed (233/233 Node contracts plus dedicated native fixture test).
 - [x] Add a 500-day long-run evolution stress test.
 
 ## P3 — Relationships and shared history (Phase 02)

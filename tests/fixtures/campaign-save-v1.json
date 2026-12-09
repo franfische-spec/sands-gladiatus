@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "week": 18,
+  "year": 2,
+  "day": 483,
+  "season": "summer",
+  "weather": "heat",
+  "selectedRegion": "rome",
+  "selectedMode": "exhibition",
+  "denarii": 1375,
+  "renown": 286,
+  "morale": 74,
+  "food": 63,
+  "upgrades": {
+    "medicus": 2,
+    "trainingYard": 1,
+    "granary": 1,
+    "armory": 1,
+    "doctore": 1,
+    "baths": 0,
+    "barracks": 2,
+    "kitchen": 1,
+    "stable": 0
+  },
+  "ludusBuildings": {
+    "sanctuary": 1,
+    "privateChambers": 1,
+    "hallOfChampions": 1,
+    "palusLine": 1,
+    "logCarry": 0,
+    "footworkLanes": 0,
+    "shieldWall": 0
+  },
+  "yardExpansionLevel": 2,
+  "privateChamberAssignments": {
+    "fixture-varro": 0
+  },
+  "trainingAssignments": {},
+  "weeklyDrills": {
+    "fixture-varro": 2
+  },
+  "sanctuaryVisits": [
+    {"fighterId": "fixture-varro", "day": 480, "prayer": "strength"}
+  ],
+  "sanctuaryRemembrances": [],
+  "settings": {
+    "reducedMotion": false,
+    "animationSpeed": "normal",
+    "confirmReset": true,
+    "theme": "imperial",
+    "bloodEffects": "full",
+    "damageNumbers": true,
+    "compactUi": false,
+    "audioEnabled": true,
+    "audioVolume": 42
+  },
+  "lanista": {"level": 4, "xp": 215, "skillPoints": 2, "skills": {"stewardship": 1}},
+  "doctore": {"fighterId": "fixture-varro", "level": 2, "xp": 40, "skillPoints": 1, "skills": {}},
+  "legacy": {
+    "nextCheckDay": 490,
+    "active": null,
+    "history": [{"day": 450, "type": "adoption", "fighterId": "fixture-varro"}],
+    "family": [{"id": "family-fixture-1", "fighterId": "fixture-varro", "kind": "adopted"}],
+    "honors": [{"id": "honor-fixture-1", "fighterId": "fixture-varro", "title": "Arena Favorite"}],
+    "sharedHonors": [],
+    "hall": {
+      "built": true,
+      "builtDay": 430,
+      "monuments": [
+        {
+          "fighterId": "fixture-varro",
+          "name": "Gaius Varro",
+          "school": "Murmillo",
+          "record": "18–4",
+          "kind": "bust",
+          "inscription": "Gaius Varro, Arena Favorite. 18–4 in the arena.",
+          "fate": "living",
+          "day": 470
+        }
+      ]
+    }
+  },
+  "politics": {"officeTier": 1, "influence": 12, "issuePositions": {}, "campaign": null, "lastElection": null},
+  "inventory": {"salves": 2, "manuals": 1},
+  "equipmentInventory": [{"id": "fixture-gladius", "itemId": "gladius", "fighterId": "fixture-varro"}],
+  "marketStock": {"grain": 18, "salve": 2, "manual": 1},
+  "roster": [
+    {
+      "id": "fixture-varro",
+      "name": "Gaius Varro",
+      "classId": "murmillo",
+      "physique": "athletic",
+      "level": 8,
+      "xp": 31,
+      "hp": 29,
+      "maxHp": 48,
+      "strength": 7,
+      "technique": 6,
+      "defense": 7,
+      "agility": 5,
+      "reflexes": 6,
+      "perception": 6,
+      "endurance": 7,
+      "vitality": 6,
+      "discipline": 8,
+      "techniqueName": "Measured Assault",
+      "bonds": [],
+      "loyalty": 82,
+      "fear": 4,
+      "freed": false,
+      "fallen": false,
+      "executed": false,
+      "record": "18–4",
+      "personalSavings": 95,
+      "retirementFund": 40,
+      "honorTitle": "Arena Favorite",
+      "adoptedFamily": "family-fixture-1",
+      "careerHistory": [{"day": 450, "type": "adoption", "text": "Welcomed into the household."}],
+      "injured": 3,
+      "injuries": [],
+      "acuteInjury": {
+        "id": "sprain-483-12",
+        "typeId": "sprain",
+        "severity": 2,
+        "daysRemaining": 3,
+        "damage": 6.5,
+        "vitality": 6.0,
+        "scarDamage": 6.5,
+        "scarVitality": 6.0,
+        "scarRoll": 0.9,
+        "scarTypeRoll": 0.4,
+        "createdDay": 480,
+        "treated": true,
+        "aggravations": 1
+      },
+      "scars": [
+        {"id": "split-brow", "name": "Split brow", "stat": "perception", "rehabilitated": false, "day": 390}
+      ],
+      "injuryHistory": [{"day": 480, "text": "A joint sprain was treated."}],
+      "skills": ["shield-wall"],
+      "skillPoints": 2,
+      "schoolPath": "murmillo-defender",
+      "skillRanks": {"shield-wall": 2},
+      "proficiencies": {"shield": 4},
+      "career": [],
+      "visualSeed": 123456,
+      "combatMemory": {
+        "thraex|melee": {"samples": 12, "lastMove": "feint", "streak": 3, "readAnnounced": true}
+      },
+      "tacticalExperience": 19
+    }
+  ],
+  "hallBuilt": true,
+  "adoptions": [{"fighterId": "fixture-varro", "day": 450}],
+  "honours": [],
+  "monuments": [],
+  "relationshipHistory": [],
+  "eventLog": ["The household welcomed Gaius Varro.", "Gaius Varro recovered from a serious bout."],
+  "legacyImport": {
+    "source": "legacy-json",
+    "payload": {
+      "opaqueCampaignData": {"branch": "preserved", "entries": [1, 2, 3]}
+    }
+  },
+  "rivalHouses": []
+}
