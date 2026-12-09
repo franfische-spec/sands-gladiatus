@@ -1,3 +1,9 @@
+## 2026-12-09 - P218: explain rejected arena orders
+
+- The Arena command panel no longer shows raw simulator reason codes (`solo-only-order`, `signature-not-ready`, ...). Rejections now read as plain sentences: the target is no longer standing, a fallen gladiator cannot take orders, ranged orders apply only to your gladiator in a solo duel, reload/signature availability, and similar.
+- No combat rules, simulator reasons, order availability or rewards changed; only the presentation of the existing rejection reason in `scripts/main.gd`.
+- Extended `tests/native-arena-reward-balance.test.cjs`. Local Node contracts passed: arena reward balance, skip fight, ranged sidearm, ranged signatures, UI scroll layout.
+
 ## 2026-12-09 - P217: make medicus and remembrance failures visible
 
 - Roster medicus actions (acute-wound treatment and scar rehabilitation) no longer write errors to the Arena status label, which is invisible from the roster: unaffordable buttons now read `NEED <cost> D`, and rejected care appends a mapped message to the event log (insufficient denarii, inactive fighter, active bout, missing wound/scar).

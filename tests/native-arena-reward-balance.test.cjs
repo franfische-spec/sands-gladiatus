@@ -38,6 +38,15 @@ test('beast challenge surfaces data-driven gate and expected single-bout rewards
   assert.doesNotMatch(main, /"160 renown required\./);
 });
 
+test('arena order rejections explain the simulator reason in plain language', () => {
+  assert.match(main, /"invalid-target": "That target is no longer standing\."/);
+  assert.match(main, /"fighter-defeated": "A fallen gladiator cannot take orders\."/);
+  assert.match(main, /"solo-only-order": "Ranged orders apply only to your gladiator in a solo duel\."/);
+  assert.match(main, /"signature-not-ready": "The signature shot is not ready/);
+  assert.match(main, /arena_status\.text = "Order rejected: %s" % str\(messages\.get/);
+  assert.doesNotMatch(main, /"Order rejected: %s\." % str\(result\.get\("reason"/);
+});
+
 test('beast settlement uses beast-specific outcome messaging', () => {
   assert.match(main, /var beast_bout := str\(combat\.battle\.get\("formatId", ""\)\) == "beast_encounter"/);
   assert.match(main, /BEAST SLAIN - %s - \+%d DENARII/);

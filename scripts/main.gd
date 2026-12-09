@@ -3502,7 +3502,19 @@ func _on_assign_arena_order() -> void:
 	var order := str(_arena_command_order_selector.get_item_metadata(order_index))
 	var result: Dictionary = combat.set_actor_order(fighter_id, order, target_id)
 	if not bool(result.get("ok", false)):
-		arena_status.text = "Order rejected: %s." % str(result.get("reason", "invalid command"))
+		var messages := {
+			"battle-ended": "The bout has ended; orders can no longer be given.",
+			"invalid-order": "That order is not recognized.",
+			"fighter-not-found": "That gladiator is no longer in the bout.",
+			"invalid-target": "That target is no longer standing.",
+			"fighter-defeated": "A fallen gladiator cannot take orders.",
+			"solo-only-order": "Ranged orders apply only to your gladiator in a solo duel.",
+			"not-a-ranged-fighter": "This fighter does not wield a bow or crossbow.",
+			"no-compatible-sidearm": "This fighter carries no compatible sidearm.",
+			"reload-unavailable": "Reload is unavailable: not a crossbow, already loaded, or out of bolts.",
+			"signature-not-ready": "The signature shot is not ready: already used, out of ammunition, or crossbow not loaded."
+		}
+		arena_status.text = "Order rejected: %s" % str(messages.get(str(result.get("reason", "")), "That order cannot be carried out."))
 		return
 	arena_status.text = "%s · %s" % [order.to_upper(), str(result.get("fighterId", fighter_id))]
 	if not target_id.is_empty():

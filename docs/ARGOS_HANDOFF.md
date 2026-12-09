@@ -1992,3 +1992,11 @@ This section closes the P189 implementation status recorded above. The earlier p
 - No treatment costs, effects, eligibility or save schema changed. Local Node contracts passed: `native-acute-injury-port`, `native-sanctuary-hall`, `native-roster-presentation`, `native-ui-scroll-layout`, `native-campaign-store`, `native-ludus-architect`. Godot Native CI for the rebased head must confirm before closing; GitHub API was rate-limited from this host during the checkpoint, so run status is recorded as pending rather than claimed.
 - P216 exact-descendant CI [48361045180](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48361045180) passed and includes the P213/P214 ancestry, closing those entries' validation gap.
 - Next: confirm P217 native CI; next improvement candidates are combat readability beyond P216 status bars (e.g. order-rejection reasons in the Arena command panel are raw store strings) or the data-balance decision recorded in P215.
+
+## P218 ? arena order rejections in plain language (2026-12-09)
+
+- Branch `migration/godot-4-runtime`; implementation commit is the `Explain rejected arena orders` commit rebased over `b9c6662` (P217). Changed `scripts/main.gd`, `tests/native-arena-reward-balance.test.cjs`, `CHANGELOG.md` and this handoff only.
+- `_on_assign_arena_order` previously interpolated the raw `set_actor_order` reason (`battle-ended`, `invalid-target`, `solo-only-order`, `signature-not-ready`, ...) into the Arena status line. It now maps all ten simulator reasons to plain sentences, keeping the `Order rejected:` prefix.
+- The command panel already disables unavailable orders, so most rejections are race conditions (target/actor defeated between refreshes, bout ending); the mapping covers those plus the ranged-order gates. No simulator rules, reasons, order availability, combat math or rewards changed.
+- Local Node contracts passed: `native-arena-reward-balance`, `native-skip-fight`, `native-ranged-sidearm`, `native-ranged-signatures`, `native-ui-scroll-layout`. Godot Native CI for the rebased head must confirm before closing; the GitHub API was still rate-limited from this host at checkpoint time.
+- Next: confirm P217/P218 native CI when the API recovers; remaining candidates are the P215 balance decision (needs owner input) and any further combat-readability polish beyond P216 status bars.
