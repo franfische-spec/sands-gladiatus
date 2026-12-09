@@ -12,6 +12,7 @@ const OUTPUT_NAMES := [
 	"sanctuary.png",
 	"hall-of-champions.png",
 	"skill-trees.png",
+	"lanista-doctrines.png",
 	"stables-area.png",
 	"market-shop.png",
 	"arena-fight.png"
@@ -164,6 +165,11 @@ func _capture_review_screens() -> void:
 	print("UI_SKILL_TREE_DOSSIER_OK portraits=%d xp=%d vitality=%d learned=%d" % [skill_portraits.size(), skill_xp.size(), skill_vitality.size(), skill_learned.size()])
 	print("UI_SKILL_TREE_OK nodes=%d branches=%d" % [skill_node_cards.size(), 2])
 	if not await _save_view("skill-trees.png"):
+		return
+
+	_app.call("show_view", "lanista")
+	await _settle_frames(4)
+	if not await _save_view("lanista-doctrines.png"):
 		return
 
 	# Review-only market state: one injured fighter with an already reciprocal companion bond.
