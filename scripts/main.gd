@@ -3484,7 +3484,7 @@ func _apply_bout_result() -> void:
 	var reward := _arena_reward(outcome)
 	var lanista_value: Variant = campaign.state.get("lanista", {})
 	var lanista_state: Dictionary = lanista_value.duplicate(true) if lanista_value is Dictionary else {}
-	var lanista_xp := maxi(5, int(round(float(reward.get("xp", 0)) * 0.5)))
+	var lanista_xp := maxi(10, int(reward.get("xp", 0)))
 	var lanista_progress: Dictionary = lanista_system.award_experience(lanista_state, lanista_xp)
 	campaign.state["lanista"] = lanista_state
 	if int(lanista_progress.get("levelsGained", 0)) > 0:
