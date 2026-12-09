@@ -3300,7 +3300,7 @@ func _on_import_legacy() -> void:
 func _on_start_fresh_campaign() -> void:
 	var confirmation := ConfirmationDialog.new()
 	confirmation.title = "Preserve and replace campaign"
-	confirmation.dialog_text = "The current campaign file will be copied to a separate recovery backup before a new ludus is created. Continue?"
+	confirmation.dialog_text = "The current campaign file will be copied to a separate recovery backup before a new ludus is created. Continue-"
 	confirmation.confirmed.connect(_confirm_start_fresh_campaign)
 	add_child(confirmation)
 	confirmation.popup_centered()
