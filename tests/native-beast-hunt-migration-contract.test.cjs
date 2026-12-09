@@ -64,7 +64,7 @@ test('native migration boundary is documented and no Beast Hunt event is silentl
   assert.ok(contract.includes('P202 contract complete; gameplay is not yet ported'));
   assert.ok(contract.includes('explicit owner approval'));
   assert.ok(contract.includes('15% recovery'));
-  assert.ok(contract.includes('no native Beast Hunt gameplay, save schema, recovery tuning'));
+  assert.ok(contract.includes('No native Beast Hunt gameplay, save schema, recovery tuning'));
 });
 
 test('native CI runs the Beast Hunt migration-contract regression', () => {
