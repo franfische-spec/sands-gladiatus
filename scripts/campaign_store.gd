@@ -438,7 +438,10 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 		var fighter_id := str(fighter_id_value)
 		if not active_training_ids.has(fighter_id):
 			continue
-		var count := clampi(int(weekly_drills[fighter_id_value]), 0, WEEKLY_DRILL_LIMIT)
+		var drill_value: Variant = weekly_drills[fighter_id_value]
+		if not (drill_value is int or drill_value is float):
+			continue
+		var count := clampi(int(drill_value), 0, WEEKLY_DRILL_LIMIT)
 		if count > 0:
 			valid_weekly_drills[fighter_id] = count
 	normalized["weeklyDrills"] = valid_weekly_drills
@@ -937,7 +940,10 @@ func get_weekly_drill_count(fighter_id: String) -> int:
 	var drills_value: Variant = state.get("weeklyDrills", {})
 	if not drills_value is Dictionary:
 		return 0
-	return clampi(int(drills_value.get(fighter_id, 0)), 0, WEEKLY_DRILL_LIMIT)
+	var raw_count: Variant = drills_value.get(fighter_id, 0)
+	if not (raw_count is int or raw_count is float):
+		return 0
+	return clampi(int(raw_count), 0, WEEKLY_DRILL_LIMIT)
 
 func remaining_weekly_drills(fighter_id: String) -> int:
 	return maxi(0, WEEKLY_DRILL_LIMIT - get_weekly_drill_count(fighter_id))
@@ -947,7 +953,10 @@ func record_weekly_drill(fighter_id: String) -> Dictionary:
 		return {"ok": false, "reason": "invalid-fighter", "remaining": 0}
 	var drills_value: Variant = state.get("weeklyDrills", {})
 	var drills: Dictionary = drills_value if drills_value is Dictionary else {}
-	var current := clampi(int(drills.get(fighter_id, 0)), 0, WEEKLY_DRILL_LIMIT)
+	var raw_count: Variant = drills.get(fighter_id, 0)
+	var current := 0
+	if raw_count is int or raw_count is float:
+		current = clampi(int(raw_count), 0, WEEKLY_DRILL_LIMIT)
 	if current >= WEEKLY_DRILL_LIMIT:
 		return {"ok": false, "reason": "weekly-limit", "remaining": 0}
 	current += 1

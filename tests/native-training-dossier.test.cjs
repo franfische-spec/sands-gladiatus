@@ -43,6 +43,7 @@ test("focused drills are capped per fighter and reset on week advance", () => {
   assert.match(store, /func remaining_weekly_drills\(fighter_id: String\) -> int/);
   assert.match(store, /func record_weekly_drill\(fighter_id: String\) -> Dictionary/);
   assert.match(store, /state\["weeklyDrills"\] = \{\}/);
+  assert.match(store, /if not \(drill_value is int or drill_value is float\)/);
   assert.match(main, /var drills_left := campaign\.remaining_weekly_drills\(fighter_id\)/);
   assert.match(main, /drill\.disabled = not can_practise or drills_left <= 0/);
   assert.match(main, /campaign\.record_weekly_drill\(fighter_id\)/);
