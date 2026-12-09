@@ -1,3 +1,13 @@
+## 2026-12-09 — P224: release native test and capture fixtures before headless shutdown
+
+- The owner added explicit SceneTree ownership and queue-free/frame-flush cleanup to relationship, training-station, Ludus Step 7, Architect and Sanctuary/Hall CampaignStore fixtures; beast visual tests now free temporary PixelFighter gait drivers. These changes were independently reviewed and preserved.
+- The atlas exporter funnels every success/error exit through `_finish_export`, which releases GameDatabase and awaits a process frame. A Node source contract protects the finalizer.
+- Owner-pushed CI [48383855841](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48383855841) on `bb4fd873a6a371fb3a1823fecd4049bb78ebc6cc` succeeded. Its full log showed only one remaining shutdown warning group: 3 ObjectDB instances and 1 resource after the Ludus screenshot capture tool ran; the other relationship/Ludus/beast suites and atlas export completed successfully.
+- Completed the Ludus capture cleanup on both success and validation errors: the tool tracks the active viewport and review CampaignStore and releases them with the GameDatabase through one finalizer. Added Node coverage for the success/error paths.
+- The first CI after adding the atlas Node contract ([48384363525](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48384363525)) stopped in Node before Godot because the new regex literal was over-escaped. Replaced it with direct source-string assertions; no gameplay or exporter implementation failed in that run.
+- Current exact-head CI [48384971671](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48384971671) is running on `daee7d2e4a2dd8c11789fad0009ecd074926d2bf`, which includes the atlas and Ludus capture cleanup. The final ObjectDB/resource check remains pending.
+- No gameplay behavior, save schema, visual output, sprites, human/gladiator artwork or UI changed. Human/gladiator art remains paused; Ludus Step 8 startup remains owner-gated.
+
 ## 2026-12-09 — P223: show private-chamber occupancy on the Ludus map
 
 - Added one clickable map marker for each commissioned private chamber (1–4). Its tooltip now identifies the assigned gladiator from the campaign roster and `privateChamberAssignments`, or reports the room as vacant; selecting it opens the architect's assignment screen.
