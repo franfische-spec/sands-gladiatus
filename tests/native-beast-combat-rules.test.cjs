@@ -132,3 +132,15 @@ test('native beast Arena visual review captures the three telegraphed encounters
   assert.ok(workflow.includes('blood-and-laurel-beast-arena-review'));
   assert.ok(workflow.includes('art/generated/beast-review/*.png'));
 });
+
+test('Old Lion silhouette and palette are deliberately heavier and more weathered than the Numidian Lion', () => {
+  const renderer = fs.readFileSync('scripts/pixel_template_renderer.gd', 'utf8');
+  const nativeVisual = fs.readFileSync('tests/beast_visual_native_test.gd', 'utf8');
+  assert.ok(renderer.includes('var mane_rx := 10 if is_old_lion else 7'));
+  assert.ok(renderer.includes('var mane_ry := 11 if is_old_lion else 8'));
+  assert.ok(renderer.includes('var body_rx := 7 if is_wolf else 9 if is_old_lion else 7'));
+  assert.ok(renderer.includes('var tuft_count := 6 if is_old_lion else 4'));
+  assert.ok(renderer.includes('A heavier lower mane, pale scar and worn muzzle'));
+  assert.ok(nativeVisual.includes('The Old Lion must have a heavier, more distinct mane silhouette'));
+  assert.ok(nativeVisual.includes('opaque_counts[2] < opaque_counts[1] + 30'));
+});

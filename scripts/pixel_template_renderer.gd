@@ -669,11 +669,11 @@ func _render_beast_frame(fighter: Dictionary, frame_index: int, pose_override: D
 		}
 	elif is_old_lion:
 		palette = {
-			"ink": Color("#28201b"),
-			"shadow": Color("#65513e"),
-			"mid": Color("#9a8061"),
-			"light": Color("#c1a57e"),
-			"pale": Color("#d9c39c")
+			"ink": Color("#24201b"),
+			"shadow": Color("#4f463d"),
+			"mid": Color("#817766"),
+			"light": Color("#b5a88f"),
+			"pale": Color("#d6c8ad")
 		}
 	var body_y := int(pose_override.get("bodyY", 0))
 	var front_x := int(pose_override.get("frontX", 0))
@@ -696,6 +696,9 @@ func _render_beast_frame(fighter: Dictionary, frame_index: int, pose_override: D
 	elif attack_pose:
 		body_y -= 1 if frame_index in [8, 9, 10] else 0
 		front_lift = -2 if frame_index in [9, 10] else -1 if frame_index == 8 else 0
+		if is_old_lion:
+			body_y -= 1
+			front_lift = -3 if frame_index in [9, 10] else -2 if frame_index == 8 else -1
 	elif impact_pose:
 		body_y += 2
 		front_lift = 0
@@ -719,8 +722,8 @@ func _render_beast_frame(fighter: Dictionary, frame_index: int, pose_override: D
 		_beast_disc(image, Vector2i(3, body_line - 1), 2, 2, palette["mid"])
 	_beast_line(image, Vector2i(3, body_line - 1), Vector2i(1, body_line - 3), palette["ink"], 1)
 
-	var body_rx := 7 if is_wolf else 8 if is_old_lion else 7
-	var body_ry := 4 if is_wolf else 5 if is_old_lion else 4
+	var body_rx := 7 if is_wolf else 9 if is_old_lion else 7
+	var body_ry := 4 if is_wolf else 6 if is_old_lion else 4
 	_beast_outline_ellipse(image, Vector2i(14, body_line), body_rx, body_ry, palette["mid"], palette["ink"])
 	_beast_disc(image, Vector2i(13, body_line - 2), maxi(2, body_rx - 3), 2, palette["light"])
 	_beast_line(image, Vector2i(9, body_line + 1), Vector2i(18, body_line + 2), palette["shadow"], 1)
@@ -739,23 +742,29 @@ func _render_beast_frame(fighter: Dictionary, frame_index: int, pose_override: D
 		_beast_line(image, Vector2i(26, body_line - 9), Vector2i(28, body_line - 11), palette["ink"], 1)
 		_beast_pixel(image, 27, body_line - 8, palette["ink"])
 	else:
-		var mane_rx := 8 if is_old_lion else 7
-		var mane_ry := 9 if is_old_lion else 8
-		var mane_center := Vector2i(22, body_line - (5 if is_old_lion else 6))
+		var mane_rx := 10 if is_old_lion else 7
+		var mane_ry := 11 if is_old_lion else 8
+		var mane_center := Vector2i(21, body_line - (4 if is_old_lion else 6))
 		_beast_outline_ellipse(image, mane_center, mane_rx, mane_ry, palette["shadow"], palette["ink"])
 		_beast_outline_ellipse(image, mane_center + Vector2i(0, 1), maxi(3, mane_rx - 2), maxi(3, mane_ry - 2), palette["mid"], palette["shadow"])
-		for tuft in range(4):
-			var tx := 17 + tuft * 3
-			var ty := body_line - 13 + (tuft % 2)
-			_beast_line(image, Vector2i(tx, ty + 3), Vector2i(tx - 1, ty), palette["ink"], 1)
-		_beast_outline_ellipse(image, Vector2i(25, body_line - 7), 4, 3, palette["light"], palette["ink"])
+		var tuft_count := 6 if is_old_lion else 4
+		for tuft in range(tuft_count):
+			var tx := (14 if is_old_lion else 17) + tuft * 3
+			var ty := body_line - (15 if is_old_lion else 13) + (tuft % 2)
+			_beast_line(image, Vector2i(tx, ty + 4), Vector2i(tx - 1, ty), palette["ink"], 1)
+		var head_center := Vector2i(24 if is_old_lion else 25, body_line - 7)
+		_beast_outline_ellipse(image, head_center, 4, 3, palette["light"], palette["ink"])
 		_beast_disc(image, Vector2i(27, body_line - 6), 2, 1, palette["pale"])
 		_beast_line(image, Vector2i(27, body_line - 5), Vector2i(30, body_line - 4), palette["ink"], 1)
 		_beast_pixel(image, 28, body_line - 8, palette["ink"])
 		_beast_line(image, Vector2i(22, body_line - 10), Vector2i(21, body_line - 13), palette["ink"], 1)
 		_beast_line(image, Vector2i(24, body_line - 10), Vector2i(25, body_line - 13), palette["ink"], 1)
 		if is_old_lion:
-			_beast_line(image, Vector2i(25, body_line - 7), Vector2i(27, body_line - 5), palette["shadow"], 1)
+			# A heavier lower mane, pale scar and worn muzzle distinguish the old fighter.
+			_beast_line(image, Vector2i(17, body_line - 1), Vector2i(19, body_line + 3), palette["ink"], 2)
+			_beast_line(image, Vector2i(20, body_line + 1), Vector2i(22, body_line + 4), palette["shadow"], 2)
+			_beast_line(image, Vector2i(22, body_line - 10), Vector2i(24, body_line - 9), palette["pale"], 1)
+			_beast_line(image, Vector2i(24, body_line - 4), Vector2i(27, body_line - 2), palette["ink"], 1)
 			_beast_line(image, Vector2i(18, body_line - 12), Vector2i(16, body_line - 9), palette["light"], 1)
 
 	# Four articulated legs and broad paws. The far pair stays darker and recessed.

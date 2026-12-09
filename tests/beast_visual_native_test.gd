@@ -20,6 +20,7 @@ func _run() -> void:
 	renderer.configure(database.sprites)
 	var stages: Array = database.beasts.get("stages", [])
 	var silhouettes: Array[Image] = []
+	var opaque_counts: Array[int] = []
 	for stage_value in stages:
 		if not (stage_value is Dictionary):
 			failures.append("Beast visual catalogue contains a non-dictionary profile.")
@@ -56,11 +57,16 @@ func _run() -> void:
 		if _image_difference(idle, attack) < 4 or _image_difference(idle, locomotion) < 4:
 			failures.append("Beast attack and locomotion frames must visibly change its stance: %s." % str(beast.get("id", "")))
 		silhouettes.append(silhouette)
+		opaque_counts.append(opaque)
 	if silhouettes.size() == 3:
 		for first in range(silhouettes.size()):
 			for second in range(first + 1, silhouettes.size()):
 				if _image_difference(silhouettes[first], silhouettes[second]) < 35:
 					failures.append("Wolf, lion and old-lion silhouettes must remain visibly distinct.")
+		if _image_difference(silhouettes[1], silhouettes[2]) < 60:
+			failures.append("The Old Lion must have a heavier, more distinct mane silhouette than the Numidian Lion.")
+		if opaque_counts[2] < opaque_counts[1] + 30:
+			failures.append("The Old Lion must have a visibly heavier body/mane footprint than the Numidian Lion.")
 	var fighter := database.make_fighter("bestiarius", "Arena Visual Hunter", "arena-visual-hunter", 4)
 	var beast_stage: Dictionary = stages[0] if not stages.is_empty() else {}
 	var beast := RULES_SCRIPT.normalize_profile(beast_stage)
@@ -76,7 +82,7 @@ func _run() -> void:
 	database.queue_free()
 	await process_frame
 	if failures.is_empty():
-		print("BEAST_VISUAL_NATIVE_PASSED species=true silhouettes=true animation=true arenaStage=true")
+		print("BEAST_VISUAL_NATIVE_PASSED species=true silhouettes=true oldLionMane=true animation=true arenaStage=true")
 		quit(0)
 	else:
 		for failure in failures:
