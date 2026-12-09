@@ -1,3 +1,9 @@
+## 2026-12-09 - P214: explain unavailable architect actions
+
+- Courtyard expansion, facility commissions and private-chamber assignments now state why they are unavailable: `NEED <cost>` on unaffordable expansion/commission buttons, `NO ROOMS` / `NO VACANCY` on chamber assignments, and mapped event-log feedback from the architect handlers instead of silent no-ops.
+- No construction costs, capacities, eligibility rules or save fields changed; the handlers mirror the existing store rejection reasons, matching the market/upgrade and legacy-action patterns.
+- Extended `tests/native-ludus-architect.test.cjs`. Local Node contracts passed: `native-ludus-architect`, `native-ui-scroll-layout`, `native-sanctuary-hall`, `native-campaign-store`, `native-training-dossier`, `native-arena-reward-balance`.
+
 ## 2026-12-09 - P213: explain unavailable legacy actions
 
 - Recruit, adoption, champion-honour and monument actions that previously disabled silently or failed without feedback now state the reason: `LUDUS FULL` / `NEED 70` on the recruit button, `NEED <cost>` on unaffordable honours and memorials, tooltips for trust/arena-run blocks, and mapped event-log messages when a handler is rejected.

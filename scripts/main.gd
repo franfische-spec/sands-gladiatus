@@ -454,7 +454,10 @@ func _build_architect_view() -> void:
 	yard_info.add_child(_label("CAPACITY %d → %d · EACH PLAN ADDS FIVE HOUSING PLACES · MAXIMUM 50" % [
 		capacity, next_capacity
 	], 10, Color("#b8aa91")))
-	var yard_button := _button("MAXIMUM CAPACITY" if capacity >= 50 else ("EXTEND · %d DEN." % next_expansion_cost), Color("#745538"))
+	var yard_label := "MAXIMUM CAPACITY" if capacity >= 50 else "EXTEND · %d DEN." % next_expansion_cost
+	if capacity < 50 and yard_level < expansion_costs.size() and int(campaign.state.get("denarii", 0)) < next_expansion_cost:
+		yard_label = "NEED %d" % next_expansion_cost
+	var yard_button := _button(yard_label, Color("#745538"))
 	yard_button.disabled = capacity >= 50 or yard_level >= expansion_costs.size() or int(campaign.state.get("denarii", 0)) < next_expansion_cost
 	if not yard_button.disabled:
 		yard_button.pressed.connect(_on_purchase_yard_expansion)
@@ -496,7 +499,10 @@ func _build_architect_view() -> void:
 		row.add_child(info)
 		info.add_child(_label("%s · %s" % [str(facility.get("name", facility_id)), str(facility.get("category", "Ludus"))], 13, Color("#ead8b6"), true))
 		info.add_child(_label("BUILT %d / %d · %s" % [level, max_level, str(facility.get("description", ""))], 10, Color("#b8aa91")))
-		var buy := _button("COMPLETED" if at_cap else "COMMISSION · %d DEN." % price, Color("#526044"))
+		var buy_label := "COMPLETED" if at_cap else "COMMISSION · %d DEN." % price
+		if not at_cap and int(campaign.state.get("denarii", 0)) < price:
+			buy_label = "NEED %d" % price
+		var buy := _button(buy_label, Color("#526044"))
 		buy.disabled = at_cap or int(campaign.state.get("denarii", 0)) < price
 		if not at_cap:
 			buy.pressed.connect(_on_purchase_ludus_facility.bind(facility_id))
@@ -526,7 +532,12 @@ func _build_architect_view() -> void:
 		var fighter_label := _label(str(fighter.get("name", "Gladiator")) + (" · ROOM %d" % (int(assignments[fighter_id]) + 1) if assigned else " · NO PRIVATE ROOM"), 10, Color("#d8c7a0"))
 		fighter_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		fighter_row.add_child(fighter_label)
-		var assign_button := _button("VACATE" if assigned else "ASSIGN ROOM", Color("#665136") if assigned else Color("#526044"))
+		var assign_label := "VACATE" if assigned else "ASSIGN ROOM"
+		if not assigned and chamber_count <= 0:
+			assign_label = "NO ROOMS"
+		elif not assigned and chamber_count <= assignments.size():
+			assign_label = "NO VACANCY"
+		var assign_button := _button(assign_label, Color("#665136") if assigned else Color("#526044"))
 		assign_button.disabled = not assigned and (chamber_count <= assignments.size())
 		if assigned:
 			assign_button.pressed.connect(_on_unassign_private_chamber.bind(fighter_id))
@@ -539,12 +550,27 @@ func _on_purchase_ludus_facility(facility_id: String) -> void:
 	var result: Dictionary = campaign.purchase_ludus_facility(facility_id, database.catalog)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
+	else:
+		var messages := {
+			"funds": "Commissioning that facility requires %d denarii." % int(result.get("cost", 0)),
+			"max-level": "That facility is already at its maximum level."
+		}
+		campaign.state["eventLog"].append(str(messages.get(str(result.get("reason", "unavailable")), "That facility cannot be commissioned right now.")))
+		campaign.save_campaign()
 	show_view("architect")
 
 
 func _on_purchase_yard_expansion() -> void:
 	var result: Dictionary = campaign.purchase_yard_expansion(database.catalog)
 	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	else:
+		var messages := {
+			"funds": "Expanding the courtyard requires %d denarii." % int(result.get("cost", 0)),
+			"capacity-reached": "Housing capacity is already at the maximum of 50.",
+			"max-level": "The courtyard cannot be expanded any further."
+		}
+		campaign.state["eventLog"].append(str(messages.get(str(result.get("reason", "unavailable")), "The courtyard cannot be expanded right now.")))
 		campaign.save_campaign()
 	show_view("architect")
 
@@ -553,12 +579,24 @@ func _on_assign_private_chamber(fighter_id: String) -> void:
 	var result: Dictionary = campaign.assign_private_chamber(fighter_id)
 	if bool(result.get("ok", false)):
 		campaign.save_campaign()
+	else:
+		var messages := {
+			"no-private-chambers": "No private chambers have been commissioned yet.",
+			"no-vacant-chamber": "Every private chamber is occupied.",
+			"fighter-not-eligible": "That gladiator cannot receive a private chamber.",
+			"already-assigned": "That gladiator already has a private chamber."
+		}
+		campaign.state["eventLog"].append(str(messages.get(str(result.get("reason", "unavailable")), "A private chamber cannot be assigned right now.")))
+		campaign.save_campaign()
 	show_view("architect")
 
 
 func _on_unassign_private_chamber(fighter_id: String) -> void:
 	var result: Dictionary = campaign.unassign_private_chamber(fighter_id)
 	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+	else:
+		campaign.state["eventLog"].append("That gladiator has no private chamber to vacate.")
 		campaign.save_campaign()
 	show_view("architect")
 

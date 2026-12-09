@@ -14,6 +14,17 @@ const main = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/ludus_architect_native_test.gd'), 'utf8');
 const capture = fs.readFileSync(path.join(root, 'tools/capture_ludus_architect.gd'), 'utf8');
 
+test('architect unavailable actions state their cost or vacancy reason', () => {
+  assert.match(main, /yard_label = "NEED %d" % next_expansion_cost/);
+  assert.match(main, /buy_label = "NEED %d" % price/);
+  assert.match(main, /assign_label = "NO ROOMS"/);
+  assert.match(main, /assign_label = "NO VACANCY"/);
+  assert.match(main, /"funds": "Commissioning that facility requires %d denarii\."/);
+  assert.match(main, /"funds": "Expanding the courtyard requires %d denarii\."/);
+  assert.match(main, /"no-vacant-chamber": "Every private chamber is occupied\."/);
+  assert.match(main, /That gladiator has no private chamber to vacate\./);
+});
+
 test('new campaigns start at fifteen housed gladiators and can expand progressively to fifty', () => {
   assert.equal(catalog.ludusConstruction.yardExpansion.maxLevel, 7);
   assert.equal(catalog.ludusConstruction.yardExpansion.capacityPerLevel, 5);

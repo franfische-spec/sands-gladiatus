@@ -1947,3 +1947,13 @@ This section closes the P189 implementation status recorded above. The earlier p
 - No store logic, costs, eligibility, rewards or save schema changed. Observed but untouched: `_on_build_champion_hall` in `scripts/main.gd` has no connected button (the hall is built through the architect facility), so it was left as-is rather than inventing new UI.
 - Local Node contracts passed: `native-sanctuary-hall`, `native-ui-scroll-layout`, `native-roster-presentation`, `native-campaign-store`, `native-training-dossier`. Godot Native CI for the rebased head must confirm import/parse and the sanctuary/hall native suites before closing this entry.
 - Next: confirm native CI; then continue with the next silent-action audit (architect facility purchases and private chambers) if any remain.
+
+## P214 ? unavailable architect actions explain themselves (2026-12-09)
+
+- Branch `migration/godot-4-runtime`; implementation commit is the `Explain unavailable architect actions` commit rebased over `67cb526` (P213). Changed `scripts/main.gd`, `tests/native-ludus-architect.test.cjs`, `CHANGELOG.md` and this handoff only.
+- Yard-expansion and facility-commission buttons switch to `NEED <cost>` when unaffordable; private-chamber assignment reads `NO ROOMS` (none commissioned) or `NO VACANCY` (all occupied) instead of an unexplained disabled `ASSIGN ROOM`.
+- `_on_purchase_ludus_facility`, `_on_purchase_yard_expansion`, `_on_assign_private_chamber` and `_on_unassign_private_chamber` now append the mapped store rejection reason (`funds`, `max-level`, `capacity-reached`, `no-private-chambers`, `no-vacant-chamber`, `fighter-not-eligible`, `already-assigned`, `not-assigned`) to the event log and save, matching the market/upgrade equipment handlers.
+- This closes the silent-action audit started in P213: recruit/adoption/honours/memorials (P213) plus architect purchases/chambers (P214) now all explain blocked actions. `_on_learn_skill` still returns silently on failure, but its button is disabled in every non-available state, so the path is unreachable from the UI.
+- No store logic, costs, capacities, eligibility or save schema changed. Local Node contracts passed: `native-ludus-architect`, `native-ui-scroll-layout`, `native-sanctuary-hall`, `native-campaign-store`, `native-training-dossier`, `native-arena-reward-balance`.
+- P213 exact-head native CI [48357850803](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48357850803) was in progress at this checkpoint; the rebased P214 head needs its own Godot Native CI run before closing either entry.
+- Next: confirm both CI runs; then move from silent-action UX to the next balance item (data outliers in `data/catalog.json` schools/weapons) only with a small, test-backed change.
