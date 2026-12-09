@@ -1755,6 +1755,8 @@ func _build_lanista_view() -> void:
 				button_text = "REQUIRES " + needed.to_upper()
 			elif reason == "points":
 				button_text = "NEED SKILL POINT"
+			elif reason == "exclusive-choice":
+				button_text = "OTHER POLICY CHOSEN"
 			elif str(status.get("state", "")) == "locked":
 				button_text = "LOCKED"
 			if combat.is_active():
@@ -1779,6 +1781,7 @@ func _on_purchase_lanista_skill(skill_id: String) -> void:
 		"points": "The Lanista has no unspent doctrine points.",
 		"level": "The Lanista has not reached the required level.",
 		"prerequisite": "A required discipline has not been learned.",
+		"exclusive-choice": "The other household policy has already been chosen; this decision is permanent.",
 		"max-rank": "That discipline is already mastered.",
 		"active-bout": "Lanista doctrines cannot be changed during a live bout."
 	}
