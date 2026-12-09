@@ -236,6 +236,8 @@ The remaining items below are still planned: richer family-tree and succession U
 - [ ] Expand the forge into repair, upgrade, crafting, material and master-smith systems.
 - [ ] Integrate equipment tiers, quality, wear, provenance and legacy weapon histories with the economy and generational system.
 
+- [x] P201: re-audit legacy P8 issues #4, #13 and #14 against Godot 4. The solo ranged cadence gap from #13 is implemented by native P195/P196 (range bands, ammunition/reload, sidearm fallback, weather drift and school signatures); automated CI passes, with manual desktop review still open. The #14 Beast Hunt defense-floor finding is legacy-only because Beast Hunt is not yet in the Godot runtime; no native defense tuning was made. Issues #4/#13/#14 remain open with their migration status documented.
+
 ## P10 — Deep combat simulation and tactical mastery
 
 This phase is a dedicated redesign-and-depth pass for the combat system itself. It is separate from P9's arsenal/forge expansion: new weapons matter, but the objective here is to make every exchange in the arena readable, consequential, tactically rich, and distinct between schools.
