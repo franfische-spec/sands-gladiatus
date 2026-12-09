@@ -1,3 +1,11 @@
+## P229 — Mutually exclusive Household training policy — 2026-12-09
+
+- Added Yard Prefect as the faster-training alternative to House Steward. It requires Quartermaster rank I and Lanista level 4; each rank reduces the number of weekly facility sessions needed to improve an assigned fighter by one, with a four-session minimum.
+- Each Yard Prefect rank consumes one extra food per active facility trainee per weekly turn. When the household cannot pay, that fighter's progress pauses and the extra food is not taken.
+- House Steward and Yard Prefect are a one-time exclusive policy choice. The native Lanista screen explains the lock after one is selected.
+- Extended the Lanista native suite and Node contracts to cover both selection directions, the training floor, resource payment and the no-food case.
+- Exact-head verification: pending for the final P229 commit. No local Godot run or manual playtest is claimed.
+
 ## P228 — Native Lanista progression port — 2026-12-09
 
 - Added `scripts/lanista_progression.gd` with the existing eight disciplines grouped into Command, Household and Influence; safe save normalization; rank/prerequisite/level checks; XP thresholds; and one doctrine point per Lanista level.
