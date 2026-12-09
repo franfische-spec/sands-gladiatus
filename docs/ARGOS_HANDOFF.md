@@ -2098,3 +2098,17 @@ This section closes the P189 implementation status recorded above. The earlier p
 - No gameplay behavior, save schema, visual output, sprite, character art or UI changed. Human/gladiator art remains paused; Ludus Step 8 startup remains owner-gated.
 - Exact-head Godot Native CI is pending. Do not mark warning cleanup complete until the changed suites and atlas exporter pass and their ObjectDB/resource shutdown diagnostics are compared to the P222 baseline.
 - Next: verify CI for this code checkpoint; record which shutdown warnings disappeared or remain; inspect any remaining warning-producing runner before marking P224 completed.
+
+
+## P224 — Headless native fixture and capture cleanup (2026-12-09)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `migration/godot-4-runtime`; code HEAD: `daee7d2e4a2dd8c11789fad0009ecd074926d2bf`.
+- The owner made and we preserved cleanup commits for the relationship, training, Architect/Sanctuary and beast visual test nodes: `fd90307`, `27e8819`, and `bb4fd87`; the Ludus capture success path was then corrected in `1e20ae6`.
+- Our atlas exporter cleanup is in `d62f6467dd90a3988df8d7ac626132b05b0da35c`: all validation failures and the successful export now use one finalizer that queues the GameDatabase for deletion, waits a frame and exits.
+- CI [48383855841](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48383855841) on `bb4fd873a6a371fb3a1823fecd4049bb78ebc6cc` succeeded with the owner’s test-runner cleanup. Its only remaining native shutdown warning group was 3 ObjectDB instances and 1 resource immediately after `tools/capture_ludus_canvas.gd`.
+- The Ludus capture now tracks the active viewport and review CampaignStore, releases those plus GameDatabase on both success and validation errors, and awaits a SceneTree frame. The new contract lives in `tests/native-ludus-interface.test.cjs`.
+- CI [48384363525](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48384363525) failed before Godot because a newly added Node test had an over-escaped regex literal; that assertion is now plain source-string checks. No gameplay code failed in that attempt.
+- Exact-head CI [48384971671](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48384971671) is in progress on the code HEAD above. Do not mark P224 complete until the suite succeeds and the previous ObjectDB/resource warning group disappears from the job log.
+- No local Godot/Node command execution is claimed. Manual desktop loading and measured p95 60 FPS are still separate checks.
+- Human/gladiator art remains paused; do not modify that work. Ludus Step 8/default-screen change remains owner-gated.
+
