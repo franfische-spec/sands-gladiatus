@@ -1,0 +1,46 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
+
+test('Lanista progression defines the command, household and influence branches', () => {
+  const source = read('scripts/lanista_progression.gd');
+  for (const skill of ['mindControl', 'tactician', 'fieldcraft', 'fieldMedic', 'patronage', 'oratory', 'quartermaster', 'stewardship']) {
+    assert.ok(source.includes('"id": "' + skill + '"'), 'missing Lanista skill ' + skill);
+  }
+  for (const method of ['normalize(', 'unlock_status(', 'purchase_skill(', 'award_experience(', 'effects(']) {
+    assert.ok(source.includes('func ' + method), 'missing Lanista progression method ' + method);
+  }
+});
+
+test('campaign persistence normalizes and purchases Lanista doctrines safely', () => {
+  const store = read('scripts/campaign_store.gd');
+  assert.ok(store.includes('lanista_system.normalize('));
+  assert.ok(store.includes('func purchase_lanista_skill(skill_id: String)'));
+  assert.ok(store.includes('progression.purchase_skill(lanista, skill_id)'));
+  assert.ok(store.includes('lanista_ranks.get("quartermaster", 0)'));
+});
+
+test('native game UI applies every Lanista effect and exposes the doctrine screen', () => {
+  const main = read('scripts/main.gd');
+  for (const required of [
+    'func _build_lanista_view()',
+    'func _on_purchase_lanista_skill(skill_id: String)',
+    'lanista_system.award_experience(lanista_state, lanista_xp)',
+    'lanista_effects.get("damageBonus", 0)',
+    'lanista_effects.get("defenseBonus", 0)',
+    'lanista_effects.get("boutRewardMultiplier", 1.0)',
+    'lanista_effects.get("renownMultiplier", 1.0)',
+    'Unlock Arena Command in the Lanista doctrine tree',
+  ]) assert.ok(main.includes(required), 'missing native Lanista integration: ' + required);
+});
+
+test('Godot Native CI executes the dedicated Lanista regression', () => {
+  const workflow = read('.github/workflows/godot-native.yml');
+  assert.ok(workflow.includes('tests/lanista_progression_native_test.gd'));
+  assert.ok(workflow.includes('tests/native-lanista-progression.test.cjs'));
+});
