@@ -114,6 +114,38 @@ func _run() -> void:
 		]
 		if navigation_events != expected_all_routes:
 			failures.append("Step 7 buttons did not emit the expected old-view routes: %s" % str(navigation_events))
+
+		# Constructed private rooms must identify their saved occupants on the estate map.
+		var chamber_state: Dictionary = campaign_state.duplicate(true)
+		chamber_state["ludusBuildings"] = {"privateChambers": 2}
+		chamber_state["privateChamberAssignments"] = {"chamber-varro": 0}
+		chamber_state["roster"] = [
+			database.make_fighter("murmillo", "Gaius Varro", "chamber-varro", 3)
+		]
+		scene.configure_campaign_state(chamber_state, database.sprites)
+		await process_frame
+		var private_one := interface_layer.call("get_room_hotspot", "private_chamber_1") as Button
+		var private_two := interface_layer.call("get_room_hotspot", "private_chamber_2") as Button
+		if private_one == null or private_one.text != "1" or not private_one.tooltip_text.contains("Gaius Varro"):
+			failures.append("The first private chamber did not identify its assigned gladiator on the Ludus map.")
+		if private_two == null or private_two.text != "2" or not private_two.tooltip_text.to_lower().contains("vacant"):
+			failures.append("The second private chamber did not identify itself as vacant on the Ludus map.")
+		if interface_layer.call("get_room_hotspot", "private_chamber_3") != null:
+			failures.append("The Ludus map displayed a private chamber that had not been commissioned.")
+		if private_one != null:
+			private_one.pressed.emit()
+			if navigation_events.is_empty() or navigation_events[navigation_events.size() - 1] != "architect":
+				failures.append("Selecting a private chamber did not open the architect's assignment screen.")
+
+		chamber_state["privateChamberAssignments"] = {"chamber-varro": 1}
+		scene.configure_campaign_state(chamber_state, database.sprites)
+		await process_frame
+		private_one = interface_layer.call("get_room_hotspot", "private_chamber_1") as Button
+		private_two = interface_layer.call("get_room_hotspot", "private_chamber_2") as Button
+		if private_one == null or not private_one.tooltip_text.to_lower().contains("vacant"):
+			failures.append("Changing a saved room assignment did not update the first chamber's vacant state.")
+		if private_two == null or not private_two.tooltip_text.contains("Gaius Varro"):
+			failures.append("Changing a saved room assignment did not move the resident label to the second chamber.")
 		if advance_events.size() != 1:
 			failures.append("Step 7 END WEEK did not emit exactly one advance request.")
 		if int(campaign_state.get("week", 0)) != 3:
