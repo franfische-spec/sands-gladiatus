@@ -47,13 +47,21 @@ const SKILLS := [
 		"id": "stewardship", "name": "House Steward", "branch": "household",
 		"branchName": "HOUSEHOLD", "maxRank": 2, "requiredLevel": 3,
 		"requiresSkills": [{"id": "quartermaster", "rank": 1}],
-		"effect": "Reduce daily grain upkeep by 1 per fighter per rank."
+		"choiceGroup": "householdTrainingPolicy",
+		"effect": "Reduce daily grain upkeep by 1 per fighter per rank. Mutually exclusive with Yard Prefect."
+	},
+	{
+		"id": "yardPrefect", "name": "Yard Prefect", "branch": "household",
+		"branchName": "HOUSEHOLD", "maxRank": 2, "requiredLevel": 4,
+		"requiresSkills": [{"id": "quartermaster", "rank": 1}],
+		"choiceGroup": "householdTrainingPolicy",
+		"effect": "Reduce specialist-training sessions by 1 per rank (minimum 4), at +1 food upkeep per assigned trainee per week per rank. Mutually exclusive with House Steward."
 	}
 ]
 
 const BRANCHES := [
 	{"id": "command", "name": "COMMAND", "description": "Direct orders, battlefield preparation and medical readiness."},
-	{"id": "household", "name": "HOUSEHOLD", "description": "Supply discipline, market efficiency and the daily running of the Ludus."},
+	{"id": "household", "name": "HOUSEHOLD", "description": "Choose lean provisioning or faster supervised training; these household policies are mutually exclusive."},
 	{"id": "influence", "name": "INFLUENCE", "description": "Patronage, public standing and the house's reputation in the arena."}
 ]
 
@@ -123,6 +131,21 @@ func unlock_status(lanista: Dictionary, skill_id: String) -> Dictionary:
 	var current_rank := int(ranks.get(skill_id, 0))
 	if current_rank >= int(skill.get("maxRank", 1)):
 		return {"available": false, "reason": "max-rank", "missing": [], "rank": current_rank}
+	var choice_group := str(skill.get("choiceGroup", ""))
+	if not choice_group.is_empty():
+		for other_skill in SKILLS:
+			var other_id := str(other_skill.get("id", ""))
+			if other_id == skill_id or str(other_skill.get("choiceGroup", "")) != choice_group:
+				continue
+			if int(ranks.get(other_id, 0)) > 0:
+				return {
+					"available": false,
+					"reason": "exclusive-choice",
+					"chosenSkillId": other_id,
+					"chosenSkillName": str(other_skill.get("name", other_id)),
+					"missing": [],
+					"rank": current_rank
+				}
 	var required_level := int(skill.get("requiredLevel", 1))
 	if level < required_level:
 		return {"available": false, "reason": "level", "requiredLevel": required_level, "missing": [], "rank": current_rank}
@@ -175,6 +198,7 @@ func effects(lanista: Dictionary) -> Dictionary:
 	var patronage := clampi(int(ranks.get("patronage", 0)), 0, 3)
 	var oratory := clampi(int(ranks.get("oratory", 0)), 0, 3)
 	var quartermaster := clampi(int(ranks.get("quartermaster", 0)), 0, 3)
+	var yard_prefect := clampi(int(ranks.get("yardPrefect", 0)), 0, 2)
 	return {
 		"manualControl": int(ranks.get("mindControl", 0)) > 0,
 		"damageBonus": clampi(int(ranks.get("tactician", 0)), 0, 3),
@@ -182,6 +206,8 @@ func effects(lanista: Dictionary) -> Dictionary:
 		"dailyRecovery": clampi(int(ranks.get("fieldMedic", 0)), 0, 3) * 2,
 		"marketDiscount": float(quartermaster) * 0.05,
 		"grainReduction": clampi(int(ranks.get("stewardship", 0)), 0, 2),
+		"trainingSessionReduction": yard_prefect,
+		"trainingFoodUpkeep": yard_prefect,
 		"boutRewardMultiplier": 1.0 + float(patronage) * 0.05,
 		"renownMultiplier": 1.0 + float(oratory) * 0.05
 	}
