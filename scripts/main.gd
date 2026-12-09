@@ -3668,7 +3668,7 @@ func _update_arena_command_apply_state() -> void:
 				disabled = actor.is_empty() or not is_solo_duel or weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0
 			elif order == "signature":
 				disabled = actor.is_empty() or not is_solo_duel or str(actor.get("rangedSignature", "")).is_empty() or bool(actor.get("signatureShotUsed", false)) or int(actor.get("ammo", 0)) <= 0 or (weapon_type == "crossbow" and not bool(actor.get("loaded", true)))
-		if not bool(lanista_system.effects(campaign.state.get("lanista", {})).get("manualControl", false)):
+	if not bool(lanista_system.effects(campaign.state.get("lanista", {})).get("manualControl", false)):
 		disabled = true
 	_arena_command_apply_button.disabled = disabled
 
