@@ -11,8 +11,8 @@ const HEALTH_CRITICAL_COLOR := Color("#a94b3f")
 const STAMINA_COLOR := Color("#c5a36d")
 const FRIEND_ACCENT := Color("#7b8a5a")
 const ENEMY_ACCENT := Color("#8b4140")
-const BAR_HEIGHT := 4.0
-const PLATE_HEIGHT := 13.0
+const BAR_HEIGHT := 6.0
+const PLATE_HEIGHT := 18.0
 
 var _entries: Array[Dictionary] = []
 
@@ -77,7 +77,7 @@ func _draw() -> void:
 		var health_ratio := float(entry.get("healthRatio", 0.0))
 		var stamina_ratio := float(entry.get("staminaRatio", 0.0))
 		_draw_resource_bar(origin, width, health_ratio, _health_fill(health_ratio), HEALTH_BACK)
-		_draw_resource_bar(origin + Vector2(0.0, 5.0), width, stamina_ratio, STAMINA_COLOR, STAMINA_BACK)
+		_draw_resource_bar(origin + Vector2(0.0, 8.0), width, stamina_ratio, STAMINA_COLOR, STAMINA_BACK)
 
 func _health_fill(ratio: float) -> Color:
 	if ratio <= 0.30:

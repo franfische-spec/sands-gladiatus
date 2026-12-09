@@ -1974,3 +1974,11 @@ This section closes the P189 implementation status recorded above. The earlier p
 - P216 adds render-only `ArenaStatusOverlay` health/stamina bars above active fighters for solo and team fights. The source is the live simulator actor dictionary each frame; anchors follow fighter lane and pose offsets; width follows integer display scale; overlay renders above fighters and ignores mouse input. Resource ratios are clamped and entries are cleared with the Arena roster.
 - P216 boundaries: no combat math/stat, reward/cost, save, character-art or chained Beast Hunt changes. Human/gladiator art remains delegated and paused. Manual desktop launch and real-load p95 profiling remain separate from CI export validation.
 - P216 exact-head Native CI and screenshots: pending at this checkpoint. Download and inspect 1v1/3v3/5v5 images for bar legibility before checking P216 complete.
+
+
+## P216 visual review and readability polish — 2026-12-09
+
+- Initial P216 code head `de8e778b93c46bc2ec1aa3f706aab5c956324bd0` passed Godot Native CI [48361045180](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48361045180): import/parse, Node contracts, native data/save/combat/renderer tests, the dedicated `arena_status_overlay_native_test.gd`, Allegro/atlas checks, UI and 1v1/3v3/5v5 screenshots, and Windows/Linux exports all completed without failure.
+- Downloaded and opened the actual captures: 1v1 artifact `16312184834`, 3v3 `16312139678`, 5v5 `16312299463`, and native UI set `16310869813`. Health/stamina bars follow each visible fighter, but 5v5 scale made the original 4 px bars too thin for clear gameplay reading.
+- Readability polish raises each resource bar to 6 px, separates the two rows slightly, and widens the bar proportionally to rendered fighter size (clamped to 48–84 px). The native geometry assertion and source contracts now cover the revised dimensions.
+- This is still render-only. No combat stats/formulas, save schema, rewards, cost, human/gladiator art, or Beast Hunt chain lifecycle changed. P216 remains pending until the next exact-head CI and screenshots are reviewed.

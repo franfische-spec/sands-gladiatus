@@ -17,6 +17,8 @@ test('combat status overlay normalizes and renders compact health and stamina ba
   assert.ok(overlay.includes('draw_rect('));
   assert.ok(overlay.includes('HEALTH_COLOR'));
   assert.ok(overlay.includes('STAMINA_COLOR'));
+  assert.ok(overlay.includes('const BAR_HEIGHT := 6.0'));
+  assert.ok(overlay.includes('const PLATE_HEIGHT := 18.0'));
 });
 
 test('ArenaStage anchors overlay above solo and team fighters using live combat values', () => {
@@ -27,6 +29,7 @@ test('ArenaStage anchors overlay above solo and team fighters using live combat 
   assert.ok(stage.includes('func _build_actor_status_entry(actor: Dictionary, fighter: PixelFighter, is_enemy: bool) -> Dictionary'));
   assert.ok(stage.includes('"hp": float(actor.get("hp"'));
   assert.ok(stage.includes('"stamina": float(actor.get("stamina"'));
+  assert.ok(stage.includes('clampf(16.0 * fighter_scale, 48.0, 84.0)'));
   assert.ok(stage.includes('status_entries.append(_build_actor_status_entry'));
   assert.ok(stage.includes('_status_overlay.set_statuses(status_entries)'));
   assert.ok(stage.includes('_status_overlay.clear_statuses()'));

@@ -50,8 +50,8 @@ func _run() -> void:
 	var built_center: Vector2 = built_entry.get("center", Vector2.ZERO)
 	if not is_equal_approx(built_center.x, 268.0) or not is_equal_approx(built_center.y, 288.0):
 		failures.append("Status anchors must follow fighter origin, integer display scale and current pose offset.")
-	if not is_equal_approx(float(built_entry.get("barWidth", 0.0)), 48.0):
-		failures.append("Team status bar width must scale with the rendered fighter.")
+	if not is_equal_approx(float(built_entry.get("barWidth", 0.0)), 64.0):
+		failures.append("Status bar width must scale to 64 pixels for a 4x fighter.")
 	stage.queue_free()
 	await process_frame
 	if failures.is_empty():

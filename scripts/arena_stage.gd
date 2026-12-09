@@ -249,7 +249,7 @@ func _build_actor_status_entry(actor: Dictionary, fighter: PixelFighter, is_enem
 		"stamina": float(actor.get("stamina", 0.0)),
 		"maxStamina": float(actor.get("maxStamina", 100.0)),
 		"isEnemy": is_enemy,
-		"barWidth": clampf(12.0 * fighter_scale, 36.0, 68.0)
+		"barWidth": clampf(16.0 * fighter_scale, 48.0, 84.0)
 	}
 
 func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:

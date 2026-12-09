@@ -2,7 +2,7 @@
 
 - Added a render-only overlay above each active fighter in solo and team Arena combat. Health uses green/amber/red thresholds; stamina uses a separate muted gold bar.
 - Bars update from live simulator values and follow the fighter's on-screen lane position, scale and pose offset. The overlay ignores mouse input and is cleared when combatants are cleared.
-- Added a native SceneTree test and Node source contract; exact-head Godot Native CI is pending.
+- Native SceneTree test and Node source contract passed in exact-head Godot Native CI [48361045180](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48361045180). Visual review of 1v1/3v3/5v5 captures found the bars too thin at 5v5, so a readability polish increases bar height to 6 px and scales width with fighter display size; exact-head CI/capture recheck is pending.
 - No combat formulas, stats, costs, rewards, save fields, beast lifecycle or human/gladiator art changed.
 
 ## 2026-12-09 - P214: explain unavailable architect actions
