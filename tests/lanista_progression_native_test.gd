@@ -1,0 +1,65 @@
+extends SceneTree
+
+const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
+
+func _initialize() -> void:
+	var progression = LANISTA_SCRIPT.new()
+	var failures: Array[String] = []
+	var fresh: Dictionary = progression.default_state()
+	if int(fresh.get("skillPoints", 0)) != 1 or int(fresh.get("level", 0)) != 1:
+		failures.append("New Lanista state must start at level one with one doctrine point.")
+	var normalized := progression.normalize({
+		"level": 999,
+		"xp": -12,
+		"skillPoints": -4,
+		"skills": {"mindControl": 9, "tactician": -3, "futureSkill": 2}
+	})
+	if int(normalized.get("level", 0)) != LANISTA_SCRIPT.MAX_LEVEL or int(normalized.get("xp", -1)) != 0 or int(normalized.get("skillPoints", -1)) != 0:
+		failures.append("Lanista level, experience and unspent points must be normalized safely.")
+	var ranks: Dictionary = normalized.get("skills", {})
+	if int(ranks.get("mindControl", 0)) != 1 or int(ranks.get("tactician", -1)) != 0 or int(ranks.get("futureSkill", 0)) != 2:
+		failures.append("Known skill ranks must be clamped without discarding unknown forward-compatible ranks.")
+	var state := progression.normalize({
+		"level": 3,
+		"xp": 0,
+		"skillPoints": 20,
+		"skills": {"mindControl": 1, "patronage": 1, "quartermaster": 1}
+	})
+	var field_medic_before: Dictionary = progression.unlock_status(state, "fieldMedic")
+	if bool(field_medic_before.get("available", true)) or str(field_medic_before.get("reason", "")) != "prerequisite":
+		failures.append("Field Medic must require Field Commander rank one.")
+	var tactician := progression.purchase_skill(state, "tactician")
+	var fieldcraft := progression.purchase_skill(state, "fieldcraft")
+	var field_medic := progression.purchase_skill(state, "fieldMedic")
+	var oratory := progression.purchase_skill(state, "oratory")
+	var stewardship := progression.purchase_skill(state, "stewardship")
+	if not bool(tactician.get("ok", false)) or not bool(fieldcraft.get("ok", false)) or not bool(field_medic.get("ok", false)) or not bool(oratory.get("ok", false)) or not bool(stewardship.get("ok", false)):
+		failures.append("Unlocked command, influence and household disciplines must accept purchases.")
+	var effects: Dictionary = progression.effects(state)
+	if int(effects.get("damageBonus", 0)) != 1 or int(effects.get("defenseBonus", 0)) != 1 or int(effects.get("dailyRecovery", 0)) != 2:
+		failures.append("Command ranks must produce the expected combat and recovery effects.")
+	if not bool(effects.get("manualControl", false)) or not is_equal_approx(float(effects.get("boutRewardMultiplier", 0.0)), 1.05) or not is_equal_approx(float(effects.get("renownMultiplier", 0.0)), 1.05):
+		failures.append("Arena command and influence ranks must expose their expected effects.")
+	if not is_equal_approx(float(effects.get("marketDiscount", 0.0)), 0.05) or int(effects.get("grainReduction", 0)) != 1:
+		failures.append("Household ranks must expose market and grain effects.")
+	var no_points := progression.normalize({"level": 1, "skillPoints": 0, "skills": {}})
+	var no_points_purchase: Dictionary = progression.purchase_skill(no_points, "mindControl")
+	if bool(no_points_purchase.get("ok", true)) or str(no_points_purchase.get("reason", "")) != "points":
+		failures.append("Lanista cannot purchase a discipline without an unspent point.")
+	var unknown_purchase: Dictionary = progression.purchase_skill(state, "not-a-skill")
+	if bool(unknown_purchase.get("ok", true)) or str(unknown_purchase.get("reason", "")) != "unknown-skill":
+		failures.append("Unknown Lanista disciplines must be rejected.")
+	var experience := progression.normalize({"level": 1, "xp": 90, "skillPoints": 0, "skills": {}})
+	var first_level: Dictionary = progression.award_experience(experience, 10)
+	if int(first_level.get("level", 0)) != 2 or int(first_level.get("levelsGained", 0)) != 1 or int(experience.get("skillPoints", 0)) != 1 or int(experience.get("xp", -1)) != 0:
+		failures.append("Crossing the first XP threshold must grant one level and one doctrine point.")
+	var multi_level: Dictionary = progression.award_experience(experience, 350)
+	if int(multi_level.get("level", 0)) != 4 or int(multi_level.get("levelsGained", 0)) != 2 or int(experience.get("skillPoints", 0)) != 3:
+		failures.append("A large XP award must resolve every earned level and doctrine point.")
+	if failures.is_empty():
+		print("LANISTA PROGRESSION PASSED: normalization, prerequisites, purchases, all three branches, effects and level rewards.")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		quit(1)
