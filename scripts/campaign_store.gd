@@ -1105,11 +1105,11 @@ func purchase_market_item(item_id: String, catalog: Dictionary) -> Dictionary:
 	var remaining := int(stock.get(item_id, item.get("stock", 0)))
 	if remaining <= 0:
 		return {"ok": false, "reason": "out-of-stock"}
-	var price := int(item.get("cost", 0))
+	var base_price := int(item.get("cost", 0))
 	var lanista: Dictionary = state.get("lanista", {})
 	var ranks: Dictionary = lanista.get("skills", {})
 	var discount := clampf(float(ranks.get("quartermaster", 0)) * 0.05, 0.0, 0.15)
-	price = maxi(1, int(ceil(float(price) * (1.0 - discount))))
+	var price := maxi(1, int(ceil(float(base_price) * (1.0 - discount))))
 	if int(state.get("denarii", 0)) < price:
 		return {"ok": false, "reason": "funds", "cost": price}
 	state["denarii"] = int(state.get("denarii", 0)) - price

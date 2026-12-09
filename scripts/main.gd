@@ -1143,6 +1143,12 @@ func _build_arena_view() -> void:
 	var controls := HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 8)
 	_view_container.add_child(controls)
+	var format_label := _label("FORMAT", 9, Color("#e4ca8f"), true)
+	controls.add_child(format_label)
+	_arena_format_selector = OptionButton.new()
+	_arena_format_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_populate_arena_format_selector()
+	controls.add_child(_arena_format_selector)
 	var start := _button("BEGIN BOUT", Color("#7b3737"))
 	start.disabled = combat.is_active()
 	if _eligible_arena_roster().is_empty():
@@ -1151,6 +1157,8 @@ func _build_arena_view() -> void:
 	start.pressed.connect(_on_start_bout)
 	controls.add_child(start)
 	_refresh_arena_start_button()
+	if _eligible_arena_roster().is_empty():
+		_view_container.add_child(_label("No eligible gladiators are ready. Heal or free up injured/fallen fighters in Training.", 10, Color("#e0b07a")))
 	var pause := _button("PAUSE / RESUME", Color("#665136"))
 	pause.pressed.connect(_on_toggle_pause)
 	controls.add_child(pause)
@@ -1175,68 +1183,9 @@ func _build_arena_view() -> void:
 	var selection_body := VBoxContainer.new()
 	selection_body.add_theme_constant_override("separation", 6)
 	selection_panel.add_child(_with_margin(selection_body, 10, 8))
-	var selection_title := _label("DEPLOYMENT · CHOOSE THE FORMAT AND YOUR FIGHTERS", 11, Color("#c4a16b"), true)
+	var selection_title := _label("DEPLOYMENT - CHOOSE YOUR FIGHTERS", 11, Color("#c4a16b"), true)
 	selection_body.add_child(selection_title)
-	var selection_row := HBoxContainer.new()
-	selection_row.add_theme_constant_override("separation", 10)
-	selection_body.add_child(selection_row)
-
-	_arena_format_selector = OptionButton.new()
-	_arena_format_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	selection_row.add_child(_arena_format_selector)
 	var eligible := _eligible_arena_roster()
-	var formats: Array = []
-	var format_ids: Array = database.catalog.get("combatFormats", {}).keys()
-	format_ids.sort_custom(func(a, b):
-		var fa: Dictionary = database.catalog.get("combatFormats", {}).get(str(a), {})
-		var fb: Dictionary = database.catalog.get("combatFormats", {}).get(str(b), {})
-		var pa := int(fa.get("playerCount", 0))
-		var pb := int(fb.get("playerCount", 0))
-		if pa != pb:
-			return pa < pb
-		var ea := int(fa.get("enemyCount", 0))
-		var eb := int(fb.get("enemyCount", 0))
-		if ea != eb:
-			return ea < eb
-		return str(fa.get("name", a)) < str(fb.get("name", b))
-	)
-	for format_id_value in format_ids:
-		var format_id := str(format_id_value)
-		var format: Dictionary = database.catalog.get("combatFormats", {}).get(format_id, {})
-		var players := int(format.get("playerCount", 0))
-		var enemies := int(format.get("enemyCount", 0))
-		if players <= 0:
-			continue
-		if format_id == "free_for_all":
-			var available_ffa_houses := _available_ffa_houses()
-			if eligible.size() < players or available_ffa_houses.size() < 2:
-				continue
-			formats.append({
-				"id": format_id,
-				"label": "Grand Crucible - %d rival houses - free-for-all" % (available_ffa_houses.size() + 1),
-				"players": players,
-				"enemies": enemies
-			})
-			continue
-		if eligible.size() < players:
-			continue
-		var fname := str(format.get("name", format_id))
-		formats.append({
-			"id": format_id,
-			"label": "%s - %d vs %d" % [fname, players, enemies],
-			"players": players,
-			"enemies": enemies
-		})
-	var first_format := -1
-	for format in formats:
-		var index := _arena_format_selector.item_count
-		_arena_format_selector.add_item(str(format["label"]))
-		_arena_format_selector.set_item_metadata(index, str(format["id"]))
-		if first_format < 0:
-			first_format = index
-	if _arena_format_selector.item_count > 0:
-		_arena_format_selector.select(first_format)
-	_arena_format_selector.item_selected.connect(_on_arena_format_selected)
 
 	_arena_roster_selector = ItemList.new()
 	_arena_roster_selector.custom_minimum_size = Vector2(360, 112)
@@ -1246,23 +1195,26 @@ func _build_arena_view() -> void:
 	_arena_roster_selector.multi_selected.connect(_on_arena_roster_multi_selected)
 	for fighter in eligible:
 		var item_index := _arena_roster_selector.item_count
-		_arena_roster_selector.add_item("%s  ·  %s  ·  %d/%d HP" % [
+		_arena_roster_selector.add_item("%s  -  %s  -  %d/%d HP" % [
 			str(fighter.get("name", "Gladiator")),
 			str(fighter.get("classId", "unknown")).to_upper(),
 			int(fighter.get("hp", 0)),
 			int(fighter.get("maxHp", 1))
 		])
 		_arena_roster_selector.set_item_metadata(item_index, str(fighter.get("id", "")))
-	selection_row.add_child(_arena_roster_selector)
+	selection_body.add_child(_arena_roster_selector)
 	if not eligible.is_empty():
-		_select_default_arena_roster(1)
+		var default_count := 1
+		if _arena_format_selector != null and _arena_format_selector.get_selected() >= 0:
+			default_count = _arena_format_counts(str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected()))).x
+		_select_default_arena_roster(default_count)
 	_arena_reward_preview_label = _label("", 10, Color("#d8c7a2"))
 	_arena_reward_preview_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	selection_body.add_child(_arena_reward_preview_label)
 	_arena_selection_hint_label = _label("", 10, Color("#b8aa91"))
 	_arena_selection_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	selection_body.add_child(_arena_selection_hint_label)
-	if _arena_format_selector.item_count > 0:
+	if _arena_format_selector != null and _arena_format_selector.item_count > 0 and _arena_format_selector.get_selected() >= 0:
 		_arena_reward_preview_label.text = _arena_reward_preview(str(_arena_format_selector.get_item_metadata(_arena_format_selector.get_selected())))
 	_update_arena_selection_hint()
 	if eligible.is_empty():
@@ -1378,6 +1330,55 @@ func _available_ffa_houses() -> Array:
 		if ready_fighters > 0:
 			available.append(house)
 	return available
+
+func _populate_arena_format_selector() -> void:
+	if _arena_format_selector == null:
+		return
+	_arena_format_selector.clear()
+	var eligible := _eligible_arena_roster()
+	var format_ids: Array = database.catalog.get("combatFormats", {}).keys()
+	format_ids.sort_custom(func(a, b):
+		var fa: Dictionary = database.catalog.get("combatFormats", {}).get(str(a), {})
+		var fb: Dictionary = database.catalog.get("combatFormats", {}).get(str(b), {})
+		var pa := int(fa.get("playerCount", 0))
+		var pb := int(fb.get("playerCount", 0))
+		if pa != pb:
+			return pa < pb
+		var ea := int(fa.get("enemyCount", 0))
+		var eb := int(fb.get("enemyCount", 0))
+		if ea != eb:
+			return ea < eb
+		return str(fa.get("name", a)) < str(fb.get("name", b))
+	)
+	var first_format := -1
+	for format_id_value in format_ids:
+		var format_id := str(format_id_value)
+		var format: Dictionary = database.catalog.get("combatFormats", {}).get(format_id, {})
+		var players := int(format.get("playerCount", 0))
+		var enemies := int(format.get("enemyCount", 0))
+		if players <= 0:
+			continue
+		if format_id == "free_for_all":
+			var available_ffa_houses := _available_ffa_houses()
+			if eligible.size() < players or available_ffa_houses.size() < 2:
+				continue
+			var index := _arena_format_selector.item_count
+			_arena_format_selector.add_item("Grand Crucible - %d rival houses - free-for-all" % (available_ffa_houses.size() + 1))
+			_arena_format_selector.set_item_metadata(index, format_id)
+			if first_format < 0:
+				first_format = index
+			continue
+		if eligible.size() < players:
+			continue
+		var fname := str(format.get("name", format_id))
+		var index := _arena_format_selector.item_count
+		_arena_format_selector.add_item("%s - %d vs %d" % [fname, players, enemies])
+		_arena_format_selector.set_item_metadata(index, format_id)
+		if first_format < 0:
+			first_format = index
+	if _arena_format_selector.item_count > 0:
+		_arena_format_selector.select(first_format)
+	_arena_format_selector.item_selected.connect(_on_arena_format_selected)
 
 func _arena_format_counts(format_id: String) -> Vector2i:
 	if format_id == "free_for_all":
@@ -1929,7 +1930,12 @@ func _build_improvements_view() -> void:
 		row.add_child(buy)
 
 func _build_market_view() -> void:
-	_view_container.add_child(_section_heading("THE MARKET", "Food, medical supplies, training materials and school-compatible equipment."))
+	var lanista: Dictionary = campaign.state.get("lanista", {})
+	var quartermaster := int(lanista.get("skills", {}).get("quartermaster", 0))
+	var market_sub := "Food, medical supplies, training materials and school-compatible equipment."
+	if quartermaster > 0:
+		market_sub += " Quartermaster discount active: -%d%% on goods." % int(round(clampf(float(quartermaster) * 0.05, 0.0, 0.15) * 100.0))
+	_view_container.add_child(_section_heading("THE MARKET", market_sub))
 	var roster: Array = campaign.state.get("roster", [])
 	var selector_row := HBoxContainer.new()
 	selector_row.add_theme_constant_override("separation", 10)
@@ -2003,10 +2009,18 @@ func _build_market_view() -> void:
 		var text_col := VBoxContainer.new()
 		text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text_col)
-		text_col.add_child(_label("%s · %d denarii · STOCK %d" % [str(item.get("name", item_id)), int(item.get("cost", 0)), remaining], 11, Color("#ead8b6"), true))
+		var base_price := int(item.get("cost", 0))
+		var lanista: Dictionary = campaign.state.get("lanista", {})
+		var ranks: Dictionary = lanista.get("skills", {})
+		var discount := clampf(float(ranks.get("quartermaster", 0)) * 0.05, 0.0, 0.15)
+		var price := maxi(1, int(ceil(float(base_price) * (1.0 - discount))))
+		var price_label := "%d denarii" % price
+		if price != base_price:
+			price_label = "%d denarii (was %d)" % [price, base_price]
+		text_col.add_child(_label("%s · %s · STOCK %d" % [str(item.get("name", item_id)), price_label, remaining], 11, Color("#ead8b6"), true))
 		text_col.add_child(_label(str(item.get("description", "")), 9, Color("#b8aa91")))
 		var buy := _button("BUY", Color("#526044"))
-		buy.disabled = remaining <= 0
+		buy.disabled = remaining <= 0 or int(campaign.state.get("denarii", 0)) < price
 		buy.pressed.connect(_on_purchase_market_item.bind(item_id))
 		row.add_child(buy)
 	if not _selected_shop_fighter_id.is_empty():
@@ -2811,8 +2825,13 @@ func _on_cycle_arena_speed() -> void:
 func _refresh_arena_start_button() -> void:
 	if not is_instance_valid(_arena_start_button):
 		return
-	if combat.is_active() or _eligible_arena_roster().is_empty():
+	if combat.is_active():
 		_arena_start_button.disabled = true
+		_arena_start_button.tooltip_text = "A bout is already underway."
+		return
+	if _eligible_arena_roster().is_empty():
+		_arena_start_button.disabled = true
+		_arena_start_button.tooltip_text = "No eligible gladiators are available."
 		return
 	var required := 1
 	if _arena_format_selector != null and _arena_format_selector.get_selected() >= 0:
@@ -2822,6 +2841,10 @@ func _refresh_arena_start_button() -> void:
 	if _arena_roster_selector != null:
 		selected = _arena_roster_selector.get_selected_items().size()
 	_arena_start_button.disabled = selected != required
+	if selected != required:
+		_arena_start_button.tooltip_text = "Select exactly %d fighter(s) to begin." % required
+	else:
+		_arena_start_button.tooltip_text = "Begin the selected arena bout."
 
 func _on_quick_resolution() -> void:
 	if not combat.is_active():
