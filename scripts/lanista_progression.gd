@@ -55,7 +55,7 @@ const SKILLS := [
 		"branchName": "HOUSEHOLD", "maxRank": 2, "requiredLevel": 4,
 		"requiresSkills": [{"id": "quartermaster", "rank": 1}],
 		"choiceGroup": "householdTrainingPolicy",
-		"effect": "Reduce specialist-training sessions by 1 per rank (minimum 4), at +1 food upkeep per assigned trainee per week per rank. Mutually exclusive with House Steward."
+		"effect": "Reduce specialist-training sessions by 1 per rank (minimum 4), at +1 food per trainee completing a supervised facility drill per week per rank. Mutually exclusive with House Steward."
 	}
 ]
 
