@@ -78,6 +78,7 @@ func _run() -> void:
 		failures.append("A second CampaignStore could not reload the serialized fixture: %s" % restored_store.last_error)
 	elif JSON.stringify(restored_store.state) != baseline:
 		failures.append("The fixture changed across a complete save/reload round trip.")
+	var baseline_state: Dictionary = restored_store.state.duplicate(true)
 
 	restored_store.state["renown"] = 287
 	if not restored_store.save_campaign():
@@ -87,7 +88,7 @@ func _run() -> void:
 		failures.append("The previous campaign snapshot was not retained as a backup.")
 	else:
 		var backup_parser := JSON.new()
-		if backup_parser.parse(backup_file.get_as_text()) != OK or not backup_parser.data is Dictionary or backup_parser.data != restored_store.state:
+		if backup_parser.parse(backup_file.get_as_text()) != OK or not backup_parser.data is Dictionary or backup_parser.data != baseline_state:
 			failures.append("The rotated campaign backup does not match the previously loaded snapshot.")
 		backup_file.close()
 
