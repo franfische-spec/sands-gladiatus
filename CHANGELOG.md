@@ -1,3 +1,12 @@
+## 2026-12-09 — P223: show private-chamber occupancy on the Ludus map
+
+- Added one clickable map marker for each commissioned private chamber (1–4). Its tooltip now identifies the assigned gladiator from the campaign roster and `privateChamberAssignments`, or reports the room as vacant; selecting it opens the architect's assignment screen.
+- Markers are removed when rooms are no longer commissioned and reposition with the logical canvas at 3× and 4× integer scaling. The UI reads saved campaign state; it does not create a second occupancy source or modify simulation outcomes.
+- Extended the Godot-native Step 7 interface test to cover occupied/vacant rooms, uncommissioned-room absence, click-through, reassignment and 4× placement. Test-first red was observed on the pre-implementation tree in CI [48379969618](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48379969618).
+- During verification, fixed the test's 4× assertion declaration order and an unrelated stale case-sensitive Node contract for the existing partner-death reload message. No relationship simulation logic was changed.
+- Exact-head Godot Native CI [48381573846](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48381573846) on `a4e1fddfbc88d569e1e7a6f80245eec433405904` passed with no failed steps, including Step 7 native UI, Ludus construction/training/sanctuary/relationships, combat, atlas validation, review captures and Windows/Linux exports.
+- No fighter/gladiator artwork, combat rules, damage/rewards, save schema, or default startup view changed. Human/gladiator art and Ludus Step 8 remain paused/gated. No Roadmap priority or status changed.
+
 ## 2026-12-09 — P222: remember a gladiator's death only for surviving reciprocal companions
 
 - Hardened the native campaign death hook: a newly fallen gladiator now records `partner_death` only for a companion who still exists, remains active (not fallen/freed/executed/retired), and already has the reciprocal bond. Missing, one-sided and inactive links no longer get turned into new relationship memories.
