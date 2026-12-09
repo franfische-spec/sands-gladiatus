@@ -957,7 +957,7 @@ func get_training_assignment(fighter_id: String) -> Dictionary:
 		"stationName": str(definition.get("name", station_id)),
 		"stat": stat_name,
 		"attribute": str(definition.get("attribute", stat_name.to_upper())),
-		"progress": clampi(int(assignment_value.get("progress", 0)), 0, _training_sessions_required(station_level)),
+		"progress": clampi(int(assignment_value.get("progress", 0)), 0, _training_sessions_required(station_level, int(training_effects.get("trainingSessionReduction", 0)))),
 		"requiredSessions": _training_sessions_required(station_level, int(training_effects.get("trainingSessionReduction", 0))),
 		"fatigue": clampi(int(assignment_value.get("fatigue", 0)), 0, 3),
 		"facilityLevel": station_level,
