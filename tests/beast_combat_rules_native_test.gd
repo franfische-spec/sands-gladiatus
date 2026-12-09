@@ -47,6 +47,29 @@ func _run() -> void:
 	if int(scaled_wolf.get("hp", 0)) != 35 or int(scaled_wolf.get("maxHp", 0)) != 35 or int(scaled_wolf.get("strength", 0)) != 9 or int(scaled_wolf.get("defense", -1)) != 1:
 		failures.append("Regional scaling must affect beast HP/strength and leave defence unchanged.")
 
+	var wolf_movement: Dictionary = BEAST_RULES.movement_profile(wolf)
+	var wolf_attack: Dictionary = BEAST_RULES.attack_profile(wolf)
+	if wolf_movement.get("style", "") != "pursuit" or not is_equal_approx(float(wolf_movement.get("speed", 0.0)), 82.0) or not is_equal_approx(float(wolf_movement.get("preferredRange", 0.0)), 30.0) or not is_equal_approx(float(wolf_movement.get("attackReach", 0.0)), 40.0):
+		failures.append("Syrian Wolf movement profile must preserve its fast pursuit and short engagement range.")
+	if wolf_attack.get("style", "") != "pounce" or not is_equal_approx(float(wolf_attack.get("interval", 0.0)), 0.94) or not is_equal_approx(float(wolf_attack.get("windup", 0.0)), 0.16) or not is_equal_approx(float(wolf_attack.get("recovery", 0.0)), 0.28):
+		failures.append("Syrian Wolf attack cadence must preserve its quick pounce timing.")
+	var lion: Dictionary = BEAST_RULES.normalize_profile(stages[1] if stages.size() > 1 else {})
+	var old_lion: Dictionary = BEAST_RULES.normalize_profile(stages[2] if stages.size() > 2 else {})
+	var lion_movement: Dictionary = BEAST_RULES.movement_profile(lion)
+	var old_lion_movement: Dictionary = BEAST_RULES.movement_profile(old_lion)
+	var lion_attack: Dictionary = BEAST_RULES.attack_profile(lion)
+	var old_lion_attack: Dictionary = BEAST_RULES.attack_profile(old_lion)
+	if not (float(wolf_movement.get("speed", 0.0)) > float(lion_movement.get("speed", 0.0)) and float(lion_movement.get("speed", 0.0)) > float(old_lion_movement.get("speed", 0.0))):
+		failures.append("Beast movement must differentiate the wolf's pursuit, lion's stalk and old lion's heavy approach.")
+	if not (float(wolf_attack.get("interval", 0.0)) < float(lion_attack.get("interval", 0.0)) and float(lion_attack.get("interval", 0.0)) < float(old_lion_attack.get("interval", 0.0))):
+		failures.append("Beast attack intervals must distinguish quick, medium and heavy attack cadence.")
+	if not is_equal_approx(BEAST_RULES.movement_step_distance(wolf, 0.1), 8.2) or not is_equal_approx(BEAST_RULES.movement_step_distance(wolf, 0.3), 16.4) or not is_equal_approx(BEAST_RULES.movement_step_distance(wolf, -0.1), 0.0):
+		failures.append("Beast movement distance must be deterministic and respect the simulator's 0.20-second step cap.")
+	if not BEAST_RULES.can_attack(wolf, 40.0, 0.0) or BEAST_RULES.can_attack(wolf, 40.1, 0.0) or BEAST_RULES.can_attack(wolf, 20.0, 0.01) or BEAST_RULES.can_attack(ordinary, 20.0, 0.0):
+		failures.append("Beast attacks must require an in-reach target, a ready cadence and a valid beast actor.")
+	if not wolf.is_empty() and BEAST_RULES.scale_profile(stages[0], 1.25, 1.5).get("movement", {}) != wolf.get("movement", {}):
+		failures.append("Regional HP/strength scaling must not alter the beast movement identity or cadence.")
+
 	if not wolf.is_empty():
 		if BEAST_RULES.incoming_damage(wolf, 5, false, 3.0) != 7:
 			failures.append("Legacy beast armour-bypass damage did not preserve floor(defence × 0.65).")
@@ -86,7 +109,7 @@ func _run() -> void:
 	database.queue_free()
 	await process_frame
 	if failures.is_empty():
-		print("BEAST_COMBAT_RULES_NATIVE_PASSED data=true identity=true scaling=true damage=true guard=true weather=true bestiarius=true genericCombatGate=true")
+		print("BEAST_COMBAT_RULES_NATIVE_PASSED data=true identity=true scaling=true damage=true guard=true weather=true bestiarius=true movement=true cadence=true genericCombatGate=true")
 		quit(0)
 	else:
 		for failure in failures:

@@ -31,8 +31,8 @@ func load_all() -> bool:
 	if rivals.get("houses", []).size() != 4:
 		load_errors.append("Expected the four persistent rival houses.")
 	var beast_stages: Array = beasts.get("stages", [])
-	if int(beasts.get("schemaVersion", -1)) != 1 or str(beasts.get("modeId", "")) != "beasts":
-		load_errors.append("Beast profile catalogue must use schema version 1 and mode ID 'beasts'.")
+	if int(beasts.get("schemaVersion", -1)) != 2 or str(beasts.get("modeId", "")) != "beasts":
+		load_errors.append("Beast profile catalogue must use schema version 2 and mode ID 'beasts'.")
 	if int(beasts.get("requiredRenown", -1)) != 160 or beast_stages.size() != 3:
 		load_errors.append("Beast profile catalogue must preserve the three stages and 160-renown legacy gate.")
 	var expected_beast_ids := ["syrian-wolf", "numidian-lion", "old-lion"]

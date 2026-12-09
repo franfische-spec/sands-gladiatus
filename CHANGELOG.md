@@ -1,3 +1,9 @@
+## 2026-12-09 — P204: define isolated beast movement and attack cadence
+
+- Versioned the beast catalogue to schema 2 and added distinct, data-driven movement/attack identities for the Syrian Wolf, Numidian Lion and Old Lion.
+- Added pure profile validation, bounded movement-step distance and attack-readiness helpers. Native regressions cover species differentiation, cadence ordering, reach/cooldown gates and regional-scaling invariance; the Node contract checks the exact catalogue.
+- These are initial native tuning baselines, not legacy values or a live combat controller. No stage lifecycle, recovery, rewards, save state, damage tuning, UI or gladiator art changed. CI verification is pending on this commit.
+
 ## 2026-12-09 — P203: add native beast combat identity and rule primitives
 
 - Added a versioned, data-only catalogue for the Syrian Wolf, Numidian Lion and Old Lion with their exact legacy stats/order and reference-only event metadata.

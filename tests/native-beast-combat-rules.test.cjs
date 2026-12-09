@@ -13,7 +13,7 @@ const nativeTest = fs.readFileSync('tests/beast_combat_rules_native_test.gd', 'u
 const workflow = fs.readFileSync('.github/workflows/godot-native.yml', 'utf8');
 
 test('native beast catalogue contains the exact three legacy encounter profiles', () => {
-  assert.equal(beastData.schemaVersion, 1);
+  assert.equal(beastData.schemaVersion, 2);
   assert.equal(beastData.modeId, 'beasts');
   assert.equal(beastData.requiredRenown, 160);
   assert.deepEqual(beastData.stages.map(x => [x.id, x.name, x.hp, x.strength, x.defense, x.actorKind]), [
@@ -37,6 +37,20 @@ test('beast actor identity is separated from gladiator classes, weapon loadouts 
   assert.ok(database.includes('beasts = _read_json("res://data/beasts.json")'));
   assert.ok(simulator.includes('BEAST_RULES_SCRIPT.is_beast_actor(source)'));
   assert.ok(simulator.includes('beast-rules-primitive-only'));
+});
+
+test('each beast has a distinct deterministic movement and attack cadence profile', () => {
+  assert.deepEqual(beastData.stages.map(x => [x.movement, x.attack]), [
+    [{ style: 'pursuit', speed: 82, preferredRange: 30, attackReach: 40 }, { style: 'pounce', interval: 0.94, windup: 0.16, recovery: 0.28 }],
+    [{ style: 'stalk', speed: 64, preferredRange: 38, attackReach: 48 }, { style: 'maul', interval: 1.2, windup: 0.28, recovery: 0.38 }],
+    [{ style: 'heavy-lunge', speed: 50, preferredRange: 44, attackReach: 58 }, { style: 'heavy-lunge', interval: 1.52, windup: 0.42, recovery: 0.56 }]
+  ]);
+  assert.ok(rules.includes('func movement_profile'));
+  assert.ok(rules.includes('func attack_profile'));
+  assert.ok(rules.includes('func movement_step_distance'));
+  assert.ok(rules.includes('func can_attack'));
+  assert.ok(database.includes('schema version 2'));
+  assert.ok(nativeTest.includes('movement=true cadence=true'));
 });
 
 test('legacy beast armour, guard, weather and Bestiarius bonuses are native pure rules', () => {

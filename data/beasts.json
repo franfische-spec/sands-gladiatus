@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "modeId": "beasts",
   "requiredRenown": 160,
   "legacyRules": {
@@ -9,8 +9,71 @@
     "championPurse": 85
   },
   "stages": [
-    {"id":"syrian-wolf","name":"Syrian Wolf","style":"Starved arena beast","hp":28,"strength":6,"defense":1,"beast":true,"actorKind":"beast"},
-    {"id":"numidian-lion","name":"Numidian Lion","style":"Full-grown lion","hp":36,"strength":7,"defense":2,"beast":true,"actorKind":"beast"},
-    {"id":"old-lion","name":"The Old Lion","style":"Arena terror","hp":46,"strength":8,"defense":2,"beast":true,"actorKind":"beast"}
+    {
+      "id": "syrian-wolf",
+      "name": "Syrian Wolf",
+      "style": "Starved arena beast",
+      "hp": 28,
+      "strength": 6,
+      "defense": 1,
+      "beast": true,
+      "actorKind": "beast",
+      "movement": {
+        "style": "pursuit",
+        "speed": 82,
+        "preferredRange": 30,
+        "attackReach": 40
+      },
+      "attack": {
+        "style": "pounce",
+        "interval": 0.94,
+        "windup": 0.16,
+        "recovery": 0.28
+      }
+    },
+    {
+      "id": "numidian-lion",
+      "name": "Numidian Lion",
+      "style": "Full-grown lion",
+      "hp": 36,
+      "strength": 7,
+      "defense": 2,
+      "beast": true,
+      "actorKind": "beast",
+      "movement": {
+        "style": "stalk",
+        "speed": 64,
+        "preferredRange": 38,
+        "attackReach": 48
+      },
+      "attack": {
+        "style": "maul",
+        "interval": 1.2,
+        "windup": 0.28,
+        "recovery": 0.38
+      }
+    },
+    {
+      "id": "old-lion",
+      "name": "The Old Lion",
+      "style": "Arena terror",
+      "hp": 46,
+      "strength": 8,
+      "defense": 2,
+      "beast": true,
+      "actorKind": "beast",
+      "movement": {
+        "style": "heavy-lunge",
+        "speed": 50,
+        "preferredRange": 44,
+        "attackReach": 58
+      },
+      "attack": {
+        "style": "heavy-lunge",
+        "interval": 1.52,
+        "windup": 0.42,
+        "recovery": 0.56
+      }
+    }
   ]
 }

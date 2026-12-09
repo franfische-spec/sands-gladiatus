@@ -142,3 +142,18 @@ The chained-card proposal in [ARENA-CHAINED-CARDS-DESIGN.md](ARENA-CHAINED-CARDS
 
 **P202 deliverable:** this contract and its source-contract regression.
 **P203 progress:** the versioned three-beast data catalogue, classless beast identity normalizer, regional HP/strength scaling, legacy beast defence/guard/slip rule helpers, Bestiarius target/technique bonuses and dedicated beast-weather selection now exist as native primitives. Generic gladiator bout/FFA constructors reject beast actors rather than running them through an incorrect human combat profile. No event selector, stage controller, recovery, reward settlement, save lifecycle, balance tuning, arena UI or art has been added. The full chained-stage lifecycle remains blocked on owner-approved recovery/economy rules.
+
+
+## 8. P204 — isolated movement and attack cadence contract
+
+The versioned data catalogue is now schema version 2. Each beast carries a separate, data-driven movement and attack profile. These are **new native tuning baselines**, not values recovered from the legacy JavaScript game; they do not alter legacy HP, strength, defence, armour, guard, weather or Bestiarius formulas.
+
+| Beast | Movement identity | Speed (px/s) | Preferred range | Attack reach | Attack identity | Interval | Wind-up | Recovery |
+|---|---|---:|---:|---:|---|---:|---:|---:|
+| Syrian Wolf | Fast pursuit | 82 | 30 | 40 | Pounce | 0.94 s | 0.16 s | 0.28 s |
+| Numidian Lion | Measured stalk | 64 | 38 | 48 | Maul | 1.20 s | 0.28 s | 0.38 s |
+| The Old Lion | Heavy approach | 50 | 44 | 58 | Heavy lunge | 1.52 s | 0.42 s | 0.56 s |
+
+The pure BeastCombatRules helpers validate and expose these profiles, calculate a deterministic movement distance for a bounded integration step (maximum 0.20 s, matching CombatSimulator), and report whether an attack is in reach and its cooldown is ready. They do not choose targets, move an actor, roll damage, emit events, or run a battle. Regional scaling changes HP/strength only and preserves the movement/cadence profile.
+
+These values are a first differentiation contract for future single-stage creature-controller work. They must be measured in a dedicated deterministic matchup harness before being treated as final balance. No Beast Hunt stage controller, event lifecycle, recovery, reward settlement, save state, combat UI, damage tuning or character art is part of P204. The chained-card recovery/economy owner-approval gate remains unchanged.

@@ -13,7 +13,11 @@ static func normalize_profile(raw: Dictionary) -> Dictionary:
 	var hp := int(raw.get("hp", 0))
 	var strength := int(raw.get("strength", 0))
 	var defense := int(raw.get("defense", 0))
-	if profile_id.is_empty() or name.is_empty() or hp <= 0 or strength <= 0 or defense < 0:
+	var movement_source: Dictionary = raw.get("movement", {}) if raw.get("movement", {}) is Dictionary else {}
+	var attack_source: Dictionary = raw.get("attack", {}) if raw.get("attack", {}) is Dictionary else {}
+	var movement := _normalize_movement(movement_source)
+	var attack := _normalize_attack(attack_source)
+	if profile_id.is_empty() or name.is_empty() or hp <= 0 or strength <= 0 or defense < 0 or movement.is_empty() or attack.is_empty():
 		return {}
 	return {
 		"id": profile_id,
@@ -24,8 +28,68 @@ static func normalize_profile(raw: Dictionary) -> Dictionary:
 		"hp": hp,
 		"maxHp": hp,
 		"strength": strength,
-		"defense": defense
+		"defense": defense,
+		"movement": movement,
+		"attack": attack
 	}
+
+static func _normalize_movement(raw: Dictionary) -> Dictionary:
+	var style := str(raw.get("style", ""))
+	var speed := float(raw.get("speed", 0.0))
+	var preferred_range := float(raw.get("preferredRange", 0.0))
+	var attack_reach := float(raw.get("attackReach", 0.0))
+	if style not in ["pursuit", "stalk", "heavy-lunge"] or not is_finite(speed) or not is_finite(preferred_range) or not is_finite(attack_reach):
+		return {}
+	if speed <= 0.0 or preferred_range <= 0.0 or attack_reach < preferred_range:
+		return {}
+	return {
+		"style": style,
+		"speed": clampf(speed, 20.0, 110.0),
+		"preferredRange": clampf(preferred_range, 20.0, 64.0),
+		"attackReach": clampf(attack_reach, 24.0, 76.0)
+	}
+
+static func _normalize_attack(raw: Dictionary) -> Dictionary:
+	var style := str(raw.get("style", ""))
+	var interval := float(raw.get("interval", 0.0))
+	var windup := float(raw.get("windup", 0.0))
+	var recovery := float(raw.get("recovery", 0.0))
+	if style not in ["pounce", "maul", "heavy-lunge"] or not is_finite(interval) or not is_finite(windup) or not is_finite(recovery):
+		return {}
+	if interval <= 0.0 or windup <= 0.0 or recovery <= 0.0:
+		return {}
+	return {
+		"style": style,
+		"interval": clampf(interval, 0.65, 2.5),
+		"windup": clampf(windup, 0.10, 0.75),
+		"recovery": clampf(recovery, 0.12, 1.2)
+	}
+
+static func movement_profile(beast: Dictionary) -> Dictionary:
+	if not is_beast_actor(beast):
+		return {}
+	var raw: Dictionary = beast.get("movement", {}) if beast.get("movement", {}) is Dictionary else {}
+	return _normalize_movement(raw)
+
+static func attack_profile(beast: Dictionary) -> Dictionary:
+	if not is_beast_actor(beast):
+		return {}
+	var raw: Dictionary = beast.get("attack", {}) if beast.get("attack", {}) is Dictionary else {}
+	return _normalize_attack(raw)
+
+static func movement_step_distance(beast: Dictionary, delta_seconds: float) -> float:
+	var movement := movement_profile(beast)
+	if movement.is_empty() or not is_finite(delta_seconds):
+		return 0.0
+	# Match the simulator's maximum integration step; callers still own direction and collision.
+	return float(movement["speed"]) * clampf(delta_seconds, 0.0, 0.20)
+
+static func can_attack(beast: Dictionary, distance: float, cooldown: float) -> bool:
+	var attack := attack_profile(beast)
+	var movement := movement_profile(beast)
+	if attack.is_empty() or movement.is_empty() or not is_finite(distance) or not is_finite(cooldown):
+		return false
+	return distance >= 0.0 and distance <= float(movement["attackReach"]) and cooldown <= 0.0
 
 static func scale_profile(raw: Dictionary, region_health: float = 1.0, region_strength: float = 1.0) -> Dictionary:
 	var profile := normalize_profile(raw)
