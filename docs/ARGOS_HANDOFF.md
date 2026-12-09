@@ -2112,3 +2112,15 @@ This section closes the P189 implementation status recorded above. The earlier p
 - No local Godot/Node command execution is claimed. Manual desktop loading and measured p95 60 FPS are still separate checks.
 - Human/gladiator art remains paused; do not modify that work. Ludus Step 8/default-screen change remains owner-gated.
 
+
+
+## P224 — Verification complete: headless fixture cleanup (2026-12-09)
+
+- Final repository HEAD at verification: `f1b163b2aba9430104d905e26c17a3e48b3e8194` on `migration/godot-4-runtime`.
+- Exact-head Godot Native CI [48385339032](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48385339032) completed `success`: 40 successful steps, no failed steps.
+- The combined cleanup covers relationship-suite CampaignStore fixtures (19 prior unowned allocations), the Ludus Step 7/Architect/training/sanctuary test fixtures, temporary beast PixelFighter animation drivers, the atlas exporter GameDatabase, and the Ludus screenshot capture's active viewport, review CampaignStore and GameDatabase on both success and validation errors.
+- The exact-head log contains no `ObjectDB instances were leaked` or `resources still in use` diagnostics. Relationship, beast, Step 7, Architect, training, sanctuary and screenshot-capture checks all passed.
+- The exact-head workflow also passed Godot 4.7.2 parse/boot, Node contracts, native combat and progression suites, atlas export + Allegro validation, Arena/Ludus/UI screenshots, and Windows/Linux desktop exports/uploads. Desktop export is proven by CI; manual local loading is not.
+- Marked the P222 shutdown-warning follow-up and P224 cleanup verification complete in `ROADMAP.md`.
+- No gameplay behavior, save schema, combat outcomes, rewards, roster eligibility, visual output, fighter/gladiator sprites or default startup view changed. Human/gladiator art remains paused; Ludus Step 8 remains owner-gated. Do not claim manual desktop playtesting or measured p95 60 FPS from these tests.
+
