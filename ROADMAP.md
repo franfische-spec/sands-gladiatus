@@ -1122,11 +1122,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve the one-time `newlyFallen` transition and the existing campaign morale/renown consequences.
 - [x] Add native coverage for reciprocal survivors, a freed partner, a one-sided link, repeat application and save/load; add a Node source contract.
 - [x] Exact-head Godot Native CI [48381573846](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48381573846) on `a4e1fddfbc88d569e1e7a6f80245eec433405904` passed Node contracts, the dedicated native relationship suite (including partner-death/save-load), all remaining native suites, Arena/Ludus captures, Allegro atlas checks, and Windows/Linux export/upload.
-- [ ] Investigate non-blocking ObjectDB/resource cleanup warnings emitted at shutdown by multiple headless native test scripts; CI succeeded, but the source has not been isolated.
+- [x] Investigate and eliminate the headless ObjectDB/resource cleanup warnings. Exact-head Godot Native CI [48385339032](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48385339032) on `f1b163b2aba9430104d905e26c17a3e48b3e8194` completed successfully with no leaked ObjectDB/resource shutdown diagnostics.
 
 
 ## P224 — Headless native fixture ownership cleanup (2026-12-09)
 - [x] Release relationship, training-station, Ludus Step 7, Architect and Sanctuary/Hall CampaignStore fixtures before native test runners exit.
 - [x] Free temporary beast animation-driver Nodes and release the atlas export database on all success/error exits.
 - [x] Release the Ludus screenshot capture's CampaignStore, viewport and GameDatabase on success and failure.
-- [ ] Confirm exact-head Godot Native CI passes the corrected contracts/exporter/capture script and all P222/P224 shutdown warnings are gone.
+- [x] Confirmed on exact-head Godot Native CI [48385339032](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48385339032): corrected Node contracts, exporter and capture finalizer passed; all P222/P224 ObjectDB/resource shutdown warnings are gone.
