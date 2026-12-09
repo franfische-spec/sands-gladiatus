@@ -1,9 +1,16 @@
+## 2026-12-09 — P203: add native beast combat identity and rule primitives
+
+- Added a versioned, data-only catalogue for the Syrian Wolf, Numidian Lion and Old Lion with their exact legacy stats/order and reference-only event metadata.
+- Added classless beast identity normalization, regional HP/strength scaling (defence unchanged), legacy armour-bypass/guard/endurance damage, weather-slip damage, dedicated beast weather-row selection, and Bestiarius passive/Beast Lore/Beast-Slayer Lunge target bonuses.
+- Generic gladiator bout and free-for-all constructors reject beast actors rather than treating them as equipped humans. The primitives are ready for a later dedicated beast movement/attack controller.
+- Added deterministic Godot native tests and a Node source contract. No Beast Hunt stage controller, recovery, reward settlement, save lifecycle, combat tuning, arena UI or character art was implemented. Exact-head CI pending.
+
 ## 2026-12-09 — P202: specify the Godot Beast Hunt migration contract
 
 - Documented the exact legacy Beast Hunt data: 160 renown unlock, three named beasts and their baseline stats, region/weather scaling, beast armour-bypass/guard/evasion rules, Bestiarius passive/skill/technique bonuses, reward multipliers and champion purse.
 - Recorded a legacy discrepancy that must not be hidden during the port: single-fighter and team inter-stage recovery paths differ, and the P8 audit fixture includes a separate +4 HP post-bout step. Recovery timing, Medicus scaling, treatment/salves and ranged re-arm remain blocked on owner approval of the chained-card economy.
 - Added a Node source-contract test and registered it in Godot Native CI. It asserts the legacy source facts and guards against claiming Beast Hunt is already in the native runtime.
-- No gameplay, save schema, recovery or balance values, arena UI, or art changed. Next: isolate and test the reusable beast combatant/rule primitive without implementing the chained-stage lifecycle.
+- No event controller, save schema, recovery or balance values, arena UI, or art changed. Exact-head Godot Native CI run [48206396329](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48206396329) on `d8bea07b98fe9115e13826549fa9913427071d69` passed all configured checks, including the migration contract, native suites, entry/villa/skill-tree/market/combat captures, atlas validation and Windows/Linux exports. Artifacts: desktop `16237753081`, UI review `16237788033`, Ludus architect `16237822952`, atlas `16238922751`, 3v3 `16239117463`, 5v5 `16239382274`, Step 7 `16239432180`, 1v1 `16239601863`, Step 6 `16239681638`. Next: isolate and test the reusable beast combatant/rule primitive without implementing the chained-stage lifecycle.
 
 ## 2026-12-09 — P201: reconcile legacy combat-balance issues with Godot 4
 
