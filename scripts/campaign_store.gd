@@ -6,6 +6,7 @@ const BACKUP_PATH := "user://blood_and_laurel_campaign.backup.json"
 const LEGACY_BACKUP_PATH := "user://blood_and_laurel_legacy_import.json"
 const CORRUPT_BACKUP_PATH := "user://blood_and_laurel_campaign.recovery.json"
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
+const WEEKLY_DRILL_LIMIT := 3
 
 var state: Dictionary = {}
 var save_path := SAVE_PATH
@@ -430,6 +431,17 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 		}
 		station_occupancy[station_id] = occupied + 1
 	normalized["trainingAssignments"] = valid_training_assignments
+	var raw_weekly_drills: Variant = normalized.get("weeklyDrills", {})
+	var weekly_drills: Dictionary = raw_weekly_drills if raw_weekly_drills is Dictionary else {}
+	var valid_weekly_drills: Dictionary = {}
+	for fighter_id_value in weekly_drills.keys():
+		var fighter_id := str(fighter_id_value)
+		if not active_training_ids.has(fighter_id):
+			continue
+		var count := clampi(int(weekly_drills[fighter_id_value]), 0, WEEKLY_DRILL_LIMIT)
+		if count > 0:
+			valid_weekly_drills[fighter_id] = count
+	normalized["weeklyDrills"] = valid_weekly_drills
 	return normalized
 
 func advance_week(database: GameDatabase) -> void:
@@ -443,6 +455,7 @@ func advance_week(database: GameDatabase) -> void:
 	state["week"] = next_week
 	state["year"] = year
 	state["day"] = maxi(1, int(state.get("day", 1))) + 7
+	state["weeklyDrills"] = {}
 	var season_index := int(floor(float(next_week - 1) / 13.0))
 	var season_ids: Array[String] = ["spring", "summer", "autumn", "winter"]
 	var season_id: String = season_ids[clampi(season_index, 0, 3)]
@@ -916,6 +929,31 @@ func get_training_assignment(fighter_id: String) -> Dictionary:
 		"statValue": int(fighter.get(stat_name, 0)),
 		"atCap": int(fighter.get(stat_name, 0)) >= 10
 	}
+
+func weekly_drill_limit() -> int:
+	return WEEKLY_DRILL_LIMIT
+
+func get_weekly_drill_count(fighter_id: String) -> int:
+	var drills_value: Variant = state.get("weeklyDrills", {})
+	if not drills_value is Dictionary:
+		return 0
+	return clampi(int(drills_value.get(fighter_id, 0)), 0, WEEKLY_DRILL_LIMIT)
+
+func remaining_weekly_drills(fighter_id: String) -> int:
+	return maxi(0, WEEKLY_DRILL_LIMIT - get_weekly_drill_count(fighter_id))
+
+func record_weekly_drill(fighter_id: String) -> Dictionary:
+	if fighter_id.is_empty():
+		return {"ok": false, "reason": "invalid-fighter", "remaining": 0}
+	var drills_value: Variant = state.get("weeklyDrills", {})
+	var drills: Dictionary = drills_value if drills_value is Dictionary else {}
+	var current := clampi(int(drills.get(fighter_id, 0)), 0, WEEKLY_DRILL_LIMIT)
+	if current >= WEEKLY_DRILL_LIMIT:
+		return {"ok": false, "reason": "weekly-limit", "remaining": 0}
+	current += 1
+	drills[fighter_id] = current
+	state["weeklyDrills"] = drills
+	return {"ok": true, "remaining": WEEKLY_DRILL_LIMIT - current}
 
 func _advance_facility_training(roster: Array) -> void:
 	var raw_assignments: Variant = state.get("trainingAssignments", {})

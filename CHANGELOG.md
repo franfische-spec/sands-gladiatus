@@ -1,3 +1,9 @@
+## 2026-12-09 - P212: cap focused drills per week
+
+- Focused drills now consume one of three weekly training actions per gladiator instead of granting unlimited free XP, HP and morale on every click. The cap resets when the week advances and is saved with the campaign.
+- The training dossier shows the remaining drills on the action label and explains the disabled state, so the weekly action budget is visible without adding a new panel.
+- Added a save-normalization path for the new `weeklyDrills` map and extended `tests/native-training-dossier.test.cjs`. No combat stats, reward values, human/gladiator art or Beast Hunt chain economy were changed.
+
 ## 2026-12-09 — P210: species-specific animal gait and attack cadence
 
 - Beast animation cadence now follows each creature's data-driven movement speed (wolf faster than Numidian Lion, Old Lion slowest), aligning visual footfalls and attack frames with their combat profiles.

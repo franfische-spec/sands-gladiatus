@@ -1136,9 +1136,12 @@ func _build_training_view() -> void:
 		station_button.pressed.connect(_on_assign_training_station.bind(fighter_id, station_selector))
 		career.add_child(station_button)
 
-		var drill := _button("FOCUSED DRILL · +12 XP / +4 HP", Color("#526044"))
-		drill.disabled = not can_practise
-		if not can_practise:
+		var drills_left := campaign.remaining_weekly_drills(fighter_id)
+		var drill := _button("FOCUSED DRILL · +12 XP / +4 HP · %d LEFT" % drills_left, Color("#526044"))
+		drill.disabled = not can_practise or drills_left <= 0
+		if drills_left <= 0:
+			drill.tooltip_text = "This fighter has completed their focused drills this week. Advance the week to recover training actions."
+		elif not can_practise:
 			drill.tooltip_text = "This fighter cannot train until they are healthy and available."
 		drill.pressed.connect(_on_train_fighter.bind(fighter_id))
 		career.add_child(drill)
@@ -3482,7 +3485,13 @@ func _on_train_fighter(fighter_id: String) -> void:
 		campaign.save_campaign()
 		show_view("training")
 		return
+	if campaign.remaining_weekly_drills(fighter_id) <= 0:
+		campaign.state["eventLog"].append("%s has already completed all focused drills this week. Advance the week to recover training actions." % str(target.get("name", "This fighter")))
+		campaign.save_campaign()
+		show_view("training")
+		return
 	campaign.award_fighter_experience(fighter_id, 12)
+	campaign.record_weekly_drill(fighter_id)
 	for fighter in campaign.state.get("roster", []):
 		if str(fighter.get("id", "")) == fighter_id:
 			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4)

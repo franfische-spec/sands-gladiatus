@@ -5,6 +5,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const main = fs.readFileSync(path.join(root, "scripts/main.gd"), "utf8");
+const store = fs.readFileSync(path.join(root, "scripts/campaign_store.gd"), "utf8");
 const capture = fs.readFileSync(path.join(root, "tools/capture_ui_review.gd"), "utf8");
 const workflow = fs.readFileSync(path.join(root, ".github/workflows/godot-native.yml"), "utf8");
 
@@ -35,6 +36,17 @@ test("focused drill keeps its original campaign callback and states its real rew
   assert.match(training, /drill\.pressed\.connect\(_on_train_fighter\.bind\(fighter_id\)\)/);
   assert.match(main, /campaign\.award_fighter_experience\(fighter_id, 12\)/);
   assert.match(main, /fighter\["hp"\] = mini\(int\(fighter\.get\("maxHp", 1\)\), int\(fighter\.get\("hp", 0\)\) \+ 4\)/);
+});
+
+test("focused drills are capped per fighter and reset on week advance", () => {
+  assert.match(store, /const WEEKLY_DRILL_LIMIT := 3/);
+  assert.match(store, /func remaining_weekly_drills\(fighter_id: String\) -> int/);
+  assert.match(store, /func record_weekly_drill\(fighter_id: String\) -> Dictionary/);
+  assert.match(store, /state\["weeklyDrills"\] = \{\}/);
+  assert.match(main, /var drills_left := campaign\.remaining_weekly_drills\(fighter_id\)/);
+  assert.match(main, /drill\.disabled = not can_practise or drills_left <= 0/);
+  assert.match(main, /campaign\.record_weekly_drill\(fighter_id\)/);
+  assert.match(main, /already completed all focused drills this week/);
 });
 
 test("native training screenshot requires three dossiers with both progression bars", () => {

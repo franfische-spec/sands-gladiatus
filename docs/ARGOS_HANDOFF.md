@@ -1917,3 +1917,13 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Pre-existing unrelated local Node failures remain in `native-beast-hunt-migration-contract` (legacy `game-core.js` block assertions fail locally only because the Windows checkout has CRLF line endings); on CI Linux they pass.
 - Boundaries preserved: no chained Beast Hunt stages, custom legacy reward/purse multipliers, inter-stage recovery/Medicus/salves, ammunition carry or chained-run persistence. Human/gladiator art remains delegated.
 - Next: confirm the rebased head's Godot Native CI; if green, continue with small arena/training UX clarity or data-driven labels. Do not change beast reward values without owner approval.
+
+## P212 ? weekly focused-drill budget (2026-12-09)
+
+- Branch `migration/godot-4-runtime`; implementation commit is the `Cap focused drills per week` commit rebased over `646fb8b`.
+- `scripts/campaign_store.gd` adds `WEEKLY_DRILL_LIMIT := 3`, `get_weekly_drill_count`, `remaining_weekly_drills` and `record_weekly_drill`, normalizes the new `weeklyDrills` map on load, and clears it at the start of `advance_week`.
+- `scripts/main.gd` now shows the remaining drills on the focused-drill button, disables it at zero, guards `_on_train_fighter`, and records each successful drill. This removes the previous unlimited click-for-XP/HP/morale loop without changing the drill's +12 XP / +4 HP reward.
+- `tests/native-training-dossier.test.cjs` covers the constant, helpers, per-week reset, disabled state and handler recording. Local Node contracts passed: `native-training-dossier`, `native-ui-scroll-layout`, `native-campaign-store`, `native-arena-reward-balance`.
+- New save field is additive and normalized; existing saves without `weeklyDrills` start with the full weekly budget. Godot Native CI for the rebased head must still confirm import/parse and the native save/training suites.
+- Boundaries preserved: no combat-stat or reward-value change, no human/gladiator art change, no chained Beast Hunt economy/recovery/save behavior.
+- Next: confirm native CI; if green, consider a small UI hint when the weekly budget is exhausted and then continue arena/training clarity.
