@@ -1,6 +1,8 @@
 extends SceneTree
 const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
 const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
+
+var _owned_campaign_stores: Array[Node] = []
 func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
@@ -11,7 +13,7 @@ func _run() -> void:
 	if not database.is_ready:
 		_fail(failures, "Sanctuary and Hall test could not load the game database.")
 		return
-	var campaign = STORE_SCRIPT.new()
+	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
 	campaign.state["denarii"] = 12000
 	var blocked: Dictionary = campaign.pray_at_sanctuary("glad-varro", "courage")
@@ -104,7 +106,7 @@ func _run() -> void:
 	campaign.backup_path = backup_path
 	if not campaign.save_campaign():
 		failures.append("Sanctuary and Hall records did not save: %s" % campaign.last_error)
-	var reloaded = STORE_SCRIPT.new()
+	var reloaded = _make_campaign_store()
 	reloaded.save_path = save_path
 	reloaded.backup_path = backup_path
 	if not reloaded.load_campaign():
@@ -119,8 +121,12 @@ func _run() -> void:
 	for path in [save_path, backup_path]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	for campaign_store in _owned_campaign_stores:
+		campaign_store.queue_free()
+	_owned_campaign_stores.clear()
 	yard.queue_free()
 	database.queue_free()
+	await process_frame
 	if failures.is_empty():
 		print("LUDUS SANCTUARY/HALL PASSED: voluntary prayer, seven-day cooldown, morale/loyalty/fear, rest, remembrance, monuments, migration and save/load.")
 		quit(0)
@@ -132,3 +138,10 @@ func _fail(failures: Array[String], message: String) -> void:
 	for failure in failures:
 		push_error(failure)
 	quit(1)
+
+
+func _make_campaign_store():
+	var campaign_store = STORE_SCRIPT.new()
+	root.add_child(campaign_store)
+	_owned_campaign_stores.append(campaign_store)
+	return campaign_store
