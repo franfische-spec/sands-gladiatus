@@ -1262,3 +1262,12 @@
 
 - Fixed source-normalization helper initialization in the articulated-pose and body-articulation Node contracts. This addresses two cross-platform test-runner failures without changing game code, renderer output, sprites or paused visual assertions.
 - Exact-head Game CI verification is pending; the two separate physique/silhouette visual contracts remain paused under the owner's art delegation.
+
+
+## 2026-12-10 — P231 native Doctore specializations
+
+- Added six rankable native Doctore specializations with level/prerequisite gates and save-safe ranks: Patient Teacher, Drillmaster, Conditioning, Tactical Lessons, Schoolmaster's Doctrine and Inspiration.
+- Connected assigned-pupil-only daily teaching XP, fed-day recovery and morale, bounded focused-drill Technique gains, and Doctore combat technique bonuses.
+- Added the Training Yard specialization dossier and Node/native regression coverage for purchases, caps, scope, food and weekly limits.
+- Exact-head Godot Native CI [48448309781](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48448309781) passed: 243/243 Node tests, native Doctore/Lanista and gameplay/save suites, Allegro atlas validation, UI/Arena/Ludus captures, and Windows/Linux desktop exports.
+- Separate Game CI [48448309782](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48448309782) remains red only on nine paused visual/art contracts (675/684 on Ubuntu and Windows); no artwork or visual tests were changed.
