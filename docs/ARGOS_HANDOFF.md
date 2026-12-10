@@ -2279,3 +2279,12 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Static source-contract verification performed against the exact branch head: 39/39 authored pattern checks matched. This was not a Node test-runner execution, not a Godot import/parse/boot, and not runtime visual validation. GitHub Actions did not run for this standalone branch; no CI pass is claimed.
 - Still pending: run `npm test`, Godot Native CI/import/boot and the native arena/UI suites; inspect real 1v1/3v3/5v5 captures for contrast, stain placement and fallen pose; measure p95 frame time against the 16.67 ms budget. Keep the human/gladiator art pause intact; no atlas, `pixel_fighter.gd` or anatomy contracts changed.
 - Prometheor currently still lists Argos and OpenCode as scheduled/not wakeable; the attempted v3 review task was not delivered. Do not claim agent validation until an actual result arrives.
+
+
+### Arena visual pass — independent review and P0 correction (2026-12-10)
+
+- OpenCode independently reviewed the isolated arena branch against base `797d3ee7142f0592d23a6be839456d1cda7f1f81`. It found one blocking GDScript indentation/scope error: the team-mode `_record_battle_aftermath` hook had two tabs rather than three and sat outside the `if team_mode` block where `impact_position` is defined.
+- Corrected the hook indentation before the team impact fallback, added a regression assertion for that exact nesting, and restored the crowd cheer threshold to the prior sparse value `0.88`. Current source/test commit: `465bb8e074f5fa3b55e477faa38685835aefe4f9`.
+- Targeted static contract verification after the correction: 8/8 checks passed, including team hook nesting, absence of the malformed indent, retained crowd contracts, updated regression and no duplicate fallen props. This is source-level verification only.
+- The OpenCode review did not execute Node, Godot import/parse/boot, arena captures or GitHub Actions. No runtime or CI success is claimed. The Argos handoff sent by OpenCode expired without being taken; latest Prometheor list showed Argos scheduled and OpenCode online.
+- Next: request one final independent read-only review of this corrected head; then run Node/Godot native suites and capture 1v1/3v3/5v5 before considering a PR. PR #31 remains untouched, draft and unmerged; human/gladiator art pause remains in force.
