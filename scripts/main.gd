@@ -1896,6 +1896,111 @@ func _render_skill_nodes(school_id: String) -> void:
 			column.add_child(_skill_node_card(branch_nodes[index], fighter, matching_fighter))
 		branches.add_child(column)
 	list.add_child(branches)
+	if not fighter.is_empty():
+		_build_cross_school_discipline_panel(list, fighter)
+
+
+func _build_cross_school_discipline_panel(parent: VBoxContainer, fighter: Dictionary) -> void:
+	var panel := PanelContainer.new()
+	panel.name = "CrossSchoolDisciplinePanel"
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#211d18"), Color("#80613d"), 0))
+	parent.add_child(panel)
+	var body := VBoxContainer.new()
+	body.name = "CrossSchoolDisciplineBody"
+	body.add_theme_constant_override("separation", 6)
+	panel.add_child(_with_margin(body, 9, 8))
+	body.add_child(_label("CROSS-SCHOOL APPRENTICESHIP", 10, Color("#c4a16b"), true))
+	body.add_child(_label("A mastered house or a completed 21-day Doctore apprenticeship unlocks one foreign passive discipline. Equipping or replacing it costs one fighter skill point; clearing it gives no refund.", 8, Color("#aaa08d")))
+	var mastered: Array = campaign.state.get("masteredSchools", [])
+	var options: Array[Dictionary] = skill_system.foreign_discipline_options(fighter, database.catalog, mastered)
+	var current: Dictionary = skill_system.cross_school_discipline(fighter, database.catalog, mastered)
+	if current.is_empty():
+		body.add_child(_label("NO FOREIGN DISCIPLINE EQUIPPED", 8, Color("#b08b55")))
+	else:
+		body.add_child(_label("ACTIVE · %s — %s · %s" % [
+			str(current.get("schoolName", "Foreign school")).to_upper(),
+			str(current.get("techniqueName", "Signature technique")),
+			str(current.get("skill", {}).get("name", current.get("passiveSkillId", "Passive")))
+		], 9, Color("#e0cfad"), true))
+	if options.is_empty():
+		body.add_child(_label("No foreign school is available yet. Complete a 21-day apprenticeship with a level-IV instructor or master a school in the house.", 8, Color("#aaa08d")))
+	else:
+		var selector := OptionButton.new()
+		selector.name = "ForeignDisciplineSelector"
+		selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_child(selector)
+		var preferred := -1
+		for option in options:
+			var index := selector.item_count
+			var label_text := "%s · %s → %s · %s" % [
+				str(option.get("schoolName", option.get("schoolId", ""))).to_upper(),
+				str(option.get("techniqueName", "Technique")),
+				str(option.get("passiveName", "Passive")),
+				str(option.get("source", ""))
+			]
+			selector.add_item(label_text)
+			selector.set_item_metadata(index, {
+				"schoolId": str(option.get("schoolId", "")),
+				"passiveSkillId": str(option.get("passiveSkillId", ""))
+			})
+			if str(option.get("schoolId", "")) == str(current.get("schoolId", "")) and str(option.get("passiveSkillId", "")) == str(current.get("passiveSkillId", "")):
+				preferred = index
+		if preferred >= 0:
+			selector.select(preferred)
+		var actions := HBoxContainer.new()
+		actions.add_theme_constant_override("separation", 8)
+		body.add_child(actions)
+		var equip := _button("STUDY / REPLACE · 1 SKILL POINT", Color("#725438"))
+		equip.name = "EquipCrossSchoolDiscipline"
+		equip.disabled = int(fighter.get("skillPoints", 0)) < 1
+		equip.pressed.connect(_on_equip_cross_school_discipline.bind(str(fighter.get("id", "")), selector))
+		actions.add_child(equip)
+		if not current.is_empty():
+			var clear := _button("CLEAR · NO REFUND", Color("#55463a"))
+			clear.name = "ClearCrossSchoolDiscipline"
+			clear.pressed.connect(_on_clear_cross_school_discipline.bind(str(fighter.get("id", ""))))
+			actions.add_child(clear)
+
+
+func _on_equip_cross_school_discipline(fighter_id: String, selector: OptionButton) -> void:
+	if selector == null or selector.selected < 0:
+		return
+	var choice_value: Variant = selector.get_item_metadata(selector.selected)
+	if not choice_value is Dictionary:
+		return
+	var choice: Dictionary = choice_value
+	var result: Dictionary = campaign.equip_cross_school_discipline(
+		fighter_id, str(choice.get("schoolId", "")), str(choice.get("passiveSkillId", "")), database.catalog
+	)
+	if not bool(result.get("ok", false)):
+		var messages := {
+			"arena-active": "A foreign-school discipline cannot be changed during an active Arena run.",
+			"school-locked": "This school has not been mastered by the house or taught to this gladiator.",
+			"unknown-passive": "That foreign-school passive is not recognized.",
+			"points": "The gladiator needs one available skill point.",
+			"already-equipped": "That discipline is already active.",
+			"native-school": "Choose a different school from the gladiator's own."
+		}
+		var notice := AcceptDialog.new()
+		notice.dialog_text = str(messages.get(str(result.get("reason", "")), "The foreign-school discipline could not be equipped."))
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("skills")
+
+
+func _on_clear_cross_school_discipline(fighter_id: String) -> void:
+	var result: Dictionary = campaign.clear_cross_school_discipline(fighter_id)
+	if not bool(result.get("ok", false)):
+		var notice := AcceptDialog.new()
+		notice.dialog_text = "The foreign-school discipline could not be cleared. An active Arena run must finish first."
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("skills")
+
 
 func _skill_fighter_dossier(fighter: Dictionary, school_id: String, matching_fighter: bool) -> PanelContainer:
 	var fighter_id := str(fighter.get("id", "unknown"))
@@ -3312,7 +3417,12 @@ func _on_rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> void:
 
 func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var fighter := source.duplicate(true)
-	var bonuses: Dictionary = skill_system.calculate_bonuses(fighter, database.catalog)
+	var mastered_schools: Array = campaign.state.get("masteredSchools", [])
+	var bonuses: Dictionary = skill_system.calculate_bonuses(fighter, database.catalog, mastered_schools)
+	var borrowed_discipline: Dictionary = skill_system.cross_school_discipline(fighter, database.catalog, mastered_schools)
+	if not borrowed_discipline.is_empty():
+		fighter["crossSchoolTechniqueName"] = str(borrowed_discipline.get("techniqueName", ""))
+		fighter["crossSchoolTechniqueSchoolId"] = str(borrowed_discipline.get("schoolId", ""))
 	var school_data: Dictionary = database.school_info(str(fighter.get("classId", "murmillo")))
 	fighter["beastClassBonus"] = int(school_data.get("beastBonus", 0)) if str(fighter.get("classId", "")) == "bestiarius" else 0
 	for stat_name in ["strength", "technique", "defense", "agility", "luck", "reflexes", "intelligence", "endurance", "vitality", "perception", "discipline", "charisma"]:
