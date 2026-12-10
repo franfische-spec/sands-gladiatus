@@ -157,6 +157,7 @@ func _capture_review_screens() -> void:
 	var skill_vitality := _app.find_children("SkillVitality_*", "ProgressBar", true, false)
 	var skill_learned := _app.find_children("SkillLearned_*", "Label", true, false)
 	var cross_school_panel := _app.find_child("CrossSchoolDisciplinePanel", true, false) as PanelContainer
+	var cross_school_panel := _app.find_child("CrossSchoolDisciplinePanel", true, false) as PanelContainer
 	if skill_nodes == null or skill_node_cards.size() < 20:
 		_fail("Skill tree graph did not render its root and both specialization branches (found %d nodes)." % skill_node_cards.size())
 		return
@@ -165,6 +166,10 @@ func _capture_review_screens() -> void:
 		return
 	print("UI_SKILL_TREE_DOSSIER_OK portraits=%d xp=%d vitality=%d learned=%d" % [skill_portraits.size(), skill_xp.size(), skill_vitality.size(), skill_learned.size()])
 	print("UI_SKILL_TREE_OK nodes=%d branches=%d" % [skill_node_cards.size(), 2])
+	if cross_school_panel == null:
+		_fail("Skill tree view did not expose the cross-school apprenticeship and borrowed-discipline panel.")
+		return
+	print("UI_CROSS_SCHOOL_DOSSIER_OK visible=true")
 	if cross_school_panel == null:
 		_fail("Skill tree view did not expose the cross-school apprenticeship and borrowed-discipline panel.")
 		return
