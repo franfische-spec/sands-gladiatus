@@ -59,5 +59,5 @@ test('arena aftermath is tied to real combat events, bounded and drawn on the in
 });
 
 test('team aftermath hook stays inside the team-mode block and before impact fallback', () => {
-  assert.match(stage, /if team_mode:\\n\\t\\t\\tvar impact_position := _team_actor_impact_position\\([\\s\\S]*?\\n\\t\\t\\t_record_battle_aftermath\\([\\s\\S]*?\\n\\t\\t\\tif impact_position == Vector2.ZERO:/);
+  assert.match(stage, /if team_mode:\n\t\t\tvar impact_position := _team_actor_impact_position\([\s\S]*?\n\t\t\t_record_battle_aftermath\([\s\S]*?\n\t\t\tif impact_position == Vector2.ZERO:/);
 });
