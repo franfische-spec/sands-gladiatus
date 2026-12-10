@@ -110,3 +110,12 @@ The relationship model is now active in the production Godot campaign store and 
 - Remaining event sources: drill-conflict/betrayal choices and formal partner-death resolution must be connected only when their real native gameplay decisions/outcomes occur. Do not synthesize events from generic UI visits.
 - P170 relationship verification: GitHub Actions run `47977218595` passed on exact HEAD `54f632e4fa2794c6072ed97eecdf94e5a7a832fc`. The real 1600×900 `relationships.png` from artifact `16129689770` was inspected; all five dimensions, partner status and recent event provenance rendered correctly.
 
+
+
+### P234 — role-aware betrayal provenance and personal chronicle draft (2026-12-10)
+
+- Isolated draft branch: `chatgpt/p234-relationships-history`; source/test head before documentation: `0f5c20cce8d0e61d7adb78e8479ac2457352b0cd`. This is separate from the arena visual branch and PR #31.
+- Native betrayal events now distinguish the ordered pair roles: first fighter is the perpetrator, second is the victim. Their affinity/trust/respect/resentment/admiration/obligation deltas are deliberately asymmetric and still respect magnitude 1–3 plus existing dimension/affinity clamps. Each reciprocal bond-history entry records its role; each fighter's careerHistory receives structured event ID, partner ID, role, affinity delta and dimension deltas.
+- Added `get_fighter_relationship_history` to page through the fighter's existing bounded 120-entry careerHistory ledger. The UI adds a personal chronological view with NEWER/OLDER paging; existing eight-bond and six-recent-event limits remain intact. Former bond cards are no longer cut off at three.
+- Existing paired station training remains deterministic `training_respect`; no random negative drill outcome was added. `drill_conflict` and `betrayal` still lack real native gameplay-choice sources. Do not synthesize either from generic UI access or weekly training. Wire them only when a deliberate player decision or concrete combat outcome exists.
+- Native and Node regression coverage was added for asymmetric deltas, role provenance, paging and save/load. These tests have not been executed in this branch; GDScript parse/runtime, Node, captures and CI remain pending.
