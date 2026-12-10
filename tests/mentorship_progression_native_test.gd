@@ -5,6 +5,7 @@ const DOCTORE_SCRIPT = preload("res://scripts/doctore_progression.gd")
 const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
 const SKILL_SYSTEM_SCRIPT = preload("res://scripts/skill_system.gd")
+const COMBAT_SIMULATOR_SCRIPT = preload("res://scripts/combat_simulator.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -96,6 +97,13 @@ func _run() -> void:
 	var borrowed: Dictionary = skill_system.cross_school_discipline(borrowed_fighter, database.catalog, [])
 	if borrowed.is_empty() or str(borrowed.get("techniqueName", "")).is_empty():
 		failures.append("The equipped foreign passive did not resolve its school's signature technique.")
+	var simulator = COMBAT_SIMULATOR_SCRIPT.new()
+	if str(simulator._ranged_signature_id({"classId": "retiarius", "weaponType": "bow", "crossSchoolTechniqueSchoolId": "sagittarius"})) != "piercing_volley":
+		failures.append("A Sagittarius signature technique transferred by mentorship was not usable with a bow.")
+	if str(simulator._ranged_signature_id({"classId": "retiarius", "weaponType": "crossbow", "crossSchoolTechniqueSchoolId": "ballistarius"})) != "crushing_bolt":
+		failures.append("A Ballistarius signature technique transferred by mentorship was not usable with a crossbow.")
+	if not str(simulator._ranged_signature_id({"classId": "retiarius", "weaponType": "sword", "crossSchoolTechniqueSchoolId": "sagittarius"})).is_empty():
+		failures.append("A borrowed ranged signature must not activate with an incompatible weapon family.")
 	var bonuses: Dictionary = skill_system.calculate_bonuses(borrowed_fighter, database.catalog, [])
 	var selected_bonus: Dictionary = selected_node.get("bonus", {})
 	for bonus_key in selected_bonus:
