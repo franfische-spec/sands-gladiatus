@@ -925,17 +925,15 @@ func _build_relationship_history_view() -> void:
 			active_relationships.append(relationship)
 		else:
 			former_relationships.append(relationship)
-	_view_container.add_child(_section_heading("CLOSEST ACTIVE BONDS", "The three strongest current ties. Each relationship is reciprocal and carries its own recent event history."))
+	_view_container.add_child(_section_heading("ACTIVE BONDS · %d / 8" % active_relationships.size(), "Every current tie is shown below, with its reciprocal bond dimensions and recent shared history."))
 	var active_list := VBoxContainer.new()
 	active_list.name = "ActiveRelationshipHistory"
 	active_list.add_theme_constant_override("separation", 8)
 	_view_container.add_child(active_list)
-	for index in range(mini(3, active_relationships.size())):
-		_add_relationship_history_card(active_list, active_relationships[index])
+	for relationship in active_relationships:
+		_add_relationship_history_card(active_list, relationship)
 	if active_relationships.is_empty():
 		active_list.add_child(_label("No active bonds yet. Shared station drills can build respect; arena rescues and team victories leave lasting memories.", 10, Color("#b8aa91")))
-	if active_relationships.size() > 3:
-		active_list.add_child(_label("%d additional active bonds remain in the roster record." % (active_relationships.size() - 3), 9, Color("#b08b55")))
 	if not former_relationships.is_empty():
 		_view_container.add_child(_section_heading("FORMER COMPANIONS", "A fallen or departed gladiator can remain part of someone's personal history."))
 		var former_list := VBoxContainer.new()
