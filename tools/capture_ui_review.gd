@@ -375,6 +375,14 @@ func _capture_review_screens() -> void:
 	if not await _save_view("stables-area.png"):
 		return
 
+	# The Doctore is correctly excluded from combat deployment while appointed.
+	# Release the review-only instructor before capturing the three-a-side Arena.
+	var arena_review_campaign: Object = _app.get("campaign")
+	var released_doctore: Dictionary = arena_review_campaign.call("assign_doctore", "")
+	if not bool(released_doctore.get("ok", false)):
+		_fail("The review fixture could not release its Doctore before the Arena capture.")
+		return
+
 	_app.call("show_view", "arena")
 	await _settle_frames(4)
 	var format_selector := _app.get("_arena_format_selector") as OptionButton
