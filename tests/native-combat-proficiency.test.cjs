@@ -44,9 +44,9 @@ test('only deliberate combat attacks award proficiency and persist on the actor'
 });
 
 test('weapon mastery scales native and borrowed passives with legacy floor rounding', () => {
-  assert.match(skill, /raw_bonuses\[key\] = int\(raw_bonuses\.get\(key, 0\)\) \+ int\(borrowed_bonus\[key\]\)/);
   assert.match(skill, /var mastery_scale := 1\.0 \+ float\(mastery_rank\) \* 0\.1/);
-  assert.match(skill, /result\[key\] = int\(floor\(float\(raw_bonuses\[key\]\) \* mastery_scale\)\)/);
+  assert.match(skill, /result\[key\] = int\(result\.get\(key, 0\)\) \+ int\(floor\(float\(bonus\[key\]\) \* mastery_scale\)\)/);
+  assert.match(skill, /result\[key\] = int\(result\.get\(key, 0\)\) \+ int\(floor\(float\(borrowed_bonus\[key\]\) \* mastery_scale\)\)/);
   assert.match(skill, /result\["weaponMasteryDamage"\] = proficiency\.damage_mastery_bonus/);
   assert.match(simulator, /damage_bonus \+= float\(attack_bonuses\.get\("weaponMasteryDamage", 0\)\)/);
 });
