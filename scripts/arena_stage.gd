@@ -13,6 +13,7 @@ const RED := Color("#6d3537")
 const FRAME_BUDGET_MICROSECONDS := 16667
 const FRAME_BUDGET_REPORT_INTERVAL := 5.0
 const MAX_ARENA_EFFECT_PARTICLES := 240
+const MAX_BLOOD_STAINS := 90
 
 var player_sprite: PixelFighter
 var enemy_sprite: PixelFighter
@@ -33,6 +34,7 @@ var _frame_budget_samples_us := PackedInt64Array()
 var _last_event_count := 0
 var _last_event_sequence := 0
 var _effects: Array[Dictionary] = []
+var _blood_stains: Array[Dictionary] = []
 var _climate := "temperate"
 var _season := "summer"
 var _weather := "clear"
@@ -136,6 +138,7 @@ func clear_fighters() -> void:
 	_last_event_count = 0
 	_last_event_sequence = 0
 	_effects.clear()
+	_blood_stains.clear()
 	if _status_overlay != null and is_instance_valid(_status_overlay):
 		_status_overlay.clear_statuses()
 	queue_redraw()
@@ -287,6 +290,7 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 			target_sprite.set_impact_emphasis(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		if team_mode:
 			var impact_position := _team_actor_impact_position(target_id, kind, source_id, impact_ranged)
+		_record_battle_aftermath(kind, impact_position, target_sprite, team_mode, impact_damage, impact_critical)
 			if impact_position == Vector2.ZERO:
 				_spawn_impact(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 			else:
@@ -301,6 +305,7 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 				var defender_weapon_contact := _fighter_weapon_contact(source_sprite)
 				var attacker_weapon_contact := _fighter_weapon_contact(target_sprite)
 				solo_position = (defender_weapon_contact + attacker_weapon_contact) * 0.5
+			_record_battle_aftermath(kind, solo_position, target_sprite, team_mode, impact_damage, impact_critical)
 			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0), impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 
 func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2:
@@ -370,6 +375,57 @@ func _team_actor_impact_position(actor_id: String, kind: String = "hit", source_
 		if is_instance_valid(attacker):
 			return (_fighter_weapon_contact(attacker) + target_contact) * 0.5
 	return target_contact
+
+func _record_battle_aftermath(kind: String, impact_position: Vector2, target_sprite: PixelFighter, team_mode: bool, damage: float, critical: bool) -> void:
+	if target_sprite == null or not is_instance_valid(target_sprite):
+		return
+	if kind == "fall":
+		var ground := _actor_ground_position(target_sprite, team_mode)
+		_record_blood_stain(ground, 18.0, 0.56)
+	elif kind == "hit" and (damage > 0.0 or critical):
+		var stain_position := impact_position
+		if stain_position == Vector2.ZERO:
+			stain_position = _actor_ground_position(target_sprite, team_mode)
+		_record_blood_stain(stain_position, 10.0 if critical else 8.0, 0.48 if critical else 0.34)
+	elif kind == "stagger" and critical:
+		var stagger_position := impact_position
+		if stagger_position == Vector2.ZERO:
+			stagger_position = _actor_ground_position(target_sprite, team_mode)
+		_record_blood_stain(stagger_position, 6.0, 0.30)
+
+
+func _actor_ground_position(fighter: PixelFighter, team_mode: bool) -> Vector2:
+	if fighter == null or not is_instance_valid(fighter):
+		return Vector2.ZERO
+	if team_mode:
+		var actor_scale := float(fighter.scale.x)
+		return (fighter.position + Vector2(16.0 * actor_scale, 39.0 * actor_scale - 3.0)).round()
+	var floor_line := _floor_y if _floor_y > 0.0 else size.y * 0.80
+	if fighter == player_sprite:
+		return Vector2(roundf(_player_x), roundf(floor_line - 3.0))
+	if fighter == enemy_sprite:
+		return Vector2(roundf(_enemy_x), roundf(floor_line - 3.0))
+	return Vector2(roundf(fighter.position.x + 16.0 * fighter.scale.x), roundf(fighter.position.y + 39.0 * fighter.scale.y - 3.0))
+
+
+func _record_blood_stain(position: Vector2, radius: float, alpha: float) -> void:
+	if size.x <= 0.0 or size.y <= 0.0 or position == Vector2.ZERO:
+		return
+	var seed_value := _blood_stains.size() * 53 + int(roundf(position.x)) + int(roundf(position.y * 3.0))
+	var offset_x := float((seed_value % 7) - 3)
+	var offset_y := float((seed_value % 3) - 1)
+	var x_limit := maxf(11.0, size.x - 10.0)
+	var stain_x := int(roundf(clampf(roundf(position.x) + offset_x, 10.0, x_limit)))
+	var stain_y := int(roundf(clampf(roundf(position.y) + offset_y, size.y * 0.56, size.y * 0.97)))
+	_blood_stains.append({
+		"position": Vector2i(stain_x, stain_y),
+		"seed": seed_value,
+		"radius": int(roundf(radius)),
+		"alpha": clampf(alpha, 0.0, 0.7)
+	})
+	while _blood_stains.size() > MAX_BLOOD_STAINS:
+		_blood_stains.pop_front()
+
 
 func _process(delta: float) -> void:
 	_clock += delta
@@ -562,6 +618,7 @@ func _draw() -> void:
 	_draw_amphitheatre(w, backdrop_height)
 	_draw_track_wall(w, backdrop_height)
 	_draw_sand_floor(w, h)
+	_draw_blood_stains()
 	_draw_contact_shadows()
 	_draw_effects()
 
@@ -671,23 +728,35 @@ func _draw_audience_row(w: float, y: float, tier: int) -> void:
 		Color("#7e6a54"), Color("#8b8d82"), Color("#a06d54"),
 		Color("#4b5150"), Color("#c9c1a9")
 	]
-	var count := 62
+	var skin_palette := [Color("#d3b58a"), Color("#b98a5f"), Color("#e0c69c"), Color("#8a5f43")]
+	var hair_palette := [Color("#3a2d24"), Color("#5a4632"), Color("#7a6a55"), Color("#2e2a26")]
+	var count := 76
 	for person in range(count):
 		var x := roundf(5.0 + float(person) * (w - 10.0) / float(count - 1))
 		var seed := (person * 19 + tier * 31) % crowd_palette.size()
-		var height := 2.0 + float((person + tier) % 3)
 		var rhythm := _clock * (1.15 + float(person % 5) * 0.09) + float(person * 17 + tier * 29) * 0.13
 		var bob := 0.0 if _reduced_motion else roundf(maxf(0.0, sin(rhythm)) * 1.0)
+		var sway := 0.0 if _reduced_motion or person % 3 != 0 else roundf(sin(_clock * 0.47 + float(person * 17 + tier * 29) * 0.13) * 1.0)
+		x = roundf(x + sway)
 		var body_y := roundf(y + 8.0 + float((person * 5) % 5) + bob)
-		draw_rect(Rect2(x, body_y, 3.0, height), crowd_palette[seed])
-		if person % 4 == 0:
-			draw_rect(Rect2(x + 1.0, body_y - 2.0, 2.0, 2.0), Color("#d3b58a"))
-		# Sparse spectators lift an arm in a staggered cheer; keep the crowd
-		# readable as tiny silhouettes rather than adding noisy high-frequency motion.
-		var cheering := not _reduced_motion and person % 7 == tier % 7 and sin(_clock * 0.72 + float(person * 11 + tier * 7)) > 0.88
+		var body_height := 3.0 + float((person + tier) % 3)
+		draw_rect(Rect2(x, body_y, 3.0, body_height), crowd_palette[seed])
+		# Whole-pixel heads and occasional hair caps break the crowd into individual silhouettes.
+		if person % 3 != 2:
+			var skin := skin_palette[(person + tier) % skin_palette.size()]
+			draw_rect(Rect2(x + 1.0, body_y - 2.0, 2.0, 2.0), skin)
+			if person % 5 == 0:
+				draw_rect(Rect2(x + 1.0, body_y - 3.0, 2.0, 1.0), hair_palette[(person + tier) % hair_palette.size()])
+		# Sparse cheers and a slower wave preserve the fighters' visual dominance.
+		var cheering := not _reduced_motion and person % 7 == tier % 7 and sin(_clock * 0.72 + float(person * 11 + tier * 7)) > 0.82
+		var wave := sin(_clock * 0.45 - float(person) * 0.18 + float(tier) * 0.7)
+		var waving := not _reduced_motion and person % 9 == 4 and wave > 0.72
 		if cheering:
 			draw_rect(Rect2(x + 3.0, body_y - 4.0, 1.0, 4.0), crowd_palette[seed].lightened(0.18))
-			draw_rect(Rect2(x + 3.0, body_y - 5.0, 2.0, 1.0), Color("#d3b58a"))
+			draw_rect(Rect2(x + 3.0, body_y - 5.0, 2.0, 1.0), skin_palette[(person + tier) % skin_palette.size()])
+		elif waving:
+			draw_rect(Rect2(x - 1.0, body_y - 3.0, 1.0, 3.0), crowd_palette[seed].darkened(0.08))
+
 
 func _draw_banner(x: float, y: float, color: Color, mirrored: bool) -> void:
 	draw_rect(Rect2(x - 2, y - 25, 4, 34), Color("#b49a6b"))
@@ -789,6 +858,7 @@ func _draw_sand_floor(w: float, h: float) -> void:
 			draw_line(Vector2(x, y), Vector2(end_x, y + 1.0 + t), Color(shadow_sand, 0.13 + t * 0.10), 1.0)
 	# Broken, low-contrast scuffs suggest repeated footwork without a tactical centre ring.
 	_draw_arena_scuffs(w, h, top_y, shadow_sand, light_sand)
+	_draw_sand_texture_patches(w, h, top_y, shadow_sand, light_sand)
 	# Foreground edge blocks and scuff marks.
 	for block in range(30):
 		var x := float(block) * w / 30.0
@@ -814,6 +884,26 @@ func _draw_arena_scuffs(w: float, h: float, top_y: float, shadow_sand: Color, li
 		draw_line(Vector2(x, y), Vector2(x + direction * mark_length, y + tilt), Color(light_sand.r, light_sand.g, light_sand.b, 0.13), 1.0)
 		draw_line(Vector2(x + direction * 2.0, y + 1.0), Vector2(x + direction * (mark_length - 1.0), y + tilt + 1.0), Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.10), 1.0)
 
+func _draw_sand_texture_patches(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:
+	# Deterministic worn patches add depth without fractional geometry or filtering.
+	for patch_index in range(26):
+		var seed_value := patch_index * 61 + 17
+		var depth := 0.16 + float(posmod(seed_value * 13, 79)) / 100.0
+		var y := int(roundf(lerpf(top_y + 20.0, h * 0.96, depth)))
+		var half_width := lerpf(w * 0.30, w * 0.50, depth)
+		var x_ratio := float(posmod(seed_value * 23 + 7, 97)) / 96.0
+		var center_x := int(roundf(w * 0.5 + (x_ratio * 2.0 - 1.0) * half_width))
+		var patch_width := maxi(8, int(roundf((18.0 + float(patch_index % 5) * 7.0) * (0.65 + depth * 0.7))))
+		var patch_height := maxi(2, int(roundf(float(patch_width) * 0.16)))
+		var patch_color := Color(light_sand.r, light_sand.g, light_sand.b, 0.10 + depth * 0.05) if patch_index % 3 == 0 else Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.13 + depth * 0.06)
+		var left_x := center_x - int(patch_width / 2)
+		draw_rect(Rect2(Vector2(left_x, y), Vector2(patch_width, patch_height)), patch_color)
+		var lobe_offset := int(roundf(float(patch_width) * 0.28))
+		var lobe_y := y + (1 if patch_index % 2 == 0 else -1)
+		var lobe_width := maxi(4, int(roundf(float(patch_width) * 0.45)))
+		draw_rect(Rect2(Vector2(center_x - lobe_offset, lobe_y), Vector2(lobe_width, maxi(1, patch_height - 1))), patch_color)
+
+
 func _draw_sand_grain(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:
 	# Fixed integer hashes keep the sand texture deterministic across captures and saves.
 	for grain_index in range(240):
@@ -831,6 +921,35 @@ func _draw_sand_grain(w: float, h: float, top_y: float, shadow_sand: Color, ligh
 			grain_color = Color(light_sand.r, light_sand.g, light_sand.b, 0.14)
 		var grain_width := 2.0 if grain_index % 5 == 0 else 1.0
 		draw_rect(Rect2(grain_x, grain_y, grain_width, 1.0), grain_color)
+
+func _draw_blood_stains() -> void:
+	# Aftermath is tied to real hit/fall events; integer rectangles preserve crisp pixels.
+	for stain in _blood_stains:
+		var center: Vector2i = stain.get("position", Vector2i.ZERO)
+		if center == Vector2i.ZERO:
+			continue
+		var seed_value := int(stain.get("seed", 0))
+		var radius := maxi(1, int(stain.get("radius", 8)))
+		var alpha := clampf(float(stain.get("alpha", 0.35)), 0.0, 0.7)
+		var core_w := maxi(4, int(roundf(float(radius) * 1.35)))
+		var core_h := maxi(2, int(roundf(float(radius) * 0.34)))
+		var core_x := center.x - int(core_w / 2)
+		var core_y := center.y - int(core_h / 2)
+		draw_rect(Rect2(Vector2(core_x, core_y), Vector2(core_w, core_h)), Color("#5f161c", alpha))
+		var inner_w := maxi(3, int(roundf(float(core_w) * 0.52)))
+		var inner_h := maxi(1, int(roundf(float(core_h) * 0.55)))
+		var inner_x := center.x - int(inner_w / 2)
+		var inner_y := center.y - int(inner_h / 2)
+		draw_rect(Rect2(Vector2(inner_x, inner_y), Vector2(inner_w, inner_h)), Color("#3d0d12", minf(0.78, alpha + 0.10)))
+		var lobe_side := 1 if seed_value % 2 == 0 else -1
+		var lobe_x := center.x + lobe_side * int(roundf(float(core_w) * 0.42))
+		var lobe_y := center.y + ((seed_value % 3) - 1)
+		draw_rect(Rect2(Vector2(lobe_x, lobe_y), Vector2(maxi(3, int(roundf(float(core_w) * 0.34))), maxi(1, int(roundf(float(core_h) * 0.62))))), Color("#57141b", alpha * 0.78))
+		for speck in range(3):
+			var speck_x := center.x + ((seed_value + speck * 13) % 17) - 8
+			var speck_y := center.y + ((seed_value + speck * 7) % 7) - 3
+			draw_rect(Rect2(Vector2(speck_x, speck_y), Vector2(2, 1)), Color("#57141b", alpha * 0.72))
+
 
 func _draw_contact_shadows() -> void:
 	if not _team_sprites.is_empty():
