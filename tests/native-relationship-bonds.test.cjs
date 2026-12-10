@@ -129,3 +129,32 @@ test('fair reward is sourced only from equal same-day player-issued honours to a
   assert.match(native, /Champion rewards issued on different days/);
   assert.match(native, /Unbonded champions incorrectly generated a fair-reward relationship event/);
 });
+
+
+test('betrayal applies distinct perpetrator/victim effects and persists each role in both histories', () => {
+  assert.match(store, /const BOND_EVENT_ROLE_EFFECTS :=/);
+  assert.match(store, /"perpetrator": \{"affinity": -8, "trust": -4/);
+  assert.match(store, /"victim": \{"affinity": -18, "trust": -20/);
+  assert.match(store, /func _apply_bond_event_to_owner\([\s\S]*?event_role: String = "participant"/);
+  assert.match(store, /"role": event_role/);
+  assert.match(store, /"firstRole": first_role/);
+  assert.match(store, /"secondRole": second_role/);
+  assert.match(store, /"relationshipRole": event_role/);
+  assert.match(main, /event_role == "perpetrator"/);
+  assert.match(main, /event_role == "victim"/);
+  assert.match(native, /func _test_betrayal_roles_and_chronicle\(/);
+  assert.match(native, /Betrayal affinity deltas were not asymmetric by role/);
+  assert.match(native, /victim's personal chronicle did not record/);
+});
+
+test('personal relationship chronicle pages through bounded career history without randomizing paired drills', () => {
+  assert.match(store, /func get_fighter_relationship_history\(fighter_id: String, partner_id: String = "", offset: int = 0, page_size: int = 8\)/);
+  assert.match(store, /while history\.size\(\) > 120/);
+  assert.match(store, /"events": events\.slice\(safe_offset, mini\(events\.size\(\), safe_offset \+ safe_page_size\)\)/);
+  assert.match(main, /PERSONAL RELATIONSHIP CHRONICLE/);
+  assert.match(main, /_on_relationship_history_page_changed/);
+  assert.match(main, /PAGE %d \/ %d/);
+  assert.match(store, /_apply_bond_event_to_roster\(roster, str\(members\[first_index\]\), str\(members\[second_index\]\), "training_respect"\)/);
+  assert.match(native, /personal relationship chronicle did not page through all bounded career events/);
+  assert.match(native, /Perpetrator role\/provenance did not survive save\/load/);
+});
