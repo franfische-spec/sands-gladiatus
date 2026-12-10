@@ -1082,6 +1082,19 @@ const BOND_EVENT_EFFECTS := {
 	"mentorship": {"affinity": 6, "trust": 5, "respect": 7, "resentment": -1, "admiration": 6, "obligation": 5}
 }
 
+# Role-specific effects reuse the same five dimensions and affinity; they only
+# let an asymmetric event land differently on the source and on the target.
+const BOND_ROLE_EFFECTS := {
+	"drill_conflict": {
+		"source": {"affinity": -4, "trust": -1, "respect": -4, "resentment": 2, "admiration": -3, "obligation": 0},
+		"target": {"affinity": -8, "trust": -3, "respect": 0, "resentment": 6, "admiration": -1, "obligation": 0}
+	},
+	"betrayal": {
+		"source": {"affinity": -8, "trust": -2, "respect": -6, "resentment": 2, "admiration": -10, "obligation": -8},
+		"target": {"affinity": -14, "trust": -12, "respect": -3, "resentment": 12, "admiration": -5, "obligation": -4}
+	}
+}
+
 func _training_station_definition(station_id: String) -> Dictionary:
 	return TRAINING_STATIONS.get(station_id, {})
 
@@ -1940,6 +1953,12 @@ func _apply_bond_event_to_roster(roster: Array, first_id: String, second_id: Str
 	var effect_value: Variant = BOND_EVENT_EFFECTS.get(event_id, {})
 	if not effect_value is Dictionary or effect_value.is_empty():
 		return {"ok": false, "reason": "unknown-event"}
+	return _apply_bond_event_pair_to_roster(roster, first_id, second_id, event_id, event_id, effect_value, effect_value, magnitude, event_day_override)
+
+
+func _apply_bond_event_pair_to_roster(roster: Array, first_id: String, second_id: String, first_event_id: String, second_event_id: String, first_effect: Dictionary, second_effect: Dictionary, magnitude: int = 1, event_day_override: int = -1) -> Dictionary:
+	if first_effect.is_empty() or second_effect.is_empty():
+		return {"ok": false, "reason": "unknown-event"}
 	if first_id.is_empty() or second_id.is_empty() or first_id == second_id:
 		return {"ok": false, "reason": "invalid-pair"}
 	var first_index := _find_roster_fighter_index(roster, first_id)
@@ -1950,9 +1969,8 @@ func _apply_bond_event_to_roster(roster: Array, first_id: String, second_id: Str
 	var second: Dictionary = roster[second_index]
 	var event_day := maxi(1, event_day_override if event_day_override > 0 else int(state.get("day", 1)))
 	var applied_magnitude := clampi(magnitude, 1, 3)
-	var effect: Dictionary = effect_value
-	var dropped_first := _apply_bond_event_to_owner(first, second_id, event_id, effect, applied_magnitude, event_day)
-	var dropped_second := _apply_bond_event_to_owner(second, first_id, event_id, effect, applied_magnitude, event_day)
+	var dropped_first := _apply_bond_event_to_owner(first, second_id, first_event_id, first_effect, applied_magnitude, event_day)
+	var dropped_second := _apply_bond_event_to_owner(second, first_id, second_event_id, second_effect, applied_magnitude, event_day)
 	roster[first_index] = first
 	roster[second_index] = second
 	if not dropped_first.is_empty() and dropped_first != second_id:
@@ -1975,11 +1993,29 @@ func _apply_bond_event_to_roster(roster: Array, first_id: String, second_id: Str
 		roster[first_index] = first
 		roster[second_index] = second
 		return {"ok": false, "reason": "bond-capacity"}
-	_append_fighter_career_event(first, "relationship", "%s: %s." % [event_id.replace("_", " ").capitalize(), str(second.get("name", second_id))])
-	_append_fighter_career_event(second, "relationship", "%s: %s." % [event_id.replace("_", " ").capitalize(), str(first.get("name", first_id))])
+	_append_fighter_career_event(first, "relationship", "%s: %s." % [first_event_id.replace("_", " ").capitalize(), str(second.get("name", second_id))])
+	_append_fighter_career_event(second, "relationship", "%s: %s." % [second_event_id.replace("_", " ").capitalize(), str(first.get("name", first_id))])
 	roster[first_index] = first
 	roster[second_index] = second
-	return {"ok": true, "event": event_id, "magnitude": applied_magnitude, "affinityDelta": int(effect.get("affinity", 0)) * applied_magnitude}
+	return {
+		"ok": true,
+		"event": first_event_id,
+		"magnitude": applied_magnitude,
+		"affinityDelta": int(first_effect.get("affinity", 0)) * applied_magnitude,
+		"firstAffinityDelta": int(first_effect.get("affinity", 0)) * applied_magnitude,
+		"secondAffinityDelta": int(second_effect.get("affinity", 0)) * applied_magnitude,
+	}
+
+
+func _apply_asymmetric_bond_event_to_roster(roster: Array, source_id: String, target_id: String, event_id: String, magnitude: int = 1, event_day_override: int = -1) -> Dictionary:
+	var role_effects: Variant = BOND_ROLE_EFFECTS.get(event_id, {})
+	if not role_effects is Dictionary or role_effects.is_empty():
+		return {"ok": false, "reason": "unknown-event"}
+	var source_effect: Dictionary = role_effects.get("source", {})
+	var target_effect: Dictionary = role_effects.get("target", {})
+	if source_effect.is_empty() or target_effect.is_empty():
+		return {"ok": false, "reason": "unknown-event"}
+	return _apply_bond_event_pair_to_roster(roster, source_id, target_id, event_id, event_id, source_effect, target_effect, magnitude, event_day_override)
 
 
 func apply_bond_event(first_id: String, second_id: String, event_id: String, magnitude: int = 1) -> Dictionary:
@@ -1988,6 +2024,15 @@ func apply_bond_event(first_id: String, second_id: String, event_id: String, mag
 	if bool(result.get("ok", false)):
 		state["roster"] = roster
 		_append_event("A relationship changed between %s and %s: %s." % [first_id, second_id, event_id.replace("_", " ")])
+	return result
+
+
+func apply_asymmetric_bond_event(source_id: String, target_id: String, event_id: String, magnitude: int = 1) -> Dictionary:
+	var roster: Array = state.get("roster", [])
+	var result := _apply_asymmetric_bond_event_to_roster(roster, source_id, target_id, event_id, magnitude)
+	if bool(result.get("ok", false)):
+		state["roster"] = roster
+		_append_event("A relationship changed between %s and %s: %s." % [source_id, target_id, event_id.replace("_", " ")])
 	return result
 
 
@@ -2102,6 +2147,59 @@ func _is_active_relationship_fighter(fighter: Dictionary) -> bool:
 	return not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)) and not bool(fighter.get("retired", false))
 
 
+func _reciprocal_bond_values(roster: Array, first_id: String, second_id: String) -> Dictionary:
+	var first_index := _find_roster_fighter_index(roster, first_id)
+	var second_index := _find_roster_fighter_index(roster, second_id)
+	if first_index < 0 or second_index < 0:
+		return {}
+	var first: Dictionary = roster[first_index]
+	var second: Dictionary = roster[second_index]
+	var first_bond_index := _find_bond_index(first, second_id)
+	var second_bond_index := _find_bond_index(second, first_id)
+	if first_bond_index < 0 or second_bond_index < 0:
+		return {}
+	var first_bond: Dictionary = _normalize_bond(first["bonds"][first_bond_index], second_id)
+	var second_bond: Dictionary = _normalize_bond(second["bonds"][second_bond_index], first_id)
+	return {
+		"first": first_bond,
+		"second": second_bond,
+		"trust": mini(int(first_bond.get("trust", 50)), int(second_bond.get("trust", 50))),
+		"resentment": maxi(int(first_bond.get("resentment", 0)), int(second_bond.get("resentment", 0))),
+	}
+
+
+func _bond_pair_is_strained(roster: Array, first_id: String, second_id: String) -> bool:
+	var values := _reciprocal_bond_values(roster, first_id, second_id)
+	if values.is_empty():
+		return false
+	return int(values.get("trust", 50)) < 25 or int(values.get("resentment", 0)) >= 75
+
+
+func _drill_conflict_source_id(roster: Array, first_id: String, second_id: String) -> String:
+	var values := _reciprocal_bond_values(roster, first_id, second_id)
+	if values.is_empty():
+		return first_id
+	var first_bond: Dictionary = values.get("first", {})
+	var second_bond: Dictionary = values.get("second", {})
+	return second_id if int(second_bond.get("resentment", 0)) > int(first_bond.get("resentment", 0)) else first_id
+
+
+func _bond_pair_recent_event(roster: Array, first_id: String, second_id: String, event_id: String) -> bool:
+	var values := _reciprocal_bond_values(roster, first_id, second_id)
+	if values.is_empty():
+		return false
+	var current_day := maxi(1, int(state.get("day", 1)))
+	for bond_value in [values.get("first", {}), values.get("second", {})]:
+		var bond: Dictionary = bond_value
+		for event_value in bond.get("history", []):
+			if not event_value is Dictionary:
+				continue
+			var event: Dictionary = event_value
+			if str(event.get("type", "")) == event_id and current_day - int(event.get("day", current_day)) < 7:
+				return true
+	return false
+
+
 func _advance_paired_training_bonds(roster: Array, active_drills: Dictionary) -> void:
 	if active_drills.is_empty():
 		return
@@ -2124,7 +2222,16 @@ func _advance_paired_training_bonds(roster: Array, active_drills: Dictionary) ->
 			continue
 		for first_index in range(members.size()):
 			for second_index in range(first_index + 1, members.size()):
-				_apply_bond_event_to_roster(roster, str(members[first_index]), str(members[second_index]), "training_respect")
+				var first_id := str(members[first_index])
+				var second_id := str(members[second_index])
+				if _bond_pair_is_strained(roster, first_id, second_id):
+					if _bond_pair_recent_event(roster, first_id, second_id, "drill_conflict"):
+						continue
+					var source_id := _drill_conflict_source_id(roster, first_id, second_id)
+					var target_id := second_id if source_id == first_id else first_id
+					_apply_asymmetric_bond_event_to_roster(roster, source_id, target_id, "drill_conflict")
+				else:
+					_apply_bond_event_to_roster(roster, first_id, second_id, "training_respect")
 
 
 
