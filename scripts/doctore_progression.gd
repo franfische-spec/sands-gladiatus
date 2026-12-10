@@ -222,6 +222,13 @@ func effects(raw: Dictionary, teacher_class_id: String = "", pupil_class_id: Str
 		"techniqueDamage": tactical_lessons
 	}
 
+func same_school_bonus(raw: Dictionary, teacher: Dictionary, pupil: Dictionary) -> int:
+	var selected_style := style(str(raw.get("teachingStyle", "itinerant")))
+	if selected_style.is_empty() or not bool(selected_style.get("same_school_bonus", 0)):
+		return 0
+	return int(selected_style.get("same_school_bonus", 0)) if str(teacher.get("classId", "")) == str(pupil.get("classId", "")) else 0
+
+
 func award_weekly_experience(raw: Dictionary, pupil_count: int) -> Dictionary:
 	var state: Dictionary = raw.duplicate(true)
 	var level := clampi(int(state.get("level", 1)), 1, MAX_LEVEL)
