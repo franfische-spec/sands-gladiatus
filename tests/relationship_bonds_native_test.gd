@@ -20,6 +20,7 @@ func _run() -> void:
 
 	_test_legacy_normalization(database, failures)
 	_test_event_reciprocity_and_bounds(database, failures)
+	_test_asymmetric_role_events(database, failures)
 	_test_partner_death_provenance(database, failures)
 	_test_eight_bond_cap(database, failures)
 	_test_weekly_training_source(database, failures)
@@ -126,6 +127,66 @@ func _test_event_reciprocity_and_bounds(database: GameDatabase, failures: Array[
 	var unknown: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "not-a-real-event")
 	if bool(invalid.get("ok", false)) or bool(unknown.get("ok", false)):
 		failures.append("Invalid self-pairs or unknown relationship events were accepted.")
+
+
+func _test_asymmetric_role_events(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = _make_campaign_store()
+	campaign.state = campaign.create_new_campaign(database)
+	var roster: Array = campaign.state.get("roster", [])
+	var varro: Dictionary = roster[0]
+	var dama: Dictionary = roster[1]
+	_set_pair_bond(varro, dama, 50, 50, 0, 50, 0)
+	roster[0] = varro
+	roster[1] = dama
+	campaign.state["roster"] = roster
+	var betrayal: Dictionary = campaign.apply_asymmetric_bond_event("glad-varro", "glad-dama", "betrayal")
+	if not bool(betrayal.get("ok", false)):
+		failures.append("An asymmetric betrayal bond event was rejected.")
+		return
+	var source_bond := _bond_for(campaign.state["roster"][0], "glad-dama")
+	var victim_bond := _bond_for(campaign.state["roster"][1], "glad-varro")
+	if source_bond.is_empty() or victim_bond.is_empty():
+		failures.append("Asymmetric betrayal did not create reciprocal role records.")
+		return
+	if int(source_bond.get("affinity", 0)) != 47 or int(victim_bond.get("affinity", 0)) != 41:
+		failures.append("Asymmetric betrayal affinity did not land by role (source -8, victim -14).")
+	if int(victim_bond.get("resentment", 0)) != 12 or int(source_bond.get("resentment", 0)) != 2:
+		failures.append("Asymmetric betrayal resentment did not land by role (victim +12, source +2).")
+	if source_bond.get("history", []).is_empty() or victim_bond.get("history", []).is_empty():
+		failures.append("Asymmetric betrayal provenance was not recorded for both roles.")
+	else:
+		var source_history: Array = source_bond["history"]
+		var victim_history: Array = victim_bond["history"]
+		if int(source_history[source_history.size() - 1].get("delta", 0)) != -8 or int(victim_history[victim_history.size() - 1].get("delta", 0)) != -14:
+			failures.append("Asymmetric betrayal history deltas were not stored by role.")
+
+	var strained_campaign = _make_campaign_store()
+	strained_campaign.state = strained_campaign.create_new_campaign(database)
+	strained_campaign.state["ludusBuildings"]["palusLine"] = 1
+	var strained_roster: Array = strained_campaign.state.get("roster", [])
+	var strained_varro: Dictionary = strained_roster[0]
+	var strained_dama: Dictionary = strained_roster[1]
+	_set_pair_bond(strained_varro, strained_dama, 10, 50, 80, 50, 0)
+	strained_roster[0] = strained_varro
+	strained_roster[1] = strained_dama
+	strained_campaign.state["roster"] = strained_roster
+	var strained_varro_assignment: Dictionary = strained_campaign.assign_training_station("glad-varro", "palusLine")
+	var strained_dama_assignment: Dictionary = strained_campaign.assign_training_station("glad-dama", "palusLine")
+	if not bool(strained_varro_assignment.get("ok", false)) or not bool(strained_dama_assignment.get("ok", false)):
+		failures.append("A strained pair could not share the commissioned Palus station for the conflict test.")
+		return
+	strained_campaign.advance_week(database)
+	var conflict_source := _bond_for(strained_campaign.state["roster"][0], "glad-dama")
+	var conflict_target := _bond_for(strained_campaign.state["roster"][1], "glad-varro")
+	if conflict_source.get("history", []).is_empty() or conflict_target.get("history", []).is_empty():
+		failures.append("A strained shared drill did not record a drill-conflict event for both roles.")
+		return
+	var source_history: Array = conflict_source["history"]
+	var target_history: Array = conflict_target["history"]
+	if str(source_history[source_history.size() - 1].get("type", "")) != "drill_conflict" or str(target_history[target_history.size() - 1].get("type", "")) != "drill_conflict":
+		failures.append("A strained shared drill did not resolve as drill_conflict instead of training_respect.")
+	if int(conflict_target.get("resentment", 0)) <= int(conflict_source.get("resentment", 0)):
+		failures.append("Drill-conflict resentment did not land harder on the target than on the source.")
 
 
 func _test_partner_death_provenance(database: GameDatabase, failures: Array[String]) -> void:
