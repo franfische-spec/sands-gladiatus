@@ -4,13 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
 const root = path.join(__dirname, '..');
 const renderer = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8'));
 const nativeTests = normalizeSourceText(fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8'));
 const data = require('../data/sprites.json');
 const spriteApi = require('../game-sprites.js');
 
-const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
 
 test('the 24 authored poses include whole-pixel torso lean and vertical body movement', () => {
   const frames = data.templates.frames;
