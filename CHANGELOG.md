@@ -4,9 +4,9 @@
 - Added five weekly lesson plans with bounded Agility, Defence and Technique gains, group morale, or recovery/injury treatment.
 - Added capacity- and eligibility-validated pupil rosters, retired Instructor-role eligibility, weekly reports/teaching XP, save migration defaults and a native Training Yard dossier.
 - Kept the appointed Doctore out of pupil stations, focused drills and Arena deployment while preserving private-chamber eligibility.
-- Exact-head Godot Native CI [48440400210](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48440400210) passed: 42 successful steps, 239/239 Node contracts, dedicated native Doctore progression test, native captures, Allegro validation and Windows/Linux desktop exports.
+- Exact-head Godot Native CI [48441409488](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409488) passed on `9691555c5b543dc9a29679a41e5a613eaa5c253a`: 42 successful steps, 239/239 Node contracts, dedicated native Doctore progression test, native captures, Allegro validation and Windows/Linux desktop exports.
 - Review capture: [Training Yard P230 · 1600×900](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48440400210). PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) remains draft and unmerged.
-- Separate Game CI remains red (9 Ubuntu, 19 Windows test failures); no paused gladiator/human artwork was changed. Windows-only non-art failures remain under triage. Manual desktop playthrough and p95 60 FPS profiling remain unverified.
+- Separate Game CI [48441409441](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409441) now reports 4 Ubuntu and 4 Windows failures (663/667 passed on both). CRLF/LF normalization removed the Windows-only false negatives; the four remaining failures are the paused pose/body-profile visual contracts. No paused gladiator/human artwork was changed. Manual desktop playthrough and p95 60 FPS profiling remain unverified.
 
 ## 2026-12-10 — P228/P229: Lanista and Household policy exact-head verification
 
