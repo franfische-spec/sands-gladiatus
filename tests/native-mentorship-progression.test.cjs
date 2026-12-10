@@ -55,7 +55,11 @@ test('cross-school disciplines are limited to one borrowed passive and preserve 
   assert.match(skill, /result\[key\] = int\(result\.get\(key, 0\)\) \+ int\(borrowed_bonus\[key\]\)/);
   assert.match(store, /func equip_cross_school_discipline\(/);
   assert.match(store, /func clear_cross_school_discipline\(/);
-  assert.match(store, /An active Arena run/);
+  const equipStart = store.indexOf("func equip_cross_school_discipline");
+  const equipEnd = store.indexOf("func clear_cross_school_discipline", equipStart);
+  const clearEnd = store.indexOf("func assign_doctore", equipEnd);
+  assert.match(store.slice(equipStart, equipEnd), /if _has_active_run\(\)/);
+  assert.match(store.slice(equipEnd, clearEnd), /if _has_active_run\(\)/);
 });
 
 test('native skill view shows taught/mastered foreign school passive options and combat uses the borrowed bonus', () => {
