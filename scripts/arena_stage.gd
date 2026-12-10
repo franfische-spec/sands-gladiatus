@@ -743,7 +743,7 @@ func _draw_audience_row(w: float, y: float, tier: int) -> void:
 		draw_rect(Rect2(x, body_y, 3.0, body_height), crowd_palette[seed])
 		# Whole-pixel heads and occasional hair caps break the crowd into individual silhouettes.
 		if person % 3 != 2:
-			var skin := skin_palette[(person + tier) % skin_palette.size()]
+			var skin: Color = skin_palette[(person + tier) % skin_palette.size()]
 			draw_rect(Rect2(x + 1.0, body_y - 2.0, 2.0, 2.0), skin)
 			if person % 5 == 0:
 				draw_rect(Rect2(x + 1.0, body_y - 3.0, 2.0, 1.0), hair_palette[(person + tier) % hair_palette.size()])
