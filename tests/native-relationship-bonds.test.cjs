@@ -178,3 +178,17 @@ test('the chronicle stores applied deltas, resolves legacy text and keeps partne
   assert.match(native, /An ambiguous legacy partner name was assigned/);
   assert.match(native, /fallen fighter's personal chronicle recorded/);
 });
+
+test('weekly training respect stays in bond history only and legacy ledgers are cleaned', () => {
+  assert.match(store, /func _strip_training_respect_career_entries\(fighter: Dictionary\) -> void:/);
+  assert.match(store, /_strip_training_respect_career_entries\(fighter\)/);
+  assert.ok(store.includes('if entry is Dictionary and str(entry.get("type", "")) == "relationship" and str(entry.get("relationshipEventId", "")) == "training_respect":'));
+  assert.match(store, /if event_id == "training_respect":/);
+  assert.match(store, /# Weekly paired-training respect stays in the bond history; it must/);
+  assert.match(store, /# not fill the personal relationship chronicle\./);
+  assert.match(native, /func _test_training_respect_retention\(/);
+  assert.match(native, /The weekly training respect was not retained in the bond history/);
+  assert.match(native, /The weekly training respect filled the personal career history/);
+  assert.match(native, /The unique betrayal milestone was not displaced/);
+  assert.match(native, /Legacy career ledgers still contained a training_respect entry after normalization/);
+});

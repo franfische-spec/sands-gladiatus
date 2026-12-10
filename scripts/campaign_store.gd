@@ -1868,9 +1868,25 @@ func _normalize_bond(raw_bond: Dictionary, partner_id: String = "") -> Dictionar
 	}
 
 
+func _strip_training_respect_career_entries(fighter: Dictionary) -> void:
+	# Legacy saves may still carry explicit training_respect rows in the
+	# personal career ledger; only those rows are removed, and only when the
+	# entry is an explicit relationship row with relationshipEventId.
+	var raw_history: Variant = fighter.get("careerHistory", [])
+	if not raw_history is Array:
+		return
+	var kept: Array = []
+	for entry in raw_history:
+		if entry is Dictionary and str(entry.get("type", "")) == "relationship" and str(entry.get("relationshipEventId", "")) == "training_respect":
+			continue
+		kept.append(entry)
+	fighter["careerHistory"] = kept
+
+
 func _normalize_fighter_bonds(fighter: Dictionary) -> void:
 	if not fighter.get("careerHistory", []) is Array:
 		fighter["careerHistory"] = []
+	_strip_training_respect_career_entries(fighter)
 	var raw_bonds: Variant = fighter.get("bonds", [])
 	var bonds: Array = []
 	var seen: Dictionary = {}
@@ -1986,6 +2002,10 @@ func _apply_bond_event_to_owner(owner: Dictionary, partner_id: String, event_id:
 
 
 func _append_relationship_career_event(owner: Dictionary, partner: Dictionary, event_id: String, event_role: String, applied: Dictionary, event_day: int) -> void:
+	if event_id == "training_respect":
+		# Weekly paired-training respect stays in the bond history; it must
+		# not fill the personal relationship chronicle.
+		return
 	if event_id == "partner_death" and (bool(owner.get("fallen", false)) or bool(owner.get("executed", false)) or bool(owner.get("freed", false))):
 		return
 	var history_value: Variant = owner.get("careerHistory", [])

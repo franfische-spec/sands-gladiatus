@@ -26,6 +26,7 @@ func _run() -> void:
 	_test_partner_death_provenance(database, failures)
 	_test_eight_bond_cap(database, failures)
 	_test_weekly_training_source(database, failures)
+	_test_training_respect_retention(database, failures)
 	_test_weekly_xp_effect(database, failures)
 	_test_training_and_morale_effects(database, failures)
 	_test_persistence(database, failures)
@@ -39,7 +40,7 @@ func _run() -> void:
 	database.queue_free()
 	await process_frame
 	if failures.is_empty():
-		print("NATIVE RELATIONSHIPS PASSED: legacy migration, reciprocal bounded events, survivor-safe partner-death provenance, eight-bond cap, real shared-drill events, weekly training and morale effects, fractional XP, save/load, continuous combat coordination and rescue.")
+		print("NATIVE RELATIONSHIPS PASSED: legacy migration, reciprocal bounded events, survivor-safe partner-death provenance, eight-bond cap, real shared-drill events, weekly training and morale effects, fractional XP, save/load, continuous combat coordination and rescue, training-respect bond-only retention.")
 		quit(0)
 	else:
 		for failure in failures:
@@ -411,6 +412,70 @@ func _test_weekly_training_source(database: GameDatabase, failures: Array[String
 	first_bond = _bond_for(campaign.state["roster"][0], "glad-dama")
 	if int(first_bond.get("events", 0)) != 1:
 		failures.append("A shared-training bond event was created while one partner could not train due to injury.")
+
+
+func _test_training_respect_retention(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = _make_campaign_store()
+	campaign.state = campaign.create_new_campaign(database)
+	# A unique career milestone exists before the shared training week.
+	var betrayal: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "betrayal", 1)
+	if not bool(betrayal.get("ok", false)):
+		failures.append("A betrayal milestone could not be created for the retention test.")
+		return
+	var betrayal_count := 0
+	for fighter in campaign.state["roster"]:
+		for entry in fighter.get("careerHistory", []):
+			if str(entry.get("relationshipEventId", "")) == "betrayal":
+				betrayal_count += 1
+	if betrayal_count == 0:
+		failures.append("The unique betrayal milestone was not recorded in the personal career history.")
+		return
+	# Two fighters share the Palus station for one week.
+	campaign.state["ludusBuildings"]["palusLine"] = 1
+	var varro_assignment: Dictionary = campaign.assign_training_station("glad-varro", "palusLine")
+	var dama_assignment: Dictionary = campaign.assign_training_station("glad-dama", "palusLine")
+	if not bool(varro_assignment.get("ok", false)) or not bool(dama_assignment.get("ok", false)):
+		failures.append("Two gladiators could not share the commissioned Palus station for the retention test.")
+		return
+	campaign.advance_week(database)
+	# The weekly training respect stays in the bond history.
+	var varro_bond: Dictionary = _bond_for(campaign.state["roster"][0], "glad-dama")
+	if not _bond_history_has(varro_bond, "training_respect"):
+		failures.append("The weekly training respect was not retained in the bond history.")
+	# The personal career history gained no training_respect entries.
+	var leaked_training_respect := false
+	for fighter in campaign.state["roster"]:
+		for entry in fighter.get("careerHistory", []):
+			if str(entry.get("relationshipEventId", "")) == "training_respect":
+				leaked_training_respect = true
+	if leaked_training_respect:
+		failures.append("The weekly training respect filled the personal career history.")
+	# The unique betrayal milestone was not displaced.
+	var betrayal_after := 0
+	for fighter in campaign.state["roster"]:
+		for entry in fighter.get("careerHistory", []):
+			if str(entry.get("relationshipEventId", "")) == "betrayal":
+				betrayal_after += 1
+	if betrayal_after != betrayal_count:
+		failures.append("The weekly training displaced the unique betrayal milestone.")
+	# Legacy ledgers: only explicit training_respect rows are cleaned; rows
+	# without relationshipEventId are preserved.
+	var legacy_state: Dictionary = campaign.state.duplicate(true)
+	var varro_fighter: Dictionary = legacy_state["roster"][0]
+	var career: Array = varro_fighter.get("careerHistory", [])
+	career.append({"day": 99, "type": "relationship", "text": "Training Respect: Explicit.", "relationshipEventId": "training_respect"})
+	career.append({"day": 98, "type": "relationship", "text": "Training Respect: Implicit."})
+	varro_fighter["careerHistory"] = career
+	var normalized: Dictionary = campaign.call("_normalize_native_state", legacy_state)
+	var normalized_varro: Dictionary = normalized["roster"][0]
+	var kept_implicit := false
+	for entry in normalized_varro.get("careerHistory", []):
+		if str(entry.get("relationshipEventId", "")) == "training_respect":
+			failures.append("Legacy career ledgers still contained a training_respect entry after normalization.")
+		if str(entry.get("text", "")) == "Training Respect: Implicit.":
+			kept_implicit = true
+	if not kept_implicit:
+		failures.append("Legacy career rows without relationshipEventId were dropped during normalization.")
 
 
 func _test_weekly_xp_effect(database: GameDatabase, failures: Array[String]) -> void:

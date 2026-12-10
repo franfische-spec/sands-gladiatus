@@ -30,3 +30,11 @@
 - Legacy relationship career entries without partner provenance are flagged, resolve only on an exact unique roster-name match, and are otherwise labelled `LEGACY MEMORY` without inventing an identity, role or affinity delta.
 - `partner_death` career provenance is survivor-only; the fallen fighter keeps the reciprocal bond-history entry but no longer records the survivor's loss in its own chronicle.
 - Native and Node regression tests were extended for applied-delta provenance, legacy entries and survivor-only partner death. Executed on the P1-correction tree: the focused Node contract passed 13/13, Godot import was clean, the full `godot_native_test.gd` passed, the native relationship suite exited 0, and headless boot exited 0 without error matches. Full Node suite, CI, captures and exports remain unrun. No merge; PR #31 remains draft.
+
+
+## P234 — training_respect retention policy — 2026-12-10
+
+- Weekly `training_respect` now stays in the reciprocal bond history only; it is no longer written to the fighters' personal `careerHistory`, so weekly training cannot dominate the 120-entry chronicle or evict unique career milestones.
+- Legacy `training_respect` career entries are stripped during fighter bond normalization.
+- Added the native `_test_training_respect_retention` test and a Node source-contract test.
+- Executed: focused Node contract 14/14; full `godot_native_test.gd` exit 0; `relationship_bonds_native_test.gd` exit 0; headless boot exit 0. Not run: full Node suite, CI, UI captures, desktop exports. No merge; PR #31 remains draft.
