@@ -19,3 +19,6 @@
 - Added a paginated personal relationship chronicle backed by the existing 120-entry careerHistory cap; retained eight bonds and six recent events per bond.
 - Kept paired training deterministic; no native conflict/betrayal source exists yet, so no random drill_conflict or synthetic source was added.
 - Added native and Node tests, not executed. Godot, Node runtime, captures and CI remain pending. PR #31 remains unchanged and unmerged.
+
+
+- P234 follow-up: structured relationship career-history entries now retain partner display names at event time, preserving names after roster departure; legacy records use the current roster name when available.
