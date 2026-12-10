@@ -10,3 +10,12 @@
 - Exact-head Godot Native CI [48441409488](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409488) passed on `9691555c5b543dc9a29679a41e5a613eaa5c253a`: 42 successful steps, 239/239 Node contracts, native Doctore progression/save tests, Godot import/boot, Allegro, production atlas, review captures and Windows/Linux desktop exports. No manual playtest or p95 60 FPS measurement is claimed.
 - Game CI [48441409441](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409441) remains red: Ubuntu and Windows both report 663/667 tests passing. Normalizing CRLF/LF source reads in ten test files removed the Windows-only false failures; the four residual failures are the paused articulated-pose and physique/silhouette visual contracts.
 
+
+
+## P234 — relationship roles and personal chronicle draft — 2026-12-10
+
+- Created isolated branch `chatgpt/p234-relationships-history` from PR #31 base head `797d3ee7142f0592d23a6be839456d1cda7f1f81`.
+- Added distinct perpetrator/victim effects for betrayal and persisted role-aware reciprocal bond history plus structured career-history provenance.
+- Added a paginated personal relationship chronicle backed by the existing 120-entry careerHistory cap; retained eight bonds and six recent events per bond.
+- Kept paired training deterministic; no native conflict/betrayal source exists yet, so no random drill_conflict or synthetic source was added.
+- Added native and Node tests, not executed. Godot, Node runtime, captures and CI remain pending. PR #31 remains unchanged and unmerged.
