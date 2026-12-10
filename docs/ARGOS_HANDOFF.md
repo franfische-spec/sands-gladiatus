@@ -2319,3 +2319,21 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Headless boot re-run: exit 0, 0 SCRIPT ERROR/Parse Error/ERROR matches.
 - UI capture re-run (`capture_ui_review.gd`, gl_compatibility, exit 0, 12 views) and visually inspected `relationships.png` (SHA256 `1aa2a402c855f3ad2383582f0f35a07832c3b8e34a3778a0b1ac693aebef66f9`): Bonds & Shared History renders with real dimension values and recent shared events with applied deltas (+12/+5/+8); the Personal Relationship Chronicle section renders its empty state for the fresh capture fixture. Captures stay uncommitted under `art/generated/`.
 - Still not run: GitHub Actions for this branch (no trigger exists here; dispatch would require `main`/PR changes), desktop exports (no Godot 4.7.2 export templates installed on this machine). PR #31 remains draft/unmerged; no code changed by this follow-up.
+
+
+### P234 follow-up — event-source and relationship UI audit (2026-12-10)
+
+- Rechecked the live branch head from GitHub: `81cb728136832affe05cf85e66812764e76f2186`. No code changed during this audit.
+- Audited every native call site of `_apply_bond_event_to_roster` / `apply_bond_event` in `scripts/campaign_store.gd` and `scripts/main.gd`. Existing grounded event sources:
+  - `training_respect`: actual paired station members, deterministic weekly training; bond history only.
+  - `mentorship`: assigned teacher/pupil after each real seven-day apprenticeship milestone.
+  - `partner_death`: a fighter newly falls; only active reciprocal bonded survivors receive the memory.
+  - `medicus_care`: player deliberately uses a salve with a selected active reciprocal companion.
+  - `fair_reward`: both members of an active reciprocal pair receive equal player-issued champion honours on the same day; deduplicated per pair/day.
+  - `shared_victory`: multiple surviving player-side combatants after a player-team win.
+  - `arena_rescue`: a real `bond-rescue` event in the combat log, deduplicated per rescuer/target.
+- `drill_conflict` and `betrayal` have effect definitions and UI labels, but no native gameplay call site / deliberate player decision source. Do not generate either from weekly drills, screen visits, RNG or generic combat. A future implementation needs an explicit player choice or authored event outcome with clear perpetrator/victim IDs and idempotency.
+- Relationship history UI audit: `get_fighter_relationship_history` pages all relationship-type entries from the existing bounded `careerHistory` ledger (8 per page; 120-entry cap); no second ledger is needed. Former companions are all rendered. However, `scripts/main.gd::_build_relationship_history_view` renders only the three highest-scoring active bond cards and then says additional active bonds remain in the roster record. Since the reciprocal bond model allows up to eight links, four-to-eight active relationships are not individually navigable from this screen. This is the next concrete P234 UI gap: expose all active bonds (or a compact pager) without changing the eight-bond cap, five dimensions, event ledger, or save schema.
+- Validation boundary: branch has no GitHub Actions runs for head `81cb728`. `.github/workflows/godot-native.yml` exists on the feature branch but is absent from `main`, so its `workflow_dispatch` trigger is not available on the default branch; no PR or base-branch change was made to force CI. Existing OpenCode validation remains: full Node 691/700 with nine known paused-art contracts, clean headless boot, UI capture inspected; relationship-specific Node 14/14 and Godot native suites previously passed on the code tree. This audit itself was static GitHub source review only.
+- Prometheor auto-delegation was attempted with `auto:true`; it returned `personal_agent_needed`. OpenCode is online but is not marked as a personal agent, so no task was queued or claimed.
+- Boundaries: no art/sprite/atlas edits, no main branch changes, no merge, no release, no new PR. PR #31 remains draft and requires owner approval.
