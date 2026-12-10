@@ -31,6 +31,8 @@ func _run() -> void:
 	_expect(bool(capped.get("rankedUp", false)) and int(capped.get("rank", 0)) == 10, "Rank-up reporting failed.", failures)
 	var zero_award: Dictionary = proficiency.award({"bow": 4}, "bow", 0)
 	_expect(int(zero_award.get("points", -1)) == 4 and int(zero_award.get("gained", -1)) == 0, "Zero award unexpectedly changed proficiency.", failures)
+	var disarm_award: Dictionary = proficiency.award({"disarm": 0}, "disarm", 1)
+	_expect(int(disarm_award.get("points", -1)) == 1, "The disarm proficiency track could not receive a relevant action award.", failures)
 
 	var catalog := {
 		"schools": {
@@ -57,6 +59,9 @@ func _run() -> void:
 	var dual_fighter := {"classId": "dimachaerus", "gear": {"weapon": "sword", "offhandWeapon": "sidearm"}}
 	_expect(proficiency.is_dual_wield_eligible(dual_fighter, catalog), "Eligible Dimachaerus sidearm setup was not recognized.", failures)
 	_expect(proficiency.skill_mastery_category(dual_fighter, catalog) == "dualWield", "Dual-wield mastery did not supersede main-hand mastery.", failures)
+	var dual_mastery_fighter: Dictionary = dual_fighter.duplicate(true)
+	dual_mastery_fighter["proficiencies"] = {"sword": 20, "dualWield": 30}
+	_expect(proficiency.damage_mastery_bonus(dual_mastery_fighter, catalog) == 5, "Eligible dual-wield damage did not combine main-hand and dual-wield ranks.", failures)
 	var ineligible_dual := {"classId": "murmillo", "gear": {"weapon": "sword", "offhandWeapon": "sidearm"}}
 	_expect(not proficiency.is_dual_wield_eligible(ineligible_dual, catalog), "A non-dual-wield school received dual-wield mastery.", failures)
 	_expect(proficiency.action_category({"classId": "murmillo", "gear": {"offhandWeapon": "sidearm"}}, catalog) == "sword", "An offhand-only fighter did not follow the legacy sword action category.", failures)
@@ -144,10 +149,23 @@ func _run() -> void:
 			var saved_fighter: Dictionary = saved_roster[0]
 			_expect(int(saved_fighter.get("proficiencies", {}).get("sword", -1)) == 55, "CampaignStore did not persist earned proficiency.", failures)
 			_expect(int(saved_fighter.get("proficiencies", {}).get("bow", -1)) == 100, "CampaignStore did not normalize proficiency on save.", failures)
-			var reloaded: Dictionary = store._normalize_native_state(store.state)
-			var reloaded_roster: Array = reloaded.get("roster", [])
-			var reloaded_fighter: Dictionary = reloaded_roster[0] if not reloaded_roster.is_empty() else {}
-			_expect(int(reloaded_fighter.get("proficiencies", {}).get("sword", -1)) == 55, "Campaign normalization did not preserve proficiency across reload.", failures)
+			store.save_path = "user://combat_proficiency_roundtrip.json"
+			store.backup_path = "user://combat_proficiency_roundtrip.backup.json"
+			var save_absolute := ProjectSettings.globalize_path(store.save_path)
+			if FileAccess.file_exists(store.save_path):
+				DirAccess.remove_absolute(save_absolute)
+			_expect(store.save_campaign(), "CampaignStore could not write the proficiency round-trip fixture.", failures)
+			var loaded_store = STORE_SCRIPT.new()
+			loaded_store.save_path = store.save_path
+			_expect(loaded_store.load_campaign(), "CampaignStore could not reload the proficiency round-trip fixture.", failures)
+			var loaded_roster: Array = loaded_store.state.get("roster", [])
+			var loaded_fighter: Dictionary = loaded_roster[0] if not loaded_roster.is_empty() else {}
+			_expect(int(loaded_fighter.get("proficiencies", {}).get("sword", -1)) == 55, "Campaign save/load did not preserve earned proficiency.", failures)
+			_expect(int(loaded_fighter.get("proficiencies", {}).get("bow", -1)) == 100, "Campaign load did not normalize proficiency values.", failures)
+			DirAccess.remove_absolute(save_absolute)
+			var backup_absolute := ProjectSettings.globalize_path(store.backup_path)
+			if FileAccess.file_exists(store.backup_path):
+				DirAccess.remove_absolute(backup_absolute)
 
 	database.queue_free()
 	await process_frame
