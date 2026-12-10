@@ -146,3 +146,19 @@ Track win rate, average fight duration, damage dealt/taken, stamina spent, knock
 - Keep masteredSchools, weapon proficiencies, cross-school discipline, mentorship, Doctore skills, and Lanista skills as separate systems.
 - Migrate saves by adding new optional data only; never reset skill points or erase learned techniques.
 - Every new mechanical effect must have bounded inputs, deterministic tests, and visible feedback.
+
+
+## Native implementation checkpoint — P231 (2026-12-10)
+
+The Godot runtime now has six rankable Doctore specializations with persistent skill ranks and explicit prerequisites:
+
+- **Patient Teacher:** +2 daily training XP per rank for each assigned pupil.
+- **Drillmaster:** +1 Technique on a deterministic focused-drill cadence (every third, second, or each drill by rank), without increasing the three-drill weekly allowance.
+- **Conditioning:** +2 daily HP recovery per rank for assigned pupils on fed days.
+- **Tactical Lessons:** +1 technique damage per rank for assigned pupils in combat.
+- **Schoolmaster's Doctrine:** +2 additional daily training XP per rank for same-school pupils.
+- **Inspiration:** +1 household morale per rank on fed days when at least one active pupil is assigned.
+
+All effects are restricted to the Doctore's normalized pupil roster; recovery and morale bonuses do not fire when the household cannot provision food. The native Training Yard dossier exposes current ranks, point costs, prerequisites and purchase controls. Existing fighter skill IDs and the 350-node school catalogue remain unchanged.
+
+**Next native slice:** port the existing 7/14/21-day mentorship and mastered-instructor technique-transfer flow into Godot. Transfer one foreign-school passive discipline only after a valid 21-day apprenticeship, once per pupil/school, with the teacher at mastery rank IV. Keep same-school apprenticeships distinct from foreign knowledge transfer and preserve career history, bond milestones and old-save defaults.
