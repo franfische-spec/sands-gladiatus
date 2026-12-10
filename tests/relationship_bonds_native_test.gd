@@ -160,6 +160,27 @@ func _test_asymmetric_role_events(database: GameDatabase, failures: Array[String
 		if int(source_history[source_history.size() - 1].get("delta", 0)) != -8 or int(victim_history[victim_history.size() - 1].get("delta", 0)) != -14:
 			failures.append("Asymmetric betrayal history deltas were not stored by role.")
 
+	var betrayal_save_path := "user://asymmetric_betrayal_native_test.json"
+	var betrayal_backup_path := "user://asymmetric_betrayal_native_test.backup.json"
+	campaign.save_path = betrayal_save_path
+	campaign.backup_path = betrayal_backup_path
+	if not campaign.save_campaign():
+		failures.append("Asymmetric role-specific bond changes did not save: %s" % campaign.last_error)
+	else:
+		var betrayal_reload = _make_campaign_store()
+		betrayal_reload.save_path = betrayal_save_path
+		betrayal_reload.backup_path = betrayal_backup_path
+		if not betrayal_reload.load_campaign():
+			failures.append("Asymmetric role-specific bond changes did not reload.")
+		else:
+			var reloaded_source := _bond_for(betrayal_reload.state["roster"][0], "glad-dama")
+			var reloaded_victim := _bond_for(betrayal_reload.state["roster"][1], "glad-varro")
+			if int(reloaded_source.get("affinity", 0)) != 47 or int(reloaded_victim.get("affinity", 0)) != 41 or int(reloaded_victim.get("resentment", 0)) != 12:
+				failures.append("Asymmetric betrayal role deltas did not survive save/load.")
+	for path in [betrayal_save_path, betrayal_backup_path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
 	var strained_campaign = _make_campaign_store()
 	strained_campaign.state = strained_campaign.create_new_campaign(database)
 	strained_campaign.state["ludusBuildings"]["palusLine"] = 1
@@ -187,6 +208,15 @@ func _test_asymmetric_role_events(database: GameDatabase, failures: Array[String
 		failures.append("A strained shared drill did not resolve as drill_conflict instead of training_respect.")
 	if int(conflict_target.get("resentment", 0)) <= int(conflict_source.get("resentment", 0)):
 		failures.append("Drill-conflict resentment did not land harder on the target than on the source.")
+
+	var conflict_roster: Array = strained_campaign.state.get("roster", [])
+	strained_campaign.call("_advance_paired_training_bonds", conflict_roster, {"glad-varro": "palusLine", "glad-dama": "palusLine"})
+	strained_campaign.state["roster"] = conflict_roster
+	if _bond_history_count(_bond_for(strained_campaign.state["roster"][0], "glad-dama"), "drill_conflict") != 1 or _bond_history_count(_bond_for(strained_campaign.state["roster"][1], "glad-varro"), "drill_conflict") != 1:
+		failures.append("A repeated same-day paired drill emitted duplicate drill-conflict events.")
+	var conflict_day := int(strained_campaign.state.get("day", 1))
+	if int(_bond_for(strained_campaign.state["roster"][0], "glad-dama").get("lastDrillConflictDay", 0)) != conflict_day:
+		failures.append("The drill-conflict idempotency day was not persisted in the bond record.")
 
 
 func _test_partner_death_provenance(database: GameDatabase, failures: Array[String]) -> void:
