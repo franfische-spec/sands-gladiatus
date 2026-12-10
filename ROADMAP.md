@@ -1204,6 +1204,8 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 
 ## P233 — Native combat weapon proficiency and skill mastery scaling — complete (2026-12-10)
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P233.md](docs/ARGOS_HANDOFF_P233.md). The historical `docs/ARGOS_HANDOFF.md` is now too large for the GitHub contents update wrapper; preserve it and read the linked supplement as the newest checkpoint.
+
 
 - [x] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
 - [x] Derive the active mastery category from the equipped main weapon, or dualWield for eligible Dimachaerus/Samurai sidearm setups.
