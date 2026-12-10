@@ -1975,6 +1975,7 @@ func _append_relationship_career_event(owner: Dictionary, partner: Dictionary, e
 		"text": message,
 		"relationshipEventId": event_id,
 		"partnerId": str(partner.get("id", "")),
+		"partnerName": partner_name,
 		"relationshipRole": event_role,
 		"affinityDelta": clampi(int(effect.get("affinity", 0)) * magnitude, -60, 60),
 		"dimensionDeltas": dimension_deltas
@@ -2113,7 +2114,7 @@ func get_fighter_relationship_history(fighter_id: String, partner_id: String = "
 				"eventId": str(history_value.get("relationshipEventId", "")),
 				"role": str(history_value.get("relationshipRole", "participant")),
 				"partnerId": event_partner_id,
-				"partnerName": str(partner.get("name", "Former companion")),
+				"partnerName": str(history_value.get("partnerName", partner.get("name", "Former companion"))),
 				"text": str(history_value.get("text", "Relationship memory")),
 				"affinityDelta": clampi(int(history_value.get("affinityDelta", history_value.get("delta", 0))), -60, 60),
 				"order": history_index
