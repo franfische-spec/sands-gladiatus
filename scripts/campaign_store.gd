@@ -7,6 +7,7 @@ const LEGACY_BACKUP_PATH := "user://blood_and_laurel_legacy_import.json"
 const CORRUPT_BACKUP_PATH := "user://blood_and_laurel_campaign.recovery.json"
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
+const DOCTORE_SCRIPT = preload("res://scripts/doctore_progression.gd")
 const WEEKLY_DRILL_LIMIT := 3
 
 var state: Dictionary = {}
@@ -73,7 +74,7 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"sanctuaryRemembrances": [],
 		"settings": {"reducedMotion": false, "animationSpeed": "normal", "confirmReset": true, "theme": "imperial", "bloodEffects": "full", "damageNumbers": true, "compactUi": false, "audioEnabled": false, "audioVolume": 35},
 		"lanista": {"level": 1, "xp": 0, "skillPoints": 1, "skills": {}},
-		"doctore": {"fighterId": null, "level": 1, "xp": 0, "skillPoints": 0, "skills": {}},
+		"doctore": DOCTORE_SCRIPT.new().default_state(),
 		"legacy": {"nextCheckDay": 35, "active": null, "history": [], "family": [], "honors": [], "sharedHonors": [], "hall": {"built": false, "builtDay": null, "monuments": []}},
 		"politics": {"officeTier": 0, "influence": 0, "issuePositions": {}, "campaign": null, "lastElection": null},
 		"inventory": {"salves": 0, "manuals": 0},
@@ -345,6 +346,8 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 			_normalize_fighter_bonds(fighter_value)
 			_normalize_fighter_injuries(fighter_value)
 	normalized["roster"] = normalized_roster
+	var doctore_system = DOCTORE_SCRIPT.new()
+	normalized["doctore"] = doctore_system.normalize(normalized.get("doctore", doctore_system.default_state()), normalized_roster)
 	if not normalized.get("legacyImport") is Dictionary:
 		normalized["legacyImport"] = {}
 	var raw_buildings: Variant = normalized.get("ludusBuildings", {})
@@ -522,6 +525,7 @@ func advance_week(database: GameDatabase) -> void:
 		food = maxi(0, food - roster.size() * grain_per_fighter + kitchen_provision)
 	state["food"] = food
 	_advance_facility_training(roster)
+	_advance_doctore_lesson(roster)
 	state["roster"] = roster
 	# Native turns resolve a whole week at once, so relationship atmosphere is
 	# deliberately applied once per weekly turn (not seven stacked day ticks).
@@ -875,6 +879,133 @@ func _training_station_definition(station_id: String) -> Dictionary:
 func _training_sessions_required(station_level: int, session_reduction: int = 0) -> int:
 	var base_sessions := clampi(7 - clampi(station_level, 1, 3), 4, 6)
 	return maxi(4, base_sessions - clampi(session_reduction, 0, 2))
+
+func assign_doctore(fighter_id: String) -> Dictionary:
+	var progression = DOCTORE_SCRIPT.new()
+	var doctore: Dictionary = progression.normalize(state.get("doctore", progression.default_state()), state.get("roster", []))
+	if fighter_id.is_empty():
+		doctore["fighterId"] = null
+		doctore["pupilIds"] = []
+		state["doctore"] = progression.normalize(doctore, state.get("roster", []))
+		_append_event("The Doctore's appointment was left vacant.")
+		return {"ok": true, "reason": "unassigned"}
+	var teacher: Dictionary = {}
+	for fighter_value in state.get("roster", []):
+		if fighter_value is Dictionary and str(fighter_value.get("id", "")) == fighter_id:
+			teacher = fighter_value
+			break
+	if not progression.is_teacher_eligible(teacher):
+		return {"ok": false, "reason": "instructor-ineligible"}
+	doctore["fighterId"] = fighter_id
+	doctore["pupilIds"] = []
+	state["doctore"] = progression.normalize(doctore, state.get("roster", []))
+	var assignments_value: Variant = state.get("trainingAssignments", {})
+	if assignments_value is Dictionary:
+		var assignments: Dictionary = assignments_value.duplicate(true)
+		assignments.erase(fighter_id)
+		state["trainingAssignments"] = assignments
+	_append_event("%s was appointed Doctore. The teaching roster must now be selected." % str(teacher.get("name", "The instructor")))
+	return {"ok": true, "fighterId": fighter_id, "capacity": progression.pupil_capacity(state["doctore"])}
+
+func configure_doctore_lesson(style_id: String, plan_id: String, pupil_ids: Array) -> Dictionary:
+	var progression = DOCTORE_SCRIPT.new()
+	var result: Dictionary = progression.configure(state.get("doctore", progression.default_state()), state.get("roster", []), style_id, plan_id, pupil_ids)
+	if not bool(result.get("ok", false)):
+		return result
+	state["doctore"] = result.get("state", {})
+	_append_event("The Doctore planned %s for %d pupils." % [
+		str(progression.lesson_plan(plan_id).get("name", plan_id)),
+		int(result.get("pupilCount", 0))
+	])
+	return {"ok": true, "capacity": result.get("capacity", 0), "pupilCount": result.get("pupilCount", 0)}
+
+func doctore_pupil_capacity() -> int:
+	var progression = DOCTORE_SCRIPT.new()
+	return progression.pupil_capacity(progression.normalize(state.get("doctore", progression.default_state()), state.get("roster", [])))
+
+func _advance_doctore_lesson(roster: Array) -> void:
+	var progression = DOCTORE_SCRIPT.new()
+	var doctore: Dictionary = progression.normalize(state.get("doctore", progression.default_state()), roster)
+	var teacher_id := str(doctore.get("fighterId", ""))
+	if teacher_id.is_empty():
+		state["doctore"] = doctore
+		return
+	var teacher: Dictionary = {}
+	for fighter_value in roster:
+		if fighter_value is Dictionary and str(fighter_value.get("id", "")) == teacher_id:
+			teacher = fighter_value
+			break
+	if not progression.is_teacher_eligible(teacher):
+		doctore["fighterId"] = null
+		doctore["pupilIds"] = []
+		state["doctore"] = progression.normalize(doctore, roster)
+		_append_event("The Doctore's appointment ended because the instructor is no longer available.")
+		return
+	var plan: Dictionary = progression.lesson_plan(str(doctore.get("lessonPlanId", "tempo")))
+	var pupil_ids: Array = doctore.get("pupilIds", [])
+	if plan.is_empty() or pupil_ids.size() < int(plan.get("minimum_pupils", 1)):
+		state["doctore"] = doctore
+		return
+	var processed := 0
+	var school_bonus_total := 0
+	for fighter_index in range(roster.size()):
+		var fighter_value: Variant = roster[fighter_index]
+		if not fighter_value is Dictionary:
+			continue
+		var fighter: Dictionary = fighter_value
+		var pupil_id := str(fighter.get("id", ""))
+		if not pupil_ids.has(pupil_id):
+			continue
+		if not progression.is_pupil_eligible(fighter) or int(fighter.get("hp", 0)) <= 0:
+			continue
+		var effect := str(plan.get("effect", ""))
+		if effect == "recovery":
+			var previous_hp := int(fighter.get("hp", 0))
+			var previous_injury := int(fighter.get("injured", 0))
+			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), previous_hp + 8)
+			if previous_injury > 0:
+				_recover_fighter_injury(fighter, 1)
+			if int(fighter.get("hp", 0)) > previous_hp or int(fighter.get("injured", 0)) < previous_injury:
+				processed += 1
+		elif effect == "formation":
+			processed += 1
+		else:
+			if int(fighter.get("injured", 0)) > 0:
+				continue
+			var attribute := str(plan.get("attribute", ""))
+			if attribute.is_empty():
+				continue
+			var current := int(fighter.get(attribute, 0))
+			if current >= 10:
+				continue
+			var bonus := progression.same_school_bonus(doctore, teacher, fighter)
+			var improved := mini(10, current + 1 + bonus)
+			fighter[attribute] = improved
+			school_bonus_total += bonus
+			processed += 1
+			_append_event("%s improved %s to %d through the Doctore's %s lesson." % [
+				str(fighter.get("name", "A gladiator")), attribute.to_upper(), improved, str(plan.get("name", "weekly"))
+			])
+		roster[fighter_index] = fighter
+	if processed > 0:
+		if str(plan.get("effect", "")) == "formation":
+			state["morale"] = clampi(int(state.get("morale", 50)) + 2, 0, 100)
+		var progress: Dictionary = progression.award_weekly_experience(doctore, processed)
+		doctore = progress.get("state", doctore)
+		var report_text := "%s: %d/%d pupils completed the weekly lesson." % [
+			str(plan.get("name", "Lesson")), processed, pupil_ids.size()
+		]
+		doctore["lastReport"] = {
+			"week": int(state.get("week", 1)),
+			"year": int(state.get("year", 1)),
+			"planId": str(plan.get("id", "")),
+			"pupilsProcessed": processed,
+			"schoolBonusGains": school_bonus_total,
+			"teachingXp": int(progress.get("gained", 0)),
+			"text": report_text
+		}
+		_append_event(report_text)
+	state["doctore"] = progression.normalize(doctore, roster)
 
 func assign_training_station(fighter_id: String, station_id: String) -> Dictionary:
 	var roster: Array = state.get("roster", [])

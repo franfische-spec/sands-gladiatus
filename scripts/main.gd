@@ -6,6 +6,7 @@ const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
 const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
+const DOCTORE_SCRIPT = preload("res://scripts/doctore_progression.gd")
 const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
 const YARD_SCRIPT = preload("res://scripts/ludus_yard.gd")
 const RIVAL_SCRIPT = preload("res://scripts/rival_simulation.gd")
@@ -1042,6 +1043,7 @@ func _build_training_view() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 8)
 	scroll.add_child(list)
+	_build_doctore_instruction_panel(list)
 	for fighter in campaign.state.get("roster", []):
 		var fighter_id := str(fighter.get("id", "unknown"))
 		var class_id := str(fighter.get("classId", "murmillo"))
@@ -3810,6 +3812,167 @@ func _on_recruit() -> void:
 	campaign.state["eventLog"].append("%s joined the ludus." % recruit["name"])
 	campaign.save_campaign()
 	show_view("roster")
+
+func _build_doctore_instruction_panel(parent: VBoxContainer) -> void:
+	var progression = DOCTORE_SCRIPT.new()
+	var doctore_value: Variant = campaign.state.get("doctore", progression.default_state())
+	var doctore: Dictionary = progression.normalize(doctore_value, campaign.state.get("roster", []))
+	var roster: Array = campaign.state.get("roster", [])
+	var panel := PanelContainer.new()
+	panel.name = "DoctoreInstructionDossier"
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#29241e"), Color("#80613d"), 0))
+	parent.add_child(panel)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 7)
+	panel.add_child(_with_margin(body, 10, 9))
+	body.add_child(_label("THE DOCTORE · LEVEL %d · %d / %d TEACHING XP" % [
+		int(doctore.get("level", 1)), int(doctore.get("xp", 0)),
+		80 + (int(doctore.get("level", 1)) - 1) * 40
+	], 10, Color("#c4a16b"), true))
+	var instructor_row := HBoxContainer.new()
+	instructor_row.add_theme_constant_override("separation", 8)
+	body.add_child(instructor_row)
+	instructor_row.add_child(_label("INSTRUCTOR", 8, Color("#b18b57"), true))
+	var instructor_selector := OptionButton.new()
+	instructor_selector.name = "DoctoreInstructorSelector"
+	instructor_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	instructor_selector.add_item("NO DOCTORE")
+	instructor_selector.set_item_metadata(0, "")
+	var instructor_index := 0
+	for fighter in roster:
+		if not progression.is_teacher_eligible(fighter):
+			continue
+		var option_index := instructor_selector.item_count
+		instructor_selector.add_item("%s · %s%s" % [
+			str(fighter.get("name", "Gladiator")), str(fighter.get("classId", "school")).to_upper(),
+			" · VETERAN" if bool(fighter.get("retired", false)) else ""
+		])
+		instructor_selector.set_item_metadata(option_index, str(fighter.get("id", "")))
+		if str(fighter.get("id", "")) == str(doctore.get("fighterId", "")):
+			instructor_index = option_index
+	instructor_selector.select(instructor_index)
+	instructor_row.add_child(instructor_selector)
+	var appoint := _button("APPOINT", Color("#745538"))
+	appoint.name = "AppointDoctore"
+	appoint.pressed.connect(_on_assign_doctore.bind(instructor_selector))
+	instructor_row.add_child(appoint)
+	var teacher: Dictionary = {}
+	for fighter in roster:
+		if str(fighter.get("id", "")) == str(doctore.get("fighterId", "")):
+			teacher = fighter
+			break
+	if teacher.is_empty():
+		body.add_child(_label("Choose a living instructor or a retired veteran whose role is Instructor. The appointed Doctore cannot be assigned as their own pupil.", 9, Color("#aaa08d")))
+		return
+	var capacity := progression.pupil_capacity(doctore)
+	var current_pupils: Array = doctore.get("pupilIds", [])
+	body.add_child(_label("%s · %s SCHOOL · %d / %d PUPIL SLOTS" % [
+		str(teacher.get("name", "Doctore")), str(teacher.get("classId", "unknown")).to_upper(),
+		current_pupils.size(), capacity
+	], 9, Color("#e0cfad"), true))
+	var configuration_row := HBoxContainer.new()
+	configuration_row.add_theme_constant_override("separation", 8)
+	body.add_child(configuration_row)
+	var style_selector := OptionButton.new()
+	style_selector.name = "DoctoreTeachingStyle"
+	style_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var selected_style_index := 0
+	for style in progression.TEACHING_STYLES:
+		var option_index := style_selector.item_count
+		style_selector.add_item(str(style.get("name", "")))
+		style_selector.set_item_metadata(option_index, str(style.get("id", "")))
+		if str(style.get("id", "")) == str(doctore.get("teachingStyle", "itinerant")):
+			selected_style_index = option_index
+	style_selector.select(selected_style_index)
+	configuration_row.add_child(style_selector)
+	var plan_selector := OptionButton.new()
+	plan_selector.name = "DoctoreWeeklyLessonPlan"
+	plan_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var selected_plan_index := 0
+	for plan in progression.LESSON_PLANS:
+		var option_index := plan_selector.item_count
+		plan_selector.add_item(str(plan.get("name", "")))
+		plan_selector.set_item_metadata(option_index, str(plan.get("id", "")))
+		if str(plan.get("id", "")) == str(doctore.get("lessonPlanId", "tempo")):
+			selected_plan_index = option_index
+	plan_selector.select(selected_plan_index)
+	configuration_row.add_child(plan_selector)
+	var selected_plan: Dictionary = progression.lesson_plan(str(doctore.get("lessonPlanId", "tempo")))
+	var description := _label(str(selected_plan.get("description", "Select a weekly lesson plan.")), 9, Color("#aaa08d"))
+	description.name = "DoctoreLessonDescription"
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(description)
+	var pupil_list := ItemList.new()
+	pupil_list.name = "DoctorePupilSelection"
+	pupil_list.custom_minimum_size = Vector2(0.0, 112.0)
+	pupil_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pupil_list.select_mode = ItemList.SELECT_MULTI
+	pupil_list.add_theme_stylebox_override("panel", _panel_style(Color("#201c18"), Color("#574633"), 0))
+	for fighter in roster:
+		if str(fighter.get("id", "")) == str(doctore.get("fighterId", "")) or not progression.is_pupil_eligible(fighter):
+			continue
+		var fighter_id := str(fighter.get("id", ""))
+		var index := pupil_list.item_count
+		pupil_list.add_item("%s · %s%s" % [
+			str(fighter.get("name", "Gladiator")), str(fighter.get("classId", "school")).to_upper(),
+			" · INJURED" if int(fighter.get("injured", 0)) > 0 else ""
+		])
+		pupil_list.set_item_metadata(index, fighter_id)
+		if current_pupils.has(fighter_id):
+			pupil_list.select(index, false)
+	body.add_child(pupil_list)
+	var apply := _button("SET WEEKLY LESSON & PUPILS", Color("#526044"))
+	apply.name = "ApplyDoctoreLesson"
+	apply.pressed.connect(_on_configure_doctore_lesson.bind(style_selector, plan_selector, pupil_list))
+	body.add_child(apply)
+	var report: Dictionary = doctore.get("lastReport", {})
+	if not report.is_empty():
+		body.add_child(_label("LAST WEEK · %s · %d/%d PUPILS · +%d DOCTORE XP" % [
+			str(report.get("text", "")), int(report.get("pupilsProcessed", 0)),
+			current_pupils.size(), int(report.get("teachingXp", 0))
+		], 8, Color("#b18b57")))
+
+func _on_assign_doctore(selector: OptionButton) -> void:
+	if selector == null or selector.selected < 0:
+		return
+	var fighter_id := str(selector.get_item_metadata(selector.selected))
+	var result: Dictionary = campaign.assign_doctore(fighter_id)
+	if not bool(result.get("ok", false)):
+		var notice := AcceptDialog.new()
+		notice.dialog_text = "Choose an available gladiator or an eligible retired instructor."
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("training")
+
+func _on_configure_doctore_lesson(style_selector: OptionButton, plan_selector: OptionButton, pupil_list: ItemList) -> void:
+	if style_selector == null or plan_selector == null or pupil_list == null:
+		return
+	var pupil_ids: Array = []
+	for index in pupil_list.get_selected_items():
+		pupil_ids.append(str(pupil_list.get_item_metadata(index)))
+	var result: Dictionary = campaign.configure_doctore_lesson(
+		str(style_selector.get_item_metadata(style_selector.selected)),
+		str(plan_selector.get_item_metadata(plan_selector.selected)), pupil_ids
+	)
+	if not bool(result.get("ok", false)):
+		var reasons := {
+			"no-doctore": "Appoint a Doctore before planning lessons.",
+			"unknown-style": "The selected teaching identity is not recognised.",
+			"unknown-plan": "The selected lesson plan is not recognised.",
+			"pupil-ineligible": "One selected gladiator is not eligible for instruction.",
+			"school-mismatch": "Schoolmaster instruction accepts pupils of the Doctore's own fighting school only.",
+			"capacity": "The selected pupils exceed the instructor's weekly teaching capacity.",
+			"minimum-pupils": "This lesson requires at least %d pupils." % int(result.get("minimum", 2))
+		}
+		var notice := AcceptDialog.new()
+		notice.dialog_text = str(reasons.get(str(result.get("reason", "")), "The weekly lesson could not be saved."))
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("training")
 
 func _on_train_fighter(fighter_id: String) -> void:
 	var target: Dictionary = {}

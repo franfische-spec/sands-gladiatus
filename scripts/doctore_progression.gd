@@ -162,10 +162,12 @@ func same_school_bonus(raw: Dictionary, teacher: Dictionary, pupil: Dictionary) 
 	return int(selected_style.get("same_school_bonus", 0)) if str(teacher.get("classId", "")) == str(pupil.get("classId", "")) else 0
 
 func award_weekly_experience(raw: Dictionary, pupil_count: int) -> Dictionary:
-	var state := normalize(raw)
+	var state: Dictionary = raw.duplicate(true)
+	var level := clampi(int(state.get("level", 1)), 1, MAX_LEVEL)
+	var xp := maxi(0, int(state.get("xp", 0)))
+	var points := maxi(0, int(state.get("skillPoints", 0)))
 	var gained := clampi(pupil_count, 0, 6) * 5
-	var level := int(state.get("level", 1))
-	var xp := int(state.get("xp", 0)) + gained
+	xp += gained
 	var points_gained := 0
 	while level < MAX_LEVEL:
 		var threshold := 80 + (level - 1) * 40
@@ -176,5 +178,5 @@ func award_weekly_experience(raw: Dictionary, pupil_count: int) -> Dictionary:
 		points_gained += 1
 	state["level"] = level
 	state["xp"] = xp if level < MAX_LEVEL else mini(xp, 80 + (level - 1) * 40 - 1)
-	state["skillPoints"] = int(state.get("skillPoints", 0)) + points_gained
+	state["skillPoints"] = points + points_gained
 	return {"state": state, "gained": gained, "levelsGained": points_gained, "level": level, "skillPoints": int(state["skillPoints"])}
