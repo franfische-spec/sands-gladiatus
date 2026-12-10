@@ -1271,3 +1271,13 @@
 - Added the Training Yard specialization dossier and Node/native regression coverage for purchases, caps, scope, food and weekly limits.
 - Exact-head Godot Native CI [48448309781](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48448309781) passed: 243/243 Node tests, native Doctore/Lanista and gameplay/save suites, Allegro atlas validation, UI/Arena/Ludus captures, and Windows/Linux desktop exports.
 - Separate Game CI [48448309782](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48448309782) remains red only on nine paused visual/art contracts (675/684 on Ubuntu and Windows); no artwork or visual tests were changed.
+
+
+## 2026-12-10 — P232 native mentorship and cross-school disciplines
+
+- Added normalized 7/14/21-day native Doctore apprenticeships, idempotent daily progression, weekly bond milestones, career-history events and a one-time foreign-school transfer gated by an eligible mastered level-IV instructor.
+- Added a one-slot borrowed foreign-school passive discipline, with taught/mastered-school gates, one skill point per equip/replacement, no refund on clear, active-Arena edit protection and save normalization that clears stale locked records.
+- Added native Skill Tree apprenticeship progress and foreign-discipline controls. Compatible Sagittarius bow and Ballistarius crossbow signatures are recognized by native combat.
+- Added native and Node tests for milestones, same-day retries, same-school completion, mastery delay, one-time transfers, relationships, passive purchases, ranged weapon compatibility and save/load.
+- Exact-head Godot Native CI [48451190947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190947) passed on `d0a3c0b8c6c712f3a55498ad0644cf067ff60d33`: 43 successful steps, 248/248 Node tests, all native mentorship/Doctore/Lanista and gameplay suites, Allegro atlas checks, UI/Arena/Ludus captures and Windows/Linux exports.
+- Separate Game CI [48451190952](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190952) remains red only on nine paused visual/art contracts: 680/689 on Ubuntu and Windows. No art or visual contract was changed.
