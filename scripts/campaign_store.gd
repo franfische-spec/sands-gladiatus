@@ -506,7 +506,11 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 			continue
 		var fighter: Dictionary = fighter_value
 		var loadout: Variant = fighter.get("crossSchool", {})
-		if not loadout is Dictionary or str(loadout.get("schoolId", "")) == str(fighter.get("classId", "")) or str(loadout.get("schoolId", "")) not in MENTORSHIP_SCRIPT.VALID_SCHOOLS or str(loadout.get("passiveSkillId", "")).is_empty():
+		var taught_value: Variant = fighter.get("taughtSchools", [])
+		var taught: Array = taught_value if taught_value is Array else []
+		var borrowed_school_id := str(loadout.get("schoolId", "")) if loadout is Dictionary else ""
+		var school_unlocked := mastered.has(borrowed_school_id) or taught.has(borrowed_school_id)
+		if not loadout is Dictionary or str(loadout.get("schoolId", "")) == str(fighter.get("classId", "")) or borrowed_school_id not in MENTORSHIP_SCRIPT.VALID_SCHOOLS or str(loadout.get("passiveSkillId", "")).is_empty() or not school_unlocked:
 			fighter["crossSchool"] = {}
 	if not normalized.get("legacyImport") is Dictionary:
 		normalized["legacyImport"] = {}
