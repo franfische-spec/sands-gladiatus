@@ -3,7 +3,7 @@
 **Checkpoint date:** 2026-12-10  
 **Project branch:** `argos/p228-lanista-progression`  
 **PR:** [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31), draft/open/unmerged  
-**Last feature-verification head:** `ea00e80352ce97725203420dd0484412f8e61612`
+**Last exact source/test verification head:** `fbe96c89e7a78f99f3db83fd9ce4f79a626fb1f2` (subsequent commits are documentation-only)
 
 This is the newest continuation supplement. The historical `docs/ARGOS_HANDOFF.md` has grown to ~427 KB and GitHub's contents update wrapper rejected a full-file append. Preserve that historical file; read this supplement alongside its latest section. The current roadmap links here.
 
@@ -22,8 +22,9 @@ This is the newest continuation supplement. The historical `docs/ARGOS_HANDOFF.m
 
 ## Verification
 
-- Godot Native CI [48460797122](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48460797122) passed on the feature-verification head: Godot 4.7.2 import/parse/boot, all native data/save/combat/progression tests including proficiency disk round-trip, Allegro bitmap/alpha and atlas validation, configured Arena/Ludus/UI captures, Windows/Linux exports and uploads. Optional diagnostics upload was skipped.
-- Game CI [48460797119](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48460797119) remains red only on nine paused human/gladiator art contracts: 686/695 passed on both Ubuntu and Windows. The P233 and Prometheor-rule tests pass. No human/gladiator art or paused visual contract was changed.
+- Godot Native CI [48461400920](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48461400920) passed on exact source/test head `fbe96c89e7a78f99f3db83fd9ce4f79a626fb1f2`: Godot 4.7.2 import/parse/boot, all native data/save/combat/progression tests including proficiency disk round-trip, Allegro bitmap/alpha and atlas validation, configured Arena/Ludus/UI captures, Windows/Linux exports and uploads. Optional diagnostics upload was skipped. The earlier feature-only run [48460797122](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48460797122) also passed.
+- Game CI [48461401241](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48461401241) remains red only on nine paused human/gladiator art contracts: 687/696 passed on both Ubuntu and Windows. The P233 and Prometheor-rule tests pass. No human/gladiator art or paused visual contract was changed.
+- After `fbe96c89e7a78f99f3db83fd9ce4f79a626fb1f2`, only documentation files (`ROADMAP.md`, `CHANGELOG.md` and this supplement) were edited; no game source or test code changed.
 - CI captures are not a manual desktop playthrough or a p95 60 FPS measurement; both remain pending.
 
 ## Prometheor and rule bootstrap
