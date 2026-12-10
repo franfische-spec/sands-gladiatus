@@ -501,17 +501,13 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 		if int(fighter.get("level", 1)) >= 10 and school_id in MENTORSHIP_SCRIPT.VALID_SCHOOLS and not mastered.has(school_id):
 			mastered.append(school_id)
 	normalized["masteredSchools"] = mastered
-	var skill_system = SKILL_SYSTEM_SCRIPT.new()
 	for fighter_value in normalized_roster:
 		if not fighter_value is Dictionary:
 			continue
 		var fighter: Dictionary = fighter_value
-		if skill_system.cross_school_discipline(fighter, {"schools": {}, "classSkillTrees": {}}, mastered).is_empty():
-			# The complete skill catalogue is supplied by the UI/combat path; here
-			# retain only the structurally valid single-slot record.
-			var loadout: Variant = fighter.get("crossSchool", {})
-			if not loadout is Dictionary or str(loadout.get("schoolId", "")) == str(fighter.get("classId", "")) or str(loadout.get("schoolId", "")) not in MENTORSHIP_SCRIPT.VALID_SCHOOLS or str(loadout.get("passiveSkillId", "")).is_empty():
-				fighter["crossSchool"] = {}
+		var loadout: Variant = fighter.get("crossSchool", {})
+		if not loadout is Dictionary or str(loadout.get("schoolId", "")) == str(fighter.get("classId", "")) or str(loadout.get("schoolId", "")) not in MENTORSHIP_SCRIPT.VALID_SCHOOLS or str(loadout.get("passiveSkillId", "")).is_empty():
+			fighter["crossSchool"] = {}
 	if not normalized.get("legacyImport") is Dictionary:
 		normalized["legacyImport"] = {}
 	var raw_buildings: Variant = normalized.get("ludusBuildings", {})
@@ -624,6 +620,7 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 func advance_week(database: GameDatabase) -> void:
 	if state.is_empty():
 		return
+	var previous_day := maxi(1, int(state.get("day", 1)))
 	var next_week := int(state.get("week", 1)) + 1
 	var year := maxi(1, int(state.get("year", 1)))
 	if next_week > 52:
@@ -665,6 +662,8 @@ func advance_week(database: GameDatabase) -> void:
 			appointed_doctore_class_id = str(candidate.get("classId", ""))
 			break
 	var doctore_pupil_ids: Array = doctore.get("pupilIds", [])
+	var mentorship_system = MENTORSHIP_SCRIPT.new()
+	_sync_mastered_schools(roster)
 	var has_active_doctore_pupil := false
 	for candidate in roster:
 		if doctore_pupil_ids.has(str(candidate.get("id", ""))) and doctore_system.is_pupil_eligible(candidate) and int(candidate.get("hp", 0)) > 0:
@@ -715,6 +714,8 @@ func advance_week(database: GameDatabase) -> void:
 				fighter["maxHp"] = int(fighter.get("maxHp", 1)) + levels_gained * 2
 				fighter["hp"] = mini(int(fighter["maxHp"]), int(fighter.get("hp", 0)) + levels_gained * 2)
 			roster[fighter_index] = fighter
+		_sync_mastered_schools(roster)
+		_advance_daily_mentorships(roster, doctore, previous_day + day_index + 1, mentorship_system)
 		if fed_today and has_active_doctore_pupil:
 			var inspiration_bonus := int(doctore_system.effects(doctore).get("morale", 0))
 			if inspiration_bonus > 0:
@@ -995,6 +996,7 @@ func award_fighter_experience(fighter_id: String, amount: int) -> Dictionary:
 		fighter["hp"] = hp
 		roster[index] = fighter
 		state["roster"] = roster
+		_sync_mastered_schools(roster)
 		return {
 			"ok": true,
 			"fighterId": fighter_id,
@@ -1077,6 +1079,52 @@ func _training_station_definition(station_id: String) -> Dictionary:
 func _training_sessions_required(station_level: int, session_reduction: int = 0) -> int:
 	var base_sessions := clampi(7 - clampi(station_level, 1, 3), 4, 6)
 	return maxi(4, base_sessions - clampi(session_reduction, 0, 2))
+
+func equip_cross_school_discipline(fighter_id: String, school_id: String, passive_skill_id: String, catalog: Dictionary) -> Dictionary:
+	if _has_active_run():
+		return {"ok": false, "reason": "arena-active"}
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		var skill_system = SKILL_SYSTEM_SCRIPT.new()
+		var result: Dictionary = skill_system.equip_cross_school(fighter, catalog, state.get("masteredSchools", []), school_id, passive_skill_id)
+		if not bool(result.get("ok", false)):
+			return result
+		roster[index] = fighter
+		state["roster"] = roster
+		var skill: Dictionary = result.get("skill", {})
+		var school: Dictionary = catalog.get("schools", {}).get(school_id, {})
+		_append_fighter_career_event(fighter, "knowledge_attunement", "Equipped %s from %s; its signature technique is %s." % [
+			str(skill.get("name", passive_skill_id)), str(school.get("name", school_id)), str(school.get("technique", "Foreign technique"))
+		])
+		_append_event("%s adapted the %s foreign-school passive: %s." % [
+			str(fighter.get("name", "A gladiator")), str(school.get("name", school_id)), str(skill.get("name", passive_skill_id))
+		])
+		return result
+	return {"ok": false, "reason": "fighter-not-found"}
+
+
+func clear_cross_school_discipline(fighter_id: String) -> Dictionary:
+	if _has_active_run():
+		return {"ok": false, "reason": "arena-active"}
+	var roster: Array = state.get("roster", [])
+	for index in range(roster.size()):
+		var fighter: Dictionary = roster[index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		var skill_system = SKILL_SYSTEM_SCRIPT.new()
+		var result: Dictionary = skill_system.clear_cross_school(fighter)
+		if not bool(result.get("ok", false)):
+			return result
+		roster[index] = fighter
+		state["roster"] = roster
+		_append_fighter_career_event(fighter, "knowledge_attunement", "Removed the borrowed cross-school discipline; its original skill point was not refunded.")
+		_append_event("%s set aside their borrowed foreign-school discipline." % str(fighter.get("name", "A gladiator")))
+		return result
+	return {"ok": false, "reason": "fighter-not-found"}
+
 
 func assign_doctore(fighter_id: String) -> Dictionary:
 	var progression = DOCTORE_SCRIPT.new()
