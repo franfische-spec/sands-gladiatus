@@ -153,9 +153,7 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Correct the tree inventory: 16 schools existed at the 80-node baseline; the progression expansion now contains exactly 350 unique nodes.
 - [x] Extend all 16 schools while preserving every original node ID and save value: one level-2 foundation, two long specialization paths through levels 22, and symmetrical level-24 capstones in seven schools.
 - [x] Introduce a bounded deterministic vocabulary of school passives that change tempo, stamina costs/recovery, parry, riposte, evasion, pressure, balance damage, guard penetration, reach, criticals, and weapon-family output; preserve caps and event/log feedback.
-- [x] Port the eight existing Lanista disciplines into Godot: command, household, and influence branches; save normalization; level/XP/point progression; prerequisite/rank validation; native UI; and live campaign effects. Exact-head Godot Native CI `48413207575` passed.
-- [ ] Expand beyond the legacy eight with deeper household/personnel specializations and mutually meaningful strategic trade-offs; review progression pacing and balance across early, mid, and late campaigns.
-- [x] P229: add the first mutually exclusive Household policy fork: House Steward saves grain, while Yard Prefect shortens facility-training cycles in exchange for weekly food per trainee completing a drill. The wider personnel/branch expansion remains open.
+- [ ] Expand Lanista progression into distinct command, household/personnel, and influence/patronage choices with mutually meaningful trade-offs.
 - [ ] Deepen Doctore specialization through focused lesson plans, teaching identity, instructor capacity, and limited technique transfer; integrate existing mentorship and veteran instructors.
 - [ ] Preview complete specialization paths and future node costs before commitment; evaluate a costly, limited retraining option that preserves career history.
 - [ ] Add repeatable progression-balance simulations across all 16 schools, both paths, novice/mid/late builds, weapons, combat formats, weather, and mentorship states.
@@ -1144,4 +1142,4 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 ## P226 — GitHub Actions Node 24 migration (2026-12-09)
 - [x] Upgrade checkout, setup-node, setup-python and upload-artifact actions in all six active workflows to Node 24-compatible major releases.
 - [x] Add an automated contract that checks supported first-party action refs across active workflow files.
-- [ ] Verify exact-head Godot Native CI and other affected workflows; confirm the Node 20 action-runtime deprecation warning is gone.
+- [x] Verify exact-head Godot Native CI [48388674676](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48388674676) on `331a4db02f393b057becfc2484bd093249b4c12f`: 40 workflow steps (39 successful, optional diagnostics upload skipped), 231/231 Node contracts, all six workflow files checked for Node 24-compatible action refs, zero Node 20 action-runtime deprecation warnings, and successful Windows/Linux desktop exports.

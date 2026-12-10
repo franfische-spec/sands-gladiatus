@@ -1,8 +1,9 @@
-## 2026-12-09 — P229 CI contract correction
+## 2026-12-09 — P226: GitHub Actions Node 24 migration verified
 
-- The first exact-head PR validation exposed one stale source-contract assertion in `tests/native-training-facility-progression.test.cjs`: it expected `_training_sessions_required(station_level)` after the native helper had gained an optional `session_reduction` parameter for Yard Prefect.
-- Updated the contract to assert the actual typed helper signature and the live `training_session_reduction` call path. This is test-only; no gameplay code or training behavior changed.
-- The failing evidence is Godot Native CI [48427760394](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48427760394), which stopped in the Node contract batch before running the dedicated Godot tests. Exact-head CI for the corrected branch is pending; do not mark P229 validated yet.
+- Migrated the six active workflows to Node 24-compatible `actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-python@v7` and `actions/upload-artifact@v7` references.
+- Added `tests/github-actions-runtime.test.cjs` and wired it into Godot Native CI so future workflow changes cannot silently reintroduce unsupported first-party action majors.
+- Exact-head Godot Native CI [48388674676](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48388674676) on `331a4db02f393b057becfc2484bd093249b4c12f` passed: 231/231 Node contracts; all native Godot import/boot, combat, save, renderer and Ludus suites; Allegro atlas checks; Arena/Ludus/UI captures; and Windows/Linux desktop exports. The job completed 39 successful steps with only the optional diagnostics upload skipped.
+- Confirmed all six active workflow files reference the approved @v7 action majors and the exact-head job log contains no Node 20 action-runtime deprecation warning. CI exports are not a manual desktop playtest or measured p95 60 FPS result.
 
 ## 2026-12-09 — P226: migrate active GitHub Actions to Node 24
 
@@ -1235,19 +1236,3 @@
 - New beast screenshot artifact `blood-and-laurel-beast-arena-review`, ID `16307169324`: all three stills and all three six-frame strips were downloaded/opened. Old Lion now reads with a wider, heavier, weathered mane and larger shoulders/body than the Numidian Lion; both sequences retain clear motion/attack changes. No human/gladiator art was modified.
 - Pinning `runs-on: ubuntu-24.04` avoided the package-availability failure on `ubuntu-latest`/Ubuntu 26.04 observed in run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041). The pinned run installed/compiled Allegro dependencies and passed all later gates.
 - Manual game playthrough and p95 60 FPS profiling are still separate, not covered by CI. No claims made about external agent integration; Prometheor remains disabled/unconnected.
-
-
-## 2026-12-09 — P228: native Lanista progression port
-- Ported the eight existing Lanista disciplines into a native Godot progression model with command, household and influence branches, save normalization, prerequisite/rank/point validation, XP thresholds, level-up doctrine points and a native learning screen.
-- Connected all legacy effects to live Godot systems: direct arena orders, fighter damage and defense, daily recovery, market and equipment discounts, grain upkeep, bout purse and renown. Purchases are blocked during live bouts.
-- Added native GDScript and Node contract tests, wired the regression into Godot Native CI, and extended the real UI review capture to produce `lanista-doctrines.png` at 1600×900.
-- Exact-head Godot Native CI [48413207575](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48413207575) passed on `1eb2c57d6b68dbb0f6ac844527fc8c17c75dc92d`: 236/236 Node contracts, dedicated `LANISTA PROGRESSION PASSED` native test, actual `lanista-doctrines.png` capture, atlas/Allegro checks, full UI/Arena/Ludus captures and Windows/Linux exports.
-- The broader Lanista expansion remains open for new personnel specializations and mutually meaningful trade-offs; this milestone ports and activates the existing eight disciplines. No gladiator art/renderer changes, chained-card migration, or Ludus Step 8/default-screen changes. PR #31 remains draft/unmerged.
-
-## 2026-12-09 — P229: mutually exclusive Household training policy
-
-- Added Yard Prefect as a new Lanista Household specialization requiring Quartermaster rank I and Lanista level 4. Each rank shortens specialist-facility training by one weekly session, down to a four-session floor.
-- Yard Prefect consumes one additional food per trainee completing that week's supervised facility drill per rank. If the extra food is unavailable, the affected trainee does not progress; the campaign does not accrue debt or grant free accelerated training.
-- House Steward and Yard Prefect are mutually exclusive persistent choices. The native doctrine screen explains when the other policy has already been selected.
-- Added native Godot and Node regression coverage for both choice directions, training pace bounds, paid progress and unpaid training.
-- Broader Lanista personnel specializations, Doctore identity/lesson plans and progression balance remain open. No gladiator art, renderer, chained-card migration or Ludus Step 8/default-screen work changed.
