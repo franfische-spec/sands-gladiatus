@@ -149,6 +149,41 @@ func normalize(raw: Variant, roster: Array = []) -> Dictionary:
 	state["lastReport"] = report_value.duplicate(true) if report_value is Dictionary else {}
 	return state
 
+func configure(raw: Variant, roster: Array, style_id: String, plan_id: String, pupil_ids: Array) -> Dictionary:
+	var state := normalize(raw, roster)
+	if str(state.get("fighterId", "")).is_empty():
+		return {"ok": false, "reason": "no-doctore"}
+	var selected_style := style(style_id)
+	if selected_style.is_empty():
+		return {"ok": false, "reason": "unknown-style"}
+	var selected_plan := lesson_plan(plan_id)
+	if selected_plan.is_empty():
+		return {"ok": false, "reason": "unknown-plan"}
+	state["teachingStyle"] = style_id
+	state["lessonPlanId"] = plan_id
+	var teacher := _fighter_by_id(roster, str(state.get("fighterId", "")))
+	var selected_pupils: Array[String] = []
+	var seen: Dictionary = {}
+	for pupil_value in pupil_ids:
+		var pupil_id := str(pupil_value).strip_edges()
+		if pupil_id.is_empty() or seen.has(pupil_id) or pupil_id == str(state.get("fighterId", "")):
+			continue
+		var pupil := _fighter_by_id(roster, pupil_id)
+		if not is_pupil_eligible(pupil):
+			return {"ok": false, "reason": "pupil-ineligible", "fighterId": pupil_id}
+		if bool(selected_style.get("same_school_only", false)) and str(pupil.get("classId", "")) != str(teacher.get("classId", "")):
+			return {"ok": false, "reason": "school-mismatch", "fighterId": pupil_id}
+		seen[pupil_id] = true
+		selected_pupils.append(pupil_id)
+	if selected_pupils.size() > pupil_capacity(state):
+		return {"ok": false, "reason": "capacity", "capacity": pupil_capacity(state)}
+	var minimum_pupils := int(selected_plan.get("minimum_pupils", 1))
+	if selected_pupils.size() < minimum_pupils:
+		return {"ok": false, "reason": "minimum-pupils", "minimum": minimum_pupils}
+	state["pupilIds"] = selected_pupils
+	return {"ok": true, "state": state, "capacity": pupil_capacity(state), "pupilCount": selected_pupils.size()}
+
+
 func unlock_status(raw: Dictionary, skill_id: String) -> Dictionary:
 	var skill := find_skill(skill_id)
 	if skill.is_empty():
