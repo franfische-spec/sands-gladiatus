@@ -162,6 +162,15 @@ func _run() -> void:
 	store.save_path = save_path
 	store.backup_path = backup_path
 	store.state["roster"][1]["crossSchool"] = {"schoolId": "murmillo", "passiveSkillId": selected_skill_id}
+	var stale_locked_save: Dictionary = store.state.duplicate(true)
+	stale_locked_save["masteredSchools"] = []
+	stale_locked_save["roster"][0]["level"] = 9
+	stale_locked_save["roster"][1]["taughtSchools"] = []
+	stale_locked_save["roster"][1]["mentorships"] = []
+	var repaired_locked_save: Dictionary = store.call("_normalize_native_state", stale_locked_save)
+	var repaired_locked_pupil: Dictionary = _fighter_from_state(repaired_locked_save, "pupil")
+	if not repaired_locked_pupil.get("crossSchool", {}).is_empty():
+		failures.append("A saved foreign discipline must be cleared when its school is neither taught nor mastered.")
 	if not store.save_campaign():
 		failures.append("Mentorship and cross-school state could not be saved.")
 	var loaded = STORE_SCRIPT.new()
@@ -192,6 +201,13 @@ func _run() -> void:
 
 func _fighter_from_store(store, fighter_id: String) -> Dictionary:
 	for fighter in store.state.get("roster", []):
+		if str(fighter.get("id", "")) == fighter_id:
+			return fighter
+	return {}
+
+
+func _fighter_from_state(state_value: Dictionary, fighter_id: String) -> Dictionary:
+	for fighter in state_value.get("roster", []):
 		if str(fighter.get("id", "")) == fighter_id:
 			return fighter
 	return {}
