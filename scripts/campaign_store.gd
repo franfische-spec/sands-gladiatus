@@ -1854,7 +1854,7 @@ func _normalize_bond(raw_bond: Dictionary, partner_id: String = "") -> Dictionar
 			})
 		if history.size() > 6:
 			history = history.slice(history.size() - 6, history.size())
-	return {
+	var normalized := {
 		"partnerId": resolved_partner_id,
 		"affinity": affinity,
 		"kind": kind,
@@ -1865,9 +1865,12 @@ func _normalize_bond(raw_bond: Dictionary, partner_id: String = "") -> Dictionar
 		"resentment": clampi(int(raw_bond.get("resentment", maxi(0, roundi(float(-affinity) * 0.5)))), 0, 100),
 		"admiration": clampi(int(raw_bond.get("admiration", 50 + roundi(float(maxi(0, affinity)) * 0.2))), 0, 100),
 		"obligation": clampi(int(raw_bond.get("obligation", 0)), 0, 100),
-		"lastDrillConflictDay": maxi(0, int(raw_bond.get("lastDrillConflictDay", 0))),
 		"history": history
 	}
+	var last_drill_conflict_day := maxi(0, int(raw_bond.get("lastDrillConflictDay", 0)))
+	if last_drill_conflict_day > 0:
+		normalized["lastDrillConflictDay"] = last_drill_conflict_day
+	return normalized
 
 
 func _normalize_fighter_bonds(fighter: Dictionary) -> void:
