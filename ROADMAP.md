@@ -1181,6 +1181,23 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add the Training Yard specialization dossier and purchase interactions.
 - [x] Add native and Node tests for ranks, prerequisites, normalization, assigned-pupil scope, fed-day effects, school matching, weekly cadence and save compatibility.
 - [x] Exact-head Godot Native CI [48448309781](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48448309781) on `60f86d8511f5b6d7293d43fdb549efc0efd2098a`: 243/243 Node contracts; Godot 4.7.2 import/boot; native Doctore, Lanista, save/combat and remaining gameplay suites; Allegro + atlas export/validation; captures; Windows/Linux exports. 42 steps succeeded; optional diagnostics upload skipped.
-- [ ] P232: port the 7/14/21-day mentorship timeline and mastered-instructor knowledge transfer into native Godot. Preserve fighter skill IDs and save compatibility; award a foreign-school technique only once after a valid 21-day apprenticeship with a mastered instructor.
+- [x] P232: port the 7/14/21-day mentorship timeline, mastery-gated one-time foreign-school transfer, reciprocal bond milestones, and one-slot cross-school passive into native Godot. See the P232 completion section below.
 - [ ] Keep the separate Game CI paused-art contracts visible without modifying human/gladiator art or weakening their assertions; current exact-head result is 675/684 on both Ubuntu and Windows, with nine visual failures under the owner's art pause.
+- [ ] Complete a manual desktop playthrough and measured p95 60 FPS profiling; CI exports are not manual runtime/performance evidence.
+
+
+## P232 — Native mentorship and cross-school disciplines (2026-12-10)
+
+- [x] Add persistent 7/14/21-day mentorship records with one progression tick per campaign day and idempotent same-day processing.
+- [x] Keep same-school apprenticeship completion distinct from foreign-school knowledge transfer.
+- [x] Require a valid 21-day apprenticeship, level-IV instructor (level 10+) and house mastery for the one-time foreign-school transfer; remember taught schools to prevent duplicates.
+- [x] Record seven-day bond milestones and dated career-history/campaign events for teacher and pupil.
+- [x] Add one-slot foreign passive study, point cost for equip/replacement, no refund on clear, active-Arena edit guards, and stale-save entitlement normalization.
+- [x] Show mentorship progress and foreign technique/passive choices in the native Skill Tree view.
+- [x] Recognize compatible borrowed Sagittarius bow and Ballistarius crossbow signatures in native combat.
+- [x] Add native + Node tests for milestones, idempotency, mastery delay, same-school completion, assigned-pupil scope, reciprocal bonds, passive selection, weapon compatibility and save/load.
+- [x] Exact-head Godot Native CI [48451190947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190947) on `d0a3c0b8c6c712f3a55498ad0644cf067ff60d33`: 248/248 Node tests; Godot 4.7.2 import/boot; all native gameplay, Lanista, Doctore and mentorship suites; Allegro bitmap/alpha + atlas export/validation; Arena/Ludus/UI captures; Windows/Linux exports. 43 workflow steps succeeded; optional diagnostics upload skipped.
+- [ ] Audit the foreign passive picker against the legacy school progression rules so mentorship cannot bypass foreign-node depth/prerequisites; add native regression coverage before expanding its choices.
+- [ ] Continue the relationship-history and bond-driven morale/combat follow-up without duplicating mentorship or skill progression state.
+- [ ] Keep the nine paused human/gladiator art contracts visible and untouched; latest Game CI [48451190952](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190952) is 680/689 on Ubuntu and Windows.
 - [ ] Complete a manual desktop playthrough and measured p95 60 FPS profiling; CI exports are not manual runtime/performance evidence.
