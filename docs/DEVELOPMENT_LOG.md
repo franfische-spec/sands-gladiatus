@@ -35,6 +35,6 @@
 ## P234 — training_respect retention policy — 2026-12-10
 
 - Weekly `training_respect` now stays in the reciprocal bond history only; it is no longer written to the fighters' personal `careerHistory`, so weekly training cannot dominate the 120-entry chronicle or evict unique career milestones.
-- Legacy `training_respect` career entries are stripped during fighter bond normalization.
-- Added the native `_test_training_respect_retention` test and a Node source-contract test.
+- Legacy `training_respect` career entries (explicit `type == "relationship"` rows) are stripped during fighter bond normalization; other rows are preserved.
+- Added the native `_test_training_respect_retention` test (bond-level retention, absence of `training_respect` career entries, no displacement of a unique betrayal milestone, selective legacy cleanup, and no eviction of a full 120-entry careerHistory) and a Node source-contract test.
 - Executed: focused Node contract 14/14; full `godot_native_test.gd` exit 0; `relationship_bonds_native_test.gd` exit 0; headless boot exit 0. Not run: full Node suite, CI, UI captures, desktop exports. No merge; PR #31 remains draft.
