@@ -59,6 +59,8 @@ func _run() -> void:
 	_expect(proficiency.skill_mastery_category(dual_fighter, catalog) == "dualWield", "Dual-wield mastery did not supersede main-hand mastery.", failures)
 	var ineligible_dual := {"classId": "murmillo", "gear": {"weapon": "sword", "offhandWeapon": "sidearm"}}
 	_expect(not proficiency.is_dual_wield_eligible(ineligible_dual, catalog), "A non-dual-wield school received dual-wield mastery.", failures)
+	_expect(proficiency.action_category({"classId": "murmillo", "gear": {"offhandWeapon": "sidearm"}}, catalog) == "sword", "An offhand-only fighter did not follow the legacy sword action category.", failures)
+	_expect(proficiency.action_category({"classId": "murmillo", "gear": {}}, catalog) == "unarmed", "A truly unarmed fighter did not use unarmed proficiency.", failures)
 	_expect(proficiency.actor_category({"weaponType": "crossbow"}) == "crossbow", "Combat actor did not resolve its crossbow category.", failures)
 
 	var skill_system = SKILL_SYSTEM_SCRIPT.new()
