@@ -80,13 +80,13 @@ func _run() -> void:
 	var skill_system = SKILL_SYSTEM_SCRIPT.new()
 	var borrowed_fighter := pupil.duplicate(true)
 	borrowed_fighter["skillPoints"] = 2
-	borrowed_fighter["taughtSchools"] = ["murmillo"]
 	var foreign_nodes: Array = database.catalog.get("classSkillTrees", {}).get("murmillo", [])
 	var selected_node: Dictionary = foreign_nodes[0] if not foreign_nodes.is_empty() else {}
 	var selected_skill_id := str(selected_node.get("id", ""))
 	var locked_before: Array = skill_system.available_foreign_schools(borrowed_fighter, database.catalog, [])
 	if locked_before.has("murmillo"):
 		failures.append("A school not yet taught or mastered was incorrectly available.")
+	borrowed_fighter["taughtSchools"] = ["murmillo"]
 	var options: Array[Dictionary] = skill_system.foreign_discipline_options(borrowed_fighter, database.catalog, [])
 	if options.is_empty():
 		failures.append("A taught foreign school did not expose its passive disciplines.")
