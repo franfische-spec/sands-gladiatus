@@ -140,6 +140,7 @@ test('betrayal applies distinct perpetrator/victim effects and persists each rol
   assert.match(store, /"firstRole": first_role/);
   assert.match(store, /"secondRole": second_role/);
   assert.match(store, /"relationshipRole": event_role/);
+  assert.match(store, /"partnerName": partner_name/);
   assert.match(main, /event_role == "perpetrator"/);
   assert.match(main, /event_role == "victim"/);
   assert.match(native, /func _test_betrayal_roles_and_chronicle\(/);
