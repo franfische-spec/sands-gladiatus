@@ -20,6 +20,7 @@ func _run() -> void:
 
 	_test_legacy_normalization(database, failures)
 	_test_event_reciprocity_and_bounds(database, failures)
+	_test_betrayal_roles_and_chronicle(database, failures)
 	_test_partner_death_provenance(database, failures)
 	_test_eight_bond_cap(database, failures)
 	_test_weekly_training_source(database, failures)
@@ -126,6 +127,64 @@ func _test_event_reciprocity_and_bounds(database: GameDatabase, failures: Array[
 	var unknown: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "not-a-real-event")
 	if bool(invalid.get("ok", false)) or bool(unknown.get("ok", false)):
 		failures.append("Invalid self-pairs or unknown relationship events were accepted.")
+
+
+func _test_betrayal_roles_and_chronicle(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = _make_campaign_store()
+	campaign.state = campaign.create_new_campaign(database)
+	var betrayal_result: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "betrayal", 1)
+	if not bool(betrayal_result.get("ok", false)):
+		failures.append("A role-aware betrayal event was rejected.")
+		return
+	if str(betrayal_result.get("firstRole", "")) != "perpetrator" or str(betrayal_result.get("secondRole", "")) != "victim":
+		failures.append("Betrayal did not preserve perpetrator/victim roles.")
+	var perpetrator_bond := _bond_for(campaign.state["roster"][0], "glad-dama")
+	var victim_bond := _bond_for(campaign.state["roster"][1], "glad-varro")
+	if int(perpetrator_bond.get("affinity", 0)) != -8 or int(victim_bond.get("affinity", 0)) != -18:
+		failures.append("Betrayal affinity deltas were not asymmetric by role.")
+	if int(perpetrator_bond.get("trust", 0)) != 46 or int(victim_bond.get("trust", 0)) != 30:
+		failures.append("Betrayal trust loss did not distinguish perpetrator from victim.")
+	if str(perpetrator_bond.get("history", [])[0].get("role", "")) != "perpetrator" or str(victim_bond.get("history", [])[0].get("role", "")) != "victim":
+		failures.append("Reciprocal bond history omitted the event role.")
+	var victim_history: Dictionary = campaign.get_fighter_relationship_history("glad-dama", "glad-varro", 0, 1)
+	var victim_events: Array = victim_history.get("events", [])
+	if victim_events.size() != 1 or str(victim_events[0].get("role", "")) != "victim" or not str(victim_events[0].get("text", "")).contains("was betrayed by"):
+		failures.append("The victim's personal chronicle did not record who betrayed them.")
+
+	for _event_index in range(10):
+		var repeated: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "shared_victory")
+		if not bool(repeated.get("ok", false)):
+			failures.append("A shared event could not extend the personal relationship chronicle.")
+			break
+	var newest_page: Dictionary = campaign.get_fighter_relationship_history("glad-varro", "", 0, 8)
+	var older_page: Dictionary = campaign.get_fighter_relationship_history("glad-varro", "", 8, 8)
+	if int(newest_page.get("total", 0)) != 11 or newest_page.get("events", []).size() != 8 or older_page.get("events", []).size() != 3:
+		failures.append("The personal relationship chronicle did not page through all bounded career events.")
+	else:
+		var oldest_page_event: Dictionary = older_page["events"][2]
+		if str(oldest_page_event.get("eventId", "")) != "betrayal" or str(oldest_page_event.get("role", "")) != "perpetrator":
+			failures.append("Chronicle pagination lost the original perpetrator-side betrayal memory.")
+
+	var save_path := "user://relationship_roles_chronicle_native_test.json"
+	var backup_path := "user://relationship_roles_chronicle_native_test.backup.json"
+	campaign.save_path = save_path
+	campaign.backup_path = backup_path
+	if not campaign.save_campaign():
+		failures.append("Role-aware relationship history did not save: %s" % campaign.last_error)
+	else:
+		var reloaded = _make_campaign_store()
+		reloaded.save_path = save_path
+		reloaded.backup_path = backup_path
+		if not reloaded.load_campaign():
+			failures.append("Role-aware relationship history did not reload.")
+		else:
+			var restored_page: Dictionary = reloaded.get_fighter_relationship_history("glad-varro", "glad-dama", 10, 1)
+			var restored_events: Array = restored_page.get("events", [])
+			if restored_events.size() != 1 or str(restored_events[0].get("role", "")) != "perpetrator" or str(restored_events[0].get("eventId", "")) != "betrayal":
+				failures.append("Perpetrator role/provenance did not survive save/load.")
+	for path in [save_path, backup_path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _test_partner_death_provenance(database: GameDatabase, failures: Array[String]) -> void:
