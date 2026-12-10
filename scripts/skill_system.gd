@@ -188,7 +188,7 @@ func calculate_bonuses(fighter: Dictionary, catalog: Dictionary, mastered_school
 	var mastery_scale := 1.0 + float(mastery_rank) * 0.1
 	var result: Dictionary = {}
 	for key in raw_bonuses:
-		result[key] = int(round(float(raw_bonuses[key]) * mastery_scale))
+		result[key] = int(floor(float(raw_bonuses[key]) * mastery_scale))
 	result["weaponMasteryCategory"] = mastery_category
 	result["weaponMasteryRank"] = mastery_rank
 	result["weaponMasteryScale"] = mastery_scale
