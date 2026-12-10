@@ -53,7 +53,7 @@ test('root agent rules preserve Godot, Domina-inspired originality and native pi
   assert.match(agents, /32×40 pixel grid/);
   assert.match(agents, /p95 ≤16\.67 ms/);
   assert.match(agents, /Do not claim a playtest, screenshot, profiler result/);
-  assert.match(agents, /Prometheor agent list confirms it/);
+  assert.match(agents, /Re-check the live agent list/);
 });
 
 test('Ziva skill and integration guide establish visual review and safe role boundaries', () => {
