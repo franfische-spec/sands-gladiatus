@@ -1910,6 +1910,33 @@ func _build_cross_school_discipline_panel(parent: VBoxContainer, fighter: Dictio
 	panel.add_child(_with_margin(body, 9, 8))
 	body.add_child(_label("CROSS-SCHOOL APPRENTICESHIP", 10, Color("#c4a16b"), true))
 	body.add_child(_label("A mastered house or a completed 21-day Doctore apprenticeship unlocks one foreign passive discipline. Equipping or replacing it costs one fighter skill point; clearing it gives no refund.", 8, Color("#aaa08d")))
+	var progress_list := VBoxContainer.new()
+	progress_list.name = "CrossSchoolMentorshipProgress"
+	progress_list.add_theme_constant_override("separation", 3)
+	body.add_child(progress_list)
+	var raw_mentorships: Variant = fighter.get("mentorships", [])
+	var mentorships: Array = raw_mentorships if raw_mentorships is Array else []
+	var displayed_records := 0
+	for record_value in mentorships:
+		if not record_value is Dictionary:
+			continue
+		var record: Dictionary = record_value
+		var days := maxi(0, int(record.get("trainingDays", 0)))
+		var school_id := str(record.get("schoolId", ""))
+		var teacher_name := str(record.get("teacherName", "Unknown instructor"))
+		var status := "DAY %d/21 · NEXT MILESTONE %d" % [days, 7 if days < 7 else 14 if days < 14 else 21] if days < 21 else "ADVANCED LESSON · DAY %d" % days
+		if bool(record.get("knowledgeTransferred", false)):
+			status = "KNOWLEDGE TRANSFERRED · DAY %d" % days
+		elif record.get("completedDay", null) != null:
+			status = "NATIVE SCHOOL APPRENTICESHIP COMPLETE · DAY %d" % days
+		var progress_label := _label("%s · %s · %s" % [teacher_name.to_upper(), school_id.replace("_", " ").to_upper(), status], 8, Color("#c9ad7b"))
+		progress_label.name = "MentorshipProgress_%s_%s" % [str(record.get("teacherId", "teacher")), school_id]
+		progress_list.add_child(progress_label)
+		displayed_records += 1
+	if displayed_records == 0:
+		var empty_progress := _label("NO APPRENTICESHIP RECORDED · Set a Doctore and assign pupils in the Training Yard.", 8, Color("#918777"))
+		empty_progress.name = "MentorshipProgress_Empty"
+		progress_list.add_child(empty_progress)
 	var mastered: Array = campaign.state.get("masteredSchools", [])
 	var options: Array[Dictionary] = skill_system.foreign_discipline_options(fighter, database.catalog, mastered)
 	var current: Dictionary = skill_system.cross_school_discipline(fighter, database.catalog, mastered)
