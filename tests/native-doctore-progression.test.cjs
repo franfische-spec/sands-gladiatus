@@ -49,3 +49,39 @@ test("Training page exposes instructor, teaching identity, weekly plan and capac
   assert.match(main, /DOCTORE · TEACHES HOUSEHOLD/);
   assert.match(main, /INSTRUCTOR · NOT ASSIGNED TO A PUPIL STATION/);
 });
+
+
+test("Doctore offers six rankable native specializations with prerequisite-gated branches", () => {
+  for (const id of ["patientTeacher", "drillmaster", "conditioning", "tacticalLessons", "schoolmaster", "inspiration"]) {
+    assert.match(progression, new RegExp('"id": "' + id + '"'));
+  }
+  assert.match(progression, /func unlock_status\(raw: Dictionary, skill_id: String\)/);
+  assert.match(progression, /func purchase_skill\(raw: Dictionary, skill_id: String\)/);
+  assert.match(progression, /func effects\(raw: Dictionary/);
+  assert.match(progression, /"precisionEvery": precision_every/);
+  assert.match(store, /func purchase_doctore_skill\(skill_id: String\) -> Dictionary/);
+});
+
+test("Doctore daily teaching bonuses are limited to assigned pupils and fed-day care", () => {
+  assert.match(store, /var is_doctore_pupil := doctore_pupil_ids\.has\(fighter_id\)/);
+  assert.match(store, /base_xp \+= int\(teaching_effects\.get\("experience", 0\)\)/);
+  assert.match(store, /if fed_today and is_doctore_pupil:[\s\S]*?healing \+= int\(teaching_effects\.get\("recovery", 0\)\)/);
+  assert.match(store, /if fed_today and has_active_doctore_pupil:[\s\S]*?get\("morale", 0\)/);
+  assert.match(main, /doctore_effects\.get\("techniqueDamage", 0\)/);
+});
+
+test("Drillmaster precision preserves the native three-drill weekly cap", () => {
+  assert.match(store, /const WEEKLY_DRILL_LIMIT := 3/);
+  assert.match(store, /"precisionBonus": precision_bonus/);
+  assert.match(main, /drill_result\.get\("precisionBonus", false\)/);
+  assert.match(main, /fighter\["technique"\] = mini\(10, current_technique \+ 1\)/);
+});
+
+test("Training Yard exposes purchasable Doctore specialization ranks and lock reasons", () => {
+  for (const id of ["DoctoreSpecializations", "DoctoreSpecializationGrid", "DoctoreSkill_patientTeacher", "DoctoreSkill_drillmaster", "DoctoreSkill_conditioning"]) {
+    assert.ok(main.includes(id), "missing native Doctore specialization UI: " + id);
+  }
+  assert.match(main, /func _on_purchase_doctore_skill\(skill_id: String\)/);
+  assert.match(main, /campaign\.purchase_doctore_skill\(skill_id\)/);
+  assert.match(main, /REQUIRES %s RANK %d/);
+});
