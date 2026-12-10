@@ -38,3 +38,13 @@
 - Legacy `training_respect` career entries (explicit `type == "relationship"` rows) are stripped during fighter bond normalization; other rows are preserved.
 - Added the native `_test_training_respect_retention` test (bond-level retention, absence of `training_respect` career entries, no displacement of a unique betrayal milestone, selective legacy cleanup, and no eviction of a full 120-entry careerHistory) and a Node source-contract test.
 - Executed: focused Node contract 14/14; full `godot_native_test.gd` exit 0; `relationship_bonds_native_test.gd` exit 0; headless boot exit 0. Not run: full Node suite, CI, UI captures, desktop exports. No merge; PR #31 remains draft.
+
+
+## P234 — relationship event-source and UI audit — 2026-12-10
+
+- Audited native event call sites. Grounded sources already exist for paired training, assigned mentorship milestones, survivor-side partner death, deliberate companion-assisted salve care, equal same-day player-issued champion honours, surviving player-team arena victories and logged combat rescues.
+- `drill_conflict` and `betrayal` still have effect definitions/UI labels only; no native player decision or authored outcome feeds them. Do not synthesize them. Future integration requires explicit choices/outcomes and idempotent event identity.
+- The paged personal relationship chronicle already reads the existing bounded `careerHistory` relationship entries; no duplicate ledger/schema is justified. UI gap found: only three active bond cards are rendered although the model retains up to eight; former companions are all shown. Next minimal improvement: make all active bond cards navigable, preserving the current data model.
+- Static source audit only; no code or runtime behavior changed. Branch head before this documentation update: `81cb728136832affe05cf85e66812764e76f2186`. No GitHub Actions run exists for that head; the native workflow is on the feature branch but not `main`, so no dispatch trigger was available without changing the base branch or opening a PR.
+- Existing validation evidence remains bounded to OpenCode's report: relationship Node 14/14, native relationship suite and full Godot native suite passed on the code tree; full Node 691/700 due nine known paused-art contracts; headless boot clean and UI capture inspected. This source audit was not a new test run.
+- Prometheor auto-delegation with `auto:true` returned `personal_agent_needed`; OpenCode is online but not eligible as a personal agent. No task was queued. PR #31 remains draft/unmerged; no art, main, merge or release changes.
