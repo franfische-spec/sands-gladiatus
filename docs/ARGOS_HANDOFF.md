@@ -2272,10 +2272,22 @@ This section closes the P189 implementation status recorded above. The earlier p
 
 ### P234 relationship-history draft — isolated remote branch (2026-12-10)
 
-- Branch: `chatgpt/p234-relationships-history`; current source/test head before docs: `0f5c20cce8d0e61d7adb78e8479ac2457352b0cd`.
+- Branch: `chatgpt/p234-relationships-history`; current source/test head before docs: `244e8a82` (initial feature source/test head was `0f5c20cc`).
 - Asymmetric betrayal: first participant is perpetrator, second victim; their relationship dimension deltas differ and roles persist in reciprocal six-event bond history and structured personal careerHistory. Personal relationship chronicle pages through the existing bounded 120-entry careerHistory; eight-bond/five-dimension model is unchanged.
 - Paired facility training is still deterministic positive `training_respect`. No native `drill_conflict` or betrayal decision source exists yet. Do not add random weekly conflict or fabricate events from screen visits. A future source must be a deliberate gameplay choice/outcome with idempotency.
 - Tests added but not run: native roles/chronicle/save-load and Node source contracts. Godot import/parse/boot, Node runner, runtime UI captures and CI remain required. No PR or merge; PR #31 untouched.
 
 
 - Follow-up on the P234 chronicle: each new structured relationship career-history record stores the partner's display name at the time of the event. Timeline lookup prefers that saved name, preserving former/departed companions, and falls back to the roster name for older entries.
+
+### P234 relationship-history — independent remote audit (OpenCode, 2026-12-10)
+
+- Audited branch `chatgpt/p234-relationships-history` at exact head `df9d7871396c57945727cbe4a1c00d6aa8e2aae6` against base `797d3ee7142f0592d23a6be839456d1cda7f1f81` (13 commits, 7 files). GitHub reports no workflow runs or check runs for this head.
+- Statically confirmed: betrayal is ordered (first = perpetrator, second = victim); role-specific effects are applied to the reciprocal bonds; each new bond-history entry persists `role`; structured career entries persist `partnerId`, `partnerName`, event id, role and affinity delta; `get_fighter_relationship_history` pages the bounded 120-entry career ledger; the eight-bond, six-recent-event and 120-career-entry caps are unchanged; former bond cards are no longer sliced to three; paired training still calls only deterministic `training_respect`.
+- No static P0. Findings to resolve before calling this provenance exact:
+  - P1 data accuracy: stored `affinityDelta`/`dimensionDeltas` are `effect * magnitude`, not the applied `after - before`. When affinity or a dimension clamps, the chronicle can report a larger change than the bond received. The compact bond history also clamps its own delta to +/-20, so one magnitude-3 victim betrayal can show -20 in the bond card and -54 in the chronicle. Record actual deltas, or clamp both views to the same applied value.
+  - P1 legacy saves: pre-branch relationship career entries have no `partnerId` or `partnerName`, so the personal chronicle renders them as `Former companion / SHARED / +0 AFFINITY`. The documented fallback to the current roster name only resolves structured entries that already carry `partnerId`. Mark legacy entries explicitly, parse the saved text, or omit them from the paged chronicle.
+  - P2 semantics: `partner_death` also appends a structured relationship event to the fallen fighter's own chronicle. The dead fighter should not "remember" the survivor's loss; consider survivor-only career provenance.
+  - P2 docs: the P234 sections name `0f5c20cc` as the source/test head, but the partner-name source/test fix landed later; the last source/test commit before the final docs is `244e8a82`. Corrected in this patch.
+  - P3 UX: weekly deterministic `training_respect` appends two career rows per pair per week and can dominate the chronicle or evict non-relationship career entries under the shared 120-entry cap. Consider filtering training-respect from the paged chronicle or giving it lower retention priority.
+- Not executed: Node runner, Godot import/parse/boot, native relationship suite, UI captures and CI. No runtime, capture, merge or PR claim. PR #31 remains draft at `797d3ee`.
