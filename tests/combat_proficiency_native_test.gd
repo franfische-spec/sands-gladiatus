@@ -99,9 +99,10 @@ func _run() -> void:
 	var opponent := combat_fighter.duplicate(true)
 	opponent["id"] = "proficiency-opponent"
 	opponent["name"] = "Test Opponent"
-	var started: Dictionary = simulator.start_bout(combat_fighter, opponent, 77123)
-	_expect(bool(started.get("ok", false)), "Combat simulator rejected the deterministic proficiency bout.", failures)
-	if bool(started.get("ok", false)):
+	simulator.start_bout(combat_fighter, opponent, 77123)
+	var started := not simulator.battle.is_empty()
+	_expect(started, "Combat simulator rejected the deterministic proficiency bout.", failures)
+	if started:
 		var players: Array = simulator.battle.get("players", [])
 		var enemies: Array = simulator.battle.get("enemies", [])
 		var attacker: Dictionary = players[0]
