@@ -1,0 +1,37 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const progression = fs.readFileSync(path.join(root, "scripts/doctore_progression.gd"), "utf8");
+const store = fs.readFileSync(path.join(root, "scripts/campaign_store.gd"), "utf8");
+const main = fs.readFileSync(path.join(root, "scripts/main.gd"), "utf8");
+const workflow = fs.readFileSync(path.join(root, ".github/workflows/godot-native.yml"), "utf8");
+
+test("Doctore has distinct capacity-based teaching identities and weekly lesson plans", () => {
+  for (const id of ["itinerant", "schoolmaster", "tempo", "guard", "weapon_handling", "formation", "recovery"]) {
+    assert.match(progression, new RegExp('"id": "' + id + '"'));
+  }
+  assert.match(progression, /func pupil_capacity/);
+  assert.match(progression, /func configure/);
+  assert.match(progression, /func award_weekly_experience/);
+});
+
+test("campaign validates instructor and pupils, then resolves one bounded weekly lesson", () => {
+  assert.match(store, /func assign_doctore\(fighter_id: String\) -> Dictionary/);
+  assert.match(store, /func configure_doctore_lesson\(style_id: String, plan_id: String, pupil_ids: Array\) -> Dictionary/);
+  assert.match(store, /func _advance_doctore_lesson\(roster: Array\) -> void/);
+  assert.match(store, /_advance_doctore_lesson\(roster\)/);
+  assert.match(store, /mini\(10, current \+ 1 \+ bonus\)/);
+  assert.match(store, /_recover_fighter_injury\(fighter, 1\)/);
+  assert.match(store, /"teachingXp"/);
+});
+
+test("Training page exposes instructor, teaching identity, weekly plan and capacity-limited pupils", () => {
+  for (const id of ["DoctoreInstructionDossier", "DoctoreInstructorSelector", "DoctoreTeachingStyle", "DoctoreWeeklyLessonPlan", "DoctorePupilSelection", "SET WEEKLY LESSON & PUPILS"]) {
+    assert.ok(main.includes(id), "missing Doctore UI contract: " + id);
+  }
+  assert.match(main, /campaign\.configure_doctore_lesson/);
+  assert.match(workflow, /tests\/native-doctore-progression\.test\.cjs/);
+  assert.match(workflow, /doctore_progression_native_test\.gd/);
+});
