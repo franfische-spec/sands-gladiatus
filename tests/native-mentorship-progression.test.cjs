@@ -66,6 +66,9 @@ test('native skill view shows taught/mastered foreign school passive options and
   for (const id of ['CrossSchoolDisciplinePanel', 'ForeignDisciplineSelector', 'EquipCrossSchoolDiscipline', 'ClearCrossSchoolDiscipline']) {
     assert.ok(main.includes(id), 'missing cross-school interface element ' + id);
   }
+  assert.match(main, /CrossSchoolMentorshipProgress/);
+  assert.match(main, /KNOWLEDGE TRANSFERRED/);
+  assert.match(main, /NATIVE SCHOOL APPRENTICESHIP COMPLETE/);
   assert.match(main, /func _on_equip_cross_school_discipline/);
   assert.match(main, /func _on_clear_cross_school_discipline/);
   assert.match(main, /skill_system\.calculate_bonuses\(fighter, database\.catalog, mastered_schools\)/);
