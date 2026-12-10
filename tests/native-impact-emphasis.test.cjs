@@ -4,12 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
 const root = path.join(__dirname, '..');
-const fighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8');
-const arena = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
-const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
-const combat = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8');
-const main = fs.readFileSync(path.join(root, 'scripts', 'main.gd'), 'utf8');
+const fighter = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8'));
+const arena = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8'));
+const native = normalizeSourceText(fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8'));
+const combat = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8'));
+const main = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts', 'main.gd'), 'utf8'));
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data', 'catalog.json'), 'utf8'));
 
 test('melee hit and parry sparks anchor to authored weapon-tip contacts while ranged impacts stay on target', () => {

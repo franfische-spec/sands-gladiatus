@@ -4,9 +4,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
 const root = path.join(__dirname, '..');
-const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8');
-const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+const renderer = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8'));
+const native = normalizeSourceText(fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8'));
 
 test('native pixel renderer composes four intentionally different physique silhouettes', () => {
   for (const physique of ['lean', 'athletic', 'stocky', 'heavy']) {
@@ -35,7 +37,7 @@ test('Godot native tests compare all four physique profiles and their animation 
 });
 
 test('pixel fighter animation base rate is driven by the recruit physique, with school fallback', () => {
-  const fighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'utf8');
+  const fighter = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'utf8'));
   assert.match(fighter, /frames_per_second = _base_animation_rate\(\)/);
   assert.match(fighter, /func _base_animation_rate\(\)/);
   assert.match(fighter, /"lean", "lithe", "slight":[\s\S]*?return 26\.5/);
