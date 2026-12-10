@@ -162,3 +162,16 @@ The Godot runtime now has six rankable Doctore specializations with persistent s
 All effects are restricted to the Doctore's normalized pupil roster; recovery and morale bonuses do not fire when the household cannot provision food. The native Training Yard dossier exposes current ranks, point costs, prerequisites and purchase controls. Existing fighter skill IDs and the 350-node school catalogue remain unchanged.
 
 **Next native slice:** port the existing 7/14/21-day mentorship and mastered-instructor technique-transfer flow into Godot. Transfer one foreign-school passive discipline only after a valid 21-day apprenticeship, once per pupil/school, with the teacher at mastery rank IV. Keep same-school apprenticeships distinct from foreign knowledge transfer and preserve career history, bond milestones and old-save defaults.
+
+
+## Native implementation checkpoint — P232 (2026-12-10)
+
+The Godot runtime now carries the 7/14/21-day Doctore apprenticeship progression. It advances once for each simulated campaign day, records each milestone once, and adds reciprocal teacher/pupil bond events every seven completed training days. A same-school apprenticeship completes after 21 days without creating a foreign transfer. A foreign school transfers once per pupil/school only after a 21-day apprenticeship with a living instructor who has reached level 10 and whose school is mastered by the house.
+
+A completed foreign apprenticeship adds the taught school to that fighter's save state. The pupil may equip one passive discipline from a house-mastered or personally taught foreign school. Equipping or replacing costs one fighter skill point; clearing the borrowed discipline removes its bonus without refunding points. A saved foreign loadout is cleared during normalization when its school is neither mastered nor personally taught. The native Skill Tree panel shows apprenticeship progress, mastery wait state, foreign signature technique, passive options and the single active loadout.
+
+Native combat recognizes a borrowed Sagittarius signature with a bow and a borrowed Ballistarius signature with a crossbow. Other passive effects merge with the pupil's native class skill bonuses. Existing school skill IDs, the 350-node catalogue and save schema version remain unchanged.
+
+Exact-head Godot Native CI [48451190947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190947) passed with 248/248 Node contracts, the dedicated native mentorship/Doctore/Lanista tests, Godot import/boot, Allegro atlas validation, review captures and Windows/Linux exports. The separate Game CI still reports nine paused human/gladiator visual-contract failures; no art or those assertions were modified.
+
+**Follow-up design gate:** compare the available foreign passive choices with legacy foreign-school progression depth and prerequisites. Do not let the apprenticeship grant a level-24 capstone or an entire foreign tree by implication. A valid transfer must remain a bounded learning opportunity, separate from native school mastery.
