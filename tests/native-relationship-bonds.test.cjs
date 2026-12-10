@@ -191,4 +191,7 @@ test('weekly training respect stays in bond history only and legacy ledgers are 
   assert.match(native, /The weekly training respect filled the personal career history/);
   assert.match(native, /The unique betrayal milestone was not displaced/);
   assert.match(native, /Legacy career ledgers still contained a training_respect entry after normalization/);
+  assert.match(native, /Legacy career rows other than the explicit training_respect row were dropped during normalization/);
+  assert.match(native, /A full careerHistory was not preserved at 120 entries after a weekly advance/);
+  assert.match(native, /A weekly advance evicted the oldest career entry from a full careerHistory/);
 });

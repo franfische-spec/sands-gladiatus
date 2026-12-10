@@ -458,24 +458,56 @@ func _test_training_respect_retention(database: GameDatabase, failures: Array[St
 				betrayal_after += 1
 	if betrayal_after != betrayal_count:
 		failures.append("The weekly training displaced the unique betrayal milestone.")
-	# Legacy ledgers: only explicit training_respect rows are cleaned; rows
-	# without relationshipEventId are preserved.
+	# Legacy ledgers: only the explicit training_respect row is cleaned;
+	# the implicit text row, shared_victory, arena_rescue, betrayal and a
+	# non-relationship row all survive.
 	var legacy_state: Dictionary = campaign.state.duplicate(true)
 	var varro_fighter: Dictionary = legacy_state["roster"][0]
 	var career: Array = varro_fighter.get("careerHistory", [])
 	career.append({"day": 99, "type": "relationship", "text": "Training Respect: Explicit.", "relationshipEventId": "training_respect"})
 	career.append({"day": 98, "type": "relationship", "text": "Training Respect: Implicit."})
+	career.append({"day": 97, "type": "relationship", "text": "Shared Victory: Dama of Antioch.", "relationshipEventId": "shared_victory"})
+	career.append({"day": 96, "type": "relationship", "text": "Arena Rescue: Dama of Antioch.", "relationshipEventId": "arena_rescue"})
+	career.append({"day": 95, "type": "relationship", "text": "Betrayal: Dama of Antioch.", "relationshipEventId": "betrayal"})
+	career.append({"day": 94, "type": "scar", "text": "A healed wound."})
 	varro_fighter["careerHistory"] = career
 	var normalized: Dictionary = campaign.call("_normalize_native_state", legacy_state)
 	var normalized_varro: Dictionary = normalized["roster"][0]
-	var kept_implicit := false
+	var kept_other_count := 0
 	for entry in normalized_varro.get("careerHistory", []):
 		if str(entry.get("relationshipEventId", "")) == "training_respect":
 			failures.append("Legacy career ledgers still contained a training_respect entry after normalization.")
-		if str(entry.get("text", "")) == "Training Respect: Implicit.":
-			kept_implicit = true
-	if not kept_implicit:
-		failures.append("Legacy career rows without relationshipEventId were dropped during normalization.")
+		var text := str(entry.get("text", ""))
+		if text == "Training Respect: Implicit." or text == "Shared Victory: Dama of Antioch." or text == "Arena Rescue: Dama of Antioch." or text == "Betrayal: Dama of Antioch." or text == "A healed wound.":
+			kept_other_count += 1
+	if kept_other_count != 5:
+		failures.append("Legacy career rows other than the explicit training_respect row were dropped during normalization.")
+	# A full careerHistory (120 entries) is not evicted by a weekly advance.
+	var saturated_campaign = _make_campaign_store()
+	saturated_campaign.state = saturated_campaign.create_new_campaign(database)
+	var saturated_roster: Array = saturated_campaign.state["roster"]
+	var saturated_varro: Dictionary = saturated_roster[0]
+	var saturated_career: Array = []
+	for index in range(120):
+		saturated_career.append({"day": index + 1, "type": "relationship", "text": "Saturated entry %d." % index, "relationshipEventId": "shared_victory"})
+	saturated_varro["careerHistory"] = saturated_career
+	saturated_roster[0] = saturated_varro
+	saturated_campaign.state["roster"] = saturated_roster
+	saturated_campaign.state["ludusBuildings"]["palusLine"] = 1
+	var saturated_varro_assignment: Dictionary = saturated_campaign.assign_training_station("glad-varro", "palusLine")
+	var saturated_dama_assignment: Dictionary = saturated_campaign.assign_training_station("glad-dama", "palusLine")
+	if not bool(saturated_varro_assignment.get("ok", false)) or not bool(saturated_dama_assignment.get("ok", false)):
+		failures.append("Two gladiators could not share the commissioned Palus station for the saturation test.")
+	else:
+		saturated_campaign.advance_week(database)
+		var saturated_varro_after: Dictionary = saturated_campaign.state["roster"][0]
+		var saturated_career_after: Array = saturated_varro_after.get("careerHistory", [])
+		if int(saturated_career_after.size()) != 120:
+			failures.append("A full careerHistory was not preserved at 120 entries after a weekly advance.")
+		else:
+			var saturated_first: Dictionary = saturated_career_after[0]
+			if str(saturated_first.get("text", "")) != "Saturated entry 0.":
+				failures.append("A weekly advance evicted the oldest career entry from a full careerHistory.")
 
 
 func _test_weekly_xp_effect(database: GameDatabase, failures: Array[String]) -> void:
