@@ -119,3 +119,6 @@ The relationship model is now active in the production Godot campaign store and 
 - Added `get_fighter_relationship_history` to page through the fighter's existing bounded 120-entry careerHistory ledger. The UI adds a personal chronological view with NEWER/OLDER paging; existing eight-bond and six-recent-event limits remain intact. Former bond cards are no longer cut off at three.
 - Existing paired station training remains deterministic `training_respect`; no random negative drill outcome was added. `drill_conflict` and `betrayal` still lack real native gameplay-choice sources. Do not synthesize either from generic UI access or weekly training. Wire them only when a deliberate player decision or concrete combat outcome exists.
 - Native and Node regression coverage was added for asymmetric deltas, role provenance, paging and save/load. These tests have not been executed in this branch; GDScript parse/runtime, Node, captures and CI remain pending.
+
+
+- Chronicle follow-up: structured careerHistory entries also retain the partner's display name at event time, so memories remain readable after a partner leaves the active roster. The query prefers the saved name and falls back to the current roster name for older records.
