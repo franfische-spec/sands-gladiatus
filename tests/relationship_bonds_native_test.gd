@@ -21,6 +21,8 @@ func _run() -> void:
 	_test_legacy_normalization(database, failures)
 	_test_event_reciprocity_and_bounds(database, failures)
 	_test_betrayal_roles_and_chronicle(database, failures)
+	_test_applied_delta_provenance(database, failures)
+	_test_legacy_relationship_chronicle(database, failures)
 	_test_partner_death_provenance(database, failures)
 	_test_eight_bond_cap(database, failures)
 	_test_weekly_training_source(database, failures)
@@ -187,6 +189,54 @@ func _test_betrayal_roles_and_chronicle(database: GameDatabase, failures: Array[
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
+func _test_applied_delta_provenance(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = _make_campaign_store()
+	campaign.state = campaign.create_new_campaign(database)
+	for _event_index in range(5):
+		campaign.apply_bond_event("glad-varro", "glad-dama", "betrayal")
+	var clamped: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "betrayal", 3)
+	if not bool(clamped.get("ok", false)):
+		failures.append("The clamped betrayal event was rejected.")
+		return
+	var victim_bond := _bond_for(campaign.state["roster"][1], "glad-varro")
+	var recent_history: Array = victim_bond.get("history", [])
+	if recent_history.is_empty() or int(recent_history[recent_history.size() - 1].get("delta", 0)) != -10:
+		failures.append("Compact bond history stored the theoretical betrayal delta instead of the applied clamp.")
+	var victim_chronicle: Dictionary = campaign.get_fighter_relationship_history("glad-dama", "glad-varro", 0, 1)
+	var chronicle_events: Array = victim_chronicle.get("events", [])
+	if chronicle_events.is_empty() or int(chronicle_events[0].get("affinityDelta", 0)) != -10:
+		failures.append("Career provenance stored the theoretical betrayal delta instead of the applied clamp.")
+	if int(clamped.get("secondAffinityDelta", 0)) != -10:
+		failures.append("The betrayal result did not report the applied affinity delta.")
+
+
+func _test_legacy_relationship_chronicle(database: GameDatabase, failures: Array[String]) -> void:
+	var campaign = _make_campaign_store()
+	campaign.state = campaign.create_new_campaign(database)
+	var roster: Array = campaign.state.get("roster", [])
+	var varro: Dictionary = roster[0]
+	var career_value: Variant = varro.get("careerHistory", [])
+	var career: Array = career_value if career_value is Array else []
+	career.append({"day": 2, "type": "relationship", "text": "Arena Rescue: Dama of Antioch."})
+	career.append({"day": 3, "type": "relationship", "text": "Arena Rescue: A departed friend."})
+	varro["careerHistory"] = career
+	roster[0] = varro
+	campaign.state["roster"] = roster
+	var page: Dictionary = campaign.get_fighter_relationship_history("glad-varro", "", 0, 10)
+	var resolved := false
+	var unresolved := false
+	for event in page.get("events", []):
+		var text := str(event.get("text", ""))
+		if text.contains("Dama of Antioch"):
+			resolved = str(event.get("partnerId", "")) == "glad-dama" and bool(event.get("legacy", false))
+		if text.contains("A departed friend"):
+			unresolved = bool(event.get("legacy", false)) and str(event.get("partnerName", "")) == "A departed friend"
+	if not resolved:
+		failures.append("Legacy career entries did not resolve a partner name back to the roster.")
+	if not unresolved:
+		failures.append("Unknown legacy career entries were not marked as legacy provenance.")
+
+
 func _test_partner_death_provenance(database: GameDatabase, failures: Array[String]) -> void:
 	var campaign = _make_campaign_store()
 	campaign.state = campaign.create_new_campaign(database)
@@ -249,6 +299,12 @@ func _test_partner_death_provenance(database: GameDatabase, failures: Array[Stri
 		failures.append("The fallen fighter's campaign state was not committed with the relationship memory.")
 	if _bond_history_count(varro_dama_bond, "partner_death") != 1 or _bond_history_count(dama_varro_bond, "partner_death") != 1:
 		failures.append("The real partner-death event was not recorded exactly once on both reciprocal bond histories.")
+	var fallen_chronicle: Dictionary = campaign.get_fighter_relationship_history("glad-varro", "", 0, 20)
+	var survivor_chronicle: Dictionary = campaign.get_fighter_relationship_history("glad-dama", "", 0, 20)
+	if _relationship_event_count(fallen_chronicle, "partner_death") != 0:
+		failures.append("The fallen fighter's personal chronicle recorded the survivor's partner-death loss.")
+	if _relationship_event_count(survivor_chronicle, "partner_death") != 1:
+		failures.append("The survivor's personal chronicle did not record the partner-death loss exactly once.")
 	if int(varro_dama_bond.get("respect", 0)) != int(varro_bond_before.get("respect", 0)) + 3 or int(dama_varro_bond.get("respect", 0)) != int(dama_bond_before.get("respect", 0)) + 3:
 		failures.append("The partner-death event did not apply its bounded respect effect reciprocally.")
 	if _bond_history_count(_bond_for(freed_cassian, "glad-varro"), "partner_death") != 0 or _bond_history_count(_bond_for(fallen_varro, "glad-cassian"), "partner_death") != 0:
@@ -724,6 +780,14 @@ func _bond_history_count(bond: Dictionary, event_id: String) -> int:
 	var count := 0
 	for event in bond.get("history", []):
 		if str(event.get("type", "")) == event_id:
+			count += 1
+	return count
+
+
+func _relationship_event_count(page: Dictionary, event_id: String) -> int:
+	var count := 0
+	for event in page.get("events", []):
+		if str(event.get("eventId", "")) == event_id:
 			count += 1
 	return count
 

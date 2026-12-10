@@ -159,3 +159,21 @@ test('personal relationship chronicle pages through bounded career history witho
   assert.match(native, /personal relationship chronicle did not page through all bounded career events/);
   assert.match(native, /Perpetrator role\/provenance did not survive save\/load/);
 });
+
+
+test('the chronicle stores applied deltas, resolves legacy text and keeps partner death off the fallen fighter', () => {
+  assert.match(store, /return \{"dropped": dropped_partner_id, "applied": applied\}/);
+  assert.match(store, /func _append_relationship_career_event\(owner: Dictionary, partner: Dictionary, event_id: String, event_role: String, applied: Dictionary, event_day: int\)/);
+  assert.match(store, /int\(bond\["affinity"\]\) - before_affinity/);
+  assert.match(store, /"delta": clampi\(int\(applied\["affinity"\]\), -100, 100\)/);
+  assert.match(store, /func _find_roster_fighter_index_by_name\(/);
+  assert.match(store, /func _legacy_relationship_partner_name\(/);
+  assert.match(store, /"legacy": legacy/);
+  assert.match(store, /if event_id == "partner_death" and/);
+  assert.match(main, /LEGACY MEMORY/);
+  assert.match(native, /func _test_applied_delta_provenance\(/);
+  assert.match(native, /Compact bond history stored the theoretical betrayal delta/);
+  assert.match(native, /Career provenance stored the theoretical betrayal delta/);
+  assert.match(native, /Legacy career entries did not resolve a partner name/);
+  assert.match(native, /fallen fighter's personal chronicle recorded/);
+});

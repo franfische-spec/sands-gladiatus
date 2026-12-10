@@ -964,14 +964,21 @@ func _build_relationship_history_view() -> void:
 		chronicle_list.add_child(_label("No relationship events have been recorded for this gladiator yet.", 9, Color("#988d7b")))
 	else:
 		for event in chronicle_events:
-			var event_role := str(event.get("role", "participant"))
-			var role_label := "PERPETRATOR" if event_role == "perpetrator" else "VICTIM" if event_role == "victim" else "SHARED"
-			chronicle_list.add_child(_label("DAY %d · %s · %s · %+d AFFINITY" % [
-				int(event.get("day", 1)),
-				str(event.get("partnerName", "Former companion")),
-				role_label,
-				int(event.get("affinityDelta", 0))
-			], 9, Color("#c8b99d")))
+			var event_partner_name := str(event.get("partnerName", "Unknown companion"))
+			if bool(event.get("legacy", false)):
+				chronicle_list.add_child(_label("DAY %d · %s · LEGACY MEMORY" % [
+					int(event.get("day", 1)),
+					event_partner_name
+				], 9, Color("#c8b99d")))
+			else:
+				var event_role := str(event.get("role", "participant"))
+				var role_label := "PERPETRATOR" if event_role == "perpetrator" else "VICTIM" if event_role == "victim" else "SHARED"
+				chronicle_list.add_child(_label("DAY %d · %s · %s · %+d AFFINITY" % [
+					int(event.get("day", 1)),
+					event_partner_name,
+					role_label,
+					int(event.get("affinityDelta", 0))
+				], 9, Color("#c8b99d")))
 			var detail_label := _label(str(event.get("text", "Relationship memory")), 9, Color("#a99e8c"))
 			detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			chronicle_list.add_child(detail_label)
