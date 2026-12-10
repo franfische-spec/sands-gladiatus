@@ -527,10 +527,7 @@ func _build_architect_view() -> void:
 	room_list.add_child(_label("%d rooms commissioned · %d occupied · choose each occupant yourself." % [
 		chamber_count, assignments.size()
 	], 10, Color("#b8aa91")))
-	var appointed_doctore_id := str(campaign.state.get("doctore", {}).get("fighterId", ""))
 	for fighter in campaign.state.get("roster", []):
-		if str(fighter.get("id", "")) == appointed_doctore_id:
-			continue
 		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
 			continue
 		var fighter_id := str(fighter.get("id", ""))
@@ -1418,7 +1415,10 @@ func _build_arena_view() -> void:
 
 func _eligible_arena_roster() -> Array:
 	var eligible: Array = []
+	var appointed_doctore_id := str(campaign.state.get("doctore", {}).get("fighterId", ""))
 	for fighter in campaign.state.get("roster", []):
+		if str(fighter.get("id", "")) == appointed_doctore_id:
+			continue
 		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
 			continue
 		if int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", fighter.get("maxHp", 1))) <= 0:

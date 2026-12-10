@@ -33,6 +33,15 @@ test("Training page exposes instructor, teaching identity, weekly plan and capac
     assert.ok(main.includes(id), "missing Doctore UI contract: " + id);
   }
   assert.match(main, /campaign\.configure_doctore_lesson/);
+  const arenaStart = main.indexOf("func _eligible_arena_roster");
+  const arenaEnd = main.indexOf("func _available_ffa_houses", arenaStart);
+  const arena = main.slice(arenaStart, arenaEnd);
+  assert.match(arena, /appointed_doctore_id/);
+  assert.match(arena, /fighter\.get\("id", ""\).*appointed_doctore_id|fighter\.get\("id", ""\).*== appointed_doctore_id/);
+  const chamberStart = main.indexOf("ASSIGN PRIVATE CHAMBERS");
+  const chamberEnd = main.indexOf("func ", chamberStart + 1);
+  const chambers = main.slice(chamberStart, chamberEnd);
+  assert.doesNotMatch(chambers, /appointed_doctore_id/);
   assert.match(workflow, /tests\/native-doctore-progression\.test\.cjs/);
   assert.match(workflow, /doctore_progression_native_test\.gd/);
   assert.match(capture, /UI_DOCTORE_DOSSIER_OK/);
