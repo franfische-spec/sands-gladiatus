@@ -1865,6 +1865,7 @@ func _normalize_bond(raw_bond: Dictionary, partner_id: String = "") -> Dictionar
 		"resentment": clampi(int(raw_bond.get("resentment", maxi(0, roundi(float(-affinity) * 0.5)))), 0, 100),
 		"admiration": clampi(int(raw_bond.get("admiration", 50 + roundi(float(maxi(0, affinity)) * 0.2))), 0, 100),
 		"obligation": clampi(int(raw_bond.get("obligation", 0)), 0, 100),
+		"lastDrillConflictDay": maxi(0, int(raw_bond.get("lastDrillConflictDay", 0))),
 		"history": history
 	}
 
@@ -1938,6 +1939,8 @@ func _apply_bond_event_to_owner(owner: Dictionary, partner_id: String, event_id:
 		bond[dimension] = clampi(int(bond.get(dimension, 50)) + int(effect.get(dimension, 0)) * magnitude, 0, 100)
 	bond["kind"] = "friend" if int(bond["affinity"]) >= 45 else "rival" if int(bond["affinity"]) <= -45 else "acquaintance"
 	bond["lastDay"] = event_day
+	if event_id == "drill_conflict":
+		bond["lastDrillConflictDay"] = event_day
 	bond["events"] = mini(99, int(bond.get("events", 0)) + 1)
 	var history: Array = bond.get("history", [])
 	history.append({"type": event_id, "day": event_day, "delta": clampi(int(effect.get("affinity", 0)) * magnitude, -20, 20)})
@@ -2191,11 +2194,15 @@ func _bond_pair_recent_event(roster: Array, first_id: String, second_id: String,
 	var current_day := maxi(1, int(state.get("day", 1)))
 	for bond_value in [values.get("first", {}), values.get("second", {})]:
 		var bond: Dictionary = bond_value
+		var last_conflict_day := int(bond.get("lastDrillConflictDay", 0))
+		if last_conflict_day > 0 and current_day >= last_conflict_day and current_day - last_conflict_day < 7:
+			return true
 		for event_value in bond.get("history", []):
 			if not event_value is Dictionary:
 				continue
 			var event: Dictionary = event_value
-			if str(event.get("type", "")) == event_id and current_day - int(event.get("day", current_day)) < 7:
+			var event_day := int(event.get("day", current_day))
+			if str(event.get("type", "")) == event_id and event_day <= current_day and current_day - event_day < 7:
 				return true
 	return false
 
