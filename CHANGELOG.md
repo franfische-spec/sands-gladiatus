@@ -1,3 +1,10 @@
+## 2026-12-10 — Arena visual pass: runtime validation
+
+- Executed the pending runtime validation for the isolated Arena presentation branch (`chatgpt/p234-arena-visual-pass`) with portable Node 22.14.0 and Godot 4.7.2.stable.
+- Fixed a blocking Parse Error at `scripts/arena_stage.gd:746` (`var skin :=` could not infer a type from the untyped crowd palette array, breaking `main.gd` compilation): the variable is now declared `Color` (commit `197e73f2be8be4a3aa5cf5a04b15e49275b7cbed`).
+- On the corrected tree: Godot import and headless boot exit 0 with no error matches; full `godot_native_test.gd` passes; generated and visually inspected real 1v1/3v3/5v5 arena captures (subtle crowd detail/sway, deterministic sand wear, bounded event-linked blood marks, no fabricated fallen props).
+- Full local Node suite: 689/699 passing. The 9 failures are the already-documented paused human/gladiator art contracts; the 10th is a Windows CRLF-checkout artifact against an LF regex in the surface-detail contract (passes after LF normalization). No paused artwork was modified, PR #31 remains draft/unmerged, and no CI run for this standalone branch is claimed.
+
 ## 2026-12-10 — P230: Native Doctore instruction and lesson plans
 
 - Added persistent Doctore appointment and teaching identity: Itinerant Master (broader pupil capacity) or Schoolmaster (same-school pupils and stronger matching-school stat instruction).

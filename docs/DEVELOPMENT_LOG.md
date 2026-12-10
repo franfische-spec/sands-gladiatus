@@ -26,3 +26,11 @@
 - Restored sparse crowd cheering threshold `0.88`. Final source/test head for this correction: `465bb8e074f5fa3b55e477faa38685835aefe4f9`.
 - 8/8 targeted static source-contract checks passed after the correction. This does not replace Node, Godot import/parse/boot, runtime captures or GitHub Actions; none of those have run for this branch.
 - OpenCode audit accepted and recorded in the Prometheor journal. Argos handoff expired without delivery; Argos remains scheduled. PR #31 remains unchanged.
+
+
+## Arena visual pass — runtime validation — 2026-12-10
+
+- Remote head revalidated: `9568f5736386d242b683a969d5f00c4de8eff102`. Runtime execution found a second P0: Parse Error at `scripts/arena_stage.gd:746` (`var skin :=` type inference from the untyped `skin_palette` array), breaking `main.gd` compilation on import/boot. Fixed in commit `197e73f2be8be4a3aa5cf5a04b15e49275b7cbed` (`var skin: Color`), pushed to `chatgpt/p234-arena-visual-pass`.
+- On the corrected tree (portable Node 22.14.0, Godot 4.7.2.stable): import exit 0 / 0 error matches; boot exit 0 / 0 error matches; full `godot_native_test.gd` exit 0; focused arena Node contracts 26/27 (the 1 failure is a CRLF-checkout artifact against an LF regex, verified by LF normalization); full `node --test` 689/699 with failures limited to the 9 known paused-art contracts plus that CRLF artifact.
+- Captures 1v1/3v3/5v5 generated via `capture_team_combat_review.gd` (`gl_compatibility`, exit 0) and visually inspected: subtle crowd detail, light sand wear, bounded blood marks by fallen fighters, no fabricated props. PNGs stay uncommitted under `art/generated/`.
+- Still pending: GitHub Actions on this standalone branch, p95 frame-time measurement, manual playthrough. PR #31 untouched/draft; human/gladiator art pause intact; no merge.
