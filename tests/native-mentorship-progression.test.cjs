@@ -53,9 +53,9 @@ test('cross-school disciplines are limited to one borrowed passive and preserve 
   assert.match(skill, /"reason": "already-equipped"/);
   assert.match(skill, /fighter\["crossSchool"\] = \{\}/);
   assert.match(skill, /var borrowed := cross_school_discipline\(fighter, catalog, mastered_schools\)/);
-  assert.match(skill, /raw_bonuses\[key\] = int\(raw_bonuses\.get\(key, 0\)\) \+ int\(borrowed_bonus\[key\]\)/);
-  assert.match(skill, /result\[key\] = int\(floor\(float\(raw_bonuses\[key\]\) \* mastery_scale\)\)/);
   assert.match(skill, /var mastery_scale := 1\.0 \+ float\(mastery_rank\) \* 0\.1/);
+  assert.match(skill, /result\[key\] = int\(result\.get\(key, 0\)\) \+ int\(floor\(float\(bonus\[key\]\) \* mastery_scale\)\)/);
+  assert.match(skill, /result\[key\] = int\(result\.get\(key, 0\)\) \+ int\(floor\(float\(borrowed_bonus\[key\]\) \* mastery_scale\)\)/);
   assert.match(store, /func equip_cross_school_discipline\(/);
   assert.match(store, /func clear_cross_school_discipline\(/);
   const equipStart = store.indexOf("func equip_cross_school_discipline");
