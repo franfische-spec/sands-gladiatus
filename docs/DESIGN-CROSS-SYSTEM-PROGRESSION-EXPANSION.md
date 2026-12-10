@@ -175,3 +175,10 @@ Native combat recognizes a borrowed Sagittarius signature with a bow and a borro
 Exact-head Godot Native CI [48451190947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190947) passed with 248/248 Node contracts, the dedicated native mentorship/Doctore/Lanista tests, Godot import/boot, Allegro atlas validation, review captures and Windows/Linux exports. The separate Game CI still reports nine paused human/gladiator visual-contract failures; no art or those assertions were modified.
 
 **Follow-up design gate:** compare the available foreign passive choices with legacy foreign-school progression depth and prerequisites. Do not let the apprenticeship grant a level-24 capstone or an entire foreign tree by implication. A valid transfer must remain a bounded learning opportunity, separate from native school mastery.
+
+
+### P232 legacy contract audit — weapon mastery scaling remains open
+
+- The legacy foreign-school picker intentionally exposes the full passive catalogue from a foreign school once the school is mastered or taught. It allows one borrowed passive and charges one skill point for equipping/replacing it; it does not impose a second foreign-path/level gate. The native one-slot picker follows this contract.
+- Legacy `classSkillBonuses` scales both native learned passives and the borrowed passive by `1 + combatMasteryRank(fighter, fighterSkillMasteryCategory(fighter)) × 0.1`. Combat proficiencies are seven separate values (sword, spear, bow, crossbow, dualWield, unarmed, disarm), each normalized to 0–100 and displayed as ten ranks.
+- The current native Godot progression adds skill bonuses without that proficiency-based mastery multiplier. P233 should port the seven use-based proficiency tracks and apply one consistent, capped scale to both native and borrowed class passives. Keep Doctore Tactical Lessons separate/unscaled, as the legacy system does.
