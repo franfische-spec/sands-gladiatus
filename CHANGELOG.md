@@ -1,3 +1,13 @@
+## 2026-12-10 — P230: Native Doctore instruction and lesson plans
+
+- Added persistent Doctore appointment and teaching identity: Itinerant Master (broader pupil capacity) or Schoolmaster (same-school pupils and stronger matching-school stat instruction).
+- Added five weekly lesson plans with bounded Agility, Defence and Technique gains, group morale, or recovery/injury treatment.
+- Added capacity- and eligibility-validated pupil rosters, retired Instructor-role eligibility, weekly reports/teaching XP, save migration defaults and a native Training Yard dossier.
+- Kept the appointed Doctore out of pupil stations, focused drills and Arena deployment while preserving private-chamber eligibility.
+- Exact-head Godot Native CI [48440400210](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48440400210) passed: 42 successful steps, 239/239 Node contracts, dedicated native Doctore progression test, native captures, Allegro validation and Windows/Linux desktop exports.
+- Review capture: [Training Yard P230 · 1600×900](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48440400210). PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) remains draft and unmerged.
+- Separate Game CI remains red (9 Ubuntu, 19 Windows test failures); no paused gladiator/human artwork was changed. Windows-only non-art failures remain under triage. Manual desktop playthrough and p95 60 FPS profiling remain unverified.
+
 ## 2026-12-10 — P228/P229: Lanista and Household policy exact-head verification
 
 - Synchronized draft PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) with the latest integration base 62a2aed4de9bb1d8381def304aacca9acf2d86ec using a normal two-parent merge commit (91accf2c7501a4b37a615ab79df004729d6a3a60); no force-push or target-branch merge.

@@ -156,7 +156,8 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] P228: port the eight existing Lanista disciplines into native Godot command, household, and influence branches with save-safe progression, prerequisites, XP/points, a native UI, and live campaign effects; exact-head Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed.
 - [x] P229: add the first mutually exclusive Household policy fork: House Steward preserves grain, while Yard Prefect shortens specialist-facility training in exchange for per-trainee weekly food upkeep; unpaid drills do not progress. Exact-head Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed.
 - [ ] Expand Lanista beyond the legacy eight with deeper personnel roles, recruitment/retention, and further mutually meaningful strategic trade-offs.
-- [ ] Deepen Doctore specialization through focused lesson plans, teaching identity, instructor capacity, and limited technique transfer; integrate existing mentorship and veteran instructors.
+- [x] P230 first native Doctore teaching slice: appoint living or retired Instructor-role teachers; add Itinerant Master/Schoolmaster identities, capacity-limited pupils, five weekly lesson plans, bounded attribute/morale/recovery effects, teaching XP, save compatibility and Training Yard UI. Exact-head Godot Native CI [48440400210](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48440400210) passed.
+- [ ] Extend Doctore specializations with mentorship-driven technique transfer, deeper school-specific teaching and additional instructor skills; preserve existing mentorship bonds and fighter skill IDs.
 - [ ] Preview complete specialization paths and future node costs before commitment; evaluate a costly, limited retraining option that preserves career history.
 - [ ] Add repeatable progression-balance simulations across all 16 schools, both paths, novice/mid/late builds, weapons, combat formats, weather, and mentorship states.
 - [x] Expand the school catalogue to exactly 350 unique nodes across all 16 schools: 16 shared roots, two 10-node paths per school, and 14 level-24 capstones distributed symmetrically across seven schools.
@@ -1154,3 +1155,17 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Complete Godot import/boot, Allegro build/self-test, production atlas export/validation, UI and 1v1/3v3/5v5/Ludus captures, plus Windows/Linux desktop exports.
 - [ ] Resolve the remaining separate Game CI legacy source-contract failures without touching paused human/gladiator artwork.
 - [ ] Continue with Doctore teaching identity, capacity-limited lesson plans and bounded technique transfer; avoid another generic training-XP multiplier.
+
+
+## P230 — Native Doctore instructor and weekly lesson plans (2026-12-10)
+
+- [x] Add persistent instructor appointment, including eligible retired veterans whose household retirement role is Instructor.
+- [x] Add Itinerant Master and Schoolmaster teaching identities with different pupil capacity/school eligibility.
+- [x] Add five weekly plans: Tempo & Footwork, Guard & Measure, Arms & Weapon Handling, Formation Drill, and Recovery & Conditioning.
+- [x] Enforce teacher/pupil eligibility, capacity, school matching, and exclusion of the appointed Doctore from pupil drills, facility assignments and Arena deployment.
+- [x] Persist lesson assignments and reports; preserve old-save defaults and validate weekly effects with native tests.
+- [x] Add the native Training Yard Doctore dossier and deterministic 1600×900 review capture.
+- [x] Pass exact-head Godot Native CI [48440400210](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48440400210): 42 successful steps, 239/239 Node contracts, native Doctore/Lanista/facility tests, Allegro, captures and Windows/Linux exports.
+- [ ] Continue with deeper Doctore skills and mentorship-based technique transfer.
+- [ ] Resolve the remaining separate Game CI failures without changing paused human/gladiator artwork; latest observed result on this head: 9 Ubuntu and 19 Windows failures, with Windows-only non-art contracts still under triage.
+- [ ] Complete a manual desktop playthrough and measured p95 60 FPS profiling; CI export success is not a manual runtime/performance claim.
