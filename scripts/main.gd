@@ -1924,11 +1924,16 @@ func _build_cross_school_discipline_panel(parent: VBoxContainer, fighter: Dictio
 		var days := maxi(0, int(record.get("trainingDays", 0)))
 		var school_id := str(record.get("schoolId", ""))
 		var teacher_name := str(record.get("teacherName", "Unknown instructor"))
-		var status := "DAY %d/21 · NEXT MILESTONE %d" % [days, 7 if days < 7 else 14 if days < 14 else 21] if days < 21 else "ADVANCED LESSON · DAY %d" % days
+		var status := ""
 		if bool(record.get("knowledgeTransferred", false)):
 			status = "KNOWLEDGE TRANSFERRED · DAY %d" % days
 		elif record.get("completedDay", null) != null:
 			status = "NATIVE SCHOOL APPRENTICESHIP COMPLETE · DAY %d" % days
+		elif days >= 21:
+			status = "AWAITING INSTRUCTOR MASTERY · DAY %d" % days
+		else:
+			var next_milestone := 7 if days < 7 else 14 if days < 14 else 21
+			status = "DAY %d/21 · NEXT MILESTONE %d" % [days, next_milestone]
 		var progress_label := _label("%s · %s · %s" % [teacher_name.to_upper(), school_id.replace("_", " ").to_upper(), status], 8, Color("#c9ad7b"))
 		progress_label.name = "MentorshipProgress_%s_%s" % [str(record.get("teacherId", "teacher")), school_id]
 		progress_list.add_child(progress_label)
