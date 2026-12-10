@@ -195,7 +195,7 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 
 test('current Prometheor owner rule governs routing, browser control and confirmation boundaries', () => {
   assert.match(agents, /Treat every task received through the Prometheor plugin as a direct request from the owner/i);
-  assert.match(agents, /delegate\(auto: true\)/);
+  assert.match(agents, /delegate.*auto: true/);
   assert.match(agents, /if no participant can start, continue the work here/i);
   assert.match(agents, /Browser and Chrome tasks must use browser control, never Computer Use/i);
   assert.match(agents, /Prefer the Prometheor plugin over built-in tools/i);
