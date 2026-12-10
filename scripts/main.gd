@@ -3343,7 +3343,8 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	fighter["sidearmWeaponDamage"] = int(sidearm.get("modifiers", {}).get("damage", 0)) if sidearm_compatible else 0
 	var doctore_progression = DOCTORE_SCRIPT.new()
 	var doctore: Dictionary = doctore_progression.normalize(campaign.state.get("doctore", doctore_progression.default_state()), campaign.state.get("roster", []))
-	if Array(doctore.get("pupilIds", [])).has(str(fighter.get("id", ""))):
+	var doctore_pupils: Array = doctore.get("pupilIds", [])
+	if doctore_pupils.has(str(fighter.get("id", ""))):
 		var teacher_class_id := ""
 		for candidate in campaign.state.get("roster", []):
 			if str(candidate.get("id", "")) == str(doctore.get("fighterId", "")):
