@@ -3341,6 +3341,16 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	fighter["sidearmWeaponId"] = sidearm_id if sidearm_compatible else ""
 	fighter["sidearmWeaponType"] = str(sidearm.get("weaponType", "")) if sidearm_compatible else ""
 	fighter["sidearmWeaponDamage"] = int(sidearm.get("modifiers", {}).get("damage", 0)) if sidearm_compatible else 0
+	var doctore_progression = DOCTORE_SCRIPT.new()
+	var doctore: Dictionary = doctore_progression.normalize(campaign.state.get("doctore", doctore_progression.default_state()), campaign.state.get("roster", []))
+	if Array(doctore.get("pupilIds", [])).has(str(fighter.get("id", ""))):
+		var teacher_class_id := ""
+		for candidate in campaign.state.get("roster", []):
+			if str(candidate.get("id", "")) == str(doctore.get("fighterId", "")):
+				teacher_class_id = str(candidate.get("classId", ""))
+				break
+		var doctore_effects: Dictionary = doctore_progression.effects(doctore, teacher_class_id, str(fighter.get("classId", "")))
+		bonuses["techniqueDamage"] = int(bonuses.get("techniqueDamage", 0)) + int(doctore_effects.get("techniqueDamage", 0))
 	fighter["skillBonuses"] = bonuses
 	return fighter
 
@@ -3875,6 +3885,7 @@ func _build_doctore_instruction_panel(parent: VBoxContainer) -> void:
 			break
 	if teacher.is_empty():
 		body.add_child(_label("Choose a living instructor or a retired veteran whose role is Instructor. The appointed Doctore cannot be assigned as their own pupil.", 9, Color("#aaa08d")))
+		_build_doctore_specializations(body, doctore, progression)
 		return
 	var capacity := progression.pupil_capacity(doctore)
 	var current_pupils: Array = doctore.get("pupilIds", [])
@@ -3943,6 +3954,93 @@ func _build_doctore_instruction_panel(parent: VBoxContainer) -> void:
 			str(report.get("text", "")), int(report.get("pupilsProcessed", 0)),
 			current_pupils.size(), int(report.get("teachingXp", 0))
 		], 8, Color("#b18b57")))
+	_build_doctore_specializations(body, doctore, progression)
+
+
+func _build_doctore_specializations(parent: VBoxContainer, doctore: Dictionary, progression) -> void:
+	var section := VBoxContainer.new()
+	section.name = "DoctoreSpecializations"
+	section.add_theme_constant_override("separation", 6)
+	parent.add_child(section)
+	section.add_child(_label("DOCTORE SPECIALIZATIONS · %d SKILL POINTS" % int(doctore.get("skillPoints", 0)), 9, Color("#c4a16b"), true))
+	section.add_child(_label("Choose how this instructor teaches. Each rank costs one Doctore skill point; prerequisites and current ranks remain visible.", 8, Color("#aaa08d")))
+	var grid := GridContainer.new()
+	grid.name = "DoctoreSpecializationGrid"
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	section.add_child(grid)
+	for skill_value in progression.SKILLS:
+		var skill: Dictionary = skill_value
+		var skill_id := str(skill.get("id", ""))
+		var state: Dictionary = progression.skill_state(doctore, skill_id)
+		var current_rank := int(state.get("rank", progression.rank(doctore, skill_id)))
+		var maximum := int(skill.get("maxRank", 1))
+		var card := PanelContainer.new()
+		card.name = "DoctoreSkillCard_%s" % skill_id
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel", _panel_style(Color("#211d18"), Color("#574633"), 0))
+		grid.add_child(card)
+		var card_body := HBoxContainer.new()
+		card_body.add_theme_constant_override("separation", 8)
+		card.add_child(_with_margin(card_body, 7, 7))
+		var details := VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.add_theme_constant_override("separation", 3)
+		card_body.add_child(details)
+		details.add_child(_label("%s · %d/%d" % [str(skill.get("name", skill_id)), current_rank, maximum], 9, Color("#e0cfad"), true))
+		var description := _label(str(skill.get("description", "")), 8, Color("#aaa08d"))
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(description)
+		var state_text := ""
+		match str(state.get("state", "locked")):
+			"available":
+				state_text = "READY TO LEARN"
+			"points":
+				state_text = "NEED 1 SKILL POINT"
+			"maxed":
+				state_text = "MAXIMUM RANK"
+			"locked":
+				var reason := str(state.get("reason", "locked"))
+				if reason == "level":
+					state_text = "REQUIRES DOCTORE LEVEL %d" % int(state.get("unlock", {}).get("requiredLevel", 1))
+				elif reason == "prerequisite":
+					var missing: Array = state.get("unlock", {}).get("missing", [])
+					if not missing.is_empty():
+						var required: Dictionary = missing[0]
+						var required_skill: Dictionary = progression.find_skill(str(required.get("id", "")))
+						state_text = "REQUIRES %s RANK %d" % [str(required_skill.get("name", required.get("id", "SKILL"))).to_upper(), int(required.get("rank", 1))]
+					else:
+						state_text = "PREREQUISITE REQUIRED"
+				else:
+					state_text = "UNAVAILABLE"
+		details.add_child(_label(state_text, 7, Color("#b18b57")))
+		var action := _button("MAXED" if current_rank >= maximum else "LEARN" if current_rank == 0 else "UPGRADE", Color("#745538"))
+		action.name = "DoctoreSkill_%s" % skill_id
+		action.disabled = str(state.get("state", "")) != "available"
+		action.pressed.connect(_on_purchase_doctore_skill.bind(skill_id))
+		card_body.add_child(action)
+
+
+func _on_purchase_doctore_skill(skill_id: String) -> void:
+	var result: Dictionary = campaign.purchase_doctore_skill(skill_id)
+	if not bool(result.get("ok", false)):
+		var messages := {
+			"unknown-skill": "That Doctore specialization is not recognized.",
+			"max-rank": "This specialization has reached its maximum rank.",
+			"level": "The Doctore has not reached the required teaching level.",
+			"prerequisite": "Learn the required teaching specialization first.",
+			"points": "The Doctore needs an available skill point."
+		}
+		var reason := str(result.get("reason", "locked"))
+		var notice := AcceptDialog.new()
+		notice.dialog_text = str(messages.get(reason, "This specialization cannot be learned yet."))
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("training")
 
 func _on_assign_doctore(selector: OptionButton) -> void:
 	if selector == null or selector.selected < 0:
@@ -4010,13 +4108,29 @@ func _on_train_fighter(fighter_id: String) -> void:
 		show_view("training")
 		return
 	campaign.award_fighter_experience(fighter_id, 12)
-	campaign.record_weekly_drill(fighter_id)
-	for fighter in campaign.state.get("roster", []):
-		if str(fighter.get("id", "")) == fighter_id:
-			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4)
-			break
+	var drill_result: Dictionary = campaign.record_weekly_drill(fighter_id)
+	if not bool(drill_result.get("ok", false)):
+		campaign.state["eventLog"].append("%s could not complete the focused drill." % str(target.get("name", "This fighter")))
+		campaign.save_campaign()
+		show_view("training")
+		return
+	var precision_gained := false
+	for fighter_index in range(campaign.state.get("roster", []).size()):
+		var fighter: Dictionary = campaign.state["roster"][fighter_index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4)
+		if bool(drill_result.get("precisionBonus", false)):
+			var current_technique := int(fighter.get("technique", 0))
+			fighter["technique"] = mini(10, current_technique + 1)
+			precision_gained = int(fighter["technique"]) > current_technique
+		campaign.state["roster"][fighter_index] = fighter
+		break
 	campaign.state["morale"] = mini(100, int(campaign.state.get("morale", 50)) + 1)
-	campaign.state["eventLog"].append("A focused drill was completed in the training yard.")
+	var drill_message := "A focused drill was completed in the training yard."
+	if precision_gained:
+		drill_message += " The Doctore's Drillmaster doctrine added +1 Technique."
+	campaign.state["eventLog"].append(drill_message)
 	campaign.save_campaign()
 	show_view("training")
 
