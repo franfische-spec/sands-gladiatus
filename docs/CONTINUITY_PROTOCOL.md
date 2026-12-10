@@ -69,7 +69,7 @@ Ask before irreversible actions, spending money/credits, sending or publishing t
 
 ## Start of every session
 
-1. Read `AGENTS.md`, this file, and the latest section of `docs/ARGOS_HANDOFF.md` before changing anything.
+1. Read `AGENTS.md`, this file, the latest section of `docs/ARGOS_HANDOFF.md`, and the newest handoff supplement linked from `ROADMAP.md` when present. The historical handoff is a large monolith; do not overwrite or truncate it to append a checkpoint.
 2. Fetch the active branch and exact HEAD from GitHub. Check the current working tree/PR/CI state when the environment permits it. Do not assume a remembered SHA, branch or test result is still current.
 3. Identify the next concrete task and avoid overwriting parallel work. Use a separate worktree/branch for independent agents and reconcile changes deliberately.
 
