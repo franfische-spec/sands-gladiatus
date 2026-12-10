@@ -290,7 +290,7 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 			target_sprite.set_impact_emphasis(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		if team_mode:
 			var impact_position := _team_actor_impact_position(target_id, kind, source_id, impact_ranged)
-		_record_battle_aftermath(kind, impact_position, target_sprite, team_mode, impact_damage, impact_critical)
+			_record_battle_aftermath(kind, impact_position, target_sprite, team_mode, impact_damage, impact_critical)
 			if impact_position == Vector2.ZERO:
 				_spawn_impact(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 			else:
@@ -748,7 +748,7 @@ func _draw_audience_row(w: float, y: float, tier: int) -> void:
 			if person % 5 == 0:
 				draw_rect(Rect2(x + 1.0, body_y - 3.0, 2.0, 1.0), hair_palette[(person + tier) % hair_palette.size()])
 		# Sparse cheers and a slower wave preserve the fighters' visual dominance.
-		var cheering := not _reduced_motion and person % 7 == tier % 7 and sin(_clock * 0.72 + float(person * 11 + tier * 7)) > 0.82
+		var cheering := not _reduced_motion and person % 7 == tier % 7 and sin(_clock * 0.72 + float(person * 11 + tier * 7)) > 0.88
 		var wave := sin(_clock * 0.45 - float(person) * 0.18 + float(tier) * 0.7)
 		var waving := not _reduced_motion and person % 9 == 4 and wave > 0.72
 		if cheering:
