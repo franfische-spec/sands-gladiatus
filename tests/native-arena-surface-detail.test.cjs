@@ -41,3 +41,19 @@ test('sand horizon seam stays inside the arena apron instead of crossing combata
   assert.match(stage, /draw_rect\(Rect2\(w \* 0\.16, top_y - 1\.0, w \* 0\.68, 1\.0\), Color\(shadow_sand, 0\.45\)\)/);
   assert.doesNotMatch(stage, /Rect2\(0, h \* 0\.70, w, 1\.0\)/);
 });
+
+test('arena aftermath is tied to real combat events, bounded and drawn on the integer pixel grid', () => {
+  assert.match(stage, /const MAX_BLOOD_STAINS := 90/);
+  assert.match(stage, /func _record_battle_aftermath\(kind: String, impact_position: Vector2, target_sprite: PixelFighter/);
+  assert.match(stage, /if target_sprite == null or not is_instance_valid\(target_sprite\):/);
+  assert.match(stage, /if size\.x <= 0\.0 or size\.y <= 0\.0 or position == Vector2\.ZERO/);
+  assert.match(stage, /while _blood_stains\.size\(\) > MAX_BLOOD_STAINS:[\s\S]*?_blood_stains\.pop_front\(\)/);
+  assert.match(stage, /_draw_blood_stains\(\)/);
+  const drawStart = stage.indexOf('func _draw_blood_stains()');
+  const drawEnd = stage.indexOf('func _draw_contact_shadows()', drawStart);
+  assert.ok(drawStart >= 0 && drawEnd > drawStart, 'blood renderer should have a bounded function block');
+  const drawBlock = stage.slice(drawStart, drawEnd);
+  assert.match(drawBlock, /draw_rect\(Rect2\(Vector2\(core_x, core_y\), Vector2\(core_w, core_h\)\)/);
+  assert.doesNotMatch(drawBlock, /draw_circle|draw_colored_polygon/);
+  assert.doesNotMatch(stage, /_fallen_remains|MAX_FALLEN_REMAINS|func _draw_fallen_remains/);
+});
