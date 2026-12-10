@@ -10,6 +10,7 @@ const mentorship = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/
 const store = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/campaign_store.gd'), 'utf8'));
 const skill = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/skill_system.gd'), 'utf8'));
 const main = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8'));
+const simulator = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8'));
 const nativeTest = normalizeSourceText(fs.readFileSync(path.join(root, 'tests/mentorship_progression_native_test.gd'), 'utf8'));
 const workflow = normalizeSourceText(fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8'));
 const capture = normalizeSourceText(fs.readFileSync(path.join(root, 'tools/capture_ui_review.gd'), 'utf8'));
@@ -73,6 +74,10 @@ test('native skill view shows taught/mastered foreign school passive options and
   assert.match(main, /func _on_clear_cross_school_discipline/);
   assert.match(main, /skill_system\.calculate_bonuses\(fighter, database\.catalog, mastered_schools\)/);
   assert.match(main, /crossSchoolTechniqueName/);
+  assert.match(simulator, /crossSchoolTechniqueSchoolId/);
+  assert.match(simulator, /borrowed_school_id == "sagittarius" and weapon_type == "bow"/);
+  assert.match(simulator, /borrowed_school_id == "ballistarius" and weapon_type == "crossbow"/);
+  assert.match(nativeTest, /_ranged_signature_id/);
   assert.match(nativeTest, /MENTORSHIP PROGRESSION PASSED/);
   assert.match(workflow, /mentorship_progression_native_test\.gd/);
   assert.match(workflow, /native-mentorship-progression\.test\.cjs/);
