@@ -56,10 +56,24 @@ test('the relationship chronicle exposes the five dimensions and recent events w
   for (const dimension of ['trust', 'respect', 'resentment', 'admiration', 'obligation']) {
     assert.match(main, new RegExp('"' + dimension.toUpperCase() + '"'));
   }
-  assert.match(main, /history\.size\(\) - 4/);
+  assert.match(main, /for relationship in active_relationships:/);
+  assert.match(main, /for relationship in former_relationships:/);
+  assert.match(main, /history\.duplicate\(\)/);
+  assert.doesNotMatch(main, /history\.size\(\) - 4/);
   assert.match(native, /personal relationship query/);
   assert.match(capture, /"relationships\.png"/);
   assert.match(workflow, /art\/generated\/ui-review\/relationships\.png/);
+});
+
+test('asymmetric role events reuse the same dimensions without inventing a betrayal source', () => {
+  assert.match(store, /const BOND_ROLE_EFFECTS := \{/);
+  assert.match(store, /func _apply_bond_event_pair_to_roster\(/);
+  assert.match(store, /func _apply_asymmetric_bond_event_to_roster\(/);
+  assert.match(store, /func apply_asymmetric_bond_event\(source_id: String, target_id: String, event_id: String/);
+  assert.match(store, /func _bond_pair_is_strained\(roster: Array, first_id: String, second_id: String\)/);
+  assert.match(store, /_apply_asymmetric_bond_event_to_roster\(roster, source_id, target_id, "drill_conflict"\)/);
+  assert.match(native, /Asymmetric betrayal affinity did not land by role/);
+  assert.match(native, /strained shared drill did not resolve as drill_conflict/);
 });
 
 test('trusted reciprocal partners affect continuous rescue, shared focus and saved campaign events', () => {
