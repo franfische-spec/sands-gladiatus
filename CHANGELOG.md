@@ -1256,3 +1256,9 @@
 - New beast screenshot artifact `blood-and-laurel-beast-arena-review`, ID `16307169324`: all three stills and all three six-frame strips were downloaded/opened. Old Lion now reads with a wider, heavier, weathered mane and larger shoulders/body than the Numidian Lion; both sequences retain clear motion/attack changes. No human/gladiator art was modified.
 - Pinning `runs-on: ubuntu-24.04` avoided the package-availability failure on `ubuntu-latest`/Ubuntu 26.04 observed in run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041). The pinned run installed/compiled Allegro dependencies and passed all later gates.
 - Manual game playthrough and p95 60 FPS profiling are still separate, not covered by CI. No claims made about external agent integration; Prometheor remains disabled/unconnected.
+
+
+## 2026-12-10 — Game CI test harness repair
+
+- Fixed source-normalization helper initialization in the articulated-pose and body-articulation Node contracts. This addresses two cross-platform test-runner failures without changing game code, renderer output, sprites or paused visual assertions.
+- Exact-head Game CI verification is pending; the two separate physique/silhouette visual contracts remain paused under the owner's art delegation.
