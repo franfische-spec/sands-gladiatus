@@ -2276,3 +2276,6 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Asymmetric betrayal: first participant is perpetrator, second victim; their relationship dimension deltas differ and roles persist in reciprocal six-event bond history and structured personal careerHistory. Personal relationship chronicle pages through the existing bounded 120-entry careerHistory; eight-bond/five-dimension model is unchanged.
 - Paired facility training is still deterministic positive `training_respect`. No native `drill_conflict` or betrayal decision source exists yet. Do not add random weekly conflict or fabricate events from screen visits. A future source must be a deliberate gameplay choice/outcome with idempotency.
 - Tests added but not run: native roles/chronicle/save-load and Node source contracts. Godot import/parse/boot, Node runner, runtime UI captures and CI remain required. No PR or merge; PR #31 untouched.
+
+
+- Follow-up on the P234 chronicle: each new structured relationship career-history record stores the partner's display name at the time of the event. Timeline lookup prefers that saved name, preserving former/departed companions, and falls back to the roster name for older entries.
