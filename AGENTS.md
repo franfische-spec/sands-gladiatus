@@ -6,7 +6,7 @@
 When any chat, coding agent or autonomous contributor first opens, clones, receives or resumes this repository, its **first task is to bootstrap and enforce the repository rules**, not to start gameplay, art, feature, cleanup or refactoring work.
 
 1. Fetch the active branch and exact remote HEAD. Do not rely on remembered branch names, SHAs or chat context.
-2. Read this file, `docs/CONTINUITY_PROTOCOL.md` and the newest dated section of `docs/ARGOS_HANDOFF.md`.
+2. Read this file, `docs/CONTINUITY_PROTOCOL.md`, the newest dated section of `docs/ARGOS_HANDOFF.md`, and the newest linked handoff supplement from `ROADMAP.md` when one is present.
 3. **Audit and apply the rules before doing project work.** Check that the mandatory project direction, low-interruption communication expectations, continuity/checkpoint requirements, agent/editor safety boundaries, tool permissions, handoff requirements and CI contract tests are present, consistent and effective across the applicable instructions, documentation, agent configuration and tests.
 4. Repair missing or contradictory rule enforcement first: update the authoritative instructions, relevant agent configuration and regression tests together. Do not merely acknowledge or summarize a missing rule. Do not enable owner-authenticated tools, install local software, spend credits, publish, or mutate external accounts as part of this bootstrap.
 5. Run the focused rule/agent integration tests when the environment permits. If local execution is unavailable, make CI enforce the contract and record the verification as pending rather than claiming it passed.
