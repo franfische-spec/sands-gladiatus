@@ -44,7 +44,7 @@ test('Windows build automation is available locally and on a hosted Windows runn
   assert.match(workflow, /runs-on: windows-latest/);
   assert.match(workflow, /npm ci/);
   assert.match(workflow, /npm run package:win/);
-  assert.match(workflow, /actions\/upload-artifact@v4/);
+  assert.match(workflow, /actions\/upload-artifact@v7/);
 });
 
 

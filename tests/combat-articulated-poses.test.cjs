@@ -5,8 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const sprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
-const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+const sprites = normalizeSourceText(fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8'));
+const game = normalizeSourceText(fs.readFileSync(path.join(root, 'game.js'), 'utf8'));
 
 test('pixel gladiator renderer builds distinct deterministic per-frame arm, weapon and shield poses', () => {
   const api = require('../game-sprites.js');
@@ -65,6 +66,7 @@ test('whole-pixel pose descriptors change upper-body lean and weapon family chor
 });
 test('attack, evade and recoil poses shift the lower-body stance in whole pixels', () => {
   const frames = require('../game-sprites.js').templates.frames;
+
   assert.ok(frames.some(frame=>frame.frontX>0||frame.frontY<0));
   assert.ok(frames.some(frame=>frame.backX<0||frame.backY>0));
   assert.ok(frames.some(frame=>frame.weaponPose==='evade'));

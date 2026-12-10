@@ -4,7 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const stage = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'arena_stage.gd'), 'utf8');
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
+const stage = normalizeSourceText(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'arena_stage.gd'), 'utf8'));
 
 test('team arena retains the visual catalogue for actors entering after deployment', () => {
   assert.ok(stage.includes('var _team_sprite_catalog: Dictionary = {}'));

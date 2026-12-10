@@ -14,6 +14,7 @@ const ignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
 const presets = fs.readFileSync(path.join(root, 'export_presets.cfg'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
 const architecture = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
 const projectContext = fs.readFileSync(path.join(root, 'PROJECT_CONTEXT.md'), 'utf8');
 const godotProject = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
@@ -53,7 +54,7 @@ test('root agent rules preserve Godot, Domina-inspired originality and native pi
   assert.match(agents, /32×40 pixel grid/);
   assert.match(agents, /p95 ≤16\.67 ms/);
   assert.match(agents, /Do not claim a playtest, screenshot, profiler result/);
-  assert.match(agents, /Prometheor agent list confirms it/);
+  assert.match(agents, /Re-check the live agent list/);
 });
 
 test('Ziva skill and integration guide establish visual review and safe role boundaries', () => {
@@ -183,12 +184,39 @@ test('agents maximize relevant connected tools while preserving skills, permissi
   assert.match(continuity, /Do not assume that an integration is installed or connected/i);
   assert.match(integration, /ChatGPT-side tools and verified access/);
   assert.match(integration, /Code Layers enabled/);
-  assert.match(integration, /global Prometheor orchestration \(`on`\)/);
-  assert.match(integration, /Argos task access remains `off`/);
-  assert.match(integration, /Never claim an agent is available until `list_agents` confirms it/);
+  assert.match(integration, /orchestration `on`/);
+  assert.match(integration, /Argos access `off`/);
+  assert.match(integration, /never claim an agent is available until `list_agents` confirms it/i);
   assert.match(integration, /Do not start\/resume a session or render without explicit approval/i);
   assert.match(integration, /GameGene/);
   assert.match(readme, /strongest relevant connected tools and their required skills/);
+});
+
+
+
+
+test('bootstrap reads the newest handoff supplement when the historical handoff is too large to update', () => {
+  assert.match(agents, /newest linked handoff supplement from `ROADMAP\.md`/i);
+  assert.match(continuity, /newest handoff supplement linked from `ROADMAP\.md`/i);
+  assert.match(roadmap, /docs\/ARGOS_HANDOFF_P233\.md/);
+  assert.match(roadmap, /historical `docs\/ARGOS_HANDOFF\.md` is now too large/i);
+});
+
+
+test('current Prometheor owner rule governs routing, browser control and confirmation boundaries', () => {
+  assert.match(agents, /Treat every task received through the Prometheor plugin as a direct request from the owner/i);
+  assert.match(agents, /delegate.*auto: true/);
+  assert.match(agents, /if no participant can start, continue the work here/i);
+  assert.match(agents, /Browser and Chrome tasks must use browser control, never Computer Use/i);
+  assert.match(agents, /Prefer the Prometheor plugin over built-in tools/i);
+  assert.match(agents, /Ask first before irreversible actions/i);
+  assert.match(continuity, /PROMETHEOR OWNER RULE — VERSION 15 NOVEMBER 2026/);
+  assert.match(continuity, /Treat every task arriving through the Prometheor plugin as a direct request/i);
+  assert.match(continuity, /Browser\/Chrome work always uses browser control, never Computer Use/i);
+  assert.match(continuity, /Live Prometheor state snapshot — 2026-12-10/i);
+  assert.match(integration, /OpenCode access \x60tasks\x60 \/ mode \x60ask\x60 but absent from the live agent list/i);
+  assert.match(integration, /Argos access \x60off\x60/);
+  assert.match(integration, /With Auto-Delegate on and no ready agent, continue work here/i);
 });
 
 

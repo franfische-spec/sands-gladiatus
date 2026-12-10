@@ -3,14 +3,16 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const core = fs.readFileSync('game-core.js', 'utf8');
-const world = fs.readFileSync('game-world.js', 'utf8');
-const database = fs.readFileSync('scripts/game_database.gd', 'utf8');
-const nativeSimulator = fs.readFileSync('scripts/combat_simulator.gd', 'utf8');
-const nativeMain = fs.readFileSync('scripts/main.gd', 'utf8');
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
+const core = normalizeSourceText(fs.readFileSync('game-core.js', 'utf8'));
+const world = normalizeSourceText(fs.readFileSync('game-world.js', 'utf8'));
+const database = normalizeSourceText(fs.readFileSync('scripts/game_database.gd', 'utf8'));
+const nativeSimulator = normalizeSourceText(fs.readFileSync('scripts/combat_simulator.gd', 'utf8'));
+const nativeMain = normalizeSourceText(fs.readFileSync('scripts/main.gd', 'utf8'));
 const catalog = JSON.parse(fs.readFileSync('data/catalog.json', 'utf8'));
-const contract = fs.readFileSync('docs/BEAST-HUNT-GODOT-MIGRATION.md', 'utf8');
-const workflow = fs.readFileSync('.github/workflows/godot-native.yml', 'utf8');
+const contract = normalizeSourceText(fs.readFileSync('docs/BEAST-HUNT-GODOT-MIGRATION.md', 'utf8'));
+const workflow = normalizeSourceText(fs.readFileSync('.github/workflows/godot-native.yml', 'utf8'));
 
 function block(source, start, end) {
   const from = source.indexOf(start);

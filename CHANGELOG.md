@@ -1,3 +1,23 @@
+## 2026-12-10 — P230: Native Doctore instruction and lesson plans
+
+- Added persistent Doctore appointment and teaching identity: Itinerant Master (broader pupil capacity) or Schoolmaster (same-school pupils and stronger matching-school stat instruction).
+- Added five weekly lesson plans with bounded Agility, Defence and Technique gains, group morale, or recovery/injury treatment.
+- Added capacity- and eligibility-validated pupil rosters, retired Instructor-role eligibility, weekly reports/teaching XP, save migration defaults and a native Training Yard dossier.
+- Kept the appointed Doctore out of pupil stations, focused drills and Arena deployment while preserving private-chamber eligibility.
+- Exact-head Godot Native CI [48441409488](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409488) passed on `9691555c5b543dc9a29679a41e5a613eaa5c253a`: 42 successful steps, 239/239 Node contracts, dedicated native Doctore progression test, native captures, Allegro validation and Windows/Linux desktop exports.
+- Review capture: [Training Yard P230 · 1600×900](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48440400210). PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) remains draft and unmerged.
+- Separate Game CI [48441409441](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409441) now reports 4 Ubuntu and 4 Windows failures (663/667 passed on both). CRLF/LF normalization removed the Windows-only false negatives; the four remaining failures are the paused pose/body-profile visual contracts. No paused gladiator/human artwork was changed. Manual desktop playthrough and p95 60 FPS profiling remain unverified.
+
+## 2026-12-10 — P228/P229: Lanista and Household policy exact-head verification
+
+- Synchronized draft PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) with the latest integration base 62a2aed4de9bb1d8381def304aacca9acf2d86ec using a normal two-parent merge commit (91accf2c7501a4b37a615ab79df004729d6a3a60); no force-push or target-branch merge.
+- P228 ports the eight established Lanista disciplines into native Godot progression with save normalization, XP/level rewards, doctrine-point purchases, prerequisites, command/household/influence branches, live campaign effects and a native doctrine screen.
+- P229 adds Yard Prefect as the mutually exclusive alternative to House Steward. It reduces specialist-training sessions by rank (four-session floor) and charges extra food for each eligible trainee's supervised weekly drill; unpaid training does not progress or create debt.
+- Exact-head Godot Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed on 91accf2c7501a4b37a615ab79df004729d6a3a60: 41 successful steps, one optional diagnostics-upload step skipped, 236/236 Node contracts, Godot import/boot and dedicated native Lanista/facility tests, Allegro self-test/atlas validation, UI/Arena/Ludus captures, and Windows/Linux desktop exports.
+- The native review artifact blood-and-laurel-native-ui-review (ID 16348139738) includes lanista-doctrines.png captured at 1600×900. Desktop build artifact: blood-and-laurel-godot-desktop (ID 16350178893).
+- Separate Game CI [48437570520](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570520) remains red: 11 Ubuntu and 21 Windows source-contract failures. These include paused legacy pixel-art/renderer contracts and stale non-art expectations (including the pre-P226 upload-artifact@v4 assertion); no paused human/gladiator artwork was changed to silence them. Track this separately from the green native Godot pipeline.
+- PR #31 remains draft and unmerged. Manual desktop playthrough and measured p95 60 FPS profiling remain outstanding; CI exports are not a substitute for those checks.
+
 ## 2026-12-09 — P226: GitHub Actions Node 24 migration verified
 
 - Migrated the six active workflows to Node 24-compatible `actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-python@v7` and `actions/upload-artifact@v7` references.
@@ -1236,3 +1256,42 @@
 - New beast screenshot artifact `blood-and-laurel-beast-arena-review`, ID `16307169324`: all three stills and all three six-frame strips were downloaded/opened. Old Lion now reads with a wider, heavier, weathered mane and larger shoulders/body than the Numidian Lion; both sequences retain clear motion/attack changes. No human/gladiator art was modified.
 - Pinning `runs-on: ubuntu-24.04` avoided the package-availability failure on `ubuntu-latest`/Ubuntu 26.04 observed in run [48351729041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48351729041). The pinned run installed/compiled Allegro dependencies and passed all later gates.
 - Manual game playthrough and p95 60 FPS profiling are still separate, not covered by CI. No claims made about external agent integration; Prometheor remains disabled/unconnected.
+
+
+## 2026-12-10 — Game CI test harness repair
+
+- Fixed source-normalization helper initialization in the articulated-pose and body-articulation Node contracts. This addresses two cross-platform test-runner failures without changing game code, renderer output, sprites or paused visual assertions.
+- Exact-head Game CI verification is pending; the two separate physique/silhouette visual contracts remain paused under the owner's art delegation.
+
+
+## 2026-12-10 — P231 native Doctore specializations
+
+- Added six rankable native Doctore specializations with level/prerequisite gates and save-safe ranks: Patient Teacher, Drillmaster, Conditioning, Tactical Lessons, Schoolmaster's Doctrine and Inspiration.
+- Connected assigned-pupil-only daily teaching XP, fed-day recovery and morale, bounded focused-drill Technique gains, and Doctore combat technique bonuses.
+- Added the Training Yard specialization dossier and Node/native regression coverage for purchases, caps, scope, food and weekly limits.
+- Exact-head Godot Native CI [48448309781](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48448309781) passed: 243/243 Node tests, native Doctore/Lanista and gameplay/save suites, Allegro atlas validation, UI/Arena/Ludus captures, and Windows/Linux desktop exports.
+- Separate Game CI [48448309782](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48448309782) remains red only on nine paused visual/art contracts (675/684 on Ubuntu and Windows); no artwork or visual tests were changed.
+
+
+## 2026-12-10 — P232 native mentorship and cross-school disciplines
+
+- Added normalized 7/14/21-day native Doctore apprenticeships, idempotent daily progression, weekly bond milestones, career-history events and a one-time foreign-school transfer gated by an eligible mastered level-IV instructor.
+- Added a one-slot borrowed foreign-school passive discipline, with taught/mastered-school gates, one skill point per equip/replacement, no refund on clear, active-Arena edit protection and save normalization that clears stale locked records.
+- Added native Skill Tree apprenticeship progress and foreign-discipline controls. Compatible Sagittarius bow and Ballistarius crossbow signatures are recognized by native combat.
+- Added native and Node tests for milestones, same-day retries, same-school completion, mastery delay, one-time transfers, relationships, passive purchases, ranged weapon compatibility and save/load.
+- Exact-head Godot Native CI [48451190947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190947) passed on `d0a3c0b8c6c712f3a55498ad0644cf067ff60d33`: 43 successful steps, 248/248 Node tests, all native mentorship/Doctore/Lanista and gameplay suites, Allegro atlas checks, UI/Arena/Ludus captures and Windows/Linux exports.
+- Separate Game CI [48451190952](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190952) remains red only on nine paused visual/art contracts: 680/689 on Ubuntu and Windows. No art or visual contract was changed.
+
+
+## 2026-12-10 — P233 native combat weapon proficiency and mastery scaling
+
+- Added the seven persistent combat proficiency tracks (sword, spear, bow, crossbow, dual-wield, unarmed and disarm), normalized to 0–100 with ten ranks and a five-point per-action award cap.
+- Combat actors resolve their proficiency category from the equipped main weapon and eligible Dimachaerus/Samurai sidearm setups. Every deliberate attack attempt awards one point, including parried/evaded attempts; waiting, movement and passive damage award nothing.
+- Applied legacy weapon-mastery damage bonuses and the `1 + rank × 0.1` skill multiplier. Each native and borrowed passive is floored individually before accumulation, matching legacy rounding. Doctore Tactical Lessons remain a separate unscaled addition.
+- Added the seven-track panel to the native Skill Tree dossier and preserved existing skill IDs, cross-school state and old-save compatibility.
+- Added Node source contracts and a Godot native suite covering category resolution, dual-wield damage, rank thresholds, award caps, disarm-track support, attack-use awards, per-passive native/borrowed scaling, Doctore separation and an actual JSON disk save/load round trip.
+- Added the current Prometheor owner rule to `AGENTS.md` and `docs/CONTINUITY_PROTOCOL.md`, refreshed the live permission snapshot in `docs/EDITOR_AGENT_INTEGRATION.md`, and enforced those rules with Node regression tests.
+- Feature-head Godot Native CI [48460797122](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48460797122) passed on `ea00e80352ce97725203420dd0484412f8e61612`; after the documentation/rule-bootstrap handoff supplement, exact branch head `fbe96c89e7a78f99f3db83fd9ce4f79a626fb1f2` also passed full Godot Native CI [48461400920](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48461400920): Godot 4.7.2 import/parse/boot, all native data/save/combat/progression tests including the proficiency disk round trip, Allegro bitmap/alpha and atlas validation, Arena/Ludus/UI captures, and Windows/Linux desktop exports.
+- Exact-head Game CI [48461401241](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48461401241) remains red only on the nine intentionally paused human/gladiator art contracts: 687/696 tests passed on both Ubuntu and Windows. No human/gladiator art or paused visual contract was changed.
+- Known limitation: the continuous native engine has no disarm move. The track is persisted/displayed and the generic award API supports it, but no passive disarm XP is granted until a native disarm action exists.
+- PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) remains draft, open and unmerged. Manual desktop playthrough and measured p95 60 FPS profiling remain separate follow-ups.

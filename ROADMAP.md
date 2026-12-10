@@ -153,8 +153,11 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Correct the tree inventory: 16 schools existed at the 80-node baseline; the progression expansion now contains exactly 350 unique nodes.
 - [x] Extend all 16 schools while preserving every original node ID and save value: one level-2 foundation, two long specialization paths through levels 22, and symmetrical level-24 capstones in seven schools.
 - [x] Introduce a bounded deterministic vocabulary of school passives that change tempo, stamina costs/recovery, parry, riposte, evasion, pressure, balance damage, guard penetration, reach, criticals, and weapon-family output; preserve caps and event/log feedback.
-- [ ] Expand Lanista progression into distinct command, household/personnel, and influence/patronage choices with mutually meaningful trade-offs.
-- [ ] Deepen Doctore specialization through focused lesson plans, teaching identity, instructor capacity, and limited technique transfer; integrate existing mentorship and veteran instructors.
+- [x] P228: port the eight existing Lanista disciplines into native Godot command, household, and influence branches with save-safe progression, prerequisites, XP/points, a native UI, and live campaign effects; exact-head Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed.
+- [x] P229: add the first mutually exclusive Household policy fork: House Steward preserves grain, while Yard Prefect shortens specialist-facility training in exchange for per-trainee weekly food upkeep; unpaid drills do not progress. Exact-head Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed.
+- [ ] Expand Lanista beyond the legacy eight with deeper personnel roles, recruitment/retention, and further mutually meaningful strategic trade-offs.
+- [x] P230 first native Doctore teaching slice: appoint living or retired Instructor-role teachers; add Itinerant Master/Schoolmaster identities, capacity-limited pupils, five weekly lesson plans, bounded attribute/morale/recovery effects, teaching XP, save compatibility and Training Yard UI. Exact-head Godot Native CI [48441409488](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409488) passed.
+- [ ] Extend Doctore specializations with mentorship-driven technique transfer, deeper school-specific teaching and additional instructor skills; preserve existing mentorship bonds and fighter skill IDs.
 - [ ] Preview complete specialization paths and future node costs before commitment; evaluate a costly, limited retraining option that preserves career history.
 - [ ] Add repeatable progression-balance simulations across all 16 schools, both paths, novice/mid/late builds, weapons, combat formats, weather, and mentorship states.
 - [x] Expand the school catalogue to exactly 350 unique nodes across all 16 schools: 16 shared roots, two 10-node paths per school, and 14 level-24 capstones distributed symmetrically across seven schools.
@@ -1143,3 +1146,73 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Upgrade checkout, setup-node, setup-python and upload-artifact actions in all six active workflows to Node 24-compatible major releases.
 - [x] Add an automated contract that checks supported first-party action refs across active workflow files.
 - [x] Verify exact-head Godot Native CI [48388674676](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48388674676) on `331a4db02f393b057becfc2484bd093249b4c12f`: 40 workflow steps (39 successful, optional diagnostics upload skipped), 231/231 Node contracts, all six workflow files checked for Node 24-compatible action refs, zero Node 20 action-runtime deprecation warnings, and successful Windows/Linux desktop exports.
+
+
+## P228/P229 — Native Lanista progression and Household policy (2026-12-10)
+
+- [x] Integrate the native Lanista progression branch with the current Godot runtime base without force-pushing or merging the draft PR.
+- [x] Verify all 236 Node contracts and the dedicated native Lanista and facility-training regressions on exact head 91accf2c7501a4b37a615ab79df004729d6a3a60.
+- [x] Complete Godot import/boot, Allegro build/self-test, production atlas export/validation, UI and 1v1/3v3/5v5/Ludus captures, plus Windows/Linux desktop exports.
+- [ ] Resolve the remaining separate Game CI legacy source-contract failures without touching paused human/gladiator artwork.
+- [ ] Continue with Doctore teaching identity, capacity-limited lesson plans and bounded technique transfer; avoid another generic training-XP multiplier.
+
+
+## P230 — Native Doctore instructor and weekly lesson plans (2026-12-10)
+
+- [x] Add persistent instructor appointment, including eligible retired veterans whose household retirement role is Instructor.
+- [x] Add Itinerant Master and Schoolmaster teaching identities with different pupil capacity/school eligibility.
+- [x] Add five weekly plans: Tempo & Footwork, Guard & Measure, Arms & Weapon Handling, Formation Drill, and Recovery & Conditioning.
+- [x] Enforce teacher/pupil eligibility, capacity, school matching, and exclusion of the appointed Doctore from pupil drills, facility assignments and Arena deployment.
+- [x] Persist lesson assignments and reports; preserve old-save defaults and validate weekly effects with native tests.
+- [x] Add the native Training Yard Doctore dossier and deterministic 1600×900 review capture.
+- [x] Pass exact-head Godot Native CI [48441409488](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409488) on HEAD `9691555c5b543dc9a29679a41e5a613eaa5c253a`: 42 successful steps, 239/239 Node contracts, native Doctore/Lanista/facility tests, Allegro, captures and Windows/Linux exports.
+- [x] Continue with deeper Doctore skills — delivered as P231 below; mentorship-based cross-school technique transfer remains the next slice.
+- [ ] Resolve the remaining separate Game CI failures without changing paused human/gladiator artwork; latest observed result on this head: 4 Ubuntu and 4 Windows failures (663/667 passed on each platform); the remaining four are the paused pixel-art/body-profile contracts. Windows-only failures disappeared after normalizing CRLF/LF source reads in cross-platform tests.
+- [ ] Complete a manual desktop playthrough and measured p95 60 FPS profiling; CI export success is not a manual runtime/performance claim.
+
+
+## P231 — Native Doctore specializations (2026-12-10)
+
+- [x] Port six legacy teaching specializations into the native Godot Doctore progression with persistent ranks, point costs, level gates and prerequisites.
+- [x] Connect Patient Teacher and Schoolmaster's Doctrine to daily XP for assigned pupils only.
+- [x] Connect Conditioning and Inspiration to fed-day recovery/morale; verify zero-food behavior.
+- [x] Connect Drillmaster to bounded Technique precision on focused drills without bypassing the three-drill weekly cap.
+- [x] Connect Tactical Lessons to assigned pupils' native combat bonuses.
+- [x] Add the Training Yard specialization dossier and purchase interactions.
+- [x] Add native and Node tests for ranks, prerequisites, normalization, assigned-pupil scope, fed-day effects, school matching, weekly cadence and save compatibility.
+- [x] Exact-head Godot Native CI [48448309781](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48448309781) on `60f86d8511f5b6d7293d43fdb549efc0efd2098a`: 243/243 Node contracts; Godot 4.7.2 import/boot; native Doctore, Lanista, save/combat and remaining gameplay suites; Allegro + atlas export/validation; captures; Windows/Linux exports. 42 steps succeeded; optional diagnostics upload skipped.
+- [x] P232: port the 7/14/21-day mentorship timeline, mastery-gated one-time foreign-school transfer, reciprocal bond milestones, and one-slot cross-school passive into native Godot. See the P232 completion section below.
+- [ ] Keep the separate Game CI paused-art contracts visible without modifying human/gladiator art or weakening their assertions; current exact-head result is 675/684 on both Ubuntu and Windows, with nine visual failures under the owner's art pause.
+- [ ] Complete a manual desktop playthrough and measured p95 60 FPS profiling; CI exports are not manual runtime/performance evidence.
+
+
+## P232 — Native mentorship and cross-school disciplines (2026-12-10)
+
+- [x] Add persistent 7/14/21-day mentorship records with one progression tick per campaign day and idempotent same-day processing.
+- [x] Keep same-school apprenticeship completion distinct from foreign-school knowledge transfer.
+- [x] Require a valid 21-day apprenticeship, level-IV instructor (level 10+) and house mastery for the one-time foreign-school transfer; remember taught schools to prevent duplicates.
+- [x] Record seven-day bond milestones and dated career-history/campaign events for teacher and pupil.
+- [x] Add one-slot foreign passive study, point cost for equip/replacement, no refund on clear, active-Arena edit guards, and stale-save entitlement normalization.
+- [x] Show mentorship progress and foreign technique/passive choices in the native Skill Tree view.
+- [x] Recognize compatible borrowed Sagittarius bow and Ballistarius crossbow signatures in native combat.
+- [x] Add native + Node tests for milestones, idempotency, mastery delay, same-school completion, assigned-pupil scope, reciprocal bonds, passive selection, weapon compatibility and save/load.
+- [x] Exact-head Godot Native CI [48451190947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190947) on `d0a3c0b8c6c712f3a55498ad0644cf067ff60d33`: 248/248 Node tests; Godot 4.7.2 import/boot; all native gameplay, Lanista, Doctore and mentorship suites; Allegro bitmap/alpha + atlas export/validation; Arena/Ludus/UI captures; Windows/Linux exports. 43 workflow steps succeeded; optional diagnostics upload skipped.
+- [x] Audit the foreign passive picker against the legacy contract: one passive may be selected from the full foreign-school tree once its school is mastered or taught; legacy adds no second foreign-path gate. Keep the native one-slot + one-point behavior.
+- [ ] Continue the relationship-history and bond-driven morale/combat follow-up without duplicating mentorship or skill progression state.
+- [ ] Keep the nine paused human/gladiator art contracts visible and untouched; latest exact-head Game CI [48461401241](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48461401241) is 687/696 on Ubuntu and Windows.
+- [ ] Complete a manual desktop playthrough and measured p95 60 FPS profiling; CI exports are not manual runtime/performance evidence.
+
+
+## P233 — Native combat weapon proficiency and skill mastery scaling — complete (2026-12-10)
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P233.md](docs/ARGOS_HANDOFF_P233.md). The historical `docs/ARGOS_HANDOFF.md` is now too large for the GitHub contents update wrapper; preserve it and read the linked supplement as the newest checkpoint.
+
+
+- [x] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
+- [x] Derive the active mastery category from the equipped main weapon, or dualWield for eligible Dimachaerus/Samurai sidearm setups.
+- [x] Award proficiency once per deliberate attack attempt (including parried/evaded attempts); waiting, movement and passive damage do not grant XP.
+- [x] Apply the legacy `1 + masteryRank × 0.1` multiplier per learned native and borrowed passive, using legacy floor rounding. Keep Doctore Tactical Lessons separate/unscaled.
+- [x] Preserve all existing fighter skill IDs, cross-school state, save compatibility and proficiency category values.
+- [x] Add deterministic native and Node tests for category selection, rank thresholds/cap, action rewards, disk save/load, dual-wield selection, direct damage mastery and equal native/borrowed effect scaling.
+- [x] Run exact-head Godot Native CI, Arena/Ludus/UI captures, Allegro atlas validation and Windows/Linux exports; keep the nine paused human/gladiator visual contracts untouched.
+
+**Known limitation:** the continuous native combat engine has no disarm move yet. The disarm track is normalized, displayed and supported by the generic award API, but it receives no passive XP; wire awards when a native disarm action is introduced.

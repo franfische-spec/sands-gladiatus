@@ -5,6 +5,9 @@ const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
+const COMBAT_PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
+const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
+const DOCTORE_SCRIPT = preload("res://scripts/doctore_progression.gd")
 const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
 const YARD_SCRIPT = preload("res://scripts/ludus_yard.gd")
 const RIVAL_SCRIPT = preload("res://scripts/rival_simulation.gd")
@@ -17,6 +20,7 @@ var database: GameDatabase
 var campaign: CampaignStore
 var combat: CombatSimulator
 var skill_system: SkillSystem
+var lanista_system: LanistaProgression
 var rival_simulation: RivalSimulation
 var active_view := "estate"
 var arena_stage: ArenaStage
@@ -64,6 +68,7 @@ func _ready() -> void:
 	campaign.initialize(database)
 	combat = COMBAT_SCRIPT.new()
 	skill_system = SKILL_SCRIPT.new()
+	lanista_system = LANISTA_SCRIPT.new()
 	rival_simulation = RIVAL_SCRIPT.new()
 	var saved_rivals: Dictionary = campaign.state.get("rivalHouses", {})
 	if saved_rivals.get("houses", []).is_empty():
@@ -178,6 +183,7 @@ func show_view(view_id: String) -> void:
 		"training": _build_training_view()
 		"arena": _build_arena_view()
 		"skills": _build_skills_view()
+		"lanista": _build_lanista_view()
 		"improvements": _build_improvements_view()
 		"market": _build_market_view()
 		"rivals": _build_rivals_view()
@@ -1038,6 +1044,7 @@ func _build_training_view() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 8)
 	scroll.add_child(list)
+	_build_doctore_instruction_panel(list)
 	for fighter in campaign.state.get("roster", []):
 		var fighter_id := str(fighter.get("id", "unknown"))
 		var class_id := str(fighter.get("classId", "murmillo"))
@@ -1117,9 +1124,13 @@ func _build_training_view() -> void:
 		var career := VBoxContainer.new()
 		career.add_theme_constant_override("separation", 7)
 		career_panel.add_child(_with_margin(career, 9, 8))
+		var is_doctore := fighter_id == str(campaign.state.get("doctore", {}).get("fighterId", ""))
 		var condition := "READY FOR DRILL"
 		var condition_color := Color("#87936a")
-		if bool(fighter.get("fallen", false)):
+		if is_doctore:
+			condition = "DOCTORE · TEACHES HOUSEHOLD"
+			condition_color = Color("#c4a16b")
+		elif bool(fighter.get("fallen", false)):
 			condition = "FALLEN · REMEMBERED"
 			condition_color = Color("#a66c5d")
 		elif bool(fighter.get("freed", false)):
@@ -1169,7 +1180,9 @@ func _build_training_view() -> void:
 		career.add_child(station_selector)
 
 		var assignment_status := "NO SPECIALIST STATION ASSIGNED"
-		if not current_assignment.is_empty():
+		if is_doctore:
+			assignment_status = "INSTRUCTOR · NOT ASSIGNED TO A PUPIL STATION"
+		elif not current_assignment.is_empty():
 			assignment_status = "%s · %d/%d SESSIONS · FATIGUE %d/3 · %s %d/10" % [
 				str(current_assignment.get("stationName", current_station_id)),
 				int(current_assignment.get("progress", 0)),
@@ -1183,18 +1196,21 @@ func _build_training_view() -> void:
 		var assignment_label := _label(assignment_status, 8, Color("#c4a16b"), true)
 		assignment_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		career.add_child(assignment_label)
-		var can_practise := not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)) and int(fighter.get("injured", 0)) <= 0 and hp > 0
+		var can_practise := not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)) and not is_doctore and int(fighter.get("injured", 0)) <= 0 and hp > 0
 		var station_button := _button("SET / CHANGE STATION", Color("#745538"))
 		station_button.disabled = station_selector.item_count <= 1 and current_station_id.is_empty()
-		station_button.disabled = station_button.disabled or (not can_practise and not current_station_id.is_empty() and selected_station_index > 0)
+		station_button.disabled = station_button.disabled or is_doctore or (not can_practise and not current_station_id.is_empty() and selected_station_index > 0)
 		station_button.pressed.connect(_on_assign_training_station.bind(fighter_id, station_selector))
 		career.add_child(station_button)
 
 		var drills_left := campaign.remaining_weekly_drills(fighter_id)
-		var drill := _button("FOCUSED DRILL · +12 XP / +4 HP · %d LEFT" % drills_left, Color("#526044"))
+		var drill_label := "DOCTORE · TEACHES HOUSEHOLD" if is_doctore else "FOCUSED DRILL · +12 XP / +4 HP · %d LEFT" % drills_left
+		var drill := _button(drill_label, Color("#745538") if is_doctore else Color("#526044"))
 		drill.disabled = not can_practise or drills_left <= 0
 		if drills_left <= 0:
 			drill.tooltip_text = "This fighter has completed their focused drills this week. Advance the week to recover training actions."
+		elif is_doctore:
+			drill.tooltip_text = "The appointed Doctore teaches the household instead of taking pupil drills."
 		elif not can_practise:
 			drill.tooltip_text = "This fighter cannot train until they are healthy and available."
 		drill.pressed.connect(_on_train_fighter.bind(fighter_id))
@@ -1406,7 +1422,10 @@ func _build_arena_view() -> void:
 
 func _eligible_arena_roster() -> Array:
 	var eligible: Array = []
+	var appointed_doctore_id := str(campaign.state.get("doctore", {}).get("fighterId", ""))
 	for fighter in campaign.state.get("roster", []):
+		if str(fighter.get("id", "")) == appointed_doctore_id:
+			continue
 		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
 			continue
 		if int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", fighter.get("maxHp", 1))) <= 0:
@@ -1541,6 +1560,9 @@ func _arena_reward(outcome: String, format_id: String = "") -> Dictionary:
 	var base_xp := maxi(6, int(round((10.0 + enemy_count * 2.5 + multiplier * 2.0) * (0.9 + region_reward * 0.1))))
 	base_denarii = clampi(base_denarii, 8, 450)
 	base_renown = clampi(base_renown, 1, 60)
+	var lanista_effects: Dictionary = lanista_system.effects(campaign.state.get("lanista", {}))
+	base_denarii = mini(450, int(round(float(base_denarii) * float(lanista_effects.get("boutRewardMultiplier", 1.0)))))
+	base_renown = mini(60, int(round(float(base_renown) * float(lanista_effects.get("renownMultiplier", 1.0)))))
 	base_xp = clampi(base_xp, 6, 80)
 	if outcome == "players_win":
 		return {"denarii": base_denarii, "renown": base_renown, "xp": base_xp, "morale": clampi(2 + enemy_count, 2, 8)}
@@ -1630,6 +1652,9 @@ func _update_arena_selection_hint() -> void:
 
 func _build_skills_view() -> void:
 	_view_container.add_child(_section_heading("SCHOOL DOCTRINES", "Choose a fighter, commit to a specialization path and spend earned skill points."))
+	var lanista_button := _button("LANISTA COMMAND · HOUSEHOLD · INFLUENCE", Color("#665136"))
+	lanista_button.pressed.connect(show_view.bind("lanista"))
+	_view_container.add_child(lanista_button)
 	var filters := HBoxContainer.new()
 	filters.add_theme_constant_override("separation", 10)
 	_view_container.add_child(filters)
@@ -1685,6 +1710,101 @@ func _build_skills_view() -> void:
 		_school_selector.select(maxi(0, school_index))
 		_render_skill_nodes(initial_school)
 
+func _build_lanista_view() -> void:
+	_view_container.add_child(_section_heading("THE LANISTA", "A finite pool of doctrine points defines how your house commands, sustains and influences its fortunes."))
+	var back := _button("RETURN TO GLADIATOR DOCTRINES", Color("#526044"))
+	back.pressed.connect(show_view.bind("skills"))
+	_view_container.add_child(back)
+	var state_value: Variant = campaign.state.get("lanista", {})
+	var lanista: Dictionary = lanista_system.normalize(state_value)
+	var summary := HBoxContainer.new()
+	summary.add_theme_constant_override("separation", 18)
+	_view_container.add_child(summary)
+	summary.add_child(_metric("LANISTA LEVEL", str(lanista.get("level", 1))))
+	var lanista_level := int(lanista.get("level", 1))
+	var next_level_xp := lanista_system.experience_to_next_level(lanista_level)
+	summary.add_child(_metric("EXPERIENCE", "%d / %d" % [int(lanista.get("xp", 0)), next_level_xp]))
+	summary.add_child(_metric("UNSPENT POINTS", str(lanista.get("skillPoints", 0))))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view_container.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 9)
+	scroll.add_child(list)
+	for branch in LANISTA_SCRIPT.BRANCHES:
+		var branch_id := str(branch.get("id", ""))
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override("panel", _panel_style(Color("#29241e"), Color("#71583a"), 0))
+		list.add_child(panel)
+		var body := VBoxContainer.new()
+		body.add_theme_constant_override("separation", 6)
+		panel.add_child(_with_margin(body, 12, 9))
+		body.add_child(_label(str(branch.get("name", branch_id)).to_upper(), 12, Color("#c49a5d"), true))
+		body.add_child(_label(str(branch.get("description", "")), 9, Color("#b8aa91")))
+		for skill in LANISTA_SCRIPT.SKILLS:
+			if str(skill.get("branch", "")) != branch_id:
+				continue
+			var skill_id := str(skill.get("id", ""))
+			var current_rank := lanista_system.rank(lanista, skill_id)
+			var maximum := int(skill.get("maxRank", 1))
+			var status := lanista_system.skill_state(lanista, skill_id)
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 10)
+			body.add_child(row)
+			var details := VBoxContainer.new()
+			details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			details.add_theme_constant_override("separation", 2)
+			row.add_child(details)
+			details.add_child(_label("%s  ·  %d/%d" % [str(skill.get("name", skill_id)), current_rank, maximum], 11, Color("#ead8b6"), true))
+			details.add_child(_label(str(skill.get("effect", "")), 9, Color("#b8aa91")))
+			var reason := str(status.get("reason", ""))
+			var button_text := "LEARN · 1 SP"
+			if str(status.get("state", "")) == "maxed":
+				button_text = "MASTERED"
+			elif reason == "level":
+				button_text = "LEVEL %d" % int(skill.get("requiredLevel", 1))
+			elif reason == "prerequisite":
+				var missing: Array = status.get("unlock", {}).get("missing", [])
+				var needed := str(missing[0].get("id", "")) if not missing.is_empty() else "PREREQUISITE"
+				button_text = "REQUIRES " + needed.to_upper()
+			elif reason == "points":
+				button_text = "NEED SKILL POINT"
+			elif reason == "exclusive-choice":
+				button_text = "OTHER POLICY CHOSEN"
+			elif str(status.get("state", "")) == "locked":
+				button_text = "LOCKED"
+			if combat.is_active():
+				button_text = "BOUT IN PROGRESS"
+			var learn := _button(button_text, Color("#526044") if str(status.get("state", "")) == "available" and not combat.is_active() else Color("#403a32"))
+			learn.custom_minimum_size = Vector2(150.0, 30.0)
+			learn.disabled = str(status.get("state", "")) != "available" or combat.is_active()
+			if not learn.disabled:
+				learn.pressed.connect(_on_purchase_lanista_skill.bind(skill_id))
+			row.add_child(learn)
+
+func _on_purchase_lanista_skill(skill_id: String) -> void:
+	if combat.is_active():
+		return
+	var result: Dictionary = campaign.purchase_lanista_skill(skill_id)
+	if bool(result.get("ok", false)):
+		campaign.save_campaign()
+		show_view("lanista")
+		return
+	var reason := str(result.get("reason", ""))
+	var messages := {
+		"points": "The Lanista has no unspent doctrine points.",
+		"level": "The Lanista has not reached the required level.",
+		"prerequisite": "A required discipline has not been learned.",
+		"exclusive-choice": "The other household policy has already been chosen; this decision is permanent.",
+		"max-rank": "That discipline is already mastered.",
+		"active-bout": "Lanista doctrines cannot be changed during a live bout."
+	}
+	var event_log: Array = campaign.state.get("eventLog", [])
+	event_log.append(str(messages.get(reason, "That doctrine cannot be learned.")))
+	campaign.state["eventLog"] = event_log
+	show_view("lanista")
+
 func _find_school_index(school_id: String) -> int:
 	if _school_selector == null:
 		return -1
@@ -1720,6 +1840,8 @@ func _render_skill_nodes(school_id: String) -> void:
 			list.add_child(_label("PERSONAL DOCTRINE · THIS GLADIATOR CAN LEARN THE DISCIPLINES BELOW", 9, Color("#b08b55"), true))
 		else:
 			list.add_child(_label("CATALOGUE STUDY · SELECT A %s TO PURCHASE THESE NODES" % str(school.get("name", school_id)).to_upper(), 9, Color("#d1a779"), true))
+		_build_cross_school_discipline_panel(list, fighter)
+		_build_weapon_mastery_panel(list, fighter)
 
 	var root_node: Dictionary = {}
 	var path_ids: Array[String] = []
@@ -1777,6 +1899,188 @@ func _render_skill_nodes(school_id: String) -> void:
 			column.add_child(_skill_node_card(branch_nodes[index], fighter, matching_fighter))
 		branches.add_child(column)
 	list.add_child(branches)
+
+
+func _build_weapon_mastery_panel(parent: VBoxContainer, fighter: Dictionary) -> void:
+	var proficiency = COMBAT_PROFICIENCY_SCRIPT.new()
+	var values: Dictionary = proficiency.normalize(fighter.get("proficiencies", {}))
+	var mastery_category := proficiency.skill_mastery_category(fighter, database.catalog)
+	var mastery_rank := int(values.get(mastery_category, 0)) / 10
+	var panel := PanelContainer.new()
+	panel.name = "WeaponMasteryPanel"
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#211d18"), Color("#746040"), 0))
+	parent.add_child(panel)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 5)
+	panel.add_child(_with_margin(body, 8, 7))
+	body.add_child(_label("WEAPON MASTERY · %s RANK %d/10" % [mastery_category.replace("dualWield", "DUAL WIELD").to_upper(), mastery_rank], 9, Color("#c4a16b"), true))
+	body.add_child(_label("Combat actions build proficiency. Every ten points unlocks a rank; passive school bonuses scale with active weapon mastery.", 8, Color("#aaa08d")))
+	var grid := GridContainer.new()
+	grid.name = "WeaponMasteryGrid"
+	grid.columns = 4
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 5)
+	body.add_child(grid)
+	for category in COMBAT_PROFICIENCY_SCRIPT.CATEGORIES:
+		var points := int(values.get(category, 0))
+		var rank := int(floor(float(points) / 10.0))
+		var card := VBoxContainer.new()
+		card.name = "WeaponMastery_%s" % category
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_constant_override("separation", 2)
+		grid.add_child(card)
+		card.add_child(_label("%s · RANK %d/10" % [category.replace("dualWield", "DUAL WIELD").to_upper(), rank], 8, Color("#e0cfad"), true))
+		var bar := ProgressBar.new()
+		bar.name = "WeaponProficiency_%s" % category
+		bar.min_value = 0.0
+		bar.max_value = 100.0
+		bar.value = points
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0.0, 8.0)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.add_theme_stylebox_override("background", _panel_style(Color("#171513"), Color("#4b4032"), 0))
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color("#a98250")
+		fill.set_corner_radius_all(0)
+		bar.add_theme_stylebox_override("fill", fill)
+		card.add_child(bar)
+		card.add_child(_label("%d / 100" % points, 7, Color("#918777")))
+
+
+func _build_cross_school_discipline_panel(parent: VBoxContainer, fighter: Dictionary) -> void:
+	var panel := PanelContainer.new()
+	panel.name = "CrossSchoolDisciplinePanel"
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#211d18"), Color("#80613d"), 0))
+	parent.add_child(panel)
+	var body := VBoxContainer.new()
+	body.name = "CrossSchoolDisciplineBody"
+	body.add_theme_constant_override("separation", 6)
+	panel.add_child(_with_margin(body, 9, 8))
+	body.add_child(_label("CROSS-SCHOOL APPRENTICESHIP", 10, Color("#c4a16b"), true))
+	body.add_child(_label("A mastered house or a completed 21-day Doctore apprenticeship unlocks one foreign passive discipline. Equipping or replacing it costs one fighter skill point; clearing it gives no refund.", 8, Color("#aaa08d")))
+	var progress_list := VBoxContainer.new()
+	progress_list.name = "CrossSchoolMentorshipProgress"
+	progress_list.add_theme_constant_override("separation", 3)
+	body.add_child(progress_list)
+	var raw_mentorships: Variant = fighter.get("mentorships", [])
+	var mentorships: Array = raw_mentorships if raw_mentorships is Array else []
+	var displayed_records := 0
+	for record_value in mentorships:
+		if not record_value is Dictionary:
+			continue
+		var record: Dictionary = record_value
+		var days := maxi(0, int(record.get("trainingDays", 0)))
+		var school_id := str(record.get("schoolId", ""))
+		var teacher_name := str(record.get("teacherName", "Unknown instructor"))
+		var status := ""
+		if bool(record.get("knowledgeTransferred", false)):
+			status = "KNOWLEDGE TRANSFERRED · DAY %d" % days
+		elif record.get("completedDay", null) != null:
+			status = "NATIVE SCHOOL APPRENTICESHIP COMPLETE · DAY %d" % days
+		elif days >= 21:
+			status = "AWAITING INSTRUCTOR MASTERY · DAY %d" % days
+		else:
+			var next_milestone := 7 if days < 7 else 14 if days < 14 else 21
+			status = "DAY %d/21 · NEXT MILESTONE %d" % [days, next_milestone]
+		var progress_label := _label("%s · %s · %s" % [teacher_name.to_upper(), school_id.replace("_", " ").to_upper(), status], 8, Color("#c9ad7b"))
+		progress_label.name = "MentorshipProgress_%s_%s" % [str(record.get("teacherId", "teacher")), school_id]
+		progress_list.add_child(progress_label)
+		displayed_records += 1
+	if displayed_records == 0:
+		var empty_progress := _label("NO APPRENTICESHIP RECORDED · Set a Doctore and assign pupils in the Training Yard.", 8, Color("#918777"))
+		empty_progress.name = "MentorshipProgress_Empty"
+		progress_list.add_child(empty_progress)
+	var mastered: Array = campaign.state.get("masteredSchools", [])
+	var options: Array[Dictionary] = skill_system.foreign_discipline_options(fighter, database.catalog, mastered)
+	var current: Dictionary = skill_system.cross_school_discipline(fighter, database.catalog, mastered)
+	if current.is_empty():
+		body.add_child(_label("NO FOREIGN DISCIPLINE EQUIPPED", 8, Color("#b08b55")))
+	else:
+		body.add_child(_label("ACTIVE · %s — %s · %s" % [
+			str(current.get("schoolName", "Foreign school")).to_upper(),
+			str(current.get("techniqueName", "Signature technique")),
+			str(current.get("skill", {}).get("name", current.get("passiveSkillId", "Passive")))
+		], 9, Color("#e0cfad"), true))
+	if options.is_empty():
+		body.add_child(_label("No foreign school is available yet. Complete a 21-day apprenticeship with a level-IV instructor or master a school in the house.", 8, Color("#aaa08d")))
+	else:
+		var selector := OptionButton.new()
+		selector.name = "ForeignDisciplineSelector"
+		selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		body.add_child(selector)
+		var preferred := -1
+		for option in options:
+			var index := selector.item_count
+			var label_text := "%s · %s → %s · %s" % [
+				str(option.get("schoolName", option.get("schoolId", ""))).to_upper(),
+				str(option.get("techniqueName", "Technique")),
+				str(option.get("passiveName", "Passive")),
+				str(option.get("source", ""))
+			]
+			selector.add_item(label_text)
+			selector.set_item_metadata(index, {
+				"schoolId": str(option.get("schoolId", "")),
+				"passiveSkillId": str(option.get("passiveSkillId", ""))
+			})
+			if str(option.get("schoolId", "")) == str(current.get("schoolId", "")) and str(option.get("passiveSkillId", "")) == str(current.get("passiveSkillId", "")):
+				preferred = index
+		if preferred >= 0:
+			selector.select(preferred)
+		var actions := HBoxContainer.new()
+		actions.add_theme_constant_override("separation", 8)
+		body.add_child(actions)
+		var equip := _button("STUDY / REPLACE · 1 SKILL POINT", Color("#725438"))
+		equip.name = "EquipCrossSchoolDiscipline"
+		equip.disabled = int(fighter.get("skillPoints", 0)) < 1
+		equip.pressed.connect(_on_equip_cross_school_discipline.bind(str(fighter.get("id", "")), selector))
+		actions.add_child(equip)
+		if not current.is_empty():
+			var clear := _button("CLEAR · NO REFUND", Color("#55463a"))
+			clear.name = "ClearCrossSchoolDiscipline"
+			clear.pressed.connect(_on_clear_cross_school_discipline.bind(str(fighter.get("id", ""))))
+			actions.add_child(clear)
+
+
+func _on_equip_cross_school_discipline(fighter_id: String, selector: OptionButton) -> void:
+	if selector == null or selector.selected < 0:
+		return
+	var choice_value: Variant = selector.get_item_metadata(selector.selected)
+	if not choice_value is Dictionary:
+		return
+	var choice: Dictionary = choice_value
+	var result: Dictionary = campaign.equip_cross_school_discipline(
+		fighter_id, str(choice.get("schoolId", "")), str(choice.get("passiveSkillId", "")), database.catalog
+	)
+	if not bool(result.get("ok", false)):
+		var messages := {
+			"arena-active": "A foreign-school discipline cannot be changed during an active Arena run.",
+			"school-locked": "This school has not been mastered by the house or taught to this gladiator.",
+			"unknown-passive": "That foreign-school passive is not recognized.",
+			"points": "The gladiator needs one available skill point.",
+			"already-equipped": "That discipline is already active.",
+			"native-school": "Choose a different school from the gladiator's own."
+		}
+		var notice := AcceptDialog.new()
+		notice.dialog_text = str(messages.get(str(result.get("reason", "")), "The foreign-school discipline could not be equipped."))
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("skills")
+
+
+func _on_clear_cross_school_discipline(fighter_id: String) -> void:
+	var result: Dictionary = campaign.clear_cross_school_discipline(fighter_id)
+	if not bool(result.get("ok", false)):
+		var notice := AcceptDialog.new()
+		notice.dialog_text = "The foreign-school discipline could not be cleared. An active Arena run must finish first."
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("skills")
+
 
 func _skill_fighter_dossier(fighter: Dictionary, school_id: String, matching_fighter: bool) -> PanelContainer:
 	var fighter_id := str(fighter.get("id", "unknown"))
@@ -2241,7 +2545,9 @@ func _build_market_view() -> void:
 				info.add_child(_label("%s  ·  %s" % [rarity.to_upper(), modifier_summary], 8, rarity_border, true))
 				var base_price := int(item.get("cost", 0))
 				var armory_level := int(campaign.state.get("upgrades", {}).get("armory", 0))
-				var price := maxi(1, int(ceil(float(base_price) * maxf(0.70, 1.0 - float(armory_level) * 0.10))))
+				var lanista_effects: Dictionary = lanista_system.effects(campaign.state.get("lanista", {}))
+				var combined_discount := clampf(float(armory_level) * 0.10 + float(lanista_effects.get("marketDiscount", 0.0)), 0.0, 0.55)
+				var price := maxi(1, int(ceil(float(base_price) * (1.0 - combined_discount))))
 				var label := "EQUIPPED" if owned else "BUY - %d" % price
 				if not owned and price != base_price:
 					label = "BUY - %d (was %d)" % [price, base_price]
@@ -3191,11 +3497,18 @@ func _on_rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> void:
 
 func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var fighter := source.duplicate(true)
-	var bonuses: Dictionary = skill_system.calculate_bonuses(fighter, database.catalog)
+	var mastered_schools: Array = campaign.state.get("masteredSchools", [])
+	var bonuses: Dictionary = skill_system.calculate_bonuses(fighter, database.catalog, mastered_schools)
+	var borrowed_discipline: Dictionary = skill_system.cross_school_discipline(fighter, database.catalog, mastered_schools)
+	if not borrowed_discipline.is_empty():
+		fighter["crossSchoolTechniqueName"] = str(borrowed_discipline.get("techniqueName", ""))
+		fighter["crossSchoolTechniqueSchoolId"] = str(borrowed_discipline.get("schoolId", ""))
 	var school_data: Dictionary = database.school_info(str(fighter.get("classId", "murmillo")))
 	fighter["beastClassBonus"] = int(school_data.get("beastBonus", 0)) if str(fighter.get("classId", "")) == "bestiarius" else 0
 	for stat_name in ["strength", "technique", "defense", "agility", "luck", "reflexes", "intelligence", "endurance", "vitality", "perception", "discipline", "charisma"]:
 		fighter[stat_name] = int(fighter.get(stat_name, 0)) + int(bonuses.get(stat_name, 0)) - campaign.injury_stat_penalty(fighter, stat_name)
+	var lanista_effects: Dictionary = lanista_system.effects(campaign.state.get("lanista", {}))
+	fighter["defense"] = int(fighter.get("defense", 0)) + int(lanista_effects.get("defenseBonus", 0))
 	var equipment: Dictionary = database.catalog.get("equipment", {})
 	var gear: Dictionary = fighter.get("gear", {})
 	for slot in ["head", "chest", "shoulders", "waist", "legs", "shield", "offhandWeapon"]:
@@ -3209,7 +3522,7 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	if weapon.is_empty():
 		weapon = _default_weapon_for(str(fighter.get("classId", "murmillo")))
 	var weapon_modifiers: Dictionary = weapon.get("modifiers", {})
-	fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1))
+	fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1)) + int(lanista_effects.get("damageBonus", 0))
 	fighter["weaponType"] = str(weapon.get("weaponType", "melee"))
 	var sidearm_id := str(gear.get("offhandWeapon", ""))
 	var sidearm: Dictionary = equipment.get(sidearm_id, {})
@@ -3218,6 +3531,21 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	fighter["sidearmWeaponId"] = sidearm_id if sidearm_compatible else ""
 	fighter["sidearmWeaponType"] = str(sidearm.get("weaponType", "")) if sidearm_compatible else ""
 	fighter["sidearmWeaponDamage"] = int(sidearm.get("modifiers", {}).get("damage", 0)) if sidearm_compatible else 0
+	var proficiency_system = COMBAT_PROFICIENCY_SCRIPT.new()
+	fighter["proficiencies"] = proficiency_system.normalize(fighter.get("proficiencies", {}))
+	fighter["dualWieldMasteryEligible"] = proficiency_system.is_dual_wield_eligible(fighter, database.catalog)
+	fighter["proficiencyCategory"] = proficiency_system.action_category(fighter, database.catalog)
+	var doctore_progression = DOCTORE_SCRIPT.new()
+	var doctore: Dictionary = doctore_progression.normalize(campaign.state.get("doctore", doctore_progression.default_state()), campaign.state.get("roster", []))
+	var doctore_pupils: Array = doctore.get("pupilIds", [])
+	if doctore_pupils.has(str(fighter.get("id", ""))):
+		var teacher_class_id := ""
+		for candidate in campaign.state.get("roster", []):
+			if str(candidate.get("id", "")) == str(doctore.get("fighterId", "")):
+				teacher_class_id = str(candidate.get("classId", ""))
+				break
+		var doctore_effects: Dictionary = doctore_progression.effects(doctore, teacher_class_id, str(fighter.get("classId", "")))
+		bonuses["techniqueDamage"] = int(bonuses.get("techniqueDamage", 0)) + int(doctore_effects.get("techniqueDamage", 0))
 	fighter["skillBonuses"] = bonuses
 	return fighter
 
@@ -3380,6 +3708,15 @@ func _apply_bout_result() -> void:
 		processed_rescues[rescue_key] = true
 		campaign.apply_bond_event(rescuer_id, rescued_id, "arena_rescue")
 	var reward := _arena_reward(outcome)
+	var lanista_value: Variant = campaign.state.get("lanista", {})
+	var lanista_state: Dictionary = lanista_value.duplicate(true) if lanista_value is Dictionary else {}
+	var lanista_xp := maxi(10, int(reward.get("xp", 0)))
+	var lanista_progress: Dictionary = lanista_system.award_experience(lanista_state, lanista_xp)
+	campaign.state["lanista"] = lanista_state
+	if int(lanista_progress.get("levelsGained", 0)) > 0:
+		var lanista_event_log: Array = campaign.state.get("eventLog", [])
+		lanista_event_log.append("The Lanista reached level %d and gained %d doctrine point(s)." % [int(lanista_progress.get("level", 1)), int(lanista_progress.get("levelsGained", 0))])
+		campaign.state["eventLog"] = lanista_event_log
 	for fighter_id in participant_ids:
 		campaign.award_fighter_experience(fighter_id, int(reward.get("xp", 0)))
 	var beast_bout := str(combat.battle.get("formatId", "")) == "beast_encounter"
@@ -3529,7 +3866,7 @@ func _on_arena_command_selection_changed(_index: int = -1) -> void:
 func _update_arena_command_apply_state() -> void:
 	if not is_instance_valid(_arena_command_actor_selector) or not is_instance_valid(_arena_command_target_selector) or not is_instance_valid(_arena_command_order_selector) or not is_instance_valid(_arena_command_apply_button):
 		return
-	var disabled := not combat.is_active()
+	var disabled := not combat.is_active() or not bool(lanista_system.effects(campaign.state.get("lanista", {})).get("manualControl", false))
 	var actor_index := _arena_command_actor_selector.get_selected()
 	var target_index := _arena_command_target_selector.get_selected()
 	var order_index := _arena_command_order_selector.get_selected()
@@ -3557,11 +3894,16 @@ func _update_arena_command_apply_state() -> void:
 				disabled = actor.is_empty() or not is_solo_duel or weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0
 			elif order == "signature":
 				disabled = actor.is_empty() or not is_solo_duel or str(actor.get("rangedSignature", "")).is_empty() or bool(actor.get("signatureShotUsed", false)) or int(actor.get("ammo", 0)) <= 0 or (weapon_type == "crossbow" and not bool(actor.get("loaded", true)))
-		_arena_command_apply_button.disabled = disabled
+	if not bool(lanista_system.effects(campaign.state.get("lanista", {})).get("manualControl", false)):
+		disabled = true
+	_arena_command_apply_button.disabled = disabled
 
 
 func _on_assign_arena_order() -> void:
 	if not combat.is_active() or _arena_command_actor_selector == null or _arena_command_target_selector == null:
+		return
+	if not bool(lanista_system.effects(campaign.state.get("lanista", {})).get("manualControl", false)):
+		arena_status.text = "Unlock Arena Command in the Lanista doctrine tree before issuing direct orders."
 		return
 	var actor_index := _arena_command_actor_selector.get_selected()
 	var target_index := _arena_command_target_selector.get_selected()
@@ -3688,6 +4030,255 @@ func _on_recruit() -> void:
 	campaign.save_campaign()
 	show_view("roster")
 
+func _build_doctore_instruction_panel(parent: VBoxContainer) -> void:
+	var progression = DOCTORE_SCRIPT.new()
+	var doctore_value: Variant = campaign.state.get("doctore", progression.default_state())
+	var doctore: Dictionary = progression.normalize(doctore_value, campaign.state.get("roster", []))
+	var roster: Array = campaign.state.get("roster", [])
+	var panel := PanelContainer.new()
+	panel.name = "DoctoreInstructionDossier"
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#29241e"), Color("#80613d"), 0))
+	parent.add_child(panel)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 7)
+	panel.add_child(_with_margin(body, 10, 9))
+	body.add_child(_label("THE DOCTORE · LEVEL %d · %d / %d TEACHING XP" % [
+		int(doctore.get("level", 1)), int(doctore.get("xp", 0)),
+		80 + (int(doctore.get("level", 1)) - 1) * 40
+	], 10, Color("#c4a16b"), true))
+	var instructor_row := HBoxContainer.new()
+	instructor_row.add_theme_constant_override("separation", 8)
+	body.add_child(instructor_row)
+	instructor_row.add_child(_label("INSTRUCTOR", 8, Color("#b18b57"), true))
+	var instructor_selector := OptionButton.new()
+	instructor_selector.name = "DoctoreInstructorSelector"
+	instructor_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	instructor_selector.add_item("NO DOCTORE")
+	instructor_selector.set_item_metadata(0, "")
+	var instructor_index := 0
+	for fighter in roster:
+		if not progression.is_teacher_eligible(fighter):
+			continue
+		var option_index := instructor_selector.item_count
+		instructor_selector.add_item("%s · %s%s" % [
+			str(fighter.get("name", "Gladiator")), str(fighter.get("classId", "school")).to_upper(),
+			" · VETERAN" if bool(fighter.get("retired", false)) else ""
+		])
+		instructor_selector.set_item_metadata(option_index, str(fighter.get("id", "")))
+		if str(fighter.get("id", "")) == str(doctore.get("fighterId", "")):
+			instructor_index = option_index
+	instructor_selector.select(instructor_index)
+	instructor_row.add_child(instructor_selector)
+	var appoint := _button("APPOINT", Color("#745538"))
+	appoint.name = "AppointDoctore"
+	appoint.pressed.connect(_on_assign_doctore.bind(instructor_selector))
+	instructor_row.add_child(appoint)
+	var teacher: Dictionary = {}
+	for fighter in roster:
+		if str(fighter.get("id", "")) == str(doctore.get("fighterId", "")):
+			teacher = fighter
+			break
+	if teacher.is_empty():
+		body.add_child(_label("Choose a living instructor or a retired veteran whose role is Instructor. The appointed Doctore cannot be assigned as their own pupil.", 9, Color("#aaa08d")))
+		_build_doctore_specializations(body, doctore, progression)
+		return
+	var capacity := progression.pupil_capacity(doctore)
+	var current_pupils: Array = doctore.get("pupilIds", [])
+	body.add_child(_label("%s · %s SCHOOL · %d / %d PUPIL SLOTS" % [
+		str(teacher.get("name", "Doctore")), str(teacher.get("classId", "unknown")).to_upper(),
+		current_pupils.size(), capacity
+	], 9, Color("#e0cfad"), true))
+	var configuration_row := HBoxContainer.new()
+	configuration_row.add_theme_constant_override("separation", 8)
+	body.add_child(configuration_row)
+	var style_selector := OptionButton.new()
+	style_selector.name = "DoctoreTeachingStyle"
+	style_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var selected_style_index := 0
+	for style in progression.TEACHING_STYLES:
+		var option_index := style_selector.item_count
+		style_selector.add_item(str(style.get("name", "")))
+		style_selector.set_item_metadata(option_index, str(style.get("id", "")))
+		if str(style.get("id", "")) == str(doctore.get("teachingStyle", "itinerant")):
+			selected_style_index = option_index
+	style_selector.select(selected_style_index)
+	configuration_row.add_child(style_selector)
+	var plan_selector := OptionButton.new()
+	plan_selector.name = "DoctoreWeeklyLessonPlan"
+	plan_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var selected_plan_index := 0
+	for plan in progression.LESSON_PLANS:
+		var option_index := plan_selector.item_count
+		plan_selector.add_item(str(plan.get("name", "")))
+		plan_selector.set_item_metadata(option_index, str(plan.get("id", "")))
+		if str(plan.get("id", "")) == str(doctore.get("lessonPlanId", "tempo")):
+			selected_plan_index = option_index
+	plan_selector.select(selected_plan_index)
+	configuration_row.add_child(plan_selector)
+	var selected_plan: Dictionary = progression.lesson_plan(str(doctore.get("lessonPlanId", "tempo")))
+	var description := _label(str(selected_plan.get("description", "Select a weekly lesson plan.")), 9, Color("#aaa08d"))
+	description.name = "DoctoreLessonDescription"
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(description)
+	var pupil_list := ItemList.new()
+	pupil_list.name = "DoctorePupilSelection"
+	pupil_list.custom_minimum_size = Vector2(0.0, 112.0)
+	pupil_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pupil_list.select_mode = ItemList.SELECT_MULTI
+	pupil_list.add_theme_stylebox_override("panel", _panel_style(Color("#201c18"), Color("#574633"), 0))
+	for fighter in roster:
+		if str(fighter.get("id", "")) == str(doctore.get("fighterId", "")) or not progression.is_pupil_eligible(fighter):
+			continue
+		var fighter_id := str(fighter.get("id", ""))
+		var index := pupil_list.item_count
+		pupil_list.add_item("%s · %s%s" % [
+			str(fighter.get("name", "Gladiator")), str(fighter.get("classId", "school")).to_upper(),
+			" · INJURED" if int(fighter.get("injured", 0)) > 0 else ""
+		])
+		pupil_list.set_item_metadata(index, fighter_id)
+		if current_pupils.has(fighter_id):
+			pupil_list.select(index, false)
+	body.add_child(pupil_list)
+	var apply := _button("SET WEEKLY LESSON & PUPILS", Color("#526044"))
+	apply.name = "ApplyDoctoreLesson"
+	apply.pressed.connect(_on_configure_doctore_lesson.bind(style_selector, plan_selector, pupil_list))
+	body.add_child(apply)
+	var report: Dictionary = doctore.get("lastReport", {})
+	if not report.is_empty():
+		body.add_child(_label("LAST WEEK · %s · %d/%d PUPILS · +%d DOCTORE XP" % [
+			str(report.get("text", "")), int(report.get("pupilsProcessed", 0)),
+			current_pupils.size(), int(report.get("teachingXp", 0))
+		], 8, Color("#b18b57")))
+	_build_doctore_specializations(body, doctore, progression)
+
+
+func _build_doctore_specializations(parent: VBoxContainer, doctore: Dictionary, progression) -> void:
+	var section := VBoxContainer.new()
+	section.name = "DoctoreSpecializations"
+	section.add_theme_constant_override("separation", 6)
+	parent.add_child(section)
+	section.add_child(_label("DOCTORE SPECIALIZATIONS · %d SKILL POINTS" % int(doctore.get("skillPoints", 0)), 9, Color("#c4a16b"), true))
+	section.add_child(_label("Choose how this instructor teaches. Each rank costs one Doctore skill point; prerequisites and current ranks remain visible.", 8, Color("#aaa08d")))
+	var grid := GridContainer.new()
+	grid.name = "DoctoreSpecializationGrid"
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	section.add_child(grid)
+	for skill_value in progression.SKILLS:
+		var skill: Dictionary = skill_value
+		var skill_id := str(skill.get("id", ""))
+		var state: Dictionary = progression.skill_state(doctore, skill_id)
+		var current_rank := int(state.get("rank", progression.rank(doctore, skill_id)))
+		var maximum := int(skill.get("maxRank", 1))
+		var card := PanelContainer.new()
+		card.name = "DoctoreSkillCard_%s" % skill_id
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel", _panel_style(Color("#211d18"), Color("#574633"), 0))
+		grid.add_child(card)
+		var card_body := HBoxContainer.new()
+		card_body.add_theme_constant_override("separation", 8)
+		card.add_child(_with_margin(card_body, 7, 7))
+		var details := VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.add_theme_constant_override("separation", 3)
+		card_body.add_child(details)
+		details.add_child(_label("%s · %d/%d" % [str(skill.get("name", skill_id)), current_rank, maximum], 9, Color("#e0cfad"), true))
+		var description := _label(str(skill.get("description", "")), 8, Color("#aaa08d"))
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(description)
+		var state_text := ""
+		match str(state.get("state", "locked")):
+			"available":
+				state_text = "READY TO LEARN"
+			"points":
+				state_text = "NEED 1 SKILL POINT"
+			"maxed":
+				state_text = "MAXIMUM RANK"
+			"locked":
+				var reason := str(state.get("reason", "locked"))
+				if reason == "level":
+					state_text = "REQUIRES DOCTORE LEVEL %d" % int(state.get("unlock", {}).get("requiredLevel", 1))
+				elif reason == "prerequisite":
+					var missing: Array = state.get("unlock", {}).get("missing", [])
+					if not missing.is_empty():
+						var required: Dictionary = missing[0]
+						var required_skill: Dictionary = progression.find_skill(str(required.get("id", "")))
+						state_text = "REQUIRES %s RANK %d" % [str(required_skill.get("name", required.get("id", "SKILL"))).to_upper(), int(required.get("rank", 1))]
+					else:
+						state_text = "PREREQUISITE REQUIRED"
+				else:
+					state_text = "UNAVAILABLE"
+		details.add_child(_label(state_text, 7, Color("#b18b57")))
+		var action := _button("MAXED" if current_rank >= maximum else "LEARN" if current_rank == 0 else "UPGRADE", Color("#745538"))
+		action.name = "DoctoreSkill_%s" % skill_id
+		action.disabled = str(state.get("state", "")) != "available"
+		action.pressed.connect(_on_purchase_doctore_skill.bind(skill_id))
+		card_body.add_child(action)
+
+
+func _on_purchase_doctore_skill(skill_id: String) -> void:
+	var result: Dictionary = campaign.purchase_doctore_skill(skill_id)
+	if not bool(result.get("ok", false)):
+		var messages := {
+			"unknown-skill": "That Doctore specialization is not recognized.",
+			"max-rank": "This specialization has reached its maximum rank.",
+			"level": "The Doctore has not reached the required teaching level.",
+			"prerequisite": "Learn the required teaching specialization first.",
+			"points": "The Doctore needs an available skill point."
+		}
+		var reason := str(result.get("reason", "locked"))
+		var notice := AcceptDialog.new()
+		notice.dialog_text = str(messages.get(reason, "This specialization cannot be learned yet."))
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("training")
+
+func _on_assign_doctore(selector: OptionButton) -> void:
+	if selector == null or selector.selected < 0:
+		return
+	var fighter_id := str(selector.get_item_metadata(selector.selected))
+	var result: Dictionary = campaign.assign_doctore(fighter_id)
+	if not bool(result.get("ok", false)):
+		var notice := AcceptDialog.new()
+		notice.dialog_text = "Choose an available gladiator or an eligible retired instructor."
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("training")
+
+func _on_configure_doctore_lesson(style_selector: OptionButton, plan_selector: OptionButton, pupil_list: ItemList) -> void:
+	if style_selector == null or plan_selector == null or pupil_list == null:
+		return
+	var pupil_ids: Array = []
+	for index in pupil_list.get_selected_items():
+		pupil_ids.append(str(pupil_list.get_item_metadata(index)))
+	var result: Dictionary = campaign.configure_doctore_lesson(
+		str(style_selector.get_item_metadata(style_selector.selected)),
+		str(plan_selector.get_item_metadata(plan_selector.selected)), pupil_ids
+	)
+	if not bool(result.get("ok", false)):
+		var reasons := {
+			"no-doctore": "Appoint a Doctore before planning lessons.",
+			"unknown-style": "The selected teaching identity is not recognised.",
+			"unknown-plan": "The selected lesson plan is not recognised.",
+			"pupil-ineligible": "One selected gladiator is not eligible for instruction.",
+			"school-mismatch": "Schoolmaster instruction accepts pupils of the Doctore's own fighting school only.",
+			"capacity": "The selected pupils exceed the instructor's weekly teaching capacity.",
+			"minimum-pupils": "This lesson requires at least %d pupils." % int(result.get("minimum", 2))
+		}
+		var notice := AcceptDialog.new()
+		notice.dialog_text = str(reasons.get(str(result.get("reason", "")), "The weekly lesson could not be saved."))
+		add_child(notice)
+		notice.popup_centered()
+		return
+	campaign.save_campaign()
+	show_view("training")
+
 func _on_train_fighter(fighter_id: String) -> void:
 	var target: Dictionary = {}
 	for fighter in campaign.state.get("roster", []):
@@ -3695,6 +4286,11 @@ func _on_train_fighter(fighter_id: String) -> void:
 			target = fighter
 			break
 	if target.is_empty():
+		return
+	if fighter_id == str(campaign.state.get("doctore", {}).get("fighterId", "")):
+		campaign.state["eventLog"].append("The appointed Doctore instructs the household and cannot take pupil drills.")
+		campaign.save_campaign()
+		show_view("training")
 		return
 	if bool(target.get("fallen", false)) or bool(target.get("freed", false)) or bool(target.get("executed", false)) or int(target.get("injured", 0)) > 0 or int(target.get("hp", 0)) <= 0:
 		campaign.state["eventLog"].append("%s cannot train until recovered and available." % str(target.get("name", "This fighter")))
@@ -3707,13 +4303,29 @@ func _on_train_fighter(fighter_id: String) -> void:
 		show_view("training")
 		return
 	campaign.award_fighter_experience(fighter_id, 12)
-	campaign.record_weekly_drill(fighter_id)
-	for fighter in campaign.state.get("roster", []):
-		if str(fighter.get("id", "")) == fighter_id:
-			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4)
-			break
+	var drill_result: Dictionary = campaign.record_weekly_drill(fighter_id)
+	if not bool(drill_result.get("ok", false)):
+		campaign.state["eventLog"].append("%s could not complete the focused drill." % str(target.get("name", "This fighter")))
+		campaign.save_campaign()
+		show_view("training")
+		return
+	var precision_gained := false
+	for fighter_index in range(campaign.state.get("roster", []).size()):
+		var fighter: Dictionary = campaign.state["roster"][fighter_index]
+		if str(fighter.get("id", "")) != fighter_id:
+			continue
+		fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + 4)
+		if bool(drill_result.get("precisionBonus", false)):
+			var current_technique := int(fighter.get("technique", 0))
+			fighter["technique"] = mini(10, current_technique + 1)
+			precision_gained = int(fighter["technique"]) > current_technique
+		campaign.state["roster"][fighter_index] = fighter
+		break
 	campaign.state["morale"] = mini(100, int(campaign.state.get("morale", 50)) + 1)
-	campaign.state["eventLog"].append("A focused drill was completed in the training yard.")
+	var drill_message := "A focused drill was completed in the training yard."
+	if precision_gained:
+		drill_message += " The Doctore's Drillmaster doctrine added +1 Technique."
+	campaign.state["eventLog"].append(drill_message)
 	campaign.save_campaign()
 	show_view("training")
 

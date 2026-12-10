@@ -4,9 +4,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
 const root = path.join(__dirname, '..');
-const simulator = fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8');
-const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
+const simulator = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts', 'combat_simulator.gd'), 'utf8'));
+const native = normalizeSourceText(fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8'));
 
 test('rear attacks create a bounded opening against forward-facing guards', () => {
   assert.match(simulator, /func _rear_attack_bonus\(attacker: Dictionary, defender: Dictionary\) -> float:/);

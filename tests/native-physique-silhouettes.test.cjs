@@ -4,10 +4,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
 const root = path.join(__dirname, '..');
-const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8');
-const database = fs.readFileSync(path.join(root, 'scripts/game_database.gd'), 'utf8');
-const nativeTests = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+const renderer = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8'));
+const database = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/game_database.gd'), 'utf8'));
+const nativeTests = normalizeSourceText(fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8'));
 
 test('native renderer has distinct pixel-art body profiles, not only palette changes', () => {
   for (const token of [

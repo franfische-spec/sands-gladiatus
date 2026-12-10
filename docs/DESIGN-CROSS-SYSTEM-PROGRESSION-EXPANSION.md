@@ -78,6 +78,17 @@ The first tactical modifiers should use simple, deterministic predicates and rem
 ## Lanista progression direction
 
 Expand the existing three branches without replacing skill IDs:
+
+### P229 first Household policy fork
+
+- **House Steward** is the lean-provisioning route: its existing ranks reduce daily grain consumed by the active roster.
+- **Yard Prefect** is the supervised-training route. After Quartermaster rank I and Lanista level 4, each rank reduces the specialist-facility training cycle by one session, with a hard four-session floor.
+- Yard Prefect charges one additional food per trainee completing that week's supervised facility drill, per rank. A trainee does not progress when that extra provision cannot be paid; no hidden debt or free training is created.
+- The two policies share the persistent `householdTrainingPolicy` exclusive-choice group. Once either is purchased, the other remains locked; no save migration rewrites a player's existing House Steward choice.
+- The native UI must show the lock reason, the effect text must state both the benefit and cost, and tests must cover both choice directions, the training-cycle floor, affordability and legacy saves without Yard Prefect.
+- This is a first integrated slice, not completion of the wider Lanista/personnel expansion. Further staff roles, recruitment/retention, Doctore teaching identity and broader progression balance remain open.
+
+Continue the remaining leadership direction:
 - **Command and battlefield doctrine:** orders, target calls, formation planning, tactical preparation, and command flexibility.
 - **Household and personnel:** contracts, staff efficiency, food/storage resilience, recovery planning, recruitment and retention.
 - **Influence and patronage:** better event opportunities, negotiated sponsorship, visitor outcomes, political audiences, and reputation management.
@@ -135,3 +146,39 @@ Track win rate, average fight duration, damage dealt/taken, stamina spent, knock
 - Keep masteredSchools, weapon proficiencies, cross-school discipline, mentorship, Doctore skills, and Lanista skills as separate systems.
 - Migrate saves by adding new optional data only; never reset skill points or erase learned techniques.
 - Every new mechanical effect must have bounded inputs, deterministic tests, and visible feedback.
+
+
+## Native implementation checkpoint — P231 (2026-12-10)
+
+The Godot runtime now has six rankable Doctore specializations with persistent skill ranks and explicit prerequisites:
+
+- **Patient Teacher:** +2 daily training XP per rank for each assigned pupil.
+- **Drillmaster:** +1 Technique on a deterministic focused-drill cadence (every third, second, or each drill by rank), without increasing the three-drill weekly allowance.
+- **Conditioning:** +2 daily HP recovery per rank for assigned pupils on fed days.
+- **Tactical Lessons:** +1 technique damage per rank for assigned pupils in combat.
+- **Schoolmaster's Doctrine:** +2 additional daily training XP per rank for same-school pupils.
+- **Inspiration:** +1 household morale per rank on fed days when at least one active pupil is assigned.
+
+All effects are restricted to the Doctore's normalized pupil roster; recovery and morale bonuses do not fire when the household cannot provision food. The native Training Yard dossier exposes current ranks, point costs, prerequisites and purchase controls. Existing fighter skill IDs and the 350-node school catalogue remain unchanged.
+
+**Next native slice:** port the existing 7/14/21-day mentorship and mastered-instructor technique-transfer flow into Godot. Transfer one foreign-school passive discipline only after a valid 21-day apprenticeship, once per pupil/school, with the teacher at mastery rank IV. Keep same-school apprenticeships distinct from foreign knowledge transfer and preserve career history, bond milestones and old-save defaults.
+
+
+## Native implementation checkpoint — P232 (2026-12-10)
+
+The Godot runtime now carries the 7/14/21-day Doctore apprenticeship progression. It advances once for each simulated campaign day, records each milestone once, and adds reciprocal teacher/pupil bond events every seven completed training days. A same-school apprenticeship completes after 21 days without creating a foreign transfer. A foreign school transfers once per pupil/school only after a 21-day apprenticeship with a living instructor who has reached level 10 and whose school is mastered by the house.
+
+A completed foreign apprenticeship adds the taught school to that fighter's save state. The pupil may equip one passive discipline from a house-mastered or personally taught foreign school. Equipping or replacing costs one fighter skill point; clearing the borrowed discipline removes its bonus without refunding points. A saved foreign loadout is cleared during normalization when its school is neither mastered nor personally taught. The native Skill Tree panel shows apprenticeship progress, mastery wait state, foreign signature technique, passive options and the single active loadout.
+
+Native combat recognizes a borrowed Sagittarius signature with a bow and a borrowed Ballistarius signature with a crossbow. Other passive effects merge with the pupil's native class skill bonuses. Existing school skill IDs, the 350-node catalogue and save schema version remain unchanged.
+
+Exact-head Godot Native CI [48451190947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190947) passed with 248/248 Node contracts, the dedicated native mentorship/Doctore/Lanista tests, Godot import/boot, Allegro atlas validation, review captures and Windows/Linux exports. The separate Game CI still reports nine paused human/gladiator visual-contract failures; no art or those assertions were modified.
+
+**Follow-up design gate:** compare the available foreign passive choices with legacy foreign-school progression depth and prerequisites. Do not let the apprenticeship grant a level-24 capstone or an entire foreign tree by implication. A valid transfer must remain a bounded learning opportunity, separate from native school mastery.
+
+
+### P232 legacy contract audit — weapon mastery scaling remains open
+
+- The legacy foreign-school picker intentionally exposes the full passive catalogue from a foreign school once the school is mastered or taught. It allows one borrowed passive and charges one skill point for equipping/replacing it; it does not impose a second foreign-path/level gate. The native one-slot picker follows this contract.
+- Legacy `classSkillBonuses` scales both native learned passives and the borrowed passive by `1 + combatMasteryRank(fighter, fighterSkillMasteryCategory(fighter)) × 0.1`. Combat proficiencies are seven separate values (sword, spear, bow, crossbow, dualWield, unarmed, disarm), each normalized to 0–100 and displayed as ten ranks.
+- The current native Godot progression adds skill bonuses without that proficiency-based mastery multiplier. P233 should port the seven use-based proficiency tracks and apply one consistent, capped scale to both native and borrowed class passives. Keep Doctore Tactical Lessons separate/unscaled, as the legacy system does.

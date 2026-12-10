@@ -4,12 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
 const root = path.resolve(__dirname, '..');
-const ui = fs.readFileSync(path.join(root, 'scripts/ludus_interface.gd'), 'utf8');
-const scene = fs.readFileSync(path.join(root, 'scripts/ludus_scene.gd'), 'utf8');
-const main = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
-const native = fs.readFileSync(path.join(root, 'tests/ludus_interface_native_test.gd'), 'utf8');
-const capture = fs.readFileSync(path.join(root, 'tools/capture_ludus_canvas.gd'), 'utf8');
+const ui = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/ludus_interface.gd'), 'utf8'));
+const scene = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/ludus_scene.gd'), 'utf8'));
+const main = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8'));
+const native = normalizeSourceText(fs.readFileSync(path.join(root, 'tests/ludus_interface_native_test.gd'), 'utf8'));
+const capture = normalizeSourceText(fs.readFileSync(path.join(root, 'tools/capture_ludus_canvas.gd'), 'utf8'));
 
 test('Step 7 binds the screen-space HUD to real campaign date and resources', () => {
   for (const id of ['HUD_Brand', 'HUD_CampaignDate', 'HUD_Treasury', 'HUD_Grain', 'HUD_Morale']) {

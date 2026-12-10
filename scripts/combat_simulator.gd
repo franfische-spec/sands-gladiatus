@@ -8,6 +8,7 @@ const LIVE_STEP := 0.05
 const SKIP_STEP_LIMIT := 12000
 const BASE_MELEE_RANGE := 58.0
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
+const COMBAT_PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
 
 var rng := RandomNumberGenerator.new()
 var battle: Dictionary = {}
@@ -675,6 +676,9 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	actor["manualOrder"] = "autonomous"
 	actor["side"] = side
 	actor["weaponType"] = str(actor.get("weaponType", "melee"))
+	var proficiency_system = COMBAT_PROFICIENCY_SCRIPT.new()
+	actor["proficiencies"] = proficiency_system.normalize(actor.get("proficiencies", {}))
+	actor["proficiencyCategory"] = proficiency_system.actor_category(actor)
 	actor["weaponDamage"] = int(actor.get("weaponDamage", 2))
 	actor["sidearmWeaponType"] = str(actor.get("sidearmWeaponType", ""))
 	actor["sidearmWeaponDamage"] = maxi(0, int(actor.get("sidearmWeaponDamage", 0)))
@@ -700,7 +704,13 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 
 func _ranged_signature_id(actor: Dictionary) -> String:
 	var class_id := str(actor.get("classId", ""))
+	var borrowed_school_id := str(actor.get("crossSchoolTechniqueSchoolId", ""))
 	var weapon_type := str(actor.get("weaponType", ""))
+	# A transferred foreign signature is usable only with its native weapon family.
+	if borrowed_school_id == "sagittarius" and weapon_type == "bow":
+		return "piercing_volley"
+	if borrowed_school_id == "ballistarius" and weapon_type == "crossbow":
+		return "crushing_bolt"
 	if class_id == "sagittarius" and weapon_type == "bow":
 		return "piercing_volley"
 	if class_id == "ballistarius" and weapon_type == "crossbow":
@@ -932,6 +942,10 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	attacker["phase"] = "riposte" if is_riposte else "attack"
 	attacker["phaseTime"] = float(profile.get("riposteDuration" if is_riposte else "strikeDuration", 0.24))
 	attacker["attacks"] = int(attacker.get("attacks", 0)) + 1
+	# A deliberate attack attempt earns use-based proficiency, including a
+	# parried or evaded attempt; waiting, movement and passive damage do not.
+	var proficiency_system = COMBAT_PROFICIENCY_SCRIPT.new()
+	proficiency_system.award_actor_action(attacker, 1)
 	var ranged := bool(profile.get("ranged", false))
 	if ranged:
 		attacker["ammo"] = maxi(0, int(attacker.get("ammo", 0)) - 1)
@@ -985,6 +999,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		return
 
 	var damage_bonus := float(attack_bonuses.get(str(profile.get("skillKey", "damage")), 0))
+	damage_bonus += float(attack_bonuses.get("weaponMasteryDamage", 0))
 	damage_bonus += float(BEAST_RULES_SCRIPT.target_damage_bonus(attacker, defender))
 	var base_damage := 2.0 + strength * 0.72 + technique * 0.22 + float(active_weapon_damage)
 	base_damage *= float(profile.get("damageScale", 1.0))

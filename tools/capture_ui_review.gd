@@ -12,6 +12,7 @@ const OUTPUT_NAMES := [
 	"sanctuary.png",
 	"hall-of-champions.png",
 	"skill-trees.png",
+	"lanista-doctrines.png",
 	"stables-area.png",
 	"market-shop.png",
 	"arena-fight.png"
@@ -155,6 +156,7 @@ func _capture_review_screens() -> void:
 	var skill_xp := _app.find_children("SkillXP_*", "ProgressBar", true, false)
 	var skill_vitality := _app.find_children("SkillVitality_*", "ProgressBar", true, false)
 	var skill_learned := _app.find_children("SkillLearned_*", "Label", true, false)
+	var cross_school_panel := _app.find_child("CrossSchoolDisciplinePanel", true, false) as PanelContainer
 	if skill_nodes == null or skill_node_cards.size() < 20:
 		_fail("Skill tree graph did not render its root and both specialization branches (found %d nodes)." % skill_node_cards.size())
 		return
@@ -163,7 +165,16 @@ func _capture_review_screens() -> void:
 		return
 	print("UI_SKILL_TREE_DOSSIER_OK portraits=%d xp=%d vitality=%d learned=%d" % [skill_portraits.size(), skill_xp.size(), skill_vitality.size(), skill_learned.size()])
 	print("UI_SKILL_TREE_OK nodes=%d branches=%d" % [skill_node_cards.size(), 2])
+	if cross_school_panel == null:
+		_fail("Skill tree view did not expose the cross-school apprenticeship and borrowed-discipline panel.")
+		return
+	print("UI_CROSS_SCHOOL_DOSSIER_OK visible=true")
 	if not await _save_view("skill-trees.png"):
+		return
+
+	_app.call("show_view", "lanista")
+	await _settle_frames(4)
+	if not await _save_view("lanista-doctrines.png"):
 		return
 
 	# Review-only market state: one injured fighter with an already reciprocal companion bond.
@@ -257,8 +268,24 @@ func _capture_review_screens() -> void:
 		post_market_state["roster"] = post_market_roster
 		care_review_campaign.set("state", post_market_state)
 
+	var doctore_review_campaign: Object = _app.get("campaign")
+	var doctore_review_roster: Array = doctore_review_campaign.get("state").get("roster", [])
+	if doctore_review_roster.size() >= 3:
+		var appointed: Dictionary = doctore_review_campaign.call("assign_doctore", str(doctore_review_roster[0].get("id", "")))
+		var configured: Dictionary = doctore_review_campaign.call("configure_doctore_lesson", "itinerant", "formation", [
+			str(doctore_review_roster[1].get("id", "")), str(doctore_review_roster[2].get("id", ""))
+		])
+		if not bool(appointed.get("ok", false)) or not bool(configured.get("ok", false)):
+			_fail("The native Doctore training review fixture could not appoint an instructor and configure a two-pupil formation.")
+			return
 	_app.call("show_view", "training")
 	await _settle_frames(4)
+	var doctore_panel := _app.find_child("DoctoreInstructionDossier", true, false)
+	var doctore_pupils := _app.find_child("DoctorePupilSelection", true, false) as ItemList
+	if doctore_panel == null or doctore_pupils == null or doctore_pupils.get_selected_items().size() != 2:
+		_fail("Training yard did not render the Doctore identity and two selected pupils.")
+		return
+	print("UI_DOCTORE_DOSSIER_OK pupils=%d" % doctore_pupils.get_selected_items().size())
 	var training_cards := _app.find_children("TrainingFighter_*", "PanelContainer", true, false)
 	var training_xp := _app.find_children("TrainingXP_*", "ProgressBar", true, false)
 	var training_health := _app.find_children("TrainingHealth_*", "ProgressBar", true, false)
@@ -351,6 +378,14 @@ func _capture_review_screens() -> void:
 		return
 	print("STABLES_SCREEN_CAPTURE_OK level=2 stalls=%d" % int(stable_interior.call("get_stall_count")))
 	if not await _save_view("stables-area.png"):
+		return
+
+	# The Doctore is correctly excluded from combat deployment while appointed.
+	# Release the review-only instructor before capturing the three-a-side Arena.
+	var arena_review_campaign: Object = _app.get("campaign")
+	var released_doctore: Dictionary = arena_review_campaign.call("assign_doctore", "")
+	if not bool(released_doctore.get("ok", false)):
+		_fail("The review fixture could not release its Doctore before the Arena capture.")
 		return
 
 	_app.call("show_view", "arena")

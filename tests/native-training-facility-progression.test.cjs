@@ -25,7 +25,8 @@ test('assignments are limited by built station levels and survive legacy-safe no
   assert.match(store, /station-not-built/);
   assert.match(store, /station-full/);
   assert.match(store, /trainingAssignments/);
-  assert.match(store, /_training_sessions_required\(station_level\)/);
+  assert.match(store, /func _training_sessions_required\(station_level: int, session_reduction: int = 0\)/);
+  assert.match(store, /_training_sessions_required\(station_level, training_session_reduction\)/);
   assert.match(store, /"fatigue": fatigue/);
   assert.match(native, /Legacy save normalization did not add an empty training-assignment dictionary/);
   assert.match(native, /Station assignments and fatigue could not be saved/);

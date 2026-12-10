@@ -4,12 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
 const root = path.join(__dirname, '..');
 const sprites = JSON.parse(fs.readFileSync(path.join(root, 'data/sprites.json'), 'utf8'));
-const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8');
-const exporter = fs.readFileSync(path.join(root, 'tools/export_gladiator_atlas.gd'), 'utf8');
-const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
-const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+const renderer = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8'));
+const exporter = normalizeSourceText(fs.readFileSync(path.join(root, 'tools/export_gladiator_atlas.gd'), 'utf8'));
+const workflow = normalizeSourceText(fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8'));
+const native = normalizeSourceText(fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8'));
 
 const schools = [
   'murmillo', 'secutor', 'thraex', 'hoplomachus', 'provocator', 'retiarius',

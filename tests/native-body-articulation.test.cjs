@@ -4,11 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+
 const root = path.join(__dirname, '..');
-const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8');
-const nativeTests = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+const renderer = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8'));
+const nativeTests = normalizeSourceText(fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8'));
 const data = require('../data/sprites.json');
 const spriteApi = require('../game-sprites.js');
+
 
 test('the 24 authored poses include whole-pixel torso lean and vertical body movement', () => {
   const frames = data.templates.frames;
@@ -58,7 +61,7 @@ test('the 24 authored poses bend the rear and lead knees with whole-pixel lower-
     frames.map(frame => [frame.backKnee || 0, frame.frontKnee || 0]),
     'legacy pose metadata must retain the knee-bend descriptors'
   );
-  const legacySprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
+  const legacySprites = normalizeSourceText(fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8'));
   assert.match(legacySprites, /function stampBent\([\s\S]*?Math\.round\(bend\*progress\)/);
   assert.match(legacySprites, /stampBent\(data,PIXEL_LAYERS\.leg[\s\S]*?frontKnee\)/);
   assert.match(renderer, /var back_knee := clampi\(int\(frame\.get\("backKnee", 0\)\), 0, 2\)/);
@@ -87,7 +90,7 @@ test('school-specific stance profiles alter planted foot spacing and knee bias',
   assert.match(renderer, /back_x \+= int\(stance\.get\("rearX", 0\)\)/);
   assert.match(renderer, /front_knee = clampi\(front_knee \+ int\(stance\.get\("leadKneeBias", 0\)\), 0, 2\)/);
   assert.match(nativeTests, /Wide and compact stance profiles did not visibly alter the planted lower-body silhouette/);
-  const legacySprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
+  const legacySprites = normalizeSourceText(fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8'));
   assert.match(legacySprites, /const STANCE_PROFILES=Object\.freeze/);
   assert.match(legacySprites, /const stance=STANCE_PROFILES\[kit\.stanceProfile\]\|\|STANCE_PROFILES\.square/);
   assert.match(legacySprites, /const backX=frame\.backX\+stance\.rearX,frontX=frame\.frontX\+stance\.leadX/);
@@ -109,7 +112,7 @@ test('per-frame foot lifts move the ankle and foot while the other foot remains 
   assert.match(renderer, /36 \+ front_y \+ front_foot_y/);
   assert.match(nativeTests, /Rear foot lift did not visibly change the ankle and foot pixels/);
   assert.match(nativeTests, /Rear foot lift incorrectly moved the lead foot/);
-  const legacySprites = fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8');
+  const legacySprites = normalizeSourceText(fs.readFileSync(path.join(root, 'game-sprites.js'), 'utf8'));
   assert.match(legacySprites, /const backFootY=Number\(frame\.backFootY\)\|\|0,frontFootY=Number\(frame\.frontFootY\)\|\|0/);
   assert.match(legacySprites, /Math\.round\(footLift\*ankleProgress\)/);
 });

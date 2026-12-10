@@ -1,15 +1,12 @@
-## Stable lane-based perspective scale — 2026-12-07
+## P230 — Native Doctore instruction and weekly lesson plans — 2026-12-10
 
-- Added a deterministic uniform scale gradient across team lanes, from 0.92× at the rear to 1.08× at the front. It is applied consistently rather than animated, preserving stable pixel edges and preventing scale shimmer.
-- Repositioned scaled sprites from the floor anchor, and retained floor-based z-order so feet remain planted and nearer actors draw over rear actors.
-- Added native perspective assertions for scale ordering, aspect ratio, exact foot contact tolerance and depth sort; wired a Node contract into CI.
-- Reviewed updated 3v3/5v5 sequence strips. Depth reads a little more clearly, but gladiator sprites still need a separate full-screen readability/scale pass.
-- Full Godot 4.7.2/native, Allegro, atlas, 3v3/5v5/sequence/UI and Windows/Linux CI passed (run 47810035146; commit bf5bc8e3).
+- Added `scripts/doctore_progression.gd` with teacher eligibility, teaching styles, pupil capacity, lesson-plan definitions, save normalization and bounded weekly Doctore XP.
+- Appointed instructor options include available fighters and retired veterans only when their retirement role is `instructor`. The appointed teacher is never selected as a pupil.
+- Itinerant Master teaches across schools with one extra pupil slot. Schoolmaster accepts only same-school pupils at reduced capacity and grants an extra point to matching pupils on stat lessons.
+- Added five weekly plans: Agility, Defence, Technique, group morale and physical recovery/injury treatment.
+- Wired appointment, pupil configuration, weekly effects and reports into CampaignStore; persisted the assignment through save/load and added safe defaults for pre-P230 saves.
+- Added the Training Yard dossier with instructor, style, capacity, lesson plan, pupil selection and last-week report. The UI clearly marks the Doctore as teaching the household and disables pupil drills/stations.
+- Enforced teacher exclusion from pupil facility stations, focused drills, regular training XP and Arena deployment, while retaining private-chamber eligibility.
+- Exact-head Godot Native CI [48441409488](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409488) passed on `9691555c5b543dc9a29679a41e5a613eaa5c253a`: 42 successful steps, 239/239 Node contracts, native Doctore progression/save tests, Godot import/boot, Allegro, production atlas, review captures and Windows/Linux desktop exports. No manual playtest or p95 60 FPS measurement is claimed.
+- Game CI [48441409441](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409441) remains red: Ubuntu and Windows both report 663/667 tests passing. Normalizing CRLF/LF source reads in ten test files removed the Windows-only false failures; the four residual failures are the paused articulated-pose and physique/silhouette visual contracts.
 
-
-
-## Retiarius support-side manica correction — 2026-12-08
-
-- The P189 follow-up exposed that the Retiarius' support-side heavy manica bands were placed too close to the trident hand and hidden by the weapon arm. Moved the three bands to 25% along the articulated forearm (elbow-side); steel-manica and all other guard placements remain unchanged.
-- Added a Node source contract for the heavy-manica placement. Wrist, grip, contact geometry, combat rules, save data and atlas indices are preserved.
-- Exact-head CI `48176877835` passed on `8677b676d027fe5c3e080b33e84bbf1ec641168e`: 173/173 Node tests; native Godot suite; Allegro self-test and atlas validation; Ludus progression/persistence tests; atlas, arena, UI and Ludus captures; Windows/Linux desktop exports.
