@@ -94,6 +94,8 @@ func foreign_discipline_options(fighter: Dictionary, catalog: Dictionary, master
 	var options: Array[Dictionary] = []
 	var schools: Dictionary = catalog.get("schools", {})
 	var trees: Dictionary = catalog.get("classSkillTrees", {})
+	var taught_value: Variant = fighter.get("taughtSchools", [])
+	var taught: Array = taught_value if taught_value is Array else []
 	for school_id in available_foreign_schools(fighter, catalog, mastered_schools):
 		var school: Dictionary = schools.get(school_id, {})
 		for skill_value in trees.get(school_id, []):
@@ -107,7 +109,7 @@ func foreign_discipline_options(fighter: Dictionary, catalog: Dictionary, master
 				"passiveSkillId": str(skill.get("id", "")),
 				"passiveName": str(skill.get("name", skill.get("id", "Passive"))),
 				"description": str(skill.get("description", "")),
-				"source": "MENTOR-TAUGHT" if Array(fighter.get("taughtSchools", [])).has(school_id) and not mastered_schools.has(school_id) else "HOUSE MASTERY",
+				"source": "MENTOR-TAUGHT" if taught.has(school_id) and not mastered_schools.has(school_id) else "HOUSE MASTERY",
 			})
 	return options
 
