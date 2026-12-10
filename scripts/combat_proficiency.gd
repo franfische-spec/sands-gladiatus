@@ -82,9 +82,15 @@ func skill_mastery_category(fighter: Dictionary, catalog: Dictionary) -> String:
 	return weapon_category(fighter, catalog)
 
 func action_category(fighter: Dictionary, catalog: Dictionary) -> String:
-	# Legacy melee proficiency follows the usable main weapon, or dual-wield
-	# when a Dimachaerus/Samurai has a compatible sidearm in the off hand.
-	return skill_mastery_category(fighter, catalog)
+	# Combat-use awards follow the legacy action category: an eligible
+	# Dimachaerus/Samurai sidearm setup uses dualWield; offhand-only setups
+	# without a main weapon remain sword, while truly unarmed fighters use unarmed.
+	if is_dual_wield_eligible(fighter, catalog):
+		return "dualWield"
+	var main_weapon := _main_weapon(fighter, catalog)
+	if main_weapon.is_empty():
+		return "unarmed" if _offhand_weapon(fighter, catalog).is_empty() else "sword"
+	return weapon_category(fighter, catalog)
 
 func actor_category(actor: Dictionary) -> String:
 	var saved := str(actor.get("proficiencyCategory", ""))
