@@ -1166,6 +1166,21 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Persist lesson assignments and reports; preserve old-save defaults and validate weekly effects with native tests.
 - [x] Add the native Training Yard Doctore dossier and deterministic 1600×900 review capture.
 - [x] Pass exact-head Godot Native CI [48441409488](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409488) on HEAD `9691555c5b543dc9a29679a41e5a613eaa5c253a`: 42 successful steps, 239/239 Node contracts, native Doctore/Lanista/facility tests, Allegro, captures and Windows/Linux exports.
-- [ ] Continue with deeper Doctore skills and mentorship-based technique transfer.
+- [x] Continue with deeper Doctore skills — delivered as P231 below; mentorship-based cross-school technique transfer remains the next slice.
 - [ ] Resolve the remaining separate Game CI failures without changing paused human/gladiator artwork; latest observed result on this head: 4 Ubuntu and 4 Windows failures (663/667 passed on each platform); the remaining four are the paused pixel-art/body-profile contracts. Windows-only failures disappeared after normalizing CRLF/LF source reads in cross-platform tests.
 - [ ] Complete a manual desktop playthrough and measured p95 60 FPS profiling; CI export success is not a manual runtime/performance claim.
+
+
+## P231 — Native Doctore specializations (2026-12-10)
+
+- [x] Port six legacy teaching specializations into the native Godot Doctore progression with persistent ranks, point costs, level gates and prerequisites.
+- [x] Connect Patient Teacher and Schoolmaster's Doctrine to daily XP for assigned pupils only.
+- [x] Connect Conditioning and Inspiration to fed-day recovery/morale; verify zero-food behavior.
+- [x] Connect Drillmaster to bounded Technique precision on focused drills without bypassing the three-drill weekly cap.
+- [x] Connect Tactical Lessons to assigned pupils' native combat bonuses.
+- [x] Add the Training Yard specialization dossier and purchase interactions.
+- [x] Add native and Node tests for ranks, prerequisites, normalization, assigned-pupil scope, fed-day effects, school matching, weekly cadence and save compatibility.
+- [x] Exact-head Godot Native CI [48448309781](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48448309781) on `60f86d8511f5b6d7293d43fdb549efc0efd2098a`: 243/243 Node contracts; Godot 4.7.2 import/boot; native Doctore, Lanista, save/combat and remaining gameplay suites; Allegro + atlas export/validation; captures; Windows/Linux exports. 42 steps succeeded; optional diagnostics upload skipped.
+- [ ] P232: port the 7/14/21-day mentorship timeline and mastered-instructor knowledge transfer into native Godot. Preserve fighter skill IDs and save compatibility; award a foreign-school technique only once after a valid 21-day apprenticeship with a mastered instructor.
+- [ ] Keep the separate Game CI paused-art contracts visible without modifying human/gladiator art or weakening their assertions; current exact-head result is 675/684 on both Ubuntu and Windows, with nine visual failures under the owner's art pause.
+- [ ] Complete a manual desktop playthrough and measured p95 60 FPS profiling; CI exports are not manual runtime/performance evidence.
