@@ -492,21 +492,43 @@ func advance_week(database: GameDatabase) -> void:
 	var grain_per_fighter := maxi(0, 2 - int(upgrades.get("granary", 0)) - int(lanista_effects.get("grainReduction", 0)))
 	var kitchen_provision := mini(3, int(upgrades.get("kitchen", 0))) * 2
 	var roster: Array = state.get("roster", [])
-	var appointed_doctore_id := str(state.get("doctore", {}).get("fighterId", ""))
+	var doctore_system = DOCTORE_SCRIPT.new()
+	var doctore: Dictionary = doctore_system.normalize(state.get("doctore", doctore_system.default_state()), roster)
+	var appointed_doctore_id := str(doctore.get("fighterId", ""))
+	var appointed_doctore_class_id := ""
+	for candidate in roster:
+		if str(candidate.get("id", "")) == appointed_doctore_id:
+			appointed_doctore_class_id = str(candidate.get("classId", ""))
+			break
+	var doctore_pupil_ids: Array = doctore.get("pupilIds", [])
+	var has_active_doctore_pupil := false
+	for candidate in roster:
+		if doctore_pupil_ids.has(str(candidate.get("id", ""))) and doctore_system.is_pupil_eligible(candidate) and int(candidate.get("hp", 0)) > 0:
+			has_active_doctore_pupil = true
+			break
 	var food := maxi(0, int(state.get("food", 0)))
 	for day_index in range(7):
+		var daily_food_cost := maxi(0, roster.size() * grain_per_fighter - kitchen_provision)
+		var fed_today := food >= daily_food_cost
 		for fighter_index in range(roster.size()):
 			var fighter: Dictionary = roster[fighter_index]
 			if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
 				continue
+			var fighter_id := str(fighter.get("id", ""))
+			var is_doctore_pupil := doctore_pupil_ids.has(fighter_id) and doctore_system.is_pupil_eligible(fighter) and int(fighter.get("hp", 0)) > 0
+			var teaching_effects: Dictionary = doctore_system.effects(doctore, appointed_doctore_class_id, str(fighter.get("classId", ""))) if is_doctore_pupil else {}
 			var treatment := injury_treatment
 			_recover_fighter_injury(fighter, treatment)
 			var healing := maxi(0, daily_recovery + recovery_penalty)
+			if fed_today and is_doctore_pupil:
+				healing += int(teaching_effects.get("recovery", 0))
 			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + healing)
-			if str(fighter.get("id", "")) == appointed_doctore_id:
+			if fighter_id == appointed_doctore_id:
 				roster[fighter_index] = fighter
 				continue
 			var base_xp := int(round(float(daily_experience) * training_factor))
+			if is_doctore_pupil:
+				base_xp += int(teaching_effects.get("experience", 0))
 			var bond_effort := get_bond_training_multiplier(fighter, roster)
 			# Carry fractional effort across the seven native daily ticks; otherwise
 			# a modest +4%/-4% modifier would be rounded away every day.
@@ -529,8 +551,13 @@ func advance_week(database: GameDatabase) -> void:
 				fighter["maxHp"] = int(fighter.get("maxHp", 1)) + levels_gained * 2
 				fighter["hp"] = mini(int(fighter["maxHp"]), int(fighter.get("hp", 0)) + levels_gained * 2)
 			roster[fighter_index] = fighter
+		if fed_today and has_active_doctore_pupil:
+			var inspiration_bonus := int(doctore_system.effects(doctore).get("morale", 0))
+			if inspiration_bonus > 0:
+				state["morale"] = clampi(int(state.get("morale", 50)) + inspiration_bonus, 0, 100)
 		food = maxi(0, food - roster.size() * grain_per_fighter + kitchen_provision)
 	state["food"] = food
+	state["doctore"] = doctore
 	_advance_facility_training(roster)
 	_advance_doctore_lesson(roster)
 	state["roster"] = roster
@@ -930,6 +957,21 @@ func doctore_pupil_capacity() -> int:
 	var progression = DOCTORE_SCRIPT.new()
 	return progression.pupil_capacity(progression.normalize(state.get("doctore", progression.default_state()), state.get("roster", [])))
 
+
+func purchase_doctore_skill(skill_id: String) -> Dictionary:
+	var progression = DOCTORE_SCRIPT.new()
+	var roster: Array = state.get("roster", [])
+	var doctore: Dictionary = progression.normalize(state.get("doctore", progression.default_state()), roster)
+	var result: Dictionary = progression.purchase_skill(doctore, skill_id)
+	if not bool(result.get("ok", false)):
+		return result
+	state["doctore"] = progression.normalize(result.get("state", doctore), roster)
+	var skill: Dictionary = result.get("skill", {})
+	_append_event("The Doctore advanced %s to rank %d." % [str(skill.get("name", skill_id)), int(result.get("rank", 0))])
+	return {"ok": true, "skill": skill, "rank": result.get("rank", 0), "remainingPoints": result.get("remainingPoints", 0)}
+
+
+
 func _advance_doctore_lesson(roster: Array) -> void:
 	var progression = DOCTORE_SCRIPT.new()
 	var doctore: Dictionary = progression.normalize(state.get("doctore", progression.default_state()), roster)
@@ -1138,7 +1180,13 @@ func record_weekly_drill(fighter_id: String) -> Dictionary:
 	current += 1
 	drills[fighter_id] = current
 	state["weeklyDrills"] = drills
-	return {"ok": true, "remaining": WEEKLY_DRILL_LIMIT - current}
+	var progression = DOCTORE_SCRIPT.new()
+	var doctore: Dictionary = progression.normalize(state.get("doctore", progression.default_state()), state.get("roster", []))
+	var is_doctore_pupil := Array(doctore.get("pupilIds", [])).has(fighter_id)
+	var precision_every := int(progression.effects(doctore).get("precisionEvery", 0)) if is_doctore_pupil else 0
+	var precision_bonus := precision_every > 0 and current % precision_every == 0
+	return {"ok": true, "remaining": WEEKLY_DRILL_LIMIT - current, "count": current,
+		"precisionBonus": precision_bonus, "precisionEvery": precision_every}
 
 func _advance_facility_training(roster: Array) -> void:
 	var raw_assignments: Variant = state.get("trainingAssignments", {})
