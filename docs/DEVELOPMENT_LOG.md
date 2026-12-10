@@ -48,3 +48,8 @@
 - Static source audit only; no code or runtime behavior changed. Branch head before this documentation update: `81cb728136832affe05cf85e66812764e76f2186`. No GitHub Actions run exists for that head; the native workflow is on the feature branch but not `main`, so no dispatch trigger was available without changing the base branch or opening a PR.
 - Existing validation evidence remains bounded to OpenCode's report: relationship Node 14/14, native relationship suite and full Godot native suite passed on the code tree; full Node 691/700 due nine known paused-art contracts; headless boot clean and UI capture inspected. This source audit was not a new test run.
 - Prometheor auto-delegation with `auto:true` returned `personal_agent_needed`; OpenCode is online but not eligible as a personal agent. No task was queued. PR #31 remains draft/unmerged; no art, main, merge or release changes.
+
+
+### 2026-12-10 — P234: all active bonds visible
+
+Updated `scripts/main.gd` so Bonds & Shared History displays every active relationship (up to the existing cap of eight), with a count in the section heading. Removed the top-three truncation and the message that hid additional active ties in the roster record. Added Node source-contract checks for complete iteration and regression protection. No schema, save, ledger, gameplay, art, or atlas changes. Code: `f49a0a1`; tests: `8de3f74`. Tests and runtime validation have not yet been executed in this chat. Prometheor auto-delegation was blocked by `personal_agent_needed`; no agent task was queued. PR #31 remains draft; no merge or release.
