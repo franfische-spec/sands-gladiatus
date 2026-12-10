@@ -2222,3 +2222,11 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Boundaries unchanged: human/gladiator art remains paused; no chained-card migration; no Ludus Step 8/default-screen change; no manual desktop playthrough or measured p95 60 FPS claim.
 - Prometheor was initialized for this ChatGPT chat and checked live: orchestration is enabled but only Argos is listed, with no available task runner. No delegation was claimed. Continue through GitHub/CI until another agent is actually available.
 - Next: (1) verify the exact-head Game CI result for `fbe087017825a0bc5a82cf9ad80355e189a4c6a5`; (2) keep the two paused visual failures isolated; (3) continue P231 Doctore specialization and mentorship-based technique transfer, preserving existing fighter skill IDs, save compatibility, instructor/pupil capacity and avoiding generic XP multiplier stacking.
+
+
+### Follow-up — post-fix checkpoint state (2026-12-10)
+
+- Latest verified branch HEAD before this handoff append: `ab3b12eca9a0cad6a1cdd37dfd4520a6db5f9b2d`; this includes the two test-only fixes plus the P230 CI review and changelog entries. Fetch the live branch HEAD on the next resume.
+- PR #31 is still open/draft/unmerged; the latest PR fetch reports it is mergeable. Keep it unmerged pending owner approval. PR #30 remains separate and unmerged.
+- No Actions run was returned for the post-fix commit during this check. Treat both helper fixes as committed but **unverified by CI** until a workflow run on the new head confirms them. The last verified native run remains [48442188438](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48442188438) on the prior P230 documentation head.
+- The two remaining Game CI failures are explicitly the paused renderer/physique visual contracts; do not modify those files or artwork as a workaround.
