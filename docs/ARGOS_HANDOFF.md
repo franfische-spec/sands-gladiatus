@@ -2201,7 +2201,7 @@ This section closes the P189 implementation status recorded above. The earlier p
 
 ## 2026-12-10 — P230 exact-head completion and next work
 
-- Active branch: `argos/p228-lanista-progression`, HEAD `9691555c5b543dc9a29679a41e5a613eaa5c253a`, based on the current Godot integration line. PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) remains open, draft and unmerged; no approval to merge was given.
+- Active branch: `argos/p228-lanista-progression`, current HEAD `292bb524b439664f78208eeb37e7de9c38e93c20`; the last gameplay/code commit is `9691555c5b543dc9a29679a41e5a613eaa5c253a`, and the later commit only updated project documentation. PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) remains open, draft and unmerged; no approval to merge was given.
 - P230 adds native Doctore appointment, instructor eligibility (including retired veterans whose role is Instructor), Itinerant Master/Schoolmaster identities, capacity-limited pupil selection, five weekly lesson plans, bounded effects, weekly reports/teaching XP, save compatibility and the Training Yard dossier.
 - Appointed Doctore is not a pupil: excluded from specialist stations, focused drills, regular pupil training progression and Arena combatant deployment. The teacher remains eligible for a private chamber.
 - Exact-head Godot Native CI [48441409488](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48441409488) passed on HEAD `9691555c5b543dc9a29679a41e5a613eaa5c253a`: 42 successful steps, zero failures, 239/239 Node contracts, dedicated native Doctore/Lanista/facility tests, Godot import/boot, Allegro, pixel atlas, UI/Arena/Ludus screenshots and Windows/Linux desktop exports. Optional diagnostics upload was skipped.
