@@ -49,6 +49,9 @@ test('weapon mastery scales native and borrowed passives with legacy floor round
   assert.match(skill, /result\[key\] = int\(result\.get\(key, 0\)\) \+ int\(floor\(float\(borrowed_bonus\[key\]\) \* mastery_scale\)\)/);
   assert.match(skill, /result\["weaponMasteryDamage"\] = proficiency\.damage_mastery_bonus/);
   assert.match(simulator, /damage_bonus \+= float\(attack_bonuses\.get\("weaponMasteryDamage", 0\)\)/);
+  const skillCalculation = main.indexOf('var bonuses: Dictionary = skill_system.calculate_bonuses');
+  const doctoreApplication = main.indexOf('bonuses["techniqueDamage"] = int(bonuses.get("techniqueDamage", 0)) + int(doctore_effects.get("techniqueDamage", 0))');
+  assert.ok(skillCalculation >= 0 && doctoreApplication > skillCalculation, 'Doctore Tactical Lessons must remain a separate, unscaled addition.');
 });
 
 test('the skill dossier exposes all seven tracks and native regressions run in CI', () => {
