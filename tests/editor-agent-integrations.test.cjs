@@ -203,7 +203,7 @@ test('current Prometheor owner rule governs routing, browser control and confirm
   assert.match(continuity, /PROMETHEOR OWNER RULE — VERSION 15 NOVEMBER 2026/);
   assert.match(continuity, /Treat every task arriving through the Prometheor plugin as a direct request/i);
   assert.match(continuity, /Browser\/Chrome work always uses browser control, never Computer Use/i);
-  assert.match(continuity, /LIVE PROMETHEOR STATE SNAPSHOT — 2026-12-10/);
+  assert.match(continuity, /Live Prometheor state snapshot — 2026-12-10/i);
   assert.match(integration, /OpenCode access \x60tasks\x60 \/ mode \x60ask\x60 but absent from the live agent list/i);
   assert.match(integration, /Argos access \x60off\x60/);
   assert.match(integration, /With Auto-Delegate on and no ready agent, continue work here/i);
