@@ -28,11 +28,16 @@ func _run() -> void:
 		{"id": "teacher", "name": "Veteran Doctore", "classId": "murmillo", "hp": 50, "maxHp": 50},
 		{"id": "pupil-one", "name": "First Pupil", "classId": "murmillo", "technique": 4, "agility": 3, "defense": 3, "hp": 40, "maxHp": 40, "injured": 0},
 		{"id": "pupil-two", "name": "Second Pupil", "classId": "murmillo", "technique": 5, "agility": 4, "defense": 4, "hp": 30, "maxHp": 40, "injured": 0},
-		{"id": "outsider", "name": "Foreign Pupil", "classId": "retiarius", "technique": 4, "agility": 4, "defense": 3, "hp": 40, "maxHp": 40, "injured": 0}
+		{"id": "outsider", "name": "Foreign Pupil", "classId": "retiarius", "technique": 4, "agility": 4, "defense": 3, "hp": 40, "maxHp": 40, "injured": 0},
+		{"id": "fourth", "name": "Fourth Pupil", "classId": "thraex", "technique": 3, "agility": 3, "defense": 4, "hp": 40, "maxHp": 40, "injured": 0}
 	]
 	var teacher_result: Dictionary = store.assign_doctore("teacher")
 	if not bool(teacher_result.get("ok", false)) or int(teacher_result.get("capacity", 0)) != 3:
 		failures.append("An available instructor was not appointed with the correct initial capacity.")
+	var blocked_station: Dictionary = store.assign_training_station("teacher", "palusLine")
+	var blocked_drill: Dictionary = store.record_weekly_drill("teacher")
+	if bool(blocked_station.get("ok", true)) or str(blocked_station.get("reason", "")) != "instructor-assigned" or bool(blocked_drill.get("ok", true)):
+		failures.append("An appointed Doctore must not occupy a pupil station or focused drill slot.")
 	var too_many: Dictionary = store.configure_doctore_lesson("itinerant", "tempo", ["pupil-one", "pupil-two", "outsider", "fourth"])
 	if bool(too_many.get("ok", true)) or str(too_many.get("reason", "")) != "capacity":
 		failures.append("Lesson configuration accepted more pupils than the Doctore can teach.")

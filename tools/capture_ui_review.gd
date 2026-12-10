@@ -263,8 +263,24 @@ func _capture_review_screens() -> void:
 		post_market_state["roster"] = post_market_roster
 		care_review_campaign.set("state", post_market_state)
 
+	var doctore_review_campaign: Object = _app.get("campaign")
+	var doctore_review_roster: Array = doctore_review_campaign.get("state").get("roster", [])
+	if doctore_review_roster.size() >= 3:
+		var appointed: Dictionary = doctore_review_campaign.call("assign_doctore", str(doctore_review_roster[0].get("id", "")))
+		var configured: Dictionary = doctore_review_campaign.call("configure_doctore_lesson", "itinerant", "formation", [
+			str(doctore_review_roster[1].get("id", "")), str(doctore_review_roster[2].get("id", ""))
+		])
+		if not bool(appointed.get("ok", false)) or not bool(configured.get("ok", false)):
+			_fail("The native Doctore training review fixture could not appoint an instructor and configure a two-pupil formation.")
+			return
 	_app.call("show_view", "training")
 	await _settle_frames(4)
+	var doctore_panel := _app.find_child("DoctoreInstructionDossier", true, false)
+	var doctore_pupils := _app.find_child("DoctorePupilSelection", true, false) as ItemList
+	if doctore_panel == null or doctore_pupils == null or doctore_pupils.get_selected_items().size() != 2:
+		_fail("Training yard did not render the Doctore identity and two selected pupils.")
+		return
+	print("UI_DOCTORE_DOSSIER_OK pupils=%d" % doctore_pupils.get_selected_items().size())
 	var training_cards := _app.find_children("TrainingFighter_*", "PanelContainer", true, false)
 	var training_xp := _app.find_children("TrainingXP_*", "ProgressBar", true, false)
 	var training_health := _app.find_children("TrainingHealth_*", "ProgressBar", true, false)

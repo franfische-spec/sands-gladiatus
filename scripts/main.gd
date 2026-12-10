@@ -527,7 +527,10 @@ func _build_architect_view() -> void:
 	room_list.add_child(_label("%d rooms commissioned · %d occupied · choose each occupant yourself." % [
 		chamber_count, assignments.size()
 	], 10, Color("#b8aa91")))
+	var appointed_doctore_id := str(campaign.state.get("doctore", {}).get("fighterId", ""))
 	for fighter in campaign.state.get("roster", []):
+		if str(fighter.get("id", "")) == appointed_doctore_id:
+			continue
 		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
 			continue
 		var fighter_id := str(fighter.get("id", ""))
@@ -1189,10 +1192,11 @@ func _build_training_view() -> void:
 		var assignment_label := _label(assignment_status, 8, Color("#c4a16b"), true)
 		assignment_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		career.add_child(assignment_label)
-		var can_practise := not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)) and int(fighter.get("injured", 0)) <= 0 and hp > 0
+		var is_doctore := fighter_id == str(campaign.state.get("doctore", {}).get("fighterId", ""))
+		var can_practise := not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)) and not is_doctore and int(fighter.get("injured", 0)) <= 0 and hp > 0
 		var station_button := _button("SET / CHANGE STATION", Color("#745538"))
 		station_button.disabled = station_selector.item_count <= 1 and current_station_id.is_empty()
-		station_button.disabled = station_button.disabled or (not can_practise and not current_station_id.is_empty() and selected_station_index > 0)
+		station_button.disabled = station_button.disabled or is_doctore or (not can_practise and not current_station_id.is_empty() and selected_station_index > 0)
 		station_button.pressed.connect(_on_assign_training_station.bind(fighter_id, station_selector))
 		career.add_child(station_button)
 
@@ -1201,6 +1205,8 @@ func _build_training_view() -> void:
 		drill.disabled = not can_practise or drills_left <= 0
 		if drills_left <= 0:
 			drill.tooltip_text = "This fighter has completed their focused drills this week. Advance the week to recover training actions."
+		elif is_doctore:
+			drill.tooltip_text = "The appointed Doctore teaches the household instead of taking pupil drills."
 		elif not can_practise:
 			drill.tooltip_text = "This fighter cannot train until they are healthy and available."
 		drill.pressed.connect(_on_train_fighter.bind(fighter_id))
@@ -3981,6 +3987,11 @@ func _on_train_fighter(fighter_id: String) -> void:
 			target = fighter
 			break
 	if target.is_empty():
+		return
+	if fighter_id == str(campaign.state.get("doctore", {}).get("fighterId", "")):
+		campaign.state["eventLog"].append("The appointed Doctore instructs the household and cannot take pupil drills.")
+		campaign.save_campaign()
+		show_view("training")
 		return
 	if bool(target.get("fallen", false)) or bool(target.get("freed", false)) or bool(target.get("executed", false)) or int(target.get("injured", 0)) > 0 or int(target.get("hp", 0)) <= 0:
 		campaign.state["eventLog"].append("%s cannot train until recovered and available." % str(target.get("name", "This fighter")))

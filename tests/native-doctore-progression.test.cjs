@@ -7,6 +7,7 @@ const progression = fs.readFileSync(path.join(root, "scripts/doctore_progression
 const store = fs.readFileSync(path.join(root, "scripts/campaign_store.gd"), "utf8");
 const main = fs.readFileSync(path.join(root, "scripts/main.gd"), "utf8");
 const workflow = fs.readFileSync(path.join(root, ".github/workflows/godot-native.yml"), "utf8");
+const capture = fs.readFileSync(path.join(root, "tools/capture_ui_review.gd"), "utf8");
 
 test("Doctore has distinct capacity-based teaching identities and weekly lesson plans", () => {
   for (const id of ["itinerant", "schoolmaster", "tempo", "guard", "weapon_handling", "formation", "recovery"]) {
@@ -34,4 +35,6 @@ test("Training page exposes instructor, teaching identity, weekly plan and capac
   assert.match(main, /campaign\.configure_doctore_lesson/);
   assert.match(workflow, /tests\/native-doctore-progression\.test\.cjs/);
   assert.match(workflow, /doctore_progression_native_test\.gd/);
+  assert.match(capture, /UI_DOCTORE_DOSSIER_OK/);
+  assert.match(capture, /DoctorePupilSelection/);
 });

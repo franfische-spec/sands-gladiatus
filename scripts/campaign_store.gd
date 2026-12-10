@@ -402,10 +402,13 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 
 	# Validate specialist-station assignments against the built facilities, active roster and station capacity.
 	var active_training_ids: Dictionary = {}
+	var appointed_doctore_id := str(normalized.get("doctore", {}).get("fighterId", ""))
 	for fighter_value in normalized.get("roster", []):
 		if not fighter_value is Dictionary:
 			continue
 		var fighter_id := str(fighter_value.get("id", ""))
+		if fighter_id == appointed_doctore_id:
+			continue
 		if not fighter_id.is_empty() and not bool(fighter_value.get("fallen", false)) and not bool(fighter_value.get("freed", false)) and not bool(fighter_value.get("executed", false)):
 			active_training_ids[fighter_id] = fighter_value
 	var raw_training_assignments: Variant = normalized.get("trainingAssignments", {})
@@ -489,6 +492,7 @@ func advance_week(database: GameDatabase) -> void:
 	var grain_per_fighter := maxi(0, 2 - int(upgrades.get("granary", 0)) - int(lanista_effects.get("grainReduction", 0)))
 	var kitchen_provision := mini(3, int(upgrades.get("kitchen", 0))) * 2
 	var roster: Array = state.get("roster", [])
+	var appointed_doctore_id := str(state.get("doctore", {}).get("fighterId", ""))
 	var food := maxi(0, int(state.get("food", 0)))
 	for day_index in range(7):
 		for fighter_index in range(roster.size()):
@@ -499,6 +503,9 @@ func advance_week(database: GameDatabase) -> void:
 			_recover_fighter_injury(fighter, treatment)
 			var healing := maxi(0, daily_recovery + recovery_penalty)
 			fighter["hp"] = mini(int(fighter.get("maxHp", 1)), int(fighter.get("hp", 0)) + healing)
+			if str(fighter.get("id", "")) == appointed_doctore_id:
+				roster[fighter_index] = fighter
+				continue
 			var base_xp := int(round(float(daily_experience) * training_factor))
 			var bond_effort := get_bond_training_multiplier(fighter, roster)
 			# Carry fractional effort across the seven native daily ticks; otherwise
@@ -1018,6 +1025,8 @@ func assign_training_station(fighter_id: String, station_id: String) -> Dictiona
 	if fighter_index < 0:
 		return {"ok": false, "reason": "fighter-not-found"}
 	var fighter: Dictionary = roster[fighter_index]
+	if fighter_id == str(state.get("doctore", {}).get("fighterId", "")):
+		return {"ok": false, "reason": "instructor-assigned"}
 	if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
 		return {"ok": false, "reason": "fighter-ineligible"}
 
@@ -1059,6 +1068,8 @@ func assign_training_station(fighter_id: String, station_id: String) -> Dictiona
 	return {"ok": true, "stationId": station_id, "level": station_level}
 
 func get_training_assignment(fighter_id: String) -> Dictionary:
+	if fighter_id == str(state.get("doctore", {}).get("fighterId", "")):
+		return {}
 	var raw_assignments: Variant = state.get("trainingAssignments", {})
 	if not raw_assignments is Dictionary:
 		return {}
@@ -1114,6 +1125,8 @@ func remaining_weekly_drills(fighter_id: String) -> int:
 func record_weekly_drill(fighter_id: String) -> Dictionary:
 	if fighter_id.is_empty():
 		return {"ok": false, "reason": "invalid-fighter", "remaining": 0}
+	if fighter_id == str(state.get("doctore", {}).get("fighterId", "")):
+		return {"ok": false, "reason": "instructor-assigned", "remaining": 0}
 	var drills_value: Variant = state.get("weeklyDrills", {})
 	var drills: Dictionary = drills_value if drills_value is Dictionary else {}
 	var raw_count: Variant = drills.get(fighter_id, 0)
@@ -1146,7 +1159,7 @@ func _advance_facility_training(roster: Array) -> void:
 		var fighter_id := str(fighter.get("id", ""))
 		if not assignments.has(fighter_id):
 			continue
-		if bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
+		if fighter_id == str(state.get("doctore", {}).get("fighterId", "")) or bool(fighter.get("fallen", false)) or bool(fighter.get("freed", false)) or bool(fighter.get("executed", false)):
 			assignments.erase(fighter_id)
 			continue
 		var assignment_value: Variant = assignments.get(fighter_id, {})
