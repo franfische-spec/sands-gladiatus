@@ -25,3 +25,13 @@ test('ambient crowd motion and cheering stop under reduced-motion settings', () 
   assert.match(stage, /var bob := 0\.0 if _reduced_motion/);
   assert.match(stage, /var cheering := not _reduced_motion/);
 });
+
+test('crowd silhouettes use distinct whole-pixel heads, hair and restrained side-to-side motion', () => {
+  assert.match(stage, /var count := 76/);
+  assert.match(stage, /var skin_palette := \[/);
+  assert.match(stage, /var hair_palette := \[/);
+  assert.match(stage, /var sway := 0\.0 if _reduced_motion/);
+  assert.match(stage, /x = roundf\(x \+ sway\)/);
+  assert.match(stage, /draw_rect\(Rect2\(x \+ 1\.0, body_y - 2\.0, 2\.0, 2\.0\), skin\)/);
+  assert.match(stage, /var waving := not _reduced_motion/);
+});
