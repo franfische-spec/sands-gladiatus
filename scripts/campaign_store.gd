@@ -1917,15 +1917,21 @@ func _find_roster_fighter_index(roster: Array, fighter_id: String) -> int:
 	return -1
 
 
-func _find_roster_fighter_index_by_name(roster: Array, fighter_name: String) -> int:
+func _find_unique_roster_fighter_index_by_name(roster: Array, fighter_name: String) -> int:
 	var wanted := fighter_name.strip_edges().to_lower()
 	if wanted.is_empty():
 		return -1
+	var match_index := -1
 	for index in range(roster.size()):
 		var fighter_value: Variant = roster[index]
-		if fighter_value is Dictionary and str(fighter_value.get("name", "")).strip_edges().to_lower() == wanted:
-			return index
-	return -1
+		if not fighter_value is Dictionary:
+			continue
+		if str(fighter_value.get("name", "")).strip_edges().to_lower() != wanted:
+			continue
+		if match_index >= 0:
+			return -1
+		match_index = index
+	return match_index
 
 
 func _legacy_relationship_partner_name(history_value: Dictionary) -> String:
@@ -2142,7 +2148,7 @@ func get_fighter_relationship_history(fighter_id: String, partner_id: String = "
 			if event_partner_id.is_empty():
 				legacy = true
 				var legacy_name := _legacy_relationship_partner_name(history_value)
-				var legacy_index := _find_roster_fighter_index_by_name(roster, legacy_name)
+				var legacy_index := _find_unique_roster_fighter_index_by_name(roster, legacy_name)
 				if legacy_index >= 0:
 					event_partner_id = str(roster[legacy_index].get("id", ""))
 					event_partner_name = str(roster[legacy_index].get("name", legacy_name))

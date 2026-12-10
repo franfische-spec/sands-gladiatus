@@ -27,6 +27,6 @@
 ## P234 — applied relationship deltas and legacy chronicle compatibility — 2026-12-10
 
 - Bond history and structured career provenance now store the applied `after - before` affinity and dimension deltas; `apply_bond_event` reports the applied affinity deltas. The compact bond-history clamp uses the same +/-100 affinity bound, removing the card/chronicle divergence after clamps.
-- Legacy relationship career entries without partner provenance are flagged, resolved from their saved text on a best-effort basis, and labelled `LEGACY MEMORY` instead of inventing `SHARED / +0 AFFINITY`.
+- Legacy relationship career entries without partner provenance are flagged, resolve only on an exact unique roster-name match, and are otherwise labelled `LEGACY MEMORY` without inventing an identity, role or affinity delta.
 - `partner_death` career provenance is survivor-only; the fallen fighter keeps the reciprocal bond-history entry but no longer records the survivor's loss in its own chronicle.
 - Native and Node regression tests were extended for applied-delta provenance, legacy entries and survivor-only partner death. They have not been executed; Godot parse/runtime, Node, captures and CI remain pending. No merge; PR #31 remains draft.

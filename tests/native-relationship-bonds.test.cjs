@@ -166,7 +166,7 @@ test('the chronicle stores applied deltas, resolves legacy text and keeps partne
   assert.match(store, /func _append_relationship_career_event\(owner: Dictionary, partner: Dictionary, event_id: String, event_role: String, applied: Dictionary, event_day: int\)/);
   assert.match(store, /int\(bond\["affinity"\]\) - before_affinity/);
   assert.match(store, /"delta": clampi\(int\(applied\["affinity"\]\), -100, 100\)/);
-  assert.match(store, /func _find_roster_fighter_index_by_name\(/);
+  assert.match(store, /func _find_unique_roster_fighter_index_by_name\(/);
   assert.match(store, /func _legacy_relationship_partner_name\(/);
   assert.match(store, /"legacy": legacy/);
   assert.match(store, /if event_id == "partner_death" and/);
@@ -175,5 +175,6 @@ test('the chronicle stores applied deltas, resolves legacy text and keeps partne
   assert.match(native, /Compact bond history stored the theoretical betrayal delta/);
   assert.match(native, /Career provenance stored the theoretical betrayal delta/);
   assert.match(native, /Legacy career entries did not resolve a partner name/);
+  assert.match(native, /An ambiguous legacy partner name was assigned/);
   assert.match(native, /fallen fighter's personal chronicle recorded/);
 });

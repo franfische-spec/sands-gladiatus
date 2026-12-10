@@ -235,6 +235,17 @@ func _test_legacy_relationship_chronicle(database: GameDatabase, failures: Array
 		failures.append("Legacy career entries did not resolve a partner name back to the roster.")
 	if not unresolved:
 		failures.append("Unknown legacy career entries were not marked as legacy provenance.")
+	var duplicate = database.make_fighter("retiarius", "Dama of Antioch", "glad-dama-duplicate", 2)
+	roster = campaign.state.get("roster", [])
+	roster.append(duplicate)
+	campaign.state["roster"] = roster
+	var ambiguous_page: Dictionary = campaign.get_fighter_relationship_history("glad-varro", "", 0, 10)
+	var ambiguous := false
+	for event in ambiguous_page.get("events", []):
+		if str(event.get("text", "")).contains("Dama of Antioch"):
+			ambiguous = bool(event.get("legacy", false)) and str(event.get("partnerId", "")).is_empty() and str(event.get("partnerName", "")) == "Dama of Antioch"
+	if not ambiguous:
+		failures.append("An ambiguous legacy partner name was assigned to a fighter instead of staying unresolved.")
 
 
 func _test_partner_death_provenance(database: GameDatabase, failures: Array[String]) -> void:
