@@ -1123,9 +1123,13 @@ func _build_training_view() -> void:
 		var career := VBoxContainer.new()
 		career.add_theme_constant_override("separation", 7)
 		career_panel.add_child(_with_margin(career, 9, 8))
+		var is_doctore := fighter_id == str(campaign.state.get("doctore", {}).get("fighterId", ""))
 		var condition := "READY FOR DRILL"
 		var condition_color := Color("#87936a")
-		if bool(fighter.get("fallen", false)):
+		if is_doctore:
+			condition = "DOCTORE · TEACHES HOUSEHOLD"
+			condition_color = Color("#c4a16b")
+		elif bool(fighter.get("fallen", false)):
 			condition = "FALLEN · REMEMBERED"
 			condition_color = Color("#a66c5d")
 		elif bool(fighter.get("freed", false)):
@@ -1175,7 +1179,9 @@ func _build_training_view() -> void:
 		career.add_child(station_selector)
 
 		var assignment_status := "NO SPECIALIST STATION ASSIGNED"
-		if not current_assignment.is_empty():
+		if is_doctore:
+			assignment_status = "INSTRUCTOR · NOT ASSIGNED TO A PUPIL STATION"
+		elif not current_assignment.is_empty():
 			assignment_status = "%s · %d/%d SESSIONS · FATIGUE %d/3 · %s %d/10" % [
 				str(current_assignment.get("stationName", current_station_id)),
 				int(current_assignment.get("progress", 0)),
@@ -1189,7 +1195,6 @@ func _build_training_view() -> void:
 		var assignment_label := _label(assignment_status, 8, Color("#c4a16b"), true)
 		assignment_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		career.add_child(assignment_label)
-		var is_doctore := fighter_id == str(campaign.state.get("doctore", {}).get("fighterId", ""))
 		var can_practise := not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false)) and not is_doctore and int(fighter.get("injured", 0)) <= 0 and hp > 0
 		var station_button := _button("SET / CHANGE STATION", Color("#745538"))
 		station_button.disabled = station_selector.item_count <= 1 and current_station_id.is_empty()
@@ -1198,7 +1203,8 @@ func _build_training_view() -> void:
 		career.add_child(station_button)
 
 		var drills_left := campaign.remaining_weekly_drills(fighter_id)
-		var drill := _button("FOCUSED DRILL · +12 XP / +4 HP · %d LEFT" % drills_left, Color("#526044"))
+		var drill_label := "DOCTORE · TEACHES HOUSEHOLD" if is_doctore else "FOCUSED DRILL · +12 XP / +4 HP · %d LEFT" % drills_left
+		var drill := _button(drill_label, Color("#745538") if is_doctore else Color("#526044"))
 		drill.disabled = not can_practise or drills_left <= 0
 		if drills_left <= 0:
 			drill.tooltip_text = "This fighter has completed their focused drills this week. Advance the week to recover training actions."

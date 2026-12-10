@@ -46,4 +46,6 @@ test("Training page exposes instructor, teaching identity, weekly plan and capac
   assert.match(workflow, /doctore_progression_native_test\.gd/);
   assert.match(capture, /UI_DOCTORE_DOSSIER_OK/);
   assert.match(capture, /DoctorePupilSelection/);
+  assert.match(main, /DOCTORE · TEACHES HOUSEHOLD/);
+  assert.match(main, /INSTRUCTOR · NOT ASSIGNED TO A PUPIL STATION/);
 });
