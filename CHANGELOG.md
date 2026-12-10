@@ -1281,3 +1281,17 @@
 - Added native and Node tests for milestones, same-day retries, same-school completion, mastery delay, one-time transfers, relationships, passive purchases, ranged weapon compatibility and save/load.
 - Exact-head Godot Native CI [48451190947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190947) passed on `d0a3c0b8c6c712f3a55498ad0644cf067ff60d33`: 43 successful steps, 248/248 Node tests, all native mentorship/Doctore/Lanista and gameplay suites, Allegro atlas checks, UI/Arena/Ludus captures and Windows/Linux exports.
 - Separate Game CI [48451190952](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190952) remains red only on nine paused visual/art contracts: 680/689 on Ubuntu and Windows. No art or visual contract was changed.
+
+
+## 2026-12-10 — P233 native combat weapon proficiency and mastery scaling
+
+- Added the seven persistent combat proficiency tracks (sword, spear, bow, crossbow, dual-wield, unarmed and disarm), normalized to 0–100 with ten ranks and a five-point per-action award cap.
+- Combat actors resolve their proficiency category from the equipped main weapon and eligible Dimachaerus/Samurai sidearm setups. Every deliberate attack attempt awards one point, including parried/evaded attempts; waiting, movement and passive damage award nothing.
+- Applied legacy weapon-mastery damage bonuses and the `1 + rank × 0.1` skill multiplier. Each native and borrowed passive is floored individually before accumulation, matching legacy rounding. Doctore Tactical Lessons remain a separate unscaled addition.
+- Added the seven-track panel to the native Skill Tree dossier and preserved existing skill IDs, cross-school state and old-save compatibility.
+- Added Node source contracts and a Godot native suite covering category resolution, dual-wield damage, rank thresholds, award caps, disarm-track support, attack-use awards, per-passive native/borrowed scaling, Doctore separation and an actual JSON disk save/load round trip.
+- Added the current Prometheor owner rule to `AGENTS.md` and `docs/CONTINUITY_PROTOCOL.md`, refreshed the live permission snapshot in `docs/EDITOR_AGENT_INTEGRATION.md`, and enforced those rules with Node regression tests.
+- Exact-head Godot Native CI [48460797122](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48460797122) passed on `ea00e80352ce97725203420dd0484412f8e61612`: Godot 4.7.2 import/parse/boot, all native data/save/combat/progression tests including the new proficiency round trip, Allegro bitmap/alpha and atlas validation, Arena/Ludus/UI captures, and Windows/Linux desktop exports.
+- Exact-head Game CI [48460797119](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48460797119) remains red only on the nine intentionally paused human/gladiator art contracts: 686/695 tests passed on both Ubuntu and Windows. No human/gladiator art or paused visual contract was changed.
+- Known limitation: the continuous native engine has no disarm move. The track is persisted/displayed and the generic award API supports it, but no passive disarm XP is granted until a native disarm action exists.
+- PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) remains draft, open and unmerged. Manual desktop playthrough and measured p95 60 FPS profiling remain separate follow-ups.
