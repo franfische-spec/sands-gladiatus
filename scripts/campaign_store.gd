@@ -8,6 +8,8 @@ const CORRUPT_BACKUP_PATH := "user://blood_and_laurel_campaign.recovery.json"
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
 const DOCTORE_SCRIPT = preload("res://scripts/doctore_progression.gd")
+const MENTORSHIP_SCRIPT = preload("res://scripts/mentorship_progression.gd")
+const SKILL_SYSTEM_SCRIPT = preload("res://scripts/skill_system.gd")
 const WEEKLY_DRILL_LIMIT := 3
 
 var state: Dictionary = {}
@@ -85,6 +87,7 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"morale": 65,
 		"food": 90,
 		"roster": roster,
+		"masteredSchools": [],
 		"hallBuilt": false,
 		"adoptions": [],
 		"honours": [],
@@ -299,6 +302,40 @@ func _recover_fighter_injury(fighter: Dictionary, recovered_days: int) -> void:
 	_append_injury_history(fighter, recovery_text)
 	_append_fighter_career_event(fighter, "recovery", recovery_text)
 
+func _normalize_fighter_mentorships(fighter: Dictionary, current_day: int) -> void:
+	var system = MENTORSHIP_SCRIPT.new()
+	var records: Array = []
+	var seen: Dictionary = {}
+	var raw_records: Variant = fighter.get("mentorships", [])
+	if raw_records is Array:
+		for record_value in raw_records:
+			var record: Dictionary = system.normalize(record_value, current_day)
+			if record.is_empty():
+				continue
+			var key := "%s|%s" % [str(record.get("teacherId", "")), str(record.get("schoolId", ""))]
+			if seen.has(key):
+				records.erase(seen[key])
+			seen[key] = record
+			records.append(record)
+	if records.size() > MENTORSHIP_SCRIPT.MAX_RECORDS_PER_FIGHTER:
+		records = records.slice(records.size() - MENTORSHIP_SCRIPT.MAX_RECORDS_PER_FIGHTER, records.size())
+	fighter["mentorships"] = records
+	var taught: Array[String] = []
+	var raw_taught: Variant = fighter.get("taughtSchools", [])
+	if raw_taught is Array:
+		for school_value in raw_taught:
+			var school_id := str(school_value)
+			if school_id in MENTORSHIP_SCRIPT.VALID_SCHOOLS and school_id != str(fighter.get("classId", "")) and not taught.has(school_id):
+				taught.append(school_id)
+	for record in records:
+		var school_id := str(record.get("schoolId", ""))
+		if bool(record.get("knowledgeTransferred", false)) and school_id != str(fighter.get("classId", "")) and not taught.has(school_id):
+			taught.append(school_id)
+	fighter["taughtSchools"] = taught.slice(0, MENTORSHIP_SCRIPT.VALID_SCHOOLS.size())
+	if not fighter.get("crossSchool", {}) is Dictionary:
+		fighter["crossSchool"] = {}
+
+
 func _normalize_fighter_injuries(fighter: Dictionary) -> void:
 	var wound := normalize_acute_injury(fighter.get("acuteInjury", {}))
 	fighter["acuteInjury"] = wound
@@ -321,6 +358,105 @@ func _normalize_fighter_injuries(fighter: Dictionary) -> void:
 			if entry is Dictionary and entry.has("text"):
 				history.append(entry)
 	fighter["injuryHistory"] = history.slice(maxi(0, history.size() - 12), history.size())
+
+
+func _sync_mastered_schools(roster: Array) -> void:
+	var mastered: Array[String] = []
+	var current_value: Variant = state.get("masteredSchools", [])
+	if current_value is Array:
+		for school_value in current_value:
+			var school_id := str(school_value)
+			if school_id in MENTORSHIP_SCRIPT.VALID_SCHOOLS and not mastered.has(school_id):
+				mastered.append(school_id)
+	for fighter in roster:
+		if not fighter is Dictionary:
+			continue
+		var school_id := str(fighter.get("classId", ""))
+		if int(fighter.get("level", 1)) >= 10 and school_id in MENTORSHIP_SCRIPT.VALID_SCHOOLS and not mastered.has(school_id):
+			mastered.append(school_id)
+			_append_event("%s has mastered the %s school. Its signature technique and passives can now be taught across the house." % [
+				str(fighter.get("name", "A gladiator")), school_id.replace("_", " ").to_upper()
+			])
+	state["masteredSchools"] = mastered
+
+
+func _advance_daily_mentorships(roster: Array, doctore: Dictionary, day: int, system) -> void:
+	var teacher_id := str(doctore.get("fighterId", ""))
+	var teacher_index := _find_roster_fighter_index(roster, teacher_id)
+	if teacher_index < 0:
+		return
+	var teacher: Dictionary = roster[teacher_index]
+	if not DOCTORE_SCRIPT.new().is_teacher_eligible(teacher):
+		return
+	var pupil_ids: Array = doctore.get("pupilIds", [])
+	var mastered: Array = state.get("masteredSchools", [])
+	for pupil_id_value in pupil_ids:
+		var pupil_id := str(pupil_id_value)
+		var pupil_index := _find_roster_fighter_index(roster, pupil_id)
+		if pupil_index < 0 or pupil_id == teacher_id:
+			continue
+		var pupil: Dictionary = roster[pupil_index]
+		if not system.is_pupil_eligible(pupil) or int(pupil.get("hp", 0)) <= 0 or int(pupil.get("injured", 0)) > 0:
+			continue
+		var raw_records: Variant = pupil.get("mentorships", [])
+		var records: Array = raw_records.duplicate(true) if raw_records is Array else []
+		var existing_index := -1
+		for record_index in range(records.size()):
+			var record: Dictionary = records[record_index]
+			if str(record.get("teacherId", "")) == teacher_id and str(record.get("schoolId", "")) == str(teacher.get("classId", "")):
+				existing_index = record_index
+				break
+		var existing: Dictionary = records[existing_index] if existing_index >= 0 else {}
+		var taught_value: Variant = pupil.get("taughtSchools", [])
+		var taught: Array = taught_value if taught_value is Array else []
+		var result: Dictionary = system.advance(existing, teacher, pupil, day, mastered, taught)
+		if not bool(result.get("ok", false)) or bool(result.get("alreadyProcessed", false)):
+			continue
+		var mentorship: Dictionary = result.get("mentorship", {})
+		if existing_index >= 0:
+			records[existing_index] = mentorship
+		else:
+			records.append(mentorship)
+		while records.size() > MENTORSHIP_SCRIPT.MAX_RECORDS_PER_FIGHTER:
+			records.pop_front()
+		pupil["mentorships"] = records
+		for milestone_value in result.get("milestonesReached", []):
+			var milestone := int(milestone_value)
+			var milestone_text := "Apprenticeship with %s reached its %d-day milestone." % [str(teacher.get("name", "the Doctore")), milestone]
+			if milestone == 7:
+				milestone_text += " The foundations of the foreign school are established."
+			elif milestone == 14:
+				milestone_text += " The pupil can now follow its core rhythm and measure."
+			_append_fighter_career_event(pupil, "mentorship", milestone_text, day)
+			_append_event("%s: %s" % [str(pupil.get("name", "A gladiator")), milestone_text])
+		if bool(result.get("sameSchoolCompleted", false)):
+			var completion_text := "%s completed a 21-day apprenticeship in their native %s school." % [
+				str(pupil.get("name", "A gladiator")), str(teacher.get("classId", "")).replace("_", " ").to_upper()
+			]
+			_append_fighter_career_event(pupil, "mentorship", completion_text, day)
+			_append_event(completion_text)
+		if bool(result.get("transferGranted", false)):
+			var school_id := str(teacher.get("classId", ""))
+			var pupil_taught: Array = pupil.get("taughtSchools", [])
+			if not pupil_taught.has(school_id):
+				pupil_taught.append(school_id)
+			pupil["taughtSchools"] = pupil_taught
+			var transfer_text := "%s received the %s signature technique and one passive discipline from %s after a 21-day apprenticeship." % [
+				str(pupil.get("name", "A gladiator")), school_id.replace("_", " ").to_upper(), str(teacher.get("name", "the Doctore"))
+			]
+			_append_fighter_career_event(pupil, "knowledge_transfer", transfer_text, day)
+			_append_event(transfer_text)
+		roster[pupil_index] = pupil
+		if bool(result.get("bondDue", false)):
+			var bond_result: Dictionary = _apply_bond_event_to_roster(roster, teacher_id, pupil_id, "mentorship", 1, day)
+			if bool(bond_result.get("ok", false)):
+				_append_event("The weekly apprenticeship strengthened the bond between %s and %s." % [
+					str(teacher.get("name", "The Doctore")), str(pupil.get("name", "the pupil"))
+				])
+			else:
+				_append_event("The weekly mentorship between %s and %s continued, but their relationship record could not accept another milestone." % [
+					str(teacher.get("name", "The Doctore")), str(pupil.get("name", "the pupil"))
+				])
 
 
 func _normalize_native_state(source: Dictionary) -> Dictionary:
@@ -346,8 +482,36 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 			_normalize_fighter_bonds(fighter_value)
 			_normalize_fighter_injuries(fighter_value)
 	normalized["roster"] = normalized_roster
-	var doctore_system = DOCTORE_SCRIPT.new()
-	normalized["doctore"] = doctore_system.normalize(normalized.get("doctore", doctore_system.default_state()), normalized_roster)
+	var mentorship_day := maxi(1, int(normalized.get("day", 1)))
+	for fighter_value in normalized_roster:
+		if fighter_value is Dictionary:
+			_normalize_fighter_mentorships(fighter_value, mentorship_day)
+	var mastered: Array[String] = []
+	var raw_mastered: Variant = normalized.get("masteredSchools", [])
+	if raw_mastered is Array:
+		for school_value in raw_mastered:
+			var school_id := str(school_value)
+			if school_id in MENTORSHIP_SCRIPT.VALID_SCHOOLS and not mastered.has(school_id):
+				mastered.append(school_id)
+	for fighter_value in normalized_roster:
+		if not fighter_value is Dictionary:
+			continue
+		var fighter: Dictionary = fighter_value
+		var school_id := str(fighter.get("classId", ""))
+		if int(fighter.get("level", 1)) >= 10 and school_id in MENTORSHIP_SCRIPT.VALID_SCHOOLS and not mastered.has(school_id):
+			mastered.append(school_id)
+	normalized["masteredSchools"] = mastered
+	var skill_system = SKILL_SYSTEM_SCRIPT.new()
+	for fighter_value in normalized_roster:
+		if not fighter_value is Dictionary:
+			continue
+		var fighter: Dictionary = fighter_value
+		if skill_system.cross_school_discipline(fighter, {"schools": {}, "classSkillTrees": {}}, mastered).is_empty():
+			# The complete skill catalogue is supplied by the UI/combat path; here
+			# retain only the structurally valid single-slot record.
+			var loadout: Variant = fighter.get("crossSchool", {})
+			if not loadout is Dictionary or str(loadout.get("schoolId", "")) == str(fighter.get("classId", "")) or str(loadout.get("schoolId", "")) not in MENTORSHIP_SCRIPT.VALID_SCHOOLS or str(loadout.get("passiveSkillId", "")).is_empty():
+				fighter["crossSchool"] = {}
 	if not normalized.get("legacyImport") is Dictionary:
 		normalized["legacyImport"] = {}
 	var raw_buildings: Variant = normalized.get("ludusBuildings", {})
@@ -1715,7 +1879,7 @@ func _apply_bond_event_to_owner(owner: Dictionary, partner_id: String, event_id:
 	return dropped_partner_id
 
 
-func _apply_bond_event_to_roster(roster: Array, first_id: String, second_id: String, event_id: String, magnitude: int = 1) -> Dictionary:
+func _apply_bond_event_to_roster(roster: Array, first_id: String, second_id: String, event_id: String, magnitude: int = 1, event_day_override: int = -1) -> Dictionary:
 	var effect_value: Variant = BOND_EVENT_EFFECTS.get(event_id, {})
 	if not effect_value is Dictionary or effect_value.is_empty():
 		return {"ok": false, "reason": "unknown-event"}
@@ -1727,7 +1891,7 @@ func _apply_bond_event_to_roster(roster: Array, first_id: String, second_id: Str
 		return {"ok": false, "reason": "fighter-not-found"}
 	var first: Dictionary = roster[first_index]
 	var second: Dictionary = roster[second_index]
-	var event_day := maxi(1, int(state.get("day", 1)))
+	var event_day := maxi(1, event_day_override if event_day_override > 0 else int(state.get("day", 1)))
 	var applied_magnitude := clampi(magnitude, 1, 3)
 	var effect: Dictionary = effect_value
 	var dropped_first := _apply_bond_event_to_owner(first, second_id, event_id, effect, applied_magnitude, event_day)
@@ -1907,9 +2071,10 @@ func _advance_paired_training_bonds(roster: Array, active_drills: Dictionary) ->
 
 
 
-func _append_fighter_career_event(fighter: Dictionary, event_type: String, message: String) -> void:
+func _append_fighter_career_event(fighter: Dictionary, event_type: String, message: String, event_day_override: int = -1) -> void:
 	var history: Array = fighter.get("careerHistory", [])
-	history.append({"day": int(state.get("day", 1)), "type": event_type, "text": message})
+	var event_day := maxi(1, event_day_override if event_day_override > 0 else int(state.get("day", 1)))
+	history.append({"day": event_day, "type": event_type, "text": message})
 	while history.size() > 120:
 		history.pop_front()
 	fighter["careerHistory"] = history
