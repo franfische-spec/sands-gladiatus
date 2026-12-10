@@ -86,6 +86,32 @@ func action_category(fighter: Dictionary, catalog: Dictionary) -> String:
 	# when a Dimachaerus/Samurai has a compatible sidearm in the off hand.
 	return skill_mastery_category(fighter, catalog)
 
+func actor_category(actor: Dictionary) -> String:
+	var saved := str(actor.get("proficiencyCategory", ""))
+	if saved in CATEGORIES:
+		return saved
+	if bool(actor.get("dualWieldMasteryEligible", false)):
+		return "dualWield"
+	var weapon_type := str(actor.get("weaponType", ""))
+	match weapon_type:
+		"bow":
+			return "bow"
+		"crossbow":
+			return "crossbow"
+		"spear":
+			return "spear"
+		"unarmed":
+			return "unarmed"
+		_:
+			return "sword"
+
+
+func award_actor_action(actor: Dictionary, amount: int = 1) -> Dictionary:
+	var category := actor_category(actor)
+	var result := award(actor.get("proficiencies", {}), category, amount)
+	actor["proficiencies"] = result.get("proficiencies", default_state())
+	return result
+
 func damage_mastery_bonus(fighter: Dictionary, catalog: Dictionary) -> int:
 	var proficiencies: Dictionary = normalize(fighter.get("proficiencies", {}))
 	var main_weapon := _main_weapon(fighter, catalog)
