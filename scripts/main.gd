@@ -921,24 +921,22 @@ func _build_relationship_history_view() -> void:
 			active_relationships.append(relationship)
 		else:
 			former_relationships.append(relationship)
-	_view_container.add_child(_section_heading("CLOSEST ACTIVE BONDS", "The three strongest current ties. Each relationship is reciprocal and carries its own recent event history."))
+	_view_container.add_child(_section_heading("ACTIVE BONDS", "Every current tie in this record, strongest first. Each relationship is reciprocal and carries its stored event history."))
 	var active_list := VBoxContainer.new()
 	active_list.name = "ActiveRelationshipHistory"
 	active_list.add_theme_constant_override("separation", 8)
 	_view_container.add_child(active_list)
-	for index in range(mini(3, active_relationships.size())):
-		_add_relationship_history_card(active_list, active_relationships[index])
+	for relationship in active_relationships:
+		_add_relationship_history_card(active_list, relationship)
 	if active_relationships.is_empty():
 		active_list.add_child(_label("No active bonds yet. Shared station drills can build respect; arena rescues and team victories leave lasting memories.", 10, Color("#b8aa91")))
-	if active_relationships.size() > 3:
-		active_list.add_child(_label("%d additional active bonds remain in the roster record." % (active_relationships.size() - 3), 9, Color("#b08b55")))
 	if not former_relationships.is_empty():
 		_view_container.add_child(_section_heading("FORMER COMPANIONS", "A fallen or departed gladiator can remain part of someone's personal history."))
 		var former_list := VBoxContainer.new()
 		former_list.name = "FormerRelationshipHistory"
 		former_list.add_theme_constant_override("separation", 8)
 		_view_container.add_child(former_list)
-		for relationship in former_relationships.slice(0, 3):
+		for relationship in former_relationships:
 			_add_relationship_history_card(former_list, relationship)
 
 
@@ -989,8 +987,8 @@ func _add_relationship_history_card(container: VBoxContainer, relationship: Dict
 		metric_cell.add_child(_label(str(value), 9, Color("#d8c7a0"), true))
 		dimensions.add_child(metric_cell)
 	var history: Array = bond.get("history", [])
-	content.add_child(_label("RECENT SHARED EVENTS", 9, Color("#c4a16b"), true))
-	var recent_events: Array = history.slice(maxi(0, history.size() - 4), history.size())
+	content.add_child(_label("STORED SHARED EVENTS", 9, Color("#c4a16b"), true))
+	var recent_events: Array = history.duplicate()
 	recent_events.reverse()
 	if recent_events.is_empty():
 		content.add_child(_label("No shared event recorded yet.", 9, Color("#988d7b")))
