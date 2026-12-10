@@ -130,7 +130,8 @@ func _run() -> void:
 	var stored_record: Dictionary = stored_pupil.get("mentorships", [])[0] if not stored_pupil.get("mentorships", []).is_empty() else {}
 	if int(stored_record.get("trainingDays", 0)) != 21 or not stored_pupil.get("taughtSchools", []).has("murmillo"):
 		failures.append("CampaignStore did not advance the assigned Doctore pupil through all 21 daily ticks.")
-	if not _has_relationship_event(stored_pupil, "teacher", "mentorship") or not _has_relationship_event(teacher, "pupil", "mentorship"):
+	var stored_teacher: Dictionary = _fighter_from_store(store, "teacher")
+	if not _has_relationship_event(stored_pupil, "teacher", "mentorship") or not _has_relationship_event(stored_teacher, "pupil", "mentorship"):
 		failures.append("CampaignStore did not persist reciprocal mentorship bond milestones.")
 	var outsider: Dictionary = _fighter_from_store(store, "outsider")
 	if not outsider.get("mentorships", []).is_empty() or outsider.get("taughtSchools", []).has("murmillo"):
@@ -142,8 +143,10 @@ func _run() -> void:
 	var stored_after_equip: Dictionary = _fighter_from_store(store, "pupil")
 	if not stored_after_equip.get("crossSchool", {}).has("schoolId"):
 		failures.append("CampaignStore did not persist the selected foreign-school loadout.")
+	var points_before_clear := int(stored_after_equip.get("skillPoints", 0))
 	var clear_result: Dictionary = store.clear_cross_school_discipline("pupil")
-	if not bool(clear_result.get("ok", false)) or int(_fighter_from_store(store, "pupil").get("skillPoints", -1)) != 3:
+	var stored_after_clear: Dictionary = _fighter_from_store(store, "pupil")
+	if not bool(clear_result.get("ok", false)) or not stored_after_clear.get("crossSchool", {}).is_empty() or int(stored_after_clear.get("skillPoints", -1)) != points_before_clear:
 		failures.append("CampaignStore clearing a foreign discipline refunded or failed to clear its loadout.")
 
 	var save_path := "user://mentorship_progression_native_test.json"
