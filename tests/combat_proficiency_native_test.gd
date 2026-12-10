@@ -105,7 +105,7 @@ func _run() -> void:
 	opponent["id"] = "proficiency-opponent"
 	opponent["name"] = "Test Opponent"
 	simulator.start_bout(combat_fighter, opponent, 77123)
-	var started := not simulator.battle.is_empty()
+	var started: bool = not simulator.battle.is_empty()
 	_expect(started, "Combat simulator rejected the deterministic proficiency bout.", failures)
 	if started:
 		var players: Array = simulator.battle.get("players", [])
@@ -136,7 +136,7 @@ func _run() -> void:
 			failures.append("New campaign fixture did not contain a fighter.")
 		else:
 			var saved_id := str(roster[0].get("id", ""))
-			var combat_result := roster[0].duplicate(true)
+			var combat_result: Dictionary = roster[0].duplicate(true)
 			combat_result["proficiencies"] = {"sword": 55, "bow": 140}
 			var applied: Dictionary = store.apply_fighter_combat_progress(saved_id, combat_result)
 			_expect(bool(applied.get("ok", false)), "CampaignStore rejected combat proficiency progress.", failures)
