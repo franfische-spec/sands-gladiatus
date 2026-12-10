@@ -10,6 +10,7 @@ const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
 const DOCTORE_SCRIPT = preload("res://scripts/doctore_progression.gd")
 const MENTORSHIP_SCRIPT = preload("res://scripts/mentorship_progression.gd")
 const SKILL_SYSTEM_SCRIPT = preload("res://scripts/skill_system.gd")
+const COMBAT_PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
 const WEEKLY_DRILL_LIMIT := 3
 
 var state: Dictionary = {}
@@ -486,6 +487,8 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 	for fighter_value in normalized_roster:
 		if fighter_value is Dictionary:
 			_normalize_fighter_mentorships(fighter_value, mentorship_day)
+			var proficiency_system = COMBAT_PROFICIENCY_SCRIPT.new()
+			fighter_value["proficiencies"] = proficiency_system.normalize(fighter_value.get("proficiencies", {}))
 	var mastered: Array[String] = []
 	var raw_mastered: Variant = normalized.get("masteredSchools", [])
 	if raw_mastered is Array:
@@ -866,6 +869,8 @@ func apply_fighter_combat_progress(fighter_id: String, combat_actor: Dictionary)
 		if memory_value is Dictionary:
 			saved_fighter["combatMemory"] = memory_value.duplicate(true)
 		saved_fighter["tacticalExperience"] = clampi(int(combat_actor.get("tacticalExperience", saved_fighter.get("tacticalExperience", 0))), 0, 10000)
+		var proficiency_system = COMBAT_PROFICIENCY_SCRIPT.new()
+		saved_fighter["proficiencies"] = proficiency_system.normalize(combat_actor.get("proficiencies", saved_fighter.get("proficiencies", {})))
 		var injury_events: Array = combat_actor.get("injuryEvents", []) if combat_actor.get("injuryEvents", []) is Array else []
 		var new_injuries: Array[Dictionary] = []
 		for injury_event in injury_events:
