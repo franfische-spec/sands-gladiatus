@@ -10,6 +10,14 @@ const VALID_SCHOOLS := [
 	"sagittarius", "ballistarius", "pugilist", "spartan"
 ]
 
+func is_teacher_eligible(teacher: Dictionary) -> bool:
+	return not teacher.is_empty() and not bool(teacher.get("fallen", false)) and not bool(teacher.get("freed", false)) and not bool(teacher.get("executed", false))
+
+
+func is_pupil_eligible(pupil: Dictionary) -> bool:
+	return not pupil.is_empty() and not bool(pupil.get("fallen", false)) and not bool(pupil.get("freed", false)) and not bool(pupil.get("executed", false)) and not bool(pupil.get("retired", false))
+
+
 func normalize(raw: Variant, current_day: int = 1) -> Dictionary:
 	if not raw is Dictionary:
 		return {}
