@@ -1,3 +1,13 @@
+## 2026-12-10 — P228/P229: Lanista and Household policy exact-head verification
+
+- Synchronized draft PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) with the latest integration base 62a2aed4de9bb1d8381def304aacca9acf2d86ec using a normal two-parent merge commit (91accf2c7501a4b37a615ab79df004729d6a3a60); no force-push or target-branch merge.
+- P228 ports the eight established Lanista disciplines into native Godot progression with save normalization, XP/level rewards, doctrine-point purchases, prerequisites, command/household/influence branches, live campaign effects and a native doctrine screen.
+- P229 adds Yard Prefect as the mutually exclusive alternative to House Steward. It reduces specialist-training sessions by rank (four-session floor) and charges extra food for each eligible trainee's supervised weekly drill; unpaid training does not progress or create debt.
+- Exact-head Godot Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed on 91accf2c7501a4b37a615ab79df004729d6a3a60: 41 successful steps, one optional diagnostics-upload step skipped, 236/236 Node contracts, Godot import/boot and dedicated native Lanista/facility tests, Allegro self-test/atlas validation, UI/Arena/Ludus captures, and Windows/Linux desktop exports.
+- The native review artifact blood-and-laurel-native-ui-review (ID 16348139738) includes lanista-doctrines.png captured at 1600×900. Desktop build artifact: blood-and-laurel-godot-desktop (ID 16350178893).
+- Separate Game CI [48437570520](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570520) remains red: 11 Ubuntu and 21 Windows source-contract failures. These include paused legacy pixel-art/renderer contracts and stale non-art expectations (including the pre-P226 upload-artifact@v4 assertion); no paused human/gladiator artwork was changed to silence them. Track this separately from the green native Godot pipeline.
+- PR #31 remains draft and unmerged. Manual desktop playthrough and measured p95 60 FPS profiling remain outstanding; CI exports are not a substitute for those checks.
+
 ## 2026-12-09 — P226: GitHub Actions Node 24 migration verified
 
 - Migrated the six active workflows to Node 24-compatible `actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-python@v7` and `actions/upload-artifact@v7` references.

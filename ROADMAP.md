@@ -153,7 +153,9 @@ The remaining items below are still planned: richer family-tree and succession U
 - [x] Correct the tree inventory: 16 schools existed at the 80-node baseline; the progression expansion now contains exactly 350 unique nodes.
 - [x] Extend all 16 schools while preserving every original node ID and save value: one level-2 foundation, two long specialization paths through levels 22, and symmetrical level-24 capstones in seven schools.
 - [x] Introduce a bounded deterministic vocabulary of school passives that change tempo, stamina costs/recovery, parry, riposte, evasion, pressure, balance damage, guard penetration, reach, criticals, and weapon-family output; preserve caps and event/log feedback.
-- [ ] Expand Lanista progression into distinct command, household/personnel, and influence/patronage choices with mutually meaningful trade-offs.
+- [x] P228: port the eight existing Lanista disciplines into native Godot command, household, and influence branches with save-safe progression, prerequisites, XP/points, a native UI, and live campaign effects; exact-head Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed.
+- [x] P229: add the first mutually exclusive Household policy fork: House Steward preserves grain, while Yard Prefect shortens specialist-facility training in exchange for per-trainee weekly food upkeep; unpaid drills do not progress. Exact-head Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed.
+- [ ] Expand Lanista beyond the legacy eight with deeper personnel roles, recruitment/retention, and further mutually meaningful strategic trade-offs.
 - [ ] Deepen Doctore specialization through focused lesson plans, teaching identity, instructor capacity, and limited technique transfer; integrate existing mentorship and veteran instructors.
 - [ ] Preview complete specialization paths and future node costs before commitment; evaluate a costly, limited retraining option that preserves career history.
 - [ ] Add repeatable progression-balance simulations across all 16 schools, both paths, novice/mid/late builds, weapons, combat formats, weather, and mentorship states.
@@ -1143,3 +1145,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Upgrade checkout, setup-node, setup-python and upload-artifact actions in all six active workflows to Node 24-compatible major releases.
 - [x] Add an automated contract that checks supported first-party action refs across active workflow files.
 - [x] Verify exact-head Godot Native CI [48388674676](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48388674676) on `331a4db02f393b057becfc2484bd093249b4c12f`: 40 workflow steps (39 successful, optional diagnostics upload skipped), 231/231 Node contracts, all six workflow files checked for Node 24-compatible action refs, zero Node 20 action-runtime deprecation warnings, and successful Windows/Linux desktop exports.
+
+
+## P228/P229 — Native Lanista progression and Household policy (2026-12-10)
+
+- [x] Integrate the native Lanista progression branch with the current Godot runtime base without force-pushing or merging the draft PR.
+- [x] Verify all 236 Node contracts and the dedicated native Lanista and facility-training regressions on exact head 91accf2c7501a4b37a615ab79df004729d6a3a60.
+- [x] Complete Godot import/boot, Allegro build/self-test, production atlas export/validation, UI and 1v1/3v3/5v5/Ludus captures, plus Windows/Linux desktop exports.
+- [ ] Resolve the remaining separate Game CI legacy source-contract failures without touching paused human/gladiator artwork.
+- [ ] Continue with Doctore teaching identity, capacity-limited lesson plans and bounded technique transfer; avoid another generic training-XP multiplier.

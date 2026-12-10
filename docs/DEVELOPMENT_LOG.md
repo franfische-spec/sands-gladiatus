@@ -4,7 +4,7 @@
 - Each Yard Prefect rank consumes one extra food per trainee completing that week's supervised facility drill. When the household cannot pay, that fighter's progress pauses and the extra food is not taken.
 - House Steward and Yard Prefect are a one-time exclusive policy choice. The native Lanista screen explains the lock after one is selected.
 - Extended the Lanista native suite and Node contracts to cover both selection directions, the training floor, resource payment and the no-food case.
-- Verification against exact source head `f2f2577dd4eea34aff090d64f26c96751bba63f4`: 11 targeted source-consistency checks passed. No GitHub Actions run/status was surfaced for this P229 head; exact-head Godot Native CI remains pending. Local Godot is not installed and the public Git clone could not resolve GitHub DNS, so neither the native GDScript suite nor the Node test runner was executed locally. No manual playtest is claimed.
+- Exact-head Godot Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed on 91accf2c7501a4b37a615ab79df004729d6a3a60: 236/236 Node contracts, the dedicated native Lanista test (including Yard Prefect training-session floor, food payment, and unpaid-training rejection), native facility progression/save compatibility, Allegro atlas checks, review captures and Windows/Linux desktop exports. No manual desktop playtest or measured p95 60 FPS profiling is claimed.
 
 ## P228 — Native Lanista progression port — 2026-12-09
 
@@ -30,3 +30,10 @@
 - The P189 follow-up exposed that the Retiarius' support-side heavy manica bands were placed too close to the trident hand and hidden by the weapon arm. Moved the three bands to 25% along the articulated forearm (elbow-side); steel-manica and all other guard placements remain unchanged.
 - Added a Node source contract for the heavy-manica placement. Wrist, grip, contact geometry, combat rules, save data and atlas indices are preserved.
 - Exact-head CI `48176877835` passed on `8677b676d027fe5c3e080b33e84bbf1ec641168e`: 173/173 Node tests; native Godot suite; Allegro self-test and atlas validation; Ludus progression/persistence tests; atlas, arena, UI and Ludus captures; Windows/Linux desktop exports.
+
+
+## P228/P229 — Exact-head verification after base synchronization — 2026-12-10
+
+- Reconciled the P228/P229 branch with the latest Godot runtime integration base using a normal merge commit; the draft PR remains open and unmerged.
+- Exact-head Godot Native CI [48437570204](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48437570204) passed: 41 successful steps, one optional diagnostics upload skipped, 236/236 Node contracts, dedicated native Lanista progression, facility training/save-compatibility, Godot import/boot, Allegro, production atlas, review captures, and Windows/Linux desktop exports.
+- Captured the real native doctrine screen at 1600×900. Manual desktop playthrough and p95 60 FPS profiling remain unverified; no human/gladiator art was changed.
