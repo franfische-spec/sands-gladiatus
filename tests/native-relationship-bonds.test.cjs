@@ -53,6 +53,10 @@ test('the relationship chronicle exposes the five dimensions and recent events w
   assert.match(main, /BONDS & HISTORY/);
   assert.match(main, /func _build_relationship_history_view\(\)/);
   assert.match(main, /func _add_relationship_history_card\(/);
+  assert.match(main, /ACTIVE BONDS · %d \/ 8/);
+  assert.match(main, /for relationship in active_relationships:\s+_add_relationship_history_card\(active_list, relationship\)/);
+  assert.doesNotMatch(main, /range\(mini\(3, active_relationships\.size\(\)\)\)/);
+  assert.doesNotMatch(main, /additional active bonds remain in the roster record/);
   for (const dimension of ['trust', 'respect', 'resentment', 'admiration', 'obligation']) {
     assert.match(main, new RegExp('"' + dimension.toUpperCase() + '"'));
   }
