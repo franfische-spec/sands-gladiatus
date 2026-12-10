@@ -1839,6 +1839,7 @@ func _render_skill_nodes(school_id: String) -> void:
 			list.add_child(_label("PERSONAL DOCTRINE · THIS GLADIATOR CAN LEARN THE DISCIPLINES BELOW", 9, Color("#b08b55"), true))
 		else:
 			list.add_child(_label("CATALOGUE STUDY · SELECT A %s TO PURCHASE THESE NODES" % str(school.get("name", school_id)).to_upper(), 9, Color("#d1a779"), true))
+		_build_cross_school_discipline_panel(list, fighter)
 
 	var root_node: Dictionary = {}
 	var path_ids: Array[String] = []
@@ -1896,8 +1897,6 @@ func _render_skill_nodes(school_id: String) -> void:
 			column.add_child(_skill_node_card(branch_nodes[index], fighter, matching_fighter))
 		branches.add_child(column)
 	list.add_child(branches)
-	if not fighter.is_empty():
-		_build_cross_school_discipline_panel(list, fighter)
 
 
 func _build_cross_school_discipline_panel(parent: VBoxContainer, fighter: Dictionary) -> void:
