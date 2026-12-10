@@ -18,3 +18,11 @@
 - Added pixel-scale audience silhouette detail and restrained sway, deterministic rectangular sand wear, and bounded event-linked blood marks. Removed all generic fallen-body/gear props; the existing fallen fighter sprite remains authoritative.
 - Updated crowd-motion and arena-surface source-contract tests. 39/39 static pattern checks matched; Node, Godot runtime and GitHub Actions were not executed for this branch, so runtime/CI validation remains pending.
 - Next: run Node/Godot suites and capture 1v1/3v3/5v5 before considering a PR. Human/gladiator atlas and anatomy work remains paused.
+
+
+## Arena visual pass — review correction — 2026-12-10
+
+- OpenCode's independent read-only audit found a P0 GDScript indentation/scope error in the team-mode aftermath hook. Corrected it to remain inside `if team_mode` before the impact fallback, and added a regression assertion for the nesting.
+- Restored sparse crowd cheering threshold `0.88`. Final source/test head for this correction: `465bb8e074f5fa3b55e477faa38685835aefe4f9`.
+- 8/8 targeted static source-contract checks passed after the correction. This does not replace Node, Godot import/parse/boot, runtime captures or GitHub Actions; none of those have run for this branch.
+- OpenCode audit accepted and recorded in the Prometheor journal. Argos handoff expired without delivery; Argos remains scheduled. PR #31 remains unchanged.
