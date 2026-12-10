@@ -34,3 +34,10 @@
 - On the corrected tree (portable Node 22.14.0, Godot 4.7.2.stable): import exit 0 / 0 error matches; boot exit 0 / 0 error matches; full `godot_native_test.gd` exit 0; focused arena Node contracts 26/27 (the 1 failure is a CRLF-checkout artifact against an LF regex, verified by LF normalization); full `node --test` 689/699 with failures limited to the 9 known paused-art contracts plus that CRLF artifact.
 - Captures 1v1/3v3/5v5 generated via `capture_team_combat_review.gd` (`gl_compatibility`, exit 0) and visually inspected: subtle crowd detail, light sand wear, bounded blood marks by fallen fighters, no fabricated props. PNGs stay uncommitted under `art/generated/`.
 - Still pending: GitHub Actions on this standalone branch, p95 frame-time measurement, manual playthrough. PR #31 untouched/draft; human/gladiator art pause intact; no merge.
+
+
+## Arena follow-up — 2026-12-10
+
+- Fixed the one focused-Node failure: `native-arena-surface-detail.test.cjs` now applies the repo's established `normalizeSourceText` CRLF-to-LF pattern to its source reads. Focused arena contracts: 27/27 pass.
+- CI checked via the GitHub API: 0 workflow runs exist for `chatgpt/p234-arena-visual-pass`; no trigger fires on this standalone branch and dispatch would require `main`/PR changes, so no CI result is claimed.
+- Frame budget: the stock capture never completes the probe's 5 s report window (140-180 frames/scenario). A temporary 420-frame copy (removed afterwards) reached one 3v3 window — `samples=287 p95=16.67ms p99=16.67ms max=143.43ms over=2` — then exited 1 on the script's own terminal pile-up check. Vsync-quantized, editor binary, single scenario: indicative only, not a 60 FPS claim. Rendered-build p95 under 1v1/3v3/5v5 load remains pending.

@@ -5,8 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const stage = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8');
-const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8');
+const normalizeSourceText = value => value.replace(/\r\n/g, '\n');
+const stage = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf8'));
+const workflow = normalizeSourceText(fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8'));
 
 test('arena masonry uses staggered pixel-scale ashlar details', () => {
   assert.match(stage, /Staggered ashlar seams and tiny worn highlights/);
