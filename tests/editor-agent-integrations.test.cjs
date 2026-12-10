@@ -14,6 +14,7 @@ const ignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
 const presets = fs.readFileSync(path.join(root, 'export_presets.cfg'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
 const architecture = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
 const projectContext = fs.readFileSync(path.join(root, 'PROJECT_CONTEXT.md'), 'utf8');
 const godotProject = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
@@ -191,6 +192,15 @@ test('agents maximize relevant connected tools while preserving skills, permissi
   assert.match(readme, /strongest relevant connected tools and their required skills/);
 });
 
+
+
+
+test('bootstrap reads the newest handoff supplement when the historical handoff is too large to update', () => {
+  assert.match(agents, /newest linked handoff supplement from `ROADMAP\.md`/i);
+  assert.match(continuity, /newest handoff supplement linked from `ROADMAP\.md`/i);
+  assert.match(roadmap, /docs\/ARGOS_HANDOFF_P233\.md/);
+  assert.match(roadmap, /historical `docs\/ARGOS_HANDOFF\.md` is now too large/i);
+});
 
 
 test('current Prometheor owner rule governs routing, browser control and confirmation boundaries', () => {
