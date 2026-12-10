@@ -1182,7 +1182,8 @@ func record_weekly_drill(fighter_id: String) -> Dictionary:
 	state["weeklyDrills"] = drills
 	var progression = DOCTORE_SCRIPT.new()
 	var doctore: Dictionary = progression.normalize(state.get("doctore", progression.default_state()), state.get("roster", []))
-	var is_doctore_pupil := Array(doctore.get("pupilIds", [])).has(fighter_id)
+	var doctore_pupils: Array = doctore.get("pupilIds", [])
+	var is_doctore_pupil := doctore_pupils.has(fighter_id)
 	var precision_every := int(progression.effects(doctore).get("precisionEvery", 0)) if is_doctore_pupil else 0
 	var precision_bonus := precision_every > 0 and current % precision_every == 0
 	return {"ok": true, "remaining": WEEKLY_DRILL_LIMIT - current, "count": current,
