@@ -2305,9 +2305,9 @@ This section closes the P189 implementation status recorded above. The earlier p
 ### P234 P3 training_respect retention — resolved (2026-12-10)
 
 - Branch `chatgpt/p234-relationships-history`; policy: weekly `training_respect` is retained in the reciprocal bond history (six recent events per bond) but never written to the fighters' personal `careerHistory`, so it cannot dominate the 120-entry chronicle or evict unique career milestones.
-- Remote head: `a499c3f47d21e34554d90435f38989b90f74aad0`.
+- Remote head: `f7fee6a7dc70281097b23aefd09258b956c4dfc5`.
 - Code: `_append_relationship_career_event` returns early for `training_respect`; new `_strip_training_respect_career_entries` removes only explicit legacy career rows (`type == "relationship"` and `relationshipEventId == "training_respect"`) during fighter bond normalization. Legacy rows without that id are preserved.
 - Tests: new native test `_test_training_respect_retention` (bond-level retention, no `training_respect` career entries, betrayal milestone not displaced, selective legacy cleanup of the explicit `training_respect` row while `shared_victory`, `arena_rescue`, betrayal and non-relationship rows survive, and no eviction of a full 120-entry careerHistory) and a Node source-contract test. The new test was verified to fail when the career-event skip or the legacy strip is disabled.
-- Executed on the commit tree `a499c3f47d21e34554d90435f38989b90f74aad0` with portable Node `22.14.0` and Godot `4.7.2.stable`: focused Node contract 14/14; full `godot_native_test.gd` exit 0; `relationship_bonds_native_test.gd` exit 0; headless boot exit 0 with no error matches.
+- Executed on the commit tree `f7fee6a7dc70281097b23aefd09258b956c4dfc5` with portable Node `22.14.0` and Godot `4.7.2.stable`: focused Node contract 14/14; full `godot_native_test.gd` exit 0; `relationship_bonds_native_test.gd` exit 0; headless boot exit 0 with no error matches.
 - Not run: full Node suite, CI, UI captures, desktop exports.
 - No merge; PR #31 remains draft at `797d3ee`.
