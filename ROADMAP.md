@@ -1199,16 +1199,18 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Exact-head Godot Native CI [48451190947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190947) on `d0a3c0b8c6c712f3a55498ad0644cf067ff60d33`: 248/248 Node tests; Godot 4.7.2 import/boot; all native gameplay, Lanista, Doctore and mentorship suites; Allegro bitmap/alpha + atlas export/validation; Arena/Ludus/UI captures; Windows/Linux exports. 43 workflow steps succeeded; optional diagnostics upload skipped.
 - [x] Audit the foreign passive picker against the legacy contract: one passive may be selected from the full foreign-school tree once its school is mastered or taught; legacy adds no second foreign-path gate. Keep the native one-slot + one-point behavior.
 - [ ] Continue the relationship-history and bond-driven morale/combat follow-up without duplicating mentorship or skill progression state.
-- [ ] Keep the nine paused human/gladiator art contracts visible and untouched; latest Game CI [48451190952](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48451190952) is 680/689 on Ubuntu and Windows.
+- [ ] Keep the nine paused human/gladiator art contracts visible and untouched; latest Game CI [48460797119](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48460797119) is 686/695 on Ubuntu and Windows.
 - [ ] Complete a manual desktop playthrough and measured p95 60 FPS profiling; CI exports are not manual runtime/performance evidence.
 
 
-## P233 — Native combat weapon proficiency and skill mastery scaling
+## P233 — Native combat weapon proficiency and skill mastery scaling — complete (2026-12-10)
 
-- [ ] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
-- [ ] Derive the active mastery category from the equipped main weapon, or dualWield for eligible Dimachaerus/Samurai sidearm setups.
-- [ ] Award proficiency from corresponding meaningful combat actions; do not grant passive XP for waiting or unrelated damage.
-- [ ] Apply the legacy `1 + masteryRank × 0.1` multiplier equally to native learned school passives and the single borrowed foreign passive. Keep Doctore Tactical Lessons separate/unscaled.
-- [ ] Preserve all existing fighter skill IDs, cross-school state, save compatibility and proficiency category values.
-- [ ] Add deterministic native and Node tests for category selection, rank thresholds/cap, action rewards, save/load, dual-wield selection and equal native/borrowed effect scaling.
-- [ ] Run exact-head Godot Native CI, Arena captures and Windows/Linux exports; keep the nine paused human/gladiator visual contracts untouched.
+- [x] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
+- [x] Derive the active mastery category from the equipped main weapon, or dualWield for eligible Dimachaerus/Samurai sidearm setups.
+- [x] Award proficiency once per deliberate attack attempt (including parried/evaded attempts); waiting, movement and passive damage do not grant XP.
+- [x] Apply the legacy `1 + masteryRank × 0.1` multiplier per learned native and borrowed passive, using legacy floor rounding. Keep Doctore Tactical Lessons separate/unscaled.
+- [x] Preserve all existing fighter skill IDs, cross-school state, save compatibility and proficiency category values.
+- [x] Add deterministic native and Node tests for category selection, rank thresholds/cap, action rewards, disk save/load, dual-wield selection, direct damage mastery and equal native/borrowed effect scaling.
+- [x] Run exact-head Godot Native CI, Arena/Ludus/UI captures, Allegro atlas validation and Windows/Linux exports; keep the nine paused human/gladiator visual contracts untouched.
+
+**Known limitation:** the continuous native combat engine has no disarm move yet. The disarm track is normalized, displayed and supported by the generic award API, but it receives no passive XP; wire awards when a native disarm action is introduced.
