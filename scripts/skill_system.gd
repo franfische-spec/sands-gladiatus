@@ -166,29 +166,28 @@ func clear_cross_school(fighter: Dictionary) -> Dictionary:
 
 
 func calculate_bonuses(fighter: Dictionary, catalog: Dictionary, mastered_schools: Array = []) -> Dictionary:
-	var raw_bonuses: Dictionary = {}
-	var nodes: Array = catalog.get("classSkillTrees", {}).get(str(fighter.get("classId", "")), [])
-	var learned_value: Variant = fighter.get("skills", [])
-	var learned: Array = learned_value if learned_value is Array else []
-	for node in nodes:
-		if not node is Dictionary or not learned.has(str(node.get("id", ""))):
-			continue
-		var bonus: Dictionary = node.get("bonus", {})
-		for key in bonus:
-			raw_bonuses[key] = int(raw_bonuses.get(key, 0)) + int(bonus[key])
-	var borrowed := cross_school_discipline(fighter, catalog, mastered_schools)
-	if not borrowed.is_empty():
-		var borrowed_bonus: Dictionary = borrowed.get("skill", {}).get("bonus", {})
-		for key in borrowed_bonus:
-			raw_bonuses[key] = int(raw_bonuses.get(key, 0)) + int(borrowed_bonus[key])
 	var proficiency = COMBAT_PROFICIENCY_SCRIPT.new()
 	var proficiencies: Dictionary = proficiency.normalize(fighter.get("proficiencies", {}))
 	var mastery_category := proficiency.skill_mastery_category(fighter, catalog)
 	var mastery_rank := proficiency.mastery_rank(proficiencies, mastery_category)
 	var mastery_scale := 1.0 + float(mastery_rank) * 0.1
 	var result: Dictionary = {}
-	for key in raw_bonuses:
-		result[key] = int(floor(float(raw_bonuses[key]) * mastery_scale))
+	var nodes: Array = catalog.get("classSkillTrees", {}).get(str(fighter.get("classId", "")), [])
+	var learned_value: Variant = fighter.get("skills", [])
+	var learned: Array = learned_value if learned_value is Array else []
+	# Match legacy semantics: floor each learned node's effect before adding it,
+	# rather than flooring a combined total after multiple fractional effects.
+	for node in nodes:
+		if not node is Dictionary or not learned.has(str(node.get("id", ""))):
+			continue
+		var bonus: Dictionary = node.get("bonus", {})
+		for key in bonus:
+			result[key] = int(result.get(key, 0)) + int(floor(float(bonus[key]) * mastery_scale))
+	var borrowed := cross_school_discipline(fighter, catalog, mastered_schools)
+	if not borrowed.is_empty():
+		var borrowed_bonus: Dictionary = borrowed.get("skill", {}).get("bonus", {})
+		for key in borrowed_bonus:
+			result[key] = int(result.get(key, 0)) + int(floor(float(borrowed_bonus[key]) * mastery_scale))
 	result["weaponMasteryCategory"] = mastery_category
 	result["weaponMasteryRank"] = mastery_rank
 	result["weaponMasteryScale"] = mastery_scale
