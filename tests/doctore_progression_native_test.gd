@@ -126,6 +126,19 @@ func _run() -> void:
 		failures.append("Conditioning must add two HP per fed day to assigned pupils.")
 	if int(skilled_week.state.get("morale", 0)) - int(baseline_week.state.get("morale", 0)) != 7:
 		failures.append("Inspiration must add one household morale per fed day, once per day.")
+	var baseline_outsider: Dictionary = _fighter_from_store(baseline_week, "outsider")
+	var skilled_outsider: Dictionary = _fighter_from_store(skilled_week, "outsider")
+	if _total_fighter_experience(skilled_outsider) != _total_fighter_experience(baseline_outsider) or int(skilled_outsider.get("hp", 0)) != int(baseline_outsider.get("hp", 0)):
+		failures.append("Doctore daily bonuses must not leak to fighters outside the assigned pupil roster.")
+
+	var unfed_base = _build_doctore_week_store(database, {}, 0)
+	var unfed_skilled = _build_doctore_week_store(database, {"conditioning": 1, "inspiration": 1}, 0)
+	unfed_base.advance_week(database)
+	unfed_skilled.advance_week(database)
+	var unfed_base_pupil: Dictionary = _fighter_from_store(unfed_base, "pupil")
+	var unfed_skilled_pupil: Dictionary = _fighter_from_store(unfed_skilled, "pupil")
+	if int(unfed_skilled_pupil.get("hp", 0)) != int(unfed_base_pupil.get("hp", 0)) or int(unfed_skilled.state.get("morale", 0)) != int(unfed_base.state.get("morale", 0)):
+		failures.append("Conditioning and Inspiration must not grant fed-day bonuses when the household cannot provision food.")
 
 	var drill_store = _build_doctore_week_store(database, {"drillmaster": 1})
 	for drill_index in range(1, 4):
@@ -158,6 +171,8 @@ func _run() -> void:
 	reloaded.queue_free()
 	baseline_week.queue_free()
 	skilled_week.queue_free()
+	unfed_base.queue_free()
+	unfed_skilled.queue_free()
 	drill_store.queue_free()
 	database.queue_free()
 	await process_frame
@@ -169,7 +184,7 @@ func _run() -> void:
 			push_error(failure)
 		quit(1)
 
-func _build_doctore_week_store(database, skills: Dictionary):
+func _build_doctore_week_store(database, skills: Dictionary, starting_food: int = 1000):
 	var weekly_store = STORE_SCRIPT.new()
 	weekly_store.state = weekly_store.create_new_campaign(database)
 	weekly_store.state["roster"] = [
@@ -182,7 +197,7 @@ func _build_doctore_week_store(database, skills: Dictionary):
 	doctore["pupilIds"] = ["pupil"]
 	doctore["skills"] = skills.duplicate(true)
 	weekly_store.state["doctore"] = doctore
-	weekly_store.state["food"] = 1000
+	weekly_store.state["food"] = starting_food
 	weekly_store.state["morale"] = 50
 	return weekly_store
 
