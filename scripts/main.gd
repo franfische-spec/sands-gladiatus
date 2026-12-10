@@ -41,6 +41,7 @@ var _selected_skill_school_id := ""
 var _selected_shop_fighter_id := ""
 var _selected_shop_slot_filter := "all"
 var _selected_relationship_fighter_id := ""
+var _relationship_history_page := 0
 var _view_container: VBoxContainer
 var _skill_node_list: VBoxContainer
 var _arena_format_selector: OptionButton
@@ -899,7 +900,10 @@ func _build_relationship_history_view() -> void:
 		if roster_id == _selected_relationship_fighter_id:
 			selected_index = index
 	selector.select(selected_index)
-	_selected_relationship_fighter_id = str(selector.get_item_metadata(selected_index))
+	var selected_fighter_id := str(selector.get_item_metadata(selected_index))
+	if selected_fighter_id != _selected_relationship_fighter_id:
+		_relationship_history_page = 0
+	_selected_relationship_fighter_id = selected_fighter_id
 	selector.item_selected.connect(_on_relationship_fighter_selected.bind(selector))
 	navigation.add_child(selector)
 	var fighter := _fighter_by_id(_selected_relationship_fighter_id)
@@ -938,8 +942,52 @@ func _build_relationship_history_view() -> void:
 		former_list.name = "FormerRelationshipHistory"
 		former_list.add_theme_constant_override("separation", 8)
 		_view_container.add_child(former_list)
-		for relationship in former_relationships.slice(0, 3):
+		for relationship in former_relationships:
 			_add_relationship_history_card(former_list, relationship)
+
+	# Each bond card retains a compact recent snapshot; this separate, paged
+	# chronicle reads the fighter's bounded personal careerHistory ledger.
+	_view_container.add_child(_section_heading("PERSONAL RELATIONSHIP CHRONICLE", "Every recorded friendship, rivalry, betrayal, act of care and shared milestone. The campaign keeps a bounded personal timeline."))
+	var history_summary: Dictionary = campaign.get_fighter_relationship_history(_selected_relationship_fighter_id, "", 0, 1)
+	var total_history := maxi(0, int(history_summary.get("total", 0)))
+	var history_page_size := 8
+	var page_count := maxi(1, int(ceil(float(total_history) / float(history_page_size))))
+	_relationship_history_page = clampi(_relationship_history_page, 0, page_count - 1)
+	var history_offset := _relationship_history_page * history_page_size
+	var history_page: Dictionary = campaign.get_fighter_relationship_history(_selected_relationship_fighter_id, "", history_offset, history_page_size)
+	var chronicle_events: Array = history_page.get("events", [])
+	var chronicle_list := VBoxContainer.new()
+	chronicle_list.name = "PersonalRelationshipChronicle"
+	chronicle_list.add_theme_constant_override("separation", 4)
+	_view_container.add_child(chronicle_list)
+	if chronicle_events.is_empty():
+		chronicle_list.add_child(_label("No relationship events have been recorded for this gladiator yet.", 9, Color("#988d7b")))
+	else:
+		for event in chronicle_events:
+			var event_role := str(event.get("role", "participant"))
+			var role_label := "PERPETRATOR" if event_role == "perpetrator" else "VICTIM" if event_role == "victim" else "SHARED"
+			chronicle_list.add_child(_label("DAY %d · %s · %s · %+d AFFINITY" % [
+				int(event.get("day", 1)),
+				str(event.get("partnerName", "Former companion")),
+				role_label,
+				int(event.get("affinityDelta", 0))
+			], 9, Color("#c8b99d")))
+			var detail_label := _label(str(event.get("text", "Relationship memory")), 9, Color("#a99e8c"))
+			detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			chronicle_list.add_child(detail_label)
+	if total_history > history_page_size:
+		var pager := HBoxContainer.new()
+		pager.add_theme_constant_override("separation", 8)
+		_view_container.add_child(pager)
+		var newer := _button("NEWER", Color("#665136"))
+		newer.disabled = _relationship_history_page <= 0
+		newer.pressed.connect(_on_relationship_history_page_changed.bind(_relationship_history_page - 1))
+		pager.add_child(newer)
+		pager.add_child(_label("PAGE %d / %d · %d RELATIONSHIP EVENTS" % [_relationship_history_page + 1, page_count, total_history], 9, Color("#b08b55"), true))
+		var older := _button("OLDER", Color("#665136"))
+		older.disabled = _relationship_history_page >= page_count - 1
+		older.pressed.connect(_on_relationship_history_page_changed.bind(_relationship_history_page + 1))
+		pager.add_child(older)
 
 
 func _add_relationship_history_card(container: VBoxContainer, relationship: Dictionary) -> void:
@@ -1007,15 +1055,29 @@ func _add_relationship_history_card(container: VBoxContainer, relationship: Dict
 			"mentorship": "A lesson deepened the bond"
 		}
 		for event in recent_events:
+			var event_id := str(event.get("type", ""))
+			var event_label := str(event_names.get(event_id, event_id.replace("_", " ").capitalize()))
+			if event_id == "betrayal":
+				var event_role := str(event.get("role", ""))
+				if event_role == "perpetrator":
+					event_label = "Betrayed %s" % str(relationship.get("partnerName", "a companion"))
+				elif event_role == "victim":
+					event_label = "Was betrayed by %s" % str(relationship.get("partnerName", "a companion"))
 			content.add_child(_label("DAY %d · %s · AFFINITY %+d" % [
 				int(event.get("day", 1)),
-				str(event_names.get(str(event.get("type", "")), str(event.get("type", "Shared event")).replace("_", " ").capitalize())),
+				event_label,
 				int(event.get("delta", 0))
 			], 9, Color("#c8b99d")))
 
 
 func _on_open_fighter_relationships(fighter_id: String) -> void:
 	_selected_relationship_fighter_id = fighter_id
+	_relationship_history_page = 0
+	show_view("relationships")
+
+
+func _on_relationship_history_page_changed(page_index: int) -> void:
+	_relationship_history_page = maxi(0, page_index)
 	show_view("relationships")
 
 
@@ -1023,6 +1085,7 @@ func _on_relationship_fighter_selected(index: int, selector: OptionButton) -> vo
 	if selector == null or index < 0 or index >= selector.item_count:
 		return
 	_selected_relationship_fighter_id = str(selector.get_item_metadata(index))
+	_relationship_history_page = 0
 	show_view("relationships")
 
 
