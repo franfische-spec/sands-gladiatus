@@ -109,8 +109,8 @@ func _test_event_reciprocity_and_bounds(database: GameDatabase, failures: Array[
 		if varro_bond.get("history", []).size() != 1 or str(varro_bond.get("history", [])[0].get("type", "")) != "arena_rescue":
 			failures.append("Reciprocal event provenance was not recorded.")
 	var clamped: Dictionary = campaign.apply_bond_event("glad-varro", "glad-dama", "betrayal", 99)
-	if not bool(clamped.get("ok", false)) or int(clamped.get("magnitude", 0)) != 3 or int(clamped.get("affinityDelta", 0)) != -42:
-		failures.append("Event magnitude was not clamped to the documented maximum of three.")
+	if not bool(clamped.get("ok", false)) or int(clamped.get("magnitude", 0)) != 3 or int(clamped.get("affinityDelta", 0)) != -24 or int(clamped.get("secondAffinityDelta", 0)) != -54:
+		failures.append("Event magnitude or asymmetric betrayal deltas did not respect the documented three-step cap.")
 	for _event_index in range(110):
 		campaign.apply_bond_event("glad-varro", "glad-dama", "betrayal")
 	var final_bond := _bond_for(campaign.state["roster"][0], "glad-dama")
