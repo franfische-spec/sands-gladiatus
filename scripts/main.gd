@@ -5,6 +5,7 @@ const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const ARENA_SCRIPT = preload("res://scripts/arena_stage.gd")
 const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
+const COMBAT_PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
 const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
 const DOCTORE_SCRIPT = preload("res://scripts/doctore_progression.gd")
 const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
@@ -1840,6 +1841,7 @@ func _render_skill_nodes(school_id: String) -> void:
 		else:
 			list.add_child(_label("CATALOGUE STUDY · SELECT A %s TO PURCHASE THESE NODES" % str(school.get("name", school_id)).to_upper(), 9, Color("#d1a779"), true))
 		_build_cross_school_discipline_panel(list, fighter)
+		_build_weapon_mastery_panel(list, fighter)
 
 	var root_node: Dictionary = {}
 	var path_ids: Array[String] = []
@@ -1897,6 +1899,53 @@ func _render_skill_nodes(school_id: String) -> void:
 			column.add_child(_skill_node_card(branch_nodes[index], fighter, matching_fighter))
 		branches.add_child(column)
 	list.add_child(branches)
+
+
+func _build_weapon_mastery_panel(parent: VBoxContainer, fighter: Dictionary) -> void:
+	var proficiency = COMBAT_PROFICIENCY_SCRIPT.new()
+	var values: Dictionary = proficiency.normalize(fighter.get("proficiencies", {}))
+	var mastery_category := proficiency.skill_mastery_category(fighter, database.catalog)
+	var mastery_rank := int(values.get(mastery_category, 0)) / 10
+	var panel := PanelContainer.new()
+	panel.name = "WeaponMasteryPanel"
+	panel.add_theme_stylebox_override("panel", _panel_style(Color("#211d18"), Color("#746040"), 0))
+	parent.add_child(panel)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 5)
+	panel.add_child(_with_margin(body, 8, 7))
+	body.add_child(_label("WEAPON MASTERY · %s RANK %d/10" % [mastery_category.replace("dualWield", "DUAL WIELD").to_upper(), mastery_rank], 9, Color("#c4a16b"), true))
+	body.add_child(_label("Combat actions build proficiency. Every ten points unlocks a rank; passive school bonuses scale with active weapon mastery.", 8, Color("#aaa08d")))
+	var grid := GridContainer.new()
+	grid.name = "WeaponMasteryGrid"
+	grid.columns = 4
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 5)
+	body.add_child(grid)
+	for category in COMBAT_PROFICIENCY_SCRIPT.CATEGORIES:
+		var points := int(values.get(category, 0))
+		var rank := int(floor(float(points) / 10.0))
+		var card := VBoxContainer.new()
+		card.name = "WeaponMastery_%s" % category
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_constant_override("separation", 2)
+		grid.add_child(card)
+		card.add_child(_label("%s · RANK %d/10" % [category.replace("dualWield", "DUAL WIELD").to_upper(), rank], 8, Color("#e0cfad"), true))
+		var bar := ProgressBar.new()
+		bar.name = "WeaponProficiency_%s" % category
+		bar.min_value = 0.0
+		bar.max_value = 100.0
+		bar.value = points
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0.0, 8.0)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.add_theme_stylebox_override("background", _panel_style(Color("#171513"), Color("#4b4032"), 0))
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color("#a98250")
+		fill.set_corner_radius_all(0)
+		bar.add_theme_stylebox_override("fill", fill)
+		card.add_child(bar)
+		card.add_child(_label("%d / 100" % points, 7, Color("#918777")))
 
 
 func _build_cross_school_discipline_panel(parent: VBoxContainer, fighter: Dictionary) -> void:
@@ -3482,6 +3531,10 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	fighter["sidearmWeaponId"] = sidearm_id if sidearm_compatible else ""
 	fighter["sidearmWeaponType"] = str(sidearm.get("weaponType", "")) if sidearm_compatible else ""
 	fighter["sidearmWeaponDamage"] = int(sidearm.get("modifiers", {}).get("damage", 0)) if sidearm_compatible else 0
+	var proficiency_system = COMBAT_PROFICIENCY_SCRIPT.new()
+	fighter["proficiencies"] = proficiency_system.normalize(fighter.get("proficiencies", {}))
+	fighter["dualWieldMasteryEligible"] = proficiency_system.is_dual_wield_eligible(fighter, database.catalog)
+	fighter["proficiencyCategory"] = proficiency_system.action_category(fighter, database.catalog)
 	var doctore_progression = DOCTORE_SCRIPT.new()
 	var doctore: Dictionary = doctore_progression.normalize(campaign.state.get("doctore", doctore_progression.default_state()), campaign.state.get("roster", []))
 	var doctore_pupils: Array = doctore.get("pupilIds", [])
