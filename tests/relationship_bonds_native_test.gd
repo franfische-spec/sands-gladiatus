@@ -218,6 +218,29 @@ func _test_asymmetric_role_events(database: GameDatabase, failures: Array[String
 	if int(_bond_for(strained_campaign.state["roster"][0], "glad-dama").get("lastDrillConflictDay", 0)) != conflict_day:
 		failures.append("The drill-conflict idempotency day was not persisted in the bond record.")
 
+	var conflict_save_path := "user://drill_conflict_idempotency_native_test.json"
+	var conflict_backup_path := "user://drill_conflict_idempotency_native_test.backup.json"
+	strained_campaign.save_path = conflict_save_path
+	strained_campaign.backup_path = conflict_backup_path
+	if not strained_campaign.save_campaign():
+		failures.append("Drill-conflict idempotency metadata did not save: %s" % strained_campaign.last_error)
+	else:
+		var conflict_reload = _make_campaign_store()
+		conflict_reload.save_path = conflict_save_path
+		conflict_reload.backup_path = conflict_backup_path
+		if not conflict_reload.load_campaign():
+			failures.append("Drill-conflict idempotency metadata did not reload.")
+		else:
+			var reloaded_source := _bond_for(conflict_reload.state["roster"][0], "glad-dama")
+			var reloaded_target := _bond_for(conflict_reload.state["roster"][1], "glad-varro")
+			if int(reloaded_source.get("lastDrillConflictDay", 0)) != conflict_day or int(reloaded_target.get("lastDrillConflictDay", 0)) != conflict_day:
+				failures.append("The drill-conflict idempotency day did not survive save/load.")
+			if _bond_history_count(reloaded_source, "drill_conflict") != 1 or _bond_history_count(reloaded_target, "drill_conflict") != 1:
+				failures.append("Drill-conflict history did not survive save/load.")
+	for cleanup_path in [conflict_save_path, conflict_backup_path]:
+		if FileAccess.file_exists(cleanup_path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(cleanup_path))
+
 
 func _test_partner_death_provenance(database: GameDatabase, failures: Array[String]) -> void:
 	var campaign = _make_campaign_store()
