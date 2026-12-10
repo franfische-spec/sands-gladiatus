@@ -2337,3 +2337,13 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Validation boundary: branch has no GitHub Actions runs for head `81cb728`. `.github/workflows/godot-native.yml` exists on the feature branch but is absent from `main`, so its `workflow_dispatch` trigger is not available on the default branch; no PR or base-branch change was made to force CI. Existing OpenCode validation remains: full Node 691/700 with nine known paused-art contracts, clean headless boot, UI capture inspected; relationship-specific Node 14/14 and Godot native suites previously passed on the code tree. This audit itself was static GitHub source review only.
 - Prometheor auto-delegation was attempted with `auto:true`; it returned `personal_agent_needed`. OpenCode is online but is not marked as a personal agent, so no task was queued or claimed.
 - Boundaries: no art/sprite/atlas edits, no main branch changes, no merge, no release, no new PR. PR #31 remains draft and requires owner approval.
+
+
+### P234 follow-up — expose all active bonds (2026-12-10)
+
+- Implemented on `chatgpt/p234-relationships-history`: `_build_relationship_history_view` now renders every active reciprocal bond returned by `get_fighter_relationships`, rather than truncating the list to the top three. The section heading reports the visible count against the existing eight-bond cap.
+- Former companions and the paged personal chronicle are unchanged. No relationship schema, save format, ledger, event source, affinity rules, cap, art, or atlas changed.
+- Added Node source-contract assertions requiring the full active-relationship iteration and rejecting the old three-card truncation / roster-record-only fallback.
+- Code commit: `f49a0a1b4d0aca35bc7380161f741d9b5be5c2db`; test commit: `8de3f74658a0f4857fd8fd703394af0339e96bf0`.
+- Validation not yet run in this chat: Node contract, Godot native suite, full Node suite, boot, UI capture, CI and desktop exports remain pending. This is a source-level change only until those checks are run.
+- Prometheor auto-delegation was attempted; it returned `personal_agent_needed`. OpenCode is online but not eligible as a personal agent, so no task was queued. No merge, PR change, main-branch change or release.
