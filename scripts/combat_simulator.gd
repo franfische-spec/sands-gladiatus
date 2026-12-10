@@ -700,7 +700,13 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 
 func _ranged_signature_id(actor: Dictionary) -> String:
 	var class_id := str(actor.get("classId", ""))
+	var borrowed_school_id := str(actor.get("crossSchoolTechniqueSchoolId", ""))
 	var weapon_type := str(actor.get("weaponType", ""))
+	# A transferred foreign signature is usable only with its native weapon family.
+	if borrowed_school_id == "sagittarius" and weapon_type == "bow":
+		return "piercing_volley"
+	if borrowed_school_id == "ballistarius" and weapon_type == "crossbow":
+		return "crushing_bolt"
 	if class_id == "sagittarius" and weapon_type == "bow":
 		return "piercing_volley"
 	if class_id == "ballistarius" and weapon_type == "crossbow":
