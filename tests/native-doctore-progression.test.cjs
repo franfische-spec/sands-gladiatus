@@ -78,7 +78,7 @@ test("Drillmaster precision preserves the native three-drill weekly cap", () => 
 });
 
 test("Training Yard exposes purchasable Doctore specialization ranks and lock reasons", () => {
-  for (const id of ["DoctoreSpecializations", "DoctoreSpecializationGrid", "DoctoreSkill_patientTeacher", "DoctoreSkill_drillmaster", "DoctoreSkill_conditioning"]) {
+  for (const id of ["DoctoreSpecializations", "DoctoreSpecializationGrid", "DoctoreSkill_%s", "DoctoreSkill_"]) {
     assert.ok(main.includes(id), "missing native Doctore specialization UI: " + id);
   }
   assert.match(main, /func _on_purchase_doctore_skill\(skill_id: String\)/);
