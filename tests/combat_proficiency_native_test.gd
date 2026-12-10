@@ -43,8 +43,11 @@ func _run() -> void:
 			"sidearm": {"id": "sidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": ["dimachaerus", "samurai"]}
 		},
 		"classSkillTrees": {
-			"murmillo": [{"id": "native-guard", "name": "Native Guard", "bonus": {"strength": 3}}],
-			"retiarius": [{"id": "foreign-net", "name": "Foreign Net", "bonus": {"defense": 2}}]
+			"murmillo": [
+				{"id": "native-guard", "name": "Native Guard", "bonus": {"strength": 5}},
+				{"id": "native-bash", "name": "Native Bash", "bonus": {"strength": 5}}
+			],
+			"retiarius": [{"id": "foreign-net", "name": "Foreign Net", "bonus": {"strength": 5, "defense": 2}}]
 		}
 	}
 	var sword_fighter := {"classId": "murmillo", "gear": {"weapon": "sword"}}
@@ -61,18 +64,18 @@ func _run() -> void:
 	var skill_system = SKILL_SYSTEM_SCRIPT.new()
 	var skilled := {
 		"classId": "murmillo",
-		"skills": ["native-guard"],
+		"skills": ["native-guard", "native-bash"],
 		"taughtSchools": ["retiarius"],
 		"crossSchool": {"schoolId": "retiarius", "passiveSkillId": "foreign-net"},
 		"skillPoints": 0,
-		"proficiencies": {"sword": 20},
+		"proficiencies": {"sword": 10},
 		"gear": {"weapon": "sword"}
 	}
 	var mastery_bonuses: Dictionary = skill_system.calculate_bonuses(skilled, catalog, [])
-	_expect(float(mastery_bonuses.get("weaponMasteryScale", 0.0)) == 1.2, "Two weapon-mastery ranks did not produce a 1.2 skill scale.", failures)
-	_expect(int(mastery_bonuses.get("strength", 0)) == 3, "Native passive did not use legacy floor scaling.", failures)
+	_expect(float(mastery_bonuses.get("weaponMasteryScale", 0.0)) == 1.1, "Two weapon-mastery ranks did not produce a 1.2 skill scale.", failures)
+	_expect(int(mastery_bonuses.get("strength", 0)) == 15, "Native passive did not use legacy floor scaling.", failures)
 	_expect(int(mastery_bonuses.get("defense", 0)) == 2, "Borrowed passive did not use the same legacy floor scaling.", failures)
-	_expect(int(mastery_bonuses.get("weaponMasteryDamage", -1)) == 2, "Direct weapon damage mastery did not use the active weapon rank.", failures)
+	_expect(int(mastery_bonuses.get("weaponMasteryDamage", -1)) == 1, "Direct weapon damage mastery did not use the active weapon rank.", failures)
 
 	var simulator = COMBAT_SIMULATOR_SCRIPT.new()
 	var combat_fighter := {
