@@ -1,6 +1,8 @@
 extends Node
 class_name GameDatabase
 
+const COMBAT_PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
+
 var catalog: Dictionary = {}
 var world: Dictionary = {}
 var mythology: Dictionary = {}
@@ -109,6 +111,7 @@ func make_fighter(class_id: String, fighter_name: String, fighter_id: String, le
 		physique = "athletic"
 	elif physique_roll < 20:
 		physique = "stocky"
+	var combat_proficiency = COMBAT_PROFICIENCY_SCRIPT.new()
 	return {
 		"id": fighter_id,
 		"name": fighter_name,
@@ -146,7 +149,7 @@ func make_fighter(class_id: String, fighter_name: String, fighter_id: String, le
 		"skillPoints": maxi(0, level - 1),
 		"schoolPath": "",
 		"skillRanks": {},
-		"proficiencies": {},
+		"proficiencies": combat_proficiency.default_state(),
 		"career": [],
 		"visualSeed": visual_seed
 	}
