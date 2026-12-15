@@ -522,57 +522,55 @@ func _draw_tunic_finish(image: Image, palette: Dictionary, left: int, top: int, 
 	_set_pixel_safe(image, center + 1, top + mini(8, height - 2), palette["g"])
 
 func _draw_personal_hair(image: Image, palette: Dictionary, seed: int, head_x: int, head_y: int) -> void:
-	# Helmetless fighters receive a stable personal hair silhouette from their fighter ID.
-	# All accents stay on the 32×40 grid and use the existing three-tone hair ramp.
+	# Personal hair silhouettes stay inside the established head contour so they
+	# add identity without making an unhelmeted head larger than the body contract.
 	var hair_dark: Color = palette["1"]
 	var hair_mid: Color = palette["2"]
 	var hair_light: Color = palette["3"]
 	match posmod(seed >> 6, 8):
 		0:
-			# Swept-back crop: short rear tufts and a clean temple.
-			_pixel_line(image, head_x - 3, head_y, head_x - 1, head_y - 2, hair_dark)
-			_pixel_line(image, head_x - 1, head_y - 2, head_x + 2, head_y - 2, hair_mid)
-			_set_pixel_safe(image, head_x - 4, head_y + 2, hair_dark)
+			# Swept-back crop: a stepped rear edge and a clean crown.
+			_pixel_line(image, head_x - 2, head_y + 1, head_x - 1, head_y - 1, hair_dark)
+			_pixel_line(image, head_x - 1, head_y - 1, head_x + 2, head_y - 1, hair_mid)
+			_set_pixel_safe(image, head_x - 2, head_y + 2, hair_dark)
 		1:
-			# Small tied knot sits high without enlarging the cranium.
-			_pixel_line(image, head_x + 1, head_y - 3, head_x + 3, head_y - 4, hair_dark)
-			_pixel_line(image, head_x + 3, head_y - 4, head_x + 4, head_y - 2, hair_mid)
-			_set_pixel_safe(image, head_x + 2, head_y - 4, hair_light)
+			# A tied knot is suggested by two crown pixels and a short tie.
+			_set_pixel_safe(image, head_x + 1, head_y - 1, hair_dark)
+			_set_pixel_safe(image, head_x + 2, head_y - 1, hair_mid)
+			_pixel_line(image, head_x + 2, head_y, head_x + 4, head_y, hair_dark)
 		2:
-			# A narrow rear braid hangs behind the neck rather than over the weapon arm.
-			_pixel_line(image, head_x - 3, head_y + 1, head_x - 5, head_y + 6, hair_dark)
-			_pixel_line(image, head_x - 5, head_y + 6, head_x - 4, head_y + 10, hair_mid)
-			_set_pixel_safe(image, head_x - 5, head_y + 8, hair_light)
-			_set_pixel_safe(image, head_x - 4, head_y + 11, hair_dark)
+			# Braided rear edge uses a stepped, alternating three-tone strand.
+			_pixel_line(image, head_x - 2, head_y + 1, head_x - 2, head_y + 3, hair_dark)
+			_set_pixel_safe(image, head_x - 1, head_y + 2, hair_light)
+			_set_pixel_safe(image, head_x - 2, head_y + 3, hair_mid)
 		3:
-			# A short raised crest makes a distinct, forward-swept profile.
-			_pixel_line(image, head_x + 1, head_y - 2, head_x + 4, head_y - 4, hair_dark)
-			_pixel_line(image, head_x + 4, head_y - 4, head_x + 6, head_y - 2, hair_mid)
-			_set_pixel_safe(image, head_x + 5, head_y - 3, hair_light)
+			# Short raised crest runs forward along the crown.
+			_pixel_line(image, head_x + 1, head_y - 1, head_x + 4, head_y - 1, hair_dark)
+			_pixel_line(image, head_x + 4, head_y - 1, head_x + 5, head_y, hair_mid)
+			_set_pixel_safe(image, head_x + 4, head_y, hair_light)
 		4:
-			# Longer loose locks trail down the back edge of the head.
-			_pixel_line(image, head_x - 3, head_y + 2, head_x - 4, head_y + 8, hair_dark)
-			_pixel_line(image, head_x - 4, head_y + 8, head_x - 2, head_y + 11, hair_mid)
-			_set_pixel_safe(image, head_x - 3, head_y + 9, hair_light)
+			# Loose rear locks break the otherwise straight back-of-head line.
+			_pixel_line(image, head_x - 2, head_y + 1, head_x - 2, head_y + 3, hair_dark)
+			_pixel_line(image, head_x - 2, head_y + 3, head_x, head_y + 3, hair_mid)
+			_set_pixel_safe(image, head_x - 1, head_y + 2, hair_light)
 		5:
-			# Rear bun and a short tied tail.
-			_pixel_line(image, head_x - 4, head_y - 1, head_x - 2, head_y - 3, hair_dark)
-			_pixel_line(image, head_x - 2, head_y - 3, head_x, head_y - 1, hair_mid)
-			_set_pixel_safe(image, head_x - 4, head_y + 1, hair_light)
-			_pixel_line(image, head_x - 4, head_y + 2, head_x - 5, head_y + 5, hair_dark)
+			# A compact bun and tie sit behind the crown, inside the hair mass.
+			_pixel_line(image, head_x - 2, head_y, head_x - 1, head_y - 1, hair_dark)
+			_pixel_line(image, head_x - 1, head_y - 1, head_x, head_y, hair_mid)
+			_set_pixel_safe(image, head_x - 2, head_y + 1, hair_light)
+			_set_pixel_safe(image, head_x - 1, head_y + 2, hair_dark)
 		6:
-			# Tight curls are built as separated clusters, not a smooth vector cap.
-			_set_pixel_safe(image, head_x - 3, head_y - 2, hair_dark)
-			_set_pixel_safe(image, head_x - 1, head_y - 3, hair_dark)
-			_set_pixel_safe(image, head_x + 1, head_y - 2, hair_dark)
-			_set_pixel_safe(image, head_x - 2, head_y, hair_dark)
-			_set_pixel_safe(image, head_x, head_y - 1, hair_dark)
-			_set_pixel_safe(image, head_x - 1, head_y - 2, hair_light)
+			# Tight curls use separated clusters and a three-tone highlight.
+			_set_pixel_safe(image, head_x - 2, head_y - 1, hair_dark)
+			_set_pixel_safe(image, head_x, head_y - 1, hair_mid)
+			_set_pixel_safe(image, head_x + 2, head_y, hair_dark)
+			_set_pixel_safe(image, head_x - 1, head_y + 1, hair_light)
+			_set_pixel_safe(image, head_x + 1, head_y + 1, hair_dark)
 		_:
-			# Forward fringe and sideburns leave the jawline open.
-			_pixel_line(image, head_x - 1, head_y - 2, head_x + 3, head_y - 3, hair_dark)
-			_pixel_line(image, head_x + 3, head_y - 3, head_x + 5, head_y - 1, hair_mid)
-			_set_pixel_safe(image, head_x - 3, head_y + 3, hair_dark)
+			# Forward fringe and a short sideburn keep the cheek and jaw open.
+			_pixel_line(image, head_x - 1, head_y - 1, head_x + 3, head_y - 1, hair_dark)
+			_pixel_line(image, head_x + 3, head_y - 1, head_x + 4, head_y, hair_mid)
+			_set_pixel_safe(image, head_x - 2, head_y + 2, hair_dark)
 
 
 func _draw_helmet_personality(image: Image, palette: Dictionary, seed: int, helmet_style: String, head_x: int, head_y: int) -> void:

@@ -333,6 +333,20 @@ func _run_suite() -> void:
 				personal_hair_masks[hair_identity_signature] = true
 			if personal_hair_masks.size() != 8:
 				failures.append("Helmetless gladiators do not retain eight distinct personal hair silhouettes.")
+			for hair_variant in range(8):
+				var personal_head_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+				personal_head_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+				pixel_renderer._draw_profile_head(
+					personal_head_image,
+					signature_palette,
+					hair_variant * 64,
+					"none",
+					signature_templates.get("helmetArt", {}),
+					signature_templates.get("pixelLayers", {})
+				)
+				var personal_head_rect := personal_head_image.get_used_rect()
+				if personal_head_rect.size.x > 12 or personal_head_rect.size.y > 10:
+					failures.append("Personal hair variant %d breaks the compact unhelmeted head-to-body ratio." % hair_variant)
 
 			var personal_face_images: Array[Image] = []
 			for face_variant in range(8):
