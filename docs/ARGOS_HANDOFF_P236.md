@@ -23,9 +23,10 @@ A narrow native-renderer correction found during the P235 art review. This does 
 
 ## Verification
 
-- Game CI run **49625470829**: pending at checkpoint creation.
-- Godot Native CI run **49625470796**: pending at checkpoint creation.
-- The source/test commits were pushed to the isolated branch and both workflows were observed to start for the exact branch head. Do not call this patch fully verified until both outcomes are fetched and recorded.
+- First CI attempt — Game CI **49625470829** and Godot Native CI **49625470796** — exposed two test-contract issues, not a Godot parse failure: the bootstrap contract still hard-coded P234 after the roadmap advanced to P236, and the new source contract did not normalize CRLF on Windows.
+- Fixed the bootstrap test to resolve the newest numbered supplement from the Roadmap link and normalized the renderer source line endings in the art contract.
+- Exact-head Game CI **49626106692**: **704/704 tests passed on Ubuntu and 704/704 on Windows**.
+- Exact-head Godot Native CI **49626106663**: import/parse passed; the run is still progressing through the native renderer, atlas, captures and desktop-export pipeline. Do not call the patch fully verified until its final result is fetched.
 - CI captures are remote software-rendered review evidence, not a manual playthrough on the owner's PC/GPU.
 
 ## External blockers and boundaries
