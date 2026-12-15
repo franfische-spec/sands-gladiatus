@@ -116,6 +116,8 @@ func _profile_scenario(database: Node, scenario: Dictionary, scenario_index: int
 		arena.setup_fighters(battle_players[0], battle_enemies[0], database.sprites)
 	arena.configure_frame_budget_probe(scenario_id)
 	await process_frame
+	# Let the offscreen Arena backdrop complete its one-time rasterization before timing.
+	await process_frame
 
 	var expected_actors := players.size() + enemies.size()
 	if arena.staged_actor_count() != expected_actors:
