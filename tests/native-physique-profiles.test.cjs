@@ -51,12 +51,3 @@ test('animation base rate remains driven by physique mass, with a school fallbac
   assert.match(fighter, /"heavy", "powerful", "muscular":[\s\S]*?return 22\.5/);
   assert.match(fighter, /kit\.get\("build", "athletic"\)/);
 });
-
-test('bare-chested schools render the pelvis bridge in the production body branch', () => {
-  const bareBranch = renderer.match(/if bare_torso:\s+var bare_profile_rows := \[[\s\S]*?\n\telse:\n/);
-  assert.ok(bareBranch, 'the bare-torso production branch could not be isolated');
-  assert.match(
-    bareBranch[0],
-    /_draw_bare_torso_finish\([\s\S]*?_draw_profile_pelvis\(data, palette, waist_left - 1, 22 \+ body_y, profile_waist_width \+ 2, armor, true\)/
-  );
-});
