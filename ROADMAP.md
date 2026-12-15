@@ -1206,7 +1206,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 
 ## P233 — Native combat weapon proficiency and skill mastery scaling — complete (2026-12-10)
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P235.md](docs/ARGOS_HANDOFF_P235.md). P235 resumes the previously paused gladiator anatomy/physique/silhouette work; preserve the historical docs/ARGOS_HANDOFF.md and use the P235 supplement as the newest checkpoint.
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P236.md](docs/ARGOS_HANDOFF_P236.md). P236 completes a bare-torso pelvis-bridge integration correction discovered during the P235 gladiator anatomy review; preserve the historical docs/ARGOS_HANDOFF.md and use the P236 supplement as the newest checkpoint.
 
 
 - [x] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
@@ -1233,3 +1233,13 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Run a manual playthrough on the owner's target PC/GPU and review fighters in the live Arena at normal 1v1/3v3 display scale.
 
 **Boundary:** P235 remains on chatgpt/p235-gladiator-design-pass; no PR, merge, release or change to main. No Arena-stage or performance code was modified.
+
+## P236 — Bare-torso pelvis bridge integration (2026-12-15)
+
+- [x] Correct the native renderer's bare-torso branch so Pugilist and other bare-chested fighters receive the same shaped waist-to-thigh pelvis bridge as clothed fighters.
+- [x] Add a regression contract requiring the production bare-torso branch to draw the pelvis after its abdominal finish.
+- [x] Preserve the native 32×40 grid, nearest-neighbour sampling, four physiques, sixteen schools, all equipment and animation indices.
+- [ ] Exact-head Game CI [49625470829](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49625470829) and Godot Native CI [49625470796](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49625470796) — final status to be recorded after completion.
+- [ ] Inspect the new bare-torso art from the passing native atlas artifact; manual owner-PC/target-GPU 1v1/3v3 playthrough remains outstanding.
+
+**Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance edits, PR, merge, release or change to `main`.
