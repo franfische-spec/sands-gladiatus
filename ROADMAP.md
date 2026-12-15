@@ -1206,7 +1206,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 
 ## P233 — Native combat weapon proficiency and skill mastery scaling — complete (2026-12-10)
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P236.md](docs/ARGOS_HANDOFF_P236.md). P236 completes a bare-torso pelvis-bridge integration correction discovered during the P235 gladiator anatomy review; preserve the historical docs/ARGOS_HANDOFF.md and use the P236 supplement as the newest checkpoint.
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P236.md](docs/ARGOS_HANDOFF_P236.md). P236 records the P235 normal-scale art review and hardens the continuity/Windows test contracts; no P236 renderer change is claimed because the proposed draw proved pixel-identical and was removed.
 
 
 - [x] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
@@ -1234,13 +1234,14 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 **Boundary:** P235 remains on chatgpt/p235-gladiator-design-pass; no PR, merge, release or change to main. No Arena-stage or performance code was modified.
 
-## P236 — Bare-torso pelvis bridge integration (2026-12-15)
+## P236 — Gladiator art review and CI continuity hardening (2026-12-15)
 
-- [x] Correct the native renderer's bare-torso branch so Pugilist and other bare-chested fighters receive the same shaped waist-to-thigh pelvis bridge as clothed fighters.
-- [x] Add a regression contract requiring the production bare-torso branch to draw the pelvis after its abdominal finish.
-- [x] Preserve the native 32×40 grid, nearest-neighbour sampling, four physiques, sixteen schools, all equipment and animation indices.
-- [x] Exact-head Game CI [49626106692](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106692): 704/704 passed on Ubuntu and Windows.
-- [ ] Godot Native CI [49626106663](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106663) — native renderer/atlas pipeline in progress.
-- [ ] Inspect the new bare-torso art from the passing native atlas artifact; manual owner-PC/target-GPU 1v1/3v3 playthrough remains outstanding.
+- [x] Inspect the P235 native 32×40 atlases and 3v3 arena capture at both atlas and gameplay scale; record the normal-scale fighter-detail readability limitation separately from renderer work.
+- [x] Compare the proposed bare-torso pelvis draw against the P235 output atlas. It produced zero changed pixels, so remove the redundant renderer call and its no-op static test rather than claim a visual improvement.
+- [x] Make the bootstrap contract read the newest numbered handoff supplement linked by `ROADMAP.md`, rather than hard-coding P234.
+- [x] Normalize renderer source line endings in the Node art contract to avoid Windows CRLF false negatives.
+- [x] Previous pipeline baseline Game CI [49626106692](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106692): 704/704 on Ubuntu and Windows. Previous Godot Native CI [49626106663](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106663): 46 successful steps, zero failures; these include the now-removed no-op draw.
+- [ ] Cleaned-tree exact-head Game CI [49627655621](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655621) and Godot Native CI [49627655334](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655334): final status pending.
+- [ ] Manual owner-PC/target-GPU 1v1/3v3 visual review remains outstanding; do not treat CI-rendered software captures as final art or hardware approval.
 
 **Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance edits, PR, merge, release or change to `main`.
