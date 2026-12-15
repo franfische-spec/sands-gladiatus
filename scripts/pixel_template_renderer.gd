@@ -685,17 +685,46 @@ func _draw_wear_and_scars(image: Image, fighter: Dictionary, palette: Dictionary
 	var scar_count: int = scars_array.size()
 	var injury_count: int = injuries_array.size()
 	for scar_index in range(mini(scar_count, 6)):
-		match scar_index % 4:
-			0:
-				_pixel_line(image, 12 + body_x, 8 + body_y, 16 + body_x, 10 + body_y, palette["r"])
-				_set_pixel_safe(image, 15 + body_x, 9 + body_y, palette["s"])
-			1:
-				_pixel_line(image, 12 + body_x, 17 + body_y, 18 + body_x, 20 + body_y, palette["r"])
-				_set_pixel_safe(image, 16 + body_x, 18 + body_y, palette["s"])
-			2:
-				_pixel_line(image, 8 + body_x, 17 + body_y, 10 + body_x, 21 + body_y, palette["r"])
-			3:
-				_pixel_line(image, 13 + body_x, 28 + body_y, 16 + body_x, 30 + body_y, palette["r"])
+		var scar_value: Variant = scars_array[scar_index]
+		if scar_value is Dictionary:
+			# Campaign scars have stable semantic IDs. Place each mark where the
+			# injury occurred instead of choosing an unrelated mark by list order.
+			var scar_id := str(scar_value.get("id", ""))
+			match scar_id:
+				"split-brow":
+					_pixel_line(image, 14 + body_x, 7 + body_y, 18 + body_x, 8 + body_y, palette["r"])
+					_set_pixel_safe(image, 17 + body_x, 7 + body_y, palette["s"])
+				"damaged-knee":
+					_pixel_line(image, 15 + body_x, 29 + body_y, 18 + body_x, 32 + body_y, palette["r"])
+					_set_pixel_safe(image, 17 + body_x, 30 + body_y, palette["s"])
+				"bruised-ribs":
+					_pixel_line(image, 13 + body_x, 18 + body_y, 18 + body_x, 19 + body_y, palette["r"])
+					_pixel_line(image, 15 + body_x, 21 + body_y, 18 + body_x, 20 + body_y, palette["r"])
+					_set_pixel_safe(image, 17 + body_x, 19 + body_y, palette["s"])
+				"nerve-damage":
+					_pixel_line(image, 21 + body_x, 21 + body_y, 24 + body_x, 22 + body_y, palette["r"])
+					_set_pixel_safe(image, 23 + body_x, 21 + body_y, palette["s"])
+				"shield-arm":
+					_pixel_line(image, 8 + body_x, 18 + body_y, 11 + body_x, 21 + body_y, palette["r"])
+					_set_pixel_safe(image, 10 + body_x, 19 + body_y, palette["s"])
+				_:
+					# Unknown typed scars remain in the chronicle but are not assigned
+					# a misleading anatomical mark.
+					continue
+		else:
+			# Compatibility for old/test-only string entries that predate typed
+			# career scars; real CampaignStore scars use the IDs above.
+			match scar_index % 4:
+				0:
+					_pixel_line(image, 12 + body_x, 8 + body_y, 16 + body_x, 10 + body_y, palette["r"])
+					_set_pixel_safe(image, 15 + body_x, 9 + body_y, palette["s"])
+				1:
+					_pixel_line(image, 12 + body_x, 17 + body_y, 18 + body_x, 20 + body_y, palette["r"])
+					_set_pixel_safe(image, 16 + body_x, 18 + body_y, palette["s"])
+				2:
+					_pixel_line(image, 8 + body_x, 17 + body_y, 10 + body_x, 21 + body_y, palette["r"])
+				3:
+					_pixel_line(image, 13 + body_x, 28 + body_y, 16 + body_x, 30 + body_y, palette["r"])
 	if injury_count > 0:
 		if injury_count % 2 == 1:
 			_stamp(image, [".KKK.", "KlllK", ".KKK."], 7 + body_x, 18 + body_y, palette)
