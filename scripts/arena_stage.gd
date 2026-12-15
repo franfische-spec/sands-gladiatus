@@ -4,6 +4,7 @@ class_name ArenaStage
 const FIGHTER_SCRIPT = preload("res://scripts/pixel_fighter.gd")
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 const STATUS_OVERLAY_SCRIPT = preload("res://scripts/arena_status_overlay.gd")
+const CROWD_OVERLAY_SCRIPT = preload("res://scripts/arena_crowd_overlay.gd")
 const STONE_DARK := Color("#302b29")
 const STONE := Color("#625348")
 const STONE_LIGHT := Color("#92775a")
@@ -20,6 +21,7 @@ var enemy_sprite: PixelFighter
 var _team_sprites: Dictionary = {}
 var _team_sprite_catalog: Dictionary = {}
 var _status_overlay
+var _crowd_overlay: ArenaCrowdOverlay
 const SOLO_DISPLAY_SCALE := 6.0
 var _team_display_scale := 4.0
 var _floor_y := 0.0
@@ -27,7 +29,6 @@ var _player_x := 0.0
 var _enemy_x := 0.0
 var _reduced_motion := false
 var _clock := 0.0
-var _ambient_redraw_clock := 0.0
 var _backdrop_viewport: SubViewport
 var _backdrop_renderer: ArenaStage
 var _is_backdrop_renderer := false
@@ -50,6 +51,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if _is_backdrop_renderer:
 		return
+	_crowd_overlay = CROWD_OVERLAY_SCRIPT.new()
+	_crowd_overlay.name = "ArenaCrowdOverlay"
+	_crowd_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_crowd_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_crowd_overlay)
 	player_sprite = FIGHTER_SCRIPT.new()
 	enemy_sprite = FIGHTER_SCRIPT.new()
 	add_child(player_sprite)
@@ -128,8 +134,8 @@ func get_frame_budget_reports() -> Array:
 
 func set_reduced_motion(value: bool) -> void:
 	_reduced_motion = value
-	_ambient_redraw_clock = 0.0
-	_refresh_backdrop_cache()
+	if is_instance_valid(_crowd_overlay):
+		_crowd_overlay.set_reduced_motion(value)
 
 func set_environment(region_id: String, season_id: String, weather_id: String, world_data: Dictionary) -> void:
 	_climate = str(world_data.get("arenaClimates", {}).get(region_id, "temperate"))
@@ -501,11 +507,6 @@ func _process(delta: float) -> void:
 	if _is_backdrop_renderer:
 		return
 	_clock += delta
-	if not _reduced_motion:
-		_ambient_redraw_clock += delta
-		if _ambient_redraw_clock >= 1.0 / 12.0:
-			_ambient_redraw_clock = fmod(_ambient_redraw_clock, 1.0 / 12.0)
-			_refresh_backdrop_cache()
 	if _frame_budget_probe_enabled:
 		_frame_budget_window_elapsed += delta
 		_frame_budget_samples_us.append(maxi(1, int(round(delta * 1000000.0))))
@@ -769,7 +770,7 @@ func _draw_city(w: float, h: float) -> void:
 	draw_rect(Rect2(temple.x - 57, temple.y + 29, 114, 3), Color("#393632"))
 
 func _draw_amphitheatre(w: float, h: float) -> void:
-	# Deep seating tiers with a dark upper arcade and warm limestone highlights.
+	# Stable seating masonry is baked once; moving spectators and arcade frontage render independently.
 	for tier in range(6):
 		var y := h * 0.285 + float(tier) * h * 0.056
 		var height := h * 0.052
@@ -778,83 +779,12 @@ func _draw_amphitheatre(w: float, h: float) -> void:
 		draw_rect(Rect2(0, y, 2, height), STONE_LIGHT)
 		draw_rect(Rect2(w - 2, y, 2, height), STONE_DARK)
 		draw_line(Vector2(0, y), Vector2(w, y), STONE_LIGHT.darkened(0.15), 1.0)
-		# Staggered ashlar seams and tiny worn highlights break up the broad flat tiers.
 		for block in range(1, 15):
 			var seam_offset := w / 28.0 if tier % 2 == 1 else 0.0
 			var seam_x := roundf(fposmod(float(block) * w / 14.0 + seam_offset, w))
 			draw_rect(Rect2(seam_x, y + 5.0, 1.0, height - 10.0), Color("#28221e", 0.22))
 			if (block + tier) % 3 == 0:
 				draw_rect(Rect2(seam_x + 3.0, y + height - 7.0, 5.0, 1.0), Color("#b59a76", 0.16))
-		_draw_audience_row(w, y, tier)
-	# Arches and arcade piers on the upper galleries.
-	for row in range(2):
-		var base_y := h * 0.31 + float(row) * h * 0.11
-		for arch in range(11):
-			var cx := w * 0.045 + float(arch) * w * 0.091
-			var radius := h * 0.043
-			# Recessed vomitoria give the gallery real wall thickness instead of a flat stripe.
-			draw_rect(Rect2(cx - radius + 4.0, base_y + 8.0, radius * 2.0 - 8.0, h * 0.066), Color("#302925"))
-			draw_rect(Rect2(cx - radius + 7.0, base_y + 11.0, radius * 2.0 - 14.0, h * 0.052), Color("#211f1e"))
-			draw_arc(Vector2(cx, base_y), radius, PI, TAU, 14, STONE_LIGHT, 3.0, false)
-			draw_arc(Vector2(cx, base_y + 2.0), radius - 5.0, PI, TAU, 12, Color("#b08f68"), 1.0, false)
-			draw_rect(Rect2(cx - radius, base_y, 3.0, h * 0.095), STONE_DARK)
-			draw_rect(Rect2(cx + radius - 3.0, base_y, 3.0, h * 0.095), STONE_DARK)
-			draw_rect(Rect2(cx - radius + 1.0, base_y + h * 0.078, radius * 2.0 - 2.0, 2.0), STONE_LIGHT)
-	# Broad parapet caps make the structure read as stacked masonry.
-	for row in range(3):
-		var y := h * (0.46 + float(row) * 0.055)
-		draw_rect(Rect2(0, y, w, 4), STONE_LIGHT)
-		draw_rect(Rect2(0, y + 4, w, 2), STONE_DARK)
-	# House banners drape from the gallery.
-	_draw_banner(w * 0.10, h * 0.49, Color("#7a3437"), false)
-	_draw_banner(w * 0.90, h * 0.49, Color("#5b6443"), true)
-	_draw_banner(w * 0.50, h * 0.48, Color("#987548"), false)
-
-func _draw_audience_row(w: float, y: float, tier: int) -> void:
-	var crowd_palette := [
-		Color("#b98e67"), Color("#d3b58a"), Color("#6b5550"),
-		Color("#7e6a54"), Color("#8b8d82"), Color("#a06d54"),
-		Color("#4b5150"), Color("#c9c1a9")
-	]
-	var skin_palette := [Color("#d3b58a"), Color("#b98a5f"), Color("#e0c69c"), Color("#8a5f43")]
-	var hair_palette := [Color("#3a2d24"), Color("#5a4632"), Color("#7a6a55"), Color("#2e2a26")]
-	var count := 76
-	for person in range(count):
-		var x := roundf(5.0 + float(person) * (w - 10.0) / float(count - 1))
-		var seed := (person * 19 + tier * 31) % crowd_palette.size()
-		var rhythm := _clock * (1.15 + float(person % 5) * 0.09) + float(person * 17 + tier * 29) * 0.13
-		var bob := 0.0 if _reduced_motion else roundf(maxf(0.0, sin(rhythm)) * 1.0)
-		var sway := 0.0 if _reduced_motion or person % 3 != 0 else roundf(sin(_clock * 0.47 + float(person * 17 + tier * 29) * 0.13) * 1.0)
-		x = roundf(x + sway)
-		var body_y := roundf(y + 8.0 + float((person * 5) % 5) + bob)
-		var body_height := 3.0 + float((person + tier) % 3)
-		draw_rect(Rect2(x, body_y, 3.0, body_height), crowd_palette[seed])
-		# Whole-pixel heads and occasional hair caps break the crowd into individual silhouettes.
-		if person % 3 != 2:
-			var skin: Color = skin_palette[(person + tier) % skin_palette.size()]
-			draw_rect(Rect2(x + 1.0, body_y - 2.0, 2.0, 2.0), skin)
-			if person % 5 == 0:
-				draw_rect(Rect2(x + 1.0, body_y - 3.0, 2.0, 1.0), hair_palette[(person + tier) % hair_palette.size()])
-		# Sparse cheers and a slower wave preserve the fighters' visual dominance.
-		var cheering := not _reduced_motion and person % 7 == tier % 7 and sin(_clock * 0.72 + float(person * 11 + tier * 7)) > 0.88
-		var wave := sin(_clock * 0.45 - float(person) * 0.18 + float(tier) * 0.7)
-		var waving := not _reduced_motion and person % 9 == 4 and wave > 0.72
-		if cheering:
-			draw_rect(Rect2(x + 3.0, body_y - 4.0, 1.0, 4.0), crowd_palette[seed].lightened(0.18))
-			draw_rect(Rect2(x + 3.0, body_y - 5.0, 2.0, 1.0), skin_palette[(person + tier) % skin_palette.size()])
-		elif waving:
-			draw_rect(Rect2(x - 1.0, body_y - 3.0, 1.0, 3.0), crowd_palette[seed].darkened(0.08))
-
-
-func _draw_banner(x: float, y: float, color: Color, mirrored: bool) -> void:
-	draw_rect(Rect2(x - 2, y - 25, 4, 34), Color("#b49a6b"))
-	var direction := -1.0 if mirrored else 1.0
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(x, y - 22), Vector2(x + direction * 22, y - 18),
-		Vector2(x + direction * 21, y + 7), Vector2(x + direction * 11, y + 1),
-		Vector2(x + direction * 2, y + 8)
-	]), color)
-	draw_line(Vector2(x + direction * 3, y - 12), Vector2(x + direction * 17, y - 11), Color("#d4b77c"), 2.0)
 
 func _draw_track_wall(w: float, h: float) -> void:
 	# The red arena rail and the recessed wall separate crowd and combat floor.
@@ -866,17 +796,7 @@ func _draw_track_wall(w: float, h: float) -> void:
 		draw_rect(Rect2(x, h * 0.675, 2, h * 0.065), STONE)
 		if i % 3 == 0:
 			draw_rect(Rect2(x + 2, h * 0.69, 3, 2), STONE_LIGHT)
-	# Torch baskets flicker softly above the sand.
-	for side in [-1.0, 1.0]:
-		var x := w * (0.08 if side < 0 else 0.92)
-		var torch_y := h * 0.61
-		draw_rect(Rect2(x - 2, torch_y, 4, 15), Color("#42332a"))
-		var flame_height := 5.0 + sin(_clock * 9.0 + side) * 2.0
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(x, torch_y - flame_height),
-			Vector2(x + 3, torch_y), Vector2(x - 3, torch_y)
-		]), Color("#efb05c"))
-		draw_circle(Vector2(x, torch_y - 1), 9.0, Color(1.0, 0.58, 0.22, 0.035))
+
 
 func _draw_sand_floor(w: float, h: float) -> void:
 	_floor_y = h * 0.80
