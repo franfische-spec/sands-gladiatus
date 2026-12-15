@@ -217,7 +217,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_articulated_arm_segment(data, trident_support_elbow, trident_support_grip, far_palette, support_arm_width)
 		_draw_profile_weapon_arm_guard(data, far_palette, arm_guard_style, trident_support_elbow, trident_support_grip, support_arm_width)
 	# Keep the shoulder rooted to the ribcage; only the elbow, forearm and wrist move.
-	var shoulder_x := shoulder_right - 2
+	var shoulder_x := torso_left + profile_torso_width - 1
 	var shoulder_y := arm_top_y + body_y + 1
 	if not loadout.get("shoulders", {}).is_empty() or bool(physique.get("shoulderCaps", false)):
 		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_x - 2, shoulder_y - 2, palette)
