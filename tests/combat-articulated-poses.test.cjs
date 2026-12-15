@@ -71,8 +71,13 @@ test('attack, evade and recoil poses shift the lower-body stance in whole pixels
   assert.ok(frames.some(frame=>frame.backX<0||frame.backY>0));
   assert.ok(frames.some(frame=>frame.weaponPose==='evade'));
   assert.ok(frames.every(frame=>Number.isInteger(frame.body)&&Number.isInteger(frame.frontX)&&Number.isInteger(frame.frontY)&&Number.isInteger(frame.backX)&&Number.isInteger(frame.backY)));
-  assert.match(sprites,/stamp\(data,PIXEL_LAYERS\.leg/);
-  assert.match(sprites,/stamp\(data,PIXEL_LAYERS\.foot/);
+  const data = require('../data/sprites.json');
+  const renderer = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8'));
+  assert.equal(data.templates.frames.length, 24);
+  assert.ok(data.templates.frames.some(frame=>frame.weaponPose==='evade'));
+  assert.match(renderer, /layers\.get\("leg", \[\]\)/);
+  assert.match(renderer, /_stamp\(data, near_foot_rows/);
+  assert.match(renderer, /_draw_profile_leg_planes\(data, palette/);
 });
 test('weapon families retain distinct authored pixel tracks for class and catalogue weapons', () => {
   assert.match(sprites,/function weaponFamily\(loadout,kit\)/);
