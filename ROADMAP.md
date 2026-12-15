@@ -1241,7 +1241,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Make the bootstrap contract read the newest numbered handoff supplement linked by `ROADMAP.md`, rather than hard-coding P234.
 - [x] Normalize renderer source line endings in the Node art contract to avoid Windows CRLF false negatives.
 - [x] Previous pipeline baseline Game CI [49626106692](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106692): 704/704 on Ubuntu and Windows. Previous Godot Native CI [49626106663](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106663): 46 successful steps, zero failures; these include the now-removed no-op draw.
-- [ ] Cleaned-tree exact-head Game CI [49627655621](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655621) and Godot Native CI [49627655334](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655334): final status pending.
+- [x] Cleaned-tree exact-head Game CI [49627655621](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655621) and Godot Native CI [49627655334](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655334): both completed successfully.
 - [ ] Manual owner-PC/target-GPU 1v1/3v3 visual review remains outstanding; do not treat CI-rendered software captures as final art or hardware approval.
 
 **Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance edits, PR, merge, release or change to `main`.

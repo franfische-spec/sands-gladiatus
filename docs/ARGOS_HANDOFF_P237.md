@@ -40,6 +40,10 @@ Continue the owner-requested gladiator visual redesign by improving individual f
 
 The atlas and native Arena captures were reviewed. The sixteen school silhouettes remain distinct and the head proportions remain compact. CI-rendered capture review does not replace owner-PC/target-GPU approval.
 
+## P236 status correction
+
+The two cleaned-tree P236 runs previously marked pending in the roadmap later completed successfully: Game CI [49627655621](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655621) and Godot Native CI [49627655334](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655334). The roadmap marker has been reconciled.
+
 ## History and failed iteration
 
 The first hair iteration exceeded the compact head contour. It was replaced with eight variants constrained to the established volume, and the native image test now checks each full variant. A first CI run also exposed a missing continuity phrase in the roadmap; that historical handoff reference was restored before the successful exact-head runs.
