@@ -5,6 +5,7 @@ on:
     branches:
       - migration/godot-4-runtime
       - chatgpt/p234-arena-visual-pass
+      - chatgpt/p235-gladiator-design-pass
     paths-ignore:
       - '**/*.md'
   pull_request:
