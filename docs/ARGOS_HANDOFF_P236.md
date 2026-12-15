@@ -35,7 +35,7 @@ A narrow native-renderer correction found during the P235 art review. This does 
 - Do not edit `scripts/arena_stage.gd` or widen arena fighters as part of this renderer-only slice. The 3v3 scale/readability observation should remain a separate review item.
 - No PR, merge, release, publication or change to `main`.
 
-## Next actions
+## Next 1–3 actions
 
 1. Fetch final statuses and logs for Game CI `49625470829` and Godot Native CI `49625470796`; fix any failures on this same branch.
 2. Inspect the new Pugilist/bare-torso atlas output from the passing native run and confirm the hip transition is visible without obscuring the leg overlap.
