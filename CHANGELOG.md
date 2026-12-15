@@ -1331,3 +1331,12 @@
 - Exact-head Game CI [49464500234](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500234): 695/704 passed on both Windows and Ubuntu; the only nine failures remain the owner-paused anatomy/physique/silhouette contracts.
 - Stable benchmark window p95/p99: 16.67 ms in 1v1, 3v3 and 5v5. All three scenarios remained active for 11 seconds; stable windows reported zero frames over 16.67 ms. The CI uses Mesa llvmpipe software rendering, not the owner's GPU, so hardware verification remains pending. Benchmark artifact ID: 16843234231.
 - Branch remains isolated; no PR, merge, release or publication. Human/gladiator anatomy and physique work remains paused.
+
+## 2026-12-15 — P235 gladiator anatomy, physique and silhouette pass
+
+- Reopened the previously paused gladiator visual work. Added a physique-driven shoulder yoke, a shaped pelvis bridge and explicit kneecap/shin planes to the native 32×40 Godot renderer; widened the side-profile legs while retaining discrete pixel geometry.
+- Kept the four recruit physiques distinct after school modifiers. A small athletic-build bias prevents Laquearius and Retiarius from collapsing lean and athletic recruits into the same rendered sprite.
+- Added native pixel comparisons for all six physique pairs across all 16 schools. The final atlas has at least 35 differing pixels for every lean/athletic school pair in the body comparison region; the native threshold is eight.
+- Updated stale art contracts to inspect the production Godot renderer rather than the retired JavaScript body renderer. Added P235 to both CI branch filters and made Game CI watch Godot script/data changes.
+- Game CI [49622088728](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49622088728): 703/703 passed on Ubuntu and Windows. Godot Native CI [49622088595](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49622088595): 46 successful steps, zero failures; atlas export and Allegro validation passed.
+- Native atlas artifact: [16917958668](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49622088595/artifacts/16917958668). Manual owner-PC/target-GPU playthrough remains pending. No Arena optimization, PR, merge or main-branch change was made.
