@@ -427,6 +427,26 @@ func _run_suite() -> void:
 			failures.append("Lean fighters do not have a longer leg proportion than heavy fighters.")
 		if int(heavy_dimensions.get("torsoHeight", 0)) <= int(stocky_dimensions.get("torsoHeight", 0)):
 			failures.append("Heavy fighters do not have a deeper torso proportion than stocky fighters.")
+		var lean_shoulder_width: int = pixel_renderer._profile_shoulder_width(lean_dimensions)
+		var heavy_shoulder_width: int = pixel_renderer._profile_shoulder_width(heavy_dimensions)
+		if heavy_shoulder_width <= lean_shoulder_width:
+			failures.append("Heavy recruits do not gain a wider visible shoulder contour than lean recruits.")
+		var shoulder_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+		shoulder_detail_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+		pixel_renderer._draw_profile_shoulder_mass(shoulder_detail_image, detail_palette, 8, 12, heavy_shoulder_width, "plate", false)
+		var shoulder_detail_rect := shoulder_detail_image.get_used_rect()
+		if shoulder_detail_rect.size.x < 10:
+			failures.append("Shoulder mass did not produce a wider upper-body contour.")
+		var pelvis_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+		pelvis_detail_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+		pixel_renderer._draw_profile_pelvis(pelvis_detail_image, detail_palette, 10, 24, 9, "plate", false)
+		if _count_opaque_pixels(pelvis_detail_image, 24, 26) < 14:
+			failures.append("Pelvis wedge did not bridge the waist to the separated thighs.")
+		var knee_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+		knee_detail_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+		pixel_renderer._draw_profile_leg_planes(knee_detail_image, detail_palette, 8, 22, 5, 14, -2, -1, false, false)
+		if _count_opaque_pixels(knee_detail_image, 28, 38) < 5:
+			failures.append("Knee cap and shin planes did not render as a connected lower-leg joint.")
 		if int(lean_dimensions.get("torsoWidth", 99)) > 10 or int(heavy_dimensions.get("torsoWidth", 99)) > 13:
 			failures.append("The body base remains too wide for the 32×40 Domina-scale silhouette.")
 		if int(lean_dimensions.get("waistWidth", 99)) >= int(lean_dimensions.get("torsoWidth", 0)):
