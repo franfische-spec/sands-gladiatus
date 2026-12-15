@@ -1223,7 +1223,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P235 — Gladiator anatomy, physique and silhouette pass — implementation and CI complete (2026-12-15)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P235.md](docs/ARGOS_HANDOFF_P235.md).
+**P235 historical handoff supplement:** [docs/ARGOS_HANDOFF_P235.md](docs/ARGOS_HANDOFF_P235.md).
 
 - [x] Reopen the owner's paused gladiator anatomy, physique and silhouette work; keep P234 Arena/performance implementation paused.
 - [x] Use the existing school/recruit shoulder span in the native 32×40 renderer; add distinct shoulder, pelvis, kneecap and shin planes with hard pixel edges.

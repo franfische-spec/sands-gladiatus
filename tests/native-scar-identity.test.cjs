@@ -33,5 +33,6 @@ test('Godot native tests compare every scar type inside its anatomical pixel reg
 test('P238 is the newest roadmap supplement and historical handoff stays append-only', () => {
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
   assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P238.md]'));
+  assert.equal((roadmap.match(/\\*\\*Latest handoff supplement:/g) || []).length, 1);
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P237.md]'));
 });
