@@ -7,6 +7,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8').replace(/\r\n/g, '\n');
 const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8').replace(/\r\n/g, '\n');
+const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8').replace(/\r\n/g, '\n');
 
 const scarIds = ['split-brow', 'damaged-knee', 'bruised-ribs', 'nerve-damage', 'shield-arm'];
 
@@ -27,4 +28,10 @@ test('Godot native tests compare every scar type inside its anatomical pixel reg
   for (const scarId of scarIds) assert.ok(native.includes(`"id": "${scarId}"`), `missing native image case for ${scarId}`);
   assert.match(native, /pixel_renderer\._draw_wear_and_scars\(/);
   assert.match(native, /did not render at its matching anatomical location/);
+});
+
+test('P238 is the newest roadmap supplement and historical handoff stays append-only', () => {
+  assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
+  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P238.md]'));
+  assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P237.md]'));
 });
