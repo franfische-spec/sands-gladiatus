@@ -72,6 +72,7 @@ test('audience motion stays on an independent layer above cached seating and bel
   assert.match(stage, /# Staggered ashlar seams and tiny worn highlights/);
   assert.doesNotMatch(stage.slice(amphitheatreStart, amphitheatreEnd), /_draw_audience_row/);
   assert.match(stage, /_crowd_overlay = CROWD_OVERLAY_SCRIPT\.new\(\)/);
-  assert.match(crowd, /func _draw\\(\\) -> void:[\\s\\S]*?_draw_gallery_arches[\\s\\S]*?for tier in range\\(6\\):[\\s\\S]*?_draw_audience_row[\\s\\S]*?_draw_house_banners[\\s\\S]*?_draw_torches/);
+  assert.match(crowd, /func _draw\(\) -> void:[\s\S]*?_draw_gallery_arches[\s\S]*?for tier in range\(6\):[\s\S]*?_draw_audience_row[\s\S]*?_draw_house_banners[\s\S]*?_draw_torches/);
   assert.match(crowd, /_ambient_redraw_clock >= 1\.0 \/ 12\.0[\s\S]*?queue_redraw\(\)/);
 });
+
