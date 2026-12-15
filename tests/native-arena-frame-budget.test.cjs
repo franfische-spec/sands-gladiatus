@@ -23,7 +23,6 @@ test('arena profiler calculates percentile and missed-budget counts from sorted 
   assert.match(stage, /if frame_time_us > FRAME_BUDGET_MICROSECONDS:[\s\S]*?over_budget_frames \+= 1/);
 });
 
-
 test('arena frame-budget probe can be explicitly enabled and retains named report windows', () => {
   assert.match(stage, /func configure_frame_budget_probe\(context: String\) -> void/);
   assert.match(stage, /func get_frame_budget_reports\(\) -> Array/);
@@ -56,14 +55,14 @@ test('Arena caches stable amphitheatre scenery offscreen and keeps combat overla
   assert.match(stage, /func _refresh_backdrop_cache\(\) -> void[\s\S]*?_backdrop_renderer\._weather = _weather[\s\S]*?_backdrop_viewport\.render_target_update_mode = SubViewport\.UPDATE_ONCE/);
   assert.match(stage, /func _notification\(what: int\) -> void:[\s\S]*?_backdrop_viewport\.size = Vector2i[\s\S]*?_refresh_backdrop_cache\(\)/);
   assert.match(stage, /var _crowd_overlay: ArenaCrowdOverlay/);
-  assert.match(stage, /_crowd_overlay = CROWD_OVERLAY_SCRIPT\\.new\\(\\)/);
-  assert.match(stage, /func set_reduced_motion\\(value: bool\\) -> void:[\\s\\S]*?_crowd_overlay\\.set_reduced_motion\\(value\\)/);
+  assert.match(stage, /_crowd_overlay = CROWD_OVERLAY_SCRIPT\.new\(\)/);
+  assert.match(stage, /func set_reduced_motion\(value: bool\) -> void:[\s\S]*?_crowd_overlay\.set_reduced_motion\(value\)/);
   assert.doesNotMatch(stage, /_ambient_redraw_clock/);
-  assert.doesNotMatch(stage, /renderer\\.size = Vector2\\(viewport\\.size\\)/);
-  assert.doesNotMatch(stage, /_backdrop_renderer\\.size = Vector2\\(_backdrop_viewport\\.size\\)/);
+  assert.doesNotMatch(stage, /renderer\.size = Vector2\(viewport\.size\)/);
+  assert.doesNotMatch(stage, /_backdrop_renderer\.size = Vector2\(_backdrop_viewport\.size\)/);
   const crowd = fs.readFileSync(path.join(root, 'scripts', 'arena_crowd_overlay.gd'), 'utf8');
-  assert.match(crowd, /_ambient_redraw_clock >= 1\\.0 \\/ 12\\.0[\\s\\S]*?queue_redraw\\(\\)/);
-  assert.match(stage, /func _draw_amphitheatre\\(w: float, h: float\\) -> void[\\s\\S]*?for tier in range\\(6\\)/);
+  assert.match(crowd, /_ambient_redraw_clock >= 1\.0 \/ 12\.0[\s\S]*?queue_redraw\(\)/);
+  assert.match(stage, /func _draw_amphitheatre\(w: float, h: float\) -> void[\s\S]*?for tier in range\(6\)/);
   const amphitheatreStart = stage.indexOf('func _draw_amphitheatre(');
   const amphitheatreEnd = stage.indexOf('func _draw_track_wall(', amphitheatreStart);
   assert.ok(amphitheatreStart >= 0 && amphitheatreEnd > amphitheatreStart);
