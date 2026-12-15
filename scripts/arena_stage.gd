@@ -779,6 +779,7 @@ func _draw_amphitheatre(w: float, h: float) -> void:
 		draw_rect(Rect2(0, y, 2, height), STONE_LIGHT)
 		draw_rect(Rect2(w - 2, y, 2, height), STONE_DARK)
 		draw_line(Vector2(0, y), Vector2(w, y), STONE_LIGHT.darkened(0.15), 1.0)
+		# Staggered ashlar seams and tiny worn highlights break up the broad flat tiers.
 		for block in range(1, 15):
 			var seam_offset := w / 28.0 if tier % 2 == 1 else 0.0
 			var seam_x := roundf(fposmod(float(block) * w / 14.0 + seam_offset, w))
