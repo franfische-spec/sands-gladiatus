@@ -1206,7 +1206,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 
 ## P233 — Native combat weapon proficiency and skill mastery scaling — complete (2026-12-10)
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P236.md](docs/ARGOS_HANDOFF_P236.md). P236 records the P235 normal-scale art review and hardens the continuity/Windows test contracts; no P236 renderer change is claimed because the proposed draw proved pixel-identical and was removed.
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P236.md](docs/ARGOS_HANDOFF_P236.md). P236 records the P235 normal-scale art review and hardens the continuity/Windows test contracts; no P236 renderer change is claimed because the proposed draw proved pixel-identical and was removed. Read this numbered supplement alongside, and preserve the historical docs/ARGOS_HANDOFF.md.
 
 
 - [x] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
