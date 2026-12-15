@@ -43,3 +43,16 @@ test('sustained 1v1, 3v3 and 5v5 Arena profile uses timed rendered windows and m
   assert.match(profiler, /ARENA_BENCHMARK_RESULT context=%s window=%d samples=%d p95_ms=%.2f p99_ms=%.2f max_ms=%.2f over_16_67ms=%d/);
   for (const scenario of ['1v1', '3v3', '5v5']) assert.ok(profiler.includes('"id": "' + scenario + '"'));
 });
+
+test('Arena caches stable amphitheatre scenery offscreen and keeps combat overlays live', () => {
+  assert.match(stage, /var _backdrop_viewport: SubViewport/);
+  assert.match(stage, /var _backdrop_renderer: ArenaStage/);
+  assert.match(stage, /var _is_backdrop_renderer := false/);
+  assert.match(stage, /viewport\.render_target_update_mode = SubViewport\.UPDATE_ONCE/);
+  assert.match(stage, /RenderingServer\.frame_post_draw\.connect\(_on_backdrop_cache_frame_drawn, CONNECT_ONE_SHOT\)/);
+  assert.match(stage, /draw_texture\(_backdrop_viewport\.get_texture\(\), Vector2\.ZERO, Color\.WHITE\)/);
+  assert.match(stage, /func _draw_arena_backdrop\(\) -> void/);
+  assert.match(stage, /if _is_backdrop_renderer:\s*\n\s*return/);
+  assert.match(stage, /func _refresh_backdrop_cache\(\) -> void[\s\S]*?_backdrop_renderer\._weather = _weather[\s\S]*?_backdrop_viewport\.render_target_update_mode = SubViewport\.UPDATE_ONCE/);
+  assert.match(stage, /func _notification\(what: int\) -> void:[\s\S]*?_backdrop_viewport\.size = Vector2i[\s\S]*?_refresh_backdrop_cache\(\)/);
+});
