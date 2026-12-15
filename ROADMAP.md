@@ -1206,7 +1206,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 
 ## P233 — Native combat weapon proficiency and skill mastery scaling — complete (2026-12-10)
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P234.md](docs/ARGOS_HANDOFF_P234.md). The historical `docs/ARGOS_HANDOFF.md` is too large for the GitHub contents update wrapper; preserve it and read the linked P234 supplement as the newest checkpoint.
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P235.md](docs/ARGOS_HANDOFF_P235.md). P235 resumes the previously paused gladiator anatomy/physique/silhouette work; preserve the historical docs/ARGOS_HANDOFF.md and use the P235 supplement as the newest checkpoint.
 
 
 - [x] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
@@ -1218,3 +1218,18 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Run exact-head Godot Native CI, Arena/Ludus/UI captures, Allegro atlas validation and Windows/Linux exports; keep the nine paused human/gladiator visual contracts untouched.
 
 **Known limitation:** the continuous native combat engine has no disarm move yet. The disarm track is normalized, displayed and supported by the generic award API, but it receives no passive XP; wire awards when a native disarm action is introduced.
+
+## P235 — Gladiator anatomy, physique and silhouette pass — implementation and CI complete (2026-12-15)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P235.md](docs/ARGOS_HANDOFF_P235.md).
+
+- [x] Reopen the owner's paused gladiator anatomy, physique and silhouette work; keep P234 Arena/performance implementation paused.
+- [x] Use the existing school/recruit shoulder span in the native 32×40 renderer; add distinct shoulder, pelvis, kneecap and shin planes with hard pixel edges.
+- [x] Preserve the existing 16 schools and all authored animation track lengths/indices.
+- [x] Prevent school modifiers from collapsing lean and athletic physique output; enforce all six physique-pair comparisons across all sixteen schools in the native image suite.
+- [x] Update stale Node art contracts to target the active Godot renderer, and trigger Game CI for P235 plus scripts/** and data/** changes.
+- [x] Game CI 49622088728: 703/703 tests pass on Ubuntu and Windows.
+- [x] Godot Native CI 49622088595: 46 successful steps, zero failures; Godot import/parse/boot, native tests, Allegro, atlas export and captures passed.
+- [ ] Run a manual playthrough on the owner's target PC/GPU and review fighters in the live Arena at normal 1v1/3v3 display scale.
+
+**Boundary:** P235 remains on chatgpt/p235-gladiator-design-pass; no PR, merge, release or change to main. No Arena-stage or performance code was modified.
