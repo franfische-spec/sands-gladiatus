@@ -50,6 +50,8 @@ test('native integration verifies rendered body mass and deterministic recruit v
   assert.match(nativeTests, /physique_id != str\(repeat_fighter\.get\("physique"/);
   assert.match(nativeTests, /heavy_body_pixels <= lean_body_pixels/);
   assert.match(nativeTests, /_count_opaque_pixels\(heavy_image, 14, 26\)/);
+  assert.match(nativeTests, /all-physiques-%s-%s/);
+  assert.match(nativeTests, /collapse to the same visible body silhouette/);
   assert.match(nativeTests, /Shoulder mass did not produce a wider upper-body contour/);
   assert.match(nativeTests, /Pelvis wedge did not bridge the waist to the separated thighs/);
 });
