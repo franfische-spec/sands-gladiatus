@@ -13,8 +13,8 @@ const stage = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf
 test('combatants use a side-facing profile rather than a symmetric frontal body', () => {
   assert.match(renderer, /A right-facing fighting profile/);
   assert.match(renderer, /var profile_torso_width := clampi/);
-  assert.match(renderer, /var far_leg_x := 9 \+ back_x/);
-  assert.match(renderer, /var near_leg_x := 15 \+ front_x/);
+  assert.match(renderer, /var far_leg_x := 8 \+ back_x/);
+  assert.match(renderer, /var near_leg_x := 16 \+ front_x/);
   assert.match(renderer, /func _draw_profile_head/);
   assert.match(renderer, /One recessed eye slit follows the opponent-facing plane/);
   assert.match(native, /Native fighter body still reads as a front-facing symmetric sprite/);
@@ -23,9 +23,12 @@ test('combatants use a side-facing profile rather than a symmetric frontal body'
 test('profile proportions, helmet and shield no longer reuse broad frontal silhouettes', () => {
   assert.match(renderer, /var profile_torso_width := clampi\(torso_width - 2, 6, 9\)/);
   assert.match(renderer, /var head_x := 14 \+ body_x/);
-  assert.match(renderer, /var profile_leg_width := clampi\(leg_width - 1, 3, 5\)/);
-  assert.match(renderer, /var near_leg_x := 15 \+ front_x/);
-  assert.ok(renderer.includes("var shoulder_x := torso_left + profile_torso_width - 1"));
+  assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 4, 6\)/);
+  assert.match(renderer, /var near_leg_x := 16 \+ front_x/);
+  assert.ok(renderer.includes("var shoulder_x := shoulder_right - 2"));
+  assert.match(renderer, /var profile_shoulder_width := _profile_shoulder_width\\(physique\\)/);
+  assert.match(renderer, /func _draw_profile_pelvis/);
+  assert.match(renderer, /func _draw_profile_leg_planes/);
   assert.match(renderer, /var shoulder_y := arm_top_y \+ body_y \+ 1/);
   assert.match(renderer, /func _draw_articulated_arm_segment/);
   assert.match(renderer, /func _arm_segment_width\(profile_arm_width: int\)/);
@@ -73,7 +76,10 @@ test('near and far limbs remain separate and the forward arm reaches the weapon 
   assert.match(renderer, /far_arm_rows/);
   assert.match(renderer, /func _draw_articulated_arm_segment/);
   assert.match(renderer, /var far_palette := _profile_shadow_palette\(palette\)/);
-  assert.ok(renderer.includes("var shoulder_x := torso_left + profile_torso_width - 1"));
+  assert.ok(renderer.includes("var shoulder_x := shoulder_right - 2"));
+  assert.match(renderer, /var profile_shoulder_width := _profile_shoulder_width\\(physique\\)/);
+  assert.match(renderer, /func _draw_profile_pelvis/);
+  assert.match(renderer, /func _draw_profile_leg_planes/);
   assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)/);
   assert.match(fighter, /sprite\.flip_h = facing_left/);
   assert.match(fighter, /sprite\.texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
