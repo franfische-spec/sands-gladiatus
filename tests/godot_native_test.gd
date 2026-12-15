@@ -215,6 +215,32 @@ func _run_suite() -> void:
 				if _count_different_pixels(physique_images[first_index], physique_images[second_index], 4, 27, 10, 38) < 8:
 					failures.append("Physique profiles %s and %s are not visibly distinct at native pixel scale." % [physique_names[first_index], physique_names[second_index]])
 		var silhouette_physiques := ["lean", "athletic", "stocky", "heavy"]
+		for silhouette_school in database.school_ids():
+			var school_physique_images: Array[Image] = []
+			for school_physique in silhouette_physiques:
+				var physique_fighter := {
+					"id": "all-physiques-%s-%s" % [silhouette_school, school_physique],
+					"classId": silhouette_school,
+					"physique": school_physique,
+					"gear": {},
+					"hp": 40,
+					"maxHp": 40
+				}
+				school_physique_images.append(pixel_renderer.render_frame(physique_fighter, 0))
+			for first_physique in range(school_physique_images.size()):
+				for second_physique in range(first_physique + 1, school_physique_images.size()):
+					var physique_difference := _count_different_pixels(
+						school_physique_images[first_physique],
+						school_physique_images[second_physique],
+						4, 27, 10, 38
+					)
+					if physique_difference < 8:
+						failures.append("School %s physiques %s and %s collapse to the same visible body silhouette (%d pixels)." % [
+							silhouette_school,
+							silhouette_physiques[first_physique],
+							silhouette_physiques[second_physique],
+							physique_difference
+						])
 		for silhouette_physique in silhouette_physiques:
 			var school_body_profiles: Dictionary = {}
 			for school_id in database.school_ids():
