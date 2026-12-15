@@ -34,10 +34,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var w := size.x
 	var gallery_height := size.y * 0.64
+	# Seat recesses and arcade masonry sit behind spectators so the audience reads at desktop scale.
+	_draw_gallery_arches(w, gallery_height)
 	for tier in range(6):
 		var y := gallery_height * 0.285 + float(tier) * gallery_height * 0.056
 		_draw_audience_row(w, y, tier)
-	_draw_gallery_arches(w, gallery_height)
 	_draw_house_banners(w, gallery_height)
 	_draw_torches(w, gallery_height)
 
