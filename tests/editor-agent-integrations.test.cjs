@@ -12,8 +12,9 @@ const skill = fs.readFileSync(path.join(root, '.ziva/skills/blood-laurel-visual-
 const integration = fs.readFileSync(path.join(root, 'docs/EDITOR_AGENT_INTEGRATION.md'), 'utf8');
 const ignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
 const presets = fs.readFileSync(path.join(root, 'export_presets.cfg'), 'utf8');
-const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
-const gameWorkflow = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+const normalizeLineEndings = (content) => content.replace(/\r\n/g, '\n');
+const workflow = normalizeLineEndings(fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8'));
+const gameWorkflow = normalizeLineEndings(fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8'));
 const handoffSupplement = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P234.md'), 'utf8');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
@@ -237,6 +238,6 @@ test('owner standing authorization enables game-improving permissions without by
 });
 test('P234 arena branch receives exact-head Game CI and Godot Native CI on pushes', () => {
   assert.ok(gameWorkflow.includes('branches: [main, master, chatgpt/p234-arena-visual-pass]'));
-  assert.match(workflow, /- migration\\/godot-4-runtime\\s+- chatgpt\\/p234-arena-visual-pass/);
-  assert.match(workflow, /paths-ignore:\\s+- '\\*\\*\\/\\*\\.md'/);
+  assert.ok(workflow.includes('- migration/godot-4-runtime\n      - chatgpt/p234-arena-visual-pass'));
+  assert.ok(workflow.includes("paths-ignore:\n      - '**/*.md'"));
 });
