@@ -56,3 +56,57 @@ Reported by the prior local OpenCode validation recorded in `docs/DEVELOPMENT_LO
 2. Design a dedicated native Arena benchmark that runs sustained 1v1, 3v3 and 5v5 scenarios independently for enough frames to collect multiple full probe windows, without modifying combat balance or bypassing terminal-state behavior. Add deterministic Node/native contracts for scenario setup, sample counts and machine-readable output; do not claim results until executed.
 3. Obtain exact-head CI and rendered Windows/Linux manual/profile evidence when the authorized validation route is available. Keep the P234 branch separate and do not merge/open a PR without the owner's approval.
 
+
+
+## Session update — 2026-12-15 — P234 CI and sustained Arena benchmark
+
+**Verified code/test HEAD:** 36361d8cd076be9a24afaa51c35f28d81edff2ce.  
+**Working branch:** chatgpt/p234-arena-visual-pass.  
+**Integration base:** migration/godot-4-runtime at 62a2aed4de9bb1d8381def304aacca9acf2d86ec; 183 commits ahead, 0 behind.  
+**Coordination:** Prometheor listed OpenCode on Frank's PC as online/ready. The owner explicitly asked this chat to continue solo; no task was delegated.
+
+### Changes made
+
+- Enabled push-triggered Game CI and Godot Native CI on this branch only, preserving existing main/master and Godot migration triggers. Markdown-only pushes do not trigger the native workflow.
+- Updated the bootstrap test to enforce the P234 handoff pointer and both branch triggers.
+- Normalized CRLF/LF to LF inside tests/editor-agent-integrations.test.cjs before checking workflow fragments. This fixed the Windows-only P234 trigger-test failure without changing game code or workflow contents.
+- Added named frame-budget sampling to scripts/arena_stage.gd and the sustained benchmark tools/profile_arena_frame_budget.gd. It runs 1v1, 3v3 and 5v5 combat for 11 seconds each, requires two report windows per scenario and mirrors the regular live simulation accumulator.
+- Added source contracts and wired the benchmark and its uploaded report into Godot Native CI.
+
+### Exact verification
+
+- Godot Native CI run [49439218432](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432) passed on code/test head 6e31be2a74fe7ba0fea7a0b1140d32dffa0d3b41. All 47 workflow steps completed successfully (the failure-only diagnostics upload was skipped). Godot 4.7.2 import/parse/boot, native gameplay/save/combat/progression suites, Allegro build/self-test/atlas validation, Arena/Ludus/UI captures, benchmark, Windows/Linux desktop exports and uploads all passed.
+- Exact-head Game CI run [49440095106](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49440095106) on 36361d8cd076be9a24afaa51c35f28d81edff2ce reports 693/702 passed on both Windows and Ubuntu. The P234 bootstrap and branch-trigger contract passes on both platforms. The remaining nine failures are the previously owner-paused anatomy/physique contracts: one in combat-articulated-poses.test.cjs, six in native-body-articulation.test.cjs, one in native-physique-profiles.test.cjs and one in native-physique-silhouettes.test.cjs. No paused sprite, art assertion or test was weakened.
+- The exact-head Godot Native CI rerun [49440095224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49440095224) was still running at this checkpoint. At last poll, import/parse, Node pixel-art/material contracts and headless boot passed; Allegro was running. Re-fetch before claiming an exact-HEAD native pass.
+- An earlier native attempt [49439113380](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439113380) failed because of a one-character GDScript indentation error in the new frame report. It was fixed before the successful 49439218432 run.
+
+### Arena benchmark results
+
+Artifact [blood-and-laurel-arena-frame-budget, ID 16832028792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16832028792) contains arena-frame-budget.txt. Each scenario ran about 11 seconds, produced two windows and remained active.
+
+| Scenario | Window | Samples | p95 | p99 | Max | Frames over 16.67 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| 1v1 | 1 | 288 | 16.67 ms | 16.67 ms | 150.00 ms | 2 |
+| 1v1 | 2 | 301 | 16.67 ms | 16.67 ms | 16.67 ms | 0 |
+| 3v3 | 1 | 288 | 18.06 ms | 23.64 ms | 139.97 ms | 91 |
+| 3v3 | 2 | 279 | 18.75 ms | 19.21 ms | 19.34 ms | 256 |
+| 5v5 | 1 | 271 | 18.52 ms | 21.18 ms | 137.73 ms | 261 |
+| 5v5 | 2 | 278 | 18.75 ms | 19.15 ms | 20.20 ms | 253 |
+
+The runner used Mesa llvmpipe software rendering (OpenGL 4.5); it reported that VSync changes are unsupported. These values are useful software-render regression evidence, not target-GPU measurements. The 3v3 and 5v5 p95 values exceed the 16.67 ms budget in this environment. No 60 FPS sign-off is made until measured on the owner's rendered Windows/Linux builds and target GPU.
+
+### Visual and desktop artifacts
+
+- Native UI artifact [ID 16831534224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16831534224) was downloaded and visually inspected in this session: entry-screen.png, arena-fight.png (3v3), ludus-step8-architect-expansion-1600x900.png (50-fighter Ludus), and skill-trees.png.
+- The captures show the live Roman pixel-art courtyard, staged 3v3 fight with crowd and arena floor, entry screen and skill dossier. They are CI captures, not a manual desktop playthrough.
+- Native 1v1 [artifact 16831743894](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16831743894), 3v3 [16832008598](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16832008598), 5v5 [16831054625](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16831054625), pixel atlas [16831109478](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16831109478), 50-fighter Ludus [16831169524](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16831169524), beast review [16831179533](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16831179533), and Windows/Linux desktop package [16832951612](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16832951612) were uploaded successfully.
+
+### Boundaries and next actions
+
+- Human/gladiator anatomy, physique and silhouette art remains paused. Do not change those assets or weaken the nine associated contracts.
+- Manual playthrough and target-GPU p95 profiling remain pending. A successful CI export does not mean either binary was launched on the owner's PC.
+- No P234 PR was opened; no merge, release or publication occurred; main was not changed. PR #31 and #30 remain separate open/draft/unmerged work.
+- Next actions:
+  1. Re-fetch and finish checking exact-head native run 49440095224; record its final status and artifact IDs.
+  2. Run exported Windows/Linux builds on target hardware, exercise the actual game screens/combat, and measure p95 under 1v1/3v3/5v5.
+  3. Keep the paused art task parked until the owner explicitly resumes it.

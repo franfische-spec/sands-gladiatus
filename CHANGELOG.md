@@ -1,9 +1,15 @@
+## 2026-12-14 (Argentina) / 2026-12-15 UTC — P234 workflow-trigger CRLF correction and CI state
+
+- Normalized CRLF/LF to LF in tests/editor-agent-integrations.test.cjs before checking YAML trigger fragments, then restored literal assertions. This fixed a Windows-only test-harness issue without changing workflow or game code.
+- Exact-head Game CI [49440095106](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49440095106) reports 693/702 passed on both Windows and Ubuntu. The P234 bootstrap and branch-trigger tests pass on both platforms; the nine remaining failures are the owner-paused anatomy/physique contracts.
+- Exact-head Godot Native CI [49440095224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49440095224) was running at this checkpoint after import/parse, Node pixel-art/material contracts and headless boot passed. Re-fetch its final result on resume.
+
 ## 2026-12-14 (Argentina) / 2026-12-15 UTC — Sustained Arena frame-budget benchmark
 
-- Added an explicit Arena frame-budget probe configuration and retained per-window report data with a scenario label.
-- Added `tools/profile_arena_frame_budget.gd`: it runs real rendered 1v1, 3v3 and 5v5 combat scenes for 11 seconds each, requires at least two completed five-second windows per scenario, and emits machine-readable p95/p99/max/over-budget results.
-- Wired the profile into Godot Native CI and upload of `arena-frame-budget.txt`. CI software rendering is a regression signal only; it is not a substitute for measured p95 on rendered Windows/Linux builds.
-- Added source-contract coverage. Exact-head runtime result is pending.
+- Added explicit Arena frame-budget configuration, per-window report retention and tools/profile_arena_frame_budget.gd for sustained 1v1, 3v3 and 5v5 combat.
+- Godot Native CI [49439218432](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432) passed the benchmark: 11 seconds and two windows per scenario. Artifact [blood-and-laurel-arena-frame-budget, ID 16832028792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49439218432/artifacts/16832028792) contains p95/p99/max and over-budget counts.
+- Software-rendered Mesa llvmpipe results: 1v1 p95 16.67 ms in both windows; 3v3 p95 18.06/18.75 ms; 5v5 p95 18.52/18.75 ms. The runner cannot change VSync and is not target hardware; this is not a 60 FPS sign-off. Hardware profiling remains pending.
+- The same native run passed Godot import/parse/boot, native progression/combat/save suites, Allegro self-test/atlas validation, Arena/Ludus/UI captures and Windows/Linux desktop exports. Desktop artifact ID: 16832951612.
 
 ## 2026-12-14 (Argentina) / 2026-12-15 UTC — P234 branch verification gates
 
