@@ -114,17 +114,22 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var profile_torso_width := clampi(torso_width - 2, 6, 9)
 	var profile_waist_width := clampi(waist_width - 2, 5, 7)
 	var profile_arm_width := clampi(arm_width - 1, 2, 4)
-	var profile_leg_width := clampi(leg_width - 1, 3, 5)
+	var profile_shoulder_width := _profile_shoulder_width(physique)
+	var profile_leg_width := clampi(leg_width, 4, 6)
 	var torso_top_y: int = 24 - torso_height
 	var leg_top_y: int = 37 - leg_height
 	var arm_top_y: int = torso_top_y + 2
 	var torso_left := 12 + body_x + arm_lean
+	var shoulder_left := torso_left + int(floor(float(profile_torso_width - profile_shoulder_width) * 0.5))
+	var shoulder_right := shoulder_left + profile_shoulder_width - 1
 	var waist_left := 14 + body_x
-	var far_leg_x := 9 + back_x
-	var near_leg_x := 15 + front_x
+	var far_leg_x := 8 + back_x
+	var near_leg_x := 16 + front_x
 	var far_leg_y := leg_top_y + back_y + 1
 	var near_leg_y := leg_top_y + front_y
 	var far_palette := _profile_shadow_palette(palette)
+	var bare_torso := armor == "none" and chest_gear.is_empty()
+	var has_leg_armor := not loadout.get("legs", {}).is_empty()
 	var honor_title := str(fighter.get("honorTitle", "")).to_lower()
 	var champion_visual := bool(fighter.get("visualChampion", fighter.get("isChampion", false))) or honor_title.contains("champion")
 	if champion_visual:
@@ -137,9 +142,11 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var near_foot_rows := [".KKK.", "Kuuuv", ".KKK."]
 	_stamp(data, far_foot_rows, far_leg_x - 1 - back_knee, 36 + back_y + back_foot_y, far_palette)
 	_stamp(data, near_foot_rows, near_leg_x - 1 + front_knee, 36 + front_y + front_foot_y, palette)
-	if not loadout.get("legs", {}).is_empty():
+	if has_leg_armor:
 		_stamp_scaled_rows(data, layers.get("greave", []), far_leg_x, leg_top_y + 4 + back_y, far_palette, profile_leg_width, 0, -back_knee, back_foot_y)
 		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), near_leg_x, leg_top_y + 4 + front_y, palette, profile_leg_width, 0, front_knee, front_foot_y)
+	_draw_profile_leg_planes(data, far_palette, far_leg_x, far_leg_y, profile_leg_width, leg_height, -back_knee, back_foot_y, false, has_leg_armor)
+	_draw_profile_leg_planes(data, palette, near_leg_x, near_leg_y, profile_leg_width, leg_height, front_knee, front_foot_y, true, has_leg_armor)
 
 	# The shield-side arm is a separate, recessed two-bone limb. Its wrist is
 	# anchored to the shield grip; only the elbow bend changes through the pose.
@@ -155,7 +162,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var shield_support_elbow := Vector2i.ZERO
 	var trident_support_grip := Vector2i.ZERO
 	var trident_support_elbow := Vector2i.ZERO
-	var support_shoulder := Vector2i(torso_left + 1, arm_top_y + body_y + 1)
+	var support_shoulder := Vector2i(shoulder_left + 2, arm_top_y + body_y + 1)
 	var support_arm_width := clampi(profile_arm_width, 3, 4)
 	if has_shield_support_arm:
 		shield_support_grip = _shield_grip_point(shield_style, frame, support_arm_x, support_arm_y)
@@ -179,9 +186,9 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	else:
 		# Other shieldless schools retain their compact rear-arm silhouette.
 		_stamp_scaled_rows(data, far_arm_rows, 10 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
+	_draw_profile_shoulder_mass(data, palette, shoulder_left, arm_top_y + body_y, profile_shoulder_width, armor, bare_torso)
 	_stamp(data, layers.get("neck", []), 13 + body_x, 11 + body_y, palette)
 
-	var bare_torso := armor == "none" and chest_gear.is_empty()
 	if bare_torso:
 		var bare_profile_rows := [
 			"..KKKKK...", ".KHHMMMMK.", "KHHMMMMMMK", "KMMMMMHHMK",
@@ -191,6 +198,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_bare_torso_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
 	else:
 		_stamp_scaled_rows(data, layers.get("tunic", []), torso_left, torso_top_y + body_y, palette, profile_torso_width, torso_lean, 0, 0, torso_height)
+	_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y, profile_waist_width + 2, armor, bare_torso)
 	_stamp_scaled_rows(data, layers.get("belt", []), waist_left, 22 + body_y, palette, profile_waist_width, int(round(float(torso_lean) * 0.25)))
 	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_left - 1, 24 + body_y, palette, profile_waist_width + 1, int(round(float(torso_lean) * 0.35)))
 
@@ -209,7 +217,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_articulated_arm_segment(data, trident_support_elbow, trident_support_grip, far_palette, support_arm_width)
 		_draw_profile_weapon_arm_guard(data, far_palette, arm_guard_style, trident_support_elbow, trident_support_grip, support_arm_width)
 	# Keep the shoulder rooted to the ribcage; only the elbow, forearm and wrist move.
-	var shoulder_x := torso_left + profile_torso_width - 1
+	var shoulder_x := shoulder_right - 2
 	var shoulder_y := arm_top_y + body_y + 1
 	if not loadout.get("shoulders", {}).is_empty() or bool(physique.get("shoulderCaps", false)):
 		_stamp(data, [".KKK.", "KbbgK", "KbbgK", ".KKK."], shoulder_x - 2, shoulder_y - 2, palette)
@@ -293,6 +301,60 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if rival:
 		data = _tint_rival(data)
 	return data
+
+
+
+func _profile_shoulder_width(physique: Dictionary) -> int:
+	return clampi(int(physique.get("shoulderSpan", 16)) - 7, 8, 12)
+
+
+func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool) -> void:
+	# Wider school shoulders sit behind the ribs and upper arms, preserving the side profile.
+	var rows: Array
+	if bare_torso:
+		rows = [".KKKKKKKK..", "KSSMMMMMMMK", ".KSSMMMMK.."]
+	elif armor in ["plate", "segment"]:
+		rows = [".KKKKKKKK..", "KabbggbbggK", ".KbbgggbbK."]
+	elif armor in ["scale", "mail", "lamellar", "mesh"]:
+		rows = [".KKKKKKKK..", "KddcbbccddK", ".KddbccddK."]
+	else:
+		rows = [".KKKKKKKK..", "KddccccccddK", ".KddccccddK."]
+	_stamp_scaled_rows(image, rows, left, top, palette, width, 0, 0, 0, 3)
+	if width >= 9:
+		_pixel_line(image, left + 2, top + 1, left + width - 3, top + 1, palette["K"])
+
+
+func _draw_profile_pelvis(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool) -> void:
+	# A compact hip wedge connects the tapered waist to the separated thighs.
+	var rows: Array
+	if bare_torso:
+		rows = [".KKKKKK.", "KSSMMMMK", ".KSSSSK."]
+	elif armor in ["plate", "segment"]:
+		rows = [".KKKKKK.", "KbbggbbK", ".KbbbK."]
+	elif armor in ["scale", "mail", "lamellar", "mesh"]:
+		rows = [".KKKKKK.", "KbbccbbK", ".KbbbbK."]
+	else:
+		rows = [".KKKKKK.", "KddccddK", ".KddddK."]
+	_stamp_scaled_rows(image, rows, left, top, palette, clampi(width, 7, 10), 0, 0, 0, 3)
+	_pixel_line(image, left + 2, top + 1, left + maxi(3, width - 3), top + 1, palette["K"])
+
+
+func _draw_profile_leg_planes(image: Image, palette: Dictionary, leg_x: int, leg_y: int, leg_width: int, leg_height: int, knee_bend: int, foot_lift: int, near_leg: bool, armored: bool) -> void:
+	# Joint and shin planes make knee bends read as anatomy, not just row translation.
+	var knee_y := leg_y + clampi(int(round(float(leg_height) * 0.54)), 4, maxi(4, leg_height - 3))
+	var side := 1 if near_leg else -1
+	var knee_x := clampi(leg_x + int(leg_width / 2) + knee_bend, 0, GRID_W - 1)
+	var joint_light: Color = palette["g"] if armored else palette["H"]
+	var joint_mid: Color = palette["b"] if armored else palette["s"]
+	var joint_shadow: Color = palette["a"] if armored else palette["u"]
+	_set_pixel_safe(image, knee_x, knee_y - 1, joint_light)
+	_pixel_line(image, knee_x - 1, knee_y, knee_x + 1, knee_y, joint_mid)
+	_set_pixel_safe(image, knee_x + side, knee_y + 1, joint_shadow)
+	var shin_start := Vector2i(knee_x + side, knee_y + 2)
+	var ankle_x := clampi(leg_x + int(leg_width / 2) + knee_bend, 0, GRID_W - 1)
+	var ankle_y := clampi(leg_y + leg_height - 2 + foot_lift, 0, GRID_H - 1)
+	_pixel_line(image, shin_start.x, shin_start.y, ankle_x + side, ankle_y, joint_shadow)
+	_set_pixel_safe(image, ankle_x + side + 1, ankle_y - 1, joint_light)
 
 
 func _profile_shadow_palette(palette: Dictionary) -> Dictionary:
