@@ -55,4 +55,9 @@ test('Arena caches stable amphitheatre scenery offscreen and keeps combat overla
   assert.match(stage, /if _is_backdrop_renderer:\s*\n\s*return/);
   assert.match(stage, /func _refresh_backdrop_cache\(\) -> void[\s\S]*?_backdrop_renderer\._weather = _weather[\s\S]*?_backdrop_viewport\.render_target_update_mode = SubViewport\.UPDATE_ONCE/);
   assert.match(stage, /func _notification\(what: int\) -> void:[\s\S]*?_backdrop_viewport\.size = Vector2i[\s\S]*?_refresh_backdrop_cache\(\)/);
+  assert.match(stage, /var _ambient_redraw_clock := 0\.0/);
+  assert.match(stage, /_ambient_redraw_clock >= 1\.0 \/ 12\.0[\s\S]*?_refresh_backdrop_cache\(\)/);
+  assert.match(stage, /func set_reduced_motion\(value: bool\) -> void:[\s\S]*?_refresh_backdrop_cache\(\)/);
+  assert.doesNotMatch(stage, /renderer\.size = Vector2\(viewport\.size\)/);
+  assert.doesNotMatch(stage, /_backdrop_renderer\.size = Vector2\(_backdrop_viewport\.size\)/);
 });
