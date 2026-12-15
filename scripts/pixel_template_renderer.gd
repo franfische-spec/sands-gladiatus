@@ -129,7 +129,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var near_leg_y := leg_top_y + front_y
 	var far_palette := _profile_shadow_palette(palette)
 	var bare_torso := armor == "none" and chest_gear.is_empty()
-	var has_leg_armor := not loadout.get("legs", {}).is_empty()
+	var has_leg_armor: bool = not loadout.get("legs", {}).is_empty()
 	var honor_title := str(fighter.get("honorTitle", "")).to_lower()
 	var champion_visual := bool(fighter.get("visualChampion", fighter.get("isChampion", false))) or honor_title.contains("champion")
 	if champion_visual:
