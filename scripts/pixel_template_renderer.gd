@@ -945,6 +945,13 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	var class_offsets: Dictionary = CLASS_SILHOUETTE_OFFSETS.get(class_id, {})
 	for dimension in ["torsoWidth", "waistWidth", "armWidth", "shoulderSpan", "legWidth", "torsoHeight", "legHeight"]:
 		profile[dimension] = int(profile.get(dimension, 0)) + int(class_offsets.get(dimension, 0))
+	# Narrow school offsets must not erase the recruit's athletic build. Keep the
+	# mid-weight physique visibly broader through the torso, upper arms and thighs.
+	if physique_id == "athletic":
+		profile["torsoWidth"] = int(profile["torsoWidth"]) + 1
+		profile["armWidth"] = int(profile["armWidth"]) + 1
+		profile["shoulderSpan"] = int(profile["shoulderSpan"]) + 1
+		profile["legWidth"] = int(profile["legWidth"]) + 1
 	profile["torsoWidth"] = clampi(int(profile["torsoWidth"]), 8, 13)
 	profile["waistWidth"] = clampi(int(profile["waistWidth"]), 6, int(profile["torsoWidth"]) - 1)
 	profile["armWidth"] = clampi(int(profile["armWidth"]), 3, 6)
