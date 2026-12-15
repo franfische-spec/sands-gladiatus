@@ -321,6 +321,41 @@ func _run_suite() -> void:
 				failures.append("Expected all 24 pose descriptors for class-signature visibility checks.")
 			var signature_kit: Dictionary = database.sprites.get("kits", {}).get("murmillo", {})
 			var signature_palette: Dictionary = pixel_renderer._material_palette(signature_kit, signature_skins[0], signature_hairs[0])
+			var personal_hair_masks: Dictionary = {}
+			for hair_variant in range(8):
+				var hair_identity_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+				hair_identity_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+				pixel_renderer._draw_personal_hair(hair_identity_image, signature_palette, hair_variant * 64, 14, 4)
+				var hair_identity_signature := ""
+				for hair_y in range(16):
+					for hair_x in range(8, 26):
+						hair_identity_signature += "1" if hair_identity_image.get_pixel(hair_x, hair_y).a > 0.0 else "0"
+				personal_hair_masks[hair_identity_signature] = true
+			if personal_hair_masks.size() != 8:
+				failures.append("Helmetless gladiators do not retain eight distinct personal hair silhouettes.")
+
+			var personal_face_images: Array[Image] = []
+			for face_variant in range(8):
+				var face_identity_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+				face_identity_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+				pixel_renderer._draw_face_details(face_identity_image, signature_palette, face_variant, "open")
+				personal_face_images.append(face_identity_image)
+			for first_face in range(personal_face_images.size()):
+				for second_face in range(first_face + 1, personal_face_images.size()):
+					if _count_different_pixels(personal_face_images[first_face], personal_face_images[second_face], 17, 25, 9, 13) < 1:
+						failures.append("Personal face variants %d and %d render identically." % [first_face, second_face])
+
+			var helmet_identity_images: Array[Image] = []
+			for helmet_variant in range(4):
+				var helmet_identity_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+				helmet_identity_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+				pixel_renderer._draw_helmet_personality(helmet_identity_image, signature_palette, helmet_variant * 512, "crest", 14, 4)
+				helmet_identity_images.append(helmet_identity_image)
+			for first_helmet in range(helmet_identity_images.size()):
+				for second_helmet in range(first_helmet + 1, helmet_identity_images.size()):
+					if _count_different_pixels(helmet_identity_images[first_helmet], helmet_identity_images[second_helmet], 10, 24, 0, 12) < 1:
+						failures.append("Personal helmet trim variants %d and %d render identically." % [first_helmet, second_helmet])
+
 			var class_signature_masks: Dictionary = {}
 			var class_signature_images: Array[Image] = []
 			var class_signature_schools: Array[String] = []

@@ -377,6 +377,7 @@ func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_sty
 	_stamp(image, face_rows, head_x, head_y, palette)
 	if helmet_style == "none":
 		_stamp_scaled_rows(image, layers.get("hair", []), head_x + 1, head_y - 1, palette, 8, 0, 0, 0, 6)
+		_draw_personal_hair(image, palette, seed, head_x, head_y)
 	else:
 		var helmet_rows: Variant = helmet_art.get(helmet_style, helmet_art.get("crest", []))
 		_stamp_scaled_rows(image, helmet_rows, head_x, body_y, palette, 8, 0, 0, 0, 7)
@@ -420,6 +421,8 @@ func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_sty
 			"hood":
 				_pixel_line(image, head_x - 1, head_y + 2, head_x + 1, head_y + 7, palette["u"])
 				_pixel_line(image, head_x + 1, head_y + 7, head_x + 7, head_y + 8, palette["u"])
+		if helmet_style != "none":
+			_draw_helmet_personality(image, palette, seed, helmet_style, head_x, head_y)
 	_draw_face_details(image, palette, seed, helmet_style, body_x, body_y)
 
 func _draw_armor_finish(image: Image, palette: Dictionary, armor: String, left: int, top: int, width: int, height: int) -> void:
@@ -518,6 +521,110 @@ func _draw_tunic_finish(image: Image, palette: Dictionary, left: int, top: int, 
 	_set_pixel_safe(image, center, top + mini(8, height - 2), palette["y"])
 	_set_pixel_safe(image, center + 1, top + mini(8, height - 2), palette["g"])
 
+func _draw_personal_hair(image: Image, palette: Dictionary, seed: int, head_x: int, head_y: int) -> void:
+	# Helmetless fighters receive a stable personal hair silhouette from their fighter ID.
+	# All accents stay on the 32×40 grid and use the existing three-tone hair ramp.
+	var hair_dark: Color = palette["1"]
+	var hair_mid: Color = palette["2"]
+	var hair_light: Color = palette["3"]
+	match posmod(seed >> 6, 8):
+		0:
+			# Swept-back crop: short rear tufts and a clean temple.
+			_pixel_line(image, head_x - 3, head_y, head_x - 1, head_y - 2, hair_dark)
+			_pixel_line(image, head_x - 1, head_y - 2, head_x + 2, head_y - 2, hair_mid)
+			_set_pixel_safe(image, head_x - 4, head_y + 2, hair_dark)
+		1:
+			# Small tied knot sits high without enlarging the cranium.
+			_pixel_line(image, head_x + 1, head_y - 3, head_x + 3, head_y - 4, hair_dark)
+			_pixel_line(image, head_x + 3, head_y - 4, head_x + 4, head_y - 2, hair_mid)
+			_set_pixel_safe(image, head_x + 2, head_y - 4, hair_light)
+		2:
+			# A narrow rear braid hangs behind the neck rather than over the weapon arm.
+			_pixel_line(image, head_x - 3, head_y + 1, head_x - 5, head_y + 6, hair_dark)
+			_pixel_line(image, head_x - 5, head_y + 6, head_x - 4, head_y + 10, hair_mid)
+			_set_pixel_safe(image, head_x - 5, head_y + 8, hair_light)
+			_set_pixel_safe(image, head_x - 4, head_y + 11, hair_dark)
+		3:
+			# A short raised crest makes a distinct, forward-swept profile.
+			_pixel_line(image, head_x + 1, head_y - 2, head_x + 4, head_y - 4, hair_dark)
+			_pixel_line(image, head_x + 4, head_y - 4, head_x + 6, head_y - 2, hair_mid)
+			_set_pixel_safe(image, head_x + 5, head_y - 3, hair_light)
+		4:
+			# Longer loose locks trail down the back edge of the head.
+			_pixel_line(image, head_x - 3, head_y + 2, head_x - 4, head_y + 8, hair_dark)
+			_pixel_line(image, head_x - 4, head_y + 8, head_x - 2, head_y + 11, hair_mid)
+			_set_pixel_safe(image, head_x - 3, head_y + 9, hair_light)
+		5:
+			# Rear bun and a short tied tail.
+			_pixel_line(image, head_x - 4, head_y - 1, head_x - 2, head_y - 3, hair_dark)
+			_pixel_line(image, head_x - 2, head_y - 3, head_x, head_y - 1, hair_mid)
+			_set_pixel_safe(image, head_x - 4, head_y + 1, hair_light)
+			_pixel_line(image, head_x - 4, head_y + 2, head_x - 5, head_y + 5, hair_dark)
+		6:
+			# Tight curls are built as separated clusters, not a smooth vector cap.
+			_set_pixel_safe(image, head_x - 3, head_y - 2, hair_dark)
+			_set_pixel_safe(image, head_x - 1, head_y - 3, hair_dark)
+			_set_pixel_safe(image, head_x + 1, head_y - 2, hair_dark)
+			_set_pixel_safe(image, head_x - 2, head_y, hair_dark)
+			_set_pixel_safe(image, head_x, head_y - 1, hair_dark)
+			_set_pixel_safe(image, head_x - 1, head_y - 2, hair_light)
+		_:
+			# Forward fringe and sideburns leave the jawline open.
+			_pixel_line(image, head_x - 1, head_y - 2, head_x + 3, head_y - 3, hair_dark)
+			_pixel_line(image, head_x + 3, head_y - 3, head_x + 5, head_y - 1, hair_mid)
+			_set_pixel_safe(image, head_x - 3, head_y + 3, hair_dark)
+
+
+func _draw_helmet_personality(image: Image, palette: Dictionary, seed: int, helmet_style: String, head_x: int, head_y: int) -> void:
+	# Small rivet, crest and seam variations personalize each fighter without changing school equipment.
+	var variant := posmod(seed >> 9, 4)
+	match helmet_style:
+		"crest", "high", "attic", "kabuto":
+			match variant:
+				0:
+					_pixel_line(image, head_x - 1, head_y - 2, head_x + 2, head_y - 3, palette["y"])
+				1:
+					_pixel_line(image, head_x, head_y - 4, head_x + 3, head_y - 3, palette["g"])
+				2:
+					_set_pixel_safe(image, head_x + 5, head_y - 1, palette["b"])
+					_set_pixel_safe(image, head_x + 6, head_y, palette["g"])
+				_:
+					_pixel_line(image, head_x + 2, head_y + 1, head_x + 5, head_y + 1, palette["y"])
+		"closed", "nasal":
+			match variant:
+				0:
+					_set_pixel_safe(image, head_x + 5, head_y + 5, palette["g"])
+					_set_pixel_safe(image, head_x + 5, head_y + 7, palette["b"])
+				1:
+					_pixel_line(image, head_x + 6, head_y + 5, head_x + 8, head_y + 8, palette["b"])
+				2:
+					_pixel_line(image, head_x + 4, head_y + 2, head_x + 7, head_y + 2, palette["y"])
+				_:
+					_set_pixel_safe(image, head_x + 3, head_y + 4, palette["y"])
+					_set_pixel_safe(image, head_x + 4, head_y + 5, palette["g"])
+		"open":
+			match variant:
+				0:
+					_set_pixel_safe(image, head_x + 3, head_y + 1, palette["y"])
+					_set_pixel_safe(image, head_x + 4, head_y + 1, palette["g"])
+				1:
+					_pixel_line(image, head_x + 2, head_y + 2, head_x + 5, head_y + 2, palette["b"])
+				2:
+					_set_pixel_safe(image, head_x + 3, head_y + 6, palette["g"])
+				_:
+					_pixel_line(image, head_x + 1, head_y + 2, head_x + 2, head_y + 3, palette["y"])
+		"hood":
+			match variant:
+				0:
+					_pixel_line(image, head_x + 2, head_y + 2, head_x + 5, head_y + 2, palette["w"])
+				1:
+					_set_pixel_safe(image, head_x + 6, head_y + 5, palette["g"])
+				2:
+					_pixel_line(image, head_x + 1, head_y + 7, head_x + 4, head_y + 7, palette["u"])
+				_:
+					_set_pixel_safe(image, head_x + 4, head_y + 3, palette["y"])
+
+
 func _draw_face_details(image: Image, palette: Dictionary, seed: int, helmet_style: String, body_x: int = 0, body_y: int = 0) -> void:
 	if helmet_style not in ["none", "open", "hood"]:
 		return
@@ -530,7 +637,7 @@ func _draw_face_details(image: Image, palette: Dictionary, seed: int, helmet_sty
 	_set_pixel_safe(image, face_x + 8, face_y + 5, palette["H"])
 	_set_pixel_safe(image, face_x + 9, face_y + 5, palette["s"])
 	_set_pixel_safe(image, face_x + 7, face_y + 6, palette["u"])
-	match seed % 4:
+	match posmod(seed, 8):
 		0:
 			# Split moustache and pointed beard.
 			_pixel_line(image, face_x + 4, face_y + 6, face_x + 6, face_y + 6, palette["1"])
@@ -544,10 +651,28 @@ func _draw_face_details(image: Image, palette: Dictionary, seed: int, helmet_sty
 			# Weathered cheek scar and stubble, leaving the jaw readable.
 			_pixel_line(image, face_x + 5, face_y + 4, face_x + 6, face_y + 6, palette["r"])
 			_set_pixel_safe(image, face_x + 7, face_y + 6, palette["1"])
-		_:
+		3:
 			# Short moustache and a single jaw shadow.
 			_set_pixel_safe(image, face_x + 5, face_y + 6, palette["1"])
 			_set_pixel_safe(image, face_x + 7, face_y + 7, palette["s"])
+		4:
+			# Longer forked beard with a clean gap under the lower lip.
+			_pixel_line(image, face_x + 4, face_y + 6, face_x + 7, face_y + 6, palette["1"])
+			_set_pixel_safe(image, face_x + 5, face_y + 8, palette["2"])
+			_set_pixel_safe(image, face_x + 7, face_y + 8, palette["1"])
+		5:
+			# Heavy moustache and a close jaw shadow.
+			_pixel_line(image, face_x + 3, face_y + 6, face_x + 8, face_y + 6, palette["1"])
+			_pixel_line(image, face_x + 4, face_y + 7, face_x + 7, face_y + 7, palette["2"])
+		6:
+			# A cheek scar and a bare chin distinguish a clean-shaven veteran.
+			_pixel_line(image, face_x + 4, face_y + 4, face_x + 6, face_y + 6, palette["r"])
+			_set_pixel_safe(image, face_x + 7, face_y + 8, palette["s"])
+		_:
+			# A short chin strap and rear sideburn frame a narrow jaw.
+			_pixel_line(image, face_x + 3, face_y + 6, face_x + 4, face_y + 7, palette["1"])
+			_pixel_line(image, face_x + 4, face_y + 7, face_x + 7, face_y + 7, palette["2"])
+			_set_pixel_safe(image, face_x + 7, face_y + 8, palette["1"])
 
 
 func _draw_wear_and_scars(image: Image, fighter: Dictionary, palette: Dictionary, body_x: int, body_y: int) -> void:
