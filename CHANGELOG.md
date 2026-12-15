@@ -1,3 +1,10 @@
+## 2026-12-15 — P236 bare-torso pelvis bridge integration
+
+- Fixed a missing native-renderer layer for bare-chested fighters: the P235 pelvis wedge now renders after the abdominal finish, so Pugilist and other `armor: none` body paths retain the waist-to-thigh transition.
+- Added a regression contract for the production bare-torso branch. No physique values, school offsets, equipment, sprite metadata, combat rules, animation indices or Arena code changed.
+- Exact-head Game CI [49625470829](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49625470829) and Godot Native CI [49625470796](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49625470796) were started by the source/test commits; final outcomes are being checked.
+- The P235 atlas and 3v3 CI captures were inspected. Manual owner-PC/target-GPU visual playthrough remains pending.
+
 ## 2026-12-14 (Argentina) / 2026-12-15 UTC — P234 workflow-trigger CRLF correction and CI state
 
 - Normalized CRLF/LF to LF in tests/editor-agent-integrations.test.cjs before checking YAML trigger fragments, then restored literal assertions. This fixed a Windows-only test-harness issue without changing workflow or game code.
