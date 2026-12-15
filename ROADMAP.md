@@ -1251,7 +1251,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P237 — Gladiator personal head identity pass — implementation and CI complete (2026-12-15)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P237.md](docs/ARGOS_HANDOFF_P237.md).
+**P237 historical handoff supplement:** [docs/ARGOS_HANDOFF_P237.md](docs/ARGOS_HANDOFF_P237.md).
 
 - [x] Add eight deterministic personal hair silhouettes, eight facial treatments and four helmet-detail variants to the native Godot renderer.
 - [x] Keep all head variants inside the approved compact head contour; enforce the width/height contract for all eight hair variants in the native image suite.
