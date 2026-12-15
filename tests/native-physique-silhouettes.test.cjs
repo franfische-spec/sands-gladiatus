@@ -25,7 +25,12 @@ test('native renderer has distinct pixel-art body profiles, not only palette cha
   for (const token of [
     'func _stamp_scaled_rows',
     'layers.get("tunic"',
-    'layers.get("arm"',
+    'var far_arm_rows :=',
+    'func _draw_articulated_arm_segment',
+    'func _profile_shoulder_width',
+    'func _draw_profile_shoulder_mass',
+    'func _draw_profile_pelvis',
+    'func _draw_profile_leg_planes',
     'layers.get("leg"',
     'layers.get("belt"',
     'armor_art[armor]'
@@ -45,4 +50,6 @@ test('native integration verifies rendered body mass and deterministic recruit v
   assert.match(nativeTests, /physique_id != str\(repeat_fighter\.get\("physique"/);
   assert.match(nativeTests, /heavy_body_pixels <= lean_body_pixels/);
   assert.match(nativeTests, /_count_opaque_pixels\(heavy_image, 14, 26\)/);
+  assert.match(nativeTests, /Shoulder mass did not produce a wider upper-body contour/);
+  assert.match(nativeTests, /Pelvis wedge did not bridge the waist to the separated thighs/);
 });
