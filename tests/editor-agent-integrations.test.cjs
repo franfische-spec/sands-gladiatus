@@ -237,6 +237,6 @@ test('owner standing authorization enables game-improving permissions without by
 });
 test('P234 arena branch receives exact-head Game CI and Godot Native CI on pushes', () => {
   assert.ok(gameWorkflow.includes('branches: [main, master, chatgpt/p234-arena-visual-pass]'));
-  assert.ok(workflow.includes('- migration/godot-4-runtime\n      - chatgpt/p234-arena-visual-pass'));
-  assert.ok(workflow.includes("paths-ignore:\n      - '**/*.md'"));
+  assert.match(workflow, /- migration\\/godot-4-runtime\\s+- chatgpt\\/p234-arena-visual-pass/);
+  assert.match(workflow, /paths-ignore:\\s+- '\\*\\*\\/\\*\\.md'/);
 });
