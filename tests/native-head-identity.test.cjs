@@ -22,3 +22,13 @@ test('personal head details stay in the native pixel renderer and do not add atl
   assert.match(renderer, /const GRID_H := 40/);
   assert.match(renderer, /func render_frame\(fighter: Dictionary, frame_index: int/);
 });
+
+
+test('Godot native image suite keeps rendered regressions for hair, face and helmet identities', () => {
+  const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8').replace(/\\r\\n/g, '\\n');
+  assert.ok(native.includes('personal_hair_masks.size() != 8'));
+  assert.ok(native.includes('Personal face variants'));
+  assert.ok(native.includes('Personal helmet trim variants'));
+  assert.ok(native.includes('_draw_personal_hair(hair_identity_image'));
+  assert.ok(native.includes('_draw_helmet_personality(helmet_identity_image'));
+});
