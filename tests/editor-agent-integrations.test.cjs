@@ -13,6 +13,8 @@ const integration = fs.readFileSync(path.join(root, 'docs/EDITOR_AGENT_INTEGRATI
 const ignore = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
 const presets = fs.readFileSync(path.join(root, 'export_presets.cfg'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+const gameWorkflow = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+const handoffSupplement = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P234.md'), 'utf8');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
 const architecture = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
@@ -195,11 +197,13 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 
 
 
-test('bootstrap reads the newest handoff supplement when the historical handoff is too large to update', () => {
-  assert.match(agents, /newest linked handoff supplement from `ROADMAP\.md`/i);
-  assert.match(continuity, /newest handoff supplement linked from `ROADMAP\.md`/i);
-  assert.match(roadmap, /docs\/ARGOS_HANDOFF_P233\.md/);
-  assert.match(roadmap, /historical `docs\/ARGOS_HANDOFF\.md` is now too large/i);
+test('bootstrap reads and enforces the newest P234 handoff supplement', () => {
+  assert.match(agents, /newest linked handoff supplement from `ROADMAP\\.md`/i);
+  assert.match(continuity, /newest handoff supplement linked from `ROADMAP\\.md`/i);
+  assert.match(roadmap, /docs\\/ARGOS_HANDOFF_P234\\.md/);
+  assert.match(roadmap, /historical `docs\\/ARGOS_HANDOFF\\.md` is too large/i);
+  assert.match(handoffSupplement, /# Blood & Laurel — P234 arena visual handoff/);
+  assert.match(handoffSupplement, /Next 1–3 actions/);
 });
 
 
@@ -230,4 +234,9 @@ test('owner standing authorization enables game-improving permissions without by
   assert.match(continuity, /Do not interrupt the owner for repeated approval/i);
   assert.match(continuity, /do not open it, impersonate the owner, bypass the check/i);
   assert.match(readme, /standing authorization for project-improving tool, plugin, agent and permission access/i);
+});
+test('P234 arena branch receives exact-head Game CI and Godot Native CI on pushes', () => {
+  assert.ok(gameWorkflow.includes('branches: [main, master, chatgpt/p234-arena-visual-pass]'));
+  assert.ok(workflow.includes('- migration/godot-4-runtime\n      - chatgpt/p234-arena-visual-pass'));
+  assert.ok(workflow.includes("paths-ignore:\n      - '**/*.md'"));
 });

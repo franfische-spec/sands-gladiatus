@@ -2,7 +2,7 @@ name: Game CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, chatgpt/p234-arena-visual-pass]
     paths:
       - 'package.json'
       - 'package-lock.json'

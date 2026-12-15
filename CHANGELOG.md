@@ -1,3 +1,10 @@
+## 2026-12-14 (Argentina) / 2026-12-15 UTC — P234 branch verification gates
+
+- Repaired the mandatory continuity contract after the roadmap moved its newest pointer to `docs/ARGOS_HANDOFF_P234.md`: `tests/editor-agent-integrations.test.cjs` now reads and asserts the P234 supplement instead of the historical P233 supplement.
+- Enabled push-triggered Game CI and Godot Native CI on the isolated `chatgpt/p234-arena-visual-pass` branch only. Existing `main`, `master` and `migration/godot-4-runtime` triggers remain intact.
+- Added a regression contract for both exact-branch CI triggers. Markdown-only pushes are ignored by Godot Native CI so handoff/changelog updates do not queue redundant native builds.
+- Exact-head workflow outcomes are pending; do not report either pipeline as passed until Actions completes.
+
 ## 2026-12-10 — Arena visual pass: runtime validation
 
 - Executed the pending runtime validation for the isolated Arena presentation branch (`chatgpt/p234-arena-visual-pass`) with portable Node 22.14.0 and Godot 4.7.2.stable.
