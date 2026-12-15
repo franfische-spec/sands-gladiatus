@@ -62,3 +62,16 @@ test('arena aftermath is tied to real combat events, bounded and drawn on the in
 test('team aftermath hook stays inside the team-mode block and before impact fallback', () => {
   assert.match(stage, /if team_mode:\n\t\t\tvar impact_position := _team_actor_impact_position\([\s\S]*?\n\t\t\t_record_battle_aftermath\([\s\S]*?\n\t\t\tif impact_position == Vector2.ZERO:/);
 });
+
+
+test('audience motion stays on an independent layer above cached seating and below fighters', () => {
+  const crowd = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts', 'arena_crowd_overlay.gd'), 'utf8'));
+  const amphitheatreStart = stage.indexOf('func _draw_amphitheatre(');
+  const amphitheatreEnd = stage.indexOf('func _draw_track_wall(', amphitheatreStart);
+  assert.ok(amphitheatreStart >= 0 && amphitheatreEnd > amphitheatreStart);
+  assert.match(stage, /# Staggered ashlar seams and tiny worn highlights/);
+  assert.doesNotMatch(stage.slice(amphitheatreStart, amphitheatreEnd), /_draw_audience_row/);
+  assert.match(stage, /_crowd_overlay = CROWD_OVERLAY_SCRIPT\.new\(\)/);
+  assert.match(crowd, /func _draw\(\) -> void:[\s\S]*?_draw_audience_row[\s\S]*?_draw_gallery_arches[\s\S]*?_draw_house_banners[\s\S]*?_draw_torches/);
+  assert.match(crowd, /_ambient_redraw_clock >= 1\.0 \/ 12\.0[\s\S]*?queue_redraw\(\)/);
+});
