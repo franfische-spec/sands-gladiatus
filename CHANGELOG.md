@@ -1,3 +1,10 @@
+## 2026-12-15 — P238 semantic persistent-scar rendering
+
+- Replaced index-driven generic marks for typed career scars with anatomical marks keyed by the five existing stable IDs: split brow, damaged knee, rib trauma, nerve/hand injury and shield-arm injury.
+- Kept legacy string fallback and acute-injury bandaging; changed no save fields, scar penalties, combat behavior, grid dimensions or animation frames.
+- Added native pixel-region comparisons for every scar ID and a Node contract for mapping/test wiring.
+- First CI pass found one historical bootstrap requirement in ROADMAP.md (the append-only handoff phrase); fixed it while preserving P237 as a historical supplement. Final exact-head verification is pending in the P238 handoff.
+
 ## 2026-12-15 — P236 gladiator art review and CI continuity hardening
 
 - Reviewed the P235 32×40 native atlases and 3v3 captures. Fighter anatomy is clearer in enlarged atlas views than at normal arena scale; the next iteration needs owner-PC/target-GPU evidence. Arena code remained untouched.

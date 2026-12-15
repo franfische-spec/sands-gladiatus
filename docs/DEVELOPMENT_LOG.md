@@ -49,3 +49,13 @@
 - Added pixel-level native image regressions and a Node contract connecting the identity variants to those rendered tests.
 - Game CI [49675872942](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872942) passed 706/706 on Ubuntu and Windows. Godot Native CI [49675872815](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815) passed all required stages, including renderer tests, Allegro atlas validation, captures, profiling and Windows/Linux exports.
 - Reviewed the generated 32×40 atlas and 1v1/3v3/5v5 arena captures. Manual owner-PC/target-GPU art review remains pending; no Arena stage, `main`, PR or merge was changed.
+
+
+## P238 — Semantic persistent-scar rendering — 2026-12-15
+
+- Corrected `_draw_wear_and_scars` to draw each of the five CampaignStore scar IDs at the relevant anatomical pixel region rather than selecting one of four generic marks based on list position.
+- Preserved legacy string-entry fallback, unknown typed-ID behavior and the current acute-injury bandage overlay. No change to campaign save data, stat penalties, injury timing, frame indexes, 32×40 grid or combat logic.
+- Added five real pixel-region comparisons to `tests/godot_native_test.gd` and the new source/wiring contract `tests/native-scar-identity.test.cjs`.
+- Initial exact-head CI surfaced a bootstrap continuity assertion requiring the literal `preserve the historical docs/ARGOS_HANDOFF.md` in ROADMAP.md. Game CI 49678323011 had 708/709 tests passing; Godot Native CI 49678322934 stopped at that same bootstrap check before the pixel-renderer suite. The Godot import/parse stage passed. Restored the append-only roadmap rule and made P238 the newest supplement; corrected-head CI is pending.
+- Prometheor Auto-Delegate could not queue the audit because no personal agent was connected/ready. No false delegation claim; work continued through remote GitHub. Manual owner-PC/target-GPU review remains open from P237.
+- No Arena-stage/performance code, campaign semantics, `main`, PR, merge or release was changed.

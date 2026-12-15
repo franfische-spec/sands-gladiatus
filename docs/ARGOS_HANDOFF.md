@@ -2342,3 +2342,23 @@ This section closes the P189 implementation status recorded above. The earlier p
 3. Keep the remaining visual work scoped separately; do not change Arena-stage or performance code as part of this head-identity pass.
 
 **Boundary:** no PR was opened, no merge or release was made, and `main` was not changed.
+
+
+## P238 — Semantic persistent-scar rendering (2026-12-15)
+
+- Repository: `franfische-spec/sands-gladiatus`; branch: `chatgpt/p235-gladiator-design-pass`. P237 exact-head baseline: `4074f947a19fe0a46cefe05db4299f173bcc76b8`.
+- Found that `scripts/pixel_template_renderer.gd::_draw_wear_and_scars` previously selected one of four generic marks by scar-list index, ignoring the stable scar IDs recorded by CampaignStore.
+- Mapped the five existing career-scar IDs to anatomical pixel marks: `split-brow` at the brow, `damaged-knee` at the knee, `bruised-ribs` across the ribs, `nerve-damage` at the weapon hand/wrist, and `shield-arm` on the support arm. No new scar types or gameplay effects were introduced.
+- Kept the legacy non-dictionary string fallback. Unknown typed scar IDs are not assigned a misleading mark. The existing acute-injury bandage overlay, scar rehabilitation behavior, and all persistence/stat logic remain unchanged.
+- Added real native pixel-region comparisons for all five IDs in `tests/godot_native_test.gd`, plus `tests/native-scar-identity.test.cjs` to bind renderer mappings to the native image cases.
+- Code commits: `66e295640477c47086881814c5cccdbb9231385b` (renderer), `92db62c6df94739d1f469ee9719788a2deb2e511` (native image checks), `e173c319d12e63ea5c53c865053a0b5d40310aaf` (Node contract).
+- First CI at `e173c319d12e63ea5c53c865053a0b5d40310aaf`: Game CI run [49678323011](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49678323011) reported 708/709 tests passing; the only failure was the bootstrap continuity assertion that requires the exact phrase `preserve the historical docs/ARGOS_HANDOFF.md` in `ROADMAP.md`. Godot Native CI run [49678322934](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49678322934) stopped at the same bootstrap contract before the native renderer suite. Godot import/parse passed; the five native scar-pixel checks had not yet run.
+- Corrective documentation change: restore the append-only historical handoff rule in `ROADMAP.md`, retain P237 as a historical supplement, and make P238 the newest numbered supplement. Final exact-head CI is pending on the corrected documentation head.
+- Manual review on the owner's target PC/GPU remains pending; no local PC execution was done. No changes to `scripts/arena_stage.gd`, Arena staging, combat rules, save format, frame indexes, `main`, PR, merge or release.
+ 
+**Next 1–3 actions**
+1. Run Game CI on Ubuntu/Windows and Godot Native CI on the final P238 documentation/code HEAD; fix any real scar-pixel or parser regression without weakening the checks.
+2. Inspect the native scar preview/evidence if produced, and keep all five anatomical marks distinct at 32×40.
+3. Keep the P237 manual PC/GPU review outstanding; do not open a PR or merge without owner approval.
+
+**Boundary:** no PR opened, no merge/release, and `main` is unchanged.

@@ -3,6 +3,8 @@
 ## Design pillar — A living ludus with a distinct identity
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
+>
+> Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1206,7 +1208,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 
 ## P233 — Native combat weapon proficiency and skill mastery scaling — complete (2026-12-10)
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P237.md](docs/ARGOS_HANDOFF_P237.md). P237 adds deterministic personal hair, facial and helmet identity variants in the native renderer while preserving the 32×40 grid, sixteen schools and twenty-four animation frames. Preserve the historical docs/ARGOS_HANDOFF.md alongside numbered supplements.
+**P237 historical handoff supplement:** [docs/ARGOS_HANDOFF_P237.md](docs/ARGOS_HANDOFF_P237.md). P237 adds deterministic personal hair, facial and helmet identity variants in the native renderer while preserving the 32×40 grid, sixteen schools and twenty-four animation frames. Preserve the historical docs/ARGOS_HANDOFF.md alongside numbered supplements.
 
 
 - [x] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
@@ -1261,3 +1263,16 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Manual playthrough and normal-scale visual approval on the owner's target PC/GPU remain pending.
 
 **Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or change to `main`. No Arena-stage or Arena-performance source was modified by P237.
+
+## P238 — Semantic persistent-scar rendering — implementation checkpoint (2026-12-15)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P238.md](docs/ARGOS_HANDOFF_P238.md).
+
+- [x] Render the five CampaignStore career-scar IDs at their matching anatomical regions: split brow, damaged knee, rib trauma, nerve/hand injury and shield-arm injury.
+- [x] Preserve the old string-entry fallback for legacy/test fixtures; unknown typed IDs do not receive an unrelated mark. Existing acute-injury bandaging remains unchanged.
+- [x] Keep the 32×40 grid, 24 pose frames, save schema, scar records/stat penalties and combat rules unchanged.
+- [x] Add native pixel-region comparisons for every typed scar and a Node contract tying all five IDs to the native image suite.
+- [ ] Exact-head Game CI and Godot Native CI on the final P238 documentation/code head are pending; the first pass exposed the required historical-handoff sentence missing from this roadmap, not a scar-rendering failure. See the P238 supplement for the rerun.
+- [ ] Manual owner-PC/target-GPU 1v1/3v3 review remains open from P237; CI imagery is not hardware or final art approval.
+
+**Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance edits, PR, merge, release or change to `main`.
