@@ -41,7 +41,8 @@ test('crowd silhouettes keep individual heads, hair, waving and the Roman arcade
   assert.match(crowd, /x = roundf\(x \+ sway\)/);
   assert.match(crowd, /draw_rect\(Rect2\(x \+ 1\.0, body_y - 2\.0, 2\.0, 2\.0\), skin\)/);
   assert.match(crowd, /var waving := not _reduced_motion/);
-  assert.match(crowd, /func _draw\\(\\) -> void:[\\s\\S]*?_draw_gallery_arches[\\s\\S]*?for tier in range\\(6\\):[\\s\\S]*?_draw_audience_row[\\s\\S]*?_draw_house_banners[\\s\\S]*?_draw_torches/);
+  assert.match(crowd, /func _draw\(\) -> void:[\s\S]*?_draw_gallery_arches[\s\S]*?for tier in range\(6\):[\s\S]*?_draw_audience_row[\s\S]*?_draw_house_banners[\s\S]*?_draw_torches/);
   assert.match(crowd, /func _draw_torches/);
   assert.match(crowd, /sin\(_clock \* 9\.0 \+ side\)/);
 });
+
