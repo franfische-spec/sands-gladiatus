@@ -448,7 +448,7 @@ func _process(delta: float) -> void:
 		_frame_budget_window_elapsed += delta
 		_frame_budget_samples_us.append(maxi(1, int(round(delta * 1000000.0))))
 		if _frame_budget_window_elapsed >= FRAME_BUDGET_REPORT_INTERVAL and _frame_budget_samples_us.size() >= 60:
- 			var budget := _frame_budget_snapshot(_frame_budget_samples_us)
+			var budget := _frame_budget_snapshot(_frame_budget_samples_us)
 			_frame_budget_reports.append(budget.duplicate(true))
 			print("ARENA_FRAME_BUDGET context=%s samples=%d p95=%.2fms p99=%.2fms max=%.2fms over_16_67ms=%d" % [
 				_frame_budget_context,

@@ -38,6 +38,8 @@ test('sustained 1v1, 3v3 and 5v5 Arena profile uses timed rendered windows and m
   assert.match(profiler, /MINIMUM_REPORTS := 2/);
   assert.match(profiler, /Time\.get_ticks_usec\(\)/);
   assert.match(profiler, /simulator\.step\(COMBAT_SCRIPT\.LIVE_STEP\)/);
+  assert.match(profiler, /simulation_accumulator \+= frame_delta_seconds/);
+  assert.match(profiler, /while simulator\.is_active\(\) and simulation_accumulator >= COMBAT_SCRIPT\.LIVE_STEP/);
   assert.match(profiler, /ARENA_BENCHMARK_RESULT context=%s window=%d samples=%d p95_ms=%.2f p99_ms=%.2f max_ms=%.2f over_16_67ms=%d/);
   for (const scenario of ['1v1', '3v3', '5v5']) assert.ok(profiler.includes('"id": "' + scenario + '"'));
 });

@@ -131,10 +131,21 @@ func _profile_scenario(database: Node, scenario: Dictionary, scenario_index: int
 		format_id
 	])
 	var started_at_usec := Time.get_ticks_usec()
+	var previous_frame_usec := started_at_usec
+	var simulation_accumulator := 0.0
 	var rendered_frames := 0
 	while Time.get_ticks_usec() - started_at_usec < PROFILE_DURATION_USEC:
-		if simulator.is_active():
+		var frame_started_usec := Time.get_ticks_usec()
+		var frame_delta_seconds := maxf(0.0, float(frame_started_usec - previous_frame_usec) / 1000000.0)
+		previous_frame_usec = frame_started_usec
+		simulation_accumulator += frame_delta_seconds
+		var simulation_steps := 0
+		while simulator.is_active() and simulation_accumulator >= COMBAT_SCRIPT.LIVE_STEP and simulation_steps < 240:
 			simulator.step(COMBAT_SCRIPT.LIVE_STEP)
+			simulation_accumulator -= COMBAT_SCRIPT.LIVE_STEP
+			simulation_steps += 1
+		if simulation_steps >= 240:
+			simulation_accumulator = minf(simulation_accumulator, COMBAT_SCRIPT.LIVE_STEP)
 		arena.update_battle(simulator.battle)
 		await process_frame
 		rendered_frames += 1
