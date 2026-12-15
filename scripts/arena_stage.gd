@@ -29,8 +29,10 @@ var _reduced_motion := false
 var _clock := 0.0
 var _ambient_redraw_clock := 0.0
 var _frame_budget_probe_enabled := OS.is_debug_build()
+var _frame_budget_context := "arena"
 var _frame_budget_window_elapsed := 0.0
 var _frame_budget_samples_us := PackedInt64Array()
+var _frame_budget_reports: Array[Dictionary] = []
 var _last_event_count := 0
 var _last_event_sequence := 0
 var _effects: Array[Dictionary] = []
@@ -58,6 +60,19 @@ func _ready() -> void:
 	enemy_sprite.visible = false
 	_player_x = size.x * 0.34
 	_enemy_x = size.x * 0.66
+
+func configure_frame_budget_probe(context: String) -> void:
+	_frame_budget_probe_enabled = true
+	var normalized_context := context.strip_edges()
+	_frame_budget_context = normalized_context if not normalized_context.is_empty() else "arena"
+	_frame_budget_window_elapsed = 0.0
+	_frame_budget_samples_us.clear()
+	_frame_budget_reports.clear()
+
+
+func get_frame_budget_reports() -> Array:
+	return _frame_budget_reports.duplicate(true)
+
 
 func set_reduced_motion(value: bool) -> void:
 	_reduced_motion = value
@@ -433,8 +448,10 @@ func _process(delta: float) -> void:
 		_frame_budget_window_elapsed += delta
 		_frame_budget_samples_us.append(maxi(1, int(round(delta * 1000000.0))))
 		if _frame_budget_window_elapsed >= FRAME_BUDGET_REPORT_INTERVAL and _frame_budget_samples_us.size() >= 60:
-			var budget := _frame_budget_snapshot(_frame_budget_samples_us)
-			print("ARENA_FRAME_BUDGET samples=%d p95=%.2fms p99=%.2fms max=%.2fms over_16_67ms=%d" % [
+ 			var budget := _frame_budget_snapshot(_frame_budget_samples_us)
+			_frame_budget_reports.append(budget.duplicate(true))
+			print("ARENA_FRAME_BUDGET context=%s samples=%d p95=%.2fms p99=%.2fms max=%.2fms over_16_67ms=%d" % [
+				_frame_budget_context,
 				int(budget["sample_count"]),
 				float(budget["p95_us"]) / 1000.0,
 				float(budget["p99_us"]) / 1000.0,

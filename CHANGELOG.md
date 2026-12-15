@@ -1,3 +1,10 @@
+## 2026-12-14 (Argentina) / 2026-12-15 UTC — Sustained Arena frame-budget benchmark
+
+- Added an explicit Arena frame-budget probe configuration and retained per-window report data with a scenario label.
+- Added `tools/profile_arena_frame_budget.gd`: it runs real rendered 1v1, 3v3 and 5v5 combat scenes for 11 seconds each, requires at least two completed five-second windows per scenario, and emits machine-readable p95/p99/max/over-budget results.
+- Wired the profile into Godot Native CI and upload of `arena-frame-budget.txt`. CI software rendering is a regression signal only; it is not a substitute for measured p95 on rendered Windows/Linux builds.
+- Added source-contract coverage. Exact-head runtime result is pending.
+
 ## 2026-12-14 (Argentina) / 2026-12-15 UTC — P234 branch verification gates
 
 - Repaired the mandatory continuity contract after the roadmap moved its newest pointer to `docs/ARGOS_HANDOFF_P234.md`: `tests/editor-agent-integrations.test.cjs` now reads and asserts the P234 supplement instead of the historical P233 supplement.
