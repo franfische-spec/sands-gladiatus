@@ -2,7 +2,7 @@ name: Game CI
 
 on:
   push:
-    branches: [main, master, chatgpt/p234-arena-visual-pass]
+    branches: [main, master, chatgpt/p234-arena-visual-pass, chatgpt/p235-gladiator-design-pass]
     paths:
       - 'package.json'
       - 'package-lock.json'
@@ -16,6 +16,9 @@ on:
       - 'style.css'
       - 'desktop/**'
       - 'tests/**'
+      - 'scripts/**'
+      - 'data/**'
+      - '.github/workflows/ci.yml'
   pull_request:
     paths:
       - 'package.json'
@@ -30,6 +33,9 @@ on:
       - 'style.css'
       - 'desktop/**'
       - 'tests/**'
+      - 'scripts/**'
+      - 'data/**'
+      - '.github/workflows/ci.yml'
 
 permissions:
   contents: read
