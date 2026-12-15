@@ -27,7 +27,10 @@ var _player_x := 0.0
 var _enemy_x := 0.0
 var _reduced_motion := false
 var _clock := 0.0
-var _ambient_redraw_clock := 0.0
+var _backdrop_viewport: SubViewport
+var _backdrop_renderer: ArenaStage
+var _is_backdrop_renderer := false
+var _backdrop_cache_ready := false
 var _frame_budget_probe_enabled := OS.is_debug_build()
 var _frame_budget_context := "arena"
 var _frame_budget_window_elapsed := 0.0
@@ -44,6 +47,8 @@ var _weather := "clear"
 func _ready() -> void:
 	custom_minimum_size = Vector2(680, 420)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _is_backdrop_renderer:
+		return
 	player_sprite = FIGHTER_SCRIPT.new()
 	enemy_sprite = FIGHTER_SCRIPT.new()
 	add_child(player_sprite)
@@ -60,6 +65,54 @@ func _ready() -> void:
 	enemy_sprite.visible = false
 	_player_x = size.x * 0.34
 	_enemy_x = size.x * 0.66
+	_initialize_backdrop_cache()
+
+
+func _initialize_backdrop_cache() -> void:
+	if _is_backdrop_renderer:
+		return
+	var viewport := SubViewport.new()
+	viewport.name = "ArenaBackdropCache"
+	viewport.disable_3d = true
+	viewport.transparent_bg = false
+	viewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	viewport.size = Vector2i(maxi(1, int(roundf(size.x))), maxi(1, int(roundf(size.y))))
+	add_child(viewport)
+	_backdrop_viewport = viewport
+	var renderer := ArenaStage.new()
+	renderer.name = "ArenaBackdropRenderer"
+	renderer._is_backdrop_renderer = true
+	renderer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	renderer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	renderer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	viewport.add_child(renderer)
+	renderer.size = Vector2(viewport.size)
+	_backdrop_renderer = renderer
+	_refresh_backdrop_cache()
+
+
+func _refresh_backdrop_cache() -> void:
+	if _is_backdrop_renderer or not is_instance_valid(_backdrop_viewport) or not is_instance_valid(_backdrop_renderer):
+		return
+	_backdrop_cache_ready = false
+	_backdrop_renderer._clock = _clock
+	_backdrop_renderer._climate = _climate
+	_backdrop_renderer._season = _season
+	_backdrop_renderer._weather = _weather
+	_backdrop_renderer.size = Vector2(_backdrop_viewport.size)
+	_backdrop_renderer.queue_redraw()
+	if not RenderingServer.frame_post_draw.is_connected(_on_backdrop_cache_frame_drawn):
+		RenderingServer.frame_post_draw.connect(_on_backdrop_cache_frame_drawn, CONNECT_ONE_SHOT)
+	_backdrop_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func _on_backdrop_cache_frame_drawn() -> void:
+	if _is_backdrop_renderer or not is_instance_valid(_backdrop_viewport):
+		return
+	_backdrop_cache_ready = true
+	queue_redraw()
+
 
 func configure_frame_budget_probe(context: String) -> void:
 	_frame_budget_probe_enabled = true
@@ -91,6 +144,7 @@ func set_environment(region_id: String, season_id: String, weather_id: String, w
 			_weather = "heat"
 	elif _climate == "marsh" and _weather == "rain" and season_index != 3:
 		_weather = "mud"
+	_refresh_backdrop_cache()
 	queue_redraw()
 
 func setup_fighters(player: Dictionary, enemy: Dictionary, sprite_data: Dictionary) -> void:
@@ -443,6 +497,8 @@ func _record_blood_stain(position: Vector2, radius: float, alpha: float) -> void
 
 
 func _process(delta: float) -> void:
+	if _is_backdrop_renderer:
+		return
 	_clock += delta
 	if _frame_budget_probe_enabled:
 		_frame_budget_window_elapsed += delta
@@ -460,11 +516,6 @@ func _process(delta: float) -> void:
 			])
 			_frame_budget_samples_us.clear()
 			_frame_budget_window_elapsed = 0.0
-	if not _reduced_motion:
-		_ambient_redraw_clock += delta
-		if _ambient_redraw_clock >= 1.0 / 12.0:
-			_ambient_redraw_clock = fmod(_ambient_redraw_clock, 1.0 / 12.0)
-			queue_redraw()
 	if _effects.is_empty():
 		return
 	for index in range(_effects.size() - 1, -1, -1):
@@ -612,8 +663,11 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 		})
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED and is_node_ready():
+	if what == NOTIFICATION_RESIZED and is_node_ready() and not _is_backdrop_renderer:
 		_layout_fighters()
+		if is_instance_valid(_backdrop_viewport):
+			_backdrop_viewport.size = Vector2i(maxi(1, int(roundf(size.x))), maxi(1, int(roundf(size.y))))
+			_refresh_backdrop_cache()
 		queue_redraw()
 
 func _layout_fighters() -> void:
@@ -626,18 +680,29 @@ func _layout_fighters() -> void:
 		enemy_sprite.position = Vector2(roundf(_enemy_x - 16.0 * enemy_scale), roundf(_floor_y - 40.0 * enemy_scale))
 
 func _draw() -> void:
+	if _is_backdrop_renderer:
+		_draw_arena_backdrop()
+		return
+	if _backdrop_cache_ready and is_instance_valid(_backdrop_viewport):
+		draw_texture(_backdrop_viewport.get_texture(), Vector2.ZERO, Color.WHITE)
+	else:
+		_draw_arena_backdrop()
+	_draw_blood_stains()
+	_draw_contact_shadows()
+	_draw_effects()
+
+
+func _draw_arena_backdrop() -> void:
 	var w := size.x
 	var h := size.y
-	# Keep the Roman galleries present, but let the sand and fighters command the frame.
+	# The stable Roman scenery is rasterized once into a native-size SubViewport texture.
+	# Fighters, contact shadows and impact effects remain on the live 60 FPS canvas.
 	var backdrop_height := h * 0.64
 	_draw_sky(w, backdrop_height)
 	_draw_city(w, backdrop_height)
 	_draw_amphitheatre(w, backdrop_height)
 	_draw_track_wall(w, backdrop_height)
 	_draw_sand_floor(w, h)
-	_draw_blood_stains()
-	_draw_contact_shadows()
-	_draw_effects()
 
 func _draw_sky(w: float, h: float) -> void:
 	var sky_top := Color("#252d38")
