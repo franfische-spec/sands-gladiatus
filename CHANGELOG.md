@@ -1,9 +1,10 @@
-## 2026-12-15 — P236 bare-torso pelvis bridge integration
+## 2026-12-15 — P236 gladiator art review and CI continuity hardening
 
-- Fixed a missing native-renderer layer for bare-chested fighters: the P235 pelvis wedge now renders after the abdominal finish, so Pugilist and other `armor: none` body paths retain the waist-to-thigh transition.
-- Added a regression contract for the production bare-torso branch. No physique values, school offsets, equipment, sprite metadata, combat rules, animation indices or Arena code changed.
-- Exact-head Game CI [49626106692](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106692) passed 704/704 tests on Ubuntu and 704/704 on Windows. Godot Native CI [49626106663](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106663) is still running through its native renderer/atlas pipeline.
-- The P235 atlas and 3v3 CI captures were inspected. Manual owner-PC/target-GPU visual playthrough remains pending.
+- Reviewed the P235 32×40 native atlases and 3v3 captures. Fighter anatomy is clearer in enlarged atlas views than at normal arena scale; the next iteration needs owner-PC/target-GPU evidence. Arena code remained untouched.
+- Tested a proposed extra pelvis draw for bare-torso fighters. The native 768×2560 physique-review atlas was pixel-identical to P235 (SHA-256 `8b2a24faaa1f4fded59b192e7ba9fb08809aa0838254df477fe69a9dc757ccdd` on both), so the no-op renderer call and its static test were removed. No P236 art improvement is claimed.
+- Hardened the bootstrap test to load the latest numbered handoff supplement linked from `ROADMAP.md`; normalized CRLF/LF in the Node renderer source contract for Windows.
+- Earlier pipeline baseline: Game CI [49626106692](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106692) passed 704/704 on Ubuntu and Windows; Godot Native CI [49626106663](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106663) completed 46 successful steps, zero failures (before removal of the no-op renderer call).
+- Cleaned-tree exact-head CI: Game CI [49627655621](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655621) and Godot Native CI [49627655334](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49627655334) pending final outcomes at this checkpoint. Manual owner-PC/target-GPU playthrough remains open.
 
 ## 2026-12-14 (Argentina) / 2026-12-15 UTC — P234 workflow-trigger CRLF correction and CI state
 
