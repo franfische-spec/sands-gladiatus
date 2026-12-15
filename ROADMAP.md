@@ -1239,7 +1239,8 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Correct the native renderer's bare-torso branch so Pugilist and other bare-chested fighters receive the same shaped waist-to-thigh pelvis bridge as clothed fighters.
 - [x] Add a regression contract requiring the production bare-torso branch to draw the pelvis after its abdominal finish.
 - [x] Preserve the native 32×40 grid, nearest-neighbour sampling, four physiques, sixteen schools, all equipment and animation indices.
-- [ ] Exact-head Game CI [49625470829](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49625470829) and Godot Native CI [49625470796](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49625470796) — final status to be recorded after completion.
+- [x] Exact-head Game CI [49626106692](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106692): 704/704 passed on Ubuntu and Windows.
+- [ ] Godot Native CI [49626106663](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49626106663) — native renderer/atlas pipeline in progress.
 - [ ] Inspect the new bare-torso art from the passing native atlas artifact; manual owner-PC/target-GPU 1v1/3v3 playthrough remains outstanding.
 
 **Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance edits, PR, merge, release or change to `main`.
