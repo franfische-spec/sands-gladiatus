@@ -201,8 +201,8 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 
 
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
-  assert.ok(agents.includes('newest linked handoff supplement from \`ROADMAP.md\`'));
-  assert.ok(continuity.includes('newest handoff supplement linked from \`ROADMAP.md\`'));
+  assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
+  assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
   assert.match(latestHandoffPath, /^docs\/ARGOS_HANDOFF_P\d+\.md$/);
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
   assert.match(handoffSupplement, /^# P\d+ — /m);
