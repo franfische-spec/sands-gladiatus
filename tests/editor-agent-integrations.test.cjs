@@ -17,7 +17,7 @@ const workflow = normalizeLineEndings(fs.readFileSync(path.join(root, '.github/w
 const gameWorkflow = normalizeLineEndings(fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8'));
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
-const latestHandoffPath = roadmap.match(/\\*\\*Latest handoff supplement:\\*\\* \\[[^\\]]+\\]\\((docs\\/ARGOS_HANDOFF_P\\d+\\.md)\\)/)?.[1];
+const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^\]]+\]\((docs\/ARGOS_HANDOFF_P\d+\.md)\)/)?.[1];
 if (!latestHandoffPath) throw new Error('ROADMAP.md must link the newest numbered handoff supplement');
 const handoffSupplement = fs.readFileSync(path.join(root, latestHandoffPath), 'utf8');
 const architecture = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
@@ -201,11 +201,11 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 
 
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
-  assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
-  assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.match(latestHandoffPath, /^docs\\/ARGOS_HANDOFF_P\\d+\\.md$/);
+  assert.ok(agents.includes('newest linked handoff supplement from \`ROADMAP.md\`'));
+  assert.ok(continuity.includes('newest handoff supplement linked from \`ROADMAP.md\`'));
+  assert.match(latestHandoffPath, /^docs\/ARGOS_HANDOFF_P\d+\.md$/);
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P\\d+ — /m);
+  assert.match(handoffSupplement, /^# P\d+ — /m);
   assert.match(handoffSupplement, /Next 1–3 actions/);
 });
 
