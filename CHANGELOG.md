@@ -1322,3 +1322,12 @@
 - Exact-head Game CI [48461401241](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48461401241) remains red only on the nine intentionally paused human/gladiator art contracts: 687/696 tests passed on both Ubuntu and Windows. No human/gladiator art or paused visual contract was changed.
 - Known limitation: the continuous native engine has no disarm move. The track is persisted/displayed and the generic award API supports it, but no passive disarm XP is granted until a native disarm action exists.
 - PR [#31](https://github.com/franfische-spec/sands-gladiatus/pull/31) remains draft, open and unmerged. Manual desktop playthrough and measured p95 60 FPS profiling remain separate follow-ups.
+
+## 2026-12-14 (Argentina) / 2026-12-15 UTC — P234 Arena performance and crowd-layer pass
+
+- Cached the static Arena backdrop in a one-shot SubViewport and moved spectator motion, arcade frontage, banners and torches to a separate 12 Hz layer. Live fighters, status bars, shadows and combat effects remain independent.
+- Added regression contracts for backdrop caching, crowd motion cadence, reduced-motion support, draw order and stable masonry detail. Visually reviewed refreshed 3v3 captures and the six-frame combat strip.
+- Exact-head Godot Native CI [49464500264](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264) passed 47/47 steps, including Godot 4.7.2 suites, Allegro atlas validation, captures and Windows/Linux exports.
+- Exact-head Game CI [49464500234](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500234): 695/704 passed on both Windows and Ubuntu; the only nine failures remain the owner-paused anatomy/physique/silhouette contracts.
+- Stable benchmark window p95/p99: 16.67 ms in 1v1, 3v3 and 5v5. All three scenarios remained active for 11 seconds; stable windows reported zero frames over 16.67 ms. The CI uses Mesa llvmpipe software rendering, not the owner's GPU, so hardware verification remains pending. Benchmark artifact ID: 16843234231.
+- Branch remains isolated; no PR, merge, release or publication. Human/gladiator anatomy and physique work remains paused.
