@@ -39,6 +39,7 @@ test('Godot native image assertions compare all four physiques and added anatomy
   assert.match(native, /Heavy fighters do not have a deeper torso proportion than stocky fighters/);
   assert.match(native, /Shoulder mass did not produce a wider upper-body contour/);
   assert.match(native, /Pelvis wedge did not bridge the waist to the separated thighs/);
+  assert.match(native, /collapse to the same visible body silhouette/);
 });
 
 test('animation base rate remains driven by physique mass, with a school fallback', () => {
