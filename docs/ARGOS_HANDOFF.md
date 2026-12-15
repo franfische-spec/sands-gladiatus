@@ -2315,3 +2315,30 @@ This section closes the P189 implementation status recorded above. The earlier p
 - Result: the extended run completed (exit 0) and printed two budget windows, both inside the 3v3 scenario: `samples=287 p95=16.67ms p99=16.67ms max=150.00ms over_16_67ms=2` (mid-fight window, includes one 150 ms hitch) and `samples=301 p95=16.67ms p99=16.67ms max=16.67ms over_16_67ms=0` (later window in the same extended run). Neither the 1v1 stagger nor the 5v5 scenario completed a 5 s probe window even at 600 frames.
 - Interpretation unchanged: p95 sits exactly at the 60 Hz vsync quantum in this editor-binary + `gl_compatibility` capture environment, so these deltas measure presentation cadence, not sub-vsync render cost. No 1v1/5v5 p95 exists from this environment, and no sustained-60-FPS claim is made. A valid measurement still requires rendered Windows/Linux builds (debug export for the probe, or external frame timing) under 1v1/3v3/5v5 load; export templates for 4.7.2 are not installed on this machine.
 - No code changed by this follow-up; stock capture PNGs regenerated (exit 0) after removing the temporary script.
+
+
+### P237 — Gladiator personal head identity pass (2026-12-15)
+
+**Repository:** `franfische-spec/sands-gladiatus`  
+**Branch:** `chatgpt/p235-gladiator-design-pass`  
+**Implementation HEAD tested:** `4074f947a19fe0a46cefe05db4299f173bcc76b8`  
+**State:** implementation and exact-head CI complete; owner hardware review remains pending.
+
+- Resumed the owner-requested gladiator visual pass after checking the Prometheor journal and live agent list. No agent was available to accept work, so implementation continued directly against the remote GitHub branch. No local-PC actions were required.
+- Changed `scripts/pixel_template_renderer.gd`: added eight deterministic personal hair silhouettes, expanded exposed-face treatments to eight variants, and added four helmet trim variants. The existing fighter identity seed and material ramps drive the details.
+- Changed `tests/godot_native_test.gd`: added real image-level distinctness checks for eight hair masks, eight facial variants and four helmet variants; checked each full unhelmeted head stays within the existing compact 12×10 contour limit.
+- Added `tests/native-head-identity.test.cjs` to enforce renderer callsites, grid/frame invariants and continued wiring to native image assertions.
+- Kept all sixteen school silhouettes, the 32×40 pixel grid, twenty-four pose frames, equipment mappings, fighter saves and animation indexes intact. No changes to `scripts/arena_stage.gd`, Arena staging, frame-budget implementation or combat rules.
+- One initial hair iteration failed the real Godot compact-head contract because a few silhouettes extended beyond the permitted head volume. Reworked all eight shapes to stay within the existing contour and added a full-head bound assertion for each variant; the final native test passed. A first CI attempt also surfaced a missing historical-handoff phrase in `ROADMAP.md`; restored the continuity reference before rerunning.
+- Exact-head Game CI [49675872942](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872942), run #1013: completed successfully; 706/706 Node tests passed on Ubuntu and Windows.
+- Exact-head Godot Native CI [49675872815](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815), run #1486: completed successfully with no failed steps. Godot 4.7.2 import/parse/boot, native renderer/gameplay suites, Allegro inspector and bitmap/alpha validation, production atlas export, Arena/Ludus/UI captures, frame-budget diagnostics and Windows/Linux desktop exports passed. The optional diagnostics upload was skipped because the run had no diagnostic logs.
+- Reviewed production atlas artifact [16943890987](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16943890987) and live Arena review artifacts [1v1 16944150711](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16944150711), [3v3 16944865808](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16944865808), [5v5 16944376224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16944376224). Review confirmed that the sixteen school silhouettes and compact head proportions remain distinct. This is CI-rendered review, not approval on the owner's physical GPU.
+- Commits: `78ed9921797649f3bdf8ca474c6b9115d4c1a079` (identity renderer), `65c2b27f880bf004f0e2222957f3787322a18b3f` (historical handoff continuity), `7b799b2c504415312e7b0494cd7a52c0981130a8` (coverage contract), and `4074f947a19fe0a46cefe05db4299f173bcc76b8` (compact hair and full-head bounds).
+- Roadmap, changelog and development log now point to this numbered P237 supplement. The historical handoff remains append-only.
+
+**Open follow-up / next actions**
+1. Owner to review the generated Windows/Linux build on the target PC/GPU, with fighters at normal 1v1 and 3v3 display scale; confirm the hair/head distinction is legible in live combat.
+2. If the owner review approves, decide whether to open a PR. Do not merge, release or alter `main` without the separate approval required by project rules.
+3. Keep the remaining visual work scoped separately; do not change Arena-stage or performance code as part of this head-identity pass.
+
+**Boundary:** no PR was opened, no merge or release was made, and `main` was not changed.

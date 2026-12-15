@@ -41,3 +41,11 @@
 - Fixed the one focused-Node failure: `native-arena-surface-detail.test.cjs` now applies the repo's established `normalizeSourceText` CRLF-to-LF pattern to its source reads. Focused arena contracts: 27/27 pass.
 - CI checked via the GitHub API: 0 workflow runs exist for `chatgpt/p234-arena-visual-pass`; no trigger fires on this standalone branch and dispatch would require `main`/PR changes, so no CI result is claimed.
 - Frame budget: the stock capture never completes the probe's 5 s report window (140-180 frames/scenario). A temporary 420-frame copy (removed afterwards) reached one 3v3 window — `samples=287 p95=16.67ms p99=16.67ms max=143.43ms over=2` — then exited 1 on the script's own terminal pile-up check. Vsync-quantized, editor binary, single scenario: indicative only, not a 60 FPS claim. Rendered-build p95 under 1v1/3v3/5v5 load remains pending.
+
+
+## P237 — Gladiator personal head identity — 2026-12-15
+
+- Added deterministic eight-way hair and facial identity plus four helmet-detail variants to the Godot 32×40 production renderer. Hair remains within the approved head-to-body bounds.
+- Added pixel-level native image regressions and a Node contract connecting the identity variants to those rendered tests.
+- Game CI [49675872942](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872942) passed 706/706 on Ubuntu and Windows. Godot Native CI [49675872815](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815) passed all required stages, including renderer tests, Allegro atlas validation, captures, profiling and Windows/Linux exports.
+- Reviewed the generated 32×40 atlas and 1v1/3v3/5v5 arena captures. Manual owner-PC/target-GPU art review remains pending; no Arena stage, `main`, PR or merge was changed.

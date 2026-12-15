@@ -1206,7 +1206,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 
 ## P233 — Native combat weapon proficiency and skill mastery scaling — complete (2026-12-10)
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P236.md](docs/ARGOS_HANDOFF_P236.md). P236 records the P235 normal-scale art review and hardens the continuity/Windows test contracts; no P236 renderer change is claimed because the proposed draw proved pixel-identical and was removed. Read this numbered supplement alongside, and preserve the historical docs/ARGOS_HANDOFF.md.
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P237.md](docs/ARGOS_HANDOFF_P237.md). P237 adds deterministic personal hair, facial and helmet identity variants in the native renderer while preserving the 32×40 grid, sixteen schools and twenty-four animation frames. Preserve the historical docs/ARGOS_HANDOFF.md alongside numbered supplements.
 
 
 - [x] Port the seven legacy proficiency categories (sword, spear, bow, crossbow, dualWield, unarmed, disarm) into Godot with 0–100 persistence, ten visible ranks and a 0–5 per-action award cap.
@@ -1245,3 +1245,19 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Manual owner-PC/target-GPU 1v1/3v3 visual review remains outstanding; do not treat CI-rendered software captures as final art or hardware approval.
 
 **Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance edits, PR, merge, release or change to `main`.
+
+
+## P237 — Gladiator personal head identity pass — implementation and CI complete (2026-12-15)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P237.md](docs/ARGOS_HANDOFF_P237.md).
+
+- [x] Add eight deterministic personal hair silhouettes, eight facial treatments and four helmet-detail variants to the native Godot renderer.
+- [x] Keep all head variants inside the approved compact head contour; enforce the width/height contract for all eight hair variants in the native image suite.
+- [x] Preserve the 32×40 pixel grid, all sixteen school silhouettes, all twenty-four animation frames and existing fighter identity/save data.
+- [x] Add Node source contracts and real Godot image comparisons for hair, face and helmet identity variants.
+- [x] Exact-head Game CI [49675872942](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872942), commit `4074f947a19fe0a46cefe05db4299f173bcc76b8`: 706/706 tests pass on Ubuntu and Windows.
+- [x] Exact-head Godot Native CI [49675872815](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815): import/parse/boot, native renderer and gameplay suites, Allegro atlas validation, 1v1/3v3/5v5 captures, Arena frame-budget diagnostics and Windows/Linux desktop exports passed.
+- [x] Review the production atlas and native Arena captures; the sixteen school silhouettes and compact head proportions remain distinct.
+- [ ] Manual playthrough and normal-scale visual approval on the owner's target PC/GPU remain pending.
+
+**Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or change to `main`. No Arena-stage or Arena-performance source was modified by P237.
