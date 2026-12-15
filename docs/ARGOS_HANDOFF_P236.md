@@ -1,43 +1,44 @@
-# P236 — Bare-torso pelvis bridge integration
+# P236 — Gladiator art review and CI continuity hardening
 
 **Date:** 2026-12-15 (Argentina)  
 **Repository:** `franfische-spec/sands-gladiatus`  
 **Branch:** `chatgpt/p235-gladiator-design-pass`  
-**Parent visual checkpoint:** P235, branch HEAD `f44c7d13069377219ffa75c54827d75e8c4c9834`
+**P235 baseline:** `f44c7d13069377219ffa75c54827d75e8c4c9834`
 
-## Scope
+## Scope and project boundaries
 
-A narrow native-renderer correction found during the P235 art review. This does not reopen P234 Arena performance work, alter combat rules, change production runtime, modify `main`, create a PR, or merge/publish anything.
+This checkpoint continues the owner's request to resume gladiator visual work after pausing P234 Arena/performance work. It does not change combat rules, runtime, Arena-stage code, `main`, release state or publishing state. There is no PR or merge.
 
-## Review evidence and finding
+## Art review — verified result
 
-- Downloaded and inspected the P235 Godot-rendered 32×40 production, physique, locomotion, impact and silhouette review atlases (workflow artifact `16917958668`).
-- Inspected enlarged body comparisons and the native 3v3 review image/sequence (workflow artifact `16917659125`). Pixel edges remained crisp. The additional shoulder/hip anatomy was more legible in enlarged atlas review than in the full arena capture where the fighters are much smaller; arena framing is deliberately outside this renderer-only patch.
-- Source inspection found that `_draw_profile_pelvis` was called only from the clothed/tunic branch. Bare-torso schools, especially Pugilist (whose kit uses `armor: none`), drew their abdominal finish but skipped the pelvis bridge, leaving the P235 waist-to-thigh correction incomplete for that body path.
+- Inspected the P235 native Godot production, physique, locomotion, impact and silhouette atlases (artifact `16917958668`) and native 3v3 capture/sequence (artifact `16917659125`).
+- The 32×40 pixel edges and sixteen school silhouettes remain crisp/distinct in the atlas. In the 3v3 scene, fighter anatomy details are much less legible at normal arena scale than in enlarged atlas review. Improving that presentation would require a separate, evidence-led art/staging task; Arena code was deliberately left untouched.
+- Tested a proposed extra pelvis draw in the bare-torso branch, then compared the output atlas from the exact CI tree that contained it against P235. The full 768×2560 physique-review atlas was pixel-identical (SHA-256 `8b2a24faaa1f4fded59b192e7ba9fb08809aa0838254df477fe69a9dc757ccdd` for both). The proposed call therefore produced no rendered change and was removed, along with its no-op static test. **No P236 renderer/art change is claimed.**
+- The retained P235 renderer still contains its existing shoulders, pelvis, knee/shin planes and four-physique comparisons. The next visual art change must be driven by a measurable improvement in a new rendered capture, not by a redundant drawing call.
 
-## Change
+## Retained test/continuity hardening
 
-- `scripts/pixel_template_renderer.gd`: draw the same material-aware pelvis wedge immediately after the bare-torso finish, using the existing waist anchor and 32×40 pixel geometry.
-- `tests/native-physique-profiles.test.cjs`: add a regression contract isolating the bare-torso production branch and requiring the pelvis bridge after the abdominal finish.
-- Existing clothed-body path, physique values, school offsets, armor/equipment layers, sprite data, atlas indices, combat and locomotion tracks remain unchanged.
+- `tests/editor-agent-integrations.test.cjs` now discovers the newest numbered handoff supplement from the current `ROADMAP.md` link and loads that file, rather than hard-coding P234. This keeps the mandatory bootstrap test aligned as the checkpoint advances.
+- `tests/native-physique-profiles.test.cjs` normalizes CRLF to LF before source-pattern checks, preventing Windows checkout line endings from causing a false negative.
+- Removed the unproductive bare-torso renderer call and corresponding static assertion after pixel comparison proved the call had no visible effect.
 
 ## Verification
 
-- First CI attempt — Game CI **49625470829** and Godot Native CI **49625470796** — exposed two test-contract issues, not a Godot parse failure: the bootstrap contract still hard-coded P234 after the roadmap advanced to P236, and the new source contract did not normalize CRLF on Windows.
-- Fixed the bootstrap test to resolve the newest numbered supplement from the Roadmap link and normalized the renderer source line endings in the art contract.
-- Exact-head Game CI **49626106692**: **704/704 tests passed on Ubuntu and 704/704 on Windows**.
-- Exact-head Godot Native CI **49626106663**: import/parse passed; the run is still progressing through the native renderer, atlas, captures and desktop-export pipeline. Do not call the patch fully verified until its final result is fetched.
-- CI captures are remote software-rendered review evidence, not a manual playthrough on the owner's PC/GPU.
+- Earlier exact-head Game CI `49626106692`: **704/704 tests passed on Ubuntu and 704/704 on Windows**.
+- Earlier exact-head Godot Native CI `49626106663`: **46 successful workflow steps, zero failures**. Godot 4.7.2 import/parse/boot, native renderer/gameplay suites, Allegro validation, atlas exports, Arena/Ludus/UI captures, 1v1/3v3/5v5 benchmark and Windows/Linux desktop exports passed. This run contained the now-removed no-op call, so it is historical pipeline evidence, not the final verification of the cleaned tree.
+- Cleaned-tree verification is running on exact commit `212e735a01b3404722587bd355f060c718cc048d`: Game CI `49627655621`, Godot Native CI `49627655334`. Record their final outcomes before closing this checkpoint.
+- CI-rendered software output is not a manual playthrough on the owner's PC/GPU and is not a target-hardware 60 FPS sign-off.
 
-## External blockers and boundaries
+## Coordination and owner-side blockers
 
-- The Prometheor plugin returned `not_authorized` in this session. No agent list or journal could be read and no task was delegated; work continued directly through the authorized GitHub integration.
-- No Ziva or GDAI live-editor companion is available in this session. The owner-PC/target-GPU playthrough remains outstanding.
-- Do not edit `scripts/arena_stage.gd` or widen arena fighters as part of this renderer-only slice. The 3v3 scale/readability observation should remain a separate review item.
-- No PR, merge, release, publication or change to `main`.
+- The Prometheor plugin returned `not_authorized`; the agent list and Prometheor journal could not be read, and no delegation was made. Work continued directly against the remote GitHub repository using the connected GitHub integration.
+- No live Ziva/GDAI editor companion or owner-PC input was available in this session. Manual 1v1/3v3 visual review on the owner's target PC/GPU remains open.
+- No local PC work, install, paid generation or credit use was performed.
 
 ## Next 1–3 actions
 
-1. Fetch final statuses and logs for Game CI `49625470829` and Godot Native CI `49625470796`; fix any failures on this same branch.
-2. Inspect the new Pugilist/bare-torso atlas output from the passing native run and confirm the hip transition is visible without obscuring the leg overlap.
-3. Keep the manual 1v1/3v3 owner-PC review open; only make another art pass from actual normal-scale evidence.
+1. Fetch the final exact-head outcomes for Game CI `49627655621` and Godot Native CI `49627655334`; repair any failing contract on this same branch.
+2. Perform the outstanding normal-scale 1v1/3v3 review on the owner's PC/GPU. Keep Arena-stage changes separate and only make a renderer/staging change if a new capture demonstrates a measurable issue.
+3. Keep the visual identity task open: the atlas-level anatomy pass is an incremental foundation, not final art approval.
+
+**Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; do not modify `main`, `scripts/arena_stage.gd`, PR/merge/release state, or publish.
