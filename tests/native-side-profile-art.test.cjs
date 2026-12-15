@@ -26,7 +26,7 @@ test('profile proportions, helmet and shield no longer reuse broad frontal silho
   assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 4, 6\)/);
   assert.match(renderer, /var near_leg_x := 16 \+ front_x/);
   assert.ok(renderer.includes("var shoulder_x := shoulder_right - 2"));
-  assert.match(renderer, /var profile_shoulder_width := _profile_shoulder_width\\(physique\\)/);
+  assert.ok(renderer.includes("var profile_shoulder_width := _profile_shoulder_width(physique)"));
   assert.match(renderer, /func _draw_profile_pelvis/);
   assert.match(renderer, /func _draw_profile_leg_planes/);
   assert.match(renderer, /var shoulder_y := arm_top_y \+ body_y \+ 1/);
@@ -77,7 +77,7 @@ test('near and far limbs remain separate and the forward arm reaches the weapon 
   assert.match(renderer, /func _draw_articulated_arm_segment/);
   assert.match(renderer, /var far_palette := _profile_shadow_palette\(palette\)/);
   assert.ok(renderer.includes("var shoulder_x := shoulder_right - 2"));
-  assert.match(renderer, /var profile_shoulder_width := _profile_shoulder_width\\(physique\\)/);
+  assert.ok(renderer.includes("var profile_shoulder_width := _profile_shoulder_width(physique)"));
   assert.match(renderer, /func _draw_profile_pelvis/);
   assert.match(renderer, /func _draw_profile_leg_planes/);
   assert.match(renderer, /var hx := 23 \+ int\(frame\.get\("body", 0\)\)/);
