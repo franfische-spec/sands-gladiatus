@@ -110,3 +110,27 @@ The runner used Mesa llvmpipe software rendering (OpenGL 4.5); it reported that 
   1. Re-fetch and finish checking exact-head native run 49440095224; record its final status and artifact IDs.
   2. Run exported Windows/Linux builds on target hardware, exercise the actual game screens/combat, and measure p95 under 1v1/3v3/5v5.
   3. Keep the paused art task parked until the owner explicitly resumes it.
+
+## 2026-12-14 (Argentina) / 2026-12-15 UTC — P234 Arena backdrop cache, independent crowd layer and final verification
+
+- Replaced repeated full-scene Arena background drawing with a one-shot native-size SubViewport cache for the stable sky, city, stone seating, track wall and sand. ArenaStage continues to draw live fighter movement, health/stamina overlays, contact shadows, blood stains and combat effects separately.
+- Added `scripts/arena_crowd_overlay.gd` as an independent transparent layer, refreshed at 12 Hz. It retains the six spectator tiers, whole-pixel bob/sway, sparse cheers and waves, front arcade details, house banners, torch flicker and reduced-motion support. The draw order places the arcade recesses behind the spectator pixels so the audience remains readable while staying visually subordinate to fighters.
+- Added regression coverage in `tests/native-arena-frame-budget.test.cjs`, `tests/native-arena-crowd-motion.test.cjs` and `tests/native-arena-surface-detail.test.cjs` for static backdrop caching, update cadence, crowd layering/order, resize/environment invalidation and reduced-motion propagation.
+- Exact-head Godot Native CI [49464500264](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264) passed **47/47 workflow steps** on branch head `45d571c1216342d18b1877fe1fddd56858dc899c`. Godot 4.7.2 import/parse/boot, native gameplay/save/combat/progression/Ludus/relationship suites, Allegro build/self-test/atlas validation, Arena/Ludus/UI captures, sustained benchmark and Windows/Linux desktop exports all passed.
+- Exact-head Game CI [49464500234](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500234) reports **695/704 passed on Ubuntu and Windows**. The only nine failures are the previously owner-paused human/gladiator anatomy/physique/silhouette contracts. No paused artwork, data or tests were edited or weakened.
+- Benchmark artifact [blood-and-laurel-arena-frame-budget, ID 16843234231](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264/artifacts/16843234231) records three 11-second active combat scenarios with two report windows each:
+
+| Scenario | Window | Samples | p95 | p99 | Max | Frames over 16.67 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| 1v1 | 1 | 285 | 16.67 ms | 60.02 ms | 144.74 ms | 7 |
+| 1v1 | 2 | 301 | 16.67 ms | 16.67 ms | 16.67 ms | 0 |
+| 3v3 | 1 | 294 | 16.67 ms | 16.67 ms | 139.11 ms | 1 |
+| 3v3 | 2 | 301 | 16.67 ms | 16.67 ms | 16.67 ms | 0 |
+| 5v5 | 1 | 293 | 16.67 ms | 16.67 ms | 150.00 ms | 5 |
+| 5v5 | 2 | 301 | 16.67 ms | 16.67 ms | 16.67 ms | 0 |
+
+- The runner used Godot 4.7.2 with Mesa llvmpipe software rendering (OpenGL 4.5); VSync changes are unsupported and audio fell back to the dummy driver. Stable-window p95/p99 meet the 16.67 ms target in this CI environment, but first-window maxima show startup/warmup spikes. **This is software-render regression evidence, not target-GPU or owner-PC 60 FPS sign-off.**
+- The updated 3v3 capture/sequence artifact [ID 16844780933](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264/artifacts/16844780933), 1v1 [16844885609](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264/artifacts/16844885609), 5v5 [16844721011](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264/artifacts/16844721011), native UI [16842819546](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264/artifacts/16842819546), pixel atlas [16844621096](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264/artifacts/16844621096), 50-fighter Ludus [16844760946](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264/artifacts/16844760946), and Windows/Linux package [16843353297](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49464500264/artifacts/16843353297) were uploaded. The 3v3 still and six-frame motion strip were downloaded and visually inspected; spectators remain small distant pixel details and do not compete with the fighters.
+- The experiment that refreshed the entire cached background at 12 Hz was rejected: exact-head Native CI [49462707077](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49462707077) produced second-window p95 values of 18.06 ms (1v1), 20.14 ms (3v3) and 18.06 ms (5v5). Splitting the spectator animation into its own layer recovered the stable 16.67 ms result without freezing the audience.
+- Current branch `chatgpt/p234-arena-visual-pass` remains isolated from `main`; no P234 PR, merge, release or publication was made. The branch was 201 commits ahead and 0 behind `migration/godot-4-runtime` at this checkpoint.
+- Next actions: run the exported Windows/Linux builds on the owner's target hardware, manually exercise the management screens and 1v1/3v3/5v5 Arena, and measure p95 on the actual GPU; keep the nine owner-paused art contracts untouched until explicit permission to resume them.
