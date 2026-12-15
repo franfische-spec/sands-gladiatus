@@ -196,6 +196,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		]
 		_stamp_scaled_rows(data, bare_profile_rows, torso_left, torso_top_y + body_y, palette, profile_torso_width, torso_lean, 0, 0, torso_height)
 		_draw_bare_torso_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
+		# Bare-chested schools still need a visible hip transition into the thighs.
+		_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y, profile_waist_width + 2, armor, true)
 	else:
 		_stamp_scaled_rows(data, layers.get("tunic", []), torso_left, torso_top_y + body_y, palette, profile_torso_width, torso_lean, 0, 0, torso_height)
 	_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y, profile_waist_width + 2, armor, bare_torso)
