@@ -198,8 +198,8 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 
 
 test('bootstrap reads and enforces the newest P234 handoff supplement', () => {
-  assert.match(agents, /newest linked handoff supplement from `ROADMAP\\.md`/i);
-  assert.match(continuity, /newest handoff supplement linked from `ROADMAP\\.md`/i);
+  assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
+  assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
   assert.ok(roadmap.includes('docs/ARGOS_HANDOFF_P234.md'));
   assert.ok(roadmap.includes('historical `docs/ARGOS_HANDOFF.md` is too large'));
   assert.match(handoffSupplement, /# Blood & Laurel — P234 arena visual handoff/);
