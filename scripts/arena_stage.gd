@@ -27,6 +27,7 @@ var _player_x := 0.0
 var _enemy_x := 0.0
 var _reduced_motion := false
 var _clock := 0.0
+var _ambient_redraw_clock := 0.0
 var _backdrop_viewport: SubViewport
 var _backdrop_renderer: ArenaStage
 var _is_backdrop_renderer := false
@@ -87,7 +88,6 @@ func _initialize_backdrop_cache() -> void:
 	renderer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	renderer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	viewport.add_child(renderer)
-	renderer.size = Vector2(viewport.size)
 	_backdrop_renderer = renderer
 	_refresh_backdrop_cache()
 
@@ -100,7 +100,6 @@ func _refresh_backdrop_cache() -> void:
 	_backdrop_renderer._climate = _climate
 	_backdrop_renderer._season = _season
 	_backdrop_renderer._weather = _weather
-	_backdrop_renderer.size = Vector2(_backdrop_viewport.size)
 	_backdrop_renderer.queue_redraw()
 	if not RenderingServer.frame_post_draw.is_connected(_on_backdrop_cache_frame_drawn):
 		RenderingServer.frame_post_draw.connect(_on_backdrop_cache_frame_drawn, CONNECT_ONE_SHOT)
@@ -129,6 +128,8 @@ func get_frame_budget_reports() -> Array:
 
 func set_reduced_motion(value: bool) -> void:
 	_reduced_motion = value
+	_ambient_redraw_clock = 0.0
+	_refresh_backdrop_cache()
 
 func set_environment(region_id: String, season_id: String, weather_id: String, world_data: Dictionary) -> void:
 	_climate = str(world_data.get("arenaClimates", {}).get(region_id, "temperate"))
@@ -500,6 +501,11 @@ func _process(delta: float) -> void:
 	if _is_backdrop_renderer:
 		return
 	_clock += delta
+	if not _reduced_motion:
+		_ambient_redraw_clock += delta
+		if _ambient_redraw_clock >= 1.0 / 12.0:
+			_ambient_redraw_clock = fmod(_ambient_redraw_clock, 1.0 / 12.0)
+			_refresh_backdrop_cache()
 	if _frame_budget_probe_enabled:
 		_frame_budget_window_elapsed += delta
 		_frame_budget_samples_us.append(maxi(1, int(round(delta * 1000000.0))))
