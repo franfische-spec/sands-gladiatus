@@ -453,6 +453,34 @@ func _run_suite() -> void:
 		var detail_skin_ramps: Array = detail_templates.get("skinRamps", [])
 		var detail_hair_ramps: Array = detail_templates.get("hairRamps", [])
 		var detail_palette: Dictionary = pixel_renderer._material_palette(detail_kit, detail_skin_ramps[0], detail_hair_ramps[0])
+		var scar_pixel_cases: Array[Dictionary] = [
+			{"id": "split-brow", "x1": 14, "x2": 18, "y1": 7, "y2": 8},
+			{"id": "damaged-knee", "x1": 15, "x2": 18, "y1": 29, "y2": 32},
+			{"id": "bruised-ribs", "x1": 13, "x2": 18, "y1": 18, "y2": 21},
+			{"id": "nerve-damage", "x1": 21, "x2": 24, "y1": 21, "y2": 22},
+			{"id": "shield-arm", "x1": 8, "x2": 11, "y1": 18, "y2": 21}
+		]
+		var scar_blank_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+		scar_blank_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+		for scar_case in scar_pixel_cases:
+			var scar_identity_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+			scar_identity_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+			pixel_renderer._draw_wear_and_scars(
+				scar_identity_image,
+				{"scars": [{"id": str(scar_case["id"])}]},
+				detail_palette,
+				0,
+				0
+			)
+			if _count_different_pixels(
+				scar_blank_image,
+				scar_identity_image,
+				int(scar_case["x1"]),
+				int(scar_case["x2"]),
+				int(scar_case["y1"]),
+				int(scar_case["y2"])
+			) < 2:
+				failures.append("Persistent scar %s did not render at its matching anatomical location." % str(scar_case["id"]))
 		var face_detail_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
 		face_detail_image.fill(Color(0, 0, 0, 0))
 		pixel_renderer._draw_face_details(face_detail_image, detail_palette, 0, "none")
