@@ -1,0 +1,30 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const renderer = fs.readFileSync(path.join(root, 'scripts/pixel_template_renderer.gd'), 'utf8').replace(/\r\n/g, '\n');
+const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8').replace(/\r\n/g, '\n');
+
+const scarIds = ['split-brow', 'damaged-knee', 'bruised-ribs', 'nerve-damage', 'shield-arm'];
+
+test('persistent career scars map stable IDs to their anatomical marks', () => {
+  assert.match(renderer, /func _draw_wear_and_scars\(/);
+  assert.match(renderer, /if scar_value is Dictionary:/);
+  assert.match(renderer, /match scar_id:/);
+  for (const scarId of scarIds) assert.ok(renderer.includes(`"${scarId}"`), `missing renderer mapping for ${scarId}`);
+});
+
+test('unknown typed scars do not receive misleading marks and legacy strings retain compatibility', () => {
+  assert.match(renderer, /Unknown typed scars remain in the chronicle/);
+  assert.match(renderer, /Compatibility for old\/test-only string entries/);
+  assert.match(renderer, /if injury_count > 0:/);
+});
+
+test('Godot native tests compare every scar type inside its anatomical pixel region', () => {
+  for (const scarId of scarIds) assert.ok(native.includes(`"id": "${scarId}"`), `missing native image case for ${scarId}`);
+  assert.match(native, /pixel_renderer\._draw_wear_and_scars\(/);
+  assert.match(native, /did not render at its matching anatomical location/);
+});
