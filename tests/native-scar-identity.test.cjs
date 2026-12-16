@@ -30,9 +30,13 @@ test('Godot native tests compare every scar type inside its anatomical pixel reg
   assert.match(native, /did not render at its matching anatomical location/);
 });
 
-test('P238 is the newest roadmap supplement and historical handoff stays append-only', () => {
+test('the newest numbered roadmap supplement is unique and historical handoffs stay append-only', () => {
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P238.md]'));
+  const latest = roadmap.match(/\*\*Latest handoff supplement:\*\* \[(docs\/ARGOS_HANDOFF_P(\d+)\.md)\]/);
+  assert.ok(latest, 'ROADMAP.md must link one latest numbered handoff supplement');
   assert.equal((roadmap.match(/\*\*Latest handoff supplement:/g) || []).length, 1);
+  assert.ok(roadmap.includes('**P238 historical handoff supplement:** [docs/ARGOS_HANDOFF_P238.md]'));
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P237.md]'));
+  assert.ok(roadmap.includes('## P239 — School-specific gait and weight-transfer pass'));
+  assert.ok(Number(latest[2]) >= 239, 'the latest handoff link must not point to an older historical supplement');
 });
