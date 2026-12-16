@@ -38,6 +38,15 @@ test('root motion and contact geometry are explicit, mirrored and provenance-lab
   }
 });
 
+test('P246 keeps its approved separate 64x64 and extended 96x64 pixel grid', () => {
+  assert.deepEqual(data.grid.source_cell_px, [112, 96]);
+  assert.deepEqual(data.grid.target_cell_px, [64, 64]);
+  assert.deepEqual(data.grid.extended_attack_cell_px, [96, 64]);
+  assert.deepEqual(data.grid.pivot_px, [32, 60]);
+  assert.equal(data.grid.rescale, false);
+  assert.equal(data.grid.arena_scale, 2.0);
+});
+
 test('only solo Murmillo and Thraex melee bouts use deferred Stage 2 contact', () => {
   assert.match(simulator, /func _should_use_stage2_contact/);
   assert.match(simulator, /not bool\(battle\.get\("teamBattle", false\)\)/);
