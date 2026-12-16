@@ -1621,7 +1621,7 @@ func _run_suite() -> void:
 				"maxHp": 40
 			}
 			fighter_view.configure(weapon_actor, database.sprites, false, false, 1.0)
-			var actual_weapon_profile := fighter_view.renderer.weapon_attack_profile_id(weapon_actor)
+			var actual_weapon_profile: String = str(fighter_view.renderer.weapon_attack_profile_id(weapon_actor))
 			if actual_weapon_profile != str(family_id):
 				failures.append("Weapon %s resolved the wrong defensive family %s." % [str(family_id), actual_weapon_profile])
 			var weapon_defense_profile: Dictionary = database.sprites.get("templates", {}).get("weaponDefenseProfiles", {}).get(str(family_id), {})
