@@ -1376,3 +1376,17 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
 
 **Boundary:** preserve 32×40 pixel scale, nearest-neighbour edges, original 24 source frame IDs, weapon attack profiles, combat timers, combat rules and save schema. Stay on chatgpt/p235-gladiator-design-pass; no PR, merge, release or main change.
+
+
+## P245 — School-specific head and helmet silhouettes — implementation complete, validation pending (2026-12-16)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P245.md](docs/ARGOS_HANDOFF_P245.md).
+
+- [x] Add sixteen data-driven, whole-pixel head identity accents that distinguish shared helmet families and bareheaded schools through silhouette details, brow wraps, crests, ties, cheek guards and rivets.
+- [x] Compose each school accent after its existing helmet, hair and face layers in the native 32×40 renderer; mirror with the fighter sprite.
+- [x] Preserve the base head anatomy, school equipment, individual hair/face identity, nearest-neighbour sampling, source frame IDs, combat timing, save schema and combat rules.
+- [x] Add a 16-school native head-crop comparison against a no-accent renderer, unique profile/data contracts, a dedicated review atlas export, and Allegro/CI artifact checks.
+- [ ] Exact-head Game CI and Godot Native CI validation; inspect the 32×640 head identity atlas and its readability at 4× nearest-neighbour.
+- [ ] Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
+
+**Boundary:** visual-only renderer/data/test/export work. Stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance changes, PR, merge, release or `main` change.
