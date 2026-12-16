@@ -1278,3 +1278,23 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Manual owner-PC/target-GPU 1v1/3v3 review remains open from P237; CI imagery is not hardware or final art approval.
 
 **Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance edits, PR, merge, release or change to `main`.
+
+
+## P239 — School-specific gait and weight-transfer pass — implementation and CI complete (2026-12-15)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P239.md](docs/ARGOS_HANDOFF_P239.md).
+
+- [x] Add eight stance-specific gait identities: square, pressing, bladed, wide, mobile, hunter, compact and ranged.
+- [x] Apply whole-pixel differences to stride width, centre height, torso lean, knee preload, arm counter-swing and foot lift; lean, heavy and stocky physiques alter the gait without granting mechanical stat bonuses.
+- [x] Route Arena combat and Ludus yard previews through the same transformed locomotion/retreat descriptors; keep footfall dust attached to the resulting planted-foot positions.
+- [x] Preserve the 32×40 pixel grid, eight approach frames, eight retreat frames, 24 combat poses, all 16 schools, beast movement, save data and combat rules.
+- [x] Add native rendered-image comparisons for all eight approach and retreat profiles, lean/heavy physique differences and transformed footfall anchors.
+- [x] Exact-head Game CI #1028 on `935472a62b71fbcb0a618d571a7afd68bed9daa9`: 711/711 tests pass on Ubuntu and Windows.
+- [x] Exact-head Godot Native CI #1501: 46 successful steps, zero failures; Godot 4.7.2 import/parse/boot, native renderer/gameplay tests, Allegro, production/review atlas export, 1v1/3v3/5v5 and Ludus captures, frame-budget profiling, and Windows/Linux exports passed.
+- [x] Warmed frame-budget window 2: 1v1, 3v3 and 5v5 each recorded p95/p99/max 16.67 ms with zero frames over 16.67 ms in the CI software-rendering run.
+- [x] Export and inspect the 32×40 locomotion review atlas at 4× nearest-neighbour scale: [CI atlas artifact](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49682949756/artifacts/16945678632).
+- [ ] Manual playthrough and normal-scale review on the owner's target PC/GPU remain outstanding. CI captures are not final art approval or a hardware performance guarantee.
+
+**Art direction note:** P239 makes the shared authored gait visibly more school- and physique-aware, but the movement still derives from the existing shared key poses. The next art pass should author additional school/weapon-specific key poses and stronger anticipation/contact/recovery arcs rather than treating procedural offsets as the final Domina-quality solution.
+
+**Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release, `main` change, Arena-stage/performance source change or combat-rule change.
