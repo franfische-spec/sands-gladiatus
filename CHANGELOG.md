@@ -2,13 +2,14 @@
 
 - Added sixteen authored whole-pixel head accents to distinguish schools that share helmet families or fight bareheaded, including crests, brow wraps, ties, cheek guards and rivet details.
 - Applied the accents in the native 32×40 renderer after existing helmet/hair/face construction; school identity now affects head contour as well as stance, equipment and choreography.
-- Added native head-crop comparisons for all sixteen schools, unique profile/data contracts, a review atlas, and Allegro/CI artifact validation. Exact-head CI and visual inspection are pending.
+- Added native head-crop comparisons for all sixteen schools, unique profile/data contracts, a 32×640 review atlas, and Allegro/CI artifact validation.
+- Exact-head Game CI #1068 passed 731/731 on Ubuntu and Windows; Godot Native CI #1547 completed 46 steps with zero failures. Inspected the head atlas at 8× nearest-neighbour. Manual target-PC/GPU review remains outstanding.
 
 ## 2026-12-16 — P244 school-specific riposte counterattacks
 
 - Added eleven authored riposte-stage offsets for each of the sixteen schools. The school counterattack layer composes over the existing weapon-family riposte profile and school attack accent.
 - Routed the layer only through human-fighter riposte rendering, which is already shared by full combat and Ludus previews. Ordinary strikes and beast animation remain unchanged.
-- Added native 16-school image/profile comparisons, Node data/source contracts and a dedicated 352×640 riposte review atlas with Allegro validation wiring. Exact-head CI and visual review are pending.
+- Added native 16-school image/profile comparisons, Node data/source contracts and a dedicated 352×640 riposte review atlas with Allegro validation wiring. Exact-head Game CI #1068 passed 731/731 on Ubuntu and Windows; Godot Native CI #1547 completed 46 steps with zero failures. The 352×640 riposte atlas was inspected at 4× nearest-neighbour; a deterministic parry-earned runtime sequence review and manual target-PC/GPU playthrough remain open.
 
 ## 2026-12-16 — P243 weapon-specific parry and return-to-guard poses
 
