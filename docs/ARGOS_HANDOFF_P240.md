@@ -3,7 +3,7 @@
 **Date:** 2026-12-16  
 **Repository:** franfische-spec/sands-gladiatus  
 **Branch:** chatgpt/p235-gladiator-design-pass  
-**Implementation checkpoint:** 5bee84158cb37f6f93d2723707fa767844f6efd8 (validation in progress)
+**Validated implementation HEAD:** 5142b5689da51fe7055b16b57b76d41fa70d1468
 
 ## Goal
 
@@ -28,7 +28,21 @@ Domina's developer has described a production process built around hand-authored
 - Native Godot image tests compare each representative weapon family with the shared pose, compare strike and riposte images, verify the exact 32×40 contact endpoint, and check all sixteen school accents against a no-accent renderer.
 - Existing tests continue to enforce the base atlas length, contact geometry, weapon trail families, animation timing and combat rules.
 
-**Current status:** exact-head Game CI and Godot Native CI are running on the branch. Their final results will be recorded here after they finish. Manual visual approval on the owner's target PC/GPU remains outstanding; a passing CI is not final art sign-off or a hardware performance guarantee.
+## Exact-head validation — 2026-12-16
+
+- **Game CI #1039:** 716/716 tests passed on Ubuntu and 716/716 on Windows; zero failures.
+- **Godot Native CI #1515:** 46 successful steps, zero failures. Godot 4.7.2 import/parse/boot, native image/combat/save tests, all eight weapon-family attack profiles, all sixteen school accents, Allegro, all seven pixel/review atlases, 1v1/3v3/5v5 and Ludus/UI captures, frame-budget profiling, and Windows/Linux desktop exports passed.
+- **Sustained benchmark window 2:** each of 1v1, 3v3 and 5v5 recorded 301 samples; p95/p99/max 16.67 ms and zero frames over 16.67 ms in the software-rendered CI environment. Startup-window spikes remain visible in the first-window results and are not presented as sustained performance.
+- **Atlas artifact (seven PNGs, including the two P240 attack review atlases):** https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980135655
+- **1v1 Arena review:** https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980180525
+- **3v3 Arena review:** https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16978413987
+- **5v5 Arena review:** https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16979359440
+- **Frame-budget diagnostics:** https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16978946615
+- **Windows/Linux desktop builds:** https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980130577
+
+The weapon-family atlas is 128×160 native pixels: eight families, each with a strike/riposte pair, row-major in blade/thrust/heavy/rapid/punch/ranged/scissor/control order. The school atlas is 256×160: sixteen schools, same gladius, strike/riposte pairs, row-major. Both were inspected at 4× nearest-neighbour. They show distinct weapon-family and school-specific pose changes, but remain a compact sprite-scale review rather than final character-art approval.
+
+**Manual review on the owner's target PC/GPU remains outstanding.** CI imagery and software-rendered benchmarks are not final artistic approval or a hardware performance guarantee.
 
 ## Files in this pass
 
@@ -42,8 +56,8 @@ Domina's developer has described a production process built around hand-authored
 
 ## Next 1–3 actions
 
-1. Complete exact-head Game CI on Ubuntu/Windows and Godot Native CI; fix any real renderer or geometry regression without weakening image comparisons.
-2. Inspect the exported attack/recovery review atlas at native 32×40 scale and nearest-neighbour enlargement.
+1. Manually inspect strike/riposte choreography at normal live-Arena scale on the owner's target PC/GPU.
+2. Next art pass: add more genuinely hand-authored school/weapon key-pose art, richer shield/parry reactions and readable recoil/recovery arcs beyond the current whole-pixel offsets.
 3. Keep the branch isolated; no PR, merge, release or main change.
 
 **Boundary:** no combat rules, save schema, Arena staging logic, existing frame IDs, main, PR, merge or release changes.
