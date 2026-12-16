@@ -118,8 +118,10 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(renderer, /far_foot_follow, leg_height/);
   assert.match(renderer, /near_foot_follow, leg_height/);
   assert.match(renderer, /var hip_bottom_y := 24 \+ body_y/);
-  assert.match(renderer, /mini\(leg_top_y \+ body_y \+ back_y \+ 1, hip_bottom_y\)/);
-  assert.match(renderer, /mini\(leg_top_y \+ body_y \+ front_y, hip_bottom_y\)/);
+  assert.match(renderer, /var far_y_raw := leg_top_y \+ body_y \+ back_y \+ 1/);
+  assert.match(renderer, /var near_y_raw := leg_top_y \+ body_y \+ front_y/);
+  assert.match(renderer, /var far_y := mini\(far_y_raw, hip_bottom_y\)/);
+  assert.match(renderer, /var near_y := mini\(near_y_raw, hip_bottom_y\)/);
   assert.match(native, /Upper thigh dropped below the pelvis bridge/);
   assert.match(renderer, /far_leg_y \+ 3/);
   assert.match(renderer, /near_leg_y \+ 4/);
