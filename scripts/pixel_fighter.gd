@@ -25,6 +25,7 @@ var frames_per_second := 24.0
 var textures: Array[Texture2D] = []
 var weapon_strike_texture_indices: Dictionary = {}
 var weapon_riposte_texture_indices: Dictionary = {}
+var attack_trail_source_frames: Dictionary = {}
 var defensive_contact_time := 0.0
 var defensive_contact_profile: Dictionary = {}
 var defensive_contact_overlay
@@ -66,6 +67,7 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	textures.clear()
 	weapon_strike_texture_indices.clear()
 	weapon_riposte_texture_indices.clear()
+	attack_trail_source_frames.clear()
 	defensive_contact_time = 0.0
 	defensive_contact_profile.clear()
 	defensive_contact_overlay.clear_contact()
@@ -131,6 +133,7 @@ func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left
 	textures.clear()
 	weapon_strike_texture_indices.clear()
 	weapon_riposte_texture_indices.clear()
+	attack_trail_source_frames.clear()
 	defensive_contact_time = 0.0
 	defensive_contact_profile.clear()
 	defensive_contact_overlay.clear_contact()
@@ -157,6 +160,8 @@ func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left
 			image = renderer.render_frame(fighter_data, 0, rival_tint, impact_frames[impact_index])
 		else:
 			image = renderer.render_frame(fighter_data, source_frame, rival_tint)
+		if normalized in ["strike", "riposte"] and source_frame >= 6 and source_frame <= 16:
+			attack_trail_source_frames[textures.size()] = source_frame
 		textures.append(ImageTexture.create_from_image(image))
 		animation_frames.append(textures.size() - 1)
 
@@ -756,7 +761,10 @@ func _weapon_trail_profile() -> Dictionary:
 	if renderer != null and not fighter_data.is_empty():
 		var pose_tip: Vector2
 		if animation_phase in ["strike", "riposte"]:
-			pose_tip = renderer.weapon_tip_for_attack_frame(fighter_data, texture_index, animation_phase == "riposte")
+			var attack_source_frame := texture_index
+			if attack_trail_source_frames.has(texture_index):
+				attack_source_frame = int(attack_trail_source_frames[texture_index])
+			pose_tip = renderer.weapon_tip_for_attack_frame(fighter_data, attack_source_frame, animation_phase == "riposte")
 		else:
 			pose_tip = renderer.weapon_tip_for_frame(fighter_data, texture_index)
 		if pose_tip != Vector2.ZERO:
