@@ -1,3 +1,9 @@
+## 2026-12-16 — P245 school-specific head and helmet silhouettes
+
+- Added sixteen authored whole-pixel head accents to distinguish schools that share helmet families or fight bareheaded, including crests, brow wraps, ties, cheek guards and rivet details.
+- Applied the accents in the native 32×40 renderer after existing helmet/hair/face construction; school identity now affects head contour as well as stance, equipment and choreography.
+- Added native head-crop comparisons for all sixteen schools, unique profile/data contracts, a review atlas, and Allegro/CI artifact validation. Exact-head CI and visual inspection are pending.
+
 ## 2026-12-16 — P244 school-specific riposte counterattacks
 
 - Added eleven authored riposte-stage offsets for each of the sixteen schools. The school counterattack layer composes over the existing weapon-family riposte profile and school attack accent.
