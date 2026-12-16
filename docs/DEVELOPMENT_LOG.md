@@ -102,6 +102,7 @@
 - Added `_profile_leg_layout` to derive both thigh roots from the waist, bound the rear/lead hip sway, and keep them overlapping the pelvis. Torso lift/crouch moves the thigh roots with the hip, while a compensating lower-leg offset preserves each authored foot contact.
 - Updated greave and knee/shin detail placement to use the same leg roots. Added the shaped pelvis bridge to the bare-torso rendering branch.
 - Added native geometry checks spanning sixteen schools, four physiques and 384 torso X/Y configurations, plus updated Node contracts for the new layout.
-- Exact-head validation is running after the checkpoint documentation is installed; results will be recorded in the P241 handoff.
+- Exact-head Game CI #1047 passed 717/717 on Ubuntu and Windows. Godot Native CI #1523 passed all 47 workflow steps with zero failures, including Godot import/parse/boot, native pixel renderer tests, Allegro bitmap/alpha and atlas validation, production atlas export, Arena/Ludus/UI captures, frame-budget profiling and Windows/Linux exports.
+- Reviewed the produced 32×40 atlas and the 1v1 Arena sequence at enlarged scale. The waist/pelvis bridge and thigh roots stay contiguous in the inspected guard and attack poses. Manual live review on the owner's target PC/GPU remains outstanding.
 - No changes to combat semantics, frame IDs, animation timing, save data, Arena-stage logic, `main`, PR, merge or release.
 

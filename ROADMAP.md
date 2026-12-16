@@ -1315,7 +1315,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **Boundary:** no change to combat rules, save schema, existing animation frame IDs, Arena staging source, main, PR, merge or release.
 
 
-## P241 — Pelvis-anchored leg anatomy — implementation complete, CI validation in progress (2026-12-16)
+## P241 — Pelvis-anchored leg anatomy — implementation and exact-head CI complete (2026-12-16)
 
 **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P241.md](docs/ARGOS_HANDOFF_P241.md).
 
@@ -1323,7 +1323,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Carry body lift/crouch through the upper legs while compensating the lower-leg offset so each foot remains on its authored floor anchor. Greaves, knee planes and shin highlights use the same attachment geometry.
 - [x] Give bare-torso fighters the same shaped pelvis bridge as armored schools.
 - [x] Add native geometry checks for movement extremes and 384 school/physique/torso-offset combinations; update existing body-art and side-profile contracts to enforce the pelvis-rooted model.
-- [ ] Exact-head Game CI and Godot Native CI validation after the P241 handoff checkpoint.
-- [ ] Inspect the refreshed production atlas and live Arena captures at normal size; manual review on the owner's target PC/GPU remains outstanding.
+- [x] Exact-head Game CI #1047 passed 717/717 on Ubuntu and 717/717 on Windows; exact-head Godot Native CI #1523 passed all 47 workflow steps with zero failures.
+- [x] Inspect the production atlas and 1v1 Arena sequence at enlarged pixel scale; the pelvis bridge and thigh roots remain connected through guard/attack poses. Manual review on the owner's target PC/GPU remains outstanding.
 
 **Boundary:** preserve the 32×40 grid, source pose indices, animation timers, combat rules and save schema. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.

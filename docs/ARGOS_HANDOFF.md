@@ -2438,3 +2438,16 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 2. Inspect the refreshed pixel atlas and Arena screenshots at normal scale; manual target-PC/GPU review remains outstanding.
 3. Keep the work isolated on this branch; do not open a PR, merge, release or modify `main`.
 
+
+
+### P241 exact-head validation complete — 2026-12-16
+
+**Exact tested HEAD:** `3938da6420a64ba04bf8e6b3bc6fd2effc3570a5` on `chatgpt/p235-gladiator-design-pass`.
+
+- Game CI #1047: 717/717 Ubuntu and 717/717 Windows.
+- Godot Native CI #1523: 47/47 steps succeeded; zero failures. Godot 4.7.2 import/parse/boot, native pixel renderer and gameplay suites, Allegro inspector and bitmap/alpha validation, atlas export, Arena/Ludus/UI captures, frame-budget profiling and Windows/Linux exports all completed.
+- Atlas artifact: https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16982401522. Arena artifacts: 1v1 https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16981378193; 3v3 https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16981747500; 5v5 https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16981757467. Windows/Linux exports: https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16980644450.
+- Reviewed the 32×40 production atlas and the 1v1 Arena sequence at enlarged pixel scale. In the inspected guard and attack frames the waist bridge joins the upper thighs; the pelvis height cap and lower-leg compensation preserve the authored foot anchors.
+- The target-PC/GPU live playthrough remains open. CI captures are not a final approval at the user's normal display scale.
+- No PR, merge, release or `main` change.
+

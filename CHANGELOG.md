@@ -1,10 +1,12 @@
 ## 2026-12-16 — P241 pelvis-anchored leg anatomy
 
-- Re-rooted both upper legs beneath the pelvis and made their positions follow torso/body translation, eliminating the fixed screen-space gap between the lower body and torso.
-- Kept planted foot anchors stable through torso lift/crouch by compensating lower-leg follow-through; greaves, knees and shin planes use the same geometry.
-- Applied the shaped hip bridge to bare-torso fighters as well as armored schools.
-- Added native coverage for all 16 schools, four physiques and torso movement extremes, plus source contracts for the new anatomy pipeline. Exact-head CI validation is pending.
-
+- Root cause: the far and lead thighs were positioned from fixed screen-space roots, so torso lift/shift during attack, recovery and gait could leave the pelvis above the legs. Bare-torso fighters also missed the shared pelvis bridge.
+- Anchored both thigh roots to the waist with bounded school/pose hip sway. Capped the top of the thighs at the pelvis bridge and carried that offset through the shins/greaves so the authored foot contacts remain fixed. The bridge is rendered once for armored and bare-torso fighters.
+- Added native image/geometry coverage for extreme body motion and a 384-case matrix across 16 schools, 4 physiques, two horizontal offsets and three vertical offsets. Updated body-articulation, side-profile and renderer source contracts.
+- Preserved the native 32×40 grid, all pose indices/timers, combat semantics and save schema.
+- Exact-head Game CI #1047 passed 717/717 on Ubuntu and 717/717 on Windows. Exact-head Godot Native CI #1523 passed all 47 steps with zero failures, including native pixel renderer tests, Allegro validation, production atlas export, Arena/Ludus/UI captures, frame-budget probe and Windows/Linux exports.
+- Reviewed the production pixel atlas and 1v1 Arena sequence/crop from Native CI. The pelvis-to-thigh connection stays continuous in the inspected guard and attack samples. Manual live play on the owner's target PC/GPU remains outstanding.
+- Production atlas artifact: https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16982401522. Arena review artifacts: [1v1](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16981378193), [3v3](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16981747500), [5v5](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16981757467). Windows/Linux build artifact: https://github.com/franfische-spec/sands-gladiatus/actions/runs/49763935647/artifacts/16980644450.
 ## 2026-12-16 — P240 weapon- and school-specific attack poses
 
 - Added eight authored weapon-family pose profiles and sixteen school-specific attack accents using whole-pixel offsets within the native 32×40 renderer.
