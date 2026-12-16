@@ -812,6 +812,22 @@ func _run_suite() -> void:
 				distinct_gait_profiles += 1
 		if distinct_gait_profiles < 6:
 			failures.append("School-specific gait profiles collapsed into the same pixel composition.")
+		var retreat_profile_images: Array[Image] = []
+		for gait_profile_id in gait_profile_ids:
+			var retreat_gait_fighter: Dictionary = lean_physique.duplicate(true)
+			retreat_gait_fighter["stanceProfile"] = gait_profile_id
+			retreat_profile_images.append(pixel_renderer.render_locomotion_frame(retreat_gait_fighter, 2, true, false))
+		var distinct_retreat_profiles := 0
+		for gait_index in range(retreat_profile_images.size()):
+			var matches_earlier_retreat := false
+			for earlier_index in range(gait_index):
+				if _count_different_pixels(retreat_profile_images[gait_index], retreat_profile_images[earlier_index], 0, 31, 0, 39) < 4:
+					matches_earlier_retreat = true
+					break
+			if not matches_earlier_retreat:
+				distinct_retreat_profiles += 1
+		if distinct_retreat_profiles < 6:
+			failures.append("School-specific retreat profiles collapsed into the same pixel composition.")
 		var heavy_gait_fighter: Dictionary = lean_physique.duplicate(true)
 		heavy_gait_fighter["physique"] = "heavy"
 		var lean_gait_image: Image = pixel_renderer.render_locomotion_frame(lean_physique, 2, false, false)
