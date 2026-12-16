@@ -786,9 +786,8 @@ func _run_suite() -> void:
 		if locomotion_descriptors.size() != 8:
 			failures.append("The native pixel catalogue must provide eight authored alternating locomotion poses.")
 		var locomotion_images: Array[Image] = []
-		for locomotion_variant in locomotion_descriptors:
-			var locomotion_descriptor: Dictionary = locomotion_variant
-			locomotion_images.append(pixel_renderer.render_frame(lean_physique, 0, false, locomotion_descriptor))
+		for locomotion_index in range(locomotion_descriptors.size()):
+			locomotion_images.append(pixel_renderer.render_locomotion_frame(lean_physique, locomotion_index, false, false))
 		if locomotion_images.size() == 8:
 			for gait_index in range(locomotion_images.size()):
 				var next_gait_index := (gait_index + 1) % locomotion_images.size()
@@ -796,14 +795,36 @@ func _run_suite() -> void:
 					failures.append("Adjacent locomotion gait frames %d and %d do not visibly change their leg and foot placement." % [gait_index, next_gait_index])
 				if locomotion_images[gait_index].get_width() != 32 or locomotion_images[gait_index].get_height() != 40:
 					failures.append("Authored locomotion poses must preserve the 32×40 native sprite grid.")
+		var gait_profile_ids: Array[String] = ["square", "pressing", "bladed", "wide", "mobile", "hunter", "compact", "ranged"]
+		var gait_profile_images: Array[Image] = []
+		for gait_profile_id in gait_profile_ids:
+			var gait_fighter: Dictionary = lean_physique.duplicate(true)
+			gait_fighter["stanceProfile"] = gait_profile_id
+			gait_profile_images.append(pixel_renderer.render_locomotion_frame(gait_fighter, 2, false, false))
+		var distinct_gait_profiles := 0
+		for gait_index in range(gait_profile_images.size()):
+			var matches_earlier_profile := false
+			for earlier_index in range(gait_index):
+				if _count_different_pixels(gait_profile_images[gait_index], gait_profile_images[earlier_index], 0, 31, 0, 39) < 4:
+					matches_earlier_profile = true
+					break
+			if not matches_earlier_profile:
+				distinct_gait_profiles += 1
+		if distinct_gait_profiles < 6:
+			failures.append("School-specific gait profiles collapsed into the same pixel composition.")
+		var heavy_gait_fighter: Dictionary = lean_physique.duplicate(true)
+		heavy_gait_fighter["physique"] = "heavy"
+		var lean_gait_image: Image = pixel_renderer.render_locomotion_frame(lean_physique, 2, false, false)
+		var heavy_gait_image: Image = pixel_renderer.render_locomotion_frame(heavy_gait_fighter, 2, false, false)
+		if _count_different_pixels(lean_gait_image, heavy_gait_image, 0, 31, 0, 39) < 4:
+			failures.append("Lean and heavy recruit physiques did not produce different locomotion weight.")
 
 		var retreat_descriptors: Array = database.sprites.get("templates", {}).get("retreatFrames", [])
 		if retreat_descriptors.size() != 8:
 			failures.append("The native pixel catalogue must provide eight guarded retreat poses.")
 		var retreat_images: Array[Image] = []
-		for retreat_variant in retreat_descriptors:
-			var retreat_descriptor: Dictionary = retreat_variant
-			retreat_images.append(pixel_renderer.render_frame(lean_physique, 0, false, retreat_descriptor))
+		for retreat_index in range(retreat_descriptors.size()):
+			retreat_images.append(pixel_renderer.render_locomotion_frame(lean_physique, retreat_index, true, false))
 		if retreat_images.size() == 8:
 			for retreat_index in range(retreat_images.size()):
 				var next_retreat_index := (retreat_index + 1) % retreat_images.size()
