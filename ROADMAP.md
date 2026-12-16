@@ -1400,7 +1400,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P246 — Stage 2 contact-timing engine pass — implementation checkpoint (2026-12-16)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P246.md](docs/ARGOS_HANDOFF_P246.md).
+**P246 handoff supplement:** [docs/ARGOS_HANDOFF_P246.md](docs/ARGOS_HANDOFF_P246.md).
 
 - [x] Record the exact P246 Tajo (470 ms total / 280 ms contact) and Estocada (490 ms total / 300 ms contact) frame timing for Murmillo and Thraex.
 - [x] Add a separate animation timing/contact library and explicitly label hand-annotated weapon geometry and derived root motion; the source manifest does not include those values.
