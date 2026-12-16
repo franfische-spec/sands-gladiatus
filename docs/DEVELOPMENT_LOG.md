@@ -151,5 +151,6 @@
 - Added sixteen authored whole-pixel head accents so schools that share a helmet family, or fight bareheaded, retain a distinct head/helmet contour and readable identity.
 - Layered the accents after the existing helmet, personal hair and face details in the native 32×40 pixel renderer; accents mirror through the existing fighter sprite transform.
 - Added native head-crop comparisons for all sixteen schools against a renderer with the new layer removed, plus unique profile/data contracts and a dedicated 32×640 review atlas.
-- Added the new head atlas to Allegro validation and the native CI artistic-review artifact. Exact-head CI is pending; no visual sign-off is claimed before the atlas and captures are inspected.
+- Added the new head atlas to Allegro validation and the native CI artistic-review artifact. Exact-head Game CI #1068 passed 731/731 on Ubuntu and Windows; Godot Native CI #1547 completed 46 steps with zero failures.
+- Inspected the 32×640 school head atlas at 8× nearest-neighbour and the companion 1v1 Arena capture/sequence. The atlas is structurally correct, but normal-scale fighter readability and Arena composition still need a broader art pass.
 - No combat rules, animation source-frame IDs, timers, campaign/save schema or Arena staging code changed. Manual target-PC/GPU review remains outstanding.
