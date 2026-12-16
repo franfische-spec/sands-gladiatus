@@ -12,6 +12,7 @@ const exporter = fs.readFileSync(path.join(root, 'tools', 'export_gladiator_atla
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8');
 const schools = sprites.pixelArt.schools;
 const profiles = sprites.templates.schoolHeadAccents;
+const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
 const allowedPaletteTokens = new Set(['K', 'g', 'y', 'b', '1', '2', '3', 'u', 'w', 'r', 'R']);
 
 test('all sixteen schools author distinct head and helmet silhouette accents', () => {
@@ -52,4 +53,12 @@ test('the school head review atlas is exported and checked by Allegro in native 
   assert.ok(exporter.includes('func _export_school_head_identity_review_atlas'));
   assert.ok(workflow.includes('tests/native-school-head-identity.test.cjs'));
   assert.ok(workflow.includes('art/generated/gladiator-school-head-identity-review-atlas-32x40.png 32 40'));
+});
+
+test('P245 is the sole latest numbered handoff and P244 remains historical', () => {
+  assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
+  const latest = [...roadmap.matchAll(/\*\*Latest handoff supplement:\*\* \[(docs\/ARGOS_HANDOFF_P(\\d+)\.md)\]/g)];
+  assert.equal(latest.length, 1);
+  assert.equal(latest[0][1], 'docs/ARGOS_HANDOFF_P245.md');
+  assert.ok(roadmap.includes('**P244 historical handoff supplement:** [docs/ARGOS_HANDOFF_P244.md]'));
 });
