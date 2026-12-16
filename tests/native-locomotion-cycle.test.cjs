@@ -34,6 +34,8 @@ test('the pixel renderer accepts a pose override without changing the combat atl
   assert.match(renderer, /func locomotion_frame_descriptor\(fighter: Dictionary, frame_index: int, retreat: bool = false\) -> Dictionary/);
   assert.match(renderer, /func render_locomotion_frame\(fighter: Dictionary, frame_index: int, retreat: bool = false, rival: bool = false\) -> Image/);
   assert.match(renderer, /frame\["locomotionPhase"\] = "retreat" if retreat else "approach"/);
+  assert.match(renderer, /if str\(frame\.get\("weaponPose", "guard"\)\) == "guard" and not frame\.has\("locomotionPhase"\)/);
+  assert.match(renderer, /if BEAST_RULES_SCRIPT\.is_beast_actor\(fighter\):\s*return frame/);
   assert.match(fighter, /renderer\.render_locomotion_frame\(fighter_data, locomotion_index, false, rival_tint\)/);
   assert.ok(fighter.includes('return [24, 25, 26, 27, 28, 29, 30, 31]'));
   assert.match(fighter, /normalized in \["idle", "guard", "approach", "retreat"\]/);
@@ -46,7 +48,7 @@ test('retreat uses eight guarded reverse-step poses and stays separate from a do
   assert.ok(frames.every(frame => frame.torsoLean < 0), 'retreat shifts weight away from the opponent');
   assert.match(fighter, /var retreat_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("retreatFrames", \[\]\)/);
   assert.match(fighter, /renderer\.render_locomotion_frame\(fighter_data, retreat_index, true, rival_tint\)/);
-  assert.match(fighter, /renderer\.render_locomotion_frame\(fighter_data, retreat_index, true, rival_tint\)/);
+  assert.match(fighter, /renderer\.render_locomotion_frame\(fighter_data, source_frame - base_frames\.size\(\), false, rival_tint\)/);
   assert.ok(fighter.includes('return [32, 33, 34, 35, 36, 37, 38, 39]'));
   assert.match(fighter, /normalized in \["idle", "guard", "approach", "retreat"\]/);
   assert.ok(combat.includes('actor["phase"] = "retreat"'), 'continuous retreat has its own combat phase');
