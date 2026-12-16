@@ -10,6 +10,10 @@ const renderer = fs.readFileSync(path.join(root, 'scripts', 'pixel_template_rend
 const fighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8').replace(/\r\n/g, '\n');
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8').replace(/\r\n/g, '\n');
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8').replace(/\r\n/g, '\n');
+const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8').replace(/\r\n/g, '\n');
+const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^\]]+\]\((docs\/ARGOS_HANDOFF_P\d+\.md)\)/)?.[1];
+const latestHandoff = latestHandoffPath ? fs.readFileSync(path.join(root, latestHandoffPath), 'utf8') : '';
+
 
 const expectedProfiles = {
   blade: 'gladius',
@@ -90,4 +94,12 @@ test('Arena and Ludus sprites use pre-rendered strike/riposte variants without c
   assert.match(native, /strike and riposte variants collapsed into the same pose/);
   assert.match(native, /Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven weapon-specific strike and eleven riposte textures/);
   assert.match(workflow, /tests\/native-weapon-pose-identity\.test\.cjs/);
+});
+
+test('P240 is the unique latest handoff and records the attack pose checkpoint', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P240.md');
+  assert.match(latestHandoff, /^# P240 — Weapon and school-specific attack poses/);
+  assert.match(latestHandoff, /Next 1–3 actions/);
+  assert.match(roadmap, /P239 historical handoff supplement/);
+  assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
 });
