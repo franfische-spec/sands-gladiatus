@@ -141,7 +141,7 @@ test('P246 is the unique latest handoff while P245 and P244 remain historical', 
   assert.match(latestHandoff, /Next 1–3 actions/);
   assert.match(latestHandoff, /64×64/);
   assert.ok(roadmap.includes('**P245 historical handoff supplement:** [docs/ARGOS_HANDOFF_P245.md]'));
-  assert.match(p245Handoff, /^## P245 — School-specific head and helmet silhouettes/);
+  assert.match(p245Handoff, /^# P245 — School-specific head and helmet silhouettes/);
   assert.ok(roadmap.includes('**P244 historical handoff supplement:** [docs/ARGOS_HANDOFF_P244.md]'));
   assert.match(p244Handoff, /^# P244 — School-specific riposte counterattacks/);
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
