@@ -2517,3 +2517,14 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 3. Keep the branch isolated; manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
 
 **Boundary:** preserve 32×40 pixel scale, nearest-neighbour enlargement, original combat source IDs, combat rules, save schema and timer values.
+
+
+## P245 — School-specific head and helmet silhouettes — implementation checkpoint (2026-12-16)
+
+- Added sixteen data-driven head identity profiles and native renderer composition after existing helmet, hair and face detail.
+- The profiles distinguish shared helmet families and bareheaded schools through whole-pixel crests, brow wraps, rear ties, cheek flanges, braids and rivet clusters; they preserve the 32×40 grid and mirror with the current fighter transform.
+- Added a native all-school head-crop comparison against the no-accent renderer, Node data/source contracts, a 32×640 review atlas, and Allegro/CI artifact checks.
+- Exact-head Game CI and Godot Native CI are pending. Do not claim the atlas, native render comparisons, or captures passed until the exact HEAD completes and the generated atlas is inspected.
+- P244 school-specific riposte validation is also included in the next exact-head CI run; its implementation was present but its previous handoff still marked validation pending.
+- Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding. No PR, merge, release or `main` change.
+
