@@ -24,13 +24,16 @@ Improve character readability at normal gameplay scale by giving each school an 
 - Source pose IDs, attack/parry/recovery timers, combat resolution and save schema.
 - No Arena-stage/performance source changes.
 
-## Validation
+## Validation — exact-head CI and atlas inspection complete
 
-Exact-head Game CI and Godot Native CI are pending on the updated branch. Do not mark the new profile matrix, native pixel comparisons, Allegro validation or atlas export as passed until the workflows finish successfully and the generated atlas is inspected.
+**Exact tested code HEAD:** `3e4f68181b73937f38b634de488fe85f1668e0d6`.
 
-The P244 school-specific riposte implementation is also included in the same exact-head validation. Its handoff previously recorded CI and visual inspection as pending.
-
-Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding. CI software rendering is not hardware sign-off.
+- Game CI [#1068](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49789503157): **731/731 tests passed on Ubuntu and 731/731 on Windows**.
+- Godot Native CI [#1547](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49789502875): **46 workflow steps completed with zero failures**, including import/parse/boot, native renderer and combat tests, Allegro atlas validation, review exports, Arena/Ludus/UI captures, frame-budget profiling and Windows/Linux desktop exports.
+- Inspected the new **32×640** school head identity atlas at 8× nearest-neighbour. All sixteen school rows are present and the authored accents render on the native 32×40 grid.
+- Also inspected the **352×640** P244 school riposte atlas at 4× nearest-neighbour and the associated 1v1 arena capture/sequence strip.
+- These CI/artifact checks are not final art approval: the 1v1 capture still shows a lot of unused sand around relatively small fighters. The next visual slice should improve scene scale, fighter prominence and arena composition rather than add isolated micro-details.
+- Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding. CI software rendering is not hardware sign-off.
 
 ## Next 1–3 actions
 
