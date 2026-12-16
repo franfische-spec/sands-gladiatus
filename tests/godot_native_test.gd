@@ -939,6 +939,58 @@ func _run_suite() -> void:
 			if _count_different_pixels(shared_school_attack, accented_school_attack, 0, 31, 0, 39) < 1:
 				failures.append("School %s did not contribute its own whole-pixel attack accent." % school_attack_id)
 
+		var school_riposte_profiles: Dictionary = database.sprites.get("templates", {}).get("schoolRiposteProfiles", {})
+		if school_riposte_profiles.size() != 16:
+			failures.append("Every school must author its own eleven-stage riposte counterattack profile.")
+		var school_riposte_profile_signatures: Dictionary = {}
+		var school_riposte_image_signatures: Dictionary = {}
+		var no_riposte_profile_data: Dictionary = database.sprites.duplicate(true)
+		var no_riposte_profile_templates: Dictionary = no_riposte_profile_data.get("templates", {}).duplicate(true)
+		no_riposte_profile_templates["schoolRiposteProfiles"] = {}
+		no_riposte_profile_data["templates"] = no_riposte_profile_templates
+		var no_school_riposte_renderer = renderer_script.new()
+		no_school_riposte_renderer.configure(no_riposte_profile_data)
+		for school_riposte_id in school_attack_ids:
+			var riposte_actor: Dictionary = lean_physique.duplicate(true)
+			riposte_actor["classId"] = school_riposte_id
+			riposte_actor["gear"] = {"weapon": "gladius"}
+			var riposte_profile: Dictionary = school_riposte_profiles.get(school_riposte_id, {})
+			var riposte_frames: Array = riposte_profile.get("frames", [])
+			if riposte_frames.size() != 11 or str(riposte_profile.get("style", "")).is_empty():
+				failures.append("School %s has no complete eleven-stage riposte profile." % school_riposte_id)
+			var school_riposte_signature := JSON.stringify(riposte_frames)
+			if school_riposte_profile_signatures.has(school_riposte_signature):
+				failures.append("Schools %s and %s share the same riposte counterattack profile." % [str(school_riposte_profile_signatures[school_riposte_signature]), school_riposte_id])
+			school_riposte_profile_signatures[school_riposte_signature] = school_riposte_id
+			for riposte_frame_index in range(riposte_frames.size()):
+				var riposte_stage: Dictionary = riposte_frames[riposte_frame_index]
+				if riposte_stage.is_empty():
+					failures.append("School %s has an empty riposte stage %d." % [school_riposte_id, riposte_frame_index])
+				for value in riposte_stage.values():
+					if not (value is int):
+						failures.append("School %s riposte stage %d escaped whole-pixel offsets." % [school_riposte_id, riposte_frame_index])
+						break
+			var school_riposte_descriptor: Dictionary = pixel_renderer.weapon_attack_frame_descriptor(riposte_actor, 10, true)
+			if not bool(school_riposte_descriptor.get("weaponAttackRiposte", false)) or str(school_riposte_descriptor.get("schoolRiposteProfile", "")).is_empty():
+				failures.append("School %s did not resolve its school-authored riposte descriptor." % school_riposte_id)
+			if int(school_riposte_descriptor.get("schoolRiposteStage", -1)) != 4:
+				failures.append("School %s lost the source-frame mapping for its fourth riposte key pose." % school_riposte_id)
+			var school_riposte_image: Image = pixel_renderer.render_weapon_attack_frame(riposte_actor, 10, true, false)
+			var shared_riposte_image: Image = no_school_riposte_renderer.render_weapon_attack_frame(riposte_actor, 10, true, false)
+			if _count_different_pixels(school_riposte_image, shared_riposte_image, 0, 31, 0, 39) < 2:
+				failures.append("School %s did not visibly add its unique counterattack accent over the weapon riposte." % school_riposte_id)
+			var school_riposte_signature := hash(school_riposte_image.get_data())
+			if school_riposte_image_signatures.has(school_riposte_signature):
+				failures.append("Schools %s and %s rendered an identical riposte counterattack pose." % [str(school_riposte_image_signatures[school_riposte_signature]), school_riposte_id])
+			school_riposte_image_signatures[school_riposte_signature] = school_riposte_id
+			var ordinary_strike_descriptor: Dictionary = pixel_renderer.weapon_attack_frame_descriptor(riposte_actor, 10, false)
+			if ordinary_strike_descriptor.has("schoolRiposteProfile") or bool(ordinary_strike_descriptor.get("weaponAttackRiposte", false)):
+				failures.append("School %s riposte accents leaked into its ordinary strike pose." % school_riposte_id)
+		if school_riposte_profile_signatures.size() != 16:
+			failures.append("The native renderer did not preserve sixteen unique school-specific riposte profiles.")
+		if school_riposte_image_signatures.size() != 16:
+			failures.append("The native renderer did not retain sixteen school-specific riposte image identities.")
+
 		var locomotion_descriptors: Array = database.sprites.get("templates", {}).get("locomotionFrames", [])
 		if locomotion_descriptors.size() != 8:
 			failures.append("The native pixel catalogue must provide eight authored alternating locomotion poses.")

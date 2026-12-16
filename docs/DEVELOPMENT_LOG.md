@@ -136,3 +136,11 @@
 - Warmed benchmark window 2: 301 samples each for 1v1/3v3/5v5; p95/p99/max 16.67 ms and zero frames over 16.67 ms. Window 1 startup spikes remain separately reported in the P243 handoff. CI uses Mesa llvmpipe software rendering, not the owner's GPU.
 - Artifacts: [new and production atlases 16993024596](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16993024596); [1v1 Arena 16992683133](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16992683133); [3v3 Arena 16992079903](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16992079903); [5v5 Arena 16992153331](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16992153331); [frame budget 16990859629](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16990859629); [Windows/Linux builds 16991773757](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16991773757).
 - Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding. No PR, merge, release or `main` change.
+
+
+## P244 — School-specific riposte counterattacks — 2026-12-16
+
+- Added templates.schoolRiposteProfiles with sixteen distinct eleven-stage whole-pixel tracks, aligned to weapon frames 6–16.
+- Updated weapon_attack_frame_descriptor to compose the resolved school riposte offsets after the existing weapon-family riposte offsets and school attack accents. The descriptor exposes schoolRiposteProfile and schoolRiposteStage.
+- Applied only when riposte is true and the actor is not a beast. Ordinary attacks and beast animation remain untouched. Existing PixelFighter riposte pre-rendering and Ludus preview paths use the shared descriptor automatically.
+- Added native comparison against a renderer with the school-riposte table removed, image/profile uniqueness checks, ordinary-strike isolation checks, Node data/source contracts and an eleven-column × sixteen-school review atlas. Exact-head CI is pending.

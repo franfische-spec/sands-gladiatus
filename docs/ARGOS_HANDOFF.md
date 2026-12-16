@@ -2496,3 +2496,24 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 3. Keep the branch isolated; no PR, merge, release or `main` change.
 
 **Boundary:** preserve the 32×40 pixel scale, nearest-neighbour enlargement, original combat source IDs, combat rules, save schema and timer values.
+
+
+## P244 — School-specific riposte counterattacks — implementation checkpoint (2026-12-16)
+
+**Branch:** chatgpt/p235-gladiator-design-pass  
+**Base HEAD:** 11c1c727095a870111f7b2598db688d759864c68  
+**P244 implementation commit:** pending exact push verification.
+
+- Added eleven whole-pixel riposte stages for each of the sixteen schools, aligned to existing weapon source frame IDs 6–16.
+- The renderer composes each school counterattack profile after the existing weapon-family riposte offsets and school attack accents. The resolved school riposte style and stage are included in descriptor metadata.
+- The layer is applied only to non-beast actors when rendering an earned riposte. Ordinary strikes, weapon-family attack profiles, combat timers and beast animation are unchanged.
+- Added native profile/image uniqueness and no-school-riposte comparison tests, ordinary-strike isolation tests, a Node source/data contract and a dedicated riposte atlas export with Allegro validation.
+- Exact-head Game CI and Godot Native CI are pending. No visual review has been claimed yet.
+- No PR, merge, release or main change.
+
+**Next 1–3 actions**
+1. Run exact-head Game CI and Godot Native CI; repair any source parsing, visual uniqueness or rendering regressions.
+2. Inspect the 352×640 eleven-stage riposte atlas and deterministic parry-earned 1v1 sequence at 4× nearest-neighbour.
+3. Keep the branch isolated; manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
+
+**Boundary:** preserve 32×40 pixel scale, nearest-neighbour enlargement, original combat source IDs, combat rules, save schema and timer values.

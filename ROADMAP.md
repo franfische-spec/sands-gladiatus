@@ -1347,7 +1347,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P243 — Weapon-specific parry and recovery poses — implementation and exact-head CI complete (2026-12-16)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P243.md](docs/ARGOS_HANDOFF_P243.md).
+**P243 historical handoff supplement:** [docs/ARGOS_HANDOFF_P243.md](docs/ARGOS_HANDOFF_P243.md).
 
 - [x] Add six-stage defensive accents for eight weapon families, layered over each school's existing six-stage defensive profile.
 - [x] Add six school-specific return-to-guard poses for all sixteen schools and six weapon-family recovery accents for blade, thrust, heavy, rapid, punch, ranged, scissor and control.
@@ -1361,3 +1361,18 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Manual playthrough at normal size on the owner's target PC/GPU remains outstanding.
 
 **Boundary:** retain the native 32×40 grid and nearest-neighbour pixel edges. CI uses software rendering and is not a hardware guarantee. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
+
+
+## P244 — School-specific riposte counterattacks — implementation checkpoint (2026-12-16)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P244.md](docs/ARGOS_HANDOFF_P244.md).
+
+- [x] Add eleven authored riposte-stage offsets for every one of the sixteen schools, aligned to existing weapon attack frame IDs 6–16.
+- [x] Compose the school counterattack profile after the existing weapon-family riposte offsets and school attack accents; expose the resolved style/stage in the renderer descriptor.
+- [x] Apply the new layer only to human-fighter ripostes. Ordinary strikes and beast animation remain unchanged.
+- [x] Add native checks for sixteen unique profile arrays and rendered signatures, pixel-difference against the no-school-riposte renderer, and no leakage into ordinary strikes.
+- [x] Add a 352×640 school riposte review atlas (eleven columns × sixteen schools), Node source/data contracts and Allegro/CI validation.
+- [ ] Exact-head Game CI and Godot Native CI validation; inspect the new atlas and deterministic parry-earned riposte sequence.
+- [ ] Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
+
+**Boundary:** preserve 32×40 pixel scale, nearest-neighbour edges, original 24 source frame IDs, weapon attack profiles, combat timers, combat rules and save schema. Stay on chatgpt/p235-gladiator-design-pass; no PR, merge, release or main change.

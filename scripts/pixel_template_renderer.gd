@@ -163,6 +163,15 @@ func weapon_attack_frame_descriptor(fighter: Dictionary, frame_index: int, ripos
 	var school_accents: Dictionary = templates.get("schoolAttackAccents", {})
 	var school_offsets: Dictionary = school_accents.get(class_id, {})
 	_apply_attack_pixel_offsets(frame, school_offsets)
+	if riposte and not BEAST_RULES_SCRIPT.is_beast_actor(fighter):
+		var school_riposte_profiles: Dictionary = templates.get("schoolRiposteProfiles", {})
+		var school_riposte_profile: Dictionary = school_riposte_profiles.get(class_id, {})
+		var school_riposte_frames: Array = school_riposte_profile.get("frames", [])
+		if school_riposte_frames.size() == profile_frames.size():
+			var school_riposte_offsets: Dictionary = school_riposte_frames[profile_index]
+			_apply_attack_pixel_offsets(frame, school_riposte_offsets)
+			frame["schoolRiposteProfile"] = str(school_riposte_profile.get("style", class_id))
+			frame["schoolRiposteStage"] = profile_index
 	frame["weaponAttackProfile"] = profile_id
 	frame["weaponAttackStage"] = profile_index
 	frame["weaponAttackRiposte"] = riposte

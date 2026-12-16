@@ -133,11 +133,11 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P243 is the unique latest handoff and preserves the historical defensive pose work', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P243.md');
-  assert.match(latestHandoff, /^# P243 — Weapon-specific parry and recovery poses/);
+test('P244 is the unique latest handoff and preserves the historical weapon parry/recovery work', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P244.md');
+  assert.match(latestHandoff, /^# P244 — School-specific riposte counterattacks/);
   assert.match(latestHandoff, /Next 1–3 actions/);
-  assert.match(latestHandoff, /eight weapon families/);
+  assert.match(latestHandoff, /sixteen schools/);
   assert.match(latestHandoff, /32×40 pixel scale/);
   assert.match(roadmap, /P240 historical handoff supplement/);
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));

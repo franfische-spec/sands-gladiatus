@@ -1,3 +1,9 @@
+## 2026-12-16 — P244 school-specific riposte counterattacks
+
+- Added eleven authored riposte-stage offsets for each of the sixteen schools. The school counterattack layer composes over the existing weapon-family riposte profile and school attack accent.
+- Routed the layer only through human-fighter riposte rendering, which is already shared by full combat and Ludus previews. Ordinary strikes and beast animation remain unchanged.
+- Added native 16-school image/profile comparisons, Node data/source contracts and a dedicated 352×640 riposte review atlas with Allegro validation wiring. Exact-head CI and visual review are pending.
+
 ## 2026-12-16 — P243 weapon-specific parry and return-to-guard poses
 
 - Added eight weapon-family defensive signatures layered over sixteen school parry profiles: blade, thrust, heavy, rapid, punch, ranged, scissor and control.
