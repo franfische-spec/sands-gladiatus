@@ -144,3 +144,12 @@
 - Updated weapon_attack_frame_descriptor to compose the resolved school riposte offsets after the existing weapon-family riposte offsets and school attack accents. The descriptor exposes schoolRiposteProfile and schoolRiposteStage.
 - Applied only when riposte is true and the actor is not a beast. Ordinary attacks and beast animation remain untouched. Existing PixelFighter riposte pre-rendering and Ludus preview paths use the shared descriptor automatically.
 - Added native comparison against a renderer with the school-riposte table removed, image/profile uniqueness checks, ordinary-strike isolation checks, Node data/source contracts and an eleven-column × sixteen-school review atlas. Exact-head CI is pending.
+
+
+## P245 — School-specific head and helmet silhouettes — 2026-12-16
+
+- Added sixteen authored whole-pixel head accents so schools that share a helmet family, or fight bareheaded, retain a distinct head/helmet contour and readable identity.
+- Layered the accents after the existing helmet, personal hair and face details in the native 32×40 pixel renderer; accents mirror through the existing fighter sprite transform.
+- Added native head-crop comparisons for all sixteen schools against a renderer with the new layer removed, plus unique profile/data contracts and a dedicated 32×640 review atlas.
+- Added the new head atlas to Allegro validation and the native CI artistic-review artifact. Exact-head CI is pending; no visual sign-off is claimed before the atlas and captures are inspected.
+- No combat rules, animation source-frame IDs, timers, campaign/save schema or Arena staging code changed. Manual target-PC/GPU review remains outstanding.
