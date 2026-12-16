@@ -24,14 +24,19 @@ Make a parry-earned counterattack read as the identity of the gladiator's school
 - Existing weapon-family strike/riposte offsets and all combat timers.
 - No change to combat resolution, save schema, Arena staging, beast animation or main.
 
-## Validation
+## Validation — exact-head CI complete
 
-Exact-head Game CI and Godot Native CI are pending. Do not mark source contracts, Godot parsing, image comparisons, Allegro, screenshots or builds as passed until the final exact-head workflow runs complete. No visual sign-off is claimed before artifact inspection.
+**Exact tested code HEAD:** `3e4f68181b73937f38b634de488fe85f1668e0d6`.
+
+- Game CI [#1068](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49789503157): **731/731 tests passed on Ubuntu and 731/731 on Windows**.
+- Godot Native CI [#1547](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49789502875): **46 workflow steps completed with zero failures**, including Godot 4.7.2 import/boot, native renderer and combat tests, Allegro validation, review-atlas exports, Arena/Ludus/UI captures, frame-budget profiling and Windows/Linux desktop exports.
+- Inspected the **352×640** school riposte atlas at 4× nearest-neighbour. It preserves sixteen school rows and eleven weapon-riposte stages per school. The 1v1 arena capture and sequence strip were also inspected; they are not a dedicated deterministic parry-earned riposte capture.
+- Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding. CI uses software rendering and is not hardware sign-off.
 
 ## Next 1–3 actions
 
-1. Verify the exact pushed branch HEAD and complete Game CI and Godot Native CI.
-2. Inspect the 352×640 riposte atlas (eleven stages × sixteen schools) and the parry-earned 1v1 counterattack sequence at 4× nearest-neighbour.
-3. Fix any renderer/data/test regressions. Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
+1. Add a deterministic capture that proves a parry-earned riposte visibly plays through its school-specific stages in a real 1v1 bout.
+2. Complete a manual normal-scale playthrough on the owner's target PC/GPU.
+3. Continue the wider Domina-aligned visual pass without changing existing combat timing or frame contracts.
 
 **Technical note:** the school riposte profiles use existing weapon frames 6–16. The 32×40 pixel scale, weapon family identities, original source pose IDs and combat timers are unchanged.
