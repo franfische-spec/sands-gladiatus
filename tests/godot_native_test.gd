@@ -205,9 +205,9 @@ func _run_suite() -> void:
 			var actual_near_ankle := int(hip_layout.get("nearY", -999)) + leg_height_for_case - 2 + int(hip_layout.get("nearFootFollow", 999))
 			if actual_far_ankle != expected_far_ankle or actual_near_ankle != expected_near_ankle:
 				failures.append("Torso lift/crouch shifted a planted ankle away from its authored foot anchor.")
-			if int(hip_layout.get("farY", -999)) != hip_leg_top + hip_body_y + hip_back_y + 1:
+			if int(hip_layout.get("farY", -999)) != mini(hip_leg_top + hip_body_y + hip_back_y + 1, 24 + hip_body_y):
 				failures.append("Rear thigh did not follow the moving pelvis vertically.")
-			if int(hip_layout.get("nearY", -999)) != hip_leg_top + hip_body_y + hip_front_y:
+			if int(hip_layout.get("nearY", -999)) != mini(hip_leg_top + hip_body_y + hip_front_y, 24 + hip_body_y):
 				failures.append("Lead thigh did not follow the moving pelvis vertically.")
 			if int(hip_layout.get("farY", 999)) > 24 + hip_body_y or int(hip_layout.get("nearY", 999)) > 24 + hip_body_y:
 				failures.append("Upper thigh began below the pelvis bridge in hip case %s." % str(hip_case))
