@@ -107,7 +107,7 @@ test('Arena and Ludus sprites use pre-rendered strike/riposte variants without c
 test('pelvis-anchored legs follow torso motion and preserve foot contacts', () => {
   assert.match(renderer, /func _profile_leg_layout\(/);
   assert.match(renderer, /var waist_left := 14 \+ body_x/);
-  assert.match(renderer, /waist_left - safe_width \+ 1 \+ rear_hip_sway/);
+  assert.match(renderer, /waist_left - safe_width \+ 2 \+ rear_hip_sway/);
   assert.match(renderer, /waist_left \+ 2 \+ lead_hip_sway/);
   assert.match(renderer, /"farY": far_y/);
   assert.match(renderer, /"nearY": near_y/);
@@ -115,6 +115,10 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(renderer, /"nearFootFollow": front_foot_y - body_y/);
   assert.match(renderer, /far_foot_follow, leg_height/);
   assert.match(renderer, /near_foot_follow, leg_height/);
+  assert.match(renderer, /var hip_bottom_y := 24 \+ body_y/);
+  assert.match(renderer, /mini\(leg_top_y \+ body_y \+ back_y \+ 1, hip_bottom_y\)/);
+  assert.match(renderer, /mini\(leg_top_y \+ body_y \+ front_y, hip_bottom_y\)/);
+  assert.match(native, /Upper thigh dropped below the pelvis bridge/);
   assert.match(renderer, /far_leg_y \+ 3/);
   assert.match(renderer, /near_leg_y \+ 4/);
   assert.match(renderer, /Bare-torso schools share this same single hip bridge/);

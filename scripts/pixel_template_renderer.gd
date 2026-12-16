@@ -191,10 +191,11 @@ func _profile_leg_layout(
 	var safe_width := clampi(leg_width, 4, 6)
 	var rear_hip_sway := clampi(back_x, -1, 1)
 	var lead_hip_sway := clampi(front_x, -1, 2)
-	var far_x := clampi(waist_left - safe_width + 1 + rear_hip_sway, 0, GRID_W - safe_width)
+	var far_x := clampi(waist_left - safe_width + 2 + rear_hip_sway, 0, GRID_W - safe_width)
 	var near_x := clampi(waist_left + 2 + lead_hip_sway, 0, GRID_W - safe_width)
-	var far_y := leg_top_y + body_y + back_y + 1
-	var near_y := leg_top_y + body_y + front_y
+	var hip_bottom_y := 24 + body_y
+	var far_y := mini(leg_top_y + body_y + back_y + 1, hip_bottom_y)
+	var near_y := mini(leg_top_y + body_y + front_y, hip_bottom_y)
 	# The hip follows torso lift/crouch; compensate down the leg so the ankle
 	# remains fixed to the authored planted-foot anchor.
 	return {

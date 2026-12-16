@@ -13,7 +13,7 @@ const stage = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf
 test('combatants use a side-facing profile rather than a symmetric frontal body', () => {
   assert.match(renderer, /A right-facing fighting profile/);
   assert.match(renderer, /var leg_layout := _profile_leg_layout/);
-  assert.match(renderer, /waist_left - safe_width \+ 1 \+ rear_hip_sway/);
+  assert.match(renderer, /waist_left - safe_width \+ 2 \+ rear_hip_sway/);
   assert.match(renderer, /waist_left \+ 2 \+ lead_hip_sway/);
   assert.match(renderer, /var profile_torso_width := clampi/);
   assert.match(renderer, /func _draw_profile_head/);

@@ -209,6 +209,8 @@ func _run_suite() -> void:
 				failures.append("Rear thigh did not follow the moving pelvis vertically.")
 			if int(hip_layout.get("nearY", -999)) != hip_leg_top + hip_body_y + hip_front_y:
 				failures.append("Lead thigh did not follow the moving pelvis vertically.")
+			if int(hip_layout.get("farY", 999)) > 24 + hip_body_y or int(hip_layout.get("nearY", 999)) > 24 + hip_body_y:
+				failures.append("Upper thigh began below the pelvis bridge in hip case %s." % str(hip_case))
 
 		# Exercise the pelvis/leg attachment across every school and recruit physique.
 		var anatomy_physiques := ["lean", "athletic", "stocky", "heavy"]
@@ -243,6 +245,8 @@ func _run_suite() -> void:
 						var anatomy_near_ankle := int(anatomy_layout.get("nearY", -999)) + anatomy_leg_height - 2 + int(anatomy_layout.get("nearFootFollow", 999))
 						if anatomy_far_ankle != 33 or anatomy_near_ankle != 35:
 							failures.append("Moving torso displaced a planted foot for %s / %s." % [anatomy_school, anatomy_physique])
+						if int(anatomy_layout.get("farY", 999)) > 24 + anatomy_body_y or int(anatomy_layout.get("nearY", 999)) > 24 + anatomy_body_y:
+							failures.append("Upper thigh dropped below the pelvis bridge for %s / %s." % [anatomy_school, anatomy_physique])
 
 		var stance_profiles: Dictionary = {}
 		for school_id in database.school_ids():
