@@ -1363,7 +1363,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **Boundary:** retain the native 32×40 grid and nearest-neighbour pixel edges. CI uses software rendering and is not a hardware guarantee. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
 
 
-## P244 — School-specific riposte counterattacks — implementation checkpoint (2026-12-16)
+## P244 — School-specific riposte counterattacks — implementation and exact-head CI complete (2026-12-16)
 
 **P244 historical handoff supplement:** [docs/ARGOS_HANDOFF_P244.md](docs/ARGOS_HANDOFF_P244.md).
 
@@ -1372,13 +1372,15 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Apply the new layer only to human-fighter ripostes. Ordinary strikes and beast animation remain unchanged.
 - [x] Add native checks for sixteen unique profile arrays and rendered signatures, pixel-difference against the no-school-riposte renderer, and no leakage into ordinary strikes.
 - [x] Add a 352×640 school riposte review atlas (eleven columns × sixteen schools), Node source/data contracts and Allegro/CI validation.
-- [ ] Exact-head Game CI and Godot Native CI validation; inspect the new atlas and deterministic parry-earned riposte sequence.
+- [x] Exact-head Game CI #1068 passed 731/731 on Ubuntu and Windows; Godot Native CI #1547 completed 46 steps with zero failures, including native renderer/combat tests, Allegro, review exports and desktop builds.
+- [x] Inspect the 352×640 school riposte atlas at 4× nearest-neighbour; the 16 school rows and 11 authored stages per row are present.
+- [ ] Capture a guaranteed parry-earned riposte sequence in a deterministic 1v1 bout and review it at normal gameplay scale.
 - [ ] Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
 
 **Boundary:** preserve 32×40 pixel scale, nearest-neighbour edges, original 24 source frame IDs, weapon attack profiles, combat timers, combat rules and save schema. Stay on chatgpt/p235-gladiator-design-pass; no PR, merge, release or main change.
 
 
-## P245 — School-specific head and helmet silhouettes — implementation complete, validation pending (2026-12-16)
+## P245 — School-specific head and helmet silhouettes — implementation, exact-head CI and atlas inspection complete (2026-12-16)
 
 **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P245.md](docs/ARGOS_HANDOFF_P245.md).
 
@@ -1386,7 +1388,9 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Compose each school accent after its existing helmet, hair and face layers in the native 32×40 renderer; mirror with the fighter sprite.
 - [x] Preserve the base head anatomy, school equipment, individual hair/face identity, nearest-neighbour sampling, source frame IDs, combat timing, save schema and combat rules.
 - [x] Add a 16-school native head-crop comparison against a no-accent renderer, unique profile/data contracts, a dedicated review atlas export, and Allegro/CI artifact checks.
-- [ ] Exact-head Game CI and Godot Native CI validation; inspect the 32×640 head identity atlas and its readability at 4× nearest-neighbour.
+- [x] Exact-head Game CI #1068 passed 731/731 on Ubuntu and Windows; Godot Native CI #1547 completed 46 steps with zero failures, including native pixel tests, Allegro, review exports and Windows/Linux desktop builds.
+- [x] Inspect the 32×640 school head identity atlas at 8× nearest-neighbour; all sixteen authored profiles render on the 32×40 grid.
+- [x] Inspect the related 1v1 arena capture and sequence strip; record that fighter scale and empty arena space still need a broader composition pass.
 - [ ] Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
 
 **Boundary:** visual-only renderer/data/test/export work. Stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance changes, PR, merge, release or `main` change.
