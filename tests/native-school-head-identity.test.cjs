@@ -57,7 +57,7 @@ test('the school head review atlas is exported and checked by Allegro in native 
 
 test('P245 is the sole latest numbered handoff and P244 remains historical', () => {
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.equal((roadmap.match(/\\*\\*Latest handoff supplement:/g) || []).length, 1);
+  assert.equal(roadmap.split('**Latest handoff supplement:').length - 1, 1);
   assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P245.md](docs/ARGOS_HANDOFF_P245.md).'));
   assert.ok(roadmap.includes('**P244 historical handoff supplement:** [docs/ARGOS_HANDOFF_P244.md]'));
 });
