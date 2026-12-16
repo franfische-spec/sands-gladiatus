@@ -32,7 +32,7 @@ The P244 school-specific riposte implementation is also included in the same exa
 
 Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding. CI software rendering is not hardware sign-off.
 
-## Next actions
+## Next 1–3 actions
 
 1. Verify the exact pushed branch HEAD and complete Game CI and Godot Native CI.
 2. Inspect the 32×640 head identity atlas at 4× nearest-neighbour and verify the contours remain distinct in the 1v1 and 3v3 captures.
