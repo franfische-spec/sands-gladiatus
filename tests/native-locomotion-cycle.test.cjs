@@ -31,7 +31,10 @@ test('the pixel renderer accepts a pose override without changing the combat atl
   assert.match(renderer, /func render_frame\(fighter: Dictionary, frame_index: int, rival: bool = false, pose_override: Dictionary = \{\}\)/);
   assert.match(renderer, /pose_override if not pose_override\.is_empty\(\) else frames\[normalized_index\]/);
   assert.match(fighter, /var locomotion_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("locomotionFrames", \[\]\)/);
-  assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, locomotion_frames\[locomotion_index\]\)/);
+  assert.match(renderer, /func locomotion_frame_descriptor\(fighter: Dictionary, frame_index: int, retreat: bool = false\) -> Dictionary/);
+  assert.match(renderer, /func render_locomotion_frame\(fighter: Dictionary, frame_index: int, retreat: bool = false, rival: bool = false\) -> Image/);
+  assert.match(renderer, /frame\["locomotionPhase"\] = "retreat" if retreat else "approach"/);
+  assert.match(fighter, /renderer\.render_locomotion_frame\(fighter_data, locomotion_index, false, rival_tint\)/);
   assert.ok(fighter.includes('return [24, 25, 26, 27, 28, 29, 30, 31]'));
   assert.match(fighter, /normalized in \["idle", "guard", "approach", "retreat"\]/);
 });
@@ -42,7 +45,8 @@ test('retreat uses eight guarded reverse-step poses and stays separate from a do
   assert.ok(frames.every(frame => frame.weaponPose === 'guard'), 'retreat keeps the weapon in guard');
   assert.ok(frames.every(frame => frame.torsoLean < 0), 'retreat shifts weight away from the opponent');
   assert.match(fighter, /var retreat_frames: Array = sprite_catalog\.get\("templates", \{\}\)\.get\("retreatFrames", \[\]\)/);
-  assert.match(fighter, /renderer\.render_frame\(fighter_data, 0, rival_tint, retreat_frames\[retreat_index\]\)/);
+  assert.match(fighter, /renderer\.render_locomotion_frame\(fighter_data, retreat_index, true, rival_tint\)/);
+  assert.match(fighter, /renderer\.render_locomotion_frame\(fighter_data, retreat_index, true, rival_tint\)/);
   assert.ok(fighter.includes('return [32, 33, 34, 35, 36, 37, 38, 39]'));
   assert.match(fighter, /normalized in \["idle", "guard", "approach", "retreat"\]/);
   assert.ok(combat.includes('actor["phase"] = "retreat"'), 'continuous retreat has its own combat phase');
@@ -59,6 +63,7 @@ test('approach animation uses a fluid stance-aware cadence rather than a slow-mo
   assert.doesNotMatch(fighter, /animation_phase in \["approach", "retreat"\][\s\S]*?return 0\.1[6-9]/);
   assert.match(fighter, /func _stance_locomotion_profile\(\) -> Dictionary/);
   assert.match(fighter, /var gait_key := "locomotionFrames" if animation_phase == "approach" else "retreatFrames"/);
+  assert.match(fighter, /renderer\.locomotion_frame_descriptor\(fighter_data, frame_cursor, animation_phase == "retreat"\)/);
   assert.match(fighter, /renderer\._physique_profile\(fighter_data, kit\)/);
   assert.match(fighter, /renderer\._stance_profile\(fighter_data, kit\)/);
   assert.match(fighter, /var back_contact_y := int\(gait_frame\.get\("backY", 0\)\)/);
@@ -73,6 +78,17 @@ test('approach animation uses a fluid stance-aware cadence rather than a slow-mo
   assert.match(native, /walking track/);
   assert.match(native, /Walking cadence fell below the fluid 13–19 fps locomotion target/);
   assert.match(native, /Walking lean did not reverse for a left-facing gladiator/);
+});
+
+test('each school stance and recruit physique changes its authored gait', () => {
+  assert.match(renderer, /func _gait_profile\(fighter: Dictionary, kit: Dictionary\) -> Dictionary/);
+  for (const profile of ['pressing','bladed','wide','mobile','hunter','compact','ranged']) {
+    assert.match(renderer, new RegExp('"' + profile + '":?'));
+  }
+  assert.match(renderer, /var arm_swing := int\(profile\.get\("armSwing", 0\)\)/);
+  assert.match(renderer, /var foot_lift := int\(profile\.get\("footLift", 0\)\)/);
+  assert.match(native, /School-specific gait profiles collapsed into the same pixel composition/);
+  assert.match(native, /Lean and heavy recruit physiques did not produce different locomotion weight/);
 });
 
 test('Godot native tests compare the rendered lower-body pixels throughout the gait', () => {
