@@ -149,6 +149,8 @@ jobs:
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-locomotion-review-atlas-32x40.png 32 40
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-silhouette-review-atlas-32x40.png 32 40
           build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-impact-review-atlas-32x40.png 32 40
+          build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-weapon-attack-review-atlas-32x40.png 32 40
+          build/allegro_sprite_lab/allegro_sprite_lab --check art/generated/gladiator-school-attack-review-atlas-32x40.png 32 40
 
       - name: Capture deterministic native 3v3 and 5v5 arena reviews
         shell: bash
@@ -276,6 +278,8 @@ jobs:
             art/generated/gladiator-locomotion-review-atlas-32x40.png
             art/generated/gladiator-silhouette-review-atlas-32x40.png
             art/generated/gladiator-impact-review-atlas-32x40.png
+            art/generated/gladiator-weapon-attack-review-atlas-32x40.png
+            art/generated/gladiator-school-attack-review-atlas-32x40.png
 
       - name: Profile sustained Arena frame budgets at 1v1, 3v3 and 5v5
         shell: bash
