@@ -1,3 +1,10 @@
+## 2026-12-16 — P242 school-specific defensive parry poses
+
+- Added six authored preparation, cover, contact, redirection, recoil and reset pose variants for each of the sixteen gladiator schools.
+- Added distinct defensive identities ranging from shield braces and blade locks to trident/net catches, ranged chest covers and compact forearm shells.
+- Routed live parry playback and Ludus previews through the native 32×40 nearest-neighbour renderer; source frame IDs and the existing six-stage track are unchanged.
+- Added native image/profile coverage, a defensive-pose review atlas and Node/CI contracts. Exact-head validation is pending.
+
 ## 2026-12-16 — P241 pelvis-anchored leg anatomy
 
 - Root cause: the far and lead thighs were positioned from fixed screen-space roots, so torso lift/shift during attack, recovery and gait could leave the pelvis above the legs. Bare-torso fighters also missed the shared pelvis bridge.

@@ -9,6 +9,8 @@ const OUTPUT_SILHOUETTE_PATH := "res://art/generated/gladiator-silhouette-review
 const OUTPUT_IMPACT_PATH := "res://art/generated/gladiator-impact-review-atlas-32x40.png"
 const OUTPUT_WEAPON_ATTACK_PATH := "res://art/generated/gladiator-weapon-attack-review-atlas-32x40.png"
 const OUTPUT_SCHOOL_ATTACK_PATH := "res://art/generated/gladiator-school-attack-review-atlas-32x40.png"
+const OUTPUT_DEFENSE_PATH := "res://art/generated/gladiator-school-defense-review-atlas-32x40.png"
+const DEFENSIVE_POSE_FRAMES := [3, 4, 5, 7, 10, 11]
 const PHYSIQUE_PROFILES := ["lean", "athletic", "stocky", "heavy"]
 const WEAPON_ATTACK_CASES := [
 	{"profile": "blade", "weapon": "gladius"},
@@ -113,6 +115,11 @@ func _export_atlas() -> void:
 	var school_attack_error := _export_school_attack_review_atlas(renderer, schools)
 	if school_attack_error != OK:
 		push_error("Could not export the school attack review atlas: %s" % error_string(school_attack_error))
+		await _finish_export(database, 1)
+		return
+	var defense_error := _export_school_defense_review_atlas(renderer, schools)
+	if defense_error != OK:
+		push_error("Could not export the school defense review atlas: %s" % error_string(defense_error))
 		await _finish_export(database, 1)
 		return
 	await _finish_export(database, 0)
@@ -269,6 +276,36 @@ func _export_school_attack_review_atlas(renderer, schools: Array[String]) -> int
 		return error
 	print("SCHOOL ATTACK REVIEW ATLAS EXPORTED: %s" % OUTPUT_SCHOOL_ATTACK_PATH)
 	print("SCHOOL ATTACK REVIEW: %d×%d px · 16 schools · same gladius · strike/riposte pairs · row-major class order" % [atlas_width, atlas_height])
+	return OK
+
+
+func _export_school_defense_review_atlas(renderer, schools: Array[String]) -> int:
+	if schools.size() != 16 or DEFENSIVE_POSE_FRAMES.size() != 6:
+		return ERR_INVALID_DATA
+	var atlas_width := CELL_WIDTH * DEFENSIVE_POSE_FRAMES.size()
+	var atlas_height := CELL_HEIGHT * schools.size()
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for school_index in range(schools.size()):
+		var school_id := schools[school_index]
+		var fighter := {
+			"id": "school-defense-review-" + school_id,
+			"classId": school_id,
+			"gear": {},
+			"hp": 40,
+			"maxHp": 40
+		}
+		for pose_index in range(DEFENSIVE_POSE_FRAMES.size()):
+			var source_frame := int(DEFENSIVE_POSE_FRAMES[pose_index])
+			var image: Image = renderer.render_defensive_frame(fighter, source_frame, false)
+			if image.get_size() != Vector2i(CELL_WIDTH, CELL_HEIGHT):
+				return ERR_INVALID_DATA
+			atlas.blit_rect(image, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(pose_index * CELL_WIDTH, school_index * CELL_HEIGHT))
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_DEFENSE_PATH))
+	if error != OK:
+		return error
+	print("SCHOOL DEFENSE REVIEW ATLAS EXPORTED: %s" % OUTPUT_DEFENSE_PATH)
+	print("SCHOOL DEFENSE REVIEW: %d×%d px · 16 schools · six authored parry poses per school · row-major class order" % [atlas_width, atlas_height])
 	return OK
 
 

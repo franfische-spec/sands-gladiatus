@@ -2451,3 +2451,21 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 - The target-PC/GPU live playthrough remains open. CI captures are not a final approval at the user's normal display scale.
 - No PR, merge, release or `main` change.
 
+
+
+## P242 — School-specific defensive parry poses — implementation checkpoint (2026-12-16)
+
+**Branch:** `chatgpt/p235-gladiator-design-pass`  
+**Implementation base:** `d80c7a7af64b6cf44ca6f4154aba93d0edd752c0`  
+**Exact-head implementation commit:** pending
+
+- Added six parry pose variants per school using the existing source-frame IDs; no changes to the 24-frame index contract or timing.
+- Added unique school profiles, native renderer descriptors, PixelFighter preloading/selection, Node contracts, a native 16-school image check and a defensive review atlas.
+- Added/updated: `data/sprites.json`, `scripts/pixel_template_renderer.gd`, `scripts/pixel_fighter.gd`, `tests/godot_native_test.gd`, `tests/native-school-defense-pose.test.cjs`, `tests/native-weapon-pose-identity.test.cjs`, `tools/export_gladiator_atlas.gd`, `.github/workflows/godot-native.yml`, `CHANGELOG.md`, `ROADMAP.md`, `docs/DEVELOPMENT_LOG.md`.
+- Exact-head Game CI and Godot Native CI are pending. No atlas/runtime visual review has been claimed.
+- No PR, merge, release or `main` change.
+
+**Next 1–3 actions**
+1. Verify the exact pushed HEAD in Game CI and Godot Native CI.
+2. Inspect the exported parry atlas and 1v1 Arena review sequence.
+3. Fix any regressions before continuing; keep this branch isolated.

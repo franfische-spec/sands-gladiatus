@@ -1196,8 +1196,8 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("approach")
 		if fighter_view.animation_frames != [24, 25, 26, 27, 28, 29, 30, 31] or not fighter_view.animation_loops:
 			failures.append("Native approach did not select and loop its dedicated eight-frame walking track.")
-		if fighter_view.textures.size() != 68:
-			failures.append("Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven weapon-specific strike and eleven riposte textures.")
+		if fighter_view.textures.size() != 74:
+			failures.append("Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven weapon-specific strike and eleven riposte textures, and six school-specific parry poses.")
 		if fighter_view._phase_rate_multiplier() < 0.55 or fighter_view._phase_rate_multiplier() > 0.75:
 			failures.append("Walking cadence fell below the fluid 13–19 fps locomotion target.")
 		if fighter_view.pose_offset_target.x <= 0.0:
@@ -1524,6 +1524,44 @@ func _run_suite() -> void:
 			failures.append("Mobile stance guard cadence is not faster than a planted wide stance.")
 		if float(guard_rates.get("ranged", 1.0)) >= float(guard_rates.get("square", 0.0)):
 			failures.append("Ranged stance guard cadence is not calmer than a square melee guard.")
+
+		var defensive_profile_signatures: Dictionary = {}
+		var defensive_image_signatures: Dictionary = {}
+		for school_id in database.school_ids():
+			var defensive_fighter: Dictionary = {
+				"id": "defensive-pose-" + school_id,
+				"classId": school_id,
+				"gear": {},
+				"hp": 40,
+				"maxHp": 40
+			}
+			fighter_view.configure(defensive_fighter, database.sprites, false, false, 1.0)
+			fighter_view.set_combat_pose("parry")
+			if fighter_view.animation_frames != [3, 4, 5, 7, 10, 11] or fighter_view.animation_loops:
+				failures.append("School %s did not retain the six-frame finite defensive parry track." % school_id)
+			var defensive_profile: Dictionary = database.sprites.get("templates", {}).get("schoolDefenseProfiles", {}).get(school_id, {})
+			var defensive_frames: Array = defensive_profile.get("frames", [])
+			if defensive_frames.size() != 6 or str(defensive_profile.get("style", "")).is_empty():
+				failures.append("School %s has no complete authored six-stage defensive profile." % school_id)
+			var defensive_profile_signature := JSON.stringify(defensive_frames)
+			if defensive_profile_signatures.has(defensive_profile_signature):
+				failures.append("Schools %s and %s share the same authored defensive profile." % [str(defensive_profile_signatures[defensive_profile_signature]), school_id])
+			defensive_profile_signatures[defensive_profile_signature] = school_id
+			var defense_image: Image = fighter_view.renderer.render_defensive_frame(defensive_fighter, 5, false)
+			var neutral_image: Image = fighter_view.renderer.render_frame(defensive_fighter, 5, false)
+			if defense_image.get_size() != Vector2i(32, 40) or defense_image.get_data() == neutral_image.get_data():
+				failures.append("School %s defensive parry did not render a distinct native 32×40 pixel pose." % school_id)
+			var image_signature := hash(defense_image.get_data())
+			if defensive_image_signatures.has(image_signature):
+				failures.append("Schools %s and %s render an identical defensive contact pose." % [str(defensive_image_signatures[image_signature]), school_id])
+			defensive_image_signatures[image_signature] = school_id
+			var defensive_texture_index := int(fighter_view.defensive_texture_indices.get(3, -1))
+			if defensive_texture_index < 68 or defensive_texture_index >= fighter_view.textures.size():
+				failures.append("School %s did not preload its defensive pose texture after the existing atlas textures." % school_id)
+			elif fighter_view.sprite.texture != fighter_view.textures[defensive_texture_index]:
+				failures.append("School %s parry phase did not select its authored defensive texture." % school_id)
+		if defensive_profile_signatures.size() != 16 or defensive_image_signatures.size() != 16:
+			failures.append("The native renderer did not preserve sixteen distinct school-specific defensive identities.")
 		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("guard")
 		fighter_view.set_combat_pose("fallen")

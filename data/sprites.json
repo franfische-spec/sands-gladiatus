@@ -4351,6 +4351,1216 @@
         "frontX": 1,
         "shieldX": 1
       }
+    },
+    "schoolDefenseProfiles": {
+      "murmillo": {
+        "style": "scutum-brace",
+        "frames": [
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -1,
+            "weaponElbowX": -1,
+            "supportArmX": 1,
+            "supportArmY": -1,
+            "torsoLean": -2,
+            "weaponPose": "high",
+            "shieldX": 1,
+            "shieldY": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -2,
+            "weaponElbowY": -1,
+            "supportArmX": 2,
+            "supportArmY": -1,
+            "torsoLean": -3,
+            "weaponPose": "high",
+            "shieldX": 1,
+            "shieldY": -1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -2,
+            "weaponElbowX": 0,
+            "supportArmX": 2,
+            "supportArmY": -2,
+            "torsoLean": -2,
+            "frontX": 1,
+            "backFootY": -1,
+            "weaponPose": "guard",
+            "shieldX": 1,
+            "shieldY": -1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -1,
+            "weaponElbowX": 1,
+            "supportArmX": 3,
+            "supportArmY": -1,
+            "torsoLean": 0,
+            "frontX": 1,
+            "weaponPose": "follow",
+            "shieldX": 1,
+            "shieldY": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 0,
+            "weaponElbowX": -1,
+            "supportArmX": 2,
+            "supportArmY": 0,
+            "torsoLean": -3,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "shieldX": 1,
+            "shieldY": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 0,
+            "supportArmX": 1,
+            "supportArmY": 0,
+            "torsoLean": -2,
+            "frontX": 0,
+            "weaponPose": "guard",
+            "shieldX": 1,
+            "shieldY": -1
+          }
+        ]
+      },
+      "secutor": {
+        "style": "close-shield-pressure",
+        "frames": [
+          {
+            "weaponArmX": -2,
+            "weaponArmY": -1,
+            "weaponElbowX": -1,
+            "supportArmX": 2,
+            "supportArmY": -1,
+            "torsoLean": -1,
+            "weaponPose": "high",
+            "shieldY": -2,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": -2,
+            "weaponArmY": -2,
+            "weaponElbowY": -1,
+            "supportArmX": 3,
+            "supportArmY": -1,
+            "torsoLean": -2,
+            "weaponPose": "high",
+            "shieldY": -2,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -2,
+            "weaponElbowX": 0,
+            "supportArmX": 3,
+            "supportArmY": -2,
+            "torsoLean": -1,
+            "frontX": 2,
+            "backFootY": -1,
+            "weaponPose": "guard",
+            "shieldY": -2
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -1,
+            "weaponElbowX": 1,
+            "supportArmX": 4,
+            "supportArmY": -1,
+            "torsoLean": 1,
+            "frontX": 2,
+            "weaponPose": "follow",
+            "shieldY": -2
+          },
+          {
+            "weaponArmX": -2,
+            "weaponArmY": 0,
+            "weaponElbowX": -1,
+            "supportArmX": 3,
+            "supportArmY": 0,
+            "torsoLean": -2,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "shieldY": -2,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": -2,
+            "weaponArmY": 0,
+            "supportArmX": 2,
+            "supportArmY": 0,
+            "torsoLean": -1,
+            "frontX": 1,
+            "weaponPose": "guard",
+            "shieldY": -2
+          }
+        ]
+      },
+      "thraex": {
+        "style": "curved-blade-deflection",
+        "frames": [
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -2,
+            "weaponElbowX": 0,
+            "supportArmX": -1,
+            "supportArmY": -1,
+            "torsoLean": 0,
+            "weaponPose": "high",
+            "frontX": -1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -3,
+            "weaponElbowY": -1,
+            "supportArmX": 0,
+            "supportArmY": -1,
+            "torsoLean": -1,
+            "weaponPose": "high",
+            "weaponElbowX": 1,
+            "frontX": -1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -3,
+            "weaponElbowX": 1,
+            "supportArmX": 0,
+            "supportArmY": -2,
+            "torsoLean": 0,
+            "frontX": 0,
+            "backFootY": -1,
+            "weaponPose": "guard"
+          },
+          {
+            "weaponArmX": 2,
+            "weaponArmY": -2,
+            "weaponElbowX": 2,
+            "supportArmX": 1,
+            "supportArmY": -1,
+            "torsoLean": 2,
+            "frontX": 0,
+            "weaponPose": "follow"
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -1,
+            "weaponElbowX": 0,
+            "supportArmX": 0,
+            "supportArmY": 0,
+            "torsoLean": -1,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "frontX": -1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -1,
+            "supportArmX": -1,
+            "supportArmY": 0,
+            "torsoLean": 0,
+            "frontX": -1,
+            "weaponPose": "guard",
+            "weaponElbowX": 1
+          }
+        ]
+      },
+      "hoplomachus": {
+        "style": "spear-parmula-check",
+        "frames": [
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -3,
+            "weaponElbowX": 0,
+            "supportArmX": 1,
+            "supportArmY": -1,
+            "torsoLean": -1,
+            "weaponPose": "high",
+            "shieldX": 1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -4,
+            "weaponElbowY": -1,
+            "supportArmX": 2,
+            "supportArmY": -1,
+            "torsoLean": -2,
+            "weaponPose": "high",
+            "weaponElbowX": 1,
+            "shieldX": 1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": 2,
+            "weaponArmY": -4,
+            "weaponElbowX": 1,
+            "supportArmX": 2,
+            "supportArmY": -2,
+            "torsoLean": -1,
+            "frontX": 2,
+            "backFootY": -1,
+            "weaponPose": "thrust",
+            "shieldX": 1
+          },
+          {
+            "weaponArmX": 3,
+            "weaponArmY": -3,
+            "weaponElbowX": 2,
+            "supportArmX": 3,
+            "supportArmY": -1,
+            "torsoLean": 1,
+            "frontX": 2,
+            "weaponPose": "thrust",
+            "shieldX": 1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -2,
+            "weaponElbowX": 0,
+            "supportArmX": 2,
+            "supportArmY": 0,
+            "torsoLean": -2,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "shieldX": 1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -2,
+            "supportArmX": 1,
+            "supportArmY": 0,
+            "torsoLean": -1,
+            "frontX": 1,
+            "weaponPose": "guard",
+            "weaponElbowX": 1,
+            "shieldX": 1
+          }
+        ]
+      },
+      "provocator": {
+        "style": "compact-parmula-brace",
+        "frames": [
+          {
+            "weaponArmX": -2,
+            "weaponArmY": -1,
+            "weaponElbowX": -1,
+            "supportArmX": 1,
+            "supportArmY": -1,
+            "torsoLean": -2,
+            "weaponPose": "high",
+            "shieldX": 1,
+            "shieldY": -1,
+            "frontX": -1
+          },
+          {
+            "weaponArmX": -2,
+            "weaponArmY": -2,
+            "weaponElbowY": -1,
+            "supportArmX": 2,
+            "supportArmY": -1,
+            "torsoLean": -3,
+            "weaponPose": "high",
+            "shieldX": 1,
+            "shieldY": -1,
+            "frontX": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -2,
+            "weaponElbowX": 0,
+            "supportArmX": 2,
+            "supportArmY": -2,
+            "torsoLean": -2,
+            "frontX": 0,
+            "backFootY": -1,
+            "weaponPose": "guard",
+            "shieldX": 1,
+            "shieldY": -1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -1,
+            "weaponElbowX": 1,
+            "supportArmX": 3,
+            "supportArmY": -1,
+            "torsoLean": 0,
+            "frontX": 0,
+            "weaponPose": "follow",
+            "shieldX": 1,
+            "shieldY": -1
+          },
+          {
+            "weaponArmX": -2,
+            "weaponArmY": 0,
+            "weaponElbowX": -1,
+            "supportArmX": 2,
+            "supportArmY": 0,
+            "torsoLean": -3,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "shieldX": 1,
+            "shieldY": -1,
+            "frontX": -1
+          },
+          {
+            "weaponArmX": -2,
+            "weaponArmY": 0,
+            "supportArmX": 1,
+            "supportArmY": 0,
+            "torsoLean": -2,
+            "frontX": -1,
+            "weaponPose": "guard",
+            "shieldX": 1,
+            "shieldY": -1
+          }
+        ]
+      },
+      "retiarius": {
+        "style": "trident-net-sweep",
+        "frames": [
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -2,
+            "weaponElbowX": 0,
+            "supportArmX": -2,
+            "supportArmY": -1,
+            "torsoLean": 0,
+            "weaponPose": "high",
+            "frontX": 2,
+            "backX": -1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -3,
+            "weaponElbowY": -1,
+            "supportArmX": -1,
+            "supportArmY": -1,
+            "torsoLean": -1,
+            "weaponPose": "high",
+            "weaponElbowX": 1,
+            "frontX": 2,
+            "backX": -1
+          },
+          {
+            "weaponArmX": 2,
+            "weaponArmY": -3,
+            "weaponElbowX": 1,
+            "supportArmX": -1,
+            "supportArmY": -2,
+            "torsoLean": 0,
+            "frontX": 3,
+            "backFootY": -1,
+            "weaponPose": "follow",
+            "backX": -1
+          },
+          {
+            "weaponArmX": 3,
+            "weaponArmY": -2,
+            "weaponElbowX": 2,
+            "supportArmX": 0,
+            "supportArmY": -1,
+            "torsoLean": 2,
+            "frontX": 3,
+            "weaponPose": "low",
+            "backX": -1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -1,
+            "weaponElbowX": 0,
+            "supportArmX": -1,
+            "supportArmY": 0,
+            "torsoLean": -1,
+            "bodyY": -1,
+            "backX": -2,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "frontX": 2
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -1,
+            "supportArmX": -2,
+            "supportArmY": 0,
+            "torsoLean": 0,
+            "frontX": 2,
+            "weaponPose": "guard",
+            "weaponElbowX": 1,
+            "backX": -1
+          }
+        ]
+      },
+      "dimachaerus": {
+        "style": "twin-blade-cross",
+        "frames": [
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -1,
+            "weaponElbowX": -2,
+            "supportArmX": 2,
+            "supportArmY": -1,
+            "torsoLean": -1,
+            "weaponPose": "high",
+            "supportElbowX": 1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -2,
+            "weaponElbowY": -1,
+            "supportArmX": 3,
+            "supportArmY": -1,
+            "torsoLean": -2,
+            "weaponPose": "high",
+            "weaponElbowX": -1,
+            "supportElbowX": 1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -2,
+            "weaponElbowX": -1,
+            "supportArmX": 3,
+            "supportArmY": -2,
+            "torsoLean": -1,
+            "frontX": 2,
+            "backFootY": -1,
+            "weaponPose": "strike",
+            "supportElbowX": 1
+          },
+          {
+            "weaponArmX": 2,
+            "weaponArmY": -1,
+            "weaponElbowX": 0,
+            "supportArmX": 4,
+            "supportArmY": -1,
+            "torsoLean": 1,
+            "frontX": 2,
+            "weaponPose": "follow",
+            "supportElbowX": 1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": 0,
+            "weaponElbowX": -2,
+            "supportArmX": 3,
+            "supportArmY": 0,
+            "torsoLean": -2,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "supportElbowX": 1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": 0,
+            "supportArmX": 2,
+            "supportArmY": 0,
+            "torsoLean": -1,
+            "frontX": 1,
+            "weaponPose": "guard",
+            "weaponElbowX": -1,
+            "supportElbowX": 1
+          }
+        ]
+      },
+      "bestiarius": {
+        "style": "low-hunter-guard",
+        "frames": [
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 0,
+            "weaponElbowX": -1,
+            "supportArmX": 0,
+            "supportArmY": 0,
+            "torsoLean": -2,
+            "weaponPose": "high",
+            "bodyY": 1,
+            "shieldY": 1,
+            "frontFootY": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -1,
+            "weaponElbowY": -1,
+            "supportArmX": 1,
+            "supportArmY": 0,
+            "torsoLean": -3,
+            "weaponPose": "high",
+            "bodyY": 1,
+            "shieldY": 1,
+            "frontFootY": -1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -1,
+            "weaponElbowX": 0,
+            "supportArmX": 1,
+            "supportArmY": -1,
+            "torsoLean": -2,
+            "frontX": 1,
+            "backFootY": -1,
+            "weaponPose": "low",
+            "bodyY": 1,
+            "shieldY": 1,
+            "frontFootY": -1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": 0,
+            "weaponElbowX": 1,
+            "supportArmX": 2,
+            "supportArmY": 0,
+            "torsoLean": 0,
+            "frontX": 1,
+            "weaponPose": "low",
+            "bodyY": 1,
+            "shieldY": 1,
+            "frontFootY": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 1,
+            "weaponElbowX": -1,
+            "supportArmX": 1,
+            "supportArmY": 1,
+            "torsoLean": -3,
+            "bodyY": 0,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "shieldY": 1,
+            "frontFootY": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 1,
+            "supportArmX": 0,
+            "supportArmY": 1,
+            "torsoLean": -2,
+            "frontX": 0,
+            "weaponPose": "guard",
+            "bodyY": 1,
+            "shieldY": 1,
+            "frontFootY": -1
+          }
+        ]
+      },
+      "laquearius": {
+        "style": "cord-hook-catch",
+        "frames": [
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 0,
+            "weaponElbowX": 0,
+            "supportArmX": -1,
+            "supportArmY": -1,
+            "torsoLean": 0,
+            "weaponPose": "high",
+            "frontX": 2
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -1,
+            "weaponElbowY": -1,
+            "supportArmX": 0,
+            "supportArmY": -1,
+            "torsoLean": -1,
+            "weaponPose": "high",
+            "frontX": 2,
+            "weaponElbowX": 1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -1,
+            "weaponElbowX": 1,
+            "supportArmX": 0,
+            "supportArmY": -2,
+            "torsoLean": 0,
+            "frontX": 3,
+            "backFootY": -1,
+            "weaponPose": "low"
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": 0,
+            "weaponElbowX": 2,
+            "supportArmX": 1,
+            "supportArmY": -1,
+            "torsoLean": 2,
+            "frontX": 3,
+            "weaponPose": "follow"
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 1,
+            "weaponElbowX": 0,
+            "supportArmX": 0,
+            "supportArmY": 0,
+            "torsoLean": -1,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "frontX": 2
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 1,
+            "supportArmX": -1,
+            "supportArmY": 0,
+            "torsoLean": 0,
+            "frontX": 2,
+            "weaponPose": "guard",
+            "weaponElbowX": 1
+          }
+        ]
+      },
+      "scissor": {
+        "style": "opposed-blade-lock",
+        "frames": [
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -1,
+            "weaponElbowX": 0,
+            "supportArmX": 2,
+            "supportArmY": -1,
+            "torsoLean": -1,
+            "weaponPose": "high",
+            "supportElbowX": 1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -2,
+            "weaponElbowY": -1,
+            "supportArmX": 3,
+            "supportArmY": -1,
+            "torsoLean": -2,
+            "weaponPose": "high",
+            "weaponElbowX": 1,
+            "supportElbowX": 1
+          },
+          {
+            "weaponArmX": 2,
+            "weaponArmY": -2,
+            "weaponElbowX": 1,
+            "supportArmX": 3,
+            "supportArmY": -2,
+            "torsoLean": -1,
+            "frontX": 1,
+            "backFootY": -1,
+            "weaponPose": "strike",
+            "supportElbowX": 1
+          },
+          {
+            "weaponArmX": 3,
+            "weaponArmY": -1,
+            "weaponElbowX": 2,
+            "supportArmX": 4,
+            "supportArmY": -1,
+            "torsoLean": 1,
+            "frontX": 1,
+            "weaponPose": "follow",
+            "supportElbowX": 1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": 0,
+            "weaponElbowX": 0,
+            "supportArmX": 3,
+            "supportArmY": 0,
+            "torsoLean": -2,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "supportElbowX": 1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": 0,
+            "supportArmX": 2,
+            "supportArmY": 0,
+            "torsoLean": -1,
+            "frontX": 0,
+            "weaponPose": "guard",
+            "weaponElbowX": 1,
+            "supportElbowX": 1
+          }
+        ]
+      },
+      "samurai": {
+        "style": "high-angle-blade-deflection",
+        "frames": [
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -3,
+            "weaponElbowX": -1,
+            "supportArmX": -1,
+            "supportArmY": -1,
+            "torsoLean": 0,
+            "weaponPose": "high",
+            "weaponElbowY": -1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -4,
+            "weaponElbowY": -2,
+            "supportArmX": 0,
+            "supportArmY": -1,
+            "torsoLean": -1,
+            "weaponPose": "high",
+            "frontX": 1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -4,
+            "weaponElbowX": 0,
+            "supportArmX": 0,
+            "supportArmY": -2,
+            "torsoLean": 0,
+            "frontX": 2,
+            "backFootY": -1,
+            "weaponPose": "strike",
+            "weaponElbowY": -1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -3,
+            "weaponElbowX": 1,
+            "supportArmX": 1,
+            "supportArmY": -1,
+            "torsoLean": 2,
+            "frontX": 2,
+            "weaponPose": "follow",
+            "weaponElbowY": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -2,
+            "weaponElbowX": -1,
+            "supportArmX": 0,
+            "supportArmY": 0,
+            "torsoLean": -1,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "weaponElbowY": -1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -2,
+            "supportArmX": -1,
+            "supportArmY": 0,
+            "torsoLean": 0,
+            "frontX": 1,
+            "weaponPose": "guard",
+            "weaponElbowY": -1
+          }
+        ]
+      },
+      "norse_raider": {
+        "style": "broad-round-shield-collision",
+        "frames": [
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -1,
+            "weaponElbowX": -1,
+            "supportArmX": 2,
+            "supportArmY": -1,
+            "torsoLean": -2,
+            "weaponPose": "high",
+            "shieldX": 1,
+            "shieldY": 1,
+            "bodyY": 1,
+            "frontX": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -2,
+            "weaponElbowY": -1,
+            "supportArmX": 3,
+            "supportArmY": -1,
+            "torsoLean": -3,
+            "weaponPose": "high",
+            "shieldX": 1,
+            "shieldY": 1,
+            "bodyY": 1,
+            "frontX": -1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -2,
+            "weaponElbowX": 0,
+            "supportArmX": 3,
+            "supportArmY": -2,
+            "torsoLean": -2,
+            "frontX": 0,
+            "backFootY": -1,
+            "weaponPose": "guard",
+            "shieldX": 1,
+            "shieldY": 1,
+            "bodyY": 1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -1,
+            "weaponElbowX": 1,
+            "supportArmX": 4,
+            "supportArmY": -1,
+            "torsoLean": 0,
+            "frontX": 0,
+            "weaponPose": "follow",
+            "shieldX": 1,
+            "shieldY": 1,
+            "bodyY": 1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 0,
+            "weaponElbowX": -1,
+            "supportArmX": 3,
+            "supportArmY": 0,
+            "torsoLean": -3,
+            "bodyY": 0,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "shieldX": 1,
+            "shieldY": 1,
+            "frontX": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 0,
+            "supportArmX": 2,
+            "supportArmY": 0,
+            "torsoLean": -2,
+            "frontX": -1,
+            "weaponPose": "guard",
+            "shieldX": 1,
+            "shieldY": 1,
+            "bodyY": 1
+          }
+        ]
+      },
+      "sagittarius": {
+        "style": "retreating-draw-guard",
+        "frames": [
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -2,
+            "weaponElbowX": -1,
+            "supportArmX": -1,
+            "supportArmY": -1,
+            "torsoLean": -2,
+            "weaponPose": "guard",
+            "body": -2,
+            "frontX": -2,
+            "backX": 2
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -3,
+            "weaponElbowY": -1,
+            "supportArmX": 0,
+            "supportArmY": -1,
+            "torsoLean": -3,
+            "weaponPose": "high",
+            "body": -2,
+            "frontX": -2,
+            "backX": 2
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -3,
+            "weaponElbowX": 0,
+            "supportArmX": 0,
+            "supportArmY": -2,
+            "torsoLean": -2,
+            "frontX": -1,
+            "backFootY": -1,
+            "weaponPose": "guard",
+            "body": -2,
+            "backX": 2
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -2,
+            "weaponElbowX": 1,
+            "supportArmX": 1,
+            "supportArmY": -1,
+            "torsoLean": 0,
+            "frontX": -1,
+            "weaponPose": "follow",
+            "body": -2,
+            "backX": 2
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -1,
+            "weaponElbowX": -1,
+            "supportArmX": 0,
+            "supportArmY": 0,
+            "torsoLean": -3,
+            "bodyY": -1,
+            "backX": 1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "body": -2,
+            "frontX": -2
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -1,
+            "supportArmX": -1,
+            "supportArmY": 0,
+            "torsoLean": -2,
+            "frontX": -2,
+            "weaponPose": "guard",
+            "body": -2,
+            "backX": 2
+          }
+        ]
+      },
+      "ballistarius": {
+        "style": "crossbow-chest-cover",
+        "frames": [
+          {
+            "weaponArmX": -2,
+            "weaponArmY": -1,
+            "weaponElbowX": -1,
+            "supportArmX": 1,
+            "supportArmY": -3,
+            "torsoLean": -2,
+            "weaponPose": "guard",
+            "frontX": -1
+          },
+          {
+            "weaponArmX": -2,
+            "weaponArmY": -2,
+            "weaponElbowY": -1,
+            "supportArmX": 2,
+            "supportArmY": -3,
+            "torsoLean": -3,
+            "weaponPose": "high",
+            "frontX": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -2,
+            "weaponElbowX": 0,
+            "supportArmX": 2,
+            "supportArmY": -4,
+            "torsoLean": -2,
+            "frontX": 0,
+            "backFootY": -1,
+            "weaponPose": "high"
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -1,
+            "weaponElbowX": 1,
+            "supportArmX": 3,
+            "supportArmY": -3,
+            "torsoLean": 0,
+            "frontX": 0,
+            "weaponPose": "follow"
+          },
+          {
+            "weaponArmX": -2,
+            "weaponArmY": 0,
+            "weaponElbowX": -1,
+            "supportArmX": 2,
+            "supportArmY": -2,
+            "torsoLean": -3,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "frontX": -1
+          },
+          {
+            "weaponArmX": -2,
+            "weaponArmY": 0,
+            "supportArmX": 1,
+            "supportArmY": -2,
+            "torsoLean": -2,
+            "frontX": -1,
+            "weaponPose": "guard"
+          }
+        ]
+      },
+      "pugilist": {
+        "style": "forearm-shell",
+        "frames": [
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -3,
+            "weaponElbowX": -1,
+            "supportArmX": -2,
+            "supportArmY": -3,
+            "torsoLean": -2,
+            "weaponPose": "guard"
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -4,
+            "weaponElbowY": -1,
+            "supportArmX": -1,
+            "supportArmY": -3,
+            "torsoLean": -3,
+            "weaponPose": "high"
+          },
+          {
+            "weaponArmX": 2,
+            "weaponArmY": -4,
+            "weaponElbowX": 0,
+            "supportArmX": -1,
+            "supportArmY": -4,
+            "torsoLean": -2,
+            "frontX": 1,
+            "backFootY": -1,
+            "weaponPose": "strike"
+          },
+          {
+            "weaponArmX": 3,
+            "weaponArmY": -3,
+            "weaponElbowX": 1,
+            "supportArmX": 0,
+            "supportArmY": -3,
+            "torsoLean": 0,
+            "frontX": 1,
+            "weaponPose": "follow"
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -2,
+            "weaponElbowX": -1,
+            "supportArmX": -1,
+            "supportArmY": -2,
+            "torsoLean": -3,
+            "bodyY": -1,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover"
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -2,
+            "supportArmX": -2,
+            "supportArmY": -2,
+            "torsoLean": -2,
+            "frontX": 0,
+            "weaponPose": "guard"
+          }
+        ]
+      },
+      "spartan": {
+        "style": "aspis-forward-wall",
+        "frames": [
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -1,
+            "weaponElbowX": -1,
+            "supportArmX": 2,
+            "supportArmY": -1,
+            "torsoLean": 0,
+            "weaponPose": "high",
+            "shieldX": 2,
+            "shieldY": -1,
+            "bodyY": -1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": -2,
+            "weaponElbowY": -1,
+            "supportArmX": 3,
+            "supportArmY": -1,
+            "torsoLean": -1,
+            "weaponPose": "high",
+            "shieldX": 2,
+            "shieldY": -1,
+            "bodyY": -1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": 0,
+            "weaponArmY": -2,
+            "weaponElbowX": 0,
+            "supportArmX": 3,
+            "supportArmY": -2,
+            "torsoLean": 0,
+            "frontX": 2,
+            "backFootY": -1,
+            "weaponPose": "guard",
+            "shieldX": 2,
+            "shieldY": -1,
+            "bodyY": -1
+          },
+          {
+            "weaponArmX": 1,
+            "weaponArmY": -1,
+            "weaponElbowX": 1,
+            "supportArmX": 4,
+            "supportArmY": -1,
+            "torsoLean": 2,
+            "frontX": 2,
+            "weaponPose": "follow",
+            "shieldX": 2,
+            "shieldY": -1,
+            "bodyY": -1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 0,
+            "weaponElbowX": -1,
+            "supportArmX": 3,
+            "supportArmY": 0,
+            "torsoLean": -1,
+            "bodyY": -2,
+            "backX": -1,
+            "backFootY": -1,
+            "weaponPose": "recover",
+            "shieldX": 2,
+            "shieldY": -1,
+            "frontX": 1
+          },
+          {
+            "weaponArmX": -1,
+            "weaponArmY": 0,
+            "supportArmX": 2,
+            "supportArmY": 0,
+            "torsoLean": 0,
+            "frontX": 1,
+            "weaponPose": "guard",
+            "shieldX": 2,
+            "shieldY": -1,
+            "bodyY": -1
+          }
+        ]
+      }
     }
   }
 }

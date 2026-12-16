@@ -5,6 +5,7 @@ const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 
 const RENDERER_SCRIPT = preload("res://scripts/pixel_template_renderer.gd")
 const DEFENSIVE_CONTACT_OVERLAY_SCRIPT = preload("res://scripts/pixel_contact_overlay.gd")
+const DEFENSIVE_POSE_FRAMES: Array[int] = [3, 4, 5, 7, 10, 11]
 
 var fighter_data: Dictionary = {}
 var sprite_catalog: Dictionary = {}
@@ -25,6 +26,7 @@ var frames_per_second := 24.0
 var textures: Array[Texture2D] = []
 var weapon_strike_texture_indices: Dictionary = {}
 var weapon_riposte_texture_indices: Dictionary = {}
+var defensive_texture_indices: Dictionary = {}
 var attack_trail_source_frames: Dictionary = {}
 var defensive_contact_time := 0.0
 var defensive_contact_profile: Dictionary = {}
@@ -67,6 +69,7 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	textures.clear()
 	weapon_strike_texture_indices.clear()
 	weapon_riposte_texture_indices.clear()
+	defensive_texture_indices.clear()
 	attack_trail_source_frames.clear()
 	defensive_contact_time = 0.0
 	defensive_contact_profile.clear()
@@ -100,6 +103,10 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 			var riposte_image: Image = renderer.render_weapon_attack_frame(fighter_data, riposte_frame_index, true, rival_tint)
 			weapon_riposte_texture_indices[riposte_frame_index] = textures.size()
 			textures.append(ImageTexture.create_from_image(riposte_image))
+		for defensive_frame_index in DEFENSIVE_POSE_FRAMES:
+			var defensive_image: Image = renderer.render_defensive_frame(fighter_data, defensive_frame_index, rival_tint)
+			defensive_texture_indices[defensive_frame_index] = textures.size()
+			textures.append(ImageTexture.create_from_image(defensive_image))
 	frames_per_second = _base_animation_rate()
 	frame_cursor = 0
 	frame_clock = 0.0
@@ -133,6 +140,7 @@ func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left
 	textures.clear()
 	weapon_strike_texture_indices.clear()
 	weapon_riposte_texture_indices.clear()
+	defensive_texture_indices.clear()
 	attack_trail_source_frames.clear()
 	defensive_contact_time = 0.0
 	defensive_contact_profile.clear()
@@ -148,7 +156,9 @@ func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left
 	animation_frames.clear()
 	for source_frame in source_track:
 		var image: Image
-		if normalized in ["strike", "riposte"] and source_frame >= 6 and source_frame <= 16:
+		if normalized == "parry":
+			image = renderer.render_defensive_frame(fighter_data, source_frame, rival_tint)
+		elif normalized in ["strike", "riposte"] and source_frame >= 6 and source_frame <= 16:
 			image = renderer.render_weapon_attack_frame(fighter_data, source_frame, normalized == "riposte", rival_tint)
 		elif source_frame >= base_frames.size() and source_frame < base_frames.size() + locomotion_frames.size():
 			image = renderer.render_locomotion_frame(fighter_data, source_frame - base_frames.size(), false, rival_tint)
@@ -164,6 +174,8 @@ func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left
 			attack_trail_source_frames[textures.size()] = source_frame
 		textures.append(ImageTexture.create_from_image(image))
 		animation_frames.append(textures.size() - 1)
+		if normalized == "parry":
+			defensive_texture_indices[textures.size() - 1] = textures.size() - 1
 
 	frames_per_second = _base_animation_rate()
 	frame_cursor = 0
@@ -887,6 +899,8 @@ func _update_texture() -> void:
 		texture_index = int(weapon_strike_texture_indices[source_frame_index])
 	elif animation_phase == "riposte" and weapon_riposte_texture_indices.has(source_frame_index):
 		texture_index = int(weapon_riposte_texture_indices[source_frame_index])
+	elif animation_phase == "parry" and defensive_texture_indices.has(source_frame_index):
+		texture_index = int(defensive_texture_indices[source_frame_index])
 	if texture_index < 0 or texture_index >= textures.size():
 		return
 	sprite.texture = textures[texture_index]

@@ -106,3 +106,12 @@
 - Reviewed the produced 32×40 atlas and the 1v1 Arena sequence at enlarged scale. The waist/pelvis bridge and thigh roots stay contiguous in the inspected guard and attack poses. Manual live review on the owner's target PC/GPU remains outstanding.
 - No changes to combat semantics, frame IDs, animation timing, save data, Arena-stage logic, `main`, PR, merge or release.
 
+
+
+## P242 — School-specific defensive parry poses — 2026-12-16
+
+- Added six authored defensive stages per school (preparation, cover, contact, redirection, recoil and reset) across all sixteen schools. The source sequence remains `[3, 4, 5, 7, 10, 11]`.
+- School identities now shape defensive arm placement, shield position, torso weight and weapon direction: shield braces, blade deflections, spear checks, net/cord catches, low hunter guards, ranged chest covers and forearm shells.
+- Added `defensive_frame_descriptor` and `render_defensive_frame` to the native pixel renderer. PixelFighter pre-renders six defensive variants and uses them during the existing parry track; compact Ludus previews share the same path.
+- Added the six-pose-per-school native review atlas and source/data tests. The native gladiator texture inventory grows from 68 to 74 with no source frame/timer, combat-rule or save-schema changes.
+- Exact-head CI is pending; no runtime visual sign-off is claimed.

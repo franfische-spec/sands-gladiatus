@@ -1327,3 +1327,16 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Inspect the production atlas and 1v1 Arena sequence at enlarged pixel scale; the pelvis bridge and thigh roots remain connected through guard/attack poses. Manual review on the owner's target PC/GPU remains outstanding.
 
 **Boundary:** preserve the 32×40 grid, source pose indices, animation timers, combat rules and save schema. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
+
+
+## P242 — School-specific defensive parry poses — implementation complete, exact-head CI pending (2026-12-16)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P242.md](docs/ARGOS_HANDOFF_P242.md).
+
+- [x] Add six authored defensive stages for each of the sixteen schools on the existing parry source frames `[3, 4, 5, 7, 10, 11]`.
+- [x] Differentiate shield braces, blade deflections, spear checks, net/cord catches, low hunter guards, ranged covers and forearm shells.
+- [x] Pre-render the six school-specific defensive textures in PixelFighter and route live parry and Ludus preview playback through the same native 32×40 renderer.
+- [x] Add a native 16-school image/profile matrix, Node source/data contracts and a six-pose-per-school review atlas.
+- [ ] Exact-head Game CI and Godot Native CI validation; inspect the exported defense atlas and Arena parry sequence.
+
+**Boundary:** preserve the 24 combat pose IDs, six impact poses, 8+8 locomotion frames, timers, combat rules, save schema and Arena staging logic. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
