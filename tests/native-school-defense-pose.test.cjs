@@ -33,7 +33,7 @@ test('all sixteen schools own six distinct authored parry key poses on unchanged
   }
   assert.equal(unique.size, 16);
   const weaponProfiles = sprites.templates.weaponDefenseProfiles;
-  assert.deepEqual(Object.keys(weaponProfiles).sort(), ['blade', 'control', 'heavy', 'punch', 'rapid', 'ranged', 'scissor', 'thrust']);
+  assert.deepEqual(Object.keys(weaponProfiles).sort(), ['blade', 'control', 'heavy', 'punch', 'ranged', 'rapid', 'scissor', 'thrust']);
   const uniqueWeaponProfiles = new Set();
   for (const [weapon, profile] of Object.entries(weaponProfiles)) {
     assert.ok(profile.style && profile.style.length > 0, weapon + ' defence style is named');

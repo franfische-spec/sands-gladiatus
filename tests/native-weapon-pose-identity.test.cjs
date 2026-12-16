@@ -93,7 +93,7 @@ test('Arena and Ludus sprites use pre-rendered strike/riposte variants without c
   assert.match(native, /eight authored weapon attack pose profiles/);
   assert.match(native, /own whole-pixel attack accent/);
   assert.match(native, /strike and riposte variants collapsed into the same pose/);
-  assert.match(native, /Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven weapon-specific strike and eleven riposte textures/);
+  assert.match(native, /Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven strike, eleven riposte, six school parry and six school\/weapon recovery textures/);
   assert.match(workflow, /tests\/native-weapon-pose-identity\.test\.cjs/);
   assert.match(workflow, /gladiator-weapon-attack-review-atlas-32x40\.png/);
   assert.match(workflow, /gladiator-school-attack-review-atlas-32x40\.png/);
