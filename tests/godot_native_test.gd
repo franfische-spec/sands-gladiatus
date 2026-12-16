@@ -210,6 +210,40 @@ func _run_suite() -> void:
 			if int(hip_layout.get("nearY", -999)) != hip_leg_top + hip_body_y + hip_front_y:
 				failures.append("Lead thigh did not follow the moving pelvis vertically.")
 
+		# Exercise the pelvis/leg attachment across every school and recruit physique.
+		var anatomy_physiques := ["lean", "athletic", "stocky", "heavy"]
+		for anatomy_school in database.school_ids():
+			var anatomy_kit: Dictionary = database.sprites.get("kits", {}).get(anatomy_school, {})
+			for anatomy_physique in anatomy_physiques:
+				var anatomy_fighter := {
+					"id": "hip-grid-%s-%s" % [anatomy_school, anatomy_physique],
+					"classId": anatomy_school,
+					"physique": anatomy_physique,
+					"gear": {},
+					"hp": 40,
+					"maxHp": 40
+				}
+				var anatomy_profile: Dictionary = pixel_renderer._physique_profile(anatomy_fighter, anatomy_kit)
+				var anatomy_leg_width := clampi(int(anatomy_profile.get("legWidth", 4)), 4, 6)
+				var anatomy_leg_height := int(anatomy_profile.get("legHeight", 14))
+				for anatomy_body_y in [-2, 0, 4]:
+					for anatomy_body_x in [-2, 2]:
+						var anatomy_waist := 14 + anatomy_body_x
+						var anatomy_layout: Dictionary = pixel_renderer._profile_leg_layout(
+							anatomy_waist, 37 - anatomy_leg_height, anatomy_leg_width, anatomy_body_y,
+							-3, 4, -1, 1, -2, -1
+						)
+						var anatomy_far_x := int(anatomy_layout.get("farX", -1))
+						var anatomy_near_x := int(anatomy_layout.get("nearX", -1))
+						if anatomy_far_x < 0 or anatomy_far_x + anatomy_leg_width - 1 < anatomy_waist - 1:
+							failures.append("Rear thigh lost its pelvis overlap for %s / %s." % [anatomy_school, anatomy_physique])
+						if anatomy_near_x < anatomy_waist + 1 or anatomy_near_x > anatomy_waist + 4:
+							failures.append("Lead thigh lost its pelvis overlap for %s / %s." % [anatomy_school, anatomy_physique])
+						var anatomy_far_ankle := int(anatomy_layout.get("farY", -999)) + anatomy_leg_height - 2 + int(anatomy_layout.get("farFootFollow", 999))
+						var anatomy_near_ankle := int(anatomy_layout.get("nearY", -999)) + anatomy_leg_height - 2 + int(anatomy_layout.get("nearFootFollow", 999))
+						if anatomy_far_ankle != 33 or anatomy_near_ankle != 35:
+							failures.append("Moving torso displaced a planted foot for %s / %s." % [anatomy_school, anatomy_physique])
+
 		var stance_profiles: Dictionary = {}
 		for school_id in database.school_ids():
 			var school_kit: Dictionary = database.sprites.get("kits", {}).get(school_id, {})

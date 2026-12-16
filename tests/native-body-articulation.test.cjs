@@ -32,8 +32,11 @@ test('shoulder anatomy and head proportions remain readable at native scale', ()
 
 test('the production sprite uses a side profile, connected pelvis and articulated limbs', () => {
   assert.match(renderer, /A right-facing fighting profile/);
-  assert.match(renderer, /var far_leg_x := 8 \+ back_x/);
-  assert.match(renderer, /var near_leg_x := 16 \+ front_x/);
+  assert.match(renderer, /var leg_layout := _profile_leg_layout/);
+  assert.match(renderer, /waist_left - safe_width \+ 1 \+ rear_hip_sway/);
+  assert.match(renderer, /waist_left \+ 2 \+ lead_hip_sway/);
+  assert.match(renderer, /far_foot_follow/);
+  assert.match(renderer, /near_foot_follow/);
   assert.match(renderer, /func _draw_profile_pelvis/);
   assert.match(renderer, /_draw_profile_pelvis\(data/);
   assert.match(renderer, /func _draw_profile_leg_planes/);

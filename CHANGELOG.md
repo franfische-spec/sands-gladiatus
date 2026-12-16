@@ -1,3 +1,10 @@
+## 2026-12-16 — P241 pelvis-anchored leg anatomy
+
+- Re-rooted both upper legs beneath the pelvis and made their positions follow torso/body translation, eliminating the fixed screen-space gap between the lower body and torso.
+- Kept planted foot anchors stable through torso lift/crouch by compensating lower-leg follow-through; greaves, knees and shin planes use the same geometry.
+- Applied the shaped hip bridge to bare-torso fighters as well as armored schools.
+- Added native coverage for all 16 schools, four physiques and torso movement extremes, plus source contracts for the new anatomy pipeline. Exact-head CI validation is pending.
+
 ## 2026-12-16 — P240 weapon- and school-specific attack poses
 
 - Added eight authored weapon-family pose profiles and sixteen school-specific attack accents using whole-pixel offsets within the native 32×40 renderer.

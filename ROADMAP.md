@@ -1302,7 +1302,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P240 — Weapon and school-specific attack poses — implementation and CI complete (2026-12-16)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P240.md](docs/ARGOS_HANDOFF_P240.md).
+**P240 historical handoff supplement:** [docs/ARGOS_HANDOFF_P240.md](docs/ARGOS_HANDOFF_P240.md).
 
 - [x] Add eight weapon-family attack key-pose profiles and sixteen school-specific attack accents to the data-driven 32×40 renderer.
 - [x] Preserve the original 24 combat, eight approach, eight retreat and six impact frame contracts; add pre-rendered weapon strike/riposte variants without changing combat track IDs or timers.
@@ -1313,3 +1313,17 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Warmed benchmark window 2 for 1v1/3v3/5v5: 301 samples per scenario, p95/p99/max 16.67 ms and zero over-budget frames in CI software rendering.
 
 **Boundary:** no change to combat rules, save schema, existing animation frame IDs, Arena staging source, main, PR, merge or release.
+
+
+## P241 — Pelvis-anchored leg anatomy — implementation complete, CI validation in progress (2026-12-16)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P241.md](docs/ARGOS_HANDOFF_P241.md).
+
+- [x] Replace detached screen-space leg roots with a shared pelvis-relative hip layout. Both thighs follow the waist/body translation and overlap the hip bridge instead of floating apart from the torso.
+- [x] Carry body lift/crouch through the upper legs while compensating the lower-leg offset so each foot remains on its authored floor anchor. Greaves, knee planes and shin highlights use the same attachment geometry.
+- [x] Give bare-torso fighters the same shaped pelvis bridge as armored schools.
+- [x] Add native geometry checks for movement extremes and 384 school/physique/torso-offset combinations; update existing body-art and side-profile contracts to enforce the pelvis-rooted model.
+- [ ] Exact-head Game CI and Godot Native CI validation after the P241 handoff checkpoint.
+- [ ] Inspect the refreshed production atlas and live Arena captures at normal size; manual review on the owner's target PC/GPU remains outstanding.
+
+**Boundary:** preserve the 32×40 grid, source pose indices, animation timers, combat rules and save schema. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.

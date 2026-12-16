@@ -12,9 +12,10 @@ const stage = fs.readFileSync(path.join(root, 'scripts', 'arena_stage.gd'), 'utf
 
 test('combatants use a side-facing profile rather than a symmetric frontal body', () => {
   assert.match(renderer, /A right-facing fighting profile/);
+  assert.match(renderer, /var leg_layout := _profile_leg_layout/);
+  assert.match(renderer, /waist_left - safe_width \+ 1 \+ rear_hip_sway/);
+  assert.match(renderer, /waist_left \+ 2 \+ lead_hip_sway/);
   assert.match(renderer, /var profile_torso_width := clampi/);
-  assert.match(renderer, /var far_leg_x := 8 \+ back_x/);
-  assert.match(renderer, /var near_leg_x := 16 \+ front_x/);
   assert.match(renderer, /func _draw_profile_head/);
   assert.match(renderer, /One recessed eye slit follows the opponent-facing plane/);
   assert.match(native, /Native fighter body still reads as a front-facing symmetric sprite/);
@@ -24,7 +25,7 @@ test('profile proportions, helmet and shield no longer reuse broad frontal silho
   assert.match(renderer, /var profile_torso_width := clampi\(torso_width - 2, 6, 9\)/);
   assert.match(renderer, /var head_x := 14 \+ body_x/);
   assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 4, 6\)/);
-  assert.match(renderer, /var near_leg_x := 16 \+ front_x/);
+  assert.match(renderer, /var near_leg_x := int\(leg_layout\.get\("nearX", 0\)\)/);
   assert.ok(renderer.includes("var shoulder_x := torso_left + profile_torso_width - 1"));
   assert.ok(renderer.includes("var profile_shoulder_width := _profile_shoulder_width(physique)"));
   assert.match(renderer, /func _draw_profile_pelvis/);

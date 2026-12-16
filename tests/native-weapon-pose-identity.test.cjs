@@ -120,6 +120,8 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(renderer, /Bare-torso schools need the same visible hip bridge/);
   assert.match(native, /Rear thigh detached from the pelvis bridge/);
   assert.match(native, /Torso lift\/crouch shifted a planted ankle/);
+  assert.match(native, /for anatomy_school in database.school_ids\(\)/);
+  assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
 test('P241 is the unique latest handoff and records the pelvis/leg attachment correction', () => {
