@@ -812,6 +812,9 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	var pending_value: Variant = actor.get("stage2PendingContact", {})
 	if pending_value is Dictionary and not pending_value.is_empty():
 		var pending: Dictionary = pending_value
+		_stage2_debug_increment(actor, "pending_ticks")
+		var phase_key := "pending_phase_" + str(actor.get("phase", "none"))
+		_stage2_debug_increment(actor, phase_key)
 		var pending_target_id := str(pending.get("targetId", ""))
 		var current_target_id := str(target.get("id", ""))
 		if pending_target_id != current_target_id or manual_order in ["guard", "hold", "retreat"]:
@@ -1048,8 +1051,10 @@ func _advance_stage2_attack_animation(actor: Dictionary, dt: float) -> void:
 
 
 func _cancel_stage2_attack(actor: Dictionary, enter_recovery: bool) -> void:
-	if not Dictionary(actor.get("stage2PendingContact", {})).is_empty():
+	var pending_value: Variant = actor.get("stage2PendingContact", {})
+	if pending_value is Dictionary and not pending_value.is_empty():
 		_stage2_debug_increment(actor, "cancelled_with_pending")
+		_stage2_debug_increment(actor, "cancel_phase_" + str(actor.get("phase", "none")))
 	var root_offset := float(actor.get("stage2RootOffsetPx", 0.0))
 	if not is_zero_approx(root_offset):
 		actor["x"] = float(actor.get("x", 0.0)) - root_offset * STAGE2_ANIMATION_SCRIPT.simulation_units_per_pixel() * float(actor.get("stage2Facing", actor.get("facing", 1)))
