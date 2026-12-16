@@ -4,7 +4,8 @@
 - Arena and Ludus training previews use the new strike/riposte images; weapon trail/contact tips follow each rendered pose.
 - Kept the original 24 combat, 8 approach, 8 retreat and 6 impact frame arrays, existing combat track IDs, timings, rules and save schema unchanged.
 - Added Node and native Godot image contracts for family coverage, school accents, strike/riposte differences and weapon-tip bounds.
-- Exact-head Game/Godot CI validation is in progress; manual owner-PC/target-GPU visual approval remains pending.
+- Exact-head Game CI #1039 passed 716/716 on Ubuntu and Windows. Godot Native CI #1515 passed 46 steps with zero failures, including Godot native combat/image tests, Allegro, seven atlas exports, Arena/Ludus captures, sustained 1v1/3v3/5v5 benchmark and Windows/Linux builds.
+- Added two review sheets to the artifact: eight weapon families with strike/riposte pairs (128×160 native px), and all sixteen schools with the same gladius (256×160 native px). Inspected at 4× nearest-neighbour; manual normal-scale owner-PC/target-GPU approval remains pending.
 
 ## 2026-12-15 — P239 school-specific gait and weight transfer
 
