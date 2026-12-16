@@ -2392,3 +2392,31 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 3. Keep the branch isolated; no PR, merge, release or `main` change.
 
 **Boundary:** P239 changed no Arena-stage/performance source, combat rules, save schema or existing combat frame indices.
+
+
+## P240 — Weapon and school-specific attack poses — validated
+
+**Validated code HEAD:** 5142b5689da51fe7055b16b57b76d41fa70d1468 on chatgpt/p235-gladiator-design-pass.
+
+**What changed**
+- data/sprites.json: eight weapon-family attack profiles (blade, thrust, heavy, rapid, punch, ranged, scissor, control), eleven whole-pixel pose descriptors each for source frames 6–16, separate riposte offsets, and sixteen school-specific attack accents.
+- scripts/pixel_template_renderer.gd: family resolution, safe integer-pixel offset composition, shared attack/riposte pose rendering and contact-tip calculation from the exact generated pose.
+- scripts/pixel_fighter.gd: preloaded strike/riposte visual variants in live Arena and Ludus previews. Weapon trails and impact contact follow the generated pose. Existing track source IDs and timers remain unchanged.
+- tests/godot_native_test.gd and tests/native-weapon-pose-identity.test.cjs: native image comparisons for eight weapon families and sixteen schools, riposte distinction, contact-tip bounds, profile data contracts and review-atlas export/CI wiring.
+- tools/export_gladiator_atlas.gd: exports two additional review atlases: eight weapon profiles with strike/riposte pairs (128×160 native pixels), and sixteen schools with the same gladius (256×160 native pixels). Both inspected at 4× nearest-neighbour.
+
+**Validation**
+- Game CI #1039: 716/716 tests pass on Ubuntu and 716/716 on Windows.
+- Godot Native CI #1515: 46 successful steps, zero failures; import/parse/boot, native renderer/combat/save tests, Allegro, all seven PNG atlases, Arena/Ludus/UI captures, frame-budget diagnostics and Windows/Linux exports passed.
+- Warmed benchmark window 2: all 1v1/3v3/5v5 each have 301 samples, p95/p99/max 16.67 ms and zero over-budget frames in CI software rendering. First-window startup spikes remain in the report and are not hidden.
+- Atlas artifact: https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980135655
+- Arena 1v1/3v3/5v5: https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980180525 / https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16978413987 / https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16979359440
+- Frame-budget diagnostics: https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16978946615
+- Windows/Linux builds: https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980130577
+
+**Remaining**
+1. Manual live-Arena review at normal scale on the owner's target PC/GPU remains outstanding; the CI image is not final art approval or a hardware performance guarantee.
+2. Next pass: add more genuinely hand-authored school/weapon key poses, differentiated defensive/parry reactions, and stronger recoil/recovery arcs beyond the current whole-pixel profile offsets.
+3. Keep branch isolated. No PR, merge, release or main change.
+
+**Boundary:** P240 changed no combat rules, save schema, existing source frame IDs, Arena staging/performance source or production campaign semantics.
