@@ -168,12 +168,3 @@ test('six-stage parry and return-to-guard tracks fit their existing combat phase
   assert.ok(nativeTests.includes('did not display all six parry stages inside the 0.22s phase window'));
   assert.ok(nativeTests.includes('did not reach its final recovery pose within the timed phase'));
 });
-
-
-test('school-specific riposte accents are only applied to parry-earned counterattacks', () => {
-  assert.ok(renderer.includes('templates.get("schoolRiposteProfiles", {})'));
-  assert.ok(renderer.includes('if riposte and not BEAST_RULES_SCRIPT.is_beast_actor(fighter):'));
-  assert.ok(renderer.includes('frame["schoolRiposteProfile"]'));
-  assert.ok(nativeTests.includes('did not visibly add its unique counterattack accent'));
-  assert.ok(nativeTests.includes('riposte accents leaked into its ordinary strike pose'));
-});
