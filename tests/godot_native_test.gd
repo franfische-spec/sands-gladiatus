@@ -2180,7 +2180,50 @@ func _run_suite() -> void:
 		second.step(0.05)
 		steps += 1
 	if first.battle.get("outcome", "ongoing") == "ongoing":
-		failures.append("Deterministic bout did not reach an outcome.")
+		var debug_events: Dictionary = {}
+		var debug_recent: Array = []
+		var battle_events: Array = first.battle.get("events", [])
+		for event in battle_events:
+			var event_kind := str(event.get("kind", ""))
+			debug_events[event_kind] = int(debug_events.get(event_kind, 0)) + 1
+		for event_index in range(maxi(0, battle_events.size() - 8), battle_events.size()):
+			var event: Dictionary = battle_events[event_index]
+			debug_recent.append({
+				"kind": str(event.get("kind", "")),
+				"message": str(event.get("message", "")),
+				"sourceId": str(event.get("sourceId", "")),
+				"targetId": str(event.get("targetId", ""))
+			})
+		var player_debug: Dictionary = first.battle.get("players", [])[0]
+		var enemy_debug: Dictionary = first.battle.get("enemies", [])[0]
+		var player_state := {
+			"hp": player_debug.get("hp"), "x": player_debug.get("x"), "y": player_debug.get("y"),
+			"attacks": player_debug.get("attacks"), "hits": player_debug.get("hits"),
+			"phase": player_debug.get("phase"), "phaseTime": player_debug.get("phaseTime"),
+			"cooldown": player_debug.get("cooldown"), "stamina": player_debug.get("stamina"),
+			"balance": player_debug.get("balance"), "lastMove": player_debug.get("lastMove"),
+			"stage2Action": player_debug.get("stage2AttackAction"),
+			"stage2ElapsedMs": player_debug.get("stage2AttackElapsedMs"),
+			"pendingContact": player_debug.get("stage2PendingContact")
+		}
+		var enemy_state := {
+			"hp": enemy_debug.get("hp"), "x": enemy_debug.get("x"), "y": enemy_debug.get("y"),
+			"attacks": enemy_debug.get("attacks"), "hits": enemy_debug.get("hits"),
+			"phase": enemy_debug.get("phase"), "phaseTime": enemy_debug.get("phaseTime"),
+			"cooldown": enemy_debug.get("cooldown"), "stamina": enemy_debug.get("stamina"),
+			"balance": enemy_debug.get("balance"), "lastMove": enemy_debug.get("lastMove"),
+			"stage2Action": enemy_debug.get("stage2AttackAction"),
+			"stage2ElapsedMs": enemy_debug.get("stage2AttackElapsedMs"),
+			"pendingContact": enemy_debug.get("stage2PendingContact")
+		}
+		failures.append("Deterministic bout did not reach an outcome after %d steps / %.2fs. Player=%s Enemy=%s EventKinds=%s Recent=%s" % [
+			steps,
+			float(first.battle.get("elapsed", 0.0)),
+			JSON.stringify(player_state),
+			JSON.stringify(enemy_state),
+			JSON.stringify(debug_events),
+			JSON.stringify(debug_recent)
+		])
 	if first.battle.get("outcome") != second.battle.get("outcome"):
 		failures.append("Same seed did not reproduce the same combat outcome.")
 	if first.battle.get("players", [])[0].get("hp", -1) < 0 or first.battle.get("enemies", [])[0].get("hp", -1) < 0:
