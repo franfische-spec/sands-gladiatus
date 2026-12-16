@@ -2453,19 +2453,21 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 
 
 
-## P242 — School-specific defensive parry poses — implementation checkpoint (2026-12-16)
+## P242 — School-specific defensive parry poses — exact-head validated (2026-12-16)
 
 **Branch:** `chatgpt/p235-gladiator-design-pass`  
-**Implementation base:** `d80c7a7af64b6cf44ca6f4154aba93d0edd752c0`  
-**Exact-head implementation commit:** pending
+**Implementation commit:** `8a23b0972640f90b05181dd3533ca5c35912f372`  
+**Exact tested HEAD:** `8dae54cf2f3b2d36726236cc195af2dfda38cb77`
 
 - Added six parry pose variants per school using the existing source-frame IDs; no changes to the 24-frame index contract or timing.
 - Added unique school profiles, native renderer descriptors, PixelFighter preloading/selection, Node contracts, a native 16-school image check and a defensive review atlas.
-- Added/updated: `data/sprites.json`, `scripts/pixel_template_renderer.gd`, `scripts/pixel_fighter.gd`, `tests/godot_native_test.gd`, `tests/native-school-defense-pose.test.cjs`, `tests/native-weapon-pose-identity.test.cjs`, `tools/export_gladiator_atlas.gd`, `.github/workflows/godot-native.yml`, `CHANGELOG.md`, `ROADMAP.md`, `docs/DEVELOPMENT_LOG.md`.
-- Exact-head Game CI and Godot Native CI are pending. No atlas/runtime visual review has been claimed.
-- No PR, merge, release or `main` change.
+- Game CI #1049: 720/720 Ubuntu and 720/720 Windows. Godot Native CI #1525: 46 successful steps, zero failures (one optional diagnostics-upload step skipped).
+- Godot 4.7.2 import/parse/boot, native data/save/combat/pixel-renderer tests, Allegro bitmap/alpha and atlas validation, Arena/Ludus/UI captures, Windows/Linux desktop exports and frame-budget profiling all passed.
+- Reviewed the defensive atlas and 1v1 shield-check sequence at 4× nearest-neighbour. Artifacts: [defensive/production atlases 16987708255](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49778613598/artifacts/16987708255); [1v1 16987828438](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49778613598/artifacts/16987828438); [3v3 16987418901](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49778613598/artifacts/16987418901); [5v5 16989116029](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49778613598/artifacts/16989116029); [frame budget 16989670131](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49778613598/artifacts/16989670131); [Windows/Linux exports 16989056255](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49778613598/artifacts/16989056255).
+- Warmed benchmark window 2: 301 samples per 1v1/3v3/5v5, p95/p99/max 16.67 ms and zero over-budget frames. Initial warmup windows are retained with their startup spikes in the detailed P242 supplement. CI uses Mesa llvmpipe software rendering, not the owner's GPU.
+- Manual playthrough at normal size on the owner's target PC/GPU remains outstanding. No PR, merge, release or `main` change.
 
 **Next 1–3 actions**
-1. Verify the exact pushed HEAD in Game CI and Godot Native CI.
-2. Inspect the exported parry atlas and 1v1 Arena review sequence.
-3. Fix any regressions before continuing; keep this branch isolated.
+1. Manually review live fighters at normal size on the owner's target PC/GPU.
+2. Continue with more hand-authored school/weapon-specific defensive and recovery key poses without changing source frame IDs or combat semantics.
+3. Keep this branch isolated; no PR, merge, release or `main` change.

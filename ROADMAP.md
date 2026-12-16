@@ -1329,7 +1329,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **Boundary:** preserve the 32×40 grid, source pose indices, animation timers, combat rules and save schema. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
 
 
-## P242 — School-specific defensive parry poses — implementation complete, exact-head CI pending (2026-12-16)
+## P242 — School-specific defensive parry poses — implementation and exact-head CI complete (2026-12-16)
 
 **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P242.md](docs/ARGOS_HANDOFF_P242.md).
 
@@ -1337,6 +1337,9 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Differentiate shield braces, blade deflections, spear checks, net/cord catches, low hunter guards, ranged covers and forearm shells.
 - [x] Pre-render the six school-specific defensive textures in PixelFighter and route live parry and Ludus preview playback through the same native 32×40 renderer.
 - [x] Add a native 16-school image/profile matrix, Node source/data contracts and a six-pose-per-school review atlas.
-- [ ] Exact-head Game CI and Godot Native CI validation; inspect the exported defense atlas and Arena parry sequence.
+- [x] Exact-head Game CI #1049: 720/720 Ubuntu and 720/720 Windows; Godot Native CI #1525: 46 successful steps, zero failures (one optional diagnostics-upload step skipped).
+- [x] Export and inspect the 192×640 defensive atlas and 1v1 shield-check sequence at 4× nearest-neighbour.
+- [x] Record warmed 1v1/3v3/5v5 frame-budget window 2: 301 samples each, p95/p99/max 16.67 ms, zero over-budget frames in CI software rendering.
+- [ ] Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
 
-**Boundary:** preserve the 24 combat pose IDs, six impact poses, 8+8 locomotion frames, timers, combat rules, save schema and Arena staging logic. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
+**Boundary:** preserve the 24 combat pose IDs, six impact poses, 8+8 locomotion frames, timers, combat rules, save schema and Arena staging logic. CI software-renderer metrics are not a hardware guarantee. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
