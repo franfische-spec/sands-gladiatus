@@ -73,3 +73,13 @@
 - Exported and inspected the 4× nearest-neighbour locomotion atlas: [artifact 16945678632](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49682949756/artifacts/16945678632).
 - The atlas confirms better school/physique movement separation, but all gaits still build on shared authored key poses. Next: add stronger school/weapon-specific key poses and clearer anticipation, contact, recoil and recovery.
 - Manual review on the owner's target PC/GPU remains pending. No Arena-stage/performance code, combat rules, save schema, `main`, PR, merge or release changed.
+
+
+## 2026-12-16 — P240 weapon- and school-specific attack poses
+
+- Added eight data-authored weapon attack profiles (blade, thrust, heavy, rapid, punch, ranged, scissor, control), each with eleven integer-pixel key-pose offsets for source frames 6–16 and a separate riposte offset.
+- Added sixteen school-specific attack accents. The native renderer composes these offsets with existing combat pose descriptors and exposes a weapon contact-tip calculation from the exact generated pose.
+- PixelFighter preloads strike and riposte variants, uses them in continuous Arena combat and Ludus previews, and keeps the original source-frame sequences/timers intact. Weapon trails now follow the generated pose contact tip.
+- Native image coverage compares all eight weapon families and all sixteen school accents with the shared pose path; Node contracts verify the data, frame counts and CI wiring.
+- Validation is underway on exact-head Game and Godot Native CI. Final results and the exported attack atlas will be recorded in the P240 handoff.
+- No combat rules, save schema, existing frame indices, Arena staging logic, main, PR, merge or release changed.
