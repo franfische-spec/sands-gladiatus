@@ -75,11 +75,11 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 		textures.append(ImageTexture.create_from_image(image))
 	var locomotion_frames: Array = sprite_catalog.get("templates", {}).get("locomotionFrames", [])
 	for locomotion_index in range(locomotion_frames.size()):
-		var movement_image: Image = renderer.render_frame(fighter_data, 0, rival_tint, locomotion_frames[locomotion_index])
+		var movement_image: Image = renderer.render_locomotion_frame(fighter_data, locomotion_index, false, rival_tint)
 		textures.append(ImageTexture.create_from_image(movement_image))
 	var retreat_frames: Array = sprite_catalog.get("templates", {}).get("retreatFrames", [])
 	for retreat_index in range(retreat_frames.size()):
-		var retreat_image: Image = renderer.render_frame(fighter_data, 0, rival_tint, retreat_frames[retreat_index])
+		var retreat_image: Image = renderer.render_locomotion_frame(fighter_data, retreat_index, true, rival_tint)
 		textures.append(ImageTexture.create_from_image(retreat_image))
 	var impact_frames: Array = sprite_catalog.get("templates", {}).get("impactFrames", [])
 	for impact_index in range(impact_frames.size()):
@@ -131,10 +131,10 @@ func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left
 	for source_frame in source_track:
 		var image: Image
 		if source_frame >= base_frames.size() and source_frame < base_frames.size() + locomotion_frames.size():
-			image = renderer.render_frame(fighter_data, 0, rival_tint, locomotion_frames[source_frame - base_frames.size()])
+			image = renderer.render_locomotion_frame(fighter_data, source_frame - base_frames.size(), false, rival_tint)
 		elif source_frame >= base_frames.size() + locomotion_frames.size() and source_frame < base_frames.size() + locomotion_frames.size() + retreat_frames.size():
 			var retreat_index := source_frame - base_frames.size() - locomotion_frames.size()
-			image = renderer.render_frame(fighter_data, 0, rival_tint, retreat_frames[retreat_index])
+			image = renderer.render_locomotion_frame(fighter_data, retreat_index, true, rival_tint)
 		elif source_frame >= base_frames.size() + locomotion_frames.size() + retreat_frames.size() and source_frame < base_frames.size() + locomotion_frames.size() + retreat_frames.size() + impact_frames.size():
 			var impact_index := source_frame - base_frames.size() - locomotion_frames.size() - retreat_frames.size()
 			image = renderer.render_frame(fighter_data, 0, rival_tint, impact_frames[impact_index])
@@ -635,7 +635,7 @@ func _footfall_dust_profile() -> Dictionary:
 	var gait_frames: Array = templates.get(gait_key, [])
 	if frame_cursor >= gait_frames.size():
 		return {}
-	var gait_frame: Dictionary = gait_frames[frame_cursor]
+	var gait_frame: Dictionary = renderer.locomotion_frame_descriptor(fighter_data, frame_cursor, animation_phase == "retreat")
 	var class_id := str(fighter_data.get("classId", "murmillo"))
 	var kits: Dictionary = sprite_catalog.get("kits", {})
 	var kit: Dictionary = kits.get(class_id, {})
