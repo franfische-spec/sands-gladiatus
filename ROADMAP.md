@@ -1345,7 +1345,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **Boundary:** preserve the 24 combat pose IDs, six impact poses, 8+8 locomotion frames, timers, combat rules, save schema and Arena staging logic. CI software-renderer metrics are not a hardware guarantee. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
 
 
-## P243 — Weapon-specific parry and recovery poses — implementation checkpoint (2026-12-16)
+## P243 — Weapon-specific parry and recovery poses — implementation and exact-head CI complete (2026-12-16)
 
 **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P243.md](docs/ARGOS_HANDOFF_P243.md).
 
@@ -1354,7 +1354,10 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Route full combat and compact Ludus recovery previews through the native 32×40 nearest-neighbour renderer; pre-render six additional recovery textures per human fighter.
 - [x] Keep the original 24 source combat frames, eight advance/retreat frames, six impact frames, 0.22s parry and 0.24s recovery timers, combat rules and save schema unchanged.
 - [x] Add native profile/render/timing coverage, Node data/source contracts and dedicated school/weapon defense-recovery review atlases.
-- [ ] Run exact-head Game CI and Godot Native CI; inspect the new atlases and deterministic 1v1 parry/recovery sequence.
+- [x] Game CI #1051 passed 724/724 on Ubuntu and 724/724 on Windows; Godot Native CI #1528 passed 46 steps with zero failures (one optional diagnostics-upload step skipped) on final P243 HEAD.
+- [x] Inspect the 192×640 school recovery atlas and 384×320 weapon-family parry/recovery atlas at 4× nearest-neighbour; all new atlases passed Allegro validation.
+- [x] Inspect the deterministic 1v1 sequence and retain Arena/Ludus/UI review artifacts for 1v1/3v3/5v5.
+- [x] Warmed benchmark window 2: 301 samples per 1v1/3v3/5v5, p95/p99/max 16.67 ms and zero over-budget frames in CI software rendering. First-window startup spikes remain recorded separately.
 - [ ] Manual playthrough at normal size on the owner's target PC/GPU remains outstanding.
 
-**Boundary:** retain the native 32×40 grid and nearest-neighbour pixel edges. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
+**Boundary:** retain the native 32×40 grid and nearest-neighbour pixel edges. CI uses software rendering and is not a hardware guarantee. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.

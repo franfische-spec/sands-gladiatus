@@ -125,3 +125,14 @@
 - Added `weapon_recovery_frame_descriptor` and `render_weapon_recovery_frame`. PixelFighter now pre-renders six recovery textures per human gladiator and routes live combat/Ludus preview recovery through the same 32×40 renderer.
 - The recovery cache grows from 74 to 80 human-fighter textures. Original 24 combat source IDs, 8+8 locomotion frames, six impact frames, combat rules, save schema and phase timers remain unchanged. Human parry/recovery frame cadence is fitted to the existing 0.22s/0.24s phase windows; beast cadence is deliberately unchanged.
 - Added eight-family/sixteen-school native comparisons, phase-window progression tests, Node source/data contracts and two dedicated review atlases. Exact-head CI is pending.
+
+
+### P243 exact-head validation and art review — 2026-12-16
+
+- Final branch HEAD: `dbf381d102a48c9d3007a99dca9f554832b1ecb5`; P243 game-facing implementation/data HEAD: `865f7c4e946ccf9cd89d09c798597aa531782e65`.
+- Game CI #1051: 724/724 on Ubuntu and 724/724 on Windows. The last commit after this Game CI run only adds an explicit String type to a native GDScript test fixture; game-facing source/data was unchanged.
+- Godot Native CI #1528: 46 successful workflow steps, zero failures; the optional Godot diagnostics-upload step was skipped. Godot 4.7.2 import/parse/boot, native data/save/combat/renderer tests, Allegro, all ten production/review atlases, Arena/Ludus/UI captures, sustained frame-budget profile and Windows/Linux builds passed on final P243 HEAD.
+- Exported and inspected the 192×640 sixteen-school recovery atlas and 384×320 eight-family parry/recovery atlas at 4× nearest-neighbour. Both new atlases passed Allegro validation. The 1v1 Arena and defensive-contact sequences were also inspected.
+- Warmed benchmark window 2: 301 samples each for 1v1/3v3/5v5; p95/p99/max 16.67 ms and zero frames over 16.67 ms. Window 1 startup spikes remain separately reported in the P243 handoff. CI uses Mesa llvmpipe software rendering, not the owner's GPU.
+- Artifacts: [new and production atlases 16993024596](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16993024596); [1v1 Arena 16992683133](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16992683133); [3v3 Arena 16992079903](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16992079903); [5v5 Arena 16992153331](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16992153331); [frame budget 16990859629](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16990859629); [Windows/Linux builds 16991773757](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16991773757).
+- Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding. No PR, merge, release or `main` change.

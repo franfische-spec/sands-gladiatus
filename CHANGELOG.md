@@ -4,7 +4,8 @@
 - Added six authored school recovery poses for each school plus six-stage weapon-family recovery offsets; live combat and Ludus preview now use the combined school/weapon recovery renderer.
 - Kept the original 24 combat pose IDs, 8+8 locomotion frames, six impact poses, combat timers and save schema. Six pre-rendered human-fighter recovery textures extend the visual cache from 74 to 80.
 - Parry/recovery presentation cadence now fits the existing 0.22s/0.24s phase windows for human fighters; beast animation cadence and all combat resolution timers remain unchanged.
-- Added native/Node contracts and review-atlas export/Allegro validation for school and weapon defense/recovery. Exact-head CI and visual inspection are pending.
+- Added native/Node contracts and review-atlas export/Allegro validation for school and weapon defense/recovery. Game CI #1051 passed 724/724 on Ubuntu and Windows; Godot Native CI #1528 passed 46 steps with zero failures (one optional diagnostics upload skipped) on final P243 HEAD.
+- Inspected the school recovery and eight-family combined atlases at 4× nearest-neighbour, plus the deterministic 1v1 sequence. Manual target-PC/GPU review remains outstanding.
 
 ## 2026-12-16 — P242 school-specific defensive parry poses
 

@@ -2473,23 +2473,26 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 3. Keep this branch isolated; no PR, merge, release or `main` change.
 
 
-## P243 — Weapon-specific parry and recovery poses — implementation checkpoint (2026-12-16)
+## P243 — Weapon-specific parry and recovery poses — exact-head validated (2026-12-16)
 
 **Branch:** `chatgpt/p235-gladiator-design-pass`  
 **Base HEAD:** `11c1c727095a870111f7b2598db688d759864c68`  
-**Implementation commits:** pending exact push verification.
+**Game-facing implementation/data HEAD:** `865f7c4e946ccf9cd89d09c798597aa531782e65`  
+**Final exact-head Godot Native CI:** `dbf381d102a48c9d3007a99dca9f554832b1ecb5`
 
-- Added six weapon-family parry accents for eight families (blade, thrust, heavy, rapid, punch, ranged, scissor and control), layered on top of the P242 six-pose school defensive profiles.
+- Added six authored defensive accents for eight weapon families (blade, thrust, heavy, rapid, punch, ranged, scissor and control), layered over the P242 six-pose school defensive profiles.
 - Added six school-specific recovery stages for all sixteen schools and weapon-family recovery offsets for the same eight weapon families.
 - Added native renderer descriptors and `render_weapon_recovery_frame`; PixelFighter pre-renders and selects the new recovery textures in full combat and compact Ludus previews.
 - Human fighter texture cache rises from 74 to 80. Original 24 source combat pose IDs, 8+8 locomotion frames, six impact frames, combat resolution, 0.22s parry / 0.24s recovery timers and save schema are unchanged. Human-only visual cadence is fitted to those existing windows; beast animation cadence remains unchanged.
-- Added native school/family/render/timing coverage, Node contracts, school-recovery and combined weapon defense/recovery atlases, plus Allegro validation wiring.
-- Exact-head Game CI / Godot Native CI are pending. No atlas/runtime visual review has been claimed yet.
-- No PR, merge, release or `main` change.
+- Game CI #1051: 724/724 Ubuntu and 724/724 Windows. Godot Native CI #1528: 46 successful steps, zero failures (one optional diagnostics-upload step skipped) on final P243 HEAD.
+- Exported and inspected the 192×640 sixteen-school recovery atlas and 384×320 eight-family parry/recovery atlas at 4× nearest-neighbour; both new atlases passed Allegro validation. Reviewed the 1v1 Arena and defensive-contact sequence.
+- Artifacts: [school/weapon review atlases 16993024596](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16993024596); [1v1 16992683133](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16992683133); [3v3 16992079903](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16992079903); [5v5 16992153331](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16992153331); [frame budget 16990859629](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16990859629); [Windows/Linux builds 16991773757](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49784443120/artifacts/16991773757).
+- Warmed benchmark window 2: 301 samples per 1v1/3v3/5v5, p95/p99/max 16.67 ms and zero over-budget frames. Initial-window spikes are retained in the P243 handoff; CI uses Mesa llvmpipe software rendering, not the owner's GPU.
+- Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding. No PR, merge, release or `main` change.
 
 **Next 1–3 actions**
-1. Push the P243 patch as one isolated branch commit and verify the exact branch HEAD.
-2. Run Game CI and Godot Native CI; repair any GDScript, timing or source-contract regressions.
-3. Inspect the school recovery and eight-family parry/recovery atlases at 4× nearest-neighbour; retain manual target-PC/GPU review as pending.
+1. Manually review the live game at normal size on the owner's target PC/GPU.
+2. Continue with further hand-authored school/weapon-specific recovery and defense refinements only where review shows a meaningful readability gap.
+3. Keep the branch isolated; no PR, merge, release or `main` change.
 
 **Boundary:** preserve the 32×40 pixel scale, nearest-neighbour enlargement, original combat source IDs, combat rules, save schema and timer values.
