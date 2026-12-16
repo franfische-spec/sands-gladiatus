@@ -1266,7 +1266,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P238 — Semantic persistent-scar rendering — implementation checkpoint (2026-12-15)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P238.md](docs/ARGOS_HANDOFF_P238.md).
+**P238 historical handoff supplement:** [docs/ARGOS_HANDOFF_P238.md](docs/ARGOS_HANDOFF_P238.md).
 
 - [x] Render the five CampaignStore career-scar IDs at their matching anatomical regions: split brow, damaged knee, rib trauma, nerve/hand injury and shield-arm injury.
 - [x] Preserve the old string-entry fallback for legacy/test fixtures; unknown typed IDs do not receive an unrelated mark. Existing acute-injury bandaging remains unchanged.
