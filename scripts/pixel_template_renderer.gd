@@ -4,6 +4,7 @@ class_name PixelTemplateRenderer
 const GRID_W := 32
 const GRID_H := 40
 const DEFENSIVE_POSE_FRAMES: Array[int] = [3, 4, 5, 7, 10, 11]
+const RECOVERY_POSE_FRAMES: Array[int] = [12, 13, 14, 15, 16, 17]
 const INK := Color("#191719")
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 # School offsets deliberately alter body proportions, not only equipment silhouettes.
@@ -183,28 +184,86 @@ func defensive_frame_descriptor(fighter: Dictionary, source_frame_index: int) ->
 	if profile_index < 0 or source_frame_index < 0 or source_frame_index >= base_frames.size():
 		return {}
 	var class_id := str(fighter.get("classId", "murmillo"))
-	var profiles: Dictionary = templates.get("schoolDefenseProfiles", {})
-	var profile: Dictionary = profiles.get(class_id, {})
-	var profile_frames: Array = profile.get("frames", [])
-	if profile_frames.size() != DEFENSIVE_POSE_FRAMES.size():
+	var school_profiles: Dictionary = templates.get("schoolDefenseProfiles", {})
+	var school_profile: Dictionary = school_profiles.get(class_id, {})
+	var school_frames: Array = school_profile.get("frames", [])
+	if school_frames.size() != DEFENSIVE_POSE_FRAMES.size():
 		return {}
-	var authored_pose: Dictionary = profile_frames[profile_index]
 	var frame: Dictionary = base_frames[source_frame_index].duplicate(true)
-	var offsets: Dictionary = {}
+	var authored_pose: Dictionary = school_frames[profile_index]
+	var school_offsets: Dictionary = {}
 	for key_value in authored_pose.keys():
 		var key := str(key_value)
 		if key == "weaponPose":
 			frame[key] = str(authored_pose[key_value])
 		elif key in ["body", "frontX", "backX", "frontY", "backY", "armY", "shieldX", "shieldY", "bodyY", "torsoLean", "backKnee", "frontKnee", "backFootY", "frontFootY", "weaponArmX", "weaponArmY", "supportArmX", "supportArmY", "weaponElbowX", "weaponElbowY", "supportElbowX", "supportElbowY"]:
-			offsets[key] = int(authored_pose[key_value])
-	_apply_attack_pixel_offsets(frame, offsets)
-	frame["defensiveProfile"] = str(profile.get("style", class_id))
+			school_offsets[key] = int(authored_pose[key_value])
+	_apply_attack_pixel_offsets(frame, school_offsets)
+	var weapon_profile_id := weapon_attack_profile_id(fighter)
+	var weapon_profiles: Dictionary = templates.get("weaponDefenseProfiles", {})
+	var weapon_profile: Dictionary = weapon_profiles.get(weapon_profile_id, {})
+	var weapon_frames: Array = weapon_profile.get("frames", [])
+	if weapon_frames.size() == DEFENSIVE_POSE_FRAMES.size():
+		var weapon_pose: Dictionary = weapon_frames[profile_index]
+		var weapon_offsets: Dictionary = {}
+		for key_value in weapon_pose.keys():
+			var key := str(key_value)
+			if key in ["body", "frontX", "backX", "frontY", "backY", "armY", "shieldX", "shieldY", "bodyY", "torsoLean", "backKnee", "frontKnee", "backFootY", "frontFootY", "weaponArmX", "weaponArmY", "supportArmX", "supportArmY", "weaponElbowX", "weaponElbowY", "supportElbowX", "supportElbowY"]:
+				weapon_offsets[key] = int(weapon_pose[key_value])
+		_apply_attack_pixel_offsets(frame, weapon_offsets)
+	frame["defensiveProfile"] = str(school_profile.get("style", class_id))
+	frame["weaponDefenseProfile"] = str(weapon_profile.get("style", weapon_profile_id))
 	frame["defensiveStage"] = profile_index
 	return frame
 
 
 func render_defensive_frame(fighter: Dictionary, source_frame_index: int, rival: bool = false) -> Image:
 	var descriptor := defensive_frame_descriptor(fighter, source_frame_index)
+	if descriptor.is_empty():
+		return render_frame(fighter, source_frame_index, rival)
+	return render_frame(fighter, source_frame_index, rival, descriptor)
+
+
+func weapon_recovery_frame_descriptor(fighter: Dictionary, source_frame_index: int) -> Dictionary:
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter):
+		return {}
+	var profile_index := RECOVERY_POSE_FRAMES.find(source_frame_index)
+	var base_frames: Array = templates.get("frames", [])
+	if profile_index < 0 or source_frame_index < 0 or source_frame_index >= base_frames.size():
+		return {}
+	var class_id := str(fighter.get("classId", "murmillo"))
+	var school_profiles: Dictionary = templates.get("schoolRecoveryProfiles", {})
+	var school_profile: Dictionary = school_profiles.get(class_id, {})
+	var school_frames: Array = school_profile.get("frames", [])
+	if school_frames.size() != RECOVERY_POSE_FRAMES.size():
+		return {}
+	var frame: Dictionary = base_frames[source_frame_index].duplicate(true)
+	var school_offsets: Dictionary = {}
+	for key_value in school_frames[profile_index].keys():
+		var key := str(key_value)
+		if key in ["body", "frontX", "backX", "frontY", "backY", "armY", "shieldX", "shieldY", "bodyY", "torsoLean", "backKnee", "frontKnee", "backFootY", "frontFootY", "weaponArmX", "weaponArmY", "supportArmX", "supportArmY", "weaponElbowX", "weaponElbowY", "supportElbowX", "supportElbowY"]:
+			school_offsets[key] = int(school_frames[profile_index][key_value])
+	_apply_attack_pixel_offsets(frame, school_offsets)
+	var weapon_profile_id := weapon_attack_profile_id(fighter)
+	var weapon_profiles: Dictionary = templates.get("weaponRecoveryProfiles", {})
+	var weapon_profile: Dictionary = weapon_profiles.get(weapon_profile_id, {})
+	var weapon_frames: Array = weapon_profile.get("frames", [])
+	if weapon_frames.size() != RECOVERY_POSE_FRAMES.size():
+		return {}
+	var weapon_offsets: Dictionary = {}
+	for key_value in weapon_frames[profile_index].keys():
+		var key := str(key_value)
+		if key in ["body", "frontX", "backX", "frontY", "backY", "armY", "shieldX", "shieldY", "bodyY", "torsoLean", "backKnee", "frontKnee", "backFootY", "frontFootY", "weaponArmX", "weaponArmY", "supportArmX", "supportArmY", "weaponElbowX", "weaponElbowY", "supportElbowX", "supportElbowY"]:
+			weapon_offsets[key] = int(weapon_frames[profile_index][key_value])
+	_apply_attack_pixel_offsets(frame, weapon_offsets)
+	frame["schoolRecoveryProfile"] = str(school_profile.get("style", class_id))
+	frame["weaponRecoveryProfile"] = str(weapon_profile.get("style", weapon_profile_id))
+	frame["weaponRecoveryStage"] = profile_index
+	return frame
+
+
+func render_weapon_recovery_frame(fighter: Dictionary, source_frame_index: int, rival: bool = false) -> Image:
+	var descriptor := weapon_recovery_frame_descriptor(fighter, source_frame_index)
 	if descriptor.is_empty():
 		return render_frame(fighter, source_frame_index, rival)
 	return render_frame(fighter, source_frame_index, rival, descriptor)

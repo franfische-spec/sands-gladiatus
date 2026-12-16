@@ -1196,8 +1196,8 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("approach")
 		if fighter_view.animation_frames != [24, 25, 26, 27, 28, 29, 30, 31] or not fighter_view.animation_loops:
 			failures.append("Native approach did not select and loop its dedicated eight-frame walking track.")
-		if fighter_view.textures.size() != 74:
-			failures.append("Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven weapon-specific strike and eleven riposte textures, and six school-specific parry poses.")
+		if fighter_view.textures.size() != 80:
+			failures.append("Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven strike, eleven riposte, six school parry and six school/weapon recovery textures.")
 		if fighter_view._phase_rate_multiplier() < 0.55 or fighter_view._phase_rate_multiplier() > 0.75:
 			failures.append("Walking cadence fell below the fluid 13–19 fps locomotion target.")
 		if fighter_view.pose_offset_target.x <= 0.0:
@@ -1527,6 +1527,8 @@ func _run_suite() -> void:
 
 		var defensive_profile_signatures: Dictionary = {}
 		var defensive_image_signatures: Dictionary = {}
+		var school_recovery_profile_signatures: Dictionary = {}
+		var school_recovery_rendered_count := 0
 		for school_id in database.school_ids():
 			var defensive_fighter: Dictionary = {
 				"id": "defensive-pose-" + school_id,
@@ -1560,8 +1562,113 @@ func _run_suite() -> void:
 				failures.append("School %s did not preload its defensive pose texture after the existing atlas textures." % school_id)
 			elif fighter_view.sprite.texture != fighter_view.textures[defensive_texture_index]:
 				failures.append("School %s parry phase did not select its authored defensive texture." % school_id)
+			fighter_view._process(0.205)
+			if fighter_view.frame_cursor < 5:
+				failures.append("School %s did not display all six parry stages inside the 0.22s phase window." % school_id)
+			var school_recovery_profile: Dictionary = database.sprites.get("templates", {}).get("schoolRecoveryProfiles", {}).get(school_id, {})
+			var school_recovery_frames: Array = school_recovery_profile.get("frames", [])
+			if school_recovery_frames.size() != 6 or str(school_recovery_profile.get("style", "")).is_empty():
+				failures.append("School %s has no complete six-stage return-to-guard profile." % school_id)
+			var school_recovery_signature := JSON.stringify(school_recovery_frames)
+			if school_recovery_profile_signatures.has(school_recovery_signature):
+				failures.append("Schools %s and %s share the same authored recovery profile." % [str(school_recovery_profile_signatures[school_recovery_signature]), school_id])
+			school_recovery_profile_signatures[school_recovery_signature] = school_id
+			var recovery_image: Image = fighter_view.renderer.render_weapon_recovery_frame(defensive_fighter, 15, false)
+			var neutral_recovery_image: Image = fighter_view.renderer.render_frame(defensive_fighter, 15, false)
+			if recovery_image.get_size() != Vector2i(32, 40) or recovery_image.get_data() == neutral_recovery_image.get_data():
+				failures.append("School %s return-to-guard did not alter its native 32×40 pose." % school_id)
+			else:
+				school_recovery_rendered_count += 1
+			fighter_view.set_combat_pose("recover")
+			if fighter_view.animation_frames != [12, 13, 14, 15, 16, 17]:
+				failures.append("School %s recovery changed the original six source frame IDs." % school_id)
+			var recovery_texture_index := int(fighter_view.weapon_recovery_texture_indices.get(12, -1))
+			if recovery_texture_index < 74 or recovery_texture_index >= fighter_view.textures.size():
+				failures.append("School %s did not preload the six school/weapon recovery textures after P242." % school_id)
+			elif fighter_view.sprite.texture != fighter_view.textures[recovery_texture_index]:
+				failures.append("School %s recovery phase did not select its authored texture." % school_id)
+			if float(fighter_view.frames_per_second) * fighter_view._phase_rate_multiplier() < 25.5:
+				failures.append("School %s recovery cadence cannot fit six poses in the 0.24s phase window." % school_id)
+			fighter_view._process(0.205)
+			if fighter_view.frame_cursor < 5:
+				failures.append("School %s did not reach its final recovery pose within the timed phase." % school_id)
 		if defensive_profile_signatures.size() != 16 or defensive_image_signatures.size() != 16:
 			failures.append("The native renderer did not preserve sixteen distinct school-specific defensive identities.")
+		if school_recovery_profile_signatures.size() != 16 or school_recovery_rendered_count != 16:
+			failures.append("The native renderer did not preserve sixteen distinct school-specific recovery identities.")
+
+		var weapon_pose_cases: Dictionary = {
+			"blade": {"weapon": "gladius", "school": "murmillo"},
+			"thrust": {"weapon": "hasta", "school": "hoplomachus"},
+			"heavy": {"weapon": "northernAxe", "school": "norse_raider"},
+			"rapid": {"weapon": "twinBlades", "school": "dimachaerus"},
+			"punch": {"weapon": "leatherCestus", "school": "pugilist"},
+			"ranged": {"weapon": "recurvedBow", "school": "sagittarius"},
+			"scissor": {"weapon": "scissorBlade", "school": "scissor"},
+			"control": {"weapon": "weightedSling", "school": "laquearius"}
+		}
+		var weapon_defense_profile_signatures: Dictionary = {}
+		var weapon_recovery_profile_signatures: Dictionary = {}
+		var weapon_defense_rendered_count := 0
+		var weapon_recovery_rendered_count := 0
+		for family_id in weapon_pose_cases.keys():
+			var weapon_case: Dictionary = weapon_pose_cases[family_id]
+			var weapon_actor: Dictionary = {
+				"id": "weapon-defense-" + str(family_id),
+				"classId": str(weapon_case.get("school", "murmillo")),
+				"gear": {"weapon": str(weapon_case.get("weapon", "gladius"))},
+				"hp": 40,
+				"maxHp": 40
+			}
+			fighter_view.configure(weapon_actor, database.sprites, false, false, 1.0)
+			var actual_weapon_profile := fighter_view.renderer.weapon_attack_profile_id(weapon_actor)
+			if actual_weapon_profile != str(family_id):
+				failures.append("Weapon %s resolved the wrong defensive family %s." % [str(family_id), actual_weapon_profile])
+			var weapon_defense_profile: Dictionary = database.sprites.get("templates", {}).get("weaponDefenseProfiles", {}).get(str(family_id), {})
+			var weapon_defense_frames: Array = weapon_defense_profile.get("frames", [])
+			if weapon_defense_frames.size() != 6 or str(weapon_defense_profile.get("style", "")).is_empty():
+				failures.append("Weapon family %s has no complete six-stage parry accent." % str(family_id))
+			var weapon_defense_signature := JSON.stringify(weapon_defense_frames)
+			if weapon_defense_profile_signatures.has(weapon_defense_signature):
+				failures.append("Weapon families %s and %s share a defensive offset profile." % [str(weapon_defense_profile_signatures[weapon_defense_signature]), str(family_id)])
+			weapon_defense_profile_signatures[weapon_defense_signature] = family_id
+			var defense_image: Image = fighter_view.renderer.render_defensive_frame(weapon_actor, 5, false)
+			var neutral_defense_image: Image = fighter_view.renderer.render_frame(weapon_actor, 5, false)
+			if defense_image.get_data() == neutral_defense_image.get_data():
+				failures.append("Weapon family %s did not change its rendered parry pose." % str(family_id))
+			else:
+				weapon_defense_rendered_count += 1
+			var weapon_recovery_profile: Dictionary = database.sprites.get("templates", {}).get("weaponRecoveryProfiles", {}).get(str(family_id), {})
+			var weapon_recovery_frames: Array = weapon_recovery_profile.get("frames", [])
+			if weapon_recovery_frames.size() != 6 or str(weapon_recovery_profile.get("style", "")).is_empty():
+				failures.append("Weapon family %s has no complete six-stage recovery accent." % str(family_id))
+			var weapon_recovery_signature := JSON.stringify(weapon_recovery_frames)
+			if weapon_recovery_profile_signatures.has(weapon_recovery_signature):
+				failures.append("Weapon families %s and %s share a recovery offset profile." % [str(weapon_recovery_profile_signatures[weapon_recovery_signature]), str(family_id)])
+			weapon_recovery_profile_signatures[weapon_recovery_signature] = family_id
+			var weapon_recovery_image: Image = fighter_view.renderer.render_weapon_recovery_frame(weapon_actor, 15, false)
+			var neutral_weapon_recovery_image: Image = fighter_view.renderer.render_frame(weapon_actor, 15, false)
+			if weapon_recovery_image.get_data() == neutral_weapon_recovery_image.get_data():
+				failures.append("Weapon family %s did not change its rendered return-to-guard pose." % str(family_id))
+			else:
+				weapon_recovery_rendered_count += 1
+			fighter_view.set_combat_pose("parry")
+			fighter_view._process(0.205)
+			if fighter_view.frame_cursor < 5:
+				failures.append("Weapon %s did not display six parry frames within the 0.22s phase window." % str(family_id))
+			fighter_view.set_combat_pose("recover")
+			if fighter_view.animation_frames != [12, 13, 14, 15, 16, 17]:
+				failures.append("Weapon %s changed the canonical six-frame recovery sequence." % str(family_id))
+			var weapon_recovery_texture_index := int(fighter_view.weapon_recovery_texture_indices.get(12, -1))
+			if weapon_recovery_texture_index < 74 or weapon_recovery_texture_index >= fighter_view.textures.size():
+				failures.append("Weapon %s recovery texture was not cached after the existing parry atlas." % str(family_id))
+			elif fighter_view.sprite.texture != fighter_view.textures[weapon_recovery_texture_index]:
+				failures.append("Weapon %s recovery phase did not select its own cached texture." % str(family_id))
+			fighter_view._process(0.205)
+			if fighter_view.frame_cursor < 5:
+				failures.append("Weapon %s did not reach its final recovery pose within the timed phase." % str(family_id))
+		if weapon_defense_profile_signatures.size() != 8 or weapon_recovery_profile_signatures.size() != 8 or weapon_defense_rendered_count != 8 or weapon_recovery_rendered_count != 8:
+			failures.append("The native renderer did not preserve eight unique weapon-family parry/recovery identities.")
 		fighter_view.configure(lean_physique, database.sprites, false, false, 1.0)
 		fighter_view.set_combat_pose("guard")
 		fighter_view.set_combat_pose("fallen")

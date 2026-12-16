@@ -159,3 +159,12 @@ test('knockdown settles into a grounded, extended prone pose after the impact re
   assert.match(nativeTests, /terminal prone pose left a foot suspended/);
   assert.match(nativeTests, /Impact animation frames %d and %d collapsed for %s/);
 });
+
+
+test('six-stage parry and return-to-guard tracks fit their existing combat phase windows', () => {
+  assert.ok(fighter.includes('return maxf(1.0, 26.0 / maxf(1.0, frames_per_second))'));
+  assert.ok(fighter.includes('return maxf(1.0, 25.5 / maxf(1.0, frames_per_second))'));
+  assert.ok(fighter.includes('renderer.render_weapon_recovery_frame(fighter_data, recovery_frame_index, rival_tint)'));
+  assert.ok(nativeTests.includes('did not display six parry frames inside the 0.22s phase window'));
+  assert.ok(nativeTests.includes('did not reach its final recovery pose within the timed phase'));
+});

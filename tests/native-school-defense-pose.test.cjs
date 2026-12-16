@@ -32,6 +32,20 @@ test('all sixteen schools own six distinct authored parry key poses on unchanged
     }
   }
   assert.equal(unique.size, 16);
+  const weaponProfiles = sprites.templates.weaponDefenseProfiles;
+  assert.deepEqual(Object.keys(weaponProfiles).sort(), ['blade', 'control', 'heavy', 'punch', 'rapid', 'ranged', 'scissor', 'thrust']);
+  const uniqueWeaponProfiles = new Set();
+  for (const [weapon, profile] of Object.entries(weaponProfiles)) {
+    assert.ok(profile.style && profile.style.length > 0, weapon + ' defence style is named');
+    assert.equal(profile.frames.length, 6);
+    uniqueWeaponProfiles.add(JSON.stringify(profile.frames));
+    for (const frame of profile.frames) for (const [key, value] of Object.entries(frame)) {
+      assert.ok(Number.isInteger(value), weapon + ' ' + key + ' remains on whole pixels');
+    }
+  }
+  assert.equal(uniqueWeaponProfiles.size, 8);
+  assert.deepEqual(Object.keys(sprites.templates.schoolRecoveryProfiles).sort(), [...schools].sort());
+  assert.deepEqual(Object.keys(sprites.templates.weaponRecoveryProfiles).sort(), Object.keys(weaponProfiles).sort());
   assert.equal(sprites.templates.frames.length, 24);
   assert.equal(sprites.templates.impactFrames.length, 6);
 });
@@ -40,13 +54,18 @@ test('native renderer and PixelFighter route school-authored poses into parry pl
   assert.ok(renderer.includes('const DEFENSIVE_POSE_FRAMES: Array[int] = [3, 4, 5, 7, 10, 11]'));
   assert.ok(renderer.includes('func defensive_frame_descriptor(fighter: Dictionary, source_frame_index: int) -> Dictionary'));
   assert.ok(renderer.includes('func render_defensive_frame(fighter: Dictionary, source_frame_index: int, rival: bool = false) -> Image'));
+  assert.ok(renderer.includes('templates.get("weaponDefenseProfiles", {})'));
+  assert.ok(fighter.includes('var weapon_recovery_texture_indices: Dictionary = {}'));
+  assert.ok(fighter.includes('renderer.render_weapon_recovery_frame(fighter_data, recovery_frame_index, rival_tint)'));
   assert.ok(fighter.includes('var defensive_texture_indices: Dictionary = {}'));
   assert.ok(fighter.includes('renderer.render_defensive_frame(fighter_data, defensive_frame_index, rival_tint)'));
   assert.ok(fighter.includes('animation_phase == "parry" and defensive_texture_indices.has(source_frame_index)'));
   assert.ok(fighter.includes('renderer.render_defensive_frame(fighter_data, source_frame, rival_tint)'));
   assert.ok(native.includes('defensive_profile_signatures.size() != 16'));
   assert.ok(native.includes('defensive_image_signatures.size() != 16'));
-  assert.ok(native.includes('fighter_view.textures.size() != 74'));
+  assert.ok(native.includes('fighter_view.textures.size() != 80'));
+  assert.ok(native.includes('weapon_defense_rendered_count != 8'));
+  assert.ok(native.includes('school_recovery_rendered_count != 16'));
 });
 
 test('review exporter and native CI include the six-pose defence atlas', () => {

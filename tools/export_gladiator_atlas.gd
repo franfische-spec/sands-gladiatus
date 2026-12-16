@@ -10,7 +10,20 @@ const OUTPUT_IMPACT_PATH := "res://art/generated/gladiator-impact-review-atlas-3
 const OUTPUT_WEAPON_ATTACK_PATH := "res://art/generated/gladiator-weapon-attack-review-atlas-32x40.png"
 const OUTPUT_SCHOOL_ATTACK_PATH := "res://art/generated/gladiator-school-attack-review-atlas-32x40.png"
 const OUTPUT_DEFENSE_PATH := "res://art/generated/gladiator-school-defense-review-atlas-32x40.png"
+const OUTPUT_SCHOOL_RECOVERY_PATH := "res://art/generated/gladiator-school-recovery-review-atlas-32x40.png"
+const OUTPUT_WEAPON_DEFENSE_RECOVERY_PATH := "res://art/generated/gladiator-weapon-defense-recovery-review-atlas-32x40.png"
 const DEFENSIVE_POSE_FRAMES := [3, 4, 5, 7, 10, 11]
+const RECOVERY_POSE_FRAMES := [12, 13, 14, 15, 16, 17]
+const WEAPON_DEFENSE_RECOVERY_CASES := [
+	{"profile": "blade", "weapon": "gladius", "school": "murmillo"},
+	{"profile": "thrust", "weapon": "hasta", "school": "hoplomachus"},
+	{"profile": "heavy", "weapon": "northernAxe", "school": "norse_raider"},
+	{"profile": "rapid", "weapon": "twinBlades", "school": "dimachaerus"},
+	{"profile": "punch", "weapon": "leatherCestus", "school": "pugilist"},
+	{"profile": "ranged", "weapon": "recurvedBow", "school": "sagittarius"},
+	{"profile": "scissor", "weapon": "scissorBlade", "school": "scissor"},
+	{"profile": "control", "weapon": "weightedSling", "school": "laquearius"}
+]
 const PHYSIQUE_PROFILES := ["lean", "athletic", "stocky", "heavy"]
 const WEAPON_ATTACK_CASES := [
 	{"profile": "blade", "weapon": "gladius"},
@@ -120,6 +133,16 @@ func _export_atlas() -> void:
 	var defense_error := _export_school_defense_review_atlas(renderer, schools)
 	if defense_error != OK:
 		push_error("Could not export the school defense review atlas: %s" % error_string(defense_error))
+		await _finish_export(database, 1)
+		return
+	var school_recovery_error := _export_school_recovery_review_atlas(renderer, schools)
+	if school_recovery_error != OK:
+		push_error("Could not export the school recovery review atlas: %s" % error_string(school_recovery_error))
+		await _finish_export(database, 1)
+		return
+	var weapon_defense_recovery_error := _export_weapon_defense_recovery_review_atlas(renderer)
+	if weapon_defense_recovery_error != OK:
+		push_error("Could not export the weapon defense/recovery review atlas: %s" % error_string(weapon_defense_recovery_error))
 		await _finish_export(database, 1)
 		return
 	await _finish_export(database, 0)
@@ -306,6 +329,71 @@ func _export_school_defense_review_atlas(renderer, schools: Array[String]) -> in
 		return error
 	print("SCHOOL DEFENSE REVIEW ATLAS EXPORTED: %s" % OUTPUT_DEFENSE_PATH)
 	print("SCHOOL DEFENSE REVIEW: %d×%d px · 16 schools · six authored parry poses per school · row-major class order" % [atlas_width, atlas_height])
+	return OK
+
+
+func _export_school_recovery_review_atlas(renderer, schools: Array[String]) -> int:
+	if schools.size() != 16 or RECOVERY_POSE_FRAMES.size() != 6:
+		return ERR_INVALID_DATA
+	var atlas_width := CELL_WIDTH * RECOVERY_POSE_FRAMES.size()
+	var atlas_height := CELL_HEIGHT * schools.size()
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for school_index in range(schools.size()):
+		var school_id := schools[school_index]
+		var fighter := {
+			"id": "school-recovery-review-" + school_id,
+			"classId": school_id,
+			"gear": {},
+			"hp": 40,
+			"maxHp": 40
+		}
+		for pose_index in range(RECOVERY_POSE_FRAMES.size()):
+			var source_frame := int(RECOVERY_POSE_FRAMES[pose_index])
+			var image: Image = renderer.render_weapon_recovery_frame(fighter, source_frame, false)
+			if image.get_size() != Vector2i(CELL_WIDTH, CELL_HEIGHT):
+				return ERR_INVALID_DATA
+			atlas.blit_rect(image, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(pose_index * CELL_WIDTH, school_index * CELL_HEIGHT))
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_SCHOOL_RECOVERY_PATH))
+	if error != OK:
+		return error
+	print("SCHOOL RECOVERY REVIEW ATLAS EXPORTED: %s" % OUTPUT_SCHOOL_RECOVERY_PATH)
+	print("SCHOOL RECOVERY REVIEW: %d×%d px · 16 schools · six return-to-guard poses per school" % [atlas_width, atlas_height])
+	return OK
+
+
+func _export_weapon_defense_recovery_review_atlas(renderer) -> int:
+	if WEAPON_DEFENSE_RECOVERY_CASES.size() != 8 or DEFENSIVE_POSE_FRAMES.size() != 6 or RECOVERY_POSE_FRAMES.size() != 6:
+		return ERR_INVALID_DATA
+	var atlas_width := CELL_WIDTH * 12
+	var atlas_height := CELL_HEIGHT * WEAPON_DEFENSE_RECOVERY_CASES.size()
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for case_index in range(WEAPON_DEFENSE_RECOVERY_CASES.size()):
+		var pose_case: Dictionary = WEAPON_DEFENSE_RECOVERY_CASES[case_index]
+		var fighter := {
+			"id": "weapon-defense-recovery-review-" + str(pose_case.get("profile", case_index)),
+			"classId": str(pose_case.get("school", "murmillo")),
+			"gear": {"weapon": str(pose_case.get("weapon", "gladius"))},
+			"hp": 40,
+			"maxHp": 40
+		}
+		if renderer.weapon_attack_profile_id(fighter) != str(pose_case.get("profile", "")):
+			return ERR_INVALID_DATA
+		for pose_index in range(6):
+			var defense_source := int(DEFENSIVE_POSE_FRAMES[pose_index])
+			var defense_image: Image = renderer.render_defensive_frame(fighter, defense_source, false)
+			var recovery_source := int(RECOVERY_POSE_FRAMES[pose_index])
+			var recovery_image: Image = renderer.render_weapon_recovery_frame(fighter, recovery_source, false)
+			if defense_image.get_size() != Vector2i(CELL_WIDTH, CELL_HEIGHT) or recovery_image.get_size() != Vector2i(CELL_WIDTH, CELL_HEIGHT):
+				return ERR_INVALID_DATA
+			atlas.blit_rect(defense_image, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(pose_index * CELL_WIDTH, case_index * CELL_HEIGHT))
+			atlas.blit_rect(recovery_image, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i((pose_index + 6) * CELL_WIDTH, case_index * CELL_HEIGHT))
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_WEAPON_DEFENSE_RECOVERY_PATH))
+	if error != OK:
+		return error
+	print("WEAPON DEFENSE/RECOVERY REVIEW ATLAS EXPORTED: %s" % OUTPUT_WEAPON_DEFENSE_RECOVERY_PATH)
+	print("WEAPON DEFENSE/RECOVERY REVIEW: %d×%d px · eight weapon families · first six columns parry, last six columns recovery" % [atlas_width, atlas_height])
 	return OK
 
 

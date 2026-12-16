@@ -1331,7 +1331,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P242 — School-specific defensive parry poses — implementation and exact-head CI complete (2026-12-16)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P242.md](docs/ARGOS_HANDOFF_P242.md).
+**P242 historical handoff supplement:** [docs/ARGOS_HANDOFF_P242.md](docs/ARGOS_HANDOFF_P242.md).
 
 - [x] Add six authored defensive stages for each of the sixteen schools on the existing parry source frames `[3, 4, 5, 7, 10, 11]`.
 - [x] Differentiate shield braces, blade deflections, spear checks, net/cord catches, low hunter guards, ranged covers and forearm shells.
@@ -1343,3 +1343,18 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
 
 **Boundary:** preserve the 24 combat pose IDs, six impact poses, 8+8 locomotion frames, timers, combat rules, save schema and Arena staging logic. CI software-renderer metrics are not a hardware guarantee. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.
+
+
+## P243 — Weapon-specific parry and recovery poses — implementation checkpoint (2026-12-16)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P243.md](docs/ARGOS_HANDOFF_P243.md).
+
+- [x] Add six-stage defensive accents for eight weapon families, layered over each school's existing six-stage defensive profile.
+- [x] Add six school-specific return-to-guard poses for all sixteen schools and six weapon-family recovery accents for blade, thrust, heavy, rapid, punch, ranged, scissor and control.
+- [x] Route full combat and compact Ludus recovery previews through the native 32×40 nearest-neighbour renderer; pre-render six additional recovery textures per human fighter.
+- [x] Keep the original 24 source combat frames, eight advance/retreat frames, six impact frames, 0.22s parry and 0.24s recovery timers, combat rules and save schema unchanged.
+- [x] Add native profile/render/timing coverage, Node data/source contracts and dedicated school/weapon defense-recovery review atlases.
+- [ ] Run exact-head Game CI and Godot Native CI; inspect the new atlases and deterministic 1v1 parry/recovery sequence.
+- [ ] Manual playthrough at normal size on the owner's target PC/GPU remains outstanding.
+
+**Boundary:** retain the native 32×40 grid and nearest-neighbour pixel edges. Stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release or `main` change.

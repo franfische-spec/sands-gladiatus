@@ -1,3 +1,11 @@
+## 2026-12-16 — P243 weapon-specific parry and return-to-guard poses
+
+- Added eight weapon-family defensive signatures layered over sixteen school parry profiles: blade, thrust, heavy, rapid, punch, ranged, scissor and control.
+- Added six authored school recovery poses for each school plus six-stage weapon-family recovery offsets; live combat and Ludus preview now use the combined school/weapon recovery renderer.
+- Kept the original 24 combat pose IDs, 8+8 locomotion frames, six impact poses, combat timers and save schema. Six pre-rendered human-fighter recovery textures extend the visual cache from 74 to 80.
+- Parry/recovery presentation cadence now fits the existing 0.22s/0.24s phase windows for human fighters; beast animation cadence and all combat resolution timers remain unchanged.
+- Added native/Node contracts and review-atlas export/Allegro validation for school and weapon defense/recovery. Exact-head CI and visual inspection are pending.
+
 ## 2026-12-16 — P242 school-specific defensive parry poses
 
 - Added six authored preparation, cover, contact, redirection, recoil and reset pose variants for each of the sixteen gladiator schools.

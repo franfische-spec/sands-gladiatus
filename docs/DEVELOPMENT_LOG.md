@@ -116,3 +116,12 @@
 - Added the six-pose-per-school native review atlas and source/data tests. The native gladiator texture inventory grows from 68 to 74 with no source frame/timer, combat-rule or save-schema changes.
 - Exact-head Game CI #1049 passed 720/720 on Ubuntu and Windows. Godot Native CI #1525 passed 46 steps with zero failures (one optional diagnostics-upload step skipped), including Godot import/boot, native renderer/combat/save tests, Allegro validation, all production/review atlases, Arena/Ludus/UI captures, Windows/Linux exports and the sustained frame-budget profile.
 - The new 192×640 school-defense atlas and 1v1 shield-check sequence were reviewed at 4× nearest-neighbour. Warmed window 2 reported 301 samples per 1v1/3v3/5v5 scenario, p95/p99/max 16.67 ms and zero over-budget frames; startup-window spikes are also recorded in the P242 handoff. CI uses software rendering, so manual target-PC/GPU review remains outstanding.
+
+
+## P243 — Weapon-specific parry and return-to-guard poses — 2026-12-16
+
+- Added six authored defensive offsets for each of eight weapon families and composed them over the existing school defensive profiles. School identity and weapon handling remain independently inspectable in the renderer descriptor metadata.
+- Added six school-specific recovery descriptors for all sixteen schools and six weapon-family return-to-guard accents for blade, thrust, heavy, rapid, punch, ranged, scissor and control weapons.
+- Added `weapon_recovery_frame_descriptor` and `render_weapon_recovery_frame`. PixelFighter now pre-renders six recovery textures per human gladiator and routes live combat/Ludus preview recovery through the same 32×40 renderer.
+- The recovery cache grows from 74 to 80 human-fighter textures. Original 24 combat source IDs, 8+8 locomotion frames, six impact frames, combat rules, save schema and phase timers remain unchanged. Human parry/recovery frame cadence is fitted to the existing 0.22s/0.24s phase windows; beast cadence is deliberately unchanged.
+- Added eight-family/sixteen-school native comparisons, phase-window progression tests, Node source/data contracts and two dedicated review atlases. Exact-head CI is pending.
