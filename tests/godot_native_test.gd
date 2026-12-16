@@ -782,6 +782,86 @@ func _run_suite() -> void:
 		else:
 			failures.append("The native combat choreography requires all 24 authored key poses.")
 
+		var weapon_attack_profiles: Dictionary = database.sprites.get("templates", {}).get("weaponAttackProfiles", {})
+		var weapon_school_accents: Dictionary = database.sprites.get("templates", {}).get("schoolAttackAccents", {})
+		if weapon_attack_profiles.size() != 8:
+			failures.append("The native sprite catalogue must define eight authored weapon attack pose profiles.")
+		if weapon_school_accents.size() != 16:
+			failures.append("Every one of the sixteen schools must define a personal attack accent.")
+		for profile_id_value in weapon_attack_profiles.keys():
+			var profile_id := str(profile_id_value)
+			var profile_data: Dictionary = weapon_attack_profiles[profile_id]
+			var profile_frames: Array = profile_data.get("frames", [])
+			if profile_frames.size() != 11:
+				failures.append("Weapon attack profile %s must supply eleven whole-pixel key-pose offsets." % profile_id)
+			if profile_data.get("riposteOffsets", {}).is_empty():
+				failures.append("Weapon attack profile %s is missing its separate riposte/recovery accent." % profile_id)
+
+		var weapon_attack_cases: Array[Dictionary] = [
+			{"weapon": "gladius", "profile": "blade"},
+			{"weapon": "hasta", "profile": "thrust"},
+			{"weapon": "northernAxe", "profile": "heavy"},
+			{"weapon": "twinBlades", "profile": "rapid"},
+			{"weapon": "leatherCestus", "profile": "punch"},
+			{"weapon": "recurvedBow", "profile": "ranged"},
+			{"weapon": "scissorBlade", "profile": "scissor"},
+			{"weapon": "weightedSling", "profile": "control"}
+		]
+		var attack_family_images: Array[Image] = []
+		for attack_case in weapon_attack_cases:
+			var attack_actor: Dictionary = lean_physique.duplicate(true)
+			var attack_gear: Dictionary = attack_actor.get("gear", {}).duplicate(true)
+			attack_gear["weapon"] = str(attack_case.get("weapon", ""))
+			attack_actor["gear"] = attack_gear
+			var attack_descriptor: Dictionary = pixel_renderer.weapon_attack_frame_descriptor(attack_actor, 10, false)
+			var riposte_descriptor: Dictionary = pixel_renderer.weapon_attack_frame_descriptor(attack_actor, 10, true)
+			if str(attack_descriptor.get("weaponAttackProfile", "")) != str(attack_case.get("profile", "")):
+				failures.append("Weapon %s did not resolve the authored %s attack pose profile." % [attack_case.get("weapon", ""), attack_case.get("profile", "")])
+			if attack_descriptor.get("weaponAttackStage", -1) != 4 or not bool(riposte_descriptor.get("weaponAttackRiposte", false)):
+				failures.append("Weapon %s lost its authored strike stage or separate riposte marker." % str(attack_case.get("weapon", "")))
+			var attack_image: Image = pixel_renderer.render_weapon_attack_frame(attack_actor, 10, false, false)
+			var riposte_image: Image = pixel_renderer.render_weapon_attack_frame(attack_actor, 10, true, false)
+			var shared_image: Image = pixel_renderer.render_frame(attack_actor, 10, false)
+			if _count_different_pixels(attack_image, shared_image, 0, 31, 0, 39) < 3:
+				failures.append("Weapon %s still renders the shared generic strike instead of its authored key pose." % str(attack_case.get("weapon", "")))
+			if _count_different_pixels(attack_image, riposte_image, 0, 31, 0, 39) < 2:
+				failures.append("Weapon %s strike and riposte variants collapsed into the same pose." % str(attack_case.get("weapon", "")))
+			var attack_tip: Vector2 = pixel_renderer.weapon_tip_for_attack_frame(attack_actor, 10, false)
+			if attack_tip.x < 0.0 or attack_tip.x >= 32.0 or attack_tip.y < 0.0 or attack_tip.y >= 40.0:
+				failures.append("Weapon %s authored strike contact point escaped the native 32×40 frame." % str(attack_case.get("weapon", "")))
+			attack_family_images.append(attack_image)
+		var distinct_attack_families := 0
+		for family_index in range(attack_family_images.size()):
+			var matches_existing_family := false
+			for earlier_index in range(family_index):
+				if _count_different_pixels(attack_family_images[family_index], attack_family_images[earlier_index], 0, 31, 0, 39) < 4:
+					matches_existing_family = true
+					break
+			if not matches_existing_family:
+				distinct_attack_families += 1
+		if distinct_attack_families < 7:
+			failures.append("Weapon attack profiles did not produce enough visibly distinct native pixel silhouettes.")
+
+		var accent_test_data: Dictionary = database.sprites.duplicate(true)
+		var accent_test_templates: Dictionary = accent_test_data.get("templates", {}).duplicate(true)
+		accent_test_templates["schoolAttackAccents"] = {}
+		accent_test_data["templates"] = accent_test_templates
+		var no_accent_renderer = renderer_script.new()
+		no_accent_renderer.configure(accent_test_data)
+		var school_attack_ids: Array[String] = [
+			"murmillo", "secutor", "thraex", "hoplomachus", "provocator", "retiarius",
+			"dimachaerus", "bestiarius", "laquearius", "scissor", "samurai", "norse_raider",
+			"sagittarius", "ballistarius", "pugilist", "spartan"
+		]
+		for school_attack_id in school_attack_ids:
+			var school_attack_actor: Dictionary = lean_physique.duplicate(true)
+			school_attack_actor["classId"] = school_attack_id
+			school_attack_actor["gear"] = {"weapon": "gladius"}
+			var shared_school_attack: Image = no_accent_renderer.render_weapon_attack_frame(school_attack_actor, 10, false, false)
+			var accented_school_attack: Image = pixel_renderer.render_weapon_attack_frame(school_attack_actor, 10, false, false)
+			if _count_different_pixels(shared_school_attack, accented_school_attack, 0, 31, 0, 39) < 1:
+				failures.append("School %s did not contribute its own whole-pixel attack accent." % school_attack_id)
+
 		var locomotion_descriptors: Array = database.sprites.get("templates", {}).get("locomotionFrames", [])
 		if locomotion_descriptors.size() != 8:
 			failures.append("The native pixel catalogue must provide eight authored alternating locomotion poses.")
@@ -1039,8 +1119,8 @@ func _run_suite() -> void:
 		fighter_view.set_combat_pose("approach")
 		if fighter_view.animation_frames != [24, 25, 26, 27, 28, 29, 30, 31] or not fighter_view.animation_loops:
 			failures.append("Native approach did not select and loop its dedicated eight-frame walking track.")
-		if fighter_view.textures.size() != 46:
-			failures.append("Native sprite view did not preload 24 combat, eight advance, eight retreat and six impact textures.")
+		if fighter_view.textures.size() != 68:
+			failures.append("Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven weapon-specific strike and eleven riposte textures.")
 		if fighter_view._phase_rate_multiplier() < 0.55 or fighter_view._phase_rate_multiplier() > 0.75:
 			failures.append("Walking cadence fell below the fluid 13–19 fps locomotion target.")
 		if fighter_view.pose_offset_target.x <= 0.0:
