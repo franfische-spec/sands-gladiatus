@@ -128,6 +128,8 @@ test('P241 is the unique latest handoff and records the pelvis/leg attachment co
   assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P241.md');
   assert.match(latestHandoff, /^# P241 — Pelvis-anchored leg anatomy/);
   assert.match(latestHandoff, /Next 1–3 actions/);
+  assert.match(latestHandoff, /16 schools × 4 physiques × 2 horizontal body offsets × 3 vertical body offsets/);
+  assert.match(latestHandoff, /32×40 pixel scale/);
   assert.match(roadmap, /P240 historical handoff supplement/);
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
 });
