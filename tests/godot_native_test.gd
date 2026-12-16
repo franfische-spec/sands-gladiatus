@@ -1164,7 +1164,7 @@ func _run_suite() -> void:
 		fighter_view.frame_cursor = 4
 		var active_strike_profile: Dictionary = fighter_view._weapon_trail_profile()
 		var active_strike_profile_tip: Vector2 = active_strike_profile.get("tip", Vector2.ZERO)
-		if active_strike_profile_tip != fighter_view.renderer.weapon_tip_for_frame(armed_contact_fighter, strike_texture_index):
+		if active_strike_profile_tip != fighter_view.renderer.weapon_tip_for_attack_frame(armed_contact_fighter, strike_texture_index, false):
 			failures.append("Active strike contact tip did not match the renderer's authored weapon pixel endpoint.")
 		if active_strike_profile_tip == windup_profile_tip:
 			failures.append("Live weapon contact profile did not move from wind-up to strike.")
