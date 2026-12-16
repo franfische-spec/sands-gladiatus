@@ -1365,7 +1365,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P244 — School-specific riposte counterattacks — implementation checkpoint (2026-12-16)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P244.md](docs/ARGOS_HANDOFF_P244.md).
+**P244 historical handoff supplement:** [docs/ARGOS_HANDOFF_P244.md](docs/ARGOS_HANDOFF_P244.md).
 
 - [x] Add eleven authored riposte-stage offsets for every one of the sixteen schools, aligned to existing weapon attack frame IDs 6–16.
 - [x] Compose the school counterattack profile after the existing weapon-family riposte offsets and school attack accents; expose the resolved style/stage in the renderer descriptor.
