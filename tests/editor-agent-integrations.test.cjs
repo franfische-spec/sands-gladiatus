@@ -57,7 +57,7 @@ test('root agent rules preserve Godot, Domina-inspired originality and native pi
   assert.match(agents, /Godot 4\.7\.2/);
   assert.match(agents, /Never copy Domina sprites/);
   assert.match(agents, /32×40 pixel grid/);
-  assert.match(agents, /P246 Stage 2 animation sheets are a separate[\\s\\S]*?64×64 cells[\\s\\S]*?96×64 extended Tajo\/Estocada cells/);
+  assert.match(agents, /P246 Stage 2 animation sheets are a separate[\s\S]*?64×64 cells[\s\S]*?96×64 extended Tajo\/Estocada cells/);
   assert.match(skill, /P246 Stage 2 Murmillo\/Thraex combat animations are an approved separate exception/);
   assert.match(integration, /P246 Murmillo\/Thraex Stage 2 animation exception at 64×64/);
   assert.match(agents, /p95 ≤16\.67 ms/);

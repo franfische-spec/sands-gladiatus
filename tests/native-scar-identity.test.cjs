@@ -38,5 +38,5 @@ test('the newest numbered roadmap supplement is unique and historical handoffs s
   assert.ok(roadmap.includes('**P238 historical handoff supplement:** [docs/ARGOS_HANDOFF_P238.md]'));
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P237.md]'));
   assert.ok(roadmap.includes('## P239 — School-specific gait and weight-transfer pass'));
-  assert.ok(Number(latest[2]) >= 239, 'the latest handoff link must not point to an older historical supplement');
+  assert.equal(Number(latest[2]), 246, 'the latest handoff link must point to the current P246 implementation checkpoint');
 });

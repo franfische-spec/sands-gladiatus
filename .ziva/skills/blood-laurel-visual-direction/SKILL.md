@@ -21,7 +21,7 @@ Treat the root AGENTS.md as authoritative. **Domina is the primary visual refere
 - Decide whether an idea is only concept art or a real native Godot implementation.
 
 ## Character art constraints
-- The legacy production fighter renderer is native 32×40 pixel art. P246 Stage 2 Murmillo/Thraex combat animations are an approved separate exception: 64×64 cells with pivot (32,60), 96×64 extended attack cells, no rescaling and nearest-neighbour 2× display. Preserve that reframe and do not normalize the new attack sheets back to 32×40.
+- The legacy production fighter renderer builds native 32×40 pixel compositions. P246 Stage 2 Murmillo/Thraex combat animations are an approved separate exception: 64×64 cells with pivot (32,60), 96×64 extended attack cells, no rescaling and nearest-neighbour 2× display. Preserve that reframe and do not normalize the new attack sheets back to 32×40.
 - Preserve the 16-school identities, strong outline and readable silhouette at gameplay scale.
 - Use restrained material ramps and deliberate pixels for plate, scale, mail, leather, skin and cloth.
 - Keep head, torso, arms, weapon and feet readable as separate forms.

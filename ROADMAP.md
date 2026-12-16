@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> Latest implementation supplement: [P246 Stage 2 contact-timing engine pass](docs/ARGOS_HANDOFF_P246.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P246.md](docs/ARGOS_HANDOFF_P246.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1384,7 +1384,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P245 — School-specific head and helmet silhouettes — implementation, exact-head CI and atlas inspection complete (2026-12-16)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P245.md](docs/ARGOS_HANDOFF_P245.md).
+**P245 historical handoff supplement:** [docs/ARGOS_HANDOFF_P245.md](docs/ARGOS_HANDOFF_P245.md).
 
 - [x] Add sixteen data-driven, whole-pixel head identity accents that distinguish shared helmet families and bareheaded schools through silhouette details, brow wraps, crests, ties, cheek guards and rivets.
 - [x] Compose each school accent after its existing helmet, hair and face layers in the native 32×40 renderer; mirror with the fighter sprite.
