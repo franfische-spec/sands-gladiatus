@@ -117,7 +117,8 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(renderer, /near_foot_follow, leg_height/);
   assert.match(renderer, /far_leg_y \+ 3/);
   assert.match(renderer, /near_leg_y \+ 4/);
-  assert.match(renderer, /Bare-torso schools need the same visible hip bridge/);
+  assert.match(renderer, /Bare-torso schools share this same single hip bridge/);
+  assert.equal(renderer.split('_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y').length - 1, 1);
   assert.match(native, /Rear thigh detached from the pelvis bridge/);
   assert.match(native, /Torso lift\/crouch shifted a planted ankle/);
   assert.match(native, /for anatomy_school in database.school_ids\(\)/);
