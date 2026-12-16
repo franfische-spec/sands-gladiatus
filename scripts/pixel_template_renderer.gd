@@ -546,7 +546,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if armor_level > 2:
 		_set_pixel_safe(data, 18 + body_x, 22 + body_y, palette["y"])
 
-	_draw_profile_head(data, palette, seed, _helmet_family(loadout, kit), helmet_art, layers, body_x + arm_lean, body_y)
+	_draw_profile_head(data, palette, seed, _helmet_family(loadout, kit), helmet_art, layers, body_x + arm_lean, body_y, class_id)
 	if str(kit.get("shoulderGuard", "")) == "galerus":
 		_draw_retiarius_galerus(data, palette, support_shoulder)
 	_draw_shield(data, palette, shield_style, frame, shield_art, support_arm_x, support_arm_y)
@@ -652,7 +652,7 @@ func _profile_shadow_palette(palette: Dictionary) -> Dictionary:
 	return shadow
 
 
-func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_style: String, helmet_art: Dictionary, layers: Dictionary, body_x: int = 0, body_y: int = 0) -> void:
+func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_style: String, helmet_art: Dictionary, layers: Dictionary, body_x: int = 0, body_y: int = 0, school_id: String = "") -> void:
 	# A compact cranial wedge, brow, nose bridge and jaw avoid the oversized spherical head.
 	var face_rows := [
 		"..KKKK..", ".KHHMMK.", "KHHMMMMK", "KMMMMMMK",
@@ -710,6 +710,23 @@ func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_sty
 		if helmet_style != "none":
 			_draw_helmet_personality(image, palette, seed, helmet_style, head_x, head_y)
 	_draw_face_details(image, palette, seed, helmet_style, body_x, body_y)
+	_draw_school_head_accent(image, palette, school_id, head_x, head_y)
+
+
+func _draw_school_head_accent(image: Image, palette: Dictionary, school_id: String, head_x: int, head_y: int) -> void:
+	# Authored pixels break up schools that share helmet families or fight bareheaded.
+	# All accents stay on the original 32×40 grid and mirror with the fighter sprite.
+	var profiles: Dictionary = templates.get("schoolHeadAccents", {})
+	var profile: Dictionary = profiles.get(school_id, {})
+	var pixels: Array = profile.get("pixels", [])
+	for pixel_data in pixels:
+		if not (pixel_data is Array) or pixel_data.size() < 3:
+			continue
+		var color_key := str(pixel_data[2])
+		if not palette.has(color_key):
+			continue
+		_set_pixel_safe(image, head_x + int(pixel_data[0]), head_y + int(pixel_data[1]), palette[color_key])
+
 
 func _draw_armor_finish(image: Image, palette: Dictionary, armor: String, left: int, top: int, width: int, height: int) -> void:
 	var right := left + width - 1
