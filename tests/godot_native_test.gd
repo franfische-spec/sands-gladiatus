@@ -979,9 +979,9 @@ func _run_suite() -> void:
 			var shared_riposte_image: Image = no_school_riposte_renderer.render_weapon_attack_frame(riposte_actor, 10, true, false)
 			if _count_different_pixels(school_riposte_image, shared_riposte_image, 0, 31, 0, 39) < 2:
 				failures.append("School %s did not visibly add its unique counterattack accent over the weapon riposte." % school_riposte_id)
-			var school_riposte_signature := hash(school_riposte_image.get_data())
-			if school_riposte_image_signatures.has(school_riposte_signature):
-				failures.append("Schools %s and %s rendered an identical riposte counterattack pose." % [str(school_riposte_image_signatures[school_riposte_signature]), school_riposte_id])
+			var school_riposte_image_signature := hash(school_riposte_image.get_data())
+			if school_riposte_image_signatures.has(school_riposte_image_signature):
+				failures.append("Schools %s and %s rendered an identical riposte counterattack pose." % [str(school_riposte_image_signatures[school_riposte_image_signature]), school_riposte_id])
 			school_riposte_image_signatures[school_riposte_signature] = school_riposte_id
 			var ordinary_strike_descriptor: Dictionary = pixel_renderer.weapon_attack_frame_descriptor(riposte_actor, 10, false)
 			if ordinary_strike_descriptor.has("schoolRiposteProfile") or bool(ordinary_strike_descriptor.get("weaponAttackRiposte", false)):
