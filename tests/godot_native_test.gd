@@ -2204,7 +2204,8 @@ func _run_suite() -> void:
 			"balance": player_debug.get("balance"), "lastMove": player_debug.get("lastMove"),
 			"stage2Action": player_debug.get("stage2AttackAction"),
 			"stage2ElapsedMs": player_debug.get("stage2AttackElapsedMs"),
-			"pendingContact": player_debug.get("stage2PendingContact")
+			"pendingContact": player_debug.get("stage2PendingContact"),
+			"stage2Debug": player_debug.get("stage2Debug")
 		}
 		var enemy_state := {
 			"hp": enemy_debug.get("hp"), "x": enemy_debug.get("x"), "y": enemy_debug.get("y"),
@@ -2214,7 +2215,8 @@ func _run_suite() -> void:
 			"balance": enemy_debug.get("balance"), "lastMove": enemy_debug.get("lastMove"),
 			"stage2Action": enemy_debug.get("stage2AttackAction"),
 			"stage2ElapsedMs": enemy_debug.get("stage2AttackElapsedMs"),
-			"pendingContact": enemy_debug.get("stage2PendingContact")
+			"pendingContact": enemy_debug.get("stage2PendingContact"),
+			"stage2Debug": enemy_debug.get("stage2Debug")
 		}
 		failures.append("Deterministic bout did not reach an outcome after %d steps / %.2fs. Player=%s Enemy=%s EventKinds=%s Recent=%s" % [
 			steps,
