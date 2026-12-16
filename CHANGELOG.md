@@ -1,3 +1,13 @@
+## 2026-12-15 — P239 school-specific gait and weight transfer
+
+- Added eight stance-specific whole-pixel gait profiles for square, pressing, bladed, wide, mobile, hunter, compact and ranged schools. Physique mass changes stride, crouch and weight transfer.
+- Arena combat and Ludus yard previews now use the same approach/retreat descriptor pipeline; footfall dust follows the transformed planted-foot anchors. Beast locomotion remains unchanged.
+- Preserved the 32×40 grid, 8+8 locomotion frames, 24 combat poses, all 16 schools, save compatibility and combat rules.
+- Added native pixel comparisons for all eight approach/retreat profiles, lean/heavy gait differences and footfall anchors.
+- Exact-head Game CI #1028 passed 711/711 on Ubuntu and Windows. Godot Native CI #1501 passed 46 steps with zero failures, including Godot parse/boot, native tests, Allegro, atlas export, Arena/Ludus captures, frame-budget profiling and Windows/Linux exports.
+- Warmed 1v1/3v3/5v5 frame-budget window: p95/p99/max 16.67 ms and zero over-budget frames in each software-rendered CI scenario.
+- Review atlas artifact: https://github.com/franfische-spec/sands-gladiatus/actions/runs/49682949756/artifacts/16945678632. Manual owner-PC/target-GPU art review remains pending.
+
 ## 2026-12-15 — P238 semantic persistent-scar rendering
 
 - Replaced index-driven generic marks for typed career scars with anatomical marks keyed by the five existing stable IDs: split brow, damaged knee, rib trauma, nerve/hand injury and shield-arm injury.
