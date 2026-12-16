@@ -1317,7 +1317,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P241 — Pelvis-anchored leg anatomy — implementation and exact-head CI complete (2026-12-16)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P241.md](docs/ARGOS_HANDOFF_P241.md).
+**P241 historical handoff supplement:** [docs/ARGOS_HANDOFF_P241.md](docs/ARGOS_HANDOFF_P241.md).
 
 - [x] Replace detached screen-space leg roots with a shared pelvis-relative hip layout. Both thighs follow the waist/body translation and overlap the hip bridge instead of floating apart from the torso.
 - [x] Carry body lift/crouch through the upper legs while compensating the lower-leg offset so each foot remains on its authored floor anchor. Greaves, knee planes and shin highlights use the same attachment geometry.
