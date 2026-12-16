@@ -1041,8 +1041,6 @@ func _advance_stage2_attack_animation(actor: Dictionary, dt: float) -> void:
 
 
 func _cancel_stage2_attack(actor: Dictionary, enter_recovery: bool) -> void:
-	var pending_value: Variant = actor.get("stage2PendingContact", {})
-	if pending_value is Dictionary and not pending_value.is_empty():
 	var root_offset := float(actor.get("stage2RootOffsetPx", 0.0))
 	if not is_zero_approx(root_offset):
 		actor["x"] = float(actor.get("x", 0.0)) - root_offset * STAGE2_ANIMATION_SCRIPT.simulation_units_per_pixel() * float(actor.get("stage2Facing", actor.get("facing", 1)))
@@ -1265,7 +1263,6 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 			"scarTypeRoll": rng.randf()
 		})
 		defender["injuryEvents"] = injury_events
-	if not Dictionary(defender.get("stage2PendingContact", {})).is_empty():
 	_cancel_stage2_attack(defender, false)
 	defender["phase"] = "hit"
 	defender["phaseTime"] = 0.28
