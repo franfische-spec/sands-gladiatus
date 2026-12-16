@@ -61,3 +61,15 @@
 - Final exact-head Game CI [49678894099](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49678894099) passed 710/710 on Ubuntu and Windows. Godot Native CI [49678894094](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49678894094) passed all 46 steps: native pixel renderer and injury/scar/save suites, import/boot, Allegro atlas, Arena/Ludus/UI captures, frame-budget diagnostics and Windows/Linux builds. Artifacts: atlas 16945445591, Arena 1v1/3v3/5v5 16944962278/16943439352/16943104911, frame-budget 16944193504, desktop builds 16946055590.
 - Manual owner-PC/target-GPU review remains pending; no hardware 60 FPS or final art sign-off is claimed.
 - No Arena-stage/performance code, campaign semantics, `main`, PR, merge or release was changed.
+
+
+## 2026-12-15 — P239 school-specific gait and weight transfer
+
+- Added stance-specific whole-pixel gait profiles for square, pressing, bladed, wide, mobile, hunter, compact and ranged schools. Gait also responds to lean/heavy/stocky physique without changing combat stats.
+- Connected the same approach/retreat descriptors to Arena sprites and Ludus yard previews. Footfall dust now reads the transformed descriptor, so it stays with the actual planted foot; beast movement is unchanged.
+- Added native image comparisons for all eight school gait profiles in both directions, physique-driven movement differences and the updated footfall anchors.
+- Exact-head Game CI #1028, commit `935472a62b71fbcb0a618d571a7afd68bed9daa9`: 711/711 on Ubuntu and Windows. Godot Native CI #1501: 46 successful steps, zero failures, including parse/boot, native gameplay/render tests, Allegro, atlas export, Arena/Ludus screenshots, frame-budget profiling and Windows/Linux exports.
+- Warmed frame-budget window 2 reported 16.67 ms p95/p99/max with zero over-budget frames for 1v1, 3v3 and 5v5 in CI's software-rendered environment.
+- Exported and inspected the 4× nearest-neighbour locomotion atlas: [artifact 16945678632](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49682949756/artifacts/16945678632).
+- The atlas confirms better school/physique movement separation, but all gaits still build on shared authored key poses. Next: add stronger school/weapon-specific key poses and clearer anticipation, contact, recoil and recovery.
+- Manual review on the owner's target PC/GPU remains pending. No Arena-stage/performance code, combat rules, save schema, `main`, PR, merge or release changed.
