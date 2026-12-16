@@ -23,6 +23,8 @@ var impact_emphasis := 1.0
 var impact_direction := Vector2.ZERO
 var frames_per_second := 24.0
 var textures: Array[Texture2D] = []
+var weapon_strike_texture_indices: Dictionary = {}
+var weapon_riposte_texture_indices: Dictionary = {}
 var defensive_contact_time := 0.0
 var defensive_contact_profile: Dictionary = {}
 var defensive_contact_overlay
@@ -62,6 +64,8 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	renderer = RENDERER_SCRIPT.new()
 	renderer.configure(sprite_catalog)
 	textures.clear()
+	weapon_strike_texture_indices.clear()
+	weapon_riposte_texture_indices.clear()
 	defensive_contact_time = 0.0
 	defensive_contact_profile.clear()
 	defensive_contact_overlay.clear_contact()
@@ -85,6 +89,15 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	for impact_index in range(impact_frames.size()):
 		var impact_image: Image = renderer.render_frame(fighter_data, 0, rival_tint, impact_frames[impact_index])
 		textures.append(ImageTexture.create_from_image(impact_image))
+	if not BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):
+		for attack_frame_index in range(6, 17):
+			var strike_image: Image = renderer.render_weapon_attack_frame(fighter_data, attack_frame_index, false, rival_tint)
+			weapon_strike_texture_indices[attack_frame_index] = textures.size()
+			textures.append(ImageTexture.create_from_image(strike_image))
+		for riposte_frame_index in range(6, 17):
+			var riposte_image: Image = renderer.render_weapon_attack_frame(fighter_data, riposte_frame_index, true, rival_tint)
+			weapon_riposte_texture_indices[riposte_frame_index] = textures.size()
+			textures.append(ImageTexture.create_from_image(riposte_image))
 	frames_per_second = _base_animation_rate()
 	frame_cursor = 0
 	frame_clock = 0.0
@@ -116,6 +129,8 @@ func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left
 	renderer = RENDERER_SCRIPT.new()
 	renderer.configure(sprite_catalog)
 	textures.clear()
+	weapon_strike_texture_indices.clear()
+	weapon_riposte_texture_indices.clear()
 	defensive_contact_time = 0.0
 	defensive_contact_profile.clear()
 	defensive_contact_overlay.clear_contact()
@@ -130,7 +145,9 @@ func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left
 	animation_frames.clear()
 	for source_frame in source_track:
 		var image: Image
-		if source_frame >= base_frames.size() and source_frame < base_frames.size() + locomotion_frames.size():
+		if normalized in ["strike", "riposte"] and source_frame >= 6 and source_frame <= 16:
+			image = renderer.render_weapon_attack_frame(fighter_data, source_frame, normalized == "riposte", rival_tint)
+		elif source_frame >= base_frames.size() and source_frame < base_frames.size() + locomotion_frames.size():
 			image = renderer.render_locomotion_frame(fighter_data, source_frame - base_frames.size(), false, rival_tint)
 		elif source_frame >= base_frames.size() + locomotion_frames.size() and source_frame < base_frames.size() + locomotion_frames.size() + retreat_frames.size():
 			var retreat_index := source_frame - base_frames.size() - locomotion_frames.size()
@@ -737,7 +754,11 @@ func _weapon_trail_profile() -> Dictionary:
 		var track_cursor := clampi(frame_cursor, 0, animation_frames.size() - 1)
 		texture_index = posmod(animation_frames[track_cursor], textures.size()) if not textures.is_empty() else animation_frames[track_cursor]
 	if renderer != null and not fighter_data.is_empty():
-		var pose_tip: Vector2 = renderer.weapon_tip_for_frame(fighter_data, texture_index)
+		var pose_tip: Vector2
+		if animation_phase in ["strike", "riposte"]:
+			pose_tip = renderer.weapon_tip_for_attack_frame(fighter_data, texture_index, animation_phase == "riposte")
+		else:
+			pose_tip = renderer.weapon_tip_for_frame(fighter_data, texture_index)
 		if pose_tip != Vector2.ZERO:
 			var authored_tip := Vector2(profile.get("tip", pose_tip))
 			var trail_shift := (pose_tip - authored_tip).round()
@@ -852,7 +873,14 @@ func _update_texture() -> void:
 	if sprite == null or textures.is_empty() or animation_frames.is_empty():
 		return
 	var track_cursor := clampi(frame_cursor, 0, animation_frames.size() - 1)
-	var texture_index := posmod(animation_frames[track_cursor], textures.size())
+	var source_frame_index := animation_frames[track_cursor]
+	var texture_index := source_frame_index
+	if animation_phase == "strike" and weapon_strike_texture_indices.has(source_frame_index):
+		texture_index = int(weapon_strike_texture_indices[source_frame_index])
+	elif animation_phase == "riposte" and weapon_riposte_texture_indices.has(source_frame_index):
+		texture_index = int(weapon_riposte_texture_indices[source_frame_index])
+	if texture_index < 0 or texture_index >= textures.size():
+		return
 	sprite.texture = textures[texture_index]
 	queue_redraw()
 
