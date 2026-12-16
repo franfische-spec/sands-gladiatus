@@ -60,7 +60,9 @@ test('impact tip and weapon sprite share the active authored frame geometry', ()
   assert.match(renderer, /_pixel_line\(image, x0, y0, x1, y1, shaft_color\)/);
   assert.match(renderer, /func _weapon_contact_tip\(style: String, geometry: Dictionary\) -> Vector2/);
   assert.match(renderer, /func _last_visible_line_point\(start_value: Vector2, end_value: Vector2\) -> Vector2/);
-  assert.match(fighter, /var pose_tip: Vector2 = renderer\.weapon_tip_for_frame\(fighter_data, texture_index\)/);
+  assert.match(fighter, /pose_tip = renderer\.weapon_tip_for_frame\(fighter_data, texture_index\)/);
+  assert.match(fighter, /pose_tip = renderer\.weapon_tip_for_attack_frame\(fighter_data, attack_source_frame, animation_phase == "riposte"\)/);
+  assert.match(renderer, /func weapon_tip_for_attack_frame\(fighter: Dictionary, frame_index: int, riposte: bool = false\) -> Vector2/);
   assert.match(fighter, /var trail_shift := \(pose_tip - authored_tip\)\.round\(\)/);
   assert.match(fighter, /profile\["tip"\] = pose_tip\.round\(\)/);
 });
