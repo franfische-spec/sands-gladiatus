@@ -230,9 +230,9 @@ func _run_suite() -> void:
 				var anatomy_leg_height := int(anatomy_profile.get("legHeight", 14))
 				for anatomy_body_y in [-2, 0, 4]:
 					for anatomy_body_x in [-2, 2]:
-						var anatomy_waist := 14 + anatomy_body_x
+						var anatomy_waist: int = 14 + int(anatomy_body_x)
 						var anatomy_layout: Dictionary = pixel_renderer._profile_leg_layout(
-							anatomy_waist, 37 - anatomy_leg_height, anatomy_leg_width, anatomy_body_y,
+							anatomy_waist, 37 - anatomy_leg_height, anatomy_leg_width, int(anatomy_body_y),
 							-3, 4, -1, 1, -2, -1
 						)
 						var anatomy_far_x := int(anatomy_layout.get("farX", -1))
