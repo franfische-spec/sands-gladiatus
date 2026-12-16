@@ -1,3 +1,11 @@
+## 2026-12-16 — P240 weapon- and school-specific attack poses
+
+- Added eight authored weapon-family pose profiles and sixteen school-specific attack accents using whole-pixel offsets within the native 32×40 renderer.
+- Arena and Ludus training previews use the new strike/riposte images; weapon trail/contact tips follow each rendered pose.
+- Kept the original 24 combat, 8 approach, 8 retreat and 6 impact frame arrays, existing combat track IDs, timings, rules and save schema unchanged.
+- Added Node and native Godot image contracts for family coverage, school accents, strike/riposte differences and weapon-tip bounds.
+- Exact-head Game/Godot CI validation is in progress; manual owner-PC/target-GPU visual approval remains pending.
+
 ## 2026-12-15 — P239 school-specific gait and weight transfer
 
 - Added eight stance-specific whole-pixel gait profiles for square, pressing, bladed, wide, mobile, hunter, compact and ranged schools. Physique mass changes stride, crouch and weight transfer.
