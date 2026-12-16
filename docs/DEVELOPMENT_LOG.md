@@ -83,3 +83,14 @@
 - Native image coverage compares all eight weapon families and all sixteen school accents with the shared pose path; Node contracts verify the data, frame counts and CI wiring.
 - Validation is underway on exact-head Game and Godot Native CI. Final results and the exported attack atlas will be recorded in the P240 handoff.
 - No combat rules, save schema, existing frame indices, Arena staging logic, main, PR, merge or release changed.
+
+
+### P240 exact-head validation and art review — 2026-12-16
+
+- Final validated branch HEAD: 5142b5689da51fe7055b16b57b76d41fa70d1468.
+- Game CI #1039: 716/716 tests passed on Ubuntu and Windows.
+- Godot Native CI #1515: 46 successful steps, zero failures. Godot 4.7.2 import/parse/boot, native renderer/combat/save tests, Allegro validation, all seven production/review atlases, arena and Ludus/UI captures, frame-budget benchmark and Windows/Linux desktop exports passed.
+- Sustained benchmark window 2: 1v1, 3v3 and 5v5 each recorded 301 samples with p95/p99/max 16.67 ms and zero frames over 16.67 ms in CI software rendering. The first-window startup spikes remain reported separately.
+- New attack art artifacts: [weapon-family strike/riposte and production atlases](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980135655). The weapon atlas is 128×160 native pixels (eight weapon families); the school atlas is 256×160 (sixteen schools, same gladius). Both were inspected at 4× nearest-neighbour.
+- Arena review artifacts: [1v1](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980180525), [3v3](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16978413987), [5v5](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16979359440); [frame budget](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16978946615); [Windows/Linux desktop builds](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980130577).
+- Manual normal-scale review on the owner's target PC/GPU remains outstanding. The renderer profiles are a meaningful step, not the final Domina-level hand-authored animation art. No combat rules, save schema, existing source frame IDs, Arena-stage source, main, PR, merge or release changed.
