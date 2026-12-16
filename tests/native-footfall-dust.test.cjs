@@ -11,7 +11,7 @@ test('footfall dust is emitted only on authored contact frames and follows facin
   assert.match(fighter, /func _footfall_dust_profile\(\) -> Dictionary/);
   assert.match(fighter, /animation_phase not in \["approach", "retreat"\] or frame_cursor not in \[2, 6\]/);
   assert.match(fighter, /"anchor": Vector2\(foot_x, foot_y\)/);
-  assert.match(fighter, /var gait_key := "locomotionFrames" if animation_phase == "approach" else "retreatFrames"/);
+  assert.match(fighter, /renderer\.locomotion_frame_descriptor\(fighter_data, frame_cursor, animation_phase == "retreat"\)/);
   assert.match(fighter, /var physique: Dictionary = renderer\._physique_profile\(fighter_data, kit\)/);
   assert.match(fighter, /var stance: Dictionary = renderer\._stance_profile\(fighter_data, kit\)/);
   assert.match(fighter, /back_contact_y >= front_contact_y/);
