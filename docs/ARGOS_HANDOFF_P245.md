@@ -20,7 +20,7 @@ Improve character readability at normal gameplay scale by giving each school an 
 ## Preserved contracts
 
 - Existing head anatomy, helmet and armour equipment mappings, personal hair/face identity and class signatures.
-- Native 32×40 pixel canvas and nearest-neighbour output.
+- The native **32×40 pixel scale** and nearest-neighbour output remain unchanged.
 - Source pose IDs, attack/parry/recovery timers, combat resolution and save schema.
 - No Arena-stage/performance source changes.
 
