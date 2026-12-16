@@ -1,0 +1,93 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'data', 'sprites.json'), 'utf8'));
+const renderer = fs.readFileSync(path.join(root, 'scripts', 'pixel_template_renderer.gd'), 'utf8').replace(/\r\n/g, '\n');
+const fighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8').replace(/\r\n/g, '\n');
+const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8').replace(/\r\n/g, '\n');
+const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8').replace(/\r\n/g, '\n');
+
+const expectedProfiles = {
+  blade: 'gladius',
+  thrust: 'hasta',
+  heavy: 'northernAxe',
+  rapid: 'twinBlades',
+  punch: 'leatherCestus',
+  ranged: 'recurvedBow',
+  scissor: 'scissorBlade',
+  control: 'weightedSling',
+};
+
+const expectedSchools = [
+  'murmillo', 'secutor', 'thraex', 'hoplomachus', 'provocator', 'retiarius',
+  'dimachaerus', 'bestiarius', 'laquearius', 'scissor', 'samurai', 'norse_raider',
+  'sagittarius', 'ballistarius', 'pugilist', 'spartan',
+];
+
+test('authored weapon attack library covers eight weapon families with eleven key poses each', () => {
+  const profiles = data.templates.weaponAttackProfiles;
+  assert.deepEqual(Object.keys(profiles).sort(), Object.keys(expectedProfiles).sort());
+  for (const [profileId, weaponId] of Object.entries(expectedProfiles)) {
+    const profile = profiles[profileId];
+    assert.equal(profile.frames.length, 11, `${profileId} must map source combat poses 6–16`);
+    assert.ok(profile.riposteOffsets && Object.keys(profile.riposteOffsets).length > 0, `${profileId} needs its own riposte recovery accent`);
+    for (const [index, frame] of profile.frames.entries()) {
+      assert.ok(typeof frame.weaponPose === 'string', `${profileId} pose ${index} must choose a weapon geometry stage`);
+      for (const [key, value] of Object.entries(frame)) {
+        if (key === 'weaponPose') continue;
+        assert.ok(Number.isInteger(value), `${profileId} pose ${index} offset ${key} must remain on whole pixels`);
+      }
+    }
+    const visual = data.equipmentVisuals[weaponId];
+    assert.ok(visual, `representative weapon ${weaponId} must exist in the equipment catalogue`);
+    assert.equal(visual.slot, 'weapon', `${weaponId} must be a primary weapon`);
+  }
+});
+
+test('all sixteen schools have authored numeric attack accents', () => {
+  const accents = data.templates.schoolAttackAccents;
+  assert.deepEqual(Object.keys(accents).sort(), [...expectedSchools].sort());
+  for (const school of expectedSchools) {
+    const offsets = accents[school];
+    assert.ok(Object.keys(offsets).length > 0, `${school} must contribute an attack accent`);
+    assert.ok(Object.values(offsets).every(Number.isInteger), `${school} accents must stay on whole pixels`);
+    assert.ok(Object.values(offsets).some(value => value !== 0), `${school} accent must change at least one pose channel`);
+  }
+});
+
+test('renderer composes weapon-family key poses, school accents and exact contact-tip geometry', () => {
+  assert.match(renderer, /func weapon_attack_profile_id\(fighter: Dictionary\) -> String/);
+  assert.match(renderer, /func weapon_attack_frame_descriptor\(fighter: Dictionary, frame_index: int, riposte: bool = false\) -> Dictionary/);
+  assert.match(renderer, /func render_weapon_attack_frame\(fighter: Dictionary, frame_index: int, riposte: bool = false, rival: bool = false\) -> Image/);
+  assert.match(renderer, /func weapon_tip_for_attack_frame\(fighter: Dictionary, frame_index: int, riposte: bool = false\) -> Vector2/);
+  assert.match(renderer, /var school_accents: Dictionary = templates\.get\("schoolAttackAccents", \{\}\)/);
+  assert.match(renderer, /frame\["weaponAttackProfile"\] = profile_id/);
+  assert.match(renderer, /frame\["weaponAttackRiposte"\] = riposte/);
+  assert.match(renderer, /_weapon_contact_tip\(style, _weapon_pose_geometry\(frame\)\)/);
+  assert.match(renderer, /"backFootY": \[-2, 0\], "frontFootY": \[-2, 0\]/);
+});
+
+test('Arena and Ludus sprites use pre-rendered strike/riposte variants without changing combat frame IDs', () => {
+  assert.match(fighter, /weapon_strike_texture_indices: Dictionary/);
+  assert.match(fighter, /weapon_riposte_texture_indices: Dictionary/);
+  assert.match(fighter, /renderer\.render_weapon_attack_frame\(fighter_data, attack_frame_index, false, rival_tint\)/);
+  assert.match(fighter, /renderer\.render_weapon_attack_frame\(fighter_data, riposte_frame_index, true, rival_tint\)/);
+  assert.match(fighter, /animation_phase == "strike" and weapon_strike_texture_indices\.has\(source_frame_index\)/);
+  assert.match(fighter, /animation_phase == "riposte" and weapon_riposte_texture_indices\.has\(source_frame_index\)/);
+  assert.match(fighter, /attack_trail_source_frames\[textures\.size\(\)\] = source_frame/);
+  assert.match(fighter, /renderer\.weapon_tip_for_attack_frame\(fighter_data, attack_source_frame, animation_phase == "riposte"\)/);
+  assert.match(fighter, /normalized in \["strike", "riposte"\] and source_frame >= 6 and source_frame <= 16/);
+  assert.equal(data.templates.frames.length, 24, 'the original combat atlas remains 24 indexed poses');
+  assert.equal(data.templates.locomotionFrames.length, 8);
+  assert.equal(data.templates.retreatFrames.length, 8);
+  assert.equal(data.templates.impactFrames.length, 6);
+  assert.match(native, /eight authored weapon attack pose profiles/);
+  assert.match(native, /own whole-pixel attack accent/);
+  assert.match(native, /strike and riposte variants collapsed into the same pose/);
+  assert.match(native, /Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven weapon-specific strike and eleven riposte textures/);
+  assert.match(workflow, /tests\/native-weapon-pose-identity\.test\.cjs/);
+});
