@@ -1,0 +1,52 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const sprites = JSON.parse(fs.readFileSync(path.join(root, 'data', 'sprites.json'), 'utf8'));
+const renderer = fs.readFileSync(path.join(root, 'scripts', 'pixel_template_renderer.gd'), 'utf8');
+const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8');
+const exporter = fs.readFileSync(path.join(root, 'tools', 'export_gladiator_atlas.gd'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8');
+const schools = sprites.pixelArt.schools;
+const profiles = sprites.templates.schoolHeadAccents;
+const allowedPaletteTokens = new Set(['K', 'g', 'y', 'b', '1', '2', '3', 'u', 'w', 'r', 'R']);
+
+test('all sixteen schools author distinct head and helmet silhouette accents', () => {
+  assert.deepEqual(Object.keys(profiles).sort(), [...schools].sort());
+  const signatures = new Set();
+  for (const school of schools) {
+    const profile = profiles[school];
+    assert.ok(profile.style && profile.style.length > 0, school + ' needs a named head identity');
+    assert.ok(Array.isArray(profile.pixels) && profile.pixels.length >= 4, school + ' needs authored pixels');
+    const signature = JSON.stringify(profile.pixels);
+    signatures.add(signature);
+    for (const pixel of profile.pixels) {
+      assert.ok(Array.isArray(pixel) && pixel.length === 3, school + ' has a malformed pixel');
+      assert.ok(Number.isInteger(pixel[0]) && pixel[0] >= -5 && pixel[0] <= 9, school + ' x offset is outside the head profile');
+      assert.ok(Number.isInteger(pixel[1]) && pixel[1] >= -3 && pixel[1] <= 5, school + ' y offset is outside the head profile');
+      assert.ok(allowedPaletteTokens.has(pixel[2]), school + ' uses an unsupported palette token');
+    }
+  }
+  assert.equal(signatures.size, 16, 'every school must have a unique head silhouette pattern');
+});
+
+test('native renderer composes the head identity layer after helmet and personal details', () => {
+  assert.match(renderer, /school_id: String = ""/);
+  assert.match(renderer, /body_y, class_id\)/);
+  assert.match(renderer, /func _draw_school_head_accent\(/);
+  assert.match(renderer, /templates\.get\("schoolHeadAccents", \{\}\)/);
+  assert.match(renderer, /_set_pixel_safe\(image, head_x \+ int\(pixel_data\[0\]\), head_y \+ int\(pixel_data\[1\]\)/);
+  assert.match(native, /Every school must author an individual head or helmet silhouette accent/);
+  assert.match(native, /head accent is not visible in the native head crop/);
+  assert.match(native, /sixteen unique school head profiles/);
+});
+
+test('the school head review atlas is exported and checked by Allegro in native CI', () => {
+  assert.ok(exporter.includes('gladiator-school-head-identity-review-atlas-32x40.png'));
+  assert.ok(exporter.includes('func _export_school_head_identity_review_atlas'));
+  assert.ok(workflow.includes('tests/native-school-head-identity.test.cjs'));
+  assert.ok(workflow.includes('art/generated/gladiator-school-head-identity-review-atlas-32x40.png 32 40'));
+});
