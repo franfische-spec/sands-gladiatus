@@ -13,6 +13,7 @@ const OUTPUT_DEFENSE_PATH := "res://art/generated/gladiator-school-defense-revie
 const OUTPUT_SCHOOL_RECOVERY_PATH := "res://art/generated/gladiator-school-recovery-review-atlas-32x40.png"
 const OUTPUT_WEAPON_DEFENSE_RECOVERY_PATH := "res://art/generated/gladiator-weapon-defense-recovery-review-atlas-32x40.png"
 const OUTPUT_SCHOOL_RIPOSTE_PATH := "res://art/generated/gladiator-school-riposte-review-atlas-32x40.png"
+const OUTPUT_SCHOOL_HEAD_PATH := "res://art/generated/gladiator-school-head-identity-review-atlas-32x40.png"
 const DEFENSIVE_POSE_FRAMES := [3, 4, 5, 7, 10, 11]
 const RECOVERY_POSE_FRAMES := [12, 13, 14, 15, 16, 17]
 const WEAPON_DEFENSE_RECOVERY_CASES := [
@@ -134,6 +135,11 @@ func _export_atlas() -> void:
 	var school_riposte_error := _export_school_riposte_review_atlas(renderer, schools)
 	if school_riposte_error != OK:
 		push_error("Could not export the school riposte review atlas: %s" % error_string(school_riposte_error))
+		await _finish_export(database, 1)
+		return
+	var school_head_error := _export_school_head_identity_review_atlas(renderer, schools)
+	if school_head_error != OK:
+		push_error("Could not export the school head identity review atlas: %s" % error_string(school_head_error))
 		await _finish_export(database, 1)
 		return
 	var defense_error := _export_school_defense_review_atlas(renderer, schools)
@@ -338,6 +344,34 @@ func _export_school_riposte_review_atlas(renderer, schools: Array[String]) -> in
 		return error
 	print("SCHOOL RIPOSTE REVIEW ATLAS EXPORTED: %s" % OUTPUT_SCHOOL_RIPOSTE_PATH)
 	print("SCHOOL RIPOSTE REVIEW: %d×%d px · 16 schools · eleven school-specific riposte stages per school" % [atlas_width, atlas_height])
+	return OK
+
+
+func _export_school_head_identity_review_atlas(renderer, schools: Array[String]) -> int:
+	if schools.size() != 16:
+		return ERR_INVALID_DATA
+	var atlas_width := CELL_WIDTH
+	var atlas_height := CELL_HEIGHT * schools.size()
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for school_index in range(schools.size()):
+		var school_id := schools[school_index]
+		var fighter := {
+			"id": "school-head-review-" + school_id,
+			"classId": school_id,
+			"gear": {},
+			"hp": 40,
+			"maxHp": 40
+		}
+		var image: Image = renderer.render_frame(fighter, 0, false)
+		if image.get_size() != Vector2i(CELL_WIDTH, CELL_HEIGHT):
+			return ERR_INVALID_DATA
+		atlas.blit_rect(image, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(0, school_index * CELL_HEIGHT))
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_SCHOOL_HEAD_PATH))
+	if error != OK:
+		return error
+	print("SCHOOL HEAD IDENTITY REVIEW ATLAS EXPORTED: %s" % OUTPUT_SCHOOL_HEAD_PATH)
+	print("SCHOOL HEAD IDENTITY REVIEW: %d×%d px · 16 school-specific head/helmet silhouettes" % [atlas_width, atlas_height])
 	return OK
 
 
