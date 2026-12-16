@@ -1300,7 +1300,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release, `main` change, Arena-stage/performance source change or combat-rule change.
 
 
-## P240 — Weapon and school-specific attack poses — implementation, validation in progress (2026-12-16)
+## P240 — Weapon and school-specific attack poses — implementation and CI complete (2026-12-16)
 
 **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P240.md](docs/ARGOS_HANDOFF_P240.md).
 
