@@ -1282,7 +1282,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 ## P239 — School-specific gait and weight-transfer pass — implementation and CI complete (2026-12-15)
 
-**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P239.md](docs/ARGOS_HANDOFF_P239.md).
+**P239 historical handoff supplement:** [docs/ARGOS_HANDOFF_P239.md](docs/ARGOS_HANDOFF_P239.md).
 
 - [x] Add eight stance-specific gait identities: square, pressing, bladed, wide, mobile, hunter, compact and ranged.
 - [x] Apply whole-pixel differences to stride width, centre height, torso lean, knee preload, arm counter-swing and foot lift; lean, heavy and stocky physiques alter the gait without granting mechanical stat bonuses.
@@ -1298,3 +1298,17 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **Art direction note:** P239 makes the shared authored gait visibly more school- and physique-aware, but the movement still derives from the existing shared key poses. The next art pass should author additional school/weapon-specific key poses and stronger anticipation/contact/recovery arcs rather than treating procedural offsets as the final Domina-quality solution.
 
 **Boundary:** stay on `chatgpt/p235-gladiator-design-pass`; no PR, merge, release, `main` change, Arena-stage/performance source change or combat-rule change.
+
+
+## P240 — Weapon and school-specific attack poses — implementation, validation in progress (2026-12-16)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P240.md](docs/ARGOS_HANDOFF_P240.md).
+
+- [x] Add eight weapon-family attack key-pose profiles and sixteen school-specific attack accents to the data-driven 32×40 renderer.
+- [x] Preserve the original 24 combat, eight approach, eight retreat and six impact frame contracts; add pre-rendered weapon strike/riposte variants without changing combat track IDs or timers.
+- [x] Route Arena and Ludus preview rendering through the same attack-pose variant and resolve weapon contact/trail tips from that exact pose.
+- [x] Add Node structure/source contracts and native Godot image comparisons for eight weapon families, sixteen school accents, strike/riposte differences and contact-tip bounds.
+- [ ] Complete exact-head Game CI on Ubuntu/Windows and Godot Native CI; record final results in the P240 handoff.
+- [ ] Inspect the exported strike/riposte atlas; owner-PC/target-GPU visual review remains outstanding.
+
+**Boundary:** no change to combat rules, save schema, existing animation frame IDs, Arena staging source, main, PR, merge or release.
