@@ -235,3 +235,20 @@ Sixteen school-specific shape offsets now add identity to the base physique inst
 A pure-black silhouette renderer and a 16-school review atlas now compare guard and strike silhouettes without colour. Native tests reject duplicate school silhouettes and enforce the narrower body, tapered waist, shoulder-to-torso ratio, and longer leg proportions. These visual contract tests are run in CI alongside Godot native tests and Allegro atlas validation.
 
 This pass corrects the main proportion failure, but the silhouette atlas still needs visual review. The next art pass should add selected class-specific equipment silhouettes (for example the Retiarius net and the Bestiarius pelt) and champion-only ceremonial layers, then introduce visible wear, scars, and armour damage.
+
+
+## Reference-production note — Domina's sprite workflow (2026-12-15)
+
+The developer's public explanations describe gladiator graphics built as hand-drawn pixel art in Photoshop, supported by custom animation-export scripts and a purpose-built atlas compiler for the large character/equipment sheets. An earlier explanation also describes key-frame pixel art with extrapolated in-between frames. Sources: [Domina developer explanation of the sprite pipeline](https://steamcommunity.com/app/535230/discussions/0/1639787494963624348/) and [Domina developer explanation of the art/export/atlas tools](https://steamcommunity.com/app/535230/discussions/0/594030049494187055/).
+
+**Implication for Blood & Laurels:** keep the compact native pixel grid and hand-authored silhouette/detail as the source of truth. Procedural whole-pixel transforms can add gait and weight variation, but must not become a substitute for authored school/weapon key poses or turn into vector interpolation. P239 is a movement-identity foundation; the next step is more authored key poses with clearer anticipation, committed contact, recoil and recovery.
+
+## P239 checkpoint — school-specific gait and weight transfer (2026-12-15)
+
+- Eight school stance profiles now alter approach and retreat through stride width, crouch, torso lean, knee preload, arm counter-swing and foot lift. Lean/heavy/stocky physiques influence the movement profile.
+- Arena and Ludus yard previews share the same descriptor path; footfall dust follows transformed foot positions. The 32×40 grid, 8+8 locomotion frames, 24 combat poses, 16 schools, beast movement, saves and combat rules are preserved.
+- Native image tests compare all eight school profiles in both directions, plus lean/heavy movement and footfall anchors.
+- Game CI #1028 passed 711/711 on Ubuntu/Windows. Godot Native CI #1501 passed 46 successful steps with zero failures, including Allegro, atlas exports, Arena/Ludus captures, frame-budget profiling and Windows/Linux exports.
+- Warmed 1v1/3v3/5v5 benchmark window: p95/p99/max 16.67 ms and zero over-budget frames per scenario in CI's software-rendered environment.
+- Locomotion atlas: [CI artifact 16945678632](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49682949756/artifacts/16945678632).
+- Manual owner-PC/target-GPU review remains pending; CI imagery is not final art approval.
