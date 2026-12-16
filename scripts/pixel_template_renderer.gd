@@ -81,6 +81,99 @@ func render_locomotion_frame(fighter: Dictionary, frame_index: int, retreat: boo
 	return render_frame(fighter, 0, rival, descriptor)
 
 
+func weapon_attack_profile_id(fighter: Dictionary) -> String:
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter):
+		return ""
+	var gear: Dictionary = fighter.get("gear", {})
+	if str(gear.get("weapon", "")) == "__disarmed__":
+		return "punch"
+	var class_id := str(fighter.get("classId", "murmillo"))
+	if not kits.has(class_id):
+		class_id = "murmillo"
+	var kit: Dictionary = kits.get(class_id, {})
+	var style := _weapon_family(_resolve_loadout(gear), kit).to_lower()
+	if style.contains("scissor"):
+		return "scissor"
+	if style.contains("bow") or style.contains("crossbow") or style.contains("cranequin"):
+		return "ranged"
+	if style.contains("net") or style.contains("lasso") or style.contains("sling") or style.contains("whip"):
+		return "control"
+	if style.contains("spear") or style.contains("hasta") or style.contains("pilum") or style.contains("trident") or style.contains("venabulum") or style.contains("pike") or style.contains("lance") or style.contains("javelin"):
+		return "thrust"
+	if style.contains("axe") or style.contains("mace") or style.contains("hammer") or style.contains("club"):
+		return "heavy"
+	if style.contains("cestus") or style.contains("fist") or style.contains("unarmed") or style.contains("hand-wrap"):
+		return "punch"
+	if style.contains("twin") or style.contains("dagger") or style.contains("sica") or style.contains("pugio"):
+		return "rapid"
+	return "blade"
+
+
+func _apply_attack_pixel_offsets(frame: Dictionary, offsets: Dictionary) -> void:
+	var limits := {
+		"body": [-3, 3], "frontX": [-4, 4], "backX": [-4, 4],
+		"frontY": [-3, 3], "backY": [-3, 3], "armY": [-3, 3],
+		"shieldX": [-3, 3], "shieldY": [-3, 3], "bodyY": [-3, 3],
+		"torsoLean": [-3, 3], "backKnee": [0, 2], "frontKnee": [0, 2],
+		"backFootY": [-2, 0], "frontFootY": [-2, 0],
+		"weaponArmX": [-4, 4], "weaponArmY": [-4, 4],
+		"supportArmX": [-4, 4], "supportArmY": [-4, 4],
+		"weaponElbowX": [-3, 3], "weaponElbowY": [-3, 3],
+		"supportElbowX": [-3, 3], "supportElbowY": [-3, 3]
+	}
+	for key_value in offsets.keys():
+		var key := str(key_value)
+		if not limits.has(key):
+			continue
+		var bounds: Array = limits[key]
+		var current_value := int(frame.get(key, 0))
+		var offset_value := int(offsets[key_value])
+		frame[key] = clampi(current_value + offset_value, int(bounds[0]), int(bounds[1]))
+
+
+func weapon_attack_frame_descriptor(fighter: Dictionary, frame_index: int, riposte: bool = false) -> Dictionary:
+	var base_frames: Array = templates.get("frames", [])
+	if frame_index < 6 or frame_index > 16 or frame_index >= base_frames.size():
+		return {}
+	var profile_id := weapon_attack_profile_id(fighter)
+	if profile_id.is_empty():
+		return {}
+	var profiles: Dictionary = templates.get("weaponAttackProfiles", {})
+	var profile: Dictionary = profiles.get(profile_id, {})
+	var profile_frames: Array = profile.get("frames", [])
+	var profile_index := frame_index - 6
+	if profile_index < 0 or profile_index >= profile_frames.size():
+		return {}
+	var frame: Dictionary = base_frames[frame_index].duplicate(true)
+	var attack_frame: Dictionary = profile_frames[profile_index]
+	var offsets: Dictionary = {}
+	for key in attack_frame.keys():
+		var key_name := str(key)
+		if key_name == "weaponPose":
+			frame[key_name] = str(attack_frame[key])
+		elif key_name in ["body", "frontX", "backX", "frontY", "backY", "armY", "shieldX", "shieldY", "bodyY", "torsoLean", "backKnee", "frontKnee", "backFootY", "frontFootY", "weaponArmX", "weaponArmY", "supportArmX", "supportArmY", "weaponElbowX", "weaponElbowY", "supportElbowX", "supportElbowY"]:
+			offsets[key_name] = int(attack_frame[key])
+	_apply_attack_pixel_offsets(frame, offsets)
+	if riposte:
+		var riposte_offsets: Dictionary = profile.get("riposteOffsets", {})
+		_apply_attack_pixel_offsets(frame, riposte_offsets)
+	var class_id := str(fighter.get("classId", "murmillo"))
+	var school_accents: Dictionary = templates.get("schoolAttackAccents", {})
+	var school_offsets: Dictionary = school_accents.get(class_id, {})
+	_apply_attack_pixel_offsets(frame, school_offsets)
+	frame["weaponAttackProfile"] = profile_id
+	frame["weaponAttackStage"] = profile_index
+	frame["weaponAttackRiposte"] = riposte
+	return frame
+
+
+func render_weapon_attack_frame(fighter: Dictionary, frame_index: int, riposte: bool = false, rival: bool = false) -> Image:
+	var descriptor := weapon_attack_frame_descriptor(fighter, frame_index, riposte)
+	if descriptor.is_empty():
+		return render_frame(fighter, frame_index, rival)
+	return render_frame(fighter, frame_index, rival, descriptor)
+
+
 func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, pose_override: Dictionary = {}) -> Image:
 	if BEAST_RULES_SCRIPT.is_beast_actor(fighter):
 		return _render_beast_frame(fighter, frame_index, pose_override)
@@ -1494,6 +1587,23 @@ func _weapon_contact_tip(style: String, geometry: Dictionary) -> Vector2:
 	if lower_style.contains("sling"):
 		return _weapon_contact_with_fallback(hand + Vector2(1.0, -9.0), hand + Vector2(7.0, -3.0), geometry)
 	return _last_visible_line_point(hand, base_tip)
+
+func weapon_tip_for_attack_frame(fighter: Dictionary, frame_index: int, riposte: bool = false) -> Vector2:
+	var gear: Dictionary = fighter.get("gear", {})
+	if str(gear.get("weapon", "")) == "__disarmed__":
+		return Vector2.ZERO
+	var frame := weapon_attack_frame_descriptor(fighter, frame_index, riposte)
+	if frame.is_empty():
+		return weapon_tip_for_frame(fighter, frame_index)
+	var class_id := str(fighter.get("classId", "murmillo"))
+	if not kits.has(class_id):
+		class_id = "murmillo"
+	var kit: Dictionary = kits.get(class_id, {})
+	var style := _weapon_family(_resolve_loadout(gear), kit).to_lower()
+	if style.is_empty():
+		return Vector2.ZERO
+	return _weapon_contact_tip(style, _weapon_pose_geometry(frame))
+
 
 func weapon_tip_for_frame(fighter: Dictionary, frame_index: int) -> Vector2:
 	var gear: Dictionary = fighter.get("gear", {})
