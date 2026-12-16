@@ -3,7 +3,7 @@
 - Replaced index-driven generic marks for typed career scars with anatomical marks keyed by the five existing stable IDs: split brow, damaged knee, rib trauma, nerve/hand injury and shield-arm injury.
 - Kept legacy string fallback and acute-injury bandaging; changed no save fields, scar penalties, combat behavior, grid dimensions or animation frames.
 - Added native pixel-region comparisons for every scar ID and a Node contract for mapping/test wiring.
-- First CI pass found one historical bootstrap requirement in ROADMAP.md (the append-only handoff phrase); fixed it while preserving P237 as a historical supplement. Final exact-head verification is pending in the P238 handoff.
+- First CI pass exposed a historical bootstrap requirement in ROADMAP.md; restored the append-only handoff phrase and made P238 the sole latest supplement while preserving P235/P237 as historical. Exact-head Game CI [1019](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49678894099) passed 710/710 on Ubuntu/Windows; Godot Native CI [1492](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49678894094) passed all 46 steps, including native pixel renderer, injury/scar/save tests, Allegro, captures, frame-budget probe and desktop exports.
 
 ## 2026-12-15 — P236 gladiator art review and CI continuity hardening
 
