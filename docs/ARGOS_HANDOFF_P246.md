@@ -26,7 +26,7 @@ The twelve P246 atlas PNGs have not yet been added to the runtime tree in this c
 
 Pending exact-head Game CI and Godot Native CI. The newly added Node/Godot test contracts must pass on the exact pushed HEAD before this checkpoint is considered validated.
 
-## Next actions
+## Next 1–3 actions
 
 1. Inspect exact-head Game CI and Godot Native CI logs; repair failures.
 2. Import the Stage 2 atlases and connect 64×64/96×64 frame playback with pivot (32,60).

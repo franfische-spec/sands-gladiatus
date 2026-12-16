@@ -15,6 +15,7 @@ const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8').replace(/
 const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^\]]+\]\((docs\/ARGOS_HANDOFF_P\d+\.md)\)/)?.[1];
 const latestHandoff = latestHandoffPath ? fs.readFileSync(path.join(root, latestHandoffPath), 'utf8') : '';
 const p244Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P244.md'), 'utf8');
+const p245Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P245.md'), 'utf8');
 
 
 const expectedProfiles = {
@@ -134,15 +135,14 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P245 is the unique latest handoff while P244 riposte work remains historically documented', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P245.md');
-  assert.match(latestHandoff, /^# P245 — School-specific head and helmet silhouettes/);
+test('P246 is the unique latest handoff while P245 and P244 remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P246.md');
+  assert.match(latestHandoff, /^# P246 — Stage 2 contact-timing engine pass/);
   assert.match(latestHandoff, /Next 1–3 actions/);
-  assert.match(latestHandoff, /sixteen schools/);
-  assert.match(latestHandoff, /32×40 pixel scale/);
+  assert.match(latestHandoff, /64×64/);
+  assert.ok(roadmap.includes('**P245 historical handoff supplement:** [docs/ARGOS_HANDOFF_P245.md]'));
+  assert.match(p245Handoff, /^## P245 — School-specific head and helmet silhouettes/);
   assert.ok(roadmap.includes('**P244 historical handoff supplement:** [docs/ARGOS_HANDOFF_P244.md]'));
   assert.match(p244Handoff, /^# P244 — School-specific riposte counterattacks/);
-  assert.match(p244Handoff, /sixteen schools/);
-  assert.match(p244Handoff, /32×40 pixel scale/);
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
 });

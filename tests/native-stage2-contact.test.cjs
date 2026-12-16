@@ -44,7 +44,7 @@ test('P246 keeps its approved separate 64x64 and extended 96x64 pixel grid', () 
   assert.deepEqual(data.grid.extended_attack_cell_px, [96, 64]);
   assert.deepEqual(data.grid.pivot_px, [32, 60]);
   assert.equal(data.grid.rescale, false);
-  assert.equal(data.grid.arena_scale, 2.0);
+  assert.equal(data.grid.arena_nearest_scale, 2);
 });
 
 test('only solo Murmillo and Thraex melee bouts use deferred Stage 2 contact', () => {
