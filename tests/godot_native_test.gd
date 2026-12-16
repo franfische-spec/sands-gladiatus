@@ -967,7 +967,8 @@ func _run_suite() -> void:
 				if riposte_stage.is_empty():
 					failures.append("School %s has an empty riposte stage %d." % [school_riposte_id, riposte_frame_index])
 				for value in riposte_stage.values():
-					if not (value is int):
+					var numeric_offset := value is int or value is float
+					if not numeric_offset or not is_equal_approx(float(value), roundf(float(value))):
 						failures.append("School %s riposte stage %d escaped whole-pixel offsets." % [school_riposte_id, riposte_frame_index])
 						break
 			var school_riposte_descriptor: Dictionary = pixel_renderer.weapon_attack_frame_descriptor(riposte_actor, 10, true)
@@ -982,7 +983,7 @@ func _run_suite() -> void:
 			var school_riposte_image_signature := hash(school_riposte_image.get_data())
 			if school_riposte_image_signatures.has(school_riposte_image_signature):
 				failures.append("Schools %s and %s rendered an identical riposte counterattack pose." % [str(school_riposte_image_signatures[school_riposte_image_signature]), school_riposte_id])
-			school_riposte_image_signatures[school_riposte_signature] = school_riposte_id
+			school_riposte_image_signatures[school_riposte_image_signature] = school_riposte_id
 			var ordinary_strike_descriptor: Dictionary = pixel_renderer.weapon_attack_frame_descriptor(riposte_actor, 10, false)
 			if ordinary_strike_descriptor.has("schoolRiposteProfile") or bool(ordinary_strike_descriptor.get("weaponAttackRiposte", false)):
 				failures.append("School %s riposte accents leaked into its ordinary strike pose." % school_riposte_id)
@@ -1011,8 +1012,16 @@ func _run_suite() -> void:
 				failures.append("Schools %s and %s share the same head silhouette pixels." % [str(school_head_profile_signatures[head_profile_signature]), school_head_id])
 			school_head_profile_signatures[head_profile_signature] = school_head_id
 			for pixel_data in head_pixels:
-				if not (pixel_data is Array) or pixel_data.size() != 3 or not (pixel_data[0] is int) or not (pixel_data[1] is int):
+				if not (pixel_data is Array) or pixel_data.size() != 3:
 					failures.append("School %s contains a malformed head accent pixel." % school_head_id)
+					break
+				var head_x_is_numeric := pixel_data[0] is int or pixel_data[0] is float
+				var head_y_is_numeric := pixel_data[1] is int or pixel_data[1] is float
+				if not head_x_is_numeric or not head_y_is_numeric:
+					failures.append("School %s head accent offsets must be numeric whole pixels." % school_head_id)
+					break
+				if not is_equal_approx(float(pixel_data[0]), roundf(float(pixel_data[0]))) or not is_equal_approx(float(pixel_data[1]), roundf(float(pixel_data[1]))):
+					failures.append("School %s head accent offsets must be whole pixels." % school_head_id)
 					break
 			var head_actor: Dictionary = lean_physique.duplicate(true)
 			head_actor["classId"] = school_head_id
