@@ -2420,3 +2420,21 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 3. Keep branch isolated. No PR, merge, release or main change.
 
 **Boundary:** P240 changed no combat rules, save schema, existing source frame IDs, Arena staging/performance source or production campaign semantics.
+
+
+## P241 — Pelvis-anchored leg anatomy — in validation
+
+**Implementation commit:** d1584865327921c5fcd3440adae0cef948d98cde on `chatgpt/p235-gladiator-design-pass`.
+
+- `scripts/pixel_template_renderer.gd`: both leg roots are derived from the fighter's waist/body offsets. Bounded hip sway keeps each thigh visually joined to the pelvis through strike, recovery, guard and locomotion poses. Vertical torso movement carries the upper legs while a compensating lower-leg follow offset preserves the authored foot/ground contact. Greaves and knee/shin planes use the same roots.
+- Bare-torso fighters now render the same shaped pelvis bridge as armored schools.
+- `tests/godot_native_test.gd`: edge-case ankle/hip tests and a matrix spanning all sixteen schools, four physiques, two body-X extremes and three body-Y offsets (384 combinations).
+- `tests/native-body-articulation.test.cjs` and `tests/native-side-profile-art.test.cjs`: migrated stale coordinate assertions to the pelvis-rooted layout. `tests/native-weapon-pose-identity.test.cjs` enforces the P241 latest-handoff pointer.
+- The first P241 CI attempt exposed a handoff contract that requires a `Next 1–3 actions` section in every latest supplement; this has been added. The next exact-head run is the validation checkpoint.
+
+## Next 1–3 actions
+
+1. Complete exact-head Game CI and Godot Native CI, correcting any further source or rendering regressions.
+2. Inspect the refreshed pixel atlas and Arena screenshots at normal scale; manual target-PC/GPU review remains outstanding.
+3. Keep the work isolated on this branch; do not open a PR, merge, release or modify `main`.
+

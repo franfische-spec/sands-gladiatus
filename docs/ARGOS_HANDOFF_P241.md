@@ -32,7 +32,7 @@ The production renderer placed the far and lead legs at fixed screen-space roots
 
 Exact-head Game CI and Godot Native CI are running after the checkpoint docs and updated contracts are committed. Results and atlas/capture links will be added here.
 
-## Remaining
+## Next 1–3 actions
 
 1. Inspect the refreshed production pixel atlas and Arena captures at normal size.
 2. Manually review the live game on the owner's target PC/GPU. CI images do not replace this approval.
