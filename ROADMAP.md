@@ -1308,7 +1308,8 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve the original 24 combat, eight approach, eight retreat and six impact frame contracts; add pre-rendered weapon strike/riposte variants without changing combat track IDs or timers.
 - [x] Route Arena and Ludus preview rendering through the same attack-pose variant and resolve weapon contact/trail tips from that exact pose.
 - [x] Add Node structure/source contracts and native Godot image comparisons for eight weapon families, sixteen school accents, strike/riposte differences and contact-tip bounds.
-- [ ] Complete exact-head Game CI on Ubuntu/Windows and Godot Native CI; record final results in the P240 handoff.
-- [ ] Inspect the exported strike/riposte atlas; owner-PC/target-GPU visual review remains outstanding.
+- [x] Exact-head Game CI #1039: 716/716 on Ubuntu and 716/716 on Windows. Godot Native CI #1515: 46 successful steps, zero failures, including native pixel/combat tests, Allegro, all seven atlases, Arena/Ludus/UI captures, sustained benchmark and Windows/Linux exports.
+- [x] Export and inspect the weapon-family and school-specific strike/riposte review atlases at 4× nearest-neighbour: [all seven PNG atlases](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49757238850/artifacts/16980135655).
+- [x] Warmed benchmark window 2 for 1v1/3v3/5v5: 301 samples per scenario, p95/p99/max 16.67 ms and zero over-budget frames in CI software rendering.
 
 **Boundary:** no change to combat rules, save schema, existing animation frame IDs, Arena staging source, main, PR, merge or release.
