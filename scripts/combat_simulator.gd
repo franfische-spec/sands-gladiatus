@@ -812,13 +812,9 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	var pending_value: Variant = actor.get("stage2PendingContact", {})
 	if pending_value is Dictionary and not pending_value.is_empty():
 		var pending: Dictionary = pending_value
-		_stage2_debug_increment(actor, "pending_ticks")
-		var phase_key := "pending_phase_" + str(actor.get("phase", "none"))
-		_stage2_debug_increment(actor, phase_key)
 		var pending_target_id := str(pending.get("targetId", ""))
 		var current_target_id := str(target.get("id", ""))
 		if pending_target_id != current_target_id or manual_order in ["guard", "hold", "retreat"]:
-			_stage2_debug_increment(actor, "cancelled_target_or_order")
 			_cancel_stage2_attack(actor, true)
 			return
 		_advance_stage2_attack_animation(actor, dt)
@@ -829,12 +825,9 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 			gap = _distance(actor, target)
 			var pending_profile: Dictionary = pending.get("profile", {})
 			var pending_action := str(pending.get("action", ""))
-			_stage2_debug_increment(actor, "contact_checks")
 			if _stage2_contact_geometry_valid(actor, target, pending_action, gap):
-				_stage2_debug_increment(actor, "geometry_pass")
 				_perform_attack(actor, target, pending_profile, gap, true, bool(pending.get("isRiposte", false)))
 			else:
-				_stage2_debug_increment(actor, "geometry_fail")
 				actor["combo"] = 0
 				actor["lastMove"] = "miss"
 				_emit("miss", "%s's %s misses at the contact point." % [
@@ -845,7 +838,6 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 					"contactTimeMs": int(roundf(float(pending.get("contactTimeMs", 0.0))))
 				})
 		if str(actor.get("phase", "")) not in ["attack", "riposte"]:
-			_stage2_debug_increment(actor, "contact_phase_changed")
 			_cancel_stage2_attack(actor, false)
 			return
 		# Hold the full wind-up/follow-through state. In particular, low stamina
@@ -979,12 +971,6 @@ func _should_use_stage2_contact(actor: Dictionary) -> bool:
 	return not bool(battle.get("teamBattle", false)) and not bool(battle.get("freeForAll", false)) and not bool(battle.get("beastEncounter", false)) and str(actor.get("classId", "")).to_lower() in ["murmillo", "thraex"] and not bool(_weapon_profile(actor).get("ranged", false))
 
 
-func _stage2_debug_increment(actor: Dictionary, key: String) -> void:
-	var counters: Dictionary = actor.get("stage2Debug", {})
-	counters[key] = int(counters.get(key, 0)) + 1
-	actor["stage2Debug"] = counters
-
-
 func _begin_stage2_attack(attacker: Dictionary, defender: Dictionary, profile: Dictionary) -> void:
 	var school := str(attacker.get("classId", "")).to_lower()
 	var last_action := str(attacker.get("lastStage2Action", ""))
@@ -995,7 +981,6 @@ func _begin_stage2_attack(attacker: Dictionary, defender: Dictionary, profile: D
 		if rng.randf() < 0.24:
 			action = alternate
 	attacker["lastStage2Action"] = action
-	_stage2_debug_increment(attacker, "started")
 	var animation_profile := STAGE2_ANIMATION_SCRIPT.action_profile(school, action)
 	if animation_profile.is_empty():
 		_perform_attack(attacker, defender, profile, _distance(attacker, defender))
@@ -1058,8 +1043,6 @@ func _advance_stage2_attack_animation(actor: Dictionary, dt: float) -> void:
 func _cancel_stage2_attack(actor: Dictionary, enter_recovery: bool) -> void:
 	var pending_value: Variant = actor.get("stage2PendingContact", {})
 	if pending_value is Dictionary and not pending_value.is_empty():
-		_stage2_debug_increment(actor, "cancelled_with_pending")
-		_stage2_debug_increment(actor, "cancel_phase_" + str(actor.get("phase", "none")))
 	var root_offset := float(actor.get("stage2RootOffsetPx", 0.0))
 	if not is_zero_approx(root_offset):
 		actor["x"] = float(actor.get("x", 0.0)) - root_offset * STAGE2_ANIMATION_SCRIPT.simulation_units_per_pixel() * float(actor.get("stage2Facing", actor.get("facing", 1)))
@@ -1283,7 +1266,6 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		})
 		defender["injuryEvents"] = injury_events
 	if not Dictionary(defender.get("stage2PendingContact", {})).is_empty():
-		_stage2_debug_increment(defender, "interrupted_by_hit")
 	_cancel_stage2_attack(defender, false)
 	defender["phase"] = "hit"
 	defender["phaseTime"] = 0.28

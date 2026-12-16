@@ -1407,7 +1407,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Defer damage, parry and evade checks until the authored contact boundary in solo Murmillo/Thraex melee bouts; subdivide the existing 50 ms tick only at pending contact moments.
 - [x] Preserve non-P246 schools, beasts, team battles, FFA, save schema and combat balance paths. No damage or attack-stat coefficients were changed.
 - [x] Add Node and native Godot checks for timing markers, contact geometry and the P246 rule exception.
-- [ ] Exact-head Game CI and Godot Native CI; inspect logs and fix any failures before marking validated.
+- [x] Exact-head Game CI and Godot Native CI passed: Game CI 49925310118 (Ubuntu/Windows) and Godot Native CI 49925310081 (46 steps, including deterministic 1v1 outcome, Allegro/atlas validation, captures, frame-budget profiling, Windows/Linux exports).
 - [ ] Import the twelve original Stage 2 atlas PNGs and connect the six approved animation tracks to PixelFighter/ArenaStage. Current pass updates combat timing; the P246 atlas images are not yet referenced by the runtime renderer.
 - [ ] Capture a deterministic 1v1 sequence and inspect at normal Arena scale; target-PC/GPU playthrough remains owner-side.
 

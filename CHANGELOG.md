@@ -4,7 +4,7 @@
 - Refactored only solo Murmillo/Thraex melee attacks to begin with a wind-up and defer parry, evade and damage resolution until the weapon segment reaches the target hitbox. The 50 ms simulation tick is subdivided at pending contact moments so combat events keep the authored timestamp.
 - Added derived, explicitly labelled whole-pixel root-motion/contact annotations. The source manifest does not supply weapon tips, hurtboxes or root offsets; these annotations are approximations and require gameplay-capture review.
 - Added Node/Godot regression coverage and a separate P246 grid exception in AGENTS/Ziva/editor guidance. The legacy 32×40 renderer rule remains intact.
-- Exact-head Game CI and Godot Native CI are pending. P246 atlas PNG import and live PixelFighter playback are not yet complete; do not claim visual Stage 2 integration or final art approval.
+- Exact-head Game CI [49925310118](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49925310118) passed on Ubuntu and Windows. Godot Native CI [49925310081](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49925310081) passed all Node contracts, Godot 4.7.2 import/boot, native combat/save/render suites, Allegro self-test and atlas checks, Arena/Ludus/UI review captures, sustained 1v1/3v3/5v5 frame-budget profiling, and Windows/Linux desktop exports. The deterministic 1v1 outcome regression is fixed and included in that exact-head run. P246 atlas PNG import and live PixelFighter playback are not yet complete; this does not claim visual Stage 2 integration or final art approval.
 - No PR, merge, release or main-branch change.
 
 

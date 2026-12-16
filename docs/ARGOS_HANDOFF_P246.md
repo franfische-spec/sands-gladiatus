@@ -24,12 +24,14 @@ The twelve P246 atlas PNGs have not yet been added to the runtime tree in this c
 
 ## Validation
 
-Pending exact-head Game CI and Godot Native CI. The newly added Node/Godot test contracts must pass on the exact pushed HEAD before this checkpoint is considered validated.
+- Exact-head Game CI [49925310118](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49925310118) passed on Ubuntu and Windows. Godot Native CI [49925310081](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49925310081) passed all Node contracts, Godot 4.7.2 import/boot, native combat/save/render suites, Allegro self-test and atlas checks, Arena/Ludus/UI review captures, sustained 1v1/3v3/5v5 frame-budget profiling, and Windows/Linux desktop exports. The deterministic 1v1 outcome regression is fixed and included in that exact-head run.
+
+The exact-head validation covers the contact-timing engine and deterministic duel simulation. The P246 PNG sheets are still not referenced by the runtime renderer; final visual playback review remains outstanding.
 
 ## Next 1–3 actions
 
-1. Inspect exact-head Game CI and Godot Native CI logs; repair failures.
-2. Import the Stage 2 atlases and connect 64×64/96×64 frame playback with pivot (32,60).
-3. Produce and inspect a deterministic 1v1 sequence. Stop before Stage 4 pending the owner's next instruction.
+1. Import the twelve Stage 2 atlas PNGs and connect their six frame tracks to PixelFighter/ArenaStage using the preserved 64×64/96×64 cells, pivot (32,60), and nearest-neighbour 2× display.
+2. Capture and inspect a deterministic P246 1v1 sequence, checking the visible weapon tip against the approved contact timing.
+3. Keep this visual pass limited to Murmillo/Thraex 1v1; do not advance to Stage 4 before the sequence review.
 
 Boundary: Stage 3 only; no balance changes, team/FFA/beast simulation changes, PR, merge, release or main-branch change.
