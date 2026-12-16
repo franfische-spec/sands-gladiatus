@@ -37,6 +37,48 @@ func configure(data: Dictionary) -> void:
 	kits = data.get("kits", {})
 	equipment_visuals = data.get("equipmentVisuals", {})
 
+func locomotion_frame_descriptor(fighter: Dictionary, frame_index: int, retreat: bool = false) -> Dictionary:
+	var frame_key := "retreatFrames" if retreat else "locomotionFrames"
+	var source_frames: Array = templates.get(frame_key, [])
+	if source_frames.is_empty():
+		return {}
+	var phase := posmod(frame_index, source_frames.size())
+	var frame: Dictionary = source_frames[phase].duplicate(true)
+	var class_id := str(fighter.get("classId", "murmillo"))
+	if not kits.has(class_id):
+		class_id = "murmillo"
+	var kit: Dictionary = kits.get(class_id, {})
+	var profile := _gait_profile(fighter, kit)
+	var step_cycle: Array[int] = [0, 1, 1, 0, -1, -1, 0, 0]
+	var arm_cycle: Array[int] = [0, 1, 0, -1, 0, -1, 0, 1]
+	var lift_cycle: Array[int] = [0, 0, 1, 0, 0, 0, 1, 0]
+	var travel_direction := -1 if retreat else 1
+	var step := int(step_cycle[phase]) * int(profile.get("stride", 0)) * travel_direction
+	frame["frontX"] = int(frame.get("frontX", 0)) + step
+	frame["backX"] = int(frame.get("backX", 0)) - step
+	frame["bodyY"] = clampi(int(frame.get("bodyY", 0)) + int(profile.get("crouch", 0)), -1, 3)
+	var lean_key := "retreatLean" if retreat else "approachLean"
+	frame["torsoLean"] = clampi(int(frame.get("torsoLean", 0)) + int(profile.get(lean_key, 0)), -3, 3)
+	var knee_bias := int(profile.get("kneeBias", 0))
+	frame["backKnee"] = clampi(int(frame.get("backKnee", 0)) + knee_bias, 0, 2)
+	frame["frontKnee"] = clampi(int(frame.get("frontKnee", 0)) + knee_bias, 0, 2)
+	var foot_lift := int(profile.get("footLift", 0)) * int(lift_cycle[phase])
+	frame["backFootY"] = clampi(int(frame.get("backFootY", 0)) - foot_lift, -2, 0)
+	frame["frontFootY"] = clampi(int(frame.get("frontFootY", 0)) - foot_lift, -2, 0)
+	var arm_swing := int(profile.get("armSwing", 0)) * int(arm_cycle[phase]) * travel_direction
+	frame["weaponArmX"] = int(frame.get("weaponArmX", 0)) + arm_swing
+	frame["supportArmX"] = int(frame.get("supportArmX", 0)) - arm_swing
+	frame["locomotionPhase"] = "retreat" if retreat else "approach"
+	return frame
+
+
+func render_locomotion_frame(fighter: Dictionary, frame_index: int, retreat: bool = false, rival: bool = false) -> Image:
+	var descriptor := locomotion_frame_descriptor(fighter, frame_index, retreat)
+	if descriptor.is_empty():
+		return render_frame(fighter, 0, rival)
+	return render_frame(fighter, 0, rival, descriptor)
+
+
 func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, pose_override: Dictionary = {}) -> Image:
 	if BEAST_RULES_SCRIPT.is_beast_actor(fighter):
 		return _render_beast_frame(fighter, frame_index, pose_override)
@@ -96,7 +138,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	front_y += int(stance.get("leadY", 0))
 	back_knee = clampi(back_knee + int(stance.get("rearKneeBias", 0)), 0, 2)
 	front_knee = clampi(front_knee + int(stance.get("leadKneeBias", 0)), 0, 2)
-	if str(frame.get("weaponPose", "guard")) == "guard":
+	if str(frame.get("weaponPose", "guard")) == "guard" and not frame.has("locomotionPhase"):
 		torso_lean = clampi(torso_lean + int(stance.get("guardLean", 1)), -3, 3)
 		body_y += int(stance.get("guardBodyY", 1))
 		back_knee = maxi(back_knee, int(stance.get("guardRearKnee", 1)))
@@ -1133,6 +1175,37 @@ func _stance_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": -1, "rearKneeBias": 0, "leadKneeBias": 0, "guardLean": 1, "guardBodyY": 1, "guardRearKnee": 1, "guardLeadKnee": 1}
 		_:
 			return {"rearX": -1, "leadX": 1, "rearY": 0, "leadY": 0, "rearKneeBias": 0, "leadKneeBias": 0, "guardLean": 2, "guardBodyY": 1, "guardRearKnee": 1, "guardLeadKnee": 1}
+
+func _gait_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
+	var stance_id := str(fighter.get("stanceProfile", kit.get("stanceProfile", "square"))).to_lower()
+	var profile: Dictionary
+	match stance_id:
+		"pressing":
+			profile = {"stride": 1, "crouch": 0, "kneeBias": 0, "approachLean": 2, "retreatLean": 0, "armSwing": 1, "footLift": 0}
+		"bladed":
+			profile = {"stride": 1, "crouch": 0, "kneeBias": 0, "approachLean": 0, "retreatLean": 0, "armSwing": 1, "footLift": 0}
+		"wide":
+			profile = {"stride": 0, "crouch": 1, "kneeBias": 1, "approachLean": 1, "retreatLean": -1, "armSwing": 0, "footLift": 0}
+		"mobile":
+			profile = {"stride": 2, "crouch": 0, "kneeBias": 0, "approachLean": 1, "retreatLean": -1, "armSwing": 2, "footLift": 1}
+		"hunter":
+			profile = {"stride": 1, "crouch": 1, "kneeBias": 1, "approachLean": 2, "retreatLean": -1, "armSwing": 1, "footLift": 1}
+		"compact":
+			profile = {"stride": 0, "crouch": 1, "kneeBias": 1, "approachLean": 0, "retreatLean": -1, "armSwing": 0, "footLift": 0}
+		"ranged":
+			profile = {"stride": 1, "crouch": 0, "kneeBias": 0, "approachLean": -1, "retreatLean": -1, "armSwing": 0, "footLift": 0}
+		_:
+			profile = {"stride": 0, "crouch": 0, "kneeBias": 0, "approachLean": 0, "retreatLean": 0, "armSwing": 0, "footLift": 0}
+	var physique_id := str(fighter.get("physique", fighter.get("bodyType", fighter.get("build", kit.get("build", "athletic"))))).to_lower()
+	if physique_id in ["lean", "lithe", "slight"]:
+		profile["stride"] = mini(3, int(profile.get("stride", 0)) + 1)
+	elif physique_id in ["heavy", "powerful", "muscular"]:
+		profile["stride"] = maxi(0, int(profile.get("stride", 0)) - 1)
+		profile["crouch"] = mini(2, int(profile.get("crouch", 0)) + 1)
+	elif physique_id in ["stocky", "compact"]:
+		profile["crouch"] = mini(2, int(profile.get("crouch", 0)) + 1)
+	return profile
+
 
 func _material_palette(kit: Dictionary, skin_values: Array, hair_values: Array) -> Dictionary:
 	var skin := [Color(str(skin_values[0])), Color(str(skin_values[1])), Color(str(skin_values[2]))]
