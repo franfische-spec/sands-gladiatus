@@ -991,6 +991,39 @@ func _run_suite() -> void:
 		if school_riposte_image_signatures.size() != 16:
 			failures.append("The native renderer did not retain sixteen school-specific riposte image identities.")
 
+		var school_head_profiles: Dictionary = database.sprites.get("templates", {}).get("schoolHeadAccents", {})
+		if school_head_profiles.size() != 16:
+			failures.append("Every school must author an individual head or helmet silhouette accent.")
+		var school_head_profile_signatures: Dictionary = {}
+		var no_school_head_data: Dictionary = database.sprites.duplicate(true)
+		var no_school_head_templates: Dictionary = no_school_head_data.get("templates", {}).duplicate(true)
+		no_school_head_templates["schoolHeadAccents"] = {}
+		no_school_head_data["templates"] = no_school_head_templates
+		var no_school_head_renderer = renderer_script.new()
+		no_school_head_renderer.configure(no_school_head_data)
+		for school_head_id in school_attack_ids:
+			var head_profile: Dictionary = school_head_profiles.get(school_head_id, {})
+			var head_pixels: Array = head_profile.get("pixels", [])
+			if str(head_profile.get("style", "")).is_empty() or head_pixels.size() < 4:
+				failures.append("School %s has no complete head silhouette accent." % school_head_id)
+			var head_profile_signature := JSON.stringify(head_pixels)
+			if school_head_profile_signatures.has(head_profile_signature):
+				failures.append("Schools %s and %s share the same head silhouette pixels." % [str(school_head_profile_signatures[head_profile_signature]), school_head_id])
+			school_head_profile_signatures[head_profile_signature] = school_head_id
+			for pixel_data in head_pixels:
+				if not (pixel_data is Array) or pixel_data.size() != 3 or not (pixel_data[0] is int) or not (pixel_data[1] is int):
+					failures.append("School %s contains a malformed head accent pixel." % school_head_id)
+					break
+			var head_actor: Dictionary = lean_physique.duplicate(true)
+			head_actor["classId"] = school_head_id
+			head_actor["gear"] = {}
+			var head_image: Image = pixel_renderer.render_frame(head_actor, 0, false)
+			var shared_head_image: Image = no_school_head_renderer.render_frame(head_actor, 0, false)
+			if _count_different_pixels(head_image, shared_head_image, 8, 27, 0, 13) < 2:
+				failures.append("School %s head accent is not visible in the native head crop." % school_head_id)
+		if school_head_profile_signatures.size() != 16:
+			failures.append("The native renderer did not preserve sixteen unique school head profiles.")
+
 		var locomotion_descriptors: Array = database.sprites.get("templates", {}).get("locomotionFrames", [])
 		if locomotion_descriptors.size() != 8:
 			failures.append("The native pixel catalogue must provide eight authored alternating locomotion poses.")
