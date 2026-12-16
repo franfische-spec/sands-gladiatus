@@ -10,6 +10,7 @@ const renderer = fs.readFileSync(path.join(root, 'scripts', 'pixel_template_rend
 const fighter = fs.readFileSync(path.join(root, 'scripts', 'pixel_fighter.gd'), 'utf8').replace(/\r\n/g, '\n');
 const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'), 'utf8').replace(/\r\n/g, '\n');
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8').replace(/\r\n/g, '\n');
+const exporter = fs.readFileSync(path.join(root, 'tools', 'export_gladiator_atlas.gd'), 'utf8').replace(/\r\n/g, '\n');
 const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8').replace(/\r\n/g, '\n');
 const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^\]]+\]\((docs\/ARGOS_HANDOFF_P\d+\.md)\)/)?.[1];
 const latestHandoff = latestHandoffPath ? fs.readFileSync(path.join(root, latestHandoffPath), 'utf8') : '';
@@ -94,6 +95,13 @@ test('Arena and Ludus sprites use pre-rendered strike/riposte variants without c
   assert.match(native, /strike and riposte variants collapsed into the same pose/);
   assert.match(native, /Native sprite view did not preload 24 base poses, eight advance, eight retreat, six impact, eleven weapon-specific strike and eleven riposte textures/);
   assert.match(workflow, /tests\/native-weapon-pose-identity\.test\.cjs/);
+  assert.match(workflow, /gladiator-weapon-attack-review-atlas-32x40\.png/);
+  assert.match(workflow, /gladiator-school-attack-review-atlas-32x40\.png/);
+  assert.match(exporter, /func _export_weapon_attack_review_atlas\(renderer\) -> int/);
+  assert.match(exporter, /func _export_school_attack_review_atlas\(renderer, schools: Array\[String\]\) -> int/);
+  assert.match(exporter, /renderer\.render_weapon_attack_frame\(fighter, 10, false, false\)/);
+  assert.match(exporter, /renderer\.render_weapon_attack_frame\(fighter, 10, true, false\)/);
+  assert.match(exporter, /WEAPON_ATTACK_CASES\.size\(\) != 8/);
 });
 
 test('P240 is the unique latest handoff and records the attack pose checkpoint', () => {
