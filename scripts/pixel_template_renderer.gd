@@ -44,6 +44,8 @@ func locomotion_frame_descriptor(fighter: Dictionary, frame_index: int, retreat:
 		return {}
 	var phase := posmod(frame_index, source_frames.size())
 	var frame: Dictionary = source_frames[phase].duplicate(true)
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter):
+		return frame
 	var class_id := str(fighter.get("classId", "murmillo"))
 	if not kits.has(class_id):
 		class_id = "murmillo"
