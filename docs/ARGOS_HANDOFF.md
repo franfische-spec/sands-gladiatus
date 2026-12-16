@@ -2364,3 +2364,31 @@ This section closes the P189 implementation status recorded above. The earlier p
 3. Keep the P237 manual PC/GPU review outstanding; do not open a PR or merge without owner approval.
 
 **Boundary:** no PR opened, no merge/release, and `main` is unchanged.
+
+
+## P239 — School-specific gait and weight transfer
+
+**Code/test checkpoint:** `935472a62b71fbcb0a618d571a7afd68bed9daa9` on `chatgpt/p235-gladiator-design-pass`.
+
+**What changed**
+- `scripts/pixel_template_renderer.gd`: `locomotion_frame_descriptor`, `render_locomotion_frame` and eight stance gait profiles. Profiles alter stride, crouch, torso lean, knee preload, arm counter-swing and foot lift using integer pixel offsets. Lean/heavy/stocky physiques affect the resulting movement. Beast descriptors remain unchanged.
+- `scripts/pixel_fighter.gd`: Arena and Ludus yard movement/retreat tracks use the shared descriptor path; footfall dust uses the same transformed descriptor.
+- `tests/godot_native_test.gd`: native rendered-image comparisons for eight approach profiles, eight retreat profiles, lean/heavy gait and exact transformed footfall anchors.
+- `tests/native-locomotion-cycle.test.cjs` and `tests/native-footfall-dust.test.cjs`: source contracts for the new gait pipeline and dust alignment.
+
+**Validation**
+- Game CI #1028: 711/711 tests pass on Ubuntu and Windows.
+- Godot Native CI #1501: 46 successful steps, zero failures. Godot 4.7.2 import/parse/boot, native pixel renderer and gameplay tests, Allegro bitmap/alpha and atlas validation, production/review atlases, 1v1/3v3/5v5 Arena captures, Ludus/UI captures, frame-budget diagnostics and Windows/Linux desktop exports all passed.
+- Warmed frame-budget window 2: each of 1v1, 3v3 and 5v5 recorded 301 samples with p95/p99/max 16.67 ms and zero over-budget frames in CI's software-rendering environment. First-window startup spikes are not hidden; the stable second window is the sustained result.
+- Review atlas (includes the 32×40 locomotion sheet): https://github.com/franfische-spec/sands-gladiatus/actions/runs/49682949756/artifacts/16945678632.
+- The atlas was inspected at 4× nearest-neighbour. The school profiles are more distinct, but they still derive from shared authored movement frames. Do not call the artistic goal finished.
+
+**Domina reference finding**
+The developer describes hand-drawn pixel art, custom animation-export scripts and a purpose-built character/equipment atlas compiler; an earlier explanation mentions hand-drawn keyframes with extrapolated in-between frames. This supports the existing North Star: authored pixel key poses and crisp pixel-aware animation, not generic vector interpolation. See the links in `docs/DOMINA-NORTH-STAR.md`.
+
+**Remaining**
+1. Manually inspect 1v1/3v3 movement at normal display scale on the owner's target PC/GPU; this is still outstanding from P235/P237.
+2. Next art slice: author additional school/weapon-specific movement and strike key poses, emphasizing anticipation, contact, recoil and recovery. Avoid changing combat semantics or save data.
+3. Keep the branch isolated; no PR, merge, release or `main` change.
+
+**Boundary:** P239 changed no Arena-stage/performance source, combat rules, save schema or existing combat frame indices.
