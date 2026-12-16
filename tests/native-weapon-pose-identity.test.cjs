@@ -104,10 +104,28 @@ test('Arena and Ludus sprites use pre-rendered strike/riposte variants without c
   assert.match(exporter, /WEAPON_ATTACK_CASES\.size\(\) != 8/);
 });
 
-test('P240 is the unique latest handoff and records the attack pose checkpoint', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P240.md');
-  assert.match(latestHandoff, /^# P240 — Weapon and school-specific attack poses/);
+test('pelvis-anchored legs follow torso motion and preserve foot contacts', () => {
+  assert.match(renderer, /func _profile_leg_layout\(/);
+  assert.match(renderer, /var waist_left := 14 \+ body_x/);
+  assert.match(renderer, /waist_left - safe_width \+ 1 \+ rear_hip_sway/);
+  assert.match(renderer, /waist_left \+ 2 \+ lead_hip_sway/);
+  assert.match(renderer, /"farY": far_y/);
+  assert.match(renderer, /"nearY": near_y/);
+  assert.match(renderer, /"farFootFollow": back_foot_y - body_y/);
+  assert.match(renderer, /"nearFootFollow": front_foot_y - body_y/);
+  assert.match(renderer, /far_foot_follow, leg_height/);
+  assert.match(renderer, /near_foot_follow, leg_height/);
+  assert.match(renderer, /far_leg_y \+ 3/);
+  assert.match(renderer, /near_leg_y \+ 4/);
+  assert.match(renderer, /Bare-torso schools need the same visible hip bridge/);
+  assert.match(native, /Rear thigh detached from the pelvis bridge/);
+  assert.match(native, /Torso lift\/crouch shifted a planted ankle/);
+});
+
+test('P241 is the unique latest handoff and records the pelvis/leg attachment correction', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P241.md');
+  assert.match(latestHandoff, /^# P241 — Pelvis-anchored leg anatomy/);
   assert.match(latestHandoff, /Next 1–3 actions/);
-  assert.match(roadmap, /P239 historical handoff supplement/);
+  assert.match(roadmap, /P240 historical handoff supplement/);
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
 });

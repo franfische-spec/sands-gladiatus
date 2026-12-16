@@ -174,6 +174,39 @@ func render_weapon_attack_frame(fighter: Dictionary, frame_index: int, riposte: 
 	return render_frame(fighter, frame_index, rival, descriptor)
 
 
+func _profile_leg_layout(
+	waist_left: int,
+	leg_top_y: int,
+	leg_width: int,
+	body_y: int,
+	back_x: int,
+	front_x: int,
+	back_y: int,
+	front_y: int,
+	back_foot_y: int,
+	front_foot_y: int
+) -> Dictionary:
+	# Anchor both upper thighs to the pelvis instead of leaving a fixed screen-space gap.
+	# Rear hip movement is restrained; the lead hip follows a bounded forward step.
+	var safe_width := clampi(leg_width, 4, 6)
+	var rear_hip_sway := clampi(back_x, -1, 1)
+	var lead_hip_sway := clampi(front_x, -1, 2)
+	var far_x := clampi(waist_left - safe_width + 1 + rear_hip_sway, 0, GRID_W - safe_width)
+	var near_x := clampi(waist_left + 2 + lead_hip_sway, 0, GRID_W - safe_width)
+	var far_y := leg_top_y + body_y + back_y + 1
+	var near_y := leg_top_y + body_y + front_y
+	# The hip follows torso lift/crouch; compensate down the leg so the ankle
+	# remains fixed to the authored planted-foot anchor.
+	return {
+		"farX": far_x,
+		"nearX": near_x,
+		"farY": far_y,
+		"nearY": near_y,
+		"farFootFollow": back_foot_y - body_y,
+		"nearFootFollow": front_foot_y - body_y
+	}
+
+
 func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, pose_override: Dictionary = {}) -> Image:
 	if BEAST_RULES_SCRIPT.is_beast_actor(fighter):
 		return _render_beast_frame(fighter, frame_index, pose_override)
@@ -260,10 +293,16 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var shoulder_left := torso_left + int(floor(float(profile_torso_width - profile_shoulder_width) * 0.5))
 	var shoulder_right := shoulder_left + profile_shoulder_width - 1
 	var waist_left := 14 + body_x
-	var far_leg_x := 8 + back_x
-	var near_leg_x := 16 + front_x
-	var far_leg_y := leg_top_y + back_y + 1
-	var near_leg_y := leg_top_y + front_y
+	var leg_layout := _profile_leg_layout(
+		waist_left, leg_top_y, profile_leg_width, body_y,
+		back_x, front_x, back_y, front_y, back_foot_y, front_foot_y
+	)
+	var far_leg_x := int(leg_layout.get("farX", 0))
+	var near_leg_x := int(leg_layout.get("nearX", 0))
+	var far_leg_y := int(leg_layout.get("farY", 0))
+	var near_leg_y := int(leg_layout.get("nearY", 0))
+	var far_foot_follow := int(leg_layout.get("farFootFollow", 0))
+	var near_foot_follow := int(leg_layout.get("nearFootFollow", 0))
 	var far_palette := _profile_shadow_palette(palette)
 	var bare_torso := armor == "none" and chest_gear.is_empty()
 	var has_leg_armor: bool = not loadout.get("legs", {}).is_empty()
@@ -273,17 +312,17 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_champion_cape(data, palette, body_x, body_y)
 
 	# The far leg is darker and planted behind the advancing near leg.
-	_stamp_scaled_rows(data, layers.get("leg", []), far_leg_x, far_leg_y, far_palette, profile_leg_width, 0, -back_knee, back_foot_y, leg_height)
-	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), near_leg_x, near_leg_y, palette, profile_leg_width, 0, front_knee, front_foot_y, leg_height)
+	_stamp_scaled_rows(data, layers.get("leg", []), far_leg_x, far_leg_y, far_palette, profile_leg_width, 0, -back_knee, far_foot_follow, leg_height)
+	_stamp_scaled_rows(data, _mirrored(layers.get("leg", [])), near_leg_x, near_leg_y, palette, profile_leg_width, 0, front_knee, near_foot_follow, leg_height)
 	var far_foot_rows := ["..KK.", ".Kuuu", "..KK."]
 	var near_foot_rows := [".KKK.", "Kuuuv", ".KKK."]
 	_stamp(data, far_foot_rows, far_leg_x - 1 - back_knee, 36 + back_y + back_foot_y, far_palette)
 	_stamp(data, near_foot_rows, near_leg_x - 1 + front_knee, 36 + front_y + front_foot_y, palette)
 	if has_leg_armor:
-		_stamp_scaled_rows(data, layers.get("greave", []), far_leg_x, leg_top_y + 4 + back_y, far_palette, profile_leg_width, 0, -back_knee, back_foot_y)
-		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), near_leg_x, leg_top_y + 4 + front_y, palette, profile_leg_width, 0, front_knee, front_foot_y)
-	_draw_profile_leg_planes(data, far_palette, far_leg_x, far_leg_y, profile_leg_width, leg_height, -back_knee, back_foot_y, false, has_leg_armor)
-	_draw_profile_leg_planes(data, palette, near_leg_x, near_leg_y, profile_leg_width, leg_height, front_knee, front_foot_y, true, has_leg_armor)
+		_stamp_scaled_rows(data, layers.get("greave", []), far_leg_x, far_leg_y + 3, far_palette, profile_leg_width, 0, -back_knee, far_foot_follow)
+		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), near_leg_x, near_leg_y + 4, palette, profile_leg_width, 0, front_knee, near_foot_follow)
+	_draw_profile_leg_planes(data, far_palette, far_leg_x, far_leg_y, profile_leg_width, leg_height, -back_knee, far_foot_follow, false, has_leg_armor)
+	_draw_profile_leg_planes(data, palette, near_leg_x, near_leg_y, profile_leg_width, leg_height, front_knee, near_foot_follow, true, has_leg_armor)
 
 	# The shield-side arm is a separate, recessed two-bone limb. Its wrist is
 	# anchored to the shield grip; only the elbow bend changes through the pose.
@@ -333,6 +372,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		]
 		_stamp_scaled_rows(data, bare_profile_rows, torso_left, torso_top_y + body_y, palette, profile_torso_width, torso_lean, 0, 0, torso_height)
 		_draw_bare_torso_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
+		# Bare-torso schools need the same visible hip bridge as armored schools.
+		_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y, profile_waist_width + 2, armor, true)
 	else:
 		_stamp_scaled_rows(data, layers.get("tunic", []), torso_left, torso_top_y + body_y, palette, profile_torso_width, torso_lean, 0, 0, torso_height)
 	_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y, profile_waist_width + 2, armor, bare_torso)

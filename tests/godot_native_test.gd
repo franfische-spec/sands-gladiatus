@@ -171,6 +171,45 @@ func _run_suite() -> void:
 					failures.append("Pixel template %s frame %d rendered too few pixels." % [school_id, frame_index])
 					break
 
+		# Verify both thighs overlap the pelvis and torso motion never detaches the feet.
+		var hip_anchor_cases: Array[Dictionary] = [
+			{"waistLeft": 12, "legTopY": 22, "legWidth": 4, "bodyY": -2, "backX": -3, "frontX": 4, "backY": -1, "frontY": 1, "backFootY": -2, "frontFootY": -1},
+			{"waistLeft": 14, "legTopY": 23, "legWidth": 5, "bodyY": 0, "backX": 0, "frontX": 0, "backY": 0, "frontY": 0, "backFootY": 0, "frontFootY": 0},
+			{"waistLeft": 16, "legTopY": 25, "legWidth": 6, "bodyY": 4, "backX": 2, "frontX": -2, "backY": 1, "frontY": -2, "backFootY": -1, "frontFootY": -2}
+		]
+		for hip_case in hip_anchor_cases:
+			var hip_width := int(hip_case.get("legWidth", 4))
+			var safe_hip_width := clampi(hip_width, 4, 6)
+			var hip_waist := int(hip_case.get("waistLeft", 14))
+			var hip_body_y := int(hip_case.get("bodyY", 0))
+			var hip_back_y := int(hip_case.get("backY", 0))
+			var hip_front_y := int(hip_case.get("frontY", 0))
+			var hip_back_foot := int(hip_case.get("backFootY", 0))
+			var hip_front_foot := int(hip_case.get("frontFootY", 0))
+			var hip_leg_top := int(hip_case.get("legTopY", 23))
+			var hip_layout: Dictionary = pixel_renderer._profile_leg_layout(
+				hip_waist, hip_leg_top, hip_width, hip_body_y,
+				int(hip_case.get("backX", 0)), int(hip_case.get("frontX", 0)),
+				hip_back_y, hip_front_y, hip_back_foot, hip_front_foot
+			)
+			var far_hip_x := int(hip_layout.get("farX", -1))
+			var near_hip_x := int(hip_layout.get("nearX", -1))
+			if far_hip_x < 0 or far_hip_x + safe_hip_width - 1 < hip_waist - 1:
+				failures.append("Rear thigh detached from the pelvis bridge in hip case %s." % str(hip_case))
+			if near_hip_x < hip_waist + 1 or near_hip_x > hip_waist + 4:
+				failures.append("Lead thigh detached from the pelvis bridge in hip case %s." % str(hip_case))
+			var expected_far_ankle := 36 + hip_back_y + hip_back_foot
+			var expected_near_ankle := 35 + hip_front_y + hip_front_foot
+			var leg_height_for_case := 37 - hip_leg_top
+			var actual_far_ankle := int(hip_layout.get("farY", -999)) + leg_height_for_case - 2 + int(hip_layout.get("farFootFollow", 999))
+			var actual_near_ankle := int(hip_layout.get("nearY", -999)) + leg_height_for_case - 2 + int(hip_layout.get("nearFootFollow", 999))
+			if actual_far_ankle != expected_far_ankle or actual_near_ankle != expected_near_ankle:
+				failures.append("Torso lift/crouch shifted a planted ankle away from its authored foot anchor.")
+			if int(hip_layout.get("farY", -999)) != hip_leg_top + hip_body_y + hip_back_y + 1:
+				failures.append("Rear thigh did not follow the moving pelvis vertically.")
+			if int(hip_layout.get("nearY", -999)) != hip_leg_top + hip_body_y + hip_front_y:
+				failures.append("Lead thigh did not follow the moving pelvis vertically.")
+
 		var stance_profiles: Dictionary = {}
 		for school_id in database.school_ids():
 			var school_kit: Dictionary = database.sprites.get("kits", {}).get(school_id, {})
