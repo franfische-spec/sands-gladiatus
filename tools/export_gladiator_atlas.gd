@@ -7,7 +7,19 @@ const OUTPUT_PHYSIQUE_PATH := "res://art/generated/gladiator-physique-review-atl
 const OUTPUT_LOCOMOTION_PATH := "res://art/generated/gladiator-locomotion-review-atlas-32x40.png"
 const OUTPUT_SILHOUETTE_PATH := "res://art/generated/gladiator-silhouette-review-atlas-32x40.png"
 const OUTPUT_IMPACT_PATH := "res://art/generated/gladiator-impact-review-atlas-32x40.png"
+const OUTPUT_WEAPON_ATTACK_PATH := "res://art/generated/gladiator-weapon-attack-review-atlas-32x40.png"
+const OUTPUT_SCHOOL_ATTACK_PATH := "res://art/generated/gladiator-school-attack-review-atlas-32x40.png"
 const PHYSIQUE_PROFILES := ["lean", "athletic", "stocky", "heavy"]
+const WEAPON_ATTACK_CASES := [
+	{"profile": "blade", "weapon": "gladius"},
+	{"profile": "thrust", "weapon": "hasta"},
+	{"profile": "heavy", "weapon": "northernAxe"},
+	{"profile": "rapid", "weapon": "twinBlades"},
+	{"profile": "punch", "weapon": "leatherCestus"},
+	{"profile": "ranged", "weapon": "recurvedBow"},
+	{"profile": "scissor", "weapon": "scissorBlade"},
+	{"profile": "control", "weapon": "weightedSling"}
+]
 const CELL_WIDTH := 32
 const CELL_HEIGHT := 40
 
@@ -91,6 +103,16 @@ func _export_atlas() -> void:
 	var impact_error := _export_impact_review_atlas(renderer, schools, impact_frames)
 	if impact_error != OK:
 		push_error("Could not export the impact review atlas: %s" % error_string(impact_error))
+		await _finish_export(database, 1)
+		return
+	var weapon_attack_error := _export_weapon_attack_review_atlas(renderer)
+	if weapon_attack_error != OK:
+		push_error("Could not export the weapon attack review atlas: %s" % error_string(weapon_attack_error))
+		await _finish_export(database, 1)
+		return
+	var school_attack_error := _export_school_attack_review_atlas(renderer, schools)
+	if school_attack_error != OK:
+		push_error("Could not export the school attack review atlas: %s" % error_string(school_attack_error))
 		await _finish_export(database, 1)
 		return
 	await _finish_export(database, 0)
@@ -185,6 +207,70 @@ func _export_impact_review_atlas(renderer, schools: Array[String], impact_frames
 		atlas_width, atlas_height, schools.size(), impact_frames.size()
 	])
 	return OK
+
+func _export_weapon_attack_review_atlas(renderer) -> int:
+	if WEAPON_ATTACK_CASES.size() != 8:
+		return ERR_INVALID_DATA
+	# Each profile occupies a side-by-side strike/riposte pair. Two profiles per row.
+	var atlas_width := CELL_WIDTH * 4
+	var atlas_height := CELL_HEIGHT * 4
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for profile_index in range(WEAPON_ATTACK_CASES.size()):
+		var attack_case: Dictionary = WEAPON_ATTACK_CASES[profile_index]
+		var profile_id := str(attack_case.get("profile", ""))
+		var weapon_id := str(attack_case.get("weapon", ""))
+		var fighter := {
+			"id": "weapon-attack-review-" + profile_id,
+			"classId": "murmillo",
+			"gear": {"weapon": weapon_id},
+			"hp": 40,
+			"maxHp": 40
+		}
+		var strike_image: Image = renderer.render_weapon_attack_frame(fighter, 10, false, false)
+		var riposte_image: Image = renderer.render_weapon_attack_frame(fighter, 10, true, false)
+		var pair_column := (profile_index % 2) * 2
+		var row := int(profile_index / 2)
+		atlas.blit_rect(strike_image, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(pair_column * CELL_WIDTH, row * CELL_HEIGHT))
+		atlas.blit_rect(riposte_image, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i((pair_column + 1) * CELL_WIDTH, row * CELL_HEIGHT))
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_WEAPON_ATTACK_PATH))
+	if error != OK:
+		return error
+	print("WEAPON ATTACK REVIEW ATLAS EXPORTED: %s" % OUTPUT_WEAPON_ATTACK_PATH)
+	print("WEAPON ATTACK REVIEW: %d×%d px · eight families · strike/riposte pairs; row order: blade, thrust, heavy, rapid, punch, ranged, scissor, control" % [atlas_width, atlas_height])
+	return OK
+
+
+func _export_school_attack_review_atlas(renderer, schools: Array[String]) -> int:
+	if schools.size() != 16:
+		return ERR_INVALID_DATA
+	# Four schools per row; each school has an adjacent strike/riposte pair with the same gladius.
+	var atlas_width := CELL_WIDTH * 8
+	var atlas_height := CELL_HEIGHT * 4
+	var atlas := Image.create(atlas_width, atlas_height, false, Image.FORMAT_RGBA8)
+	atlas.fill(Color(0, 0, 0, 0))
+	for school_index in range(schools.size()):
+		var school_id := schools[school_index]
+		var fighter := {
+			"id": "school-attack-review-" + school_id,
+			"classId": school_id,
+			"gear": {"weapon": "gladius"},
+			"hp": 40,
+			"maxHp": 40
+		}
+		var strike_image: Image = renderer.render_weapon_attack_frame(fighter, 10, false, false)
+		var riposte_image: Image = renderer.render_weapon_attack_frame(fighter, 10, true, false)
+		var row := int(school_index / 4)
+		var pair_column := (school_index % 4) * 2
+		atlas.blit_rect(strike_image, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i(pair_column * CELL_WIDTH, row * CELL_HEIGHT))
+		atlas.blit_rect(riposte_image, Rect2i(0, 0, CELL_WIDTH, CELL_HEIGHT), Vector2i((pair_column + 1) * CELL_WIDTH, row * CELL_HEIGHT))
+	var error := atlas.save_png(ProjectSettings.globalize_path(OUTPUT_SCHOOL_ATTACK_PATH))
+	if error != OK:
+		return error
+	print("SCHOOL ATTACK REVIEW ATLAS EXPORTED: %s" % OUTPUT_SCHOOL_ATTACK_PATH)
+	print("SCHOOL ATTACK REVIEW: %d×%d px · 16 schools · same gladius · strike/riposte pairs · row-major class order" % [atlas_width, atlas_height])
+	return OK
+
 
 func _export_silhouette_review_atlas(renderer, schools: Array[String]) -> int:
 	if schools.size() != 16:
