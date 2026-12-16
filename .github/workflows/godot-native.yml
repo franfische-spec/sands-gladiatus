@@ -287,6 +287,7 @@ jobs:
             art/generated/gladiator-school-defense-review-atlas-32x40.png
             art/generated/gladiator-school-recovery-review-atlas-32x40.png
             art/generated/gladiator-school-riposte-review-atlas-32x40.png
+            art/generated/gladiator-school-head-identity-review-atlas-32x40.png
             art/generated/gladiator-weapon-defense-recovery-review-atlas-32x40.png
 
       - name: Profile sustained Arena frame budgets at 1v1, 3v3 and 5v5
