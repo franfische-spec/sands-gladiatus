@@ -9,6 +9,7 @@ const SKIP_STEP_LIMIT := 12000
 const BASE_MELEE_RANGE := 58.0
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 const COMBAT_PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
+const STAGE2_ANIMATION_SCRIPT = preload("res://scripts/combat_animation_library.gd")
 
 var rng := RandomNumberGenerator.new()
 var battle: Dictionary = {}
@@ -299,8 +300,8 @@ func step(delta_seconds: float) -> Dictionary:
 	if battle.is_empty() or battle.get("outcome", "ongoing") != "ongoing" or battle.get("paused", false):
 		return battle
 	var dt := clampf(delta_seconds, MIN_STEP, MAX_STEP)
-	battle["elapsed"] = float(battle.get("elapsed", 0.0)) + dt
 	if bool(battle.get("beastEncounter", false)):
+		battle["elapsed"] = float(battle.get("elapsed", 0.0)) + dt
 		return _step_beast_encounter(dt)
 	var players: Array = battle.get("players", [])
 	var enemies: Array = battle.get("enemies", [])
@@ -333,14 +334,26 @@ func step(delta_seconds: float) -> Dictionary:
 			return str(left_actor.get("id", "")) < str(right_actor.get("id", ""))
 		return left_seed < right_seed
 	)
-	for entry in acting_order:
-		var actor: Dictionary = entry["actor"]
-		if int(actor.get("hp", 0)) <= 0:
-			continue
-		var target := _select_target(actor, entry["targets"])
-		if target.is_empty():
-			continue
-		_advance_actor(actor, target, dt)
+	# Stage 2 contact moments (280/300 ms) can fall inside a 50 ms live tick.
+	# Split only at pending contact boundaries so every actor shares the same
+	# sub-step and events are timestamped at the authored contact moment.
+	var remaining_dt := dt
+	var substep_guard := 0
+	while remaining_dt > 0.000001 and substep_guard < 24:
+		var sub_dt := _next_stage2_contact_slice(acting_order, remaining_dt)
+		if sub_dt <= 0.000001:
+			sub_dt = minf(remaining_dt, 0.00001)
+		battle["elapsed"] = float(battle.get("elapsed", 0.0)) + sub_dt
+		for entry in acting_order:
+			var actor: Dictionary = entry["actor"]
+			if int(actor.get("hp", 0)) <= 0:
+				continue
+			var target := _select_target(actor, entry["targets"])
+			if target.is_empty():
+				continue
+			_advance_actor(actor, target, sub_dt)
+		remaining_dt = maxf(0.0, remaining_dt - sub_dt)
+		substep_guard += 1
 	if bool(battle.get("freeForAll", false)):
 		var all_actors_for_result: Array = battle.get("allActors", [])
 		var player_faction_id := str(battle.get("playerFactionId", "ludus"))
@@ -786,11 +799,49 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	var movement_speed := (48.0 + agility * 4.4) * lerpf(0.68, 1.0, stamina_ratio)
 	if manual_order == "advance":
 		movement_speed *= 1.18
-	actor["facing"] = 1 if float(target["x"]) > float(actor["x"]) else -1
+	var stage2_facing := int(actor.get("stage2Facing", actor.get("facing", 1)))
+	var pending_before_step: Dictionary = actor.get("stage2PendingContact", {})
+	if not pending_before_step.is_empty() or str(actor.get("stage2AttackAction", "")) != "":
+		actor["facing"] = stage2_facing
+	else:
+		actor["facing"] = 1 if float(target["x"]) > float(actor["x"]) else -1
 	actor["phaseTime"] = maxf(0.0, float(actor.get("phaseTime", 0.0)) - dt)
 	actor["cooldown"] = maxf(0.0, float(actor.get("cooldown", 0.0)) - dt)
 	actor["riposteTime"] = maxf(0.0, float(actor.get("riposteTime", 0.0)) - dt)
 	actor["pressure"] = maxf(0.0, float(actor.get("pressure", 0.0)) - dt * (1.2 + discipline * 0.035))
+	var pending_value: Variant = actor.get("stage2PendingContact", {})
+	if pending_value is Dictionary and not pending_value.is_empty():
+		var pending: Dictionary = pending_value
+		var pending_target_id := str(pending.get("targetId", ""))
+		var current_target_id := str(target.get("id", ""))
+		if pending_target_id != current_target_id or manual_order in ["guard", "hold", "retreat"]:
+			_cancel_stage2_attack(actor, true)
+			return
+		_advance_stage2_attack_animation(actor, dt)
+		pending["remaining"] = maxf(0.0, float(pending.get("remaining", 0.0)) - dt)
+		actor["stage2PendingContact"] = pending
+		if float(pending["remaining"]) <= 0.000001:
+			actor.erase("stage2PendingContact")
+			gap = _distance(actor, target)
+			var pending_profile: Dictionary = pending.get("profile", {})
+			var pending_action := str(pending.get("action", ""))
+			if _stage2_contact_geometry_valid(actor, target, pending_action, gap):
+				_perform_attack(actor, target, pending_profile, gap, true, bool(pending.get("isRiposte", false)))
+			else:
+				actor["combo"] = 0
+				actor["lastMove"] = "miss"
+				_emit("miss", "%s's %s misses at the contact point." % [
+					str(actor.get("name", "The gladiator")),
+					"thrust" if pending_action == "estocada" else "cut"
+				], str(actor.get("id", "")), str(target.get("id", "")), {
+					"animation": pending_action,
+					"contactTimeMs": int(roundf(float(pending.get("contactTimeMs", 0.0))))
+				})
+		if str(actor.get("phase", "")) not in ["attack", "riposte"]:
+			_cancel_stage2_attack(actor, false)
+			return
+	elif str(actor.get("stage2AttackAction", "")) != "" and str(actor.get("phase", "")) in ["attack", "riposte"]:
+		_advance_stage2_attack_animation(actor, dt)
 	if float(actor["phaseTime"]) <= 0.0:
 		if actor["phase"] == "reload":
 			actor["phase"] = "guard"
@@ -801,8 +852,11 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 				actor["manualOrder"] = "ranged"
 			_emit("reload-complete", "%s finishes loading the crossbow and settles the next shot." % str(actor.get("name", "The gladiator")), str(actor.get("id", "")), str(actor.get("targetId", "")))
 		elif actor["phase"] in ["attack", "riposte", "hit", "evade", "parry", "stagger"]:
+			var completed_phase := str(actor["phase"])
+			if completed_phase in ["attack", "riposte"] and str(actor.get("stage2AttackAction", "")) != "":
+				_cancel_stage2_attack(actor, false)
 			actor["phase"] = "recover"
-			actor["phaseTime"] = 0.16 if actor["phase"] == "parry" else 0.24
+			actor["phaseTime"] = 0.16 if completed_phase == "parry" else 0.24
 		elif actor["phase"] == "recover":
 			actor["phase"] = "guard"
 		if float(actor.get("balance", 100.0)) < 100.0:
@@ -903,9 +957,174 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 		actor["lastMove"] = "reload"
 		_emit("reload", "%s begins reloading the crossbow." % str(actor.get("name", "The gladiator")), str(actor.get("id", "")), str(target.get("id", "")))
 		return
-	_perform_attack(actor, target, profile, gap)
+	if _should_use_stage2_contact(actor):
+		_begin_stage2_attack(actor, target, profile)
+	else:
+		_perform_attack(actor, target, profile, gap)
 
-func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictionary, gap: float) -> void:
+func _should_use_stage2_contact(actor: Dictionary) -> bool:
+	return not bool(battle.get("teamBattle", false)) and not bool(battle.get("freeForAll", false)) and not bool(battle.get("beastEncounter", false)) and str(actor.get("classId", "")).to_lower() in ["murmillo", "thraex"] and not bool(_weapon_profile(actor).get("ranged", false))
+
+
+func _begin_stage2_attack(attacker: Dictionary, defender: Dictionary, profile: Dictionary) -> void:
+	var school := str(attacker.get("classId", "")).to_lower()
+	var last_action := str(attacker.get("lastStage2Action", ""))
+	var roll := rng.randf()
+	var action := "estocada" if (school == "murmillo" and roll < 0.60) or (school == "thraex" and roll < 0.30) else "tajo"
+	if action == last_action:
+		var alternate := "tajo" if action == "estocada" else "estocada"
+		if rng.randf() < 0.24:
+			action = alternate
+	attacker["lastStage2Action"] = action
+	var animation_profile := STAGE2_ANIMATION_SCRIPT.action_profile(school, action)
+	if animation_profile.is_empty():
+		_perform_attack(attacker, defender, profile, _distance(attacker, defender))
+		return
+	var agility := float(attacker.get("agility", 4))
+	var strength := float(attacker.get("strength", 4))
+	var bonuses: Dictionary = attacker.get("skillBonuses", {})
+	var fatigue := 1.0 - (100.0 - float(attacker.get("stamina", 100.0))) / 230.0
+	var tempo_bonus := float(bonuses.get("tempo", 0))
+	var attack_speed := clampf(float(profile.get("interval", 1.0)) - agility * 0.032 - tempo_bonus * 0.035, 0.58, 1.65)
+	var efficiency := clampf(float(bonuses.get("staminaEfficiency", 0)) * 0.035, 0.0, 0.34)
+	var stamina_cost := float(profile.get("staminaCost", 10.0)) * (1.0 - efficiency) + strength * 0.22
+	var is_riposte := float(attacker.get("riposteTime", 0.0)) > 0.0
+	if is_riposte:
+		stamina_cost *= 0.72
+	var total_duration := float(animation_profile.get("total_duration_ms", 470.0)) / 1000.0
+	var contact_time := float(animation_profile.get("contact_time_ms", 280.0)) / 1000.0
+	attacker["cooldown"] = maxf(0.30, attack_speed / maxf(0.68, fatigue) + rng.randf_range(-0.09, 0.13))
+	attacker["stamina"] = maxf(0.0, float(attacker.get("stamina", 100.0)) - stamina_cost)
+	attacker["phase"] = "riposte" if is_riposte else "attack"
+	attacker["phaseTime"] = total_duration
+	attacker["attacks"] = int(attacker.get("attacks", 0)) + 1
+	var proficiency_system = COMBAT_PROFICIENCY_SCRIPT.new()
+	proficiency_system.award_actor_action(attacker, 1)
+	attacker["stage2Facing"] = int(attacker.get("facing", 1))
+	attacker["stage2AttackAction"] = action
+	attacker["stage2AttackElapsedMs"] = 0.0
+	attacker["stage2RootOffsetPx"] = 0.0
+	attacker["stage2PendingContact"] = {
+		"targetId": str(defender.get("id", "")),
+		"remaining": contact_time,
+		"contactTimeMs": float(animation_profile.get("contact_time_ms", 280.0)),
+		"profile": profile.duplicate(true),
+		"action": action,
+		"isRiposte": is_riposte,
+		"facing": int(attacker.get("facing", 1))
+	}
+	attacker["lastMove"] = "riposte-windup" if is_riposte else "attack-windup"
+
+
+func _advance_stage2_attack_animation(actor: Dictionary, dt: float) -> void:
+	var school := str(actor.get("classId", "")).to_lower()
+	var action := str(actor.get("stage2AttackAction", ""))
+	if action.is_empty():
+		return
+	var previous_elapsed := float(actor.get("stage2AttackElapsedMs", 0.0))
+	var total_duration := float(STAGE2_ANIMATION_SCRIPT.total_duration_ms(school, action))
+	var next_elapsed := minf(total_duration, previous_elapsed + dt * 1000.0)
+	var previous_frame := STAGE2_ANIMATION_SCRIPT.frame_index(school, action, previous_elapsed)
+	var next_frame := STAGE2_ANIMATION_SCRIPT.frame_index(school, action, next_elapsed)
+	var previous_root := STAGE2_ANIMATION_SCRIPT.root_dx_px(school, action, previous_frame)
+	var next_root := STAGE2_ANIMATION_SCRIPT.root_dx_px(school, action, next_frame)
+	var facing := float(actor.get("stage2Facing", actor.get("facing", 1)))
+	var units_per_pixel := STAGE2_ANIMATION_SCRIPT.simulation_units_per_pixel()
+	actor["x"] = float(actor.get("x", 0.0)) + (next_root - previous_root) * units_per_pixel * facing
+	actor["stage2RootOffsetPx"] = next_root
+	actor["stage2AttackElapsedMs"] = next_elapsed
+
+
+func _cancel_stage2_attack(actor: Dictionary, enter_recovery: bool) -> void:
+	var root_offset := float(actor.get("stage2RootOffsetPx", 0.0))
+	if not is_zero_approx(root_offset):
+		actor["x"] = float(actor.get("x", 0.0)) - root_offset * STAGE2_ANIMATION_SCRIPT.simulation_units_per_pixel() * float(actor.get("stage2Facing", actor.get("facing", 1)))
+	actor.erase("stage2PendingContact")
+	actor.erase("stage2Facing")
+	actor.erase("stage2AttackAction")
+	actor.erase("stage2AttackElapsedMs")
+	actor.erase("stage2RootOffsetPx")
+	if enter_recovery:
+		actor["phase"] = "recover"
+		actor["phaseTime"] = maxf(0.12, float(actor.get("phaseTime", 0.12)))
+
+
+func _next_stage2_contact_slice(acting_order: Array, maximum_dt: float) -> float:
+	var result := maximum_dt
+	for entry in acting_order:
+		var actor: Dictionary = entry.get("actor", {})
+		var pending_value: Variant = actor.get("stage2PendingContact", {})
+		if not (pending_value is Dictionary) or pending_value.is_empty():
+			continue
+		var pending: Dictionary = pending_value
+		var remaining := float(pending.get("remaining", maximum_dt))
+		if remaining > 0.000001 and remaining < result:
+			result = remaining
+	return result
+
+
+func _stage2_contact_geometry_valid(attacker: Dictionary, defender: Dictionary, action: String, gap: float) -> bool:
+	var school := str(attacker.get("classId", "")).to_lower()
+	var geometry := STAGE2_ANIMATION_SCRIPT.contact_geometry(school, action)
+	if geometry.is_empty():
+		return gap <= BASE_MELEE_RANGE + 12.0
+	var base_value: Array = geometry.get("weapon_base_px", [])
+	var tip_value: Array = geometry.get("weapon_tip_px", [])
+	var hurtbox_value: Array = geometry.get("target_hurtbox_px", [])
+	if base_value.size() != 2 or tip_value.size() != 2 or hurtbox_value.size() != 4:
+		return false
+	var pivot := Vector2(32.0, 60.0)
+	var scale_units := STAGE2_ANIMATION_SCRIPT.simulation_units_per_pixel()
+	var facing := float(attacker.get("facing", 1))
+	var attacker_origin := Vector2(float(attacker.get("x", 0.0)), float(attacker.get("y", 0.0)))
+	var defender_origin := Vector2(float(defender.get("x", 0.0)), float(defender.get("y", 0.0)))
+	var base_offset := Vector2((float(base_value[0]) - pivot.x) * facing, float(base_value[1]) - pivot.y) * scale_units
+	var tip_offset := Vector2((float(tip_value[0]) - pivot.x) * facing, float(tip_value[1]) - pivot.y) * scale_units
+	var start_point := attacker_origin + base_offset
+	var end_point := attacker_origin + tip_offset
+	var min_x := float(hurtbox_value[0])
+	var max_x := float(hurtbox_value[2])
+	if float(defender.get("facing", -1)) < 0.0:
+		var mirrored_min := 64.0 - max_x
+		max_x = 64.0 - min_x
+		min_x = mirrored_min
+	var hurtbox := Rect2(
+		defender_origin + Vector2((min_x - pivot.x) * scale_units, (float(hurtbox_value[1]) - pivot.y) * scale_units),
+		Vector2((max_x - min_x) * scale_units, (float(hurtbox_value[3]) - float(hurtbox_value[1])) * scale_units)
+	)
+	hurtbox = hurtbox.grow(float(geometry.get("radius_px", 1.5)) * scale_units)
+	return _stage2_segment_intersects_rect(start_point, end_point, hurtbox)
+
+
+func _stage2_segment_intersects_rect(start_point: Vector2, end_point: Vector2, rect: Rect2) -> bool:
+	var delta := end_point - start_point
+	var t_min := 0.0
+	var t_max := 1.0
+	var p_values := [-delta.x, delta.x, -delta.y, delta.y]
+	var q_values := [
+		start_point.x - rect.position.x,
+		rect.position.x + rect.size.x - start_point.x,
+		start_point.y - rect.position.y,
+		rect.position.y + rect.size.y - start_point.y
+	]
+	for index in range(4):
+		var p := float(p_values[index])
+		var q := float(q_values[index])
+		if absf(p) < 0.00001:
+			if q < 0.0:
+				return false
+		else:
+			var ratio := q / p
+			if p < 0.0:
+				t_min = maxf(t_min, ratio)
+			else:
+				t_max = minf(t_max, ratio)
+			if t_min > t_max:
+				return false
+	return true
+
+
+func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictionary, gap: float, attack_started: bool = false, attack_is_riposte: bool = false) -> void:
 	var agility := float(attacker.get("agility", 4))
 	var technique := float(attacker.get("technique", 4))
 	var strength := float(attacker.get("strength", 4))
@@ -936,16 +1155,17 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var attack_speed := clampf(float(profile.get("interval", 1.0)) - agility * 0.032 - tempo_bonus * 0.035, 0.58, 1.65)
 	var efficiency := clampf(float(attack_bonuses.get("staminaEfficiency", 0)) * 0.035, 0.0, 0.34)
 	var stamina_cost := float(profile.get("staminaCost", 10.0)) * (1.0 - efficiency) + strength * 0.22
-	attacker["cooldown"] = maxf(0.30, attack_speed / maxf(0.68, fatigue) + rng.randf_range(-0.09, 0.13))
-	attacker["stamina"] = maxf(0.0, float(attacker["stamina"]) - stamina_cost)
-	var is_riposte := float(attacker.get("riposteTime", 0.0)) > 0.0
-	attacker["phase"] = "riposte" if is_riposte else "attack"
-	attacker["phaseTime"] = float(profile.get("riposteDuration" if is_riposte else "strikeDuration", 0.24))
-	attacker["attacks"] = int(attacker.get("attacks", 0)) + 1
-	# A deliberate attack attempt earns use-based proficiency, including a
-	# parried or evaded attempt; waiting, movement and passive damage do not.
-	var proficiency_system = COMBAT_PROFICIENCY_SCRIPT.new()
-	proficiency_system.award_actor_action(attacker, 1)
+	var is_riposte := attack_is_riposte if attack_started else float(attacker.get("riposteTime", 0.0)) > 0.0
+	if not attack_started:
+		attacker["cooldown"] = maxf(0.30, attack_speed / maxf(0.68, fatigue) + rng.randf_range(-0.09, 0.13))
+		attacker["stamina"] = maxf(0.0, float(attacker["stamina"]) - stamina_cost)
+		attacker["phase"] = "riposte" if is_riposte else "attack"
+		attacker["phaseTime"] = float(profile.get("riposteDuration" if is_riposte else "strikeDuration", 0.24))
+		attacker["attacks"] = int(attacker.get("attacks", 0)) + 1
+		# A deliberate attack attempt earns use-based proficiency, including a
+		# parried or evaded attempt; waiting, movement and passive damage do not.
+		var proficiency_system = COMBAT_PROFICIENCY_SCRIPT.new()
+		proficiency_system.award_actor_action(attacker, 1)
 	var ranged := bool(profile.get("ranged", false))
 	if ranged:
 		attacker["ammo"] = maxi(0, int(attacker.get("ammo", 0)) - 1)
@@ -1038,6 +1258,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 			"scarTypeRoll": rng.randf()
 		})
 		defender["injuryEvents"] = injury_events
+	_cancel_stage2_attack(defender, false)
 	defender["phase"] = "hit"
 	defender["phaseTime"] = 0.28
 	defender["stamina"] = maxf(0.0, float(defender["stamina"]) - damage * 0.55)

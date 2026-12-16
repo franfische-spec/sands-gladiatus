@@ -57,6 +57,9 @@ test('root agent rules preserve Godot, Domina-inspired originality and native pi
   assert.match(agents, /Godot 4\.7\.2/);
   assert.match(agents, /Never copy Domina sprites/);
   assert.match(agents, /32×40 pixel grid/);
+  assert.match(agents, /P246 Stage 2 animation sheets are a separate[\\s\\S]*?64×64 cells[\\s\\S]*?96×64 extended Tajo\/Estocada cells/);
+  assert.match(skill, /P246 Stage 2 Murmillo\/Thraex combat animations are an approved separate exception/);
+  assert.match(integration, /P246 Murmillo\/Thraex Stage 2 animation exception at 64×64/);
   assert.match(agents, /p95 ≤16\.67 ms/);
   assert.match(agents, /Do not claim a playtest, screenshot, profiler result/);
   assert.match(agents, /Re-check the live agent list/);
@@ -203,11 +206,11 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P245.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P246.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P245 — School-specific head and helmet silhouettes/m);
+  assert.match(handoffSupplement, /^# P246 — Stage 2 contact-timing engine pass/m);
   assert.match(handoffSupplement, /Next 1–3 actions/);
-  assert.match(handoffSupplement, /32×40 pixel scale/);
+  assert.match(handoffSupplement, /64×64/);
 });
 
 

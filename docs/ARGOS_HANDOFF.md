@@ -2528,3 +2528,23 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 - P244 school-specific riposte validation is also included in the next exact-head CI run; its implementation was present but its previous handoff still marked validation pending.
 - Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding. No PR, merge, release or `main` change.
 
+
+
+## P246 — Stage 2 contact-timing engine pass (2026-12-16)
+
+- Active branch: chatgpt/p235-gladiator-design-pass. Base code tested by P245: 3e4f68181b73937f38b634de488fe85f1668e0d6. Branch HEAD before this checkpoint: 29fe87226c55e59d1bf470dfdba4156af4f719a5.
+- Added data/stage2_animations.json and scripts/combat_animation_library.gd with exact source durations and contact markers for Murmillo/Thraex. Added scripts/combat_simulator.gd deferred-contact support, tests/native-stage2-contact.test.cjs, tests/stage2_contact_native_test.gd, and the Godot Native CI workflow entries.
+- Added a P246-specific 64×64/96×64 grid exception to AGENTS.md, Ziva's visual-direction skill, editor integration guidance and their regression test. The legacy 32×40 renderer rule remains intact.
+- Contact timings: Tajo 280 ms (action 470 ms); Estocada 300 ms (action 490 ms). Contact is resolved on the transition from zero-based frame 4 (marked C) to frame 5. The simulator splits a 50 ms tick at those boundaries so event timestamps are not rounded to the next tick.
+- Weapon base/tip, target hurtbox and root-motion deltas are hand-annotated/derived because the source Stage 2 manifest does not provide them. They are explicitly marked approximate in the metadata and require deterministic capture review before artistic/gameplay sign-off.
+- Current scope: solo 1v1 Murmillo/Thraex melee. Beast, team, FFA and other-school resolver paths remain unchanged. No damage, defense, speed or balance coefficients changed.
+- Tests/CI: pending exact-head Game CI and Godot Native CI. Do not claim a pass before inspecting the exact run results. No rendered game capture or target-PC/GPU playthrough has been performed.
+- Remaining visual work: import the twelve Stage 2 atlas PNGs and connect the approved guardia/correr/tajo/estocada/bloqueo/herido tracks to PixelFighter/ArenaStage. The current engine pass changes combat timing but does not yet replace the legacy visual playback.
+- No PR, merge, release or main-branch change.
+
+**Next 1–3 actions**
+1. Inspect exact-head Game CI and Godot Native CI logs; repair failures.
+2. Import the Stage 2 atlases and connect 64×64/96×64 frame playback with pivot (32,60).
+3. Produce and inspect a deterministic 1v1 sequence. Stop before Stage 4 pending the owner's next instruction.
+
+**Boundary:** Stage 3 only; preserve campaign/save state and all balance coefficients. Owner-PC/GPU visual sign-off remains outstanding.

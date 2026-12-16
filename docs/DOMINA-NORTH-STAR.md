@@ -252,3 +252,8 @@ The developer's public explanations describe gladiator graphics built as hand-dr
 - Warmed 1v1/3v3/5v5 benchmark window: p95/p99/max 16.67 ms and zero over-budget frames per scenario in CI's software-rendered environment.
 - Locomotion atlas: [CI artifact 16945678632](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49682949756/artifacts/16945678632).
 - Manual owner-PC/target-GPU review remains pending; CI imagery is not final art approval.
+
+
+## 2026-12-16 — P246 Stage 2 animation-grid exception
+
+The legacy hand-authored fighter renderer remains 32×40. The separately approved Murmillo/Thraex Stage 2 animation source is intentionally reframed to 64×64 cells (pivot 32,60) with 96×64 Tajo/Estocada cells, no rescaling, and nearest-neighbour 2× arena display. Preserve that source geometry as a distinct animation layer rather than distorting it to fit the legacy atlas. Stage 2 timing and contact are engine data; the simulation remains authoritative.

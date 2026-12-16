@@ -45,7 +45,7 @@ Ziva supports Godot 4.2+ on Windows, macOS and Linux and can be installed into a
 
 Start a new Ziva chat after changing AGENTS.md or skill instructions. Ziva's MCP includes Godot run/input/screenshots/errors, scene editing and (depending on settings/plan) image, sprite animation, sound and 3D-generation tools. Use its in-app Playtest Agent for goal-based pass/fail/video evidence when available; the vendor documents it as Pro/Ultra and says it cannot be started from external MCP clients.
 
-For Blood & Laurel, use Ziva mainly to inspect the actual 2D scene, compare silhouettes at gameplay scale, exercise combat, and explore original concept references. Do not paste large generated character images into the production renderer. Convert accepted ideas into tested 32×40 pixel compositions.
+For Blood & Laurel, use Ziva mainly to inspect the actual 2D scene, compare silhouettes at gameplay scale, exercise combat, and explore original concept references. Do not paste large generated character images into the production renderer. Convert accepted general fighter concepts into tested 32×40 pixel compositions. Preserve the separately approved P246 Murmillo/Thraex Stage 2 animation exception at 64×64 (pivot 32,60) and 96×64 extended attack cells with nearest-neighbour rendering; do not force that set into the legacy grid.
 
 ## 3. GDAI MCP (optional alternative)
 

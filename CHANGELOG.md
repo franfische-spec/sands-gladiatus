@@ -1,3 +1,13 @@
+## 2026-12-16 — P246 Stage 2 contact-timing engine pass
+
+- Added exact Stage 2 action timing metadata for Murmillo and Thraex, preserving the authored 280 ms Tajo and 300 ms Estocada contact boundaries.
+- Refactored only solo Murmillo/Thraex melee attacks to begin with a wind-up and defer parry, evade and damage resolution until the weapon segment reaches the target hitbox. The 50 ms simulation tick is subdivided at pending contact moments so combat events keep the authored timestamp.
+- Added derived, explicitly labelled whole-pixel root-motion/contact annotations. The source manifest does not supply weapon tips, hurtboxes or root offsets; these annotations are approximations and require gameplay-capture review.
+- Added Node/Godot regression coverage and a separate P246 grid exception in AGENTS/Ziva/editor guidance. The legacy 32×40 renderer rule remains intact.
+- Exact-head Game CI and Godot Native CI are pending. P246 atlas PNG import and live PixelFighter playback are not yet complete; do not claim visual Stage 2 integration or final art approval.
+- No PR, merge, release or main-branch change.
+
+
 ## 2026-12-16 — P245 school-specific head and helmet silhouettes
 
 - Added sixteen authored whole-pixel head accents to distinguish schools that share helmet families or fight bareheaded, including crests, brow wraps, ties, cheek guards and rivet details.

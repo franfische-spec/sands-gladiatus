@@ -5,6 +5,8 @@
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
+>
+> Latest implementation supplement: [P246 Stage 2 contact-timing engine pass](docs/ARGOS_HANDOFF_P246.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1394,3 +1396,19 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [ ] Manual normal-scale playthrough on the owner's target PC/GPU remains outstanding.
 
 **Boundary:** visual-only renderer/data/test/export work. Stay on `chatgpt/p235-gladiator-design-pass`; no Arena-stage/performance changes, PR, merge, release or `main` change.
+
+
+## P246 — Stage 2 contact-timing engine pass — implementation checkpoint (2026-12-16)
+
+**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P246.md](docs/ARGOS_HANDOFF_P246.md).
+
+- [x] Record the exact P246 Tajo (470 ms total / 280 ms contact) and Estocada (490 ms total / 300 ms contact) frame timing for Murmillo and Thraex.
+- [x] Add a separate animation timing/contact library and explicitly label hand-annotated weapon geometry and derived root motion; the source manifest does not include those values.
+- [x] Defer damage, parry and evade checks until the authored contact boundary in solo Murmillo/Thraex melee bouts; subdivide the existing 50 ms tick only at pending contact moments.
+- [x] Preserve non-P246 schools, beasts, team battles, FFA, save schema and combat balance paths. No damage or attack-stat coefficients were changed.
+- [x] Add Node and native Godot checks for timing markers, contact geometry and the P246 rule exception.
+- [ ] Exact-head Game CI and Godot Native CI; inspect logs and fix any failures before marking validated.
+- [ ] Import the twelve original Stage 2 atlas PNGs and connect the six approved animation tracks to PixelFighter/ArenaStage. Current pass updates combat timing; the P246 atlas images are not yet referenced by the runtime renderer.
+- [ ] Capture a deterministic 1v1 sequence and inspect at normal Arena scale; target-PC/GPU playthrough remains owner-side.
+
+**Boundary:** 1v1 Murmillo/Thraex only. Do not change combat balance, team/FFA/beast simulation, save schema, or advance to Stage 4. Stay on chatgpt/p235-gladiator-design-pass; no PR, merge, release or main change.

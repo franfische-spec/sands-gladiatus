@@ -1,0 +1,65 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'data/stage2_animations.json'), 'utf8'));
+const simulator = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8');
+const library = fs.readFileSync(path.join(root, 'scripts/combat_animation_library.gd'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+
+test('Stage 2 preserves the source timing and the marked final wind-up contact frame', () => {
+  for (const school of ['murmillo', 'thraex']) {
+    const actions = data.schools[school].actions;
+    assert.deepEqual(actions.tajo.durations_ms, [60, 70, 80, 35, 35, 60, 60, 70]);
+    assert.deepEqual(actions.estocada.durations_ms, [60, 70, 90, 30, 50, 70, 60, 60]);
+    assert.equal(actions.tajo.contact_frame_zero_based, 4);
+    assert.equal(actions.tajo.contact_time_ms, 280);
+    assert.equal(actions.estocada.contact_frame_zero_based, 4);
+    assert.equal(actions.estocada.contact_time_ms, 300);
+    assert.equal(actions.bloqueo.contact_time_ms, 40);
+  }
+});
+
+test('root motion and contact geometry are explicit, mirrored and provenance-labelled', () => {
+  assert.match(data.geometry_provenance, /hand-annotated/i);
+  assert.match(data.root_motion_provenance, /approximate/i);
+  for (const school of ['murmillo', 'thraex']) {
+    for (const action of ['tajo', 'estocada']) {
+      const entry = data.schools[school].actions[action];
+      assert.equal(entry.root_dx_px.length, 8);
+      assert.equal(entry.contact.weapon_base_px.length, 2);
+      assert.equal(entry.contact.weapon_tip_px.length, 2);
+      assert.deepEqual(entry.contact.target_hurtbox_px, [20, 16, 45, 60]);
+      assert.ok(entry.contact.weapon_tip_px[0] > entry.contact.weapon_base_px[0]);
+    }
+  }
+});
+
+test('only solo Murmillo and Thraex melee bouts use deferred Stage 2 contact', () => {
+  assert.match(simulator, /func _should_use_stage2_contact/);
+  assert.match(simulator, /not bool\(battle\.get\("teamBattle", false\)\)/);
+  assert.match(simulator, /not bool\(battle\.get\("freeForAll", false\)\)/);
+  assert.match(simulator, /not bool\(battle\.get\("beastEncounter", false\)\)/);
+  assert.match(simulator, /\["murmillo", "thraex"\]/);
+  assert.match(simulator, /_begin_stage2_attack\(actor, target, profile\)/);
+});
+
+test('damage and defense resolve at the exact pending contact boundary, not attack start', () => {
+  assert.match(simulator, /func _next_stage2_contact_slice/);
+  assert.match(simulator, /_next_stage2_contact_slice\(acting_order, remaining_dt\)/);
+  assert.match(simulator, /_stage2_contact_geometry_valid\(actor, target, pending_action, gap\)/);
+  assert.match(simulator, /_perform_attack\(actor, target, pending_profile, gap, true/);
+  assert.match(simulator, /func _stage2_segment_intersects_rect/);
+  assert.match(simulator, /_cancel_stage2_attack\(defender, false\)/);
+});
+
+test('the Stage 2 animation library reads authored timing and contact/root metadata', () => {
+  assert.match(library, /FileAccess\.open\(DATA_PATH, FileAccess\.READ\)/);
+  assert.match(library, /func frame_index/);
+  assert.match(library, /func root_dx_px/);
+  assert.match(library, /func contact_geometry/);
+  assert.match(workflow, /tests\/native-stage2-contact\.test\.cjs/);
+});
