@@ -848,8 +848,13 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 			_stage2_debug_increment(actor, "contact_phase_changed")
 			_cancel_stage2_attack(actor, false)
 			return
-	elif str(actor.get("stage2AttackAction", "")) != "" and str(actor.get("phase", "")) in ["attack", "riposte"]:
+		# Hold the full wind-up/follow-through state. In particular, low stamina
+		# must not replace an active attack with the generic recovery phase.
+		return
+	if str(actor.get("stage2AttackAction", "")) != "" and str(actor.get("phase", "")) in ["attack", "riposte"]:
 		_advance_stage2_attack_animation(actor, dt)
+		if float(actor.get("phaseTime", 0.0)) > 0.0:
+			return
 	if float(actor["phaseTime"]) <= 0.0:
 		if actor["phase"] == "reload":
 			actor["phase"] = "guard"
