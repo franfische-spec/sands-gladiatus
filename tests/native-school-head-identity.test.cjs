@@ -23,6 +23,9 @@ test('all sixteen schools author distinct head and helmet silhouette accents', (
     assert.ok(Array.isArray(profile.pixels) && profile.pixels.length >= 4, school + ' needs authored pixels');
     const signature = JSON.stringify(profile.pixels);
     signatures.add(signature);
+    const coordinates = new Set(profile.pixels.map(([x, y]) => x + ',' + y));
+    assert.equal(coordinates.size, profile.pixels.length, school + ' repeats an authored pixel coordinate');
+    assert.ok(profile.pixels.filter(([x]) => x < 0 || x > 7).length >= 2, school + ' accent must visibly extend or break its shared head contour');
     for (const pixel of profile.pixels) {
       assert.ok(Array.isArray(pixel) && pixel.length === 3, school + ' has a malformed pixel');
       assert.ok(Number.isInteger(pixel[0]) && pixel[0] >= -5 && pixel[0] <= 9, school + ' x offset is outside the head profile');
