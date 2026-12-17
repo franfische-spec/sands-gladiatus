@@ -2584,3 +2584,14 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 1. ChatGPT: conectar las doce tiras y `data/stage2_atlases.json` en `PixelFighter`/`ArenaStage` (solo Murmillo/Thraex, seis pistas, nearest-neighbour 2×, pivote (32,60)), aplicando `engine_target` para el time-warp; conservar el camino legacy 32×40 para el resto.
 2. Capturar e inspeccionar una secuencia 1v1 determinista Murmillo/Thraex a escala normal (antes/durante/después del contacto) y verificar el filo visible en 280/300 ms; correr perfilado 1v1/3v3/5v5.
 3. Revisión manual del propietario en su PC/GPU y decisión sobre reemplazar el arte interino por las hojas originales si aparecen.
+
+
+## P247 — Integración runtime de los atlas Stage 2 (2026-12-17)
+
+- Se creó la rama aislada `chatgpt/p247-stage2-runtime-atlas-integration` desde el commit de entrega de OpenCode `2dec2998fa24389e0355883efc9125ff3f599281` (basado en P247/P246 `5f0041777550c4726a1b857ae662b325d05a5fd4`). No se modifica `main`, no hay PR, merge ni release.
+- `scripts/stage2_atlas_library.gd` carga y valida los PNG/manifiesto, calcula el frame por reloj y aplica time-warp por tramos. `PixelFighter` reproduce las seis pistas derivadas de Murmillo/Thraex desde `ArenaStage`; se mantienen los caminos legacy para el resto de escuelas.
+- Contacto visual y lógico alineado: Tajo 280 ms, Estocada 300 ms y Bloqueo 40 ms. Las tiras usan nearest-neighbour, pivote (32,60), celdas 64×64 / 96×64 y escala efectiva 2×.
+- La fuente es el ZIP derivado `blood-laurel-sprites.zip` (SHA-256 `b4608ba08bd85f4ae9cd95df0ed76ebf8f2571c2dd78f8fed91a7e48e506fc03`), no el paquete original P246 que aún no se ha localizado. La procedencia y el recorte están documentados en `docs/STAGE2_DERIVED_ATLASES.md`.
+- OpenCode detectó que el rastro de arma y el polvo legacy usaban coordenadas 32×40 y flotaban sobre el atlas. Fix posterior: `PixelFighter._draw()` omite esos overlays mientras el atlas Stage 2 está activo; tests Node impiden regresiones. No se cambia la escala, pese a la diferencia de altura observada frente al Secutor legacy; queda como decisión visual del propietario.
+- OpenCode verificó localmente en `95efdee`: import/boot, 25/25 tests focalizados, pruebas Stage 2 y captura determinista de cuatro casos con salto frame 6→7 y eventos a 280/300 ms. El flip izquierda/derecha y la línea base de pies también se verificaron.
+- La captura CI anterior al fix del overlay contiene el arco legacy y no debe considerarse arte final. La nueva captura generada por el CI posterior al fix queda pendiente de inspección. Ver [handoff P247](ARGOS_HANDOFF_P247.md).
