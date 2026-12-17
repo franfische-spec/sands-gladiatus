@@ -39,16 +39,19 @@ func _run() -> void:
 				quit(1)
 				return
 			results.append(result)
-			print("STAGE2_VISUAL_CONTACT_OK school=%s action=%s seed=%d contact_ms=%d event_time_ms=%.3f before_cursor=%d after_cursor=%d before_pose=%d after_pose=%d" % [
+			print("STAGE2_VISUAL_CONTACT_OK school=%s action=%s seed=%d contact_ms=%d event_time_ms=%.3f before_frame=%d contact_frame=%d followthrough_frame=%d before_target=%s contact_target=%s followthrough_target=%s followthrough_ms=%.1f" % [
 				school,
 				action,
 				int(result.get("seed", 0)),
 				int(result.get("contact_ms", 0)),
 				float(result.get("event_time_ms", -1.0)),
-				int(result.get("before_cursor", -1)),
-				int(result.get("after_cursor", -1)),
-				int(result.get("before_pose", -1)),
-				int(result.get("after_pose", -1))
+				int(result.get("before_frame", -1)),
+				int(result.get("contact_frame", -1)),
+				int(result.get("followthrough_frame", -1)),
+				str(result.get("before_target_track", "")),
+				str(result.get("contact_target_track", "")),
+				str(result.get("followthrough_target_track", "")),
+				float(result.get("followthrough_elapsed_ms", 0.0))
 			])
 
 	var manifest := {
