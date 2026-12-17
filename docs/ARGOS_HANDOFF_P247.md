@@ -31,8 +31,8 @@ This is an interim clock-synchronization bridge, not the final Stage 2 art impor
 
 ## Validation
 
-- Game CI run [50073872295](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50073872295) and Godot Native CI run [50073872319](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50073872319) were started for the first implementation head `f8da4d8`; their status must be checked separately.
-- The final facing-preservation fix is `1b272cc), after those runs started, and still needs exact-head validation.
+- Game CI run [50073872295](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50073872295) passed for the first implementation head `f8da4d8`; Godot Native CI [50073872319](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50073872319) was still running at the last check.
+- The final facing-preservation fix is `1b272cc`, after those first runs started. A further source-contract test was added at head `37ba910`; exact-head Game CI [50074334700](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50074334700) was queued and Godot Native CI [50074334773](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50074334773) was running at the last check.
 - Godot is not installed in this authoring session, so no local native/runtime result is claimed.
 - Manual 1v1 frame/contact capture remains outstanding.
 
