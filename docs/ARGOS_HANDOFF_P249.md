@@ -10,7 +10,7 @@
 
 P248's twelve Stage 2 PNG strips are now connected to the live `PixelFighter` presentation path for Murmillo and Thraex. The six supported tracks are `guardia`, `correr`, `tajo`, `estocada`, `bloqueo` and `herido`. Arena solo and team presentation consume the same actor visual-state method; beast actors remain excluded from the human Stage 2 atlas path.
 
-The P246 combat clock remains authoritative: Tajo contact occurs at 280 ms and Estocada at 300 ms. Contact is still resolved by the combat simulator at its authored boundary; this pass does not alter damage, attack coefficients, hit probability, stamina costs, school balance, save schema, team/FFA/beast resolution or the 32×40 legacy renderer.
+The exported atlas layout preserves the separate 64×64 standard cells and 96×64 extended attack cells with pivot (32,60), displayed with nearest-neighbour 2× scaling. The P246 combat clock remains authoritative: Tajo contact occurs at 280 ms and Estocada at 300 ms. Contact is still resolved by the combat simulator at its authored boundary; this pass does not alter damage, attack coefficients, hit probability, stamina costs, school balance, save schema, team/FFA/beast resolution or the 32×40 legacy renderer.
 
 ## Runtime and regression fixes
 
