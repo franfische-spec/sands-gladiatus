@@ -1445,3 +1445,6 @@
 
 - Integrated the 12 derived Murmillo/Thraex Stage 2 strips through Stage2AtlasLibrary and PixelFighter, with P246 time-warp contact boundaries.
 - Added deterministic native contact captures and suppressed misaligned legacy weapon-trail/footfall overlays during atlas playback only.
+
+
+- P247 visual fix: suppresses legacy 32×40 weapon-trail/footfall overlays while Stage 2 atlases are active. Exact-head Game CI passed Ubuntu/Windows; Godot Native CI completed 50/50 with clean 4-case Stage 2 contact captures, 1v1/3v3/5v5 p95 frame-budget diagnostics and Windows/Linux desktop exports. See `docs/ARGOS_HANDOFF_P247.md`.
