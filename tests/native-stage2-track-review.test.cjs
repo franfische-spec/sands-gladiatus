@@ -28,11 +28,15 @@ for (const school of schools) {
       assert.equal(entry.frames, entry.selected_source_indices_zero_based.length);
       assert.equal(entry.frames, entry.durations_ms.length);
       assert.equal(entry.total_ms, entry.durations_ms.reduce((sum, value) => sum + value, 0));
+      assert.ok(entry.selected_source_indices_zero_based.every((value, index, values) => Number.isInteger(value) && value >= 0 && (index === 0 || value > values[index - 1])));
       assert.equal(entry.engine_target.playback, 'direct');
       assert.deepEqual(entry.engine_target.durations_ms, entry.durations_ms);
       assert.match(capture, /selected_source_indices_zero_based/);
       assert.match(capture, /elapsed_start_ms/);
       assert.match(capture, /elapsed_end_ms/);
+  assert.match(capture, /\"frame_count\": frames/);
+  assert.match(capture, /\"frame_map\": frame_metadata/);
+  assert.match(capture, /draw_texture_rect\(texture_value as Texture2D/);
     });
   }
 }
@@ -50,6 +54,7 @@ test('contact marker is drawn after the authored contact frame without changing 
   }
   assert.match(capture, /card_after_contact_x/);
   assert.match(capture, /contact_boundary_after_frame/);
+  assert.match(capture, /draw_line\(Vector2\(card_after_contact_x/);
   assert.doesNotMatch(capture, /_begin_stage2_attack|_advance_actor|apply_damage|CombatSimulator/);
 });
 
