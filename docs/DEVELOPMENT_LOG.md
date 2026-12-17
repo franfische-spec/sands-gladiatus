@@ -163,3 +163,13 @@
 - Commits: `fd8113e`, `3e23e17`, `f8da4d8`, `1b272cc` on `chatgpt/p235-gladiator-design-pass`.
 - This is an interim timing bridge only. The twelve approved Stage 2 PNG sheets and source manifest are still absent; current textures remain procedural and are not the approved original artwork.
 - Game CI #1082 passed for `f8da4d8`; Godot Native CI #1561 was still running at last check. After the `1b272cc` facing-preservation fix and source-contract test, current head `37ba910` has Game CI #1083 queued and Godot Native CI #1562 running. Manual normal-scale 1v1/GPU review remains outstanding. See [P247 handoff](ARGOS_HANDOFF_P247.md).
+
+
+### P247 — Integración de atlas y limpieza de overlays — 2026-12-17
+
+- Se importaron en la rama P247 los doce PNG derivados de OpenCode (Murmillo/Thraex × guardia, correr, tajo, estocada, bloqueo y herido) y `data/stage2_atlases.json`; procedencia diferente de las hojas P246 originales, documentada.
+- Nuevo `Stage2AtlasLibrary`: carga/caché de texturas, validación de dimensiones, pivote y reproducción por duraciones fuente con time-warp al reloj P246. `PixelFighter`/ `ArenaStage` conectan los tracks sin alterar simulación, saves, balance ni otras escuelas.
+- Captura determinista 1v1 cubre las cuatro combinaciones de escuela/ataque y comprueba el frame 6→7 y el evento real en 280/300 ms. OpenCode confirmó también espejo izquierda/derecha y baseline.
+- Fix visual posterior: los overlays legacy de rastro de arma y polvo usaban coordenadas 32×40 y se dibujaban fuera del nuevo sprite; se suprimen durante playback Stage 2 y se añade un contrato Node.
+- Escala efectiva 2× se conserva por contrato P246/AGENTS; la menor altura relativa frente al Secutor legacy queda documentada para decisión separada del propietario.
+- El CI anterior a la limpieza visual contiene el arco flotante y no se considera captura final. Los nuevos workflows exact-head deben completar y generar un artefacto de captura limpio. Ver [handoff P247](ARGOS_HANDOFF_P247.md).
