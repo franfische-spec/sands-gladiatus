@@ -3,7 +3,8 @@
 **Date:** 2026-12-17  
 **Repository:** `franfische-spec/sands-gladiatus`  
 **Branch:** `chatgpt/p250-stage2-preview-alignment`  
-**Implementation HEAD verified by CI:** `43822c844dbadfbd46042b873f846cd18aaf7990`  
+**Implementation HEAD:** `43822c844dbadfbd46042b873f846cd18aaf7990`  
+**Latest branch tip:** `04599960783881096f24349633701feac6789c0f` (final exact-head CI passed)  
 **Base:** P249 `ee9293de0675c400dfd8b630d9a371b5d2206e95`.
 
 ## Outcome
@@ -40,6 +41,17 @@ Exact implementation HEAD `43822c844dbadfbd46042b873f846cd18aaf7990`:
 - Godot Native CI [50124962219](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219): 49 successful steps, 0 failures, 1 optional diagnostic upload skipped. Import/parse/boot, Node/Godot native suites, Stage 2 contact capture, Allegro checks, production pixel atlas, Arena captures, sustained Arena profiling and Windows/Linux desktop exports passed.
 - Stage 2 three-phase artifact [17149027269](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219/artifacts/17149027269). All four school/action cases report exact hit events at 280/300 ms, transition the defender from `guardia` to `herido`, and progress the attacker into follow-through.
 - Production pixel atlas [17149353363](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219/artifacts/17149353363); desktop builds [17150155780](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219/artifacts/17150155780); Arena frame-budget artifact [17149301738](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219/artifacts/17149301738).
+
+
+## Final branch-tip validation — 2026-12-17
+
+The P250 implementation checkpoint remains `43822c844dbadfbd46042b873f846cd18aaf7990`. The branch then received documentation and continuity-test updates; no P250 runtime implementation files changed in that interval. The final branch tip is `04599960783881096f24349633701feac6789c0f` (10 commits after the implementation checkpoint; 24 commits ahead of P249 base `ee9293de0675c400dfd8b630d9a371b5d2206e95`, 0 behind).
+
+- Final exact-head Game CI [50126622582](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622582): **success** on Ubuntu and Windows.
+- Final exact-head Godot Native CI [50126622583](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583): **success**, 49 successful steps, 0 failures; the optional diagnostics upload was skipped.
+- Final-run Stage 2 contact review [17149849368](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17149849368), production pixel atlas [17149904520](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17149904520), desktop builds [17151185655](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17151185655), and Arena frame-budget data [17150996085](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17150996085).
+
+The exact branch tip is therefore CI-validated. This does not replace owner-side normal-scale visual approval or target-GPU profiling. No PR, merge, release, or `main` change was made.
 
 The four three-phase captures were inspected enlarged with nearest-neighbour. Murmillo and Thraex remain distinguishable; the extended sica/gladius reach remains visible; attack, contact and follow-through are distinct. This is deterministic CI visual evidence, not owner-PC playtesting, target-GPU profiling, or final art approval.
 
