@@ -1439,3 +1439,9 @@
 - Exact-head Game CI [49675872942](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872942) passed 706/706 on Ubuntu and Windows. Exact-head Godot Native CI [49675872815](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815) completed successfully with native tests, atlas export/Allegro validation, Arena/Ludus/UI captures, frame-budget diagnostics and Windows/Linux desktop exports.
 - Reviewed production atlas artifact [16943890987](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16943890987) and Arena review artifacts: [1v1 16944150711](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16944150711), [3v3 16944865808](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16944865808), [5v5 16944376224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16944376224). The school silhouettes and compact head proportions remain intact.
 - Manual owner-PC/target-GPU playthrough and approval at normal live-Arena scale remain outstanding. No PR, merge, release, `main` change or Arena-stage/performance source change was made.
+
+
+## 2026-12-17 — P247 Stage 2 atlas runtime integration
+
+- Integrated the 12 derived Murmillo/Thraex Stage 2 strips through Stage2AtlasLibrary and PixelFighter, with P246 time-warp contact boundaries.
+- Added deterministic native contact captures and suppressed misaligned legacy weapon-trail/footfall overlays during atlas playback only.
