@@ -63,7 +63,7 @@ test('PixelFighter routes the six Stage 2 tracks without changing other schools'
 
 test('legacy weapon trails and footfall dust are suppressed for Stage 2 atlas playback', () => {
   const drawBody = fighter.slice(fighter.indexOf('func _draw() -> void:'));
-  assert.match(drawBody, /if stage2_atlas_active:\\s*\\n\\s*return/);
+  assert.match(drawBody, /if stage2_atlas_active:\s*\n\s*return/);
   assert.ok(drawBody.indexOf('if stage2_atlas_active:') < drawBody.indexOf('_footfall_dust_profile()'));
   assert.ok(drawBody.indexOf('if stage2_atlas_active:') < drawBody.indexOf('_weapon_trail_profile()'));
 });
