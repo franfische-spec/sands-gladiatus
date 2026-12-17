@@ -3,6 +3,7 @@ class_name PixelFighter
 
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 const STAGE2_ANIMATION_SCRIPT = preload("res://scripts/combat_animation_library.gd")
+const STAGE2_ATLAS_SCRIPT = preload("res://scripts/stage2_atlas_library.gd")
 
 const RENDERER_SCRIPT = preload("res://scripts/pixel_template_renderer.gd")
 const DEFENSIVE_CONTACT_OVERLAY_SCRIPT = preload("res://scripts/pixel_contact_overlay.gd")
@@ -19,6 +20,14 @@ var frame_cursor := 0
 var animation_frames: Array[int] = []
 var animation_loops := true
 var stage2_external_clock := false
+var stage2_atlas_active := false
+var stage2_atlas_school := ""
+var stage2_atlas_track := ""
+var stage2_atlas_elapsed_ms := 0.0
+var stage2_atlas_external_clock := false
+var stage2_atlas_frame := -1
+var stage2_atlas_texture: Texture2D
+var stage2_atlas_cell_size := Vector2i.ZERO
 var pose_offset := Vector2.ZERO
 var pose_offset_target := Vector2.ZERO
 var facing_left := false
@@ -66,8 +75,18 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 	_ensure_defensive_contact_overlay()
 	sprite.flip_h = facing_left
 	sprite.centered = false
+	sprite.region_enabled = false
+	sprite.scale = Vector2.ONE
 	sprite.position = Vector2.ZERO
 	sprite.rotation = 0.0
+	stage2_atlas_active = false
+	stage2_atlas_school = ""
+	stage2_atlas_track = ""
+	stage2_atlas_elapsed_ms = 0.0
+	stage2_atlas_external_clock = false
+	stage2_atlas_frame = -1
+	stage2_atlas_texture = null
+	stage2_atlas_cell_size = Vector2i.ZERO
 	renderer = RENDERER_SCRIPT.new()
 	renderer.configure(sprite_catalog)
 	textures.clear()
@@ -216,6 +235,9 @@ func set_facing(direction: int) -> void:
 		_apply_pose_transform()
 
 func set_combat_pose(pose: String) -> void:
+	if stage2_atlas_active:
+		_deactivate_stage2_atlas()
+		animation_phase = ""
 	var normalized := pose
 	if pose == "attack":
 		normalized = "strike"
@@ -236,51 +258,116 @@ func set_combat_pose(pose: String) -> void:
 
 func set_actor_visual_state(actor: Dictionary) -> void:
 	var school := str(actor.get("classId", fighter_data.get("classId", ""))).to_lower()
+	var phase := str(actor.get("phase", "guard")).to_lower()
 	var action := str(actor.get("stage2AttackAction", "")).to_lower()
 	if actor.has("stage2Facing"):
 		set_facing(int(actor.get("stage2Facing", 1)))
 	elif actor.has("facing"):
 		set_facing(int(actor.get("facing", 1)))
-	if school in ["murmillo", "thraex"] and action in ["tajo", "estocada"] and not BEAST_RULES_SCRIPT.is_beast_actor(actor):
-		_set_stage2_attack_visual(school, action, float(actor.get("stage2AttackElapsedMs", 0.0)))
-		return
+	if school in ["murmillo", "thraex"] and not BEAST_RULES_SCRIPT.is_beast_actor(actor):
+		if action in ["tajo", "estocada"] and phase in ["attack", "riposte"]:
+			var attack_phase := "riposte" if phase == "riposte" else "strike"
+			if _set_stage2_atlas_track(school, action, float(actor.get("stage2AttackElapsedMs", 0.0)), true):
+				_set_stage2_visual_phase(attack_phase)
+				return
+		var track := ""
+		match phase:
+			"idle", "guard", "recover":
+				track = "guardia"
+			"approach", "retreat", "evade":
+				track = "correr"
+			"parry":
+				track = "bloqueo"
+			"hit", "stagger":
+				track = "herido"
+		if not track.is_empty() and _set_stage2_atlas_track(school, track, stage2_atlas_elapsed_ms, false):
+			_set_stage2_visual_phase(phase)
+			return
+	if stage2_atlas_active:
+		_deactivate_stage2_atlas()
+		animation_phase = ""
 	if stage2_external_clock:
 		stage2_external_clock = false
 		animation_phase = ""
-	set_combat_pose(str(actor.get("phase", "guard")))
+	set_combat_pose(phase)
 
 
-func _set_stage2_attack_visual(school: String, action: String, elapsed_ms: float) -> void:
-	var profile := STAGE2_ANIMATION_SCRIPT.action_profile(school, action)
-	var durations: Array = profile.get("durations_ms", [])
-	var strike_track: Array[int] = _weapon_strike_track()
-	if profile.is_empty() or durations.is_empty() or strike_track.is_empty():
-		if stage2_external_clock:
-			stage2_external_clock = false
-			animation_phase = ""
-		set_combat_pose("strike")
-		return
-	var entering_stage2 := not stage2_external_clock
-	if animation_phase != "strike":
-		animation_phase = "strike"
+func _set_stage2_visual_phase(phase: String) -> void:
+	if animation_phase != phase:
+		animation_phase = phase
 		impact_emphasis = 1.0
 		impact_direction = Vector2.ZERO
 		_apply_pose_transform()
-	if entering_stage2:
-		frame_clock = 0.0
-	animation_frames = strike_track
-	animation_loops = false
-	var stage2_frame := STAGE2_ANIMATION_SCRIPT.frame_index(school, action, elapsed_ms)
-	var mapped_cursor := clampi(
-		roundi(float(stage2_frame) * float(strike_track.size() - 1) / float(maxi(1, durations.size() - 1))),
-		0,
-		strike_track.size() - 1
-	)
-	var frame_changed := entering_stage2 or mapped_cursor != frame_cursor
-	frame_cursor = mapped_cursor
-	stage2_external_clock = true
+
+
+func _set_stage2_atlas_track(school: String, track: String, elapsed_ms: float, external_clock: bool) -> bool:
+	var profile := STAGE2_ATLAS_SCRIPT.track_profile(school, track)
+	if profile.is_empty():
+		return false
+	var atlas_texture := STAGE2_ATLAS_SCRIPT.track_texture(school, track)
+	var cell := STAGE2_ATLAS_SCRIPT.cell_size(school, track)
+	var frame_total := STAGE2_ATLAS_SCRIPT.frame_count(school, track)
+	if atlas_texture == null or cell == Vector2i.ZERO or frame_total <= 0:
+		return false
+	var track_changed := not stage2_atlas_active or stage2_atlas_school != school or stage2_atlas_track != track
+	if track_changed:
+		stage2_atlas_elapsed_ms = 0.0
+		stage2_atlas_frame = -1
+	stage2_atlas_active = true
+	stage2_atlas_school = school
+	stage2_atlas_track = track
+	stage2_atlas_texture = atlas_texture
+	stage2_atlas_cell_size = cell
+	stage2_atlas_external_clock = external_clock
+	if external_clock:
+		stage2_atlas_elapsed_ms = maxf(0.0, elapsed_ms)
+	elif track_changed:
+		stage2_atlas_elapsed_ms = 0.0
+	animation_frames.clear()
+	for frame_index_value in range(frame_total):
+		animation_frames.append(frame_index_value)
+	animation_loops = STAGE2_ATLAS_SCRIPT.loops(school, track)
+	frame_cursor = STAGE2_ATLAS_SCRIPT.frame_index(school, track, stage2_atlas_elapsed_ms)
+	var frame_changed := frame_cursor != stage2_atlas_frame or track_changed
+	if sprite != null:
+		sprite.region_enabled = true
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.scale = Vector2(0.5, 0.5)
+		sprite.texture = stage2_atlas_texture
+		sprite.flip_h = facing_left
 	if frame_changed:
-		_update_texture()
+		_update_stage2_atlas_texture()
+	_sync_sprite_transform()
+	return true
+
+
+func _deactivate_stage2_atlas() -> void:
+	stage2_atlas_active = false
+	stage2_atlas_external_clock = false
+	stage2_atlas_school = ""
+	stage2_atlas_track = ""
+	stage2_atlas_elapsed_ms = 0.0
+	stage2_atlas_frame = -1
+	stage2_atlas_texture = null
+	stage2_atlas_cell_size = Vector2i.ZERO
+	if sprite != null:
+		sprite.region_enabled = false
+		sprite.scale = Vector2.ONE
+		sprite.position = pose_offset
+
+
+func _update_stage2_atlas_texture() -> void:
+	if not stage2_atlas_active or sprite == null or stage2_atlas_texture == null or stage2_atlas_cell_size == Vector2i.ZERO:
+		return
+	var frame := clampi(frame_cursor, 0, maxi(0, animation_frames.size() - 1))
+	sprite.texture = stage2_atlas_texture
+	sprite.region_enabled = true
+	sprite.region_rect = Rect2(
+		Vector2(frame * stage2_atlas_cell_size.x, 0),
+		Vector2(stage2_atlas_cell_size.x, stage2_atlas_cell_size.y)
+	)
+	stage2_atlas_frame = frame
+	queue_redraw()
 
 
 func _defensive_contact_profile() -> Dictionary:
@@ -692,6 +779,17 @@ func _apply_pose_transform() -> void:
 func _sync_sprite_transform() -> void:
 	if sprite == null:
 		return
+	if stage2_atlas_active:
+		sprite.centered = false
+		sprite.scale = Vector2(0.5, 0.5)
+		var atlas_offset := Vector2(0.0, 10.0)
+		if facing_left and stage2_atlas_cell_size.x > 64:
+			atlas_offset.x = -16.0
+		sprite.position = atlas_offset + pose_offset
+		sprite.rotation = 0.0
+		return
+	sprite.scale = Vector2.ONE
+	sprite.region_enabled = false
 	if animation_phase == "fallen":
 		sprite.centered = true
 		sprite.position = Vector2(16.0, 24.0) + pose_offset
@@ -713,6 +811,20 @@ func _process(delta: float) -> void:
 			defensive_contact_overlay.clear_contact()
 		else:
 			defensive_contact_overlay.update_contact_time(defensive_contact_time)
+	if stage2_atlas_active:
+		if not stage2_atlas_external_clock:
+			var total_ms := STAGE2_ATLAS_SCRIPT.total_duration_ms(stage2_atlas_school, stage2_atlas_track)
+			if total_ms > 0.0:
+				stage2_atlas_elapsed_ms += delta * 1000.0
+				if animation_loops:
+					stage2_atlas_elapsed_ms = fmod(stage2_atlas_elapsed_ms, total_ms)
+				else:
+					stage2_atlas_elapsed_ms = minf(stage2_atlas_elapsed_ms, total_ms)
+			var next_atlas_frame := STAGE2_ATLAS_SCRIPT.frame_index(stage2_atlas_school, stage2_atlas_track, stage2_atlas_elapsed_ms)
+			if next_atlas_frame != frame_cursor:
+				frame_cursor = next_atlas_frame
+				_update_stage2_atlas_texture()
+		return
 	if stage2_external_clock or textures.is_empty() or animation_frames.is_empty():
 		return
 	frame_clock += delta
@@ -959,6 +1071,9 @@ func compact_yard_preview(target_size: Vector2i = Vector2i(16, 20)) -> void:
 
 
 func _update_texture() -> void:
+	if stage2_atlas_active:
+		_update_stage2_atlas_texture()
+		return
 	if sprite == null or textures.is_empty() or animation_frames.is_empty():
 		return
 	var track_cursor := clampi(frame_cursor, 0, animation_frames.size() - 1)
