@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P247.md](docs/ARGOS_HANDOFF_P247.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P249.md](docs/ARGOS_HANDOFF_P249.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1408,7 +1408,8 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Preserve non-P246 schools, beasts, team battles, FFA, save schema and combat balance paths. No damage or attack-stat coefficients were changed.
 - [x] Add Node and native Godot checks for timing markers, contact geometry and the P246 rule exception.
 - [x] Exact-head Game CI and Godot Native CI passed: Game CI 49925310118 (Ubuntu/Windows) and Godot Native CI 49925310081 (46 steps, including deterministic 1v1 outcome, Allegro/atlas validation, captures, frame-budget profiling, Windows/Linux exports).
-- [ ] Import the twelve original Stage 2 atlas PNGs and connect the six approved animation tracks to PixelFighter/ArenaStage. Current pass updates combat timing; the P246 atlas images are not yet referenced by the runtime renderer.
+- [x] P249 connects the twelve P248-derived Stage 2 PNG strips to PixelFighter for Murmillo/Thraex guardia, correr, Tajo, Estocada, bloqueo and herido. Deterministic CI capture verifies the 280/300 ms contact boundary and 120 ms post-impact follow-through; Game CI passed Windows/Ubuntu and Godot Native CI passed 49 required steps. These strips derive from `blood-laurel-sprites.zip`, not the still-unverified `blood_laurel_stage2_preview.zip` requested as the approved source.
+- [ ] Obtain and reconcile the intended `blood_laurel_stage2_preview.zip`; verify source provenance/approval and decide whether the derived P248 strips should remain or be replaced before calling the artwork approved.
 - [ ] Capture a deterministic 1v1 sequence and inspect at normal Arena scale; target-PC/GPU playthrough remains owner-side.
 
-**Boundary:** 1v1 Murmillo/Thraex only. Do not change combat balance, team/FFA/beast simulation, save schema, or advance to Stage 4. Stay on chatgpt/p235-gladiator-design-pass; no PR, merge, release or main change.
+**P246 boundary:** 1v1 Murmillo/Thraex contact timing only. Do not change combat balance, team/FFA/beast simulation, save schema, or advance to Stage 4. P249 continues the runtime presentation work on `chatgpt/p248-stage2-atlas-fix`; no PR, merge, release or main change.
