@@ -72,6 +72,8 @@ test('Stage 2 visual playback follows simulator elapsed time in the solo arena',
   assert.match(fighter, /func set_actor_visual_state\(actor: Dictionary\)/);
   assert.match(fighter, /func _set_stage2_attack_visual\(school: String, action: String, elapsed_ms: float\)/);
   assert.match(fighter, /STAGE2_ANIMATION_SCRIPT\.frame_index\(school, action, elapsed_ms\)/);
+  assert.match(fighter, /if actor\.has\("stage2Facing"\):/);
+  assert.match(fighter, /elif actor\.has\("facing"\):/);
   assert.match(fighter, /if stage2_external_clock or textures\.is_empty\(\) or animation_frames\.is_empty\(\)/);
   assert.match(arena, /player_sprite\.set_actor_visual_state\(player\)/);
   assert.match(arena, /enemy_sprite\.set_actor_visual_state\(enemy\)/);
