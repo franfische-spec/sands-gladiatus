@@ -162,4 +162,4 @@
 - Solo and team ArenaStage presentation both pass actor state to PixelFighter. Activation remains constrained to the Murmillo/Thraex Stage 2 action keys; no combat resolution, balance, save data or campaign behavior changed.
 - Commits: `fd8113e`, `3e23e17`, `f8da4d8`, `1b272cc` on `chatgpt/p235-gladiator-design-pass`.
 - This is an interim timing bridge only. The twelve approved Stage 2 PNG sheets and source manifest are still absent; current textures remain procedural and are not the approved original artwork.
-- Game CI #1082 and Godot Native CI #1561 started for `f8da4d8`; the final `1b272cc` facing-preservation fix still needs exact-head validation. Manual normal-scale 1v1/GPU review remains outstanding. See [P247 handoff](ARGOS_HANDOFF_P247.md).
+- Game CI #1082 passed for `f8da4d8`; Godot Native CI #1561 was still running at last check. After the `1b272cc` facing-preservation fix and source-contract test, current head `37ba910` has Game CI #1083 queued and Godot Native CI #1562 running. Manual normal-scale 1v1/GPU review remains outstanding. See [P247 handoff](ARGOS_HANDOFF_P247.md).
