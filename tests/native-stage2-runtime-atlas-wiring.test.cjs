@@ -86,27 +86,36 @@ test('nullable contact markers fall back to total-track scaling without int(null
   assert.match(animationLibrary, /engine_contact_value != null else -1/);
 });
 
-test('the curated preview is addressed by row in one shared atlas and runs at source timing', () => {
-  assert.equal(manifest.schema_version, 2);
+test('curated preview frame selections map into the already committed P249 runtime strips', () => {
+  assert.equal(manifest.schema_version, 3);
   assert.equal(manifest.source.package, 'blood_laurel_stage2_preview.zip');
   assert.equal(manifest.source.sha256, 'f16e57189e7651ec1d22f2f33e31ed6016a62b196a60150c2626821054e5af98');
-  assert.equal(manifest.atlas.path, 'art/gladiators/stage2/stage2-preview-atlas.png');
-  assert.equal(manifest.atlas.width_px, 768);
-  assert.equal(manifest.atlas.height_px, 768);
-  for (const [schoolIndex, school] of ['murmillo', 'thraex'].entries()) {
-    for (const [trackIndex, track] of ['guardia', 'correr', 'tajo', 'estocada', 'bloqueo', 'herido'].entries()) {
+  assert.equal(manifest.source.parent_sha256, 'b4608ba08bd85f4ae9cd95df0ed76ebf8f2571c2dd78f8fed91a7e48e506fc03');
+  assert.deepEqual(manifest.source.pixel_match, {compared_frames:78, exact_rgba_matches:78, translation_px:[-16,-28]});
+  assert.equal(manifest.derived.playback, 'direct');
+  assert.equal(manifest.derived.runtime_assets, 'reuse_p249_full_strips_with_curated_frame_indices');
+  const expected = {
+    guardia: [0,2,4,6,8,10],
+    correr: [0,2,4,6,8,10,12,14],
+    tajo: [0,1,2,4,5,8,11,14],
+    estocada: [0,1,2,4,5,8,11,14],
+    bloqueo: [1,2,4,6],
+    herido: [0,2,4,6,8],
+  };
+  for (const school of ['murmillo','thraex']) {
+    for (const track of Object.keys(expected)) {
       const entry = manifest.schools[school].tracks[track];
-      assert.equal(entry.path, manifest.atlas.path);
-      assert.equal(entry.atlas_row, schoolIndex * 6 + trackIndex);
+      assert.equal(entry.path, `art/gladiators/stage2/${school}/${track}.png`);
+      assert.deepEqual(entry.selected_source_indices_zero_based, expected[track]);
+      assert.equal(entry.frames, expected[track].length);
       assert.equal(entry.engine_target.playback, 'direct');
       assert.equal(entry.engine_target.total_scale, 1.0);
       assert.deepEqual(entry.engine_target.durations_ms, entry.durations_ms);
       assert.equal(entry.engine_target.total_ms, entry.total_ms);
-      assert.equal(entry.cell_px[1], 64);
     }
   }
-  assert.match(animationLibrary, /atlas_row := int\(profile\.get\("atlas_row", 0\)\)/);
-  assert.match(animationLibrary, /atlas_y := atlas_row \* cell_height/);
-  assert.match(animationLibrary, /Vector2\(index \* cell_width, atlas_y\)/);
-  assert.match(animationLibrary, /atlas_y \+ cell_height > strip\.get_height\(\)/);
+  assert.match(animationLibrary, /selected_source_indices: Array = profile.get\("selected_source_indices_zero_based"/);
+  assert.match(animationLibrary, /source_frame_index \* cell_width/);
+  assert.match(animationLibrary, /source_frame_index >= source_frame_count/);
+  assert.doesNotMatch(animationLibrary, /atlas_row/);
 });
