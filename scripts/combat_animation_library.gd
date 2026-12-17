@@ -117,8 +117,10 @@ static func atlas_frame_index(school: String, track: String, elapsed_ms: float) 
 		return 0
 	var target: Dictionary = profile.get("engine_target", {})
 	var source_elapsed := maxf(0.0, elapsed_ms)
-	var source_contact := int(profile.get("contact_time_ms", -1))
-	var engine_contact := int(target.get("contact_time_ms", -1))
+	var source_contact_value: Variant = profile.get("contact_time_ms", null)
+	var engine_contact_value: Variant = target.get("contact_time_ms", null)
+	var source_contact := int(source_contact_value) if source_contact_value != null else -1
+	var engine_contact := int(engine_contact_value) if engine_contact_value != null else -1
 	if source_contact >= 0 and engine_contact >= 0 and target.has("windup_scale") and target.has("followthrough_scale"):
 		if source_elapsed < float(engine_contact):
 			source_elapsed /= maxf(0.001, float(target.get("windup_scale", 1.0)))
