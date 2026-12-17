@@ -38,7 +38,7 @@ for (const school of schools) {
   assert.match(capture, /\"frame_map\": frame_metadata/);
   assert.match(capture, /var selected_metadata: Array\\[int\\] = \\[\\]/);
   assert.match(capture, /selected_metadata\\.append\\(source_index\\)/);
-  assert.match(capture, /draw_texture_rect\(texture_value as Texture2D/);
+      assert.match(capture, /draw_texture_rect\\(texture_value as Texture2D/);
     });
   }
 }
