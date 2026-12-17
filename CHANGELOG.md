@@ -1,3 +1,13 @@
+## 2026-12-17 — P249 Stage 2 atlas playback and contact verification
+
+- Connected the twelve P248-derived Murmillo/Thraex Stage 2 PNG strips to PixelFighter for guardia, correr, Tajo, Estocada, bloqueo and herido.
+- Preserved P246's 280 ms Tajo and 300 ms Estocada contact boundaries. Runtime fixes cover PixelFighter branch indentation, nullable non-contact atlas markers, deterministic capture setup and actual atlas-frame progression.
+- Replaced obsolete procedural-cursor capture assertions with before/contact/follow-through checks. All four school/action cases verified the hit event at the exact authored time, the defender's guard-to-herido transition and the attacker's +120 ms follow-through.
+- Exact-head Game CI [50098071582](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50098071582) passed on Windows and Ubuntu. Exact-head Godot Native CI [50098072210](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50098072210) passed 49 required steps (0 failures; one optional diagnostic upload skipped), including Godot 4.7.2 tests, Allegro atlas validation, runtime captures and Windows/Linux exports.
+- Stage 2 review artifact: [17137636673](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50098072210/artifacts/17137636673). Atlas artifact: [17138196820](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50098072210/artifacts/17138196820).
+- Provenance caveat: the imported strips derive from `blood-laurel-sprites.zip`, not the distinct `blood_laurel_stage2_preview.zip` source requested by P246. This is runtime wiring and deterministic capture evidence, not confirmation that the requested approved source package or final art approval is present. Owner-PC/GPU playthrough remains open.
+- No PR, merge, release or change to `main`.
+ 
 ## 2026-12-16 — P246 Stage 2 contact-timing engine pass
 
 - Added exact Stage 2 action timing metadata for Murmillo and Thraex, preserving the authored 280 ms Tajo and 300 ms Estocada contact boundaries.
