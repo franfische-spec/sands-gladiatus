@@ -268,18 +268,18 @@ func set_actor_visual_state(actor: Dictionary) -> void:
 			if _set_stage2_track_visual(school, "correr", -1.0, true, phase):
 				return
 		elif phase == "parry":
-			var phase_total_ms := 220.0
-			var remaining_ms := clampf(float(actor.get("phaseTime", 0.0)) * 1000.0, 0.0, phase_total_ms)
-			var phase_elapsed := (phase_total_ms - remaining_ms) / phase_total_ms
-			var engine_elapsed := phase_elapsed * STAGE2_ANIMATION_SCRIPT.atlas_engine_duration_ms(school, "bloqueo")
-			if _set_stage2_track_visual(school, "bloqueo", engine_elapsed, false, "parry"):
+			var parry_total_ms := 220.0
+			var parry_remaining_ms := clampf(float(actor.get("phaseTime", 0.0)) * 1000.0, 0.0, parry_total_ms)
+			var parry_progress := (parry_total_ms - parry_remaining_ms) / parry_total_ms
+			var bloqueo_elapsed_ms := parry_progress * STAGE2_ANIMATION_SCRIPT.atlas_engine_duration_ms(school, "bloqueo")
+			if _set_stage2_track_visual(school, "bloqueo", bloqueo_elapsed_ms, false, "parry"):
 				return
 		elif phase in ["hit", "stagger"]:
-			var phase_total_ms := 280.0 if phase == "hit" else 380.0
-			var remaining_ms := clampf(float(actor.get("phaseTime", 0.0)) * 1000.0, 0.0, phase_total_ms)
-			var phase_elapsed := (phase_total_ms - remaining_ms) / phase_total_ms
-			var engine_elapsed := phase_elapsed * STAGE2_ANIMATION_SCRIPT.atlas_engine_duration_ms(school, "herido")
-			if _set_stage2_track_visual(school, "herido", engine_elapsed, false, phase):
+			var injury_total_ms := 280.0 if phase == "hit" else 380.0
+			var injury_remaining_ms := clampf(float(actor.get("phaseTime", 0.0)) * 1000.0, 0.0, injury_total_ms)
+			var injury_progress := (injury_total_ms - injury_remaining_ms) / injury_total_ms
+			var injury_elapsed_ms := injury_progress * STAGE2_ANIMATION_SCRIPT.atlas_engine_duration_ms(school, "herido")
+			if _set_stage2_track_visual(school, "herido", injury_elapsed_ms, false, phase):
 				return
 	if not stage2_visual_track.is_empty():
 		_clear_stage2_atlas_visual()
