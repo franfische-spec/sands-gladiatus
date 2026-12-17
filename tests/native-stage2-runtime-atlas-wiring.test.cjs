@@ -10,6 +10,7 @@ const pixelFighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd')
 const animationLibrary = fs.readFileSync(path.join(root, 'scripts/combat_animation_library.gd'), 'utf8');
 const arenaStage = fs.readFileSync(path.join(root, 'scripts/arena_stage.gd'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/stage2_atlases.json'), 'utf8'));
+const contactCapture = fs.readFileSync(path.join(root, 'tools/capture_stage2_contact_review.gd'), 'utf8');
 
 test('PixelFighter loads all six Stage 2 atlas tracks for both supported schools', () => {
   for (const school of ['murmillo', 'thraex']) {
@@ -61,4 +62,24 @@ test('Stage 2 contact boundaries remain aligned with the P246 simulator', () => 
     assert.equal(manifest.schools[school].tracks.estocada.engine_target.contact_frame_zero_based, 4);
   }
   assert.match(animationLibrary, /source_elapsed \/= maxf\(0\.001, float\(target\.get\("windup_scale"/);
+});
+
+test('deterministic contact capture validates actual atlas frames before, at and after impact', () => {
+  assert.match(contactCapture, /stage2_visual_track != action/);
+  assert.match(contactCapture, /stage2_visual_frame/);
+  assert.match(contactCapture, /atlas_frame_index\(school, action, before_ms\)/);
+  assert.match(contactCapture, /atlas_frame_index\(school, action, float\(contact_ms\)\)/);
+  assert.match(contactCapture, /followthrough_elapsed_ms/);
+  assert.match(contactCapture, /followthrough_file/);
+  assert.match(contactCapture, /followthrough_target_track != "herido"/);
+  assert.match(contactCapture, /three-phase contact sequence/);
+  assert.doesNotMatch(contactCapture, /animation_frames\.size\(\)/);
+  assert.doesNotMatch(contactCapture, /frame_cursor/);
+});
+
+test('nullable contact markers fall back to total-track scaling without int(null) conversion', () => {
+  assert.match(animationLibrary, /source_contact_value: Variant/);
+  assert.match(animationLibrary, /engine_contact_value: Variant/);
+  assert.match(animationLibrary, /source_contact_value != null else -1/);
+  assert.match(animationLibrary, /engine_contact_value != null else -1/);
 });
