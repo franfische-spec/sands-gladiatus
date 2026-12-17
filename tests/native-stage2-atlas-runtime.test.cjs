@@ -48,7 +48,7 @@ test('runtime library maps the exact 280, 300 and 40ms contact boundaries', () =
 
 test('PixelFighter routes the six Stage 2 tracks without changing other schools', () => {
   for (const entry of [
-    /"guard", "recover":\s*\n\s*track = "guardia"/,
+    /"idle", "guard", "recover":\s*\n\s*track = "guardia"/,
     /"approach", "retreat", "evade":\s*\n\s*track = "correr"/,
     /"parry":\s*\n\s*track = "bloqueo"/,
     /"hit", "stagger":\s*\n\s*track = "herido"/,
