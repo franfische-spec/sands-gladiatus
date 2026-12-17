@@ -1,3 +1,9 @@
+## 2026-12-17 — Stage 2 derived atlases for Murmillo/Thraex (OpenCode delivery)
+
+- Added twelve cropped, unrescaled Stage 2 strips (64×64 standard cells, 96×64 extended Tajo/Estocada cells, pivot (32,60)) derived from the `blood-laurel-sprites.zip` package found on the owner's PC, covering Murmillo/Thraex guardia, correr, tajo, estocada, bloqueo and herido.
+- Added `data/stage2_atlases.json` with per-strip frame timings, contact markers, SHA-256 and P246 engine time-warp targets, plus the reproducible `tools/derive_stage2_atlases.py` generator and `docs/STAGE2_DERIVED_ATLASES.md`.
+- Added `tests/native-stage2-derived-atlases.test.cjs` (14 checks: grid/pivot provenance, PNG integrity/dimensions, pixel-level clipping and extended-cell usage, engine target/contact alignment) and wired it into the Godot Native workflow list. Verified locally with Godot 4.7.2 import/boot, Stage 2 native test, Godot native test, full Node suite 752/752. Runtime wiring, in-game capture and frame-budget review remain for the integration branch; owner GPU review outstanding. No PR, merge, release or main-branch change.
+
 ## 2026-12-16 — P246 Stage 2 contact-timing engine pass
 
 - Added exact Stage 2 action timing metadata for Murmillo and Thraex, preserving the authored 280 ms Tajo and 300 ms Estocada contact boundaries.
