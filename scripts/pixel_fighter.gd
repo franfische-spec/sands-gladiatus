@@ -256,6 +256,9 @@ func set_actor_visual_state(actor: Dictionary) -> void:
 			var attack_pose := "riposte" if phase == "riposte" else "strike"
 			if _set_stage2_track_visual(school, action, float(actor.get("stage2AttackElapsedMs", 0.0)), false, attack_pose):
 				return
+			if not stage2_visual_track.is_empty():
+				_clear_stage2_atlas_visual()
+				animation_phase = ""
 			_set_stage2_attack_visual(school, action, float(actor.get("stage2AttackElapsedMs", 0.0)))
 			return
 		if phase in ["guard", "idle", "recover"]:
