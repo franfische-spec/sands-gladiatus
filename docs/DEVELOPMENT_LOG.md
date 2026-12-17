@@ -173,3 +173,12 @@
 - Fix visual posterior: los overlays legacy de rastro de arma y polvo usaban coordenadas 32×40 y se dibujaban fuera del nuevo sprite; se suprimen durante playback Stage 2 y se añade un contrato Node.
 - Escala efectiva 2× se conserva por contrato P246/AGENTS; la menor altura relativa frente al Secutor legacy queda documentada para decisión separada del propietario.
 - El CI anterior a la limpieza visual contiene el arco flotante y no se considera captura final. Los nuevos workflows exact-head deben completar y generar un artefacto de captura limpio. Ver [handoff P247](ARGOS_HANDOFF_P247.md).
+
+
+### P247 — Validación exacta tras el fix de overlays — 2026-12-17
+
+- Fix de `PixelFighter._draw()`: al reproducir cualquier atlas Stage 2, omite los overlays procedurales legacy de rastro de arma y polvo, que estaban calculados en el grid 32×40 y flotaban fuera de la nueva celda.
+- Exact-head `d0e34431f063ff01ac9b8e27e6d8b7172982f833`: Game CI [50083908167](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908167) pasó en Ubuntu y Windows; Godot Native CI [50083908040](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040) completó 50/50 pasos.
+- Captura post-fix [artifact 17129717946](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17129717946) completó 4/4 casos; manifest registra before cursor 6, contacto cursor 7 y evento hit exactamente en 280/300 ms. El overview inspeccionado ya no muestra el arco flotante.
+- Frame budget [artifact 17131002776](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17131002776): p95 16.67 ms en 1v1/3v3/5v5 en ambas ventanas; primera ventana con 3/4/5 frames sobre presupuesto y picos de inicio; segunda ventana con 0 sobre presupuesto en los tres formatos.
+- Build Windows/Linux exportado [artifact 17130737547](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17130737547). CI usa Mesa llvmpipe; la revisión final de GPU del propietario/OpenCode sobre `d0e3443` queda como comprobación visual externa.
