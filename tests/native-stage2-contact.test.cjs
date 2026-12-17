@@ -11,6 +11,7 @@ const library = fs.readFileSync(path.join(root, 'scripts/combat_animation_librar
 const fighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'utf8');
 const arena = fs.readFileSync(path.join(root, 'scripts/arena_stage.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+const captureScript = fs.readFileSync(path.join(root, 'tools/capture_stage2_contact_review.gd'), 'utf8');
 
 test('Stage 2 preserves the source timing and the marked final wind-up contact frame', () => {
   for (const school of ['murmillo', 'thraex']) {
@@ -86,4 +87,20 @@ test('the Stage 2 animation library reads authored timing and contact/root metad
   assert.match(library, /func root_dx_px/);
   assert.match(library, /func contact_geometry/);
   assert.match(workflow, /tests\/native-stage2-contact\.test\.cjs/);
+});
+
+
+test('the native CI captures the actual Stage 2 contact boundary for both schools and actions', () => {
+  assert.match(workflow, /Capture deterministic Stage 2 Murmillo\/Thraex visual contact review/);
+  assert.match(workflow, /tools\/capture_stage2_contact_review\.gd/);
+  for (const slug of ['murmillo-tajo', 'murmillo-estocada', 'thraex-tajo', 'thraex-estocada']) {
+    assert.ok(workflow.includes(`stage2-contact-${slug}-before.png`));
+    assert.ok(workflow.includes(`stage2-contact-${slug}-contact.png`));
+    assert.ok(workflow.includes(`stage2-contact-${slug}-sequence.png`));
+  }
+  assert.match(captureScript, /_advance_stage2_attack_animation\(attacker, before_ms \/ 1000\.0\)/);
+  assert.match(captureScript, /simulator\._advance_actor\(attacker, defender, CONTACT_STEP_SECONDS\)/);
+  assert.match(captureScript, /before_cursor != 4/);
+  assert.match(captureScript, /after_cursor != 5/);
+  assert.match(captureScript, /event_time_ms/);
 });
