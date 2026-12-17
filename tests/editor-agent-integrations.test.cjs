@@ -249,7 +249,7 @@ test('owner standing authorization enables game-improving permissions without by
   assert.match(readme, /standing authorization for project-improving tool, plugin, agent and permission access/i);
 });
 test('P234, P235, P248 and P250 visual branches receive exact-head Game CI and Godot Native CI on pushes', () => {
-  assert.ok(gameWorkflow.includes('chatgpt/p248-stage2-atlas-fix, chatgpt/p250-stage2-preview-alignment'));
-  assert.ok(workflow.includes('- chatgpt/p248-stage2-atlas-fix\n      - chatgpt/p250-stage2-preview-alignment'));
+  assert.ok(gameWorkflow.includes('chatgpt/p248-stage2-atlas-fix, chatgpt/p250-stage2-preview-alignment, chatgpt/p251-stage2-track-review'));
+  assert.ok(workflow.includes('- chatgpt/p248-stage2-atlas-fix\n      - chatgpt/p250-stage2-preview-alignment\n      - chatgpt/p251-stage2-track-review'));
   assert.ok(workflow.includes("paths-ignore:\n      - '**/*.md'"));
 });
