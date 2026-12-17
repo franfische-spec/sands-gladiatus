@@ -45,7 +45,7 @@
 - `.github/workflows/ci.yml`, `.github/workflows/godot-native.yml`
 - `CHANGELOG.md`, `ROADMAP.md`, `docs/ARGOS_HANDOFF.md` and this supplement.
 
-## Next actions
+## Next 1–3 actions
 
 1. Inspect both P252 geometry-overlay sheets and the four deterministic contact sequences.
 2. Fix any Godot parse, coordinate-transform, contact-pose or frame-annotation regressions before opening a PR.
