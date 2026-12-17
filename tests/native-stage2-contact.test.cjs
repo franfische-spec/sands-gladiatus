@@ -8,6 +8,8 @@ const root = path.join(__dirname, '..');
 const data = JSON.parse(fs.readFileSync(path.join(root, 'data/stage2_animations.json'), 'utf8'));
 const simulator = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8');
 const library = fs.readFileSync(path.join(root, 'scripts/combat_animation_library.gd'), 'utf8');
+const fighter = fs.readFileSync(path.join(root, 'scripts/pixel_fighter.gd'), 'utf8');
+const arena = fs.readFileSync(path.join(root, 'scripts/arena_stage.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
 
 test('Stage 2 preserves the source timing and the marked final wind-up contact frame', () => {
@@ -63,6 +65,17 @@ test('damage and defense resolve at the exact pending contact boundary, not atta
   assert.match(simulator, /_perform_attack\(actor, target, pending_profile, gap, true/);
   assert.match(simulator, /func _stage2_segment_intersects_rect/);
   assert.match(simulator, /_cancel_stage2_attack\(defender, false\)/);
+});
+
+test('Stage 2 visual playback follows simulator elapsed time in the solo arena', () => {
+  assert.match(fighter, /const STAGE2_ANIMATION_SCRIPT = preload\("res:\/\/scripts\/combat_animation_library\.gd"\)/);
+  assert.match(fighter, /func set_actor_visual_state\(actor: Dictionary\)/);
+  assert.match(fighter, /func _set_stage2_attack_visual\(school: String, action: String, elapsed_ms: float\)/);
+  assert.match(fighter, /STAGE2_ANIMATION_SCRIPT\.frame_index\(school, action, elapsed_ms\)/);
+  assert.match(fighter, /if stage2_external_clock or textures\.is_empty\(\) or animation_frames\.is_empty\(\)/);
+  assert.match(arena, /player_sprite\.set_actor_visual_state\(player\)/);
+  assert.match(arena, /enemy_sprite\.set_actor_visual_state\(enemy\)/);
+  assert.match(arena, /fighter\.set_actor_visual_state\(fighter_data\)/);
 });
 
 test('the Stage 2 animation library reads authored timing and contact/root metadata', () => {
