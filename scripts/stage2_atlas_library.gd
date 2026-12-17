@@ -86,7 +86,7 @@ static func frame_index(school: String, track: String, elapsed_ms: float) -> int
 		elapsed = minf(elapsed, engine_total)
 	var source_contact_value: Variant = profile.get("contact_frame_zero_based", null)
 	var engine_contact_value: Variant = target.get("contact_time_ms", null)
-	if source_contact_value is int and engine_contact_value is int:
+	if source_contact_value != null and engine_contact_value != null:
 		var source_contact := clampi(int(source_contact_value), 0, durations.size() - 1)
 		var engine_contact := float(engine_contact_value)
 		if elapsed < engine_contact:
