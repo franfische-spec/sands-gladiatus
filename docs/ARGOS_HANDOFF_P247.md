@@ -1,46 +1,61 @@
-# P247 — Stage 2 visual clock bridge (interim)
+# P247 — Stage 2 atlas runtime integration
 
 Date: 2026-12-17  
 Repository: franfische-spec/sands-gladiatus  
-Branch: chatgpt/p235-gladiator-design-pass  
-Code head: 1b272ccd3853a717731f3685b1b68570577fd44f
+Branch: `chatgpt/p247-stage2-runtime-atlas-integration`  
+Asset source branch: `opencode/p246-stage2-derived-atlases` @ `2dec2998fa24389e0355883efc9125ff3f599281`  
+Code base: `chatgpt/p235-gladiator-design-pass` @ `5f0041777550c4726a1b857ae662b325d05a5fd4`  
+Last implementation/test head before documentation refresh: `d0e34431f063ff01ac9b8e27e6d8b7172982f833`
 
 ## Goal
 
-Remove the timing drift between P246's authoritative Stage 2 combat clock and the current procedural PixelFighter playback, while preserving the approved contact boundary and keeping the change isolated to the existing visual path.
+Replace the interim P247 procedural attack-frame bridge with the derived Murmillo/Thraex Stage 2 strips, using the P246 combat clock as the source of truth. Keep non-Murmillo/Thraex rendering and all combat rules unchanged.
 
-## Implemented
+## Source provenance and limits
 
-- PixelFighter now accepts the current actor state from ArenaStage.
-- For Murmillo/Thraex Stage 2 Tajo and Estocada, the sprite reads `stage2AttackElapsedMs` and selects its current attack-track frame through `CombatAnimationLibrary.frame_index()`.
-- The generic render-time animation clock is suspended only while this externally timed Stage 2 action is active; visual pose smoothing and other overlays continue.
-- ArenaStage passes actor state in both the solo and team rendering paths. The Stage 2 visual override activates only when the corresponding Stage 2 action fields are present for the two supported schools.
-- When the Stage 2 action ends or is cancelled, PixelFighter returns to its existing phase-based procedural playback.
-- Missing actor-facing fields no longer overwrite the sprite's configured initial facing.
-- Added a Node source-contract regression to the existing Stage 2 test.
+- Source ZIP on the owner's PC: `blood-laurel-sprites.zip`; SHA-256 `b4608ba08bd85f4ae9cd95df0ed76ebf8f2571c2dd78f8fed91a7e48e506fc03`.
+- This is **not** the missing `blood_laurel_stage2_preview.zip` described in the original P246 specification. The source ZIP has 112×96 cells and different timing; the delivered PNGs are deterministic crops of this source, not the original P246 sheets and not newly drawn artwork.
+- Cropping is origin (16,28) from source pivot (48,88) to destination pivot (32,60), no rescale/recolour. Standard 64×64 cells for guardia/correr/bloqueo/herido; extended 96×64 cells for tajo/estocada. Death/victory/esquive are not imported.
+- OpenCode's isolated asset commit is `2dec2998fa24389e0355883efc9125ff3f599281`; all 12 PNGs, `data/stage2_atlases.json`, deterministic generator, derivation contract test and provenance documentation are present there and are the parent of this integration branch.
 
-Commits:
-- `fd8113e` — sync solo Stage 2 visuals to combat clock.
-- `3e23e17` — pass Stage 2 actor state to arena fighters.
-- `f8da4d8` — cover the visual clock bridge in tests.
-- `1b272cc` — preserve configured facing if actor state omits it.
+## Runtime integration
 
-## Important limitation
+- Added `scripts/stage2_atlas_library.gd` to read the manifest, load/cache texture strips, validate expected texture dimensions, expose cell/pivot/frame metadata, and map elapsed time onto source frames.
+- `PixelFighter` now uses the six atlas tracks for Murmillo/Thraex only:
+  - idle/guard/recover → guardia;
+  - approach/retreat/evade → correr;
+  - Tajo/Estocada → source track driven by `stage2AttackElapsedMs`;
+  - parry → bloqueo;
+  - hit/stagger → herido.
+- The piecewise time-warp uses per-frame source durations and P246's target engine clock. The frame boundary after source contact frame 6 lands exactly at 280 ms for Tajo and 300 ms for Estocada; Bloqueo's boundary lands at 40 ms. The combat simulator and hit resolution were not changed.
+- Atlas regions use nearest-neighbour filtering, mirrored `flip_h`, pivot (32,60), and an effective 2× display scale in both solo (node scale 6) and team (node scale 4) arenas.
+- A visual review found the legacy weapon-trail and footfall-dust overlays still used the old 32×40 coordinate space over the new atlas. `PixelFighter._draw()` now returns immediately while a Stage 2 atlas is active, leaving the arcs authored into the source PNGs intact and suppressing the misaligned legacy trail/dust. Other schools retain their existing overlays.
 
-This is an interim clock-synchronization bridge, not the final Stage 2 art import. The branch tree still has no twelve approved Stage 2 PNG sheets or their source manifest. The displayed frames are mapped onto the existing procedural weapon-strike textures; they are not the original approved six-track artwork. No exact source-frame visual equivalence, normal-scale capture, or owner-GPU playthrough is claimed.
+## Automated and owner-PC verification
 
-## Validation
+OpenCode's local verification on commit `95efdee7b45830c56b38eaf4d4df1fdfc8f847e5` (Godot 4.7.2, Node 22.14):
 
-- Game CI run [50073872295](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50073872295) passed for the first implementation head `f8da4d8`; Godot Native CI [50073872319](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50073872319) was still running at the last check.
-- The final facing-preservation fix is `1b272cc`, after those first runs started. A further source-contract test was added at head `37ba910`; exact-head Game CI [50074334700](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50074334700) was queued and Godot Native CI [50074334773](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50074334773) was running at the last check.
-- Godot is not installed in this authoring session, so no local native/runtime result is claimed.
-- Manual 1v1 frame/contact capture remains outstanding.
+- headless import and boot: exit 0, no errors;
+- focused Node tests: 25/25;
+- `stage2_contact_native_test.gd`: PASS;
+- `stage2_atlas_runtime_native_test.gd`: PASS, 12 strips and 280/300/40 ms boundaries;
+- deterministic capture: 4/4 Murmillo/Thraex × Tajo/Estocada; pre-contact source frame 6 → impact frame 7 and hit event at exactly 280.000/300.000 ms;
+- left/right probe: flip, sword direction and common ground baseline verified for standard and extended cells.
+
+A later owner-PC visual inspection found the legacy floating arc; that issue is fixed after `95efdee` and is covered by the added source-contract regression. The new exact-head Game CI and Godot Native CI runs are linked below when available.
+
+Artifact from the pre-overlay-fix capture (do **not** treat its arc as final): [Stage 2 contact review ZIP](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50082545979/artifacts/17131210131).
+
+## Scale/readability decision
+
+Keep effective 2× for this pass because it is the current P246/AGENTS contract and the contact captures assert it. OpenCode measured the Stage 2 fighter at roughly 112 px high versus roughly 160 px for the legacy Secutor at solo display scale. This is recorded as a readability difference, not silently changed here; any larger scale requires an explicit owner decision and an update to the rule/test.
+
+## Scope boundaries
+
+No changes to combat resolution, balance, team/FFA/beast paths, save schema, campaign progression or Stage 4. No changes to `main`; no PR, merge or release has been created.
 
 ## Next 1–3 actions
 
-1. Restore the exact twelve approved PNGs and `stage2_manifest.json`; do not substitute reference GIFs or generated art.
-2. Replace the interim procedural frame mapping with the actual 64×64 / 96×64 Stage 2 tracks, pivot (32,60), nearest-neighbour 2×.
-3. Capture and inspect a deterministic Murmillo/Thraex 1v1 sequence at normal arena scale and verify the visible weapon tip at the P246 contact boundary.
-4. Run Game CI and Godot Native CI against the final P247 head.
-
-Boundary: no balance changes, no changes to team/FFA/beast combat resolution, no save schema changes, no Stage 4 work, no main-branch update, no PR, merge or release.
+1. Complete exact-head Game CI and Godot Native CI on the overlay-fix commit; inspect the newly generated 4-case capture artifact to confirm the floating arc is gone.
+2. Have OpenCode rerun full Node suite, `godot_native_test.gd`, Stage 2 tests, 1v1/3v3/5v5 frame-budget profile and left-facing visual check on the latest SHA.
+3. Owner review of 2× solo scale versus the larger legacy Secutor remains a separate visual decision; do not alter scale in this pass.
