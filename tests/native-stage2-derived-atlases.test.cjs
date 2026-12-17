@@ -126,7 +126,7 @@ test('curated preview provenance and direct playback contract are explicit', () 
 
 for (const school of SCHOOLS) {
   for (const track of TRACK_ORDER) {
-    test(\`curated selection \${school}/\${track} reuses an intact P249 strip and preserves preview timing\`, () => {
+    test('curated selection ' + school + '/' + track + ' reuses an intact P249 strip and preserves preview timing', () => {
       const spec = SPECS[track];
       const entry = manifest.schools[school].tracks[track];
       assert.equal(entry.path, \`art/gladiators/stage2/\${school}/\${track}.png\`);
