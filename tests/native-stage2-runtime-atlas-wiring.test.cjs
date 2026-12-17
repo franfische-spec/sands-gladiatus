@@ -28,8 +28,8 @@ test('actor phases select guard, locomotion, attack, block and injury sheets', (
   assert.match(pixelFighter, /_set_stage2_track_visual\(school, "guardia", -1\.0, true, "guard"\)/);
   assert.match(pixelFighter, /_set_stage2_track_visual\(school, "correr", -1\.0, true, phase\)/);
   assert.match(pixelFighter, /_set_stage2_track_visual\(school, action, float\(actor\.get\("stage2AttackElapsedMs", 0\.0\)\)/);
-  assert.match(pixelFighter, /_set_stage2_track_visual\\(school, "bloqueo", bloqueo_elapsed_ms, false, "parry"\\)/);
-  assert.match(pixelFighter, /_set_stage2_track_visual\\(school, "herido", injury_elapsed_ms, false, phase\\)/);
+  assert.match(pixelFighter, /_set_stage2_track_visual\(school, "bloqueo", bloqueo_elapsed_ms, false, "parry"\)/);
+  assert.match(pixelFighter, /_set_stage2_track_visual\(school, "herido", injury_elapsed_ms, false, phase\)/);
   assert.match(pixelFighter, /not BEAST_RULES_SCRIPT\.is_beast_actor\(actor\)/);
   assert.match(pixelFighter, /_set_stage2_attack_visual\(school, action/);
 });
