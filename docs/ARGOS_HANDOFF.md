@@ -2595,3 +2595,10 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 - OpenCode detectó que el rastro de arma y el polvo legacy usaban coordenadas 32×40 y flotaban sobre el atlas. Fix posterior: `PixelFighter._draw()` omite esos overlays mientras el atlas Stage 2 está activo; tests Node impiden regresiones. No se cambia la escala, pese a la diferencia de altura observada frente al Secutor legacy; queda como decisión visual del propietario.
 - OpenCode verificó localmente en `95efdee`: import/boot, 25/25 tests focalizados, pruebas Stage 2 y captura determinista de cuatro casos con salto frame 6→7 y eventos a 280/300 ms. El flip izquierda/derecha y la línea base de pies también se verificaron.
 - La captura CI anterior al fix del overlay contiene el arco legacy y no debe considerarse arte final. La nueva captura generada por el CI posterior al fix queda pendiente de inspección. Ver [handoff P247](ARGOS_HANDOFF_P247.md).
+
+
+### P247 — Resultado CI y captura limpia tras corregir overlays (2026-12-17)
+
+- Fix del arco flotante y polvo legacy en `PixelFighter._draw()` para atlas Stage 2; no cambia otras escuelas.
+- Game CI exact-head `d0e3443` pasó Ubuntu/Windows; Godot Native CI pasó 50/50. Capturas post-fix, perfilado p95 y export desktop están enlazados en [ARGOS_HANDOFF_P247.md](ARGOS_HANDOFF_P247.md).
+- Frame budget second window: 0 frames >16.67 ms en 1v1/3v3/5v5; primera ventana muestra algunos picos de startup. Escala Stage 2 efectiva 2× conservada; decisión de mayor tamaño en solo queda pendiente del propietario.
