@@ -93,15 +93,19 @@ jobs:
           xvfb-run -a -s "-screen 0 1440x810x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --script res://tools/capture_stage2_contact_review.gd
           test -s art/generated/stage2-contact-review/stage2-contact-murmillo-tajo-before.png
           test -s art/generated/stage2-contact-review/stage2-contact-murmillo-tajo-contact.png
+          test -s art/generated/stage2-contact-review/stage2-contact-murmillo-tajo-followthrough.png
           test -s art/generated/stage2-contact-review/stage2-contact-murmillo-tajo-sequence.png
           test -s art/generated/stage2-contact-review/stage2-contact-murmillo-estocada-before.png
           test -s art/generated/stage2-contact-review/stage2-contact-murmillo-estocada-contact.png
+          test -s art/generated/stage2-contact-review/stage2-contact-murmillo-estocada-followthrough.png
           test -s art/generated/stage2-contact-review/stage2-contact-murmillo-estocada-sequence.png
           test -s art/generated/stage2-contact-review/stage2-contact-thraex-tajo-before.png
           test -s art/generated/stage2-contact-review/stage2-contact-thraex-tajo-contact.png
+          test -s art/generated/stage2-contact-review/stage2-contact-thraex-tajo-followthrough.png
           test -s art/generated/stage2-contact-review/stage2-contact-thraex-tajo-sequence.png
           test -s art/generated/stage2-contact-review/stage2-contact-thraex-estocada-before.png
           test -s art/generated/stage2-contact-review/stage2-contact-thraex-estocada-contact.png
+          test -s art/generated/stage2-contact-review/stage2-contact-thraex-estocada-followthrough.png
           test -s art/generated/stage2-contact-review/stage2-contact-thraex-estocada-sequence.png
           test -s art/generated/stage2-contact-review/stage2-contact-review.json
 
