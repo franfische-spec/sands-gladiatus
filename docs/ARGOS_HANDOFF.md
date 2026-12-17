@@ -2609,3 +2609,14 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 3. Only after approval, decide whether to extend this separate animation exception to other schools/tracks.
 
 **Boundary:** P250 is limited to Murmillo/Thraex Stage 2 presentation. Preserve the legacy 32×40 pipeline and all existing combat/save semantics. No PR/merge/release/main changes.
+
+
+## Final branch-tip validation — 2026-12-17
+
+The P250 implementation checkpoint remains `43822c844dbadfbd46042b873f846cd18aaf7990`. The branch then received documentation and continuity-test updates; no P250 runtime implementation files changed in that interval. The final branch tip is `04599960783881096f24349633701feac6789c0f` (10 commits after the implementation checkpoint; 24 commits ahead of P249 base `ee9293de0675c400dfd8b630d9a371b5d2206e95`, 0 behind).
+
+- Final exact-head Game CI [50126622582](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622582): **success** on Ubuntu and Windows.
+- Final exact-head Godot Native CI [50126622583](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583): **success**, 49 successful steps, 0 failures; the optional diagnostics upload was skipped.
+- Final-run Stage 2 contact review [17149849368](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17149849368), production pixel atlas [17149904520](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17149904520), desktop builds [17151185655](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17151185655), and Arena frame-budget data [17150996085](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17150996085).
+
+The exact branch tip is therefore CI-validated. This does not replace owner-side normal-scale visual approval or target-GPU profiling. No PR, merge, release, or `main` change was made.
