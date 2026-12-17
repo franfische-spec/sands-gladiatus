@@ -36,7 +36,7 @@ This is an interim clock-synchronization bridge, not the final Stage 2 art impor
 - Godot is not installed in this authoring session, so no local native/runtime result is claimed.
 - Manual 1v1 frame/contact capture remains outstanding.
 
-## Next actions
+## Next 1–3 actions
 
 1. Restore the exact twelve approved PNGs and `stage2_manifest.json`; do not substitute reference GIFs or generated art.
 2. Replace the interim procedural frame mapping with the actual 64×64 / 96×64 Stage 2 tracks, pivot (32,60), nearest-neighbour 2×.
