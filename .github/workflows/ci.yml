@@ -2,7 +2,7 @@ name: Game CI
 
 on:
   push:
-    branches: [main, master, chatgpt/p234-arena-visual-pass, chatgpt/p235-gladiator-design-pass, chatgpt/p248-stage2-atlas-runtime]
+    branches: [main, master, chatgpt/p234-arena-visual-pass, chatgpt/p235-gladiator-design-pass, chatgpt/p248-stage2-atlas-runtime, chatgpt/p248-stage2-atlas-fix]
     paths:
       - 'package.json'
       - 'package-lock.json'
