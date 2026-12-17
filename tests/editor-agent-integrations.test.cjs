@@ -242,8 +242,8 @@ test('owner standing authorization enables game-improving permissions without by
   assert.match(continuity, /do not open it, impersonate the owner, bypass the check/i);
   assert.match(readme, /standing authorization for project-improving tool, plugin, agent and permission access/i);
 });
-test('P234 and P235 visual branches receive exact-head Game CI and Godot Native CI on pushes', () => {
-  assert.ok(gameWorkflow.includes('branches: [main, master, chatgpt/p234-arena-visual-pass, chatgpt/p235-gladiator-design-pass]'));
-  assert.ok(workflow.includes('- migration/godot-4-runtime\n      - chatgpt/p234-arena-visual-pass\n      - chatgpt/p235-gladiator-design-pass'));
+test('P234, P235 and P248 visual branches receive exact-head Game CI and Godot Native CI on pushes', () => {
+  assert.ok(gameWorkflow.includes('branches: [main, master, chatgpt/p234-arena-visual-pass, chatgpt/p235-gladiator-design-pass, chatgpt/p248-stage2-atlas-runtime]'));
+  assert.ok(workflow.includes('- migration/godot-4-runtime\n      - chatgpt/p234-arena-visual-pass\n      - chatgpt/p235-gladiator-design-pass\n      - chatgpt/p248-stage2-atlas-runtime'));
   assert.ok(workflow.includes("paths-ignore:\n      - '**/*.md'"));
 });
