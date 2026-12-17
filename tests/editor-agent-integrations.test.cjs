@@ -20,6 +20,7 @@ const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
 const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^\]]+\]\((docs\/ARGOS_HANDOFF_P\d+\.md)\)/)?.[1];
 if (!latestHandoffPath) throw new Error('ROADMAP.md must link the newest numbered handoff supplement');
 const handoffSupplement = fs.readFileSync(path.join(root, latestHandoffPath), 'utf8');
+const p251Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P251.md'), 'utf8');
 const architecture = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
 const projectContext = fs.readFileSync(path.join(root, 'PROJECT_CONTEXT.md'), 'utf8');
 const godotProject = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
@@ -206,17 +207,20 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P251.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P252.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P251 — Stage 2 track review sheets/m);
+  assert.match(handoffSupplement, /^# P252 — Stage 2 frame geometry and impact alignment/m);
   assert.match(handoffSupplement, /Next 1–3 actions/);
-  assert.match(handoffSupplement, /64×64/);
-  assert.match(handoffSupplement, /43822c844dbadfbd46042b873f846cd18aaf7990/);
-  assert.match(handoffSupplement, /blood-laurel-sprites\.zip/);
-  assert.match(handoffSupplement, /blood_laurel_stage2_preview\.zip/);
-  assert.match(handoffSupplement, /49 successful steps/);
-  assert.match(handoffSupplement, /follow-through/);
-  assert.match(handoffSupplement, /78\/78/);
+  assert.match(handoffSupplement, /280 ms Tajo \/ 300 ms Estocada/);
+  assert.match(handoffSupplement, /frame-specific weapon geometry/);
+  assert.match(handoffSupplement, /No source PNG is replaced/);
+  assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/m);
+  assert.match(p251Handoff, /43822c844dbadfbd46042b873f846cd18aaf7990/);
+  assert.match(p251Handoff, /blood-laurel-sprites\.zip/);
+  assert.match(p251Handoff, /blood_laurel_stage2_preview\.zip/);
+  assert.match(p251Handoff, /49 successful steps/);
+  assert.match(p251Handoff, /follow-through/);
+  assert.match(p251Handoff, /78\/78/);
 });
 
 
