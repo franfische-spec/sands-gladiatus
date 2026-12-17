@@ -2587,3 +2587,25 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 3. Only after the source and visual review, decide whether to retain or replace the derived strips; keep the branch isolated.
 
 **Boundary:** preserve P246 contact semantics and the 32×40 legacy renderer. Murmillo/Thraex Stage 2 only; no PR, merge, release or `main` changes.
+
+
+
+## P250 — Curated Stage 2 preview alignment (2026-12-17)
+
+- P250 branch: `chatgpt/p250-stage2-preview-alignment`; implementation HEAD verified by exact-head CI: `43822c844dbadfbd46042b873f846cd18aaf7990`.
+- Located `blood_laurel_stage2_preview.zip` in Library (1,159,688 bytes; SHA-256 `f16e57189e7651ec1d22f2f33e31ed6016a62b196a60150c2626821054e5af98`). Its README identifies `blood-laurel-sprites.zip` (SHA-256 `b4608ba08bd85f4ae9cd95df0ed76ebf8f2571c2dd78f8fed91a7e48e506fc03`) as its parent.
+- Verified 78/78 curated frames byte-identical against parent RGBA crops after translation (-16,-28). The preview is a curated subset/reframe of the existing source art, not a separate independent art set.
+- Runtime reuses the twelve full P249 strips and selects the preview frame indices during atlas texture creation. Direct preview durations are used. 64×64 standard / 96×64 extended attacks, pivot (32,60), nearest-neighbour 2× remain intact.
+- P246 contact timing remains exact: Tajo 280 ms, Estocada 300 ms. No balance, save, team, FFA or beast simulation changes.
+- Exact-head Game CI [50124962281](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962281): Windows and Ubuntu passed. Exact-head Godot Native CI [50124962219](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219): 49 successes, 0 failures, 1 optional diagnostics upload skipped.
+- Stage 2 visual evidence [17149027269](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219/artifacts/17149027269): four three-phase cases at native 1440×810. All events were at 280/300 ms; attackers progressed through follow-through, and defenders transitioned to `herido`. Four enlarged sequences were inspected with nearest-neighbour. This is CI capture review, not owner-PC playtesting or final art approval.
+- Production atlas [17149353363](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219/artifacts/17149353363); Windows/Linux builds [17150155780](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219/artifacts/17150155780); Arena frame-budget data [17149301738](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219/artifacts/17149301738).
+- Known gaps: no frame-level root displacement, weapon-tip coordinates, hitbox rectangles or sound/event map in the source; the preview README requires owner visual approval; target-PC normal-scale playthrough and GPU profiling remain open.
+- No PR, merge, release, `main` change or owner-PC access.
+
+**Next 1–3 actions**
+1. Have the owner perform a normal-scale Windows/Linux art review and approve/revise the Murmillo/Thraex preview frames.
+2. Author and validate root motion, weapon tips and hitboxes separately, preserving P246 combat event boundaries.
+3. Only after approval, decide whether to extend this separate animation exception to other schools/tracks.
+
+**Boundary:** P250 is limited to Murmillo/Thraex Stage 2 presentation. Preserve the legacy 32×40 pipeline and all existing combat/save semantics. No PR/merge/release/main changes.
