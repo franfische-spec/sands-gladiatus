@@ -83,6 +83,25 @@ jobs:
       - name: Run native Stage 2 contact timing, root-motion and hitbox tests
         run: godot --headless --path . --script res://tests/stage2_contact_native_test.gd
 
+      - name: Capture deterministic Stage 2 Murmillo/Thraex visual contact review
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1440x810x24" env LIBGL_ALWAYS_SOFTWARE=1 godot --path . --rendering-method gl_compatibility --script res://tools/capture_stage2_contact_review.gd
+          for action in murmillo-tajo murmillo-estocada thraex-tajo thraex-estocada; do
+            test -s "art/generated/stage2-contact-review/stage2-contact-${action}-before.png"
+            test -s "art/generated/stage2-contact-review/stage2-contact-${action}-contact.png"
+            test -s "art/generated/stage2-contact-review/stage2-contact-${action}-sequence.png"
+          done
+          test -s art/generated/stage2-contact-review/stage2-contact-review.json
+
+      - name: Upload Stage 2 visual contact review
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: blood-and-laurel-stage2-contact-review
+          path: art/generated/stage2-contact-review/*
+
       - name: Run native Lanista doctrine, XP, unlock and effect tests
         run: godot --headless --path . --script res://tests/lanista_progression_native_test.gd
 
