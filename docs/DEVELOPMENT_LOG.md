@@ -154,3 +154,12 @@
 - Added the new head atlas to Allegro validation and the native CI artistic-review artifact. Exact-head Game CI #1068 passed 731/731 on Ubuntu and Windows; Godot Native CI #1547 completed 46 steps with zero failures.
 - Inspected the 32×640 school head atlas at 8× nearest-neighbour and the companion 1v1 Arena capture/sequence. The atlas is structurally correct, but normal-scale fighter readability and Arena composition still need a broader art pass.
 - No combat rules, animation source-frame IDs, timers, campaign/save schema or Arena staging code changed. Manual target-PC/GPU review remains outstanding.
+
+
+### P247 — Stage 2 visual clock bridge — 2026-12-17
+
+- PixelFighter now consumes Stage 2 actor action/elapsed state from ArenaStage and maps the simulator's authored Stage 2 frame index onto the existing procedural weapon-strike texture track. The generic visual clock is paused only during active Stage 2 Tajo/Estocada playback; it resumes when the simulator clears the action.
+- Solo and team ArenaStage presentation both pass actor state to PixelFighter. Activation remains constrained to the Murmillo/Thraex Stage 2 action keys; no combat resolution, balance, save data or campaign behavior changed.
+- Commits: `fd8113e`, `3e23e17`, `f8da4d8`, `1b272cc` on `chatgpt/p235-gladiator-design-pass`.
+- This is an interim timing bridge only. The twelve approved Stage 2 PNG sheets and source manifest are still absent; current textures remain procedural and are not the approved original artwork.
+- Game CI #1082 and Godot Native CI #1561 started for `f8da4d8`; the final `1b272cc` facing-preservation fix still needs exact-head validation. Manual normal-scale 1v1/GPU review remains outstanding. See [P247 handoff](ARGOS_HANDOFF_P247.md).
