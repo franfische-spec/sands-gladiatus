@@ -159,6 +159,7 @@ func _run() -> void:
 			var running_ms := 0
 			var frame_rows: Array = []
 			var frame_metadata: Array = []
+			var selected_metadata: Array[int] = []
 			for output_index in range(frames):
 				var source_index := int(selected_indices[output_index])
 				var duration_ms := int(durations[output_index])
@@ -184,6 +185,7 @@ func _run() -> void:
 					"elapsed_start_ms": running_ms
 				}
 				frame_rows.append(frame_row)
+				selected_metadata.append(source_index)
 				frame_metadata.append({
 					"output_index_zero_based": output_index,
 					"source_frame_index_zero_based": source_index,
@@ -224,7 +226,7 @@ func _run() -> void:
 				"total_ms": running_ms,
 				"contact_frame_zero_based": contact_frame,
 				"contact_time_ms": int(contact_time_value) if contact_time_value != null else 0,
-				"selected_source_indices_zero_based": selected_indices,
+				"selected_source_indices_zero_based": selected_metadata,
 				"frames_data": frame_rows
 			})
 			school_metadata["tracks"][track] = {
@@ -232,7 +234,7 @@ func _run() -> void:
 				"cell_px": cell,
 				"frame_count": frames,
 				"source_frame_count": source_frame_count,
-				"selected_source_indices_zero_based": selected_indices,
+				"selected_source_indices_zero_based": selected_metadata,
 				"durations_ms": durations,
 				"total_ms": running_ms,
 				"contact_frame_zero_based": contact_frame if contact_frame >= 0 else null,
