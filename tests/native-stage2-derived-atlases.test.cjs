@@ -129,7 +129,7 @@ for (const school of SCHOOLS) {
     test('curated selection ' + school + '/' + track + ' reuses an intact P249 strip and preserves preview timing', () => {
       const spec = SPECS[track];
       const entry = manifest.schools[school].tracks[track];
-      assert.equal(entry.path, \`art/gladiators/stage2/\${school}/\${track}.png\`);
+      assert.equal(entry.path, 'art/gladiators/stage2/' + school + '/' + track + '.png');
       assert.deepEqual(entry.cell_px, spec.cell);
       assert.deepEqual(entry.pivot_px, [32, 60]);
       assert.equal(entry.frames, spec.frames);
@@ -149,15 +149,15 @@ for (const school of SCHOOLS) {
       assert.equal(entry.engine_target.contact_time_ms, contactMs);
 
       const sourcePath = path.join(root, entry.path);
-      assert.ok(fs.existsSync(sourcePath), \`\${entry.path} exists\`);
+      assert.ok(fs.existsSync(sourcePath), entry.path + ' exists');
       const sourceImage = decodePng(fs.readFileSync(sourcePath));
       assert.equal(sourceImage.width, spec.sourceFrames * spec.cell[0]);
       assert.equal(sourceImage.height, spec.cell[1]);
       const inspected = inspectCuratedTrack(sourceImage, entry);
-      assert.ok(inspected.minOpaque >= 900, \`\${school}/\${track}: intact selected frame silhouette\`);
-      assert.equal(inspected.edgeTouches, 0, \`\${school}/\${track}: no selected frame touches cell edge\`);
+      assert.ok(inspected.minOpaque >= 900, school + '/' + track + ': intact selected frame silhouette');
+      assert.equal(inspected.edgeTouches, 0, school + '/' + track + ': no selected frame touches cell edge');
       const expectedBeyond = typeof spec.extendedFrames === 'number' ? spec.extendedFrames : spec.extendedFrames[school];
-      assert.equal(inspected.framesBeyond64, expectedBeyond, \`\${school}/\${track}: extended weapon reach\`);
+      assert.equal(inspected.framesBeyond64, expectedBeyond, school + '/' + track + ': extended weapon reach');
       assert.equal(crypto.createHash('sha256').update(inspected.curated).digest('hex'), entry.strip_rgba_sha256);
     });
   }
