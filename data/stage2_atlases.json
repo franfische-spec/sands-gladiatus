@@ -1,0 +1,655 @@
+{
+  "schema_version": 1,
+  "source": {
+    "package": "blood-laurel-sprites.zip",
+    "sha256": "b4608ba08bd85f4ae9cd95df0ed76ebf8f2571c2dd78f8fed91a7e48e506fc03",
+    "metadata": "animaciones.json",
+    "cell_px": [
+      112,
+      96
+    ],
+    "pivot_px": [
+      48,
+      88
+    ],
+    "crop_origin_px": [
+      16,
+      28
+    ],
+    "rescale": false,
+    "note": "Crop only; frame order, durations and contact markers preserved from the source package."
+  },
+  "derived": {
+    "standard_cell_px": [
+      64,
+      64
+    ],
+    "extended_cell_px": [
+      96,
+      64
+    ],
+    "pivot_px": [
+      32,
+      60
+    ],
+    "extended_tracks": [
+      "tajo",
+      "estocada"
+    ],
+    "arena_nearest_scale": 2
+  },
+  "schools": {
+    "murmillo": {
+      "tracks": {
+        "guardia": {
+          "path": "art/gladiators/stage2/murmillo/guardia.png",
+          "cell_px": [
+            64,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 12,
+          "durations_ms": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40
+          ],
+          "loop": true,
+          "contact_frame_zero_based": null,
+          "contact_time_ms": null,
+          "total_ms": 480,
+          "source_row": 0,
+          "sha256": "beef9c2a0c44804fe584b0ddfdffcef55fe2e08f1ac39d2571dd5e1d428fdb1c",
+          "engine_target": {
+            "durations_ms": [
+              110,
+              110,
+              110,
+              110,
+              110,
+              110
+            ],
+            "total_ms": 660,
+            "contact_frame_zero_based": null,
+            "contact_time_ms": null,
+            "playback": "piecewise_time_warp",
+            "total_scale": 1.375
+          }
+        },
+        "correr": {
+          "path": "art/gladiators/stage2/murmillo/correr.png",
+          "cell_px": [
+            64,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 16,
+          "durations_ms": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40
+          ],
+          "loop": true,
+          "contact_frame_zero_based": null,
+          "contact_time_ms": null,
+          "total_ms": 640,
+          "source_row": 1,
+          "sha256": "dfe4660b657852722e7e0fa9122009d4d9b791a8252ef223c4a772a55cd42122",
+          "engine_target": {
+            "durations_ms": [
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70
+            ],
+            "total_ms": 560,
+            "contact_frame_zero_based": null,
+            "contact_time_ms": null,
+            "playback": "piecewise_time_warp",
+            "total_scale": 0.875
+          }
+        },
+        "tajo": {
+          "path": "art/gladiators/stage2/murmillo/tajo.png",
+          "cell_px": [
+            96,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 15,
+          "durations_ms": [
+            42,
+            42,
+            42,
+            42,
+            30,
+            30,
+            40,
+            40,
+            37,
+            37,
+            37,
+            38,
+            38,
+            38,
+            38
+          ],
+          "loop": false,
+          "contact_frame_zero_based": 6,
+          "contact_time_ms": 268,
+          "total_ms": 571,
+          "source_row": 2,
+          "sha256": "4455a74271252fa749d5997b347b68c72407bf9c6ba257b34714171529d57b90",
+          "engine_target": {
+            "durations_ms": [
+              60,
+              70,
+              80,
+              35,
+              35,
+              60,
+              60,
+              70
+            ],
+            "total_ms": 470,
+            "contact_frame_zero_based": 4,
+            "contact_time_ms": 280,
+            "playback": "piecewise_time_warp",
+            "windup_scale": 1.044776,
+            "followthrough_scale": 0.627063
+          }
+        },
+        "estocada": {
+          "path": "art/gladiators/stage2/murmillo/estocada.png",
+          "cell_px": [
+            96,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 15,
+          "durations_ms": [
+            42,
+            42,
+            42,
+            42,
+            30,
+            30,
+            40,
+            40,
+            40,
+            40,
+            40,
+            38,
+            38,
+            38,
+            38
+          ],
+          "loop": false,
+          "contact_frame_zero_based": 6,
+          "contact_time_ms": 268,
+          "total_ms": 580,
+          "source_row": 3,
+          "sha256": "cabab1e6c550c818f25fb1af0aab9ae3d35f48c2704c973bbf546520a2e22719",
+          "engine_target": {
+            "durations_ms": [
+              60,
+              70,
+              90,
+              30,
+              50,
+              70,
+              60,
+              60
+            ],
+            "total_ms": 490,
+            "contact_frame_zero_based": 4,
+            "contact_time_ms": 300,
+            "playback": "piecewise_time_warp",
+            "windup_scale": 1.119403,
+            "followthrough_scale": 0.608974
+          }
+        },
+        "bloqueo": {
+          "path": "art/gladiators/stage2/murmillo/bloqueo.png",
+          "cell_px": [
+            64,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 10,
+          "durations_ms": [
+            30,
+            30,
+            45,
+            45,
+            40,
+            40,
+            40,
+            43,
+            43,
+            43
+          ],
+          "loop": false,
+          "contact_frame_zero_based": 2,
+          "contact_time_ms": 105,
+          "total_ms": 399,
+          "source_row": 4,
+          "sha256": "0cb7e5f2e24aea1ff379b58ac68a5ec53ca89d30edac2851b6f35e8acbf78028",
+          "engine_target": {
+            "durations_ms": [
+              40,
+              60,
+              70,
+              80
+            ],
+            "total_ms": 250,
+            "contact_frame_zero_based": 0,
+            "contact_time_ms": 40,
+            "playback": "piecewise_time_warp",
+            "windup_scale": 0.380952,
+            "followthrough_scale": 0.714286
+          }
+        },
+        "herido": {
+          "path": "art/gladiators/stage2/murmillo/herido.png",
+          "cell_px": [
+            64,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 10,
+          "durations_ms": [
+            50,
+            45,
+            45,
+            43,
+            43,
+            43,
+            38,
+            38,
+            38,
+            38
+          ],
+          "loop": false,
+          "contact_frame_zero_based": null,
+          "contact_time_ms": null,
+          "total_ms": 421,
+          "source_row": 6,
+          "sha256": "c7484c94b1a1819b5dc191d1ad1316cb8f8c80fabc791d68ab43b6dd2e7d3d76",
+          "engine_target": {
+            "durations_ms": [
+              40,
+              70,
+              80,
+              80,
+              90
+            ],
+            "total_ms": 360,
+            "contact_frame_zero_based": null,
+            "contact_time_ms": null,
+            "playback": "piecewise_time_warp",
+            "total_scale": 0.855107
+          }
+        }
+      }
+    },
+    "thraex": {
+      "tracks": {
+        "guardia": {
+          "path": "art/gladiators/stage2/thraex/guardia.png",
+          "cell_px": [
+            64,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 12,
+          "durations_ms": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40
+          ],
+          "loop": true,
+          "contact_frame_zero_based": null,
+          "contact_time_ms": null,
+          "total_ms": 480,
+          "source_row": 0,
+          "sha256": "6092f097955fd2d20640cc46ea94d206fa65954a6c98ea1ca90add2898080eb5",
+          "engine_target": {
+            "durations_ms": [
+              110,
+              110,
+              110,
+              110,
+              110,
+              110
+            ],
+            "total_ms": 660,
+            "contact_frame_zero_based": null,
+            "contact_time_ms": null,
+            "playback": "piecewise_time_warp",
+            "total_scale": 1.375
+          }
+        },
+        "correr": {
+          "path": "art/gladiators/stage2/thraex/correr.png",
+          "cell_px": [
+            64,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 16,
+          "durations_ms": [
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40,
+            40
+          ],
+          "loop": true,
+          "contact_frame_zero_based": null,
+          "contact_time_ms": null,
+          "total_ms": 640,
+          "source_row": 1,
+          "sha256": "e5ab4179272ec175c71cc36c6538c18989dd7fc0f9e96f558272fd5386d4d715",
+          "engine_target": {
+            "durations_ms": [
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70,
+              70
+            ],
+            "total_ms": 560,
+            "contact_frame_zero_based": null,
+            "contact_time_ms": null,
+            "playback": "piecewise_time_warp",
+            "total_scale": 0.875
+          }
+        },
+        "tajo": {
+          "path": "art/gladiators/stage2/thraex/tajo.png",
+          "cell_px": [
+            96,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 15,
+          "durations_ms": [
+            42,
+            42,
+            42,
+            42,
+            30,
+            30,
+            40,
+            40,
+            37,
+            37,
+            37,
+            38,
+            38,
+            38,
+            38
+          ],
+          "loop": false,
+          "contact_frame_zero_based": 6,
+          "contact_time_ms": 268,
+          "total_ms": 571,
+          "source_row": 2,
+          "sha256": "5fc3d3ea2bdb93aa9c21eae5c6e41b95fb226abbb91db2e18b4c07df94787ad0",
+          "engine_target": {
+            "durations_ms": [
+              60,
+              70,
+              80,
+              35,
+              35,
+              60,
+              60,
+              70
+            ],
+            "total_ms": 470,
+            "contact_frame_zero_based": 4,
+            "contact_time_ms": 280,
+            "playback": "piecewise_time_warp",
+            "windup_scale": 1.044776,
+            "followthrough_scale": 0.627063
+          }
+        },
+        "estocada": {
+          "path": "art/gladiators/stage2/thraex/estocada.png",
+          "cell_px": [
+            96,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 15,
+          "durations_ms": [
+            42,
+            42,
+            42,
+            42,
+            30,
+            30,
+            40,
+            40,
+            40,
+            40,
+            40,
+            38,
+            38,
+            38,
+            38
+          ],
+          "loop": false,
+          "contact_frame_zero_based": 6,
+          "contact_time_ms": 268,
+          "total_ms": 580,
+          "source_row": 3,
+          "sha256": "b0e5a73725b7ccf7258b0b1b60b93e3f2e881d8d883168432796607c5b69a7f5",
+          "engine_target": {
+            "durations_ms": [
+              60,
+              70,
+              90,
+              30,
+              50,
+              70,
+              60,
+              60
+            ],
+            "total_ms": 490,
+            "contact_frame_zero_based": 4,
+            "contact_time_ms": 300,
+            "playback": "piecewise_time_warp",
+            "windup_scale": 1.119403,
+            "followthrough_scale": 0.608974
+          }
+        },
+        "bloqueo": {
+          "path": "art/gladiators/stage2/thraex/bloqueo.png",
+          "cell_px": [
+            64,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 10,
+          "durations_ms": [
+            30,
+            30,
+            45,
+            45,
+            40,
+            40,
+            40,
+            43,
+            43,
+            43
+          ],
+          "loop": false,
+          "contact_frame_zero_based": 2,
+          "contact_time_ms": 105,
+          "total_ms": 399,
+          "source_row": 4,
+          "sha256": "9bb9a05ca3e08909ec4cd3de43f3241dfd12d7a4328a4d71d1023614b06d897c",
+          "engine_target": {
+            "durations_ms": [
+              40,
+              60,
+              70,
+              80
+            ],
+            "total_ms": 250,
+            "contact_frame_zero_based": 0,
+            "contact_time_ms": 40,
+            "playback": "piecewise_time_warp",
+            "windup_scale": 0.380952,
+            "followthrough_scale": 0.714286
+          }
+        },
+        "herido": {
+          "path": "art/gladiators/stage2/thraex/herido.png",
+          "cell_px": [
+            64,
+            64
+          ],
+          "pivot_px": [
+            32,
+            60
+          ],
+          "frames": 10,
+          "durations_ms": [
+            50,
+            45,
+            45,
+            43,
+            43,
+            43,
+            38,
+            38,
+            38,
+            38
+          ],
+          "loop": false,
+          "contact_frame_zero_based": null,
+          "contact_time_ms": null,
+          "total_ms": 421,
+          "source_row": 6,
+          "sha256": "79c2c557f48c5965304180e496b73ad1a77437468a69137e791697b53137db4a",
+          "engine_target": {
+            "durations_ms": [
+              40,
+              70,
+              80,
+              80,
+              90
+            ],
+            "total_ms": 360,
+            "contact_frame_zero_based": null,
+            "contact_time_ms": null,
+            "playback": "piecewise_time_warp",
+            "total_scale": 0.855107
+          }
+        }
+      }
+    }
+  },
+  "engine_grid": {
+    "target_cell_px": [
+      64,
+      64
+    ],
+    "extended_attack_cell_px": [
+      96,
+      64
+    ],
+    "pivot_px": [
+      32,
+      60
+    ],
+    "rescale": false,
+    "arena_nearest_scale": 2
+  }
+}
