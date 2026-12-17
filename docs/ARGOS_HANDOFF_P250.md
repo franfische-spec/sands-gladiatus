@@ -4,7 +4,7 @@
 **Repository:** `franfische-spec/sands-gladiatus`  
 **Branch:** `chatgpt/p250-stage2-preview-alignment`  
 **Implementation HEAD:** `43822c844dbadfbd46042b873f846cd18aaf7990`  
-**Latest branch tip:** `04599960783881096f24349633701feac6789c0f` (final exact-head CI passed)  
+**CI-validated runtime/test HEAD:** `04599960783881096f24349633701feac6789c0f`  
 **Base:** P249 `ee9293de0675c400dfd8b630d9a371b5d2206e95`.
 
 ## Outcome
@@ -45,7 +45,7 @@ Exact implementation HEAD `43822c844dbadfbd46042b873f846cd18aaf7990`:
 
 ## Final branch-tip validation — 2026-12-17
 
-The P250 implementation checkpoint remains `43822c844dbadfbd46042b873f846cd18aaf7990`. The branch then received documentation and continuity-test updates; no P250 runtime implementation files changed in that interval. The final branch tip is `04599960783881096f24349633701feac6789c0f` (10 commits after the implementation checkpoint; 24 commits ahead of P249 base `ee9293de0675c400dfd8b630d9a371b5d2206e95`, 0 behind).
+The P250 implementation checkpoint remains `43822c844dbadfbd46042b873f846cd18aaf7990`. The branch then received documentation and continuity-test updates; no P250 runtime implementation files changed after the implementation checkpoint. The exact runtime/test HEAD validated by CI was `04599960783881096f24349633701feac6789c0f` (10 commits after the implementation checkpoint; 24 commits ahead of P249 base `ee9293de0675c400dfd8b630d9a371b5d2206e95`, 0 behind at validation time). Documentation-only synchronization commits were added afterward; no runtime or test code changed after that CI run.
 
 - Final exact-head Game CI [50126622582](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622582): **success** on Ubuntu and Windows.
 - Final exact-head Godot Native CI [50126622583](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583): **success**, 49 successful steps, 0 failures; the optional diagnostics upload was skipped.
