@@ -975,6 +975,11 @@ func _weapon_trail_profile() -> Dictionary:
 	return profile
 
 func _draw() -> void:
+	# Stage 2 strips already contain authored weapon arcs and footfall silhouettes.
+	# The legacy overlays use the old 32x40 coordinate space and float when drawn
+	# over the 64x64 / 96x64 atlas cells, so keep them disabled for atlas playback.
+	if stage2_atlas_active:
+		return
 	var dust_profile := _footfall_dust_profile()
 	if not dust_profile.is_empty():
 		var dust_anchor: Vector2 = dust_profile.get("anchor", Vector2.ZERO)
