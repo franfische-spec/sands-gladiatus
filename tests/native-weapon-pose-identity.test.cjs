@@ -135,9 +135,9 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P246 is the unique latest handoff while P245 and P244 remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P246.md');
-  assert.match(latestHandoff, /^# P246 — Stage 2 contact-timing engine pass/);
+test('P247 is the unique latest handoff while P246, P245 and P244 remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P247.md');
+  assert.match(latestHandoff, /^# P247 — Stage 2 visual clock bridge (interim)/);
   assert.match(latestHandoff, /Next 1–3 actions/);
   assert.match(latestHandoff, /64×64/);
   assert.ok(roadmap.includes('**P245 historical handoff supplement:** [docs/ARGOS_HANDOFF_P245.md]'));
