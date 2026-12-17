@@ -160,11 +160,15 @@ static func atlas_frame_texture(school: String, track: String, frame_index_value
 		var cell_height := int(cell[1])
 		if cell_width <= 0 or cell_height <= 0:
 			return null
+		var atlas_row := int(profile.get("atlas_row", 0))
+		var atlas_y := atlas_row * cell_height
+		if atlas_row < 0 or atlas_y + cell_height > strip.get_height() or frame_count * cell_width > strip.get_width():
+			return null
 		var frame_textures: Array[Texture2D] = []
 		for index in range(frame_count):
 			var frame := AtlasTexture.new()
 			frame.atlas = strip
-			frame.region = Rect2(Vector2(index * cell_width, 0), Vector2(cell_width, cell_height))
+			frame.region = Rect2(Vector2(index * cell_width, atlas_y), Vector2(cell_width, cell_height))
 			frame.filter_clip = true
 			frame_textures.append(frame)
 		_atlas_frame_cache[cache_key] = frame_textures
