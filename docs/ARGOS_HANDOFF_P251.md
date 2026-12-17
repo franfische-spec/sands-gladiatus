@@ -10,7 +10,7 @@
 
 Add deterministic, read-only review sheets for the twelve curated Stage 2 runtime tracks across Murmillo and Thraex. The tool reads the existing P250 manifest and the twelve existing PNG strips; it never modifies the source assets, runtime animation library, simulator, combat state, damage, timers, save schema or art data.
 
-P250 provenance is retained: `blood_laurel_stage2_preview.zip` is the curated package and `blood-laurel-sprites.zip` its declared parent; 78/78 selected RGBA frames were verified byte-identical after translation. P250's implementation checkpoint is `43822c844dbadfbd46042b873f846cd18aaf7990`, and the exact runtime/test checkpoint `04599960783881096f24349633701feac6789c0f` passed Game CI and Godot Native CI (49 successful steps, zero failures, one optional diagnostics upload skipped). The 64×64 standard and 96×64 attack cells remain unchanged.
+P250 provenance is retained: `blood_laurel_stage2_preview.zip` is the curated package and `blood-laurel-sprites.zip` its declared parent; 78/78 selected RGBA frames were verified byte-identical after translation. P250's implementation checkpoint is `43822c844dbadfbd46042b873f846cd18aaf7990`, and the exact runtime/test checkpoint `04599960783881096f24349633701feac6789c0f` passed Game CI and Godot Native CI (49 successful steps, zero failures, one optional diagnostics upload skipped). Its four deterministic combat captures also verify the attacker's post-contact follow-through. The 64×64 standard and 96×64 attack cells remain unchanged.
 
 ## P251 implementation
 
