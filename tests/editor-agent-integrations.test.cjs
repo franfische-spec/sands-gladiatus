@@ -214,7 +214,7 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.match(handoffSupplement, /43822c844dbadfbd46042b873f846cd18aaf7990/);
   assert.match(handoffSupplement, /blood-laurel-sprites\.zip/);
   assert.match(handoffSupplement, /blood_laurel_stage2_preview\.zip/);
-  assert.match(handoffSupplement, /49 successes/);
+  assert.match(handoffSupplement, /49 successful steps/);
   assert.match(handoffSupplement, /follow-through/);
   assert.match(handoffSupplement, /78\/78/);
 });
