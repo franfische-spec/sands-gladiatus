@@ -72,6 +72,8 @@ test('deterministic contact capture validates actual atlas frames before, at and
   assert.match(contactCapture, /followthrough_elapsed_ms/);
   assert.match(contactCapture, /followthrough_file/);
   assert.match(contactCapture, /followthrough_target_track != "herido"/);
+  assert.match(contactCapture, /simulator\.battle\.is_empty\(\)/);
+  assert.doesNotMatch(contactCapture, /start_result\.get\("ok"/);
   assert.match(contactCapture, /three-phase contact sequence/);
   assert.doesNotMatch(contactCapture, /animation_frames\.size\(\)/);
   assert.doesNotMatch(contactCapture, /frame_cursor/);
