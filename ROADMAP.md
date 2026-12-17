@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P250.md](docs/ARGOS_HANDOFF_P250.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P251.md](docs/ARGOS_HANDOFF_P251.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1413,7 +1413,8 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] P249 connects the twelve P248-derived Stage 2 PNG strips to PixelFighter for Murmillo/Thraex guardia, correr, Tajo, Estocada, bloqueo and herido. Deterministic CI capture verifies the 280/300 ms contact boundary and 120 ms post-impact follow-through; Game CI passed Windows/Ubuntu and Godot Native CI passed 49 required steps. These strips derive from `blood-laurel-sprites.zip`, not the still-unverified `blood_laurel_stage2_preview.zip` requested as the approved source.
 - [x] P250 reconciles `blood_laurel_stage2_preview.zip` against its declared parent source and verifies 78/78 selected RGBA frames exactly; runtime uses the curated source-frame indices while reusing the P249 strips, with direct preview durations and the original 64×64/96×64 target cells.
 - [x] P250 runtime/test checkpoint `04599960783881096f24349633701feac6789c0f` verified on exact-head CI: Game CI [50126622582](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622582) passed Ubuntu/Windows; Godot Native CI [50126622583](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583) passed 49 steps (0 failures; one optional diagnostics upload skipped). Manual owner-side visual approval and target-GPU profiling remain open.
+- [x] P251 adds deterministic, read-only 2× review sheets and source/timing metadata for all six P250 Murmillo/Thraex tracks; CI artifact wiring is included.
 - [ ] Obtain owner visual approval through a normal-scale Windows/Linux playthrough. The preview package's README requires this; CI captures do not replace it.
 - [ ] Author/verify frame-level root displacement, weapon-tip coordinates and hitboxes before advancing the Stage 3 contact/geometry layer.
 
-**P246/P250 boundary:** preserve the 1v1 Murmillo/Thraex contact clock and current combat semantics. Do not change combat balance, team/FFA/beast simulation, save schema, or extend the Stage 2 art exception. P250 continues on `chatgpt/p250-stage2-preview-alignment`; no PR, merge, release or main change.
+**P246/P250 boundary:** preserve the 1v1 Murmillo/Thraex contact clock and current combat semantics. Do not change combat balance, team/FFA/beast simulation, save schema, or extend the Stage 2 art exception. P250/P251 Stage 2 review work continues on `chatgpt/p251-stage2-track-review`; no PR, merge, release or main change.

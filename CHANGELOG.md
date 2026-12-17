@@ -1,3 +1,11 @@
+## 2026-12-17 — P251 Stage 2 track review sheets
+
+- Added a read-only Godot 4.7.2 capture tool that produces labelled 2× nearest-neighbour review sheets for all six Stage 2 tracks in Murmillo and Thraex.
+- Each frame records curated output order, zero-based source index, direct duration and elapsed start/end time in a companion JSON manifest. Tajo/Estocada contact boundaries are highlighted after curated frame 4 at exactly 280/300 ms.
+- The capture validates source strip dimensions, selected-index bounds/order, direct playback timing and contact-time consistency before drawing. It does not touch combat simulation or production assets.
+- Added Node contracts and exact-head Game CI/Godot Native CI branch coverage. The native workflow captures and uploads the two review sheets plus metadata.
+- CI evidence: pending at this checkpoint. Manual owner-side normal-scale visual approval and target-GPU profiling remain pending.
+
 ## 2026-12-17 — P250 curated Stage 2 preview alignment
 
 - Located the exact `blood_laurel_stage2_preview.zip` Library package (1,159,688 bytes; SHA-256 `f16e57189e7651ec1d22f2f33e31ed6016a62b196a60150c2626821054e5af98`). Its README names `blood-laurel-sprites.zip` (SHA-256 `b4608ba08bd85f4ae9cd95df0ed76ebf8f2571c2dd78f8fed91a7e48e506fc03`) as the parent source.

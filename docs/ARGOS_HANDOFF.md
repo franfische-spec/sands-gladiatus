@@ -2620,3 +2620,20 @@ The P250 implementation checkpoint remains `43822c844dbadfbd46042b873f846cd18aaf
 - Final-run Stage 2 contact review [17149849368](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17149849368), production pixel atlas [17149904520](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17149904520), desktop builds [17151185655](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17151185655), and Arena frame-budget data [17150996085](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583/artifacts/17150996085).
 
 The exact branch tip is therefore CI-validated. This does not replace owner-side normal-scale visual approval or target-GPU profiling. No PR, merge, release, or `main` change was made.
+
+## P251 — Stage 2 track review sheets (2026-12-17)
+
+- Branch: `chatgpt/p251-stage2-track-review`; base HEAD: `6c26cab01240d0162f1598083233dfc56421a7fa`.
+- Added `tools/capture_stage2_track_review.gd`, a read-only Godot capture utility that exports one labelled 2× nearest-neighbour contact sheet for each of Murmillo and Thraex. The sheets show all six curated tracks, output order, source-frame indices, per-frame duration, elapsed start time and the exact contact marker after Tajo/Estocada output frame 4.
+- Added `tests/native-stage2-track-review.test.cjs` for manifest, source mapping, contact timing, read-only behavior and CI artifact wiring.
+- Updated `.github/workflows/ci.yml` and `.github/workflows/godot-native.yml` to run on the P251 branch. Godot Native CI now captures and uploads `blood-and-laurel-stage2-track-review`.
+- Updated `tests/editor-agent-integrations.test.cjs` so the repository bootstrap contract requires the newest P251 supplement.
+- Updated `docs/ARGOS_HANDOFF_P251.md`, `CHANGELOG.md` and `ROADMAP.md` for continuity. All changes are isolated to the P251 branch.
+- Exact-head Game CI and Godot Native CI: pending. Visual review and target-GPU profiling on owner hardware remain pending. No PR, merge, release, `main` change or owner-PC access.
+
+**Next 1–3 actions**
+1. Run exact-head Game CI and Godot Native CI; inspect both review PNGs and metadata artifact.
+2. Fix any Godot 4.7.2 parse/render, frame-crop, contact-marker or workflow-contract failures.
+3. Keep P251 isolated; manual art approval and target-GPU profiling remain owner-side work.
+
+**Boundary:** review tooling only; preserve P250's 64×64/96×64 frames, 280/300 ms contact timing, P246 simulator, production assets, save schema and combat balance.

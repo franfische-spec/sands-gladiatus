@@ -1,0 +1,72 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/stage2_atlases.json'), 'utf8'));
+const capture = fs.readFileSync(path.join(root, 'tools/capture_stage2_track_review.gd'), 'utf8');
+const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+
+const schools = ['murmillo', 'thraex'];
+const tracks = ['guardia', 'correr', 'tajo', 'estocada', 'bloqueo', 'herido'];
+
+test('Stage 2 review covers only the curated Murmillo and Thraex runtime tracks', () => {
+  assert.deepEqual(Object.keys(manifest.schools).sort(), schools.slice().sort());
+  assert.match(capture, /const SCHOOL_ORDER := \["murmillo", "thraex"\]/);
+  assert.match(capture, /const TRACK_ORDER := \["guardia", "correr", "tajo", "estocada", "bloqueo", "herido"\]/);
+  assert.match(capture, /const DISPLAY_SCALE := 2/);
+});
+
+for (const school of schools) {
+  for (const track of tracks) {
+    test('review selection ' + school + '/' + track + ' matches the manifest source and timing', () => {
+      const entry = manifest.schools[school].tracks[track];
+      assert.ok(entry, 'missing manifest track ' + school + '/' + track);
+      assert.equal(entry.frames, entry.selected_source_indices_zero_based.length);
+      assert.equal(entry.frames, entry.durations_ms.length);
+      assert.equal(entry.total_ms, entry.durations_ms.reduce((sum, value) => sum + value, 0));
+      assert.equal(entry.engine_target.playback, 'direct');
+      assert.deepEqual(entry.engine_target.durations_ms, entry.durations_ms);
+      assert.match(capture, /selected_source_indices_zero_based/);
+      assert.match(capture, /elapsed_start_ms/);
+      assert.match(capture, /elapsed_end_ms/);
+    });
+  }
+}
+
+test('contact marker is drawn after the authored contact frame without changing combat logic', () => {
+  for (const school of schools) {
+    for (const track of ['tajo', 'estocada']) {
+      const entry = manifest.schools[school].tracks[track];
+      const contactFrame = entry.contact_frame_zero_based;
+      const expectedTime = entry.durations_ms.slice(0, contactFrame + 1).reduce((sum, value) => sum + value, 0);
+      assert.equal(entry.contact_time_ms, expectedTime);
+      assert.equal(entry.engine_target.contact_time_ms, expectedTime);
+      assert.equal(entry.engine_target.contact_frame_zero_based, contactFrame);
+    }
+  }
+  assert.match(capture, /card_after_contact_x/);
+  assert.match(capture, /contact_boundary_after_frame/);
+  assert.doesNotMatch(capture, /_begin_stage2_attack|_advance_actor|apply_damage|CombatSimulator/);
+});
+
+test('review uses native source strips and nearest-neighbour viewport rendering', () => {
+  assert.match(capture, /Image\.load_from_file/);
+  assert.match(capture, /get_region\(Rect2i/);
+  assert.match(capture, /ImageTexture\.create_from_image/);
+  assert.match(capture, /TEXTURE_FILTER_NEAREST/);
+  assert.match(capture, /RenderingServer\.frame_post_draw/);
+  assert.match(capture, /save_png/);
+  assert.match(capture, /source_image\.convert\(Image\.FORMAT_RGBA8\)/);
+});
+
+test('Godot Native CI creates and uploads both school review sheets plus metadata', () => {
+  assert.match(workflow, /capture_stage2_track_review\.gd/);
+  assert.match(workflow, /stage2-track-review-murmillo\.png/);
+  assert.match(workflow, /stage2-track-review-thraex\.png/);
+  assert.match(workflow, /stage2-track-review\.json/);
+  assert.match(workflow, /blood-and-laurel-stage2-track-review/);
+});
