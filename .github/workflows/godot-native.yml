@@ -6,6 +6,7 @@ on:
       - migration/godot-4-runtime
       - chatgpt/p234-arena-visual-pass
       - chatgpt/p235-gladiator-design-pass
+      - chatgpt/p248-stage2-atlas-runtime
     paths-ignore:
       - '**/*.md'
   pull_request:
