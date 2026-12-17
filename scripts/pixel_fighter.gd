@@ -332,7 +332,6 @@ func _set_stage2_atlas_track(school: String, track: String, elapsed_ms: float, e
 	if sprite != null:
 		sprite.region_enabled = true
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.scale = Vector2(0.5, 0.5)
 		sprite.texture = stage2_atlas_texture
 		sprite.flip_h = facing_left
 	if frame_changed:
@@ -781,10 +780,14 @@ func _sync_sprite_transform() -> void:
 		return
 	if stage2_atlas_active:
 		sprite.centered = false
-		sprite.scale = Vector2(0.5, 0.5)
-		var atlas_offset := Vector2(0.0, 10.0)
-		if facing_left and stage2_atlas_cell_size.x > 64:
-			atlas_offset.x = -16.0
+		var display_scale := maxf(1.0, scale.x)
+		sprite.scale = Vector2(2.0 / display_scale, 2.0 / display_scale)
+		var pivot := STAGE2_ATLAS_SCRIPT.pivot_px(stage2_atlas_school, stage2_atlas_track)
+		var pivot_x := float(stage2_atlas_cell_size.x) - pivot.x if facing_left else pivot.x
+		var atlas_offset := Vector2(
+			16.0 - 2.0 * pivot_x / display_scale,
+			40.0 - 2.0 * pivot.y / display_scale
+		)
 		sprite.position = atlas_offset + pose_offset
 		sprite.rotation = 0.0
 		return
