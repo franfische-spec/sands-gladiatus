@@ -1,6 +1,7 @@
 extends SceneTree
 
 const MANIFEST_PATH := "res://data/stage2_atlases.json"
+const ANIMATION_DATA_PATH := "res://data/stage2_animations.json"
 const OUTPUT_DIRECTORY := "res://art/generated/stage2-track-review"
 const SCHOOL_ORDER := ["murmillo", "thraex"]
 const TRACK_ORDER := ["guardia", "correr", "tajo", "estocada", "bloqueo", "herido"]
@@ -25,7 +26,7 @@ class TrackReviewCanvas extends Control:
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(canvas_size)), Color("#17130f"))
 		draw_string(ThemeDB.fallback_font, Vector2(24, 37), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("#eadfc9"))
-		draw_string(ThemeDB.fallback_font, Vector2(24, 62), "2x nearest-neighbour  |  OUT = curated playback order  |  SRC = zero-based source frame", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#ab9b82"))
+		draw_string(ThemeDB.fallback_font, Vector2(24, 62), "2x nearest-neighbour  |  cyan = weapon base  |  coral = weapon tip  |  R = cumulative root px", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#ab9b82"))
 
 		for row_index in range(rows.size()):
 			var row: Dictionary = rows[row_index]
@@ -60,6 +61,15 @@ class TrackReviewCanvas extends Control:
 				if texture_value is Texture2D:
 					var sprite_rect := Rect2(Vector2(card_x + 6.0, row_y + 27), Vector2(frame_width, frame_height))
 					draw_texture_rect(texture_value as Texture2D, sprite_rect, false)
+				var base_value: Array = frame_data.get("weapon_base_px", [])
+				var tip_value: Array = frame_data.get("weapon_tip_px", [])
+				if base_value.size() == 2 and tip_value.size() == 2:
+					var base_point := Vector2(card_x + 6.0 + float(base_value[0]) * DISPLAY_SCALE, row_y + 27.0 + float(base_value[1]) * DISPLAY_SCALE)
+					var tip_point := Vector2(card_x + 6.0 + float(tip_value[0]) * DISPLAY_SCALE, row_y + 27.0 + float(tip_value[1]) * DISPLAY_SCALE)
+					draw_line(base_point, tip_point, Color("#63cbd0"), 2.0, false)
+					draw_circle(base_point, 3.0, Color("#63cbd0"))
+					draw_circle(tip_point, 3.5, Color("#ff755f"))
+					draw_string(ThemeDB.fallback_font, Vector2(card_x + card_width - 42.0, row_y + 23), "R%+d" % int(frame_data.get("root_offset_px", 0)), HORIZONTAL_ALIGNMENT_RIGHT, 38, 9, Color("#86cfd0"))
 
 				draw_string(ThemeDB.fallback_font, Vector2(card_x + 6.0, row_y + 165), "SRC %02d" % int(frame_data.get("source_frame_index_zero_based", -1)), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#d0c0a6"))
 				draw_string(ThemeDB.fallback_font, Vector2(card_x + 6.0, row_y + 181), "%d ms  |  T+%d" % [int(frame_data.get("duration_ms", 0)), int(frame_data.get("elapsed_start_ms", 0))], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#a99a84"))
@@ -96,6 +106,18 @@ func _run() -> void:
 		quit(1)
 		return
 
+	var animation_file := FileAccess.open(ANIMATION_DATA_PATH, FileAccess.READ)
+	if animation_file == null:
+		push_error("Could not open Stage 2 animation geometry data: %s" % ANIMATION_DATA_PATH)
+		quit(1)
+		return
+	var animation_parsed: Variant = JSON.parse_string(animation_file.get_as_text())
+	animation_file.close()
+	if not (animation_parsed is Dictionary):
+		push_error("Stage 2 animation geometry data is not a JSON object.")
+		quit(1)
+		return
+	var animation_schools: Dictionary = animation_parsed.get("schools", {})
 	var school_source: Dictionary = parsed.get("schools", {})
 	var output_manifest: Dictionary = {
 		"schema_version": 1,
@@ -103,6 +125,7 @@ func _run() -> void:
 		"source_manifest": MANIFEST_PATH,
 		"display_scale": DISPLAY_SCALE,
 		"filter": "nearest",
+		"geometry_overlay": "cyan=weapon base, coral=weapon tip, R=cumulative root offset in source pixels; approximate hand-annotated data",
 		"schools": {}
 	}
 
@@ -156,6 +179,17 @@ func _run() -> void:
 				push_error("Contact frame is outside the curated track for %s/%s." % [school, track])
 				quit(1)
 				return
+			var action_value: Variant = animation_schools.get(school, {}).get("actions", {}).get(track, {})
+			var action_entry: Dictionary = action_value if action_value is Dictionary else {}
+			var base_points: Array = action_entry.get("weapon_base_by_frame_px", [])
+			var tip_points: Array = action_entry.get("weapon_tip_by_frame_px", [])
+			var root_offsets: Array = action_entry.get("root_dx_px", [])
+			var has_weapon_geometry := track in ["tajo", "estocada"]
+			if has_weapon_geometry and (base_points.size() != frames or tip_points.size() != frames or root_offsets.size() != frames):
+				push_error("Per-frame attack geometry is incomplete for %s/%s." % [school, track])
+				quit(1)
+				return
+
 			var running_ms := 0
 			var frame_rows: Array = []
 			var frame_metadata: Array = []
@@ -184,16 +218,24 @@ func _run() -> void:
 					"duration_ms": duration_ms,
 					"elapsed_start_ms": running_ms
 				}
-				frame_rows.append(frame_row)
-				selected_metadata.append(source_index)
-				frame_metadata.append({
+				var frame_map_entry: Dictionary = {
 					"output_index_zero_based": output_index,
 					"source_frame_index_zero_based": source_index,
 					"duration_ms": duration_ms,
 					"elapsed_start_ms": running_ms,
 					"elapsed_end_ms": running_ms + duration_ms,
 					"contact_boundary_after_frame": output_index == contact_frame
-				})
+				}
+				if has_weapon_geometry:
+					frame_row["weapon_base_px"] = base_points[output_index]
+					frame_row["weapon_tip_px"] = tip_points[output_index]
+					frame_row["root_offset_px"] = root_offsets[output_index]
+					frame_map_entry["weapon_base_px"] = base_points[output_index]
+					frame_map_entry["weapon_tip_px"] = tip_points[output_index]
+					frame_map_entry["root_offset_px"] = root_offsets[output_index]
+				frame_rows.append(frame_row)
+				selected_metadata.append(source_index)
+				frame_metadata.append(frame_map_entry)
 				running_ms += duration_ms
 
 			if int(entry.get("total_ms", -1)) != running_ms:

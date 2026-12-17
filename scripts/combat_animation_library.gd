@@ -74,6 +74,29 @@ static func contact_geometry(school: String, action: String) -> Dictionary:
 	return contact.duplicate(true) if contact is Dictionary else {}
 
 
+static func frame_contact_geometry(school: String, action: String, frame_index_value: int) -> Dictionary:
+	var geometry := contact_geometry(school, action)
+	if geometry.is_empty():
+		return {}
+	var profile := action_profile(school, action)
+	var bases: Array = profile.get("weapon_base_by_frame_px", [])
+	var tips: Array = profile.get("weapon_tip_by_frame_px", [])
+	if bases.is_empty() and tips.is_empty():
+		return geometry
+	var durations: Array = profile.get("durations_ms", [])
+	if bases.size() != durations.size() or tips.size() != durations.size() or bases.size() != tips.size():
+		return {}
+	var frame_index_safe := clampi(frame_index_value, 0, bases.size() - 1)
+	var base_value: Variant = bases[frame_index_safe]
+	var tip_value: Variant = tips[frame_index_safe]
+	if not (base_value is Array) or not (tip_value is Array) or base_value.size() != 2 or tip_value.size() != 2:
+		return {}
+	geometry["weapon_base_px"] = base_value.duplicate()
+	geometry["weapon_tip_px"] = tip_value.duplicate()
+	geometry["frame_index_zero_based"] = frame_index_safe
+	return geometry
+
+
 static func simulation_units_per_pixel() -> float:
 	_ensure_loaded()
 	return float(_data.get("simulation_units_per_pixel", 2.0))

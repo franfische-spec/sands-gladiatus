@@ -2639,3 +2639,21 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Keep P251 isolated; manual art approval and target-GPU profiling remain owner-side work.
 
 **Boundary:** review tooling only; preserve P250's 64×64/96×64 frames, 280/300 ms contact timing, P246 simulator, production assets, save schema and combat balance.
+
+
+## P252 — Stage 2 frame geometry and impact alignment (2026-12-17)
+
+- Resumed after owner approval of the P251 Murmillo/Thraex curated animation-sheet direction. This approval is for the sheets/tracks only; target-PC visual and GPU performance sign-off are still outstanding.
+- Created isolated branch `chatgpt/p252-stage2-contact-geometry` from P251 HEAD `d22e8a92bded32540e9360fad1f808b887816c13`.
+- Added approximate per-frame weapon base/tip annotations for the eight curated Tajo/Estocada frames in both schools. Output frame 5 must preserve the existing P246 contact coordinates at 280/300 ms; the target hurtbox and combat coefficients are unchanged.
+- Added frame-specific geometry lookup to CombatAnimationLibrary and routed the simulator's existing deferred contact test through the frame active at the exact contact timestamp. PixelFighter projects the same visible frame tip through the sprite transform; ArenaStage uses it for Stage 2 impact placement.
+- Extended the P251 review capture with read-only base/tip overlays and cumulative root-offset labels. Added Node and native Godot contracts for the four school/action combinations, contact-pose parity, coordinate bounds and root-motion closure.
+- Added the P252 branch to Game CI and Godot Native CI. Exact-head results are pending at this checkpoint; no tests are claimed passed here.
+- The owner explicitly requested no Prometheor use; no Prometheor calls, local PC access or owner-side editor integration was used. No PR, merge, release or `main` change.
+
+**Next 1–3 actions**
+1. Run exact-head Game CI and Godot Native CI; inspect the P252 geometry-overlay sheets and deterministic contact captures.
+2. Fix any parser, transform, annotation or contact regression and revalidate the exact branch HEAD.
+3. Keep this work isolated. Do not expand beyond Murmillo/Thraex or alter combat balance without a separate review.
+
+**Boundary:** P246 combat timing, 64×64/96×64 frames, pivot, nearest-neighbour scale, save schema, damage coefficients, team/FFA/beast logic and legacy 32×40 renderer remain unchanged.

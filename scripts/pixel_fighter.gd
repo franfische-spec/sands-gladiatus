@@ -335,6 +335,32 @@ func _set_stage2_track_visual(school: String, track: String, elapsed_ms: float, 
 	return true
 
 
+func stage2_weapon_tip_global() -> Vector2:
+	return _stage2_weapon_point_global("weapon_tip_px")
+
+
+func stage2_weapon_base_global() -> Vector2:
+	return _stage2_weapon_point_global("weapon_base_px")
+
+
+func _stage2_weapon_point_global(geometry_key: String) -> Vector2:
+	if sprite == null or not is_instance_valid(sprite) or not sprite.centered:
+		return Vector2.ZERO
+	if stage2_visual_track not in ["tajo", "estocada"] or stage2_visual_frame < 0:
+		return Vector2.ZERO
+	var geometry := STAGE2_ANIMATION_SCRIPT.frame_contact_geometry(stage2_visual_school, stage2_visual_track, stage2_visual_frame)
+	var point_value: Variant = geometry.get(geometry_key, [])
+	var profile := STAGE2_ANIMATION_SCRIPT.atlas_track_profile(stage2_visual_school, stage2_visual_track)
+	var cell: Array = profile.get("cell_px", [])
+	if not (point_value is Array) or point_value.size() != 2 or cell.size() != 2:
+		return Vector2.ZERO
+	var point_x := float(point_value[0])
+	if facing_left:
+		point_x = float(cell[0]) - point_x
+	var local_point := Vector2(point_x - float(cell[0]) * 0.5, float(point_value[1]) - float(cell[1]) * 0.5)
+	return sprite.to_global(local_point)
+
+
 func _update_stage2_atlas_texture() -> void:
 	if stage2_visual_track.is_empty() or sprite == null:
 		return

@@ -10,6 +10,7 @@ on:
       - chatgpt/p248-stage2-atlas-fix
       - chatgpt/p250-stage2-preview-alignment
       - chatgpt/p251-stage2-track-review
+      - chatgpt/p252-stage2-contact-geometry
     paths-ignore:
       - '**/*.md'
   pull_request:

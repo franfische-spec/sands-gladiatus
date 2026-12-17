@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P251.md](docs/ARGOS_HANDOFF_P251.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P252.md](docs/ARGOS_HANDOFF_P252.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1415,7 +1415,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] P250 runtime/test checkpoint `04599960783881096f24349633701feac6789c0f` verified on exact-head CI: Game CI [50126622582](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622582) passed Ubuntu/Windows; Godot Native CI [50126622583](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50126622583) passed 49 steps (0 failures; one optional diagnostics upload skipped). Manual owner-side visual approval and target-GPU profiling remain open.
 - [x] P251 adds deterministic, read-only 2× review sheets and source/timing metadata for all six P250 Murmillo/Thraex tracks; CI artifact wiring is included.
 - [x] P251 exact-head Game CI [50144515352](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515352) passed Ubuntu/Windows; Godot Native CI [50144515343](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343) passed 52 steps with zero failures. Review sheets, contact captures, atlas, Arena budget and Windows/Linux builds were uploaded. Owner normal-scale art approval and target-GPU profiling remain open.
-- [ ] Obtain owner visual approval through a normal-scale Windows/Linux playthrough. The preview package's README requires this; CI captures do not replace it.
-- [ ] Author/verify frame-level root displacement, weapon-tip coordinates and hitboxes before advancing the Stage 3 contact/geometry layer.
+- [x] Owner approved the curated Murmillo/Thraex Stage 2 animation-sheet direction on 2026-12-17. Full normal-scale Windows/Linux playthrough and target-GPU profiling remain open.
+- [ ] Complete P252 frame-specific weapon geometry and impact alignment; implementation is on `chatgpt/p252-stage2-contact-geometry` pending exact-head CI and overlay review.
 
-**P246/P250 boundary:** preserve the 1v1 Murmillo/Thraex contact clock and current combat semantics. Do not change combat balance, team/FFA/beast simulation, save schema, or extend the Stage 2 art exception. P250/P251 Stage 2 review work continues on `chatgpt/p251-stage2-track-review`; no PR, merge, release or main change.
+**P246/P250 boundary:** preserve the 1v1 Murmillo/Thraex contact clock and current combat semantics. Do not change combat balance, team/FFA/beast simulation, save schema, or extend the Stage 2 art exception. P252 Stage 2 frame-geometry work continues on `chatgpt/p252-stage2-contact-geometry`; no PR, merge, release or main change.

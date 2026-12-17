@@ -1,3 +1,12 @@
+## 2026-12-17 — P252 Stage 2 frame geometry and impact alignment
+
+- Recorded owner approval of the P251 Murmillo and Thraex animation-sheet direction. This approves the curated tracks, not a target-PC playthrough or GPU performance sign-off.
+- Added approximate per-frame weapon-base and weapon-tip annotations for all eight curated Tajo/Estocada frames in both schools. Output frame 5 must match the existing P246 contact coordinates exactly.
+- Added frame-specific geometry lookup and routed the existing deferred contact check through the frame active at the contact timestamp. The hurtbox, 280/300 ms contact clock, damage resolver and combat coefficients are unchanged.
+- PixelFighter now projects the visible Stage 2 weapon tip through the actual Sprite2D pivot/scale/facing transform. Arena hit effects use that point for Stage 2 cuts and thrusts; other combat presentation routes remain unchanged.
+- Extended the read-only P251 review sheets with base-to-tip overlays and cumulative root-offset labels. Added Node/Godot contracts for frame coverage, contact parity, coordinate bounds, mirrored presentation and root-motion closure.
+- Exact-head Game CI and Godot Native CI are triggered on the isolated P252 branch; their final results are pending.
+
 ## 2026-12-17 — P251 Stage 2 track review sheets
 
 - Added a read-only Godot 4.7.2 capture tool that produces labelled 2× nearest-neighbour review sheets for all six Stage 2 tracks in Murmillo and Thraex.

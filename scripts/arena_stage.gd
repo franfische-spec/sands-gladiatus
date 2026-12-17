@@ -374,8 +374,11 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 			var solo_position := _solo_actor_impact_position(target_sprite, kind)
 			if kind == "hit" and not impact_ranged and source_sprite != null and target_sprite != null:
 				var attacker_contact := _fighter_weapon_contact(source_sprite)
-				var defender_contact := _solo_actor_impact_position(target_sprite, "hit")
-				solo_position = (attacker_contact + defender_contact) * 0.5
+				if source_sprite.stage2_visual_track in ["tajo", "estocada"] and attacker_contact != Vector2.ZERO:
+					solo_position = attacker_contact
+				else:
+					var defender_contact := _solo_actor_impact_position(target_sprite, "hit")
+					solo_position = (attacker_contact + defender_contact) * 0.5
 			elif kind == "parry" and source_sprite != null and target_sprite != null:
 				var defender_weapon_contact := _fighter_weapon_contact(source_sprite)
 				var attacker_weapon_contact := _fighter_weapon_contact(target_sprite)
@@ -419,6 +422,10 @@ func _fighter_weapon_contact(fighter: PixelFighter) -> Vector2:
 			muzzle.y -= 1.0
 		muzzle += fighter.pose_offset
 		return fighter.position + Vector2(muzzle.x * fighter.scale.x, muzzle.y * fighter.scale.y)
+	if fighter.stage2_visual_track in ["tajo", "estocada"]:
+		var stage2_tip := fighter.stage2_weapon_tip_global()
+		if stage2_tip != Vector2.ZERO:
+			return stage2_tip
 	var profile: Dictionary = fighter._weapon_trail_profile()
 	var tip := Vector2(profile.get("tip", Vector2i(30, 21)))
 	if fighter.facing_left:

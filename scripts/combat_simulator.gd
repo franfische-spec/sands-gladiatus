@@ -1070,7 +1070,8 @@ func _next_stage2_contact_slice(acting_order: Array, maximum_dt: float) -> float
 
 func _stage2_contact_geometry_valid(attacker: Dictionary, defender: Dictionary, action: String, gap: float) -> bool:
 	var school := str(attacker.get("classId", "")).to_lower()
-	var geometry := STAGE2_ANIMATION_SCRIPT.contact_geometry(school, action)
+	var contact_frame := STAGE2_ANIMATION_SCRIPT.frame_index(school, action, float(attacker.get("stage2AttackElapsedMs", 0.0)))
+	var geometry := STAGE2_ANIMATION_SCRIPT.frame_contact_geometry(school, action, contact_frame)
 	if geometry.is_empty():
 		return gap <= BASE_MELEE_RANGE + 12.0
 	var base_value: Array = geometry.get("weapon_base_px", [])

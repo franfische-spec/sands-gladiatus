@@ -54,6 +54,15 @@ test('solo and team arena paths both continue to pass simulator actor state', ()
   assert.match(arenaStage, /fighter\.set_actor_visual_state\(fighter_data\)/);
 });
 
+test('Stage 2 weapon-tip presentation follows the selected atlas frame and mirrors left-facing fighters', () => {
+  assert.match(pixelFighter, /func stage2_weapon_tip_global\(\)/);
+  assert.match(pixelFighter, /frame_contact_geometry\(stage2_visual_school, stage2_visual_track, stage2_visual_frame\)/);
+  assert.match(pixelFighter, /if facing_left:/);
+  assert.match(pixelFighter, /point_x = float\(cell\[0\]\) - point_x/);
+  assert.match(pixelFighter, /sprite\.to_global\(local_point\)/);
+  assert.match(arenaStage, /source_sprite\.stage2_visual_track in \["tajo", "estocada"\]/);
+});
+
 test('Stage 2 contact boundaries remain aligned with the P246 simulator', () => {
   for (const school of ['murmillo', 'thraex']) {
     assert.equal(manifest.schools[school].tracks.tajo.engine_target.contact_time_ms, 280);
