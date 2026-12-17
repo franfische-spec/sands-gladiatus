@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P249.md](docs/ARGOS_HANDOFF_P249.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P250.md](docs/ARGOS_HANDOFF_P250.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1402,6 +1402,8 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 
 **P246 handoff supplement:** [docs/ARGOS_HANDOFF_P246.md](docs/ARGOS_HANDOFF_P246.md).
 
+**P249 historical handoff supplement:** [docs/ARGOS_HANDOFF_P249.md](docs/ARGOS_HANDOFF_P249.md).
+
 - [x] Record the exact P246 Tajo (470 ms total / 280 ms contact) and Estocada (490 ms total / 300 ms contact) frame timing for Murmillo and Thraex.
 - [x] Add a separate animation timing/contact library and explicitly label hand-annotated weapon geometry and derived root motion; the source manifest does not include those values.
 - [x] Defer damage, parry and evade checks until the authored contact boundary in solo Murmillo/Thraex melee bouts; subdivide the existing 50 ms tick only at pending contact moments.
@@ -1409,7 +1411,8 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add Node and native Godot checks for timing markers, contact geometry and the P246 rule exception.
 - [x] Exact-head Game CI and Godot Native CI passed: Game CI 49925310118 (Ubuntu/Windows) and Godot Native CI 49925310081 (46 steps, including deterministic 1v1 outcome, Allegro/atlas validation, captures, frame-budget profiling, Windows/Linux exports).
 - [x] P249 connects the twelve P248-derived Stage 2 PNG strips to PixelFighter for Murmillo/Thraex guardia, correr, Tajo, Estocada, bloqueo and herido. Deterministic CI capture verifies the 280/300 ms contact boundary and 120 ms post-impact follow-through; Game CI passed Windows/Ubuntu and Godot Native CI passed 49 required steps. These strips derive from `blood-laurel-sprites.zip`, not the still-unverified `blood_laurel_stage2_preview.zip` requested as the approved source.
-- [ ] Obtain and reconcile the intended `blood_laurel_stage2_preview.zip`; verify source provenance/approval and decide whether the derived P248 strips should remain or be replaced before calling the artwork approved.
-- [ ] Capture a deterministic 1v1 sequence and inspect at normal Arena scale; target-PC/GPU playthrough remains owner-side.
+- [x] P250 reconciles `blood_laurel_stage2_preview.zip` against its declared parent source and verifies 78/78 selected RGBA frames exactly; runtime uses the curated source-frame indices while reusing the P249 strips, with direct preview durations and the original 64×64/96×64 target cells.
+- [ ] Obtain owner visual approval through a normal-scale Windows/Linux playthrough. The preview package's README requires this; CI captures do not replace it.
+- [ ] Author/verify frame-level root displacement, weapon-tip coordinates and hitboxes before advancing the Stage 3 contact/geometry layer.
 
-**P246 boundary:** 1v1 Murmillo/Thraex contact timing only. Do not change combat balance, team/FFA/beast simulation, save schema, or advance to Stage 4. P249 continues the runtime presentation work on `chatgpt/p248-stage2-atlas-fix`; no PR, merge, release or main change.
+**P246/P250 boundary:** preserve the 1v1 Murmillo/Thraex contact clock and current combat semantics. Do not change combat balance, team/FFA/beast simulation, save schema, or extend the Stage 2 art exception. P250 continues on `chatgpt/p250-stage2-preview-alignment`; no PR, merge, release or main change.
