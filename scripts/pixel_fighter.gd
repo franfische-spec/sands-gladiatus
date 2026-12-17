@@ -237,7 +237,10 @@ func set_combat_pose(pose: String) -> void:
 func set_actor_visual_state(actor: Dictionary) -> void:
 	var school := str(actor.get("classId", fighter_data.get("classId", ""))).to_lower()
 	var action := str(actor.get("stage2AttackAction", "")).to_lower()
-	set_facing(int(actor.get("stage2Facing", actor.get("facing", 1))))
+	if actor.has("stage2Facing"):
+		set_facing(int(actor.get("stage2Facing", 1)))
+	elif actor.has("facing"):
+		set_facing(int(actor.get("facing", 1)))
 	if school in ["murmillo", "thraex"] and action in ["tajo", "estocada"] and not BEAST_RULES_SCRIPT.is_beast_actor(actor):
 		_set_stage2_attack_visual(school, action, float(actor.get("stage2AttackElapsedMs", 0.0)))
 		return
