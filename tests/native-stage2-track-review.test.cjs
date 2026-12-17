@@ -34,8 +34,8 @@ for (const school of schools) {
       assert.match(capture, /selected_source_indices_zero_based/);
       assert.match(capture, /elapsed_start_ms/);
       assert.match(capture, /elapsed_end_ms/);
-  assert.match(capture, /\"frame_count\": frames/);
-  assert.match(capture, /\"frame_map\": frame_metadata/);
+      assert.ok(capture.includes('"frame_count": frames'));
+      assert.ok(capture.includes('"frame_map": frame_metadata'));
       assert.ok(capture.includes('var selected_metadata: Array[int] = []'));
       assert.ok(capture.includes('selected_metadata.append(source_index)'));
       assert.ok(capture.includes('draw_texture_rect(texture_value as Texture2D'));
