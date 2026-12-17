@@ -4,7 +4,9 @@
 - Each frame records curated output order, zero-based source index, direct duration and elapsed start/end time in a companion JSON manifest. Tajo/Estocada contact boundaries are highlighted after curated frame 4 at exactly 280/300 ms.
 - The capture validates source strip dimensions, selected-index bounds/order, direct playback timing and contact-time consistency before drawing. It does not touch combat simulation or production assets.
 - Added Node contracts and exact-head Game CI/Godot Native CI branch coverage. The native workflow captures and uploads the two review sheets plus metadata.
-- CI evidence: pending at this checkpoint. Manual owner-side normal-scale visual approval and target-GPU profiling remain pending.
+- Final exact-head code/test checkpoint `69d02ce924edac0def302c08d3846c1debb6d545`: Game CI [50144515352](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515352) passed Ubuntu/Windows; Godot Native CI [50144515343](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343) passed all 52 workflow steps (zero failed steps; optional diagnostics upload skipped).
+- Review artifact [17158153268](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158153268); Stage 2 contact [17158073383](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158073383); Arena frame budget [17158568688](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158568688); production atlas [17158817669](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158817669); Windows/Linux desktop builds [17158723180](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158723180).
+- Inspected both sheets and validated the final JSON: 12 tracks across two schools; integer source indices; exact Tajo/Estocada contacts at 280/300 ms. Manual normal-scale owner visual approval and target-GPU profiling remain pending.
 
 ## 2026-12-17 — P250 curated Stage 2 preview alignment
 
