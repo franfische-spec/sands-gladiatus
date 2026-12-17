@@ -78,6 +78,7 @@ test('P252 review overlays per-frame weapon geometry and cumulative root motion 
   assert.match(capture, /draw_circle\(tip_point/);
   assert.match(capture, /root_offset_px/);
   assert.match(capture, /geometry_overlay/);
+  assert.match(capture, /var has_weapon_geometry: bool = track in/);
   assert.doesNotMatch(capture, /apply_damage|CombatSimulator|_advance_actor/);
 });
 
