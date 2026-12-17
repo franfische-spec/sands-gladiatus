@@ -13,6 +13,11 @@ const MARGIN := 24
 
 
 class TrackReviewCanvas extends Control:
+	const DISPLAY_SCALE := 2
+	const HEADER_HEIGHT := 82
+	const ROW_HEIGHT := 196
+	const FRAME_START_X := 276
+	const CELL_GAP := 12
 	var heading: String = ""
 	var rows: Array = []
 	var canvas_size: Vector2i = Vector2i.ZERO
@@ -225,14 +230,14 @@ func _run() -> void:
 			school_metadata["tracks"][track] = {
 				"source_strip": source_path,
 				"cell_px": cell,
-				"frames": frames,
+				"frame_count": frames,
 				"source_frame_count": source_frame_count,
 				"selected_source_indices_zero_based": selected_indices,
 				"durations_ms": durations,
 				"total_ms": running_ms,
 				"contact_frame_zero_based": contact_frame if contact_frame >= 0 else null,
 				"contact_time_ms": int(contact_time_value) if contact_time_value != null else null,
-				"frames": frame_metadata
+				"frame_map": frame_metadata
 			}
 
 		var sheet_name := "stage2-track-review-%s.png" % school
