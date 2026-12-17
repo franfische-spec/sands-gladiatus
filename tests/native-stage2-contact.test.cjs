@@ -94,14 +94,16 @@ test('the native CI captures the actual Stage 2 contact boundary for both school
   assert.match(workflow, /Capture deterministic Stage 2 Murmillo\/Thraex visual contact review/);
   assert.match(workflow, /tools\/capture_stage2_contact_review\.gd/);
   for (const slug of ['murmillo-tajo', 'murmillo-estocada', 'thraex-tajo', 'thraex-estocada']) {
-    for (const suffix of ['before', 'contact', 'sequence']) {
+    for (const suffix of ['before', 'contact', 'followthrough', 'sequence']) {
       assert.ok(workflow.includes(`stage2-contact-${slug}-${suffix}.png`));
     }
   }
   assert.match(captureScript, /_advance_stage2_attack_animation\(attacker, before_ms \/ 1000\.0\)/);
   assert.match(captureScript, /simulator\._advance_actor\(attacker, defender, CONTACT_STEP_SECONDS\)/);
-  assert.match(captureScript, /expected_before_cursor/);
-  assert.match(captureScript, /expected_after_cursor/);
-  assert.match(captureScript, /after_cursor <= before_cursor/);
+  assert.match(captureScript, /expected_before_frame/);
+  assert.match(captureScript, /expected_contact_frame/);
+  assert.match(captureScript, /expected_followthrough_frame/);
+  assert.match(captureScript, /stage2_visual_frame/);
+  assert.match(captureScript, /followthrough_target_track/);
   assert.match(captureScript, /event_time_ms/);
 });
