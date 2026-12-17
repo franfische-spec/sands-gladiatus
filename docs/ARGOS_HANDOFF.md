@@ -2548,3 +2548,21 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 3. Produce and inspect a deterministic 1v1 sequence. Stop before Stage 4 pending the owner's next instruction.
 
 **Boundary:** Stage 3 only; preserve campaign/save state and all balance coefficients. Owner-PC/GPU visual sign-off remains outstanding.
+
+
+## P247 — Reanudación y bloqueo de integración visual P246 (2026-12-17)
+
+- Reanudación verificada sobre la rama `chatgpt/p235-gladiator-design-pass`; HEAD remoto antes de este checkpoint: `ff6e4a3de150b780a61093e31b81fbdecf1a34ce`. La rama avanzó 17 commits desde el HEAD P245 registrado; incluye la implementación P246 de contacto diferido y sus correcciones posteriores. No se retrocedió ni sobrescribió trabajo.
+- Bootstrap aplicado: releídos `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md`, este handoff y `docs/ARGOS_HANDOFF_P246.md`; las reglas vigentes conservan Domina como norte visual, Godot 4.7.2 como runtime, límites 32×40/64×64 P246, nearest-neighbour, evidencia visual honesta, rama aislada y sin merge.
+- Estado CI del HEAD remoto exacto `ff6e4a3de150b780a61093e31b81fbdecf1a34ce`: Game CI [49926484246](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49926484246) y Godot Native CI [49926484282](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49926484282) completados con `success`. No se inspeccionaron sus artefactos visuales en esta reanudación.
+- Próximo paso del handoff P246 sigue siendo integrar las doce hojas PNG de Stage 2 y conectar guardia/correr/tajo/estocada/bloqueo/herido a PixelFighter/ArenaStage con celdas 64×64/96×64 y pivote (32,60).
+- Búsqueda en el repositorio y en Library no encontró el paquete fuente `blood_laurel_stage2_preview.zip` ni las doce hojas PNG individuales. Lo disponible en Library son láminas de referencia con tipografía/diagramas y GIFs de previsualización; no son atlases transparentes alineados y no se deben recortar a ciegas ni incorporar como assets de producción. No se modificó código ni se afirmó una integración visual inexistente.
+- Prometheor: Auto-Delegate está activo, pero `delegate(auto: true)` fue rechazado con `personal_agent_needed`; la lista actual solo muestra ChatGPT y OpenCode programados, ninguno puede iniciar ahora. Se continúa directamente aquí; no hubo delegación efectiva.
+- Sin cambios en `main`, sin PR, merge, release ni cambios de balance/save. La revisión manual en PC/GPU del propietario sigue pendiente.
+
+**Next 1–3 actions**
+1. Obtener el paquete fuente original `blood_laurel_stage2_preview.zip` o las doce hojas PNG transparentes, con sus dimensiones y separación de celdas intactas.
+2. Integrar únicamente las seis pistas aprobadas para Murmillo/Thraex en `PixelFighter`/`ArenaStage`, respetando 64×64/96×64, pivote (32,60) y nearest-neighbour 2×.
+3. Exportar y revisar una secuencia 1v1 determinista a escala normal; no avanzar a Stage 4 hasta esa revisión.
+
+**Boundary:** Stage 3 únicamente; preservar el motor de combate P246, los índices legacy 32×40, campaña, guardados y coeficientes. Mantener la rama aislada; no PR, merge, release ni cambios en `main`.
