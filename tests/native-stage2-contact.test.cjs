@@ -67,14 +67,14 @@ test('damage and defense resolve at the exact pending contact boundary, not atta
   assert.match(simulator, /_cancel_stage2_attack\(defender, false\)/);
 });
 
-test('Stage 2 visual playback follows simulator elapsed time in the solo arena', () => {
-  assert.match(fighter, /const STAGE2_ANIMATION_SCRIPT = preload\("res:\/\/scripts\/combat_animation_library\.gd"\)/);
+test('Stage 2 visual playback follows simulator elapsed time through the derived atlases', () => {
+  assert.match(fighter, /const STAGE2_ATLAS_SCRIPT = preload\("res:\/\/scripts\/stage2_atlas_library\.gd"\)/);
   assert.match(fighter, /func set_actor_visual_state\(actor: Dictionary\)/);
-  assert.match(fighter, /func _set_stage2_attack_visual\(school: String, action: String, elapsed_ms: float\)/);
-  assert.match(fighter, /STAGE2_ANIMATION_SCRIPT\.frame_index\(school, action, elapsed_ms\)/);
+  assert.match(fighter, /func _set_stage2_atlas_track\(school: String, track: String, elapsed_ms: float, external_clock: bool\)/);
+  assert.match(fighter, /STAGE2_ATLAS_SCRIPT\.frame_index\(stage2_atlas_school, stage2_atlas_track, stage2_atlas_elapsed_ms\)/);
   assert.match(fighter, /if actor\.has\("stage2Facing"\):/);
   assert.match(fighter, /elif actor\.has\("facing"\):/);
-  assert.match(fighter, /if stage2_external_clock or textures\.is_empty\(\) or animation_frames\.is_empty\(\)/);
+  assert.match(fighter, /if stage2_atlas_active:/);
   assert.match(arena, /player_sprite\.set_actor_visual_state\(player\)/);
   assert.match(arena, /enemy_sprite\.set_actor_visual_state\(enemy\)/);
   assert.match(arena, /fighter\.set_actor_visual_state\(fighter_data\)/);
