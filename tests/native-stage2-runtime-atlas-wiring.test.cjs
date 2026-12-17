@@ -85,3 +85,28 @@ test('nullable contact markers fall back to total-track scaling without int(null
   assert.match(animationLibrary, /source_contact_value != null else -1/);
   assert.match(animationLibrary, /engine_contact_value != null else -1/);
 });
+
+test('the curated preview is addressed by row in one shared atlas and runs at source timing', () => {
+  assert.equal(manifest.schema_version, 2);
+  assert.equal(manifest.source.package, 'blood_laurel_stage2_preview.zip');
+  assert.equal(manifest.source.sha256, 'f16e57189e7651ec1d22f2f33e31ed6016a62b196a60150c2626821054e5af98');
+  assert.equal(manifest.atlas.path, 'art/gladiators/stage2/stage2-preview-atlas.png');
+  assert.equal(manifest.atlas.width_px, 768);
+  assert.equal(manifest.atlas.height_px, 768);
+  for (const [schoolIndex, school] of ['murmillo', 'thraex'].entries()) {
+    for (const [trackIndex, track] of ['guardia', 'correr', 'tajo', 'estocada', 'bloqueo', 'herido'].entries()) {
+      const entry = manifest.schools[school].tracks[track];
+      assert.equal(entry.path, manifest.atlas.path);
+      assert.equal(entry.atlas_row, schoolIndex * 6 + trackIndex);
+      assert.equal(entry.engine_target.playback, 'direct');
+      assert.equal(entry.engine_target.total_scale, 1.0);
+      assert.deepEqual(entry.engine_target.durations_ms, entry.durations_ms);
+      assert.equal(entry.engine_target.total_ms, entry.total_ms);
+      assert.equal(entry.cell_px[1], 64);
+    }
+  }
+  assert.match(animationLibrary, /atlas_row := int\(profile\.get\("atlas_row", 0\)\)/);
+  assert.match(animationLibrary, /atlas_y := atlas_row \* cell_height/);
+  assert.match(animationLibrary, /Vector2\(index \* cell_width, atlas_y\)/);
+  assert.match(animationLibrary, /atlas_y \+ cell_height > strip\.get_height\(\)/);
+});
