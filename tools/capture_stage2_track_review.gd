@@ -184,7 +184,7 @@ func _run() -> void:
 			var base_points: Array = action_entry.get("weapon_base_by_frame_px", [])
 			var tip_points: Array = action_entry.get("weapon_tip_by_frame_px", [])
 			var root_offsets: Array = action_entry.get("root_dx_px", [])
-			var has_weapon_geometry := track in ["tajo", "estocada"]
+			var has_weapon_geometry: bool = track in ["tajo", "estocada"]
 			if has_weapon_geometry and (base_points.size() != frames or tip_points.size() != frames or root_offsets.size() != frames):
 				push_error("Per-frame attack geometry is incomplete for %s/%s." % [school, track])
 				quit(1)
