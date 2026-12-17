@@ -244,8 +244,8 @@ func update_battle(battle: Dictionary) -> void:
 	else:
 		_player_x = lerpf(_player_x, next_player_x, 0.34)
 		_enemy_x = lerpf(_enemy_x, next_enemy_x, 0.34)
-	player_sprite.set_combat_pose(str(player.get("phase", "guard")))
-	enemy_sprite.set_combat_pose(str(enemy.get("phase", "guard")))
+	player_sprite.set_actor_visual_state(player)
+	enemy_sprite.set_actor_visual_state(enemy)
 	_process_battle_events(battle, false)
 	_layout_fighters()
 	var status_entries: Array[Dictionary] = []
@@ -277,9 +277,8 @@ func _update_team_battle(battle: Dictionary) -> void:
 			var fighter := _ensure_team_sprite(fighter_data, side_index == 1, {})
 			if fighter == null:
 				continue
-			fighter.set_facing(int(fighter_data.get("facing", 1)))
 			fighter.visible = true
-			fighter.set_combat_pose(str(fighter_data.get("phase", "guard")))
+			fighter.set_actor_visual_state(fighter_data)
 			var world_x := clampf(float(fighter_data.get("x", 512.0)) / 1024.0, 0.08, 0.92)
 			var lane_y := clampf(float(fighter_data.get("y", 185.0)), 105.0, 265.0)
 			var screen_x := roundf(size.x * world_x)
