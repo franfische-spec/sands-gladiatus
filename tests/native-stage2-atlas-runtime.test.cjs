@@ -61,6 +61,13 @@ test('PixelFighter routes the six Stage 2 tracks without changing other schools'
   assert.match(fighter, /if school in \["murmillo", "thraex"\]/);
 });
 
+test('legacy weapon trails and footfall dust are suppressed for Stage 2 atlas playback', () => {
+  const drawBody = fighter.slice(fighter.indexOf('func _draw() -> void:'));
+  assert.match(drawBody, /if stage2_atlas_active:\\s*\\n\\s*return/);
+  assert.ok(drawBody.indexOf('if stage2_atlas_active:') < drawBody.indexOf('_footfall_dust_profile()'));
+  assert.ok(drawBody.indexOf('if stage2_atlas_active:') < drawBody.indexOf('_weapon_trail_profile()'));
+});
+
 test('native contact capture checks the real 96x64 impact cell before and at contact', () => {
   assert.match(capture, /before_cursor != 6/);
   assert.match(capture, /after_cursor != 7/);
