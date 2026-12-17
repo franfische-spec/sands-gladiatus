@@ -105,7 +105,7 @@ func _capture_contact_case(database: Node, school: String, action: String, outpu
 	for seed_value in range(1, 4097):
 		var simulator = COMBAT_SCRIPT.new()
 		var start_result: Dictionary = simulator.start_bout(player_source, enemy_source, seed_value + 90000)
-		if not bool(start_result.get("ok", false)):
+		if simulator.battle.is_empty():
 			return {"ok": false, "reason": "could not start deterministic 1v1: %s" % str(start_result)}
 		var players: Array = simulator.battle.get("players", [])
 		var enemies: Array = simulator.battle.get("enemies", [])
