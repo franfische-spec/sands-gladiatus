@@ -9,9 +9,19 @@ const root = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'data/stage2_atlases.json'), 'utf8'));
 const capture = fs.readFileSync(path.join(root, 'tools/capture_stage2_track_review.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+const handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P252.md'), 'utf8');
 
 const schools = ['murmillo', 'thraex'];
 const tracks = ['guardia', 'correr', 'tajo', 'estocada', 'bloqueo', 'herido'];
+
+test('P252 handoff records the approved scope and explicit next actions', () => {
+  assert.match(handoff, /^# P252 — Stage 2 frame geometry and impact alignment/m);
+  assert.match(handoff, /^## Next 1–3 actions/m);
+  assert.match(handoff, /280 ms Tajo \/ 300 ms Estocada/);
+  assert.match(handoff, /approximate hand-annotated/);
+  assert.match(handoff, /target-GPU profiling/);
+  assert.match(handoff, /No PR, merge, release or/);
+});
 
 test('Stage 2 review covers only the curated Murmillo and Thraex runtime tracks', () => {
   assert.deepEqual(Object.keys(manifest.schools).sort(), schools.slice().sort());
