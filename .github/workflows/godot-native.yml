@@ -8,6 +8,7 @@ on:
       - chatgpt/p235-gladiator-design-pass
       - chatgpt/p248-stage2-atlas-runtime
       - chatgpt/p248-stage2-atlas-fix
+      - chatgpt/p250-stage2-preview-alignment
     paths-ignore:
       - '**/*.md'
   pull_request:
