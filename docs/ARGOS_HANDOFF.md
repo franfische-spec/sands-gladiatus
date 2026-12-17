@@ -2566,3 +2566,24 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 3. Exportar y revisar una secuencia 1v1 determinista a escala normal; no avanzar a Stage 4 hasta esa revisión.
 
 **Boundary:** Stage 3 únicamente; preservar el motor de combate P246, los índices legacy 32×40, campaña, guardados y coeficientes. Mantener la rama aislada; no PR, merge, release ni cambios en `main`.
+
+
+
+## P249 — Stage 2 atlas playback and contact verification (2026-12-17)
+
+- Resumed from the verified P235 head `f163951957cd4fe6d022899b72b311d0a09fb6c5` and used the P248 atlas implementation as the base because it shares that exact merge base. P248 head: `d7579b2d72f5ac6acb1c7aa000d2ccb59fe55be5`.
+- Implementation completed on `chatgpt/p248-stage2-atlas-fix`, code checkpoint `3feef4f049290e2a59935e2acf7b361ec6e336cb`. The twelve P248-derived strips now drive Murmillo/Thraex `guardia`, `correr`, `tajo`, `estocada`, `bloqueo` and `herido` in PixelFighter. P246 combat timing and resolution semantics are unchanged.
+- Runtime repairs: fixed PixelFighter's orphaned `elif` indentation; made nullable non-contact atlas markers safe; replaced the old procedural cursor capture with actual atlas frame assertions; checked the defender's guard-to-injury transition and the attacker's post-impact follow-through; corrected deterministic capture setup for `CombatSimulator.start_bout()`.
+- Exact-head Game CI [50098071582](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50098071582): Windows and Ubuntu jobs passed. Exact-head Godot Native CI [50098072210](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50098072210): 49 successful steps, 0 failures, 1 optional diagnostics upload skipped. Godot 4.7.2 import/boot, native combat/render suites, Stage 2 contact tests, deterministic captures, production atlas/Allegro validation and desktop exports passed.
+- Stage 2 contact artifact [17137636673](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50098072210/artifacts/17137636673): all four Murmillo/Thraex × Tajo/Estocada captures passed. Manifest confirms hit events at exactly 280/300 ms, attacker frame progression through contact and +120 ms follow-through, and defender `herido` track progression. The four enlarged three-phase captures were inspected; this is CI capture review, not owner-PC playtest or final art approval.
+- Atlas export artifact [17138196820](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50098072210/artifacts/17138196820); Windows/Linux desktop artifact [17137727545](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50098072210/artifacts/17137727545).
+- Provenance remains bounded: P248 strips were derived from `blood-laurel-sprites.zip` (SHA-256 `b4608ba08bd85f4ae9cd95df0ed76ebf8f2571c2dd78f8fed91a7e48e506fc03`), not the distinct `blood_laurel_stage2_preview.zip` package P246 asked for. Do not claim these are the missing approved source or infer licensing.
+- Prometheor was checked and OpenCode was listed online, but the plugin rejected delegation because no eligible personal agent was connected. No successful delegation occurred; work continued through remote GitHub. No owner PC/local runtime was used.
+- No PR, merge, release or `main` modification. Owner-side Windows/Linux target GPU playthrough and approved-source reconciliation remain pending.
+
+**Next 1–3 actions**
+1. Obtain/confirm `blood_laurel_stage2_preview.zip` and reconcile the derived P248 strips against the intended source/approval.
+2. Perform normal-scale Windows/Linux target-hardware playthrough and measure p95 frame time; CI exports/software rendering are not target-GPU sign-off.
+3. Only after the source and visual review, decide whether to retain or replace the derived strips; keep the branch isolated.
+
+**Boundary:** preserve P246 contact semantics and the 32×40 legacy renderer. Murmillo/Thraex Stage 2 only; no PR, merge, release or `main` changes.
