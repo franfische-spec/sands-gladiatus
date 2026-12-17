@@ -192,11 +192,13 @@ func _capture_contact_case(database: Node, school: String, action: String, outpu
 	if before_image.is_empty() or before_image.get_width() != CAPTURE_SIZE.x or before_image.get_height() != CAPTURE_SIZE.y:
 		arena.queue_free()
 		return {"ok": false, "reason": "pre-contact capture is empty or has incorrect dimensions"}
+	var track_size := arena.player_sprite.animation_frames.size()
+	var expected_before_cursor := clampi(roundi(4.0 * float(maxi(1, track_size - 1)) / 7.0), 0, maxi(0, track_size - 1))
 	var before_cursor := int(arena.player_sprite.frame_cursor)
 	var before_pose := int(arena.player_sprite.animation_frames[before_cursor]) if not arena.player_sprite.animation_frames.is_empty() else -1
-	if before_cursor != 4:
+	if before_cursor != expected_before_cursor:
 		arena.queue_free()
-		return {"ok": false, "reason": "pre-contact visual did not remain on the final wind-up frame (cursor %d)" % before_cursor}
+		return {"ok": false, "reason": "pre-contact visual cursor %d does not map to the final wind-up frame (expected %d)" % [before_cursor, expected_before_cursor]}
 
 	arena.update_battle(after_battle)
 	await process_frame
@@ -206,11 +208,12 @@ func _capture_contact_case(database: Node, school: String, action: String, outpu
 	if after_image.is_empty() or after_image.get_width() != CAPTURE_SIZE.x or after_image.get_height() != CAPTURE_SIZE.y:
 		arena.queue_free()
 		return {"ok": false, "reason": "contact capture is empty or has incorrect dimensions"}
+	var expected_after_cursor := clampi(roundi(5.0 * float(maxi(1, track_size - 1)) / 7.0), 0, maxi(0, track_size - 1))
 	var after_cursor := int(arena.player_sprite.frame_cursor)
 	var after_pose := int(arena.player_sprite.animation_frames[after_cursor]) if not arena.player_sprite.animation_frames.is_empty() else -1
-	if after_cursor != 5:
+	if after_cursor != expected_after_cursor or after_cursor <= before_cursor:
 		arena.queue_free()
-		return {"ok": false, "reason": "contact visual did not advance to the impact frame (cursor %d)" % after_cursor}
+		return {"ok": false, "reason": "contact visual cursor %d did not advance to the impact frame (expected %d after %d)" % [after_cursor, expected_after_cursor, before_cursor]}
 
 	var slug := school + "-" + action
 	var before_file := output_path.path_join("stage2-contact-" + slug + "-before.png")
