@@ -315,7 +315,7 @@ func _set_stage2_track_visual(school: String, track: String, elapsed_ms: float, 
 		stage2_visual_track = track
 		stage2_visual_elapsed_ms = 0.0
 		stage2_visual_frame = -1
-	stage2_visual_loop = loop
+		stage2_visual_loop = loop
 	elif stage2_visual_loop != loop:
 		stage2_visual_loop = loop
 	if elapsed_ms >= 0.0:
