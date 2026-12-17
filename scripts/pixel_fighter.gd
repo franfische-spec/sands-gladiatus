@@ -2,6 +2,7 @@ extends Node2D
 class_name PixelFighter
 
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
+const STAGE2_ANIMATION_SCRIPT = preload("res://scripts/combat_animation_library.gd")
 
 const RENDERER_SCRIPT = preload("res://scripts/pixel_template_renderer.gd")
 const DEFENSIVE_CONTACT_OVERLAY_SCRIPT = preload("res://scripts/pixel_contact_overlay.gd")
@@ -17,6 +18,7 @@ var frame_clock := 0.0
 var frame_cursor := 0
 var animation_frames: Array[int] = []
 var animation_loops := true
+var stage2_external_clock := false
 var pose_offset := Vector2.ZERO
 var pose_offset_target := Vector2.ZERO
 var facing_left := false
@@ -217,6 +219,7 @@ func set_combat_pose(pose: String) -> void:
 	var normalized := pose
 	if pose == "attack":
 		normalized = "strike"
+	stage2_external_clock = false
 	if animation_phase == normalized:
 		return
 	animation_phase = normalized
@@ -230,6 +233,52 @@ func set_combat_pose(pose: String) -> void:
 	frame_cursor = posmod(animation_seed, animation_frames.size()) if normalized in ["idle", "guard", "approach", "retreat"] and not animation_frames.is_empty() else 0
 	_apply_pose_transform()
 	_update_texture()
+
+func set_actor_visual_state(actor: Dictionary) -> void:
+	var school := str(actor.get("classId", fighter_data.get("classId", ""))).to_lower()
+	var action := str(actor.get("stage2AttackAction", "")).to_lower()
+	set_facing(int(actor.get("stage2Facing", actor.get("facing", 1))))
+	if school in ["murmillo", "thraex"] and action in ["tajo", "estocada"] and not BEAST_RULES_SCRIPT.is_beast_actor(actor):
+		_set_stage2_attack_visual(school, action, float(actor.get("stage2AttackElapsedMs", 0.0)))
+		return
+	if stage2_external_clock:
+		stage2_external_clock = false
+		animation_phase = ""
+	set_combat_pose(str(actor.get("phase", "guard")))
+
+
+func _set_stage2_attack_visual(school: String, action: String, elapsed_ms: float) -> void:
+	var profile := STAGE2_ANIMATION_SCRIPT.action_profile(school, action)
+	var durations: Array = profile.get("durations_ms", [])
+	var strike_track: Array[int] = _weapon_strike_track()
+	if profile.is_empty() or durations.is_empty() or strike_track.is_empty():
+		if stage2_external_clock:
+			stage2_external_clock = false
+			animation_phase = ""
+		set_combat_pose("strike")
+		return
+	var entering_stage2 := not stage2_external_clock
+	if animation_phase != "strike":
+		animation_phase = "strike"
+		impact_emphasis = 1.0
+		impact_direction = Vector2.ZERO
+		_apply_pose_transform()
+	if entering_stage2:
+		frame_clock = 0.0
+	animation_frames = strike_track
+	animation_loops = false
+	var stage2_frame := STAGE2_ANIMATION_SCRIPT.frame_index(school, action, elapsed_ms)
+	var mapped_cursor := clampi(
+		roundi(float(stage2_frame) * float(strike_track.size() - 1) / float(maxi(1, durations.size() - 1))),
+		0,
+		strike_track.size() - 1
+	)
+	var frame_changed := entering_stage2 or mapped_cursor != frame_cursor
+	frame_cursor = mapped_cursor
+	stage2_external_clock = true
+	if frame_changed:
+		_update_texture()
+
 
 func _defensive_contact_profile() -> Dictionary:
 	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):
@@ -661,7 +710,7 @@ func _process(delta: float) -> void:
 			defensive_contact_overlay.clear_contact()
 		else:
 			defensive_contact_overlay.update_contact_time(defensive_contact_time)
-	if textures.is_empty() or animation_frames.is_empty():
+	if stage2_external_clock or textures.is_empty() or animation_frames.is_empty():
 		return
 	frame_clock += delta
 	var frame_duration := 1.0 / (frames_per_second * _phase_rate_multiplier())
