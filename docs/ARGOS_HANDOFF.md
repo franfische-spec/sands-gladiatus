@@ -2629,7 +2629,9 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 - Updated `.github/workflows/ci.yml` and `.github/workflows/godot-native.yml` to run on the P251 branch. Godot Native CI now captures and uploads `blood-and-laurel-stage2-track-review`.
 - Updated `tests/editor-agent-integrations.test.cjs` so the repository bootstrap contract requires the newest P251 supplement.
 - Updated `docs/ARGOS_HANDOFF_P251.md`, `CHANGELOG.md` and `ROADMAP.md` for continuity. All changes are isolated to the P251 branch.
-- Exact-head Game CI and Godot Native CI: pending. Visual review and target-GPU profiling on owner hardware remain pending. No PR, merge, release, `main` change or owner-PC access.
+- Final exact-head checkpoint `69d02ce924edac0def302c08d3846c1debb6d545`: Game CI [50144515352](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515352) passed Ubuntu/Windows; Godot Native CI [50144515343](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343) passed 52 workflow steps with zero failed steps (optional diagnostics upload skipped).
+- Artifacts: P251 review sheets [17158153268](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158153268); Stage 2 contact review [17158073383](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158073383); Arena budget [17158568688](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158568688); production atlas [17158817669](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158817669); Windows/Linux desktop builds [17158723180](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50144515343/artifacts/17158723180).
+- Final review JSON confirmed integer source indices for all twelve tracks and exact Tajo/Estocada contacts at 280/300 ms. Owner-side normal-scale visual approval and target-GPU profiling remain pending. No PR, merge, release, `main` change or owner-PC access.
 
 **Next 1–3 actions**
 1. Run exact-head Game CI and Godot Native CI; inspect both review PNGs and metadata artifact.
