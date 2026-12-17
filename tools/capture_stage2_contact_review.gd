@@ -70,7 +70,8 @@ func _run() -> void:
 
 func _capture_contact_case(database: Node, school: String, action: String, output_path: String) -> Dictionary:
 	var player_source := _equip_fighter(database, school, "Stage 2 " + school.capitalize(), "stage2-" + school, "gladius" if school == "murmillo" else "sica")
-	var enemy_source := _equip_fighter(database, "secutor", "Stage 2 Defender", "stage2-defender-" + school, "broadSpatha")
+	var defender_school := "thraex" if school == "murmillo" else "murmillo"
+	var enemy_source := _equip_fighter(database, defender_school, "Stage 2 Defender", "stage2-defender-" + school, "broadSpatha")
 	player_source["strength"] = 12
 	player_source["technique"] = 20
 	player_source["perception"] = 20
@@ -124,7 +125,7 @@ func _capture_contact_case(database: Node, school: String, action: String, outpu
 		defender["x"] = 558.0
 		defender["y"] = 170.0
 		defender["facing"] = -1
-		defender["phase"] = "stagger"
+		defender["phase"] = "recover"
 		defender["phaseTime"] = 2.0
 		defender["cooldown"] = 2.0
 		defender["stamina"] = 100.0
@@ -192,13 +193,19 @@ func _capture_contact_case(database: Node, school: String, action: String, outpu
 	if before_image.is_empty() or before_image.get_width() != CAPTURE_SIZE.x or before_image.get_height() != CAPTURE_SIZE.y:
 		arena.queue_free()
 		return {"ok": false, "reason": "pre-contact capture is empty or has incorrect dimensions"}
-	var track_size := arena.player_sprite.animation_frames.size()
-	var expected_before_cursor := clampi(roundi(4.0 * float(maxi(1, track_size - 1)) / 7.0), 0, maxi(0, track_size - 1))
-	var before_cursor := int(arena.player_sprite.frame_cursor)
-	var before_pose := int(arena.player_sprite.animation_frames[before_cursor]) if not arena.player_sprite.animation_frames.is_empty() else -1
-	if before_cursor != expected_before_cursor:
+	var before_frame: int = int(arena.player_sprite.stage2_visual_frame)
+	var expected_before_frame: int = ANIMATION_LIBRARY.atlas_frame_index(school, action, before_ms)
+	var before_target_track: String = arena.enemy_sprite.stage2_visual_track
+	var before_target_frame: int = int(arena.enemy_sprite.stage2_visual_frame)
+	if arena.player_sprite.stage2_visual_track != action or not arena.player_sprite.stage2_external_clock:
 		arena.queue_free()
-		return {"ok": false, "reason": "pre-contact visual cursor %d does not map to the final wind-up frame (expected %d)" % [before_cursor, expected_before_cursor]}
+		return {"ok": false, "reason": "pre-contact attacker is not using its Stage 2 %s atlas track" % action}
+	if before_frame != expected_before_frame or before_frame < 0:
+		arena.queue_free()
+		return {"ok": false, "reason": "pre-contact atlas frame %d does not match expected wind-up frame %d" % [before_frame, expected_before_frame]}
+	if before_target_track != "guardia" or before_target_frame < 0:
+		arena.queue_free()
+		return {"ok": false, "reason": "pre-contact defender did not enter its guardia atlas track"}
 
 	arena.update_battle(after_battle)
 	await process_frame
@@ -208,27 +215,67 @@ func _capture_contact_case(database: Node, school: String, action: String, outpu
 	if after_image.is_empty() or after_image.get_width() != CAPTURE_SIZE.x or after_image.get_height() != CAPTURE_SIZE.y:
 		arena.queue_free()
 		return {"ok": false, "reason": "contact capture is empty or has incorrect dimensions"}
-	var expected_after_cursor := clampi(roundi(5.0 * float(maxi(1, track_size - 1)) / 7.0), 0, maxi(0, track_size - 1))
-	var after_cursor := int(arena.player_sprite.frame_cursor)
-	var after_pose := int(arena.player_sprite.animation_frames[after_cursor]) if not arena.player_sprite.animation_frames.is_empty() else -1
-	if after_cursor != expected_after_cursor or after_cursor <= before_cursor:
+	var contact_frame: int = int(arena.player_sprite.stage2_visual_frame)
+	var expected_contact_frame: int = ANIMATION_LIBRARY.atlas_frame_index(school, action, float(contact_ms))
+	var contact_target_track: String = arena.enemy_sprite.stage2_visual_track
+	var contact_target_frame: int = int(arena.enemy_sprite.stage2_visual_frame)
+	if arena.player_sprite.stage2_visual_track != action or contact_frame != expected_contact_frame or contact_frame <= before_frame:
 		arena.queue_free()
-		return {"ok": false, "reason": "contact visual cursor %d did not advance to the impact frame (expected %d after %d)" % [after_cursor, expected_after_cursor, before_cursor]}
+		return {"ok": false, "reason": "contact atlas frame %d did not advance to expected frame %d after %d" % [contact_frame, expected_contact_frame, before_frame]}
+	if contact_target_track != "herido" or contact_target_frame < 0:
+		arena.queue_free()
+		return {"ok": false, "reason": "the struck defender did not switch from guardia to herido at contact"}
+
+	# Continue the same attack clock 120 ms beyond contact. This exercises
+	# the actual authored follow-through frames while the target's hit reaction
+	# is still active, without inventing a second combat event or changing damage.
+	var total_duration_ms := float(ANIMATION_LIBRARY.total_duration_ms(school, action))
+	var followthrough_elapsed_ms := minf(total_duration_ms - 1.0, float(contact_ms) + 120.0)
+	var followthrough_battle: Dictionary = after_battle.duplicate(true)
+	var followthrough_attacker: Dictionary = followthrough_battle.get("players", [])[0]
+	followthrough_attacker["stage2AttackElapsedMs"] = followthrough_elapsed_ms
+	followthrough_attacker["phaseTime"] = maxf(0.001, (total_duration_ms - followthrough_elapsed_ms) / 1000.0)
+	var followthrough_defender: Dictionary = followthrough_battle.get("enemies", [])[0]
+	followthrough_defender["phaseTime"] = maxf(0.0, float(followthrough_defender.get("phaseTime", 0.0)) - 0.12)
+	followthrough_battle["elapsed"] = followthrough_elapsed_ms / 1000.0
+	arena.update_battle(followthrough_battle)
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var followthrough_image: Image = root.get_texture().get_image()
+	if followthrough_image.is_empty() or followthrough_image.get_width() != CAPTURE_SIZE.x or followthrough_image.get_height() != CAPTURE_SIZE.y:
+		arena.queue_free()
+		return {"ok": false, "reason": "follow-through capture is empty or has incorrect dimensions"}
+	var followthrough_frame: int = int(arena.player_sprite.stage2_visual_frame)
+	var expected_followthrough_frame: int = ANIMATION_LIBRARY.atlas_frame_index(school, action, followthrough_elapsed_ms)
+	var followthrough_target_track: String = arena.enemy_sprite.stage2_visual_track
+	var followthrough_target_frame: int = int(arena.enemy_sprite.stage2_visual_frame)
+	var target_remaining_ms := maxf(0.0, float(followthrough_defender.get("phaseTime", 0.0)) * 1000.0)
+	var target_elapsed_ms := (1.0 - clampf(target_remaining_ms / 280.0, 0.0, 1.0)) * ANIMATION_LIBRARY.atlas_engine_duration_ms(defender_school, "herido")
+	var expected_target_followthrough_frame: int = ANIMATION_LIBRARY.atlas_frame_index(defender_school, "herido", target_elapsed_ms)
+	if arena.player_sprite.stage2_visual_track != action or followthrough_frame != expected_followthrough_frame or followthrough_frame <= contact_frame:
+		arena.queue_free()
+		return {"ok": false, "reason": "follow-through atlas frame %d did not advance to expected frame %d after contact frame %d" % [followthrough_frame, expected_followthrough_frame, contact_frame]}
+	if followthrough_target_track != "herido" or followthrough_target_frame != expected_target_followthrough_frame or followthrough_target_frame < contact_target_frame:
+		arena.queue_free()
+		return {"ok": false, "reason": "defender injury track did not progress after impact (frame %d expected %d)" % [followthrough_target_frame, expected_target_followthrough_frame]}
 
 	var slug := school + "-" + action
 	var before_file := output_path.path_join("stage2-contact-" + slug + "-before.png")
 	var after_file := output_path.path_join("stage2-contact-" + slug + "-contact.png")
+	var followthrough_file := output_path.path_join("stage2-contact-" + slug + "-followthrough.png")
 	var strip_file := output_path.path_join("stage2-contact-" + slug + "-sequence.png")
-	if before_image.save_png(before_file) != OK or after_image.save_png(after_file) != OK:
+	if before_image.save_png(before_file) != OK or after_image.save_png(after_file) != OK or followthrough_image.save_png(followthrough_file) != OK:
 		arena.queue_free()
-		return {"ok": false, "reason": "could not save pre-contact/contact captures"}
-	var strip := Image.create(CAPTURE_SIZE.x * 2 + 12, CAPTURE_SIZE.y, false, Image.FORMAT_RGBA8)
+		return {"ok": false, "reason": "could not save pre-contact/contact/follow-through captures"}
+	var strip := Image.create(CAPTURE_SIZE.x * 3 + 24, CAPTURE_SIZE.y, false, Image.FORMAT_RGBA8)
 	strip.fill(Color("#17130f"))
 	strip.blit_rect(before_image, Rect2i(Vector2i.ZERO, CAPTURE_SIZE), Vector2i.ZERO)
 	strip.blit_rect(after_image, Rect2i(Vector2i.ZERO, CAPTURE_SIZE), Vector2i(CAPTURE_SIZE.x + 12, 0))
+	strip.blit_rect(followthrough_image, Rect2i(Vector2i.ZERO, CAPTURE_SIZE), Vector2i(CAPTURE_SIZE.x * 2 + 24, 0))
 	if strip.save_png(strip_file) != OK:
 		arena.queue_free()
-		return {"ok": false, "reason": "could not save combined contact sequence"}
+		return {"ok": false, "reason": "could not save combined three-phase contact sequence"}
 	arena.queue_free()
 	await process_frame
 
@@ -239,13 +286,16 @@ func _capture_contact_case(database: Node, school: String, action: String, outpu
 		"seed": chosen_seed,
 		"contact_ms": contact_ms,
 		"event_time_ms": float(chosen_event.get("time", 0.0)) * 1000.0,
-		"before_cursor": before_cursor,
-		"after_cursor": after_cursor,
-		"before_pose": before_pose,
-		"after_pose": after_pose,
-		"event_kind": str(chosen_event.get("kind", "")),
+		"before_frame": before_frame,
+		"contact_frame": contact_frame,
+		"followthrough_frame": followthrough_frame,
+		"before_target_track": before_target_track,
+		"contact_target_track": contact_target_track,
+		"followthrough_target_track": followthrough_target_track,
+		"followthrough_elapsed_ms": followthrough_elapsed_ms,
 		"before_file": before_file.get_file(),
 		"contact_file": after_file.get_file(),
+		"followthrough_file": followthrough_file.get_file(),
 		"sequence_file": strip_file.get_file()
 	}
 
