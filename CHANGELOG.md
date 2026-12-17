@@ -1,3 +1,14 @@
+## 2026-12-17 — P250 curated Stage 2 preview alignment
+
+- Located the exact `blood_laurel_stage2_preview.zip` Library package (1,159,688 bytes; SHA-256 `f16e57189e7651ec1d22f2f33e31ed6016a62b196a60150c2626821054e5af98`). Its README names `blood-laurel-sprites.zip` (SHA-256 `b4608ba08bd85f4ae9cd95df0ed76ebf8f2571c2dd78f8fed91a7e48e506fc03`) as the parent source.
+- Verified all 78 curated frame PNGs byte-for-byte against parent-sheet RGBA crops after translation (-16,-28); 78/78 match.
+- Reused the twelve existing P249 runtime strips and mapped the preview's selected source-frame indices in `CombatAnimationLibrary.atlas_frame_texture()`. No composite or duplicate binary atlas is added.
+- Set preview direct timing for all six Murmillo/Thraex tracks, preserving 64×64 standard and 96×64 extended attack frames, pivot (32,60), and nearest-neighbour 2×. Tajo/Estocada contacts remain at 280/300 ms.
+- Game CI [50124962281](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962281) passed Ubuntu and Windows. Godot Native CI [50124962219](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219) passed 49 steps (0 failures; one optional diagnostics upload skipped), including the P250 deterministic three-phase contact captures, atlas/Allegro validation, Arena captures/profiling and Windows/Linux desktop exports.
+- Stage 2 contact artifact [17149027269](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50124962219/artifacts/17149027269). All four Murmillo/Thraex × Tajo/Estocada cases confirm exact 280/300 ms events and attacker follow-through while the defender moves from guardia to herido.
+- This is provenance and deterministic runtime verification, not final art approval. The preview README requires owner visual approval; manual normal-scale playthrough on owner hardware remains pending. Frame-level root displacement, weapon-tip coordinates and hitboxes are not supplied by the source.
+- No PR, merge, release or change to `main`.
+
 ## 2026-12-17 — P249 Stage 2 atlas playback and contact verification
 
 - Connected the twelve P248-derived Murmillo/Thraex Stage 2 PNG strips to PixelFighter for guardia, correr, Tajo, Estocada, bloqueo and herido.
