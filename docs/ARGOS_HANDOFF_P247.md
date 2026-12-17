@@ -5,7 +5,7 @@ Repository: franfische-spec/sands-gladiatus
 Branch: `chatgpt/p247-stage2-runtime-atlas-integration`  
 Asset source branch: `opencode/p246-stage2-derived-atlases` @ `2dec2998fa24389e0355883efc9125ff3f599281`  
 Code base: `chatgpt/p235-gladiator-design-pass` @ `5f0041777550c4726a1b857ae662b325d05a5fd4`  
-Last implementation/test head before documentation refresh: `d0e34431f063ff01ac9b8e27e6d8b7172982f833`
+Exact code/test head validated by Game CI and Godot Native CI: `d0e34431f063ff01ac9b8e27e6d8b7172982f833`
 
 ## Goal
 
@@ -42,9 +42,15 @@ OpenCode's local verification on commit `95efdee7b45830c56b38eaf4d4df1fdfc8f847e
 - deterministic capture: 4/4 Murmillo/Thraex × Tajo/Estocada; pre-contact source frame 6 → impact frame 7 and hit event at exactly 280.000/300.000 ms;
 - left/right probe: flip, sword direction and common ground baseline verified for standard and extended cells.
 
-A later owner-PC visual inspection found the legacy floating arc; that issue is fixed after `95efdee` and is covered by the added source-contract regression. The new exact-head Game CI and Godot Native CI runs are linked below when available.
+A later owner-PC visual inspection found the legacy floating arc; the fix is included in `d0e3443` and is covered by the Node source-contract regression. `PixelFighter._draw()` now returns before legacy weapon-trail/footfall drawing while a Stage 2 atlas is active. The exact-head CI reran the capture after this fix; the reviewed overview no longer shows the floating arc.
 
-Artifact from the pre-overlay-fix capture (do **not** treat its arc as final): [Stage 2 contact review ZIP](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50082545979/artifacts/17131210131).
+- Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908167): passed on Ubuntu and Windows.
+- Exact-head [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040): completed successfully, 50/50 steps.
+- Clean post-fix [Stage 2 contact captures](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17129717946): four cases, before/contact/sequence PNGs and JSON with exact hit timestamps.
+- [Arena frame-budget report](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17131002776): p95 was 16.67 ms in both windows for 1v1, 3v3 and 5v5. Window 1 recorded 3/4/5 frames above 16.67 ms and startup p99 spikes (up to 55.48 ms); window 2 recorded zero over-budget frames in all three scenarios.
+- [Windows/Linux desktop build artifact](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17130737547) exported successfully.
+
+The CI capture used Godot 4.7.2 with Mesa llvmpipe software rendering. OpenCode previously verified left/right mirroring, pivot and baseline on the owner's PC before the overlay-only fix; a final owner-GPU review after `d0e3443` remains useful.
 
 ## Scale/readability decision
 
@@ -56,6 +62,6 @@ No changes to combat resolution, balance, team/FFA/beast paths, save schema, cam
 
 ## Next 1–3 actions
 
-1. Complete exact-head Game CI and Godot Native CI on the overlay-fix commit; inspect the newly generated 4-case capture artifact to confirm the floating arc is gone.
-2. Have OpenCode rerun full Node suite, `godot_native_test.gd`, Stage 2 tests, 1v1/3v3/5v5 frame-budget profile and left-facing visual check on the latest SHA.
-3. Owner review of 2× solo scale versus the larger legacy Secutor remains a separate visual decision; do not alter scale in this pass.
+1. OpenCode: complete the full Node/native suite and owner-PC/GPU inspection on exact code head `d0e3443`, including a left-facing attack after the overlay-only fix.
+2. Owner review of 2× solo scale versus the larger legacy Secutor remains a separate visual decision; do not alter scale in this pass.
+3. The original P246 `blood_laurel_stage2_preview.zip` is still distinct from this documented derived source; replace the derived strips only if the original approved package is recovered and reviewed.
