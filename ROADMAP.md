@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P252.md](docs/ARGOS_HANDOFF_P252.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P253.md](docs/ARGOS_HANDOFF_P253.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -43,7 +43,7 @@ This pillar is not a final polish pass. Visual identity, atmosphere, and moment-
 - [x] Run syntax checks for all JavaScript/CommonJS files and validate package manifests.
 - [x] Run the deterministic combat-balance smoke audit twice and record the baseline.
 - [x] Record archive and per-file SHA-256 hashes for integrity verification.
-- [ ] Reconcile the 16 per-file SHA-256 mismatches at the source-import commit; classify each as an intentional later edit, path/content substitution, or unintended import divergence. Preserve the original archive snapshot and never overwrite later gameplay work just to force a hash match.
+- [x] P253 provenance audit: verified all 23/23 archive file hashes and byte-for-byte matches at source-import commit `9e5cd3b980a530505a7cf585cb6877539935fe97`. The earlier 7-match/16-mismatch claim was based on the wrong comparison point and is superseded. Classified the 14 files changed after import; no import divergence was found. See [Iteration 07 provenance report](docs/ITERATION-07-PROVENANCE-AUDIT.md) and [corrected SHA-256 manifest](docs/ITERATION-07-SHA256-MANIFEST.md).
 - [x] Add a strict, hash-verified importer and a GitHub workflow for the one-time source bootstrap.
 - [x] Add automated post-import checks for Ubuntu/Windows and a Windows packaging job.
 - [x] Upload the verified archive once to `project-source/Blood-and-Laurel-iteration-07.zip`.
@@ -51,7 +51,7 @@ This pillar is not a final polish pass. Visual identity, atmosphere, and moment-
 - [x] Confirm Ubuntu CI passes from the GitHub checkout.
 - [x] Confirm Windows cross-platform tests pass from the GitHub checkout (64/64 on Windows runner).
 - [x] Confirm the Windows workflow produced installer and portable artifacts (P7B run `47376293660`).
-- [ ] Manually smoke-test browser startup, Electron launch, and Windows installer/portable launch; CI packaging alone is not runtime verification.
+- [ ] Historical Iteration 07 Electron/browser installer and portable launch smoke tests remain unperformed. Keep separate from the current Godot 4.7.2 owner-machine playthrough and target-GPU profiling; hosted build artifacts are not manual runtime verification.
 
 Tracking:
 - [Verification report](docs/VERIFICATION-REPORT-2026-12-04.md)
