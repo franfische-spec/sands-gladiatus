@@ -5,7 +5,7 @@ Archive SHA-256: `24b60f4a20f13fd91ac954dd78bc276dd498db6b3e8ff88201d0146f11f85c
 Archive size: 228,914 bytes
 File count: 23
 
-The following hashes are SHA-256 of each extracted file's exact bytes. Paths are relative to the archive's `Blood-and-Laurel-work/` directory. Use this manifest to verify the eventual GitHub import.
+The following hashes are SHA-256 of each extracted file's exact bytes. Paths are relative to the archive's `Blood-and-Laurel-work/` directory. The P253 provenance audit verifies these bytes against the source-import commit and later repository history.
 
 | SHA-256 | Bytes | Path |
 |---|---:|---|
@@ -34,46 +34,54 @@ The following hashes are SHA-256 of each extracted file's exact bytes. Paths are
 | `3c8c3798d388ea33aa988ea1ffcf5aa87e04032dc91f6fe05c194b2c2a0ce679` | 2349 | `desktop/main.cjs` |
 
 
-## GitHub import comparison (2026-12-04)
+## GitHub import comparison — corrected by P253 (2026-12-18)
 
-The source-import commit is `9e5cd3b980a530505a7cf585cb6877539935fe97` (`import: restore verified Iteration 07 game source`). Every one of the 23 manifest paths was retrievable at that commit. A byte-level SHA-256 comparison of the fetched Git blobs against the archive hashes above produced **7 matches and 16 mismatches**.
+The source-import commit is `9e5cd3b980a530505a7cf585cb6877539935fe97` (`import: restore verified Iteration 07 game source`). The read-only P253 audit compared the exact bytes inside the recovered ZIP against the Git blobs at that commit, using the two explicit destination overrides in `scripts/import-iteration-07.py`.
 
-The exact matches are:
+**Result: all 23/23 files were imported byte-for-byte correctly.** The previously recorded claim of 7 exact matches and 16 mismatches at the import commit was incorrect and is superseded. The old comparison treated later versions/current paths as though they were the original import blobs. P253 resolves that ambiguity by reading the exact import commit and the original archive separately.
 
-- `game.js`
-- `tests/mythology-integration.test.cjs`
-- `tests/desktop-visual-packaging.test.cjs`
-- `tests/mythology.test.cjs`
-- `tests/core.test.cjs`
-- `tests/judgment.test.cjs`
-- `style.css`
+At P253's baseline audit HEAD `e604adb5bcde17262912f12932998c16da1efe39`:
 
-The following paths differ from the original archive hashes and require reconciliation:
+- **23/23** archive entries match this manifest and the ZIP's internal bytes.
+- **23/23** mapped repository files match the archive exactly at the source-import commit.
+- **9/23** still match the archive byte-for-byte at current HEAD.
+- **14/23** differ at current HEAD because committed work changed them after import. The audit found **zero** files that were already different at import.
+- No source file was restored or overwritten by the audit.
 
-- `.github/workflows/windows-build.yml`
-- `assets/blood-and-laurel.png`
-- `assets/blood-and-laurel.ico`
-- `assets/arena-colosseum.svg`
-- `BUILD-WINDOWS.bat`
-- `index.html`
-- `docs/COMBAT_BALANCE_AUDIT.md`
-- `docs/DEVELOPMENT_LOG.md`
-- `docs/MYTHOLOGY_AND_LEGENDS.md`
-- `package-lock.json`
-- `README.md`
-- `game-mythology.js`
-- `game-core.js`
-- `package.json`
-- `scripts/combat-balance.cjs`
-- `desktop/main.cjs`
+The importer's deliberate destination overrides are:
 
-Do not blindly restore those bytes over the current game: later P4–P8 work intentionally changed several source files. The follow-up is to classify every mismatch as an intentional edit, path/content substitution, or unintended import divergence, and preserve the original archive snapshot where necessary. In particular, the current root `README.md` is not byte-identical to the archive file at the expected path.
+| Archive path | Preserved import path | Current root path |
+|---|---|---|
+| `.github/workflows/windows-build.yml` | `docs/ITERATION-07-windows-build.yml` | The active `.github/workflows/windows-build.yml` is a separate, evolved workflow. |
+| `README.md` | `docs/ITERATION-07-README.md` | The root `README.md` is the modern project guide, not the archived README. |
 
-This comparison supersedes the older statement below that the hashes were only a future reference. The archive hashes in the table remain unchanged and continue to represent the recovered ZIP, not the evolving `main` branch.
+### Classification of the 14 post-import changes
 
-## Verification status
+| Archived path | Classification supported by repository history |
+|---|---|
+| `game.js` | Intentional gameplay and presentation evolution: fighter identity, continuous/team combat integration, arena motion, weapon/contact effects and chariot staging. |
+| `tests/mythology-integration.test.cjs` | Regression updates for continuous-combat actor tempo, action history and opponent-aware AI behavior. |
+| `tests/desktop-visual-packaging.test.cjs` | Regression updates for equipment previews, changed gear rendering and the explicit `--publish never` packaging guard. |
+| `tests/core.test.cjs` | Expanded coverage for additional schools, weapon compatibility, proficiency, skill trees and seasonal/weather mechanics. |
+| `tests/judgment.test.cjs` | Coverage updates for retirement, injury treatment and save migration/health preservation. |
+| `style.css` | Intentional visual evolution: school identity, pixel animation, arena staging, hit/parry effects, weather and presentation layers. |
+| `assets/arena-colosseum.svg` | Revised original amphitheatre scene art for the continuous Arena presentation. |
+| `index.html` | Loads the later sprite renderer and evolved campaign/UI modules; it is no longer the original archive entry point. |
+| `docs/COMBAT_BALANCE_AUDIT.md` | Expanded and corrected P8 seeded combat diagnostics methodology and results. |
+| `docs/DEVELOPMENT_LOG.md` | Ongoing implementation record, including later progression, combat, renderer and Stage 2 milestones. |
+| `README.md` (preserved as `docs/ITERATION-07-README.md`) | Documentation-only provenance/status annotations to the retained archive README copy; the original raw bytes remain in the ZIP. |
+| `game-core.js` | Intentional core evolution: fighter identity, relationships, progression, combat rules and weather-related systems. |
+| `package.json` | Later development/package scripts and dependencies, including the no-implicit-publish guard and visual QA tooling. |
+| `scripts/combat-balance.cjs` | P6 deterministic weather scenarios and P8 instrumentation/profile options added to the original audit tool. |
 
-- The archive SHA-256 and all 23 per-file hashes were calculated from the recovered ZIP.
-- The extracted test suite passes 50/50.
-- All JavaScript/CommonJS syntax checks pass.
-- The import commit exists, but the comparison above shows the imported files are not all byte-identical to this archive snapshot. Do not describe the 23 files as fully hash-verified until all 16 mismatches are explained.
+This classification is based on the post-import commit history and inspected representative diffs; the JSON audit artifact retains the complete per-file commit history and both exact hashes. It is a provenance classification, not a claim that every later gameplay feature has independent manual playtest approval.
+
+### Verification and remaining scope
+
+- Original archive SHA-256: `24b60f4a20f13fd91ac954dd78bc276dd498db6b3e8ff88201d0146f11f85c01`.
+- Original ZIP inventory and every per-file hash: verified by the audit script against the importer contract.
+- Source-import commit: `9e5cd3b980a530505a7cf585cb6877539935fe97`.
+- P253 audit baseline: `e604adb5bcde17262912f12932998c16da1efe39`; final script now retains the complete post-import history rather than only the latest five commits.
+- Audit workflow: [run 50413794677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677), success; artifact [17277904212](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677/artifacts/17277904212).
+
+The historical Electron/browser package instructions and their manual launch checks are not the current canonical runtime. The production project is now Godot 4.7.2. Hosted packaging evidence is not an owner-machine launch or visual playtest; retain those manual checks as a separate open item. Do not roll current files back to archive bytes and do not close the remaining runtime-smoke issue on the strength of hash verification alone.
