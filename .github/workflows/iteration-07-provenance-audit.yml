@@ -1,0 +1,41 @@
+name: Iteration 07 provenance audit
+
+on:
+  push:
+    branches:
+      - chatgpt/p253-iteration07-provenance-audit
+    paths:
+      - 'scripts/audit-iteration-07-provenance.py'
+      - 'scripts/import-iteration-07.py'
+      - 'project-source/Blood-and-Laurel-iteration-07.zip'
+      - 'docs/ITERATION-07-SHA256-MANIFEST.md'
+      - '.github/workflows/iteration-07-provenance-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out complete repository history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Audit original archive against import commit and branch HEAD
+        run: python scripts/audit-iteration-07-provenance.py
+      - name: Upload read-only provenance report
+        uses: actions/upload-artifact@v7
+        with:
+          name: iteration-07-provenance-audit
+          path: |
+            iteration-07-provenance-audit.json
+            iteration-07-provenance-audit.md
+          if-no-files-found: error
+          retention-days: 30
