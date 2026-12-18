@@ -2675,3 +2675,21 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Keep the manual normal-scale Windows/Linux review and target-GPU profiling explicitly open.
 
 **Boundary:** P252/P246 only; preserve 280/300 ms contacts, frame dimensions/pivot, damage and balance, save schema, team/FFA/beast behavior and legacy 32×40 rendering. No PR, merge, release or main changes.
+
+
+## P252 — 2026-12-18 exact-head verification and artifact review
+
+- Verified the remote code/test commit `be11043226cc5e0ff4246439f5b1613cb2ac9b86` on `chatgpt/p252-stage2-contact-geometry`. The subsequent commit `807094d881bcc341ae2abfeba0540dc76abb0d7f` changed only this handoff file; no code or test files changed after the validated code head.
+- Exact-head Game CI [50408334745](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334745): **success** on Ubuntu and Windows.
+- Exact-head Godot Native CI [50408334690](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690): **success**, 51 successful steps, zero failed steps; one optional diagnostics upload skipped. The prior commit's only failure was a GDScript inferred-type parse error in the added mirrored-geometry regression, corrected with explicit `Vector2` typing in `be11043226cc5e0ff4246439f5b1613cb2ac9b86`.
+- Inspected both track-sheet images and all four deterministic P252 contact sequences from artifacts [17275534196](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690/artifacts/17275534196) and [17275459737](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690/artifacts/17275459737). Contact manifests confirm four successful cases, with exact event times (Tajo 280 ms; Estocada 300 ms), defender `guardia` before contact and `herido` at contact/follow-through.
+- Inspected Arena frame-budget artifact [17277070274](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690/artifacts/17277070274): warmed second window has 301 samples each for 1v1/3v3/5v5, p95/p99/max 16.67 ms, zero over-budget frames. First windows retain cold-start spikes; Mesa llvmpipe software rendering is not target-GPU certification.
+- Updated `CHANGELOG.md`, `ROADMAP.md` and `docs/ARGOS_HANDOFF_P252.md` to record the verified completion and remaining owner-side review. Branch remains isolated. No PR, merge, release, `main` modification, Prometheor use, local-PC access or owner-side editor integration.
+- Remaining blockers: normal-scale Windows/Linux review on the owner's display and measured p95 performance on the target GPU. The CI screenshots are evidence of deterministic renderer output, not final art approval.
+
+**Next actions**
+1. Keep P252 isolated until an explicit integration decision; do not extend the Stage 2 exception to additional schools/tracks before owner visual review.
+2. Owner-side review should specifically assess fighter scale/readability and arena composition at normal gameplay size, not enlarged contact sheets alone.
+3. Continue only with work that does not depend on the pending owner-side display/GPU sign-off.
+
+**Boundary:** preserve P246/P252's 280/300 ms event timing, 64×64/96×64 cells, pivot (32,60), nearest-neighbour scaling, combat balance, save schema, team/FFA/beast behavior and legacy 32×40 renderer. No PR, merge, release or `main` changes.
