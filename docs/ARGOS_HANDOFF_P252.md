@@ -4,7 +4,7 @@
 **Repository:** `franfische-spec/sands-gladiatus`  
 **Branch:** `chatgpt/p252-stage2-contact-geometry`  
 **Base:** P251 `d22e8a92bded32540e9360fad1f808b887816c13`.  
-**Status:** implementation checkpoint committed; exact-head CI pending.
+**Status:** implementation and exact-head CI complete; manual owner-hardware review remains open.
 
 ## Owner approval and scope
 
@@ -27,7 +27,13 @@
 - Bootstrap completed before implementation: fetched the active P251 head and read `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md`, the newest `docs/ARGOS_HANDOFF.md` section and the P251 supplement linked from `ROADMAP.md`. The existing project-rule and editor-agent contracts were present; no rule repair was required.
 - The owner explicitly requested that Prometheor not be used for this continuation. No Prometheor calls, local PC access or owner-side editor integrations were used.
 - New Node and Godot native regressions cover all four school/action combinations, coordinate bounds, contact-pose parity, exact timing, Stage 2 weapon-tip mapping and root-motion closure.
-- Exact-head Game CI: pending. Exact-head Godot Native CI: pending.
+- Exact-head Game CI [50408334745](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334745): passed on Ubuntu and Windows.
+- Exact-head Godot Native CI [50408334690](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690): passed 51 required steps with zero failures; one optional diagnostics upload was skipped.
+- The first mirrored-projection fixture commit `6436f1edd292a4a5968123af9276713304e90d96` exposed a GDScript inferred-type parse error for `expected_global`. Added explicit `Vector2` typing in `be11043226cc5e0ff4246439f5b1613cb2ac9b86`; exact-head CI then passed.
+- Reviewed track-sheet artifact [17275534196](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690/artifacts/17275534196): both Murmillo and Thraex sheets show all six tracks; all attack-frame base/tip overlays and cumulative root-offset labels are present, with contact boundaries after output frame 4.
+- Reviewed deterministic contact artifact [17275459737](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690/artifacts/17275459737): all four school/action combinations pass; Tajo events are at 280 ms and Estocada at 300 ms, defenders progress from `guardia` to `herido`, and attackers continue through the authored follow-through.
+- Reviewed Arena frame-budget artifact [17277070274](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690/artifacts/17277070274): warmed window 2 contains 301 samples per 1v1/3v3/5v5 at p95/p99/max 16.67 ms with zero frames over budget. Window 1 records startup spikes; rendering is Mesa llvmpipe software rendering, not owner-GPU validation.
+- The full-size contact captures verify deterministic contact timing and tracks, but do not establish final normal-scale art approval or gameplay framing on the owner's target display.
 - Manual target-PC/GPU playthrough and frame-time profiling remain open. CI software rendering must not be presented as hardware sign-off.
 
 ## Files changed
@@ -47,8 +53,8 @@
 
 ## Next 1–3 actions
 
-1. Inspect both P252 geometry-overlay sheets and the four deterministic contact sequences.
-2. Fix any Godot parse, coordinate-transform, contact-pose or frame-annotation regressions before opening a PR.
-3. Keep the branch isolated. Target-GPU profiling and a full owner-side normal-scale playthrough remain outstanding.
+1. Owner-side normal-scale Windows/Linux review of the Murmillo/Thraex tracks and Arena composition; target-GPU p95 profiling remains outstanding.
+2. Preserve the branch as an isolated, CI-validated implementation until a separate owner decision authorizes integration; do not open a PR, merge or change `main` as part of this checkpoint.
+3. Do not extend Stage 2 to more schools or tracks until the visual review is complete.
 
 **Boundary:** preserve P246 contact timing, 64×64/96×64 atlas frames, pivot, nearest-neighbour scale, damage/balance coefficients, save schema, team/FFA/beast logic and the legacy 32×40 renderer. No PR, merge, release or `main` change.
