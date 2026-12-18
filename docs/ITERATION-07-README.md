@@ -1,5 +1,7 @@
 # Blood & Laurel
 
+> **Archive-copy notice — P253 (2026-12-18):** This file is the retained copy of the README from the recovered Iteration 07 ZIP, stored under `docs/` by the importer's explicit path override. It is not the canonical project README. The original archive entry matched byte-for-byte at source-import commit `9e5cd3b980a530505a7cf585cb6877539935fe97`; the copy was later annotated for provenance. The raw original remains preserved in `project-source/Blood-and-Laurel-iteration-07.zip`. These setup/runtime instructions describe the historical Electron/browser baseline; the current production runtime is Godot 4.7.2.
+
 A desktop-first Roman ludus management roguelite, packaged as an installable Electron game. Steam is the intended release target; the project does not yet have Steamworks integration or a public store release. The browser build is a development preview, not the intended way to ship the game.
 
 ## Design direction
