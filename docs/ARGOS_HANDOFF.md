@@ -2657,3 +2657,21 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Keep this work isolated. Do not expand beyond Murmillo/Thraex or alter combat balance without a separate review.
 
 **Boundary:** P246 combat timing, 64×64/96×64 frames, pivot, nearest-neighbour scale, save schema, damage coefficients, team/FFA/beast logic and legacy 32×40 renderer remain unchanged.
+
+
+## P252 — 2026-12-18 continuation: mirrored weapon projection regression
+
+- Resumed from P252 branch tip `3a1b20229b62c1c51adb3c9de05904a0f0ac31e0`. Re-read the project rules and handoff; Prometheor was not used.
+- Inspected P252 geometry-overlay sheets (artifact [17163153157](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50156310778/artifacts/17163153157)) and all four deterministic contact sequences (artifact [17164232218](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50156310778/artifacts/17164232218)). Contact JSON confirms Tajo at 280 ms and Estocada at 300 ms for both schools; defenders transition from `guardia` to `herido`, and attackers continue through follow-through.
+- Inspected Arena frame-budget artifact [17163406845](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50156310778/artifacts/17163406845): warmed window 2 recorded 301 samples per 1v1/3v3/5v5 with p95/p99/max 16.67 ms and zero over-budget frames. Window 1 contained startup spikes; CI uses Mesa llvmpipe software rendering, not the owner's GPU.
+- Added native coverage in `tests/stage2_contact_native_test.gd` for Stage 2 base/tip global projection across Murmillo/Thraex, Tajo/Estocada, left/right facing, and nontrivial node/sprite transforms.
+- Commit `6436f1edd292a4a5968123af9276713304e90d96` first exposed a Godot parse error: inferred type for `expected_global`. Game CI [50408154263](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408154263) passed Ubuntu/Windows; Godot Native CI [50408154264](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408154264) failed at the Stage 2 contact test parse step. Corrected with explicit `Vector2` typing in commit `be11043226cc5e0ff4246439f5b1613cb2ac9b86`.
+- Latest branch HEAD verified remotely: `be11043226cc5e0ff4246439f5b1613cb2ac9b86`. Exact-head Game CI [50408334745](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334745) is queued; exact-head Godot Native CI [50408334690](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690) is in progress at checkpoint time. Do not claim latest-head native validation passed until that run completes.
+- No PR, merge, release, main change, local-PC access or owner-side editor integration. Normal-scale owner-PC playthrough and target-GPU p95 profiling remain outstanding.
+
+**Next actions**
+1. Check exact-head Godot Native CI [50408334690](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690) and Game CI [50408334745](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334745); fix and revalidate any remaining issue.
+2. Once green, update the P252 supplement and Roadmap status, preserving the branch isolation.
+3. Keep the manual normal-scale Windows/Linux review and target-GPU profiling explicitly open.
+
+**Boundary:** P252/P246 only; preserve 280/300 ms contacts, frame dimensions/pivot, damage and balance, save schema, team/FFA/beast behavior and legacy 32×40 rendering. No PR, merge, release or main changes.
