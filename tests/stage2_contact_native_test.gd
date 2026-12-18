@@ -106,7 +106,7 @@ func _test_stage2_weapon_projection(failures: Array[String]) -> void:
 						continue
 					var point_x := float(cell[0]) - float(point[0]) if face_left else float(point[0])
 					var local_point := Vector2(point_x - float(cell[0]) * 0.5, float(point[1]) - float(cell[1]) * 0.5)
-					var expected_global := fighter.sprite.to_global(local_point)
+					var expected_global: Vector2 = fighter.sprite.to_global(local_point)
 					var actual_global: Vector2 = fighter.stage2_weapon_tip_global() if point_key == "weapon_tip_px" else fighter.stage2_weapon_base_global()
 					if actual_global.distance_to(expected_global) > 0.001:
 						failures.append("%s %s %s projection failed for facing_left=%s." % [school, action, point_key, str(face_left)])
