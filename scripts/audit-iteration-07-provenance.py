@@ -40,9 +40,10 @@ def git_bytes(revision: str, path: str) -> bytes | None:
     return result.stdout
 
 
-def git_history(path: str, limit: int = 5) -> list[dict[str, str]]:
+def git_history(path: str) -> list[dict[str, str]]:
+    """Return every path-touching commit after import, newest first."""
     result = subprocess.run(
-        ["git", "log", f"--max-count={limit}", "--format=%H%x09%s",
+        ["git", "log", "--format=%H%x09%cs%x09%s",
          f"{IMPORT_COMMIT}..HEAD", "--", path],
         cwd=ROOT,
         text=True,
@@ -50,13 +51,16 @@ def git_history(path: str, limit: int = 5) -> list[dict[str, str]]:
         stderr=subprocess.PIPE,
         check=False,
     )
-    entries: list[dict[str, str]] = []
     if result.returncode != 0:
-        return entries
+        raise RuntimeError(
+            f"Could not inspect Git history for {path}: {result.stderr.strip()}"
+        )
+    entries: list[dict[str, str]] = []
     for line in result.stdout.splitlines():
-        sha, _, subject = line.partition("\t")
-        if sha:
-            entries.append({"sha": sha, "subject": subject})
+        sha, sep, remainder = line.partition("\t")
+        date, sep2, subject = remainder.partition("\t")
+        if sha and sep and sep2:
+            entries.append({"sha": sha, "date": date, "subject": subject})
     return entries
 
 
@@ -121,6 +125,7 @@ def main() -> int:
         else:
             status = "different_at_import_and_head"
 
+        history = git_history(repository_path)
         row = {
             "archive_path": original_path,
             "repository_path": repository_path,
@@ -132,7 +137,10 @@ def main() -> int:
             "import_exact": import_exact,
             "head_exact": current_exact,
             "status": status,
-            "history_since_import": git_history(repository_path),
+            "history_commit_count": len(history),
+            "first_change_after_import": history[-1] if history else None,
+            "latest_change_after_import": history[0] if history else None,
+            "history_since_import": history,
         }
 
         if repository_path != original_path:
@@ -203,8 +211,14 @@ def main() -> int:
         if not history:
             lines.append("- No commits touching the preserved repository path after import.")
         else:
-            for item in history:
-                lines.append(f"- `{item['sha'][:12]}` — {item['subject']}")
+            first = history[-1]
+            latest = history[0]
+            lines.append(
+                f"- {len(history)} post-import commit(s); first: "
+                f"`{first['sha'][:12]}` ({first['date']}) — {first['subject']}; "
+                f"latest: `{latest['sha'][:12]}` ({latest['date']}) — {latest['subject']}."
+            )
+            lines.append("- Complete commit history is retained in the JSON artifact.")
         lines.append("")
     OUTPUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "rows"}, indent=2))
