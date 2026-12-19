@@ -60,6 +60,7 @@ test('P254 is the sole latest numbered handoff and P252/P251/P246/P245/P244 rema
   assert.equal(roadmap.split('**Latest handoff supplement:').length - 1, 1);
   assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P254.md](docs/ARGOS_HANDOFF_P254.md).'));
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P252.md]'));
+  assert.ok(roadmap.includes('**P253 historical handoff supplement:** [docs/ARGOS_HANDOFF_P253.md]'));
   assert.ok(roadmap.includes('**P245 historical handoff supplement:** [docs/ARGOS_HANDOFF_P245.md]'));
   assert.ok(roadmap.includes('**P244 historical handoff supplement:** [docs/ARGOS_HANDOFF_P244.md]'));
 });
