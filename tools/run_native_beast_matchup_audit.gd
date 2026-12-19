@@ -104,7 +104,7 @@ func _run() -> void:
 	if total_matches != matrix_cells * SAMPLES_PER_CELL:
 		failures.append("The audit completed %d/%d expected matches." % [total_matches, matrix_cells * SAMPLES_PER_CELL])
 	if total_timeouts > 0:
-		failures.append("The native matchup matrix contains %d unresolved 6000-step timeouts." % total_timeouts)
+		failures.append("The native matchup matrix contains %d unresolved 1600-step timeouts." % total_timeouts)
 
 	var report := {
 		"schemaVersion": 1,
