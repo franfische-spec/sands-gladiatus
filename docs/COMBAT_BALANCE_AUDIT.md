@@ -130,3 +130,12 @@ At P8 head \`7581366ff905f7c582a822701bfab5c2f003c1d6\`:
 - the starter-weapon combat diagnostics completed successfully for two 2,000-seed profiles and uploaded the JSON reports.
 
 The audit validates the harness and reproducibility. It does not certify final class balance or replace manual game testing.
+
+
+## Native beast defense mitigation follow-up — P254 (2026-12-18)
+
+P206 added a standalone native one-fighter/one-beast encounter. The old note that Beast Hunt was not in Godot described the pre-P206 migration state; the full legacy three-stage card and its inter-stage recovery/reward lifecycle remain unported.
+
+The legacy JavaScript three-stage P8 percentages are not native balance evidence. The native P254 formula uses `floor(max(0, defense) × 0.65 + rollFraction)`, taking the fraction from the same random attack roll whose integer part remains the existing 0–3 attack variance. This preserves exactly 65% expected armor mitigation under a uniform fraction while avoiding systematic floor dead zones. Guard strength, guard bonuses, endurance, weather evasion/slip, Bestiarius class/skill bonuses and minimum-one damage remain separate rules.
+
+Dedicated Godot coverage checks the 5→6 breakpoint, non-increasing incoming damage over defense 0–20 for multiple fixed fractions, guarded and unguarded hits, and 2,000 stratified fractional samples for each defense value. This is a deterministic arithmetic/controller regression, **not** a 2,000-run chained Beast Hunt school-balance audit. Do not infer full-mode clear rates from it. The native three-stage card, Medicus/recovery decisions, full school/weather seeded matrix and manual Arena playtest remain outstanding.
