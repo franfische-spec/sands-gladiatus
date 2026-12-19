@@ -91,7 +91,7 @@ test('legacy combat still has the intended feint selector, damage bonuses and si
 });
 
 test('P255 audit actually measured the current native one-beast controller and is not re-labelled as a legacy multi-stage result', () => {
-  assert.match(p255Audit, /CombatSimulator\.new\(\)/);
+  assert.match(p255Audit, /COMBAT_SCRIPT\.new\(\)/);
   assert.match(p255Audit, /start_beast_encounter/);
   assert.match(p255Report, /336 cells and 33,600 single-bout simulations/);
   assert.match(p255Report, /not the legacy chained three-stage Beast Hunt/);
