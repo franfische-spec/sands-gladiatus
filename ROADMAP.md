@@ -1404,6 +1404,8 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **P246 handoff supplement:** [docs/ARGOS_HANDOFF_P246.md](docs/ARGOS_HANDOFF_P246.md).
 
 **P249 historical handoff supplement:** [docs/ARGOS_HANDOFF_P249.md](docs/ARGOS_HANDOFF_P249.md).
+**P252 historical handoff supplement:** [docs/ARGOS_HANDOFF_P252.md](docs/ARGOS_HANDOFF_P252.md). P252 completed the Stage 2 mirrored weapon projection and impact alignment; Tajo/Estocada contact timing remains 280/300 ms, with owner-side normal-scale visual and target-GPU review still pending.
+**P253 historical handoff supplement:** [docs/ARGOS_HANDOFF_P253.md](docs/ARGOS_HANDOFF_P253.md). P253 reconciled the Iteration 07 archive provenance: all 23 files matched at source import, with 14 changes occurring only afterward.
 
 - [x] Record the exact P246 Tajo (470 ms total / 280 ms contact) and Estocada (490 ms total / 300 ms contact) frame timing for Murmillo and Thraex.
 - [x] Add a separate animation timing/contact library and explicitly label hand-annotated weapon geometry and derived root motion; the source manifest does not include those values.
