@@ -40,7 +40,7 @@ The source-import commit is `9e5cd3b980a530505a7cf585cb6877539935fe97` (`import:
 
 **Result: all 23/23 files were imported byte-for-byte correctly.** The previously recorded claim of 7 exact matches and 16 mismatches at the import commit was incorrect and is superseded. The old comparison treated later versions/current paths as though they were the original import blobs. P253 resolves that ambiguity by reading the exact import commit and the original archive separately.
 
-At P253's baseline audit HEAD `e604adb5bcde17262912f12932998c16da1efe39`:
+At the final history-complete P253 audit HEAD `cda7152533c38f00bdcc3af895373e942908d737`:
 
 - **23/23** archive entries match this manifest and the ZIP's internal bytes.
 - **23/23** mapped repository files match the archive exactly at the source-import commit.
@@ -81,7 +81,8 @@ This classification is based on the post-import commit history and inspected rep
 - Original archive SHA-256: `24b60f4a20f13fd91ac954dd78bc276dd498db6b3e8ff88201d0146f11f85c01`.
 - Original ZIP inventory and every per-file hash: verified by the audit script against the importer contract.
 - Source-import commit: `9e5cd3b980a530505a7cf585cb6877539935fe97`.
-- P253 audit baseline: `e604adb5bcde17262912f12932998c16da1efe39`; final script now retains the complete post-import history rather than only the latest five commits.
-- Audit workflow: [run 50413794677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677), success; artifact [17277904212](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677/artifacts/17277904212).
+- P253 final history-complete audit HEAD: `cda7152533c38f00bdcc3af895373e942908d737`.
+- Initial audit workflow: [run 50413794677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677), success; artifact [17277904212](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677/artifacts/17277904212).
+- Final schema-v2 audit workflow: [run 50414663802](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50414663802), success; complete-history artifact [17279271515](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50414663802/artifacts/17279271515). Artifact contents were downloaded and independently checked.
 
 The historical Electron/browser package instructions and their manual launch checks are not the current canonical runtime. The production project is now Godot 4.7.2. Hosted packaging evidence is not an owner-machine launch or visual playtest; retain those manual checks as a separate open item. Do not roll current files back to archive bytes and do not close the remaining runtime-smoke issue on the strength of hash verification alone.
