@@ -4,7 +4,7 @@
 **Repository:** `franfische-spec/sands-gladiatus`  
 **Branch:** `chatgpt/p253-iteration07-provenance-audit`  
 **Source-import commit:** `9e5cd3b980a530505a7cf585cb6877539935fe97`  
-**Audit baseline:** `e604adb5bcde17262912f12932998c16da1efe39`
+**Final history-complete audit HEAD:** `cda7152533c38f00bdcc3af895373e942908d737`
 
 ## Finding
 
@@ -63,8 +63,9 @@ The audit artifact includes the exact hashes and post-import Git history for eac
 
 - `scripts/audit-iteration-07-provenance.py` verifies ZIP SHA-256, manifest inventory, file sizes/hashes, import-commit blobs, current HEAD blobs and explicit path overrides. It is read-only with respect to project source files.
 - `.github/workflows/iteration-07-provenance-audit.yml` runs the audit with read-only repository permissions and uploads JSON/Markdown reports.
-- The initial workflow run [50413794677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677) passed. Its report artifact is [17277904212](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677/artifacts/17277904212).
-- The first report stored the latest five commits per path. P253 then improved the utility to retain the complete post-import path history and to report first/latest change metadata; a fresh exact-head run is required for the final artifact.
+- Initial workflow run [50413794677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677) passed and artifact [17277904212](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677/artifacts/17277904212) established the 23/23 import result.
+- The final history-complete exact-head workflow [50414663802](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50414663802) passed on `cda7152533c38f00bdcc3af895373e942908d737`; artifact [17279271515](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50414663802/artifacts/17279271515) includes schema v2, complete post-import history for every path, and first/latest change metadata.
+- Downloaded and inspected the final JSON artifact. Independently asserted schema v2, complete histories, 23/23 exact at import, 9/23 exact at audited HEAD, 14 changed after import, and zero import-time divergences. The report counts 152 post-import commits on `game.js`, 129 on `game-core.js`, and 104 on `docs/DEVELOPMENT_LOG.md`.
 
 ## Remaining work
 
