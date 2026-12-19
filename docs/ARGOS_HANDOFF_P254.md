@@ -25,8 +25,13 @@ The old JavaScript formula `floor(defense × 0.65)` erased some one-point defens
 ## Validation and correction history
 
 - First exact-head run on `8e789c899f890c07a417df9477d2b028f1a22c1b` surfaced a strict GDScript type-inference error for `roll_fraction`. It was corrected by explicitly typing the roll, fraction and effective-defense locals in `19d532cfe48a694957460983614ac4814b2f4e65`.
-- The first workflows on `19d532...` then exposed stale repository contracts: one source-string assertion assumed inferred rather than explicit typing, and four continuity tests still asserted that P252 was the newest supplement even though P253 was already present. Those first runs did not pass and are not accepted validation.
-- The continuity contracts now point to P254 while preserving P252/P251 as history. Exact-head validation for this combined code/test/documentation checkpoint is pending; record its final CI run IDs and results here after completion.
+- Subsequent runs exposed stale P252-only continuity contracts plus two follow-up migration assertions; these were corrected without changing combat formulas. P252/P251 are preserved as historical handoffs and P253/P254 are now linked explicitly from the roadmap.
+- Final exact-head commit: `1602e9ed06fe5b50e199ec13a4c485ff378b2614`.
+- **Game CI [50420945040](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945040): success.** Ubuntu and Windows each passed **781/781** Node tests, zero failures.
+- **Godot Native CI [50420945035](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035): success.** Node native contracts passed **333/333**; the Godot boot smoke test, main native gameplay tests, beast rules/controller tests and the dedicated `beast_defense_mitigation_native_test.gd` all passed. The mitigation step reported `breakpoint=true monotonic=true expected65=true samples=2000`.
+- Production pixel-atlas export and Allegro validation passed; Windows and Linux desktop exports completed and were uploaded in artifact [17282140499](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035/artifacts/17282140499). Native beast Arena review images are in artifact [17282021669](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035/artifacts/17282021669).
+- Arena frame-budget artifact [17281626993](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035/artifacts/17281626993): warmed 301-sample windows recorded p95/p99/max 16.67 ms and zero over-budget frames in 1v1, 3v3 and 5v5. Cold-start windows retain spikes (up to 150 ms); CI uses Mesa llvmpipe and is not owner target-GPU certification.
+- Updated [Issue #14](https://github.com/franfische-spec/sands-gladiatus/issues/14) to distinguish P206's implemented standalone native beast encounter from the still-unported three-stage legacy card. The issue remains open for chained recovery/reward lifecycle, full school/weather matchup evidence and manual Arena playtest.
 
 ## Boundaries and remaining work
 
@@ -38,8 +43,8 @@ The old JavaScript formula `floor(defense × 0.65)` erased some one-point defens
 
 ## Next 1–3 actions
 
-1. Re-run exact-head Game CI on Ubuntu/Windows and Godot Native CI; fix any new failures and preserve all native captures/exports.
-2. Inspect the new mitigation test step and confirm all existing native Beast rules, Arena and broader combat regressions pass.
-3. Update the CI evidence and Issue #14 migration status without closing it prematurely.
+1. Build the native single-beast school/weather matchup audit across beast species, defensive schools and the six weather states, using identical seeds and loadouts.
+2. Keep the legacy three-stage recovery/reward migration separate until the design and settlement parity are explicitly scoped.
+3. Complete manual Arena Command playtesting on the owner's target desktop and retain the current branch until an integration decision.
 
 **Boundary:** P254 is a focused native mitigation change only; preserve the separate legacy data snapshot, the 65% armor-bypass expectation, min-one damage, guard/weather and Bestiarius identity, P246/P252 contact timing, save schema, and all unrelated fight formats.
