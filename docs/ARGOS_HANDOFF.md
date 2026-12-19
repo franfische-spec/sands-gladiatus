@@ -2751,3 +2751,24 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Preserve the target-machine manual visual and GPU tests as outstanding.
 
 **Boundary:** P254 changes only native beast armor mitigation and its regressions. Preserve the 65% expected mitigation, min-one damage, guard/weather and Bestiarius behavior, all other combat formats, save data and P246/P252 contact timing.
+
+
+## P255 — 2026-12-19 native single-beast school/weather matchup audit (in progress)
+
+- Started from P254 final checkpoint `8ae3c7a613599d142dce18d3f7b234fd1e0be2c1` on isolated branch `chatgpt/p255-native-beast-matchup-audit`. Latest code/test checkpoint at this note: `ef59c55223e549aa2005d86f935a5428b72f5cde`.
+- Added `tools/run_native_beast_matchup_audit.gd`: a 16-school × 3-species × 7-weather matrix, 100 paired seeds per cell, 336 cells and 33,600 single-bout simulations. Baseline is level 1 with each school's first compatible primary starting weapon, without armor, sidearm, learned skills, injuries, bonds or house upgrades, using Rome region scaling.
+- The audit exercises the real `CombatSimulator.start_beast_encounter()`, native beast/region scaling and native fighter/beast weather modifier paths. It records wins/losses/draws/timeouts, 95% Wilson intervals and combat/HP telemetry in JSON and Markdown.
+- The bout cap is 1,600 × 50 ms = 80 simulated seconds. It is explicitly counted as a timeout/non-win and does not invalidate other cells; setup errors or missing samples do. The report table uses W-L-D-T so capped encounters stay visible.
+- Added `tests/native-beast-matchup-audit.test.cjs`, P255 Game CI / Godot Native CI branch triggers, a native execution step and unconditional report-artifact upload for diagnostics.
+- Final exact-head runs for the stricter timeout/report contract: Game CI [50455542291](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542291) and Godot Native CI [50455542278](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278). They are still in progress; do not claim the native audit passed or quote results until the artifact is reviewed.
+- Earlier Game CI [50455188489](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455188489) passed 784/784 tests on Ubuntu/Windows, but it predates the final explicit timeout-policy assertions. The latest run above is authoritative for P255.
+- P255 results concern one fighter versus one beast only. They must not be mixed with P8's legacy three-stage Beast Hunt percentages. Issue #14 remains open for the chained stage/recovery/reward lifecycle and manual Arena Command playtest.
+- P252 owner-machine visual review and target-GPU performance sign-off are also still open.
+- No PR, merge, release, `main` change, local-PC/editor access or Prometheor use.
+
+**Next actions**
+1. Confirm exact-head Game CI and Godot Native CI.
+2. Inspect the JSON/Markdown artifact: require 336 cells and 33,600 samples, check seed determinism and report the timeout distribution per matchup.
+3. Summarize matchup results with confidence intervals; retain any setup/timeout anomalies and keep Issue #14 open.
+
+**Boundary:** read-only native combat audit and reporting. No fighter or beast combat constants, save schema, three-stage recovery/rewards, renderer/art assets, P246/P252 contact events or `main` changes.
