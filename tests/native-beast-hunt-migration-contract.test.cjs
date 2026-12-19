@@ -63,7 +63,8 @@ test('native migration boundary is documented and no Beast Hunt event is silentl
   assert.equal(catalog.arenaModes, undefined);
   assert.ok(nativeSimulator.includes("beast-rules-primitive-only"));
   assert.equal(nativeMain.includes("start_beast_hunt"), false);
-  assert.ok(contract.includes('P202 contract complete; gameplay is not yet ported'));
+  assert.ok(contract.includes('P206 standalone single-beast challenge implemented; legacy three-stage card not ported'));
+  assert.ok(contract.includes('P202 documented the pre-port state'));
   assert.ok(contract.includes('explicit owner approval'));
   assert.ok(contract.includes('15% recovery'));
   assert.ok(contract.includes('P203 now adds classless beast identity and pure legacy combat/weather/Bestiarius rule primitives.'));
