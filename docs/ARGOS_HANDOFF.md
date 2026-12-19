@@ -2772,3 +2772,22 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Summarize matchup results with confidence intervals; retain any setup/timeout anomalies and keep Issue #14 open.
 
 **Boundary:** read-only native combat audit and reporting. No fighter or beast combat constants, save schema, three-stage recovery/rewards, renderer/art assets, P246/P252 contact events or `main` changes.
+
+
+## P255 — 2026-12-19 native single-beast school/weather matchup audit (final validation)
+
+- Final code/test checkpoint: `ef59c55223e549aa2005d86f935a5428b72f5cde` on `chatgpt/p255-native-beast-matchup-audit`. Later commits update documentation only; no code/test file changed after this verified checkpoint.
+- Game CI [50455542291](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542291): success, Ubuntu/Windows both passed 784/784 tests. Godot Native CI [50455542278](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278): success, 54 successful steps, one optional diagnostics upload skipped, zero failed steps.
+- The native P255 audit passed all 336 school × beast × weather cells and 33,600 bouts: 16 schools, three species, seven weather states, 100 paired seeds per cell, 255000–255099, 0 timeouts and no setup failures. Level-1/Rome/first compatible primary weapon, no armor, sidearm, learned skills, injuries, bonds, upgrades or Doctore. The real native `CombatSimulator` and fighter/beast weather paths are exercised.
+- Downloaded and inspected JSON/Markdown artifact [17296801393](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17296801393). All 336 cells have 100 samples; pooled result is 31,885 wins, 1,715 losses, 0 draws, 0 timeouts (94.8958%, 94.90%). JSON SHA-256: `614e7a12e7474af731df69339bdbde5541bf710c48d2c7b87c5c2bcf6b92cb40`.
+- Native single-bout pooled school rates: Retiarius 75.90%, Laquearius 83.57%, Murmillo 92.38%, Hoplomachus 93.86%, Provocator 95.48%, Secutor 96.05%, Thraex 97.24%, Bestiarius 98.48%, Dimachaerus 99.67%, Spartan 99.71%; other schools are tabulated in `docs/COMBAT_BALANCE_AUDIT.md` and the raw report. Beast pools: Syrian Wolf 96.85%, Numidian Lion 95.29%, Old Lion 92.54%. Weather pools span 94.73–95.27%. Retiarius-vs-large-beast cells are the weakest 71–74% (n=100); treat as AI/equipment/progression investigation signals, not automatic class-stat changes.
+- Arena frame-budget artifact [17297051477](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17297051477): warmed 301-sample windows p95/p99/max 16.67ms, zero over-budget frames for 1v1/3v3/5v5; initial windows contain cold-start spikes. Mesa llvmpipe is not target-GPU signoff. Windows/Linux builds [17296862076](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17296862076).
+- Updated Issue [#14](https://github.com/franfische-spec/sands-gladiatus/issues/14), still **open**, to record P206 standalone native Beast encounter, P254 mitigation and P255 results. Remaining acceptance: legacy chained three-stage card/recovery/Medicus/reward/save lifecycle and manual owner-machine Arena Command playtesting.
+- P252 normal-scale owner-machine visual review and target-GPU frame-time validation remain outstanding. No PR, merge, release, `main` change, local PC/editor access or Prometheor use.
+
+**Next actions**
+1. Inspect Retiarius/Laquearius native AI, primary weapon range/cadence, and progression interactions before proposing any raw-stat changes.
+2. Keep three-stage legacy Beast Hunt migration and settlement design separate; do not compare its old P8 multi-stage percentages with P255 single-bout data.
+3. Complete manual Arena Command testing on the owner's Windows/Linux desktop, and separately complete P252's normal-scale visual and target-GPU review.
+
+**Boundary:** P255 adds read-only native audit instrumentation/reporting. No production combat coefficients, class stats, beast profiles, save schema, chained settlement, renderer or visual asset changes; no PR, merge, release or `main` change.
