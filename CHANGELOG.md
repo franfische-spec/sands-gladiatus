@@ -1,9 +1,11 @@
-## 2026-12-18 — P254 native beast defense mitigation (validation in progress)
+## 2026-12-18 — P254 native beast defense mitigation
 
-- Added bounded stochastic rounding to native beast armor mitigation: the 65% bypass expectation is preserved, while a defense 5→6 upgrade can now cross the former floor dead zone. Existing guard, endurance, weather and one-damage minimum rules are preserved.
-- Added deterministic Godot coverage for the fixed breakpoint, monotonic damage across defense 0–20, guarded/unguarded paths and 2,000 stratified samples per defense.
-- Added P254 branch triggers and the dedicated mitigation test step to Game CI and Godot Native CI.
-- The first pass exposed one GDScript inference error and stale P252 continuity assertions in the older test suite; explicit types are added and those contracts now point to P254. Final exact-head CI is pending. See [P254 handoff](docs/ARGOS_HANDOFF_P254.md).
+- Added unbiased stochastic rounding to native beast armor mitigation. A one-point defense increase can now cross the old `floor(defense × 0.65)` dead zone while expected effective defense remains exactly 65%; guard, endurance, weather, Bestiarius and minimum-one damage rules remain intact.
+- Added deterministic Godot coverage for the defense 5→6 breakpoint, guarded/unguarded monotonicity across defense 0–20, and 2,000 stratified fractional samples per defense.
+- Exact-head Game CI [50420945040](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945040) passed all 781 tests on Ubuntu and Windows. Godot Native CI [50420945035](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035) passed all 333 Node contracts, native boot/gameplay/beast tests, atlas validation and Windows/Linux exports.
+- Native mitigation diagnostic: `breakpoint=true monotonic=true expected65=true samples=2000`. Windows/Linux builds: artifact [17282140499](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035/artifacts/17282140499). Beast Arena captures: [17282021669](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035/artifacts/17282021669).
+- Warmed Arena frame-budget artifact [17281626993](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035/artifacts/17281626993): 301 samples each at 1v1/3v3/5v5, p95/p99/max 16.67 ms, zero over-budget frames. Mesa llvmpipe is not target-GPU sign-off; cold-start spikes remain reported.
+- Updated Issue #14 to reflect P206's native single-beast encounter and preserve the outstanding three-stage card/recovery/reward migration and full school/weather matchup audit. Issue #14 remains open. See [P254 handoff](docs/ARGOS_HANDOFF_P254.md).
 
 ## 2026-12-18 — P253 Iteration 07 import provenance reconciliation
 
