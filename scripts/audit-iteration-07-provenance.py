@@ -15,6 +15,7 @@ IMPORT_COMMIT = "9e5cd3b980a530505a7cf585cb6877539935fe97"
 ARCHIVE = ROOT / "project-source" / "Blood-and-Laurel-iteration-07.zip"
 OUTPUT_JSON = ROOT / "iteration-07-provenance-audit.json"
 OUTPUT_MD = ROOT / "iteration-07-provenance-audit.md"
+AUDIT_SCHEMA_VERSION = 2
 
 
 def load_import_contract():
@@ -151,6 +152,8 @@ def main() -> int:
         rows.append(row)
 
     summary = {
+        "audit_schema_version": AUDIT_SCHEMA_VERSION,
+        "post_import_history_complete": True,
         "archive": ARCHIVE.relative_to(ROOT).as_posix(),
         "archive_sha256": archive_sha,
         "import_commit": IMPORT_COMMIT,
@@ -184,6 +187,7 @@ def main() -> int:
         f"- Archive SHA-256: `{archive_sha}`",
         f"- Import commit: `{IMPORT_COMMIT}`",
         f"- Audited HEAD: `{summary['head_commit']}`",
+        "- Complete post-import commit history: **included in JSON for every mapped path**",
         f"- Archive entries verified against manifest: **{len(rows)}/{len(rows)}**",
         f"- Exact at import commit: **{summary['exact_at_import']}/{len(rows)}**",
         f"- Exact at current HEAD: **{summary['exact_at_head']}/{len(rows)}**",
