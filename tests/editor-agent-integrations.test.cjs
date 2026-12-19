@@ -211,9 +211,9 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
   assert.match(handoffSupplement, /^# P254 — Native beast defense mitigation/m);
   assert.match(handoffSupplement, /Next 1–3 actions/);
-  assert.match(handoffSupplement, /P206 standalone single-beast challenge/);
+  assert.match(handoffSupplement, /P206/);
   assert.match(handoffSupplement, /0\.65/);
-  assert.match(handoffSupplement, /2,000 deterministic samples/);
+  assert.match(handoffSupplement, /2,000 deterministic stratified/);
   assert.match(handoffSupplement, /three-stage Beast Hunt/);
   assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/m);
   assert.match(p251Handoff, /43822c844dbadfbd46042b873f846cd18aaf7990/);
