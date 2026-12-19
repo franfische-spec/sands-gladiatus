@@ -2734,3 +2734,20 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Update Issue #14 but keep it open until full school/weather and chained-mode evidence/manual playtest exist.
 
 **Boundary:** native single-beast mitigation only; keep the legacy archive and P8 measurements historical, preserve all guard/weather/specialist rules, min-one damage, beast identity and unrelated combat/save systems.
+
+
+## P254 — 2026-12-18 native Beast defense mitigation (final validation)
+
+- Final exact-head P254 source/test checkpoint: `1602e9ed06fe5b50e199ec13a4c485ff378b2614` on `chatgpt/p254-native-beast-defense-mitigation`.
+- Game CI [50420945040](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945040) passed **781/781** Node tests on both Ubuntu and Windows. Godot Native CI [50420945035](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035) passed **333/333** native Node contracts, headless boot, native gameplay tests, beast rules/controller and the new deterministic defense mitigation test. The test reported `breakpoint=true monotonic=true expected65=true samples=2000`.
+- Production atlas and Allegro validation succeeded. Windows/Linux desktop builds were exported and uploaded as artifact [17282140499](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035/artifacts/17282140499); native beast Arena captures are in [17282021669](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035/artifacts/17282021669).
+- Warmed frame-budget artifact [17281626993](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50420945035/artifacts/17281626993): 301 samples per 1v1/3v3/5v5, each p95/p99/max 16.67 ms and zero over-budget frames. The cold-start window reports spikes up to 150 ms; all CI rendering uses Mesa llvmpipe, not the owner's target GPU.
+- Updated Issue #14 with the P206 current native single-beast status and P254 result. It remains **open** for three-stage Beast Hunt recovery/rewards, the full native school/weather matchup audit and manual Arena playtesting.
+- P254 remains isolated; no PR, merge, release or `main` modification. P252 owner-machine visual/GPU sign-off remains outstanding.
+
+**Next actions**
+1. Start the separate seeded native single-beast school/weather matchup audit from this verified checkpoint.
+2. Keep the multi-stage legacy event and recovery/reward design separate and owner-approval gated.
+3. Preserve the target-machine manual visual and GPU tests as outstanding.
+
+**Boundary:** P254 changes only native beast armor mitigation and its regressions. Preserve the 65% expected mitigation, min-one damage, guard/weather and Bestiarius behavior, all other combat formats, save data and P246/P252 contact timing.
