@@ -161,6 +161,24 @@ jobs:
       - name: Run native beast defense mitigation breakpoint and stochastic monotonicity tests
         run: godot --headless --path . --script res://tests/beast_defense_mitigation_native_test.gd
 
+      - name: Run native single-beast school/weather matchup audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script res://tools/run_native_beast_matchup_audit.gd 2>&1 | tee native-beast-matchup-audit.log
+          grep -F "NATIVE BEAST MATCHUP AUDIT PASSED: cells=336 matches=33600 schools=16 beasts=3 weather=7 deterministic=true timeouts=0" native-beast-matchup-audit.log
+          test -s art/generated/beast-matchup-audit/native-beast-matchup-audit.json
+          test -s art/generated/beast-matchup-audit/native-beast-matchup-audit.md
+
+      - name: Upload native single-beast school/weather matchup report
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: blood-and-laurel-native-beast-matchup-audit
+          path: art/generated/beast-matchup-audit/*
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Test native beast pixel sprites and 1v1 Arena setup
         run: godot --headless --path . --script res://tests/beast_visual_native_test.gd
 
