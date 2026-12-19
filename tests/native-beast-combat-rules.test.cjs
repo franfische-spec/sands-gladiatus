@@ -56,8 +56,8 @@ test('each beast has a distinct deterministic movement and attack cadence profil
 test('beast armor mitigation uses bounded unbiased stochastic rounding without changing guard or weather rules', () => {
   assert.ok(rules.includes('func effective_beast_defense'));
   assert.ok(rules.includes('safe_defense * 0.65 + safe_fraction'));
-  assert.ok(rules.includes('var roll_fraction := safe_roll - roll_floor'));
-  assert.ok(rules.includes('var effective_defense := effective_beast_defense(fighter_defense, roll_fraction)'));
+  assert.ok(rules.includes('var roll_fraction: float = safe_roll - roll_floor'));
+  assert.ok(rules.includes('var effective_defense: int = effective_beast_defense(fighter_defense, roll_fraction)'));
   assert.ok(rules.includes('guard_value = 1 + maxi(0, guard_bonus) + endurance_bonus'));
   assert.ok(rules.includes('var beast_row'));
   assert.ok(rules.includes('func target_damage_bonus'));
