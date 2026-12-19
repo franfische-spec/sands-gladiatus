@@ -1,0 +1,25 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const roadmap = fs.readFileSync('ROADMAP.md', 'utf8').replace(/\r\n/g, '\n');
+const changelog = fs.readFileSync('CHANGELOG.md', 'utf8').replace(/\r\n/g, '\n');
+const handoff = fs.readFileSync('docs/ARGOS_HANDOFF_P256.md', 'utf8').replace(/\r\n/g, '\n');
+const audit = fs.readFileSync('docs/NATIVE-SPECIALIST-ACTION-GAP-AUDIT.md', 'utf8').replace(/\r\n/g, '\n');
+
+test('P256 is the latest handoff and preserves P255/P254 as historical checkpoints', () => {
+  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P256.md](docs/ARGOS_HANDOFF_P256.md).'));
+  assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P255.md]'));
+  assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P254.md]'));
+  assert.match(handoff, /^# P256 — Native Retiarius\/Laquearius action identity gap/m);
+  assert.match(changelog, /^## 2026-12-19 — P256 native specialist feint\/action identity gap/m);
+});
+
+test('P256 is a source-level diagnostic only and does not claim the native feint feature is implemented', () => {
+  assert.match(audit, /no feint action implementation/);
+  assert.match(audit, /plausible contributor/);
+  assert.match(audit, /Do not buff raw strength\/technique/);
+  assert.match(handoff, /read-only diagnostic/);
+  assert.match(handoff, /No raw school stats/);
+});
