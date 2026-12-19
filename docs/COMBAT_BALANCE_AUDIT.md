@@ -139,3 +139,51 @@ P206 added a standalone native one-fighter/one-beast encounter. The old note tha
 The legacy JavaScript three-stage P8 percentages are not native balance evidence. The native P254 formula uses `floor(max(0, defense) × 0.65 + rollFraction)`, taking the fraction from the same random attack roll whose integer part remains the existing 0–3 attack variance. This preserves exactly 65% expected armor mitigation under a uniform fraction while avoiding systematic floor dead zones. Guard strength, guard bonuses, endurance, weather evasion/slip, Bestiarius class/skill bonuses and minimum-one damage remain separate rules.
 
 Dedicated Godot coverage checks the 5→6 breakpoint, non-increasing incoming damage over defense 0–20 for multiple fixed fractions, guarded and unguarded hits, and 2,000 stratified fractional samples for each defense value. This is a deterministic arithmetic/controller regression, **not** a 2,000-run chained Beast Hunt school-balance audit. Do not infer full-mode clear rates from it. The native three-stage card, Medicus/recovery decisions, full school/weather seeded matrix and manual Arena playtest remain outstanding.
+
+## P255 native single-beast school/weather matchup audit — final results (2026-12-19)
+
+P255 audits the current Godot one-fighter/one-beast Arena flow, **not** the legacy chained three-stage Beast Hunt. It covers 16 schools × 3 beast species × 7 weather states, with 100 paired seeds per cell: 336 cells and 33,600 native single-bout simulations.
+
+### Controlled baseline
+
+- Level 1 school stats and native combat AI.
+- First compatible `slot=weapon` catalogue item for each school, following the current default weapon selection order.
+- No armor, sidearm, learned skills, injuries, bonds, house upgrades or Doctore bonus. Bestiarius' beast-target passive remains active.
+- Rome region scaling and the authored weather profiles; fighter and beast weather modifiers are applied through their distinct native systems.
+- Paired seed range 255000–255099 is reused across all cells. Godot steps each bout at 50ms and caps it at 1,600 steps / 80 simulated seconds. A cap hit would be counted as a timeout/non-win.
+
+### Exact result and verification
+
+Final exact-head checkpoint `ef59c55223e549aa2005d86f935a5428b72f5cde`:
+- Game CI [50455542291](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542291): Ubuntu/Windows both passed 784/784.
+- Godot Native CI [50455542278](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278): 54 successful steps, one optional diagnostics upload skipped, zero failures.
+- Raw JSON/Markdown artifact [17296801393](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17296801393) was downloaded and inspected. All 336 cells have exactly 100 records, seeds pair correctly, no setup failures and zero timeouts. JSON SHA-256 `614e7a12e7474af731df69339bdbde5541bf710c48d2c7b87c5c2bcf6b92cb40`.
+
+Overall: **31,885 wins / 1,715 losses / 0 draws / 0 timeouts = 94.90%**.
+
+| School | Wins | Native single-bout win rate |
+|---|---:|---:|
+| Spartan | 2,094 / 2,100 | 99.71% |
+| Dimachaerus | 2,093 / 2,100 | 99.67% |
+| Ballistarius | 2,088 / 2,100 | 99.43% |
+| Pugilist | 2,086 / 2,100 | 99.33% |
+| Bestiarius | 2,068 / 2,100 | 98.48% |
+| Sagittarius | 2,053 / 2,100 | 97.76% |
+| Samurai | 2,047 / 2,100 | 97.48% |
+| Thraex | 2,042 / 2,100 | 97.24% |
+| Norse Raider | 2,033 / 2,100 | 96.81% |
+| Secutor | 2,017 / 2,100 | 96.05% |
+| Provocator | 2,005 / 2,100 | 95.48% |
+| Scissor | 1,999 / 2,100 | 95.19% |
+| Hoplomachus | 1,971 / 2,100 | 93.86% |
+| Murmillo | 1,940 / 2,100 | 92.38% |
+| Laquearius | 1,755 / 2,100 | 83.57% |
+| Retiarius | 1,594 / 2,100 | 75.90% |
+
+By beast, gladiator wins were 96.85% against Syrian Wolf, 95.29% against Numidian Lion and 92.54% against Old Lion. Weather totals ranged narrowly from 94.73% in rain to 95.27% in mud across 4,800 bouts per state.
+
+The lowest observed individual cells were Retiarius versus the Numidian Lion/Old Lion at 71–74% wins with n=100; the report gives a 95% Wilson interval per cell. Those cells indicate a follow-up target, not automatic approval for changing class statistics. Weapon range/cadence, native AI decision quality and progression should be checked first. Preserve school identity rather than normalizing all win rates.
+
+Arena frame-budget artifact [17297051477](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17297051477): warmed windows each have 301 samples, p95/p99/max 16.67ms and zero over-budget frames for 1v1/3v3/5v5. Cold-start windows still have spikes up to 150ms. CI rendering is Mesa llvmpipe, not the target GPU. Windows/Linux desktop builds are in [artifact 17296862076](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17296862076).
+
+**Interpretation limits:** n=100 per cell, healthy level-1 fighter, single beast only, no armor/sidearm/learned skills/progression. These numbers do not replace the chained-card 2,000-seed balance audit, cannot be compared directly to old P8 three-stage percentages, and do not certify manual player-controlled Arena behavior.
