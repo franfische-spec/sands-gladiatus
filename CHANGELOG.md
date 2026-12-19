@@ -1,3 +1,11 @@
+## 2026-12-19 — P255 native single-beast school/weather matchup audit (validation in progress)
+
+- Added a deterministic Godot 4.7.2 audit for all 16 schools against the three native beast profiles in seven weather states, with 100 paired seeds per cell (336 cells / 33,600 single-bout simulations).
+- Uses level-1 native fighters, each school's first compatible catalogue starting weapon, no armor/sidearm/learned skills/injuries/bonds/upgrades, Rome scaling and the current native fighter/beast weather modifiers.
+- Reports win/loss/draw/timeout, per-cell 95% Wilson intervals, remaining HP, damage, duration, attacks, guards, evasions and weather slips. The 1,600-step / 80-second cap is counted explicitly as a non-win; setup errors or missing samples invalidate the matrix.
+- Added native CI report generation and artifact upload; the latest exact-head runs are [Game CI 50455542291](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542291) and [Godot Native CI 50455542278](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278). The report has not yet been accepted or summarized pending those runs and artifact inspection.
+- This is the current single-beast native mode only, not the legacy three-stage Beast Hunt. See [P255 handoff](docs/ARGOS_HANDOFF_P255.md).
+
 ## 2026-12-18 — P254 native beast defense mitigation
 
 - Added unbiased stochastic rounding to native beast armor mitigation. A one-point defense increase can now cross the old `floor(defense × 0.65)` dead zone while expected effective defense remains exactly 65%; guard, endurance, weather, Bestiarius and minimum-one damage rules remain intact.
