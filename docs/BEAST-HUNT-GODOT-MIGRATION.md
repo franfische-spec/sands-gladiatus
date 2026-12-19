@@ -236,3 +236,11 @@ The beast movement animation now reads movement speed from the normalized creatu
 
 
 P211 presentation follow-up (2026-12-09): the standalone Beast Challenge panel reads its renown gate from the normalized beast data, previews single-bout win/defeat payouts from the same shared reward path as settlement, and uses beast-specific outcome and event-log messaging. The disabled action explains the renown shortfall or missing eligible gladiator. Rebased exact-descendant Native CI [48355185517](https://github.com/franfische-spec/sands-gladiatus/actions/runs/48355185517) passed 39/39 steps. No reward multipliers or chained-stage rules were changed.
+
+### P254/P255 — native single-beast mitigation and matchup evidence (2026-12-19)
+
+P254 removed the native beast defense-floor dead zones using unbiased stochastic rounding while preserving 65% expected effective armor mitigation, guard/endurance/weather and Bestiarius bonuses, and minimum-one damage.
+
+P255 completed the current single-bout native matchup audit. Exact-head Game CI [50455542291](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542291) passed 784/784 tests on Ubuntu and Windows; Godot Native CI [50455542278](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278) passed 54 steps, one optional diagnostic upload skipped, zero failed. The report artifact [17296801393](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17296801393) contains 336 cells (16 schools × 3 beasts × 7 weather states), 100 paired seeds per cell, 33,600 bouts and zero timeouts. Totals: 31,885 wins, 1,715 losses, 0 draws (94.90%).
+
+This is evidence for the current one-fighter/one-beast native controller only. It does not port or evaluate the legacy three-stage Beast Hunt card, inter-stage recovery, Medicus, final purse/reward, ammunition or save/resume lifecycle. Do not replace the owner-approval gate for that separate migration with these single-bout percentages. Retiarius and Laquearius are clear follow-up candidates for checking native AI, starting weapon range/cadence and progression before any raw-stat adjustment. Manual Arena Command playtesting remains required; Mesa CI and software-rendered images do not substitute for owner-machine validation.
