@@ -2791,3 +2791,20 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Complete manual Arena Command testing on the owner's Windows/Linux desktop, and separately complete P252's normal-scale visual and target-GPU review.
 
 **Boundary:** P255 adds read-only native audit instrumentation/reporting. No production combat coefficients, class stats, beast profiles, save schema, chained settlement, renderer or visual asset changes; no PR, merge, release or `main` change.
+
+## P256 — 2026-12-19 Retiarius/Laquearius native action identity gap (diagnostic)
+
+- Resumed from P255 on isolated branch `chatgpt/p256-native-beast-specialist-diagnostics`, based at `115da03e64173fe8f05e62c28eb02c4f3ddd5c9e`.
+- Source evidence: catalogue records Retiarius Openings (`feintBonus: 3`, Entangling Net) and Laquearius Snare craft (`feintBonus: 2`, Noose and Draw). Their level-1 primary attributes are almost identical (STR3/TEC7/DEF2/AGI7/REF7; HP38/37).
+- Native `GameDatabase.make_fighter()` transfers `techniqueName`, but not the school `passive` or feint/class bonus fields. `CombatSimulator` currently has no feint action path, rejects manual `feint`/`technique` orders, and routes autonomous melee actions through generic strikes. Legacy `game-core.js` still contains feint selection, feint damage bonus and the two school-specific weaken signature effects.
+- Native starting weapon profiles also diverge: Retiarius trident selects reach82 / interval1.15 / stamina11.5 / damageScale1.12; Laquearius sica selects reach58 / interval1.02 / stamina9 / damageScale1.0. At agility7, pre-fatigue cooldowns are 0.926s vs 0.796s and stamina cost including strength surcharge is 12.16 vs 9.66. These are formula-derived, not measured runtime averages; the P255 fixture also omits the +1 agility modifier on both starting weapons.
+- Added `docs/NATIVE-SPECIALIST-ACTION-GAP-AUDIT.md` and `tests/native-specialist-action-gap.test.cjs`, wired to Game CI and Godot Native CI. This checkpoint is diagnostic only; no game runtime/stat/weapon/coefficients or save schema changed.
+- The first P256 CI runs exposed stale P254-only roadmap/handoff tests and a source-contract expectation for a constructor name unused by the audit script; those contracts are being aligned to P255/P256 and the actual preload/instance path. Do not claim the final P256 CI run is green until it completes.
+- No PR, merge, release, `main` change, local-PC access or Prometheor use.
+
+**Next actions**
+1. Update the historical continuity contracts to point at P256 as the latest supplement while preserving P255/P254 as history.
+2. Confirm exact-head Game CI on Ubuntu/Windows and Godot Native CI with the P256 source-contract test.
+3. Keep the actual feint/signature action implementation as a separate native gameplay task; do not change raw stats based on the pre-port matrix alone.
+
+**Boundary:** read-only diagnostic and regression contracts only. No production gameplay changes.

@@ -1,3 +1,9 @@
+## 2026-12-19 — P256 native specialist feint/action identity gap (diagnostic)
+
+- Investigated P255's weakest native single-bout school results without changing combat balance. Confirmed the catalogue declares Retiarius Openings (+3 feint damage, `feintBonus: 3`, Entangling Net) and Laquearius Snare craft (feint weaken, `feintBonus: 2`, Noose and Draw).
+- The native `GameDatabase.make_fighter()` copies `techniqueName` but not the school `passive` or feint/combat-class bonus fields. Native `CombatSimulator` has no feint resolution, its manual order validator rejects `feint`/`technique`, and its autonomous melee path uses only generic strike resolution.
+- Recorded the existing Retiarius spear versus Laquearius generic-melee range/cadence/stamina trade-off and legacy JavaScript reference behavior in [the P256 source audit](docs/NATIVE-SPECIALIST-ACTION-GAP-AUDIT.md). Added source-contract tests to Game CI and Godot Native CI.
+- This is a verified migration gap and a plausible contributor, not a quantified counterfactual. No raw stats, weapon values, combat coefficients, save schema or gameplay runtime were changed. A native feint/signature port and post-port P255 comparison should precede balance changes. See [P256 handoff](docs/ARGOS_HANDOFF_P256.md).
 ## 2026-12-19 — P255 native single-beast school/weather matchup audit
 
 - Added a deterministic Godot 4.7.2 audit across all 16 schools, all three native beasts and seven authored weather states: 336 cells, 100 paired seeds per cell, 33,600 single-bout simulations. Baseline uses level-1 fighters, first compatible catalogue primary weapon, Rome scaling, and excludes armor, sidearms, learned skills, injuries, bonds, house upgrades and Doctore.
