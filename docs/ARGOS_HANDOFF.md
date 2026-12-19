@@ -2693,3 +2693,26 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Continue only with work that does not depend on the pending owner-side display/GPU sign-off.
 
 **Boundary:** preserve P246/P252's 280/300 ms event timing, 64×64/96×64 cells, pivot (32,60), nearest-neighbour scaling, combat balance, save schema, team/FFA/beast behavior and legacy 32×40 renderer. No PR, merge, release or `main` changes.
+
+
+## P253 — 2026-12-18 Iteration 07 source provenance audit
+
+- Resumed on isolated branch `chatgpt/p253-iteration07-provenance-audit`, based on the completed P252 branch. Re-read `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md` and the current P252 handoff. Prometheor was not used; no local-PC or owner-side editor access.
+- Added `scripts/audit-iteration-07-provenance.py` and `.github/workflows/iteration-07-provenance-audit.yml`. The utility is read-only against source files, validates the original ZIP/manifest and mapped Git blobs, and records the complete post-import path history (schema v2).
+- Final history-complete audit ran on code/report commit `cda7152533c38f00bdcc3af895373e942908d737`: [CI run 50414663802](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50414663802) **success**. Artifact [17279271515](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50414663802/artifacts/17279271515) was downloaded and inspected. Independent assertions passed: archive SHA-256 valid; 23/23 ZIP entries valid; 23/23 exact at source-import commit `9e5cd3b980a530505a7cf585cb6877539935fe97`; 9/23 exact at audited HEAD; 14/23 changed only after import; zero import-time divergences; complete history present for all paths. History includes 152 commits on `game.js`, 129 on `game-core.js`, and 104 on `docs/DEVELOPMENT_LOG.md`.
+- The former statement that 7 files matched and 16 mismatched at import was false. It confused later file versions with the original import snapshot. The two intentional destination overrides are `README.md` → `docs/ITERATION-07-README.md` and `.github/workflows/windows-build.yml` → `docs/ITERATION-07-windows-build.yml`. The archived README copy now explains its status; the modern root README/workflow remain separate.
+- Classified all 14 post-import changes by their path history and reviewed representative diffs: gameplay/core systems, tests, presentation/assets, campaign/UI wiring, P8 diagnostics, ongoing development log, docs-only archive README annotation, package metadata and balance audit script. No archive bytes were restored over current source.
+- Updated `docs/ITERATION-07-SHA256-MANIFEST.md`, added `docs/ITERATION-07-PROVENANCE-AUDIT.md`, added `docs/ARGOS_HANDOFF_P253.md`, updated `CHANGELOG.md` and marked the P0 reconciliation line complete in `ROADMAP.md`. Latest handoff supplement link now points to P253.
+- Re-scoped issue [#5](https://github.com/franfische-spec/sands-gladiatus/issues/5) as `[P2] Smoke-test the historical Iteration 07 Electron packages`. It remains **open** only for historical installer/portable manual launch checks; provenance reconciliation is complete. The current production runtime is Godot 4.7.2, so that legacy work must not be confused with P252's current Godot target-hardware QA.
+- Initial provenance run [50413794677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677) also passed; final run above is schema v2 with full history. All changes remain on the isolated branch. PR count: 0. No PR, merge, release or `main` change.
+
+**Remaining blockers**
+- Manual smoke test for the historical Electron Windows installer/portable executable remains open on issue #5.
+- P252 still needs normal-scale Windows/Linux owner-machine review and target-GPU p95 profiling. CI/Mesa evidence is not hardware approval.
+
+**Next actions**
+1. Keep P253 isolated; do not integrate or close issue #5 without the historical manual package evidence.
+2. Continue P252 only on work independent of its pending owner-side display/GPU sign-off.
+3. Preserve the archive as an immutable historical snapshot; never force current source back to archived bytes.
+
+**Boundary:** documentation and read-only provenance audit only. No gameplay source, save schema, combat balance, renderer, production runtime or `main` changes.
