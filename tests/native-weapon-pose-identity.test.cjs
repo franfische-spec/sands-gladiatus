@@ -136,9 +136,9 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P252 is the unique latest handoff while P251, P246, P245 and P244 remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P252.md');
-  assert.match(latestHandoff, /^# P252 — Stage 2 frame geometry and impact alignment/);
+test('P254 is the unique latest handoff while P252, P251, P246, P245 and P244 remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P254.md');
+  assert.match(latestHandoff, /^# P254 — Native beast defense mitigation/);
   assert.match(latestHandoff, /Next 1–3 actions/);
   assert.match(latestHandoff, /280 ms Tajo \/ 300 ms Estocada/);
   assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/);
