@@ -2716,3 +2716,21 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Preserve the archive as an immutable historical snapshot; never force current source back to archived bytes.
 
 **Boundary:** documentation and read-only provenance audit only. No gameplay source, save schema, combat balance, renderer, production runtime or `main` changes.
+
+
+## P254 — 2026-12-18 native Beast defense mitigation (checkpoint)
+
+- Resumed from P253 `8363a55b9b25a823be90366e4453db11f3d39a37` on isolated branch `chatgpt/p254-native-beast-defense-mitigation`.
+- Reconciled P201's historic migration note with P206: the native runtime now has a standalone one-fighter/one-beast challenge, while the legacy three-stage card, inter-stage recovery and full chained settlement remain unported.
+- Added native unbiased stochastic defense mitigation preserving 65% expected armor value and all guard/weather/Bestiarius/minimum-damage behavior. Added a dedicated defense 0–20, multiple-fraction, guard and 2,000-stratified-sample deterministic test. No raw fighter stats, beast strength, healing/recovery, rewards, save schema or non-beast damage formulas changed.
+- Code commits: initial implementation `8e789c899f890c07a417df9477d2b028f1a22c1b`; strict-type correction `19d532cfe48a694957460983614ac4814b2f4e65`. The P254 handoff and stale continuity-contract updates are recorded in the active supplement.
+- Exact-head CI on the pre-type-fix commit exposed a GDScript `Variant` inference failure. The typed local correction followed. The first exact-head workflows on `19d532...` then exposed one stale source-string assertion for inferred typing and four continuity contracts that still expected P252 as the newest supplement. The new runs did not pass and are not accepted validation; the source assertion and roadmap handoff expectations have now been aligned with P254.
+- P252 target-PC normal-scale visual review and target-GPU profiling remain owner-side. Legacy P8 2,000-seed Beast Hunt figures remain legacy JavaScript only; do not present them as native chained-mode results.
+- No PR, merge, release, `main` change, local-PC access or Prometheor use.
+
+**Next actions**
+1. Re-run exact-head Game CI on Ubuntu/Windows and Godot Native CI; fix every failure before recording completion.
+2. Inspect the new mitigation test step and confirm all existing native Beast rules, Arena and broader combat regressions pass.
+3. Update Issue #14 but keep it open until full school/weather and chained-mode evidence/manual playtest exist.
+
+**Boundary:** native single-beast mitigation only; keep the legacy archive and P8 measurements historical, preserve all guard/weather/specialist rules, min-one damage, beast identity and unrelated combat/save systems.
