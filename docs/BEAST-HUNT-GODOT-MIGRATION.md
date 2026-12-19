@@ -1,6 +1,6 @@
 # Beast Hunt — Godot migration contract
 
-**Status: P202 contract complete; gameplay is not yet ported.** This document separates the authoritative legacy rules from the current Godot runtime and defines the safe migration boundary. It is a porting specification, not approval to add a chained-card recovery loop.
+**Status: P206 standalone single-beast challenge implemented; legacy three-stage card not ported.** This document separates the authoritative legacy rules from the current Godot runtime and defines the safe migration boundary. P202 documented the pre-port state; it is not the current status. P206 added one region-scaled beast encounter. The chained three-stage event, inter-stage recovery and final card settlement remain a separate migration task.
 
 ## 1. Legacy event definition
 
@@ -53,7 +53,7 @@ damage           = max(1, beastStrength + roll + beastBonus
                            - effectiveDefence - guardValue)
 ```
 
-`resolveEnemyAttack()` first checks the fighter's weather evasion chance; a successful evasion deals zero. Otherwise it adds the existing guarded-endurance contribution, calls the beast damage rule, and applies the weather slip rule. The 0.65 defence floor is the legacy baseline under investigation in Issue #14, not a value to silently retune during migration.
+`resolveEnemyAttack()` first checks the fighter's weather evasion chance; a successful evasion deals zero. Otherwise it adds the existing guarded-endurance contribution, calls the beast damage rule, and applies the weather slip rule. The `floor(defense × 0.65)` equation above records the legacy baseline only. P254 replaces the floor dead zone in the native one-beast attack path with unbiased stochastic rounding using the fractional part of the same uniform attack roll: `floor(max(0, defense) × 0.65 + rollFraction)`. The expected effective defense remains exactly 65% and is monotonic for each fixed fraction. Guard/endurance, evasion/slip and minimum-one damage are preserved. This focused formula correction does not port the chained stage/recovery/reward lifecycle or validate legacy P8 matchup percentages in Godot.
 
 ### Gladiator anti-beast identity
 
