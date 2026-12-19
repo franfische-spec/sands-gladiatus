@@ -17,6 +17,7 @@ on:
       - 'desktop/**'
       - 'tests/**'
       - 'scripts/**'
+      - 'tools/run_native_beast_matchup_audit.gd'
       - 'data/**'
       - '.github/workflows/ci.yml'
   pull_request:
