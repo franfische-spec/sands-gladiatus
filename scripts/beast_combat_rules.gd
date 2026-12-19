@@ -113,11 +113,11 @@ static func effective_beast_defense(fighter_defense: int, defense_roll_fraction:
 static func incoming_damage(beast: Dictionary, fighter_defense: int, guarding: bool, random_roll: float, guard_bonus: int = 0, endurance: float = 4.0) -> int:
 	if not is_beast_actor(beast):
 		return 0
-	var safe_roll := clampf(random_roll if is_finite(random_roll) else 0.0, 0.0, 3.999999)
-	var roll_floor := floor(safe_roll)
-	var roll := clampi(int(roll_floor), 0, 3)
-	var roll_fraction := safe_roll - roll_floor
-	var effective_defense := effective_beast_defense(fighter_defense, roll_fraction)
+	var safe_roll: float = clampf(random_roll if is_finite(random_roll) else 0.0, 0.0, 3.999999)
+	var roll_floor: float = floorf(safe_roll)
+	var roll: int = clampi(floori(safe_roll), 0, 3)
+	var roll_fraction: float = safe_roll - roll_floor
+	var effective_defense: int = effective_beast_defense(fighter_defense, roll_fraction)
 	var guard_value := 0
 	if guarding:
 		var endurance_bonus := floori(maxf(0.0, endurance - 3.0) / 3.0)
