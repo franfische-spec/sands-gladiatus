@@ -21,6 +21,6 @@ test('P256 is a source-level diagnostic only and does not claim the native feint
   assert.match(audit, /not a proof that it explains the entire P255 win-rate gap/);
   assert.match(audit, /Do not compensate by raising raw stats/);
   assert.match(audit, /Do not buff raw strength\/technique/);
-  assert.match(handoff, /read-only diagnostic/);
+  assert.match(handoff, /diagnostic and source-contract tests only/);
   assert.match(handoff, /No raw school stats/);
 });
