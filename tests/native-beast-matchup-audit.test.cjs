@@ -14,7 +14,7 @@ test('P255 native beast matchup audit covers all schools, three species and all 
   assert.ok(audit.includes('SAMPLES_PER_CELL := 100'));
   assert.ok(audit.includes('pairedSeedSetAcrossCells'));
   assert.ok(audit.includes('seedStartInclusive'));
-  assert.ok(audit.includes('MAX_STEPS := 6000'));
+  assert.ok(audit.includes('MAX_STEPS := 1600'));
   assert.ok(audit.includes('BEAST_RULES_SCRIPT.scale_profile'));
   assert.ok(audit.includes('store.combat_weather_modifiers(fighter, weather)'));
   assert.ok(audit.includes('BEAST_RULES_SCRIPT.weather_modifiers(weather)'));
