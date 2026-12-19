@@ -1,3 +1,10 @@
+## 2026-12-18 — P254 native beast defense mitigation (validation in progress)
+
+- Added bounded stochastic rounding to native beast armor mitigation: the 65% bypass expectation is preserved, while a defense 5→6 upgrade can now cross the former floor dead zone. Existing guard, endurance, weather and one-damage minimum rules are preserved.
+- Added deterministic Godot coverage for the fixed breakpoint, monotonic damage across defense 0–20, guarded/unguarded paths and 2,000 stratified samples per defense.
+- Added P254 branch triggers and the dedicated mitigation test step to Game CI and Godot Native CI.
+- The first pass exposed one GDScript inference error and stale P252 continuity assertions in the older test suite; explicit types are added and those contracts now point to P254. Final exact-head CI is pending. See [P254 handoff](docs/ARGOS_HANDOFF_P254.md).
+
 ## 2026-12-18 — P253 Iteration 07 import provenance reconciliation
 
 - Added a read-only archive/import/HEAD audit and CI artifact. It verifies the recovered ZIP SHA-256, all 23 manifest entries and each imported Git blob at the source-import commit.
