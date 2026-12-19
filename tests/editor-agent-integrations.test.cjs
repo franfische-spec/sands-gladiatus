@@ -207,14 +207,13 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P254.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P255.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P254 — Native beast defense mitigation/m);
-  assert.match(handoffSupplement, /Next 1–3 actions/);
-  assert.match(handoffSupplement, /P206/);
-  assert.match(handoffSupplement, /0\.65/);
-  assert.match(handoffSupplement, /2,000 deterministic stratified/);
-  assert.match(handoffSupplement, /three-stage Beast Hunt/);
+  assert.match(handoffSupplement, /^# P255 — Native single-beast school\/weather matchup audit/m);
+  assert.match(handoffSupplement, /33,600 bouts/);
+  assert.match(handoffSupplement, /zero timeouts/);
+  assert.match(handoffSupplement, /Retiarius 75\.90%/);
+  assert.match(handoffSupplement, /legacy three-stage Beast Hunt/);
   assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/m);
   assert.match(p251Handoff, /43822c844dbadfbd46042b873f846cd18aaf7990/);
   assert.match(p251Handoff, /blood-laurel-sprites\.zip/);
