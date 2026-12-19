@@ -140,7 +140,8 @@ test('P254 is the unique latest handoff while P252, P251, P246, P245 and P244 re
   assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P254.md');
   assert.match(latestHandoff, /^# P254 — Native beast defense mitigation/);
   assert.match(latestHandoff, /Next 1–3 actions/);
-  assert.match(latestHandoff, /280 ms Tajo \/ 300 ms Estocada/);
+  assert.match(latestHandoff, /65%/);
+  assert.match(latestHandoff, /defense 0–20/);
   assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/);
   assert.match(p251Handoff, /78\/78/);
   assert.ok(roadmap.includes('**P245 historical handoff supplement:** [docs/ARGOS_HANDOFF_P245.md]'));
