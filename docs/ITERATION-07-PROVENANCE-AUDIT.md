@@ -12,15 +12,15 @@ The recovered Iteration 07 archive was imported correctly. P253 verified the ori
 
 The old claim of 7 exact matches and 16 mismatches at import was incorrect. It conflated the source-import snapshot with later versions of files in the evolving repository. The audit used the exact import commit and the importer's explicit destination overrides, so later work is not misattributed to the initial import.
 
-At the audited P253 baseline HEAD:
+At the final history-complete P253 audit HEAD:
 
 | Measure | Result |
 |---|---:|
 | Archive entries in manifest | 23/23 |
 | Archive entries matching manifest/ZIP bytes | 23/23 |
 | Mapped Git blobs matching at source-import commit | **23/23** |
-| Mapped paths still byte-identical at baseline HEAD | 9/23 |
-| Paths deliberately changed after import | 14/23 |
+| Mapped paths still byte-identical at final audit HEAD | 9/23 |
+| Paths changed after import at final audit HEAD | 14/23 |
 | Import-time mismatches found | **0** |
 
 No source was restored, overwritten or rolled back by this audit.
