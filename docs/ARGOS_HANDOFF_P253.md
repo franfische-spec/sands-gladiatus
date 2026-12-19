@@ -44,7 +44,7 @@ See [the provenance report](ITERATION-07-PROVENANCE-AUDIT.md) and [corrected SHA
 ## Next actions
 
 1. Run and inspect the exact-head provenance workflow after the full-history report change.
-2. Verify the final branch tip and update this supplement/append-only handoff with final run and artifact IDs.
-3. Keep legacy package smoke tests and current Godot owner-hardware QA separate; do not close either without evidence.
+2. Keep the legacy Electron package smoke test and current Godot owner-hardware QA separate; do not close either without evidence.
+3. Preserve the branch as isolated until the owner explicitly authorizes any integration.
 
 **Boundary:** read-only historical source verification and documentation only; no gameplay behavior, save schema, combat balance, renderer or current production runtime changes.
