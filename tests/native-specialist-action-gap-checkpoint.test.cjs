@@ -18,7 +18,8 @@ test('P256 is the latest handoff and preserves P255/P254 as historical checkpoin
 
 test('P256 is a source-level diagnostic only and does not claim the native feint feature is implemented', () => {
   assert.match(audit, /no feint action implementation/);
-  assert.match(audit, /plausible contributor/);
+  assert.match(audit, /not a proof that it explains the entire P255 win-rate gap/);
+  assert.match(audit, /Do not compensate by raising raw stats/);
   assert.match(audit, /Do not buff raw strength\/technique/);
   assert.match(handoff, /read-only diagnostic/);
   assert.match(handoff, /No raw school stats/);
