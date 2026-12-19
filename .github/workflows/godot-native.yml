@@ -12,6 +12,7 @@ on:
       - chatgpt/p251-stage2-track-review
       - chatgpt/p252-stage2-contact-geometry
       - chatgpt/p254-native-beast-defense-mitigation
+      - chatgpt/p255-native-beast-matchup-audit
     paths-ignore:
       - '**/*.md'
   pull_request:
