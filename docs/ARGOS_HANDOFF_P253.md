@@ -30,8 +30,8 @@ See [the provenance report](ITERATION-07-PROVENANCE-AUDIT.md) and [corrected SHA
 
 ## Validation
 
-- Initial provenance workflow [50413794677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677): success. Initial artifact [17277904212](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677/artifacts/17277904212) recorded 23/23 exact at import and 9/23 exact at baseline HEAD.
-- After the full-history change, a new exact-head audit run is required; append its run/artifact IDs here once verified.
+- Initial provenance workflow [50413794677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677) passed; artifact [17277904212](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50413794677/artifacts/17277904212) confirmed 23/23 exact at import and 9/23 exact at baseline HEAD.
+- Final full-history exact-head workflow [50414663802](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50414663802) passed on `cda7152533c38f00bdcc3af895373e942908d737`; artifact [17279271515](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50414663802/artifacts/17279271515) contains audit schema v2 and complete per-file post-import history. The downloaded JSON was independently checked: 23/23 exact at import, 9/23 exact at audited HEAD, 14 changed after import, zero import divergences.
 - No gameplay runtime files were modified. Godot/Game CI is not a substitute for this provenance workflow.
 
 ## Remaining work and boundaries
@@ -43,8 +43,7 @@ See [the provenance report](ITERATION-07-PROVENANCE-AUDIT.md) and [corrected SHA
 
 ## Next actions
 
-1. Run and inspect the exact-head provenance workflow after the full-history report change.
-2. Keep the legacy Electron package smoke test and current Godot owner-hardware QA separate; do not close either without evidence.
-3. Preserve the branch as isolated until the owner explicitly authorizes any integration.
+1. Keep the legacy Electron package smoke test and current Godot owner-hardware QA separate; do not close either without evidence.
+2. Preserve this provenance branch as isolated until the owner explicitly authorizes any integration.
 
 **Boundary:** read-only historical source verification and documentation only; no gameplay behavior, save schema, combat balance, renderer or current production runtime changes.
