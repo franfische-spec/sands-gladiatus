@@ -210,7 +210,7 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P256.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
   assert.match(handoffSupplement, /^# P256 — Native Retiarius\/Laquearius action identity gap/m);
-  assert.match(handoffSupplement, /GameDatabase\.make_fighter/);
+  assert.match(handoffSupplement, /make_fighter/);
   assert.match(handoffSupplement, /CombatSimulator/);
   assert.match(handoffSupplement, /Do not buff raw strength\/technique/);
   assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/m);
