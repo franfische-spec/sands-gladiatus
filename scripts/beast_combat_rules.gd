@@ -103,11 +103,21 @@ static func scale_profile(raw: Dictionary, region_health: float = 1.0, region_st
 	# Legacy region scaling leaves beast defence unchanged.
 	return profile
 
+static func effective_beast_defense(fighter_defense: int, defense_roll_fraction: float) -> int:
+	# The fractional part of the same uniform attack roll provides unbiased
+	# stochastic rounding while keeping 65% armor bypass and monotonic defense.
+	var safe_defense := maxf(0.0, float(fighter_defense))
+	var safe_fraction := clampf(defense_roll_fraction if is_finite(defense_roll_fraction) else 0.0, 0.0, 0.999999)
+	return floori(safe_defense * 0.65 + safe_fraction)
+
 static func incoming_damage(beast: Dictionary, fighter_defense: int, guarding: bool, random_roll: float, guard_bonus: int = 0, endurance: float = 4.0) -> int:
 	if not is_beast_actor(beast):
 		return 0
-	var roll := clampi(floori(random_roll), 0, 3)
-	var effective_defense := floori(maxf(0.0, float(fighter_defense)) * 0.65)
+	var safe_roll := clampf(random_roll if is_finite(random_roll) else 0.0, 0.0, 3.999999)
+	var roll_floor := floor(safe_roll)
+	var roll := clampi(int(roll_floor), 0, 3)
+	var roll_fraction := safe_roll - roll_floor
+	var effective_defense := effective_beast_defense(fighter_defense, roll_fraction)
 	var guard_value := 0
 	if guarding:
 		var endurance_bonus := floori(maxf(0.0, endurance - 3.0) / 3.0)

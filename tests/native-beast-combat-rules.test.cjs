@@ -53,14 +53,21 @@ test('each beast has a distinct deterministic movement and attack cadence profil
   assert.ok(nativeTest.includes('movement=true cadence=true'));
 });
 
-test('legacy beast armour, guard, weather and Bestiarius bonuses are native pure rules', () => {
-  assert.ok(rules.includes('0.65'));
+test('beast armor mitigation uses bounded unbiased stochastic rounding without changing guard or weather rules', () => {
+  assert.ok(rules.includes('func effective_beast_defense'));
+  assert.ok(rules.includes('safe_defense * 0.65 + safe_fraction'));
+  assert.ok(rules.includes('var roll_fraction := safe_roll - roll_floor'));
+  assert.ok(rules.includes('var effective_defense := effective_beast_defense(fighter_defense, roll_fraction)'));
   assert.ok(rules.includes('guard_value = 1 + maxi(0, guard_bonus) + endurance_bonus'));
   assert.ok(rules.includes('var beast_row'));
   assert.ok(rules.includes('func target_damage_bonus'));
   assert.ok(rules.includes('func bestiarius_technique_bonus'));
   assert.ok(store.includes('BEAST_RULES_SCRIPT.weather_modifiers(weather)'));
   assert.ok(main.includes('beastClassBonus'));
+  const mitigationTest = fs.readFileSync('tests/beast_defense_mitigation_native_test.gd', 'utf8');
+  assert.ok(mitigationTest.includes('range(2000)'));
+  assert.ok(mitigationTest.includes('monotonic'));
+  assert.ok(workflow.includes('tests/beast_defense_mitigation_native_test.gd'));
 });
 
 test('Beast Hunt remains a migration dependency, not a live stage controller or recovery loop', () => {

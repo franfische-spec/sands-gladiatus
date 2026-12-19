@@ -118,13 +118,13 @@ func _run() -> void:
 		"skillBonuses": {"guardBonus": 2}
 	}
 	var guarded_hit: Dictionary = BEAST_RULES.resolve_beast_attack(wolf, guarded_fighter, 3.9, 1.0, 1.0, 0.0)
-	if not bool(guarded_hit.get("ok", false)) or int(guarded_hit.get("damage", 0)) != 3 or not bool(guarded_hit.get("guarded", false)):
-		failures.append("Native beast attack must preserve the legacy armour-bypass and guarded-endurance damage equation.")
+	if not bool(guarded_hit.get("ok", false)) or int(guarded_hit.get("damage", 0)) != 2 or not bool(guarded_hit.get("guarded", false)):
+		failures.append("Native beast attack must preserve the stochastic armour-bypass and guarded-endurance damage equation.")
 	var exposed_fighter := guarded_fighter.duplicate(true)
 	exposed_fighter["phase"] = "approach"
 	var exposed_hit: Dictionary = BEAST_RULES.resolve_beast_attack(wolf, exposed_fighter, 3.9, 1.0, 1.0, 0.0)
-	if int(exposed_hit.get("damage", 0)) != 7:
-		failures.append("Unblocked beast attacks must use the legacy armour-bypass damage floor.")
+	if int(exposed_hit.get("damage", 0)) != 6:
+		failures.append("Unblocked beast attacks must apply the fractional defence roll to armor mitigation.")
 	var evading_fighter := exposed_fighter.duplicate(true)
 	evading_fighter["weatherEvasion"] = 0.2
 	var evaded_hit: Dictionary = BEAST_RULES.resolve_beast_attack(wolf, evading_fighter, 3.9, 0.1, 1.0, 0.0)
