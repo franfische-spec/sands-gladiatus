@@ -8,7 +8,11 @@ func _initialize() -> void:
 func _run() -> void:
 	var failures: Array[String] = []
 	var weather := {"id": "clear", "name": "Clear", "combat": {"all": {"slip": 0.0, "evasion": 0.0}, "beast": {"slip": 0.0, "evasion": 0.0}}}
-	var card := CARD.create_card("native-card-test", "fighter-1", "Test Murmillo", 123456, "rome", 1.0, weather, 12, 4)
+	var card := CARD.create_card("native-card-test", "fighter-1", "Test Murmillo", 123456, "rome", 1.0, weather, [
+		{"id": "syrian-wolf", "hp": 28},
+		{"id": "numidian-lion", "hp": 36},
+		{"id": "old-lion", "hp": 46}
+	], 12, 4)
 	if card.is_empty() or str(card.get("status", "")) != "accepted":
 		failures.append("A new three-stage card must begin in the accepted state.")
 	var bad := CARD.create_card("", "fighter-1", "Test", 1, "rome", 1.0, weather, 1, 1)
@@ -34,6 +38,9 @@ func _run() -> void:
 	var duplicate := CARD.settle_stage(card, "players_win", 18, "native-card-test:1")
 	if bool(duplicate.get("ok", true)) or str(duplicate.get("reason", "")) != "bout-not-active":
 		failures.append("A settled stage must not be settled twice.")
+	var recoveryLog := CARD.record_recovery(card, "standard", {"hp": 20})
+	if not bool(recoveryLog.get("ok", false)) or recoveryLog.get("card", {}).get("recoveryLog", []).size() != 1:
+		failures.append("Intermission recovery choices must be persisted in the card record.")
 	var recovery0: Dictionary = CARD.between_stage_hp(10, 40, 0)
 	var recovery2: Dictionary = CARD.between_stage_hp(10, 40, 2)
 	var recovery9: Dictionary = CARD.between_stage_hp(10, 40, 9)
@@ -52,7 +59,11 @@ func _run() -> void:
 	var lost := CARD.settle_stage(card, "enemies_win", 0, "native-card-test:2")
 	if not bool(lost.get("ok", false)) or str(lost.get("status", "")) != "failed":
 		failures.append("A failed second stage must end the card without completion settlement.")
-	var win2 := CARD.create_card("native-card-final", "fighter-2", "Test", 654321, "rome", 1.0, weather, 12, 4)
+	var win2 := CARD.create_card("native-card-final", "fighter-2", "Test", 654321, "rome", 1.0, weather, [
+		{"id": "syrian-wolf", "hp": 28},
+		{"id": "numidian-lion", "hp": 36},
+		{"id": "old-lion", "hp": 46}
+	], 12, 4)
 	for stage in range(3):
 		var started := CARD.start_stage(win2)
 		win2 = started.get("card", {})

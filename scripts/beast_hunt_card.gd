@@ -22,6 +22,7 @@ static func create_card(
 	region_id: String,
 	region_reward: float,
 	weather_snapshot: Dictionary,
+	stage_profiles: Array,
 	accepted_day: int,
 	accepted_week: int
 ) -> Dictionary:
@@ -39,12 +40,14 @@ static func create_card(
 		"regionId": region_id,
 		"regionReward": clampf(region_reward, 0.75, 2.0),
 		"weatherSnapshot": weather_snapshot.duplicate(true),
+		"stageProfiles": stage_profiles.duplicate(true),
 		"seed": seed_value,
 		"stageIndex": 0,
 		"currentBoutSeed": 0,
 		"stageResults": [],
 		"settledStageIds": [],
 		"orderLog": [],
+		"recoveryLog": [],
 		"ammoLedger": {},
 		"currentBattle": {},
 		"currentRngState": 0,
@@ -78,6 +81,10 @@ static func normalize(source: Variant) -> Dictionary:
 			card[key] = []
 	if not card.get("weatherSnapshot", {}) is Dictionary:
 		card["weatherSnapshot"] = {}
+	if not card.get("stageProfiles", []) is Array:
+		card["stageProfiles"] = []
+	if not card.get("recoveryLog", []) is Array:
+		card["recoveryLog"] = []
 	if not card.get("ammoLedger", {}) is Dictionary:
 		card["ammoLedger"] = {}
 	if not card.get("currentBattle", {}) is Dictionary:
@@ -123,6 +130,20 @@ static func record_order(source: Dictionary, elapsed: float, fighter_id: String,
 		"targetId": target_id
 	})
 	card["orderLog"] = log
+	return {"ok": true, "card": card}
+
+static func record_recovery(source: Dictionary, kind: String, details: Dictionary = {}) -> Dictionary:
+	var card := normalize(source)
+	if card.is_empty() or str(card["status"]) != "intermission" or kind not in ["standard", "salve", "forfeit"]:
+		return {"ok": false, "reason": "invalid-recovery"}
+	var log: Array = card["recoveryLog"]
+	log.append({
+		"stageIndex": int(card["stageIndex"]),
+		"kind": kind,
+		"details": details.duplicate(true),
+		"day": int(card.get("acceptedDay", 1))
+	})
+	card["recoveryLog"] = log
 	return {"ok": true, "card": card}
 
 static func checkpoint_bout(source: Dictionary, battle_snapshot: Dictionary, rng_state: int) -> Dictionary:
