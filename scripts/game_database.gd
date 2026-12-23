@@ -131,6 +131,8 @@ func make_fighter(class_id: String, fighter_name: String, fighter_id: String, le
 		"vitality": int(stats.get("vitality", 4)),
 		"discipline": int(stats.get("discipline", 4)),
 		"techniqueName": str(school.get("technique", "Measured Assault")),
+		"schoolPassive": str(school.get("passive", "")),
+		"feintBonus": maxi(0, int(school.get("feintBonus", 0))),
 		"bonds": [],
 		"loyalty": 50,
 		"fear": 0,
