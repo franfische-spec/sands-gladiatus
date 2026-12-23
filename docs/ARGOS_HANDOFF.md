@@ -2912,3 +2912,21 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 - `throwingAxe` is not marked as a confirmed bug: the legacy record's description explicitly allows close hand-to-hand use and its type is broad-axe.
 - Added the evidence and scope boundary to `docs/EQUIPMENT-COMPATIBILITY-AUDIT.md`. No gameplay code, catalogue entry, combat cadence, damage, proficiency progression, save data, PR or main branch was changed. No tests were run because this was a read-only source/catalogue audit.
 - Next action: decide separately whether to restore a distinct sling ranged family (range, projectile capacity/reload, AI/command behavior, proficiency category, save compatibility and regression matrix). Do not map slings to bows or change live combat behavior inside a compatibility-only patch. Existing P256 signature actions and Issue #14 Beast Hunt lifecycle remain approval-gated.
+
+
+## P262 — 2026-12-23 native sling ranged integration
+
+- Repository: franfische-spec/sands-gladiatus; branch: chatgpt/p262-sling-ranged-integration; base: P261 audit HEAD 3f568e46886bc62661b83ac7a90fedfbb0612ee7.
+- Rechecked AGENTS.md, docs/CONTINUITY_PROTOCOL.md, P260 handoff and P261 audit. Godot-only runtime, paused art, isolated-branch, CI evidence and append-only checkpoint rules were present; no bootstrap repair was needed.
+- Prometheor plugin: Auto-Delegate was on, but the live list had no available personal coding agent. Automatic delegation returned personal_agent_needed; nothing was queued, so work continued through GitHub.
+- Restored weightedSling and leadSling as weaponType sling. The profile uses range 66–222, 1.34-second base interval, damage scale 1.0 and eight stones per bout. Each projectile consumes one stone; slings do not accept crossbow reload orders.
+- Added the eighth ten-rank proficiency category. Older saves default missing sling values to zero; current categories, values and save schema are retained.
+- Solo exhausted-ammo behavior draws a compatible sidearm, or becomes unarmed when no sidearm exists. Arena Command ranged/sidearm orders and ammo HUD now recognize sling. Team battles retain existing ranged-to-melee exhaustion behavior.
+- Added sling-specific weather drift to all seven native weather states. Bow/crossbow profiles, family-specific passives and signature shots remain unchanged.
+- No sprite/animation assets or art renderer work was undertaken. No fighter base-stat, economy, save-schema, P256 approval-gated port, Issue #14 lifecycle, PR, merge, release or main changes.
+- Initial implementation checkpoint: tests and exact-head Game/Godot CI pending. See docs/ARGOS_HANDOFF_P262.md.
+
+**Next actions**
+1. Run exact-head Game CI (Ubuntu/Windows) and Godot Native CI; repair failures without changing established bow/crossbow behavior.
+2. Inspect run logs and append successful/failed IDs and verified code/test SHA to the P262 handoff.
+3. Keep the branch isolated; manual owner-machine playthrough and target-GPU review remain outstanding.
