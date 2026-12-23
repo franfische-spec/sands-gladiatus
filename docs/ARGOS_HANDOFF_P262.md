@@ -24,11 +24,19 @@ Restore weightedSling and leadSling as mid-range projectile weapons in the canon
 
 Native coverage includes the zero-default old-save path, separate category/mastery, ammunition capacity and consumption, manual ranged order, reload rejection, sidearm fallback and save round trip. Node contracts cover weapon catalogue typing, profile, ammunition, weather and UI wiring.
 
-Exact-head verification checkpoint:
-- Game CI [51304881199](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881199) passed on Ubuntu and Windows for code/test HEAD `312e9bf968721568800c048d60a8c2c3233b8b19`.
-- Godot Native CI [51304881198](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198) remains in progress on the same HEAD. Import/parse, boot, pixel-art contracts, Allegro, native data/save/combat/renderer, Stage 2, Lanista/Doctore/mentorship, weapon proficiency/mastery, injury/save, beast controller and mitigation checks passed; the single-beast school/weather matrix is currently running. Captures, profiling and desktop exports are still pending.
-- Hosted CI output does not replace owner-machine playtesting or target-GPU profiling. Hosted CI output does not replace owner-machine playtesting or target-GPU profiling.
+## Exact-head verification — 2026-12-23
 
+Tested code/test HEAD: `312e9bf968721568800c048d60a8c2c3233b8b19`.
+
+- Game CI [51304881199](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881199): **success**, Ubuntu 9/9 and Windows 9/9.
+- Godot Native CI [51304881198](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198): **success**, 55 successful steps, zero failures and one optional Godot diagnostics upload skipped. Godot 4.7.2 import/parse/boot, pixel-art contracts, Allegro validation, native save/combat/renderer suites, Stage 2, progression/mentorship, weapon proficiency/mastery, injury/save compatibility, beast rules/mitigation and the full school/weather audit passed. Native Arena/Ludus/UI captures, atlas export, Allegro atlas validation, frame-budget profiling, Windows/Linux desktop exports and artifact uploads completed.
+- Sling-specific native tests covered old-save zero-default normalization, separate category/mastery, eight-stone capacity, stone consumption, manual ranged order, crossbow-only reload rejection, solo sidearm fallback and proficiency save/load round trip. Node contracts cover catalog, weather and UI wiring.
+- Existing beast audit artifact [17651371383](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198/artifacts/17651371383): 336 cells / 33,600 single-bout simulations, zero timeouts. It validates the preserved standard class starting-weapon paths, not sling-specific balance (Sagittarius and Bestiarius still use their existing default weapons in that audit).
+- Arena frame-budget artifact [17651651103](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198/artifacts/17651651103): Mesa llvmpipe software rendering. Warmed-window p95 was 16.67 ms for 1v1, 3v3 and 5v5. Warmed 5v5 p99 was 17.15 ms, max 23.57 ms, with four samples over 16.67 ms. First-window warm-up spikes reached 150.00 ms (1v1), 139.32 ms (3v3) and 149.20 ms (5v5). The CI environment could not set V-Sync. This is hosted software-renderer evidence, not certification of 60 FPS on the owner's GPU.
+- Windows/Linux desktop export artifact [17649519863](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198/artifacts/17649519863). Arena reviews: [1v1 17649619385](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198/artifacts/17649619385), [3v3 17650756875](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198/artifacts/17650756875), [5v5 17650902434](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198/artifacts/17650902434). UI review [17650932480](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198/artifacts/17650932480); pixel atlas [17650283300](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198/artifacts/17650283300); beast arena review [17649684411](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198/artifacts/17649684411).
+- The optional diagnostics upload was skipped; the native workflow itself completed successfully.
+
+The exact-head CI proves the automated source/runtime/build contract. It does not replace manual owner-machine Windows/Linux playthrough, manual sling-control review or target-GPU profiling. Human/gladiator art remains paused and this branch adds no sling sprite or animation.
 ## Boundaries
 
 - No PR, merge, release or main change.
