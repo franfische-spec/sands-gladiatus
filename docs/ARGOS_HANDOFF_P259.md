@@ -50,3 +50,10 @@ The required order is explicit: `normalize_fighter_loadout before calculate_bonu
 - Latest code/test source before the final documentation pointer update: `6771fab52cced6dbdf42849f67492c5a8cc68d56`. P259's native mastery regression is wired into `tests/combat_equipment_native_test.gd`; the source contract requires normalize → fallback → `calculate_bonuses` order and a class gate in `CombatProficiency._main_weapon()`.
 - Game CI [51216409808](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51216409808) and Godot Native CI [51216409738](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51216409738) exposed stale P258 roadmap-pointer expectations in the continuity tests. The native weapon-proficiency unit test also uses a miniature test catalogue; its sword and bow fixtures were corrected to declare the compatible school lists. Do not claim those exact-head workflows passed; rerun after this documentation/pointer update and fixture correction.
 - P258 remains historical under P259; the implementation stays isolated and `main` remains unchanged.
+
+
+## Exact-head CI update — 2026-12-22
+
+- P259 code/test HEAD: `960f575dd82da67c6763449beeed1930e1564256`.
+- Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792): **success**, Ubuntu 9/9 and Windows 9/9.
+- Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811): still **in progress**, 24/55 steps, zero failed steps at last check; the modifier-aware native beast matchup matrix was active. The P259 native weapon mastery regression and native data/save/combat/pixel renderer suite had passed; do not mark the entire Godot Native workflow complete until captures, profiling and exports finish.
