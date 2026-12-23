@@ -2593,8 +2593,8 @@ The developer describes hand-drawn pixel art, custom animation-export scripts an
 - Contacto visual y lógico alineado: Tajo 280 ms, Estocada 300 ms y Bloqueo 40 ms. Las tiras usan nearest-neighbour, pivote (32,60), celdas 64×64 / 96×64 y escala efectiva 2×.
 - La fuente es el ZIP derivado `blood-laurel-sprites.zip` (SHA-256 `b4608ba08bd85f4ae9cd95df0ed76ebf8f2571c2dd78f8fed91a7e48e506fc03`), no el paquete original P246 que aún no se ha localizado. La procedencia y el recorte están documentados en `docs/STAGE2_DERIVED_ATLASES.md`.
 - OpenCode detectó que el rastro de arma y el polvo legacy usaban coordenadas 32×40 y flotaban sobre el atlas. Fix posterior: `PixelFighter._draw()` omite esos overlays mientras el atlas Stage 2 está activo; tests Node impiden regresiones. No se cambia la escala, pese a la diferencia de altura observada frente al Secutor legacy; queda como decisión visual del propietario.
-- OpenCode verificó localmente en `95efdee`: import/boot, 25/25 tests focalizados, pruebas Stage 2 y captura determinista de cuatro casos con salto frame 6→7 y eventos a 280/300 ms. El flip izquierda/derecha y la línea base de pies también se verificaron.
-- La captura CI anterior al fix del overlay contiene el arco legacy y no debe considerarse arte final. La nueva captura generada por el CI posterior al fix queda pendiente de inspección. Ver [handoff P247](ARGOS_HANDOFF_P247.md).
+- OpenCode confirmó localmente en `f7e2c95` (Godot 4.7.2 + GTX 1080): import/boot, Node focalizado 26/26, tests nativos Stage 2 y generales, captura 1v1 GPU 4/4 a 280/300 ms, ambos sentidos de orientación y cero píxeles sueltos en la región del arco viejo. `fb5fa09` añade solo dos correcciones de expectativa de título; no modifica runtime.
+- Game CI de `fb5fa09` pasó Ubuntu/Windows y Godot Native CI completó 50/50. Ver [handoff P247](ARGOS_HANDOFF_P247.md) para IDs y alcances de las validaciones.
 
 
 ### P247 — Resultado CI y captura limpia tras corregir overlays (2026-12-17)
