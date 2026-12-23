@@ -12,9 +12,9 @@ const portContract = fs.readFileSync('docs/NATIVE-SPECIALIST-ACTION-PORT.md', 'u
 
 test('P257 is the latest handoff and preserves P256/P255/P254 as historical checkpoints', () => {
   assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P257.md](docs/ARGOS_HANDOFF_P257.md).'));
-  assert.ok(roadmap.includes('[P256](docs/ARGOS_HANDOFF_P256.md)'));
-  assert.ok(roadmap.includes('[P255](docs/ARGOS_HANDOFF_P255.md)'));
-  assert.ok(roadmap.includes('[P254](docs/ARGOS_HANDOFF_P254.md)'));
+  assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P256.md](docs/ARGOS_HANDOFF_P256.md)'));
+  assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P255.md](docs/ARGOS_HANDOFF_P255.md)'));
+  assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P254.md](docs/ARGOS_HANDOFF_P254.md)'));
   assert.match(p256Handoff, /^# P256 — Native Retiarius\/Laquearius action identity gap/m);
   assert.match(p257Handoff, /^# P257 — Native Retiarius\/Laquearius feint and signature action port/m);
   assert.match(changelog, /^## 2026-12-23 — P257 native Retiarius\/Laquearius specialist action port/m);
