@@ -146,7 +146,10 @@ func _main_weapon(fighter: Dictionary, catalog: Dictionary) -> Dictionary:
 	if str(weapon.get("slot", "")) != "weapon":
 		return {}
 	var classes_value: Variant = weapon.get("classes", null)
-	if not classes_value is Array or not classes_value.has(str(fighter.get("classId", ""))):
+	if not classes_value is Array:
+		return {}
+	var allowed_classes: Array = classes_value
+	if not allowed_classes.has(str(fighter.get("classId", ""))):
 		return {}
 	return weapon
 
