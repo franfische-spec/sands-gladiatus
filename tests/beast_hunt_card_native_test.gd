@@ -34,7 +34,7 @@ func _run() -> void:
 		failures.append("A bout checkpoint must persist the battle snapshot and RNG state.")
 	card = checkpoint.get("card", {})
 	var encoded := JSON.stringify(card)
-	var parsed := JSON.parse_string(encoded)
+	var parsed: Variant = JSON.parse_string(encoded)
 	if not parsed is Dictionary or int(parsed.get("currentRngState", 0)) != 987654 or float(parsed.get("currentBattle", {}).get("elapsed", 0.0)) != 2.0:
 		failures.append("A persisted in-progress card must survive a JSON save/load round trip.")
 	var settled := CARD.settle_stage(card, "players_win", 18, "native-card-test:1")
