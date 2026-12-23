@@ -69,3 +69,8 @@ The required order is explicit: `normalize_fighter_loadout before calculate_bonu
 - Earlier failed CI runs were resolved test/contract issues: the mini proficiency fixture was updated with explicit school lists, the latest handoff pointer was advanced to P259, and P259's handoff now preserves P258's legacy-import/all-slot guarantees. Final exact-head CI above is green.
 - P259 remains isolated; no PR, merge, release or `main` change. Main remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`.
 
+
+
+## P260 follow-up — offhand resolver
+
+P260 continues the compatibility audit on a separate branch. The primary side of the proficiency resolver is protected by P259; P260 applies the same slot/type/school defensive rule to the offhand resolver, preserving empty-list universal compatibility from P258. See [P260 handoff](ARGOS_HANDOFF_P260.md). P259 itself remains unchanged.
