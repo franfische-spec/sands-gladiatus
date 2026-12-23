@@ -11,6 +11,7 @@ const DOCTORE_SCRIPT = preload("res://scripts/doctore_progression.gd")
 const MENTORSHIP_SCRIPT = preload("res://scripts/mentorship_progression.gd")
 const SKILL_SYSTEM_SCRIPT = preload("res://scripts/skill_system.gd")
 const COMBAT_PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
+const COMBAT_EQUIPMENT_RULES_SCRIPT = preload("res://scripts/combat_equipment_rules.gd")
 const WEEKLY_DRILL_LIMIT := 3
 
 var state: Dictionary = {}
@@ -21,8 +22,14 @@ var corrupt_backup_path := CORRUPT_BACKUP_PATH
 var last_error: String = ""
 var was_loaded: bool = false
 var recovery_blocked: bool = false
+var equipment_catalog: Dictionary = {}
+
+func configure_equipment_catalog(catalog: Dictionary) -> void:
+	equipment_catalog = catalog.duplicate(true)
+
 
 func initialize(database: GameDatabase) -> void:
+	configure_equipment_catalog(database.catalog.get("equipment", {}))
 	if was_loaded:
 		return
 	if FileAccess.file_exists(save_path):
@@ -478,6 +485,10 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 			normalized[key] = []
 
 	var normalized_roster: Array = normalized.get("roster", [])
+	if not equipment_catalog.is_empty():
+		for fighter_index in range(normalized_roster.size()):
+			if normalized_roster[fighter_index] is Dictionary:
+				normalized_roster[fighter_index] = COMBAT_EQUIPMENT_RULES_SCRIPT.normalize_fighter_loadout(normalized_roster[fighter_index], equipment_catalog)
 	for fighter_value in normalized_roster:
 		if fighter_value is Dictionary:
 			_normalize_fighter_bonds(fighter_value)
