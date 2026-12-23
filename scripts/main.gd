@@ -110,7 +110,11 @@ func _process(delta: float) -> void:
 		var checkpoint_elapsed := float(combat.battle.get("elapsed", 0.0))
 		var last_saved := float(campaign.state.get("activeArenaCard", {}).get("checkpointElapsed", 0.0))
 		if checkpoint_elapsed - last_saved >= 1.0:
-			campaign.checkpoint_active_beast_hunt_bout(combat.battle, combat.rng.state)
+			var checkpoint_result := campaign.checkpoint_active_beast_hunt_bout(combat.battle, combat.rng.state)
+			if not bool(checkpoint_result.get("ok", false)):
+				combat.set_paused(true)
+				arena_status.text = "BEAST HUNT PAUSED · Save checkpoint failed: %s" % str(checkpoint_result.get("reason", campaign.last_error))
+				_refresh_arena_command_controls()
 	if active_view == "arena" and arena_stage != null:
 		arena_stage.update_battle(combat.battle)
 		_refresh_arena_hud()
@@ -3589,7 +3593,12 @@ func _on_start_beast_hunt_card() -> void:
 		return
 	var fighter_id := str(_arena_roster_selector.get_item_metadata(selected_index))
 	var fighter := _fighter_by_id(fighter_id)
-	if fighter.is_empty() or not eligible.any(func(candidate: Dictionary) -> bool: return str(candidate.get("id", "")) == fighter_id):
+	var fighter_is_eligible := false
+	for candidate in eligible:
+		if str(candidate.get("id", "")) == fighter_id:
+			fighter_is_eligible = true
+			break
+	if fighter.is_empty() or not fighter_is_eligible:
 		arena_status.text = "That gladiator is no longer eligible."
 		return
 	var region_id := str(campaign.state.get("selectedRegion", "rome"))
@@ -3858,7 +3867,8 @@ func _apply_beast_hunt_bout_result() -> void:
 		else:
 			arena_status.text += " · INTERMISSION · RECOVERY APPLIED"
 	else:
-		arena_status.text = "BEAST HUNT ENDED AT STAGE %d · %s · +%d XP · PREVIOUS REWARDS RETAINED" % [stage_no, result_name, xp_gained]
+		var ending_reason := str(combat.battle.get("terminationReason", ""))
+		arena_status.text = "BEAST HUNT %s AT STAGE %d · %s · +%d XP · PREVIOUS REWARDS RETAINED" % ["TIMED OUT" if ending_reason == "timeout" else "ENDED", stage_no, result_name, xp_gained]
 	_refresh_header()
 	_refresh_arena_command_controls()
 	_refresh_beast_hunt_controls()
@@ -4370,8 +4380,12 @@ func _on_assign_arena_order() -> void:
 		arena_status.text = "Order rejected: %s" % str(messages.get(str(result.get("reason", "")), "That order cannot be carried out."))
 		return
 	if _is_active_beast_hunt_bout():
-		campaign.record_active_beast_hunt_order(float(combat.battle.get("elapsed", 0.0)), fighter_id, order, target_id)
-		campaign.checkpoint_active_beast_hunt_bout(combat.battle, combat.rng.state)
+		var order_saved := campaign.record_active_beast_hunt_order(float(combat.battle.get("elapsed", 0.0)), fighter_id, order, target_id)
+		var battle_saved := campaign.checkpoint_active_beast_hunt_bout(combat.battle, combat.rng.state)
+		if not bool(order_saved.get("ok", false)) or not bool(battle_saved.get("ok", false)):
+			combat.set_paused(true)
+			arena_status.text = "BEAST HUNT PAUSED · Could not persist that Arena command."
+			_refresh_arena_command_controls()
 	arena_status.text = "%s · %s" % [order.to_upper(), str(result.get("fighterId", fighter_id))]
 	if not target_id.is_empty():
 		arena_status.text += " → " + str(_arena_command_target_selector.get_item_text(target_index))

@@ -20,6 +20,7 @@ on:
       - chatgpt/p260-offhand-proficiency-validation
       - chatgpt/p262-sling-ranged-integration
       - chatgpt/p263-sling-beast-matchup-audit
+      - chatgpt/p265-native-chained-beast-hunt
     paths-ignore:
       - '**/*.md'
   pull_request:
@@ -164,6 +165,9 @@ jobs:
 
       - name: Run native acute injury, treatment, scar and save-compatibility tests
         run: godot --headless --path . --script res://tests/acute_injury_native_test.gd
+
+      - name: Run native Beast Hunt card lifecycle, recovery, seed and save-resume tests
+        run: godot --headless --path . --script res://tests/beast_hunt_card_native_test.gd
 
       - name: Run native beast rules and single-beast encounter controller tests
         run: godot --headless --path . --script res://tests/beast_combat_rules_native_test.gd

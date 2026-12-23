@@ -82,6 +82,15 @@ func _run() -> void:
 	var rewards := CARD.completion_reward(1.0)
 	if int(rewards.get("denarii", 0)) != 85 or int(rewards.get("renown", 0)) != 53:
 		failures.append("The final purse and completion renown must preserve legacy multipliers.")
+	var rng_a := RandomNumberGenerator.new()
+	rng_a.seed = 112233
+	rng_a.randf()
+	var saved_rng_state := rng_a.state
+	var expected_next := rng_a.randf()
+	var rng_b := RandomNumberGenerator.new()
+	rng_b.state = saved_rng_state
+	if not is_equal_approx(rng_b.randf(), expected_next):
+		failures.append("Restoring the saved Godot RNG state must resume the same random sequence.")
 	var old_save := CARD.normalize({})
 	if not old_save.is_empty():
 		failures.append("A historical save without a card must normalize to no active card.")

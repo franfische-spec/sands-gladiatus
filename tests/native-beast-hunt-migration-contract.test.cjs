@@ -10,6 +10,8 @@ const world = normalizeSourceText(fs.readFileSync('game-world.js', 'utf8'));
 const database = normalizeSourceText(fs.readFileSync('scripts/game_database.gd', 'utf8'));
 const nativeSimulator = normalizeSourceText(fs.readFileSync('scripts/combat_simulator.gd', 'utf8'));
 const nativeMain = normalizeSourceText(fs.readFileSync('scripts/main.gd', 'utf8'));
+const nativeCard = normalizeSourceText(fs.readFileSync('scripts/beast_hunt_card.gd', 'utf8'));
+const nativeStore = normalizeSourceText(fs.readFileSync('scripts/campaign_store.gd', 'utf8'));
 const catalog = JSON.parse(fs.readFileSync('data/catalog.json', 'utf8'));
 const contract = normalizeSourceText(fs.readFileSync('docs/BEAST-HUNT-GODOT-MIGRATION.md', 'utf8'));
 const workflow = normalizeSourceText(fs.readFileSync('.github/workflows/godot-native.yml', 'utf8'));
@@ -58,18 +60,33 @@ test('legacy beast encounters retain their region and dedicated weather modifier
   assert.ok(world.includes('applyWeatherToCombatant'));
 });
 
-test('native migration boundary is documented and no Beast Hunt event is silently claimed as implemented', () => {
+test('P265 native three-stage card is distinct from the standalone single-beast encounter', () => {
   assert.ok(database.includes('catalog = _read_json("res://data/catalog.json")'));
   assert.equal(catalog.arenaModes, undefined);
   assert.ok(nativeSimulator.includes("beast-rules-primitive-only"));
-  assert.equal(nativeMain.includes("start_beast_hunt"), false);
-  assert.ok(contract.includes('P206 standalone single-beast challenge implemented; legacy three-stage card not ported'));
-  assert.ok(contract.includes('P202 documented the pre-port state'));
-  assert.ok(contract.includes('explicit owner approval'));
-  assert.ok(contract.includes('15% recovery'));
-  assert.ok(contract.includes('P203 now adds classless beast identity and pure legacy combat/weather/Bestiarius rule primitives.'));
+  assert.ok(nativeMain.includes("BEAST_HUNT_CARD_SCRIPT.create_card"));
+  assert.ok(nativeMain.includes("combat.start_beast_encounter"));
+  assert.ok(nativeMain.includes("beastHuntSettlementId"));
+  assert.ok(nativeMain.includes("campaign.checkpoint_active_beast_hunt_bout"));
+  assert.ok(nativeMain.includes("_apply_beast_hunt_bout_result"));
+  for (const marker of ["activeArenaCard", "settledStageIds", "currentBattle", "currentRngState", "stageProfiles"]) {
+    assert.ok(nativeCard.includes(marker), "native card is missing " + marker);
+  }
+  for (const marker of ["start_stage", "record_order", "checkpoint_bout", "settle_stage", "advance_stage", "forfeit", "between_stage_hp", "stage_reward", "completion_reward"]) {
+    assert.ok(nativeCard.includes("func " + marker + "("), "native card is missing " + marker);
+  }
+  assert.ok(nativeStore.includes('normalized["activeArenaCard"]'));
+  assert.ok(nativeStore.includes("checkpoint_active_beast_hunt_bout"));
+  assert.ok(nativeSimulator.includes("BEAST_BOUT_TIME_LIMIT_SECONDS := 80.0"));
+  assert.ok(nativeSimulator.includes('battle["terminationReason"] = "timeout"'));
+  assert.ok(contract.includes("P265 — native solo three-stage card implemented"));
+  assert.ok(contract.includes("one fighter"));
+  assert.ok(contract.includes("exact RNG state"));
+  assert.ok(contract.includes("team card"));
+  assert.ok(contract.includes("owner-machine playthrough"));
 });
 
 test('native CI runs the Beast Hunt migration-contract regression', () => {
   assert.ok(workflow.includes('tests/native-beast-hunt-migration-contract.test.cjs'));
+  assert.ok(workflow.includes('tests/beast_hunt_card_native_test.gd'));
 });
