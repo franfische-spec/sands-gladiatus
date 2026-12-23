@@ -187,3 +187,48 @@ The lowest observed individual cells were Retiarius versus the Numidian Lion/Old
 Arena frame-budget artifact [17297051477](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17297051477): warmed windows each have 301 samples, p95/p99/max 16.67ms and zero over-budget frames for 1v1/3v3/5v5. Cold-start windows still have spikes up to 150ms. CI rendering is Mesa llvmpipe, not the target GPU. Windows/Linux desktop builds are in [artifact 17296862076](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17296862076).
 
 **Interpretation limits:** n=100 per cell, healthy level-1 fighter, single beast only, no armor/sidearm/learned skills/progression. These numbers do not replace the chained-card 2,000-seed balance audit, cannot be compared directly to old P8 three-stage percentages, and do not certify manual player-controlled Arena behavior.
+
+
+## P257 primary weapon attribute parity — native follow-up (2026-12-22)
+
+P257 corrected the native starter-loadout fixture and live combat preparation to apply each primary weapon's supported non-damage attribute modifiers exactly once. The modifier helper works on a temporary fighter copy; damage remains on the existing weapon-damage path. The P255 seed set and matrix dimensions were held constant, so this is a controlled fixture correction, not a stat rebalance.
+
+### Controlled comparison
+
+- 16 schools × 3 beasts × 7 weather states = 336 cells and 33,600 native single-bout simulations.
+- Same paired seeds 255000–255099, Rome region scaling, level-1 school profiles, normal Godot CombatSimulator, 100 samples per cell and 80-second cap.
+- No armor, sidearm, learned skills, injuries, bonds, house upgrades or Doctore. The only intended fixture difference is that P257 applies the first compatible primary weapon's non-damage attributes, matching live combat.
+- P255 baseline: 31,885 wins, 1,715 losses, 0 draws, 0 timeouts (94.8958%).
+- P257 corrected fixture: 32,088 wins, 1,512 losses, 0 draws, 0 timeouts (95.50%): **+203 wins / +0.60 percentage points**. The paired audit completed all 336 cells with exactly 100 samples each and no setup failures/timeouts.
+
+### School-level paired result
+
+| School | Default primary weapon | Non-damage modifiers applied | P255 | P257 | Change |
+|---|---|---|---:|---:|---:|
+| Ballistarius | crossbow | +1 STR, −2 AGI | 99.43% | 99.81% | +0.38 pp |
+| Bestiarius | venabulum | +1 INT | 98.48% | 98.48% | +0.00 pp |
+| Dimachaerus | twinBlades | −1 DEF | 99.67% | 99.52% | −0.14 pp |
+| Hoplomachus | hasta | +1 REF | 93.86% | 93.86% | +0.00 pp |
+| Laquearius | sica | +1 AGI | 83.57% | 86.62% | +3.05 pp |
+| Murmillo | gladius | none | 92.38% | 92.38% | +0.00 pp |
+| Norse Raider | northernAxe | −1 AGI | 96.81% | 96.86% | +0.05 pp |
+| Provocator | gladius | none | 95.48% | 95.48% | +0.00 pp |
+| Pugilist | leatherCestus | +2 TEC, +1 AGI | 99.33% | 99.00% | −0.33 pp |
+| Retiarius | trident | +1 AGI | 75.90% | 77.95% | +2.05 pp |
+| Sagittarius | recurvedBow | +1 AGI, +1 PER | 97.76% | 98.90% | +1.14 pp |
+| Samurai | foreignKatana | +1 TEC, −1 DEF | 97.48% | 98.14% | +0.67 pp |
+| Scissor | scissorBlade | −1 AGI | 95.19% | 96.86% | +1.67 pp |
+| Secutor | gladius | none | 96.05% | 96.05% | +0.00 pp |
+| Spartan | pilum | +1 TEC, +1 PER | 99.71% | 100.00% | +0.29 pp |
+| Thraex | sica | +1 AGI | 97.24% | 98.10% | +0.86 pp |
+
+Retiarius gained 43 wins and Laquearius 64 wins across their 2,100 bouts each. The pooled improvement is descriptive evidence for a more faithful starter-weapon fixture; it is not proof that every school needs a balance buff. Dimachaerus and Pugilist declined slightly under their corrected weapon attributes. Keep the pre-fix P255 report immutable and preserve school-specific identity.
+
+### Verification and artifacts
+
+- P257 exact-head Game CI [51208828288](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51208828288): Ubuntu and Windows both passed all 9 steps.
+- P257 exact-head Godot Native CI [51208828336](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51208828336): **success**, 55 successful steps, zero failed steps, one optional diagnostics upload skipped. This includes the modifier-aware 33,600-bout matrix, pixel/renderer checks, captures, frame-budget profile and Windows/Linux exports.
+- P257 modifier-aware native matchup artifact [17611795598](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51208828336/artifacts/17611795598). JSON SHA-256: `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`. The JSON auditId is `P257-native-single-beast-primary-weapon-modifiers`; it reports all 336 cells, 100 samples per cell and no failures.
+- A further native regression now checks the selected primary weapon modifier path across all 16 school defaults. Game CI [51209830762](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209830762) passed all 9 steps on Ubuntu and Windows. The exact-head Godot rerun including this full 16-school native regression is pending separately; report-title consistency is also being verified on that rerun.
+
+**Interpretation limits:** single fighter versus one beast only; level-1 and no armor/sidearm/progression. This does not port or measure the legacy three-stage Beast Hunt, does not quantify native feint/technique actions, and does not replace manual Arena Command playtesting. Do not adjust raw school statistics from this matrix alone.
