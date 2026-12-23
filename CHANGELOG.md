@@ -4,7 +4,7 @@
 - Hardened CombatProficiency._offhand_weapon(): the secondary item must be a catalogue dictionary in the offhandWeapon slot, have type dual or sidearm, and include the fighter's school. Empty class lists remain universal under the P258 compatibility contract.
 - This fixes the independent resolver boundary that could classify a wrong-school or wrong-slot offhand item as sword proficiency for an otherwise unarmed fighter if called before loadout normalization. Normal combat preparation already sanitized the saved loadout; no live-combat damage leak is claimed.
 - Added native cases for a compatible Murmillo sidearm, universal sidearm, wrong-school sidearm, primary-slot item in the offhand slot, invalid weapon type and paired-blade dual item. No damage/mastery formula, save schema, sidearm transition or cadence changes.
-- P260 exact-head CI pending on chatgpt/p260-offhand-proficiency-validation.
+- Exact-head P260 Game CI [51268066739](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51268066739) passed on Ubuntu and Windows. Godot Native CI [51268066737](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51268066737) completed 54 successful steps, zero failures and one optional diagnostics upload skipped, including native proficiency, beast matrix, atlas/Allegro, captures, frame-budget profile and Windows/Linux exports. See [P260 handoff](docs/ARGOS_HANDOFF_P260.md).
 
 
 ## 2026-12-22 — P259 final exact-head CI verification
