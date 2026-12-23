@@ -836,6 +836,9 @@ func import_legacy_save(json_text: String) -> bool:
 	backup.store_string(json_text)
 	backup.flush()
 	var campaign: Dictionary = payload.get("state", payload)
+	if campaign.has("fighters") and not campaign.has("roster"):
+		campaign = campaign.duplicate(true)
+		campaign["roster"] = campaign["fighters"].duplicate(true) if campaign["fighters"] is Array else []
 	var mapped := _normalize_native_state(campaign)
 	# Preserve exact legacy day while presenting the campaign on the native weekly calendar.
 	var old_day := maxi(1, int(campaign.get("day", 1)))
