@@ -37,7 +37,7 @@ test('seven proficiency tracks normalize to ten ranks and cap action awards', ()
 
 test('P260 is the unique current handoff in the roadmap', () => {
   const pointer = '**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P260.md](docs/ARGOS_HANDOFF_P260.md).';
-  assert.equal((roadmap.match(/\\*\\*Latest handoff supplement:/g) || []).length, 1);
+  assert.equal(roadmap.split('**Latest handoff supplement:').length - 1, 1);
   assert.ok(roadmap.includes(pointer));
   assert.ok(roadmap.includes('**P259 historical handoff supplement:** [docs/ARGOS_HANDOFF_P259.md]'));
 });
