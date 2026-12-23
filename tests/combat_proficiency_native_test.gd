@@ -42,7 +42,10 @@ func _run() -> void:
 		"equipment": {
 			"sword": {"id": "sword", "slot": "weapon", "weaponType": "sword", "classes": ["murmillo", "dimachaerus"]},
 			"bow": {"id": "bow", "slot": "weapon", "weaponType": "bow", "classes": ["sagittarius"]},
-			"sidearm": {"id": "sidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": ["dimachaerus", "samurai"]}
+			"sidearm": {"id": "sidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": ["dimachaerus", "samurai"]},
+			"murmilloSidearm": {"id": "murmilloSidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": ["murmillo"]},
+			"universalSidearm": {"id": "universalSidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": []},
+			"invalidOffhandType": {"id": "invalidOffhandType", "slot": "offhandWeapon", "weaponType": "shield", "classes": ["murmillo"]}
 		},
 		"classSkillTrees": {
 			"murmillo": [
@@ -64,7 +67,11 @@ func _run() -> void:
 	_expect(proficiency.damage_mastery_bonus(dual_mastery_fighter, catalog) == 5, "Eligible dual-wield damage did not combine main-hand and dual-wield ranks.", failures)
 	var ineligible_dual := {"classId": "murmillo", "gear": {"weapon": "sword", "offhandWeapon": "sidearm"}}
 	_expect(not proficiency.is_dual_wield_eligible(ineligible_dual, catalog), "A non-dual-wield school received dual-wield mastery.", failures)
-	_expect(proficiency.action_category({"classId": "murmillo", "gear": {"offhandWeapon": "sidearm"}}, catalog) == "sword", "An offhand-only fighter did not follow the legacy sword action category.", failures)
+	_expect(proficiency.action_category({"classId": "murmillo", "gear": {"offhandWeapon": "murmilloSidearm"}}, catalog) == "sword", "A compatible offhand-only fighter did not follow the legacy sword action category.", failures)
+	_expect(proficiency.action_category({"classId": "murmillo", "gear": {"offhandWeapon": "universalSidearm"}}, catalog) == "sword", "An explicitly universal offhand sidearm was rejected.", failures)
+	_expect(proficiency.action_category({"classId": "murmillo", "gear": {"offhandWeapon": "sidearm"}}, catalog) == "unarmed", "A wrong-school offhand sidearm incorrectly granted sword proficiency.", failures)
+	_expect(proficiency.action_category({"classId": "murmillo", "gear": {"offhandWeapon": "sword"}}, catalog) == "unarmed", "A primary-slot item stored in the offhand slot incorrectly granted sword proficiency.", failures)
+	_expect(proficiency.action_category({"classId": "murmillo", "gear": {"offhandWeapon": "invalidOffhandType"}}, catalog) == "unarmed", "A non-weapon offhand catalogue entry incorrectly granted sword proficiency.", failures)
 	_expect(proficiency.action_category({"classId": "murmillo", "gear": {}}, catalog) == "unarmed", "A truly unarmed fighter did not use unarmed proficiency.", failures)
 	_expect(proficiency.actor_category({"weaponType": "crossbow"}) == "crossbow", "Combat actor did not resolve its crossbow category.", failures)
 
