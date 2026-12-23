@@ -9,6 +9,9 @@ const main = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
 const simulator = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd'), 'utf8');
 const database = fs.readFileSync(path.join(root, 'scripts/game_database.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
+const proficiencyNative = fs.readFileSync(path.join(root, 'tests/combat_proficiency_native_test.gd'), 'utf8');
+const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8'));
+const world = JSON.parse(fs.readFileSync(path.join(root, 'data/world.json'), 'utf8'));
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
 const equipmentRules = fs.readFileSync(path.join(root, 'scripts/combat_equipment_rules.gd'), 'utf8');
 const gameWorkflow = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
@@ -56,6 +59,7 @@ test('solo weapon profiles distinguish bow, crossbow, sidearm and unarmed fallba
   assert.match(profile, /"unarmed"/);
   assert.match(profile, /"crossbow"/);
   assert.match(profile, /"bow"/);
+  assert.match(profile, /weapon_type == "sling"/);
 });
 
 test('solo command validation allows ranged, sidearm and reload intentions without changing team combat', () => {
@@ -73,6 +77,7 @@ test('continuous combat automatically changes to sidearm or unarmed when project
   assert.match(advance, /ammo/);
   assert.match(advance, /hasSidearm/);
   assert.match(advance, /activeWeaponType/);
+  assert.match(advance, /"bow", "crossbow", "sling"/);
   assert.match(advance, /reload/);
 });
 
@@ -116,7 +121,7 @@ test('Godot remains the sole production runtime for the solo ranged command path
 test('Arena Command disables weapon orders that are invalid for the selected fighter or bout', () => {
   const validation = block(main, 'func _update_arena_command_apply_state()');
   assert.match(validation, /is_solo_duel/);
-  assert.match(validation, /weapon_type not in \["bow", "crossbow"\]/);
+  assert.match(validation, /weapon_type not in \["bow", "crossbow", "sling"\]/);
   assert.match(validation, /hasSidearm/);
   assert.match(validation, /loaded/);
   assert.match(validation, /ammo/);
@@ -132,4 +137,28 @@ test('Arena HUD reports real target distance and a readable combat range band', 
   assert.match(hud, /EXTREME/);
   assert.match(hud, /active_weapon_type/);
   assert.match(hud, /AMMO/);
+});
+
+
+test('weighted and lead slings form a distinct ranged family with bounded ammo and weather', () => {
+  for (const id of ['weightedSling', 'leadSling']) {
+    const weapon = catalog.equipment[id];
+    assert.ok(weapon, 'missing native catalogue item ' + id);
+    assert.equal(weapon.slot, 'weapon');
+    assert.equal(weapon.weaponType, 'sling');
+    assert.deepEqual(weapon.classes, ['sagittarius', 'bestiarius']);
+  }
+  const actorPreparation = block(simulator, 'func _prepare_actor(');
+  assert.match(actorPreparation, /8 if actor\["weaponType"\] == "sling"/);
+  const orders = block(simulator, 'func set_actor_order(');
+  assert.match(orders, /"bow", "crossbow", "sling"/);
+  const attack = block(simulator, 'func _perform_attack(');
+  assert.match(attack, /"stone" if str\(attacker\.get\("weaponType", ""\)\) == "sling"/);
+  for (const [weatherId, row] of Object.entries(world.weather)) {
+    assert.equal(typeof row.ranged.sling, 'number', weatherId + ' is missing sling drift');
+    assert.ok(row.ranged.sling >= 0 && row.ranged.sling <= 0.3, weatherId + ' sling drift is out of bounds');
+  }
+  assert.match(proficiencyNative, /Sling did not start a bout with its eight-stone allowance/);
+  assert.match(proficiencyNative, /A sling attack did not award its dedicated proficiency point/);
+  assert.match(proficiencyNative, /An exhausted sling did not draw its compatible sidearm/);
 });
