@@ -47,3 +47,12 @@ The fix applies only non-damage attributes from the selected primary weapon to t
 ## Historical P256 verification update — 2026-12-22
 
 The P256 exact-head rerun completed after this P257 checkpoint began: Game CI [51207176694](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207176694) passed Ubuntu/Windows, and Godot Native CI [51207184099](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207184099) passed 54 steps with zero failures (one optional diagnostics upload skipped). The full P256 report is artifact [17609263934](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207184099/artifacts/17609263934). P256 is therefore complete as a source-level diagnostic; this does not implement its separately gated Retiarius/Laquearius feint/signature actions.
+
+
+## Exact-head CI progress update — 2026-12-22
+
+- P257 code/test HEAD under validation: `583f33a103010b25dde45775be51cda6e534d6b7`.
+- Exact-head Game CI [51208828288](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51208828288): **success**, Ubuntu and Windows both passed all 9 steps.
+- Exact-head Godot Native CI [51208828336](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51208828336): still in progress. The job has passed 24/55 steps, including project import/parse, native boot, Allegro build/bitmap tests, the new primary-weapon modifier test, all native data/save/combat/pixel-renderer tests, Stage 2 checks/captures, Lanista/Doctore/mentorship and weapon proficiency, Arena status overlays, acute injury/save compatibility, native beast setup and stochastic mitigation regression. The 33,600-match school/weather matrix is the active step; no P257 outcome delta is claimed until the report is uploaded and inspected.
+- This is a progress checkpoint, not final P257 validation. Keep the branch isolated and do not open or merge a PR.
+
