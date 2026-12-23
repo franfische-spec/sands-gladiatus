@@ -136,10 +136,10 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P256 is the unique latest handoff while P255, P254, P252, P251, P246, P245 and P244 remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P256.md');
-  assert.match(latestHandoff, /^# P256 — Native Retiarius\/Laquearius action identity gap/);
-  assert.match(latestHandoff, /Do not buff raw strength\/technique/);
+test('P257 is the unique latest handoff while P256, P255, P254, P252, P251, P246, P245 and P244 remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P257.md');
+  assert.match(latestHandoff, /^# P257 — Native Retiarius\\/Laquearius feint and signature action port/);
+  assert.match(latestHandoff, /Do not change raw school statistics/);
   assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/);
   assert.match(p251Handoff, /78\/78/);
   assert.ok(roadmap.includes('**P245 historical handoff supplement:** [docs/ARGOS_HANDOFF_P245.md]'));
