@@ -15,6 +15,7 @@ const STABLES_SCRIPT = preload("res://scripts/stables_scene.gd")
 const LUDUS_SCENE_SCRIPT = preload("res://scenes/ludus.tscn")
 const REPORT_SCRIPT = preload("res://scripts/battle_report.gd")
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
+const BEAST_HUNT_CARD_SCRIPT = preload("res://scripts/beast_hunt_card.gd")
 const COMBAT_EQUIPMENT_RULES_SCRIPT = preload("res://scripts/combat_equipment_rules.gd")
 
 var database: GameDatabase
@@ -59,6 +60,12 @@ var _arena_beast_panel: PanelContainer
 var _arena_beast_selector: OptionButton
 var _arena_beast_start_button: Button
 var _arena_beast_hint_label: Label
+var _beast_hunt_start_button: Button
+var _beast_hunt_continue_button: Button
+var _beast_hunt_forfeit_button: Button
+var _beast_hunt_salve_button: Button
+var _beast_hunt_hint_label: Label
+var _beast_hunt_last_checkpoint_elapsed := 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -76,7 +83,14 @@ func _ready() -> void:
 		campaign.state["rivalHouses"] = database.rivals.duplicate(true)
 		campaign.save_campaign()
 	_build_interface()
-	show_view("estate")
+	_restore_active_beast_hunt()
+	var active_card: Dictionary = campaign.state.get("activeArenaCard", {})
+	if not active_card.is_empty():
+		show_view("arena")
+		if str(active_card.get("status", "")) == "accepted":
+			_start_beast_hunt_stage()
+	else:
+		show_view("estate")
 
 func _process(delta: float) -> void:
 	if combat == null or not combat.is_active():
@@ -92,6 +106,11 @@ func _process(delta: float) -> void:
 	if steps >= 240:
 		# Avoid a long catch-up spiral after stalls; keep remainder bounded.
 		_combat_accumulator = minf(_combat_accumulator, COMBAT_SCRIPT.LIVE_STEP)
+	if _is_active_beast_hunt_bout():
+		var checkpoint_elapsed := float(combat.battle.get("elapsed", 0.0))
+		var last_saved := float(campaign.state.get("activeArenaCard", {}).get("checkpointElapsed", 0.0))
+		if checkpoint_elapsed - last_saved >= 1.0:
+			campaign.checkpoint_active_beast_hunt_bout(combat.battle, combat.rng.state)
 	if active_view == "arena" and arena_stage != null:
 		arena_stage.update_battle(combat.battle)
 		_refresh_arena_hud()
@@ -1337,7 +1356,27 @@ func _build_arena_view() -> void:
 	_arena_beast_hint_label = _label("", 10, Color("#bba88d"))
 	_arena_beast_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	beast_body.add_child(_arena_beast_hint_label)
+	var hunt_row := HBoxContainer.new()
+	hunt_row.add_theme_constant_override("separation", 8)
+	beast_body.add_child(hunt_row)
+	_beast_hunt_start_button = _button("START 3-STAGE BEAST HUNT", Color("#76502e"))
+	_beast_hunt_start_button.tooltip_text = "Challenge the full legacy three-stage card with one gladiator."
+	_beast_hunt_start_button.pressed.connect(_on_start_beast_hunt_card)
+	hunt_row.add_child(_beast_hunt_start_button)
+	_beast_hunt_continue_button = _button("CONTINUE HUNT", Color("#665136"))
+	_beast_hunt_continue_button.pressed.connect(_on_continue_beast_hunt_card)
+	hunt_row.add_child(_beast_hunt_continue_button)
+	_beast_hunt_salve_button = _button("USE MEDICUS SALVE", Color("#526044"))
+	_beast_hunt_salve_button.pressed.connect(_on_use_beast_hunt_salve)
+	hunt_row.add_child(_beast_hunt_salve_button)
+	_beast_hunt_forfeit_button = _button("FORFEIT", Color("#68403b"))
+	_beast_hunt_forfeit_button.pressed.connect(_on_forfeit_beast_hunt_card)
+	hunt_row.add_child(_beast_hunt_forfeit_button)
+	_beast_hunt_hint_label = _label("", 10, Color("#c4b49a"))
+	_beast_hunt_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	beast_body.add_child(_beast_hunt_hint_label)
 	_refresh_arena_beast_controls()
+	_refresh_beast_hunt_controls()
 
 	var command_panel := PanelContainer.new()
 	command_panel.add_theme_stylebox_override("panel", _panel_style(Color("#292722"), Color("#514632"), 7))
@@ -3152,6 +3191,10 @@ func _on_commission_monument(fighter_id: String, kind: String) -> void:
 
 
 func _on_start_bout() -> void:
+	if _has_active_beast_hunt_card():
+		if is_instance_valid(arena_status):
+			arena_status.text = "Finish or forfeit the active Beast Hunt before starting another Arena format."
+		return
 	if _arena_format_selector == null or _arena_roster_selector == null:
 		arena_status.text = "Choose a deployment before opening the gates."
 		return
@@ -3333,7 +3376,8 @@ func _refresh_arena_beast_controls() -> void:
 	var scaled_beast := _scaled_selected_beast()
 	var locked := renown < required_renown
 	var active := combat != null and combat.is_active()
-	var ready := not active and not locked and not eligible.is_empty() and not scaled_beast.is_empty()
+	var card_active := _has_active_beast_hunt_card()
+	var ready := not active and not card_active and not locked and not eligible.is_empty() and not scaled_beast.is_empty()
 	_arena_beast_start_button.disabled = not ready
 	if active:
 		_arena_beast_start_button.text = "FIGHT BEAST"
@@ -3371,11 +3415,15 @@ func _refresh_arena_beast_controls() -> void:
 			float(weather_rules.get("slip", 0.0)) * 100.0,
 			_beast_reward_preview()
 		]
+	_refresh_beast_hunt_controls()
 
 func _on_arena_beast_selected(_index: int) -> void:
 	_refresh_arena_beast_controls()
 
 func _on_start_beast_encounter() -> void:
+	if _has_active_beast_hunt_card():
+		arena_status.text = "Finish or forfeit the active three-stage Beast Hunt before opening a standalone challenge."
+		return
 	if combat.is_active():
 		if is_instance_valid(arena_status):
 			arena_status.text = "Finish the current bout before deploying against a beast."
@@ -3451,6 +3499,387 @@ func _on_start_beast_encounter() -> void:
 		health_label.visible = false
 	if is_instance_valid(arena_stage):
 		arena_stage.custom_minimum_size = Vector2(680, 420)
+
+func _active_beast_hunt_card() -> Dictionary:
+	var value: Variant = campaign.state.get("activeArenaCard", {})
+	return value if value is Dictionary else {}
+
+func _has_active_beast_hunt_card() -> bool:
+	var card := _active_beast_hunt_card()
+	return not card.is_empty() and str(card.get("status", "")) in ["accepted", "bout_active", "intermission"]
+
+func _is_active_beast_hunt_bout() -> bool:
+	return not combat.battle.is_empty() and not str(combat.battle.get("beastHuntCardId", "")).is_empty() and _has_active_beast_hunt_card() and str(_active_beast_hunt_card().get("status", "")) == "bout_active"
+
+func _is_beast_hunt_bout() -> bool:
+	return not combat.battle.is_empty() and not str(combat.battle.get("beastHuntCardId", "")).is_empty()
+
+func _restore_active_beast_hunt() -> void:
+	var card := _active_beast_hunt_card()
+	if card.is_empty() or str(card.get("status", "")) != "bout_active":
+		return
+	var snapshot: Dictionary = card.get("currentBattle", {}) if card.get("currentBattle", {}) is Dictionary else {}
+	if snapshot.is_empty():
+		card["status"] = "accepted"
+		card["currentBoutSeed"] = 0
+		card["currentRngState"] = 0
+		card["checkpointElapsed"] = 0.0
+		campaign.state["activeArenaCard"] = card
+		campaign.save_campaign()
+		return
+	combat.battle = snapshot.duplicate(true)
+	combat.rng.state = int(card.get("currentRngState", 0))
+	_reward_applied = false
+	_beast_hunt_last_checkpoint_elapsed = float(snapshot.get("elapsed", 0.0))
+
+func _refresh_beast_hunt_controls() -> void:
+	if not is_instance_valid(_beast_hunt_start_button) or not is_instance_valid(_beast_hunt_continue_button) or not is_instance_valid(_beast_hunt_forfeit_button) or not is_instance_valid(_beast_hunt_salve_button) or not is_instance_valid(_beast_hunt_hint_label):
+		return
+	var card := _active_beast_hunt_card()
+	var status := str(card.get("status", ""))
+	var active := not card.is_empty() and status in ["accepted", "bout_active", "intermission"]
+	var stage_no := int(card.get("stageIndex", 0)) + 1
+	_beast_hunt_start_button.visible = not active
+	_beast_hunt_start_button.disabled = active or combat.is_active() or int(campaign.state.get("renown", 0)) < int(database.beasts.get("requiredRenown", 160)) or _eligible_arena_roster().is_empty()
+	_beast_hunt_continue_button.visible = active and status in ["accepted", "intermission"]
+	_beast_hunt_continue_button.disabled = combat.is_active() or not active or status == "bout_active"
+	_beast_hunt_continue_button.text = "FIGHT STAGE %d / 3" % stage_no
+	_beast_hunt_forfeit_button.visible = active and status == "intermission"
+	_beast_hunt_forfeit_button.disabled = combat.is_active() or status != "intermission"
+	var fighter := _fighter_by_id(str(card.get("participantId", ""))) if active else {}
+	var inventory: Dictionary = campaign.state.get("inventory", {})
+	var salves := maxi(0, int(inventory.get("salves", 0)))
+	var needs_salve := not fighter.is_empty() and (int(fighter.get("hp", 0)) < int(fighter.get("maxHp", 1)) or int(fighter.get("injured", 0)) > 0)
+	_beast_hunt_salve_button.visible = active and status == "intermission"
+	_beast_hunt_salve_button.disabled = status != "intermission" or salves <= 0 or not needs_salve or combat.is_active()
+	_beast_hunt_salve_button.text = "USE MEDICUS SALVE (%d)" % salves
+	if not active:
+		_beast_hunt_hint_label.text = "%d renown required · Three beasts · One gladiator · 15%% base recovery plus 5%% per Medicus level (50%% cap)." % int(database.beasts.get("requiredRenown", 160))
+	elif status == "bout_active":
+		_beast_hunt_hint_label.text = "BEAST HUNT · STAGE %d / 3 · %s · Progress saves during the bout; watched and instant resolution use the same simulator." % [stage_no, str(card.get("participantName", "Gladiator"))]
+	elif status == "intermission":
+		var results: Array = card.get("stageResults", [])
+		var hp := int(fighter.get("hp", 0))
+		_beast_hunt_hint_label.text = "INTERMISSION · STAGE %d CLEARED · %d / 3 victories · %d HP remaining. The standard recovery and Medicus bonus are already applied; use an existing salve if needed or continue. Partial rewards are kept if you forfeit." % [stage_no, results.size(), hp]
+	else:
+		_beast_hunt_hint_label.text = "BEAST HUNT · %s" % status.to_upper()
+
+func _on_start_beast_hunt_card() -> void:
+	if _has_active_beast_hunt_card() or combat.is_active():
+		return
+	var required_renown := int(database.beasts.get("requiredRenown", 160))
+	if int(campaign.state.get("renown", 0)) < required_renown:
+		arena_status.text = "The three-stage Beast Hunt requires %d renown." % required_renown
+		_refresh_beast_hunt_controls()
+		return
+	if not is_instance_valid(_arena_roster_selector):
+		arena_status.text = "Open Arena deployment and select one healthy gladiator."
+		return
+	var eligible := _eligible_arena_roster()
+	var selected_indices := _arena_roster_selector.get_selected_items()
+	if selected_indices.size() != 1:
+		_select_default_arena_roster(1)
+		selected_indices = _arena_roster_selector.get_selected_items()
+	if selected_indices.size() != 1:
+		arena_status.text = "The Beast Hunt requires exactly one gladiator."
+		return
+	var selected_index := int(selected_indices[0])
+	if selected_index < 0 or selected_index >= _arena_roster_selector.item_count:
+		return
+	var fighter_id := str(_arena_roster_selector.get_item_metadata(selected_index))
+	var fighter := _fighter_by_id(fighter_id)
+	if fighter.is_empty() or not eligible.any(func(candidate: Dictionary) -> bool: return str(candidate.get("id", "")) == fighter_id):
+		arena_status.text = "That gladiator is no longer eligible."
+		return
+	var region_id := str(campaign.state.get("selectedRegion", "rome"))
+	var region: Dictionary = database.catalog.get("regions", {}).get(region_id, {})
+	var region_reward: Dictionary = database.world.get("regions", {}).get(region_id, {})
+	var weather: Dictionary = campaign.resolve_arena_weather(database, region_id)
+	var snapshots: Array = []
+	var stages: Array = database.beasts.get("stages", [])
+	if stages.size() != BEAST_HUNT_CARD_SCRIPT.STAGE_COUNT:
+		arena_status.text = "The three-beast catalogue is incomplete; the card cannot begin."
+		return
+	for stage_value in stages:
+		if not stage_value is Dictionary:
+			arena_status.text = "A beast profile is invalid; the card cannot begin."
+			return
+		snapshots.append(BEAST_RULES_SCRIPT.scale_profile(
+			stage_value,
+			float(region.get("enemyHealth", 1.0)),
+			float(region.get("enemyStrength", 1.0))
+		))
+	var seed_value := int(fighter.get("visualSeed", 1)) + int(campaign.state.get("day", 1)) * 7919 + int(campaign.state.get("week", 1)) * 104729
+	if seed_value == 0:
+		seed_value = 1
+	var history: Array = campaign.state.get("arenaCardHistory", []) if campaign.state.get("arenaCardHistory", []) is Array else []
+	var card_id := "beast-hunt-%d-%d-%d-%d" % [int(campaign.state.get("day", 1)), int(campaign.state.get("week", 1)), int(fighter.get("visualSeed", 1)), history.size()]
+	var card: Dictionary = BEAST_HUNT_CARD_SCRIPT.create_card(
+		card_id,
+		fighter_id,
+		str(fighter.get("name", "Gladiator")),
+		seed_value,
+		region_id,
+		float(region_reward.get("reward", 1.0)),
+		weather,
+		snapshots,
+		int(campaign.state.get("day", 1)),
+		int(campaign.state.get("week", 1))
+	)
+	if card.is_empty():
+		arena_status.text = "The Beast Hunt card could not be prepared."
+		return
+	campaign.state["activeArenaCard"] = card
+	if not campaign.save_campaign():
+		arena_status.text = "The Beast Hunt could not be saved: %s" % campaign.last_error
+		campaign.state["activeArenaCard"] = {}
+		return
+	_start_beast_hunt_stage()
+
+func _on_continue_beast_hunt_card() -> void:
+	var card := _active_beast_hunt_card()
+	if card.is_empty() or combat.is_active():
+		return
+	if str(card.get("status", "")) == "intermission":
+		var recorded := BEAST_HUNT_CARD_SCRIPT.record_recovery(card, "standard", {
+			"medicusLevel": int(campaign.state.get("upgrades", {}).get("medicus", 0)),
+			"stageIndex": int(card.get("stageIndex", 0))
+		})
+		if not bool(recorded.get("ok", false)):
+			arena_status.text = "The intermission recovery record could not be saved."
+			return
+		var advanced := BEAST_HUNT_CARD_SCRIPT.advance_stage(recorded["card"])
+		if not bool(advanced.get("ok", false)):
+			arena_status.text = "The next Beast Hunt stage is unavailable."
+			return
+		campaign.state["activeArenaCard"] = advanced["card"]
+		if not campaign.save_campaign():
+			arena_status.text = "The next stage could not be saved: %s" % campaign.last_error
+			return
+	_start_beast_hunt_stage()
+
+func _start_beast_hunt_stage() -> void:
+	var card := _active_beast_hunt_card()
+	if card.is_empty() or str(card.get("status", "")) != "accepted" or combat.is_active():
+		return
+	var stage_index := int(card.get("stageIndex", 0))
+	var profiles: Array = card.get("stageProfiles", [])
+	if stage_index < 0 or stage_index >= profiles.size() or not profiles[stage_index] is Dictionary:
+		arena_status.text = "The saved Beast Hunt opponent snapshot is invalid."
+		return
+	var fighter_id := str(card.get("participantId", ""))
+	var fighter_source := _fighter_by_id(fighter_id)
+	if fighter_source.is_empty() or bool(fighter_source.get("fallen", false)) or int(fighter_source.get("hp", 0)) <= 0:
+		arena_status.text = "The selected gladiator cannot continue the Beast Hunt."
+		var failed := card.duplicate(true)
+		failed["status"] = "failed"
+		campaign.state["activeArenaCard"] = failed
+		campaign.archive_active_beast_hunt_card()
+		campaign.save_campaign()
+		_refresh_beast_hunt_controls()
+		return
+	var fighter := _prepare_combat_fighter(fighter_source)
+	# The chain permits persistent combat injuries to carry into later stages;
+	# their stat penalties remain applied by _prepare_combat_fighter().
+	fighter["injured"] = 0
+	var ammo_ledger: Dictionary = card.get("ammoLedger", {})
+	if not ammo_ledger.is_empty():
+		fighter["rangedState"] = {"ammo": int(ammo_ledger.get("ammo", 0)), "loaded": bool(ammo_ledger.get("loaded", true))}
+	var weather: Dictionary = card.get("weatherSnapshot", {})
+	_apply_arena_weather(fighter, weather)
+	var beast: Dictionary = profiles[stage_index].duplicate(true)
+	var beast_weather := campaign.combat_weather_modifiers(beast, weather)
+	var started := BEAST_HUNT_CARD_SCRIPT.start_stage(card)
+	if not bool(started.get("ok", false)):
+		arena_status.text = "The next Beast Hunt bout could not start."
+		return
+	var next_card: Dictionary = started["card"]
+	campaign.state["activeArenaCard"] = next_card
+	if not campaign.save_campaign():
+		arena_status.text = "The Beast Hunt stage could not be saved: %s" % campaign.last_error
+		return
+	var start_result: Dictionary = combat.start_beast_encounter(fighter, beast, int(started.get("seed", 0)), beast_weather)
+	if not bool(start_result.get("ok", false)):
+		next_card["status"] = "accepted"
+		next_card["currentBoutSeed"] = 0
+		campaign.state["activeArenaCard"] = next_card
+		campaign.save_campaign()
+		arena_status.text = "Beast Hunt stage rejected: %s" % str(start_result.get("reason", "invalid roster"))
+		_refresh_beast_hunt_controls()
+		return
+	combat.battle["beastHuntCardId"] = str(next_card.get("cardId", ""))
+	combat.battle["beastHuntStageIndex"] = stage_index
+	combat.battle["beastHuntSettlementId"] = "%s:%d" % [str(next_card.get("cardId", "")), stage_index + 1]
+	_reward_applied = false
+	campaign.checkpoint_active_beast_hunt_bout(combat.battle, combat.rng.state)
+	var players: Array = combat.battle.get("players", [])
+	var beasts: Array = combat.battle.get("enemies", [])
+	arena_stage.setup_fighters(players[0], beasts[0], database.sprites)
+	arena_stage.update_battle(combat.battle)
+	arena_status.text = "BEAST HUNT · STAGE %d / 3 · %s vs %s · %s" % [
+		stage_index + 1,
+		str(players[0].get("name", "Gladiator")),
+		str(beasts[0].get("name", "Beast")).to_upper(),
+		str(weather.get("name", "Clear")).to_upper()
+	]
+	_refresh_arena_command_controls()
+	if is_instance_valid(_arena_deployment_panel):
+		_arena_deployment_panel.visible = false
+	if is_instance_valid(_arena_beast_panel):
+		_arena_beast_panel.visible = false
+	if is_instance_valid(_arena_start_button):
+		_arena_start_button.disabled = true
+	if is_instance_valid(health_label):
+		health_label.visible = false
+	if is_instance_valid(arena_stage):
+		arena_stage.custom_minimum_size = Vector2(680, 420)
+
+func _on_use_beast_hunt_salve() -> void:
+	var card := _active_beast_hunt_card()
+	if card.is_empty() or str(card.get("status", "")) != "intermission":
+		return
+	var fighter_id := str(card.get("participantId", ""))
+	var result: Dictionary = campaign.use_consumable("salves", fighter_id)
+	if not bool(result.get("ok", false)):
+		arena_status.text = "Medicus salve unavailable: %s" % str(result.get("reason", "not-needed"))
+		_refresh_beast_hunt_controls()
+		return
+	var recorded := BEAST_HUNT_CARD_SCRIPT.record_recovery(card, "salve", {"inventoryItem": "salves"})
+	if bool(recorded.get("ok", false)):
+		campaign.state["activeArenaCard"] = recorded["card"]
+	campaign.save_campaign()
+	arena_status.text = "The Medicus salve was applied. The gladiator remains in the hunt."
+	_refresh_header()
+	_refresh_beast_hunt_controls()
+
+func _on_forfeit_beast_hunt_card() -> void:
+	var card := _active_beast_hunt_card()
+	if card.is_empty() or str(card.get("status", "")) != "intermission":
+		return
+	var result := BEAST_HUNT_CARD_SCRIPT.forfeit(card)
+	if not bool(result.get("ok", false)):
+		return
+	campaign.state["activeArenaCard"] = result["card"]
+	campaign.archive_active_beast_hunt_card()
+	campaign.state["eventLog"].append("The house forfeited the Beast Hunt after stage %d. Earned stage rewards were retained." % (int(card.get("stageIndex", 0)) + 1))
+	campaign.save_campaign()
+	arena_status.text = "BEAST HUNT FORFEITED · All settled stage rewards are retained; no champion purse was awarded."
+	_refresh_header()
+	_refresh_beast_hunt_controls()
+	_refresh_arena_beast_controls()
+
+func _apply_beast_hunt_bout_result() -> void:
+	if _reward_applied or combat.battle.is_empty():
+		return
+	var card := _active_beast_hunt_card()
+	if card.is_empty() or str(card.get("status", "")) != "bout_active":
+		return
+	_reward_applied = true
+	var before: Dictionary = REPORT_SCRIPT.snapshot(campaign.state)
+	var outcome := str(combat.battle.get("outcome", "draw"))
+	var players: Array = combat.battle.get("players", [])
+	if players.is_empty():
+		_reward_applied = false
+		return
+	var actor: Dictionary = players[0]
+	var fighter_id := str(actor.get("id", ""))
+	var progress: Dictionary = campaign.apply_fighter_combat_progress(fighter_id, actor)
+	if not bool(progress.get("ok", false)):
+		arena_status.text = "Beast Hunt settlement could not save fighter progress: %s" % str(progress.get("reason", "unknown"))
+		_reward_applied = false
+		return
+	campaign.record_fighter_result(fighter_id, outcome == "players_win")
+	var ordinary_reward: Dictionary = _arena_reward(outcome, "beast_encounter")
+	var xp_gained := maxi(0, int(ordinary_reward.get("xp", 0)))
+	campaign.award_fighter_experience(fighter_id, xp_gained)
+	var ammo_ledger := {
+		"weaponType": str(actor.get("weaponType", "melee")),
+		"ammo": maxi(0, int(actor.get("ammo", 0))),
+		"loaded": bool(actor.get("loaded", true))
+	}
+	var updated_fighter := _fighter_by_id(fighter_id)
+	var stage_no := int(card.get("stageIndex", 0)) + 1
+	var stage_reward: Dictionary = BEAST_HUNT_CARD_SCRIPT.stage_reward(stage_no, float(card.get("regionReward", 1.0))) if outcome == "players_win" else {}
+	if outcome == "players_win":
+		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + int(stage_reward.get("denarii", 0))
+		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + int(stage_reward.get("renown", 0))
+		campaign.state["morale"] = clampi(int(campaign.state.get("morale", 50)) + 2, 0, 100)
+	else:
+		campaign.state["morale"] = clampi(int(campaign.state.get("morale", 50)) - 2, 0, 100)
+	var settlement_id := str(combat.battle.get("beastHuntSettlementId", "%s:%d" % [str(card.get("cardId", "")), stage_no]))
+	var settled := BEAST_HUNT_CARD_SCRIPT.settle_stage(card, outcome, int(actor.get("hp", 0)), settlement_id, stage_reward)
+	if not bool(settled.get("ok", false)):
+		arena_status.text = "Beast Hunt stage settlement was rejected: %s" % str(settled.get("reason", "unknown"))
+		_reward_applied = false
+		return
+	var next_card: Dictionary = settled["card"]
+	next_card["ammoLedger"] = ammo_ledger
+	if outcome == "players_win" and stage_no < BEAST_HUNT_CARD_SCRIPT.STAGE_COUNT and not updated_fighter.is_empty():
+		var medicus_level := int(campaign.state.get("upgrades", {}).get("medicus", 0))
+		var hp_recovery: Dictionary = BEAST_HUNT_CARD_SCRIPT.between_stage_hp(
+			int(updated_fighter.get("hp", 0)),
+			int(updated_fighter.get("maxHp", 1)),
+			medicus_level
+		)
+		var roster: Array = campaign.state.get("roster", [])
+		for fighter_index in range(roster.size()):
+			if str(roster[fighter_index].get("id", "")) == fighter_id:
+				roster[fighter_index]["hp"] = int(hp_recovery.get("hp", roster[fighter_index].get("hp", 0)))
+				updated_fighter = roster[fighter_index]
+				break
+		campaign.state["roster"] = roster
+		var recovery_record := BEAST_HUNT_CARD_SCRIPT.record_recovery(next_card, "standard", {
+			"hpBefore": int(actor.get("hp", 0)),
+			"hpAfter": int(hp_recovery.get("hp", 0)),
+			"recovery": int(hp_recovery.get("recovery", 0)),
+			"medicusLevel": medicus_level,
+			"fraction": float(hp_recovery.get("recoveryFraction", 0.15))
+		})
+		if bool(recovery_record.get("ok", false)):
+			next_card = recovery_record["card"]
+		campaign.state["eventLog"].append("%s survived beast stage %d and recovered %d HP (Medicus level %d)." % [
+			str(updated_fighter.get("name", "The gladiator")), stage_no, int(hp_recovery.get("hp", 0)) - int(actor.get("hp", 0)), medicus_level
+		])
+	if str(next_card.get("status", "")) == "completed":
+		var final_reward: Dictionary = BEAST_HUNT_CARD_SCRIPT.completion_reward(float(next_card.get("regionReward", 1.0)))
+		campaign.state["denarii"] = int(campaign.state.get("denarii", 0)) + int(final_reward.get("denarii", 0))
+		campaign.state["renown"] = int(campaign.state.get("renown", 0)) + int(final_reward.get("renown", 0))
+		campaign.state["morale"] = clampi(int(campaign.state.get("morale", 50)) + 4, 0, 100)
+		campaign.state["eventLog"].append("The house completed the three-stage Beast Hunt and claimed the champion purse of %d denarii and %d renown." % [int(final_reward.get("denarii", 0)), int(final_reward.get("renown", 0))])
+	elif str(next_card.get("status", "")) == "failed":
+		campaign.state["eventLog"].append("The Beast Hunt ended at stage %d. Rewards already settled from earlier stages were retained; no champion purse was awarded." % stage_no)
+	campaign.state["activeArenaCard"] = next_card
+	var card_status := str(next_card.get("status", ""))
+	if card_status in ["completed", "failed"]:
+		campaign.archive_active_beast_hunt_card()
+	campaign.save_campaign()
+	var result_name := "WOLF" if stage_no == 1 else "NUMIDIAN LION" if stage_no == 2 else "OLD LION"
+	if outcome == "players_win":
+		arena_status.text = "STAGE %d CLEARED · %s · +%d DENARII · +%d RENOWN · +%d XP" % [
+			stage_no, result_name, int(stage_reward.get("denarii", 0)), int(stage_reward.get("renown", 0)), xp_gained
+		]
+		if card_status == "completed":
+			var final_paid: Dictionary = BEAST_HUNT_CARD_SCRIPT.completion_reward(float(card.get("regionReward", 1.0)))
+			arena_status.text += " · CARD COMPLETE · PURSE +%d" % int(final_paid.get("denarii", 0))
+		else:
+			arena_status.text += " · INTERMISSION · RECOVERY APPLIED"
+	else:
+		arena_status.text = "BEAST HUNT ENDED AT STAGE %d · %s · +%d XP · PREVIOUS REWARDS RETAINED" % [stage_no, result_name, xp_gained]
+	_refresh_header()
+	_refresh_arena_command_controls()
+	_refresh_beast_hunt_controls()
+	_refresh_arena_beast_controls()
+	if is_instance_valid(_arena_deployment_panel):
+		_arena_deployment_panel.visible = true
+	if is_instance_valid(_arena_beast_panel):
+		_arena_beast_panel.visible = true
+	if is_instance_valid(_arena_start_button):
+		_arena_start_button.disabled = true if card_status == "intermission" else false
+	if is_instance_valid(health_label):
+		health_label.visible = true
+	if is_instance_valid(arena_stage):
+		arena_stage.custom_minimum_size = Vector2(680, 370)
+	_show_battle_report(REPORT_SCRIPT.build(combat.battle, before, campaign.state, []))
 
 func _apply_arena_weather(fighter: Dictionary, arena_weather: Dictionary) -> void:
 	var modifiers: Dictionary = campaign.combat_weather_modifiers(fighter, arena_weather)
@@ -3591,6 +4020,10 @@ func _on_cycle_arena_speed() -> void:
 func _refresh_arena_start_button() -> void:
 	if not is_instance_valid(_arena_start_button):
 		return
+	if _has_active_beast_hunt_card():
+		_arena_start_button.disabled = true
+		_arena_start_button.tooltip_text = "Complete or forfeit the active Beast Hunt card first."
+		return
 	if combat.is_active():
 		_arena_start_button.disabled = true
 		_arena_start_button.tooltip_text = "A bout is already underway."
@@ -3663,6 +4096,9 @@ func _show_battle_report(report: Dictionary) -> void:
 
 func _apply_bout_result() -> void:
 	if _reward_applied or combat.battle.is_empty():
+		return
+	if _is_beast_hunt_bout():
+		_apply_beast_hunt_bout_result()
 		return
 	_reward_applied = true
 	var before: Dictionary = REPORT_SCRIPT.snapshot(campaign.state)
@@ -3939,6 +4375,9 @@ func _on_assign_arena_order() -> void:
 		}
 		arena_status.text = "Order rejected: %s" % str(messages.get(str(result.get("reason", "")), "That order cannot be carried out."))
 		return
+	if _is_active_beast_hunt_bout():
+		campaign.record_active_beast_hunt_order(float(combat.battle.get("elapsed", 0.0)), fighter_id, order, target_id)
+		campaign.checkpoint_active_beast_hunt_bout(combat.battle, combat.rng.state)
 	arena_status.text = "%s · %s" % [order.to_upper(), str(result.get("fighterId", fighter_id))]
 	if not target_id.is_empty():
 		arena_status.text += " → " + str(_arena_command_target_selector.get_item_text(target_index))
