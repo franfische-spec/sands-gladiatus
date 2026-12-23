@@ -1,3 +1,10 @@
+## 2026-12-22 — P257 primary weapon attribute modifiers (validation pending)
+
+- Corrected native combat preparation so non-damage attributes on the equipped/default primary weapon are applied to the temporary combat actor. Damage remains on the existing weapon-damage path; negative trade-offs are retained and the source roster fighter/save dictionary is not mutated.
+- Added a shared `CombatEquipmentRules` helper and native tests for trident/sica agility, crossbow strength/agility, hasta reflexes, scissor agility, damage separation, malformed modifiers and input immutability.
+- Updated the 33,600-match single-beast audit to use the same primary-weapon modifier helper as live combat, preserving the original P255 results as a pre-fix baseline.
+- Game CI [51207865459](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207865459) passed on Ubuntu and Windows. Exact-head Godot Native CI [51207865413](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207865413) is pending; no final benchmark delta is claimed yet. See [P257 handoff](docs/ARGOS_HANDOFF_P257.md).
+
 ## 2026-12-19 — P256 native specialist feint/action identity gap (diagnostic)
 
 - Investigated P255's weakest native single-bout school results without changing combat balance. Confirmed the catalogue declares Retiarius Openings (+3 feint damage, `feintBonus: 3`, Entangling Net) and Laquearius Snare craft (feint weaken, `feintBonus: 2`, Noose and Draw).
