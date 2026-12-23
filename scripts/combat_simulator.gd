@@ -647,7 +647,7 @@ func set_actor_order(fighter_id: String, order: String, target_id: String = "") 
 	if int(actor.get("hp", 0)) <= 0:
 		return {"ok": false, "reason": "fighter-defeated"}
 	var specialist_actor := _is_specialist_action_actor(actor)
-	if order == "feint" and not specialist_actor:
+	if order == "feint" and (not specialist_actor or found_side != "players"):
 		return {"ok": false, "reason": "specialist-action-unavailable"}
 	if order == "technique" and not specialist_actor:
 		return {"ok": false, "reason": "specialist-action-unavailable"}
