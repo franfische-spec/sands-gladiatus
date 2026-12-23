@@ -1,4 +1,11 @@
 
+## 2026-12-22 — P257 all-school regression and native verification
+
+- Added a Godot native test that enumerates all 16 schools, selects the same first compatible primary weapon as the Arena fallback, verifies supported positive/negative modifiers, keeps weapon damage separate and confirms the source fighter remains unchanged.
+- Exact-head Game CI [51209830762](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209830762): Ubuntu/Windows 9/9 passed. Exact-head Godot Native CI [51209831548](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548): 55 successful steps, zero failures, one optional diagnostics upload skipped; modifier-aware 33,600-bout matrix, full native checks, captures, frame-budget profile and Windows/Linux exports passed. Artifact [17612210837](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548/artifacts/17612210837).
+- Corrected the generated Markdown report title/summary to identify P257 rather than historical P255. Exact-head Game CI [51210098342](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098342) passed Ubuntu/Windows 9/9. Corrected-report Godot Native rerun [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359) is still in progress; the new report header is not yet claimed as artifact-verified.
+
+
 ## 2026-12-22 — P257 primary weapon modifier parity and native matchup comparison
 
 - Corrected live native combat preparation to apply supported non-damage attributes from the primary weapon exactly once, keeping damage separate and leaving the source roster/save data untouched. Added native coverage for all 16 catalogue-selected default school weapons, positive/negative modifiers, malformed data and immutability.
