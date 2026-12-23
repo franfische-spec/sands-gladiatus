@@ -1568,3 +1568,10 @@
 - Exact-head Game CI [49675872942](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872942) passed 706/706 on Ubuntu and Windows. Exact-head Godot Native CI [49675872815](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815) completed successfully with native tests, atlas export/Allegro validation, Arena/Ludus/UI captures, frame-budget diagnostics and Windows/Linux desktop exports.
 - Reviewed production atlas artifact [16943890987](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16943890987) and Arena review artifacts: [1v1 16944150711](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16944150711), [3v3 16944865808](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16944865808), [5v5 16944376224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/49675872815/artifacts/16944376224). The school silhouettes and compact head proportions remain intact.
 - Manual owner-PC/target-GPU playthrough and approval at normal live-Arena scale remain outstanding. No PR, merge, release, `main` change or Arena-stage/performance source change was made.
+
+
+## 2026-12-23 — P261 read-only equipment parity audit
+
+- Audited all 220 native equipment records across eight slots and 16 schools; no malformed slot/class/modifier records were found.
+- Identified a deferred legacy migration gap: the legacy catalogue marks weightedSling and leadSling as mid-range `sling` weapons, while the native catalogue omits their weapon type and the Godot combat simulator treats them as melee. Restoring this behavior needs a separately scoped ranged-weapon design; no gameplay code or balance was changed.
+- Evidence and next-step boundaries: `docs/EQUIPMENT-COMPATIBILITY-AUDIT.md` and the P261 section of `docs/ARGOS_HANDOFF.md`.
