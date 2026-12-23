@@ -668,6 +668,10 @@ func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_sty
 		var helmet_rows: Variant = helmet_art.get(helmet_style, helmet_art.get("crest", []))
 		_stamp_scaled_rows(image, helmet_rows, head_x, body_y, palette, 8, 0, 0, 0, 7)
 		if helmet_style != "hood":
+			# A tiny hard highlight gives the iron crown a readable light-facing plane at 32x40.
+			_pixel_line(image, head_x + 1, head_y + 1, head_x + 3, head_y, palette["k"])
+			_set_pixel_safe(image, head_x + 4, head_y + 1, palette["j"])
+		if helmet_style != "hood":
 			# One recessed eye slit follows the opponent-facing plane of the face.
 			_pixel_line(image, head_x + 5, head_y + 3, head_x + 6, head_y + 3, palette["#"])
 			_set_pixel_safe(image, head_x + 7, head_y + 4, palette["g"])

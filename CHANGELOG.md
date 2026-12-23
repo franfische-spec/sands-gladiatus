@@ -1,3 +1,8 @@
+## 2026-12-23 — P267 Gladiator helmet readability
+
+- Added a restrained two-tone metal glint on the upper light-facing plane of rigid gladiator helmets. It uses three pixels on the existing 32×40 grid and leaves cloth hoods unaltered.
+- Added a source contract; all 11 focused pixel-detail/profile contracts passed. Regenerated the native fighter atlas in Godot 4.7.2 and inspected all schools and poses. Full Node suite passed 813/813 and `godot_native_test.gd` exited successfully.
+
 ## 2026-12-23 — Native ludus visual scale
 
 - Matched the default game window to its 1600×900 authored viewport. The former 1280×720 startup reduced the ludus interface and courtyard to 80% scale, making small labels and fighter silhouettes harder to read on the reviewed 2560×1440 display.

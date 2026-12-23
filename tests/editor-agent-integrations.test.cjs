@@ -214,11 +214,11 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P266.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P267.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P266 — Native ludus visual scale/m);
-  assert.match(handoffSupplement, /1600×900/);
-  assert.match(handoffSupplement, /Live Windows render/);
+  assert.match(handoffSupplement, /^# P267 — Native gladiator helmet readability/m);
+  assert.match(handoffSupplement, /32×40/);
+  assert.match(handoffSupplement, /visually reviewed all schools and poses/);
   assert.match(p265Handoff, /^# P265 — Native solo three-stage Beast Hunt card/m);
   assert.match(p265Handoff, /three-stage/);
   assert.match(p265Handoff, /exact Godot RNG state/);

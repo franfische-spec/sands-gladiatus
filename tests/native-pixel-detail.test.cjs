@@ -30,3 +30,9 @@ test('armor material families receive distinct pixel finishing and anatomy detai
   assert.match(renderer, /func _draw_bare_torso_finish/);
   assert.match(renderer, /func _draw_tunic_finish/);
 });
+
+test('metal helmets carry a restrained light-facing glint on the native pixel grid', () => {
+  assert.match(renderer, /tiny hard highlight gives the iron crown a readable light-facing plane at 32x40/);
+  assert.match(renderer, /_pixel_line\(image, head_x \+ 1, head_y \+ 1, head_x \+ 3, head_y, palette\["k"\]\)/);
+  assert.match(renderer, /_set_pixel_safe\(image, head_x \+ 4, head_y \+ 1, palette\["j"\]\)/);
+});
