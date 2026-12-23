@@ -105,3 +105,21 @@ This section supersedes the earlier pending-result wording above.
 - JSON confirms P257 auditId, 16 schools, 3 beasts, 7 weather states, 336 cells, 33,600 matches, 100 samples per cell, zero failures/timeouts, 32,088 wins and 1,512 losses. JSON SHA-256 `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`. Markdown SHA-256: `d84e8c856552399f8627555135972615e305aa750b621d26b4f66d682a06bec4`.
 - At this checkpoint the corrected-report exact-head Godot Native run had passed 49/55 steps with zero failures. Frame-budget profiling was active; Windows/Linux desktop exports and final post-checkout were not yet complete. A prior exact-head run including the 16-school regression, P257 matrix, captures, frame-budget profile and Windows/Linux exports had already completed 55/56 steps successfully in [51209831548](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548).
 
+
+
+## P257 final exact-head verification — 2026-12-22
+
+- Verified source/test HEAD: `e8d465a6980e3ae5d35d9c81dae889c7a06e8f96`. Subsequent branch commits in this checkpoint are documentation-only.
+- Game CI [51210098342](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098342): **success**, Ubuntu and Windows both passed 9/9.
+- Godot Native CI [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359): **success**, 55 successful steps, zero failures, one optional diagnostics upload skipped. Passed the all-16-school primary-weapon regression, the corrected P257 33,600-bout audit, native data/save/combat/render tests, Stage 2 tests, atlas/Allegro validation, Arena/Ludus/UI captures, frame-budget profile and Windows/Linux desktop exports.
+- Final corrected P257 report artifact [17612201954](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359/artifacts/17612201954) was downloaded and inspected. JSON auditId is `P257-native-single-beast-primary-weapon-modifiers`; Markdown heading is `P257 — Native single-beast primary-weapon modifier audit`. All 336 cells / 33,600 matches completed, exactly 100 samples per cell, 32,088 wins, 1,512 losses, zero draws/timeouts/setup failures. JSON SHA-256 `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`; Markdown SHA-256 `d84e8c856552399f8627555135972615e305aa750b621d26b4f66d682a06bec4`.
+- Native Arena frame-budget artifact [17611648577](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359/artifacts/17611648577): warmed 301-sample windows for 1v1, 3v3 and 5v5 each report p95/p99/max 16.67 ms and zero frames over 16.67 ms. Cold-start windows report spikes (up to 150 ms). Runtime: Mesa llvmpipe, not the owner's target GPU. This is CI frame-budget evidence, not owner-machine 60 FPS certification.
+- Windows/Linux desktop build artifact [17611412648](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359/artifacts/17611412648). 1v1, 3v3, 5v5, pixel-atlas, Stage 2, Beast Arena, Ludus and UI review artifacts were uploaded by the same exact-head run.
+- P257 is complete as a primary-weapon attribute correction and modifier-aware native matchup diagnostic. It remains isolated; no PR, merge, release or `main` change. Manual owner-machine Windows/Linux playthrough, normal-scale Arena visual approval and target-GPU profiling remain open. P256 feint/signature runtime actions and the chained three-stage Beast Hunt economy/recovery/save migration remain separate approval-gated work.
+
+## Next unblocked work
+
+1. Keep the P257 report and P255 pre-fix baseline immutable; don't infer new raw-stat changes from pooled win rates.
+2. Continue with a separate read-only audit of compatibility validation for legacy/invalid saved equipment, focusing on whether the non-primary gear and sidearm modifier path can apply stats from an incompatible item. Only implement a fix if a concrete reproducible path is found; keep it on a new branch.
+3. Do not begin the approval-gated P256 feint/signature port or three-stage Beast Hunt recovery/economy/save migration without the owner's explicit feature approval.
+
