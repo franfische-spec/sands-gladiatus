@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '..');
 const main = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
 const campaignStore = fs.readFileSync(path.join(root, 'scripts/campaign_store.gd'), 'utf8');
 const equipmentRules = fs.readFileSync(path.join(root, 'scripts/combat_equipment_rules.gd'), 'utf8');
+const proficiency = fs.readFileSync(path.join(root, 'scripts/combat_proficiency.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
 const equipmentNative = fs.readFileSync(path.join(root, 'tests/combat_equipment_native_test.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
@@ -23,11 +24,29 @@ function block(source, declaration) {
 test('combat preparation sanitizes the copied loadout before applying any equipment attributes', () => {
   const prepare = block(main, 'func _prepare_combat_fighter(');
   const sanitizeIndex = prepare.indexOf('normalize_fighter_loadout(fighter, equipment)');
+  const fallbackIndex = prepare.indexOf('_default_weapon_for(str(fighter.get("classId", "murmillo")))');
+  const fallbackAssignIndex = prepare.indexOf('gear["weapon"] = default_weapon_id');
+  const masteryIndex = prepare.indexOf('skill_system.calculate_bonuses(fighter, database.catalog, mastered_schools)');
   const armourIndex = prepare.indexOf('for slot in ["head", "chest", "shoulders", "waist", "legs", "shield", "offhandWeapon"]');
   const primaryIndex = prepare.indexOf('apply_primary_weapon_modifiers(fighter, weapon)');
-  assert.ok(sanitizeIndex >= 0 && sanitizeIndex < armourIndex, 'loadout validation must happen before armour/offhand modifiers');
+  assert.ok(sanitizeIndex >= 0 && sanitizeIndex < fallbackIndex, 'loadout validation must happen before primary fallback selection');
+  assert.ok(fallbackIndex < fallbackAssignIndex && fallbackAssignIndex < masteryIndex, 'the school fallback must be assigned before mastery bonuses are calculated');
+  assert.ok(sanitizeIndex < masteryIndex && masteryIndex < armourIndex, 'equipment mastery must derive from normalized gear');
   assert.ok(sanitizeIndex < primaryIndex, 'loadout validation must happen before primary weapon modifiers');
   assert.match(prepare, /_default_weapon_for\(str\(fighter\.get\("classId", "murmillo"\)\)\)/);
+});
+
+test('incompatible primary weapons cannot leak school mastery into combat damage', () => {
+  const prepare = block(main, 'func _prepare_combat_fighter(');
+  const sanitizeIndex = prepare.indexOf('normalize_fighter_loadout(fighter, equipment)');
+  const masteryIndex = prepare.indexOf('skill_system.calculate_bonuses(fighter, database.catalog, mastered_schools)');
+  assert.ok(sanitizeIndex >= 0 && sanitizeIndex < masteryIndex);
+  const mainWeapon = block(proficiency, 'func _main_weapon(');
+  assert.match(mainWeapon, /classes_value: Variant = weapon.get\("classes", null\)/);
+  assert.match(mainWeapon, /not classes_value is Array or not classes_value.has\(str\(fighter.get\("classId", ""\)\)\)/);
+  assert.match(equipmentNative, /Ballistarius-only crossbow changed Retiarius weapon mastery category/);
+  assert.match(equipmentNative, /incompatible primary weapon leaked its crossbow proficiency damage/);
+  assert.match(equipmentNative, /school-default Retiarius trident/);
 });
 
 test('native save loading and legacy imports normalize gear against the live catalogue', () => {
