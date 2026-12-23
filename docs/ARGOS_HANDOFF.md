@@ -2901,3 +2901,14 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 - Initial P260 CI runs failed because ROADMAP was still pinned to P259. The P260 documentation-pointer update is included before the rerun; report only exact-head final results.
 - No PR, merge, release or main mutation. P256 specialist actions and Issue #14 chained Beast Hunt remain approval-gated.
 
+
+
+## P261 candidate — read-only ranged equipment parity audit (2026-12-23)
+
+- Re-fetched branch `chatgpt/p260-offhand-proficiency-validation`, exact HEAD `d572e17732779df4dc6a01477fc9a8e937af2056`; read AGENTS.md, docs/CONTINUITY_PROTOCOL.md, this handoff and P260 supplement before project work. Rule bootstrap found the required project direction, approval, evidence and continuity rules present and consistent; no bootstrap repair was needed.
+- Prometheor journal reports Auto-Delegate on. Live agent list has ChatGPT scheduled and OpenCode online but non-personal. The required `delegate(auto: true)` request returned `personal_agent_needed`; nothing was queued, so this audit continued directly through the GitHub integration.
+- Read-only catalogue audit: all 220 `data/catalog.json` equipment records across eight slots and 16 school IDs have known slots, valid class arrays, known schools, modifier dictionaries and valid primary/offhand type placement. No malformed catalogue entries found.
+- Found a legacy/native parity gap: legacy `weightedSling` and `leadSling` records declare `weaponType: "sling"` and describe mid-range projectile use. Native `data/catalog.json` omits that type; `main.gd::_prepare_combat_fighter()` therefore defaults to melee, while `combat_simulator.gd` has no sling ranged profile/ammunition path and proficiency falls through to sword. This is a behavior migration gap, not an equipment slot/class compatibility defect.
+- `throwingAxe` is not marked as a confirmed bug: the legacy record's description explicitly allows close hand-to-hand use and its type is broad-axe.
+- Added the evidence and scope boundary to `docs/EQUIPMENT-COMPATIBILITY-AUDIT.md`. No gameplay code, catalogue entry, combat cadence, damage, proficiency progression, save data, PR or main branch was changed. No tests were run because this was a read-only source/catalogue audit.
+- Next action: decide separately whether to restore a distinct sling ranged family (range, projectile capacity/reload, AI/command behavior, proficiency category, save compatibility and regression matrix). Do not map slings to bows or change live combat behavior inside a compatibility-only patch. Existing P256 signature actions and Issue #14 Beast Hunt lifecycle remain approval-gated.
