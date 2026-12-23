@@ -1,4 +1,10 @@
 
+## 2026-12-22 — P257 corrected report artifact reviewed
+
+- The corrected exact-head native run [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359) uploaded artifact [17612201954](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359/artifacts/17612201954). Downloaded and inspected both files: the Markdown heading now identifies P257, and the JSON retains P257 auditId, 336 cells, 33,600 matches, 100 samples/cell, zero setup failures/timeouts, 32,088 wins and 1,512 losses.
+- JSON SHA-256: `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`; Markdown SHA-256: `d84e8c856552399f8627555135972615e305aa750b621d26b4f66d682a06bec4`. Godot Native CI had passed 49/55 steps with zero failures; frame-budget profiling and desktop exports remained pending at the time of inspection.
+
+
 ## 2026-12-22 — P257 all-school regression and native verification
 
 - Added a Godot native test that enumerates all 16 schools, selects the same first compatible primary weapon as the Arena fallback, verifies supported positive/negative modifiers, keeps weapon damage separate and confirms the source fighter remains unchanged.
