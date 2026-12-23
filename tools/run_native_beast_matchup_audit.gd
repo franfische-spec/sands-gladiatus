@@ -107,7 +107,7 @@ func _run() -> void:
 
 	var report := {
 		"schemaVersion": 1,
-		"auditId": "P255-native-single-beast-school-weather",
+		"auditId": "P257-native-single-beast-primary-weapon-modifiers",
 		"generatedBy": "Godot 4.7.2 CombatSimulator",
 		"scope": "single fighter versus one beast; not the legacy chained three-stage Beast Hunt",
 		"region": REGION_ID,
@@ -115,6 +115,7 @@ func _run() -> void:
 			"fighterLevel": 1,
 			"skills": "none learned",
 			"weapon": "first compatible slot=weapon entry in catalog equipment order, matching main.gd::_default_weapon_for; primary non-damage attributes applied through CombatEquipmentRules",
+			"primaryWeaponModifiers": "all supported non-damage combat attributes applied exactly once; weapon damage remains separate",
 			"armor": "none",
 			"sidearm": "none",
 			"houseUpgrades": "none",
