@@ -1,4 +1,11 @@
 
+## 2026-12-23 — P263 focused sling/beast audit (native CI pending)
+
+- Added a deterministic 84-cell / 8,400-bout audit for Sagittarius and Bestiarius with both catalogue slings against all three beasts and seven weather states. It records eight-stone use, confirmed sling hits/damage and unarmed attacks after exhaustion; it does not alter balance or live combat.
+- Added source contracts and Game/Godot CI wiring. Exact-head Game CI [51309102041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102041) passed 809/809 tests on Ubuntu and 809/809 on Windows. Exact-head Godot Native CI [51309102224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102224) is still in progress; the P257 reference matchup matrix was active at the last check, so no P263 battle results/artifact are claimed yet. See [P263 handoff](docs/ARGOS_HANDOFF_P263.md).
+- No weapon stats, damage coefficients, saves, economy, art or main/PR state changed.
+
+
 ## 2026-12-23 — P260 offhand proficiency compatibility
 
 - Hardened CombatProficiency._offhand_weapon(): the secondary item must be a catalogue dictionary in the offhandWeapon slot, have type dual or sidearm, and include the fighter's school. Empty class lists remain universal under the P258 compatibility contract.
