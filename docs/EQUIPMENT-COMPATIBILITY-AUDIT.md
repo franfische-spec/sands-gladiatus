@@ -37,3 +37,18 @@ This was a reproducible gameplay defect, not just malformed display data. Exampl
 No base statistics, weapon damage, combat coefficients, AI choices, campaign economy, save schema, art, Arena timing or P257 matchup data changed. No invalid item was converted into a different item; the incompatible slot is cleared and a missing primary weapon falls back to the existing school-default weapon path. Compatible pieces remain equipped. This is a compatibility/data-sanitization fix only.
 
 P256's native feint/signature implementation and Issue #14's three-stage Beast Hunt recovery/Medicus/ammunition/reward/save lifecycle remain separate approval-gated work. P252 owner-machine visual approval, manual Windows/Linux playthrough and target-GPU profiling also remain open.
+
+
+## Follow-up read-only audit — 2026-12-23
+
+A catalogue parity check after P260 reviewed all 220 native equipment records across the eight supported slots and all 16 school IDs. Every record has a known slot, an Array of class IDs containing only known schools, a modifiers dictionary, and valid offhand/primary weapon-type placement. No malformed catalogue entry was found.
+
+One migration gap remains outside the P258–P260 compatibility scope:
+
+- The legacy equipment catalogue defines `weightedSling` and `leadSling` with `weaponType: "sling"`. Their descriptions explicitly identify them as mid-range projectile weapons.
+- The native `data/catalog.json` entries omit `weaponType`, so `main.gd::_prepare_combat_fighter()` defaults them to `"melee"`.
+- `combat_simulator.gd::_weapon_profile()` has no sling profile and only treats bow/crossbow as ranged; `_prepare_actor()` consequently gives these items no projectile ammunition capacity, and their action proficiency resolves through the default sword category.
+- This is a legacy-to-Godot behavior mismatch, not a malformed slot/class loadout. It requires a deliberate new ranged weapon family (profile, ammo/reload semantics, range, proficiency mapping and tests); relabeling the items as bows would be an inaccurate shortcut.
+- `throwingAxe` was not classified as a confirmed defect: its legacy description explicitly allows both quick release and close hand-to-hand use, and its legacy type is `broad-axe`, so melee treatment may be intentional.
+
+No production files or gameplay behavior were changed in this audit. The sling finding is deferred for a separately scoped design/implementation decision; do not fold it into a compatibility-only patch or silently alter cadence/balance.
