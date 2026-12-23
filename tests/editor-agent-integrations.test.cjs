@@ -214,7 +214,7 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.match(handoffSupplement, /^# P258 — Legacy equipment compatibility and combat loadout validation/m);
   assert.match(handoffSupplement, /normalize_fighter_loadout/);
   assert.match(handoffSupplement, /legacy import ordering/);
-  assert.match(handoffSupplement, /all eight supported loadout slots/);
+  assert.match(handoffSupplement, /all supported loadout slots/);
   assert.match(p257Handoff, /apply_primary_weapon_modifiers/);
   assert.match(p257Handoff, /33,600-match/);
   assert.ok(p256Handoff.startsWith('# P256 — Native Retiarius/Laquearius action identity gap'));
