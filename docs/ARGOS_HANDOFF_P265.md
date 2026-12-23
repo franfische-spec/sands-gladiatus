@@ -45,14 +45,14 @@ P265 adds a first playable solo one-gladiator / three-stage Beast Hunt card. It 
 
 ## Next actions
 
-1. Run exact-head Game CI and Godot Native CI for the transactional persistence fix and source regression; inspect the real job results before claiming verification.
-2. Add native CampaignStore settlement/retry integration coverage for exactly-once rewards, XP, record, ammo and card history; current local checks only enforce transition rollback source contracts.
-3. Preserve team/reward parity and manual owner-machine review as open work. No issue was edited in this checkpoint.
+1. Add native CampaignStore settlement/retry integration coverage for exactly-once rewards, XP, record, ammo and card history; current local checks only enforce transition rollback source contracts.
+2. Preserve team/reward parity and manual owner-machine review as open work. No issue was edited in this checkpoint.
 
 ## Verification follow-up — 2026-12-23
 
-- The initial failures above are historical and were resolved in follow-up contract/docs commits. The current branch and remote HEAD are `3ec54c02e54938b134d45b9097832f1c456a0e8e` (`fix: make Beast Hunt save transitions transactional`).
-- Exact-head Game CI [51320764471](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51320764471) completed successfully. Exact-head Godot Native CI [51320764516](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51320764516) completed successfully. No runtime visual playthrough or target-GPU profiling is claimed.
+- The initial failures above are historical and were resolved in follow-up contract/docs commits. The current remote HEAD is `3285bda716cb44b074eb89a7b5e2981cbc188044`; the local checkpoint tree contains the same rollback fix and corrected source regression.
+- Intermediate exact-head runs Game CI [51335223631](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335223631) and Godot Native CI [51335223632](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335223632) failed on a stale test expectation (`P265 -` vs the document's `P265 —`); that source contract is now corrected.
+- Final exact-head Game CI [51335725594](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335725594) and Godot Native CI [51335725677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335725677) passed. No runtime visual playthrough or target-GPU profiling is claimed.
 - Rule bootstrap contract: `node --test tests/editor-agent-integrations.test.cjs` passed 18/18 tests locally.
-- Prometheor reports Auto-Delegate on, but no connected agent can start; its required `setup` tool is absent from this chat. A bounded read-only local agent review was started instead.
+- Prometheor reports Auto-Delegate on, but no connected agent can start; its required `setup` tool is absent from this chat. The local read-only agent review found no concrete state-machine defect in a quick pass and recommended deeper CampaignStore settlement/retry coverage.
 - The fix changes Beast Hunt save-failure handling and adds source coverage; it does not change save schema, payout/balance values, art, PRs or external issues. Local focused Node checks passed 24/24 (`native-beast-hunt-migration-contract` and `editor-agent-integrations`); Godot is not installed/available in this shell.
