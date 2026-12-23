@@ -17,6 +17,7 @@ on:
       - chatgpt/p257-primary-weapon-modifiers
       - chatgpt/p258-legacy-equipment-compatibility
       - chatgpt/p259-equipment-mastery-order
+      - chatgpt/p260-offhand-proficiency-validation
     paths-ignore:
       - '**/*.md'
   pull_request:
