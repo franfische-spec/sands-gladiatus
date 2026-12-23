@@ -80,7 +80,7 @@ test('P265 native three-stage card is distinct from the standalone single-beast 
   assert.ok(nativeStore.includes("checkpoint_active_beast_hunt_bout"));
   assert.ok(nativeSimulator.includes("BEAST_BOUT_TIME_LIMIT_SECONDS := 80.0"));
   assert.ok(nativeSimulator.includes('battle["terminationReason"] = "timeout"'));
-  assert.ok(contract.includes("P265 - native solo three-stage card implemented"));
+  assert.ok(contract.includes("P265 — native solo three-stage card implemented."));
   assert.ok(contract.includes("first native solo Beast Hunt card"));
   assert.ok(contract.includes("team cards are not included"));
   assert.ok(contract.includes("owner-machine playthrough remains pending"));
