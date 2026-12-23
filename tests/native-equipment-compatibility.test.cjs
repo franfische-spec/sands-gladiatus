@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '..');
 const main = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
 const campaignStore = fs.readFileSync(path.join(root, 'scripts/campaign_store.gd'), 'utf8');
 const equipmentRules = fs.readFileSync(path.join(root, 'scripts/combat_equipment_rules.gd'), 'utf8');
+const p259Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P259.md'), 'utf8');
 const proficiency = fs.readFileSync(path.join(root, 'scripts/combat_proficiency.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
 const equipmentNative = fs.readFileSync(path.join(root, 'tests/combat_equipment_native_test.gd'), 'utf8');
@@ -34,6 +35,13 @@ test('combat preparation sanitizes the copied loadout before applying any equipm
   assert.ok(sanitizeIndex < masteryIndex && masteryIndex < armourIndex, 'equipment mastery must derive from normalized gear');
   assert.ok(sanitizeIndex < primaryIndex, 'loadout validation must happen before primary weapon modifiers');
   assert.match(prepare, /_default_weapon_for\(str\(fighter\.get\("classId", "murmillo"\)\)\)/);
+});
+
+test('P259 handoff makes the loadout-before-mastery order explicit', () => {
+  assert.match(p259Handoff, /^# P259 — Primary weapon mastery uses compatible equipment/m);
+  assert.match(p259Handoff, /normalize_fighter_loadout before calculate_bonuses/);
+  assert.match(p259Handoff, /weaponMasteryDamage/);
+  assert.match(p259Handoff, /Ballistarius-only crossbow/);
 });
 
 test('incompatible primary weapons cannot leak school mastery into combat damage', () => {
