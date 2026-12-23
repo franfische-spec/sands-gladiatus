@@ -1,4 +1,9 @@
 
+## 2026-12-22 — P259 exact-head CI update
+
+- Exact-head Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792) passed all 9 steps on Ubuntu and all 9 on Windows for code/test HEAD `960f575dd82da67c6763449beeed1930e1564256`.
+- Exact-head Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) was at 24/55 steps with zero failures at last check; the native matchup matrix was active. The new P259 mastery test and legacy equipment import/save/combat suite had passed earlier in the same run.
+
 ## 2026-12-22 — P259 compatible primary weapon mastery
 
 - Fixed a second equipment compatibility bypass: `SkillSystem.calculate_bonuses()` derived `weaponMasteryCategory` and `weaponMasteryDamage` before P258 sanitized the saved loadout. A wrong-school primary such as a Ballistarius crossbow on a Retiarius could therefore leak crossbow mastery into actual attack damage even though combat later used the Retiarius default weapon.
