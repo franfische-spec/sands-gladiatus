@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P256.md](docs/ARGOS_HANDOFF_P256.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P257.md](docs/ARGOS_HANDOFF_P257.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1410,6 +1410,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **P253 historical handoff supplement:** [docs/ARGOS_HANDOFF_P253.md](docs/ARGOS_HANDOFF_P253.md). P253 reconciled the Iteration 07 archive provenance: all 23 files matched at source import, with 14 changes occurring only afterward.
 **P254 historical handoff supplement:** [docs/ARGOS_HANDOFF_P254.md](docs/ARGOS_HANDOFF_P254.md). P254 fixed native beast mitigation floor dead zones with unbiased 65% stochastic rounding.
 **P255 historical handoff supplement:** [docs/ARGOS_HANDOFF_P255.md](docs/ARGOS_HANDOFF_P255.md). P255 completed the 33,600-combat native single-bout school/beast/weather matrix.
+**P256 historical handoff supplement:** [docs/ARGOS_HANDOFF_P256.md](docs/ARGOS_HANDOFF_P256.md). P256 documented the missing native Retiarius/Laquearius feint and melee signature actions without changing runtime or balance.
 
 - [x] Record the exact P246 Tajo (470 ms total / 280 ms contact) and Estocada (490 ms total / 300 ms contact) frame timing for Murmillo and Thraex.
 - [x] Add a separate animation timing/contact library and explicitly label hand-annotated weapon geometry and derived root motion; the source manifest does not include those values.
@@ -1426,3 +1427,11 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Complete P252 frame-specific weapon geometry and impact alignment on `chatgpt/p252-stage2-contact-geometry`. Added native mirrored base/tip projection coverage for Murmillo/Thraex, Tajo/Estocada, both facings and transformed sprite/node scales. Exact-head Game CI [50408334745](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334745) passed Ubuntu/Windows; Godot Native CI [50408334690](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690) passed 51 required steps with zero failures (one optional diagnostics upload skipped). Reviewed the Stage 2 track sheets [17275534196](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690/artifacts/17275534196) and four deterministic contact captures [17275459737](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690/artifacts/17275459737); all Tajo/Estocada events remain exactly 280/300 ms. Manual normal-scale Windows/Linux owner playthrough and target-GPU p95 profiling remain open. CI frame-budget evidence [17277070274](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50408334690/artifacts/17277070274) is Mesa llvmpipe only, not hardware certification. Keep the branch isolated; no PR, merge, release or `main` change.
 
 **P246/P250 boundary:** preserve the 1v1 Murmillo/Thraex contact clock and current combat semantics. Do not change combat balance, team/FFA/beast simulation, save schema, or extend the Stage 2 art exception. P252 Stage 2 frame-geometry work continues on `chatgpt/p252-stage2-contact-geometry`; no PR, merge, release or main change.
+
+
+## P257 — Primary weapon attribute modifiers and native matchup parity (2026-12-22)
+
+- [ ] Apply non-damage attribute modifiers from each equipped/default primary weapon to the temporary native combat actor. Keep weapon damage separate, preserve source roster/save dictionaries, ignore unknown modifier keys and retain negative trade-offs.
+- [ ] Make the P255 33,600-match native audit call the same primary-weapon modifier helper as live combat, preserving the P255 report as the pre-fix baseline.
+- [ ] Exact-head Game CI [51207865459](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207865459) passed on Ubuntu/Windows. Exact-head Godot Native CI [51207865413](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207865413) is still running; the 336-cell/33,600-match audit and remaining captures/exports are not yet verified.
+- P257 stays isolated on `chatgpt/p257-primary-weapon-modifiers`. No PR, merge, release, `main` change, base-stat adjustment, save-schema change or Stage 2 expansion.
