@@ -6,6 +6,7 @@ const MAX_STEP := 0.20
 # Watched and skipped fights must advance through identical time steps.
 const LIVE_STEP := 0.05
 const SKIP_STEP_LIMIT := 12000
+const BEAST_BOUT_TIME_LIMIT_SECONDS := 80.0
 const BASE_MELEE_RANGE := 58.0
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 const COMBAT_PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
@@ -302,7 +303,13 @@ func step(delta_seconds: float) -> Dictionary:
 	var dt := clampf(delta_seconds, MIN_STEP, MAX_STEP)
 	if bool(battle.get("beastEncounter", false)):
 		battle["elapsed"] = float(battle.get("elapsed", 0.0)) + dt
-		return _step_beast_encounter(dt)
+		_step_beast_encounter(dt)
+		if is_active() and float(battle.get("elapsed", 0.0)) >= BEAST_BOUT_TIME_LIMIT_SECONDS:
+			battle["outcome"] = "enemies_win"
+			battle["phase"] = "result"
+			battle["terminationReason"] = "timeout"
+			_emit("timeout", "The beast encounter reached its 80-second safety limit; the challenger fails the bout.")
+		return battle
 	var players: Array = battle.get("players", [])
 	var enemies: Array = battle.get("enemies", [])
 	if players.is_empty() or enemies.is_empty():
