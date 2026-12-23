@@ -20,7 +20,7 @@ function functionBlock(source, signature) {
   return source.slice(start, next === -1 ? source.length : next);
 }
 
-test('Retiarius and Laquearius catalogue entries retain distinct feint and control identity', () => {
+test('Retiarius and Laquearius catalogue identities and level-one P255 stats remain unchanged', () => {
   const retiarius = catalog.schools.retiarius;
   const laquearius = catalog.schools.laquearius;
   assert.equal(retiarius.feintBonus, 3);
@@ -39,7 +39,7 @@ test('Retiarius and Laquearius catalogue entries retain distinct feint and contr
   );
 });
 
-test('specialist starter weapons feed the native spear and generic-melee profiles', () => {
+test('specialist starter weapon families and native cadence/cost coefficients remain unchanged', () => {
   const firstWeapon = (schoolId) => Object.entries(catalog.equipment).find(([, item]) =>
     item.slot === 'weapon' && Array.isArray(item.classes) && item.classes.includes(schoolId)
   );
@@ -53,72 +53,74 @@ test('specialist starter weapons feed the native spear and generic-melee profile
   assert.equal(laqueariusWeapon[0], 'sica');
   assert.equal(laqueariusWeapon[1].modifiers.damage, 2);
   assert.equal(laqueariusWeapon[1].weaponType, undefined);
-  assert.match(simulator, /if weapon_type == "spear" or class_id in \["hoplomachus", "retiarius", "bestiarius", "spartan"\]:/);
   assert.match(simulator, /"minimum": 42\.0, "maximum": 82\.0, "reach": 82\.0, "interval": 1\.15/);
   assert.match(simulator, /"minimum": 35\.0, "maximum": BASE_MELEE_RANGE, "reach": BASE_MELEE_RANGE, "interval": 1\.02/);
+  assert.match(simulator, /"staminaCost": 11\.5, "damageScale": 1\.12/);
+  assert.match(simulator, /"staminaCost": 9\.0, "damageScale": 1\.0/);
   assert.match(simulator, /const BASE_MELEE_RANGE := 58\.0/);
 });
 
-test('native fighter construction drops school passive and class-feint fields', () => {
+test('native fighter construction now carries school passive/feint identity without replacing catalog stats', () => {
   const makeFighter = functionBlock(database, 'func make_fighter(');
   assert.match(makeFighter, /"techniqueName": str\(school\.get\("technique"/);
-  assert.doesNotMatch(makeFighter, /school\.get\("passive"/);
-  assert.doesNotMatch(makeFighter, /school\.get\("feintBonus"/);
-  assert.doesNotMatch(makeFighter, /school\.get\("attackBonus"/);
-  assert.doesNotMatch(makeFighter, /school\.get\("defenseBonus"/);
-  assert.doesNotMatch(makeFighter, /school\.get\("guardBonus"/);
+  assert.match(makeFighter, /"schoolPassive": str\(school\.get\("passive"/);
+  assert.match(makeFighter, /"feintBonus": maxi\(0, int\(school\.get\("feintBonus"/);
+  assert.match(makeFighter, /"strength": int\(stats\.get\("strength"/);
+  assert.match(makeFighter, /"technique": int\(stats\.get\("technique"/);
+  assert.match(makeFighter, /"maxHp": max_hp/);
 });
 
-test('native combat simulator has no feint or melee signature implementation yet', () => {
-  assert.equal(simulator.toLowerCase().includes('feint'), false);
+test('native continuous combat selects and resolves specialist feints and one-use signatures', () => {
   const orderHandler = functionBlock(simulator, 'func set_actor_order(');
-  assert.match(orderHandler, /if order not in \["autonomous", "advance", "retreat", "guard", "hold", "sidearm", "ranged", "reload", "signature"\]/);
-  assert.doesNotMatch(orderHandler, /"feint"|"technique"/);
-  const fighterAdvance = functionBlock(simulator, 'func _advance_actor(');
-  assert.match(fighterAdvance, /_perform_attack\(actor, target, profile, gap\)/);
-  assert.doesNotMatch(fighterAdvance, /feint|techniqueResult|signatureTechnique/);
-  assert.match(simulator, /var base_damage := 2\.0 \+ strength \* 0\.72 \+ technique \* 0\.22 \+ float\(active_weapon_damage\)/);
-  assert.match(simulator, /base_damage \*= float\(profile\.get\("damageScale", 1\.0\)\)/);
+  assert.match(orderHandler, /"signature", "feint", "technique"/);
+  assert.match(orderHandler, /order == "feint" and \(not specialist_actor or found_side != "players"\)/);
+  assert.match(orderHandler, /order in \["signature", "technique"\] and specialist_actor/);
+  assert.match(simulator, /func _is_specialist_action_actor\(actor: Dictionary\)/);
+  assert.match(simulator, /in \["retiarius", "laquearius"\]/);
+  assert.match(simulator, /func _choose_specialist_action\(actor: Dictionary, target: Dictionary, profile: Dictionary\)/);
+  assert.match(simulator, /var specialist_feint := _is_specialist_action_actor\(attacker\) and attack_action == "feint"/);
+  assert.match(simulator, /var specialist_technique := _is_specialist_action_actor\(attacker\) and attack_action == "technique"/);
+  assert.match(simulator, /base_damage \+= maxf\(0\.0, float\(attacker\.get\("feintBonus", 0\)\)\)/);
+  assert.match(simulator, /specialist_weaken = \(3 if class_id == "retiarius" else 4\) \+ specialist_mastery/);
+  assert.match(simulator, /specialist_feint and class_id == "laquearius"/);
+  assert.match(simulator, /attacker\["signatureTechniqueUsed"\] = true/);
+  assert.match(simulator, /impact_details\["weakenApplied"\] = specialist_weaken/);
 });
 
-test('legacy combat still has the intended feint selector, damage bonuses and signature weaken effects', () => {
+test('weakening affects only the target next attack and retains BeastCombatRules resolution', () => {
+  const attack = functionBlock(simulator, 'func _perform_attack(');
+  const beastAttack = functionBlock(simulator, 'func _resolve_beast_attack(');
+  assert.match(attack, /var strength_penalty := maxi\(0, int\(attacker\.get\("enemyWeakening", 0\)\)\)/);
+  assert.match(attack, /strength = maxf\(1\.0, strength - float\(strength_penalty\)\)/);
+  assert.match(attack, /attacker\["enemyWeakening"\] = 0/);
+  assert.match(attack, /"strengthPenalty": strength_penalty/);
+  assert.match(beastAttack, /var attacking_beast: Dictionary = beast/);
+  assert.match(beastAttack, /attacking_beast = beast\.duplicate\(true\)/);
+  assert.match(beastAttack, /BEAST_RULES_SCRIPT\.resolve_beast_attack\(\s*attacking_beast/);
+  assert.match(beastAttack, /beast\["enemyWeakening"\] = 0/);
+  assert.match(beastAttack, /"strengthPenalty": strength_penalty/);
+});
+
+test('legacy combat remains the reference for school identities and the P255 baseline stays immutable', () => {
   assert.match(legacy, /function chooseAutonomousMove\(/);
   assert.match(legacy, /\(combatClass\.feintBonus \|\| 0\) > 0 \|\| feint >= strike \+ 1/);
   assert.match(legacy, /if \(move === 'feint'\) \{/);
-  assert.match(legacy, /\+ \(combatClass\.feintBonus \|\| 0\)/);
   assert.match(legacy, /result\.name = 'Entangling Net';\s*result\.damage \+= mastery;\s*result\.weaken = 3 \+ mastery;/);
   assert.match(legacy, /result\.name = 'Noose and Draw';\s*result\.damage \+= mastery;\s*result\.weaken = 4 \+ mastery;/);
-});
-
-test('P255 audit actually measured the current native one-beast controller and is not re-labelled as a legacy multi-stage result', () => {
-  assert.match(p255Audit, /COMBAT_SCRIPT\.new\(\)/);
-  assert.match(p255Audit, /start_beast_encounter/);
-  assert.match(p255Report, /336 cells and 33,600 single-bout simulations/);
-  assert.match(p255Report, /does not claim to measure the legacy chained three-stage Beast Hunt/);
+  assert.match(p255Audit, /const SAMPLES_PER_CELL := 100/);
+  assert.match(p255Audit, /const SEED_START := 255000/);
+  assert.match(p255Audit, /336 cells/);
+  assert.match(p255Report, /33,600 single-bout simulations/);
+  assert.match(p255Report, /Retiarius 75\.90%/);
+  assert.match(p255Report, /Laquearius 83\.57%/);
   assert.match(p256Report, /source-level migration gap/);
   assert.match(p256Report, /Do not compensate by raising raw stats/);
 });
 
-test('P256 specialist-action diagnostic is included in Game CI and Godot Native CI', () => {
-  assert.ok(gameWorkflow.includes('chatgpt/p256-native-beast-specialist-diagnostics'));
-  assert.ok(nativeWorkflow.includes('chatgpt/p256-native-beast-specialist-diagnostics'));
-  assert.ok(nativeWorkflow.includes('tests/native-specialist-action-gap.test.cjs'));
-});
-
-test('reported starter-profile weapon math is labelled as pre-fatigue and before mitigation', () => {
-  const retiariusInterval = 1.15 - 7 * 0.032;
-  const laqueariusInterval = 1.02 - 7 * 0.032;
-  const retiariusStamina = 11.5 + 3 * 0.22;
-  const laqueariusStamina = 9.0 + 3 * 0.22;
-  const sharedBase = 2 + 3 * 0.72 + 7 * 0.22;
-  const retiariusDamage = (sharedBase + 1) * 1.12;
-  const laqueariusDamage = (sharedBase + 2) * 1.0;
-  assert.equal(Number(retiariusInterval.toFixed(3)), 0.926);
-  assert.equal(Number(laqueariusInterval.toFixed(3)), 0.796);
-  assert.equal(Number(retiariusStamina.toFixed(2)), 12.16);
-  assert.equal(Number(laqueariusStamina.toFixed(2)), 9.66);
-  assert.equal(Number(retiariusDamage.toFixed(3)), 7.504);
-  assert.equal(Number(laqueariusDamage.toFixed(2)), 7.7);
-  assert.match(p256Report, /before the runtime fatigue multiplier and timing jitter/);
-  assert.match(p256Report, /pre-variance base damage/);
+test('P257 specialist action checks are wired into Game CI and Godot Native CI', () => {
+  assert.ok(gameWorkflow.includes('chatgpt/p257-native-specialist-action-port'));
+  assert.ok(nativeWorkflow.includes('chatgpt/p257-native-specialist-action-port'));
+  assert.ok(nativeWorkflow.includes('tests/native-specialist-actions.test.cjs'));
+  assert.ok(nativeWorkflow.includes('tests/native_specialist_actions_native_test.gd'));
+  assert.ok(nativeWorkflow.includes('tools/run_native_specialist_action_audit.gd'));
 });
