@@ -31,13 +31,13 @@ test('combat preparation carries a compatible offhand sidearm into the native ac
 
 test('primary weapon attribute modifiers enter combat once without becoming weapon damage stats', () => {
   const prepare = block(main, 'func _prepare_combat_fighter(');
-  assert.match(main, /const COMBAT_EQUIPMENT_RULES_SCRIPT = preload\\("res:\\/\\/scripts\\/combat_equipment_rules\\.gd"\\)/);
-  assert.match(prepare, /apply_primary_weapon_modifiers\\(fighter, weapon\\)/);
+  assert.ok(main.includes('const COMBAT_EQUIPMENT_RULES_SCRIPT = preload("res://scripts/combat_equipment_rules.gd")'));
+  assert.ok(prepare.includes('apply_primary_weapon_modifiers(fighter, weapon)'));
   assert.match(equipmentRules, /static func apply_primary_weapon_modifiers/);
-  assert.match(equipmentRules, /if modifiers\.has\\(stat_name\\)/);
+  assert.match(equipmentRules, /if modifiers\.has\(stat_name\)/);
   assert.doesNotMatch(equipmentRules, /"damage"/);
-  assert.match(workflow, /res:\\/\\/tests\\/combat_equipment_native_test\\.gd/);
-  assert.match(gameWorkflow, /chatgpt\\/p257-primary-weapon-modifiers/);
+  assert.ok(workflow.includes('res://tests/combat_equipment_native_test.gd'));
+  assert.ok(gameWorkflow.includes('chatgpt/p257-primary-weapon-modifiers'));
 });
 
 test('native actor tracks the primary ranged weapon and active close-combat weapon independently', () => {
