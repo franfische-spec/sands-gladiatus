@@ -96,3 +96,12 @@ This section supersedes the earlier pending-result wording above.
 - The all-school report artifact is [17612210837](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548/artifacts/17612210837); its JSON hash matches `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`, and its JSON correctly identifies P257. The Markdown heading is still the pre-fix title in this artifact; the generator fix is in the next commit.
 - Markdown report heading/summary was corrected on commit `5693f16febdeecb828c2f76ef727ada7ca20fb4b`; its exact-head Game CI [51210098342](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098342) passed Ubuntu/Windows 9/9. The exact-head Godot Native rerun [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359), code/test SHA `e8d465a6980e3ae5d35d9c81dae889c7a06e8f96`, remains in progress at the audit step. No failure is reported; this rerun verifies the corrected Markdown artifact.
 
+
+
+## Corrected P257 report artifact — 2026-12-22
+
+- Exact-head corrected-report run [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359), source/test HEAD `e8d465a6980e3ae5d35d9c81dae889c7a06e8f96`, uploaded and the JSON/Markdown were downloaded and inspected.
+- Corrected artifact: [17612201954](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359/artifacts/17612201954). Markdown title is now `P257 — Native single-beast primary-weapon modifier audit`, and its profile explicitly says supported non-damage weapon attributes are applied through CombatEquipmentRules while weapon damage remains separate.
+- JSON confirms P257 auditId, 16 schools, 3 beasts, 7 weather states, 336 cells, 33,600 matches, 100 samples per cell, zero failures/timeouts, 32,088 wins and 1,512 losses. JSON SHA-256 `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`. Markdown SHA-256: `d84e8c856552399f8627555135972615e305aa750b621d26b4f66d682a06bec4`.
+- At this checkpoint the corrected-report exact-head Godot Native run had passed 49/55 steps with zero failures. Frame-budget profiling was active; Windows/Linux desktop exports and final post-checkout were not yet complete. A prior exact-head run including the 16-school regression, P257 matrix, captures, frame-budget profile and Windows/Linux exports had already completed 55/56 steps successfully in [51209831548](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548).
+
