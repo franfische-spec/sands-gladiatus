@@ -21,6 +21,7 @@ on:
       - chatgpt/p262-sling-ranged-integration
       - chatgpt/p263-sling-beast-matchup-audit
       - chatgpt/p265-native-chained-beast-hunt
+      - chatgpt/p266-native-window-scale
     paths-ignore:
       - '**/*.md'
   pull_request:

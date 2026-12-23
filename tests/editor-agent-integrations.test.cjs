@@ -290,3 +290,8 @@ test('P234, P235, P248 and P250 visual branches receive exact-head Game CI and G
   assert.ok(workflow.includes('- chatgpt/p248-stage2-atlas-fix\n      - chatgpt/p250-stage2-preview-alignment\n      - chatgpt/p251-stage2-track-review'));
   assert.ok(workflow.includes("paths-ignore:\n      - '**/*.md'"));
 });
+
+test('P266 source and native CI run on pushes to the visual-scale branch', () => {
+  assert.match(gameWorkflow, /chatgpt\/p266-native-window-scale/);
+  assert.match(workflow, /- chatgpt\/p266-native-window-scale/);
+});
