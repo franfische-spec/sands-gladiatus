@@ -6,6 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
+> **P259 historical handoff supplement:** [docs/ARGOS_HANDOFF_P259.md](docs/ARGOS_HANDOFF_P259.md).
 > **P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md](docs/ARGOS_HANDOFF_P260.md).
 > **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P262.md](docs/ARGOS_HANDOFF_P262.md).
 
