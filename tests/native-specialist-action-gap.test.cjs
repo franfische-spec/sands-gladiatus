@@ -110,7 +110,7 @@ test('legacy combat remains the reference for school identities and the P255 bas
   assert.match(p255Audit, /const SAMPLES_PER_CELL := 100/);
   assert.match(p255Audit, /const SEED_START := 255000/);
   assert.ok(p255Audit.includes('var matrix_cells := school_ids.size() * stages.size() * WEATHER_IDS.size()'));
-  assert.match(p255Audit, /total_matches != matrix_cells \\* SAMPLES_PER_CELL/);
+  assert.ok(p255Audit.includes('total_matches != matrix_cells * SAMPLES_PER_CELL'));
   assert.match(p255Report, /33,600 single-bout simulations/);
   assert.match(p255Report, /Retiarius 75\.90%/);
   assert.match(p255Report, /Laquearius 83\.57%/);
