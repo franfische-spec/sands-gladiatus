@@ -38,7 +38,7 @@ test('P260 records the validated offhand compatibility boundary', () => {
   assert.match(p260Handoff, /^# P260 — Validate offhand equipment before proficiency categories/m);
   assert.match(p260Handoff, /wrong-school item/);
   assert.match(p260Handoff, /empty list remains universal/);
-  assert.match(p260Handoff, /no combat damage/);
+  assert.match(p260Handoff, /No combat damage formula/);
 });
 
 test('offhand proficiency resolution requires a valid slot, weapon type and school', () => {
