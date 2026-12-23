@@ -1582,4 +1582,4 @@
 - Restored weightedSling and leadSling as a distinct Godot ranged weapon type with eight-stone capacity, mid-range combat profile, solo sidearm/unarmed fallback and sling-specific weather drift.
 - Added an independent ten-rank sling proficiency track with backward-compatible zero-default normalization.
 - Extended Arena Command, ammunition HUD and native/Node regressions without changing bow/crossbow behavior, base stats, save schema or paused sprite/animation work.
-- Exact-head CI is recorded in the P262 handoff after completion.
+- Game CI [51304881199](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881199) passed on Ubuntu/Windows; Godot Native CI [51304881198](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198) is still completing the native matrix, captures, frame profile and desktop exports.
