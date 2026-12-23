@@ -3533,6 +3533,7 @@ func _restore_active_beast_hunt() -> void:
 	_beast_hunt_last_checkpoint_elapsed = float(snapshot.get("elapsed", 0.0))
 
 func _refresh_beast_hunt_controls() -> void:
+	_refresh_arena_start_button()
 	if not is_instance_valid(_beast_hunt_start_button) or not is_instance_valid(_beast_hunt_continue_button) or not is_instance_valid(_beast_hunt_forfeit_button) or not is_instance_valid(_beast_hunt_salve_button) or not is_instance_valid(_beast_hunt_hint_label):
 		return
 	var card := _active_beast_hunt_card()
@@ -3641,14 +3642,7 @@ func _on_continue_beast_hunt_card() -> void:
 	if card.is_empty() or combat.is_active():
 		return
 	if str(card.get("status", "")) == "intermission":
-		var recorded := BEAST_HUNT_CARD_SCRIPT.record_recovery(card, "standard", {
-			"medicusLevel": int(campaign.state.get("upgrades", {}).get("medicus", 0)),
-			"stageIndex": int(card.get("stageIndex", 0))
-		})
-		if not bool(recorded.get("ok", false)):
-			arena_status.text = "The intermission recovery record could not be saved."
-			return
-		var advanced := BEAST_HUNT_CARD_SCRIPT.advance_stage(recorded["card"])
+		var advanced := BEAST_HUNT_CARD_SCRIPT.advance_stage(card)
 		if not bool(advanced.get("ok", false)):
 			arena_status.text = "The next Beast Hunt stage is unavailable."
 			return

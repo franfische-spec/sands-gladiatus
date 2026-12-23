@@ -15,7 +15,9 @@ func _run() -> void:
 	], 12, 4)
 	if card.is_empty() or str(card.get("status", "")) != "accepted":
 		failures.append("A new three-stage card must begin in the accepted state.")
-	var bad := CARD.create_card("", "fighter-1", "Test", 1, "rome", 1.0, weather, 1, 1)
+	if card.get("stageProfiles", []).size() != 3 or str(card.get("stageProfiles", [])[2].get("id", "")) != "old-lion":
+		failures.append("The accepted card must retain all three fixed beast snapshots in order.")
+	var bad := CARD.create_card("", "fighter-1", "Test", 1, "rome", 1.0, weather, [], 1, 1)
 	if not bad.is_empty():
 		failures.append("A card without a stable ID must be rejected.")
 
@@ -31,6 +33,10 @@ func _run() -> void:
 	if not bool(checkpoint.get("ok", false)) or int(checkpoint.get("card", {}).get("currentRngState", 0)) != 987654:
 		failures.append("A bout checkpoint must persist the battle snapshot and RNG state.")
 	card = checkpoint.get("card", {})
+	var encoded := JSON.stringify(card)
+	var parsed := JSON.parse_string(encoded)
+	if not parsed is Dictionary or int(parsed.get("currentRngState", 0)) != 987654 or float(parsed.get("currentBattle", {}).get("elapsed", 0.0)) != 2.0:
+		failures.append("A persisted in-progress card must survive a JSON save/load round trip.")
 	var settled := CARD.settle_stage(card, "players_win", 18, "native-card-test:1")
 	if not bool(settled.get("ok", false)) or str(settled.get("status", "")) != "intermission":
 		failures.append("A successful non-final bout must enter intermission.")
@@ -80,7 +86,7 @@ func _run() -> void:
 	if not old_save.is_empty():
 		failures.append("A historical save without a card must normalize to no active card.")
 	if failures.is_empty():
-		print("BEAST HUNT CARD NATIVE TESTS PASSED: stages=3 idempotent=true seeded=true recovery=true forfeit=true")
+		print("BEAST HUNT CARD NATIVE TESTS PASSED: stages=3 idempotent=true seeded=true saveResume=true recovery=true forfeit=true")
 		quit(0)
 	else:
 		for failure in failures:
