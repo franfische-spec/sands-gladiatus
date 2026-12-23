@@ -30,6 +30,8 @@ test('P255 baseline loadout uses each school starter weapon and isolates non-pro
   assert.ok(audit.includes('database.make_fighter(school_id'));
   assert.ok(audit.includes('str(item.get("slot", "")) == "weapon" and allowed_classes.has(school_id)'));
   assert.ok(audit.includes('fighter["gear"] = {"weapon": weapon_id, "offhandWeapon": ""}'));
+  assert.ok(audit.includes('COMBAT_EQUIPMENT_RULES_SCRIPT.apply_primary_weapon_modifiers(fighter, weapon)'));
+  assert.ok(audit.includes('primary non-damage attributes applied through CombatEquipmentRules'));
   assert.ok(audit.includes('fighter["beastClassBonus"]'));
   assert.ok(audit.includes('"armor": "none"'));
   assert.ok(audit.includes('"sidearm": "none"'));
