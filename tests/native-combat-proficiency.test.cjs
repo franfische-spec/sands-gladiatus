@@ -36,7 +36,7 @@ test('seven proficiency tracks normalize to ten ranks and cap action awards', ()
 
 test('P260 records the validated offhand compatibility boundary', () => {
   assert.match(p260Handoff, /^# P260 — Validate offhand equipment before proficiency categories/m);
-  assert.match(p260Handoff, /wrong-school item/);
+  assert.match(p260Handoff, /wrong-school offhand/);
   assert.match(p260Handoff, /empty list remains universal/);
   assert.match(p260Handoff, /No combat damage formula/);
 });
@@ -51,6 +51,7 @@ test('offhand proficiency resolution requires a valid slot, weapon type and scho
   const eligibility = block(proficiency, 'func is_dual_wield_eligible(');
   assert.match(eligibility, /var offhand := _offhand_weapon\(fighter, catalog\)/);
   assert.match(nativeTest, /wrong-school offhand sidearm incorrectly granted sword proficiency/);
+  assert.match(nativeTest, /paired-blade offhand type was rejected/);
   assert.match(nativeTest, /primary-slot item stored in the offhand slot incorrectly granted sword proficiency/);
 });
 
