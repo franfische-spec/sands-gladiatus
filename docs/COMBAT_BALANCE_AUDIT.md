@@ -241,3 +241,9 @@ Retiarius gained 43 wins and Laquearius 64 wins across their 2,100 bouts each. T
 - All-school report artifact [17612210837](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548/artifacts/17612210837); JSON SHA-256 remains `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`.
 - A separate report-generator patch corrected the Markdown heading/summary from the historical P255 label to P257. Exact-head Game CI [51210098342](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098342) passed 9/9 on Ubuntu and Windows. Godot Native CI [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359) is still running its full corrected-report rerun; do not claim that artifact header has been inspected until it uploads.
 
+
+
+### Corrected P257 report identity and final artifact
+
+The exact-head corrected-report run [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359) produced artifact [17612201954](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359/artifacts/17612201954). Both files were downloaded and inspected: the Markdown heading is now `# P257 — Native single-beast primary-weapon modifier audit`, and the summary explicitly records the non-damage weapon attributes and separate damage path. JSON auditId is `P257-native-single-beast-primary-weapon-modifiers`; all 336 cells/33,600 matches remain unchanged, with 32,088 wins, 1,512 losses, zero draws, zero timeouts and no failures. JSON SHA-256 `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`; Markdown SHA-256 `d84e8c856552399f8627555135972615e305aa750b621d26b4f66d682a06bec4`.
+
