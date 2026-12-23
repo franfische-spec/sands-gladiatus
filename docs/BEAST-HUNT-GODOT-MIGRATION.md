@@ -1,6 +1,6 @@
 # Beast Hunt — Godot migration contract
 
-**Status: P206 standalone single-beast challenge implemented; legacy three-stage card not ported.** This document separates the authoritative legacy rules from the current Godot runtime and defines the safe migration boundary. P202 documented the pre-port state; it is not the current status. P206 added one region-scaled beast encounter. The chained three-stage event, inter-stage recovery and final card settlement remain a separate migration task.
+**Status: P265 — native solo three-stage card implemented.** The first playable native slice supports one fighter across the three legacy beasts, with fixed stage snapshots, persistent bout/RNG checkpoints, inter-stage recovery, Medicus care and reward settlement. Team card parity and the chained balance audit remain open. This document separates the authoritative legacy rules from the current Godot runtime and defines the safe migration boundary. P202 documented the pre-port state; it is not the current status. P206 added one region-scaled beast encounter. The chained three-stage event, inter-stage recovery and final card settlement remain a separate migration task.
 
 ## 1. Legacy event definition
 
@@ -244,3 +244,10 @@ P254 removed the native beast defense-floor dead zones using unbiased stochastic
 P255 completed the current single-bout native matchup audit. Exact-head Game CI [50455542291](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542291) passed 784/784 tests on Ubuntu and Windows; Godot Native CI [50455542278](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278) passed 54 steps, one optional diagnostic upload skipped, zero failed. The report artifact [17296801393](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50455542278/artifacts/17296801393) contains 336 cells (16 schools × 3 beasts × 7 weather states), 100 paired seeds per cell, 33,600 bouts and zero timeouts. Totals: 31,885 wins, 1,715 losses, 0 draws (94.90%).
 
 This is evidence for the current one-fighter/one-beast native controller only. It does not port or evaluate the legacy three-stage Beast Hunt card, inter-stage recovery, Medicus, final purse/reward, ammunition or save/resume lifecycle. Do not replace the owner-approval gate for that separate migration with these single-bout percentages. Retiarius and Laquearius are clear follow-up candidates for checking native AI, starting weapon range/cadence and progression before any raw-stat adjustment. Manual Arena Command playtesting remains required; Mesa CI and software-rendered images do not substitute for owner-machine validation.
+
+
+## P265 migration checkpoint
+
+P265 implements the first native solo Beast Hunt card. It is a **one fighter** sequence; team cards are not included in this slice. The active card preserves each stage's deterministic seed and the **exact RNG state** with the battle snapshot, so a saved fight can resume consistently. The card applies the legacy base recovery and Medicus recovery, allows an existing salve at intermission, and settles partial stage rewards plus the completion-only purse.
+
+The owner-machine playthrough remains pending, as does the full chained school/weather clear-rate matrix. P255/P257 remain standalone one-beast results and must not be interpreted as a three-stage card clear rate. See `docs/ARGOS_HANDOFF_P265.md` for the implementation scope and current CI results.
