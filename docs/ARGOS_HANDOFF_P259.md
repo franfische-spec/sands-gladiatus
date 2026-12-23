@@ -13,6 +13,8 @@ See [Primary weapon mastery compatibility audit](PRIMARY-WEAPON-MASTERY-COMPATIB
 
 ## Implementation
 
+The required order is explicit: `normalize_fighter_loadout` before `calculate_bonuses`. The school-default primary is inserted into the temporary combat actor before mastery is derived, so mastery and damage category match the weapon actually used.
+
 - Reordered `main.gd::_prepare_combat_fighter()` so the copied fighter's equipment is normalized before any skill/mastery bonuses are calculated.
 - When a normal primary is absent/invalid, the same first compatible school-default weapon is attached to the temporary combat actor before `SkillSystem.calculate_bonuses()`. This ensures the selected mastery category corresponds to the weapon actually used by that actor.
 - Preserved `__disarmed__` as a presentation sentinel and left the source fighter/save untouched.
@@ -39,3 +41,10 @@ See [Primary weapon mastery compatibility audit](PRIMARY-WEAPON-MASTERY-COMPATIB
 1. Finish the exact-head P259 Game/Godot CI and inspect the native mastery regression.
 2. Update the roadmap, changelog, P258 historical handoff and append-only monolithic handoff with final CI evidence.
 3. Keep P259 isolated; no merge to `main`.
+
+
+## Current exact-head verification — 2026-12-22
+
+- Latest code/test source before the final documentation pointer update: `6771fab52cced6dbdf42849f67492c5a8cc68d56`. P259's native mastery regression is wired into `tests/combat_equipment_native_test.gd`; the source contract requires normalize → fallback → `calculate_bonuses` order and a class gate in `CombatProficiency._main_weapon()`.
+- Game CI [51216409808](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51216409808) and Godot Native CI [51216409738](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51216409738) exposed stale P258 roadmap-pointer expectations in the continuity tests. The native weapon-proficiency unit test also uses a miniature test catalogue; its sword and bow fixtures were corrected to declare the compatible school lists. Do not claim those exact-head workflows passed; rerun after this documentation/pointer update and fixture correction.
+- P258 remains historical under P259; the implementation stays isolated and `main` remains unchanged.
