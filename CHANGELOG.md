@@ -1,7 +1,7 @@
 ## 2026-12-23 — Native ludus visual scale
 
 - Matched the default game window to its 1600×900 authored viewport. The former 1280×720 startup reduced the ludus interface and courtyard to 80% scale, making small labels and fighter silhouettes harder to read on the reviewed 2560×1440 display.
-- Added source contracts for the startup size, updated the versioned checkpoint tests to P266 and enabled both CI workflows on the new branch. Godot 4.7.2 rendered the running estate at 1600×900; full Node suite passed 812/812 and the native Ludus test passed. No art assets or gameplay data changed.
+- Added source contracts for the startup size, updated the versioned checkpoint tests to P266 and enabled both CI workflows on the new branch. Godot 4.7.2 rendered the running estate at 1600×900; full Node suite passed 812/812 and the native Ludus test passed. Exact-head Game CI [51342622947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51342622947) and Godot Native CI [51342622812](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51342622812) passed. No art assets or gameplay data changed.
 
 ## 2026-12-23 - P265 transactional stage persistence
 

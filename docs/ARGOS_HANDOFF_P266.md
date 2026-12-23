@@ -21,7 +21,7 @@ Implementation commit: `9417564d91f284f764c5abeee834faa940603a72`
 - Godot 4.7.2 `--headless --path . --editor --quit` and `--script res://tests/ludus_interface_native_test.gd`: both exited 0.
 - `git diff --check` passed.
 - Live Windows render showed `1600x900` in the Godot debug window and preserved the complete estate layout. This verifies startup scale on the owner's 2560×1440 monitor, not a full playthrough or target-GPU performance.
-- Exact-head CI has not run for this change yet.
+- Exact-head Game CI [51342622947](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51342622947) passed 9/9 jobs on Ubuntu and Windows. Godot Native CI [51342622812](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51342622812) passed 58 steps; one optional diagnostics upload was skipped. The run includes native exports and captures. This does not replace smaller-screen review or owner-GPU performance validation.
 
 ## Limitation and next step
 
