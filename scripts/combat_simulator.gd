@@ -643,11 +643,11 @@ func set_actor_order(fighter_id: String, order: String, target_id: String = "") 
 		if not solo_bout or found_side != "players":
 			return {"ok": false, "reason": "solo-only-order"}
 		var primary_weapon_type := str(actor.get("weaponType", "melee"))
-		if order == "sidearm" and primary_weapon_type not in ["bow", "crossbow"]:
+		if order == "sidearm" and primary_weapon_type not in ["bow", "crossbow", "sling"]:
 			return {"ok": false, "reason": "not-a-ranged-fighter"}
 		if order == "sidearm" and not bool(actor.get("hasSidearm", false)):
 			return {"ok": false, "reason": "no-compatible-sidearm"}
-		if order == "ranged" and primary_weapon_type not in ["bow", "crossbow"]:
+		if order == "ranged" and primary_weapon_type not in ["bow", "crossbow", "sling"]:
 			return {"ok": false, "reason": "not-a-ranged-fighter"}
 		if order == "reload" and (primary_weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0):
 			return {"ok": false, "reason": "reload-unavailable"}
@@ -701,7 +701,7 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	actor["activeWeaponType"] = actor["weaponType"]
 	actor["activeWeaponDamage"] = actor["weaponDamage"]
 	var ranged_state: Dictionary = actor.get("rangedState", {}) if actor.get("rangedState", {}) is Dictionary else {}
-	var ranged_capacity := 4 if actor["weaponType"] == "crossbow" else 6 if actor["weaponType"] == "bow" else 0
+	var ranged_capacity := 4 if actor["weaponType"] == "crossbow" else 6 if actor["weaponType"] == "bow" else 8 if actor["weaponType"] == "sling" else 0
 	actor["ammoCapacity"] = ranged_capacity
 	actor["ammo"] = clampi(int(ranged_state.get("ammo", actor.get("ammo", ranged_capacity))), 0, ranged_capacity)
 	actor["loaded"] = bool(ranged_state.get("loaded", actor.get("loaded", true))) if actor["weaponType"] == "crossbow" else true
@@ -756,6 +756,8 @@ func _weapon_profile(actor: Dictionary) -> Dictionary:
 		return {"ranged": false, "minimum": 26.0, "maximum": 48.0, "reach": 48.0, "interval": 0.92, "strikeDuration": 0.24, "riposteDuration": 0.22, "staminaCost": 7.0, "damageScale": 0.84, "skillKey": "unarmedDamage"}
 	if weapon_type == "crossbow":
 		return {"ranged": true, "minimum": 105.0, "maximum": 330.0, "reach": 330.0, "interval": 1.85, "strikeDuration": 0.28, "riposteDuration": 0.26, "staminaCost": 8.5, "damageScale": 1.38, "skillKey": "crossbowDamage"}
+	if weapon_type == "sling":
+		return {"ranged": true, "minimum": 66.0, "maximum": 222.0, "reach": 222.0, "interval": 1.34, "strikeDuration": 0.24, "riposteDuration": 0.22, "staminaCost": 7.0, "damageScale": 1.0, "skillKey": "damage"}
 	if weapon_type == "bow":
 		return {"ranged": true, "minimum": 82.0, "maximum": 285.0, "reach": 285.0, "interval": 1.18, "strikeDuration": 0.22, "riposteDuration": 0.22, "staminaCost": 6.5, "damageScale": 1.0, "skillKey": "bowDamage"}
 	if weapon_type == "spear" or class_id in ["hoplomachus", "retiarius", "bestiarius", "spartan"]:
@@ -772,7 +774,7 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 	var gap := _distance(actor, target)
 	var manual_order := str(actor.get("manualOrder", "autonomous"))
 	var primary_weapon_type := str(actor.get("weaponType", "melee"))
-	var ranged_primary := primary_weapon_type in ["bow", "crossbow"]
+	var ranged_primary := primary_weapon_type in ["bow", "crossbow", "sling"]
 	var solo_bout := not bool(battle.get("teamBattle", false)) and not bool(battle.get("freeForAll", false))
 	var choose_sidearm := solo_bout and ranged_primary and (manual_order == "sidearm" or (int(actor.get("ammo", 0)) <= 0 and bool(actor.get("hasSidearm", false))))
 	if ranged_primary and solo_bout:
@@ -1180,7 +1182,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var move_name := "signature-shot" if signature_shot else "shot" if ranged else "strike"
 	attacker["lastMove"] = move_name
 	if signature_shot:
-		var projectile_name := "bolt" if str(attacker.get("weaponType", "")) == "crossbow" else "arrow"
+		var projectile_name := "bolt" if str(attacker.get("weaponType", "")) == "crossbow" else "stone" if str(attacker.get("weaponType", "")) == "sling" else "arrow"
 		_emit("signature-shot", "%s unleashes %s with a %s." % [str(attacker.get("name", "The gladiator")), _ranged_signature_name(signature_id), projectile_name], str(attacker.get("id", "")), str(defender.get("id", "")), {
 			"signatureTechnique": signature_id,
 			"projectile": str(attacker.get("weaponType", "")),
@@ -1244,7 +1246,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var damage := maxi(1, int(round((base_damage - effective_defense) * rng.randf_range(0.84, 1.18))))
 	var weather_slip := rng.randf() < clampf(float(attacker.get("weatherSlip", 0.0)), 0.0, 0.2)
 	var ranged_weather: Dictionary = attacker.get("weatherRanged", {})
-	var ranged_type := "crossbow" if str(attacker.get("weaponType", "")) == "crossbow" else "bow"
+	var weapon_type := str(attacker.get("weaponType", ""))
+	var ranged_type := weapon_type if weapon_type in ["bow", "crossbow", "sling"] else "bow"
 	var ranged_drift := ranged and rng.randf() < clampf(float(ranged_weather.get(ranged_type, 0.0)), 0.0, 0.3)
 	if weather_slip or ranged_drift:
 		damage = maxi(1, int(floor(float(damage) * 0.5)))
