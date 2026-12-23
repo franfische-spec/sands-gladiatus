@@ -2961,3 +2961,24 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 1. Inspect exact-head Godot Native CI [51309102224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102224), the P263 simulator report and the uploaded JSON/Markdown artifact.
 2. Confirm 84 complete cells / 8,400 matches, totals and per-weapon/school/beast/weather results; inspect stone use and unarmed follow-ups. Fix any defect and rerun exact-head CI.
 3. Append final CI/artifact findings to this handoff and P263 supplement; update Prometheor journal. Keep the branch isolated.
+
+
+## P263 final verification — 2026-12-23
+
+- Repository: \`franfische-spec/sands-gladiatus\`; isolated branch: \`chatgpt/p263-sling-beast-matchup-audit\`. Tested code/test HEAD: \`302c3482e1cb43cce680f75614db1d1e4d186645\`. Latest handoff supplement: \`docs/ARGOS_HANDOFF_P263.md\`.
+- Exact-head Game CI [51309102041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102041) passed Ubuntu and Windows: 809/809 tests on each platform.
+- Exact-head Godot Native CI [51309102224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102224) completed successfully: 58 completed steps, zero failures and one optional diagnostics-upload step skipped. The P263 audit step and report upload passed, as did native imports/boot/tests, the 33,600-match reference matrix, Beast Arena, Ludus/UI/arena captures, atlas/Allegro validation, frame profiling and Windows/Linux desktop exports.
+- P263 report artifact [17653001288](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102224/artifacts/17653001288): JSON SHA-256 \`dcbde3d9b93e63e3e39a15ec1f68fee765398080b7389a8ef28201b580431f9a\`; Markdown SHA-256 \`d2871e700b39e001e6c5ce2fdeeedb36012a5f43407986e8acabf303ae422d36\`. Exact runner log: \`NATIVE SLING BEAST AUDIT COMPLETE: cells=84 matches=8400 schools=2 weapons=2 beasts=3 weather=7 deterministic=true timeouts=0\`.
+- Results: 8,397 wins / 3 losses / 0 draws / 0 timeouts (99.964% exploratory pooled win rate); 84/84 cells complete with 100 paired seeds each. Sagittarius 4,197/4,200; Bestiarius 4,200/4,200. weightedSling 4,197/4,200; leadSling 4,200/4,200. The three losses all came from Sagittarius + weightedSling: Numidian Lion/wind, Old Lion/clear and Old Lion/wind (one each). No leadSling or Bestiarius losses in this sample.
+- Aggregate usage: 45,727 stones used; 33,485 confirmed sling hits (73.2% of attempted shots); 2,684 unarmed follow-up attack attempts after ammunition exhaustion (present in 71/84 cells). Mean ammo use was 5.44 of eight stones per bout. The Old Lion matchup required 6.44 stones on average and accounted for 2,008 unarmed follow-up attempts across 2,800 bouts.
+- Interpretation boundary: this is a 100-seed-per-cell level-1 Rome single-beast exploratory matrix with no armor, sidearm, learned skills, house upgrades, injuries, bonds or Doctore. It is not a chained Beast Hunt/campaign balance certification. Do not retune class or sling stats from these results alone.
+- Arena frame-budget artifact [17652054041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102224/artifacts/17652054041): Mesa 25.2.8 llvmpipe software rendering. Warmed window 2 p95/p99/max = 16.67 ms with zero over-budget samples for 1v1, 3v3 and 5v5. First-window startup maxima were 149.39/142.86/131.37 ms with 6/3/2 over-budget samples. V-Sync could not be set by the driver. This is not owner-GPU certification.
+- Windows/Linux desktop build artifact [17652892377](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102224/artifacts/17652892377). Other arena, Beast, Ludus/UI and atlas review artifacts were uploaded in the same run.
+- No combat runtime, weapon data/stats, weather weights, damage coefficients, proficiency progression, save schema, economy, sprites or animations changed. Art remains paused. No PR/merge/release or main change; \`main\` remained \`aaeae4dc515c66f89a000e526c82d0f3efafb6f1\`. P256 specialist actions and Issue #14 chained Beast Hunt remain approval-gated.
+- Prometheor plugin: the live agent list showed ChatGPT scheduled and OpenCode scheduled/non-personal. Automatic delegation returned \`personal_agent_needed\`; nothing was queued. Work and CI review completed directly via GitHub; the final status/result was saved in the Prometheor journal.
+- Owner-side manual Windows/Linux sling playthrough and target-GPU profiling remain pending.
+
+**Next actions**
+1. Owner plays the Windows/Linux builds to review sling fire orders, the eight-stone counter and unarmed exhaustion fallback in the rendered arena.
+2. Profile on the target GPU; hosted llvmpipe evidence is not hardware sign-off.
+3. Keep P263 isolated; any weapon/class balance adjustment needs a larger comparative sample and a separately scoped review.
