@@ -140,7 +140,15 @@ func _main_weapon(fighter: Dictionary, catalog: Dictionary) -> Dictionary:
 	var equipment_value: Variant = catalog.get("equipment", {})
 	var equipment: Dictionary = equipment_value if equipment_value is Dictionary else {}
 	var weapon_value: Variant = equipment.get(weapon_id, {})
-	return weapon_value if weapon_value is Dictionary and str(weapon_value.get("slot", "")) == "weapon" else {}
+	if not weapon_value is Dictionary:
+		return {}
+	var weapon: Dictionary = weapon_value
+	if str(weapon.get("slot", "")) != "weapon":
+		return {}
+	var classes_value: Variant = weapon.get("classes", null)
+	if not classes_value is Array or not classes_value.has(str(fighter.get("classId", ""))):
+		return {}
+	return weapon
 
 func _offhand_weapon(fighter: Dictionary, catalog: Dictionary) -> Dictionary:
 	var gear_value: Variant = fighter.get("gear", {})
