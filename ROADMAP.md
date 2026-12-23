@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P258.md](docs/ARGOS_HANDOFF_P258.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P259.md](docs/ARGOS_HANDOFF_P259.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1412,6 +1412,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **P255 historical handoff supplement:** [docs/ARGOS_HANDOFF_P255.md](docs/ARGOS_HANDOFF_P255.md). P255 completed the 33,600-combat native single-bout school/beast/weather matrix.
 **P256 historical handoff supplement:** [docs/ARGOS_HANDOFF_P256.md](docs/ARGOS_HANDOFF_P256.md). P256 documented the missing native Retiarius/Laquearius feint and melee signature actions without changing runtime or balance.
 **P257 historical handoff supplement:** [docs/ARGOS_HANDOFF_P257.md](docs/ARGOS_HANDOFF_P257.md). P257 corrected primary weapon attribute application and measured the modifier-aware native school/beast/weather matrix.
+**P258 historical handoff supplement:** [docs/ARGOS_HANDOFF_P258.md](docs/ARGOS_HANDOFF_P258.md). P258 normalized legacy equipment against catalogue slot/school constraints and revalidated the combat actor.
 
 - [x] Record the exact P246 Tajo (470 ms total / 280 ms contact) and Estocada (490 ms total / 300 ms contact) frame timing for Murmillo and Thraex.
 - [x] Add a separate animation timing/contact library and explicitly label hand-annotated weapon geometry and derived root motion; the source manifest does not include those values.
@@ -1454,3 +1455,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Godot Native CI [51212319955](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955) completed successfully: 54 passing steps, zero failures, one optional diagnostics upload skipped. It includes legacy import/save tests, the P257 beast matrix, captures, frame-budget profiling, and Windows/Linux exports. Artifacts: native beast report [17612401883](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955/artifacts/17612401883), frame budget [17611778901](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955/artifacts/17611778901), desktop builds [17612768187](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955/artifacts/17612768187).
 - [x] Final continuity-contract Game CI [51214159945](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51214159945) passed Ubuntu/Windows 9/9 on HEAD `6747b2842abac2a8e54f685506642c49453daf0c`; the corresponding Godot Native rerun [51214160062](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51214160062) is still in progress at 24/55 steps, zero failures, with the native matchup matrix active.
 - P258 remains isolated on `chatgpt/p258-legacy-equipment-compatibility`. No PR, merge, release, `main` change, base-stat/balance adjustment or save-schema change.
+
+
+## P259 — Compatible primary weapon mastery (2026-12-22)
+
+- [x] Reproduced a second legacy loadout bypass: an incompatible primary could be sanitized after mastery bonuses were calculated, leaving an invalid weapon-category/weaponMasteryDamage bonus on the combat actor.
+- [x] Normalize the temporary loadout before mastery calculation; insert the same school-default primary used by combat before `calculate_bonuses`; explicitly reject wrong-school primary items inside `CombatProficiency._main_weapon()`.
+- [x] Add native regression for a Retiarius carrying a Ballistarius-only crossbow with high crossbow proficiency; confirm no crossbow mastery/damage bonus leaks and the fallback trident uses spear mastery. Add a source contract for normalization/fallback/mastery order.
+- [ ] Exact-head P259 Game/Godot CI after the final P259 roadmap/handoff updates is pending. Earlier code/test Game CI passed on Ubuntu/Windows, while the first native run exposed incomplete unit-test fixture class lists and is being rerun after correction.
+- P259 remains isolated on `chatgpt/p259-equipment-mastery-order`. No PR, merge, release, `main` change, proficiency/rank rebalance, weapon damage change or save-schema update.
