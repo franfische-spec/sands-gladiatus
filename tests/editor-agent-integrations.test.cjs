@@ -21,6 +21,7 @@ const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^
 if (!latestHandoffPath) throw new Error('ROADMAP.md must link the newest numbered handoff supplement');
 const handoffSupplement = fs.readFileSync(path.join(root, latestHandoffPath), 'utf8');
 const p251Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P251.md'), 'utf8');
+const p256Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P256.md'), 'utf8');
 const architecture = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
 const projectContext = fs.readFileSync(path.join(root, 'PROJECT_CONTEXT.md'), 'utf8');
 const godotProject = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
@@ -207,12 +208,15 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P256.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P257.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P256 — Native Retiarius\/Laquearius action identity gap/m);
-  assert.match(handoffSupplement, /make_fighter/);
-  assert.match(handoffSupplement, /CombatSimulator/);
-  assert.match(handoffSupplement, /Do not buff raw strength\/technique/);
+  assert.match(handoffSupplement, /^# P257 — Primary weapon attribute modifiers and matchup parity/m);
+  assert.match(handoffSupplement, /apply_primary_weapon_modifiers/);
+  assert.match(handoffSupplement, /33,600-match/);
+  assert.match(p256Handoff, /^# P256 — Native Retiarius/Laquearius action identity gap/m);
+  assert.match(p256Handoff, /make_fighter/);
+  assert.match(p256Handoff, /CombatSimulator/);
+  assert.match(p256Handoff, /Do not buff raw strength/technique/);
   assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/m);
   assert.match(p251Handoff, /43822c844dbadfbd46042b873f846cd18aaf7990/);
   assert.match(p251Handoff, /blood-laurel-sprites\.zip/);
