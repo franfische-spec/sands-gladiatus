@@ -208,7 +208,7 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
   assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P247.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P247 — Stage 2 visual clock bridge \(interim\)/m);
+  assert.match(handoffSupplement, /^# P247 — Stage 2 atlas runtime integration/m);
   assert.match(handoffSupplement, /Next 1–3 actions/);
   assert.match(handoffSupplement, /64×64/);
 });
