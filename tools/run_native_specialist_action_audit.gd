@@ -445,7 +445,7 @@ func _markdown_report(report: Dictionary) -> String:
 		"- P255 baseline overall: 31,885/33,600 wins (94.8958%); this report is generated from the P257 native action code and does not overwrite or relabel the P255 artifact.",
 		"",
 		"| School | P255 baseline | P257 paired rerun | Change (pp) |",
-		"|---|---:|---:|---:|"
+		"|---|---:|---:|---:|",
 	]
 	var current_by_school: Dictionary = {}
 	for cell_value in report.get("results", []):
