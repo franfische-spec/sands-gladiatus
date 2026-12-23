@@ -47,6 +47,10 @@ test('P260 records the validated offhand compatibility boundary', () => {
   assert.match(p260Handoff, /wrong-school offhand/);
   assert.match(p260Handoff, /empty list remains universal/);
   assert.match(p260Handoff, /No combat damage formula/);
+  assert.match(p260Handoff, /normalize_fighter_loadout before calculate_bonuses/);
+  assert.match(p260Handoff, /weaponMasteryDamage/);
+  assert.match(p260Handoff, /legacy import ordering remains preserved/);
+  assert.match(p260Handoff, /all supported loadout slots/);
 });
 
 test('offhand proficiency resolution requires a valid slot, weapon type and school', () => {
