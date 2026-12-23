@@ -2889,3 +2889,15 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 - Desktop builds [17614324581](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614324581); native beast report [17614646553](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614646553); 1v1/3v3/5v5 reviews [17614942706](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614942706), [17615136050](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17615136050), [17615231732](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17615231732).
 - No PR, merge, release, `main` change, local-PC/editor access, balance adjustment, weapon damage retune or save schema change. P256 specialist action work and Issue #14 chained Beast Hunt lifecycle remain approval-gated.
 
+
+
+## P260 — 2026-12-23 offhand proficiency compatibility
+
+- New branch chatgpt/p260-offhand-proficiency-validation, based on P259 documentation HEAD 6bdf83f58a20ad74383694ac6105938b30d583d9.
+- Finding: CombatProficiency._offhand_weapon() returned any catalogue dictionary. While P258/P259 normal loadout paths already sanitize saved gear before combat, the helper's direct/offhand-only action_category() path could misclassify a wrong-school item, an item in the wrong catalogue slot or a non-weapon offhand as a sword and award sword proficiency.
+- Fix: validate the offhandWeapon catalogue slot, dual/sidearm weapon type and explicit class list; empty class list remains universal in accordance with P258. Dual-wield eligibility uses the same validated helper.
+- Native regression now tests a compatible Murmillo sidearm, universal sidearm, wrong-school offhand, primary-slot item stored offhand, invalid weaponType and a proper paired dual item. No damage formula, mastery value, cadence or save schema changes.
+- Prometheor plugin: this chat is connected with orchestration on and Auto-Delegate on. Live list shows ChatGPT and OpenCode scheduled/no active wake; Auto-Delegate delegation returned personal_agent_needed, nothing queued; direct work continued.
+- Initial P260 CI runs failed because ROADMAP was still pinned to P259. The P260 documentation-pointer update is included before the rerun; report only exact-head final results.
+- No PR, merge, release or main mutation. P256 specialist actions and Issue #14 chained Beast Hunt remain approval-gated.
+
