@@ -9,6 +9,7 @@ const main = fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8');
 const campaignStore = fs.readFileSync(path.join(root, 'scripts/campaign_store.gd'), 'utf8');
 const equipmentRules = fs.readFileSync(path.join(root, 'scripts/combat_equipment_rules.gd'), 'utf8');
 const p259Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P259.md'), 'utf8');
+const p260Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P260.md'), 'utf8');
 const proficiency = fs.readFileSync(path.join(root, 'scripts/combat_proficiency.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
 const equipmentNative = fs.readFileSync(path.join(root, 'tests/combat_equipment_native_test.gd'), 'utf8');
@@ -100,4 +101,7 @@ test('native regressions cover incompatible legacy pieces and preserve valid equ
   assert.ok(workflow.includes('tests/native-equipment-compatibility.test.cjs'));
   assert.ok(gameWorkflow.includes('chatgpt/p258-legacy-equipment-compatibility'));
   assert.ok(gameWorkflow.includes('chatgpt/p259-equipment-mastery-order'));
+  assert.ok(workflow.includes('chatgpt/p260-offhand-proficiency-validation'));
+  assert.ok(gameWorkflow.includes('chatgpt/p260-offhand-proficiency-validation'));
+  assert.match(p260Handoff, /^# P260 — Validate offhand equipment before proficiency categories/m);
 });
