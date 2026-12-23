@@ -2878,3 +2878,14 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 - Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) was in progress at 24/55, zero failures at last check, running the 33,600-match native matrix. The P259 weapon mastery compatibility regression and legacy data/save/combat suite passed earlier in that run.
 - No PR/merge/main change; P256 approval-gated combat-action work and Issue #14 three-stage Beast Hunt remain closed to implementation without explicit approval.
 
+
+
+## P259 final exact-head verification — 2026-12-22
+
+- P259 branch: `chatgpt/p259-equipment-mastery-order`. Code/test HEAD: `960f575dd82da67c6763449beeed1930e1564256`. Current branch documentation commits after this HEAD are docs-only. Main remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`.
+- Exact-head Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792) passed 9/9 on Ubuntu and 9/9 on Windows.
+- Exact-head Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) completed with 55 successful steps, zero failures and one optional diagnostics upload skipped. This includes the new wrong-school primary mastery regression, all equipment/save/combat tests, beast matchup matrix, frame budget, captures and Windows/Linux exports.
+- Frame-budget artifact [17614098261](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614098261): warmed 301-sample windows p95/p99/max 16.67 ms for 1v1/3v3/5v5 with zero frames over budget; initial windows had cold-start spikes. Hosted renderer was Mesa llvmpipe, so this is not hardware certification for the owner's GPU.
+- Desktop builds [17614324581](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614324581); native beast report [17614646553](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614646553); 1v1/3v3/5v5 reviews [17614942706](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614942706), [17615136050](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17615136050), [17615231732](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17615231732).
+- No PR, merge, release, `main` change, local-PC/editor access, balance adjustment, weapon damage retune or save schema change. P256 specialist action work and Issue #14 chained Beast Hunt lifecycle remain approval-gated.
+
