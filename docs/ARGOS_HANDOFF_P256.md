@@ -24,7 +24,7 @@ P256 investigates the weakest P255 native single-bout school results without cha
 ### The native simulator has no feint or melee signature action
 
 - `scripts/combat_simulator.gd::set_actor_order()` only accepts `autonomous`, `advance`, `retreat`, `guard`, `hold`, `sidearm`, `ranged`, `reload` and `signature`. It rejects `feint` and `technique` as invalid orders.
-- The simulator source currently has no feint resolution at all. Its autonomous `_advance_actor()` path proceeds to generic `_perform_attack()`; that function applies the ordinary strength/technique/weapon damage equation and profile scaling, without consuming school `feintBonus` or passive data.
+- The native `CombatSimulator` (`scripts/combat_simulator.gd`) source currently has no feint resolution at all. Its autonomous `_advance_actor()` path proceeds to generic `_perform_attack()`; that function applies the ordinary strength/technique/weapon damage equation and profile scaling, without consuming school `feintBonus` or passive data.
 - The ranged `signature` order handles ranged school signatures; it is not a melee technique selector and does not implement Entangling Net or Noose and Draw.
 
 ### Legacy design confirms these are intended school mechanics
