@@ -14,6 +14,7 @@ on:
       - chatgpt/p254-native-beast-defense-mitigation
       - chatgpt/p255-native-beast-matchup-audit
       - chatgpt/p256-native-beast-specialist-diagnostics
+      - chatgpt/p257-primary-weapon-modifiers
     paths-ignore:
       - '**/*.md'
   pull_request:
@@ -85,6 +86,9 @@ jobs:
 
       - name: Test Allegro bitmap and alpha pipeline
         run: build/allegro_sprite_lab/allegro_sprite_lab --self-test
+
+      - name: Run native primary weapon modifier tests
+        run: godot --headless --path . --script res://tests/combat_equipment_native_test.gd
 
       - name: Run native data, save, combat, and pixel renderer tests
         run: godot --headless --path . --script res://tests/godot_native_test.gd
