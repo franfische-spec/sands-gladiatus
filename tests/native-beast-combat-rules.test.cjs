@@ -70,13 +70,15 @@ test('beast armor mitigation uses bounded unbiased stochastic rounding without c
   assert.ok(workflow.includes('tests/beast_defense_mitigation_native_test.gd'));
 });
 
-test('Beast Hunt remains a migration dependency, not a live stage controller or recovery loop', () => {
-  assert.ok(!main.includes('start_beast_hunt'));
-  assert.ok(!main.includes('advance_beast_stage'));
+test('P265 adds a solo card controller without replacing the standalone one-beast simulator', () => {
+  assert.ok(main.includes('_on_start_beast_hunt_card'));
+  assert.ok(main.includes('_start_beast_hunt_stage'));
+  assert.ok(main.includes('_apply_beast_hunt_bout_result'));
   assert.ok(!simulator.includes('betweenStageRecovery'));
   assert.ok(!simulator.includes('championPurse'));
   assert.ok(nativeTest.includes('genericCombatGate=true'));
   assert.ok(workflow.includes('tests/beast_combat_rules_native_test.gd'));
+  assert.ok(workflow.includes('tests/beast_hunt_card_native_test.gd'));
 });
 
 test('single-beast controller uses the native creature movement and attack pipeline', () => {

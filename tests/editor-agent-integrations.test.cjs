@@ -26,6 +26,7 @@ const p257Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P257.md'
 const p258Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P258.md'), 'utf8');
 const p259Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P259.md'), 'utf8');
 const p260Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P260.md'), 'utf8');
+const p264Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P264.md'), 'utf8');
 const architecture = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
 const projectContext = fs.readFileSync(path.join(root, 'PROJECT_CONTEXT.md'), 'utf8');
 const godotProject = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
@@ -212,11 +213,13 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P262.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P265.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P262 — Restore the native sling ranged family/m);
-  assert.match(handoffSupplement, /weightedSling/);
-  assert.match(handoffSupplement, /eight stones per bout/);
+  assert.match(handoffSupplement, /^# P265 — Native solo three-stage Beast Hunt card/m);
+  assert.match(handoffSupplement, /three-stage/);
+  assert.match(handoffSupplement, /exact Godot RNG state/);
+  assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
+  assert.match(p264Handoff, /^# P264 — Issue #4 legacy\/native Beast Hunt reconciliation/m);
   assert.match(p260Handoff, /^# P260 — Validate offhand equipment before proficiency categories/m);
   assert.match(p260Handoff, /_offhand_weapon/);
   assert.match(p260Handoff, /wrong-school/);

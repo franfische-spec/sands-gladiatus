@@ -21,6 +21,7 @@ const p256Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P256.
 const p257Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P257.md'), 'utf8');
 const p258Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P258.md'), 'utf8');
 const p259Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P259.md'), 'utf8');
+const p264Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P264.md'), 'utf8');
 
 
 const expectedProfiles = {
@@ -140,10 +141,12 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P262 is the unique latest handoff while P260, P259 and prior checkpoints remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P262.md');
-  assert.match(latestHandoff, /^# P262 — Restore the native sling ranged family/);
-  assert.match(latestHandoff, /weightedSling/);
+test('P265 is the unique latest handoff while P264 and prior checkpoints remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P265.md');
+  assert.match(latestHandoff, /^# P265 — Native solo three-stage Beast Hunt card/);
+  assert.match(latestHandoff, /three-stage/);
+  assert.match(p264Handoff, /^# P264 — Issue #4 legacy\/native Beast Hunt reconciliation/);
+  assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
   assert.ok(roadmap.includes('**P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md]'));
   assert.match(p259Handoff, /^# P259 — Primary weapon mastery uses compatible equipment/);
   assert.match(p259Handoff, /weaponMasteryDamage/);

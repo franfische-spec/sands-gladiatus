@@ -69,9 +69,10 @@ test('P265 native three-stage card is distinct from the standalone single-beast 
   assert.ok(nativeMain.includes("beastHuntSettlementId"));
   assert.ok(nativeMain.includes("campaign.checkpoint_active_beast_hunt_bout"));
   assert.ok(nativeMain.includes("_apply_beast_hunt_bout_result"));
-  for (const marker of ["activeArenaCard", "settledStageIds", "currentBattle", "currentRngState", "stageProfiles"]) {
+  for (const marker of ["settledStageIds", "currentBattle", "currentRngState", "stageProfiles"]) {
     assert.ok(nativeCard.includes(marker), "native card is missing " + marker);
   }
+  assert.ok(nativeStore.includes("activeArenaCard"), "CampaignStore is missing activeArenaCard");
   for (const marker of ["start_stage", "record_order", "checkpoint_bout", "settle_stage", "advance_stage", "forfeit", "between_stage_hp", "stage_reward", "completion_reward"]) {
     assert.ok(nativeCard.includes("func " + marker + "("), "native card is missing " + marker);
   }
