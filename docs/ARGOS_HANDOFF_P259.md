@@ -13,7 +13,7 @@ See [Primary weapon mastery compatibility audit](PRIMARY-WEAPON-MASTERY-COMPATIB
 
 ## Implementation
 
-P258's legacy import ordering remains preserved: old `fighters` are mapped into `roster` before `_normalize_native_state()` sanitizes the loadout; the original `legacyImport.payload` remains available for recovery.
+P258's legacy import ordering remains preserved: old `fighters` are mapped into `roster` before `_normalize_native_state()` sanitizes the loadout; the original `legacyImport.payload` remains available for recovery. The P258 normalizer continues to validate all supported loadout slots against catalogue slot and school compatibility.
 
 The required order is explicit: `normalize_fighter_loadout before calculate_bonuses`. The production call invokes `normalize_fighter_loadout(fighter, equipment)` before `skill_system.calculate_bonuses(fighter, database.catalog, mastered_schools)`. The school-default primary is inserted into the temporary combat actor before mastery is derived, so mastery and damage category match the weapon actually used.
 
