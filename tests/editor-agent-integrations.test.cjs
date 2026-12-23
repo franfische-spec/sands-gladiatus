@@ -209,10 +209,11 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
   assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P257.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P257 — Native Retiarius\\/Laquearius feint and signature action port/m);
+  assert.match(handoffSupplement, /^# P257 — Native Retiarius\/Laquearius feint and signature action port/m);
   assert.match(handoffSupplement, /make_fighter/);
   assert.match(handoffSupplement, /CombatSimulator/);
-  assert.match(handoffSupplement, /Do not change raw school statistics/);\n  assert.match(handoffSupplement, /P255 33,600-bout report immutable/);
+  assert.match(handoffSupplement, /Do not change raw school statistics/);
+  assert.match(handoffSupplement, /Keep the P255 33,600-bout report immutable/);
   assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/m);
   assert.match(p251Handoff, /43822c844dbadfbd46042b873f846cd18aaf7990/);
   assert.match(p251Handoff, /blood-laurel-sprites\.zip/);
