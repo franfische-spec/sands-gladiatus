@@ -43,7 +43,9 @@ test('incompatible primary weapons cannot leak school mastery into combat damage
   assert.ok(sanitizeIndex >= 0 && sanitizeIndex < masteryIndex);
   const mainWeapon = block(proficiency, 'func _main_weapon(');
   assert.match(mainWeapon, /classes_value: Variant = weapon.get\("classes", null\)/);
-  assert.match(mainWeapon, /not classes_value is Array or not classes_value.has\(str\(fighter.get\("classId", ""\)\)\)/);
+  assert.match(mainWeapon, /if not classes_value is Array:/);
+  assert.match(mainWeapon, /allowed_classes: Array = classes_value/);
+  assert.match(mainWeapon, /not allowed_classes.has\(str\(fighter.get\("classId", ""\)\)\)/);
   assert.match(equipmentNative, /Ballistarius-only crossbow changed Retiarius weapon mastery category/);
   assert.match(equipmentNative, /incompatible primary weapon leaked its crossbow proficiency damage/);
   assert.match(equipmentNative, /school-default Retiarius trident/);
@@ -87,4 +89,5 @@ test('native regressions cover incompatible legacy pieces and preserve valid equ
   assert.match(equipmentNative, /A compatible dual-wield school lost its primary or dual offhand weapon/);
   assert.ok(workflow.includes('tests/native-equipment-compatibility.test.cjs'));
   assert.ok(gameWorkflow.includes('chatgpt/p258-legacy-equipment-compatibility'));
+  assert.ok(gameWorkflow.includes('chatgpt/p259-equipment-mastery-order'));
 });
