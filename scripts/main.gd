@@ -3511,6 +3511,7 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var lanista_effects: Dictionary = lanista_system.effects(campaign.state.get("lanista", {}))
 	fighter["defense"] = int(fighter.get("defense", 0)) + int(lanista_effects.get("defenseBonus", 0))
 	var equipment: Dictionary = database.catalog.get("equipment", {})
+	fighter = COMBAT_EQUIPMENT_RULES_SCRIPT.normalize_fighter_loadout(fighter, equipment)
 	var gear: Dictionary = fighter.get("gear", {})
 	for slot in ["head", "chest", "shoulders", "waist", "legs", "shield", "offhandWeapon"]:
 		var item_id := str(gear.get(slot, ""))
