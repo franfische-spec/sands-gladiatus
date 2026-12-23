@@ -62,3 +62,10 @@ The next audit found that mastery bonuses were calculated before the P258 loadou
 
 - The P259 code/test HEAD `960f575dd82da67c6763449beeed1930e1564256` passed Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792) 9/9 on Ubuntu and 9/9 on Windows.
 - The corresponding Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) was 24/55 with zero failures at last check; the beast matchup matrix was active. P258 loadout normalization and legacy import tests passed in the same run.
+
+
+## P259 completed follow-up — 2026-12-22
+
+- P259 also removed the mastery-order bypass described in [P259 handoff](ARGOS_HANDOFF_P259.md): loadout normalization and school-default primary selection now precede mastery bonus calculation, and the primary proficiency resolver checks class compatibility.
+- Exact-head Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792) passed Ubuntu/Windows 9/9. Exact-head Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) passed 55 steps, zero failures, one optional diagnostics upload skipped. The P258 legacy import and loadout tests remain green in the same native workflow.
+
