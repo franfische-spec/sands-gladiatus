@@ -163,3 +163,13 @@
 - Commits: `fd8113e`, `3e23e17`, `f8da4d8`, `1b272cc` on `chatgpt/p235-gladiator-design-pass`.
 - This is an interim timing bridge only. The twelve approved Stage 2 PNG sheets and source manifest are still absent; current textures remain procedural and are not the approved original artwork.
 - Game CI #1082 passed for `f8da4d8`; Godot Native CI #1561 was still running at last check. After the `1b272cc` facing-preservation fix and source-contract test, current head `37ba910` has Game CI #1083 queued and Godot Native CI #1562 running. Manual normal-scale 1v1/GPU review remains outstanding. See [P247 handoff](ARGOS_HANDOFF_P247.md).
+
+### P257 — Port nativo de feint y signature para Retiarius/Laquearius — 2026-12-23
+
+- Se abrió `chatgpt/p257-native-specialist-action-port` desde el diagnóstico P256. `GameDatabase.make_fighter()` ahora conserva `schoolPassive` y `feintBonus` para ambas escuelas sin alterar estadísticas base.
+- `CombatSimulator` acepta las órdenes manuales `feint` y `technique`/`signature` solo para especialistas; añade selector autónomo de strike/feint/signature y limita la firma melee a un uso por combate.
+- Retiarius: +3 a feint; Entangling Net usa el camino de daño feint + mastery y aplica weaken de 3+mastery al siguiente ataque del objetivo. Laquearius: +2 a feint, feint aplica weaken1; Noose and Draw usa strike + mastery y weaken4+mastery.
+- El weaken se consume una sola vez en el próximo ataque humano o de bestia. En bestias se pasa una copia temporal por `BeastCombatRules.resolve_beast_attack()`; el perfil base no se muta.
+- Se mantiene el cálculo base de daño, los perfiles de armas, los costes de stamina/cooldown y las estadísticas originales; solo la duración de fase visual distingue feint/signature.
+- Añadidos `tests/native_specialist_actions_native_test.gd`, contratos Node y `tools/run_native_specialist_action_audit.gd`, que repite la matriz/semillas P255 en salida separada para comparar 33.600 combates sin sobrescribir el baseline histórico.
+- Validación exact-head y comparación pareada pendientes. Ver [handoff P257](ARGOS_HANDOFF_P257.md).
