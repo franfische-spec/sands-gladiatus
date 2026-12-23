@@ -68,6 +68,7 @@ func _test_all_school_default_weapons(failures: Array[String]) -> void:
 		database.queue_free()
 		return
 
+	_test_legacy_loadout_compatibility(database, failures)
 	var equipment: Dictionary = database.catalog.get("equipment", {})
 	var schools: Array[String] = database.school_ids()
 	if schools.size() != 16:
@@ -113,3 +114,47 @@ func _test_all_school_default_weapons(failures: Array[String]) -> void:
 	if tested != schools.size():
 		failures.append("Primary weapon modifier matrix tested %d of %d schools." % [tested, schools.size()])
 	database.queue_free()
+
+func _test_legacy_loadout_compatibility(database, failures: Array[String]) -> void:
+	var equipment: Dictionary = database.catalog.get("equipment", {})
+	var retiarius: Dictionary = database.make_fighter("retiarius", "Legacy Retiarius", "legacy-retiarius-loadout", 1)
+	retiarius["gear"] = {
+		"head": "trident",
+		"chest": "lorica",
+		"shoulders": "paddedMantle",
+		"waist": "pteruges",
+		"legs": "leatherGreaves",
+		"shield": "wickerHunterShield",
+		"weapon": "crossbow",
+		"offhandWeapon": "twinDagger",
+		"weaponLevel": 2,
+		"armorLevel": 1
+	}
+	var source_snapshot: Dictionary = retiarius.duplicate(true)
+	var sanitized: Dictionary = RULES.normalize_fighter_loadout(retiarius, equipment)
+	var clean_gear: Dictionary = sanitized.get("gear", {})
+	for invalid_slot in ["head", "chest", "weapon", "offhandWeapon"]:
+		if clean_gear.has(invalid_slot):
+			failures.append("Legacy Retiarius kept incompatible %s item %s." % [invalid_slot, str(clean_gear.get(invalid_slot, ""))])
+	for valid_slot in ["shoulders", "waist", "legs", "shield"]:
+		if not clean_gear.has(valid_slot):
+			failures.append("Legacy Retiarius lost compatible %s item." % valid_slot)
+	if str(clean_gear.get("shoulders", "")) != "paddedMantle" or str(clean_gear.get("waist", "")) != "pteruges":
+		failures.append("Legacy loadout normalization changed compatible armour IDs.")
+	if int(clean_gear.get("weaponLevel", -1)) != 2 or int(clean_gear.get("armorLevel", -1)) != 1:
+		failures.append("Legacy loadout normalization discarded non-item gear metadata.")
+	if retiarius != source_snapshot:
+		failures.append("Legacy loadout normalization mutated the source fighter.")
+
+	var dual_wielder: Dictionary = database.make_fighter("dimachaerus", "Legacy Dimachaerus", "legacy-dimachaerus-loadout", 1)
+	dual_wielder["gear"] = {"weapon": "twinBlades", "offhandWeapon": "twinDagger"}
+	var dual_clean: Dictionary = RULES.normalize_fighter_loadout(dual_wielder, equipment)
+	var dual_gear: Dictionary = dual_clean.get("gear", {})
+	if str(dual_gear.get("weapon", "")) != "twinBlades" or str(dual_gear.get("offhandWeapon", "")) != "twinDagger":
+		failures.append("A compatible dual-wield school lost its primary or dual offhand weapon.")
+
+	var malformed: Dictionary = database.make_fighter("murmillo", "Malformed Gear", "malformed-gear", 1)
+	malformed["gear"] = "not-a-dictionary"
+	var malformed_clean: Dictionary = RULES.normalize_fighter_loadout(malformed, equipment)
+	if not malformed_clean.get("gear", {}) is Dictionary or not malformed_clean.get("gear", {}).is_empty():
+		failures.append("Malformed legacy gear was not replaced with an empty loadout.")
