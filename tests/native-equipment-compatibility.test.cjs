@@ -42,6 +42,7 @@ test('P259 handoff makes the loadout-before-mastery order explicit', () => {
   assert.match(p259Handoff, /normalize_fighter_loadout before calculate_bonuses/);
   assert.match(p259Handoff, /weaponMasteryDamage/);
   assert.match(p259Handoff, /Ballistarius-only crossbow/);
+  assert.match(p259Handoff, /legacy import ordering remains preserved/);
 });
 
 test('incompatible primary weapons cannot leak school mastery into combat damage', () => {
