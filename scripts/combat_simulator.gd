@@ -657,7 +657,11 @@ func set_actor_order(fighter_id: String, order: String, target_id: String = "") 
 		if order in ["signature", "technique"] and specialist_actor:
 			if found_side != "players":
 				return {"ok": false, "reason": "player-only-order"}
-			if bool(actor.get("signatureTechniqueUsed", false)) or float(actor.get("stamina", 0.0)) < 13.0:
+			var specialist_profile := _weapon_profile(actor)
+			var specialist_bonuses: Dictionary = actor.get("skillBonuses", {})
+			var specialist_efficiency := clampf(float(specialist_bonuses.get("staminaEfficiency", 0)) * 0.035, 0.0, 0.34)
+			var specialist_stamina_cost := float(specialist_profile.get("staminaCost", 9.0)) * (1.0 - specialist_efficiency) + float(actor.get("strength", 4)) * 0.22
+			if bool(actor.get("signatureTechniqueUsed", false)) or float(actor.get("stamina", 0.0)) < specialist_stamina_cost:
 				return {"ok": false, "reason": "signature-not-ready"}
 		elif order in ["sidearm", "ranged", "reload", "signature"]:
 			if not solo_bout or found_side != "players":
@@ -1205,7 +1209,9 @@ func _choose_specialist_action(actor: Dictionary, target: Dictionary, profile: D
 	var target_guarded := str(target.get("phase", "guard")) in ["guard", "parry"]
 	var target_health := float(target.get("hp", 0)) / maxf(1.0, float(target.get("maxHp", 1)))
 	var actor_health := float(actor.get("hp", 0)) / maxf(1.0, float(actor.get("maxHp", 1)))
-	var stamina_required := maxf(13.0, float(profile.get("staminaCost", 9.0)) + float(actor.get("strength", 4)) * 0.22)
+	var bonuses: Dictionary = actor.get("skillBonuses", {})
+	var stamina_efficiency := clampf(float(bonuses.get("staminaEfficiency", 0)) * 0.035, 0.0, 0.34)
+	var stamina_required := float(profile.get("staminaCost", 9.0)) * (1.0 - stamina_efficiency) + float(actor.get("strength", 4)) * 0.22
 	var signature_ready := not bool(actor.get("signatureTechniqueUsed", false)) and float(actor.get("stamina", 0.0)) >= stamina_required
 	var intelligence := int(actor.get("intelligence", 4))
 	if signature_ready and (
@@ -1218,9 +1224,11 @@ func _choose_specialist_action(actor: Dictionary, target: Dictionary, profile: D
 
 	var strike_value := _specialist_expected_damage(actor, target, profile, "strike")
 	var feint_value := _specialist_expected_damage(actor, target, profile, "feint")
-	if (target_guarded or repeated_defense or (repeated_attack and streak >= 3)) and feint_value >= strike_value:
-		return "feint"
-	if str(actor.get("classId", "")).to_lower() == "retiarius" and float(target.get("defense", 0)) >= float(actor.get("technique", 4)) + 2.0 and feint_value > strike_value:
+	var personality: Dictionary = actor.get("personality", {}) if actor.get("personality", {}) is Dictionary else {}
+	var patience := float(personality.get("patience", actor.get("patience", 50.0)))
+	var adaptability := float(personality.get("adaptability", actor.get("adaptability", 50.0)))
+	var feint_preference := (patience - 50.0) * 0.02 + (adaptability - 50.0) * 0.01
+	if float(actor.get("feintBonus", 0)) > 0.0 or feint_value >= strike_value + 1.0 - feint_preference:
 		return "feint"
 	return "strike"
 
