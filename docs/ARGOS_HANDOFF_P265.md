@@ -50,7 +50,7 @@ P265 adds a first playable solo one-gladiator / three-stage Beast Hunt card. It 
 
 ## Verification follow-up — 2026-12-23
 
-- The initial failures above are historical and were resolved in follow-up contract/docs commits. The current remote HEAD is `3285bda716cb44b074eb89a7b5e2981cbc188044`; the local checkpoint tree contains the same rollback fix and corrected source regression.
+- The initial failures above are historical and were resolved in follow-up contract/docs commits. The latest code/test HEAD is `3285bda716cb44b074eb89a7b5e2981cbc188044`.
 - Intermediate exact-head runs Game CI [51335223631](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335223631) and Godot Native CI [51335223632](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335223632) failed on a stale test expectation (`P265 -` vs the document's `P265 —`); that source contract is now corrected.
 - Final exact-head Game CI [51335725594](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335725594) and Godot Native CI [51335725677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335725677) passed. No runtime visual playthrough or target-GPU profiling is claimed.
 - Rule bootstrap contract: `node --test tests/editor-agent-integrations.test.cjs` passed 18/18 tests locally.

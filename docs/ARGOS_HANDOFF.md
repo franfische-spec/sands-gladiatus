@@ -9,7 +9,7 @@
 
 ## P265 verification follow-up - 2026-12-23
 
-- Current branch `chatgpt/p265-native-chained-beast-hunt` and remote HEAD: `3285bda716cb44b074eb89a7b5e2981cbc188044`. The earlier contract failures above are historical and resolved.
+- Current branch `chatgpt/p265-native-chained-beast-hunt`; latest code/test HEAD: `3285bda716cb44b074eb89a7b5e2981cbc188044`. The earlier contract failures above are historical and resolved.
 - Intermediate runs [51335223631](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335223631) and [51335223632](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335223632) exposed a stale migration-title assertion, now corrected. Final exact-head Game CI [51335725594](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335725594) and Godot Native CI [51335725677](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51335725677) both passed. Local focused Node checks passed 24/24.
 - Changed paths: `scripts/main.gd`, `tests/native-beast-hunt-migration-contract.test.cjs`, `CHANGELOG.md`, `docs/ARGOS_HANDOFF_P265.md`, `docs/ARGOS_HANDOFF.md`. Beast Hunt intermission advance and stage start now roll back in-memory state when their save fails; no save schema, reward, balance or art change. No playthrough or target-GPU profile claimed.
 - Focused local checks after the change: `node --test tests/native-beast-hunt-migration-contract.test.cjs tests/editor-agent-integrations.test.cjs` passed 24/24; `git diff --check` passed. Godot was unavailable locally, and remote CI for this new HEAD is pending.
