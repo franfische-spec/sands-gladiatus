@@ -30,3 +30,13 @@ The old `CombatProficiency._main_weapon()` accepted any catalogue item whose slo
 ## Scope boundaries
 
 P259 only fixes the source and ordering of primary-weapon mastery. It does not rebalance proficiency progression, retune weapons, change the P257/P255 matchup report, touch the legacy three-stage Beast Hunt, or implement the P256 Retiarius/Laquearius signature-action work. No PR, merge, release or `main` change is part of this checkpoint.
+
+
+## Validation — 2026-12-22
+
+- Exact-head Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792): Ubuntu/Windows 9/9.
+- Exact-head Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811): 55 successful steps, zero failures, one optional diagnostics upload skipped. The incompatible-primary mastery regression passed in the native suite.
+- Frame budget artifact [17614098261](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614098261): warmed 301-sample windows have p95/p99/max 16.67 ms across 1v1, 3v3 and 5v5; initial windows have cold-start spikes. Device was Mesa llvmpipe, not the owner's target GPU.
+- Windows/Linux desktop builds artifact [17614324581](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614324581).
+- Code/test HEAD: `960f575dd82da67c6763449beeed1930e1564256`. No runtime or data changes followed it in this P259 branch; later commits update continuity docs only.
+
