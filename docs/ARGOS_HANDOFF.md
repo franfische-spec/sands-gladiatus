@@ -2849,3 +2849,12 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 2. Continue only with independent read-only audits or owner-authorized gameplay work; do not begin the approval-gated combat feature ports without separate owner approval.
 3. No PR/merge to `main`.
 
+
+
+## P258 final continuity-contract rerun — 2026-12-22
+
+- Latest branch HEAD after docs-only updates: `d6fbf51b8f6b6741273f1731c511c02ecf48f922`. The verified P258 code/test implementation remains `5d860aa05eaa7673d1eec42f5f8099dae58d971f`; latest continuity/test HEAD is `6747b2842abac2a8e54f685506642c49453daf0c`.
+- Exact-head Game CI [51214159945](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51214159945) passed 9/9 on Ubuntu and 9/9 on Windows. This validates the final P258 handoff pointer and historical contracts (P258 latest, P257 historical).
+- Exact-head Godot Native CI [51214160062](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51214160062) remains in progress at 24/55 steps, zero failures at last check; the 33,600-match school/beast/weather matrix is active. It has passed the current source-contract bundle, import/parse/boot, native primary-weapon matrix, native data/save/combat/render suite including P258 legacy equipment normalization, Stage 2 checks, Lanista/Doctore/mentorship/proficiency, injury and beast rules/mitigation tests. The same P258 code/test implementation already completed full Godot Native CI in [51212319955](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955), 54 successful steps, zero failures, one optional diagnostics upload skipped, including the full matrix, captures, frame budget and Windows/Linux exports.
+- No PR, merge or release. Main remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`. P256 specialist actions and Issue #14's chained Beast Hunt economy/recovery/save lifecycle remain approval-gated.
+
