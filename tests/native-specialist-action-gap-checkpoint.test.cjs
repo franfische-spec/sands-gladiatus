@@ -8,8 +8,9 @@ const changelog = fs.readFileSync('CHANGELOG.md', 'utf8').replace(/\r\n/g, '\n')
 const handoff = fs.readFileSync('docs/ARGOS_HANDOFF_P256.md', 'utf8').replace(/\r\n/g, '\n');
 const audit = fs.readFileSync('docs/NATIVE-SPECIALIST-ACTION-GAP-AUDIT.md', 'utf8').replace(/\r\n/g, '\n');
 
-test('P256 is the latest handoff and preserves P255/P254 as historical checkpoints', () => {
-  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P256.md](docs/ARGOS_HANDOFF_P256.md).'));
+test('P256 remains historical and preserves its native specialist-action diagnostic', () => {
+  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P257.md](docs/ARGOS_HANDOFF_P257.md).'));
+  assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P256.md]'));
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P255.md]'));
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P254.md]'));
   assert.match(handoff, /^# P256 — Native Retiarius\/Laquearius action identity gap/m);
