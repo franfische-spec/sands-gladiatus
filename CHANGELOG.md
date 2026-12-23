@@ -1,4 +1,12 @@
 
+## 2026-12-22 — P259 compatible primary weapon mastery
+
+- Fixed a second equipment compatibility bypass: `SkillSystem.calculate_bonuses()` derived `weaponMasteryCategory` and `weaponMasteryDamage` before P258 sanitized the saved loadout. A wrong-school primary such as a Ballistarius crossbow on a Retiarius could therefore leak crossbow mastery into actual attack damage even though combat later used the Retiarius default weapon.
+- Reordered combat preparation so the loadout is normalized first and the default school weapon is attached to the temporary actor before mastery is calculated. Hardened `CombatProficiency._main_weapon()` to require a valid slot and an explicit class match.
+- Added a native Retiarius/crossbow/high-crossbow-proficiency regression and source contracts for the normalize → fallback → mastery order. No proficiency point, mastery rank, base stat, weapon damage, coefficient or save-schema changes.
+- P259 branch: `chatgpt/p259-equipment-mastery-order`. Initial Game CI [51215838849](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51215838849) passed Ubuntu/Windows 9/9. The first native run found the old isolated mastery-test catalogue fixture omitted `classes`; the fixture now declares valid schools and fresh exact-head CI is pending.
+
+
 ## 2026-12-22 — P258 legacy equipment compatibility
 
 - Fixed a reproducible legacy/native save path where a known catalogue item from the wrong slot or wrong school could apply its attributes to a fighter's combat actor. The market already enforced class compatibility, but persisted loadouts had bypassed the same checks.
