@@ -35,7 +35,7 @@ func _run() -> void:
 		quit(1)
 
 
-func _check_catalog_identity(database: Node) -> void:
+func _check_catalog_identity(database) -> void:
 	var retiarius: Dictionary = database.make_fighter("retiarius", "Native Retiarius", "p257-retiarius", 1)
 	var laquearius: Dictionary = database.make_fighter("laquearius", "Native Laquearius", "p257-laquearius", 1)
 	if str(retiarius.get("schoolPassive", "")) != "Openings: feints deal +3 damage." or int(retiarius.get("feintBonus", 0)) != 3:
@@ -48,7 +48,7 @@ func _check_catalog_identity(database: Node) -> void:
 		failures.append("Specialist action port changed P255 level-1 raw class statistics.")
 
 
-func _fighter_source(database: Node, school: String, fighter_id: String, level: int = 1) -> Dictionary:
+func _fighter_source(database, school: String, fighter_id: String, level: int = 1) -> Dictionary:
 	var fighter: Dictionary = database.make_fighter(school, "P257 %s" % school.capitalize(), fighter_id, level)
 	if school == "retiarius":
 		fighter["weaponType"] = "spear"
@@ -64,7 +64,7 @@ func _fighter_source(database: Node, school: String, fighter_id: String, level: 
 	return fighter
 
 
-func _defender_source(database: Node, fighter_id: String) -> Dictionary:
+func _defender_source(database, fighter_id: String) -> Dictionary:
 	var defender: Dictionary = database.make_fighter("secutor", "P257 Defender", fighter_id, 1)
 	defender["weaponType"] = "melee"
 	defender["weaponDamage"] = 2
@@ -84,7 +84,7 @@ func _defender_source(database: Node, fighter_id: String) -> Dictionary:
 	return defender
 
 
-func _run_human_action(database: Node, school: String, action: String, level: int, seed_value: int) -> Dictionary:
+func _run_human_action(database, school: String, action: String, level: int, seed_value: int) -> Dictionary:
 	var simulator = COMBAT_SCRIPT.new()
 	var attacker_source := _fighter_source(database, school, "p257-%s-attacker" % school, level)
 	attacker_source["technique"] = 12
@@ -132,7 +132,7 @@ func _find_event(battle: Dictionary, kind: String, source_id: String = "") -> Di
 	return {}
 
 
-func _check_manual_orders(database: Node) -> void:
+func _check_manual_orders(database) -> void:
 	var simulator = COMBAT_SCRIPT.new()
 	var retiarius_source := _fighter_source(database, "retiarius", "p257-manual-retiarius", 1)
 	var target_source := _defender_source(database, "p257-manual-target")
@@ -163,7 +163,15 @@ func _check_manual_orders(database: Node) -> void:
 	if str(signature_simulator._choose_specialist_action(signature_actor, signature_target, signature_profile)) != "technique":
 		failures.append("Manual signature order did not select Noose and Draw.")
 		return
-	signature_actor["signatureTechniqueUsed"] = true
+	signature_target["phase"] = "stagger"
+	signature_target["phaseTime"] = 2.0
+	signature_target["agility"] = 0
+	signature_target["reflexes"] = 0
+	signature_target["defense"] = 0
+	signature_simulator.rng.seed = 25700277
+	signature_simulator._perform_attack(signature_actor, signature_target, signature_profile, 45.0, false, false, "technique")
+	if not bool(signature_actor.get("signatureTechniqueUsed", false)):
+		failures.append("Manual Noose and Draw attempt did not consume the one-use signature.")
 	var consumed: Dictionary = signature_simulator.set_actor_order("p257-manual-laquearius", "technique")
 	if bool(consumed.get("ok", true)) or str(consumed.get("reason", "")) != "signature-not-ready":
 		failures.append("A consumed melee signature could be manually ordered a second time.")
@@ -178,7 +186,7 @@ func _check_manual_orders(database: Node) -> void:
 			failures.append("A non-specialist unexpectedly accepted the native feint order.")
 
 
-func _check_feint_damage_and_human_weakening(database: Node) -> void:
+func _check_feint_damage_and_human_weakening(database) -> void:
 	var strike_result: Dictionary = {}
 	var feint_result: Dictionary = {}
 	for seed_value in range(1, 128):
@@ -226,7 +234,7 @@ func _check_feint_damage_and_human_weakening(database: Node) -> void:
 		failures.append("The target's next human attack did not report the consumed one-point strength penalty.")
 
 
-func _check_signature_effects(database: Node) -> void:
+func _check_signature_effects(database) -> void:
 	for school in ["retiarius", "laquearius"]:
 		var result: Dictionary = {}
 		for seed_value in range(257, 384):
@@ -246,7 +254,7 @@ func _check_signature_effects(database: Node) -> void:
 			failures.append("%s signature use was not consumed for the bout." % school)
 
 
-func _check_beast_weakening_route(database: Node) -> void:
+func _check_beast_weakening_route(database) -> void:
 	var stages: Array = database.beasts.get("stages", [])
 	if stages.is_empty():
 		failures.append("Native beast stages were unavailable for specialist weakening tests.")
