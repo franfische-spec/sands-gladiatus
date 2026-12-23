@@ -39,6 +39,7 @@ test('native save loading and legacy imports normalize gear against the live cat
   assert.match(normalizer, /normalize_fighter_loadout\(normalized_roster\[fighter_index\], equipment_catalog\)/);
   assert.match(campaignStore, /state = _normalize_native_state\(parser\.data\)/);
   const importer = block(campaignStore, 'func import_legacy_save(json_text: String)');
+  assert.ok(importer.indexOf('campaign["roster"] = campaign["fighters"]') < importer.indexOf('_normalize_native_state(campaign)'));
   assert.match(importer, /var mapped := _normalize_native_state\(campaign\)/);
 });
 
