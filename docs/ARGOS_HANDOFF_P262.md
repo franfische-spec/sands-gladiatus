@@ -24,7 +24,10 @@ Restore weightedSling and leadSling as mid-range projectile weapons in the canon
 
 Native coverage includes the zero-default old-save path, separate category/mastery, ammunition capacity and consumption, manual ranged order, reload rejection, sidearm fallback and save round trip. Node contracts cover weapon catalogue typing, profile, ammunition, weather and UI wiring.
 
-Exact-head CI is pending in this first checkpoint. Record workflow IDs, final tested HEAD and results below after completion. Hosted CI output does not replace owner-machine playtesting or target-GPU profiling.
+Exact-head verification checkpoint:
+- Game CI [51304881199](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881199) passed on Ubuntu and Windows for code/test HEAD `312e9bf968721568800c048d60a8c2c3233b8b19`.
+- Godot Native CI [51304881198](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198) remains in progress on the same HEAD. Import/parse, boot, pixel-art contracts, Allegro, native data/save/combat/renderer, Stage 2, Lanista/Doctore/mentorship, weapon proficiency/mastery, injury/save, beast controller and mitigation checks passed; the single-beast school/weather matrix is currently running. Captures, profiling and desktop exports are still pending.
+- Hosted CI output does not replace owner-machine playtesting or target-GPU profiling. Hosted CI output does not replace owner-machine playtesting or target-GPU profiling.
 
 ## Boundaries
 
