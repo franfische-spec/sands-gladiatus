@@ -50,7 +50,16 @@ A later owner-PC visual inspection found the legacy floating arc; the fix is inc
 - [Arena frame-budget report](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17131002776): p95 was 16.67 ms in both windows for 1v1, 3v3 and 5v5. Window 1 recorded 3/4/5 frames above 16.67 ms and startup p99 spikes (up to 55.48 ms); window 2 recorded zero over-budget frames in all three scenarios.
 - [Windows/Linux desktop build artifact](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17130737547) exported successfully.
 
-The CI capture used Godot 4.7.2 with Mesa llvmpipe software rendering. OpenCode previously verified left/right mirroring, pivot and baseline on the owner's PC before the overlay-only fix; a final owner-GPU review after `d0e3443` remains useful.
+Owner-PC verification by OpenCode on Windows/Godot 4.7.2.stable.official (`ed1daf0bf`), GTX 1080 with `gl_compatibility`, Node v24.22.1:
+
+- On clean detached checkout `f7e2c95d66c5660228610b4cfb1d3d385c8f0238`: headless import and boot passed with exit 0; focused Stage 2 Node tests passed 26/26; `stage2_contact_native_test.gd`, `stage2_atlas_runtime_native_test.gd` and `godot_native_test.gd` passed.
+- The actual GPU capture completed 4/4 cases. Each attack showed atlas frame 6 before contact and frame 7 at the logical hit boundary: Tajo 280.000 ms, Estocada 300.000 ms. Cases covered Murmillo facing right and Thraex facing left for both actions.
+- Pixel inspection reported zero stray pale pixels in the old floating-arc region both before and at contact; both combatants were present and left/right centroids were consistent. OpenCode did not claim direct human visual inspection from its model.
+- `fb5fa09aae1f6cb673631e6861585a0c0f8b790c` is exactly two commits after `f7e2c95`. GitHub comparison confirms they only change one title assertion each in `tests/editor-agent-integrations.test.cjs` and `tests/native-weapon-pose-identity.test.cjs`; no runtime or asset files changed.
+- Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51286515941) passed on Ubuntu and Windows. Exact-head [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51286515948) completed successfully, 50/50 steps.
+- Frame-budget was not rerun by OpenCode on `f7e2c95`; runtime is unchanged from the already measured `d0e3443`. Its CI report remains [artifact 17131002776](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17131002776): p95 16.67 ms for 1v1/3v3/5v5 in both windows; zero over-budget frames in window 2.
+
+The previous pre-overlay-fix capture is historical only. The post-fix capture and source/runtime verification are successful.
 
 ## Scale/readability decision
 
@@ -62,6 +71,6 @@ No changes to combat resolution, balance, team/FFA/beast paths, save schema, cam
 
 ## Next 1–3 actions
 
-1. OpenCode: complete the full Node/native suite and owner-PC/GPU inspection on exact code head `d0e3443`, including a left-facing attack after the overlay-only fix.
-2. Owner review of 2× solo scale versus the larger legacy Secutor remains a separate visual decision; do not alter scale in this pass.
-3. The original P246 `blood_laurel_stage2_preview.zip` is still distinct from this documented derived source; replace the derived strips only if the original approved package is recovered and reviewed.
+1. P247 code and automated validation are complete at `fb5fa09`; no further runtime change is required for this milestone.
+2. Owner decision remains open on whether the current effective 2× solo scale is acceptable versus the larger legacy Secutor; do not change it without an explicit direction.
+3. The original P246 `blood_laurel_stage2_preview.zip` is still distinct from the documented derived source. Keep the derived strips unless the original approved package is recovered and reviewed.
