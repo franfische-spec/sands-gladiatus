@@ -2869,3 +2869,12 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 - The test fixture in `tests/combat_proficiency_native_test.gd` was corrected to declare `classes` for the sword and bow mini-catalog entries, matching the hardened resolver's actual contract.
 - Initial Game CI [51215838849](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51215838849) passed 9/9 on Ubuntu and Windows. First Native CI [51215838848](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51215838848) failed at the weapon proficiency suite because those test-only catalogue entries lacked class lists. P259 run [51216409808](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51216409808) and Native [51216409738](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51216409738) also exposed stale P258 roadmap-pointer contracts after the P259 handoff had been created; this section records the cause and the contracts are being updated to make P259 latest.
 - No change to proficiency progression, mastery point values, base stats, weapon damage, combat coefficients or save schema. No PR/merge/release/main change or local-PC/editor access. P256 action port and Issue #14 chained Beast Hunt remains approval-gated.
+
+
+## P259 exact-head CI checkpoint — 2026-12-22
+
+- Code/test HEAD: `960f575dd82da67c6763449beeed1930e1564256`. Branch: `chatgpt/p259-equipment-mastery-order`.
+- Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792) passed Ubuntu/Windows 9/9.
+- Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) was in progress at 24/55, zero failures at last check, running the 33,600-match native matrix. The P259 weapon mastery compatibility regression and legacy data/save/combat suite passed earlier in that run.
+- No PR/merge/main change; P256 approval-gated combat-action work and Issue #14 three-stage Beast Hunt remain closed to implementation without explicit approval.
+
