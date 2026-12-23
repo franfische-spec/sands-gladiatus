@@ -54,7 +54,7 @@ test('feint and signatures use the existing native hit, stamina and weapon pipel
   assert.match(attack, /specialist_weaken = \(3 if class_id == "retiarius" else 4\) \+ specialist_mastery/);
   assert.match(attack, /specialist_feint and class_id == "laquearius"/);
   assert.match(attack, /"attackAction": resolved_action/);
-  assert.match(attack, /"weakenApplied": specialist_weaken/);
+  assert.match(attack, /impact_details\["weakenApplied"\] = specialist_weaken/);
 });
 
 test('weakening is one-shot for human actors and passes through BeastCombatRules unchanged', () => {
