@@ -52,3 +52,12 @@ One migration gap remains outside the P258–P260 compatibility scope:
 - `throwingAxe` was not classified as a confirmed defect: its legacy description explicitly allows both quick release and close hand-to-hand use, and its legacy type is `broad-axe`, so melee treatment may be intentional.
 
 No production files or gameplay behavior were changed in this audit. The sling finding is deferred for a separately scoped design/implementation decision; do not fold it into a compatibility-only patch or silently alter cadence/balance.
+
+
+## P262 — Native sling family restored
+
+- weightedSling and leadSling now declare weaponType sling in the Godot equipment catalogue.
+- Slings are a distinct ranged family: eight stones per bout, 66–222 effective range, 1.34-second base interval, no mid-bout reload, and compatible-sidearm/unarmed fallback when exhausted in solo duels.
+- The separate sling proficiency category has ten ranks and normalizes missing legacy-save values to zero; no save-schema migration is needed.
+- Slings use the generic damage skill channel; bow/crossbow-specific passives and signatures do not transfer to them.
+- All seven native weather states now provide bounded sling drift. Bow/crossbow profiles and stats, fighter base stats, art assets and existing combat cadence remain unchanged.
