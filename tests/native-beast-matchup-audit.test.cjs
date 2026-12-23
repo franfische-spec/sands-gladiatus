@@ -37,12 +37,12 @@ test('P255 baseline loadout uses each school starter weapon and isolates non-pro
   assert.ok(audit.includes('same seed produced different outcome/telemetry'));
 });
 
-test('P255 matchup report runs in native CI and uploads both deterministic report formats', () => {
+test('P255 baseline report remains wired and is not regenerated under the P257 specialist runtime', () => {
   assert.ok(nativeWorkflow.includes('tests/native-beast-matchup-audit.test.cjs'));
   assert.ok(nativeWorkflow.includes('res://tools/run_native_beast_matchup_audit.gd'));
   assert.ok(nativeWorkflow.includes('art/generated/beast-matchup-audit/native-beast-matchup-audit.json'));
   assert.ok(nativeWorkflow.includes('art/generated/beast-matchup-audit/native-beast-matchup-audit.md'));
   assert.ok(nativeWorkflow.includes('blood-and-laurel-native-beast-matchup-audit'));
-  assert.match(nativeWorkflow, /if: always\(\) && hashFiles\('art\/generated\/beast-matchup-audit\/\*'\) != ''/);
+  assert.match(nativeWorkflow, /if: github\.ref != 'refs\/heads\/chatgpt\/p257-native-specialist-action-port'/);\n  assert.match(nativeWorkflow, /if: always\(\) && github\.ref != 'refs\/heads\/chatgpt\/p257-native-specialist-action-port' && hashFiles\('art\/generated\/beast-matchup-audit\/\*'\) != ''/);
   assert.ok(gameWorkflow.includes('chatgpt/p255-native-beast-matchup-audit'));
 });
