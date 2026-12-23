@@ -6,7 +6,8 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P260.md](docs/ARGOS_HANDOFF_P260.md).
+> **P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md](docs/ARGOS_HANDOFF_P260.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P262.md](docs/ARGOS_HANDOFF_P262.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1476,3 +1477,13 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Replace the old invalid Murmillo/Dimachaerus-only-sidearm fixture with a compatible Murmillo sidearm and regress wrong-school, wrong-slot, non-weapon-type, universal-offhand, and paired-blade behavior.
 - [x] Exact-head P260 Game CI [51268066739](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51268066739) passed on Ubuntu and Windows; Godot Native CI [51268066737](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51268066737) completed 54 successful steps, zero failures and one optional diagnostics upload skipped. Native proficiency, beast matrix, atlas/Allegro validation, captures, frame-budget profile and Windows/Linux exports completed. See [P260 handoff](docs/ARGOS_HANDOFF_P260.md).
 - P260 remains isolated on chatgpt/p260-offhand-proficiency-validation; no combat damage/mastery formula, attack cadence, save schema, PR, merge, release or main change.
+
+
+## P262 — Restore native sling ranged combat (2026-12-23)
+
+- [x] Restore weightedSling and leadSling as a third, independent ranged weapon family in the Godot catalogue and continuous combat simulator.
+- [x] Add a dedicated eight-stone, mid-range profile, no-reload behavior, solo sidearm/unarmed fallback, manual Arena Command support, and distinct weather drift.
+- [x] Add a separate ten-rank sling proficiency category with zero-default normalization for old saves; preserve existing proficiency values and the save schema.
+- [x] Keep bow/crossbow behavior, family-specific passive bonuses and signatures, fighter base stats, sprite assets and the paused art scope unchanged.
+- [ ] Exact-head CI and manual owner-machine/target-GPU playthrough remain separate verification gates until recorded.
+- Implementation branch: chatgpt/p262-sling-ranged-integration; do not merge or touch main.
