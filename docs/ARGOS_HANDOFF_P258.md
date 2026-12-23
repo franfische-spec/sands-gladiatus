@@ -56,3 +56,9 @@ A Retiarius legacy loadout containing `offhandWeapon: "twinDagger"` could previo
 ## P259 follow-up — primary weapon mastery order
 
 The next audit found that mastery bonuses were calculated before the P258 loadout normalizer. P259 fixes that second bypass on separate branch `chatgpt/p259-equipment-mastery-order`: it normalizes gear and selects the school-default primary before calculating mastery, and its primary weapon resolver rejects wrong-school items. See [P259 handoff](ARGOS_HANDOFF_P259.md) and [mastery compatibility audit](PRIMARY-WEAPON-MASTERY-COMPATIBILITY-AUDIT.md). P258 remains closed as the legacy loadout sanitization checkpoint; no P258 code was modified.
+
+
+## P259 verification follow-up
+
+- The P259 code/test HEAD `960f575dd82da67c6763449beeed1930e1564256` passed Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792) 9/9 on Ubuntu and 9/9 on Windows.
+- The corresponding Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) was 24/55 with zero failures at last check; the beast matchup matrix was active. P258 loadout normalization and legacy import tests passed in the same run.
