@@ -1927,12 +1927,13 @@ func _run_suite() -> void:
 	store.save_path = "user://godot_native_test_save.json"
 	store.backup_path = "user://godot_native_test_backup.json"
 	store.legacy_backup_path = "user://godot_native_legacy_backup.json"
+	store.configure_equipment_catalog(database.catalog.get("equipment", {}))
 	store.state = store.create_new_campaign(database)
 	var legacy := {
 		"day": 365,
 		"denarii": 920,
 		"renown": 87,
-		"fighters": [{"id": "legacy-1", "name": "Old Champion", "classId": "murmillo", "hp": 27, "maxHp": 40}],
+		"fighters": [{"id": "legacy-1", "name": "Old Champion", "classId": "murmillo", "hp": 27, "maxHp": 40, "gear": {"head": "leatherCap", "chest": "lorica", "shoulders": "paddedMantle", "waist": "pteruges", "legs": "leatherGreaves", "shield": "scutum", "weapon": "crossbow", "offhandWeapon": "twinDagger", "weaponLevel": 2, "armorLevel": 1}}],
 		"legacy": {"family": [{"id": "adoptive-tie-1"}], "honors": [{"id": "laurel-1"}], "hall": {"built": true, "monuments": [{"id": "memorial-1"}]}},
 		"unportedHouseholdRecords": {"branch": "kept", "entries": [1, 2, 3]}
 	}
@@ -1944,6 +1945,17 @@ func _run_suite() -> void:
 			failures.append("Legacy importer discarded unknown fields.")
 		if store.state.get("roster", []).size() != 1:
 			failures.append("Legacy fighters were not mapped into the native roster.")
+		var imported_gear: Dictionary = store.state.get("roster", [])[0].get("gear", {})
+		for invalid_slot in ["head", "shoulders", "legs", "weapon", "offhandWeapon"]:
+			if imported_gear.has(invalid_slot):
+				failures.append("Legacy import kept incompatible %s equipment." % invalid_slot)
+		for valid_slot in ["chest", "waist", "shield"]:
+			if not imported_gear.has(valid_slot):
+				failures.append("Legacy import discarded compatible %s equipment." % valid_slot)
+		if str(imported_gear.get("weapon", "")) == "crossbow" or str(imported_gear.get("offhandWeapon", "")) == "twinDagger":
+			failures.append("Legacy import retained an incompatible weapon or sidearm.")
+		if int(imported_gear.get("weaponLevel", -1)) != 2 or int(imported_gear.get("armorLevel", -1)) != 1:
+			failures.append("Legacy import did not preserve non-item equipment metadata.")
 		if int(store.state.get("week", 0)) != 1 or int(store.state.get("year", 0)) != 2:
 			failures.append("Legacy day-to-week calendar mapping is incorrect.")
 		if store.state.get("legacy", {}).get("hall", {}).get("monuments", []).size() != 1:
