@@ -13,7 +13,7 @@ The P255 native single-bout audit measured Retiarius and Laquearius without a co
 2. `CombatSimulator` contains no feint action implementation. `set_actor_order()` rejects `feint` and `technique`; its accepted orders are autonomous/advance/retreat/guard/hold and the solo ranged controls. The autonomous melee path always reaches generic `_perform_attack()`; there is no Retiarius/Laquearius-specific signature or feint resolution.
 3. The current native `_perform_attack()` applies the generic strength/technique/weapon damage equation and generic profile scaling, but never reads `feintBonus` or `passive`. The Laquearius weaken effect and Retiarius feint damage effect therefore cannot occur in the native one-beast path.
 
-This is a verified source-level migration gap, not a proof that it explains the entire P255 win-rate gap. Do not compensate by raising raw stats; restore and test the missing intended actions/effects first, then re-run a controlled matrix.
+This is a verified source-level migration gap, not a proof that it explains the entire P255 win-rate gap. Do not compensate by raising raw stats. Do not buff raw strength/technique or alter damage coefficients; restore and test the missing intended actions/effects first, then re-run a controlled matrix.
 
 ## Catalogue identity and native starting weapon
 
