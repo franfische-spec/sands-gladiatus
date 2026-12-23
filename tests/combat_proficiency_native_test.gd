@@ -22,6 +22,7 @@ func _run() -> void:
 	_expect(int(normalized.get("sword", -1)) == 100, "Sword proficiency did not clamp to 100.", failures)
 	_expect(int(normalized.get("spear", -1)) == 0, "Negative proficiency did not clamp to zero.", failures)
 	_expect(int(normalized.get("bow", -1)) == 19, "Valid proficiency was not preserved.", failures)
+	_expect(int(normalized.get("sling", -1)) == 0, "A legacy save without sling proficiency did not default to zero.", failures)
 	_expect(not normalized.has("unknown"), "Unknown proficiency keys were not discarded.", failures)
 	_expect(proficiency.mastery_rank({"sword": 9}, "sword") == 0, "Nine points must remain rank zero.", failures)
 	_expect(proficiency.mastery_rank({"sword": 10}, "sword") == 1, "Ten points must unlock rank one.", failures)
@@ -33,6 +34,8 @@ func _run() -> void:
 	_expect(int(zero_award.get("points", -1)) == 4 and int(zero_award.get("gained", -1)) == 0, "Zero award unexpectedly changed proficiency.", failures)
 	var disarm_award: Dictionary = proficiency.award({"disarm": 0}, "disarm", 1)
 	_expect(int(disarm_award.get("points", -1)) == 1, "The disarm proficiency track could not receive a relevant action award.", failures)
+	var sling_award: Dictionary = proficiency.award({"sling": 0}, "sling", 1)
+	_expect(int(sling_award.get("points", -1)) == 1, "The sling proficiency track could not receive a relevant action award.", failures)
 
 	var catalog := {
 		"schools": {
@@ -42,6 +45,7 @@ func _run() -> void:
 		"equipment": {
 			"sword": {"id": "sword", "slot": "weapon", "weaponType": "sword", "classes": ["murmillo", "dimachaerus"]},
 			"bow": {"id": "bow", "slot": "weapon", "weaponType": "bow", "classes": ["sagittarius"]},
+			"sling": {"id": "sling", "slot": "weapon", "weaponType": "sling", "classes": ["sagittarius", "bestiarius"]},
 			"sidearm": {"id": "sidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": ["dimachaerus", "samurai"]},
 			"dualBlade": {"id": "dualBlade", "slot": "offhandWeapon", "weaponType": "dual", "classes": ["dimachaerus", "samurai"]},
 			"murmilloSidearm": {"id": "murmilloSidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": ["murmillo"]},
@@ -60,6 +64,11 @@ func _run() -> void:
 	_expect(proficiency.weapon_category(sword_fighter, catalog) == "sword", "Equipped sword category was not detected.", failures)
 	var bow_fighter := {"classId": "sagittarius", "gear": {"weapon": "bow"}}
 	_expect(proficiency.skill_mastery_category(bow_fighter, catalog) == "bow", "Bow mastery category was not detected.", failures)
+	var sling_fighter := {"classId": "sagittarius", "gear": {"weapon": "sling"}, "proficiencies": {"sling": 30}}
+	_expect(proficiency.weapon_category(sling_fighter, catalog) == "sling", "Sling weapon category was not detected.", failures)
+	_expect(proficiency.skill_mastery_category(sling_fighter, catalog) == "sling", "Sling mastery category was not detected.", failures)
+	_expect(proficiency.damage_mastery_bonus(sling_fighter, catalog) == 3, "Sling mastery rank did not contribute to its own damage bonus.", failures)
+	_expect(proficiency.actor_category({"weaponType": "sling"}) == "sling", "Combat actor did not resolve its sling category.", failures)
 	var dual_fighter := {"classId": "dimachaerus", "gear": {"weapon": "sword", "offhandWeapon": "sidearm"}}
 	_expect(proficiency.is_dual_wield_eligible(dual_fighter, catalog), "Eligible Dimachaerus sidearm setup was not recognized.", failures)
 	_expect(proficiency.skill_mastery_category(dual_fighter, catalog) == "dualWield", "Dual-wield mastery did not supersede main-hand mastery.", failures)
@@ -138,6 +147,41 @@ func _run() -> void:
 		}, 50.0)
 		_expect(int(attacker.get("proficiencies", {}).get("sword", 0)) == 1, "A deliberate melee attack did not award one sword proficiency point.", failures)
 
+		var sling_source: Dictionary = combat_fighter.duplicate(true)
+		sling_source["id"] = "sling-fighter"
+		sling_source["name"] = "Sling Fighter"
+		sling_source["classId"] = "sagittarius"
+		sling_source["weaponType"] = "sling"
+		sling_source["weaponDamage"] = 2
+		sling_source["proficiencyCategory"] = "sling"
+		sling_source["proficiencies"] = proficiency.default_state()
+		sling_source["sidearmWeaponType"] = "sidearm"
+		sling_source["sidearmWeaponId"] = "test-sidearm"
+		sling_source["sidearmWeaponDamage"] = 1
+		var sling_opponent: Dictionary = opponent.duplicate(true)
+		sling_opponent["id"] = "sling-opponent"
+		simulator.start_bout(sling_source, sling_opponent, 77124)
+		var sling_players: Array = simulator.battle.get("players", [])
+		var sling_enemies: Array = simulator.battle.get("enemies", [])
+		var sling_attacker: Dictionary = sling_players[0] if not sling_players.is_empty() else {}
+		var sling_defender: Dictionary = sling_enemies[0] if not sling_enemies.is_empty() else {}
+		_expect(int(sling_attacker.get("ammoCapacity", 0)) == 8 and int(sling_attacker.get("ammo", 0)) == 8, "Sling did not start a bout with its eight-stone allowance.", failures)
+		var sling_profile: Dictionary = simulator._weapon_profile(sling_attacker)
+		_expect(bool(sling_profile.get("ranged", false)) and float(sling_profile.get("minimum", 0.0)) == 66.0 and float(sling_profile.get("maximum", 0.0)) == 222.0, "Sling did not use its dedicated mid-range profile.", failures)
+		var sling_ranged_order: Dictionary = simulator.set_actor_order("sling-fighter", "ranged", "sling-opponent")
+		_expect(bool(sling_ranged_order.get("ok", false)), "Sling rejected the manual ranged order.", failures)
+		var sling_reload_order: Dictionary = simulator.set_actor_order("sling-fighter", "reload", "sling-opponent")
+		_expect(not bool(sling_reload_order.get("ok", true)) and str(sling_reload_order.get("reason", "")) == "reload-unavailable", "Sling incorrectly accepted a crossbow reload order.", failures)
+		simulator._perform_attack(sling_attacker, sling_defender, sling_profile, 140.0)
+		_expect(int(sling_attacker.get("ammo", -1)) == 7, "A sling shot did not consume one stone.", failures)
+		_expect(int(sling_attacker.get("proficiencies", {}).get("sling", 0)) == 1, "A sling attack did not award its dedicated proficiency point.", failures)
+		sling_attacker["ammo"] = 0
+		sling_attacker["stamina"] = 100.0
+		sling_attacker["x"] = 300.0
+		sling_defender["x"] = 400.0
+		simulator._advance_actor(sling_attacker, sling_defender, 0.05)
+		_expect(str(sling_attacker.get("activeWeaponType", "")) == "sidearm", "An exhausted sling did not draw its compatible sidearm.", failures)
+
 	var database = DATABASE_SCRIPT.new()
 	root.add_child(database)
 	await process_frame
@@ -152,13 +196,14 @@ func _run() -> void:
 		else:
 			var saved_id := str(roster[0].get("id", ""))
 			var combat_result: Dictionary = roster[0].duplicate(true)
-			combat_result["proficiencies"] = {"sword": 55, "bow": 140}
+			combat_result["proficiencies"] = {"sword": 55, "bow": 140, "sling": 63}
 			var applied: Dictionary = store.apply_fighter_combat_progress(saved_id, combat_result)
 			_expect(bool(applied.get("ok", false)), "CampaignStore rejected combat proficiency progress.", failures)
 			var saved_roster: Array = store.state.get("roster", [])
 			var saved_fighter: Dictionary = saved_roster[0]
 			_expect(int(saved_fighter.get("proficiencies", {}).get("sword", -1)) == 55, "CampaignStore did not persist earned proficiency.", failures)
 			_expect(int(saved_fighter.get("proficiencies", {}).get("bow", -1)) == 100, "CampaignStore did not normalize proficiency on save.", failures)
+			_expect(int(saved_fighter.get("proficiencies", {}).get("sling", -1)) == 63, "CampaignStore did not persist sling proficiency.", failures)
 			store.save_path = "user://combat_proficiency_roundtrip.json"
 			store.backup_path = "user://combat_proficiency_roundtrip.backup.json"
 			var save_absolute := ProjectSettings.globalize_path(store.save_path)
@@ -172,6 +217,7 @@ func _run() -> void:
 			var loaded_fighter: Dictionary = loaded_roster[0] if not loaded_roster.is_empty() else {}
 			_expect(int(loaded_fighter.get("proficiencies", {}).get("sword", -1)) == 55, "Campaign save/load did not preserve earned proficiency.", failures)
 			_expect(int(loaded_fighter.get("proficiencies", {}).get("bow", -1)) == 100, "Campaign load did not normalize proficiency values.", failures)
+			_expect(int(loaded_fighter.get("proficiencies", {}).get("sling", -1)) == 63, "Campaign load did not preserve sling proficiency.", failures)
 			DirAccess.remove_absolute(save_absolute)
 			var backup_absolute := ProjectSettings.globalize_path(store.backup_path)
 			if FileAccess.file_exists(store.backup_path):
