@@ -213,6 +213,9 @@ static func recovery_amount(max_hp: int, medicus_level: int) -> int:
 	var fraction := minf(MAX_RECOVERY_FRACTION, BASE_RECOVERY_FRACTION + clampi(medicus_level, 0, 10) * MEDICUS_RECOVERY_PER_LEVEL)
 	return ceili(float(maxi(1, max_hp)) * fraction)
 
+static func post_victory_hp(current_hp: int, max_hp: int) -> int:
+	return mini(maxi(1, max_hp), maxi(0, current_hp) + 4)
+
 static func between_stage_hp(current_hp: int, max_hp: int, medicus_level: int) -> Dictionary:
 	var safe_max := maxi(1, max_hp)
 	var starting_hp := clampi(current_hp, 0, safe_max)

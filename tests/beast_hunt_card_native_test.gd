@@ -47,11 +47,12 @@ func _run() -> void:
 	var recoveryLog := CARD.record_recovery(card, "standard", {"hp": 20})
 	if not bool(recoveryLog.get("ok", false)) or recoveryLog.get("card", {}).get("recoveryLog", []).size() != 1:
 		failures.append("Intermission recovery choices must be persisted in the card record.")
-	var recovery0: Dictionary = CARD.between_stage_hp(10, 40, 0)
-	var recovery2: Dictionary = CARD.between_stage_hp(10, 40, 2)
-	var recovery9: Dictionary = CARD.between_stage_hp(10, 40, 9)
-	if int(recovery0.get("hp", 0)) != 16 or int(recovery2.get("hp", 0)) != 20 or int(recovery9.get("hp", 0)) != 30:
-		failures.append("Between-stage recovery must apply only the legacy 15% base plus Medicus percentage, capped at 50%.")
+	var post_victory_hp := CARD.post_victory_hp(10, 40)
+	var recovery0: Dictionary = CARD.between_stage_hp(post_victory_hp, 40, 0)
+	var recovery2: Dictionary = CARD.between_stage_hp(post_victory_hp, 40, 2)
+	var recovery9: Dictionary = CARD.between_stage_hp(post_victory_hp, 40, 9)
+	if post_victory_hp != 14 or int(recovery0.get("hp", 0)) != 20 or int(recovery2.get("hp", 0)) != 24 or int(recovery9.get("hp", 0)) != 34:
+		failures.append("Stage victory must heal +4 HP, then apply legacy 15%/Medicus recovery before the next bout.")
 	if not CARD.forfeit(card).get("ok", false):
 		failures.append("A player must be able to forfeit during intermission.")
 	var advanced := CARD.advance_stage(card)

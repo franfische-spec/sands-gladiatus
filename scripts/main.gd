@@ -3817,31 +3817,41 @@ func _apply_beast_hunt_bout_result() -> void:
 		return
 	var next_card: Dictionary = settled["card"]
 	next_card["ammoLedger"] = ammo_ledger
-	if outcome == "players_win" and stage_no < BEAST_HUNT_CARD_SCRIPT.STAGE_COUNT and not updated_fighter.is_empty():
-		var medicus_level := int(campaign.state.get("upgrades", {}).get("medicus", 0))
-		var hp_recovery: Dictionary = BEAST_HUNT_CARD_SCRIPT.between_stage_hp(
-			int(updated_fighter.get("hp", 0)),
-			int(updated_fighter.get("maxHp", 1)),
-			medicus_level
-		)
+	if outcome == "players_win" and not updated_fighter.is_empty():
+		var max_hp := int(updated_fighter.get("maxHp", 1))
+		var victory_hp := BEAST_HUNT_CARD_SCRIPT.post_victory_hp(int(updated_fighter.get("hp", 0)), max_hp)
 		var roster: Array = campaign.state.get("roster", [])
 		for fighter_index in range(roster.size()):
 			if str(roster[fighter_index].get("id", "")) == fighter_id:
-				roster[fighter_index]["hp"] = int(hp_recovery.get("hp", roster[fighter_index].get("hp", 0)))
+				roster[fighter_index]["hp"] = victory_hp
 				updated_fighter = roster[fighter_index]
 				break
 		campaign.state["roster"] = roster
-		var recovery_record := BEAST_HUNT_CARD_SCRIPT.record_recovery(next_card, "standard", {
-			"hpBefore": int(actor.get("hp", 0)),
-			"hpAfter": int(hp_recovery.get("hp", 0)),
-			"recovery": int(hp_recovery.get("recovery", 0)),
-			"medicusLevel": medicus_level,
-			"fraction": float(hp_recovery.get("recoveryFraction", 0.15))
-		})
-		if bool(recovery_record.get("ok", false)):
-			next_card = recovery_record["card"]
-		campaign.state["eventLog"].append("%s survived beast stage %d and recovered %d HP (15%% base + Medicus level %d)." % [
-			str(updated_fighter.get("name", "The gladiator")), stage_no, int(hp_recovery.get("hp", 0)) - int(actor.get("hp", 0)), medicus_level
+		var healing_message := "+4 HP victory heal"
+		if stage_no < BEAST_HUNT_CARD_SCRIPT.STAGE_COUNT:
+			var medicus_level := int(campaign.state.get("upgrades", {}).get("medicus", 0))
+			var hp_recovery: Dictionary = BEAST_HUNT_CARD_SCRIPT.between_stage_hp(victory_hp, max_hp, medicus_level)
+			roster = campaign.state.get("roster", [])
+			for fighter_index in range(roster.size()):
+				if str(roster[fighter_index].get("id", "")) == fighter_id:
+					roster[fighter_index]["hp"] = int(hp_recovery.get("hp", roster[fighter_index].get("hp", 0)))
+					updated_fighter = roster[fighter_index]
+					break
+			campaign.state["roster"] = roster
+			var recovery_record := BEAST_HUNT_CARD_SCRIPT.record_recovery(next_card, "standard", {
+				"hpBefore": victory_hp,
+				"hpAfter": int(hp_recovery.get("hp", victory_hp)),
+				"recovery": int(hp_recovery.get("recovery", 0)),
+				"medicusLevel": medicus_level,
+				"fraction": float(hp_recovery.get("recoveryFraction", 0.15))
+			})
+			if bool(recovery_record.get("ok", false)):
+				next_card = recovery_record["card"]
+			healing_message += " +%d HP inter-stage recovery (15%% base + Medicus level %d)" % [int(hp_recovery.get("recovery", 0)), medicus_level]
+		else:
+			healing_message += " · final victory has no further inter-stage recovery"
+		campaign.state["eventLog"].append("%s survived beast stage %d and received %s." % [
+			str(updated_fighter.get("name", "The gladiator")), stage_no, healing_message
 		])
 	if str(next_card.get("status", "")) == "completed":
 		var final_reward: Dictionary = BEAST_HUNT_CARD_SCRIPT.completion_reward(float(next_card.get("regionReward", 1.0)))
