@@ -2924,7 +2924,7 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 - Solo exhausted-ammo behavior draws a compatible sidearm, or becomes unarmed when no sidearm exists. Arena Command ranged/sidearm orders and ammo HUD now recognize sling. Team battles retain existing ranged-to-melee exhaustion behavior.
 - Added sling-specific weather drift to all seven native weather states. Bow/crossbow profiles, family-specific passives and signature shots remain unchanged.
 - No sprite/animation assets or art renderer work was undertaken. No fighter base-stat, economy, save-schema, P256 approval-gated port, Issue #14 lifecycle, PR, merge, release or main changes.
-- Initial implementation checkpoint: tests and exact-head Game/Godot CI pending. See docs/ARGOS_HANDOFF_P262.md.
+- Game CI [51304881199](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881199) passed Ubuntu and Windows on exact code/test HEAD `312e9bf968721568800c048d60a8c2c3233b8b19`. Godot Native CI [51304881198](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198) remains in progress on the same SHA; import, boot, pixel, Allegro, native save/combat/progression/proficiency, Stage 2, and beast rules/mitigation suites have passed, with school/weather matrix active. Remaining captures, frame profiling and desktop exports are not yet verified. See docs/ARGOS_HANDOFF_P262.md.
 
 **Next actions**
 1. Run exact-head Game CI (Ubuntu/Windows) and Godot Native CI; repair failures without changing established bow/crossbow behavior.
