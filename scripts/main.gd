@@ -3714,7 +3714,10 @@ func _start_beast_hunt_stage() -> void:
 	combat.battle["beastHuntStageIndex"] = stage_index
 	combat.battle["beastHuntSettlementId"] = "%s:%d" % [str(next_card.get("cardId", "")), stage_index + 1]
 	_reward_applied = false
-	campaign.checkpoint_active_beast_hunt_bout(combat.battle, combat.rng.state)
+	var initial_checkpoint := campaign.checkpoint_active_beast_hunt_bout(combat.battle, combat.rng.state)
+	if not bool(initial_checkpoint.get("ok", false)):
+		combat.set_paused(true)
+		arena_status.text = "BEAST HUNT PAUSED · Initial battle save failed: %s" % str(initial_checkpoint.get("reason", campaign.last_error))
 	var players: Array = combat.battle.get("players", [])
 	var beasts: Array = combat.battle.get("enemies", [])
 	arena_stage.setup_fighters(players[0], beasts[0], database.sprites)
@@ -3741,6 +3744,7 @@ func _on_use_beast_hunt_salve() -> void:
 	var card := _active_beast_hunt_card()
 	if card.is_empty() or str(card.get("status", "")) != "intermission":
 		return
+	var state_before_salve: Dictionary = campaign.state.duplicate(true)
 	var fighter_id := str(card.get("participantId", ""))
 	var result: Dictionary = campaign.use_consumable("salves", fighter_id)
 	if not bool(result.get("ok", false)):
@@ -3748,9 +3752,17 @@ func _on_use_beast_hunt_salve() -> void:
 		_refresh_beast_hunt_controls()
 		return
 	var recorded := BEAST_HUNT_CARD_SCRIPT.record_recovery(card, "salve", {"inventoryItem": "salves"})
-	if bool(recorded.get("ok", false)):
-		campaign.state["activeArenaCard"] = recorded["card"]
-	campaign.save_campaign()
+	if not bool(recorded.get("ok", false)):
+		campaign.state = state_before_salve
+		arena_status.text = "Medicus recovery could not be recorded; the salve was not consumed."
+		_refresh_beast_hunt_controls()
+		return
+	campaign.state["activeArenaCard"] = recorded["card"]
+	if not campaign.save_campaign():
+		campaign.state = state_before_salve
+		arena_status.text = "Medicus salve save failed; no salve was consumed: %s" % campaign.last_error
+		_refresh_beast_hunt_controls()
+		return
 	arena_status.text = "The Medicus salve was applied. The gladiator remains in the hunt."
 	_refresh_header()
 	_refresh_beast_hunt_controls()
@@ -3759,13 +3771,18 @@ func _on_forfeit_beast_hunt_card() -> void:
 	var card := _active_beast_hunt_card()
 	if card.is_empty() or str(card.get("status", "")) != "intermission":
 		return
+	var state_before_forfeit: Dictionary = campaign.state.duplicate(true)
 	var result := BEAST_HUNT_CARD_SCRIPT.forfeit(card)
 	if not bool(result.get("ok", false)):
 		return
 	campaign.state["activeArenaCard"] = result["card"]
 	campaign.archive_active_beast_hunt_card()
 	campaign.state["eventLog"].append("The house forfeited the Beast Hunt after stage %d. Earned stage rewards were retained." % (int(card.get("stageIndex", 0)) + 1))
-	campaign.save_campaign()
+	if not campaign.save_campaign():
+		campaign.state = state_before_forfeit
+		arena_status.text = "Beast Hunt forfeit could not be saved: %s" % campaign.last_error
+		_refresh_beast_hunt_controls()
+		return
 	arena_status.text = "BEAST HUNT FORFEITED · All settled stage rewards are retained; no champion purse was awarded."
 	_refresh_header()
 	_refresh_beast_hunt_controls()
@@ -3778,6 +3795,7 @@ func _apply_beast_hunt_bout_result() -> void:
 	if card.is_empty() or str(card.get("status", "")) != "bout_active":
 		return
 	_reward_applied = true
+	var campaign_state_before_settlement: Dictionary = campaign.state.duplicate(true)
 	var before: Dictionary = REPORT_SCRIPT.snapshot(campaign.state)
 	var outcome := str(combat.battle.get("outcome", "draw"))
 	var players: Array = combat.battle.get("players", [])
@@ -3865,7 +3883,11 @@ func _apply_beast_hunt_bout_result() -> void:
 	var card_status := str(next_card.get("status", ""))
 	if card_status in ["completed", "failed"]:
 		campaign.archive_active_beast_hunt_card()
-	campaign.save_campaign()
+	if not campaign.save_campaign():
+		campaign.state = campaign_state_before_settlement
+		_reward_applied = false
+		arena_status.text = "BEAST HUNT RESULT PAUSED · Settlement save failed and will retry: %s" % campaign.last_error
+		return
 	var result_name := "WOLF" if stage_no == 1 else "NUMIDIAN LION" if stage_no == 2 else "OLD LION"
 	if outcome == "players_win":
 		arena_status.text = "STAGE %d CLEARED · %s · +%d DENARII · +%d RENOWN · +%d XP" % [
