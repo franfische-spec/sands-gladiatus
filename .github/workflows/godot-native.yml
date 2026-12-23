@@ -19,6 +19,7 @@ on:
       - chatgpt/p259-equipment-mastery-order
       - chatgpt/p260-offhand-proficiency-validation
       - chatgpt/p262-sling-ranged-integration
+      - chatgpt/p263-sling-beast-matchup-audit
     paths-ignore:
       - '**/*.md'
   pull_request:
@@ -69,7 +70,7 @@ jobs:
           fi
 
       - name: Test native pixel-art silhouette and material contracts
-        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-ludus-training-yard.test.cjs tests/native-pixel-detail.test.cjs tests/native-side-profile-art.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-pose-identity.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-roster-presentation.test.cjs tests/native-market-armoury.test.cjs tests/native-training-dossier.test.cjs tests/native-training-facility-progression.test.cjs tests/native-sanctuary-hall.test.cjs tests/native-skill-tree-dossier.test.cjs tests/native-relationship-bonds.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/native-arena-status-overlay.test.cjs tests/native-defense-contact.test.cjs tests/native-ludus-empty-canvas.test.cjs tests/native-ludus-ground-floor.test.cjs tests/native-ludus-interface.test.cjs tests/native-ludus-architect.test.cjs tests/native-stables-screen.test.cjs tests/native-skip-fight.test.cjs tests/native-arena-reward-balance.test.cjs tests/native-ranged-sidearm.test.cjs tests/native-equipment-compatibility.test.cjs tests/native-ranged-signatures.test.cjs tests/native-acute-injury-port.test.cjs tests/native-beast-hunt-migration-contract.test.cjs tests/native-beast-combat-rules.test.cjs tests/native-beast-matchup-audit.test.cjs tests/native-specialist-action-gap.test.cjs tests/native-specialist-action-gap-checkpoint.test.cjs tests/arena-faction-markers.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs tests/github-actions-runtime.test.cjs tests/native-lanista-progression.test.cjs tests/native-doctore-progression.test.cjs tests/native-mentorship-progression.test.cjs tests/native-combat-proficiency.test.cjs tests/native-school-defense-pose.test.cjs tests/native-weapon-defense-recovery.test.cjs tests/native-school-riposte.test.cjs tests/native-school-head-identity.test.cjs tests/native-stage2-contact.test.cjs tests/native-stage2-derived-atlases.test.cjs tests/native-stage2-runtime-atlas-wiring.test.cjs tests/native-stage2-track-review.test.cjs
+        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-ludus-training-yard.test.cjs tests/native-pixel-detail.test.cjs tests/native-side-profile-art.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-pose-identity.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-roster-presentation.test.cjs tests/native-market-armoury.test.cjs tests/native-training-dossier.test.cjs tests/native-training-facility-progression.test.cjs tests/native-sanctuary-hall.test.cjs tests/native-skill-tree-dossier.test.cjs tests/native-relationship-bonds.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/native-arena-status-overlay.test.cjs tests/native-defense-contact.test.cjs tests/native-ludus-empty-canvas.test.cjs tests/native-ludus-ground-floor.test.cjs tests/native-ludus-interface.test.cjs tests/native-ludus-architect.test.cjs tests/native-stables-screen.test.cjs tests/native-skip-fight.test.cjs tests/native-arena-reward-balance.test.cjs tests/native-ranged-sidearm.test.cjs tests/native-equipment-compatibility.test.cjs tests/native-ranged-signatures.test.cjs tests/native-acute-injury-port.test.cjs tests/native-beast-hunt-migration-contract.test.cjs tests/native-beast-combat-rules.test.cjs tests/native-beast-matchup-audit.test.cjs tests/native-sling-beast-audit.test.cjs tests/native-specialist-action-gap.test.cjs tests/native-specialist-action-gap-checkpoint.test.cjs tests/arena-faction-markers.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs tests/github-actions-runtime.test.cjs tests/native-lanista-progression.test.cjs tests/native-doctore-progression.test.cjs tests/native-mentorship-progression.test.cjs tests/native-combat-proficiency.test.cjs tests/native-school-defense-pose.test.cjs tests/native-weapon-defense-recovery.test.cjs tests/native-school-riposte.test.cjs tests/native-school-head-identity.test.cjs tests/native-stage2-contact.test.cjs tests/native-stage2-derived-atlases.test.cjs tests/native-stage2-runtime-atlas-wiring.test.cjs tests/native-stage2-track-review.test.cjs
 
       - name: Run native boot smoke test
         shell: bash
@@ -185,6 +186,24 @@ jobs:
         with:
           name: blood-and-laurel-native-beast-matchup-audit
           path: art/generated/beast-matchup-audit/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Run P263 sling-only native beast matchup audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script res://tools/run_native_sling_beast_audit.gd 2>&1 | tee native-sling-beast-audit.log
+          grep -F "NATIVE SLING BEAST AUDIT COMPLETE: cells=84 matches=8400 schools=2 weapons=2 beasts=3 weather=7 deterministic=true timeouts=" native-sling-beast-audit.log
+          test -s art/generated/sling-beast-audit/native-sling-beast-audit.json
+          test -s art/generated/sling-beast-audit/native-sling-beast-audit.md
+
+      - name: Upload native sling/beast matchup report
+        if: always() && hashFiles('art/generated/sling-beast-audit/*') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: blood-and-laurel-native-sling-beast-audit
+          path: art/generated/sling-beast-audit/*
           if-no-files-found: error
           retention-days: 30
 
