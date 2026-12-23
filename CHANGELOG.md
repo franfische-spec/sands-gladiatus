@@ -4,7 +4,7 @@
 - Added manual feint/technique/signature orders and an autonomous native selector; one-use signatures, per-action stamina from existing weapon profiles and next-attack weakening telemetry use the existing combat/BeastCombatRules paths.
 - Beast weakening uses a temporary copy for the next beast attack and leaves the normalized beast profile unchanged. Non-specialist schools retain their generic strike path.
 - Added native and Node regressions plus a separate P257 33,600-bout audit with the exact paired P255 seed set; the immutable P255 output remains untouched.
-- Validation is still pending; see [P257 handoff](docs/ARGOS_HANDOFF_P257.md) before treating the action port or its balance effect as complete.
+- Exact-head Game CI [51294597686](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51294597686) passed Ubuntu/Windows; Godot Native CI [51294597603](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51294597603) passed 55/55 steps, including the native specialist test and paired 33,600-bout audit. Retiarius 75.90→93.81%, Laquearius 83.57→94.19%; all 42 specialist cells improved and the other 294 cells stayed identical field-by-field. P255 remains immutable. Owner-PC/GPU verification on exact P257 head `90d0cf1` is still pending; details in [P257 handoff](docs/ARGOS_HANDOFF_P257.md).
 
 ## 2026-12-19 — P256 native specialist feint/action identity gap (diagnostic)
 
