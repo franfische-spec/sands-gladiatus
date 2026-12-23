@@ -1,5 +1,5 @@
 
-## 2026-12-22 — P259 exact-head CI update
+## 2026-12-22 — P259 final exact-head CI verification
 
 - Exact-head Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792) passed all 9 steps on Ubuntu and all 9 on Windows for code/test HEAD `960f575dd82da67c6763449beeed1930e1564256`.
 - Exact-head Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) was at 24/55 steps with zero failures at last check; the native matchup matrix was active. The new P259 mastery test and legacy equipment import/save/combat suite had passed earlier in the same run.
