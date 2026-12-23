@@ -40,8 +40,8 @@ func _run() -> void:
 			"retiarius": {"name": "Retiarius", "technique": "Net Cast"}
 		},
 		"equipment": {
-			"sword": {"id": "sword", "slot": "weapon", "weaponType": "sword"},
-			"bow": {"id": "bow", "slot": "weapon", "weaponType": "bow"},
+			"sword": {"id": "sword", "slot": "weapon", "weaponType": "sword", "classes": ["murmillo", "dimachaerus"]},
+			"bow": {"id": "bow", "slot": "weapon", "weaponType": "bow", "classes": ["sagittarius"]},
 			"sidearm": {"id": "sidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": ["dimachaerus", "samurai"]}
 		},
 		"classSkillTrees": {
