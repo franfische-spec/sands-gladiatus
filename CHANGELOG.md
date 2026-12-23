@@ -1,8 +1,16 @@
 
+## 2026-12-23 — P260 offhand proficiency compatibility
+
+- Hardened CombatProficiency._offhand_weapon(): the secondary item must be a catalogue dictionary in the offhandWeapon slot, have type dual or sidearm, and include the fighter's school. Empty class lists remain universal under the P258 compatibility contract.
+- This fixes the independent resolver boundary that could classify a wrong-school or wrong-slot offhand item as sword proficiency for an otherwise unarmed fighter if called before loadout normalization. Normal combat preparation already sanitized the saved loadout; no live-combat damage leak is claimed.
+- Added native cases for a compatible Murmillo sidearm, universal sidearm, wrong-school sidearm, primary-slot item in the offhand slot, invalid weapon type and paired-blade dual item. No damage/mastery formula, save schema, sidearm transition or cadence changes.
+- P260 exact-head CI pending on chatgpt/p260-offhand-proficiency-validation.
+
+
 ## 2026-12-22 — P259 final exact-head CI verification
 
 - Exact-head Game CI [51217335792](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335792) passed all 9 steps on Ubuntu and all 9 on Windows for code/test HEAD `960f575dd82da67c6763449beeed1930e1564256`.
-- Exact-head Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) was at 24/55 steps with zero failures at last check; the native matchup matrix was active. The new P259 mastery test and legacy equipment import/save/combat suite had passed earlier in the same run.
+- Exact-head Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) passed 55 steps with zero failures and one optional diagnostics upload skipped, including the P259 mastery regression, 33,600-match beast matrix, performance profile and Windows/Linux exports.
 
 ## 2026-12-22 — P259 compatible primary weapon mastery
 
