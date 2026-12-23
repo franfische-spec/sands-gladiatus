@@ -2982,3 +2982,23 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 1. Owner plays the Windows/Linux builds to review sling fire orders, the eight-stone counter and unarmed exhaustion fallback in the rendered arena.
 2. Profile on the target GPU; hosted llvmpipe evidence is not hardware sign-off.
 3. Keep P263 isolated; any weapon/class balance adjustment needs a larger comparative sample and a separately scoped review.
+
+
+## P264 — 2026-12-23 Issue #4 legacy/native Beast Hunt reconciliation
+
+- Repository: `franfische-spec/sands-gladiatus`; isolated branch: `chatgpt/p264-issue4-native-beast-reconciliation`; base P263 final documentation HEAD: `1ba5d0b92ff77d778446f77df4a5e7ea52c77c55`. P263 code/test HEAD remains `302c3482e1cb43cce680f75614db1d1e4d186645`.
+- Re-read `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md`, the latest handoff and the Roadmap-linked P262 supplement. Bootstrap/continuity/approval rules were present. P263 had left the Roadmap pointer at P262 despite adding `docs/ARGOS_HANDOFF_P263.md`; this checkpoint repairs the supplement index and links P264 as latest.
+- Prometheor plugin: Auto-Delegate was on and `list_agents` showed ChatGPT scheduled plus OpenCode scheduled/non-personal. `delegate(auto:true)` returned `personal_agent_needed`; nothing was queued. Work continued directly through GitHub.
+- Audited the current Issue #4 and Issue #14 bodies, `docs/COMBAT_BALANCE_AUDIT.md`, native beast rules/controller, P257 audit runner and its exact artifact. Issue #4's 14.4% P8 result belongs to the legacy JavaScript three-stage chained card; it is not current native single-beast evidence.
+- Verified P257 artifact [17653425550](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102224/artifacts/17653425550), audit ID `P257-native-single-beast-primary-weapon-modifiers`, JSON SHA-256 `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`, Markdown SHA-256 `d84e8c856552399f8627555135972615e305aa750b621d26b4f66d682a06bec4`.
+- P257's 336 cells / 33,600 standalone bouts produced 32,088 wins, 1,512 losses, zero draws/timeouts. Murmillo was 1,940/2,100 = 92.38% overall. By beast: Syrian Wolf 681/700 = 97.29%; Numidian Lion 640/700 = 91.43%; Old Lion 619/700 = 88.43%. P257 applies native primary weapon non-damage modifiers once; Murmillo's gladius has none, so its rate remains 92.38% from P255.
+- Source-path check: `tools/run_native_beast_matchup_audit.gd:203-225` duplicates a fresh fighter, instantiates a new `CombatSimulator`, and calls `start_beast_encounter()` per sample. `scripts/combat_simulator.gd` requires one fighter and one beast for that flow. `scripts/beast_combat_rules.gd:110-122` implements native stochastic rounding, not the legacy integer-floor path.
+- Interpretation: P8 14.4% is the legacy chained clear rate, while 92.38%/88.43% are current native standalone outcomes. Neither can stand in for the other's event. The native three-stage card/recovery/Medicus/reward lifecycle remains unported and unmeasured.
+- Changed only documentation: `docs/ISSUE-4-NATIVE-BEAST-RECONCILIATION.md`, `docs/COMBAT_BALANCE_AUDIT.md`, `ROADMAP.md`, `CHANGELOG.md`, and this handoff. No gameplay/balance source, tests, Issue #4/#14, PR, merge, release or `main` state changed. Public Issue #4 was left untouched pending owner approval for that publishing action.
+- Inherited exact-code/test-head Game CI [51309102041](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102041) passed 809/809 on Ubuntu and Windows. Inherited Godot Native CI [51309102224](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102224) passed 58 steps, zero failures, one optional diagnostics upload skipped. No new CI was run because P264 changes only Markdown; these runs validate code/test HEAD `302c3482e1cb43cce680f75614db1d1e4d186645`, not the later documentation commit.
+- Default branch `main` remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`. No PR exists for P264; existing PRs were not touched.
+
+**Next actions**
+1. Obtain owner approval before updating the public Issue #4 description to reflect the superseded migration note and current evidence.
+2. Keep the full three-stage Beast Hunt migration/recovery/reward work behind the existing Issue #14 approval gate.
+3. After that work is separately authorized, add a deterministic chained-event audit with stage-entry HP, inter-stage recovery, Medicus, settlement and final clear-rate telemetry; do not repeat the standalone matrix as a proxy.

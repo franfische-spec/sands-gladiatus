@@ -1,3 +1,9 @@
+## 2026-12-23 — P264 Issue #4 legacy/native Beast Hunt reconciliation
+
+- Reconciled the P8 legacy three-stage Murmillo clear rate (14.4%) with the P257 native standalone encounter matrix (92.38% overall; 88.43% versus Old Lion). These are different event lifecycles and must not be compared as equivalent win rates.
+- Downloaded and rechecked P257 artifact [17653425550](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51309102224/artifacts/17653425550); JSON/Markdown hashes match the recorded P257 report. Confirmed the standalone runner creates a fresh fighter and starts one native beast encounter per sample.
+- Added the reconciliation report and updated the balance audit, roadmap handoff pointer and continuity handoff. No runtime, balance, Issue #4/#14, PR or main change; P264 is documentation-only.
+
 
 ## 2026-12-23 — P263 focused sling/beast audit
 

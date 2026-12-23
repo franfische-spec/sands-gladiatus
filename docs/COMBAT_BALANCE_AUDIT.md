@@ -247,3 +247,19 @@ Retiarius gained 43 wins and Laquearius 64 wins across their 2,100 bouts each. T
 
 The exact-head corrected-report run [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359) produced artifact [17612201954](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359/artifacts/17612201954). Both files were downloaded and inspected: the Markdown heading is now `# P257 — Native single-beast primary-weapon modifier audit`, and the summary explicitly records the non-damage weapon attributes and separate damage path. JSON auditId is `P257-native-single-beast-primary-weapon-modifiers`; all 336 cells/33,600 matches remain unchanged, with 32,088 wins, 1,512 losses, zero draws, zero timeouts and no failures. JSON SHA-256 `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`; Markdown SHA-256 `d84e8c856552399f8627555135972615e305aa750b621d26b4f66d682a06bec4`.
 
+
+
+## P264 — Issue #4 legacy/native Beast Hunt reconciliation (2026-12-23)
+
+Issue #4's P8 Murmillo result of **14.4%** is the legacy JavaScript three-stage chained Beast Hunt clear rate, not a current native one-beast rate. The old report describes the Old Lion as the final stage, the legacy defense breakpoint `floor(5 × 0.65) = floor(6 × 0.65) = 3`, and only 15% between-bout recovery. Preserve it as historical evidence for that legacy event.
+
+The current Godot implementation is a different scope:
+- P206 added a standalone one-fighter/one-beast Arena encounter.
+- P254 changed native beast defense to stochastic rounding, `floor(max(0, defense) × 0.65 + rollFraction)`, retaining 65% expected armor mitigation while removing the integer-floor dead zone.
+- P255/P257 audited 16 schools × 3 beasts × 7 weather states (336 cells / 33,600 standalone bouts). P257 reported Murmillo at **1,940/2,100 = 92.38%** overall. Against Old Lion specifically it was **619/700 = 88.43%**; Syrian Wolf 681/700 = 97.29%, Numidian Lion 640/700 = 91.43%.
+
+P257's audit runner creates a fresh fighter copy and calls `CombatSimulator.start_beast_encounter()` for one beast per sample; the native controller enforces one fighter and one beast. It does not simulate a card, carry HP between stages or apply three-stage between-bout recovery. Murmillo uses a gladius with no non-damage primary-weapon modifiers, so its 92.38% result is unchanged between P255 and P257.
+
+**Interpretation:** the 14.4% legacy chained completion rate and 92.38% native standalone rate (88.43% vs Old Lion) are not like-for-like. There is no measured current-native three-stage clear rate because that card's recovery, Medicus, reward and settlement lifecycle remains unported. Do not subtract the percentages, infer a native chain rate or tune Murmillo/Old Lion constants from this comparison.
+
+Source verification and artifact hashes are recorded in [P264 reconciliation](ISSUE-4-NATIVE-BEAST-RECONCILIATION.md). Public Issue #4 and Issue #14 were not edited; no runtime or balance code changed.

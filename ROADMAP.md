@@ -8,7 +8,9 @@
 >
 > **P259 historical handoff supplement:** [docs/ARGOS_HANDOFF_P259.md](docs/ARGOS_HANDOFF_P259.md).
 > **P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md](docs/ARGOS_HANDOFF_P260.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P262.md](docs/ARGOS_HANDOFF_P262.md).
+> **P262 historical handoff supplement:** [docs/ARGOS_HANDOFF_P262.md](docs/ARGOS_HANDOFF_P262.md).
+> **P263 historical handoff supplement:** [docs/ARGOS_HANDOFF_P263.md](docs/ARGOS_HANDOFF_P263.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P264.md](docs/ARGOS_HANDOFF_P264.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
