@@ -552,7 +552,8 @@ func _resolve_beast_attack(beast: Dictionary, fighter: Dictionary, attack_profil
 		], str(fighter.get("id", "")), str(beast.get("id", "")), {
 			"beastAttack": true,
 			"attackStyle": attack_style,
-			"damage": 0
+			"damage": 0,
+			"strengthPenalty": strength_penalty
 		})
 		return
 	var damage := int(resolution.get("damage", 0))
@@ -652,26 +653,29 @@ func set_actor_order(fighter_id: String, order: String, target_id: String = "") 
 		return {"ok": false, "reason": "specialist-action-unavailable"}
 	if order in ["sidearm", "ranged", "reload", "signature", "technique"]:
 		var solo_bout := not bool(battle.get("teamBattle", false)) and not bool(battle.get("freeForAll", false))
-		if not solo_bout or found_side != "players":
-			return {"ok": false, "reason": "solo-only-order"}
 		var primary_weapon_type := str(actor.get("weaponType", "melee"))
 		if order in ["signature", "technique"] and specialist_actor:
+			if found_side != "players":
+				return {"ok": false, "reason": "player-only-order"}
 			if bool(actor.get("signatureTechniqueUsed", false)) or float(actor.get("stamina", 0.0)) < 13.0:
 				return {"ok": false, "reason": "signature-not-ready"}
+		elif order in ["sidearm", "ranged", "reload", "signature"]:
+			if not solo_bout or found_side != "players":
+				return {"ok": false, "reason": "solo-only-order"}
+			if order == "sidearm" and primary_weapon_type not in ["bow", "crossbow"]:
+				return {"ok": false, "reason": "not-a-ranged-fighter"}
+			elif order == "sidearm" and not bool(actor.get("hasSidearm", false)):
+				return {"ok": false, "reason": "no-compatible-sidearm"}
+			elif order == "ranged" and primary_weapon_type not in ["bow", "crossbow"]:
+				return {"ok": false, "reason": "not-a-ranged-fighter"}
+			elif order == "reload" and (primary_weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0):
+				return {"ok": false, "reason": "reload-unavailable"}
+			elif order == "signature":
+				var signature_id := _ranged_signature_id(actor)
+				if signature_id.is_empty() or bool(actor.get("signatureShotUsed", false)) or int(actor.get("ammo", 0)) <= 0 or (primary_weapon_type == "crossbow" and not bool(actor.get("loaded", true))):
+					return {"ok": false, "reason": "signature-not-ready"}
 		elif order == "technique":
 			return {"ok": false, "reason": "specialist-action-unavailable"}
-		elif order == "sidearm" and primary_weapon_type not in ["bow", "crossbow"]:
-			return {"ok": false, "reason": "not-a-ranged-fighter"}
-		elif order == "sidearm" and not bool(actor.get("hasSidearm", false)):
-			return {"ok": false, "reason": "no-compatible-sidearm"}
-		elif order == "ranged" and primary_weapon_type not in ["bow", "crossbow"]:
-			return {"ok": false, "reason": "not-a-ranged-fighter"}
-		elif order == "reload" and (primary_weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0):
-			return {"ok": false, "reason": "reload-unavailable"}
-		elif order == "signature":
-			var signature_id := _ranged_signature_id(actor)
-			if signature_id.is_empty() or bool(actor.get("signatureShotUsed", false)) or int(actor.get("ammo", 0)) <= 0 or (primary_weapon_type == "crossbow" and not bool(actor.get("loaded", true))):
-				return {"ok": false, "reason": "signature-not-ready"}
 	actor["manualOrder"] = order
 	actor["manualTargetId"] = target_id if not target_id.is_empty() and order != "autonomous" else ""
 	if order == "autonomous":
@@ -1318,7 +1322,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 				"weaponDamage": active_weapon_damage,
 				"ranged": false,
 				"attackAction": resolved_action,
-				"signatureTechnique": specialist_signature_name if specialist_technique else ""
+				"signatureTechnique": specialist_signature_name if specialist_technique else "",
+				"strengthPenalty": strength_penalty
 			})
 			return
 
@@ -1332,6 +1337,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		var evade_details: Dictionary = {"signatureTechnique": signature_id} if signature_shot else {"attackAction": resolved_action}
 		if specialist_technique:
 			evade_details["signatureTechnique"] = specialist_signature_name
+		evade_details["strengthPenalty"] = strength_penalty
 		_emit("evade", "%s slips clear of %s's %s." % [str(defender["name"]), str(attacker["name"]), move_name], str(defender.get("id", "")), str(attacker.get("id", "")), evade_details)
 		return
 
