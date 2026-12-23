@@ -55,6 +55,8 @@ test('the loadout validator requires both the catalogue slot and school compatib
 test('native regressions cover incompatible legacy pieces and preserve valid equipment and metadata', () => {
   for (const itemId of ['"head": "trident"', '"chest": "lorica"', '"weapon": "crossbow"', '"offhandWeapon": "twinDagger"']) {
     assert.ok(equipmentNative.includes(itemId), 'missing invalid loadout fixture: ' + itemId);
+  }
+  for (const itemId of ['"head": "leatherCap"', '"chest": "lorica"', '"weapon": "crossbow"', '"offhandWeapon": "twinDagger"']) {
     assert.ok(native.includes(itemId), 'missing persisted legacy fixture: ' + itemId);
   }
   for (const itemId of ['"shoulders": "paddedMantle"', '"waist": "pteruges"', '"legs": "leatherGreaves"', '"shield": "wickerHunterShield"']) {
