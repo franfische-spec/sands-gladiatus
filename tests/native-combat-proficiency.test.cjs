@@ -15,6 +15,13 @@ const workflow = read('.github/workflows/godot-native.yml');
 const nativeTest = read('tests/combat_proficiency_native_test.gd');
 const p260Handoff = read('docs/ARGOS_HANDOFF_P260.md');
 
+function block(source, declaration) {
+  const start = source.indexOf(declaration);
+  assert.ok(start >= 0, 'missing ' + declaration);
+  const end = source.indexOf('\nfunc ', start + declaration.length);
+  return source.slice(start, end < 0 ? source.length : end);
+}
+
 test('seven proficiency tracks normalize to ten ranks and cap action awards', () => {
   for (const category of ['sword', 'spear', 'bow', 'crossbow', 'dualWield', 'unarmed', 'disarm']) {
     assert.match(proficiency, new RegExp('"' + category + '"'));
