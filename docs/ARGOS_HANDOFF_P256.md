@@ -76,3 +76,15 @@ This P256 checkpoint is a read-only diagnostic, source-contract tests and CI wir
 3. Only after the owner agrees to implement the native feint/signature port, modify the runtime and compare a post-port audit against the immutable P255 baseline.
 
 **Boundary:** diagnostic and source-contract work only; no production gameplay or balance changes.
+
+## Follow-up verification — 2026-12-22
+
+This section supersedes the earlier pending-validation wording above.
+
+- Final P256 code/test HEAD: `0d04dc2aaca012ad7b62f5772b126a73f40a5a24` on `chatgpt/p256-native-beast-specialist-diagnostics`.
+- Exact-head Game CI [51207176694](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207176694): **success** on Ubuntu and Windows.
+- Exact-head Godot Native CI [51207184099](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207184099): **success**, 54 successful steps, zero failures; one optional diagnostics upload skipped. It completed the native single-beast school/weather audit, pixel-art tests, Arena captures, frame-budget profile and Windows/Linux desktop exports.
+- Native school/weather report artifact: [17609263934](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207184099/artifacts/17609263934). Stage 2 track/contact, arena frame-budget, pixel atlas and desktop-build artifacts were also uploaded by that exact run.
+- The final source/test validation required only continuity/source-contract corrections and an optional-report upload guard; no combat runtime, weapon values, raw stats, save schema or balance coefficients changed.
+- P256 remains a verified read-only diagnostic. The next separate implementation lane is P257 primary weapon attribute modifiers; P256's feint/signature port remains unimplemented and separate.
+
