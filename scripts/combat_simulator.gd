@@ -522,8 +522,14 @@ func _advance_beast_actor(beast: Dictionary, fighter: Dictionary, dt: float) -> 
 		})
 
 func _resolve_beast_attack(beast: Dictionary, fighter: Dictionary, attack_profile: Dictionary) -> void:
+	var attacking_beast: Dictionary = beast
+	var strength_penalty := maxi(0, int(beast.get("enemyWeakening", 0)))
+	if strength_penalty > 0:
+		attacking_beast = beast.duplicate(true)
+		attacking_beast["strength"] = maxi(1, int(attacking_beast.get("strength", 1)) - strength_penalty)
+		beast["enemyWeakening"] = 0
 	var resolution := BEAST_RULES_SCRIPT.resolve_beast_attack(
-		beast,
+		attacking_beast,
 		fighter,
 		rng.randf_range(0.0, 3.999),
 		rng.randf(),
@@ -571,7 +577,8 @@ func _resolve_beast_attack(beast: Dictionary, fighter: Dictionary, attack_profil
 		"beastAttack": true,
 		"attackStyle": attack_style,
 		"guarded": bool(resolution.get("guarded", false)),
-		"weatherSlip": bool(resolution.get("slipped", false))
+		"weatherSlip": bool(resolution.get("slipped", false)),
+		"strengthPenalty": strength_penalty
 	}
 	fighter["phase"] = "fallen" if int(fighter["hp"]) <= 0 else "hit"
 	fighter["phaseTime"] = 0.28
@@ -610,7 +617,7 @@ func set_paused(value: bool) -> void:
 func set_actor_order(fighter_id: String, order: String, target_id: String = "") -> Dictionary:
 	if battle.is_empty() or battle.get("outcome", "ongoing") != "ongoing":
 		return {"ok": false, "reason": "battle-ended"}
-	if order not in ["autonomous", "advance", "retreat", "guard", "hold", "sidearm", "ranged", "reload", "signature"]:
+	if order not in ["autonomous", "advance", "retreat", "guard", "hold", "sidearm", "ranged", "reload", "signature", "feint", "technique"]:
 		return {"ok": false, "reason": "invalid-order"}
 	var found_side := ""
 	var actor_index := -1
@@ -638,20 +645,30 @@ func set_actor_order(fighter_id: String, order: String, target_id: String = "") 
 	var actor: Dictionary = actors[actor_index]
 	if int(actor.get("hp", 0)) <= 0:
 		return {"ok": false, "reason": "fighter-defeated"}
-	if order in ["sidearm", "ranged", "reload", "signature"]:
+	var specialist_actor := _is_specialist_action_actor(actor)
+	if order == "feint" and not specialist_actor:
+		return {"ok": false, "reason": "specialist-action-unavailable"}
+	if order == "technique" and not specialist_actor:
+		return {"ok": false, "reason": "specialist-action-unavailable"}
+	if order in ["sidearm", "ranged", "reload", "signature", "technique"]:
 		var solo_bout := not bool(battle.get("teamBattle", false)) and not bool(battle.get("freeForAll", false))
 		if not solo_bout or found_side != "players":
 			return {"ok": false, "reason": "solo-only-order"}
 		var primary_weapon_type := str(actor.get("weaponType", "melee"))
-		if order == "sidearm" and primary_weapon_type not in ["bow", "crossbow"]:
+		if order in ["signature", "technique"] and specialist_actor:
+			if bool(actor.get("signatureTechniqueUsed", false)) or float(actor.get("stamina", 0.0)) < 13.0:
+				return {"ok": false, "reason": "signature-not-ready"}
+		elif order == "technique":
+			return {"ok": false, "reason": "specialist-action-unavailable"}
+		elif order == "sidearm" and primary_weapon_type not in ["bow", "crossbow"]:
 			return {"ok": false, "reason": "not-a-ranged-fighter"}
-		if order == "sidearm" and not bool(actor.get("hasSidearm", false)):
+		elif order == "sidearm" and not bool(actor.get("hasSidearm", false)):
 			return {"ok": false, "reason": "no-compatible-sidearm"}
-		if order == "ranged" and primary_weapon_type not in ["bow", "crossbow"]:
+		elif order == "ranged" and primary_weapon_type not in ["bow", "crossbow"]:
 			return {"ok": false, "reason": "not-a-ranged-fighter"}
-		if order == "reload" and (primary_weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0):
+		elif order == "reload" and (primary_weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0):
 			return {"ok": false, "reason": "reload-unavailable"}
-		if order == "signature":
+		elif order == "signature":
 			var signature_id := _ranged_signature_id(actor)
 			if signature_id.is_empty() or bool(actor.get("signatureShotUsed", false)) or int(actor.get("ammo", 0)) <= 0 or (primary_weapon_type == "crossbow" and not bool(actor.get("loaded", true))):
 				return {"ok": false, "reason": "signature-not-ready"}
@@ -707,6 +724,8 @@ func _prepare_actor(source: Dictionary, side: int, start_x: float, start_y: floa
 	actor["loaded"] = bool(ranged_state.get("loaded", actor.get("loaded", true))) if actor["weaponType"] == "crossbow" else true
 	actor["rangedSignature"] = _ranged_signature_id(actor)
 	actor["signatureShotUsed"] = false
+	actor["signatureTechniqueUsed"] = false
+	actor["enemyWeakening"] = 0
 	actor["initiativeSeed"] = rng.randf()
 	actor["skillBonuses"] = actor.get("skillBonuses", {}) if actor.get("skillBonuses", {}) is Dictionary else {}
 	actor["combatMemory"] = actor.get("combatMemory", {}).duplicate(true) if actor.get("combatMemory", {}) is Dictionary else {}
@@ -962,7 +981,10 @@ func _advance_actor(actor: Dictionary, target: Dictionary, dt: float) -> void:
 		actor["lastMove"] = "reload"
 		_emit("reload", "%s begins reloading the crossbow." % str(actor.get("name", "The gladiator")), str(actor.get("id", "")), str(target.get("id", "")))
 		return
-	if _should_use_stage2_contact(actor):
+	if _is_specialist_action_actor(actor):
+		var specialist_action := _choose_specialist_action(actor, target, profile)
+		_perform_attack(actor, target, profile, gap, false, false, specialist_action)
+	elif _should_use_stage2_contact(actor):
 		_begin_stage2_attack(actor, target, profile)
 	else:
 		_perform_attack(actor, target, profile, gap)
@@ -1130,10 +1152,93 @@ func _stage2_segment_intersects_rect(start_point: Vector2, end_point: Vector2, r
 	return true
 
 
-func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictionary, gap: float, attack_started: bool = false, attack_is_riposte: bool = false) -> void:
+func _is_specialist_action_actor(actor: Dictionary) -> bool:
+	return str(actor.get("classId", "")).to_lower() in ["retiarius", "laquearius"]
+
+
+func _specialist_mastery(actor: Dictionary) -> int:
+	var level := maxi(1, int(actor.get("level", 1)))
+	return clampi(floori(float(level - 1) / 3.0), 0, 3)
+
+
+func _specialist_expected_damage(actor: Dictionary, target: Dictionary, profile: Dictionary, action: String) -> float:
+	var bonuses: Dictionary = actor.get("skillBonuses", {})
+	var strength := float(actor.get("strength", 4))
+	var technique := float(actor.get("technique", 4))
+	var weapon_damage := float(actor.get("activeWeaponDamage", actor.get("weaponDamage", 2)))
+	var base_damage := (2.0 + strength * 0.72 + technique * 0.22 + weapon_damage) * float(profile.get("damageScale", 1.0))
+	base_damage += float(bonuses.get(str(profile.get("skillKey", "damage")), 0))
+	base_damage += float(bonuses.get("weaponMasteryDamage", 0))
+	base_damage += float(bonuses.get("techniqueDamage", 0))
+	base_damage += float(BEAST_RULES_SCRIPT.target_damage_bonus(actor, target))
+	if action == "feint":
+		base_damage += maxf(0.0, float(actor.get("feintBonus", 0)))
+	var defense := float(target.get("defense", 0)) * 0.36
+	if str(target.get("phase", "guard")) == "guard":
+		var target_bonuses: Dictionary = target.get("skillBonuses", {})
+		defense += 2.0 + float(target_bonuses.get("guardBonus", 0)) * 0.35
+	defense = maxf(0.0, defense - float(bonuses.get("guardPierce", 0)) * 0.32)
+	return maxf(1.0, base_damage - defense)
+
+
+func _choose_specialist_action(actor: Dictionary, target: Dictionary, profile: Dictionary) -> String:
+	if not _is_specialist_action_actor(actor):
+		return "strike"
+	var order := str(actor.get("manualOrder", "autonomous"))
+	if order == "feint":
+		return "feint"
+	if order in ["technique", "signature"]:
+		if not bool(actor.get("signatureTechniqueUsed", false)):
+			return "technique"
+		actor["manualOrder"] = "autonomous"
+
+	var memory: Dictionary = actor.get("combatMemory", {})
+	var pattern: Dictionary = memory.get(_opponent_style_key(target), {})
+	var samples := maxi(0, int(pattern.get("samples", 0)))
+	var streak := maxi(0, int(pattern.get("streak", 0)))
+	var repeated_attack := samples >= 3 and streak >= 2 and str(pattern.get("lastMove", "")) in ["strike", "feint", "technique"]
+	var repeated_defense := samples >= 3 and streak >= 2 and str(pattern.get("lastMove", "")) in ["guard", "parry", "hold", "retreat"]
+	var target_guarded := str(target.get("phase", "guard")) in ["guard", "parry"]
+	var target_health := float(target.get("hp", 0)) / maxf(1.0, float(target.get("maxHp", 1)))
+	var actor_health := float(actor.get("hp", 0)) / maxf(1.0, float(actor.get("maxHp", 1)))
+	var stamina_required := maxf(13.0, float(profile.get("staminaCost", 9.0)) + float(actor.get("strength", 4)) * 0.22)
+	var signature_ready := not bool(actor.get("signatureTechniqueUsed", false)) and float(actor.get("stamina", 0.0)) >= stamina_required
+	var intelligence := int(actor.get("intelligence", 4))
+	if signature_ready and (
+		(target_guarded and intelligence >= 5)
+		or target_health <= 0.55
+		or actor_health <= 0.45
+		or (repeated_attack and streak >= 3)
+	):
+		return "technique"
+
+	var strike_value := _specialist_expected_damage(actor, target, profile, "strike")
+	var feint_value := _specialist_expected_damage(actor, target, profile, "feint")
+	if (target_guarded or repeated_defense or (repeated_attack and streak >= 3)) and feint_value >= strike_value:
+		return "feint"
+	if str(actor.get("classId", "")).to_lower() == "retiarius" and float(target.get("defense", 0)) >= float(actor.get("technique", 4)) + 2.0 and feint_value > strike_value:
+		return "feint"
+	return "strike"
+
+
+func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictionary, gap: float, attack_started: bool = false, attack_is_riposte: bool = false, attack_action: String = "strike") -> void:
 	var agility := float(attacker.get("agility", 4))
 	var technique := float(attacker.get("technique", 4))
 	var strength := float(attacker.get("strength", 4))
+	var strength_penalty := maxi(0, int(attacker.get("enemyWeakening", 0)))
+	if strength_penalty > 0:
+		strength = maxf(1.0, strength - float(strength_penalty))
+		attacker["enemyWeakening"] = 0
+	var class_id := str(attacker.get("classId", "")).to_lower()
+	var specialist_feint := _is_specialist_action_actor(attacker) and attack_action == "feint"
+	var specialist_technique := _is_specialist_action_actor(attacker) and attack_action == "technique" and not bool(attacker.get("signatureTechniqueUsed", false))
+	var specialist_signature_name := str(attacker.get("techniqueName", "Signature technique"))
+	var specialist_mastery := _specialist_mastery(attacker)
+	if specialist_technique:
+		attacker["signatureTechniqueUsed"] = true
+		if str(attacker.get("manualOrder", "autonomous")) in ["technique", "signature"]:
+			attacker["manualOrder"] = "autonomous"
+	var resolved_action := "technique" if specialist_technique else "feint" if specialist_feint else "strike"
 	var perception := float(attacker.get("perception", 4))
 	var defense := float(defender.get("defense", 3))
 	var reflexes := float(defender.get("reflexes", 4))
@@ -1158,6 +1263,8 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	if signature_shot:
 		attacker["signatureShotUsed"] = true
 		attacker["manualOrder"] = "ranged"
+	if specialist_technique and not attack_started:
+		attacker["manualOrder"] = "autonomous"
 	var attack_speed := clampf(float(profile.get("interval", 1.0)) - agility * 0.032 - tempo_bonus * 0.035, 0.58, 1.65)
 	var efficiency := clampf(float(attack_bonuses.get("staminaEfficiency", 0)) * 0.035, 0.0, 0.34)
 	var stamina_cost := float(profile.get("staminaCost", 10.0)) * (1.0 - efficiency) + strength * 0.22
@@ -1166,7 +1273,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		attacker["cooldown"] = maxf(0.30, attack_speed / maxf(0.68, fatigue) + rng.randf_range(-0.09, 0.13))
 		attacker["stamina"] = maxf(0.0, float(attacker["stamina"]) - stamina_cost)
 		attacker["phase"] = "riposte" if is_riposte else "attack"
-		attacker["phaseTime"] = float(profile.get("riposteDuration" if is_riposte else "strikeDuration", 0.24))
+		attacker["phaseTime"] = float(profile.get("riposteDuration" if is_riposte else "strikeDuration", 0.24)) * (0.82 if specialist_feint else 1.15 if specialist_technique else 1.0)
 		attacker["attacks"] = int(attacker.get("attacks", 0)) + 1
 		# A deliberate attack attempt earns use-based proficiency, including a
 		# parried or evaded attempt; waiting, movement and passive damage do not.
@@ -1177,7 +1284,7 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		attacker["ammo"] = maxi(0, int(attacker.get("ammo", 0)) - 1)
 		if str(attacker.get("weaponType", "")) == "crossbow":
 			attacker["loaded"] = false
-	var move_name := "signature-shot" if signature_shot else "shot" if ranged else "strike"
+	var move_name := "signature-shot" if signature_shot else "shot" if ranged else "technique" if specialist_technique else "feint" if specialist_feint else "strike"
 	attacker["lastMove"] = move_name
 	if signature_shot:
 		var projectile_name := "bolt" if str(attacker.get("weaponType", "")) == "crossbow" else "arrow"
@@ -1209,7 +1316,9 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 			_emit("parry", "%s turns aside %s's attack and threatens a riposte." % [str(defender["name"]), str(attacker["name"])], str(defender.get("id", "")), str(attacker.get("id", "")), {
 				"weaponType": active_weapon_type,
 				"weaponDamage": active_weapon_damage,
-				"ranged": false
+				"ranged": false,
+				"attackAction": resolved_action,
+				"signatureTechnique": specialist_signature_name if specialist_technique else ""
 			})
 			return
 
@@ -1220,7 +1329,9 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		defender["stamina"] = maxf(0.0, float(defender["stamina"]) - 2.2)
 		attacker["combo"] = 0
 		attacker["balance"] = maxf(0.0, float(attacker.get("balance", 100.0)) - 2.0)
-		var evade_details: Dictionary = {"signatureTechnique": signature_id} if signature_shot else {}
+		var evade_details: Dictionary = {"signatureTechnique": signature_id} if signature_shot else {"attackAction": resolved_action}
+		if specialist_technique:
+			evade_details["signatureTechnique"] = specialist_signature_name
 		_emit("evade", "%s slips clear of %s's %s." % [str(defender["name"]), str(attacker["name"]), move_name], str(defender.get("id", "")), str(attacker.get("id", "")), evade_details)
 		return
 
@@ -1230,6 +1341,12 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var base_damage := 2.0 + strength * 0.72 + technique * 0.22 + float(active_weapon_damage)
 	base_damage *= float(profile.get("damageScale", 1.0))
 	base_damage += damage_bonus + technique_bonus
+	if specialist_feint:
+		base_damage += maxf(0.0, float(attacker.get("feintBonus", 0)))
+	elif specialist_technique:
+		base_damage += float(specialist_mastery)
+		if class_id == "retiarius":
+			base_damage += maxf(0.0, float(attacker.get("feintBonus", 0)))
 	var combo := mini(4, int(attacker.get("combo", 0)))
 	if is_riposte:
 		base_damage += 2.0 + float(attack_bonuses.get("riposte", 0))
@@ -1254,6 +1371,15 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		damage = maxi(1, int(round(float(damage) * (1.5 + float(attack_bonuses.get("critDamage", 0)) * 0.01))))
 	var current_hp := int(defender.get("hp", 0))
 	defender["hp"] = maxi(0, current_hp - damage)
+	var specialist_weaken := 0
+	if int(defender["hp"]) > 0:
+		var weaken_bonus := maxi(0, int(attack_bonuses.get("weaken", 0)))
+		if specialist_technique:
+			specialist_weaken = (3 if class_id == "retiarius" else 4) + specialist_mastery + weaken_bonus
+		elif specialist_feint and class_id == "laquearius":
+			specialist_weaken = 1 + weaken_bonus
+		if specialist_weaken > 0:
+			defender["enemyWeakening"] = maxi(int(defender.get("enemyWeakening", 0)), specialist_weaken)
 	if damage >= 3 and int(defender["hp"]) > 0:
 		var injury_events: Array = defender.get("injuryEvents", [])
 		injury_events.append({
@@ -1274,7 +1400,12 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 	var signature_balance_bonus := _ranged_signature_balance_bonus(signature_id) if signature_shot else 0.0
 	var balance_damage := 5.5 + float(attack_bonuses.get("balanceDamage", 0)) * 0.7 + strength * 0.25 + signature_balance_bonus
 	defender["balance"] = maxf(0.0, float(defender.get("balance", 100.0)) - balance_damage)
-	var message := "%s %s %s for %d damage." % [str(attacker["name"]), "shoots" if ranged else "strikes", str(defender["name"]), damage]
+	var action_verb := "shoots" if ranged else "strikes"
+	if specialist_technique:
+		action_verb = "uses %s on" % specialist_signature_name
+	elif specialist_feint:
+		action_verb = "feints against"
+	var message := "%s %s %s for %d damage." % [str(attacker["name"]), action_verb, str(defender["name"]), damage]
 	if critical:
 		message += " CRITICAL HIT."
 	if weather_slip:
@@ -1292,8 +1423,14 @@ func _perform_attack(attacker: Dictionary, defender: Dictionary, profile: Dictio
 		"weaponType": active_weapon_type,
 		"weaponDamage": active_weapon_damage,
 		"ranged": ranged,
-		"rearAttack": rear_attack_bonus > 0.0
+		"rearAttack": rear_attack_bonus > 0.0,
+		"attackAction": resolved_action,
+		"strengthPenalty": strength_penalty
 	}
+	if specialist_technique:
+		impact_details["signatureTechnique"] = specialist_signature_name
+	if specialist_weaken > 0:
+		impact_details["weakenApplied"] = specialist_weaken
 	if signature_shot:
 		impact_details["signatureTechnique"] = signature_id
 	_emit("hit", message, str(attacker.get("id", "")), str(defender.get("id", "")), impact_details)
