@@ -20,6 +20,7 @@ const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
 const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^\]]+\]\((docs\/ARGOS_HANDOFF_P\d+\.md)\)/)?.[1];
 if (!latestHandoffPath) throw new Error('ROADMAP.md must link the newest numbered handoff supplement');
 const handoffSupplement = fs.readFileSync(path.join(root, latestHandoffPath), 'utf8');
+const p265Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P265.md'), 'utf8');
 const p251Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P251.md'), 'utf8');
 const p256Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P256.md'), 'utf8');
 const p257Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P257.md'), 'utf8');
@@ -213,11 +214,14 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P265.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P266.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P265 — Native solo three-stage Beast Hunt card/m);
-  assert.match(handoffSupplement, /three-stage/);
-  assert.match(handoffSupplement, /exact Godot RNG state/);
+  assert.match(handoffSupplement, /^# P266 — Native ludus visual scale/m);
+  assert.match(handoffSupplement, /1600×900/);
+  assert.match(handoffSupplement, /Live Windows render/);
+  assert.match(p265Handoff, /^# P265 — Native solo three-stage Beast Hunt card/m);
+  assert.match(p265Handoff, /three-stage/);
+  assert.match(p265Handoff, /exact Godot RNG state/);
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
   assert.match(p264Handoff, /^# P264 — Issue #4 legacy\/native Beast Hunt reconciliation/m);
   assert.match(p260Handoff, /^# P260 — Validate offhand equipment before proficiency categories/m);

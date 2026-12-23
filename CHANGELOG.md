@@ -1,3 +1,8 @@
+## 2026-12-23 — Native ludus visual scale
+
+- Matched the default game window to its 1600×900 authored viewport. The former 1280×720 startup reduced the ludus interface and courtyard to 80% scale, making small labels and fighter silhouettes harder to read on the reviewed 2560×1440 display.
+- Added source contracts for the startup size and updated the versioned checkpoint tests to P266. Godot 4.7.2 rendered the running estate at 1600×900; full Node suite passed 811/811 and the native Ludus test passed. No art assets or gameplay data changed.
+
 ## 2026-12-23 - P265 transactional stage persistence
 
 - Beast Hunt intermission advancement and bout-start saves now restore the prior campaign state when persistence fails, keeping the stage retryable instead of leaving an advanced or `bout_active` card without a live bout.

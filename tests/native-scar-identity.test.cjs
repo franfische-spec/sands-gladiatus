@@ -38,7 +38,7 @@ test('the newest numbered roadmap supplement is unique and historical handoffs s
   assert.ok(roadmap.includes('**P238 historical handoff supplement:** [docs/ARGOS_HANDOFF_P238.md]'));
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P237.md]'));
   assert.ok(roadmap.includes('## P239 — School-specific gait and weight-transfer pass'));
-  assert.equal(Number(latest[2]), 265, 'the latest handoff link must point to the current P265 native Beast Hunt chain checkpoint');
+  assert.equal(Number(latest[2]), 266, 'the latest handoff link must point to the current P266 native ludus visual scale checkpoint');
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
   assert.ok(roadmap.includes('**P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md]'));
 });

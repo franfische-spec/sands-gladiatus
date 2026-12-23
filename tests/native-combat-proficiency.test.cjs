@@ -35,8 +35,8 @@ test('eight proficiency tracks normalize to ten ranks and cap action awards', ()
   assert.match(proficiency, /var requested := clampi\(amount, 0, MAX_GAIN_PER_ACTION\)/);
 });
 
-test('P265 is the unique current handoff and P264 is historical in the roadmap', () => {
-  const pointer = '**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P265.md](docs/ARGOS_HANDOFF_P265.md).';
+test('P266 is the unique current handoff and P265/P264 are historical in the roadmap', () => {
+  const pointer = '**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P266.md](docs/ARGOS_HANDOFF_P266.md).';
   assert.equal(roadmap.split('**Latest handoff supplement:').length - 1, 1);
   assert.ok(roadmap.includes(pointer));
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));

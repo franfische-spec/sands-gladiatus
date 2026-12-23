@@ -1,4 +1,13 @@
 
+## P266 — 2026-12-23 native ludus visual scale
+
+- Repository `franfische-spec/sands-gladiatus`; working branch `chatgpt/p266-native-window-scale`, created from fetched P265 remote HEAD `6a440ac` so prior remote work is retained without rewriting history.
+- Installed official Godot 4.7.2 (SHA-256 checked against its release asset digest), imported the native project and launched the estate in the editor.
+- Inspection found the game designed at 1600×900 but starting at 1280×720 on a 2560×1440 monitor, scaling the entire ludus UI to 80%. Changed startup window overrides to 1600×900 and added a regression contract in `tests/native-ludus-interface.test.cjs`.
+- Rendered Godot window visibly reported 1600×900 and showed the estate, navigation, fighter sprites and lower information panels at the intended size. This verifies that screen's startup scale only; not a full playthrough or target-GPU profile.
+- Full `node --test`: 811/811 passed. Godot 4.7.2 headless editor import and `tests/ludus_interface_native_test.gd` both exited successfully. `git diff --check` passed. No exact-head CI has run for this change yet.
+- Latest supplement: [P266 handoff](docs/ARGOS_HANDOFF_P266.md). Next: review a smaller display/window size, run focused native suite and exact-head CI after checkpoint. Editor-generated `.godot/`, `.uid`, `.import` files remain untracked and must be excluded.
+
 ## P265 — 2026-12-23 native solo three-stage Beast Hunt card (CI contract fixes in progress)
 
 - Repository: franfische-spec/sands-gladiatus; isolated branch chatgpt/p265-native-chained-beast-hunt. Code/test commit before contract cleanup: d671f55e170ae47c4ac01da93dd347a77360d22d.

@@ -12,6 +12,14 @@ const scene = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/ludus
 const main = normalizeSourceText(fs.readFileSync(path.join(root, 'scripts/main.gd'), 'utf8'));
 const native = normalizeSourceText(fs.readFileSync(path.join(root, 'tests/ludus_interface_native_test.gd'), 'utf8'));
 const capture = normalizeSourceText(fs.readFileSync(path.join(root, 'tools/capture_ludus_canvas.gd'), 'utf8'));
+const project = normalizeSourceText(fs.readFileSync(path.join(root, 'project.godot'), 'utf8'));
+
+test('the native game opens at its designed 1600x900 scale to preserve HUD and courtyard readability', () => {
+  assert.match(project, /window\/size\/viewport_width=1600/);
+  assert.match(project, /window\/size\/viewport_height=900/);
+  assert.match(project, /window\/size\/window_width_override=1600/);
+  assert.match(project, /window\/size\/window_height_override=900/);
+});
 
 test('Step 7 binds the screen-space HUD to real campaign date and resources', () => {
   for (const id of ['HUD_Brand', 'HUD_CampaignDate', 'HUD_Treasury', 'HUD_Grain', 'HUD_Morale']) {

@@ -11,7 +11,7 @@
 > **P262 historical handoff supplement:** [docs/ARGOS_HANDOFF_P262.md](docs/ARGOS_HANDOFF_P262.md).
 > **P263 historical handoff supplement:** [docs/ARGOS_HANDOFF_P263.md](docs/ARGOS_HANDOFF_P263.md).
 > **P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md](docs/ARGOS_HANDOFF_P264.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P265.md](docs/ARGOS_HANDOFF_P265.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P266.md](docs/ARGOS_HANDOFF_P266.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -68,6 +68,8 @@ Tracking:
 - [Combat balance investigation](https://github.com/franfische-spec/sands-gladiatus/issues/4)
 
 ## Estate development — Ludus, villa, and grounds
+
+- [x] P266 visual scale correction: default Godot window matches the authored 1600×900 viewport so the yard, fighters and interface retain their intended desktop readability; owner-machine rendered review and startup-size contract passed. Smaller-display review remains open (see [P265 handoff](docs/ARGOS_HANDOFF_P265.md)).
 
 - [x] Expand the estate design beyond the current core facilities into optional martial, care, housing, craft, animal, logistics, administration, security, commercial, residential, cultural, and productive-land branches.
 - [x] Separate the working ludus, the lanista's private/social villa, and the surrounding productive grounds as distinct development layers; keep the public arena entirely separate from the estate map.
