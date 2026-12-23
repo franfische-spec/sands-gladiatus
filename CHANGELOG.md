@@ -1575,3 +1575,11 @@
 - Audited all 220 native equipment records across eight slots and 16 schools; no malformed slot/class/modifier records were found.
 - Identified a deferred legacy migration gap: the legacy catalogue marks weightedSling and leadSling as mid-range `sling` weapons, while the native catalogue omits their weapon type and the Godot combat simulator treats them as melee. Restoring this behavior needs a separately scoped ranged-weapon design; no gameplay code or balance was changed.
 - Evidence and next-step boundaries: `docs/EQUIPMENT-COMPATIBILITY-AUDIT.md` and the P261 section of `docs/ARGOS_HANDOFF.md`.
+
+
+## 2026-12-23 — P262 native sling ranged family
+
+- Restored weightedSling and leadSling as a distinct Godot ranged weapon type with eight-stone capacity, mid-range combat profile, solo sidearm/unarmed fallback and sling-specific weather drift.
+- Added an independent ten-rank sling proficiency track with backward-compatible zero-default normalization.
+- Extended Arena Command, ammunition HUD and native/Node regressions without changing bow/crossbow behavior, base stats, save schema or paused sprite/animation work.
+- Exact-head CI is recorded in the P262 handoff after completion.
