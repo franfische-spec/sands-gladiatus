@@ -51,6 +51,7 @@ test('P263 deterministic report runs in native CI and uploads JSON and Markdown 
   assert.ok(nativeWorkflow.includes('art/generated/sling-beast-audit/native-sling-beast-audit.json'));
   assert.ok(nativeWorkflow.includes('art/generated/sling-beast-audit/native-sling-beast-audit.md'));
   assert.ok(nativeWorkflow.includes('blood-and-laurel-native-sling-beast-audit'));
+  assert.ok(nativeWorkflow.includes('NATIVE SLING BEAST AUDIT COMPLETE: cells=84 matches=8400 schools=2 weapons=2 beasts=3 weather=7 deterministic=true timeouts='));
   assert.ok(gameWorkflow.includes('chatgpt/p263-sling-beast-matchup-audit'));
   assert.ok(nativeWorkflow.includes('chatgpt/p263-sling-beast-matchup-audit'));
 });
