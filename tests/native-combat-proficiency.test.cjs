@@ -35,12 +35,12 @@ test('eight proficiency tracks normalize to ten ranks and cap action awards', ()
   assert.match(proficiency, /var requested := clampi\(amount, 0, MAX_GAIN_PER_ACTION\)/);
 });
 
-test('P260 is the unique current handoff in the roadmap', () => {
+test('P262 is the unique current handoff in the roadmap', () => {
   const pointer = '**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P262.md](docs/ARGOS_HANDOFF_P262.md).';
   assert.equal(roadmap.split('**Latest handoff supplement:').length - 1, 1);
   assert.ok(roadmap.includes(pointer));
   assert.ok(roadmap.includes('**P259 historical handoff supplement:** [docs/ARGOS_HANDOFF_P259.md]'));
-  assert.ok(roadmap.includes('**P261 historical handoff supplement:** [docs/ARGOS_HANDOFF_P261.md]'));
+  assert.ok(roadmap.includes('**P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md]'));
 });
 
 test('P260 records the validated offhand compatibility boundary', () => {
