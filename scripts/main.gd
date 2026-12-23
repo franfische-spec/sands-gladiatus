@@ -3498,6 +3498,20 @@ func _on_rehabilitate_fighter_scar(fighter_id: String, scar_index: int) -> void:
 
 func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var fighter := source.duplicate(true)
+	var equipment: Dictionary = database.catalog.get("equipment", {})
+	fighter = COMBAT_EQUIPMENT_RULES_SCRIPT.normalize_fighter_loadout(fighter, equipment)
+	var gear: Dictionary = fighter.get("gear", {})
+	var weapon_id := str(gear.get("weapon", ""))
+	var weapon: Dictionary = equipment.get(weapon_id, {})
+	if weapon.is_empty():
+		weapon = _default_weapon_for(str(fighter.get("classId", "murmillo")))
+		# Resolve the same school-default weapon before proficiency is calculated,
+		# so an invalid legacy primary cannot lend its weapon category to mastery.
+		if weapon_id != "__disarmed__" and not weapon.is_empty():
+			var default_weapon_id := str(weapon.get("id", ""))
+			if not default_weapon_id.is_empty():
+				gear["weapon"] = default_weapon_id
+				fighter["gear"] = gear
 	var mastered_schools: Array = campaign.state.get("masteredSchools", [])
 	var bonuses: Dictionary = skill_system.calculate_bonuses(fighter, database.catalog, mastered_schools)
 	var borrowed_discipline: Dictionary = skill_system.cross_school_discipline(fighter, database.catalog, mastered_schools)
@@ -3510,19 +3524,12 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 		fighter[stat_name] = int(fighter.get(stat_name, 0)) + int(bonuses.get(stat_name, 0)) - campaign.injury_stat_penalty(fighter, stat_name)
 	var lanista_effects: Dictionary = lanista_system.effects(campaign.state.get("lanista", {}))
 	fighter["defense"] = int(fighter.get("defense", 0)) + int(lanista_effects.get("defenseBonus", 0))
-	var equipment: Dictionary = database.catalog.get("equipment", {})
-	fighter = COMBAT_EQUIPMENT_RULES_SCRIPT.normalize_fighter_loadout(fighter, equipment)
-	var gear: Dictionary = fighter.get("gear", {})
 	for slot in ["head", "chest", "shoulders", "waist", "legs", "shield", "offhandWeapon"]:
 		var item_id := str(gear.get(slot, ""))
 		var item: Dictionary = equipment.get(item_id, {})
 		for stat_name in item.get("modifiers", {}).keys():
 			if stat_name != "damage":
 				fighter[stat_name] = int(fighter.get(stat_name, 0)) + int(item.get("modifiers", {}).get(stat_name, 0))
-	var weapon_id := str(gear.get("weapon", ""))
-	var weapon: Dictionary = equipment.get(weapon_id, {})
-	if weapon.is_empty():
-		weapon = _default_weapon_for(str(fighter.get("classId", "murmillo")))
 	fighter = COMBAT_EQUIPMENT_RULES_SCRIPT.apply_primary_weapon_modifiers(fighter, weapon)
 	var weapon_modifiers: Dictionary = weapon.get("modifiers", {})
 	fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1)) + int(lanista_effects.get("damageBonus", 0))
