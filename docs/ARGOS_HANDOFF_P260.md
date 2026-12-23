@@ -9,6 +9,8 @@
 
 Continue the P259 equipment/mastery audit across secondary weapons, sidearms and paired-weapon eligibility. See [P260 offhand compatibility audit](OFFHAND-PROFICIENCY-COMPATIBILITY-AUDIT.md).
 
+Before this guard, a wrong-school offhand, a primary-slot item stored under the offhand key, or a non-weapon offhand entry could be mistaken for a usable sword by `action_category()` when no primary was equipped. Normal combat preparation already normalized the loadout, so this is a resolver-boundary gap, not a claim of an observed normalized-combat damage leak.
+
 ## Implementation
 
 - Hardened `CombatProficiency._offhand_weapon()`: a candidate must be a catalogue dictionary in the `offhandWeapon` slot, have `weaponType` `dual` or `sidearm`, and have an Array of allowed schools.
@@ -28,7 +30,7 @@ Exact-head P260 Game CI and Godot Native CI are pending at initial checkpoint. R
 
 ## Boundaries
 
-- No offhand damage rebalance, no change to sidearm fallback, no dual-wield attack animation/cadence change, no save-schema or economy changes.
+- No combat damage formula, offhand damage rebalance, dual-wield mastery rank/value, sidearm fallback, attack animation/cadence, save-schema or economy changes.
 - P256 specialist signature actions and Issue #14 chained Beast Hunt lifecycle remain approval-gated.
 - No PR, merge, release, `main` mutation or local-PC/editor access.
 
