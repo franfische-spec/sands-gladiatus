@@ -43,6 +43,7 @@ test('P255 baseline report remains wired and is not regenerated under the P257 s
   assert.ok(nativeWorkflow.includes('art/generated/beast-matchup-audit/native-beast-matchup-audit.json'));
   assert.ok(nativeWorkflow.includes('art/generated/beast-matchup-audit/native-beast-matchup-audit.md'));
   assert.ok(nativeWorkflow.includes('blood-and-laurel-native-beast-matchup-audit'));
-  assert.match(nativeWorkflow, /if: github\.ref != 'refs\/heads\/chatgpt\/p257-native-specialist-action-port'/);\n  assert.match(nativeWorkflow, /if: always\(\) && github\.ref != 'refs\/heads\/chatgpt\/p257-native-specialist-action-port' && hashFiles\('art\/generated\/beast-matchup-audit\/\*'\) != ''/);
+  assert.match(nativeWorkflow, /if: github\.ref != 'refs\/heads\/chatgpt\/p257-native-specialist-action-port'/);
+  assert.match(nativeWorkflow, /if: always\(\) && github\.ref != 'refs\/heads\/chatgpt\/p257-native-specialist-action-port' && hashFiles\('art\/generated\/beast-matchup-audit\/\*'\) != ''/);
   assert.ok(gameWorkflow.includes('chatgpt/p255-native-beast-matchup-audit'));
 });
