@@ -134,7 +134,7 @@ static func checkpoint_bout(source: Dictionary, battle_snapshot: Dictionary, rng
 	card["checkpointElapsed"] = maxf(0.0, float(battle_snapshot.get("elapsed", 0.0)))
 	return {"ok": true, "card": card}
 
-static func settle_stage(source: Dictionary, outcome: String, fighter_hp: int, settlement_id: String) -> Dictionary:
+static func settle_stage(source: Dictionary, outcome: String, fighter_hp: int, settlement_id: String, rewards: Dictionary = {}) -> Dictionary:
 	var card := normalize(source)
 	if card.is_empty() or str(card["status"]) != "bout_active":
 		return {"ok": false, "reason": "bout-not-active"}
@@ -150,6 +150,7 @@ static func settle_stage(source: Dictionary, outcome: String, fighter_hp: int, s
 		"stageIndex": int(card["stageIndex"]),
 		"outcome": outcome,
 		"fighterHp": maxi(0, fighter_hp),
+		"rewards": rewards.duplicate(true),
 		"settlementId": settlement_id
 	})
 	settled.append(stage_id)

@@ -6,6 +6,7 @@ const BACKUP_PATH := "user://blood_and_laurel_campaign.backup.json"
 const LEGACY_BACKUP_PATH := "user://blood_and_laurel_legacy_import.json"
 const CORRUPT_BACKUP_PATH := "user://blood_and_laurel_campaign.recovery.json"
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
+const BEAST_HUNT_CARD_SCRIPT = preload("res://scripts/beast_hunt_card.gd")
 const LANISTA_SCRIPT = preload("res://scripts/lanista_progression.gd")
 const DOCTORE_SCRIPT = preload("res://scripts/doctore_progression.gd")
 const MENTORSHIP_SCRIPT = preload("res://scripts/mentorship_progression.gd")
@@ -103,7 +104,9 @@ func create_new_campaign(database: GameDatabase) -> Dictionary:
 		"relationshipHistory": [],
 		"eventLog": ["A new ludus opens its gates."],
 		"legacyImport": {},
-		"rivalHouses": database.rivals.duplicate(true)
+		"rivalHouses": database.rivals.duplicate(true),
+		"activeArenaCard": {},
+		"arenaCardHistory": []
 	}
 
 func load_campaign() -> bool:
@@ -473,6 +476,9 @@ func _normalize_native_state(source: Dictionary) -> Dictionary:
 	normalized["lanista"] = lanista_system.normalize(normalized.get("lanista", lanista_system.default_state()))
 	var normalized_lanista_effects: Dictionary = lanista_system.effects(normalized["lanista"])
 	normalized["schemaVersion"] = 1
+	normalized["activeArenaCard"] = BEAST_HUNT_CARD_SCRIPT.normalize(normalized.get("activeArenaCard", {}))
+	if not normalized.get("arenaCardHistory", []) is Array:
+		normalized["arenaCardHistory"] = []
 	normalized["week"] = clampi(int(normalized.get("week", 1)), 1, 52)
 	normalized["day"] = maxi(1, int(normalized.get("day", (int(normalized.get("year", 1)) - 1) * 364 + (int(normalized.get("week", 1)) - 1) * 7 + 1)))
 	normalized["year"] = maxi(1, int(normalized.get("year", 1)))
@@ -1825,6 +1831,10 @@ func use_consumable(item_id: String, fighter_id: String, companion_id: String = 
 		return {"ok": true, "companionId": companion_id}
 	return {"ok": false, "reason": "fighter-not-found"}
 func _has_active_run() -> bool:
+	var card_value: Variant = state.get("activeArenaCard", {})
+	if card_value is Dictionary and not card_value.is_empty():
+		if str(card_value.get("status", "")) in ["accepted", "bout_active", "intermission"]:
+			return true
 	var run_value = state.get("run", null)
 	if run_value == null:
 		return false
@@ -1833,6 +1843,36 @@ func _has_active_run() -> bool:
 	if run_value is Array:
 		return not run_value.is_empty()
 	return bool(run_value)
+
+func checkpoint_active_beast_hunt_bout(battle_snapshot: Dictionary, rng_state: int) -> Dictionary:
+	var card: Dictionary = BEAST_HUNT_CARD_SCRIPT.normalize(state.get("activeArenaCard", {}))
+	var result: Dictionary = BEAST_HUNT_CARD_SCRIPT.checkpoint_bout(card, battle_snapshot, rng_state)
+	if not bool(result.get("ok", false)):
+		return result
+	state["activeArenaCard"] = result["card"]
+	var saved := save_campaign()
+	return {"ok": saved, "reason": last_error if not saved else ""}
+
+func record_active_beast_hunt_order(elapsed: float, fighter_id: String, order: String, target_id: String = "") -> Dictionary:
+	var card: Dictionary = BEAST_HUNT_CARD_SCRIPT.normalize(state.get("activeArenaCard", {}))
+	var result: Dictionary = BEAST_HUNT_CARD_SCRIPT.record_order(card, elapsed, fighter_id, order, target_id)
+	if not bool(result.get("ok", false)):
+		return result
+	state["activeArenaCard"] = result["card"]
+	var saved := save_campaign()
+	return {"ok": saved, "reason": last_error if not saved else ""}
+
+func archive_active_beast_hunt_card() -> Dictionary:
+	var card: Dictionary = BEAST_HUNT_CARD_SCRIPT.normalize(state.get("activeArenaCard", {}))
+	if card.is_empty() or str(card.get("status", "")) not in ["completed", "failed", "forfeited"]:
+		return {"ok": false, "reason": "card-not-finished"}
+	var history: Array = state.get("arenaCardHistory", []) if state.get("arenaCardHistory", []) is Array else []
+	history.append(card.duplicate(true))
+	while history.size() > 12:
+		history.pop_front()
+	state["arenaCardHistory"] = history
+	state["activeArenaCard"] = {}
+	return {"ok": true, "card": card}
 
 func _normalize_bond(raw_bond: Dictionary, partner_id: String = "") -> Dictionary:
 	var affinity := clampi(int(raw_bond.get("affinity", 0)), -100, 100)
