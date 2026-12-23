@@ -3651,13 +3651,16 @@ func _on_continue_beast_hunt_card() -> void:
 	if card.is_empty() or combat.is_active():
 		return
 	if str(card.get("status", "")) == "intermission":
+		var campaign_state_before_advance: Dictionary = campaign.state.duplicate(true)
 		var advanced := BEAST_HUNT_CARD_SCRIPT.advance_stage(card)
 		if not bool(advanced.get("ok", false)):
 			arena_status.text = "The next Beast Hunt stage is unavailable."
 			return
 		campaign.state["activeArenaCard"] = advanced["card"]
 		if not campaign.save_campaign():
+			campaign.state = campaign_state_before_advance
 			arena_status.text = "The next stage could not be saved: %s" % campaign.last_error
+			_refresh_beast_hunt_controls()
 			return
 	_start_beast_hunt_stage()
 
@@ -3697,9 +3700,12 @@ func _start_beast_hunt_stage() -> void:
 		arena_status.text = "The next Beast Hunt bout could not start."
 		return
 	var next_card: Dictionary = started["card"]
+	var campaign_state_before_start: Dictionary = campaign.state.duplicate(true)
 	campaign.state["activeArenaCard"] = next_card
 	if not campaign.save_campaign():
+		campaign.state = campaign_state_before_start
 		arena_status.text = "The Beast Hunt stage could not be saved: %s" % campaign.last_error
+		_refresh_beast_hunt_controls()
 		return
 	var start_result: Dictionary = combat.start_beast_encounter(fighter, beast, int(started.get("seed", 0)), beast_weather)
 	if not bool(start_result.get("ok", false)):

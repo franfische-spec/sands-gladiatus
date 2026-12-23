@@ -1,3 +1,8 @@
+## 2026-12-23 - P265 transactional stage persistence
+
+- Beast Hunt intermission advancement and bout-start saves now restore the prior campaign state when persistence fails, keeping the stage retryable instead of leaving an advanced or `bout_active` card without a live bout.
+- Added a source contract for both rollback paths. Independent review still recommends a future native CampaignStore settlement/retry integration test; this change does not claim that broader coverage.
+
 ## 2026-12-23 — P265 native solo three-stage Beast Hunt card
 
 - Added a persistent native three-stage card for one selected gladiator, reusing the existing single-beast CombatSimulator for each ordered opponent.

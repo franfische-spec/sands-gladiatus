@@ -90,6 +90,15 @@ test('P265 native three-stage card is distinct from the standalone single-beast 
   assert.ok(contract.includes("owner-machine playthrough"));
 });
 
+test('Beast Hunt stage advance and bout start roll back in-memory state when persistence fails', () => {
+  const continueCard = block(nativeMain, 'func _on_continue_beast_hunt_card()', 'func _start_beast_hunt_stage()');
+  assert.match(continueCard, /campaign_state_before_advance: Dictionary = campaign\\.state\\.duplicate\\(true\\)/);
+  assert.match(continueCard, /if not campaign\\.save_campaign\\(\\):\\n\\s+campaign\\.state = campaign_state_before_advance/);
+  const startStage = block(nativeMain, 'func _start_beast_hunt_stage()', 'func _on_use_beast_hunt_salve()');
+  assert.match(startStage, /campaign_state_before_start: Dictionary = campaign\\.state\\.duplicate\\(true\\)/);
+  assert.match(startStage, /if not campaign\\.save_campaign\\(\\):\\n\\s+campaign\\.state = campaign_state_before_start/);
+});
+
 test('native CI runs the Beast Hunt migration-contract regression', () => {
   assert.ok(workflow.includes('tests/native-beast-hunt-migration-contract.test.cjs'));
   assert.ok(workflow.includes('tests/beast_hunt_card_native_test.gd'));

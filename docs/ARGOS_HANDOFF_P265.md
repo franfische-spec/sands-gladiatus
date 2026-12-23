@@ -11,6 +11,7 @@ Code/test head before contract cleanup: d671f55e170ae47c4ac01da93dd347a77360d22d
 P265 adds a first playable solo one-gladiator / three-stage Beast Hunt card. It composes the existing P206 native one-beast Arena controller; it does not change the standalone one-bout simulator's combat equations.
 
 - The card locks the selected gladiator, three ordered region-scaled beast snapshots and one weather snapshot at acceptance. Renown unlock remains 160; no entry fee was invented because the legacy mode has no fee field.
+- Intermission advancement and stage-start saves restore the previous campaign state on persistence failure, leaving the stage retryable instead of stranded without a live bout.
 - Each stage has a deterministic seed. The active campaign state stores the card, bounded history, stage results, unique settled IDs, accepted Arena orders, ranged ammo/loaded ledger, live battle dictionary, exact Godot RNG state and elapsed checkpoint.
 - The running battle is saved at approximately one simulated second and after a manual Arena Command order. Startup restores the battle and RNG state; if the first snapshot does not yet exist, the accepted fixed stage is rebuilt from the same seed and opponent snapshot.
 - After each successful single-fighter stage, apply the legacy +4 HP victory heal. Before stages 2 and 3 only, apply base 15% max HP recovery plus 5 percentage points per Medicus level, capped at 50%; the final victory receives +4 HP but has no following inter-stage recovery. Existing salves remain an optional intermission consumable.
@@ -44,6 +45,14 @@ P265 adds a first playable solo one-gladiator / three-stage Beast Hunt card. It 
 
 ## Next actions
 
-1. Complete the P264/P265 handoff supplements and update all migration/roadmap source contracts for the new native solo card.
-2. Re-run Game CI and Godot Native CI on the exact updated code/test head; fix any GDScript/native lifecycle failures revealed after source contracts pass.
-3. Update Issue #14 with the verified solo slice, keep team/reward parity/manual review open, and append final evidence to this handoff and Prometheor journal.
+1. Run exact-head Game CI and Godot Native CI for the transactional persistence fix and source regression; inspect the real job results before claiming verification.
+2. Add native CampaignStore settlement/retry integration coverage for exactly-once rewards, XP, record, ammo and card history; current local checks only enforce transition rollback source contracts.
+3. Preserve team/reward parity and manual owner-machine review as open work. No issue was edited in this checkpoint.
+
+## Verification follow-up — 2026-12-23
+
+- The initial failures above are historical and were resolved in follow-up contract/docs commits. The current branch and remote HEAD are `3ec54c02e54938b134d45b9097832f1c456a0e8e` (`fix: make Beast Hunt save transitions transactional`).
+- Exact-head Game CI [51320764471](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51320764471) completed successfully. Exact-head Godot Native CI [51320764516](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51320764516) completed successfully. No runtime visual playthrough or target-GPU profiling is claimed.
+- Rule bootstrap contract: `node --test tests/editor-agent-integrations.test.cjs` passed 18/18 tests locally.
+- Prometheor reports Auto-Delegate on, but no connected agent can start; its required `setup` tool is absent from this chat. A bounded read-only local agent review was started instead.
+- The fix changes Beast Hunt save-failure handling and adds source coverage; it does not change save schema, payout/balance values, art, PRs or external issues. Local focused Node checks passed 24/24 (`native-beast-hunt-migration-contract` and `editor-agent-integrations`); Godot is not installed/available in this shell.
