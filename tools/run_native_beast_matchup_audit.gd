@@ -168,7 +168,7 @@ func _run() -> void:
 		_failures(failures)
 
 func _build_baseline_fighter(database, school_id: String, fighter_id: String) -> Dictionary:
-	var fighter: Dictionary = database.make_fighter(school_id, "P255 %s" % school_id, fighter_id, 1)
+	var fighter: Dictionary = database.make_fighter(school_id, "P257 %s" % school_id, fighter_id, 1)
 	var equipment: Dictionary = database.catalog.get("equipment", {})
 	var weapon_id := ""
 	var weapon: Dictionary = {}
@@ -409,10 +409,11 @@ func _markdown_report(report: Dictionary) -> String:
 	var dimensions: Dictionary = report.get("dimensions", {})
 	var totals: Dictionary = report.get("totals", {})
 	var lines: Array[String] = [
-		"# P255 — Native single-beast school/weather matchup audit",
+		"# P257 — Native single-beast primary-weapon modifier audit",
 		"",
 		"- Scope: one level-1 native fighter versus one native beast; this is not chained Beast Hunt.",
 		"- Region: Rome; class-specific first compatible starting weapon; no armor, sidearm, learned skills, injuries, bonds or house upgrades.",
+		"- Primary weapon profile: supported non-damage attributes applied through CombatEquipmentRules; weapon damage remains separate.",
 		"- Seeds: %d–%d, paired across every school/beast/weather cell (%d samples per cell)." % [
 			int(sampling.get("seedStartInclusive", 0)), int(sampling.get("seedEndInclusive", 0)), int(sampling.get("samplesPerCell", 0))
 		],
