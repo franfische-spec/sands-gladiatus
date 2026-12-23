@@ -78,3 +78,12 @@ This section supersedes the earlier pending-result wording above.
 2. Refresh this handoff, `docs/ARGOS_HANDOFF.md`, ROADMAP and CHANGELOG with the final exact HEAD/run IDs. Keep the pre-fix P255 JSON as an immutable comparison.
 3. Keep P257 isolated without PR/merge. P256 feint/signature actions, Issue #14 three-stage Beast Hunt economy/recovery/save migration and P252 owner-machine visual/target-GPU sign-off remain separate gates.
 
+
+
+## Latest exact-head rerun — 2026-12-22
+
+- Latest source/test commit under CI: `e8d465a6980e3ae5d35d9c81dae889c7a06e8f96`. The next commit(s) after it are documentation-only.
+- Game CI [51210098342](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098342): **success**, 9/9 on Ubuntu and 9/9 on Windows.
+- Godot Native CI [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359): **in progress**, 24/55 steps, zero failures at last check. The dedicated native primary-weapon test, full game/save/combat suite, injury/beast rules and mitigation tests have passed; the 33,600-match matrix is active. The current matrix artifact must be inspected after upload to verify the corrected P257 Markdown title and the full 16-school test.
+- Current branch remains isolated, with no PR. Main SHA remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`.
+
