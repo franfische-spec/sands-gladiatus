@@ -39,7 +39,7 @@ Weather uses bounded probabilities instead of integer attribute penalties. The l
 
 - **Slip:** an attack can lose footing and deal half damage (minimum 1).
 - **Evasion:** the fighter's evasion chance shifts by a bounded amount (maximum ±10 percentage points).
-- **Ranged drift:** bow or crossbow attacks can drift and deal half damage.
+- **Ranged drift:** bow, crossbow or sling projectiles can drift and deal half damage. Slings have their own bounded weather channel in `data/world.json`.
 
 School weight is used for gladiators: heavy schools are Murmillo, Secutor, Hoplomachus, Provocator, Scissor and Norse Raider; light schools are Retiarius, Laquearius, Sagittarius, Pugilist and Dimachaerus. Other schools are medium. Generic arena opponents and beasts use their own modifier rows. An opponent with a gladiator `classId` uses the same school-weight rule as a player gladiator.
 
