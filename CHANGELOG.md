@@ -1,4 +1,12 @@
 
+## 2026-12-22 — P258 legacy equipment compatibility
+
+- Fixed a reproducible legacy/native save path where a known catalogue item from the wrong slot or wrong school could apply its attributes to a fighter's combat actor. The market already enforced class compatibility, but persisted loadouts had bypassed the same checks.
+- Added a non-mutating loadout validator for all eight gear slots; native save loading and legacy import now sanitize against the catalogue, with old `fighters` mapped into `roster` before normalization. Combat preparation validates the temporary actor again before applying item modifiers.
+- Preserved compatible gear, valid dual-wield/sidearm behavior, disarmed sentinel, weapon/armor level metadata, original source dictionaries and unknown legacy payload. No save schema, economy, stats or damage coefficients changed.
+- Added native coverage for incompatible primary/sidearm, wrong-slot items, compatible armour/shield, valid dual-wield, malformed gear and legacy import round-trip. Exact-head Game CI [51212319956](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319956) passed Ubuntu/Windows 9/9. Exact-head Godot Native CI [51212319955](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955) completed 54 passing steps, zero failures, one optional diagnostics upload skipped; Windows/Linux exports and captures succeeded. See [P258 handoff](docs/ARGOS_HANDOFF_P258.md).
+
+
 ## 2026-12-22 — P257 corrected report artifact reviewed
 
 - The corrected exact-head native run [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359) uploaded artifact [17612201954](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359/artifacts/17612201954). Downloaded and inspected both files: the Markdown heading now identifies P257, and the JSON retains P257 auditId, 336 cells, 33,600 matches, 100 samples/cell, zero setup failures/timeouts, 32,088 wins and 1,512 losses.
