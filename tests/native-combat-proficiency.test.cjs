@@ -26,6 +26,19 @@ test('seven proficiency tracks normalize to ten ranks and cap action awards', ()
   assert.match(proficiency, /var requested := clampi\(amount, 0, MAX_GAIN_PER_ACTION\)/);
 });
 
+test('offhand proficiency resolution requires a valid slot, weapon type and school', () => {
+  const offhand = block(proficiency, 'func _offhand_weapon(');
+  assert.match(offhand, /str\(offhand.get\("slot", ""\)\) != "offhandWeapon"/);
+  assert.match(offhand, /not in \["dual", "sidearm"\]/);
+  assert.match(offhand, /classes_value: Variant = offhand.get\("classes", null\)/);
+  assert.match(offhand, /allowed_classes.has\(class_id\)/);
+  assert.match(offhand, /not allowed_classes.is_empty\(\)/);
+  const eligibility = block(proficiency, 'func is_dual_wield_eligible(');
+  assert.match(eligibility, /var offhand := _offhand_weapon\(fighter, catalog\)/);
+  assert.match(nativeTest, /wrong-school offhand sidearm incorrectly granted sword proficiency/);
+  assert.match(nativeTest, /primary-slot item stored in the offhand slot incorrectly granted sword proficiency/);
+});
+
 test('weapon category follows equipped weapon and eligible dual-wield loadout', () => {
   assert.match(proficiency, /func weapon_category\(/);
   assert.match(proficiency, /func is_dual_wield_eligible\(/);
