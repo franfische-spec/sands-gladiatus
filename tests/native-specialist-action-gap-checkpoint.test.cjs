@@ -30,5 +30,5 @@ test('P256 remains a historical diagnostic; P257 records the bounded gameplay po
   assert.match(p257Handoff, /Keep the P255 33,600-bout report immutable/);
   assert.match(portContract, /one-attack marker/);
   assert.match(portContract, /P255 source and report are immutable/);
-  assert.match(p257Handoff, /P257 validation pending/);
+  assert.match(p257Handoff, /Exact-head Game CI/);\n  assert.match(p257Handoff, /55\/55 steps/);\n  assert.match(p257Handoff, /32,484 \/ 33,600/);\n  assert.match(p257Handoff, /OpenCode has not yet rerun the exact P257 head/);
 });
