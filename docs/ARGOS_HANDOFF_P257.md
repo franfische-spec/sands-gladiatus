@@ -87,3 +87,12 @@ This section supersedes the earlier pending-result wording above.
 - Godot Native CI [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359): **in progress**, 24/55 steps, zero failures at last check. The dedicated native primary-weapon test, full game/save/combat suite, injury/beast rules and mitigation tests have passed; the 33,600-match matrix is active. The current matrix artifact must be inspected after upload to verify the corrected P257 Markdown title and the full 16-school test.
 - Current branch remains isolated, with no PR. Main SHA remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`.
 
+
+
+## Full native 16-school verification — 2026-12-22
+
+- Exact-head Godot Native CI [51209831548](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548), code/test HEAD `be2e98ffab85609833c565d55c0207c4e76d746b`: **success**, 55 successful steps, zero failed steps, one optional diagnostics upload skipped. It includes the 16-school primary-weapon modifier test, full 33,600-match audit, pixel/renderer tests, atlas validation, Arena/Ludus captures, frame-budget profiling and Windows/Linux desktop exports.
+- The native modifier matrix passed for all 16 schools and their first compatible catalogue primary weapon. The exact-head Game CI [51209830762](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209830762) passed all 9 steps on Ubuntu and Windows.
+- The all-school report artifact is [17612210837](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548/artifacts/17612210837); its JSON hash matches `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`, and its JSON correctly identifies P257. The Markdown heading is still the pre-fix title in this artifact; the generator fix is in the next commit.
+- Markdown report heading/summary was corrected on commit `5693f16febdeecb828c2f76ef727ada7ca20fb4b`; its exact-head Game CI [51210098342](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098342) passed Ubuntu/Windows 9/9. The exact-head Godot Native rerun [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359), code/test SHA `e8d465a6980e3ae5d35d9c81dae889c7a06e8f96`, remains in progress at the audit step. No failure is reported; this rerun verifies the corrected Markdown artifact.
+
