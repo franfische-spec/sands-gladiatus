@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P257.md](docs/ARGOS_HANDOFF_P257.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P258.md](docs/ARGOS_HANDOFF_P258.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1411,6 +1411,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **P254 historical handoff supplement:** [docs/ARGOS_HANDOFF_P254.md](docs/ARGOS_HANDOFF_P254.md). P254 fixed native beast mitigation floor dead zones with unbiased 65% stochastic rounding.
 **P255 historical handoff supplement:** [docs/ARGOS_HANDOFF_P255.md](docs/ARGOS_HANDOFF_P255.md). P255 completed the 33,600-combat native single-bout school/beast/weather matrix.
 **P256 historical handoff supplement:** [docs/ARGOS_HANDOFF_P256.md](docs/ARGOS_HANDOFF_P256.md). P256 documented the missing native Retiarius/Laquearius feint and melee signature actions without changing runtime or balance.
+**P257 historical handoff supplement:** [docs/ARGOS_HANDOFF_P257.md](docs/ARGOS_HANDOFF_P257.md). P257 corrected primary weapon attribute application and measured the modifier-aware native school/beast/weather matrix.
 
 - [x] Record the exact P246 Tajo (470 ms total / 280 ms contact) and Estocada (490 ms total / 300 ms contact) frame timing for Murmillo and Thraex.
 - [x] Add a separate animation timing/contact library and explicitly label hand-annotated weapon geometry and derived root motion; the source manifest does not include those values.
@@ -1441,3 +1442,14 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Corrected P257 Markdown report artifact [17612201954](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359/artifacts/17612201954) downloaded and inspected; heading, profile note, 336 cells, 33,600 samples, zero timeouts and SHA-256 verified.
 - [ ] Exact-head Godot Native CI [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359) is rerunning the corrected P257 Markdown report identity on code/test HEAD `e8d465a6980e3ae5d35d9c81dae889c7a06e8f96`. It has passed 24/55 steps without failures; the 33,600-match matrix and later captures/exports remain in progress. This is a report-label/test-contract rerun after the full native implementation and all-school regression already passed.
 - P257 remains isolated on `chatgpt/p257-primary-weapon-modifiers`. No PR, merge, release, `main` change, raw-stat tuning, save-schema change or Stage 2 expansion.
+
+
+## P258 — Legacy equipment compatibility (2026-12-22)
+
+- [x] Reproduced an imported/legacy loadout path where known but incompatible equipment could still apply stat modifiers to a fighter during native combat preparation.
+- [x] Added class-and-slot validation for all eight supported gear slots. Invalid items are removed from the active loadout; compatible pieces, level metadata and the preserved legacy payload remain intact.
+- [x] Normalize native saves and legacy imports against the live equipment catalogue; map legacy `fighters` into `roster` before normalization; revalidate the temporary fighter at the combat boundary before any gear modifiers are applied.
+- [x] Add native and source-contract regressions for wrong-class, wrong-slot, incompatible primary/sidearm, valid armour/shield, valid dual-wield, malformed gear, save/import round trip and payload preservation.
+- [x] Game CI [51212319956](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319956) passed 9/9 on Ubuntu and Windows for code/test HEAD `5d860aa05eaa7673d1eec42f5f8099dae58d971f`.
+- [x] Godot Native CI [51212319955](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955) completed successfully: 54 passing steps, zero failures, one optional diagnostics upload skipped. It includes legacy import/save tests, the P257 beast matrix, captures, frame-budget profiling, and Windows/Linux exports. Artifacts: native beast report [17612401883](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955/artifacts/17612401883), frame budget [17611778901](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955/artifacts/17611778901), desktop builds [17612768187](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955/artifacts/17612768187).
+- P258 remains isolated on `chatgpt/p258-legacy-equipment-compatibility`. No PR, merge, release, `main` change, base-stat/balance adjustment or save-schema change.
