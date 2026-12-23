@@ -11,6 +11,11 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
+
+
 func _run() -> void:
 	var database = DATABASE_SCRIPT.new()
 	root.add_child(database)
