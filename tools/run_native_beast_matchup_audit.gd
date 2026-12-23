@@ -6,6 +6,7 @@ const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
 const SKILL_SYSTEM_SCRIPT = preload("res://scripts/skill_system.gd")
 const PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
+const COMBAT_EQUIPMENT_RULES_SCRIPT = preload("res://scripts/combat_equipment_rules.gd")
 
 const WEATHER_IDS: Array[String] = ["clear", "rain", "mud", "wind", "heat", "snow", "frost"]
 const SAMPLES_PER_CELL := 100
@@ -113,7 +114,7 @@ func _run() -> void:
 		"profile": {
 			"fighterLevel": 1,
 			"skills": "none learned",
-			"weapon": "first compatible slot=weapon entry in catalog equipment order, matching main.gd::_default_weapon_for",
+			"weapon": "first compatible slot=weapon entry in catalog equipment order, matching main.gd::_default_weapon_for; primary non-damage attributes applied through CombatEquipmentRules",
 			"armor": "none",
 			"sidearm": "none",
 			"houseUpgrades": "none",
@@ -180,6 +181,7 @@ func _build_baseline_fighter(database, school_id: String, fighter_id: String) ->
 			weapon_id = str(item_id)
 			weapon = item
 			break
+	fighter = COMBAT_EQUIPMENT_RULES_SCRIPT.apply_primary_weapon_modifiers(fighter, weapon)
 	fighter["gear"] = {"weapon": weapon_id, "offhandWeapon": ""}
 	fighter["weaponDamage"] = int(weapon.get("modifiers", {}).get("damage", 1))
 	fighter["weaponType"] = str(weapon.get("weaponType", "melee"))
