@@ -446,9 +446,6 @@ func _markdown_report(report: Dictionary) -> String:
 		"",
 		"| School | P255 baseline | P257 paired rerun | Change (pp) |",
 		"|---|---:|---:|---:|"
-		"",
-		"| School | Starting weapon | Beast | Weather | N | W-L-D-T | Win rate (95% Wilson CI) | Avg HP left | Avg damage received | Avg duration |",
-		"|---|---|---|---|---:|---:|---:|---:|---:|---:|"
 	]
 	var current_by_school: Dictionary = {}
 	for cell_value in report.get("results", []):
@@ -467,15 +464,21 @@ func _markdown_report(report: Dictionary) -> String:
 			continue
 		var baseline_rate := float(baseline_school.get("winRate", 0.0))
 		var current_rate := float(current_school.get("wins", 0)) / float(maxi(1, int(current_school.get("samples", 0))))
-		lines.append("| %s | %.2f%% (%d/%d) | %.2f%% (%d/%d) | %+0.2f |" % [
+		var delta_pp := 100.0 * (current_rate - baseline_rate)
+		var delta_prefix := "+" if delta_pp >= 0.0 else ""
+		lines.append("| %s | %.2f%% (%d/%d) | %.2f%% (%d/%d) | %s%.2f |" % [
 			school_id.capitalize(),
 			100.0 * baseline_rate, int(baseline_school.get("wins", 0)), int(baseline_school.get("matches", 0)),
 			100.0 * current_rate, int(current_school.get("wins", 0)), int(current_school.get("samples", 0)),
-			100.0 * (current_rate - baseline_rate)
+			delta_prefix, delta_pp
 		])
 	lines.append("")
 	lines.append("These are paired descriptive reruns at the same seed IDs, not an independent randomized experiment. Interpret small changes with the per-cell Wilson intervals; do not change raw school stats or shared coefficients from this exploratory n=100-per-cell matrix.")
 	lines.append("")
+	lines.append("## Cell results")
+	lines.append("")
+	lines.append("| School | Starting weapon | Beast | Weather | N | W-L-D-T | Win rate (95% Wilson CI) | Avg HP left | Avg damage received | Avg duration |")
+	lines.append("|---|---|---|---|---:|---:|---:|---:|---:|---:|")
 	for cell_value in report.get("results", []):
 		var cell: Dictionary = cell_value
 		lines.append("| %s | %s (%s) | %s | %s | %d | %d-%d-%d-%d | %.1f%% (%.1f–%.1f%%) | %.1f%% | %.1f | %.2fs |" % [
