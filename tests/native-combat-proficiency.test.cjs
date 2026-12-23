@@ -14,6 +14,7 @@ const main = read('scripts/main.gd');
 const workflow = read('.github/workflows/godot-native.yml');
 const nativeTest = read('tests/combat_proficiency_native_test.gd');
 const p260Handoff = read('docs/ARGOS_HANDOFF_P260.md');
+const roadmap = read('ROADMAP.md');
 
 function block(source, declaration) {
   const start = source.indexOf(declaration);
@@ -32,6 +33,13 @@ test('seven proficiency tracks normalize to ten ranks and cap action awards', ()
   assert.match(proficiency, /func mastery_rank\(/);
   assert.match(proficiency, /func award\(/);
   assert.match(proficiency, /var requested := clampi\(amount, 0, MAX_GAIN_PER_ACTION\)/);
+});
+
+test('P260 is the unique current handoff in the roadmap', () => {
+  const pointer = '**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P260.md](docs/ARGOS_HANDOFF_P260.md).';
+  assert.equal((roadmap.match(/\\*\\*Latest handoff supplement:/g) || []).length, 1);
+  assert.ok(roadmap.includes(pointer));
+  assert.ok(roadmap.includes('**P259 historical handoff supplement:** [docs/ARGOS_HANDOFF_P259.md]'));
 });
 
 test('P260 records the validated offhand compatibility boundary', () => {
