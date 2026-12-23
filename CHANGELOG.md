@@ -1,3 +1,11 @@
+## 2026-12-23 — P257 native Retiarius/Laquearius specialist action port
+
+- Ported Retiarius and Laquearius feint identity and their distinct Entangling Net / Noose and Draw melee signatures into the continuous Godot simulator. Actor construction now carries school passive and feint bonus metadata without changing base catalog statistics.
+- Added manual feint/technique/signature orders and an autonomous native selector; one-use signatures, per-action stamina from existing weapon profiles and next-attack weakening telemetry use the existing combat/BeastCombatRules paths.
+- Beast weakening uses a temporary copy for the next beast attack and leaves the normalized beast profile unchanged. Non-specialist schools retain their generic strike path.
+- Added native and Node regressions plus a separate P257 33,600-bout audit with the exact paired P255 seed set; the immutable P255 output remains untouched.
+- Validation is still pending; see [P257 handoff](docs/ARGOS_HANDOFF_P257.md) before treating the action port or its balance effect as complete.
+
 ## 2026-12-19 — P256 native specialist feint/action identity gap (diagnostic)
 
 - Investigated P255's weakest native single-bout school results without changing combat balance. Confirmed the catalogue declares Retiarius Openings (+3 feint damage, `feintBonus: 3`, Entangling Net) and Laquearius Snare craft (feint weaken, `feintBonus: 2`, Noose and Draw).
