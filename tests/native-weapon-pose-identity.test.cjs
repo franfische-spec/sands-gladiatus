@@ -140,10 +140,11 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P260 is the unique latest handoff while P259, P258, P257, P256 and prior checkpoints remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P260.md');
-  assert.match(latestHandoff, /^# P260 — Validate offhand equipment before proficiency categories/);
-  assert.match(latestHandoff, /_offhand_weapon/);
+test('P262 is the unique latest handoff while P260, P259 and prior checkpoints remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P262.md');
+  assert.match(latestHandoff, /^# P262 — Restore the native sling ranged family/);
+  assert.match(latestHandoff, /weightedSling/);
+  assert.ok(roadmap.includes('**P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md]'));
   assert.match(p259Handoff, /^# P259 — Primary weapon mastery uses compatible equipment/);
   assert.match(p259Handoff, /weaponMasteryDamage/);
   assert.ok(roadmap.includes('**P259 historical handoff supplement:** [docs/ARGOS_HANDOFF_P259.md]'));
