@@ -10,6 +10,8 @@ const simulator = fs.readFileSync(path.join(root, 'scripts/combat_simulator.gd')
 const database = fs.readFileSync(path.join(root, 'scripts/game_database.gd'), 'utf8');
 const native = fs.readFileSync(path.join(root, 'tests/godot_native_test.gd'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/godot-native.yml'), 'utf8');
+const equipmentRules = fs.readFileSync(path.join(root, 'scripts/combat_equipment_rules.gd'), 'utf8');
+const gameWorkflow = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
 
 function block(source, declaration) {
   const start = source.indexOf(declaration);
@@ -25,6 +27,17 @@ test('combat preparation carries a compatible offhand sidearm into the native ac
   assert.match(prepare, /sidearmWeaponDamage/);
   assert.match(prepare, /sidearmWeaponId/);
   assert.match(prepare, /weaponType.*sidearm/);
+});
+
+test('primary weapon attribute modifiers enter combat once without becoming weapon damage stats', () => {
+  const prepare = block(main, 'func _prepare_combat_fighter(');
+  assert.match(main, /const COMBAT_EQUIPMENT_RULES_SCRIPT = preload\\("res:\\/\\/scripts\\/combat_equipment_rules\\.gd"\\)/);
+  assert.match(prepare, /apply_primary_weapon_modifiers\\(fighter, weapon\\)/);
+  assert.match(equipmentRules, /static func apply_primary_weapon_modifiers/);
+  assert.match(equipmentRules, /if modifiers\.has\\(stat_name\\)/);
+  assert.doesNotMatch(equipmentRules, /"damage"/);
+  assert.match(workflow, /res:\\/\\/tests\\/combat_equipment_native_test\\.gd/);
+  assert.match(gameWorkflow, /chatgpt\\/p257-primary-weapon-modifiers/);
 });
 
 test('native actor tracks the primary ranged weapon and active close-combat weapon independently', () => {
