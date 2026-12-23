@@ -2,7 +2,7 @@ name: Game CI
 
 on:
   push:
-    branches: [main, master, chatgpt/p234-arena-visual-pass, chatgpt/p235-gladiator-design-pass, chatgpt/p248-stage2-atlas-runtime, chatgpt/p248-stage2-atlas-fix, chatgpt/p250-stage2-preview-alignment, chatgpt/p251-stage2-track-review, chatgpt/p252-stage2-contact-geometry, chatgpt/p254-native-beast-defense-mitigation, chatgpt/p255-native-beast-matchup-audit, chatgpt/p256-native-beast-specialist-diagnostics, chatgpt/p257-primary-weapon-modifiers, chatgpt/p258-legacy-equipment-compatibility]
+    branches: [main, master, chatgpt/p234-arena-visual-pass, chatgpt/p235-gladiator-design-pass, chatgpt/p248-stage2-atlas-runtime, chatgpt/p248-stage2-atlas-fix, chatgpt/p250-stage2-preview-alignment, chatgpt/p251-stage2-track-review, chatgpt/p252-stage2-contact-geometry, chatgpt/p254-native-beast-defense-mitigation, chatgpt/p255-native-beast-matchup-audit, chatgpt/p256-native-beast-specialist-diagnostics, chatgpt/p257-primary-weapon-modifiers, chatgpt/p258-legacy-equipment-compatibility, chatgpt/p259-equipment-mastery-order]
     paths:
       - 'package.json'
       - 'package-lock.json'
