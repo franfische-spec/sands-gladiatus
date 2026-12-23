@@ -13,7 +13,7 @@ See [Primary weapon mastery compatibility audit](PRIMARY-WEAPON-MASTERY-COMPATIB
 
 ## Implementation
 
-The required order is explicit: `normalize_fighter_loadout` before `calculate_bonuses`. The school-default primary is inserted into the temporary combat actor before mastery is derived, so mastery and damage category match the weapon actually used.
+The required order is explicit: `normalize_fighter_loadout before calculate_bonuses`. The production call invokes `normalize_fighter_loadout(fighter, equipment)` before `skill_system.calculate_bonuses(fighter, database.catalog, mastered_schools)`. The school-default primary is inserted into the temporary combat actor before mastery is derived, so mastery and damage category match the weapon actually used.
 
 - Reordered `main.gd::_prepare_combat_fighter()` so the copied fighter's equipment is normalized before any skill/mastery bonuses are calculated.
 - When a normal primary is absent/invalid, the same first compatible school-default weapon is attached to the temporary combat actor before `SkillSystem.calculate_bonuses()`. This ensures the selected mastery category corresponds to the weapon actually used by that actor.
