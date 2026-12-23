@@ -232,3 +232,12 @@ Retiarius gained 43 wins and Laquearius 64 wins across their 2,100 bouts each. T
 - A further native regression now checks the selected primary weapon modifier path across all 16 school defaults. Game CI [51209830762](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209830762) passed all 9 steps on Ubuntu and Windows. The exact-head Godot rerun including this full 16-school native regression is pending separately; report-title consistency is also being verified on that rerun.
 
 **Interpretation limits:** single fighter versus one beast only; level-1 and no armor/sidearm/progression. This does not port or measure the legacy three-stage Beast Hunt, does not quantify native feint/technique actions, and does not replace manual Arena Command playtesting. Do not adjust raw school statistics from this matrix alone.
+
+
+### Full 16-school regression and report identity follow-up
+
+- The dedicated Godot primary-weapon test now enumerates all 16 schools, selects the first compatible `slot=weapon` catalogue item in the same order as the live Arena fallback, checks each supported attribute modifier (including negative trade-offs), verifies weapon damage remains separate, and proves the source fighter dictionary is unchanged.
+- Exact-head Game CI [51209830762](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209830762) passed Ubuntu/Windows 9/9. Exact-head Godot Native CI [51209831548](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548) passed 55 steps, zero failed steps, one optional diagnostics upload skipped; it included that 16-school test, the P257 matrix, atlas validation, visual captures, frame-budget profile and Windows/Linux exports.
+- All-school report artifact [17612210837](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51209831548/artifacts/17612210837); JSON SHA-256 remains `9a15ab653cd6e9bac4829b6337946e203c7d8b9f33a11ab0ebf21572fd934c03`.
+- A separate report-generator patch corrected the Markdown heading/summary from the historical P255 label to P257. Exact-head Game CI [51210098342](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098342) passed 9/9 on Ubuntu and Windows. Godot Native CI [51210098359](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51210098359) is still running its full corrected-report rerun; do not claim that artifact header has been inspected until it uploads.
+
