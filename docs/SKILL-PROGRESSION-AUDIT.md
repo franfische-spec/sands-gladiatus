@@ -9,7 +9,7 @@
 | Lanista | 8 abilities, 21 total ranks | Starts with 1 point; gains 1 point per level; 3 XP per simulated campaign day, plus event rewards |
 | Fighting schools | 16 trees, 350 nodes | 1 shared root at level 2 plus two mutually exclusive 10-node paths through level 22; seven schools offer symmetrical level-24 capstones; 1 point per fighter level |
 | Doctore | 6 specializations, 18 total ranks | 1 point per teaching level; teaching XP scales with active pupil count |
-| Weapon proficiency | 7 categories, 10 ranks each | Up to 100 proficiency per category; relevant combat use grants bounded gains |
+| Weapon proficiency | 8 categories, 10 ranks each | Up to 100 proficiency per category; relevant combat use grants bounded gains |
 | Cross-school discipline | 1 foreign signature + 1 selected passive per fighter | School mastery at Technique Rank IV (fighter level 10); individual Doctore transfer after 21 teaching days; one skill point to equip |
 
 The 16 school IDs are Murmillo, Retiarius, Thraex, Secutor, Dimachaerus, Hoplomachus, Provocator, Bestiarius, Laquearius, Scissor, Samurai, Norse Raider, Sagittarius, Ballistarius, Pugilist, and Spartan.
@@ -77,7 +77,7 @@ The Doctore's six disciplines now form three short paths, each with a foundation
 The unlock helper is shared by the Training Yard's skill display and the purchase action. Existing saved ranks remain normalized and are not revoked; new ranks in an advanced specialization require its foundational rank.
 
 
-Weapon-family passives now have distinct effect channels. Bow, crossbow, and unarmed-specialist nodes are applied only when the fighter's active weapon belongs to that family. A borrowed ranged/unarmed passive therefore remains dormant until the recipient uses compatible equipment; it does not grant a universal damage increase.
+Weapon-family passives now have distinct effect channels. Bow, crossbow, and unarmed-specialist nodes are applied only when the fighter's active weapon belongs to that family. A borrowed ranged/unarmed passive therefore remains dormant until the recipient uses compatible equipment; it does not grant a universal damage increase. The native sling family has its own eighth ten-rank proficiency track; missing historical values normalize to zero, and sling attacks use the generic damage channel rather than borrowing bow/crossbow-only passive bonuses.
 
 
 ## Deep specialization expansion — 2026-12-04
