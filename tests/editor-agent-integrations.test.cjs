@@ -22,6 +22,7 @@ if (!latestHandoffPath) throw new Error('ROADMAP.md must link the newest numbere
 const handoffSupplement = fs.readFileSync(path.join(root, latestHandoffPath), 'utf8');
 const p251Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P251.md'), 'utf8');
 const p256Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P256.md'), 'utf8');
+const p257Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P257.md'), 'utf8');
 const architecture = fs.readFileSync(path.join(root, 'docs/ARCHITECTURE.md'), 'utf8');
 const projectContext = fs.readFileSync(path.join(root, 'PROJECT_CONTEXT.md'), 'utf8');
 const godotProject = fs.readFileSync(path.join(root, 'project.godot'), 'utf8');
@@ -208,12 +209,17 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P257.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P258.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P257 — Primary weapon attribute modifiers and matchup parity/m);
+  assert.match(handoffSupplement, /^# P258 — Legacy equipment compatibility and combat loadout validation/m);
+  assert.match(handoffSupplement, /normalize_fighter_loadout/);
+  assert.match(handoffSupplement, /legacy import ordering/);
   assert.match(handoffSupplement, /apply_primary_weapon_modifiers/);
   assert.match(handoffSupplement, /33,600-match/);
   assert.ok(p256Handoff.startsWith('# P256 — Native Retiarius/Laquearius action identity gap'));
+  assert.ok(p257Handoff.startsWith('# P257 — Primary weapon attribute modifiers and matchup parity'));
+  assert.match(p257Handoff, /apply_primary_weapon_modifiers/);
+  assert.ok(roadmap.includes('**P257 historical handoff supplement:** [docs/ARGOS_HANDOFF_P257.md]'));
   assert.match(p256Handoff, /make_fighter/);
   assert.match(p256Handoff, /CombatSimulator/);
   assert.ok(p256Handoff.includes('Do not buff raw strength/technique'));
