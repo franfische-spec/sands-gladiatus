@@ -2,6 +2,8 @@ extends SceneTree
 
 const RULES = preload("res://scripts/combat_equipment_rules.gd")
 const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
+const SKILL_SCRIPT = preload("res://scripts/skill_system.gd")
+const PROFICIENCY_SCRIPT = preload("res://scripts/combat_proficiency.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -158,3 +160,47 @@ func _test_legacy_loadout_compatibility(database, failures: Array[String]) -> vo
 	var malformed_clean: Dictionary = RULES.normalize_fighter_loadout(malformed, equipment)
 	if not malformed_clean.get("gear", {}) is Dictionary or not malformed_clean.get("gear", {}).is_empty():
 		failures.append("Malformed legacy gear was not replaced with an empty loadout.")
+
+	_test_incompatible_primary_weapon_mastery(database, failures)
+
+
+func _test_incompatible_primary_weapon_mastery(database, failures: Array[String]) -> void:
+	var equipment: Dictionary = database.catalog.get("equipment", {})
+	var fighter: Dictionary = database.make_fighter("retiarius", "Mastery compatibility probe", "mastery-compatibility-probe", 1)
+	var gear: Dictionary = fighter.get("gear", {})
+	gear["weapon"] = "crossbow"
+	fighter["gear"] = gear
+	fighter["proficiencies"] = {"crossbow": 80, "spear": 10, "unarmed": 0}
+
+	var source_snapshot: Dictionary = fighter.duplicate(true)
+	var proficiency = PROFICIENCY_SCRIPT.new()
+	if proficiency.weapon_category(fighter, database.catalog) != "unarmed":
+		failures.append("A Ballistarius-only crossbow changed Retiarius weapon mastery category before loadout normalization.")
+	if proficiency.damage_mastery_bonus(fighter, database.catalog) != 0:
+		failures.append("An incompatible primary weapon leaked its crossbow proficiency damage into a Retiarius.")
+
+	var sanitized: Dictionary = RULES.normalize_fighter_loadout(fighter, equipment)
+	var clean_gear: Dictionary = sanitized.get("gear", {})
+	var default_weapon_id := ""
+	for item_id in equipment:
+		var item_value: Variant = equipment[item_id]
+		if not item_value is Dictionary:
+			continue
+		var item: Dictionary = item_value
+		var allowed_classes: Array = item.get("classes", []) if item.get("classes", []) is Array else []
+		if str(item.get("slot", "")) == "weapon" and allowed_classes.has("retiarius"):
+			default_weapon_id = str(item_id)
+			break
+	if default_weapon_id.is_empty():
+		failures.append("Retiarius has no compatible default weapon for the mastery compatibility regression.")
+	else:
+		clean_gear["weapon"] = default_weapon_id
+		sanitized["gear"] = clean_gear
+		var skill_system = SKILL_SCRIPT.new()
+		var bonuses: Dictionary = skill_system.calculate_bonuses(sanitized, database.catalog)
+		if str(bonuses.get("weaponMasteryCategory", "")) != "spear":
+			failures.append("The school-default Retiarius trident did not select spear mastery after invalid loadout sanitization.")
+		if int(bonuses.get("weaponMasteryDamage", -1)) != 1:
+			failures.append("Retiarius spear mastery damage did not use the compatible default weapon's proficiency rank.")
+	if fighter != source_snapshot:
+		failures.append("Primary weapon mastery compatibility checks mutated the source fighter.")
