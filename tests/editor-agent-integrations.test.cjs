@@ -213,10 +213,10 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.match(handoffSupplement, /^# P257 — Primary weapon attribute modifiers and matchup parity/m);
   assert.match(handoffSupplement, /apply_primary_weapon_modifiers/);
   assert.match(handoffSupplement, /33,600-match/);
-  assert.match(p256Handoff, /^# P256 — Native Retiarius\\/Laquearius action identity gap/m);
+  assert.ok(p256Handoff.startsWith('# P256 — Native Retiarius/Laquearius action identity gap'));
   assert.match(p256Handoff, /make_fighter/);
   assert.match(p256Handoff, /CombatSimulator/);
-  assert.match(p256Handoff, /Do not buff raw strength\\/technique/);
+  assert.ok(p256Handoff.includes('Do not buff raw strength/technique'));
   assert.match(p251Handoff, /^# P251 — Stage 2 track review sheets/m);
   assert.match(p251Handoff, /43822c844dbadfbd46042b873f846cd18aaf7990/);
   assert.match(p251Handoff, /blood-laurel-sprites\.zip/);
