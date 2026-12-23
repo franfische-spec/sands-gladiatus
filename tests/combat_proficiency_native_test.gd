@@ -43,6 +43,7 @@ func _run() -> void:
 			"sword": {"id": "sword", "slot": "weapon", "weaponType": "sword", "classes": ["murmillo", "dimachaerus"]},
 			"bow": {"id": "bow", "slot": "weapon", "weaponType": "bow", "classes": ["sagittarius"]},
 			"sidearm": {"id": "sidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": ["dimachaerus", "samurai"]},
+			"dualBlade": {"id": "dualBlade", "slot": "offhandWeapon", "weaponType": "dual", "classes": ["dimachaerus", "samurai"]},
 			"murmilloSidearm": {"id": "murmilloSidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": ["murmillo"]},
 			"universalSidearm": {"id": "universalSidearm", "slot": "offhandWeapon", "weaponType": "sidearm", "classes": []},
 			"invalidOffhandType": {"id": "invalidOffhandType", "slot": "offhandWeapon", "weaponType": "shield", "classes": ["murmillo"]}
@@ -62,6 +63,8 @@ func _run() -> void:
 	var dual_fighter := {"classId": "dimachaerus", "gear": {"weapon": "sword", "offhandWeapon": "sidearm"}}
 	_expect(proficiency.is_dual_wield_eligible(dual_fighter, catalog), "Eligible Dimachaerus sidearm setup was not recognized.", failures)
 	_expect(proficiency.skill_mastery_category(dual_fighter, catalog) == "dualWield", "Dual-wield mastery did not supersede main-hand mastery.", failures)
+	var paired_weapon_fighter := {"classId": "dimachaerus", "gear": {"weapon": "sword", "offhandWeapon": "dualBlade"}}
+	_expect(proficiency.is_dual_wield_eligible(paired_weapon_fighter, catalog), "A paired-blade offhand type was rejected.", failures)
 	var dual_mastery_fighter: Dictionary = dual_fighter.duplicate(true)
 	dual_mastery_fighter["proficiencies"] = {"sword": 20, "dualWield": 30}
 	_expect(proficiency.damage_mastery_bonus(dual_mastery_fighter, catalog) == 5, "Eligible dual-wield damage did not combine main-hand and dual-wield ranks.", failures)
