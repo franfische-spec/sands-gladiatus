@@ -1486,5 +1486,6 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Add a dedicated eight-stone, mid-range profile, no-reload behavior, solo sidearm/unarmed fallback, manual Arena Command support, and distinct weather drift.
 - [x] Add a separate ten-rank sling proficiency category with zero-default normalization for old saves; preserve existing proficiency values and the save schema.
 - [x] Keep bow/crossbow behavior, family-specific passive bonuses and signatures, fighter base stats, sprite assets and the paused art scope unchanged.
-- [ ] Exact-head CI and manual owner-machine/target-GPU playthrough remain separate verification gates until recorded.
+- [x] Exact-head Game CI [51304881199](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881199) passed Ubuntu/Windows on code/test HEAD `312e9bf`; Godot Native CI [51304881198](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51304881198) is still running its final native matrix/capture/profile/export sequence.
+- [ ] Manual owner-machine playthrough and target-GPU performance review remain separate owner-side gates.
 - Implementation branch: chatgpt/p262-sling-ranged-integration; do not merge or touch main.
