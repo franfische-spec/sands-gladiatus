@@ -2829,3 +2829,23 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 2. Record its final run/artifact IDs and refresh P257 handoff/Prometheor journal with the final verified HEAD.
 3. Keep the branch isolated; do not implement approval-gated P256/three-stage features or merge to `main` without their separate gates.
 
+
+
+## P258 — 2026-12-22 legacy equipment compatibility
+
+- Repository: `franfische-spec/sands-gladiatus`. Isolated branch: `chatgpt/p258-legacy-equipment-compatibility`. Base is the verified P257 code/test HEAD `e215f7eb92f798393d5231a3c6ca9d38001b2ee8`. P258 implementation/test HEAD: `5d860aa05eaa7673d1eec42f5f8099dae58d971f`.
+- Read the current `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md`, P257 handoff and latest monolithic checkpoint. Prometheor Auto-Delegate was on, but no agent could start; the auto-delegate request returned `personal_agent_needed` and nothing was queued, so work continued directly.
+- Confirmed a concrete issue: the purchase path already rejects class-incompatible equipment, but native and imported save loadouts were not normalized against catalogue slot/class constraints. `_prepare_combat_fighter()` could therefore apply attributes from a wrong-class or wrong-slot item in a legacy gear dictionary before later sidearm checks. Reproduction: a Retiarius carrying a Dimachaerus/Samurai `twinDagger` offhand was given its +1 agility / −1 defense; a Retiarius carrying a Ballistarius `crossbow` could use its strength/agility trade-off and weapon type.
+- Added `CombatEquipmentRules.normalize_fighter_loadout()` to check all eight gear slots against the actual catalogue slot and allowed school. Removes invalid items from the active loadout, preserves compatible items, item-level metadata, valid dual wield/sidearm behavior and the `__disarmed__` sentinel. The function works on a deep copy.
+- CampaignStore now loads the equipment catalogue at initialization and sanitizes roster gear during native normalization. Legacy `fighters` are copied into `roster` before normalization. The original full legacy payload remains under `legacyImport.payload`. The live combat boundary revalidates the temporary fighter before applying armour/offhand/primary modifiers.
+- Added `tests/combat_equipment_native_test.gd`, extended `tests/godot_native_test.gd` with a real legacy import fixture, added `tests/native-equipment-compatibility.test.cjs` and wired P258 into Game/Godot CI.
+- Exact-head Game CI [51212319956](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319956) passed all 9 steps on Ubuntu and Windows for code/test HEAD `5d860aa05eaa7673d1eec42f5f8099dae58d971f`. Exact-head Godot Native CI [51212319955](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955) passed 54 steps, zero failures, one optional diagnostics upload skipped. The legacy import/load/combat suite, P257 beast report, captures, profiling and Windows/Linux exports all completed successfully.
+- Artifacts: modifier-aware beast report [17612401883](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955/artifacts/17612401883), Arena frame budget [17611778901](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955/artifacts/17611778901), Windows/Linux desktop builds [17612768187](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955/artifacts/17612768187).
+- No PR, merge, release, `main` update, local-PC access, save-schema changes, economy changes, raw-stat buffs, damage tuning or art/Arena timing changes. Main remained `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`.
+- P256 feint/signature actions and Issue #14's three-stage Beast Hunt recovery/Medicus/ammunition/reward/save lifecycle remain approval-gated. P252 owner-machine visual approval, manual Windows/Linux playthrough and target-GPU profiling remain open.
+
+**Next actions**
+1. Keep P258 isolated and preserve P257/P255 diagnostic artifacts unchanged.
+2. Continue only with independent read-only audits or owner-authorized gameplay work; do not begin the approval-gated combat feature ports without separate owner approval.
+3. No PR/merge to `main`.
+
