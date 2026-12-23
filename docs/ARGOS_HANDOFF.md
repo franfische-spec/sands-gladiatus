@@ -2808,3 +2808,9 @@ The exact branch tip is therefore CI-validated. This does not replace owner-side
 3. Keep the actual feint/signature action implementation as a separate native gameplay task; do not change raw stats based on the pre-port matrix alone.
 
 **Boundary:** read-only diagnostic and regression contracts only. No production gameplay changes.
+
+### P257 — Port nativo de acciones especialistas — 2026-12-23
+
+- Se inició una rama aislada para cerrar el gap P256 de Retiarius/Laquearius: GameDatabase transfiere el passive/feintBonus y CombatSimulator ejecuta feints, firmas melee y weaken de un ataque.
+- La debilitación de bestias conserva la ruta BeastCombatRules mediante una copia temporal; no muta el perfil base. Estadísticas, armas, coeficientes compartidos y P255 histórico quedan intactos.
+- Pruebas nativas/Node y auditoría de 33.600 combates con las mismas semillas P255 añadidas, pendiente su ejecución exact-head. La comparación se guardará en un artefacto P257 separado. Ver [ARGOS_HANDOFF_P257.md](ARGOS_HANDOFF_P257.md).
