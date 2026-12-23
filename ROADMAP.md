@@ -6,7 +6,7 @@
 >
 > Continuity rule: preserve the historical docs/ARGOS_HANDOFF.md as an append-only record; the newest dated implementation checkpoint belongs in a numbered supplement linked below.
 >
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P259.md](docs/ARGOS_HANDOFF_P259.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P260.md](docs/ARGOS_HANDOFF_P260.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
@@ -1413,6 +1413,7 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 **P256 historical handoff supplement:** [docs/ARGOS_HANDOFF_P256.md](docs/ARGOS_HANDOFF_P256.md). P256 documented the missing native Retiarius/Laquearius feint and melee signature actions without changing runtime or balance.
 **P257 historical handoff supplement:** [docs/ARGOS_HANDOFF_P257.md](docs/ARGOS_HANDOFF_P257.md). P257 corrected primary weapon attribute application and measured the modifier-aware native school/beast/weather matrix.
 **P258 historical handoff supplement:** [docs/ARGOS_HANDOFF_P258.md](docs/ARGOS_HANDOFF_P258.md). P258 normalized legacy equipment against catalogue slot/school constraints and revalidated the combat actor.
+**P259 historical handoff supplement:** [docs/ARGOS_HANDOFF_P259.md](docs/ARGOS_HANDOFF_P259.md). P259 moved loadout normalization/default-weapon selection before primary weapon mastery and rejected wrong-school primary weapons.
 
 - [x] Record the exact P246 Tajo (470 ms total / 280 ms contact) and Estocada (490 ms total / 300 ms contact) frame timing for Murmillo and Thraex.
 - [x] Add a separate animation timing/contact library and explicitly label hand-annotated weapon geometry and derived root motion; the source manifest does not include those values.
@@ -1466,3 +1467,12 @@ Dependencies: P41 native team-combat domain (verified by CI run 47540682218).
 - [x] Exact-head Godot Native CI [51217335811](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811) completed successfully: 55 successful steps, zero failures, one optional diagnostics upload skipped. This includes the P259 mastery regression, native data/save/combat tests, 33,600-match beast matrix, captures, frame-budget profile and Windows/Linux desktop exports. Artifacts: frame budget [17614098261](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614098261), desktop builds [17614324581](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614324581), native beast report [17614646553](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51217335811/artifacts/17614646553).
 
 - P259 remains isolated on `chatgpt/p259-equipment-mastery-order`. No PR, merge, release, `main` change, proficiency/rank rebalance, weapon damage change or save-schema update.
+
+
+## P260 — Offhand proficiency compatibility (2026-12-23)
+
+- [x] Identified the missing defensive contract in CombatProficiency._offhand_weapon(): it returned arbitrary catalogue dictionaries without checking offhand slot, weapon type or allowed school. action_category() could therefore misclassify an unarmed fighter when called before the normal loadout boundary.
+- [x] Require an offhandWeapon catalogue slot, weaponType of dual or sidearm, and a valid class list. Preserve the P258 rule that an empty offhand class list is universal. Dual-wield eligibility now consumes this validated resolver.
+- [x] Replace the old invalid Murmillo/Dimachaerus-only-sidearm fixture with a compatible Murmillo sidearm and regress wrong-school, wrong-slot, non-weapon-type, universal-offhand, and paired-blade behavior.
+- [ ] Exact-head P260 Game and Godot Native CI pending.
+- P260 remains isolated on chatgpt/p260-offhand-proficiency-validation; no combat damage/mastery formula, attack cadence, save schema, PR, merge, release or main change.
