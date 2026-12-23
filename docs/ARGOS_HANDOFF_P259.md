@@ -1,0 +1,41 @@
+# P259 — Primary weapon mastery uses compatible equipment
+
+**Date:** 2026-12-22  
+**Repository:** `franfische-spec/sands-gladiatus`  
+**Branch:** `chatgpt/p259-equipment-mastery-order`  
+**Base:** P258 branch HEAD `76503d86e8308a341e664de37a384dc32c0e1a5e`.
+
+## Purpose
+
+Continue the P258 compatibility audit. A second path remained: mastery bonuses were calculated before the P258 loadout normalizer ran. A wrong-school primary weapon could therefore influence skill category and the damage bonus even though the later combat preparation correctly discarded the item.
+
+See [Primary weapon mastery compatibility audit](PRIMARY-WEAPON-MASTERY-COMPATIBILITY-AUDIT.md).
+
+## Implementation
+
+- Reordered `main.gd::_prepare_combat_fighter()` so the copied fighter's equipment is normalized before any skill/mastery bonuses are calculated.
+- When a normal primary is absent/invalid, the same first compatible school-default weapon is attached to the temporary combat actor before `SkillSystem.calculate_bonuses()`. This ensures the selected mastery category corresponds to the weapon actually used by that actor.
+- Preserved `__disarmed__` as a presentation sentinel and left the source fighter/save untouched.
+- Hardened `CombatProficiency._main_weapon()`: an item must occupy the primary weapon slot and explicitly include the fighter's school in its class list before it can influence weapon category, dual-wield eligibility or mastery damage.
+- Added a native regression with a Retiarius carrying a Ballistarius-only crossbow and high crossbow proficiency. The invalid crossbow cannot contribute crossbow mastery; after normalization the default trident produces spear mastery at the fighter's existing spear rank.
+- Added a Node source contract proving normalization and default-weapon selection happen before skill/mastery calculation.
+
+## Evidence and validation
+
+- The concrete bypass was verified in source: the pre-fix skill calculation populated `weaponMasteryDamage` from `CombatProficiency.damage_mastery_bonus()`; `combat_simulator.gd` adds that bonus into attack damage. P258's later loadout normalization did not recalculate those already-derived bonuses.
+- Exact P259 Game CI [51215838849](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51215838849), code/test HEAD `6818cda96190918dc11861c3dbda30fb277e3e95`: **success**, Ubuntu and Windows both passed 9/9.
+- The exact P259 Godot Native CI run [51215838848](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51215838848) was still running at the last check; its status is updated after the final tests below.
+- Later exact-head workflows were triggered by the P259 continuity-contract updates; their results must be recorded once complete.
+
+## Boundaries
+
+- No skill tree, mastery rank, proficiency point, base stat, weapon damage, combat coefficient or save-schema changes.
+- No change to P257/P255 audit data or P258 legacy loadout compatibility semantics.
+- P256 native feint/signature actions and Issue #14's three-stage Beast Hunt recovery/economy/save lifecycle remain approval-gated.
+- No PR, merge, release, `main` update or local-PC/editor access.
+
+## Next actions
+
+1. Finish the exact-head P259 Game/Godot CI and inspect the native mastery regression.
+2. Update the roadmap, changelog, P258 historical handoff and append-only monolithic handoff with final CI evidence.
+3. Keep P259 isolated; no merge to `main`.
