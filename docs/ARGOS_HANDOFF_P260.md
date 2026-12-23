@@ -9,6 +9,9 @@
 
 Continue the P259 equipment/mastery audit across secondary weapons, sidearms and paired-weapon eligibility. See [P260 offhand compatibility audit](OFFHAND-PROFICIENCY-COMPATIBILITY-AUDIT.md).
 
+P259's rule remains in force: normalize_fighter_loadout before calculate_bonuses, so weaponMasteryDamage is derived only after the primary equipment has been normalized and the compatible school fallback selected. P258's legacy import ordering remains preserved, and its validator continues to check all supported loadout slots.
+
+
 Before this guard, a wrong-school offhand, a primary-slot item stored under the offhand key, or a non-weapon offhand entry could be mistaken for a usable sword by `action_category()` when no primary was equipped. Normal combat preparation already normalized the loadout, so this is a resolver-boundary gap, not a claim of an observed normalized-combat damage leak.
 
 ## Implementation
