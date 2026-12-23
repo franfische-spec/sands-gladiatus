@@ -1,4 +1,9 @@
 
+## P268 — 2026-12-23 3v3 fighter readability
+
+- Changed the native Arena's team fighter scale from 4× to 5× for teams up to 3v3 while retaining integer nearest-neighbour pixels. Solo remains 6× and 5v5 remains 3×.
+- Updated scale, position and foot-contact contracts. Focused Node contracts passed 46/46, the full suite passed 813/813, and Godot 4.7.2 native tests exited successfully. Exact-head CI is pending; no gameplay logic changed.
+
 ## P267 — 2026-12-23 gladiator helmet light plane
 
 - Branch `chatgpt/p266-native-window-scale`; based on verified remote HEAD `9f6e8eeea689db800eeeef11cef12cbf25772537`.

@@ -1,3 +1,8 @@
+## 2026-12-23 — P268 3v3 fighter readability
+
+- Increased team gladiators up to 3v3 from 4× to 5× nearest-neighbour display scale for a stronger on-screen presence. Solo remains 6× and 5v5 remains 3× to preserve room between fighters.
+- Updated native position, foot-contact and scale contracts. Full Node suite passed 813/813 and the Godot 4.7.2 native suite exited successfully. Gameplay state and combat timing are unchanged.
+
 ## 2026-12-23 — P267 Gladiator helmet readability
 
 - Added a restrained two-tone metal glint on the upper light-facing plane of rigid gladiator helmets. It uses three pixels on the existing 32×40 grid and leaves cloth hoods unaltered.

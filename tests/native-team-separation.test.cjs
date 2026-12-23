@@ -44,7 +44,7 @@ test('team movement uses deterministic local separation without losing target pr
 });
 
 test('team fighters preserve sharp pixels with uniform integer scaling and lane depth sorting', () => {
-  assert.match(arenaStage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 3\.0/);
+  assert.match(arenaStage, /_team_display_scale = 5\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 3\.0/);
   assert.match(arenaStage, /var actor_scale := _team_display_scale/);
   assert.match(arenaStage, /var backdrop_height := h \* 0\.64/);
   assert.match(arenaStage, /var top_y := h \* 0\.52/);
@@ -53,7 +53,7 @@ test('team fighters preserve sharp pixels with uniform integer scaling and lane 
   assert.match(arenaStage, /roundf\(screen_floor - 40\.0 \* actor_scale\)/);
   assert.doesNotMatch(arenaStage, /depth_ratio|lerpf\(0\.92, 1\.08/);
   assert.match(pixelFighter, /sprite\.texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
-  assert.match(native, /4x hero scale for desktop readability/);
+  assert.match(native, /5x hero scale for desktop readability/);
   assert.match(native, /foot contact away from its assigned sand-floor lane/);
   assert.match(native, /depth sorting did not place the foreground fighter above the background lane/);
 });

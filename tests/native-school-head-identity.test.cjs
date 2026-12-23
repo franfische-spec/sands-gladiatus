@@ -55,10 +55,10 @@ test('the school head review atlas is exported and checked by Allegro in native 
   assert.ok(workflow.includes('art/generated/gladiator-school-head-identity-review-atlas-32x40.png 32 40'));
 });
 
-test('P267 is the sole latest numbered handoff and prior checkpoints remain historical', () => {
+test('P268 is the sole latest numbered handoff and prior checkpoints remain historical', () => {
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
   assert.equal(roadmap.split('**Latest handoff supplement:').length - 1, 1);
-  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P267.md](docs/ARGOS_HANDOFF_P267.md).'));
+  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P268.md](docs/ARGOS_HANDOFF_P268.md).'));
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
   assert.ok(roadmap.includes('**P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md]'));
   assert.ok(roadmap.includes('**P259 historical handoff supplement:** [docs/ARGOS_HANDOFF_P259.md]'));

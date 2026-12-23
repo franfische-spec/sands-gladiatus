@@ -3,6 +3,7 @@
 ## Design pillar — A living ludus with a distinct identity
 
 - [x] P267 native gladiator helmet readability: add a restrained two-tone pixel glint to rigid metal helmets on the original 32×40 grid; regenerate and inspect the fighter atlas while preserving hood, pose and atlas behavior.
+- [x] P268 arena fighter scale: raise 3v3 gladiators from 4× to 5× nearest-neighbour scale while preserving 3× 5v5 spacing, 6× solo combat and grounded foot placement.
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
@@ -14,7 +15,8 @@
 > **P263 historical handoff supplement:** [docs/ARGOS_HANDOFF_P263.md](docs/ARGOS_HANDOFF_P263.md).
 > **P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md](docs/ARGOS_HANDOFF_P264.md).
 > **P266 historical handoff supplement:** [docs/ARGOS_HANDOFF_P266.md](docs/ARGOS_HANDOFF_P266.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P267.md](docs/ARGOS_HANDOFF_P267.md).
+> **P267 historical handoff supplement:** [docs/ARGOS_HANDOFF_P267.md](docs/ARGOS_HANDOFF_P267.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P268.md](docs/ARGOS_HANDOFF_P268.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 

@@ -94,9 +94,9 @@ test('near and far limbs remain separate and the forward arm reaches the weapon 
 });
 
 test('5v5 retains a smaller integer scale than 1v1 and 3v3', () => {
-  assert.match(stage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 3\.0/);
+  assert.match(stage, /_team_display_scale = 5\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 3\.0/);
   assert.match(native, /Native 5v5 arena did not reduce to the 3x integer scale for team readability/);
-  assert.match(native, /Native 3v3 arena did not apply the 4x hero scale for desktop readability/);
+  assert.match(native, /Native 3v3 arena did not apply the 5x hero scale for desktop readability/);
 });
 
 test('shield-side support arm keeps its shield grip anchored while the elbow articulates', () => {

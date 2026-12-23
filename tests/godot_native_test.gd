@@ -3279,8 +3279,8 @@ func _run_suite() -> void:
 		team_stage.setup_team_fighters(stage_combat.battle.get("players", []), stage_combat.battle.get("enemies", []), database.sprites)
 		if team_stage.staged_actor_count() != 5:
 			failures.append("Native arena stage did not create one visible sprite per team combatant.")
-		if not is_equal_approx(team_stage._team_display_scale, 4.0):
-			failures.append("Native 3v3 arena did not apply the 4x hero scale for desktop readability.")
+		if not is_equal_approx(team_stage._team_display_scale, 5.0):
+			failures.append("Native 3v3 arena did not apply the 5x hero scale for desktop readability.")
 		stage_combat.step(0.05)
 		team_stage.update_battle(stage_combat.battle)
 		var stage_player_actors: Array = stage_combat.battle.get("players", [])
@@ -3291,8 +3291,8 @@ func _run_suite() -> void:
 			var near_lane_sprite: PixelFighter = team_stage._team_sprites.get(near_lane_id)
 			if far_lane_sprite == null or near_lane_sprite == null:
 				failures.append("Native team arena could not resolve sprites for depth-scale validation.")
-			elif not is_equal_approx(far_lane_sprite.scale.x, 4.0) or not is_equal_approx(near_lane_sprite.scale.x, 4.0):
-				failures.append("Native 3v3 hero sprites lost their sharp 4x integer pixel scale.")
+			elif not is_equal_approx(far_lane_sprite.scale.x, 5.0) or not is_equal_approx(near_lane_sprite.scale.x, 5.0):
+				failures.append("Native 3v3 hero sprites lost their sharp 5x integer pixel scale.")
 			elif not is_equal_approx(far_lane_sprite.scale.x, roundf(far_lane_sprite.scale.x)) or not is_equal_approx(near_lane_sprite.scale.x, roundf(near_lane_sprite.scale.x)):
 				failures.append("Native arena fighters must use integer-only pixel scaling.")
 			elif not is_equal_approx(far_lane_sprite.scale.x, far_lane_sprite.scale.y) or not is_equal_approx(near_lane_sprite.scale.x, near_lane_sprite.scale.y):
