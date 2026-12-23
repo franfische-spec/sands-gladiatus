@@ -43,7 +43,7 @@ P257 adds `tools/run_native_specialist_action_audit.gd`, which repeats the same 
 
 ## Validation status
 
-This is the implementation checkpoint. Exact-head Game CI, Godot Native CI, the 33,600-match P257 report and OpenCode's owner-PC verification are pending. Do not call the P257 port complete or change school balance until those results are reviewed.
+P257 validation pending: this is the implementation checkpoint. Exact-head Game CI, Godot Native CI, the 33,600-match P257 report and OpenCode's owner-PC verification are pending. Do not call the P257 port complete or change school balance until those results are reviewed.
 
 ## Boundaries
 
