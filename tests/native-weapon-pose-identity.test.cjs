@@ -19,6 +19,7 @@ const p245Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P245.
 const p251Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P251.md'), 'utf8');
 const p256Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P256.md'), 'utf8');
 const p257Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P257.md'), 'utf8');
+const p258Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P258.md'), 'utf8');
 
 
 const expectedProfiles = {
@@ -138,10 +139,13 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P258 is the unique latest handoff while P257, P256 and prior checkpoints remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P258.md');
-  assert.match(latestHandoff, /^# P258 — Legacy equipment compatibility and combat loadout validation/);
-  assert.match(latestHandoff, /normalize_fighter_loadout/);
+test('P259 is the unique latest handoff while P258, P257, P256 and prior checkpoints remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P259.md');
+  assert.match(latestHandoff, /^# P259 — Primary weapon mastery uses compatible equipment/);
+  assert.match(latestHandoff, /weaponMasteryDamage/);
+  assert.match(p258Handoff, /^# P258 — Legacy equipment compatibility and combat loadout validation/);
+  assert.match(p258Handoff, /normalize_fighter_loadout/);
+  assert.ok(roadmap.includes('**P258 historical handoff supplement:** [docs/ARGOS_HANDOFF_P258.md]'));
   assert.match(p257Handoff, /^# P257 — Primary weapon attribute modifiers and matchup parity/);
   assert.match(p257Handoff, /primary weapon attribute modifiers/i);
   assert.ok(roadmap.includes('**P257 historical handoff supplement:** [docs/ARGOS_HANDOFF_P257.md]'));
