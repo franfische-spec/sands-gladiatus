@@ -43,5 +43,6 @@ test('P255 matchup report runs in native CI and uploads both deterministic repor
   assert.ok(nativeWorkflow.includes('art/generated/beast-matchup-audit/native-beast-matchup-audit.json'));
   assert.ok(nativeWorkflow.includes('art/generated/beast-matchup-audit/native-beast-matchup-audit.md'));
   assert.ok(nativeWorkflow.includes('blood-and-laurel-native-beast-matchup-audit'));
+  assert.match(nativeWorkflow, /if: always\(\) && hashFiles\('art\/generated\/beast-matchup-audit\/\*'\) != ''/);
   assert.ok(gameWorkflow.includes('chatgpt/p255-native-beast-matchup-audit'));
 });
