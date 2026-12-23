@@ -68,13 +68,7 @@ func is_dual_wield_eligible(fighter: Dictionary, catalog: Dictionary) -> bool:
 	if _main_weapon(fighter, catalog).is_empty():
 		return false
 	var offhand := _offhand_weapon(fighter, catalog)
-	if offhand.is_empty() or str(offhand.get("slot", "")) != "offhandWeapon":
-		return false
-	if str(offhand.get("weaponType", "")) not in ["dual", "sidearm"]:
-		return false
-	var classes_value: Variant = offhand.get("classes", [])
-	var classes: Array = classes_value if classes_value is Array else []
-	return classes.is_empty() or classes.has(class_id)
+	return not offhand.is_empty()
 
 func skill_mastery_category(fighter: Dictionary, catalog: Dictionary) -> String:
 	if is_dual_wield_eligible(fighter, catalog):
@@ -162,4 +156,19 @@ func _offhand_weapon(fighter: Dictionary, catalog: Dictionary) -> Dictionary:
 	var equipment_value: Variant = catalog.get("equipment", {})
 	var equipment: Dictionary = equipment_value if equipment_value is Dictionary else {}
 	var offhand_value: Variant = equipment.get(offhand_id, {})
-	return offhand_value if offhand_value is Dictionary else {}
+	if not offhand_value is Dictionary:
+		return {}
+	var offhand: Dictionary = offhand_value
+	if str(offhand.get("slot", "")) != "offhandWeapon":
+		return {}
+	if str(offhand.get("weaponType", "")) not in ["dual", "sidearm"]:
+		return {}
+	var classes_value: Variant = offhand.get("classes", null)
+	if not classes_value is Array:
+		return {}
+	var allowed_classes: Array = classes_value
+	var class_id := str(fighter.get("classId", ""))
+	# Match P258's runtime contract: an empty offhand class list is universal.
+	if not allowed_classes.is_empty() and not allowed_classes.has(class_id):
+		return {}
+	return offhand
