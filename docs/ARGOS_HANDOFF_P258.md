@@ -42,3 +42,12 @@ A Retiarius legacy loadout containing `offhandWeapon: "twinDagger"` could previo
 1. Keep this branch isolated and preserve P257/P255 diagnostic artifacts unchanged.
 2. Continue only with independent read-only audits or owner-authorized gameplay work.
 3. Do not begin the approval-gated combat feature ports without their separate owner approval.
+
+
+## Final continuity-contract rerun — 2026-12-22
+
+- Current branch HEAD includes the P258 code/test implementation at `5d860aa05eaa7673d1eec42f5f8099dae58d971f` plus later documentation/continuity contract commits.
+- Exact-head Game CI [51214159945](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51214159945), HEAD `6747b2842abac2a8e54f685506642c49453daf0c`: **success**, 9/9 on Ubuntu and 9/9 on Windows. The final bootstrap contract now treats P258 as latest and P257 as historical.
+- Exact-head Godot Native CI [51214160062](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51214160062), same HEAD `6747b2842abac2a8e54f685506642c49453daf0c`: **in progress** at 24/55 steps, zero failures at last check; the 33,600-match school/beast/weather audit is active. It has passed the native all-school equipment tests, legacy import/save/combat tests, Stage 2 checks, progression, injury and beast-rule tests. The earlier exact code/test run [51212319955](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51212319955) completed the full 55-step native workflow successfully, including the same P258 runtime and legacy import regression, matrix, captures, profiling and Windows/Linux exports.
+- No PR, merge or main-branch change. Main remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`.
+
