@@ -4,7 +4,7 @@
 - Branch `chatgpt/p266-native-window-scale`; based on verified remote HEAD `9f6e8eeea689db800eeeef11cef12cbf25772537`.
 - Added a small two-tone hard highlight to rigid helmet crowns in `scripts/pixel_template_renderer.gd`, preserving hood fabric, facial details, class accents, pixels per sprite and animation/frame IDs.
 - Added `tests/native-pixel-detail.test.cjs` coverage. Focused Node tests passed 11/11; full `node --test` passed 813/813. Godot 4.7.2 `tests/godot_native_test.gd` exited 0 and regenerated `art/generated/gladiator-atlas-32x40.png`; the full atlas was visually inspected for all sixteen schools and poses.
-- Next: run full Node tests and native Godot checks, then checkpoint to the existing branch. No gameplay or balance changed.
+- Exact-head Game CI [51353543282](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51353543282) passed 9/9 on Ubuntu and Windows. Godot Native CI [51353543229](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51353543229) passed 58 steps with one optional diagnostics upload skipped. No gameplay or balance changed.
 
 ## P266 — 2026-12-23 native ludus visual scale
 

@@ -17,4 +17,4 @@ Base: P266 verified commit 9f6e8eeea689db800eeeef11cef12cbf25772537
 - Full `node --test`: 813/813 passed.
 - Godot 4.7.2 `--headless --path . --script res://tests/godot_native_test.gd`: exited 0.
 - Godot 4.7.2 ran `tools/export_gladiator_atlas.gd` successfully; regenerated the fighter atlas and visually reviewed all schools and poses.
-- Exact-head CI is pending.
+- Exact-head Game CI [51353543282](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51353543282) passed all 9 steps on Ubuntu and Windows. Exact-head Godot Native CI [51353543229](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51353543229) passed 58 steps with one optional diagnostics upload skipped, including atlas review captures and desktop exports.
