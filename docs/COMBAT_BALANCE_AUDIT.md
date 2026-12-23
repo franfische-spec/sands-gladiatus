@@ -263,3 +263,16 @@ P257's audit runner creates a fresh fighter copy and calls `CombatSimulator.star
 **Interpretation:** the 14.4% legacy chained completion rate and 92.38% native standalone rate (88.43% vs Old Lion) are not like-for-like. There is no measured current-native three-stage clear rate because that card's recovery, Medicus, reward and settlement lifecycle remains unported. Do not subtract the percentages, infer a native chain rate or tune Murmillo/Old Lion constants from this comparison.
 
 Source verification and artifact hashes are recorded in [P264 reconciliation](ISSUE-4-NATIVE-BEAST-RECONCILIATION.md). Public Issue #4 and Issue #14 were not edited; no runtime or balance code changed.
+
+## P265 — Native solo chained Beast Hunt first-slice boundary (2026-12-23)
+
+P265 adds a native solo three-stage card that composes three fresh P206 one-beast encounters. It does not change the P255/P257 one-bout data or convert those results into chained clear rates.
+
+- One selected gladiator faces Syrian Wolf → Numidian Lion → Old Lion. Regional profiles and weather are snapshotted at card acceptance.
+- Each stage victory grants the legacy +4 HP heal. Before stages 2 and 3, apply 15% max-HP recovery plus 5 percentage points per Medicus level, capped at 50%. An existing salve can optionally be consumed at intermission.
+- Per-stage reward settlement is idempotent. Partial stage rewards persist after a later failure or forfeit; the 85-denarii champion purse is completion-only.
+- Watched and quick resolution use the same native one-beast CombatSimulator and 80-second cap. The card stores deterministic seeds, battle/RNG checkpoints, manual order history and ranged ammunition state.
+- This is not a balance audit. Team cards, legacy politics/patronage/oratory/crowd reward modifiers, the chained clear-rate matrix and owner-machine playthrough remain open. P255/P257 standalone win rates are not chained-card win rates.
+
+No base fighter statistics, weapon damage, weather weights, beast strength/HP, class balance coefficients or character art were changed. See `docs/ARGOS_HANDOFF_P265.md`.
+

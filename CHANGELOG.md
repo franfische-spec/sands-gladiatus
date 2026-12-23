@@ -1,3 +1,11 @@
+## 2026-12-23 — P265 native solo three-stage Beast Hunt card
+
+- Added a persistent native three-stage card for one selected gladiator, reusing the existing single-beast CombatSimulator for each ordered opponent.
+- The active card snapshots all three regional beast profiles and weather, derives deterministic stage seeds, records Arena orders, ammunition/loaded state and exact battle/RNG checkpoints, and resumes the same bout after reload.
+- Each stage victory grants the legacy +4 HP heal; before stages 2 and 3, base 15% max-HP recovery plus 5 percentage points per Medicus level is applied (50% cap). An existing salve may be used at intermission.
+- Added idempotent per-stage settlement, retained partial stage payouts, and a completion-only champion purse. Watched/quick resolution shares the 80-second single-beast simulator cap.
+- Solo card only; team-card parity, extended legacy political/patronage/crowd reward multipliers, chained balance matrix and owner-machine playthrough remain open. No base stats, combat coefficients or artwork changed.
+
 ## 2026-12-23 — P264 Issue #4 legacy/native Beast Hunt reconciliation
 
 - Reconciled the P8 legacy three-stage Murmillo clear rate (14.4%) with the P257 native standalone encounter matrix (92.38% overall; 88.43% versus Old Lion). These are different event lifecycles and must not be compared as equivalent win rates.

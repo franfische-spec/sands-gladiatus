@@ -1,12 +1,12 @@
 # Godot-native chained arena cards — design proposal
 
-**Status:** design only; production implementation is not authorized by this document.  
+**Status:** P265 first playable solo three-stage card implemented; full team-card, reward-parity and manual-review work remain open. Owner approval for the solo slice was received 2026-12-23.  
 **Scope:** native Godot 4.7.2 arena progression, bout sequencing, save lifecycle and ranged-resource continuity.  
 **Explicit exclusion:** no gladiator model, portrait, sprite, silhouette, animation or other character-art work. The owner's P193 delegation pause remains authoritative.
 
 ## 1. Current native baseline
 
-The production Arena currently starts one encounter per `BEGIN BOUT` action. `CombatSimulator.start_bout()`, `start_team_bout()` and `start_free_for_all()` construct one transient battle; `main.gd::_apply_bout_result()` applies its result and saves the campaign. There is no native active-card object, intermission screen, next-opponent transition or between-bout resupply lifecycle.
+The production Arena retains its standalone `BEGIN BOUT` path and now also exposes the P265 solo Beast Hunt card. `CampaignStore.activeArenaCard` and `BeastHuntCard` persist the ordered three stages; each stage is resolved through the existing `CombatSimulator.start_beast_encounter()` path. Ordinary duels, team and FFA modes remain separate.
 
 The earlier weekly-docket/multi-bout description in `ARENA-COMBAT-FORMATS.md` documents the imported design target, not the current Godot runtime. Do not infer that legacy JavaScript behavior has already been ported.
 
@@ -25,7 +25,7 @@ A chained card is one accepted arena invitation containing a fixed, ordered seri
 First slice recommendation:
 
 - Three-bout gauntlet, with one-bout Pit invitations retained as the simple entry-level option.
-- One fixed player lineup for the whole card; no automatic replacements. A later card template may explicitly permit player-selected substitutions.
+- P265 first slice: one selected gladiator fixed for all three stages, no entry fee (the legacy Beast Hunt source has no entry fee), no automatic replacements. Team card variants remain a separate later slice.
 - Opponent strength/format escalates from the card template and a stored deterministic seed, not from hidden mid-card stat inflation.
 - A loss, draw, casualty or unavailable participant follows an explicit card-template rule. It must never silently restart the card or replace a fighter.
 - A card may be voluntarily forfeited at intermission. The player keeps only rewards already earned and receives no completion bonus.
@@ -72,14 +72,14 @@ A process interruption during a live bout must not erase the accepted card or al
 
 Do not ship a design that silently abandons an active card, generates a fresh opponent after reload, charges the entry fee twice, awards a bout twice, or grants free ammunition by reopening the application.
 
-Use stable IDs and a settled-ID ledger so repeated calls, duplicate signals and save/load retries are idempotent. Persist the result and its consequences before advancing the card index. A failed save must not advance the card or discard the result; expose a recoverable pending-settlement state.
+Use stable IDs and a settled-ID ledger so repeated calls, duplicate signals and save/load retries are idempotent. P265 implements a per-stage settled-ID ledger and exact battle/RNG snapshot resume. Save-failure and interruption coverage still needs owner-machine playthrough and a forced-write-failure harness before claiming every failure branch is closed.
 
 ## 6. Between-bout recovery and ammunition
 
-Recovery is a player decision, not an automatic full heal.
+For P265's solo card, the legacy +4 HP victory heal is automatic; before the next stage the legacy percentage recovery is applied automatically. An existing salve may optionally be consumed at intermission. More elaborate rest/treatment choices remain deferred.
 
 - Preserve HP loss, injuries, scars, deaths and other persistent consequences from each completed bout before offering the next one.
-- Offer a small set of explicit choices: field rest, spend an existing salve/Medicus treatment, or continue without treatment. Any recovery amount, injury reduction, cost and time effect must be data-driven and bounded.
+- P265 offers the existing salve as an optional intermission treatment. Field-rest, paid treatment and additional injury-duration choices remain deferred; do not invent costs or free inventory.
 - Do not create a new healing item, treatment building bonus or injury rule without adding its campaign economy and save tests.
 - Ranged ammunition carries across bouts in the same card. Firing consumes a projectile; a crossbow shot also changes loaded state. Re-arming consumes a defined arrow/bolt supply or an explicitly priced purchase. No automatic free refill between waves.
 - If the player cannot or declines to re-arm, the existing sidearm/unarmed fallback remains valid. The primary weapon and its remaining ammo are not overwritten by drawing a sidearm.
@@ -90,30 +90,29 @@ The current native bout-result path does not yet fully apply persistent injury/d
 
 ## 7. Rewards and campaign accounting
 
-- Charge the entry fee exactly once on acceptance.
+- The legacy Beast Hunt source has no entry fee; P265 charges none. Do not copy the generic card entry-fee concept into this specific event.
 - Grant bout participation XP and individual career results only to fighters who actually participated in that bout.
 - Grant each bout's purse/renown at its settlement boundary, with stable settlement IDs. Grant the completion bonus only once when the card reaches `COMPLETED`.
 - Define partial rewards for a completed bout followed by loss/forfeit; never retroactively revoke already settled XP or duplicate it on reload.
 - Apply relationship events only from real recorded outcomes (shared victory, rescue, etc.), never from merely opening an intermission or viewing a report.
 - Do not alter base weapon damage, ammunition capacity, Sagittarius weather modifiers or the P196 signature bonuses as part of the card implementation.
 
-## 8. Implementation sequence
+## 8. Implementation status and remaining sequence
 
-1. **Prerequisite audit:** implement and test native persistent injury/death/result consequences for a standalone bout; document the exact eligibility and recovery rules.
-2. **Save contract:** add `activeArenaCard` normalization, schema validation, legacy-save defaults and malformed-state recovery tests.
-3. **Card lifecycle:** deterministic offer/accept, one-time fee, fixed lineup, opponent snapshots and validated state transitions.
-4. **Settlement:** idempotent per-bout result application, participation records, rewards and save-failure handling.
-5. **Intermission:** player-directed recovery, treatment, ammunition ledger and paid re-arm choices.
-6. **Resume:** deterministic live-bout save/resume or the tested restart-and-order-replay fallback.
-7. **UI and evidence:** show card progress, remaining resources, intermission choices and final report; add real Godot capture checks.
-8. **Stress/regression:** legacy saves, interruption at every transition, repeated settlement, failed writes, 1v1/team/FFA isolation, casualties, unavailable lineups, no-ammo sidearm fallback, crossbow reload and watched/quick-resolution parity.
+1. [x] P265 adds active-card normalization, legacy-save defaults, fixed opponent/weather snapshots, deterministic seeds, card-scoped orders/ammo, exact battle/RNG checkpoints and solo stage transitions.
+2. [x] P265 adds idempotent stage settlement, +4 HP victory heal, 15% base + 5 percentage points per Medicus level (50% cap) before the next stage, existing-salve intermission use, per-stage reward and completion-only purse.
+3. [x] P265 watched and quick resolution use the same single-beast simulator and 80-second stage cap.
+4. [ ] Add team card variants, per-member recovery/casualty/replacement, team watched/quick parity.
+5. [ ] Complete full legacy opportunity, politics/patronage/oratory/crowd reward multipliers without changing the standalone P206 one-bout reward path.
+6. [ ] Add a deterministic chained school/weather matrix and inspect stage-entry HP, recovery, timeout, Medicus and reward telemetry.
+7. [ ] Complete owner-machine rendered Windows/Linux playthrough, target-GPU performance check and player-facing review.
 
 Each step must land with native Godot and Node regression coverage. Run the full Godot Native CI, Allegro/atlas validation, arena/UI captures and Windows/Linux exports before declaring the feature complete.
 
-## 9. Non-goals and approval gate
+## 9. Non-goals and remaining boundaries
 
 - No gladiator art, portrait, sprite, silhouette, anatomy, animation or renderer changes. The P193 owner pause remains in force.
 - No merge of legacy JavaScript PR #18 or reuse of its code without a native design/code review.
 - No automatic ammunition refill, free healing, hidden opponent rerolls, reward farming or save-schema shortcut.
 - No baseline weapon-damage or Issue #19 weather-balance changes.
-- This document is a proposal and architecture plan only. Obtain the owner's approval of the first playable card rules and recovery/economy choices before changing production gameplay or save schema.
+- Owner approval for the first solo card rules and recovery/economy choices was received on 2026-12-23. P265 implements that solo slice. Remaining team-card, reward-parity, chained balance and player-facing validation work must stay clearly scoped; no PR merge or `main` change is part of this checkpoint.

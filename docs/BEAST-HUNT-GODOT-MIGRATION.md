@@ -99,14 +99,14 @@ renown = round((10 + stageWinNumber × 3) × 1.5 × region.reward
 
 After all three stages, the legacy champion purse is `round(85 × region.reward × (1 + patronage × 0.05) × (1 + crowdFavor) × opportunityRewardMultiplier)`. The final renown award is based on `35 × 1.5 × region.reward × (1 + oratory × 0.05) × (1 + crowdFavor) × opportunityRenownMultiplier`. Team formats add their format reward multiplier. These are legacy reference equations; the Godot one-bout reward helper is different and must not be mixed into this event without a deliberate adapter and regression coverage.
 
-## 4. Current Godot 4 baseline and missing pieces
+## 4. Native Godot baseline after P206 and P265
 
 Verified in the current branch:
 
 - `GameDatabase` loads `data/catalog.json`, `world.json`, `mythology.json`, `sprites.json`, `audio.json` and `rivals.json`. The native catalogue contains the Bestiarius school/passive, but no arena-mode/Beast-Hunt encounter catalogue.
-- `CombatSimulator.start_bout()` delegates to the generic team-bout constructor. Both sides are prepared as generic combat actors; the actor setup, weapon-profile selection, movement, attack cadence and hit resolution are gladiator/weapon-oriented. There is no beast actor kind, beast attack profile or beast-specific armour-bypass branch.
-- `main.gd::_build_arena_view()` exposes the current generic `BEGIN BOUT` flow. `_on_start_bout()` selects a format and roster; `_apply_bout_result()` settles one bout. There is no native Beast Hunt mode selector, three-stage controller, stage intermission or champion-purse settlement.
-- P203 now adds classless beast identity and pure legacy combat/weather/Bestiarius rule primitives. Generic gladiator combat explicitly rejects beast actors until a dedicated movement/attack controller exists. The native Arena still has no Beast Hunt event selector, stage controller, intermission, reward settlement or persistence. Do not treat P8's legacy JavaScript clear rates as native Godot balance evidence.
+- P206 added a dedicated beast actor kind, beast movement/attack profile and beast-specific armour-bypass branch. `CombatSimulator.start_beast_encounter()` runs one fighter versus one beast as a standalone bout; P254 later corrected the native defense quantization.
+- `main.gd` retains the standalone `BEGIN BOUT` path and P206 single-beast challenge. P265 adds the separate one-fighter, three-stage card selector/controller, intermission, recovery and card reward settlement. Team cards and full legacy opportunity/political/patronage/crowd settlement remain open.
+- P203-P206 introduced classless beast identity, dedicated deterministic beast rules and the standalone controller. P265 composes that controller into the solo card without introducing a second combat engine. P8 legacy chained clear rates remain distinct from P255/P257 native one-bout results.
 
 ## 5. Portable work versus approval-gated work
 
@@ -118,16 +118,16 @@ Can be ported and tested independently of an inter-stage recovery decision:
 4. Region and weather adaptation, stable stage telemetry and a seeded single-stage matchup harness.
 5. Read-only event/stage briefing and combat-report presentation after the event contract is approved.
 
-Requires explicit owner approval before production gameplay/save changes:
+Owner approval for the first solo chained card was received on 2026-12-23 and P265 implements that slice. The following remain outside the current solo port:
 
-- The active three-stage card lifecycle, stage transition timing and save/resume/exactly-once settlement.
-- The 15% recovery plus Medicus scaling, any +4 HP legacy step, field-rest/treatment choices, salve consumption and injury progression between stages.
-- Ranged ammunition carry/re-arm, costs, purchases and resource settlement between stages.
-- Per-stage versus final-only purse/reward timing and failure/withdrawal consequences.
+- Team card lifecycle, per-member stage transition/casualty/recovery and watched/quick team settlement parity.
+- Additional field-rest/treatment and political/patronage/crowd reward choices beyond the implemented solo salve and base legacy reward multipliers.
+- Any paid re-arm or new inventory purchase mechanic; the solo card carries remaining ammo/loaded state and uses existing fallback without inventing free refills.
+- A full deterministic chained school/weather clear-rate matrix and owner-machine rendered playthrough.
 
-The chained-card proposal in [ARENA-CHAINED-CARDS-DESIGN.md](ARENA-CHAINED-CARDS-DESIGN.md) explicitly requires owner approval for recovery/economy rules. This contract does not waive that gate.
+The first solo slice was explicitly approved by the owner on 2026-12-23. The remaining team/economy extensions must be kept distinct and covered by their own tests before being represented as complete.
 
-## 6. Required validation when the port is authorized
+## 6. Validation still required for remaining parity and balance work
 
 - Exact data tests for unlock renown, stage order, names, base HP/strength/defence, beast flag and mode multipliers.
 - Region tests for adjusted HP/strength, unchanged baseline defence, and the retained beast marker.
