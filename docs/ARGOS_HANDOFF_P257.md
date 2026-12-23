@@ -42,3 +42,8 @@ The fix applies only non-damage attributes from the selected primary weapon to t
 3. Keep P257 isolated; the separate P256 specialist-action and owner-side visual/performance gates remain explicit.
 
 **Boundary:** primary-weapon attribute application and a combat-equivalent diagnostic fixture only; no broad balance tuning or approval-gated Beast Hunt migration.
+
+
+## Historical P256 verification update — 2026-12-22
+
+The P256 exact-head rerun completed after this P257 checkpoint began: Game CI [51207176694](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207176694) passed Ubuntu/Windows, and Godot Native CI [51207184099](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207184099) passed 54 steps with zero failures (one optional diagnostics upload skipped). The full P256 report is artifact [17609263934](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51207184099/artifacts/17609263934). P256 is therefore complete as a source-level diagnostic; this does not implement its separately gated Retiarius/Laquearius feint/signature actions.
