@@ -27,7 +27,7 @@ test('P256 remains a historical diagnostic; P257 records the bounded gameplay po
   assert.match(p256Handoff, /read-only diagnostic, source-contract tests and CI wiring only/);
   assert.match(p257Handoff, /Entangling Net/);
   assert.match(p257Handoff, /Noose and Draw/);
-  assert.match(p257Handoff, /same P255 matrix\/seeds\/profile/);
+  assert.match(p257Handoff, /same P255 33,600-bout report immutable/);
   assert.match(portContract, /one-attack marker/);
   assert.match(portContract, /P255 source and report are immutable/);
   assert.match(p257Handoff, /validation pending/);
