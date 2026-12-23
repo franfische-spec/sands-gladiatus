@@ -130,3 +130,40 @@ At P8 head \`7581366ff905f7c582a822701bfab5c2f003c1d6\`:
 - the starter-weapon combat diagnostics completed successfully for two 2,000-seed profiles and uploaded the JSON reports.
 
 The audit validates the harness and reproducibility. It does not certify final class balance or replace manual game testing.
+
+## Beast armor mitigation breakpoint follow-up — 2026-12-04
+
+Issue #14 identified a floor dead zone: with the former `floor(defense * 0.65)` rule, beast mitigation treated defense 5 and 6 identically. That erased the defensive value of Murmillo's level-2 Iron Wall upgrade at the Old Lion stage.
+
+The focused fix keeps the 65% beast armor factor and the existing smaller beast guard value, but replaces systematic flooring with **unbiased stochastic rounding**. The integer part of the random attack roll still determines 0–3 attack variance; its independent fractional part determines whether the fractional effective-defense point rounds up. Because the fractional part is uniform, expected effective defense remains exactly 65% of defense, without a systematic downward bias. For any fixed fractional roll, effective defense is monotonic as defense rises.
+
+Regression tests cover:
+- the defense 5 → 6 breakpoint;
+- monotonic incoming damage across defense 0–20 and multiple fixed roll fractions;
+- beast versus human armor factors;
+- guarded and unguarded beast damage.
+
+No raw class defense, beast strength, guard value, or Beast Hunt between-bout recovery has been changed. The seeded 2,000-run school audit and weather matrix must confirm the matchup effects before this is accepted. Manual Arena Command testing remains separate.
+
+### Apples-to-apples verification
+
+The standard audit's `baseline` and `early` profiles are two progression levels on the same code revision; they are not a before/after code comparison. To avoid treating those profile differences as evidence for this fix, the combat-diagnostics workflow now checks out the pull request's exact base commit and runs both base and candidate code at identical baseline and level-2 early profiles, with the same 2,000 seeds and starter loadouts.
+
+The comparison script requires the human-only Trial and Circuit results to remain bit-for-bit identical, and requires Murmillo's overall beast clear rate and third-beast clear rate not to regress in either profile. It uploads all four raw reports so the size and distribution of any beast-matchup changes can be reviewed. This is the relevant seeded comparison for the defense-floor change; the ordinary CI suite and weather matrix remain separate checks.
+
+### Controlled beast-mitigation results — 2,000 identical seeds
+
+The base-versus-candidate workflow completed on head `602716335e2de77698503ac4f10ea754c9d41d33`. Both revisions used the same 2,000 seeds, starter loadout, region, weather, enemy definitions, and fighter profiles. Trial and Circuit summaries were bit-for-bit identical in both profiles, as expected for a beast-only mitigation change.
+
+| Profile | School | Beast-card clear rate before | After | Change |
+|---|---|---:|---:|---:|
+| Level 1 | Murmillo | 14.45% | 33.50% | +19.05 pp |
+| Level 2 | Murmillo | 14.45% | 97.65% | +83.20 pp |
+| Level 1 | Secutor | 74.50% | 83.35% | +8.85 pp |
+| Level 2 | Secutor | 98.95% | 100.00% | +1.05 pp |
+| Level 1 | Sagittarius | 30.75% | 37.10% | +6.35 pp |
+| Level 2 | Sagittarius | 69.80% | 75.50% | +5.70 pp |
+
+Murmillo's level-2 result is the key finding: the Iron Wall defense breakpoint now matters against beasts instead of being erased by flooring. At level 2, average remaining HP for Murmillo rose from 2.33 to 16.44 across the full card. At level 1, damage taken per run rose slightly (126.37 to 132.51) because more runs survived long enough to complete later exchanges; the higher clear rate and remaining HP are the more useful outcomes here.
+
+All 2,000-seed candidate diagnostics, Game CI, six weather jobs, and Windows desktop packaging completed successfully. This validates automated regression and the measured matchup direction, not the final player experience. Manual Arena Command playtesting is still required before the change is accepted.

@@ -3991,9 +3991,15 @@ const LudusCore = (() => {
   }
 
   function enemyDamage(enemy, defense, guarding, randomRoll, guardBonus = 0) {
-    const roll = Math.max(0, Math.min(3, Math.floor(randomRoll)));
-    // Beasts partially bypass armor, but do not make defensive schools' core identity irrelevant.
-    const effectiveDefense = enemy.beast ? Math.floor(defense * 0.65) : Math.floor(defense * 0.7);
+    const rawRoll = Number(randomRoll);
+    const roll = Math.max(0, Math.min(3, Math.floor(Number.isFinite(rawRoll) ? rawRoll : 0)));
+    // Use the fractional part of the same uniform roll for unbiased stochastic rounding.
+    // This preserves the 65% beast armor-bypass rule without flooring away small upgrades:
+    // for a fixed roll fraction, effective defense is monotonic at every defense value.
+    const rollFraction = Number.isFinite(rawRoll) ? Math.max(0, Math.min(0.999999, rawRoll - Math.floor(rawRoll))) : 0;
+    const effectiveDefense = enemy.beast
+      ? Math.floor(defense * 0.65 + rollFraction)
+      : Math.floor(defense * 0.7);
     const guardValue = guarding ? (enemy.beast ? 1 : 3) + guardBonus : 0;
     const beastBonus = enemy.beast ? 1 : 0;
     return Math.max(1, enemy.strength + roll + beastBonus - effectiveDefense - guardValue);
