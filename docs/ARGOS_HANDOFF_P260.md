@@ -39,3 +39,10 @@ Exact-head P260 Game CI and Godot Native CI are pending at initial checkpoint. R
 1. Finish exact-head Game/Godot CI, inspect offhand regressions and confirm Windows/Linux exports.
 2. Advance ROADMAP, CHANGELOG and append-only handoffs once CI is green.
 3. Continue read-only equipment compatibility auditing; separate balance or new combat behavior from compatibility fixes.
+
+
+## Continuity and tests
+
+- The roadmap now links P260 as the latest numbered handoff, with P259/P258/P257/P256 preserved as historical entries. Agent bootstrap, scar identity, school-head identity, specialist-action checkpoint and weapon-pose continuity tests were advanced together.
+- P260's Node contract asserts the shared _offhand_weapon() helper checks catalogue slot, dual/sidearm type and class list, with empty class lists treated as universal. The native test validates compatible, universal, wrong-school, wrong-slot, invalid-type and paired-blade cases.
+- The first CI attempts caught stale P259 roadmap pointers in continuity tests; no parser/runtime failure was reported. Rerun after the pointer update; exact final IDs are appended here.
