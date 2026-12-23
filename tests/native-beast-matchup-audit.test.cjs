@@ -7,7 +7,7 @@ const audit = fs.readFileSync('tools/run_native_beast_matchup_audit.gd', 'utf8')
 const nativeWorkflow = fs.readFileSync('.github/workflows/godot-native.yml', 'utf8').replace(/\r\n/g, '\n');
 const gameWorkflow = fs.readFileSync('.github/workflows/ci.yml', 'utf8').replace(/\r\n/g, '\n');
 
-test('P255 native beast matchup audit covers all schools, three species and all seven authored weather states', () => {
+test('P257 native beast matchup audit covers all schools, three species and all seven authored weather states', () => {
   assert.ok(audit.includes('database.school_ids()'));
   assert.ok(audit.includes('var stages: Array = database.beasts.get("stages", [])'));
   assert.ok(audit.includes('WEATHER_IDS: Array[String] = ["clear", "rain", "mud", "wind", "heat", "snow", "frost"]'));
@@ -26,12 +26,14 @@ test('P255 native beast matchup audit covers all schools, three species and all 
   assert.ok(audit.includes('timeout'));
 });
 
-test('P255 baseline loadout uses each school starter weapon and isolates non-progression variables', () => {
+test('P257 baseline loadout uses each school starter weapon and isolates non-progression variables', () => {
   assert.ok(audit.includes('database.make_fighter(school_id'));
   assert.ok(audit.includes('str(item.get("slot", "")) == "weapon" and allowed_classes.has(school_id)'));
   assert.ok(audit.includes('fighter["gear"] = {"weapon": weapon_id, "offhandWeapon": ""}'));
   assert.ok(audit.includes('COMBAT_EQUIPMENT_RULES_SCRIPT.apply_primary_weapon_modifiers(fighter, weapon)'));
   assert.ok(audit.includes('P257-native-single-beast-primary-weapon-modifiers'));
+  assert.ok(audit.includes('# P257 — Native single-beast primary-weapon modifier audit'));
+  assert.ok(audit.includes('Primary weapon profile: supported non-damage attributes applied through CombatEquipmentRules'));
   assert.ok(audit.includes('primaryWeaponModifiers'));
   assert.ok(audit.includes('primary non-damage attributes applied through CombatEquipmentRules'));
   assert.ok(audit.includes('fighter["beastClassBonus"]'));
@@ -41,7 +43,7 @@ test('P255 baseline loadout uses each school starter weapon and isolates non-pro
   assert.ok(audit.includes('same seed produced different outcome/telemetry'));
 });
 
-test('P255 matchup report runs in native CI and uploads both deterministic report formats', () => {
+test('P257 matchup report runs in native CI and uploads both deterministic report formats', () => {
   assert.ok(nativeWorkflow.includes('tests/native-beast-matchup-audit.test.cjs'));
   assert.ok(nativeWorkflow.includes('res://tools/run_native_beast_matchup_audit.gd'));
   assert.ok(nativeWorkflow.includes('art/generated/beast-matchup-audit/native-beast-matchup-audit.json'));
@@ -49,4 +51,5 @@ test('P255 matchup report runs in native CI and uploads both deterministic repor
   assert.ok(nativeWorkflow.includes('blood-and-laurel-native-beast-matchup-audit'));
   assert.match(nativeWorkflow, /if: always\(\) && hashFiles\('art\/generated\/beast-matchup-audit\/\*'\) != ''/);
   assert.ok(gameWorkflow.includes('chatgpt/p255-native-beast-matchup-audit'));
+  assert.ok(gameWorkflow.includes('chatgpt/p257-primary-weapon-modifiers'));
 });
