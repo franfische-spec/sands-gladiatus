@@ -50,8 +50,8 @@ func _run() -> void:
 	var recovery0: Dictionary = CARD.between_stage_hp(10, 40, 0)
 	var recovery2: Dictionary = CARD.between_stage_hp(10, 40, 2)
 	var recovery9: Dictionary = CARD.between_stage_hp(10, 40, 9)
-	if int(recovery0.get("hp", 0)) != 20 or int(recovery2.get("hp", 0)) != 24 or int(recovery9.get("hp", 0)) != 34:
-		failures.append("Between-stage recovery must combine +4 legacy victory healing and 15%/Medicus recovery, capped at 50%.")
+	if int(recovery0.get("hp", 0)) != 16 or int(recovery2.get("hp", 0)) != 20 or int(recovery9.get("hp", 0)) != 30:
+		failures.append("Between-stage recovery must apply only the legacy 15% base plus Medicus percentage, capped at 50%.")
 	if not CARD.forfeit(card).get("ok", false):
 		failures.append("A player must be able to forfeit during intermission.")
 	var advanced := CARD.advance_stage(card)

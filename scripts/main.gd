@@ -3565,7 +3565,7 @@ func _refresh_beast_hunt_controls() -> void:
 	elif status == "intermission":
 		var results: Array = card.get("stageResults", [])
 		var hp := int(fighter.get("hp", 0))
-		_beast_hunt_hint_label.text = "INTERMISSION · STAGE %d CLEARED · %d / 3 victories · %d HP remaining. The standard recovery and Medicus bonus are already applied; use an existing salve if needed or continue. Partial rewards are kept if you forfeit." % [stage_no, results.size(), hp]
+		_beast_hunt_hint_label.text = "INTERMISSION · STAGE %d CLEARED · %d / 3 victories · %d HP remaining. The legacy 15% recovery and Medicus bonus are already applied; use an existing salve if needed or continue. Partial rewards are kept if you forfeit." % [stage_no, results.size(), hp]
 	else:
 		_beast_hunt_hint_label.text = "BEAST HUNT · %s" % status.to_upper()
 
@@ -3840,7 +3840,7 @@ func _apply_beast_hunt_bout_result() -> void:
 		})
 		if bool(recovery_record.get("ok", false)):
 			next_card = recovery_record["card"]
-		campaign.state["eventLog"].append("%s survived beast stage %d and recovered %d HP (Medicus level %d)." % [
+		campaign.state["eventLog"].append("%s survived beast stage %d and recovered %d HP (15%% base + Medicus level %d)." % [
 			str(updated_fighter.get("name", "The gladiator")), stage_no, int(hp_recovery.get("hp", 0)) - int(actor.get("hp", 0)), medicus_level
 		])
 	if str(next_card.get("status", "")) == "completed":

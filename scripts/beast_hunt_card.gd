@@ -6,7 +6,6 @@ const STAGE_COUNT := 3
 const BASE_RECOVERY_FRACTION := 0.15
 const MEDICUS_RECOVERY_PER_LEVEL := 0.05
 const MAX_RECOVERY_FRACTION := 0.50
-const POST_VICTORY_HEAL := 4
 const REWARD_MULTIPLIER := 1.6
 const RENOWN_MULTIPLIER := 1.5
 const CHAMPION_PURSE := 85
@@ -216,10 +215,10 @@ static func recovery_amount(max_hp: int, medicus_level: int) -> int:
 
 static func between_stage_hp(current_hp: int, max_hp: int, medicus_level: int) -> Dictionary:
 	var safe_max := maxi(1, max_hp)
-	var post_victory := mini(safe_max, maxi(0, current_hp) + POST_VICTORY_HEAL)
+	var starting_hp := clampi(current_hp, 0, safe_max)
 	var recovery := recovery_amount(safe_max, medicus_level)
-	var final_hp := mini(safe_max, post_victory + recovery)
-	return {"hp": final_hp, "postVictoryHp": post_victory, "recovery": final_hp - post_victory, "recoveryFraction": minf(MAX_RECOVERY_FRACTION, BASE_RECOVERY_FRACTION + clampi(medicus_level, 0, 10) * MEDICUS_RECOVERY_PER_LEVEL)}
+	var final_hp := mini(safe_max, starting_hp + recovery)
+	return {"hp": final_hp, "hpBeforeRecovery": starting_hp, "recovery": final_hp - starting_hp, "recoveryFraction": minf(MAX_RECOVERY_FRACTION, BASE_RECOVERY_FRACTION + clampi(medicus_level, 0, 10) * MEDICUS_RECOVERY_PER_LEVEL)}
 
 static func stage_reward(stage_number: int, region_reward: float) -> Dictionary:
 	var safe_stage := clampi(stage_number, 1, STAGE_COUNT)
