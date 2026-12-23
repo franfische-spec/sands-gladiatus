@@ -15,6 +15,7 @@ const STABLES_SCRIPT = preload("res://scripts/stables_scene.gd")
 const LUDUS_SCENE_SCRIPT = preload("res://scenes/ludus.tscn")
 const REPORT_SCRIPT = preload("res://scripts/battle_report.gd")
 const BEAST_RULES_SCRIPT = preload("res://scripts/beast_combat_rules.gd")
+const COMBAT_EQUIPMENT_RULES_SCRIPT = preload("res://scripts/combat_equipment_rules.gd")
 
 var database: GameDatabase
 var campaign: CampaignStore
@@ -3521,6 +3522,7 @@ func _prepare_combat_fighter(source: Dictionary) -> Dictionary:
 	var weapon: Dictionary = equipment.get(weapon_id, {})
 	if weapon.is_empty():
 		weapon = _default_weapon_for(str(fighter.get("classId", "murmillo")))
+	fighter = COMBAT_EQUIPMENT_RULES_SCRIPT.apply_primary_weapon_modifiers(fighter, weapon)
 	var weapon_modifiers: Dictionary = weapon.get("modifiers", {})
 	fighter["weaponDamage"] = int(weapon_modifiers.get("damage", 1)) + int(lanista_effects.get("damageBonus", 0))
 	fighter["weaponType"] = str(weapon.get("weaponType", "melee"))
