@@ -9086,7 +9086,8 @@
         "agility": 1
       },
       "description": "A braided sling with matched lead glandes for accurate mid-range fire.",
-      "visualStyle": "sling"
+      "visualStyle": "sling",
+      "weaponType": "sling"
     },
     "leadSling": {
       "id": "leadSling",
@@ -9104,7 +9105,8 @@
         "technique": 1
       },
       "description": "A longer sling with a reinforced pouch and a carefully balanced cord.",
-      "visualStyle": "sling"
+      "visualStyle": "sling",
+      "weaponType": "sling"
     },
     "barbedJavelin": {
       "id": "barbedJavelin",
