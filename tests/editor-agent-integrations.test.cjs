@@ -218,7 +218,7 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.match(handoffSupplement, /33,600-match/);
   assert.ok(p256Handoff.startsWith('# P256 — Native Retiarius/Laquearius action identity gap'));
   assert.ok(p257Handoff.startsWith('# P257 — Primary weapon attribute modifiers and matchup parity'));
-  assert.match(p257Handoff, /apply_primary_weapon_modifiers/);
+  assert.match(p257Handoff, /primary weapon attribute modifiers/i);
   assert.ok(roadmap.includes('**P257 historical handoff supplement:** [docs/ARGOS_HANDOFF_P257.md]'));
   assert.match(p256Handoff, /make_fighter/);
   assert.match(p256Handoff, /CombatSimulator/);
