@@ -13,6 +13,7 @@ const store = read('scripts/campaign_store.gd');
 const main = read('scripts/main.gd');
 const workflow = read('.github/workflows/godot-native.yml');
 const nativeTest = read('tests/combat_proficiency_native_test.gd');
+const p260Handoff = read('docs/ARGOS_HANDOFF_P260.md');
 
 test('seven proficiency tracks normalize to ten ranks and cap action awards', () => {
   for (const category of ['sword', 'spear', 'bow', 'crossbow', 'dualWield', 'unarmed', 'disarm']) {
@@ -24,6 +25,13 @@ test('seven proficiency tracks normalize to ten ranks and cap action awards', ()
   assert.match(proficiency, /func mastery_rank\(/);
   assert.match(proficiency, /func award\(/);
   assert.match(proficiency, /var requested := clampi\(amount, 0, MAX_GAIN_PER_ACTION\)/);
+});
+
+test('P260 records the validated offhand compatibility boundary', () => {
+  assert.match(p260Handoff, /^# P260 — Validate offhand equipment before proficiency categories/m);
+  assert.match(p260Handoff, /wrong-school item/);
+  assert.match(p260Handoff, /empty list remains universal/);
+  assert.match(p260Handoff, /no combat damage/);
 });
 
 test('offhand proficiency resolution requires a valid slot, weapon type and school', () => {
