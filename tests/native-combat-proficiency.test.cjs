@@ -23,8 +23,8 @@ function block(source, declaration) {
   return source.slice(start, end < 0 ? source.length : end);
 }
 
-test('seven proficiency tracks normalize to ten ranks and cap action awards', () => {
-  for (const category of ['sword', 'spear', 'bow', 'crossbow', 'dualWield', 'unarmed', 'disarm']) {
+test('eight proficiency tracks normalize to ten ranks and cap action awards', () => {
+  for (const category of ['sword', 'spear', 'bow', 'crossbow', 'sling', 'dualWield', 'unarmed', 'disarm']) {
     assert.match(proficiency, new RegExp('"' + category + '"'));
   }
   assert.match(proficiency, /const MAX_PROFICIENCY := 100/);
@@ -36,10 +36,11 @@ test('seven proficiency tracks normalize to ten ranks and cap action awards', ()
 });
 
 test('P260 is the unique current handoff in the roadmap', () => {
-  const pointer = '**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P260.md](docs/ARGOS_HANDOFF_P260.md).';
+  const pointer = '**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P262.md](docs/ARGOS_HANDOFF_P262.md).';
   assert.equal(roadmap.split('**Latest handoff supplement:').length - 1, 1);
   assert.ok(roadmap.includes(pointer));
   assert.ok(roadmap.includes('**P259 historical handoff supplement:** [docs/ARGOS_HANDOFF_P259.md]'));
+  assert.ok(roadmap.includes('**P261 historical handoff supplement:** [docs/ARGOS_HANDOFF_P261.md]'));
 });
 
 test('P260 records the validated offhand compatibility boundary', () => {
@@ -95,7 +96,7 @@ test('weapon mastery scales native and borrowed passives with legacy floor round
   assert.ok(skillCalculation >= 0 && doctoreApplication > skillCalculation, 'Doctore Tactical Lessons must remain a separate, unscaled addition.');
 });
 
-test('the skill dossier exposes all seven tracks and native regressions run in CI', () => {
+test('the skill dossier exposes all eight tracks and native regressions run in CI', () => {
   assert.match(main, /func _build_weapon_mastery_panel\(/);
   assert.match(main, /WeaponMasteryGrid/);
   assert.match(main, /for category in COMBAT_PROFICIENCY_SCRIPT\.CATEGORIES/);
