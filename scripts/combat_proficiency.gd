@@ -2,7 +2,7 @@ extends RefCounted
 class_name CombatProficiency
 
 const CATEGORIES: Array[String] = [
-	"sword", "spear", "bow", "crossbow", "dualWield", "unarmed", "disarm"
+	"sword", "spear", "bow", "crossbow", "sling", "dualWield", "unarmed", "disarm"
 ]
 const MAX_PROFICIENCY := 100
 const MAX_GAIN_PER_ACTION := 5
@@ -57,7 +57,7 @@ func weapon_category(fighter: Dictionary, catalog: Dictionary) -> String:
 	if item.is_empty():
 		return "unarmed"
 	var weapon_type := str(item.get("weaponType", ""))
-	if weapon_type in ["bow", "crossbow", "spear", "unarmed"]:
+	if weapon_type in ["bow", "crossbow", "sling", "spear", "unarmed"]:
 		return weapon_type
 	return "sword"
 
@@ -98,6 +98,8 @@ func actor_category(actor: Dictionary) -> String:
 			return "bow"
 		"crossbow":
 			return "crossbow"
+		"sling":
+			return "sling"
 		"spear":
 			return "spear"
 		"unarmed":
