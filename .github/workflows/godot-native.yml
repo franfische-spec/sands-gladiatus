@@ -14,6 +14,7 @@ on:
       - chatgpt/p254-native-beast-defense-mitigation
       - chatgpt/p255-native-beast-matchup-audit
       - chatgpt/p256-native-beast-specialist-diagnostics
+      - chatgpt/p257-native-specialist-action-port
     paths-ignore:
       - '**/*.md'
   pull_request:
@@ -64,7 +65,7 @@ jobs:
           fi
 
       - name: Test native pixel-art silhouette and material contracts
-        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-ludus-training-yard.test.cjs tests/native-pixel-detail.test.cjs tests/native-side-profile-art.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-pose-identity.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-roster-presentation.test.cjs tests/native-market-armoury.test.cjs tests/native-training-dossier.test.cjs tests/native-training-facility-progression.test.cjs tests/native-sanctuary-hall.test.cjs tests/native-skill-tree-dossier.test.cjs tests/native-relationship-bonds.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/native-arena-status-overlay.test.cjs tests/native-defense-contact.test.cjs tests/native-ludus-empty-canvas.test.cjs tests/native-ludus-ground-floor.test.cjs tests/native-ludus-interface.test.cjs tests/native-ludus-architect.test.cjs tests/native-stables-screen.test.cjs tests/native-skip-fight.test.cjs tests/native-arena-reward-balance.test.cjs tests/native-ranged-sidearm.test.cjs tests/native-ranged-signatures.test.cjs tests/native-acute-injury-port.test.cjs tests/native-beast-hunt-migration-contract.test.cjs tests/native-beast-combat-rules.test.cjs tests/native-beast-matchup-audit.test.cjs tests/native-specialist-action-gap.test.cjs tests/native-specialist-action-gap-checkpoint.test.cjs tests/arena-faction-markers.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs tests/github-actions-runtime.test.cjs tests/native-lanista-progression.test.cjs tests/native-doctore-progression.test.cjs tests/native-mentorship-progression.test.cjs tests/native-combat-proficiency.test.cjs tests/native-school-defense-pose.test.cjs tests/native-weapon-defense-recovery.test.cjs tests/native-school-riposte.test.cjs tests/native-school-head-identity.test.cjs tests/native-stage2-contact.test.cjs tests/native-stage2-derived-atlases.test.cjs tests/native-stage2-runtime-atlas-wiring.test.cjs tests/native-stage2-track-review.test.cjs
+        run: node --test tests/native-silhouette-contract.test.cjs tests/native-physique-atlas-export.test.cjs tests/native-locomotion-cycle.test.cjs tests/native-arena-frame-budget.test.cjs tests/native-arena-surface-detail.test.cjs tests/native-ludus-yard-pixel-art.test.cjs tests/native-ludus-training-yard.test.cjs tests/native-pixel-detail.test.cjs tests/native-side-profile-art.test.cjs tests/native-combat-animation-tracks.test.cjs tests/native-weapon-pose-identity.test.cjs tests/native-weapon-trails.test.cjs tests/native-footfall-dust.test.cjs tests/native-impact-emphasis.test.cjs tests/native-target-distribution.test.cjs tests/native-combat-pose-readability.test.cjs tests/native-ui-scroll-layout.test.cjs tests/native-roster-presentation.test.cjs tests/native-market-armoury.test.cjs tests/native-training-dossier.test.cjs tests/native-training-facility-progression.test.cjs tests/native-sanctuary-hall.test.cjs tests/native-skill-tree-dossier.test.cjs tests/native-relationship-bonds.test.cjs tests/native-team-separation.test.cjs tests/native-flanking.test.cjs tests/native-team-arena-capture.test.cjs tests/native-arena-status-overlay.test.cjs tests/native-defense-contact.test.cjs tests/native-ludus-empty-canvas.test.cjs tests/native-ludus-ground-floor.test.cjs tests/native-ludus-interface.test.cjs tests/native-ludus-architect.test.cjs tests/native-stables-screen.test.cjs tests/native-skip-fight.test.cjs tests/native-arena-reward-balance.test.cjs tests/native-ranged-sidearm.test.cjs tests/native-ranged-signatures.test.cjs tests/native-acute-injury-port.test.cjs tests/native-beast-hunt-migration-contract.test.cjs tests/native-beast-combat-rules.test.cjs tests/native-beast-matchup-audit.test.cjs tests/native-specialist-action-gap.test.cjs tests/native-specialist-action-gap-checkpoint.test.cjs tests/native-specialist-actions.test.cjs tests/arena-faction-markers.test.cjs tests/summer-design-workflow.test.cjs tests/editor-agent-integrations.test.cjs tests/github-actions-runtime.test.cjs tests/native-lanista-progression.test.cjs tests/native-doctore-progression.test.cjs tests/native-mentorship-progression.test.cjs tests/native-combat-proficiency.test.cjs tests/native-school-defense-pose.test.cjs tests/native-weapon-defense-recovery.test.cjs tests/native-school-riposte.test.cjs tests/native-school-head-identity.test.cjs tests/native-stage2-contact.test.cjs tests/native-stage2-derived-atlases.test.cjs tests/native-stage2-runtime-atlas-wiring.test.cjs tests/native-stage2-track-review.test.cjs
 
       - name: Run native boot smoke test
         shell: bash
@@ -88,6 +89,9 @@ jobs:
 
       - name: Run native data, save, combat, and pixel renderer tests
         run: godot --headless --path . --script res://tests/godot_native_test.gd
+
+      - name: Run native Retiarius and Laquearius specialist action tests
+        run: godot --headless --path . --script res://tests/native_specialist_actions_native_test.gd
 
       - name: Run native Stage 2 contact timing, root-motion and hitbox tests
         run: godot --headless --path . --script res://tests/stage2_contact_native_test.gd
@@ -163,6 +167,7 @@ jobs:
         run: godot --headless --path . --script res://tests/beast_defense_mitigation_native_test.gd
 
       - name: Run native single-beast school/weather matchup audit
+        if: github.ref != 'refs/heads/chatgpt/p257-native-specialist-action-port'
         shell: bash
         run: |
           set -euo pipefail
@@ -172,11 +177,30 @@ jobs:
           test -s art/generated/beast-matchup-audit/native-beast-matchup-audit.md
 
       - name: Upload native single-beast school/weather matchup report
-        if: always() && hashFiles('art/generated/beast-matchup-audit/*') != ''
+        if: always() && github.ref != 'refs/heads/chatgpt/p257-native-specialist-action-port' && hashFiles('art/generated/beast-matchup-audit/*') != ''
         uses: actions/upload-artifact@v7
         with:
           name: blood-and-laurel-native-beast-matchup-audit
           path: art/generated/beast-matchup-audit/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Run native P257 specialist-action paired audit
+        if: github.ref == 'refs/heads/chatgpt/p257-native-specialist-action-port'
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script res://tools/run_native_specialist_action_audit.gd 2>&1 | tee native-specialist-action-audit.log
+          grep -F "NATIVE SPECIALIST ACTION AUDIT COMPLETE: cells=336 matches=33600 schools=16 beasts=3 weather=7 deterministic=true timeouts=" native-specialist-action-audit.log
+          test -s art/generated/specialist-action-audit/native-specialist-action-audit.json
+          test -s art/generated/specialist-action-audit/native-specialist-action-audit.md
+
+      - name: Upload native P257 specialist-action paired audit
+        if: always() && github.ref == 'refs/heads/chatgpt/p257-native-specialist-action-port' && hashFiles('art/generated/specialist-action-audit/*') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: blood-and-laurel-p257-specialist-action-audit
+          path: art/generated/specialist-action-audit/*
           if-no-files-found: error
           retention-days: 30
 
