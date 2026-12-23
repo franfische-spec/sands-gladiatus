@@ -182,3 +182,13 @@
 - Captura post-fix [artifact 17129717946](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17129717946) completó 4/4 casos; manifest registra before cursor 6, contacto cursor 7 y evento hit exactamente en 280/300 ms. El overview inspeccionado ya no muestra el arco flotante.
 - Frame budget [artifact 17131002776](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17131002776): p95 16.67 ms en 1v1/3v3/5v5 en ambas ventanas; primera ventana con 3/4/5 frames sobre presupuesto y picos de inicio; segunda ventana con 0 sobre presupuesto en los tres formatos.
 - Build Windows/Linux exportado [artifact 17130737547](https://github.com/franfische-spec/sands-gladiatus/actions/runs/50083908040/artifacts/17130737547). CI usa Mesa llvmpipe; la revisión final de GPU del propietario/OpenCode sobre `d0e3443` queda como comprobación visual externa.
+
+### P247 — Verificación final en PC del propietario y CI (2026-12-23)
+
+- OpenCode verificó el checkout limpio `f7e2c95d66c5660228610b4cfb1d3d385c8f0238` en Windows, Godot 4.7.2.stable.official (`ed1daf0bf`), GTX 1080 con `gl_compatibility` y Node v24.22.1.
+- En esa revisión: import/boot headless exit 0; tests Node focalizados 26/26; `stage2_contact_native_test.gd`, `stage2_atlas_runtime_native_test.gd` y `godot_native_test.gd` PASS.
+- Captura 1v1 GPU: 4/4 casos Murmillo/Thraex × Tajo/Estocada, antes frame 6 → contacto frame 7, evento a 280.000/300.000 ms; cubrió Murmillo mirando derecha y Thraex mirando izquierda. Pixel probe: cero píxeles pálidos sueltos en la región del arco flotante y ambos combatientes presentes con centroides coherentes.
+- `fb5fa09aae1f6cb673631e6861585a0c0f8b790c` contiene solo dos actualizaciones de expectativa de título en `tests/editor-agent-integrations.test.cjs` y `tests/native-weapon-pose-identity.test.cjs`; comparación GitHub `f7e2c95..fb5fa09` confirmó que no hay cambios runtime/assets.
+- Game CI exact-head [51286515941](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51286515941) pasó Ubuntu/Windows. Godot Native CI exact-head [51286515948](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51286515948) finalizó 50/50 pasos.
+- No se repitió el perfil frame-budget local en `f7e2c95`; se conserva como referencia la medición CI de `d0e3443` (p95 16.67 ms en 1v1/3v3/5v5 y cero frames sobre 16.67 ms en la segunda ventana).
+- P247 queda cerrado técnicamente en rama aislada; quedan solo decisiones de propietario sobre escala solista 2× y eventual reemplazo si aparece el ZIP P246 original. Sin PR/merge ni cambios en `main`.
