@@ -3830,8 +3830,8 @@ func _refresh_arena_hud() -> void:
 	else:
 		var player: Dictionary = players[0]
 		var enemy: Dictionary = enemies[0]
-		var player_ammo := " · AMMO %d/%d" % [int(player.get("ammo", 0)), int(player.get("ammoCapacity", 0))] if str(player.get("weaponType", "")) in ["bow", "crossbow"] else ""
-		var enemy_ammo := " · AMMO %d/%d" % [int(enemy.get("ammo", 0)), int(enemy.get("ammoCapacity", 0))] if str(enemy.get("weaponType", "")) in ["bow", "crossbow"] else ""
+		var player_ammo := " · AMMO %d/%d" % [int(player.get("ammo", 0)), int(player.get("ammoCapacity", 0))] if str(player.get("weaponType", "")) in ["bow", "crossbow", "sling"] else ""
+		var enemy_ammo := " · AMMO %d/%d" % [int(enemy.get("ammo", 0)), int(enemy.get("ammoCapacity", 0))] if str(enemy.get("weaponType", "")) in ["bow", "crossbow", "sling"] else ""
 		health_label.text = "%s  %d/%d HP  ·  %d%% STAMINA%s       VS       %s  %d/%d HP  ·  %d%% STAMINA%s" % [
 			str(player.get("name", "Player")), int(player.get("hp", 0)), int(player.get("maxHp", 1)), int(player.get("stamina", 0)), player_ammo,
 			str(enemy.get("name", "Opponent")), int(enemy.get("hp", 0)), int(enemy.get("maxHp", 1)), int(enemy.get("stamina", 0)), enemy_ammo
@@ -3897,9 +3897,9 @@ func _update_arena_command_apply_state() -> void:
 			var weapon_type := str(actor.get("weaponType", "melee"))
 			var is_solo_duel := not bool(combat.battle.get("teamBattle", false)) and not bool(combat.battle.get("freeForAll", false))
 			if order == "sidearm":
-				disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow"] or not bool(actor.get("hasSidearm", false))
+				disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow", "sling"] or not bool(actor.get("hasSidearm", false))
 			elif order == "ranged":
-				disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow"]
+				disabled = actor.is_empty() or not is_solo_duel or weapon_type not in ["bow", "crossbow", "sling"]
 			elif order == "reload":
 				disabled = actor.is_empty() or not is_solo_duel or weapon_type != "crossbow" or bool(actor.get("loaded", true)) or int(actor.get("ammo", 0)) <= 0
 			elif order == "signature":
@@ -3976,7 +3976,7 @@ func _arena_side_hud(actors: Array, opponents: Array) -> String:
 		var active_weapon_type := str(actor.get("activeWeaponType", weapon_type))
 		var weapon_label := "SIDEARM" if active_weapon_type == "sidearm" else "UNARMED" if active_weapon_type == "unarmed" else "CROSSBOW" if active_weapon_type == "crossbow" else "BOW" if active_weapon_type == "bow" else active_weapon_type.to_upper()
 		var ammunition := ""
-		if weapon_type in ["bow", "crossbow"]:
+		if weapon_type in ["bow", "crossbow", "sling"]:
 			ammunition = "  ·  AMMO %d/%d" % [int(actor.get("ammo", 0)), int(actor.get("ammoCapacity", 0))]
 		var active_weapon_readout := "  ·  %s" % weapon_label
 		var ranged_signature := str(actor.get("rangedSignature", ""))
