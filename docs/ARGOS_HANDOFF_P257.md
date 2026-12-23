@@ -123,3 +123,8 @@ This section supersedes the earlier pending-result wording above.
 2. Continue with a separate read-only audit of compatibility validation for legacy/invalid saved equipment, focusing on whether the non-primary gear and sidearm modifier path can apply stats from an incompatible item. Only implement a fix if a concrete reproducible path is found; keep it on a new branch.
 3. Do not begin the approval-gated P256 feint/signature port or three-stage Beast Hunt recovery/economy/save migration without the owner's explicit feature approval.
 
+
+
+## Follow-up completed by P258
+
+The next unblocked task recorded above has been completed on separate branch `chatgpt/p258-legacy-equipment-compatibility`: incompatible legacy gear can no longer contribute attributes to the native combat actor. See [P258 handoff](ARGOS_HANDOFF_P258.md) and [equipment compatibility audit](EQUIPMENT-COMPATIBILITY-AUDIT.md). The original P257 report and P255 pre-fix baseline remain unchanged.
