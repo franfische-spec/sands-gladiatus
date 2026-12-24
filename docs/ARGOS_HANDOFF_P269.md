@@ -16,7 +16,7 @@ Base: P268 documentation checkpoint 6757ac6af62b033a99a129c0614e74a50e0fd19f
 - Focused arena contracts: 19/19. Full `node --test`: 813/813.
 - Godot 4.7.2 `tests/godot_native_test.gd` passed locally when launched through `System.Diagnostics.ProcessStartInfo` with an explicit argument list.
 - Ran `tools/capture_team_combat_review.gd` through the Windows compatibility renderer. Inspected the real 3v3 and 5v5 stills; 3v3 lanes are more distinct and 5v5 remains unchanged. The 3v3 fixture retained 3:3 survivors and its expected three matching lanes.
-- `git diff --check` passed. Exact-head Game CI and Godot Native CI are pending.
+- `git diff --check` passed. Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51470836124) passed on Windows and Linux; [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51470836142) passed all steps and uploaded the [3v3 arena review](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51470836142/artifacts/17721705785).
 
 ## Verification correction
 

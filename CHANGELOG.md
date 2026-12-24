@@ -1,7 +1,7 @@
 ## 2026-12-23 — P269 3v3 lane-depth readability
 
 - Increased the screen-space lane-depth factor from 0.88 to 1.15 for the enlarged 3v3 view and moved its floor baseline from 80% to 82% of the arena height. This separates the 5× sprites while keeping their feet on the sand; 5v5 remains on its prior projection.
-- Focused arena contracts passed 19/19, full Node suite passed 813/813, the corrected Godot 4.7.2 native invocation passed, and native 3v3/5v5 captures were inspected. Exact-head CI is pending.
+- Focused arena contracts passed 19/19, full Node suite passed 813/813, the corrected Godot 4.7.2 native invocation passed, and native 3v3/5v5 captures were inspected. Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51470836124) passed on Windows and Linux; [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51470836142) passed all steps and uploaded the [3v3 arena review](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51470836142/artifacts/17721705785).
 - Verification correction: the P268 local PowerShell command returned zero without executing its SceneTree script. P268's exact-head Godot Native CI did execute and pass; P269 uses an explicit process argument list for local Godot runs.
 
 ## 2026-12-23 — P268 3v3 fighter readability

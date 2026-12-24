@@ -2,8 +2,9 @@
 ## P269 — 2026-12-23 3v3 lane-depth readability
 
 - On `chatgpt/p266-native-window-scale`, increased the visual 3v3 lane-depth factor to 1.15 and moved its floor baseline to 82%; 5v5 keeps the prior 0.88 projection and 80% baseline. Combat positions, timing and foot anchoring remain intact.
-- Added a native separation/foot-contact assertion. Focused Node contracts passed 19/19, full Node passed 813/813, Godot 4.7.2 native suite passed via explicit `ProcessStartInfo` arguments, and the real 3v3/5v5 captures were inspected. Exact-head CI is pending.
+- Added a native separation/foot-contact assertion. Focused Node contracts passed 19/19, full Node passed 813/813, Godot 4.7.2 native suite passed via explicit `ProcessStartInfo` arguments, and the real 3v3/5v5 captures were inspected. Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51470836124) passed on Windows and Linux; [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51470836142) passed and uploaded the [3v3 arena review](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51470836142/artifacts/17721705785).
 - Verification correction for P268: its direct PowerShell launch returned 0 without executing the SceneTree script. P268's exact-head Godot Native CI still passed; the local P268 claim was invalid and is recorded in its supplement.
+- Next visual review lead: inspect overhead health/stamina plate collisions in dense 5v5 engagements; the P269 lane-depth change improved fighter separation but does not resolve plate clustering.
 
 ## P268 — 2026-12-23 3v3 fighter readability
 
