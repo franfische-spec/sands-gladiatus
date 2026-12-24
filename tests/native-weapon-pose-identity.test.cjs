@@ -141,10 +141,10 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P269 is the unique latest handoff while P268/P267 remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P269.md');
-  assert.match(latestHandoff, /^# P269 — 3v3 lane-depth readability/);
-  assert.match(latestHandoff, /screen-space lane-depth factor from 0\.88 to 1\.15/);
+test('P270 is the unique latest handoff while P269/P268/P267 remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P270.md');
+  assert.match(latestHandoff, /^# P270 — clustered arena status plates/);
+  assert.match(latestHandoff, /vertical row/);
   assert.match(p264Handoff, /^# P264 — Issue #4 legacy\/native Beast Hunt reconciliation/);
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
   assert.ok(roadmap.includes('**P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md]'));

@@ -5,6 +5,7 @@
 - [x] P267 native gladiator helmet readability: add a restrained two-tone pixel glint to rigid metal helmets on the original 32×40 grid; regenerate and inspect the fighter atlas while preserving hood, pose and atlas behavior.
 - [x] P268 arena fighter scale: raise 3v3 gladiators from 4× to 5× nearest-neighbour scale while preserving 3× 5v5 spacing, 6× solo combat and grounded foot placement.
 - [x] P269 3v3 lane-depth readability: increase screen-space lane separation for 5× fighters while preserving 5v5 projection and exact foot contact.
+- [x] P270 arena status clarity: keep health/stamina plates from overlapping in clustered fights, with a subtle team-colored connector when a plate moves.
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
@@ -18,7 +19,8 @@
 > **P266 historical handoff supplement:** [docs/ARGOS_HANDOFF_P266.md](docs/ARGOS_HANDOFF_P266.md).
 > **P267 historical handoff supplement:** [docs/ARGOS_HANDOFF_P267.md](docs/ARGOS_HANDOFF_P267.md).
 > **P268 historical handoff supplement:** [docs/ARGOS_HANDOFF_P268.md](docs/ARGOS_HANDOFF_P268.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P269.md](docs/ARGOS_HANDOFF_P269.md).
+> **P269 historical handoff supplement:** [docs/ARGOS_HANDOFF_P269.md](docs/ARGOS_HANDOFF_P269.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P270.md](docs/ARGOS_HANDOFF_P270.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 

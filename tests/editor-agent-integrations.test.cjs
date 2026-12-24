@@ -21,6 +21,7 @@ const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^
 if (!latestHandoffPath) throw new Error('ROADMAP.md must link the newest numbered handoff supplement');
 const handoffSupplement = fs.readFileSync(path.join(root, latestHandoffPath), 'utf8');
 const p268Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P268.md'), 'utf8');
+const p269Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P269.md'), 'utf8');
 const p265Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P265.md'), 'utf8');
 const p251Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P251.md'), 'utf8');
 const p256Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P256.md'), 'utf8');
@@ -215,11 +216,13 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P269.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P270.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P269 — 3v3 lane-depth readability/m);
-  assert.match(handoffSupplement, /screen-space lane-depth factor from 0\.88 to 1\.15/);
-  assert.match(handoffSupplement, /ProcessStartInfo/);
+  assert.match(handoffSupplement, /^# P270 — clustered arena status plates/m);
+  assert.match(handoffSupplement, /vertical row/);
+  assert.match(handoffSupplement, /team-colored connector/);
+  assert.match(p269Handoff, /screen-space lane-depth factor from 0\.88 to 1\.15/);
+  assert.match(p269Handoff, /ProcessStartInfo/);
   assert.match(p268Handoff, /Correction recorded in P269/);
   assert.match(p265Handoff, /^# P265 — Native solo three-stage Beast Hunt card/m);
   assert.match(p265Handoff, /three-stage/);

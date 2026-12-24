@@ -9,7 +9,7 @@ const handoff = fs.readFileSync('docs/ARGOS_HANDOFF_P256.md', 'utf8').replace(/\
 const audit = fs.readFileSync('docs/NATIVE-SPECIALIST-ACTION-GAP-AUDIT.md', 'utf8').replace(/\r\n/g, '\n');
 
 test('P256 remains historical and preserves its native specialist-action diagnostic', () => {
-  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P269.md](docs/ARGOS_HANDOFF_P269.md).'));
+  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P270.md](docs/ARGOS_HANDOFF_P270.md).'));
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P259.md]'));
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P258.md]'));

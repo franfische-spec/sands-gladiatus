@@ -1,3 +1,8 @@
+## 2026-12-23 — P270 clustered arena status plates
+
+- Added deterministic overlap avoidance for health/stamina plates. When fighter nameplates would overlap, the later plate shifts to a clear vertical row and gets a fine team-colored connector back to its fighter. The combatant positions and status values are unchanged.
+- Captured and visually reviewed the native 3v3 and 5v5 arenas through Godot 4.7.2's NVIDIA Compatibility renderer; the fixtures retained their expected combat activity and survivor counts. Exact-head CI is pending.
+
 ## 2026-12-23 — P269 3v3 lane-depth readability
 
 - Increased the screen-space lane-depth factor from 0.88 to 1.15 for the enlarged 3v3 view and moved its floor baseline from 80% to 82% of the arena height. This separates the 5× sprites while keeping their feet on the sand; 5v5 remains on its prior projection.

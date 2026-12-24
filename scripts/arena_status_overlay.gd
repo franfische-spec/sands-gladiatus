@@ -13,6 +13,8 @@ const FRIEND_ACCENT := Color("#7b8a5a")
 const ENEMY_ACCENT := Color("#8b4140")
 const BAR_HEIGHT := 6.0
 const PLATE_HEIGHT := 18.0
+const PLATE_ROW_STEP := 20.0
+const PLATE_CLEARANCE := 2.0
 
 var _entries: Array[Dictionary] = []
 
@@ -64,20 +66,55 @@ static func normalized_ratio(current: float, maximum: float) -> float:
 	return clampf(current / maximum, 0.0, 1.0)
 
 func _draw() -> void:
-	for entry in _entries:
-		var center: Vector2 = entry.get("center", Vector2.ZERO)
+	var draw_entries := _entries.duplicate()
+	draw_entries.sort_custom(func(left: Dictionary, right: Dictionary) -> bool:
+		return str(left.get("id", "")) < str(right.get("id", ""))
+	)
+	var occupied_plates: Array[Rect2] = []
+	for entry in draw_entries:
+		var anchor: Vector2 = entry.get("center", Vector2.ZERO)
+		var center := anchor
 		var width := float(entry.get("barWidth", 48.0))
+		center = _find_clear_status_center(center, width, occupied_plates)
+		var accent := ENEMY_ACCENT if bool(entry.get("enemy", false)) else FRIEND_ACCENT
+		if not is_equal_approx(center.y, anchor.y):
+			var connector := accent
+			connector.a = 0.68
+			draw_line(anchor, center, connector, 1.0, false)
 		var left := roundf(center.x - width * 0.5)
 		var top := roundf(center.y)
 		var origin := Vector2(left, top)
 		var plate := Rect2(origin - Vector2(2.0, 2.0), Vector2(width + 4.0, PLATE_HEIGHT))
+		occupied_plates.append(plate.grow(PLATE_CLEARANCE))
 		draw_rect(plate, PLATE_COLOR)
-		var accent := ENEMY_ACCENT if bool(entry.get("enemy", false)) else FRIEND_ACCENT
-		draw_rect(Rect2(origin + Vector2(-2.0, -2.0), Vector2(2.0, PLATE_HEIGHT)), accent)
+		draw_rect(Rect2(origin + Vector2(-2.0, -2.0), Vector2(3.0, PLATE_HEIGHT)), accent)
 		var health_ratio := float(entry.get("healthRatio", 0.0))
 		var stamina_ratio := float(entry.get("staminaRatio", 0.0))
 		_draw_resource_bar(origin, width, health_ratio, _health_fill(health_ratio), HEALTH_BACK)
 		_draw_resource_bar(origin + Vector2(0.0, 8.0), width, stamina_ratio, STAMINA_COLOR, STAMINA_BACK)
+
+func _find_clear_status_center(center: Vector2, width: float, occupied_plates: Array[Rect2]) -> Vector2:
+	var row_offsets: Array[float] = [0.0]
+	for row in range(1, _entries.size() + 1):
+		row_offsets.append(-PLATE_ROW_STEP * float(row))
+	for row in range(1, _entries.size() + 1):
+		row_offsets.append(PLATE_ROW_STEP * float(row))
+	var tested_rows: Dictionary = {}
+	for offset in row_offsets:
+		var candidate := Vector2(center.x, roundf(maxf(2.0, center.y + offset)))
+		if tested_rows.has(candidate.y):
+			continue
+		tested_rows[candidate.y] = true
+		var left := roundf(candidate.x - width * 0.5)
+		var bounds := Rect2(Vector2(left - 2.0, candidate.y - 2.0), Vector2(width + 4.0, PLATE_HEIGHT)).grow(PLATE_CLEARANCE)
+		var overlaps_existing := false
+		for occupied in occupied_plates:
+			if bounds.intersects(occupied):
+				overlaps_existing = true
+				break
+		if not overlaps_existing:
+			return candidate
+	return Vector2(center.x, roundf(maxf(2.0, center.y - PLATE_ROW_STEP * float(_entries.size()))))
 
 func _health_fill(ratio: float) -> Color:
 	if ratio <= 0.30:
