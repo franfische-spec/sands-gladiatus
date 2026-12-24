@@ -97,7 +97,6 @@ func _find_clear_status_center(center: Vector2, width: float, occupied_plates: A
 	var row_offsets: Array[float] = [0.0]
 	for row in range(1, _entries.size() + 1):
 		row_offsets.append(-PLATE_ROW_STEP * float(row))
-	for row in range(1, _entries.size() + 1):
 		row_offsets.append(PLATE_ROW_STEP * float(row))
 	var tested_rows: Dictionary = {}
 	for offset in row_offsets:
