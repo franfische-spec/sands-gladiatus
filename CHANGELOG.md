@@ -1,3 +1,9 @@
+## 2026-12-23 — P269 3v3 lane-depth readability
+
+- Increased the screen-space lane-depth factor from 0.88 to 1.15 for the enlarged 3v3 view and moved its floor baseline from 80% to 82% of the arena height. This separates the 5× sprites while keeping their feet on the sand; 5v5 remains on its prior projection.
+- Focused arena contracts passed 19/19, full Node suite passed 813/813, the corrected Godot 4.7.2 native invocation passed, and native 3v3/5v5 captures were inspected. Exact-head CI is pending.
+- Verification correction: the P268 local PowerShell command returned zero without executing its SceneTree script. P268's exact-head Godot Native CI did execute and pass; P269 uses an explicit process argument list for local Godot runs.
+
 ## 2026-12-23 — P268 3v3 fighter readability
 
 - Increased team gladiators up to 3v3 from 4× to 5× nearest-neighbour display scale for a stronger on-screen presence. Solo remains 6× and 5v5 remains 3× to preserve room between fighters.

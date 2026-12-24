@@ -3300,9 +3300,11 @@ func _run_suite() -> void:
 			else:
 				var far_actor: Dictionary = stage_player_actors[0]
 				var near_actor: Dictionary = stage_player_actors[2]
-				var floor_line := team_stage.size.y * 0.80
-				var expected_far_floor := roundf(floor_line + (float(far_actor.get("y", 185.0)) - 185.0) * 0.88)
-				var expected_near_floor := roundf(floor_line + (float(near_actor.get("y", 185.0)) - 185.0) * 0.88)
+				var floor_line := team_stage.size.y * 0.82
+				var expected_far_floor := roundf(floor_line + (float(far_actor.get("y", 185.0)) - 185.0) * 1.15)
+				var expected_near_floor := roundf(floor_line + (float(near_actor.get("y", 185.0)) - 185.0) * 1.15)
+				if absf(expected_near_floor - expected_far_floor) < 140.0:
+					failures.append("Native 3v3 floor lanes did not preserve enough depth separation for the enlarged fighter silhouettes.")
 				var far_foot_y := far_lane_sprite.position.y + 40.0 * far_lane_sprite.scale.y
 				var near_foot_y := near_lane_sprite.position.y + 40.0 * near_lane_sprite.scale.y
 				if absf(far_foot_y - expected_far_floor) > 0.51 or absf(near_foot_y - expected_near_floor) > 0.51:

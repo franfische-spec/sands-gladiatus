@@ -20,6 +20,7 @@ const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
 const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^\]]+\]\((docs\/ARGOS_HANDOFF_P\d+\.md)\)/)?.[1];
 if (!latestHandoffPath) throw new Error('ROADMAP.md must link the newest numbered handoff supplement');
 const handoffSupplement = fs.readFileSync(path.join(root, latestHandoffPath), 'utf8');
+const p268Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P268.md'), 'utf8');
 const p265Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P265.md'), 'utf8');
 const p251Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P251.md'), 'utf8');
 const p256Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P256.md'), 'utf8');
@@ -214,11 +215,12 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P268.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P269.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P268 — Native 3v3 fighter scale/m);
-  assert.match(handoffSupplement, /5× nearest-neighbour/);
-  assert.match(handoffSupplement, /Preserved 6× solo fighters and 3× 5v5 fighters/);
+  assert.match(handoffSupplement, /^# P269 — 3v3 lane-depth readability/m);
+  assert.match(handoffSupplement, /screen-space lane-depth factor from 0\.88 to 1\.15/);
+  assert.match(handoffSupplement, /ProcessStartInfo/);
+  assert.match(p268Handoff, /Correction recorded in P269/);
   assert.match(p265Handoff, /^# P265 — Native solo three-stage Beast Hunt card/m);
   assert.match(p265Handoff, /three-stage/);
   assert.match(p265Handoff, /exact Godot RNG state/);
