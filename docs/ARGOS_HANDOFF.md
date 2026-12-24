@@ -2,7 +2,7 @@
 ## P270 — 2026-12-23 clustered arena status plates
 
 - Added deterministic plate placement in `scripts/arena_status_overlay.gd`: overlapping health/stamina plates choose the nearest clear vertical row, use a subtle team-colored connector back to their fighter, and remain sorted by stable actor ID. Status values and combat positions are unchanged.
-- Captured and reviewed native 3v3 and 5v5 arenas with Godot 4.7.2 on the NVIDIA Compatibility renderer. The reviewed fixtures retained 3:3 and 3:4 survivors respectively. Exact-head CI is pending.
+- Captured and reviewed native 3v3 and 5v5 arenas with Godot 4.7.2 on the NVIDIA Compatibility renderer. The reviewed fixtures retained 3:3 and 3:4 survivors respectively. Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51473777330) passed on Windows and Linux; [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51473777270) passed and uploaded the [3v3](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51473777270/artifacts/17722947136) and [5v5](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51473777270/artifacts/17721384864) reviews.
 - Next review should compare label separation and leader-line restraint during longer, denser 5v5 engagements.
 
 ## P269 — 2026-12-23 3v3 lane-depth readability

@@ -14,7 +14,7 @@ Base: P269 verified checkpoint 7dd27b16c4ebcb9b10e9729d100a5acde67a4e13
 
 - Ran `tools/capture_team_combat_review.gd` with Godot 4.7.2 on the Windows NVIDIA OpenGL Compatibility renderer; the process exited 0 and produced fresh 1440×810 native captures and six-frame sequences.
 - Inspected the 3v3 capture (140 frames, 18 impacts, 3:3 alive) and 5v5 capture (180 frames, 36 impacts, 3:4 alive). Plates remain associated with their fighters and separate when they crowd. These image files are generated locally under `art/generated/`.
-- Exact-head Game CI and Godot Native CI are pending.
+- Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51473777330) passed on Windows and Linux. [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51473777270) passed and uploaded the [3v3](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51473777270/artifacts/17722947136) and [5v5](https://github.com/franfische-spec/sands-gladiatus/actions/runs/51473777270/artifacts/17721384864) arena reviews.
 
 ## Scope
 
