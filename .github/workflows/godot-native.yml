@@ -26,6 +26,7 @@ on:
       - chatgpt/p272-combat-impact-feedback
       - chatgpt/p273-gladiator-model-pass
       - chatgpt/p274-p271-p272-p273-integration
+      - chatgpt/p275-physique-readability-pass
     paths-ignore:
       - '**/*.md'
   pull_request:
