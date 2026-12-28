@@ -41,6 +41,7 @@ test('native 32x40 renderer consumes school anatomy tags in shoulders, torso, pe
   assert.match(native, /Every fighting school must define a native body-model profile/);
   assert.match(native, /shares its rendered anatomical model/);
   assert.match(native, /The sixteen body-model tuples must all be unique/);
+  assert.match(native, /authored_school_body_catalog\.get\(school_id, \{\}\)/);
   assert.match(renderer, /profile\["physiqueId"\] = canonical_physique/);
   assert.match(renderer, /func _draw_profile_shoulder_mass\([\s\S]*?physique_shape: String = "athletic"/);
   assert.match(renderer, /func _draw_profile_pelvis\([\s\S]*?physique_shape: String = "athletic"/);
@@ -49,7 +50,7 @@ test('native 32x40 renderer consumes school anatomy tags in shoulders, torso, pe
   assert.match(native, /Lean, athletic, stocky and heavy body proportions must remain progressively ordered/);
   assert.match(native, /physique_difference < 12/);
   assert.ok(renderer.includes('"torsoWidth": 9, "waistWidth": 6, "armWidth": 3'));
-  assert.ok(renderer.includes('"torsoWidth": 14, "waistWidth": 12, "armWidth": 6'));
+  assert.ok(renderer.includes('"torsoWidth": 13, "waistWidth": 11, "armWidth": 6'));
 
 });
 
