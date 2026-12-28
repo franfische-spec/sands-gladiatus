@@ -20,8 +20,8 @@ const schools = [
 ];
 
 test('the 32x40 body profile is narrow, tapered, and longer-legged than the old blocky base', () => {
-  assert.match(renderer, /"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 15/);
-  assert.match(renderer, /"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 12/);
+  assert.match(renderer, /"torsoWidth": 9, "waistWidth": 6, "armWidth": 3, "shoulderSpan": 14, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 11, "legHeight": 17/);
+  assert.match(renderer, /"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 20, "legWidth": 7, "shoulderCaps": false, "torsoHeight": 15, "legHeight": 11/);
   assert.match(renderer, /profile\["waistWidth"\] = clampi\(int\(profile\["waistWidth"\]\), 6, int\(profile\["torsoWidth"\]\) - 1\)/);
   assert.match(renderer, /_stamp_scaled_rows\(data, layers\.get\("pteruges", \[\]\), waist_left - 1, 24 \+ body_y, palette, profile_waist_width \+ 1/);
 });
