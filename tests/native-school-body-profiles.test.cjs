@@ -11,6 +11,7 @@ const native = fs.readFileSync(path.join(root, 'tests', 'godot_native_test.gd'),
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8').replace(/\r\n/g, '\n');
 const schools = data.pixelArt.schools;
 const profiles = data.templates.schoolBodyProfiles;
+const p275Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P275.md'), 'utf8');
 
 test('all sixteen schools define a unique four-part anatomical model profile', () => {
   assert.deepEqual(Object.keys(profiles).sort(), [...schools].sort());
@@ -58,4 +59,13 @@ test('P273/P275 keep the atlas export and native regression in Godot CI', () => 
   assert.ok(workflow.includes('chatgpt/p273-gladiator-model-pass'));
   assert.ok(workflow.includes('chatgpt/p274-p271-p272-p273-integration'));
   assert.ok(workflow.includes('chatgpt/p275-physique-readability-pass'));
+});
+
+
+test('P275 handoff retains P272/P273 source ancestry and marks the new GTX review pending', () => {
+  assert.match(p275Handoff, /^# P275 — four-physique gladiator silhouette readability/m);
+  assert.match(p275Handoff, /P272 source HEAD: `fa502b80c3953c93ecc68b93c3de5eb07bb431ed`/);
+  assert.match(p275Handoff, /P273 source HEAD: `4a3dd362afac1e722f02c8ef18454d7b29205c15`/);
+  assert.match(p275Handoff, /GTX 1080 visual review/);
+  assert.match(p275Handoff, /P275 itself is pending/);
 });
