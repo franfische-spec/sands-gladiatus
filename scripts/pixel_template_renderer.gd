@@ -587,9 +587,13 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 			_set_pixel_safe(data, torso_left + 2, laquearius_chest_y + 4, palette["a"])
 			_set_pixel_safe(data, torso_left + 5, laquearius_chest_y + 4, palette["a"])
 			_set_pixel_safe(data, torso_left + 5, laquearius_chest_y + 5, palette["a"])
+			# Two rear-to-front rib-edge pixels align with the taller athletic
+			# form's highlight row while keeping this lean seam visibly darker.
+			_pixel_line(data, torso_left + 4, laquearius_chest_y + 3, torso_left + 4, laquearius_chest_y + 4, palette["a"])
 		else:
 			_pixel_line(data, torso_left + 1, laquearius_chest_y + 1, torso_left + 2, laquearius_chest_y + 2, palette["H"])
 			_pixel_line(data, torso_left + 3, laquearius_chest_y + 1, torso_left + 3, laquearius_chest_y + 4, palette["H"])
+			_pixel_line(data, torso_left + 4, laquearius_chest_y + 5, torso_left + 4, laquearius_chest_y + 6, palette["H"])
 
 	var wounded := bool(fighter.get("visualWounded", false))
 	wounded = wounded or int(fighter.get("injured", 0)) > 0
