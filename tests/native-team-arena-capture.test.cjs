@@ -115,7 +115,8 @@ test('native 1v1 review captures the deterministic stagger hold and recovery res
   assert.doesNotMatch(solo, /simulator\.step\(1\.0 \/ 60\.0\)/);
   assert.match(solo, /target_view\._process\(1\.0 \/ 60\.0\)/);
   assert.match(solo, /sampled_pose_ids\[2\] not in \[43, 44\] or sampled_pose_ids\[3\] != 44/);
-  assert.match(solo, /125 ms capture interval/);
+  assert.match(solo, /125 ms heavy-hit hitstop/);
+  assert.match(solo, /100 ms capture interval/);
   assert.match(solo, /sampled_phases\[4\] != "recover"/);
   assert.match(solo, /arena-combat-review-1v1\.png/);
   assert.match(solo, /arena-combat-sequence-review-1v1\.png/);
