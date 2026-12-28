@@ -584,7 +584,9 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 			_pixel_line(data, torso_left + 1, laquearius_chest_y + 1, torso_left + 1, laquearius_chest_y + 4, palette["a"])
 			_pixel_line(data, torso_left + 2, laquearius_chest_y + 2, torso_left + 3, laquearius_chest_y + 4, palette["a"])
 			_set_pixel_safe(data, torso_left + 1, laquearius_chest_y + 5, palette["a"])
+			_set_pixel_safe(data, torso_left + 2, laquearius_chest_y + 4, palette["a"])
 			_set_pixel_safe(data, torso_left + 5, laquearius_chest_y + 4, palette["a"])
+			_set_pixel_safe(data, torso_left + 5, laquearius_chest_y + 5, palette["a"])
 		else:
 			_pixel_line(data, torso_left + 1, laquearius_chest_y + 1, torso_left + 2, laquearius_chest_y + 2, palette["H"])
 			_pixel_line(data, torso_left + 3, laquearius_chest_y + 1, torso_left + 3, laquearius_chest_y + 4, palette["H"])
