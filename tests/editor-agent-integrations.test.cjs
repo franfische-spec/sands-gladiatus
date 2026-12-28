@@ -230,6 +230,7 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.match(handoffSupplement, /all 24 pose frames/);
   assert.match(handoffSupplement, /all 24 pose frames for each of all sixteen schools/);
   assert.match(handoffSupplement, /80 body-region pixels/);
+  assert.match(handoffSupplement, /minimum acceptance gate is 80 body-region pixels per physique-pair comparison/);
   assert.ok(roadmap.includes('**P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md]'));
   assert.match(p274Handoff, /^# P274 — sequential P271→P272→P273 integration/m);
   assert.match(handoffSupplement, /P272 source HEAD/);
