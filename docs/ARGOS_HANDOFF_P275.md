@@ -6,7 +6,7 @@ Branch: `chatgpt/p275-physique-readability-pass`
 
 ## Objective
 
-P273 visually approved all sixteen school silhouettes but identified a residual art issue: lean/athletic/stocky/heavy differences within the same school were subtle at the native 32×40 scale. P275 makes those four build profiles easier to read without weakening school identity.
+P273 visually approved all sixteen schools but identified a residual art issue: the differences among lean, athletic, stocky and heavy physiques within the same school were subtle at the native 32×40 scale. P275 makes those four build profiles easier to read without weakening school identity.
 
 ## Implementation
 
@@ -18,7 +18,7 @@ P273 visually approved all sixteen school silhouettes but identified a residual 
 
 ## Verification state
 
-- Exact-head Game CI and Godot Native CI are pending.
+- Exact-head Game CI and Godot Native CI are pending; the independent GTX 1080 visual review is also pending.
 - The target-PC review must inspect the full 16-school × 4-physique atlas at 1×/4×/8×, plus 1v1/3v3/5v5 captures. Particular care: equipment shouldn't hide the new physique shapes; heavy builds shouldn't collide with the weapon hand; the feet and grip/contact anchors must remain fixed.
 - The prior P274 integration is the verified base: Node 820/820, Game/Godot Native CI success and OpenCode GTX1080 review. P275 does not rewrite P274.
 - No PR, merge to `main`, release, gameplay-balance or save-schema changes.
