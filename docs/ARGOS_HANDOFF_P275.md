@@ -4,6 +4,14 @@ Date: 2026-12-28
 Repository: `franfische-spec/sands-gladiatus`  
 Branch: `chatgpt/p275-physique-readability-pass`
 
+## Prior integration and visual-review lineage
+
+- P272 source HEAD: `fa502b80c3953c93ecc68b93c3de5eb07bb431ed` (verified in P274 integration; source handoff: `docs/ARGOS_HANDOFF_P272.md`).
+- P273 source HEAD: `4a3dd362afac1e722f02c8ef18454d7b29205c15` (visual atlas review accepted on the GTX 1080; source handoff: `docs/ARGOS_HANDOFF_P273.md`).
+- P274 integrated baseline: `ff7b8dafcc7e11ec2af4f91d2bcd12fa47069a68`; its exact-head CI and independent GTX 1080 visual review passed before this physique-readability change.
+- GTX 1080 visual review for P275 itself is pending; it must verify the four physique silhouettes at 1×/4×/8× and Arena 1v1/3v3/5v5 before P275 can be approved.
+
+
 ## Objective
 
 P273 visually approved all sixteen schools but identified a residual art issue: the differences among lean, athletic, stocky and heavy physiques within the same school were subtle at the native 32×40 scale. P275 makes those four build profiles easier to read without weakening school identity.
