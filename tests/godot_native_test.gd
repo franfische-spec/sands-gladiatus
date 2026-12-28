@@ -345,6 +345,45 @@ func _run_suite() -> void:
 			if school_body_profiles.size() != database.school_ids().size():
 				failures.append("All sixteen school body profiles must remain distinct for %s recruits." % silhouette_physique)
 
+		var school_body_profile_catalog: Dictionary = database.sprites.get("templates", {}).get("schoolBodyProfiles", {})
+		if school_body_profile_catalog.size() != database.school_ids().size():
+			failures.append("Every fighting school must define a native body-model profile.")
+		var body_profile_signatures: Dictionary = {}
+		var body_profile_images: Array[Image] = []
+		var body_profile_schools: Array[String] = []
+		var body_profile_palette := {
+			"K": Color("#191719"), "S": Color("#b67f5e"), "M": Color("#cf986b"), "H": Color("#efbf89"),
+			"s": Color("#965e49"), "m": Color("#bd835e"), "g": Color("#d1b47a"), "b": Color("#ad8953"),
+			"a": Color("#594a39"), "u": Color("#493126"), "w": Color("#a47a51"), "y": Color("#dfbd77"),
+			"d": Color("#3c2329"), "c": Color("#71343a")
+		}
+		for body_school in database.school_ids():
+			var body_profile: Dictionary = school_body_profile_catalog.get(body_school, {})
+			for shape_key in ["shoulder", "pelvis", "leg", "torso"]:
+				if str(body_profile.get(shape_key, "")).is_empty():
+					failures.append("School %s is missing its %s anatomical model profile." % [body_school, shape_key])
+			var body_signature := "%s|%s|%s|%s" % [
+				str(body_profile.get("shoulder", "")), str(body_profile.get("pelvis", "")),
+				str(body_profile.get("leg", "")), str(body_profile.get("torso", ""))
+			]
+			if body_profile_signatures.has(body_signature):
+				failures.append("Schools %s and %s share the same authored anatomy profile." % [body_profile_signatures[body_signature], body_school])
+			body_profile_signatures[body_signature] = body_school
+			var body_profile_image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
+			body_profile_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+			pixel_renderer._draw_profile_shoulder_mass(body_profile_image, body_profile_palette, 9, 4, 12, "plate", false, str(body_profile.get("shoulder", "")))
+			pixel_renderer._draw_profile_torso_identity(body_profile_image, body_profile_palette, str(body_profile.get("torso", "")), 10, 10, 11, 10)
+			pixel_renderer._draw_profile_pelvis(body_profile_image, body_profile_palette, 10, 21, 10, "plate", false, str(body_profile.get("pelvis", "")))
+			pixel_renderer._draw_profile_leg_planes(body_profile_image, body_profile_palette, 13, 23, 6, 14, 0, 0, true, true, str(body_profile.get("leg", "")))
+			for body_compare_index in range(body_profile_images.size()):
+				var body_profile_difference := _count_different_pixels(body_profile_images[body_compare_index], body_profile_image, 0, 31, 0, 39)
+				if body_profile_difference < 4:
+					failures.append("School %s shares its rendered anatomical model with %s." % [body_school, body_profile_schools[body_compare_index]])
+			body_profile_images.append(body_profile_image)
+			body_profile_schools.append(body_school)
+		if body_profile_signatures.size() != database.school_ids().size():
+			failures.append("The sixteen body-model tuples must all be unique.")
+
 		var silhouette_masks: Dictionary = {}
 		var full_silhouette_images: Array[Image] = []
 		var full_silhouette_schools: Array[String] = []
