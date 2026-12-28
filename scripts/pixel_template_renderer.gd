@@ -619,6 +619,7 @@ func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, t
 	var rear := left
 	var highlight: Color = palette["H"] if bare_torso else palette["g"]
 	var midtone: Color = palette["s"] if bare_torso else palette["b"]
+	var shadow: Color = palette["s"] if bare_torso else palette["a"]
 	match school_shape:
 		"blocky", "broad", "braced":
 			_pixel_line(image, rear + 1, top + 1, rear + 2, top + 3, palette["K"])
