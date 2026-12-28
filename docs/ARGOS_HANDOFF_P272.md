@@ -23,3 +23,11 @@ Base: verified P271 tip `625fce2eec082d154a0b47a7fa3a422372b6ebfa` on `opencode/
 ## Scope boundary
 
 Visual presentation only. Do not alter damage, attack cadence, combat event timing, deterministic outcomes, save schema, Stage 2 source-frame IDs, or P271 connector placement. Keep this branch isolated; do not merge or touch `main`.
+
+## Verification follow-up — 2026-12-28 CI and stagger-capture fixes
+
+- OpenCode's owner-GPU review of the pre-fix P272 HEAD `efeefa5f82e1f7a5392abb03530716dcf1a02677` reported import/boot, `godot_native_test.gd`, Stage 2 contact, arena overlay, hitstop/flash and p95 frame-budget checks passing. Its two measured blockers were stale P271 assertions in five Node contracts and an over-strict capture requirement for stagger sample 3.
+- Updated the five versioned contracts (`native-combat-proficiency`, `native-scar-identity`, `native-school-head-identity`, `native-specialist-action-gap-checkpoint`, `native-weapon-pose-identity`) so P272 is the sole latest handoff while P271 remains historical.
+- Updated `tools/capture_team_combat_review.gd`: with the 125 ms heavy-hit hitstop, sample 3 may legitimately retain pose 43 or already show pose 44; sample 4 must show terminal pose 44. Phase checks (four stagger samples, then two recovery samples) and recovery-track assertions remain strict. Updated `tests/native-team-arena-capture.test.cjs` to lock this contract.
+- Exact-head Game CI/Godot Native CI and OpenCode's independent GPU re-verification of the new SHA are pending. No combat state, event timing, save data, weapon tracks or Stage 2 source IDs were changed.
+
