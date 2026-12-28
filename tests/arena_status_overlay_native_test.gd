@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ARENA_STAGE_SCRIPT = preload("res://scripts/arena_stage.gd")
+const OVERLAY_SCRIPT = preload("res://scripts/arena_status_overlay.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -41,6 +42,28 @@ func _run() -> void:
 		overlay.clear_statuses()
 		if not overlay.status_snapshot().is_empty():
 			failures.append("Clearing fighters must remove all stale combatant bars.")
+		# P271 placement regression: nearest clear row for an 80px plate at (200,180).
+		# Grown plate rects occupy Rect2((156,176),(88,22)) at the home row.
+		var no_occupied: Array[Rect2] = []
+		var free_center: Vector2 = OVERLAY_SCRIPT.find_clear_status_center(Vector2(200, 180), 80.0, no_occupied, 3)
+		if not is_equal_approx(free_center.x, 200.0) or not is_equal_approx(free_center.y, 180.0):
+			failures.append("A plate with a clear home row must not shift.")
+		var side_occupied: Array[Rect2] = [Rect2(Vector2(356, 176), Vector2(88, 22))]
+		var side_center: Vector2 = OVERLAY_SCRIPT.find_clear_status_center(Vector2(200, 180), 80.0, side_occupied, 3)
+		if not is_equal_approx(side_center.y, 180.0):
+			failures.append("A horizontally disjoint plate must not force a vertical shift.")
+		var home_occupied: Array[Rect2] = [Rect2(Vector2(156, 176), Vector2(88, 22))]
+		var stacked_center: Vector2 = OVERLAY_SCRIPT.find_clear_status_center(Vector2(200, 180), 80.0, home_occupied, 3)
+		if not is_equal_approx(stacked_center.x, 200.0) or not is_equal_approx(stacked_center.y, 140.0):
+			failures.append("A plate blocked at home must move to the nearest clear vertical row (140), got %s." % str(stacked_center))
+		var blocked_rows: Array[Rect2] = [
+			Rect2(Vector2(156, 176), Vector2(88, 22)),
+			Rect2(Vector2(156, 136), Vector2(88, 22)),
+			Rect2(Vector2(156, 216), Vector2(88, 22)),
+		]
+		var fallback_center: Vector2 = OVERLAY_SCRIPT.find_clear_status_center(Vector2(200, 180), 80.0, blocked_rows, 3)
+		if not is_equal_approx(fallback_center.x, 200.0) or not is_equal_approx(fallback_center.y, 120.0):
+			failures.append("With every tested row blocked the plate must fall back above the stack (120), got %s." % str(fallback_center))
 	stage.player_sprite.scale = Vector2(4.0, 4.0)
 	stage.player_sprite.position = Vector2(200.0, 300.0)
 	stage.player_sprite.pose_offset = Vector2(1.0, -1.0)
@@ -55,7 +78,7 @@ func _run() -> void:
 	stage.queue_free()
 	await process_frame
 	if failures.is_empty():
-		print("ARENA_STATUS_OVERLAY_NATIVE_PASSED live_health=true live_stamina=true anchor=true clamp=true cleanup=true")
+		print("ARENA_STATUS_OVERLAY_NATIVE_PASSED live_health=true live_stamina=true anchor=true clamp=true cleanup=true placement=true")
 		quit(0)
 	else:
 		for failure in failures:

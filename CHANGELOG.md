@@ -1,3 +1,8 @@
+## 2026-12-28 — P271 arena status plate connector visibility
+
+- Draw shifted status-plate connectors in a second pass after all plates. Previously a connector drawn inline was painted over by later plates in a stack, leaving only a ~2px gap stub visible; the 1px team-colored line now runs continuously from the shifted plate to its home row (alpha 0.68 → 0.85). Nearest-clear-row placement, status values and fighter positions are unchanged.
+- Extracted plate placement as the static `find_clear_status_center(...)` and added native placement regressions (clear home, side-disjoint, stacked and all-rows-blocked fallback) plus a Node contract for the second-pass draw order. Verified on the owner's GTX 1080: team captures reproduce the P270 fixtures and the frame-budget profile stays at p95 16.67 ms with zero over-budget frames in window 2. See [P271 handoff](docs/ARGOS_HANDOFF_P271.md).
+
 ## 2026-12-23 — P270 clustered arena status plates
 
 - Added deterministic overlap avoidance for health/stamina plates. When fighter nameplates would overlap, the later plate shifts to a clear vertical row and gets a fine team-colored connector back to its fighter. The combatant positions and status values are unchanged.

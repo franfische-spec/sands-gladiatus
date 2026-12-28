@@ -71,16 +71,15 @@ func _draw() -> void:
 		return str(left.get("id", "")) < str(right.get("id", ""))
 	)
 	var occupied_plates: Array[Rect2] = []
+	var connectors: Array[Dictionary] = []
 	for entry in draw_entries:
 		var anchor: Vector2 = entry.get("center", Vector2.ZERO)
 		var center := anchor
 		var width := float(entry.get("barWidth", 48.0))
-		center = _find_clear_status_center(center, width, occupied_plates)
+		center = find_clear_status_center(center, width, occupied_plates, draw_entries.size())
 		var accent := ENEMY_ACCENT if bool(entry.get("enemy", false)) else FRIEND_ACCENT
 		if not is_equal_approx(center.y, anchor.y):
-			var connector := accent
-			connector.a = 0.68
-			draw_line(anchor, center, connector, 1.0, false)
+			connectors.append({"from": anchor, "to": center, "color": accent})
 		var left := roundf(center.x - width * 0.5)
 		var top := roundf(center.y)
 		var origin := Vector2(left, top)
@@ -92,10 +91,18 @@ func _draw() -> void:
 		var stamina_ratio := float(entry.get("staminaRatio", 0.0))
 		_draw_resource_bar(origin, width, health_ratio, _health_fill(health_ratio), HEALTH_BACK)
 		_draw_resource_bar(origin + Vector2(0.0, 8.0), width, stamina_ratio, STAMINA_COLOR, STAMINA_BACK)
+	# Draw connectors after every plate: lines drawn inline are painted over by
+	# the next plates in a stack, leaving only invisible stubs in the 2px gaps.
+	for connector in connectors:
+		var connector_color: Color = connector.get("color", Color.WHITE)
+		connector_color.a = 0.85
+		var from_point: Vector2 = connector.get("from", Vector2.ZERO)
+		var to_point: Vector2 = connector.get("to", Vector2.ZERO)
+		draw_line(from_point, to_point, connector_color, 1.0, false)
 
-func _find_clear_status_center(center: Vector2, width: float, occupied_plates: Array[Rect2]) -> Vector2:
+static func find_clear_status_center(center: Vector2, width: float, occupied_plates: Array[Rect2], entry_count: int) -> Vector2:
 	var row_offsets: Array[float] = [0.0]
-	for row in range(1, _entries.size() + 1):
+	for row in range(1, entry_count + 1):
 		row_offsets.append(-PLATE_ROW_STEP * float(row))
 		row_offsets.append(PLATE_ROW_STEP * float(row))
 	var tested_rows: Dictionary = {}
@@ -113,7 +120,7 @@ func _find_clear_status_center(center: Vector2, width: float, occupied_plates: A
 				break
 		if not overlaps_existing:
 			return candidate
-	return Vector2(center.x, roundf(maxf(2.0, center.y - PLATE_ROW_STEP * float(_entries.size()))))
+	return Vector2(center.x, roundf(maxf(2.0, center.y - PLATE_ROW_STEP * float(entry_count))))
 
 func _health_fill(ratio: float) -> Color:
 	if ratio <= 0.30:

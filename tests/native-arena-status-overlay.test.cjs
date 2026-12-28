@@ -35,6 +35,16 @@ test('ArenaStage anchors overlay above solo and team fighters using live combat 
   assert.ok(stage.includes('_status_overlay.clear_statuses()'));
 });
 
+test('shifted plates keep a team-colored connector drawn after all plates (P271)', () => {
+  assert.ok(overlay.includes('static func find_clear_status_center(center: Vector2, width: float, occupied_plates: Array[Rect2], entry_count: int) -> Vector2'));
+  assert.ok(overlay.includes('connectors.append({"from": anchor, "to": center, "color": accent})'));
+  const lastBarDraw = overlay.indexOf('_draw_resource_bar(origin + Vector2(0.0, 8.0), width, stamina_ratio, STAMINA_COLOR, STAMINA_BACK)');
+  const connectorDraw = overlay.indexOf('draw_line(from_point, to_point, connector_color, 1.0, false)');
+  assert.ok(lastBarDraw > 0, 'plate body drawing must exist before the connector pass');
+  assert.ok(connectorDraw > lastBarDraw, 'connectors must be drawn after every plate so later plates cannot paint over them');
+  assert.ok(overlay.includes('connector_color.a = 0.85'));
+});
+
 test('Native CI runs the overlay regression and its live-scene native test', () => {
   assert.ok(workflow.includes('tests/native-arena-status-overlay.test.cjs'));
   assert.ok(workflow.includes('tests/arena_status_overlay_native_test.gd'));

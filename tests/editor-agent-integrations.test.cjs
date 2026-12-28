@@ -216,9 +216,9 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P270.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P271.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P270 — clustered arena status plates/m);
+  assert.match(handoffSupplement, /^# P271 — arena status plate connector visibility/m);
   assert.match(handoffSupplement, /vertical row/);
   assert.match(handoffSupplement, /team-colored connector/);
   assert.match(p269Handoff, /screen-space lane-depth factor from 0\.88 to 1\.15/);

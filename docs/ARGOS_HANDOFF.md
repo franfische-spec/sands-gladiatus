@@ -1,4 +1,13 @@
 
+## P271 — 2026-12-28 arena status plate connector visibility
+
+- Branch `opencode/p271-status-plate-connectors`, based on P270 tip `c8f624bbadd0ea09621e24f78cd7eef565489604` (`chatgpt/p266-native-window-scale`). Owner asked to resume without the Prometheor plugin; no Prometheor calls were used. Bootstrap completed first (fetched live HEADs, read `AGENTS.md`/`CONTINUITY_PROTOCOL.md`/P270 handoff, focused rule contracts 25/25 at base, no rule repair required).
+- Owner-PC verification at the base (Godot 4.7.2, NVIDIA GTX 1080 Compatibility): import/boot exit 0, full Node suite 813/813, `godot_native_test.gd` PASS, `stage2_contact_native_test.gd` PASS, team capture reproduced the P270 fixtures (3v3 140f/18 impacts/3:3, 5v5 180f/36/3:4), Stage 2 contact capture 4/4 (frame 4 → contact frame 5 at 280/300 ms, defender `guardia` → `herido`), frame-budget p95 16.67 ms in both windows with zero over-budget frames in window 2.
+- Finding: an isolated overlay probe showed P270's inline connector is painted over by later plates in a same-lane stack, leaving only a ~2px gap stub. Most apparently detached plates in the reviewed captures are back-lane home plates, not shifted plates.
+- Fix in `scripts/arena_status_overlay.gd`: collect connectors during placement and draw them in a second pass after all plates (1px, alpha 0.68 → 0.85); placement (nearest clear vertical row) unchanged and extracted as static `find_clear_status_center(center, width, occupied_plates, entry_count)`. Added native placement regressions in `tests/arena_status_overlay_native_test.gd` (clear home, side-disjoint, stacked → nearest clear row, all-blocked fallback) and a second-pass draw-order contract in `tests/native-arena-status-overlay.test.cjs`.
+- Post-fix owner-GPU evidence: probe connector continuous; overlay native test PASS (`placement=true`); full Node suite 814/814; `godot_native_test.gd` and `stage2_contact_native_test.gd` re-passed; team capture exit 0 with unchanged fixtures; frame-budget PASS (p95 16.67 ms, window 2 zero over-budget, window 1 startup spikes ≤146 ms). Latest supplement: [P271 handoff](docs/ARGOS_HANDOFF_P271.md). No balance/save/Stage 2/main changes; no PR or merge.
+- Next: exact-head CI on this branch, then owner/ChatGPT decision on integrating the p266…p271 stack; longer denser 5v5 label review and target-GPU playthrough remain open.
+
 ## P270 — 2026-12-23 clustered arena status plates
 
 - Added deterministic plate placement in `scripts/arena_status_overlay.gd`: overlapping health/stamina plates choose the nearest clear vertical row, use a subtle team-colored connector back to their fighter, and remain sorted by stable actor ID. Status values and combat positions are unchanged.

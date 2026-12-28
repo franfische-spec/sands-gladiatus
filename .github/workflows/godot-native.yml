@@ -22,6 +22,7 @@ on:
       - chatgpt/p263-sling-beast-matchup-audit
       - chatgpt/p265-native-chained-beast-hunt
       - chatgpt/p266-native-window-scale
+      - opencode/p271-status-plate-connectors
     paths-ignore:
       - '**/*.md'
   pull_request:
