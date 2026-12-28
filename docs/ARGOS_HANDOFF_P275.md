@@ -22,7 +22,7 @@ P273 visually approved all sixteen schools but identified a residual art issue: 
 - The four canonical profiles now have visibly different proportions: lean = narrower torso/hip and longer legs; athletic = balanced definition; stocky = compact torso with broader hips; heavy = strongest shoulder/torso/arm mass and shorter legs.
 - Added discrete whole-pixel physique accents to shoulder masses, pelvis/hip bridge, torso contours, knee and shin planes. School-specific anatomy is still authored independently through `schoolBodyProfiles`.
 - Passed normalized `physiqueId` into anatomy helpers; preserved armor/equipment layering, weapon hand and grip anchors, foot baseline, contact points and all 24 approved pose IDs.
-- Strengthened native image regressions: each school must retain at least 12 different pixels between every physique pair (up from 8), and the base profile metrics must order shoulder span and hip width from lean to heavy while leg length decreases.
+- Strengthened native image regressions: each school must retain at least 80 different body-region pixels between every physique pair (up from 8); exported-atlas measurements show a minimum observed pairwise difference of 96 pixels across the sixteen schools, and the base profile metrics must order shoulder span and hip width from lean to heavy while leg length decreases.
 
 ## Verification state
 
