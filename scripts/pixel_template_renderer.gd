@@ -576,15 +576,16 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_draw_wear_and_scars(data, fighter, palette, body_x + 3, body_y)
 
 	# Keep the Laquearius rib cue visible after articulated arms and equipment
-	# have been layered. It changes only torso pixels, never joints or anchors.
-	if class_id == "laquearius" and physique_shape in ["lean", "athletic"]:
+	# have been layered. The school-authored "light" torso profile is unique to
+	# Laquearius; these marks stay inside the rear rib footprint, not the joints.
+	if torso_shape == "light" and physique_shape in ["lean", "athletic"]:
 		var laquearius_chest_y := torso_top_y + body_y + mini(4, torso_height - 3)
 		if physique_shape == "lean":
-			_pixel_line(data, torso_left + 1, laquearius_chest_y + 1, torso_left + 1, laquearius_chest_y + 3, palette["a"])
-			_pixel_line(data, torso_left + 2, laquearius_chest_y + 2, torso_left + 3, laquearius_chest_y + 3, palette["a"])
+			_pixel_line(data, torso_left + 1, laquearius_chest_y + 1, torso_left + 1, laquearius_chest_y + 4, palette["a"])
+			_pixel_line(data, torso_left + 2, laquearius_chest_y + 2, torso_left + 3, laquearius_chest_y + 4, palette["a"])
 		else:
 			_pixel_line(data, torso_left + 1, laquearius_chest_y + 1, torso_left + 2, laquearius_chest_y + 2, palette["H"])
-			_pixel_line(data, torso_left + 3, laquearius_chest_y + 1, torso_left + 3, laquearius_chest_y + 2, palette["H"])
+			_pixel_line(data, torso_left + 3, laquearius_chest_y + 1, torso_left + 3, laquearius_chest_y + 4, palette["H"])
 
 	var wounded := bool(fighter.get("visualWounded", false))
 	wounded = wounded or int(fighter.get("injured", 0)) > 0
