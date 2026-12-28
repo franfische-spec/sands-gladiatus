@@ -42,7 +42,7 @@ The hosted Linux runner used Godot 4.7.2 with Mesa **llvmpipe software rendering
 ## Verification state
 
 - Code and required CI verification: **complete** on `53e0b4f8f530773c0519f559c33b3511120b0c23`.
-- Manual normal-scale visual and performance review on the owner's GTX 1080: **pending**. Hosted llvmpipe screenshots and timing are not a substitute for the owner-machine playthrough.
+- GTX 1080 visual review remains pending; manual normal-scale visual and performance review on the owner's GTX 1080 is still outstanding. Hosted llvmpipe screenshots and timing are not a substitute for the owner-machine playthrough.
 - P276 remains isolated on `chatgpt/p276-physique-pose-readability`. No PR, merge, release or `main` changes.
 
 ## Acceptance criteria
