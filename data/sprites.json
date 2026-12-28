@@ -9794,10 +9794,10 @@
         "torso": "bare"
       },
       "spartan": {
-        "shoulder": "blocky",
-        "pelvis": "braced",
+        "shoulder": "fortress",
+        "pelvis": "sealed",
         "leg": "locked",
-        "torso": "plate"
+        "torso": "hoplite"
       }
     }
   }
