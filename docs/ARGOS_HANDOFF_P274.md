@@ -4,7 +4,7 @@ Date: 2026-12-28
 Repository: `franfische-spec/sands-gladiatus`  
 Branch: `chatgpt/p274-p271-p272-p273-integration`
 
-This checkpoint records a verified sequential integration of P271, then P272, then P273 on a branch isolated from `main`. It also brings together the accepted GTX 1080 visual review and the exact-head test evidence from both source branches.
+This checkpoint records that P271, P272 and P273 were verified sequentially, then integrated on a branch isolated from `main`. It also brings together the accepted GTX 1080 visual review and the exact-head test evidence from both source branches.
 
 ## Integration plan and ancestry
 
