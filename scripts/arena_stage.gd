@@ -332,6 +332,26 @@ func _build_actor_status_entry(actor: Dictionary, fighter: PixelFighter, is_enem
 		"barWidth": clampf(16.0 * fighter_scale, 48.0, 84.0)
 	}
 
+static func impact_hitstop_duration_ms(kind: String, critical: bool, weapon_type: String, weapon_damage: float, ranged: bool) -> int:
+	if kind == "parry":
+		return 45
+	if kind == "fall":
+		return 112 if critical else 94
+	if kind not in ["hit", "stagger"]:
+		return 0
+	if critical:
+		return 135
+	if ranged or weapon_type in ["bow", "crossbow", "sling", "unarmed"]:
+		return 40
+	if weapon_damage >= 5.0:
+		return 125
+	if weapon_damage >= 4.0:
+		return 105
+	if weapon_damage <= 1.0:
+		return 48
+	return 78
+
+
 func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 	var events: Array = battle.get("events", [])
 	for index in range(events.size()):
@@ -365,8 +385,18 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 				target_sprite.set_impact_emphasis("stagger", 0.0, 0.0, false, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		elif target_sprite != null:
 			target_sprite.set_impact_emphasis(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
+		var hitstop_duration_ms := impact_hitstop_duration_ms(kind, impact_critical, impact_weapon_type, impact_weapon_damage, impact_ranged)
+		if hitstop_duration_ms > 0 and not _reduced_motion:
+			if source_sprite != null:
+				source_sprite.trigger_visual_hitstop(hitstop_duration_ms, -impact_direction, 0.85)
+			if target_sprite != null:
+				target_sprite.trigger_visual_hitstop(hitstop_duration_ms, impact_direction, 1.35 if impact_critical else 1.0)
+				if kind == "hit":
+					target_sprite.trigger_hit_flash(34)
+		var damage_number_position := Vector2.ZERO
 		if team_mode:
 			var impact_position := _team_actor_impact_position(target_id, kind, source_id, impact_ranged)
+			damage_number_position = impact_position
 			_record_battle_aftermath(kind, impact_position, target_sprite, team_mode, impact_damage, impact_critical)
 			if impact_position == Vector2.ZERO:
 				_spawn_impact(kind, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
@@ -374,6 +404,7 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 				_spawn_impact_at(kind, impact_position, impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
 		else:
 			var solo_position := _solo_actor_impact_position(target_sprite, kind)
+			damage_number_position = solo_position
 			if kind == "hit" and not impact_ranged and source_sprite != null and target_sprite != null:
 				var attacker_contact := _fighter_weapon_contact(source_sprite)
 				if source_sprite.stage2_visual_track in ["tajo", "estocada"] and attacker_contact != Vector2.ZERO:
@@ -387,6 +418,12 @@ func _process_battle_events(battle: Dictionary, team_mode: bool) -> void:
 				solo_position = (defender_weapon_contact + attacker_weapon_contact) * 0.5
 			_record_battle_aftermath(kind, solo_position, target_sprite, team_mode, impact_damage, impact_critical)
 			_spawn_impact_at(kind, solo_position if solo_position != Vector2.ZERO else Vector2((_player_x + _enemy_x) * 0.5, _floor_y - 84.0), impact_damage, impact_max_hp, impact_critical, impact_direction, impact_weapon_type, impact_weapon_damage, impact_ranged)
+		if kind == "hit" and impact_damage > 0.0:
+			if damage_number_position == Vector2.ZERO:
+				damage_number_position = _solo_actor_impact_position(target_sprite, "hit")
+			if damage_number_position == Vector2.ZERO:
+				damage_number_position = Vector2(size.x * 0.5, _floor_y - 84.0)
+			_spawn_damage_number_at(damage_number_position, impact_damage, impact_critical, impact_direction)
 
 func _solo_actor_impact_position(fighter: PixelFighter, kind: String) -> Vector2:
 	if fighter == null or not is_instance_valid(fighter):
@@ -566,6 +603,28 @@ func _frame_budget_snapshot(samples: PackedInt64Array) -> Dictionary:
 		"max_us": sorted_samples[last_index],
 		"over_budget_frames": over_budget_frames
 	}
+
+func _spawn_damage_number_at(center: Vector2, damage: float, critical: bool, direction: Vector2) -> void:
+	if _reduced_motion or damage <= 0.0:
+		return
+	var horizontal_direction := -1.0 if direction.x < -0.001 else 1.0
+	var number_label := str(maxi(1, int(round(damage))))
+	var number_font_size := 11 if critical else 8
+	var number_color := Color("#fff0b8") if critical else Color("#f1dfbf")
+	if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:
+		_effects.pop_front()
+	_effects.append({
+		"kind": "damage_number",
+		"label": number_label,
+		"fontSize": number_font_size,
+		"position": center + Vector2(0.0, -10.0),
+		"origin": center,
+		"velocity": Vector2(horizontal_direction * 22.0, -26.0),
+		"gravity": 64.0,
+		"life": 0.56,
+		"color": number_color
+	})
+
 
 func _spawn_impact(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO, weapon_type: String = "melee", weapon_damage: float = 2.0, ranged: bool = false) -> void:
 	var midpoint := (_player_x + _enemy_x) * 0.5
@@ -1031,6 +1090,11 @@ func _draw_effects() -> void:
 		var life := clampf(float(effect.get("life", 0.0)), 0.0, 0.5)
 		var impact_heading: Vector2 = effect.get("heading", Vector2.ZERO)
 		var tint := Color(color.r, color.g, color.b, clampf(life * 4.0, 0.18, 1.0))
+		if kind == "damage_number":
+			var number_fade := clampf(float(effect.get("life", 0.0)) / 0.56, 0.0, 1.0)
+			var number_tint := Color(color.r, color.g, color.b, color.a * number_fade)
+			draw_string(ThemeDB.fallback_font, position.round(), str(effect.get("label", "")), HORIZONTAL_ALIGNMENT_CENTER, 40.0, int(effect.get("fontSize", 8)), number_tint)
+			continue
 		match kind:
 			"parry":
 				draw_rect(Rect2(roundf(position.x), roundf(position.y), pixel_size, pixel_size), tint)
