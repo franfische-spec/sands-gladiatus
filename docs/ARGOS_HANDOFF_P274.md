@@ -26,6 +26,8 @@ This checkpoint records that P271, P272 and P273 were verified sequentially, the
 
 Exact integrated code SHA: `ff7b8dafcc7e11ec2af4f91d2bcd12fa47069a68`.
 
+**Verification status: completed and accepted.** OpenCode's independent report was submitted through Prometheor (task `e91d1015-b6c0-4dc2-a200-2d10134c7da3`) and accepted/`verified`; this section records the measured results, SHAs and CI run IDs from that report.
+
 ### Remote CI
 
 - [Game CI run 52305394357](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52305394357): **success**, Node **820/820** on Ubuntu and Windows.
@@ -35,11 +37,12 @@ Exact integrated code SHA: `ff7b8dafcc7e11ec2af4f91d2bcd12fa47069a68`.
 ### Independent GTX 1080 review (OpenCode; no edits)
 
 - Confirmed remote HEAD with `git ls-remote`; import/boot, `godot_native_test.gd`, `stage2_contact_native_test.gd`, `arena_status_overlay_native_test.gd`, full Node `820/820`, atlas export, team capture, Stage 2 capture and frame-budget commands all exited 0.
-- Team captures: 1v1 stagger `[41,43,44,44,13,15]`; 3v3 = 140 frames / 18 impacts / 3:3 survivors; 5v5 = 180 frames / 36 impacts / 3:4 survivors.
+- Team captures: 1v1 stagger `[41,41,43,44,13,15]`; 3v3 = 140 frames / 18 impacts / 3:3 survivors; 5v5 = 180 frames / 36 impacts / 3:4 survivors.
 - Stage 2: 4/4; exact contact times 280/300 ms, defender transition `guardia → herido`.
 - Frame-budget (GTX 1080): all 1v1/3v3/5v5 scenarios passed. Second window had zero frames above 16.67 ms in all three sizes. First-window startup spikes were 138.06 ms (1v1), 145.98 ms (3v3) and 130.53 ms (5v5); p95 stayed 16.67 ms. First-window over-budget counts were 3/287, 5/292 and 3/293 respectively.
 - Integrated visual review confirmed the P272 and P273 features coexist: white silhouette flash appeared only on the clean-hit cell (9,643 near-white pixels there; zero in subsequent cells), damage values remained visible (3v3: 11/12; 5v5: 10/13), contact smear present, status plates/connectors separated, feet grounded on contact shadows, and no detached limbs. Spartan's gold crest/body remained readable in 3v3.
 - No-regression hashes: production atlas `bba373e93b9fc446a770f62c15157d4c19ab05f0170efd4f9d39e82e2ff6f3e2` and physique atlas `fe540c371c1fab279be28e127ad04340edba446c8f94d31abe31621b0c87b972` match P273; Stage 2 review JSON `1447f0539db25db39a7e6806a2f3db5415f52af51d539f88ef4c74482a1d4903` matches P272.
+- P274 artefact SHA-256: `arena-combat-review-3v3.png` `90f9c14b7eebf320cf57ae49207a4af4b8321dda350d05c16a9e176964b0c28f`; `arena-combat-review-5v5.png` `036ac15dee42bc52a12f9eecd7d6fbd5a22e29d234c639b34db3d85c59b7c00e`; `arena-combat-sequence-review-1v1.png` `7d7ba556b809b53117d59c6b2cd6e8146771385b150f69591914b9b3e50be41d`; `stage2-contact-review/stage2-contact-thraex-estocada-contact.png` `7c7ba65e95051434b6f4570f68deb8edd6acab30749ce913f2ac65d060f08df2`.
 - Local Allegro execution was **not run** on the owner's Windows PC because no CMake/compiler/Allegro headers or WSL distro were available (the attempted command returned exit 1 and is not counted as PASS). Allegro bitmap/alpha validation did pass in the exact-head Godot Native CI above.
 
 ### Integration status
