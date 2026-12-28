@@ -17,6 +17,7 @@ Branch: `chatgpt/p276-physique-pose-readability`
 - Add a restrained, Laquearius-only rib-profile shading distinction: the lean form keeps a darker rear oblique, while athletic has a brighter diagonal rib plane.
 - No geometry, joints, equipment layers, weapon-hand/grip coordinates, foot baseline, combat contacts or source pose IDs are changed.
 - Extend the native renderer contract to compare all six physique pairs for every school across all 24 approved source pose frames; each comparison must differ by at least 80 pixels in the body region.
+- Full-track acceptance explicitly covers all 24 pose frames for each of all sixteen schools and all six physique pairs.
 - Add a Node source contract guarding the all-pose matrix and include this branch in exact-head Game CI and Godot Native CI.
 
 ## Verification state
