@@ -642,6 +642,11 @@ func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, t
 			_pixel_line(image, rear + 1, top, forward - 1, top, palette["K"])
 			_pixel_line(image, rear + 1, top + 3, forward - 1, top + 3, midtone)
 			_set_pixel_safe(image, forward - 1, top + 1, highlight)
+		"fortress":
+			_pixel_line(image, rear + 1, top + 1, forward - 1, top + 1, palette["K"])
+			_pixel_line(image, rear + 2, top + 2, forward - 2, top + 2, highlight)
+			_pixel_line(image, rear + 2, top + 3, forward - 2, top + 3, palette["a"])
+			_set_pixel_safe(image, left + int(width / 2), top, palette["y"])
 		"layered":
 			_pixel_line(image, rear + 2, top + 1, forward - 2, top + 1, palette["g"])
 			_pixel_line(image, rear + 3, top + 2, forward - 1, top + 2, palette["a"])
@@ -690,6 +695,10 @@ func _draw_profile_pelvis(image: Image, palette: Dictionary, left: int, top: int
 		"compact", "guarded":
 			_pixel_line(image, center - 2, top + 2, center + 2, top + 2, highlight)
 			_set_pixel_safe(image, center, top + 3, shadow)
+		"sealed":
+			_pixel_line(image, rear + 1, top + 2, center - 1, top + 3, palette["K"])
+			_pixel_line(image, center + 1, top + 3, forward - 1, top + 2, highlight)
+			_pixel_line(image, center - 1, top + 1, center + 1, top + 1, shadow)
 		"mobile", "spring", "runner", "hunter", "ranged":
 			_pixel_line(image, rear + 2, top + 1, center - 1, top + 3, highlight)
 			_pixel_line(image, center + 1, top + 3, forward - 2, top + 1, shadow)
@@ -703,8 +712,10 @@ func _draw_profile_leg_planes(image: Image, palette: Dictionary, leg_x: int, leg
 	var side := 1 if near_leg else -1
 	var knee_bias := 0
 	match school_shape:
-		"pillar", "planted", "locked", "braced":
+		"pillar", "planted", "braced":
 			knee_bias = -1 if not near_leg else 0
+		"locked":
+			knee_bias = -1
 		"mobile", "spring", "runner", "hunter":
 			knee_bias = 1 if near_leg else 0
 		"long", "ranged":
@@ -724,9 +735,13 @@ func _draw_profile_leg_planes(image: Image, palette: Dictionary, leg_x: int, leg
 	_pixel_line(image, shin_start.x, shin_start.y, ankle_x + side, ankle_y, joint_shadow)
 	_set_pixel_safe(image, ankle_x + side + 1, ankle_y - 1, joint_light)
 	match school_shape:
-		"pillar", "planted", "locked":
+		"pillar", "planted":
 			_pixel_line(image, knee_x + side, knee_y + 2, ankle_x + side, ankle_y - 1, joint_light)
 			_set_pixel_safe(image, knee_x - side, knee_y + 2, joint_shadow)
+		"locked":
+			_pixel_line(image, knee_x - 1, knee_y + 1, knee_x - 1, ankle_y - 1, joint_shadow)
+			_pixel_line(image, knee_x + 1, knee_y + 1, ankle_x + 1, ankle_y - 1, joint_light)
+			_set_pixel_safe(image, knee_x, knee_y + 2, joint_mid)
 		"mobile", "spring", "runner", "hunter":
 			_set_pixel_safe(image, knee_x + side * 2, knee_y, joint_light)
 			_pixel_line(image, knee_x + side, knee_y + 3, ankle_x, ankle_y - 1, joint_mid)
@@ -766,6 +781,10 @@ func _draw_profile_torso_identity(image: Image, palette: Dictionary, school_shap
 			_set_pixel_safe(image, left + 2, chest_y, palette["g"])
 			_set_pixel_safe(image, right - 2, chest_y, palette["g"])
 			_pixel_line(image, center, chest_y, center, chest_y + 3, palette["a"])
+		"hoplite":
+			_pixel_line(image, left + 2, chest_y, center, chest_y + 2, palette["g"])
+			_pixel_line(image, center, chest_y + 2, right - 2, chest_y, palette["a"])
+			_set_pixel_safe(image, center, chest_y + 3, palette["y"])
 		"rough":
 			_set_pixel_safe(image, left + 2, chest_y + 1, palette["u"])
 			_set_pixel_safe(image, left + 3, chest_y + 2, palette["w"])
