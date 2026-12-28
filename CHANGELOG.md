@@ -1,8 +1,11 @@
-## 2026-12-28 — P276 full-track physique pose readability (verification pending)
+## 2026-12-28 — P276 full-track physique pose readability (CI passed; owner GPU review pending)
 
-- Strengthen the Laquearius lean/athletic rib-profile contrast with a small school-authored shading cue; it changes only torso pixels and leaves weapon grips, feet, combat anchors and all 24 pose IDs untouched.
-- Expand the native rendered-image contract from the neutral pose to all 24 authored poses for all sixteen schools and all six physique pairs, requiring at least 80 changed body-region pixels per comparison.
-- P276 is isolated on `chatgpt/p276-physique-pose-readability`, based on P275 HEAD `7657b7820fa8d45bd865b37a6135bcb6b4c98130`. Exact-head Game CI and Godot Native CI are pending. No PR, merge, release or `main` changes. See [P276 handoff](docs/ARGOS_HANDOFF_P276.md).
+- Added a Laquearius-only lean/athletic rear-rib distinction in the late torso-render pass. Only torso pixels change; weapon grips, joints, feet, contact anchors and all 24 source pose IDs remain fixed.
+- Expanded native rendered-image regression to all 16 schools × 24 authored poses × 6 physique pairs. Every pair passed the minimum 80 changed body-region pixels, including Laquearius lean/athletic in poses 5 and 15.
+- Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52334283502) passed **824/824** on Ubuntu and Windows. Exact-head [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52334283478) passed all 58 required steps with zero failures; one optional diagnostics upload was skipped. Atlas/Allegro, arena captures, beast audits, sustained frame-budget profiling and Windows/Linux exports passed.
+- Hosted frame-budget run used Mesa llvmpipe software rendering: p95 16.67 ms in all 1v1/3v3/5v5 windows, with initial startup spikes and two 5v5 warm-window frames above 16.67 ms. Owner GTX 1080 review is still pending.
+- CI's headless Linux runner lacked ALSA audio and used Godot's dummy driver. A Combat Proficiency test also reported non-fatal ObjectDB/resource cleanup warnings after its PASS marker.
+- P276 is isolated on `chatgpt/p276-physique-pose-readability`, based on P275 HEAD `7657b7820fa8d45bd865b37a6135bcb6b4c98130`, code SHA `53e0b4f8f530773c0519f559c33b3511120b0c23`. No PR, merge, release or `main` changes. See [P276 handoff](docs/ARGOS_HANDOFF_P276.md).
 
 ## 2026-12-28 — P275 four-physique gladiator silhouette readability (verification pending)
 
