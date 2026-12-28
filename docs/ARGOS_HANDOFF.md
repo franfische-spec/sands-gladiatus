@@ -74,3 +74,12 @@
 - OpenCode's initial GTX 1080 check on `efeefa5f82e1f7a5392abb03530716dcf1a02677` had passed import/boot, hitstop/flash native coverage, Stage 2 contact and p95 frame budget; it identified the two now-corrected blockers above. The new SHA still requires exact-head CI and independent re-verification.
 - Detailed checkpoint: [P272 handoff supplement](ARGOS_HANDOFF_P272.md). No P273, P271, `main`, PR or release changes.
 
+
+## P272 final verification — 2026-12-28
+
+- Exact final HEAD: `664354ab422187d9aab9b642083a1ce913876ccd`.
+- [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52300385589) passed `816/816` on Ubuntu and Windows; [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52300385581) passed all steps, including renderer/native tests, Stage 2, Atlas/Allegro, 1v1/3v3/5v5 captures, frame-budget and Windows/Linux exports.
+- OpenCode's GTX 1080 progress reports Node `816/816`, import/boot and native tests PASS, stagger sequence `[41,41,43,44,13,15]` captured successfully, Stage 2 `4/4` and frame-budget PASS. Its final result payload remains unsynchronized pending manual pickup; the progress line is not represented as a delivered final task result.
+- The CI runner is Mesa/llvmpipe: p95 16.67 ms at 1v1/3v3/5v5. On 5v5 window 2, one sample reached 17.52 ms; p95/p99 stayed 16.67 ms. The separate owner-GPU run is recorded above.
+- P272 remains on its isolated branch; no PR/merge/release and no P273/P271/`main` edits.
+
