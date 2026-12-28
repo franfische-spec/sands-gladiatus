@@ -13,12 +13,18 @@ Base: verified P271 tip `625fce2eec082d154a0b47a7fa3a422372b6ebfa` on `opencode/
 - Added ballistic-style floating damage numbers in a dedicated foreground Label overlay. A two-stage eased trajectory throws each value away from the impact, lets it fall slightly, then fades it; critical values render at 11 px versus 8 px for ordinary hits (37.5% larger).
 - Reduced-motion mode suppresses hitstop, flashes and floating numbers; existing combat-state and save data are untouched.
 
-## Verification state
+## Final verification — 2026-12-28
 
-- Implementation is on an isolated branch; no PR, merge, release or `main` change.
-- Local Godot execution and owner-GPU captures have not been run by this cloud session.
-- Exact-head Game CI, Godot Native CI, rendered capture review and target-GPU verification are pending.
-- OpenCode requested the exact final SHA to run import/boot, full Node/native suites, mirrored contact captures and frame-budget profiling on the owner's GTX 1080. Append those measured results after its verification.
+Exact final implementation SHA: `664354ab422187d9aab9b642083a1ce913876ccd`.
+
+- Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52300385589): **success**, Node `816/816` on Ubuntu and `816/816` on Windows.
+- Exact-head [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52300385581): **success**. Godot import/parse, native pixel contracts, boot, the full native data/save/combat/pixel-renderer suite, Stage 2 contact, progression/equipment/injury/beast tests, Atlas export and Allegro validation, 1v1/3v3/5v5 arena captures, Arena frame-budget profiling, UI captures, and Windows/Linux desktop exports all completed successfully.
+- OpenCode's GTX 1080 progress update for this exact SHA reports: import/boot, native tests and Node `816/816` PASS; `capture_team_combat_review` exit 0 with stagger poses `[41, 41, 43, 44, 13, 15]` and 5v5 capture complete; Stage 2 `4/4`; frame-budget PASS.
+- The CI frame-budget artifact ran on Ubuntu Mesa/llvmpipe, not the owner's GTX 1080. Its p95 was 16.67 ms in both windows at 1v1/3v3/5v5; 5v5 window 2 had one 17.52 ms sample above 16.67 ms, while p95/p99 remained 16.67 ms. The owner-GPU check is the separate OpenCode result above.
+- The new stagger oracle allows pose 43 or 44 in sample 3 while requiring pose 44 in sample 4; all four stagger-phase samples, both recovery-phase samples and recovery-track advancement remain required.
+- OpenCode's full Prometheor result has not yet synchronized: its progress update reports the local checks complete, but its final status/report is awaiting manual pickup after the local run. No claim is made that a separate final result payload was delivered.
+
+Implementation and verification remain isolated on `chatgpt/p272-combat-impact-feedback`; no PR, merge, release or `main` change.
 
 ## Scope boundary
 
