@@ -48,7 +48,7 @@ test('native 32x40 renderer consumes school anatomy tags in shoulders, torso, pe
   assert.match(renderer, /func _draw_profile_leg_planes\([\s\S]*?physique_shape: String = "athletic"/);
   assert.match(renderer, /func _draw_profile_torso_identity\([\s\S]*?physique_shape: String = "athletic"/);
   assert.match(native, /Lean, athletic, stocky and heavy body proportions must remain progressively ordered/);
-  assert.match(native, /physique_difference < 12/);
+  assert.match(native, /physique_difference < 80/);
   assert.ok(renderer.includes('"torsoWidth": 9, "waistWidth": 6, "armWidth": 3'));
   assert.ok(renderer.includes('"torsoWidth": 13, "waistWidth": 11, "armWidth": 6'));
 
