@@ -22,15 +22,27 @@ This checkpoint records that P271, P272 and P273 were verified sequentially, the
 - Resolved the parallel-branch collision by keeping one current Latest pointer (P274), preserving P271/P272/P273 supplements as historical, and updating the five roadmap-pointer tests plus the editor-agent integration contract.
 - CI triggers on the integration branch run both the P272 impact contract and P273 anatomy-profile contract. The native Godot test combines both runtime regressions.
 
-## Verification state
+## Final verification — 2026-12-28
 
-- Source-branch CI and visual evidence are recorded above; they are not a substitute for testing this combined tree.
-- Exact-head Game CI, Godot Native CI, full Node suite, native rendered tests, Atlas/Allegro, team captures and integrated GTX 1080 smoke review are pending on the P274 SHA.
-- Keep this integration branch isolated. No PR, merge to `main`, release or desktop publication is part of this checkpoint.
+Exact integrated code SHA: `ff7b8dafcc7e11ec2af4f91d2bcd12fa47069a68`.
 
-## Next steps
+### Remote CI
 
-1. Run exact-head Game CI and Godot Native CI on the final P274 commit.
-2. Send the final full SHA to OpenCode on the GTX 1080 for an independent integrated-head check; do not ask it to edit the branch.
-3. If clean, leave P274 ready for the owner's integration decision; keep the physique subtlety noted for a later targeted art pass.
+- [Game CI run 52305394357](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52305394357): **success**, Node **820/820** on Ubuntu and Windows.
+- [Godot Native CI run 52305394363](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52305394363): **success**. Import/parse, pixel contracts, boot, combined Godot native tests, Stage 2, Arena overlay, progression/equipment/injury/Beast Hunt, 33,600-match single-beast audit, sling audit, beast screenshots, Ludus/UI screenshots, 12 atlas sheets + Allegro validation, Arena 1v1/3v3/5v5 captures, sustained frame-budget profile and Windows/Linux desktop exports all passed.
+- CI artefacts: atlas `18055900062`; Arena frame budget `18055695645`; 1v1 `18054792674`; 3v3 `18055405739`; 5v5 `18054837491`; Stage 2 contact `18052719618`; desktop builds `18054254025`.
+
+### Independent GTX 1080 review (OpenCode; no edits)
+
+- Confirmed remote HEAD with `git ls-remote`; import/boot, `godot_native_test.gd`, `stage2_contact_native_test.gd`, `arena_status_overlay_native_test.gd`, full Node `820/820`, atlas export, team capture, Stage 2 capture and frame-budget commands all exited 0.
+- Team captures: 1v1 stagger `[41,43,44,44,13,15]`; 3v3 = 140 frames / 18 impacts / 3:3 survivors; 5v5 = 180 frames / 36 impacts / 3:4 survivors.
+- Stage 2: 4/4; exact contact times 280/300 ms, defender transition `guardia → herido`.
+- Frame-budget (GTX 1080): all 1v1/3v3/5v5 scenarios passed. Second window had zero frames above 16.67 ms in all three sizes. First-window startup spikes were 138.06 ms (1v1), 145.98 ms (3v3) and 130.53 ms (5v5); p95 stayed 16.67 ms. First-window over-budget counts were 3/287, 5/292 and 3/293 respectively.
+- Integrated visual review confirmed the P272 and P273 features coexist: white silhouette flash appeared only on the clean-hit cell (9,643 near-white pixels there; zero in subsequent cells), damage values remained visible (3v3: 11/12; 5v5: 10/13), contact smear present, status plates/connectors separated, feet grounded on contact shadows, and no detached limbs. Spartan's gold crest/body remained readable in 3v3.
+- No-regression hashes: production atlas `bba373e93b9fc446a770f62c15157d4c19ab05f0170efd4f9d39e82e2ff6f3e2` and physique atlas `fe540c371c1fab279be28e127ad04340edba446c8f94d31abe31621b0c87b972` match P273; Stage 2 review JSON `1447f0539db25db39a7e6806a2f3db5415f52af51d539f88ef4c74482a1d4903` matches P272.
+- Local Allegro execution was **not run** on the owner's Windows PC because no CMake/compiler/Allegro headers or WSL distro were available (the attempted command returned exit 1 and is not counted as PASS). Allegro bitmap/alpha validation did pass in the exact-head Godot Native CI above.
+
+### Integration status
+
+P271→P272→P273 source ancestry is preserved; P274 is the single Latest handoff. P271/P272/P273 source branches remain unchanged. No PR, merge, release or `main` changes.
 
