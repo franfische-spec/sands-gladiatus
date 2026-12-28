@@ -14,10 +14,12 @@ const exporter = fs.readFileSync(path.join(root, 'tools', 'export_gladiator_atla
 const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8').replace(/\r\n/g, '\n');
 const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^\]]+\]\((docs\/ARGOS_HANDOFF_P\d+\.md)\)/)?.[1];
 const latestHandoff = latestHandoffPath ? fs.readFileSync(path.join(root, latestHandoffPath), 'utf8') : '';
+const p271Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P271.md'), 'utf8');
+const p272Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P272.md'), 'utf8');
+const p273Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P273.md'), 'utf8');
 const p244Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P244.md'), 'utf8');
 const p245Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P245.md'), 'utf8');
 const p251Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P251.md'), 'utf8');
-const p271Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P271.md'), 'utf8');
 const p256Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P256.md'), 'utf8');
 const p257Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P257.md'), 'utf8');
 const p258Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P258.md'), 'utf8');
@@ -142,14 +144,18 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P272 is the unique latest handoff while P271/P270/P269/P268 remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P272.md');
-  assert.match(latestHandoff, /^# P272 — native combat impact feedback/);
-  assert.match(latestHandoff, /presentation-only hitstop/);
+test('P274 is the unique latest integration handoff while P271/P272/P273 remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P274.md');
+  assert.match(latestHandoff, /^# P274 — sequential P271→P272→P273 integration/);
+  assert.match(latestHandoff, /GTX 1080 visual review/);
+  assert.match(p272Handoff, /^# P272 — native combat impact feedback/);
+  assert.match(p273Handoff, /^# P273 — gladiator body-model pass/);
   assert.match(p271Handoff, /^# P271 — arena status plate connector visibility/);
   assert.match(p271Handoff, /vertical row/);
-  assert.ok(roadmap.includes('**P271 historical handoff supplement:** [docs/ARGOS_HANDOFF_P271.md]'));
   assert.match(p264Handoff, /^# P264 — Issue #4 legacy\/native Beast Hunt reconciliation/);
+  assert.ok(roadmap.includes('**P271 historical handoff supplement:** [docs/ARGOS_HANDOFF_P271.md]'));
+  assert.ok(roadmap.includes('**P272 historical handoff supplement:** [docs/ARGOS_HANDOFF_P272.md]'));
+  assert.ok(roadmap.includes('**P273 historical handoff supplement:** [docs/ARGOS_HANDOFF_P273.md]'));
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
   assert.ok(roadmap.includes('**P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md]'));
   assert.match(p259Handoff, /^# P259 — Primary weapon mastery uses compatible equipment/);

@@ -7,7 +7,9 @@
 - [x] P269 3v3 lane-depth readability: increase screen-space lane separation for 5× fighters while preserving 5v5 projection and exact foot contact.
 - [x] P270 arena status clarity: keep health/stamina plates from overlapping in clustered fights, with a subtle team-colored connector when a plate moves.
 - [x] P271 status plate connector visibility: draw the shifted-plate connector after all plates so later plates in a stack cannot paint over it; add a native placement regression for the nearest-clear-row logic.
-- [x] P272 native combat impact feedback: weapon-weighted visual hitstop, a clean-hit silhouette flash, a one-frame contact smear and ballistic damage numbers. Exact-head Game/Godot Native CI passed (Node 816/816 on Ubuntu and Windows); independent GTX 1080 capture/frame-budget recheck reported PASS, including stagger sequence `[41,41,43,44,13,15]`. See [P272 verification handoff](docs/ARGOS_HANDOFF_P272.md).
+- [x] P272 native combat impact feedback: weapon-weighted hitstop, clean-hit flash, one-frame contact smear and ballistic damage labels; exact-head CI and GTX 1080 re-verification passed.
+- [x] P274 integration P271→P272→P273: sequentially consolidate the verified arena overlay, impact-feedback and school-specific gladiator model branches without merging to `main`.
+- [x] P273 gladiator body-model pass: replace the remaining generic shoulder/pelvis/leg/torso treatments with sixteen school-authored anatomical profiles while preserving 32×40 geometry, four physiques, equipment layers and approved pose IDs. Exact-head CI and atlas/live-arena review pending.
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
@@ -24,7 +26,9 @@
 > **P269 historical handoff supplement:** [docs/ARGOS_HANDOFF_P269.md](docs/ARGOS_HANDOFF_P269.md).
 > **P270 historical handoff supplement:** [docs/ARGOS_HANDOFF_P270.md](docs/ARGOS_HANDOFF_P270.md).
 > **P271 historical handoff supplement:** [docs/ARGOS_HANDOFF_P271.md](docs/ARGOS_HANDOFF_P271.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P272.md](docs/ARGOS_HANDOFF_P272.md).
+> **P272 historical handoff supplement:** [docs/ARGOS_HANDOFF_P272.md](docs/ARGOS_HANDOFF_P272.md).
+> **P273 historical handoff supplement:** [docs/ARGOS_HANDOFF_P273.md](docs/ARGOS_HANDOFF_P273.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P274.md](docs/ARGOS_HANDOFF_P274.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 

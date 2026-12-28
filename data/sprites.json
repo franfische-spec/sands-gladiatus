@@ -9701,6 +9701,104 @@
           ]
         ]
       }
+    },
+    "schoolBodyProfiles": {
+      "murmillo": {
+        "shoulder": "blocky",
+        "pelvis": "braced",
+        "leg": "pillar",
+        "torso": "ribbed"
+      },
+      "secutor": {
+        "shoulder": "forward",
+        "pelvis": "guarded",
+        "leg": "heavy",
+        "torso": "compressed"
+      },
+      "thraex": {
+        "shoulder": "sloped",
+        "pelvis": "tapered",
+        "leg": "mobile",
+        "torso": "twisted"
+      },
+      "hoplomachus": {
+        "shoulder": "narrow",
+        "pelvis": "lean",
+        "leg": "long",
+        "torso": "open"
+      },
+      "provocator": {
+        "shoulder": "broad",
+        "pelvis": "square",
+        "leg": "planted",
+        "torso": "reinforced"
+      },
+      "retiarius": {
+        "shoulder": "asymmetric",
+        "pelvis": "slim",
+        "leg": "long",
+        "torso": "asymmetric"
+      },
+      "dimachaerus": {
+        "shoulder": "mobile",
+        "pelvis": "twisted",
+        "leg": "spring",
+        "torso": "flex"
+      },
+      "bestiarius": {
+        "shoulder": "mantled",
+        "pelvis": "wide",
+        "leg": "hunter",
+        "torso": "rough"
+      },
+      "laquearius": {
+        "shoulder": "loose",
+        "pelvis": "narrow",
+        "leg": "runner",
+        "torso": "light"
+      },
+      "scissor": {
+        "shoulder": "massive",
+        "pelvis": "compact",
+        "leg": "pillar",
+        "torso": "reinforced"
+      },
+      "samurai": {
+        "shoulder": "layered",
+        "pelvis": "wrapped",
+        "leg": "long",
+        "torso": "lamellar"
+      },
+      "norse_raider": {
+        "shoulder": "rounded",
+        "pelvis": "heavy",
+        "leg": "braced",
+        "torso": "heavy"
+      },
+      "sagittarius": {
+        "shoulder": "draw",
+        "pelvis": "slim",
+        "leg": "ranged",
+        "torso": "draw"
+      },
+      "ballistarius": {
+        "shoulder": "loaded",
+        "pelvis": "square",
+        "leg": "braced",
+        "torso": "loaded"
+      },
+      "pugilist": {
+        "shoulder": "rounded",
+        "pelvis": "compact",
+        "leg": "spring",
+        "torso": "bare"
+      },
+      "spartan": {
+        "shoulder": "fortress",
+        "pelvis": "sealed",
+        "leg": "locked",
+        "torso": "hoplite"
+      }
     }
   }
 }

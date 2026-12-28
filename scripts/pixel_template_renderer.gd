@@ -323,6 +323,12 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if not kits.has(class_id):
 		class_id = "murmillo"
 	var kit: Dictionary = kits.get(class_id, {})
+	var school_body_profiles: Dictionary = templates.get("schoolBodyProfiles", {})
+	var school_body_profile: Dictionary = school_body_profiles.get(class_id, {})
+	var shoulder_shape := str(school_body_profile.get("shoulder", "balanced"))
+	var pelvis_shape := str(school_body_profile.get("pelvis", "balanced"))
+	var leg_shape := str(school_body_profile.get("leg", "balanced"))
+	var torso_shape := str(school_body_profile.get("torso", "balanced"))
 	var seed_text := str(fighter.get("id", class_id))
 	if seed_text.is_empty():
 		seed_text = class_id
@@ -430,8 +436,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if has_leg_armor:
 		_stamp_scaled_rows(data, layers.get("greave", []), far_leg_x, far_leg_y + 3, far_palette, profile_leg_width, 0, -back_knee, far_foot_follow)
 		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), near_leg_x, near_leg_y + 4, palette, profile_leg_width, 0, front_knee, near_foot_follow)
-	_draw_profile_leg_planes(data, far_palette, far_leg_x, far_leg_y, profile_leg_width, leg_height, -back_knee, far_foot_follow, false, has_leg_armor)
-	_draw_profile_leg_planes(data, palette, near_leg_x, near_leg_y, profile_leg_width, leg_height, front_knee, near_foot_follow, true, has_leg_armor)
+	_draw_profile_leg_planes(data, far_palette, far_leg_x, far_leg_y, profile_leg_width, leg_height, -back_knee, far_foot_follow, false, has_leg_armor, leg_shape)
+	_draw_profile_leg_planes(data, palette, near_leg_x, near_leg_y, profile_leg_width, leg_height, front_knee, near_foot_follow, true, has_leg_armor, leg_shape)
 
 	# The shield-side arm is a separate, recessed two-bone limb. Its wrist is
 	# anchored to the shield grip; only the elbow bend changes through the pose.
@@ -471,7 +477,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	else:
 		# Other shieldless schools retain their compact rear-arm silhouette.
 		_stamp_scaled_rows(data, far_arm_rows, 10 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
-	_draw_profile_shoulder_mass(data, palette, shoulder_left, arm_top_y + body_y, profile_shoulder_width, armor, bare_torso)
+	_draw_profile_shoulder_mass(data, palette, shoulder_left, arm_top_y + body_y, profile_shoulder_width, armor, bare_torso, shoulder_shape)
 	_stamp(data, layers.get("neck", []), 13 + body_x, 11 + body_y, palette)
 
 	if bare_torso:
@@ -484,7 +490,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	else:
 		_stamp_scaled_rows(data, layers.get("tunic", []), torso_left, torso_top_y + body_y, palette, profile_torso_width, torso_lean, 0, 0, torso_height)
 	# Bare-torso schools share this same single hip bridge with armored schools.
-	_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y, profile_waist_width + 2, armor, bare_torso)
+	_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y, profile_waist_width + 2, armor, bare_torso, pelvis_shape)
 	_stamp_scaled_rows(data, layers.get("belt", []), waist_left, 22 + body_y, palette, profile_waist_width, int(round(float(torso_lean) * 0.25)))
 	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_left - 1, 24 + body_y, palette, profile_waist_width + 1, int(round(float(torso_lean) * 0.35)))
 
@@ -498,6 +504,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_profile_armor_finish(data, palette, armor, armor_left, armor_top, armor_width, armor_height)
 	if armor in ["leather", "hide"] and not bare_torso:
 		_draw_tunic_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
+	_draw_profile_torso_identity(data, palette, torso_shape, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
 	if has_two_handed_trident_arm:
 		# The support forearm crosses the ribs but stays behind the near weapon arm.
 		_draw_articulated_arm_segment(data, trident_support_elbow, trident_support_grip, far_palette, support_arm_width)
@@ -594,8 +601,9 @@ func _profile_shoulder_width(physique: Dictionary) -> int:
 	return clampi(int(physique.get("shoulderSpan", 16)) - 7, 8, 12)
 
 
-func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool) -> void:
-	# Wider school shoulders sit behind the ribs and upper arms, preserving the side profile.
+func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool, school_shape: String = "balanced") -> void:
+	# The shoulder silhouette now carries a school-authored mass/guard shape,
+	# not just the same shoulder block tinted by each kit's house colours.
 	var rows: Array
 	if bare_torso:
 		rows = [".KKKKKKKK..", "KSSMMMMMMMK", ".KSSMMMMK.."]
@@ -606,12 +614,52 @@ func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, t
 	else:
 		rows = [".KKKKKKKK..", "KddccccccddK", ".KddccccddK."]
 	_stamp_scaled_rows(image, rows, left, top, palette, width, 0, 0, 0, 3)
-	if width >= 9:
+	var forward := left + width - 1
+	var rear := left
+	var highlight: Color = palette["H"] if bare_torso else palette["g"]
+	var midtone: Color = palette["s"] if bare_torso else palette["b"]
+	match school_shape:
+		"blocky", "broad", "braced":
+			_pixel_line(image, rear + 1, top + 1, rear + 2, top + 3, palette["K"])
+			_pixel_line(image, forward - 2, top + 1, forward - 1, top + 3, highlight)
+			_set_pixel_safe(image, forward - 2, top + 2, midtone)
+		"forward", "loaded", "draw":
+			_pixel_line(image, forward - 4, top, forward, top + 2, highlight)
+			_pixel_line(image, forward - 3, top + 2, forward - 1, top + 3, palette["K"])
+			_set_pixel_safe(image, forward - 1, top + 1, midtone)
+		"sloped", "narrow", "tapered":
+			_pixel_line(image, rear + 2, top + 2, forward - 1, top, highlight)
+			_pixel_line(image, rear + 3, top + 3, forward - 2, top + 1, palette["K"])
+		"asymmetric", "mantled", "loose":
+			_pixel_line(image, rear, top + 1, rear + 1, top + 3, palette["K"])
+			_stamp(image, [".KK", "Kuw", ".Kw"], rear, top, palette)
+			_set_pixel_safe(image, forward - 1, top + 1, highlight)
+		"mobile", "rounded":
+			_pixel_line(image, rear + 2, top + 2, rear + 3, top, highlight)
+			_pixel_line(image, forward - 2, top, forward - 1, top + 2, highlight)
+			_set_pixel_safe(image, forward - 2, top + 3, midtone)
+		"massive":
+			_pixel_line(image, rear + 1, top, forward - 1, top, palette["K"])
+			_pixel_line(image, rear + 1, top + 3, forward - 1, top + 3, midtone)
+			_set_pixel_safe(image, forward - 1, top + 1, highlight)
+		"fortress":
+			_pixel_line(image, rear + 1, top + 1, forward - 1, top + 1, palette["K"])
+			_pixel_line(image, rear + 2, top + 2, forward - 2, top + 2, highlight)
+			_pixel_line(image, rear + 2, top + 3, forward - 2, top + 3, palette["a"])
+			_set_pixel_safe(image, left + int(width / 2), top, palette["y"])
+		"layered":
+			_pixel_line(image, rear + 2, top + 1, forward - 2, top + 1, palette["g"])
+			_pixel_line(image, rear + 3, top + 2, forward - 1, top + 2, palette["a"])
+			_set_pixel_safe(image, rear + 2, top + 3, palette["y"])
+		_:
+			_pixel_line(image, left + 2, top + 1, forward - 2, top + 1, palette["K"])
+	if width >= 9 and school_shape not in ["narrow", "mobile", "loose"]:
 		_pixel_line(image, left + 2, top + 1, left + width - 3, top + 1, palette["K"])
 
 
-func _draw_profile_pelvis(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool) -> void:
-	# A compact hip wedge connects the tapered waist to the separated thighs.
+func _draw_profile_pelvis(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool, school_shape: String = "balanced") -> void:
+	# Distinct hip bridges support the stance: locked plate, tapered runner,
+	# mobile twist, broad hunter, and the compact pugilist centre of mass.
 	var rows: Array
 	if bare_torso:
 		rows = [".KKKKKK.", "KSSMMMMK", ".KSSSSK."]
@@ -622,14 +670,59 @@ func _draw_profile_pelvis(image: Image, palette: Dictionary, left: int, top: int
 	else:
 		rows = [".KKKKKK.", "KddccddK", ".KddddK."]
 	_stamp_scaled_rows(image, rows, left, top, palette, clampi(width, 7, 10), 0, 0, 0, 3)
-	_pixel_line(image, left + 2, top + 1, left + maxi(3, width - 3), top + 1, palette["K"])
+	var safe_width := clampi(width, 7, 10)
+	var center := left + int(safe_width / 2)
+	var rear := left
+	var forward := left + safe_width - 1
+	var highlight: Color = palette["H"] if bare_torso else palette["g"]
+	var shadow: Color = palette["s"] if bare_torso else palette["a"]
+	match school_shape:
+		"braced", "square", "locked":
+			_pixel_line(image, rear + 1, top + 1, rear + 2, top + 3, shadow)
+			_pixel_line(image, forward - 2, top + 1, forward - 1, top + 3, highlight)
+			_pixel_line(image, center - 1, top + 2, center + 1, top + 2, shadow)
+		"tapered", "narrow", "slim", "lean":
+			_pixel_line(image, center, top, center, top + 3, highlight)
+			_set_pixel_safe(image, center - 2, top + 2, shadow)
+			_set_pixel_safe(image, center + 2, top + 2, shadow)
+		"twisted", "asymmetric", "wrapped":
+			_pixel_line(image, rear + 1, top + 1, center, top + 3, highlight)
+			_pixel_line(image, center, top + 3, forward - 1, top + 1, shadow)
+		"wide", "heavy":
+			_pixel_line(image, rear, top + 2, rear + 2, top + 3, shadow)
+			_pixel_line(image, forward - 2, top + 3, forward, top + 2, highlight)
+			_pixel_line(image, center - 2, top + 1, center + 2, top + 1, palette["K"])
+		"compact", "guarded":
+			_pixel_line(image, center - 2, top + 2, center + 2, top + 2, highlight)
+			_set_pixel_safe(image, center, top + 3, shadow)
+		"sealed":
+			_pixel_line(image, rear + 1, top + 2, center - 1, top + 3, palette["K"])
+			_pixel_line(image, center + 1, top + 3, forward - 1, top + 2, highlight)
+			_pixel_line(image, center - 1, top + 1, center + 1, top + 1, shadow)
+		"mobile", "spring", "runner", "hunter", "ranged":
+			_pixel_line(image, rear + 2, top + 1, center - 1, top + 3, highlight)
+			_pixel_line(image, center + 1, top + 3, forward - 2, top + 1, shadow)
+		_:
+			_pixel_line(image, left + 2, top + 1, left + maxi(3, safe_width - 3), top + 1, palette["K"])
 
 
-func _draw_profile_leg_planes(image: Image, palette: Dictionary, leg_x: int, leg_y: int, leg_width: int, leg_height: int, knee_bend: int, foot_lift: int, near_leg: bool, armored: bool) -> void:
-	# Joint and shin planes make knee bends read as anatomy, not just row translation.
+func _draw_profile_leg_planes(image: Image, palette: Dictionary, leg_x: int, leg_y: int, leg_width: int, leg_height: int, knee_bend: int, foot_lift: int, near_leg: bool, armored: bool, school_shape: String = "balanced") -> void:
+	# Preserve the planted ankle, but let the school change knee mass and shin line.
 	var knee_y := leg_y + clampi(int(round(float(leg_height) * 0.54)), 4, maxi(4, leg_height - 3))
 	var side := 1 if near_leg else -1
-	var knee_x := clampi(leg_x + int(leg_width / 2) + knee_bend, 0, GRID_W - 1)
+	var knee_bias := 0
+	match school_shape:
+		"pillar", "planted", "braced":
+			knee_bias = -1 if not near_leg else 0
+		"locked":
+			knee_bias = -1
+		"mobile", "spring", "runner", "hunter":
+			knee_bias = 1 if near_leg else 0
+		"long", "ranged":
+			knee_bias = -1
+		"heavy":
+			knee_bias = 1
+	var knee_x := clampi(leg_x + int(leg_width / 2) + knee_bend + knee_bias, 0, GRID_W - 1)
 	var joint_light: Color = palette["g"] if armored else palette["H"]
 	var joint_mid: Color = palette["b"] if armored else palette["s"]
 	var joint_shadow: Color = palette["a"] if armored else palette["u"]
@@ -641,6 +734,65 @@ func _draw_profile_leg_planes(image: Image, palette: Dictionary, leg_x: int, leg
 	var ankle_y := clampi(leg_y + leg_height - 2 + foot_lift, 0, GRID_H - 1)
 	_pixel_line(image, shin_start.x, shin_start.y, ankle_x + side, ankle_y, joint_shadow)
 	_set_pixel_safe(image, ankle_x + side + 1, ankle_y - 1, joint_light)
+	match school_shape:
+		"pillar", "planted":
+			_pixel_line(image, knee_x + side, knee_y + 2, ankle_x + side, ankle_y - 1, joint_light)
+			_set_pixel_safe(image, knee_x - side, knee_y + 2, joint_shadow)
+		"locked":
+			_pixel_line(image, knee_x - 1, knee_y + 1, knee_x - 1, ankle_y - 1, joint_shadow)
+			_pixel_line(image, knee_x + 1, knee_y + 1, ankle_x + 1, ankle_y - 1, joint_light)
+			_set_pixel_safe(image, knee_x, knee_y + 2, joint_mid)
+		"mobile", "spring", "runner", "hunter":
+			_set_pixel_safe(image, knee_x + side * 2, knee_y, joint_light)
+			_pixel_line(image, knee_x + side, knee_y + 3, ankle_x, ankle_y - 1, joint_mid)
+			_set_pixel_safe(image, ankle_x + side, ankle_y, joint_shadow)
+		"long", "ranged":
+			_pixel_line(image, knee_x - side, knee_y + 1, ankle_x - side, ankle_y - 2, joint_shadow)
+			_set_pixel_safe(image, ankle_x + side, ankle_y - 1, joint_light)
+		"heavy", "braced":
+			_pixel_line(image, knee_x - 1, knee_y - 1, knee_x + 1, knee_y - 1, joint_light)
+			_pixel_line(image, knee_x, knee_y + 2, ankle_x + side, ankle_y - 1, joint_shadow)
+		_:
+			_set_pixel_safe(image, knee_x, knee_y + 2, joint_shadow)
+
+
+func _draw_profile_torso_identity(image: Image, palette: Dictionary, school_shape: String, left: int, top: int, width: int, height: int) -> void:
+	# Small anatomy/material cues sit within the existing chest footprint and never move joints.
+	if width < 6 or height < 7:
+		return
+	var center := left + int(width / 2)
+	var right := left + width - 1
+	var chest_y := top + mini(4, height - 3)
+	match school_shape:
+		"ribbed", "bare":
+			_pixel_line(image, left + 2, chest_y, center - 1, chest_y + 1, palette["s"])
+			_pixel_line(image, center + 1, chest_y + 1, right - 2, chest_y, palette["H"])
+			_set_pixel_safe(image, center, chest_y + 2, palette["s"])
+		"compressed", "loaded", "heavy":
+			_pixel_line(image, left + 2, chest_y, right - 2, chest_y, palette["a"])
+			_pixel_line(image, left + 3, chest_y + 2, right - 3, chest_y + 2, palette["g"])
+		"twisted", "asymmetric", "flex":
+			_pixel_line(image, left + 2, chest_y, center, chest_y + 2, palette["a"])
+			_pixel_line(image, center, chest_y + 2, right - 2, chest_y + 1, palette["g"])
+		"open", "draw", "light":
+			_pixel_line(image, left + 2, chest_y + 1, left + 2, chest_y + 3, palette["s"])
+			_pixel_line(image, center + 1, chest_y, right - 2, chest_y + 2, palette["H"])
+		"reinforced", "plate", "lamellar":
+			_set_pixel_safe(image, left + 2, chest_y, palette["g"])
+			_set_pixel_safe(image, right - 2, chest_y, palette["g"])
+			_pixel_line(image, center, chest_y, center, chest_y + 3, palette["a"])
+		"hoplite":
+			_pixel_line(image, left + 2, chest_y, center, chest_y + 2, palette["g"])
+			_pixel_line(image, center, chest_y + 2, right - 2, chest_y, palette["a"])
+			_set_pixel_safe(image, center, chest_y + 3, palette["y"])
+		"rough":
+			_set_pixel_safe(image, left + 2, chest_y + 1, palette["u"])
+			_set_pixel_safe(image, left + 3, chest_y + 2, palette["w"])
+			_set_pixel_safe(image, right - 2, chest_y + 1, palette["a"])
+		_:
+			_pixel_line(image, left + 2, chest_y, right - 2, chest_y, palette["g"])
+
+
 
 
 func _profile_shadow_palette(palette: Dictionary) -> Dictionary:

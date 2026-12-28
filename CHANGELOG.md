@@ -1,3 +1,14 @@
+## 2026-12-28 — P274 sequential integration checkpoint
+
+- Consolidated the verified P271 status-plate connector change, P272 presentation-only combat impact feedback and P273 sixteen-school/four-physique body-model profiles in sequence on an isolated integration branch. P271/P272/P273 source branches remain available for history and comparison.
+- Preserved the P272 GTX 1080 re-verification (Node 816/816, import/native/contact/arena/frame-budget PASS) and the P273 manual visual approval (Node 818/818; all sixteen schools inspected at 1×/4×/8×; 1v1/3v3/5v5 captures exit 0).
+- Unified the CI branch triggers, current Latest handoff and historical pointer contracts. Exact-head integration CI and OpenCode's integrated-head smoke review are pending. No PR or merge to `main`.
+
+## 2026-12-28 — P273 school-specific gladiator body models
+
+- Added sixteen four-part anatomical profiles to the native 32×40 character compositor. School-authored shoulder mass, pelvis/hip bridge, leg planes and torso details now complement the existing stance, physique, armour, weapon and head identity layers.
+- Added native rendered-image coverage for the sixteen profiles and a Node contract for catalogue completeness and renderer wiring. Exact-head CI and generated atlas/live-arena review pending. See [P273 handoff](docs/ARGOS_HANDOFF_P273.md).
+
 ## 2026-12-28 — P272 native combat impact feedback
 
 - Added weapon-weighted presentation hitstop without pausing the combat simulator, a 34 ms white silhouette flash on clean hits, a one-frame curved contact smear, and foreground parabolic floating damage numbers. Critical numbers are 37.5% larger; shield parries retain shield-only contact sparks rather than flashing the whole defender.

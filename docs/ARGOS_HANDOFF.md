@@ -83,3 +83,21 @@
 - The CI runner is Mesa/llvmpipe: p95 16.67 ms at 1v1/3v3/5v5. On 5v5 window 2, one sample reached 17.52 ms; p95/p99 stayed 16.67 ms. The separate owner-GPU run is recorded above.
 - P272 remains on its isolated branch; no PR/merge/release and no P273/P271/`main` edits.
 
+
+## P273 — 2026-12-28 gladiator body-model pass (implementation checkpoint; verification pending)
+
+- Isolated branch: `chatgpt/p273-gladiator-model-pass`, based on verified P271 HEAD `625fce2eec082d154a0b47a7fa3a422372b6ebfa`. P271 and P272 remain untouched.
+- Added sixteen unique `schoolBodyProfiles` to `data/sprites.json` and routed shoulder/pelvis/leg/torso anatomy through those profiles in the 32×40 native pixel renderer.
+- Added `tests/native-school-body-profiles.test.cjs` and a native image-composition regression in `tests/godot_native_test.gd`; moved the P271 Latest pointer contracts forward while preserving P271 as historical.
+- Exact-head Game CI/Godot Native CI and the rendered atlas/normal-scale Arena art review remain pending. The pass is not visually approved until those checks finish.
+- Handoff: [P273 supplement](ARGOS_HANDOFF_P273.md). Do not merge or touch `main`; no PR or release.
+
+## P274 — 2026-12-28 sequential P271→P272→P273 integration (verification pending)
+
+- Created `chatgpt/p274-p271-p272-p273-integration` from verified P271 HEAD `625fce2eec082d154a0b47a7fa3a422372b6ebfa`.
+- First integration commit applies the complete verified P272 code/tests/docs on top of P271: `3788f73e811fad2418a417876a7f24f3f6a65756`.
+- This follow-up commit layers the P273 renderer/data/model pass on top of that P272 commit, while merging overlapping native tests, branch triggers, roadmap/changelog and append-only handoff records.
+- P272 source SHA: `fa502b80c3953c93ecc68b93c3de5eb07bb431ed` (GTX 1080 + Game/Godot Native CI verified). P273 source SHA: `4a3dd362afac1e722f02c8ef18454d7b29205c15` (visual review accepted by OpenCode; all 16 schools and four physique profiles reviewed, subtle physique deltas recorded as art follow-up).
+- New current pointer: `docs/ARGOS_HANDOFF_P274.md`; P271, P272 and P273 supplements are retained as historical.
+- Exact-head Game CI, Godot Native CI, merged pointer-contract checks and integrated GTX review are pending. No PR, merge, release or `main` change.
+
