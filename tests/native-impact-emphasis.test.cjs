@@ -152,3 +152,27 @@ test('curved sica, scissor and blunt cestus strikes have dedicated weapon trail 
   assert.match(native, /Single dagger attacks did not retain a compact one-blade slash trail/);
 });
 
+
+
+test('native impact feedback adds visual-only hitstop, a clean-hit flash, a contact smear and ballistic damage numbers', () => {
+  assert.match(fighter, /func trigger_visual_hitstop\\(duration_ms: int, direction: Vector2 = Vector2.ZERO, strength: float = 1\\.0\\)/);
+  assert.match(fighter, /func trigger_hit_flash\\(duration_ms: int = 34\\)/);
+  assert.match(fighter, /flash_shader\\.code = "shader_type canvas_item/);
+  assert.match(fighter, /visual_hitstop_remaining > 0\\.0[\\s\\S]*?return/);
+  assert.match(fighter, /pending_visual_state = actor\\.duplicate\\(true\\)/);
+  assert.match(fighter, /draw_polyline\\(smear_points, Color\\("#fff3d2", 0\\.94\\), 1\\.0, false\\)/);
+  assert.match(arena, /static func impact_hitstop_duration_ms/);
+  assert.match(arena, /return 45[\\s\\S]*?return 135[\\s\\S]*?return 125/);
+  assert.match(arena, /source_sprite\\.trigger_visual_hitstop/);
+  assert.match(arena, /target_sprite\\.trigger_visual_hitstop/);
+  assert.match(arena, /if kind == "hit":[\\s\\S]*?target_sprite\\.trigger_hit_flash\\(34\\)/);
+  assert.match(arena, /func _spawn_damage_number_at/);
+  assert.match(arena, /"fontSize": number_font_size/);
+  assert.match(arena, /11 if critical else 8/);
+  assert.match(arena, /"gravity": 64\\.0/);
+  assert.match(arena, /draw_string\\(ThemeDB\\.fallback_font/);
+  assert.match(native, /Native hitstop did not freeze the sprite or produce a one-pixel shake/);
+  assert.match(native, /Native hitstop did not restore the sprite offset after the freeze/);
+  assert.match(native, /Native white hit flash did not activate or clear after two frames/);
+  assert.match(native, /Weapon-class hitstop durations did not preserve light, medium, heavy, critical and shield-block timings/);
+});
