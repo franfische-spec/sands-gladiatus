@@ -7,7 +7,7 @@
 - [x] P269 3v3 lane-depth readability: increase screen-space lane separation for 5× fighters while preserving 5v5 projection and exact foot contact.
 - [x] P270 arena status clarity: keep health/stamina plates from overlapping in clustered fights, with a subtle team-colored connector when a plate moves.
 - [x] P271 status plate connector visibility: draw the shifted-plate connector after all plates so later plates in a stack cannot paint over it; add a native placement regression for the nearest-clear-row logic.
-- [ ] P272 native combat impact feedback: weapon-weighted visual hitstop, a clean-hit silhouette flash, a one-frame contact smear and ballistic damage numbers. Exact-head CI and owner-GPU review pending.
+- [x] P272 native combat impact feedback: weapon-weighted visual hitstop, a clean-hit silhouette flash, a one-frame contact smear and ballistic damage numbers. Exact-head Game/Godot Native CI passed (Node 816/816 on Ubuntu and Windows); independent GTX 1080 capture/frame-budget recheck reported PASS, including stagger sequence `[41,41,43,44,13,15]`. See [P272 verification handoff](docs/ARGOS_HANDOFF_P272.md).
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
