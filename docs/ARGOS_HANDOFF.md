@@ -66,3 +66,11 @@
 - Focused local checks after the change: `node --test tests/native-beast-hunt-migration-contract.test.cjs tests/editor-agent-integrations.test.cjs` passed 24/24; `git diff --check` passed. Godot was unavailable locally, and remote CI for this new HEAD is pending.
 - Prometheor Auto-Delegate is on, but no connected participant can start and this chat lacks its required `setup` tool. The local read-only agent review found no concrete state-machine defect in a quick pass and recommends deeper CampaignStore settlement/retry coverage. Issue #14 has not been changed.
 - Next: add a native CampaignStore settlement/retry integration test for exactly-once rewards and state persistence, then keep team/reward parity and manual owner-machine review visible.
+
+## P272 verification follow-up — 2026-12-28
+
+- Fixed the five Node roadmap-pointer contracts that still treated P271 as current; P272 is now the sole latest checkpoint and P271 remains explicitly historical.
+- Fixed the 1v1 stagger capture oracle for the measured 125 ms heavy-hit hitstop: pose 43 or 44 is accepted at sample 3; pose 44 remains mandatory at sample 4, followed by recovery samples 5–6. Added a matching Node contract.
+- OpenCode's initial GTX 1080 check on `efeefa5f82e1f7a5392abb03530716dcf1a02677` had passed import/boot, hitstop/flash native coverage, Stage 2 contact and p95 frame budget; it identified the two now-corrected blockers above. The new SHA still requires exact-head CI and independent re-verification.
+- Detailed checkpoint: [P272 handoff supplement](ARGOS_HANDOFF_P272.md). No P273, P271, `main`, PR or release changes.
+
