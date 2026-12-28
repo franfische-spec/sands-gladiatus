@@ -10,7 +10,7 @@ Base: verified P271 tip `625fce2eec082d154a0b47a7fa3a422372b6ebfa` on `opencode/
 - Added presentation-only hitstop to `PixelFighter`: 40 ms light/ranged/unarmed hits, 78 ms medium hits, 105–125 ms heavy hits, 135 ms criticals, and 45 ms shield parries. The attacker and defender sprites hold their current animation frame; the combat simulator, game clock, events and arena particle simulation continue running.
 - Added a nearest-neighbour-safe, shader-driven white silhouette flash for clean hits only (34 ms, approximately two frames at 60 FPS). Parry/block does not flash the whole defender: it retains the existing shield-contact overlay and white/yellow parry sparks.
 - Added a brighter curved whole-pixel smear on the attack track's single active contact frame; existing school/weapon tracks, frame IDs and timing remain unchanged.
-- Added ballistic floating damage numbers. The visual effect uses horizontal knockback velocity plus gravity; critical values render at 11 px versus 8 px for ordinary hits (37.5% larger).
+- Added ballistic-style floating damage numbers in a dedicated foreground Label overlay. A two-stage eased trajectory throws each value away from the impact, lets it fall slightly, then fades it; critical values render at 11 px versus 8 px for ordinary hits (37.5% larger).
 - Reduced-motion mode suppresses hitstop, flashes and floating numbers; existing combat-state and save data are untouched.
 
 ## Verification state
