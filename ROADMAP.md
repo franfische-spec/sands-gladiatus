@@ -7,6 +7,7 @@
 - [x] P269 3v3 lane-depth readability: increase screen-space lane separation for 5× fighters while preserving 5v5 projection and exact foot contact.
 - [x] P270 arena status clarity: keep health/stamina plates from overlapping in clustered fights, with a subtle team-colored connector when a plate moves.
 - [x] P271 status plate connector visibility: draw the shifted-plate connector after all plates so later plates in a stack cannot paint over it; add a native placement regression for the nearest-clear-row logic.
+- [ ] P272 native combat impact feedback: weapon-weighted visual hitstop, a clean-hit silhouette flash, a one-frame contact smear and ballistic damage numbers. Exact-head CI and owner-GPU review pending.
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
@@ -22,7 +23,8 @@
 > **P268 historical handoff supplement:** [docs/ARGOS_HANDOFF_P268.md](docs/ARGOS_HANDOFF_P268.md).
 > **P269 historical handoff supplement:** [docs/ARGOS_HANDOFF_P269.md](docs/ARGOS_HANDOFF_P269.md).
 > **P270 historical handoff supplement:** [docs/ARGOS_HANDOFF_P270.md](docs/ARGOS_HANDOFF_P270.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P271.md](docs/ARGOS_HANDOFF_P271.md).
+> **P271 historical handoff supplement:** [docs/ARGOS_HANDOFF_P271.md](docs/ARGOS_HANDOFF_P271.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P272.md](docs/ARGOS_HANDOFF_P272.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 
