@@ -8,7 +8,7 @@ Branch: `chatgpt/p276-physique-pose-readability`
 
 - P272 source HEAD: `fa502b80c3953c93ecc68b93c3de5eb07bb431ed` (retained in P274 ancestry).
 - P273 source HEAD: `4a3dd362afac1e722f02c8ef18454d7b29205c15` (school identity lineage).
-- Base P275 HEAD: `7657b7820fa8d45bd865b37a6135bcb6b4c98130`; P275 remains unchanged. This checkpoint covers all sixteen schools and all four physique classes.
+- Base P275 HEAD: `7657b7820fa8d45bd865b37a6135bcb6b4c98130`; P275 remains unchanged. This checkpoint covers all sixteen schools and all four physique classes: lean, athletic, stocky and heavy.
 - P274 remains `7c2d3c0b811485c2c972f25163075b6f7556b2a6`; `main` remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`.
 - This isolated follow-up addresses the only measured below-threshold cases in P275's exported physique atlas: Laquearius lean versus athletic at source poses 5 and 15 (76 and 77 changed body-region pixels).
 
@@ -24,7 +24,7 @@ Branch: `chatgpt/p276-physique-pose-readability`
 - Exact-head Game CI: pending.
 - Exact-head Godot Native CI: pending.
 - The P275 Windows and Ubuntu Game CI runs passed 822/822; P275 Godot Native CI passed import/parse, native pixel contracts, boot, native gameplay tests, atlas/Allegro validation and Windows/Linux desktop exports. P276 must re-run the full suites at its own code SHA.
-- GTX 1080 interactive review remains pending; hosted CI screenshots are not a substitute for an owner-machine playthrough.
+- GTX 1080 visual review remains pending; hosted CI screenshots are not a substitute for an owner-machine playthrough.
 - No PR, merge, release or `main` changes.
 
 ## Acceptance criteria
