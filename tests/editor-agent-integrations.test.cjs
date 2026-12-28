@@ -220,9 +220,9 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P272.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
   assert.match(handoffSupplement, /^# P272 — native combat impact feedback/m);
-  assert.match(handoffSupplement, /visual-only hitstop/);
+  assert.match(handoffSupplement, /presentation-only hitstop/);
   assert.match(handoffSupplement, /white silhouette flash/);
-  assert.match(handoffSupplement, /ballistic damage numbers/);
+  assert.match(handoffSupplement, /ballistic-style floating damage numbers/);
   assert.match(p271Handoff, /^# P271 — arena status plate connector visibility/m);
   assert.match(p271Handoff, /team-colored connector/);
   assert.match(p269Handoff, /screen-space lane-depth factor from 0\.88 to 1\.15/);
