@@ -40,6 +40,15 @@ var attack_trail_source_frames: Dictionary = {}
 var defensive_contact_time := 0.0
 var defensive_contact_profile: Dictionary = {}
 var defensive_contact_overlay
+var visual_hitstop_remaining := 0.0
+var visual_hitstop_elapsed := 0.0
+var visual_hitstop_offset := Vector2.ZERO
+var visual_hitstop_direction := Vector2.ZERO
+var visual_hitstop_strength := 1.0
+var pending_visual_state: Dictionary = {}
+var has_pending_visual_state := false
+var hit_flash_remaining := 0.0
+var hit_flash_material: ShaderMaterial
 
 func _ready() -> void:
 	if sprite == null:
@@ -48,6 +57,7 @@ func _ready() -> void:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(sprite)
 	_ensure_defensive_contact_overlay()
+	_ensure_hit_flash_material()
 
 func _ensure_defensive_contact_overlay() -> void:
 	if is_instance_valid(defensive_contact_overlay):
@@ -56,6 +66,17 @@ func _ensure_defensive_contact_overlay() -> void:
 	defensive_contact_overlay.name = "DefensiveContactOverlay"
 	defensive_contact_overlay.z_index = 1
 	add_child(defensive_contact_overlay)
+
+func _ensure_hit_flash_material() -> void:
+	if sprite == null:
+		return
+	if hit_flash_material == null:
+		var flash_shader := Shader.new()
+		flash_shader.code = "shader_type canvas_item;\nuniform float flash_strength : hint_range(0.0, 1.0) = 0.0;\nvoid fragment() {\n\tCOLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash_strength);\n}\n"
+		hit_flash_material = ShaderMaterial.new()
+		hit_flash_material.shader = flash_shader
+	sprite.material = hit_flash_material
+
 
 func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = false, is_rival: bool = false, display_scale: float = 4.0) -> void:
 	fighter_data = data.duplicate(true)
@@ -69,6 +90,7 @@ func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = fals
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(sprite)
 	_ensure_defensive_contact_overlay()
+	_ensure_hit_flash_material()
 	sprite.flip_h = facing_left
 	sprite.centered = false
 	sprite.position = Vector2.ZERO
@@ -145,6 +167,7 @@ func configure_yard_preview(data: Dictionary, visual_data: Dictionary, face_left
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(sprite)
 	_ensure_defensive_contact_overlay()
+	_ensure_hit_flash_material()
 	sprite.flip_h = facing_left
 	sprite.centered = false
 	sprite.position = Vector2.ZERO
@@ -243,6 +266,10 @@ func set_combat_pose(pose: String) -> void:
 	_update_texture()
 
 func set_actor_visual_state(actor: Dictionary) -> void:
+	if visual_hitstop_remaining > 0.0:
+		pending_visual_state = actor.duplicate(true)
+		has_pending_visual_state = true
+		return
 	var school := str(actor.get("classId", fighter_data.get("classId", ""))).to_lower()
 	var action := str(actor.get("stage2AttackAction", "")).to_lower()
 	var phase := str(actor.get("phase", "guard")).to_lower()
@@ -486,6 +513,7 @@ func set_defensive_contact() -> void:
 	defensive_contact_profile = profile
 	defensive_contact_time = float(profile.get("duration", 0.16))
 	_ensure_defensive_contact_overlay()
+	_ensure_hit_flash_material()
 	defensive_contact_overlay.set_contact(defensive_contact_profile, defensive_contact_time, facing_left)
 
 
@@ -518,6 +546,26 @@ func set_impact_emphasis(kind: String, damage: float = 0.0, max_hp: float = 0.0,
 		_:
 			impact_emphasis = 1.0
 	_apply_pose_transform()
+
+func trigger_visual_hitstop(duration_ms: int, direction: Vector2 = Vector2.ZERO, strength: float = 1.0) -> void:
+	if duration_ms <= 0:
+		return
+	visual_hitstop_remaining = maxf(visual_hitstop_remaining, float(duration_ms) / 1000.0)
+	visual_hitstop_elapsed = 0.0
+	visual_hitstop_direction = direction.normalized() if direction.length_squared() > 0.001 else Vector2.ZERO
+	visual_hitstop_strength = clampf(strength, 0.5, 2.0)
+	visual_hitstop_offset = Vector2.ZERO
+
+
+func trigger_hit_flash(duration_ms: int = 34) -> void:
+	if duration_ms <= 0:
+		return
+	_ensure_hit_flash_material()
+	hit_flash_remaining = maxf(hit_flash_remaining, float(duration_ms) / 1000.0)
+	if hit_flash_material != null:
+		hit_flash_material.set_shader_parameter("flash_strength", 1.0)
+	queue_redraw()
+
 
 func _base_animation_rate() -> float:
 	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):
@@ -832,22 +880,46 @@ func _sync_sprite_transform() -> void:
 			var local_pixel_scale := Vector2(2.0 / parent_scale_x, 2.0 / parent_scale_y)
 			sprite.centered = true
 			sprite.scale = local_pixel_scale
-			sprite.position = pose_offset + Vector2(cell_width * 0.5 - pivot_x, cell_height * 0.5 - pivot_y) * local_pixel_scale
+			sprite.position = pose_offset + visual_hitstop_offset + Vector2(cell_width * 0.5 - pivot_x, cell_height * 0.5 - pivot_y) * local_pixel_scale
 			sprite.flip_h = facing_left
 			sprite.rotation = 0.0
 			return
 	if animation_phase == "fallen":
 		sprite.centered = true
 		sprite.scale = Vector2.ONE
-		sprite.position = Vector2(16.0, 24.0) + pose_offset
+		sprite.position = Vector2(16.0, 24.0) + pose_offset + visual_hitstop_offset
 		sprite.rotation = PI * 0.5 if facing_left else -PI * 0.5
 	else:
 		sprite.centered = false
 		sprite.scale = Vector2.ONE
-		sprite.position = pose_offset
+		sprite.position = pose_offset + visual_hitstop_offset
 		sprite.rotation = 0.0
 
 func _process(delta: float) -> void:
+	if hit_flash_remaining > 0.0:
+		hit_flash_remaining = maxf(0.0, hit_flash_remaining - delta)
+		if hit_flash_material != null:
+			hit_flash_material.set_shader_parameter("flash_strength", 1.0 if hit_flash_remaining > 0.0 else 0.0)
+	if visual_hitstop_remaining > 0.0:
+		visual_hitstop_elapsed += delta
+		visual_hitstop_remaining = maxf(0.0, visual_hitstop_remaining - delta)
+		if visual_hitstop_remaining > 0.0:
+			var shake_phase := int(floor(visual_hitstop_elapsed * 60.0))
+			var alternating_side := 1.0 if shake_phase % 2 == 0 else -1.0
+			var facing_sign := -1.0 if visual_hitstop_direction.x < -0.001 else 1.0
+			var effective_scale := 2.0 if not stage2_visual_track.is_empty() else maxf(1.0, absf(scale.x))
+			var shake_pixels := 2.0 if visual_hitstop_strength >= 1.3 else 1.0
+			visual_hitstop_offset = Vector2(alternating_side * facing_sign * shake_pixels / effective_scale, 0.0)
+			_sync_sprite_transform()
+			queue_redraw()
+			return
+		visual_hitstop_offset = Vector2.ZERO
+		_sync_sprite_transform()
+		if has_pending_visual_state:
+			var next_visual_state := pending_visual_state.duplicate(true)
+			pending_visual_state.clear()
+			has_pending_visual_state = false
+			set_actor_visual_state(next_visual_state)
 	var motion_response := _pose_motion_response()
 	var motion_blend := 1.0 - exp(-motion_response * delta)
 	pose_offset = pose_offset.lerp(pose_offset_target, motion_blend)
@@ -1088,6 +1160,15 @@ func _draw() -> void:
 		var punch_tip := path_points[path_points.size() - 1]
 		draw_line((punch_tip + Vector2(1.0, -3.0)).round(), (punch_tip + Vector2(3.0, -4.0)).round(), trail_color, 1.0, false)
 		draw_line((punch_tip + Vector2(2.0, 2.0)).round(), (punch_tip + Vector2(4.0, 1.0)).round(), edge_color, 1.0, false)
+	var active_contact_frame := clampi(int(round(float(animation_frames.size() - 1) * 0.58)), 0, animation_frames.size() - 1)
+	if frame_cursor == active_contact_frame and path_points.size() >= 3:
+		var smear_points := PackedVector2Array()
+		for point_index in range(path_points.size()):
+			var progress_on_arc := float(point_index) / float(path_points.size() - 1)
+			var arc_lift := sin(progress_on_arc * PI) * 2.0
+			smear_points.append((path_points[point_index] + Vector2(0.0, -arc_lift)).round())
+		# One authored contact frame gets a brighter, curved whole-pixel smear.
+		draw_polyline(smear_points, Color("#fff3d2", 0.94), 1.0, false)
 
 func compact_yard_preview(target_size: Vector2i = Vector2i(16, 20)) -> void:
 	if target_size.x <= 0 or target_size.y <= 0 or textures.is_empty():
