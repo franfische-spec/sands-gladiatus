@@ -13,12 +13,12 @@ test('the native renderer defines four different recruit physiques before school
   for (const physique of ['lean','athletic','stocky','heavy']) {
     assert.ok(renderer.includes('"'+physique+'"'), 'missing physique '+physique);
   }
-  assert.match(renderer, /"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4/);
-  assert.match(renderer, /"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 4/);
-  assert.match(renderer, /"torsoWidth": 11, "waistWidth": 9, "armWidth": 5, "shoulderSpan": 17, "legWidth": 5/);
-  assert.match(renderer, /"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5/);
+  assert.match(renderer, /"torsoWidth": 9, "waistWidth": 6, "armWidth": 3, "shoulderSpan": 14, "legWidth": 4/);
+  assert.match(renderer, /"torsoWidth": 11, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 17, "legWidth": 5/);
+  assert.match(renderer, /"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 19, "legWidth": 6/);
+  assert.match(renderer, /"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 20, "legWidth": 7/);
   assert.match(renderer, /var profile_shoulder_width := _profile_shoulder_width\(physique\)/);
-  assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 4, 6\)/);
+  assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 4, 7\)/);
   assert.match(renderer, /var torso_top_y: int = 24 - torso_height/);
   assert.match(renderer, /func _profile_shoulder_width/);
 });
