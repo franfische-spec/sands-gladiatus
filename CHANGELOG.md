@@ -1,13 +1,15 @@
 ## 2026-12-28 — P274 sequential integration checkpoint
 
-- Consolidated the verified P271 status-plate connector change, P272 presentation-only combat impact feedback and P273 sixteen-school/four-physique body-model profiles in sequence on an isolated integration branch. P271/P272/P273 source branches remain available for history and comparison.
-- Preserved the P272 GTX 1080 re-verification (Node 816/816, import/native/contact/arena/frame-budget PASS) and the P273 manual visual approval (Node 818/818; all sixteen schools inspected at 1×/4×/8×; 1v1/3v3/5v5 captures exit 0).
-- Unified the CI branch triggers, current Latest handoff and historical pointer contracts. Exact-head integration CI and OpenCode's integrated-head smoke review are pending. No PR or merge to `main`.
-
+- Consolidated P271 status-plate connectors, P272 presentation-only hitstop/flash/contact feedback and P273 sixteen-school body models in sequence on the isolated branch `chatgpt/p274-p271-p272-p273-integration`.
+- Final verified code SHA: `ff7b8dafcc7e11ec2af4f91d2bcd12fa47069a68`. Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52305394357) passed **820/820** on Ubuntu and Windows; exact-head [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52305394363) passed all steps, including native tests, 33,600-match beast audit, Allegro validation, 12-sheet atlas export, Arena/UI captures, frame-budget profile and Windows/Linux desktop exports.
+- OpenCode independently verified the same SHA on the GTX 1080: import/boot, `godot_native_test`, Stage2 contact, Arena overlay and Node 820/820 PASS; team capture exit 0 (1v1 stagger `[41,43,44,44,13,15]`, 3v3 140f/18 impacts/3:3 survivors, 5v5 180f/36 impacts/3:4 survivors); Stage2 4/4; frame-budget PASS.
+- Integrated visual review confirmed P272 flash, floating damage labels and contact smear coexist with P273 models; no detached limbs/clipping were seen and feet remained grounded. The subtle physique-to-physique differences remain a small art follow-up.
+- Local Allegro was not executable on the owner's Windows setup (no CMake/compiler/headers or WSL distro); this is not claimed as a local PASS. The same-head GitHub Godot Native CI built Allegro and passed bitmap/alpha validation.
+- No PR, merge to `main`, release or desktop publication. P271/P272/P273 source branches and historical handoffs remain preserved.
 ## 2026-12-28 — P273 school-specific gladiator body models
 
-- Added sixteen four-part anatomical profiles to the native 32×40 character compositor. School-authored shoulder mass, pelvis/hip bridge, leg planes and torso details now complement the existing stance, physique, armour, weapon and head identity layers.
-- Added native rendered-image coverage for the sixteen profiles and a Node contract for catalogue completeness and renderer wiring. Exact-head CI and generated atlas/live-arena review pending. See [P273 handoff](docs/ARGOS_HANDOFF_P273.md).
+- Added sixteen four-part anatomical profiles to the native 32×40 character compositor. School-authored shoulder mass, pelvis/hip bridge, leg planes and torso details complement the existing stance, physique, armour, weapon and head identity layers.
+- Exact-head P273 Game CI and Godot Native CI passed; OpenCode visually reviewed all sixteen schools at 1×/4×/8× on GTX 1080 and approved the models for integration. Differences among the four physiques remain subtle but pass native rendered checks. See [P273 handoff](docs/ARGOS_HANDOFF_P273.md).
 
 ## 2026-12-28 — P272 native combat impact feedback
 
