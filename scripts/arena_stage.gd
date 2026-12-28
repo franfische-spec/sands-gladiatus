@@ -608,22 +608,30 @@ func _spawn_damage_number_at(center: Vector2, damage: float, critical: bool, dir
 	if _reduced_motion or damage <= 0.0:
 		return
 	var horizontal_direction := -1.0 if direction.x < -0.001 else 1.0
-	var number_label := str(maxi(1, int(round(damage))))
-	var number_font_size := 11 if critical else 8
-	var number_color := Color("#fff0b8") if critical else Color("#f1dfbf")
-	if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:
-		_effects.pop_front()
-	_effects.append({
-		"kind": "damage_number",
-		"label": number_label,
-		"fontSize": number_font_size,
-		"position": center + Vector2(0.0, -10.0),
-		"origin": center,
-		"velocity": Vector2(horizontal_direction * 22.0, -26.0),
-		"gravity": 64.0,
-		"life": 0.56,
-		"color": number_color
-	})
+	var number_label := Label.new()
+	number_label.name = "DamageNumber"
+	number_label.text = str(maxi(1, int(round(damage))))
+	number_label.position = center + Vector2(-21.0, -25.0)
+	number_label.size = Vector2(42.0, 20.0)
+	number_label.z_index = 2048
+	number_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	number_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	number_label.add_theme_font_size_override("font_size", 11 if critical else 8)
+	number_label.add_theme_color_override("font_color", Color("#fff0b8") if critical else Color("#f1dfbf"))
+	number_label.add_theme_color_override("font_outline_color", Color("#30251f"))
+	number_label.add_theme_constant_override("outline_size", 1)
+	add_child(number_label)
+	var start_position := number_label.position
+	var impact_peak := start_position + Vector2(horizontal_direction * 12.0, -18.0)
+	var landing_position := start_position + Vector2(horizontal_direction * 24.0, 5.0)
+	var motion := create_tween()
+	motion.tween_property(number_label, "position", impact_peak, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	motion.tween_property(number_label, "position", landing_position, 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	motion.tween_callback(number_label.queue_free)
+	var fade := create_tween()
+	fade.tween_interval(0.16)
+	fade.tween_property(number_label, "modulate", Color(1.0, 1.0, 1.0, 0.0), 0.40)
 
 
 func _spawn_impact(kind: String, damage: float = 0.0, max_hp: float = 0.0, critical: bool = false, direction: Vector2 = Vector2.ZERO, weapon_type: String = "melee", weapon_damage: float = 2.0, ranged: bool = false) -> void:
@@ -1090,11 +1098,6 @@ func _draw_effects() -> void:
 		var life := clampf(float(effect.get("life", 0.0)), 0.0, 0.5)
 		var impact_heading: Vector2 = effect.get("heading", Vector2.ZERO)
 		var tint := Color(color.r, color.g, color.b, clampf(life * 4.0, 0.18, 1.0))
-		if kind == "damage_number":
-			var number_fade := clampf(float(effect.get("life", 0.0)) / 0.56, 0.0, 1.0)
-			var number_tint := Color(color.r, color.g, color.b, color.a * number_fade)
-			draw_string(ThemeDB.fallback_font, position.round(), str(effect.get("label", "")), HORIZONTAL_ALIGNMENT_CENTER, 40.0, int(effect.get("fontSize", 8)), number_tint)
-			continue
 		match kind:
 			"parry":
 				draw_rect(Rect2(roundf(position.x), roundf(position.y), pixel_size, pixel_size), tint)
