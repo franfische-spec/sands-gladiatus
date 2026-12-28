@@ -40,11 +40,22 @@ test('native 32x40 renderer consumes school anatomy tags in shoulders, torso, pe
   assert.match(native, /Every fighting school must define a native body-model profile/);
   assert.match(native, /shares its rendered anatomical model/);
   assert.match(native, /The sixteen body-model tuples must all be unique/);
+  assert.match(renderer, /profile\["physiqueId"\] = canonical_physique/);
+  assert.match(renderer, /func _draw_profile_shoulder_mass\([\s\S]*?physique_shape: String = "athletic"/);
+  assert.match(renderer, /func _draw_profile_pelvis\([\s\S]*?physique_shape: String = "athletic"/);
+  assert.match(renderer, /func _draw_profile_leg_planes\([\s\S]*?physique_shape: String = "athletic"/);
+  assert.match(renderer, /func _draw_profile_torso_identity\([\s\S]*?physique_shape: String = "athletic"/);
+  assert.match(native, /Lean, athletic, stocky and heavy body proportions must remain progressively ordered/);
+  assert.match(native, /physique_difference < 12/);
+  assert.ok(renderer.includes('"torsoWidth": 9, "waistWidth": 6, "armWidth": 3'));
+  assert.ok(renderer.includes('"torsoWidth": 14, "waistWidth": 12, "armWidth": 6'));
+
 });
 
-test('P273 keeps the atlas export and native regression in Godot CI', () => {
+test('P273/P275 keep the atlas export and native regression in Godot CI', () => {
   assert.match(workflow, /tests\/godot_native_test\.gd/);
   assert.ok(workflow.includes('tools/export_gladiator_atlas.gd'));
   assert.ok(workflow.includes('chatgpt/p273-gladiator-model-pass'));
   assert.ok(workflow.includes('chatgpt/p274-p271-p272-p273-integration'));
+  assert.ok(workflow.includes('chatgpt/p275-physique-readability-pass'));
 });
