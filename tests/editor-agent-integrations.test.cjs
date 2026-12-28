@@ -224,6 +224,8 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.match(handoffSupplement, /^# P274 — sequential P271→P272→P273 integration/m);
   assert.match(handoffSupplement, /verified sequentially/);
   assert.match(handoffSupplement, /GTX 1080 visual review/);
+  assert.match(handoffSupplement, /P272 source HEAD/);
+  assert.match(handoffSupplement, /P273 source HEAD/);
   assert.match(p272Handoff, /^# P272 — native combat impact feedback/m);
   assert.match(p273Handoff, /^# P273 — gladiator body-model pass/m);
   assert.match(p271Handoff, /^# P271 — arena status plate connector visibility/m);
