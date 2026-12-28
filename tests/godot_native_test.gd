@@ -358,7 +358,7 @@ func _run_suite() -> void:
 							4, 27, 10, 38
 						)
 						if physique_difference < 80:
-							failures.append("School %s physiques %s and %s collapse at pose %d (%d body pixels)." % [
+							failures.append("School %s physiques %s and %s collapse to the same visible body silhouette at pose %d (%d body pixels)." % [
 								silhouette_school,
 								silhouette_physiques[first_physique],
 								silhouette_physiques[second_physique],

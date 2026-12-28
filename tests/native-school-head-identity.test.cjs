@@ -55,14 +55,15 @@ test('the school head review atlas is exported and checked by Allegro in native 
   assert.ok(workflow.includes('art/generated/gladiator-school-head-identity-review-atlas-32x40.png 32 40'));
 });
 
-test('P275 is the sole latest numbered handoff and prior checkpoints remain historical', () => {
+test('P276 is the sole latest numbered handoff and prior checkpoints remain historical', () => {
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
   assert.equal(roadmap.split('**Latest handoff supplement:').length - 1, 1);
-  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P275.md](docs/ARGOS_HANDOFF_P275.md).'));
+  assert.ok(roadmap.includes('**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P276.md](docs/ARGOS_HANDOFF_P276.md).'));
   assert.ok(roadmap.includes('**P271 historical handoff supplement:** [docs/ARGOS_HANDOFF_P271.md]'));
   assert.ok(roadmap.includes('**P272 historical handoff supplement:** [docs/ARGOS_HANDOFF_P272.md]'));
   assert.ok(roadmap.includes('**P273 historical handoff supplement:** [docs/ARGOS_HANDOFF_P273.md]'));
   assert.ok(roadmap.includes('**P274 historical handoff supplement:** [docs/ARGOS_HANDOFF_P274.md]'));
+  assert.ok(roadmap.includes('**P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md]'));
   assert.ok(roadmap.includes('**P270 historical handoff supplement:** [docs/ARGOS_HANDOFF_P270.md]'));
   assert.ok(roadmap.includes('**P269 historical handoff supplement:** [docs/ARGOS_HANDOFF_P269.md]'));
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));

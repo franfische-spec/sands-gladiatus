@@ -6,7 +6,9 @@ Branch: `chatgpt/p276-physique-pose-readability`
 
 ## Base and scope
 
-- Base P275 HEAD: `7657b7820fa8d45bd865b37a6135bcb6b4c98130`; P275 remains unchanged.
+- P272 source HEAD: `fa502b80c3953c93ecc68b93c3de5eb07bb431ed` (retained in P274 ancestry).
+- P273 source HEAD: `4a3dd362afac1e722f02c8ef18454d7b29205c15` (school identity lineage).
+- Base P275 HEAD: `7657b7820fa8d45bd865b37a6135bcb6b4c98130`; P275 remains unchanged. This checkpoint covers all sixteen schools and all four physique classes.
 - P274 remains `7c2d3c0b811485c2c972f25163075b6f7556b2a6`; `main` remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`.
 - This isolated follow-up addresses the only measured below-threshold cases in P275's exported physique atlas: Laquearius lean versus athletic at source poses 5 and 15 (76 and 77 changed body-region pixels).
 

@@ -226,6 +226,7 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.match(handoffSupplement, /all sixteen schools/);
   assert.match(handoffSupplement, /lean, athletic, stocky and heavy/);
   assert.match(handoffSupplement, /GTX 1080 visual review/);
+  assert.match(handoffSupplement, /all sixteen schools/);
   assert.match(handoffSupplement, /all 24 pose frames/);
   assert.match(handoffSupplement, /80 body-region pixels/);
   assert.ok(roadmap.includes('**P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md]'));
