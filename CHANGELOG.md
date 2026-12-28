@@ -1,3 +1,8 @@
+## 2026-12-28 — P273 school-specific gladiator body models
+
+- Added sixteen four-part anatomical profiles to the native 32×40 character compositor. School-authored shoulder mass, pelvis/hip bridge, leg planes and torso details now complement the existing stance, physique, armour, weapon and head identity layers.
+- Added native rendered-image coverage for the sixteen profiles and a Node contract for catalogue completeness and renderer wiring. Exact-head CI and generated atlas/live-arena review pending. See [P273 handoff](docs/ARGOS_HANDOFF_P273.md).
+
 ## 2026-12-28 — P271 arena status plate connector visibility
 
 - Draw shifted status-plate connectors in a second pass after all plates. Previously a connector drawn inline was painted over by later plates in a stack, leaving only a ~2px gap stub visible; the 1px team-colored line now runs continuously from the shifted plate to its home row (alpha 0.68 → 0.85). Nearest-clear-row placement, status values and fighter positions are unchanged.
