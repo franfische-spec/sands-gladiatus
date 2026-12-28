@@ -35,10 +35,11 @@ test('the newest numbered roadmap supplement is unique and historical handoffs s
   const latest = roadmap.match(/\*\*Latest handoff supplement:\*\* \[(docs\/ARGOS_HANDOFF_P(\d+)\.md)\]/);
   assert.ok(latest, 'ROADMAP.md must link one latest numbered handoff supplement');
   assert.equal((roadmap.match(/\*\*Latest handoff supplement:/g) || []).length, 1);
+  assert.ok(roadmap.includes('**P271 historical handoff supplement:** [docs/ARGOS_HANDOFF_P271.md]'));
   assert.ok(roadmap.includes('**P238 historical handoff supplement:** [docs/ARGOS_HANDOFF_P238.md]'));
   assert.ok(roadmap.includes('[docs/ARGOS_HANDOFF_P237.md]'));
   assert.ok(roadmap.includes('## P239 — School-specific gait and weight-transfer pass'));
-  assert.equal(Number(latest[2]), 271, 'the latest handoff link must point to the current P271 arena status plate connector checkpoint');
+  assert.equal(Number(latest[2]), 273, 'the latest handoff link must point to the current P273 gladiator anatomy model checkpoint');
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
   assert.ok(roadmap.includes('**P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md]'));
 });
