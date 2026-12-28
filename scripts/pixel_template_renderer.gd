@@ -374,6 +374,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var torso_lean := clampi(int(frame.get("torsoLean", 0)), -3, 3)
 	var arm_lean := int(round(float(torso_lean) * 0.5))
 	var physique := _physique_profile(fighter, kit)
+	var physique_shape := str(physique.get("physiqueId", "athletic"))
 	var stance := _stance_profile(fighter, kit)
 	back_x += int(stance.get("rearX", 0))
 	front_x += int(stance.get("leadX", 0))
@@ -396,11 +397,11 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var leg_width := int(physique.get("legWidth", 6))
 	var torso_height := int(physique.get("torsoHeight", 14))
 	var leg_height := int(physique.get("legHeight", 10))
-	var profile_torso_width := clampi(torso_width - 2, 6, 9)
-	var profile_waist_width := clampi(waist_width - 2, 5, 7)
-	var profile_arm_width := clampi(arm_width - 1, 2, 4)
+	var profile_torso_width := clampi(torso_width - 2, 6, 11)
+	var profile_waist_width := clampi(waist_width - 2, 5, 10)
+	var profile_arm_width := clampi(arm_width - 1, 2, 5)
 	var profile_shoulder_width := _profile_shoulder_width(physique)
-	var profile_leg_width := clampi(leg_width, 4, 6)
+	var profile_leg_width := clampi(leg_width, 4, 7)
 	var torso_top_y: int = 24 - torso_height
 	var leg_top_y: int = 37 - leg_height
 	var arm_top_y: int = torso_top_y + 2
@@ -436,8 +437,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	if has_leg_armor:
 		_stamp_scaled_rows(data, layers.get("greave", []), far_leg_x, far_leg_y + 3, far_palette, profile_leg_width, 0, -back_knee, far_foot_follow)
 		_stamp_scaled_rows(data, _mirrored(layers.get("greave", [])), near_leg_x, near_leg_y + 4, palette, profile_leg_width, 0, front_knee, near_foot_follow)
-	_draw_profile_leg_planes(data, far_palette, far_leg_x, far_leg_y, profile_leg_width, leg_height, -back_knee, far_foot_follow, false, has_leg_armor, leg_shape)
-	_draw_profile_leg_planes(data, palette, near_leg_x, near_leg_y, profile_leg_width, leg_height, front_knee, near_foot_follow, true, has_leg_armor, leg_shape)
+	_draw_profile_leg_planes(data, far_palette, far_leg_x, far_leg_y, profile_leg_width, leg_height, -back_knee, far_foot_follow, false, has_leg_armor, leg_shape, physique_shape)
+	_draw_profile_leg_planes(data, palette, near_leg_x, near_leg_y, profile_leg_width, leg_height, front_knee, near_foot_follow, true, has_leg_armor, leg_shape, physique_shape)
 
 	# The shield-side arm is a separate, recessed two-bone limb. Its wrist is
 	# anchored to the shield grip; only the elbow bend changes through the pose.
@@ -477,7 +478,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	else:
 		# Other shieldless schools retain their compact rear-arm silhouette.
 		_stamp_scaled_rows(data, far_arm_rows, 10 + support_arm_x, arm_top_y + support_arm_y + body_y, far_palette, profile_arm_width, arm_lean)
-	_draw_profile_shoulder_mass(data, palette, shoulder_left, arm_top_y + body_y, profile_shoulder_width, armor, bare_torso, shoulder_shape)
+	_draw_profile_shoulder_mass(data, palette, shoulder_left, arm_top_y + body_y, profile_shoulder_width, armor, bare_torso, shoulder_shape, physique_shape)
 	_stamp(data, layers.get("neck", []), 13 + body_x, 11 + body_y, palette)
 
 	if bare_torso:
@@ -490,7 +491,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	else:
 		_stamp_scaled_rows(data, layers.get("tunic", []), torso_left, torso_top_y + body_y, palette, profile_torso_width, torso_lean, 0, 0, torso_height)
 	# Bare-torso schools share this same single hip bridge with armored schools.
-	_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y, profile_waist_width + 2, armor, bare_torso, pelvis_shape)
+	_draw_profile_pelvis(data, palette, waist_left - 1, 22 + body_y, profile_waist_width + 2, armor, bare_torso, pelvis_shape, physique_shape)
 	_stamp_scaled_rows(data, layers.get("belt", []), waist_left, 22 + body_y, palette, profile_waist_width, int(round(float(torso_lean) * 0.25)))
 	_stamp_scaled_rows(data, layers.get("pteruges", []), waist_left - 1, 24 + body_y, palette, profile_waist_width + 1, int(round(float(torso_lean) * 0.35)))
 
@@ -504,7 +505,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_profile_armor_finish(data, palette, armor, armor_left, armor_top, armor_width, armor_height)
 	if armor in ["leather", "hide"] and not bare_torso:
 		_draw_tunic_finish(data, palette, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
-	_draw_profile_torso_identity(data, palette, torso_shape, torso_left, torso_top_y + body_y, profile_torso_width, torso_height)
+	_draw_profile_torso_identity(data, palette, torso_shape, torso_left, torso_top_y + body_y, profile_torso_width, torso_height, physique_shape)
 	if has_two_handed_trident_arm:
 		# The support forearm crosses the ribs but stays behind the near weapon arm.
 		_draw_articulated_arm_segment(data, trident_support_elbow, trident_support_grip, far_palette, support_arm_width)
@@ -598,10 +599,10 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 
 
 func _profile_shoulder_width(physique: Dictionary) -> int:
-	return clampi(int(physique.get("shoulderSpan", 16)) - 7, 8, 12)
+	return clampi(int(physique.get("shoulderSpan", 16)) - 7, 8, 13)
 
 
-func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool, school_shape: String = "balanced") -> void:
+func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool, school_shape: String = "balanced", physique_shape: String = "athletic") -> void:
 	# The shoulder silhouette now carries a school-authored mass/guard shape,
 	# not just the same shoulder block tinted by each kit's house colours.
 	var rows: Array
@@ -655,9 +656,23 @@ func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, t
 			_pixel_line(image, left + 2, top + 1, forward - 2, top + 1, palette["K"])
 	if width >= 9 and school_shape not in ["narrow", "mobile", "loose"]:
 		_pixel_line(image, left + 2, top + 1, left + width - 3, top + 1, palette["K"])
+	var shoulder_center := left + int(width / 2)
+	match physique_shape:
+		"lean":
+			_pixel_line(image, left + 1, top + 2, left + 2, top + 3, palette["K"])
+			_set_pixel_safe(image, forward - 2, top, highlight)
+		"athletic":
+			_pixel_line(image, left + 2, top + 2, left + 3, top + 1, highlight)
+			_pixel_line(image, forward - 3, top + 1, forward - 2, top + 2, midtone)
+		"stocky":
+			_pixel_line(image, left + 1, top + 3, forward - 1, top + 3, shadow)
+			_set_pixel_safe(image, shoulder_center, top + 1, highlight)
+		"heavy":
+			_pixel_line(image, left + 1, top + 2, forward - 1, top + 2, midtone)
+			_pixel_line(image, left + 2, top + 3, forward - 2, top + 3, shadow)
 
 
-func _draw_profile_pelvis(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool, school_shape: String = "balanced") -> void:
+func _draw_profile_pelvis(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool, school_shape: String = "balanced", physique_shape: String = "athletic") -> void:
 	# Distinct hip bridges support the stance: locked plate, tapered runner,
 	# mobile twist, broad hunter, and the compact pugilist centre of mass.
 	var rows: Array
@@ -704,9 +719,23 @@ func _draw_profile_pelvis(image: Image, palette: Dictionary, left: int, top: int
 			_pixel_line(image, center + 1, top + 3, forward - 2, top + 1, shadow)
 		_:
 			_pixel_line(image, left + 2, top + 1, left + maxi(3, safe_width - 3), top + 1, palette["K"])
+	var hip_center := left + int(safe_width / 2)
+	match physique_shape:
+		"lean":
+			_pixel_line(image, hip_center, top, hip_center, top + 3, highlight)
+			_set_pixel_safe(image, hip_center - 2, top + 2, shadow)
+		"athletic":
+			_pixel_line(image, rear + 2, top + 1, hip_center, top + 3, highlight)
+			_pixel_line(image, hip_center, top + 3, forward - 2, top + 1, shadow)
+		"stocky":
+			_pixel_line(image, rear + 1, top + 2, forward - 1, top + 2, highlight)
+			_set_pixel_safe(image, hip_center, top + 3, shadow)
+		"heavy":
+			_pixel_line(image, rear + 1, top + 1, forward - 1, top + 1, shadow)
+			_pixel_line(image, rear + 1, top + 3, forward - 1, top + 3, highlight)
 
 
-func _draw_profile_leg_planes(image: Image, palette: Dictionary, leg_x: int, leg_y: int, leg_width: int, leg_height: int, knee_bend: int, foot_lift: int, near_leg: bool, armored: bool, school_shape: String = "balanced") -> void:
+func _draw_profile_leg_planes(image: Image, palette: Dictionary, leg_x: int, leg_y: int, leg_width: int, leg_height: int, knee_bend: int, foot_lift: int, near_leg: bool, armored: bool, school_shape: String = "balanced", physique_shape: String = "athletic") -> void:
 	# Preserve the planted ankle, but let the school change knee mass and shin line.
 	var knee_y := leg_y + clampi(int(round(float(leg_height) * 0.54)), 4, maxi(4, leg_height - 3))
 	var side := 1 if near_leg else -1
@@ -754,9 +783,22 @@ func _draw_profile_leg_planes(image: Image, palette: Dictionary, leg_x: int, leg
 			_pixel_line(image, knee_x, knee_y + 2, ankle_x + side, ankle_y - 1, joint_shadow)
 		_:
 			_set_pixel_safe(image, knee_x, knee_y + 2, joint_shadow)
+	match physique_shape:
+		"lean":
+			_pixel_line(image, knee_x + side, knee_y + 2, ankle_x + side, ankle_y - 2, joint_shadow)
+			_set_pixel_safe(image, ankle_x, ankle_y - 1, joint_light)
+		"athletic":
+			_set_pixel_safe(image, knee_x + side * 2, knee_y + 1, joint_light)
+			_pixel_line(image, knee_x + side, knee_y + 2, ankle_x, ankle_y - 2, joint_mid)
+		"stocky":
+			_pixel_line(image, knee_x - 2, knee_y, knee_x + 2, knee_y, joint_mid)
+			_set_pixel_safe(image, ankle_x + side * 2, ankle_y - 1, joint_shadow)
+		"heavy":
+			_pixel_line(image, knee_x - 2, knee_y - 1, knee_x + 2, knee_y - 1, joint_light)
+			_pixel_line(image, knee_x + side, knee_y + 2, ankle_x + side * 2, ankle_y - 1, joint_shadow)
 
 
-func _draw_profile_torso_identity(image: Image, palette: Dictionary, school_shape: String, left: int, top: int, width: int, height: int) -> void:
+func _draw_profile_torso_identity(image: Image, palette: Dictionary, school_shape: String, left: int, top: int, width: int, height: int, physique_shape: String = "athletic") -> void:
 	# Small anatomy/material cues sit within the existing chest footprint and never move joints.
 	if width < 6 or height < 7:
 		return
@@ -791,6 +833,19 @@ func _draw_profile_torso_identity(image: Image, palette: Dictionary, school_shap
 			_set_pixel_safe(image, right - 2, chest_y + 1, palette["a"])
 		_:
 			_pixel_line(image, left + 2, chest_y, right - 2, chest_y, palette["g"])
+	match physique_shape:
+		"lean":
+			_pixel_line(image, left + 2, chest_y + 1, center - 1, chest_y + 3, palette["s"])
+			_set_pixel_safe(image, right - 2, chest_y + 1, palette["H"])
+		"athletic":
+			_pixel_line(image, left + 2, chest_y, center, chest_y + 2, palette["H"])
+			_pixel_line(image, center, chest_y + 2, right - 2, chest_y, palette["g"])
+		"stocky":
+			_pixel_line(image, left + 2, chest_y + 2, right - 2, chest_y + 2, palette["a"])
+			_set_pixel_safe(image, center, chest_y + 1, palette["g"])
+		"heavy":
+			_pixel_line(image, left + 1, chest_y, right - 1, chest_y, palette["a"])
+			_pixel_line(image, left + 2, chest_y + 3, right - 2, chest_y + 3, palette["g"])
 
 
 
@@ -1540,36 +1595,41 @@ func render_silhouette(fighter: Dictionary, frame_index: int = 0, pose_override:
 
 func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	var physique_id := str(fighter.get("physique", fighter.get("bodyType", fighter.get("build", kit.get("build", "athletic"))))).to_lower()
+	var canonical_physique := "athletic"
 	var profile: Dictionary = {}
 	match physique_id:
 		"lean", "lithe", "slight":
-			profile = {"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 15}
+			canonical_physique = "lean"
+			# Long legs, narrow ribs, compact arms and a sharply tapered hip.
+			profile = {"torsoWidth": 9, "waistWidth": 6, "armWidth": 3, "shoulderSpan": 14, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 11, "legHeight": 17}
 		"heavy", "powerful", "muscular":
-			profile = {"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 18, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 14, "legHeight": 12}
+			canonical_physique = "heavy"
+			# Deep chest, broad shoulder line, thick forearms/thighs and shorter legs.
+			profile = {"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 20, "legWidth": 7, "shoulderCaps": false, "torsoHeight": 15, "legHeight": 11}
 		"stocky", "compact":
-			profile = {"torsoWidth": 11, "waistWidth": 9, "armWidth": 5, "shoulderSpan": 17, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 13}
+			canonical_physique = "stocky"
+			# Compact trunk, wide hip bridge and dense lower body.
+			profile = {"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 19, "legWidth": 6, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 13}
 		"athletic":
-			profile = {"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 14}
+			canonical_physique = "athletic"
+			# Defined shoulders and limbs with balanced torso/leg proportions.
+			profile = {"torsoWidth": 11, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 17, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 14}
 		_:
-			profile = {"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 13}
+			canonical_physique = "athletic"
+			profile = {"torsoWidth": 11, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 17, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 14}
 	var class_id := str(fighter.get("classId", "murmillo"))
 	var class_offsets: Dictionary = CLASS_SILHOUETTE_OFFSETS.get(class_id, {})
 	for dimension in ["torsoWidth", "waistWidth", "armWidth", "shoulderSpan", "legWidth", "torsoHeight", "legHeight"]:
 		profile[dimension] = int(profile.get(dimension, 0)) + int(class_offsets.get(dimension, 0))
-	# Narrow school offsets must not erase the recruit's athletic build. Keep the
-	# mid-weight physique visibly broader through the torso, upper arms and thighs.
-	if physique_id == "athletic":
-		profile["torsoWidth"] = int(profile["torsoWidth"]) + 1
-		profile["armWidth"] = int(profile["armWidth"]) + 1
-		profile["shoulderSpan"] = int(profile["shoulderSpan"]) + 1
-		profile["legWidth"] = int(profile["legWidth"]) + 1
-	profile["torsoWidth"] = clampi(int(profile["torsoWidth"]), 8, 13)
+	# Keep the four physical builds distinct after school-specific silhouette offsets.
+	profile["torsoWidth"] = clampi(int(profile["torsoWidth"]), 8, 14)
 	profile["waistWidth"] = clampi(int(profile["waistWidth"]), 6, int(profile["torsoWidth"]) - 1)
 	profile["armWidth"] = clampi(int(profile["armWidth"]), 3, 6)
-	profile["shoulderSpan"] = clampi(int(profile["shoulderSpan"]), int(profile["torsoWidth"]) + 4, 20)
-	profile["legWidth"] = clampi(int(profile["legWidth"]), 3, 6)
-	profile["torsoHeight"] = clampi(int(profile["torsoHeight"]), 11, 14)
-	profile["legHeight"] = clampi(int(profile["legHeight"]), 11, 16)
+	profile["shoulderSpan"] = clampi(int(profile["shoulderSpan"]), int(profile["torsoWidth"]) + 4, 21)
+	profile["legWidth"] = clampi(int(profile["legWidth"]), 4, 7)
+	profile["torsoHeight"] = clampi(int(profile["torsoHeight"]), 11, 15)
+	profile["legHeight"] = clampi(int(profile["legHeight"]), 11, 17)
+	profile["physiqueId"] = canonical_physique
 	profile["shoulderCaps"] = class_id in ["bestiarius", "scissor", "retiarius", "provocator", "samurai"]
 	return profile
 
