@@ -1,7 +1,8 @@
 ## 2026-12-28 — P272 native combat impact feedback
 
 - Added weapon-weighted presentation hitstop without pausing the combat simulator, a 34 ms white silhouette flash on clean hits, a one-frame curved contact smear, and foreground parabolic floating damage numbers. Critical numbers are 37.5% larger; shield parries retain shield-only contact sparks rather than flashing the whole defender.
-- Added native and Node regression coverage and registered the isolated P272 branch with both CI workflows. Exact-head CI and GTX 1080 visual/frame-budget verification are pending. See [P272 handoff](docs/ARGOS_HANDOFF_P272.md).
+- Added native and Node regression coverage and registered the isolated P272 branch with both CI workflows.
+- Verification follow-up: synced five historical P271 handoff assertions to the current P272 pointer while preserving P271 as historical, and updated the deterministic 1v1 stagger capture to tolerate the 125 ms heavy-hit freeze at sample 3 while still requiring terminal pose 44 at sample 4. Exact-head CI and OpenCode GTX 1080 re-verification of the new SHA are pending. See [P272 handoff](docs/ARGOS_HANDOFF_P272.md).
 
 ## 2026-12-28 — P271 arena status plate connector visibility
 
