@@ -1,3 +1,11 @@
+## P272 — 2026-12-28 native combat impact feedback (implementation checkpoint; verification pending)
+
+- Branch `chatgpt/p272-combat-impact-feedback`, based on verified OpenCode P271 HEAD `625fce2eec082d154a0b47a7fa3a422372b6ebfa`; P271 remains isolated and unchanged.
+- Added presentation-only hitstop, clean-hit white silhouette flash, a brighter curved active-contact smear and ballistic floating damage numbers. No combat formulas, event timestamps, save schema or simulation clocks changed.
+- Runtime checks were added to `tests/godot_native_test.gd`; Node/source contracts and both CI branch registrations were updated.
+- Cloud-session local Godot execution, exact-head CI, Windows/NVIDIA captures and target-GPU frame-budget evidence remain pending. Do not claim visual approval until OpenCode verifies this exact branch head.
+- Handoff: [P272 supplement](ARGOS_HANDOFF_P272.md). Next: run exact-head Game CI/Godot Native CI, then OpenCode verifies import/boot, full Node/native suites, mirrored contact captures and p95 budget. No PR, merge, release or `main` change.
+
 
 ## P271 — 2026-12-28 arena status plate connector visibility
 
