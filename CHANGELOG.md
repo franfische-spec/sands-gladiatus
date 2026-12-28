@@ -1,3 +1,8 @@
+## 2026-12-28 — P272 native combat impact feedback
+
+- Added weapon-weighted presentation hitstop without pausing the combat simulator, a 34 ms white silhouette flash on clean hits, a one-frame curved contact smear, and ballistic floating damage numbers. Critical numbers are 37.5% larger; shield parries retain shield-only contact sparks rather than flashing the whole defender.
+- Added native and Node regression coverage and registered the isolated P272 branch with both CI workflows. Exact-head CI and GTX 1080 visual/frame-budget verification are pending. See [P272 handoff](docs/ARGOS_HANDOFF_P272.md).
+
 ## 2026-12-28 — P271 arena status plate connector visibility
 
 - Draw shifted status-plate connectors in a second pass after all plates. Previously a connector drawn inline was painted over by later plates in a stack, leaving only a ~2px gap stub visible; the 1px team-colored line now runs continuously from the shifted plate to its home row (alpha 0.68 → 0.85). Nearest-clear-row placement, status values and fighter positions are unchanged.
