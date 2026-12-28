@@ -348,3 +348,8 @@ test('P276 full-track physique readability receives exact-head Game and Godot Na
   assert.ok(workflow.includes('- chatgpt/p276-physique-pose-readability'));
   assert.match(handoffSupplement, /for every school across all 24 approved source pose frames/);
 });
+
+test('P276 handoff records the measured Laquearius poses and pending target-GPU review', () => {
+  assert.match(handoffSupplement, /Laquearius lean versus athletic at source poses 5 and 15/);
+  assert.match(handoffSupplement, /GTX 1080 visual review remains pending/);
+});
