@@ -315,12 +315,23 @@ func _run_suite() -> void:
 		var heavy_body_pixels := _count_opaque_pixels(heavy_image, 14, 26)
 		if heavy_body_pixels <= lean_body_pixels:
 			failures.append("Heavy and lean physiques did not produce measurably different native body silhouettes.")
+		var physique_kit_catalog: Dictionary = database.sprites.get("kits", {})
+		var physique_kit: Dictionary = physique_kit_catalog.get("pugilist", {})
+		var lean_measure: Dictionary = pixel_renderer._physique_profile(lean_physique, physique_kit)
+		var athletic_measure: Dictionary = pixel_renderer._physique_profile(athletic_physique, physique_kit)
+		var stocky_measure: Dictionary = pixel_renderer._physique_profile(stocky_physique, physique_kit)
+		var heavy_measure: Dictionary = pixel_renderer._physique_profile(heavy_physique, physique_kit)
+		var shoulders_ordered := int(lean_measure["shoulderSpan"]) < int(athletic_measure["shoulderSpan"]) and int(athletic_measure["shoulderSpan"]) < int(stocky_measure["shoulderSpan"]) and int(stocky_measure["shoulderSpan"]) < int(heavy_measure["shoulderSpan"])
+		var hips_ordered := int(lean_measure["waistWidth"]) < int(athletic_measure["waistWidth"]) and int(athletic_measure["waistWidth"]) < int(stocky_measure["waistWidth"]) and int(stocky_measure["waistWidth"]) < int(heavy_measure["waistWidth"])
+		var leg_length_ordered := int(lean_measure["legHeight"]) > int(athletic_measure["legHeight"]) and int(athletic_measure["legHeight"]) > int(stocky_measure["legHeight"]) and int(stocky_measure["legHeight"]) > int(heavy_measure["legHeight"])
+		if not shoulders_ordered or not hips_ordered or not leg_length_ordered:
+			failures.append("Lean, athletic, stocky and heavy body proportions must remain progressively ordered.")
 		var physique_images: Array[Image] = [lean_image, athletic_image, stocky_image, heavy_image]
 		var physique_fighters: Array[Dictionary] = [lean_physique, athletic_physique, stocky_physique, heavy_physique]
 		var physique_names := ["lean", "athletic", "stocky", "heavy"]
 		for first_index in range(physique_images.size()):
 			for second_index in range(first_index + 1, physique_images.size()):
-				if _count_different_pixels(physique_images[first_index], physique_images[second_index], 4, 27, 10, 38) < 8:
+				if _count_different_pixels(physique_images[first_index], physique_images[second_index], 4, 27, 10, 38) < 12:
 					failures.append("Physique profiles %s and %s are not visibly distinct at native pixel scale." % [physique_names[first_index], physique_names[second_index]])
 		var silhouette_physiques := ["lean", "athletic", "stocky", "heavy"]
 		for silhouette_school in database.school_ids():
@@ -342,7 +353,7 @@ func _run_suite() -> void:
 						school_physique_images[second_physique],
 						4, 27, 10, 38
 					)
-					if physique_difference < 8:
+					if physique_difference < 12:
 						failures.append("School %s physiques %s and %s collapse to the same visible body silhouette (%d pixels)." % [
 							silhouette_school,
 							silhouette_physiques[first_physique],
