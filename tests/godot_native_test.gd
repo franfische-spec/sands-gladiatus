@@ -362,6 +362,7 @@ func _run_suite() -> void:
 						])
 		for silhouette_physique in silhouette_physiques:
 			var school_body_profiles: Dictionary = {}
+			var authored_school_body_catalog: Dictionary = database.sprites.get("templates", {}).get("schoolBodyProfiles", {})
 			for school_id in database.school_ids():
 				var school_profile_fighter: Dictionary = {
 					"id": "school-profile-%s-%s" % [school_id, silhouette_physique],
@@ -372,7 +373,12 @@ func _run_suite() -> void:
 					"maxHp": 40
 				}
 				var school_body_profile: Dictionary = pixel_renderer._physique_profile(school_profile_fighter, {})
-				var school_body_signature := "%d:%d:%d:%d:%d:%d:%d" % [
+				var authored_school_body: Dictionary = authored_school_body_catalog.get(school_id, {})
+				var school_body_signature := "%s|%s|%s|%s|%d:%d:%d:%d:%d:%d:%d" % [
+					str(authored_school_body.get("shoulder", "")),
+					str(authored_school_body.get("pelvis", "")),
+					str(authored_school_body.get("leg", "")),
+					str(authored_school_body.get("torso", "")),
 					int(school_body_profile.get("torsoWidth", 0)),
 					int(school_body_profile.get("waistWidth", 0)),
 					int(school_body_profile.get("armWidth", 0)),
