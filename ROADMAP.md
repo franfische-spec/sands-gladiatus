@@ -8,8 +8,8 @@
 - [x] P270 arena status clarity: keep health/stamina plates from overlapping in clustered fights, with a subtle team-colored connector when a plate moves.
 - [x] P271 status plate connector visibility: draw the shifted-plate connector after all plates so later plates in a stack cannot paint over it; add a native placement regression for the nearest-clear-row logic.
 - [x] P272 native combat impact feedback: weapon-weighted hitstop, clean-hit flash, one-frame contact smear and ballistic damage labels; exact-head CI and GTX 1080 re-verification passed.
-- [x] P274 integration P271→P272→P273: sequentially consolidate the verified arena overlay, impact-feedback and school-specific gladiator model branches without merging to `main`.
-- [x] P273 gladiator body-model pass: replace the remaining generic shoulder/pelvis/leg/torso treatments with sixteen school-authored anatomical profiles while preserving 32×40 geometry, four physiques, equipment layers and approved pose IDs. Exact-head CI and atlas/live-arena review pending.
+- [x] P273 gladiator body-model pass: add sixteen school-authored shoulder/pelvis/leg/torso profiles while preserving 32×40 geometry, four physique profiles, equipment layers and approved pose IDs. Exact-head Game/Godot Native CI passed; OpenCode approved the visual atlas and 1v1/3v3/5v5 captures on the GTX 1080. Physique deltas within each school remain a small art follow-up.
+- [x] P274 integration P271→P272→P273: sequentially consolidate the verified arena overlay, impact-feedback and school-specific gladiator model branches. Exact-head CI and integrated GTX 1080 review passed on `ff7b8dafcc7e11ec2af4f91d2bcd12fa47069a68`; branch remains isolated from `main`.
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
