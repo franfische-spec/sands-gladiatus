@@ -342,3 +342,9 @@ test('P275 four-physique readability branch receives exact-head Game and Godot N
   assert.ok(gameWorkflow.includes('chatgpt/p275-physique-readability-pass'));
   assert.ok(workflow.includes('- chatgpt/p275-physique-readability-pass'));
 });
+
+test('P276 full-track physique readability receives exact-head Game and Godot Native CI', () => {
+  assert.ok(gameWorkflow.includes('chatgpt/p276-physique-pose-readability'));
+  assert.ok(workflow.includes('- chatgpt/p276-physique-pose-readability'));
+  assert.match(handoffSupplement, /for every school across all 24 approved source pose frames/);
+});
