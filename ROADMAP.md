@@ -11,6 +11,7 @@
 - [x] P273 gladiator body-model pass: add sixteen school-authored shoulder/pelvis/leg/torso profiles while preserving 32×40 geometry, four physique profiles, equipment layers and approved pose IDs. Exact-head Game/Godot Native CI passed; OpenCode approved the visual atlas and 1v1/3v3/5v5 captures on the GTX 1080. Physique deltas within each school remain a small art follow-up.
 - [x] P274 integration P271→P272→P273: sequentially consolidate the verified arena overlay, impact-feedback and school-specific gladiator model branches. Exact-head CI and integrated GTX 1080 review passed on `ff7b8dafcc7e11ec2af4f91d2bcd12fa47069a68`; branch remains isolated from `main`.
 - [ ] P275 physique readability: make lean/athletic/stocky/heavy anatomy visibly distinct across all sixteen schools while preserving school identity, equipment layers, weapon grips, grounded feet and all 24 approved poses. Exact-head CI and GTX 1080 visual review pending.
+- [ ] P276 full-track physique readability: enforce the 80-pixel body-region distinction threshold for every physique pair across all 24 pose frames; refine the Laquearius lean/athletic torso cue without moving grips, feet or frame IDs. Exact-head CI pending; target-GPU review remains separate.
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
@@ -30,7 +31,8 @@
 > **P272 historical handoff supplement:** [docs/ARGOS_HANDOFF_P272.md](docs/ARGOS_HANDOFF_P272.md).
 > **P273 historical handoff supplement:** [docs/ARGOS_HANDOFF_P273.md](docs/ARGOS_HANDOFF_P273.md).
 > **P274 historical handoff supplement:** [docs/ARGOS_HANDOFF_P274.md](docs/ARGOS_HANDOFF_P274.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P275.md](docs/ARGOS_HANDOFF_P275.md).
+> **P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md](docs/ARGOS_HANDOFF_P275.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P276.md](docs/ARGOS_HANDOFF_P276.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 

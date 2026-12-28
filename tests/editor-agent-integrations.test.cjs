@@ -220,12 +220,15 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P275.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P276.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P275 — four-physique gladiator silhouette readability/m);
+  assert.match(handoffSupplement, /^# P276 — full-track physique pose readability/m);
   assert.match(handoffSupplement, /all sixteen schools/);
   assert.match(handoffSupplement, /lean, athletic, stocky and heavy/);
   assert.match(handoffSupplement, /GTX 1080 visual review/);
+  assert.match(handoffSupplement, /all 24 pose frames/);
+  assert.match(handoffSupplement, /80 body-region pixels/);
+  assert.ok(roadmap.includes('**P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md]'));
   assert.match(p274Handoff, /^# P274 — sequential P271→P272→P273 integration/m);
   assert.match(handoffSupplement, /P272 source HEAD/);
   assert.match(handoffSupplement, /P273 source HEAD/);

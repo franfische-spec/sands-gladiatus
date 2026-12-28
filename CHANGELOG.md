@@ -1,3 +1,9 @@
+## 2026-12-28 — P276 full-track physique pose readability (verification pending)
+
+- Strengthen the Laquearius lean/athletic rib-profile contrast with a small school-authored shading cue; it changes only torso pixels and leaves weapon grips, feet, combat anchors and all 24 pose IDs untouched.
+- Expand the native rendered-image contract from the neutral pose to all 24 authored poses for all sixteen schools and all six physique pairs, requiring at least 80 changed body-region pixels per comparison.
+- P276 is isolated on `chatgpt/p276-physique-pose-readability`, based on P275 HEAD `7657b7820fa8d45bd865b37a6135bcb6b4c98130`. Exact-head Game CI and Godot Native CI are pending. No PR, merge, release or `main` changes. See [P276 handoff](docs/ARGOS_HANDOFF_P276.md).
+
 ## 2026-12-28 — P275 four-physique gladiator silhouette readability (verification pending)
 
 - Increased the anatomical spread between lean, athletic, stocky and heavy recruits: lean builds retain the narrow torso/hip and longest legs; athletic keeps balanced definition; stocky gains a compact trunk and broader hip bridge; heavy gains the broadest shoulder/torso/arm mass and shortest lower-body proportions.

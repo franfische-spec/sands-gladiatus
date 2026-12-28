@@ -838,9 +838,17 @@ func _draw_profile_torso_identity(image: Image, palette: Dictionary, school_shap
 		"lean":
 			_pixel_line(image, left + 2, chest_y + 1, center - 1, chest_y + 3, palette["s"])
 			_set_pixel_safe(image, right - 2, chest_y + 1, palette["H"])
+			if school_shape == "light":
+				# The Laquearius narrow-rib build keeps a dark rear oblique through bent poses.
+				_pixel_line(image, left + 1, chest_y + 1, left + 1, chest_y + 2, palette["a"])
+				_pixel_line(image, left + 2, chest_y + 2, left + 2, chest_y + 3, palette["a"])
 		"athletic":
 			_pixel_line(image, left + 2, chest_y, center, chest_y + 2, palette["H"])
 			_pixel_line(image, center, chest_y + 2, right - 2, chest_y, palette["g"])
+			if school_shape == "light":
+				# The Laquearius athletic build carries a brighter diagonal rib plane.
+				_pixel_line(image, left + 1, chest_y + 1, left + 1, chest_y + 2, palette["H"])
+				_pixel_line(image, left + 2, chest_y + 2, left + 2, chest_y + 3, palette["H"])
 		"stocky":
 			_pixel_line(image, left + 2, chest_y + 2, right - 2, chest_y + 2, palette["a"])
 			_set_pixel_safe(image, center, chest_y + 1, palette["g"])

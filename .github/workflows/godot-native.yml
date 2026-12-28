@@ -27,6 +27,7 @@ on:
       - chatgpt/p273-gladiator-model-pass
       - chatgpt/p274-p271-p272-p273-integration
       - chatgpt/p275-physique-readability-pass
+      - chatgpt/p276-physique-pose-readability
     paths-ignore:
       - '**/*.md'
   pull_request:

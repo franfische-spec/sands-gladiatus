@@ -21,6 +21,9 @@ test('the native renderer defines four different recruit physiques before school
   assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 4, 7\)/);
   assert.match(renderer, /var torso_top_y: int = 24 - torso_height/);
   assert.match(renderer, /func _profile_shoulder_width/);
+  assert.match(native, /pose_frames\.size\(\) != 24/);
+  assert.match(native, /for pose_frame_index in range\(pose_frames\.size\(\)\)/);
+  assert.match(native, /render_frame\(physique_fighter, pose_frame_index\)/);
 });
 
 test('vertical resampling preserves contour ends while knees receive separate anatomical planes', () => {
