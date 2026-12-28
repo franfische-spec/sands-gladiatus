@@ -575,6 +575,17 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_draw_class_signature(data, class_id, palette, body_x + 3, body_y)
 	_draw_wear_and_scars(data, fighter, palette, body_x + 3, body_y)
 
+	# Keep the Laquearius rib cue visible after articulated arms and equipment
+	# have been layered. It changes only torso pixels, never joints or anchors.
+	if class_id == "laquearius" and physique_shape in ["lean", "athletic"]:
+		var laquearius_chest_y := torso_top_y + body_y + mini(4, torso_height - 3)
+		if physique_shape == "lean":
+			_pixel_line(data, torso_left + 1, laquearius_chest_y + 1, torso_left + 1, laquearius_chest_y + 3, palette["a"])
+			_pixel_line(data, torso_left + 2, laquearius_chest_y + 2, torso_left + 3, laquearius_chest_y + 3, palette["a"])
+		else:
+			_pixel_line(data, torso_left + 1, laquearius_chest_y + 1, torso_left + 2, laquearius_chest_y + 2, palette["H"])
+			_pixel_line(data, torso_left + 3, laquearius_chest_y + 1, torso_left + 3, laquearius_chest_y + 2, palette["H"])
+
 	var wounded := bool(fighter.get("visualWounded", false))
 	wounded = wounded or int(fighter.get("injured", 0)) > 0
 	wounded = wounded or int(fighter.get("hp", 1)) < int(fighter.get("maxHp", 1))
@@ -838,17 +849,11 @@ func _draw_profile_torso_identity(image: Image, palette: Dictionary, school_shap
 		"lean":
 			_pixel_line(image, left + 2, chest_y + 1, center - 1, chest_y + 3, palette["s"])
 			_set_pixel_safe(image, right - 2, chest_y + 1, palette["H"])
-			if school_shape == "light":
-				# The Laquearius narrow-rib build keeps a dark rear oblique through bent poses.
-				_pixel_line(image, left + 1, chest_y + 1, left + 1, chest_y + 2, palette["a"])
-				_pixel_line(image, left + 2, chest_y + 2, left + 2, chest_y + 3, palette["a"])
+
 		"athletic":
 			_pixel_line(image, left + 2, chest_y, center, chest_y + 2, palette["H"])
 			_pixel_line(image, center, chest_y + 2, right - 2, chest_y, palette["g"])
-			if school_shape == "light":
-				# The Laquearius athletic build carries a brighter diagonal rib plane.
-				_pixel_line(image, left + 1, chest_y + 1, left + 1, chest_y + 2, palette["H"])
-				_pixel_line(image, left + 2, chest_y + 2, left + 2, chest_y + 3, palette["H"])
+
 		"stocky":
 			_pixel_line(image, left + 2, chest_y + 2, right - 2, chest_y + 2, palette["a"])
 			_set_pixel_safe(image, center, chest_y + 1, palette["g"])
