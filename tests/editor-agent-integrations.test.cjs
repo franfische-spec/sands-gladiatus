@@ -307,6 +307,6 @@ test('P266 source and native CI run on pushes to the visual-scale branch', () =>
 
 
 test('P272 combat impact feedback branch receives exact-head Game CI and Godot Native CI on pushes', () => {
-  assert.match(gameWorkflow, /chatgpt\\/p272-combat-impact-feedback/);
-  assert.match(workflow, /- chatgpt\\/p272-combat-impact-feedback/);
+  assert.ok(gameWorkflow.includes('chatgpt/p272-combat-impact-feedback'));
+  assert.ok(workflow.includes('- chatgpt/p272-combat-impact-feedback'));
 });
