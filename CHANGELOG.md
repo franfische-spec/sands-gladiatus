@@ -1,3 +1,8 @@
+## 2026-12-28 — P275 four-physique gladiator silhouette readability (verification pending)
+
+- Increased the anatomical spread between lean, athletic, stocky and heavy recruits: lean builds retain the narrow torso/hip and longest legs; athletic keeps balanced definition; stocky gains a compact trunk and broader hip bridge; heavy gains the broadest shoulder/torso/arm mass and shortest lower-body proportions.
+- Added discrete whole-pixel physique cues across shoulder masses, pelvises, torso contours, knee and shin planes, passed separately from the sixteen school-specific anatomy identities. P275 preserves 32×40 rasterization, weapon-hand/grip coordinates, feet and frame IDs.
+- Strengthened native regressions to require ordered shoulder/hip/leg proportions and at least 12 changed pixels between every physique pair for each of the sixteen schools. Exact-head CI and GTX 1080 review pending. See [P275 handoff](docs/ARGOS_HANDOFF_P275.md).
 ## 2026-12-28 — P274 sequential integration checkpoint
 
 - Consolidated P271 status-plate connectors, P272 presentation-only hitstop/flash/contact feedback and P273 sixteen-school body models in sequence on the isolated branch `chatgpt/p274-p271-p272-p273-integration`.
