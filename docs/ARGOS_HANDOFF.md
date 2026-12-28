@@ -58,3 +58,12 @@
 - Focused local checks after the change: `node --test tests/native-beast-hunt-migration-contract.test.cjs tests/editor-agent-integrations.test.cjs` passed 24/24; `git diff --check` passed. Godot was unavailable locally, and remote CI for this new HEAD is pending.
 - Prometheor Auto-Delegate is on, but no connected participant can start and this chat lacks its required `setup` tool. The local read-only agent review found no concrete state-machine defect in a quick pass and recommends deeper CampaignStore settlement/retry coverage. Issue #14 has not been changed.
 - Next: add a native CampaignStore settlement/retry integration test for exactly-once rewards and state persistence, then keep team/reward parity and manual owner-machine review visible.
+
+## P273 — 2026-12-28 gladiator body-model pass (implementation checkpoint; verification pending)
+
+- Isolated branch: `chatgpt/p273-gladiator-model-pass`, based on verified P271 HEAD `625fce2eec082d154a0b47a7fa3a422372b6ebfa`. P271 and P272 remain untouched.
+- Added sixteen unique `schoolBodyProfiles` to `data/sprites.json` and routed shoulder/pelvis/leg/torso anatomy through those profiles in the 32×40 native pixel renderer.
+- Added `tests/native-school-body-profiles.test.cjs` and a native image-composition regression in `tests/godot_native_test.gd`; moved the P271 Latest pointer contracts forward while preserving P271 as historical.
+- Exact-head Game CI/Godot Native CI and the rendered atlas/normal-scale Arena art review remain pending. The pass is not visually approved until those checks finish.
+- Handoff: [P273 supplement](ARGOS_HANDOFF_P273.md). Do not merge or touch `main`; no PR or release.
+
