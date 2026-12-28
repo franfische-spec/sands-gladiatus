@@ -23,6 +23,7 @@ on:
       - chatgpt/p265-native-chained-beast-hunt
       - chatgpt/p266-native-window-scale
       - opencode/p271-status-plate-connectors
+      - chatgpt/p273-gladiator-model-pass
     paths-ignore:
       - '**/*.md'
   pull_request:
