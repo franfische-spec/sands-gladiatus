@@ -21,6 +21,7 @@ const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^
 if (!latestHandoffPath) throw new Error('ROADMAP.md must link the newest numbered handoff supplement');
 const handoffSupplement = fs.readFileSync(path.join(root, latestHandoffPath), 'utf8');
 const p268Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P268.md'), 'utf8');
+const p271Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P271.md'), 'utf8');
 const p269Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P269.md'), 'utf8');
 const p265Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P265.md'), 'utf8');
 const p251Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P251.md'), 'utf8');
@@ -216,11 +217,14 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P271.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P272.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P271 — arena status plate connector visibility/m);
-  assert.match(handoffSupplement, /vertical row/);
-  assert.match(handoffSupplement, /team-colored connector/);
+  assert.match(handoffSupplement, /^# P272 — native combat impact feedback/m);
+  assert.match(handoffSupplement, /visual-only hitstop/);
+  assert.match(handoffSupplement, /white silhouette flash/);
+  assert.match(handoffSupplement, /ballistic damage numbers/);
+  assert.match(p271Handoff, /^# P271 — arena status plate connector visibility/m);
+  assert.match(p271Handoff, /team-colored connector/);
   assert.match(p269Handoff, /screen-space lane-depth factor from 0\.88 to 1\.15/);
   assert.match(p269Handoff, /ProcessStartInfo/);
   assert.match(p268Handoff, /Correction recorded in P269/);
@@ -299,4 +303,10 @@ test('P234, P235, P248 and P250 visual branches receive exact-head Game CI and G
 test('P266 source and native CI run on pushes to the visual-scale branch', () => {
   assert.match(gameWorkflow, /chatgpt\/p266-native-window-scale/);
   assert.match(workflow, /- chatgpt\/p266-native-window-scale/);
+});
+
+
+test('P272 combat impact feedback branch receives exact-head Game CI and Godot Native CI on pushes', () => {
+  assert.match(gameWorkflow, /chatgpt\\/p272-combat-impact-feedback/);
+  assert.match(workflow, /- chatgpt\\/p272-combat-impact-feedback/);
 });
