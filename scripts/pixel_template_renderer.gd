@@ -1606,7 +1606,7 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 		"heavy", "powerful", "muscular":
 			canonical_physique = "heavy"
 			# Deep chest, broad shoulder line, thick forearms/thighs and shorter legs.
-			profile = {"torsoWidth": 14, "waistWidth": 12, "armWidth": 6, "shoulderSpan": 20, "legWidth": 7, "shoulderCaps": false, "torsoHeight": 15, "legHeight": 11}
+			profile = {"torsoWidth": 13, "waistWidth": 11, "armWidth": 6, "shoulderSpan": 21, "legWidth": 7, "shoulderCaps": false, "torsoHeight": 15, "legHeight": 11}
 		"stocky", "compact":
 			canonical_physique = "stocky"
 			# Compact trunk, wide hip bridge and dense lower body.
@@ -1623,8 +1623,8 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	for dimension in ["torsoWidth", "waistWidth", "armWidth", "shoulderSpan", "legWidth", "torsoHeight", "legHeight"]:
 		profile[dimension] = int(profile.get(dimension, 0)) + int(class_offsets.get(dimension, 0))
 	# Keep the four physical builds distinct after school-specific silhouette offsets.
-	profile["torsoWidth"] = clampi(int(profile["torsoWidth"]), 8, 14)
-	profile["waistWidth"] = clampi(int(profile["waistWidth"]), 6, int(profile["torsoWidth"]) - 1)
+	profile["torsoWidth"] = clampi(int(profile["torsoWidth"]), 8, 13)
+	profile["waistWidth"] = clampi(int(profile["waistWidth"]), 5, int(profile["torsoWidth"]) - 1)
 	profile["armWidth"] = clampi(int(profile["armWidth"]), 3, 6)
 	profile["shoulderSpan"] = clampi(int(profile["shoulderSpan"]), int(profile["torsoWidth"]) + 4, 21)
 	profile["legWidth"] = clampi(int(profile["legWidth"]), 4, 7)
