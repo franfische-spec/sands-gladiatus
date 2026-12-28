@@ -101,3 +101,13 @@
 - New current pointer: `docs/ARGOS_HANDOFF_P274.md`; P271, P272 and P273 supplements are retained as historical.
 - Exact-head Game CI, Godot Native CI, merged pointer-contract checks and integrated GTX review are pending. No PR, merge, release or `main` change.
 
+
+## P274 final verification — 2026-12-28
+
+- Integrated code HEAD: `ff7b8dafcc7e11ec2af4f91d2bcd12fa47069a68`.
+- [Game CI 52305394357](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52305394357) passed 820/820 on Ubuntu and Windows; [Godot Native CI 52305394363](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52305394363) passed all steps including native suites, 33,600-match beast audit, Allegro atlas validation, arena/UI captures, frame-budget and Windows/Linux exports.
+- OpenCode's accepted Prometheor report for the same SHA confirms GTX 1080 import/boot, Node 820/820, native tests, Stage2 4/4, Arena overlay and 1v1/3v3/5v5 captures PASS. Stagger sequence `[41,43,44,44,13,15]`; 3v3 140 frames/18 impacts/3:3; 5v5 180 frames/36 impacts/3:4.
+- GTX frame-budget: second window zero frames over 16.67 ms for 1v1/3v3/5v5; p95 16.67 ms. First-window startup spikes 138.06/145.98/130.53 ms and over-budget counts 3/287, 5/292, 3/293.
+- Visual integration check found P272 flash, floating damage values and contact smear render correctly with P273 models. P273 production/physique atlas hashes remain identical; Stage 2 review JSON matches P272. Subtle differences between physiques within one school remain a non-blocking art follow-up.
+- Allegro was not run locally on the owner's Windows PC due unavailable CMake/compiler/headers and no WSL distro; the exact-head Godot Native CI did compile Allegro and pass bitmap/alpha validation. No local Allegro PASS is claimed.
+- P274 remains isolated from `main`; no PR, merge, release or desktop publication.
