@@ -4,12 +4,44 @@ const DATABASE_SCRIPT = preload("res://scripts/game_database.gd")
 const STORE_SCRIPT = preload("res://scripts/campaign_store.gd")
 const COMBAT_SCRIPT = preload("res://scripts/combat_simulator.gd")
 const STABLES_SCRIPT = preload("res://scripts/stables_scene.gd")
+const PIXEL_FIGHTER_SCRIPT = preload("res://scripts/pixel_fighter.gd")
+const ARENA_STAGE_SCRIPT = preload("res://scripts/arena_stage.gd")
+
+func _check_impact_feedback(failures: Array[String]) -> void:
+	var hitstop_light := ARENA_STAGE_SCRIPT.impact_hitstop_duration_ms("hit", false, "unarmed", 1.0, false)
+	var hitstop_medium := ARENA_STAGE_SCRIPT.impact_hitstop_duration_ms("hit", false, "gladius", 2.0, false)
+	var hitstop_heavy := ARENA_STAGE_SCRIPT.impact_hitstop_duration_ms("hit", false, "hammer", 5.0, false)
+	var hitstop_critical := ARENA_STAGE_SCRIPT.impact_hitstop_duration_ms("hit", true, "gladius", 2.0, false)
+	var hitstop_parry := ARENA_STAGE_SCRIPT.impact_hitstop_duration_ms("parry", false, "gladius", 2.0, false)
+	if hitstop_light != 40 or hitstop_medium != 78 or hitstop_heavy != 125 or hitstop_critical != 135 or hitstop_parry != 45:
+		failures.append("Weapon-class hitstop durations did not preserve light, medium, heavy, critical and shield-block timings.")
+	var fighter = PIXEL_FIGHTER_SCRIPT.new()
+	root.add_child(fighter)
+	fighter.set_process(false)
+	fighter.trigger_visual_hitstop(80, Vector2.RIGHT, 1.0)
+	fighter._process(0.016)
+	if float(fighter.visual_hitstop_remaining) <= 0.0 or fighter.visual_hitstop_offset == Vector2.ZERO:
+		failures.append("Native hitstop did not freeze the sprite or produce a one-pixel shake.")
+	fighter._process(0.080)
+	if float(fighter.visual_hitstop_remaining) > 0.0 or fighter.visual_hitstop_offset != Vector2.ZERO:
+		failures.append("Native hitstop did not restore the sprite offset after the freeze.")
+	fighter.trigger_hit_flash(34)
+	var flash_material := fighter.sprite.material as ShaderMaterial
+	if flash_material == null or float(flash_material.get_shader_parameter("flash_strength")) < 0.99:
+		failures.append("Native white hit flash did not activate or clear after two frames.")
+	else:
+		fighter._process(0.040)
+		if float(flash_material.get_shader_parameter("flash_strength")) > 0.01:
+			failures.append("Native white hit flash did not activate or clear after two frames.")
+	fighter.queue_free()
+
 
 func _initialize() -> void:
 	call_deferred("_run_suite")
 
 func _run_suite() -> void:
 	var failures: Array[String] = []
+	_check_impact_feedback(failures)
 	await _check_skip_fight(failures)
 	if int(ProjectSettings.get_setting("application/run/max_fps", 0)) != 60:
 		failures.append("Native runtime is not capped at the 60 FPS presentation target.")
