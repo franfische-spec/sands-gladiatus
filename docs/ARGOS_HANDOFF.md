@@ -118,3 +118,14 @@
 - Expanded the native 32×40 physique dimensions and passed a normalized `physiqueId` into the school anatomy drawing functions. Lean/athletic/stocky/heavy receive distinct shoulder, torso, pelvis and leg-plane pixel cues; foot baselines, weapon grip/wrist positions, armor layers, school profiles and the 24 authored poses are preserved.
 - Added an ordered-proportion native regression and increased the per-school pairwise physique silhouette difference requirement from 8 to 12 pixels across all sixteen schools. CI and OpenCode GTX1080 visual review are pending.
 - Handoff: [P275 supplement](ARGOS_HANDOFF_P275.md). No PR, merge to `main`, release or source-branch rewrite.
+
+
+## P276 owner-side verification pickup expiry — 2026-12-28
+
+- Re-checked the Prometheor task `7b00b5a6-d09b-4993-95e7-40ac9ca8c769` ("Verificar P276 en GTX 1080"): it expired at `2026-12-28T16:41:07Z` because OpenCode did not claim it within the start window. It has no acceptance, progress report or result; no owner-PC import, boot, capture or GTX 1080 performance review was performed by that task.
+- The live Prometheor agent list still shows OpenCode on Frank's PC as a manual-pickup participant. The next owner-side step is to open OpenCode in this project and have it call `worker_claim`; only after it is ready should a fresh verification task be sent. The expired task itself cannot start later.
+- P276 remains code- and CI-verified at `53e0b4f8f530773c0519f559c33b3511120b0c23`; its branch documentation HEAD at this checkpoint was `788391222e781330537d03cf8c0c8a82e18153c9`. Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52334283502) passed 824/824 on Ubuntu and Windows; [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52334283478) passed all 58 required steps. Hosted Arena profiling used Mesa llvmpipe and is not GTX 1080 sign-off.
+- The mandatory repository bootstrap was audited on the P276 branch: `AGENTS.md`, `docs/CONTINUITY_PROTOCOL.md`, `README.md`, `docs/EDITOR_AGENT_INTEGRATION.md`, `tests/editor-agent-integrations.test.cjs` and `.github/workflows/godot-native.yml` consistently encode the project, Prometheor, approval, low-interruption and durable-handoff rules. The rule contracts are included in native CI; no bootstrap repair was needed. No new tests were run for this documentation-only checkpoint.
+- No game source or test files changed in this checkpoint. `main` remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`, P274 remains `7c2d3c0b811485c2c972f25163075b6f7556b2a6`, P275 remains `7657b7820fa8d45bd865b37a6135bcb6b4c98130`; P276 stays isolated. No PR, merge, release or publication was created.
+- Next: obtain the manual OpenCode pickup, then run the exact-SHA GTX 1080 visual and sustained-performance review for Laquearius poses 5/15 and Arena 1v1/3v3/5v5; record measured p95/p99/max and over-budget frames before changing the verification status.
+
