@@ -38,7 +38,7 @@ test('native 32x40 renderer consumes school anatomy tags in shoulders, torso, pe
   assert.match(renderer, /func _draw_profile_leg_planes\([\s\S]*?school_shape: String = "balanced"/);
   assert.match(renderer, /func _draw_profile_torso_identity\(/);
   assert.match(native, /Every fighting school must define a native body-model profile/);
-  assert.match(native, /share its rendered anatomical model/);
+  assert.match(native, /shares its rendered anatomical model/);
   assert.match(native, /The sixteen body-model tuples must all be unique/);
 });
 
