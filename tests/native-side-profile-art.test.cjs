@@ -22,9 +22,9 @@ test('combatants use a side-facing profile rather than a symmetric frontal body'
 });
 
 test('profile proportions, helmet and shield no longer reuse broad frontal silhouettes', () => {
-  assert.match(renderer, /var profile_torso_width := clampi\(torso_width - 2, 6, 9\)/);
+  assert.match(renderer, /var profile_torso_width := clampi\(torso_width - 2, 6, 11\)/);
   assert.match(renderer, /var head_x := 14 \+ body_x/);
-  assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 4, 6\)/);
+  assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 4, 7\)/);
   assert.match(renderer, /var near_leg_x := int\(leg_layout\.get\("nearX", 0\)\)/);
   assert.ok(renderer.includes("var shoulder_x := torso_left + profile_torso_width - 1"));
   assert.ok(renderer.includes("var profile_shoulder_width := _profile_shoulder_width(physique)"));
