@@ -1,3 +1,11 @@
+## P272 — 2026-12-28 native combat impact feedback (implementation checkpoint; verification pending)
+
+- Branch `chatgpt/p272-combat-impact-feedback`, based on verified OpenCode P271 HEAD `625fce2eec082d154a0b47a7fa3a422372b6ebfa`; P271 remains isolated and unchanged.
+- Added presentation-only hitstop, clean-hit white silhouette flash, a brighter curved active-contact smear and ballistic floating damage numbers. No combat formulas, event timestamps, save schema or simulation clocks changed.
+- Runtime checks were added to `tests/godot_native_test.gd`; Node/source contracts and both CI branch registrations were updated.
+- Cloud-session local Godot execution, exact-head CI, Windows/NVIDIA captures and target-GPU frame-budget evidence remain pending. Do not claim visual approval until OpenCode verifies this exact branch head.
+- Handoff: [P272 supplement](ARGOS_HANDOFF_P272.md). Next: run exact-head Game CI/Godot Native CI, then OpenCode verifies import/boot, full Node/native suites, mirrored contact captures and p95 budget. No PR, merge, release or `main` change.
+
 
 ## P271 — 2026-12-28 arena status plate connector visibility
 
@@ -58,3 +66,20 @@
 - Focused local checks after the change: `node --test tests/native-beast-hunt-migration-contract.test.cjs tests/editor-agent-integrations.test.cjs` passed 24/24; `git diff --check` passed. Godot was unavailable locally, and remote CI for this new HEAD is pending.
 - Prometheor Auto-Delegate is on, but no connected participant can start and this chat lacks its required `setup` tool. The local read-only agent review found no concrete state-machine defect in a quick pass and recommends deeper CampaignStore settlement/retry coverage. Issue #14 has not been changed.
 - Next: add a native CampaignStore settlement/retry integration test for exactly-once rewards and state persistence, then keep team/reward parity and manual owner-machine review visible.
+
+## P272 verification follow-up — 2026-12-28
+
+- Fixed the five Node roadmap-pointer contracts that still treated P271 as current; P272 is now the sole latest checkpoint and P271 remains explicitly historical.
+- Fixed the 1v1 stagger capture oracle for the measured 125 ms heavy-hit hitstop: pose 43 or 44 is accepted at sample 3; pose 44 remains mandatory at sample 4, followed by recovery samples 5–6. Added a matching Node contract.
+- OpenCode's initial GTX 1080 check on `efeefa5f82e1f7a5392abb03530716dcf1a02677` had passed import/boot, hitstop/flash native coverage, Stage 2 contact and p95 frame budget; it identified the two now-corrected blockers above. The new SHA still requires exact-head CI and independent re-verification.
+- Detailed checkpoint: [P272 handoff supplement](ARGOS_HANDOFF_P272.md). No P273, P271, `main`, PR or release changes.
+
+
+## P272 final verification — 2026-12-28
+
+- Exact final HEAD: `664354ab422187d9aab9b642083a1ce913876ccd`.
+- [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52300385589) passed `816/816` on Ubuntu and Windows; [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52300385581) passed all steps, including renderer/native tests, Stage 2, Atlas/Allegro, 1v1/3v3/5v5 captures, frame-budget and Windows/Linux exports.
+- OpenCode's GTX 1080 progress reports Node `816/816`, import/boot and native tests PASS, stagger sequence `[41,41,43,44,13,15]` captured successfully, Stage 2 `4/4` and frame-budget PASS. Its final result payload remains unsynchronized pending manual pickup; the progress line is not represented as a delivered final task result.
+- The CI runner is Mesa/llvmpipe: p95 16.67 ms at 1v1/3v3/5v5. On 5v5 window 2, one sample reached 17.52 ms; p95/p99 stayed 16.67 ms. The separate owner-GPU run is recorded above.
+- P272 remains on its isolated branch; no PR/merge/release and no P273/P271/`main` edits.
+

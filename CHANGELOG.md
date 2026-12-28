@@ -1,3 +1,10 @@
+## 2026-12-28 — P272 native combat impact feedback
+
+- Added weapon-weighted presentation hitstop without pausing the combat simulator, a 34 ms white silhouette flash on clean hits, a one-frame curved contact smear, and foreground parabolic floating damage numbers. Critical numbers are 37.5% larger; shield parries retain shield-only contact sparks rather than flashing the whole defender.
+- Fixed five stale P271-to-P272 roadmap-pointer contracts while preserving P271 as historical, and corrected the deterministic 1v1 stagger capture oracle for the 125 ms heavy-hit freeze: sample 3 accepts pose 43 or 44; sample 4 still requires terminal pose 44.
+- Exact-head [Game CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52300385589) passed 816/816 on Ubuntu and Windows. [Godot Native CI](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52300385581) passed, including the native renderer suite, Stage 2, Atlas/Allegro checks, 1v1/3v3/5v5 captures, frame-budget profiling and Windows/Linux exports.
+- OpenCode's GTX 1080 progress report for `664354ab422187d9aab9b642083a1ce913876ccd` reported Node 816/816, import/boot and native checks PASS, captures exit 0 (stagger `[41,41,43,44,13,15]`), Stage 2 4/4 and frame-budget PASS. Its final Prometheor report is still waiting for manual pickup/sync. See [P272 verification handoff](docs/ARGOS_HANDOFF_P272.md).
+
 ## 2026-12-28 — P271 arena status plate connector visibility
 
 - Draw shifted status-plate connectors in a second pass after all plates. Previously a connector drawn inline was painted over by later plates in a stack, leaving only a ~2px gap stub visible; the 1px team-colored line now runs continuously from the shifted plate to its home row (alpha 0.68 → 0.85). Nearest-clear-row placement, status values and fighter positions are unchanged.

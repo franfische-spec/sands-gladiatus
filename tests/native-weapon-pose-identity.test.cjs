@@ -17,6 +17,7 @@ const latestHandoff = latestHandoffPath ? fs.readFileSync(path.join(root, latest
 const p244Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P244.md'), 'utf8');
 const p245Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P245.md'), 'utf8');
 const p251Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P251.md'), 'utf8');
+const p271Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P271.md'), 'utf8');
 const p256Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P256.md'), 'utf8');
 const p257Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P257.md'), 'utf8');
 const p258Handoff = fs.readFileSync(path.join(root, 'docs', 'ARGOS_HANDOFF_P258.md'), 'utf8');
@@ -141,10 +142,13 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P271 is the unique latest handoff while P270/P269/P268 remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P271.md');
-  assert.match(latestHandoff, /^# P271 — arena status plate connector visibility/);
-  assert.match(latestHandoff, /vertical row/);
+test('P272 is the unique latest handoff while P271/P270/P269/P268 remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P272.md');
+  assert.match(latestHandoff, /^# P272 — native combat impact feedback/);
+  assert.match(latestHandoff, /presentation-only hitstop/);
+  assert.match(p271Handoff, /^# P271 — arena status plate connector visibility/);
+  assert.match(p271Handoff, /vertical row/);
+  assert.ok(roadmap.includes('**P271 historical handoff supplement:** [docs/ARGOS_HANDOFF_P271.md]'));
   assert.match(p264Handoff, /^# P264 — Issue #4 legacy\/native Beast Hunt reconciliation/);
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));
   assert.ok(roadmap.includes('**P260 historical handoff supplement:** [docs/ARGOS_HANDOFF_P260.md]'));

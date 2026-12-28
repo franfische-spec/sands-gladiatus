@@ -432,8 +432,10 @@ func _capture_solo_stagger_review(database: Node, output_directory: String) -> b
 		push_error("1v1 review did not show the stagger-to-recovery phase transition in its final samples: %s" % str(sampled_phases))
 		arena.queue_free()
 		return false
-	if sampled_pose_ids[2] != 44 or sampled_pose_ids[3] != 44:
-		push_error("1v1 review did not hold impact pose 44 across the terminal stagger samples: %s" % str(sampled_pose_ids))
+	# The 125 ms heavy-hit hitstop can legitimately preserve the penultimate
+	# stagger pose for one 100 ms capture interval. Require pose 44 by sample 4.
+	if sampled_pose_ids[2] not in [43, 44] or sampled_pose_ids[3] != 44:
+		push_error("1v1 review did not reach terminal impact pose 44 after hitstop: %s" % str(sampled_pose_ids))
 		arena.queue_free()
 		return false
 	if sampled_pose_ids[4] not in [12, 13] or sampled_pose_ids[5] <= sampled_pose_ids[4]:

@@ -152,3 +152,28 @@ test('curved sica, scissor and blunt cestus strikes have dedicated weapon trail 
   assert.match(native, /Single dagger attacks did not retain a compact one-blade slash trail/);
 });
 
+test('native impact feedback adds visual-only hitstop, a clean-hit flash, a contact smear and foreground parabolic damage numbers', () => {
+  assert.ok(fighter.includes('func trigger_visual_hitstop(duration_ms: int, direction: Vector2 = Vector2.ZERO, strength: float = 1.0)'));
+  assert.ok(fighter.includes('func trigger_hit_flash(duration_ms: int = 34)'));
+  assert.ok(fighter.includes('flash_shader.code = "shader_type canvas_item;'));
+  assert.ok(fighter.includes('pending_visual_state = actor.duplicate(true)'));
+  assert.ok(fighter.includes('draw_polyline(smear_points, Color("#fff3d2", 0.94), 1.0, false)'));
+  assert.ok(arena.includes('static func impact_hitstop_duration_ms'));
+  assert.ok(arena.includes('return 45'));
+  assert.ok(arena.includes('return 135'));
+  assert.ok(arena.includes('return 125'));
+  assert.ok(arena.includes('source_sprite.trigger_visual_hitstop'));
+  assert.ok(arena.includes('target_sprite.trigger_visual_hitstop'));
+  assert.ok(arena.includes('target_sprite.trigger_hit_flash(34)'));
+  assert.ok(arena.includes('func _spawn_damage_number_at'));
+  assert.ok(arena.includes('number_label.z_index = 2048'));
+  assert.ok(arena.includes('number_label.add_theme_font_size_override("font_size", 11 if critical else 8)'));
+  assert.ok(arena.includes('motion.tween_property(number_label, "position", impact_peak, 0.26)'));
+  assert.ok(arena.includes('motion.tween_property(number_label, "position", landing_position, 0.30)'));
+  assert.ok(arena.includes('fade.tween_property(number_label, "modulate", Color(1.0, 1.0, 1.0, 0.0), 0.40)'));
+  assert.ok(arena.includes('effect["life"] = float(effect.get("life", 0.0)) - delta'));
+  assert.match(native, /Native hitstop did not freeze the sprite or produce a one-pixel shake/);
+  assert.match(native, /Native hitstop did not restore the sprite offset after the freeze/);
+  assert.match(native, /Native white hit flash did not activate or clear after two frames/);
+  assert.match(native, /Weapon-class hitstop durations did not preserve light, medium, heavy, critical and shield-block timings/);
+});
