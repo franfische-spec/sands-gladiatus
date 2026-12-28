@@ -111,3 +111,10 @@
 - Visual integration check found P272 flash, floating damage values and contact smear render correctly with P273 models. P273 production/physique atlas hashes remain identical; Stage 2 review JSON matches P272. Subtle differences between physiques within one school remain a non-blocking art follow-up.
 - Allegro was not run locally on the owner's Windows PC due unavailable CMake/compiler/headers and no WSL distro; the exact-head Godot Native CI did compile Allegro and pass bitmap/alpha validation. No local Allegro PASS is claimed.
 - P274 remains isolated from `main`; no PR, merge, release or desktop publication.
+
+## P275 — 2026-12-28 four-physique silhouette readability (verification pending)
+
+- Branch `chatgpt/p275-physique-readability-pass`, based on the completed P274 integration branch HEAD `3dfc528784443ba10e71f5300facfc9e5f669c7a`. P271/P272/P273/P274 source/history branches are not modified.
+- Expanded the native 32×40 physique dimensions and passed a normalized `physiqueId` into the school anatomy drawing functions. Lean/athletic/stocky/heavy receive distinct shoulder, torso, pelvis and leg-plane pixel cues; foot baselines, weapon grip/wrist positions, armor layers, school profiles and the 24 authored poses are preserved.
+- Added an ordered-proportion native regression and increased the per-school pairwise physique silhouette difference requirement from 8 to 12 pixels across all sixteen schools. CI and OpenCode GTX1080 visual review are pending.
+- Handoff: [P275 supplement](ARGOS_HANDOFF_P275.md). No PR, merge to `main`, release or source-branch rewrite.
