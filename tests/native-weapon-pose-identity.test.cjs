@@ -145,7 +145,7 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
 test('P272 is the unique latest handoff while P271/P270/P269/P268 remain historical', () => {
   assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P272.md');
   assert.match(latestHandoff, /^# P272 — native combat impact feedback/);
-  assert.match(latestHandoff, /weapon-weighted visual hitstop/);
+  assert.match(latestHandoff, /presentation-only hitstop/);
   assert.match(p271Handoff, /^# P271 — arena status plate connector visibility/);
   assert.match(p271Handoff, /vertical row/);
   assert.ok(roadmap.includes('**P271 historical handoff supplement:** [docs/ARGOS_HANDOFF_P271.md]'));
