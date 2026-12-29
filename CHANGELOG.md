@@ -1,3 +1,10 @@
+## 2026-12-29 — P276 GTX 1080 owner-PC verification review (OpenCode)
+
+- Verified `chatgpt/p276-physique-pose-readability` at `a0fa777feda0262cb8917e2c3beed264088a9366` (documentation-only commits over CI-verified code `53e0b4f8f530773c0519f559c33b3511120b0c23`) on the owner's NVIDIA GeForce GTX 1080: Node 824/824, import/boot clean, native/Stage 2/overlay suites PASS, 12-sheet atlas export, Stage 2 contact 4/4 (280/300 ms), 1v1/3v3/5v5 captures (1v1 stagger `[41,41,43,44,13,15]`; 3v3 18 impacts/3:3; 5v5 36 impacts/3:4) and sustained frame-budget PASS.
+- GTX 1080 frame budget: p95 16.67 ms in all six windows; warm window 2 zero over-budget frames for 1v1/3v3/5v5; first-window startup spikes max 135.37/149.20/137.82 ms (over-budget 2/287, 5/292, 5/292).
+- Independent exported-atlas audit (body window x 4..27, y 10..38): 2304/2304 school × pose × physique-pair comparisons ≥ 80 pixels, overall minimum 82 (retiarius lean/athletic); Laquearius lean/athletic poses 5/15 = 83/87. Visual review at 8×/4×/2×/1× confirmed lean→heavy readability across all 16 schools with feet, grip and school identity preserved; Laquearius lean/athletic is the subtlest pair.
+- Not run: interactive manual playthrough, local Allegro/desktop exports/audio (covered by hosted CI at `53e0b4f`). Record: [P276 GTX 1080 review](docs/ARGOS_HANDOFF_P276_GTX1080_REVIEW.md). Isolated branch `opencode/p276-gtx1080-review`; no PR, merge, release or `main` change.
+
 ## 2026-12-28 — P276 full-track physique pose readability (CI passed; owner GPU review pending)
 
 - Added a Laquearius-only lean/athletic rear-rib distinction in the late torso-render pass. Only torso pixels change; weapon grips, joints, feet, contact anchors and all 24 source pose IDs remain fixed.
