@@ -147,3 +147,12 @@
 - Still pending: Allegro local, desktop exports, sustained P277 frame budget and owner GTX 1080 manual visual/performance review.
 - Next: GTX 1080 review of the P277 atlas/sheets and true-scale Arena captures (Laquearius lean/athletic plus one light and one heavy school); integrate only after that approval.
 - Detailed checkpoint: [P277 handoff supplement](ARGOS_HANDOFF_P277.md).
+
+
+## P277 — 2026-12-29 GTX 1080 review passed (approved)
+
+- Exact verified code `b84f3309f5e4f53cddda701169f6719f413d3539` on `opencode/p277-arena-physique-readability` (local docs HEAD at review time `1c9aae416f0203b1a56b279de28aa278f31f41f4`; renderer identical, code diff empty). GPU verified: NVIDIA GeForce GTX 1080, driver 582.53; Godot 4.7.2 with `--rendering-method gl_compatibility`.
+- Visual: atlas re-export SHA-256 unchanged (`ed714265ad71bcaf6744e1b21eedff683f0a2f34eec805779430cc8ec71ba330`). Inspected Laquearius 1x, Retiarius (light) and Murmillo (heavy) poses 5/15 at 1x/2x/4x, all-schools 1x frame 0, and regenerated 1v1/3v3/5v5 Arena stills with sequence strips. Progression stays readable with grips/feet preserved and no P277-attributable clipping or detached gear; at strict 1x the Laquearius lean/athletic step is still subtle and full-motion playback was not watched frame-by-frame.
+- Sustained profile (official tool plus a temporary, deleted p50 sampling copy; exit 0): stable window p95/p99/max 16.67 ms with 0/301 frames over 16.67 ms in 1v1, 3v3 and 5v5; stable p50 16.67/16.67/16.66 ms; startup spikes separated (max 145.37/134.37/143.11 ms). 661 frames rendered per 11 s scenario, still active at the end.
+- Verdict: approved for the integration decision. Documentation-only change on this branch; no renderer, `main`, PR, merge or release changes. Not run on this PC: human manual playthrough, local Allegro, local desktop exports.
+- Detailed checkpoint: [P277 handoff supplement](ARGOS_HANDOFF_P277.md).
