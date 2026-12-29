@@ -27,6 +27,16 @@ const CLASS_SILHOUETTE_OFFSETS := {
 	"pugilist": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": -1, "legHeight": 1},
 	"spartan": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 0, "legHeight": 0}
 }
+# P277: negative school offsets may lean a build, but they may not erase the
+# recruit's physical class. Apply these floors after offsets so every school
+# keeps a readable lean/athletic/stocky/heavy progression at arena scale while
+# positive school offsets still preserve broader or slimmer house identities.
+const PHYSIQUE_SILHOUETTE_FLOORS := {
+	"lean": {"torsoWidth": 8, "waistWidth": 5, "armWidth": 3, "shoulderSpan": 13, "legWidth": 4},
+	"athletic": {"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 5},
+	"stocky": {"torsoWidth": 11, "waistWidth": 9, "armWidth": 5, "shoulderSpan": 18, "legWidth": 6},
+	"heavy": {"torsoWidth": 12, "waistWidth": 10, "armWidth": 6, "shoulderSpan": 20, "legWidth": 7}
+}
 
 var sprite_data: Dictionary = {}
 var templates: Dictionary = {}
@@ -621,7 +631,9 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 
 
 func _profile_shoulder_width(physique: Dictionary) -> int:
-	return clampi(int(physique.get("shoulderSpan", 16)) - 7, 8, 13)
+	# A seven-pixel floor lets lean recruits stay one pixel narrower through the
+	# shoulders than athletic recruits in the lightest schools; athletic starts at 9.
+	return clampi(int(physique.get("shoulderSpan", 16)) - 7, 7, 13)
 
 
 func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool, school_shape: String = "balanced", physique_shape: String = "athletic") -> void:
@@ -1646,6 +1658,11 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	var class_offsets: Dictionary = CLASS_SILHOUETTE_OFFSETS.get(class_id, {})
 	for dimension in ["torsoWidth", "waistWidth", "armWidth", "shoulderSpan", "legWidth", "torsoHeight", "legHeight"]:
 		profile[dimension] = int(profile.get(dimension, 0)) + int(class_offsets.get(dimension, 0))
+	# Restore the canonical physique floors after school offsets so narrow schools
+	# cannot collapse lean into athletic or athletic into stocky before rendering.
+	var physique_floors: Dictionary = PHYSIQUE_SILHOUETTE_FLOORS.get(canonical_physique, {})
+	for dimension in physique_floors.keys():
+		profile[dimension] = maxi(int(profile.get(dimension, 0)), int(physique_floors[dimension]))
 	# Keep the four physical builds distinct after school-specific silhouette offsets.
 	profile["torsoWidth"] = clampi(int(profile["torsoWidth"]), 8, 13)
 	profile["waistWidth"] = clampi(int(profile["waistWidth"]), 5, int(profile["torsoWidth"]) - 1)

@@ -334,6 +334,62 @@ func _run_suite() -> void:
 				if _count_different_pixels(physique_images[first_index], physique_images[second_index], 4, 27, 10, 38) < 80:
 					failures.append("Physique profiles %s and %s are not visibly distinct at native pixel scale." % [physique_names[first_index], physique_names[second_index]])
 		var silhouette_physiques := ["lean", "athletic", "stocky", "heavy"]
+		# P277: school offsets must preserve a readable rendered physique progression.
+		# Every school keeps lean < athletic < stocky < heavy in rendered waist and
+		# shoulder width, with a >=2 px lean/athletic step in torso and shoulders and
+		# >=1 px in waist, arm and leg width. This specifically guards the previously
+		# subtle Laquearius lean/athletic pair at arena scale.
+		for proportions_school in database.school_ids():
+			var rendered_dimensions: Array[Dictionary] = []
+			for proportions_physique in silhouette_physiques:
+				var proportions_fighter := {
+					"id": "physique-proportions-%s-%s" % [proportions_school, proportions_physique],
+					"classId": proportions_school,
+					"physique": proportions_physique,
+					"gear": {},
+					"hp": 40,
+					"maxHp": 40
+				}
+				var proportions_profile: Dictionary = pixel_renderer._physique_profile(proportions_fighter, {})
+				var rendered_torso := clampi(int(proportions_profile["torsoWidth"]) - 2, 6, 11)
+				var rendered_waist := clampi(int(proportions_profile["waistWidth"]) - 2, 5, 10)
+				var rendered_arm := clampi(int(proportions_profile["armWidth"]) - 1, 2, 5)
+				var rendered_shoulder: int = pixel_renderer._profile_shoulder_width(proportions_profile)
+				var rendered_leg := clampi(int(proportions_profile["legWidth"]), 4, 7)
+				var rendered_torso_height := int(proportions_profile["torsoHeight"])
+				var rendered_leg_height := int(proportions_profile["legHeight"])
+				rendered_dimensions.append({
+					"torso": rendered_torso,
+					"waist": rendered_waist,
+					"arm": rendered_arm,
+					"shoulder": rendered_shoulder,
+					"leg": rendered_leg,
+					"torsoHeight": rendered_torso_height,
+					"legHeight": rendered_leg_height,
+					"signature": "%d:%d:%d:%d:%d:%d:%d" % [rendered_torso, rendered_waist, rendered_arm, rendered_shoulder, rendered_leg, rendered_torso_height, rendered_leg_height]
+				})
+			for dimensions_index in range(rendered_dimensions.size() - 1):
+				var current_dimensions: Dictionary = rendered_dimensions[dimensions_index]
+				var next_dimensions: Dictionary = rendered_dimensions[dimensions_index + 1]
+				if int(current_dimensions["waist"]) >= int(next_dimensions["waist"]):
+					failures.append("School %s renders %s and %s with the same or inverted waist width." % [proportions_school, silhouette_physiques[dimensions_index], silhouette_physiques[dimensions_index + 1]])
+				if dimensions_index < 2 and int(current_dimensions["shoulder"]) >= int(next_dimensions["shoulder"]):
+					failures.append("School %s renders %s and %s with the same or inverted shoulder width." % [proportions_school, silhouette_physiques[dimensions_index], silhouette_physiques[dimensions_index + 1]])
+				if dimensions_index == 0:
+					for width_key in ["torso", "shoulder"]:
+						if int(current_dimensions[width_key]) + 2 > int(next_dimensions[width_key]):
+							failures.append("School %s lean/athletic %s width collapsed below a two-pixel arena-scale step." % [proportions_school, width_key])
+					for width_key in ["waist", "arm", "leg"]:
+						if int(current_dimensions[width_key]) + 1 > int(next_dimensions[width_key]):
+							failures.append("School %s lean/athletic %s width collapsed below a one-pixel step." % [proportions_school, width_key])
+				if dimensions_index == 1:
+					for width_key in ["torso", "waist", "shoulder", "leg"]:
+						if int(current_dimensions[width_key]) + 1 > int(next_dimensions[width_key]):
+							failures.append("School %s athletic/stocky %s width collapsed below a one-pixel step." % [proportions_school, width_key])
+			for first_dimensions_index in range(rendered_dimensions.size()):
+				for second_dimensions_index in range(first_dimensions_index + 1, rendered_dimensions.size()):
+					if str(rendered_dimensions[first_dimensions_index]["signature"]) == str(rendered_dimensions[second_dimensions_index]["signature"]):
+						failures.append("School %s %s and %s share the same rendered body dimensions." % [proportions_school, silhouette_physiques[first_dimensions_index], silhouette_physiques[second_dimensions_index]])
 		var pose_frames: Array = database.sprites.get("templates", {}).get("frames", [])
 		if pose_frames.size() != 24:
 			failures.append("Physique readability must cover all 24 approved pose frames.")

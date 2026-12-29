@@ -35,8 +35,8 @@ test('eight proficiency tracks normalize to ten ranks and cap action awards', ()
   assert.match(proficiency, /var requested := clampi\(amount, 0, MAX_GAIN_PER_ACTION\)/);
 });
 
-test('P276 is the unique current handoff and P271/P272/P273/P274/P275 remain historical in the roadmap', () => {
-  const pointer = '**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P276.md](docs/ARGOS_HANDOFF_P276.md).';
+test('P277 is the unique current handoff and P271/P272/P273/P274/P275/P276 remain historical in the roadmap', () => {
+  const pointer = '**Latest handoff supplement:** [docs/ARGOS_HANDOFF_P277.md](docs/ARGOS_HANDOFF_P277.md).';
   assert.equal(roadmap.split('**Latest handoff supplement:').length - 1, 1);
   assert.ok(roadmap.includes(pointer));
   assert.ok(roadmap.includes('**P271 historical handoff supplement:** [docs/ARGOS_HANDOFF_P271.md]'));
@@ -44,6 +44,7 @@ test('P276 is the unique current handoff and P271/P272/P273/P274/P275 remain his
   assert.ok(roadmap.includes('**P273 historical handoff supplement:** [docs/ARGOS_HANDOFF_P273.md]'));
   assert.ok(roadmap.includes('**P274 historical handoff supplement:** [docs/ARGOS_HANDOFF_P274.md]'));
   assert.ok(roadmap.includes('**P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md]'));
+  assert.ok(roadmap.includes('**P276 historical handoff supplement:** [docs/ARGOS_HANDOFF_P276.md]'));
   assert.ok(roadmap.includes('**P270 historical handoff supplement:** [docs/ARGOS_HANDOFF_P270.md]'));
   assert.ok(roadmap.includes('**P269 historical handoff supplement:** [docs/ARGOS_HANDOFF_P269.md]'));
   assert.ok(roadmap.includes('**P264 historical handoff supplement:** [docs/ARGOS_HANDOFF_P264.md]'));

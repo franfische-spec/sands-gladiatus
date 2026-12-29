@@ -1,3 +1,11 @@
+## 2026-12-29 — P277 arena physique readability (local verification; exact-head CI pending)
+
+- Added `PHYSIQUE_SILHOUETTE_FLOORS` after school offsets in `scripts/pixel_template_renderer.gd` so negative class offsets cannot collapse lean, athletic, stocky and heavy builds into the same widths. Lean/athletic/stocky/heavy floors are 8/5/3/13/4, 10/8/4/16/5, 11/9/5/18/6 and 12/10/6/20/7 for torso/waist/arm/shoulder/leg width; positive school offsets still preserve house identity.
+- Lowered `_profile_shoulder_width` floor from 8 to 7 px. Laquearius lean vs athletic now renders torso 6 vs 8, waist 5 vs 6, arm 2 vs 3, shoulders 7 vs 9 and leg 4 vs 5 (previously torso 6 vs 7, waist 5 vs 5, arm 2 vs 3, shoulders 8 vs 8, leg 4 vs 4).
+- Added a rendered-progression native regression over all sixteen schools plus `tests/native-physique-arena-readability.test.cjs`; preserved the 32x40 grid, 24 pose IDs, weapon grips, foot anchors and equipment layers.
+- Local Godot 4.7.2 evidence: exported physique atlas SHA-256 `ed714265ad71bcaf6744e1b21eedff683f0a2f34eec805779430cc8ec71ba330`; Laquearius lean/athletic minimum 122 px (was 83), pose 5 122 px (was 83), pose 15 128 px (was 87), silhouette XOR minimum 42 px (was 22); global matrix minimum 115 px (was 82). Node 828/828, native suite exit 0, 1v1/3v3/5v5 arena captures exit 0. Exact-head P277 CI, Allegro local, desktop exports, sustained P277 frame budget and GTX 1080 manual review remain pending.
+- Isolated on `opencode/p277-arena-physique-readability` from P276 remote tip `a0fa777feda0262cb8917e2c3beed264088a9366`. No PR, merge, release or `main` change. See [P277 handoff](docs/ARGOS_HANDOFF_P277.md).
+
 ## 2026-12-28 — P276 full-track physique pose readability (CI passed; owner GPU review pending)
 
 - Added a Laquearius-only lean/athletic rear-rib distinction in the late torso-render pass. Only torso pixels change; weapon grips, joints, feet, contact anchors and all 24 source pose IDs remain fixed.

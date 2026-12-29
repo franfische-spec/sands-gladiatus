@@ -25,6 +25,7 @@ const p271Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P271.md'
 const p272Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P272.md'), 'utf8');
 const p273Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P273.md'), 'utf8');
 const p274Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P274.md'), 'utf8');
+const p276Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P276.md'), 'utf8');
 const p269Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P269.md'), 'utf8');
 const p265Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P265.md'), 'utf8');
 const p251Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P251.md'), 'utf8');
@@ -220,21 +221,22 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P276.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P277.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P276 — full-track physique pose readability/m);
+  assert.match(handoffSupplement, /^# P277 — arena physique readability/m);
   assert.match(handoffSupplement, /all sixteen schools/);
   assert.match(handoffSupplement, /lean, athletic, stocky and heavy/);
-  assert.match(handoffSupplement, /GTX 1080 visual review/);
-  assert.match(handoffSupplement, /all sixteen schools/);
-  assert.match(handoffSupplement, /all 24 pose frames/);
-  assert.match(handoffSupplement, /all 24 pose frames for each of all sixteen schools/);
-  assert.match(handoffSupplement, /80 body-region pixels/);
-  assert.match(handoffSupplement, /minimum acceptance gate is 80 body-region pixels per physique-pair comparison/);
+  assert.match(handoffSupplement, /Laquearius lean vs athletic/);
+  assert.match(handoffSupplement, /all 16 schools/);
+  assert.match(handoffSupplement, /all 24 poses/);
+  assert.match(handoffSupplement, /GTX 1080/);
+  assert.match(handoffSupplement, /P276 remote tip/);
   assert.ok(roadmap.includes('**P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md]'));
+  assert.ok(roadmap.includes('**P276 historical handoff supplement:** [docs/ARGOS_HANDOFF_P276.md]'));
   assert.match(p274Handoff, /^# P274 — sequential P271→P272→P273 integration/m);
-  assert.match(handoffSupplement, /P272 source HEAD/);
-  assert.match(handoffSupplement, /P273 source HEAD/);
+  assert.match(p276Handoff, /^# P276 — full-track physique pose readability/m);
+  assert.match(p276Handoff, /all 24 pose frames for each of all sixteen schools/);
+  assert.match(p276Handoff, /minimum acceptance gate is 80 body-region pixels per physique-pair comparison/);
   assert.match(p272Handoff, /^# P272 — native combat impact feedback/m);
   assert.match(p273Handoff, /^# P273 — gladiator body-model pass/m);
   assert.match(p271Handoff, /^# P271 — arena status plate connector visibility/m);
@@ -345,13 +347,15 @@ test('P275 four-physique readability branch receives exact-head Game and Godot N
   assert.ok(workflow.includes('- chatgpt/p275-physique-readability-pass'));
 });
 
-test('P276 full-track physique readability receives exact-head Game and Godot Native CI', () => {
-  assert.ok(gameWorkflow.includes('chatgpt/p276-physique-pose-readability'));
-  assert.ok(workflow.includes('- chatgpt/p276-physique-pose-readability'));
-  assert.match(handoffSupplement, /for every school across all 24 approved source pose frames/);
+test('P277 arena physique readability receives exact-head Game and Godot Native CI', () => {
+  assert.ok(gameWorkflow.includes('opencode/p277-arena-physique-readability'));
+  assert.ok(workflow.includes('- opencode/p277-arena-physique-readability'));
+  assert.ok(workflow.includes('tests/native-physique-arena-readability.test.cjs'));
+  assert.match(handoffSupplement, /all sixteen schools/);
+  assert.match(handoffSupplement, /Laquearius lean vs athletic/);
 });
 
-test('P276 handoff records the measured Laquearius poses and pending target-GPU review', () => {
-  assert.match(handoffSupplement, /Laquearius lean versus athletic at source poses 5 and 15/);
-  assert.match(handoffSupplement, /GTX 1080 visual review remains pending/);
+test('P276 handoff remains historical with its measured Laquearius poses and pending target-GPU review', () => {
+  assert.match(p276Handoff, /Laquearius lean versus athletic at source poses 5 and 15/);
+  assert.match(p276Handoff, /GTX 1080 visual review remains pending/);
 });

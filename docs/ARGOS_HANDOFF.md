@@ -129,3 +129,13 @@
 - No game source or test files changed in this checkpoint. `main` remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`, P274 remains `7c2d3c0b811485c2c972f25163075b6f7556b2a6`, P275 remains `7657b7820fa8d45bd865b37a6135bcb6b4c98130`; P276 stays isolated. No PR, merge, release or publication was created.
 - Next: obtain the manual OpenCode pickup, then run the exact-SHA GTX 1080 visual and sustained-performance review for Laquearius poses 5/15 and Arena 1v1/3v3/5v5; record measured p95/p99/max and over-budget frames before changing the verification status.
 
+
+
+## P277 — 2026-12-29 arena physique readability (local verification; exact-head CI pending)
+
+- Isolated branch `opencode/p277-arena-physique-readability`, based on P276 remote tip `a0fa777feda0262cb8917e2c3beed264088a9366`. P271/P272/P273/P274/P275/P276 history, `main` and their branches are unchanged.
+- Added `PHYSIQUE_SILHOUETTE_FLOORS` in `scripts/pixel_template_renderer.gd`, applied after school silhouette offsets so lean/athletic/stocky/heavy keep distinct rendered widths in every school, and lowered `_profile_shoulder_width` from 8 to 7 px minimum.
+- Verified the P276 Laquearius lean/athletic weakness first (83 px minimum, silhouette XOR 22 px, waist/shoulder/leg widths equal), then strengthened it to torso 6 vs 8, waist 5 vs 6, arm 2 vs 3, shoulders 7 vs 9 and leg 4 vs 5. New exported atlas SHA-256 is `ed714265ad71bcaf6744e1b21eedff683f0a2f34eec805779430cc8ec71ba330`; Laquearius lean/athletic minimum is 122 px and pose 15 is 128 px, silhouette XOR minimum 42 px; all-school matrix minimum is 115 px (P276 was 82).
+- Local verification on the owner Windows PC with Godot 4.7.2: `node --test` 828/828 passed; `godot_native_test.gd` exit 0 all PASS; atlas export exit 0; `capture_team_combat_review.gd` with `--rendering-method gl_compatibility` exit 0 with 1v1/3v3/5v5 captures inspected. Not run locally: Allegro, desktop exports, P277 sustained frame budget, exact-head P277 CI or GTX 1080 manual playthrough.
+- Review sheets: `review-p277/laquearius-lean-athletic-sand-1x/2x/4x.png`, `laquearius-lean-athletic-8x.png`, `laquearius-diff-8x.png` and `all-schools-frame0-sand-1x/2x/4x.png` (outside the repository). Next: observe exact-head CI, then review P277 on the GTX 1080 and integrate only after approval.
+- Detailed checkpoint: [P277 handoff supplement](ARGOS_HANDOFF_P277.md).

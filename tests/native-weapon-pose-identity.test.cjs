@@ -145,15 +145,17 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P276 is the unique latest physique handoff while P271/P272/P273/P274/P275 remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P276.md');
-  assert.match(latestHandoff, /^# P276 — full-track physique pose readability/);
-  assert.match(latestHandoff, /GTX 1080 visual review/);
+test('P277 is the unique latest physique handoff while P271/P272/P273/P274/P275/P276 remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P277.md');
+  assert.match(latestHandoff, /^# P277 — arena physique readability/);
+  assert.match(latestHandoff, /all sixteen schools/);
+  assert.match(latestHandoff, /GTX 1080/);
   assert.match(p272Handoff, /^# P272 — native combat impact feedback/);
   assert.match(p273Handoff, /^# P273 — gladiator body-model pass/);
   assert.match(p274Handoff, /^# P274 — sequential P271→P272→P273 integration/);
   assert.ok(roadmap.includes('**P274 historical handoff supplement:** [docs/ARGOS_HANDOFF_P274.md]'));
   assert.ok(roadmap.includes('**P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md]'));
+  assert.ok(roadmap.includes('**P276 historical handoff supplement:** [docs/ARGOS_HANDOFF_P276.md]'));
   assert.match(p271Handoff, /^# P271 — arena status plate connector visibility/);
   assert.match(p271Handoff, /vertical row/);
   assert.match(p264Handoff, /^# P264 — Issue #4 legacy\/native Beast Hunt reconciliation/);

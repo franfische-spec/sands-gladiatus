@@ -1,0 +1,48 @@
+# P277 — arena physique readability
+
+Date: 2026-12-29
+Repository: `franfische-spec/sands-gladiatus`
+Branch: `opencode/p277-arena-physique-readability`
+P276 remote tip base: `a0fa777feda0262cb8917e2c3beed264088a9366`
+
+## Scope
+
+- Isolated follow-up to improve gladiator silhouette and physical readability at real arena scale, starting with the subtle Laquearius lean/athletic pair.
+- Preserves the 32x40 native grid, all 24 source pose IDs, weapon grips, foot anchors, equipment layers and body/anatomy identity across all sixteen schools, keeping the lean, athletic, stocky and heavy builds readable in every house.
+- No merge, PR, release or `main` change; P271, P272, P273, P274, P275 and P276 branches remain untouched.
+
+## Verified problem on P276
+
+- Laquearius lean vs athletic previously rendered torso 6 vs 7, waist 5 vs 5, arm 2 vs 3, shoulders 8 vs 8, leg 4 vs 4, torso height 11 vs 12 and leg height 17 vs 16. Waist, shoulder and leg width collapsed to the same pixels.
+- P276 physique atlas (`SHA-256 2efc1aa540c9a3dc1b9358b1895d0cebc78e869fa9c8c8d2423dd21fe981c6f7`) measured Laquearius lean/athletic at 83 px minimum RGBA difference (pose 5), 87 px at pose 15, average 101.88 px, silhouette XOR minimum 22 px and average 37.38 px. The 2x sand sheet showed only subtle width changes.
+
+## Implementation
+
+- Added `PHYSIQUE_SILHOUETTE_FLOORS` in `scripts/pixel_template_renderer.gd` and applied it after school offsets in `_physique_profile`. Minimum widths (torsoWidth / waistWidth / armWidth / shoulderSpan / legWidth) are lean 8/5/3/13/4, athletic 10/8/4/16/5, stocky 11/9/5/18/6 and heavy 12/10/6/20/7.
+- Negative school offsets can still lean a build, but can no longer erase the physical class. Positive offsets remain active so broad or compact school silhouettes keep their identity.
+- Lowered `_profile_shoulder_width` floor from 8 to 7 px, allowing lean recruits to stay one pixel narrower than athletic recruits through the shoulders in light schools (athletic starts at 9 px).
+- Laquearius lean vs athletic now renders torso 6 vs 8, waist 5 vs 6, arm 2 vs 3, shoulders 7 vs 9, leg 4 vs 5, torso height 11 vs 12 and leg height 17 vs 16: a 2 px torso step, 2 px shoulder step and 1 px waist, arm and leg steps at native scale.
+- Added an all-school rendered-progression regression in `tests/godot_native_test.gd` and a Node contract `tests/native-physique-arena-readability.test.cjs`. No pose, grip, foot, equipment or atlas-index code changed.
+
+## Local verification — 2026-12-29 (owner Windows PC, Godot 4.7.2)
+
+- Exported `art/generated/gladiator-physique-review-atlas-32x40.png` (`768x2560`, 1536 cells) exit 0; SHA-256 `ed714265ad71bcaf6744e1b21eedff683f0a2f34eec805779430cc8ec71ba330` (P276 was `2efc1aa5...`).
+- Laquearius lean/athletic: minimum RGBA difference 122 px (was 83), average 142.25 px (was 101.88), pose 5 = 122 px (was 83), pose 15 = 128 px (was 87). Silhouette XOR minimum 42 px (was 22), average 57.29 px (was 37.38).
+- Global exported-atlas matrix minimum is 115 changed body pixels (was 82 in P276) across all 16 schools x all 24 poses x 6 pair comparisons; every comparison clears the 80-pixel native gate.
+- `node --test`: 828/828 passed, 0 failures.
+- `godot_native_test.gd` headless: exit 0, all native checks PASS, including all sixteen schools, four physiques, 24 poses and the new rendered-progression guard.
+- Godot `capture_team_combat_review.gd` with `--rendering-method gl_compatibility`: exit 0. 1v1, 3v3 and 5v5 real arena screenshots captured and inspected; 1v1 stagger poses `[41,41,43,44,13,15]`; no clipping, detached gear, foot drift or school-identity regression observed.
+- Review sheets generated outside the repository in `review-p277`: Laquearius lean/athletic at 1x, 2x, 4x and 8x, diff map, and all sixteen schools x four physiques at 1x, 2x and 4x. Only the 2x/4x/8x Laquearius sheets and 2x/4x all-school sheets were visually inspected; the 1x sheets and full-motion playback were not individually reviewed.
+- Not run locally: Allegro (unavailable on this PC), desktop exports, sustained P277 frame-budget profiling, exact-head P277 CI, and owner GTX 1080 manual playthrough. Hosted P276 performance evidence is not P277 evidence.
+
+## Checkpoint state
+
+- Code, tests, changelog, roadmap and handoff are committed on `opencode/p277-arena-physique-readability` and pushed for exact-head CI.
+- Exact-head Game CI and Godot Native CI for P277 were not yet available at this checkpoint; record their results in the next append-only update.
+- GTX 1080 manual visual/performance review for P277 remains pending.
+
+## Next actions
+
+1. Observe exact-head Game CI and Godot Native CI for this branch; fix any contract or native regression before claiming CI verification.
+2. Review the P277 atlas, 1x/2x/4x sheets and true-scale arena captures on the GTX 1080, focusing on Laquearius lean/athletic and one light plus one heavy school.
+3. If approved, integrate P277 after P276 verification is closed; do not merge or touch `main` from this isolated branch.
