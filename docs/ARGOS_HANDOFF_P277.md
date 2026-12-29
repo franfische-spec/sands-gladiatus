@@ -33,16 +33,16 @@ P276 remote tip base: `a0fa777feda0262cb8917e2c3beed264088a9366`
 - `godot_native_test.gd` headless: exit 0, all native checks PASS, including all sixteen schools, four physiques, 24 poses and the new rendered-progression guard.
 - Godot `capture_team_combat_review.gd` with `--rendering-method gl_compatibility`: exit 0. 1v1, 3v3 and 5v5 real arena screenshots captured and inspected; 1v1 stagger poses `[41,41,43,44,13,15]`; no clipping, detached gear, foot drift or school-identity regression observed.
 - Review sheets generated outside the repository in `review-p277`: Laquearius lean/athletic at 1x, 2x, 4x and 8x, diff map, and all sixteen schools x four physiques at 1x, 2x and 4x. Only the 2x/4x/8x Laquearius sheets and 2x/4x all-school sheets were visually inspected; the 1x sheets and full-motion playback were not individually reviewed.
-- Not run locally: Allegro (unavailable on this PC), desktop exports, sustained P277 frame-budget profiling, exact-head P277 CI, and owner GTX 1080 manual playthrough. Hosted P276 performance evidence is not P277 evidence.
+- Not run locally: Allegro (unavailable on this PC), desktop exports, sustained P277 frame-budget profiling and owner GTX 1080 manual playthrough. Hosted P276 performance evidence is not P277 evidence. Exact-head hosted CI is recorded under Checkpoint state below.
 
 ## Checkpoint state
 
-- Code, tests, changelog, roadmap and handoff are committed on `opencode/p277-arena-physique-readability` and pushed for exact-head CI.
-- Exact-head Game CI and Godot Native CI for P277 were not yet available at this checkpoint; record their results in the next append-only update.
+- Code SHA `b84f3309f5e4f53cddda701169f6719f413d3539` is committed on `opencode/p277-arena-physique-readability` and pushed for exact-head CI.
+- Exact-head CI on `b84f3309f5e4f53cddda701169f6719f413d3539` passed: Game CI run `52598387460` success (https://github.com/franfische-spec/sands-gladiatus/actions/runs/52598387460) and Godot Native CI run `52598387513` success (https://github.com/franfische-spec/sands-gladiatus/actions/runs/52598387513).
 - GTX 1080 manual visual/performance review for P277 remains pending.
 
 ## Next actions
 
-1. Observe exact-head Game CI and Godot Native CI for this branch; fix any contract or native regression before claiming CI verification.
+1. Exact-head Game CI and Godot Native CI for this branch passed on `b84f3309f5e4f53cddda701169f6719f413d3539` (runs `52598387460` and `52598387513`); no contract or native regression to fix.
 2. Review the P277 atlas, 1x/2x/4x sheets and true-scale arena captures on the GTX 1080, focusing on Laquearius lean/athletic and one light plus one heavy school.
 3. If approved, integrate P277 after P276 verification is closed; do not merge or touch `main` from this isolated branch.

@@ -139,3 +139,11 @@
 - Local verification on the owner Windows PC with Godot 4.7.2: `node --test` 828/828 passed; `godot_native_test.gd` exit 0 all PASS; atlas export exit 0; `capture_team_combat_review.gd` with `--rendering-method gl_compatibility` exit 0 with 1v1/3v3/5v5 captures inspected. Not run locally: Allegro, desktop exports, P277 sustained frame budget, exact-head P277 CI or GTX 1080 manual playthrough.
 - Review sheets: `review-p277/laquearius-lean-athletic-sand-1x/2x/4x.png`, `laquearius-lean-athletic-8x.png`, `laquearius-diff-8x.png` and `all-schools-frame0-sand-1x/2x/4x.png` (outside the repository). Next: observe exact-head CI, then review P277 on the GTX 1080 and integrate only after approval.
 - Detailed checkpoint: [P277 handoff supplement](ARGOS_HANDOFF_P277.md).
+
+## P277 — 2026-12-29 exact-head CI recorded
+
+- Exact-head CI passed on verified code SHA `b84f3309f5e4f53cddda701169f6719f413d3539` (branch `opencode/p277-arena-physique-readability`, base P276 remote tip `a0fa777feda0262cb8917e2c3beed264088a9366`): Game CI run `52598387460` success and Godot Native CI run `52598387513` success. `main` remains `aaeae4dc515c66f89a000e526c82d0f3efafb6f1`; no PR, merge or release.
+- Local evidence unchanged: Node 828/828, native suite exit 0, atlas SHA-256 `ed714265ad71bcaf6744e1b21eedff683f0a2f34eec805779430cc8ec71ba330`, Laquearius lean/athletic 122 px minimum with silhouette XOR 42, all-school matrix minimum 115 px; 1v1/3v3/5v5 GPU captures inspected.
+- Still pending: Allegro local, desktop exports, sustained P277 frame budget and owner GTX 1080 manual visual/performance review.
+- Next: GTX 1080 review of the P277 atlas/sheets and true-scale Arena captures (Laquearius lean/athletic plus one light and one heavy school); integrate only after that approval.
+- Detailed checkpoint: [P277 handoff supplement](ARGOS_HANDOFF_P277.md).
