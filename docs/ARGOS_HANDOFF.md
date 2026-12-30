@@ -192,3 +192,10 @@
 - Also fixed during verification: weapon-arm guard now drawn after `_fit_silhouette` with remapped elbow/wrist (pugilist cestus-wrap band was being dropped by fit resampling after the head change; native guard caught it, 4 differing pixels after).
 - Local verification (Godot 4.7.2, GTX 1080 gl_compatibility): native suite exit 0 PASS; relevant Node contracts 47/47; atlas export exit 0 (physique `01783505...`); arena captures exit 0 with before/after 1v1/3v3/5v5 stills inspected and delivered as files. Not run: P280 exact-head CI (pending), human playthrough, local Allegro/desktop exports, frame-by-frame playback, sustained re-profile.
 - Detailed checkpoint: [P280 handoff supplement](ARGOS_HANDOFF_P280.md).
+
+
+## P280 — 2026-12-30 exact-head CI recorded
+
+- Exact-head CI passed on verified code SHA `b24d31b6d0cc4827fd32d6e1b443a1797a1e2f38` (branch `opencode/p280-slimmer-proportions`): Game CI run `52824785126` success and Godot Native CI run `52824785174` success. This recording is documentation-only and does not retrigger CI (Markdown paths excluded/ignored); the verified code head is unchanged. No PR, merge, release or `main` change.
+- Before/after arena captures (1v1, 3v3, 5v5) were handed back as files with the task result. Next: owner review of the proportion change, then the integration decision for the P278/P279/P280 stack.
+- Detailed checkpoint: [P280 handoff supplement](ARGOS_HANDOFF_P280.md).

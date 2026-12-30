@@ -1,4 +1,4 @@
-## 2026-12-30 — P280 slimmer proportions and wider arena (local verification; exact-head CI pending)
+## 2026-12-30 — P280 slimmer proportions and wider arena (exact-head CI passed; local verification)
 
 - Slimmer bodies in `scripts/pixel_template_renderer.gd`: base physique profiles lose 1 px of torso/waist/shoulder span, `PHYSIQUE_SILHOUETTE_FLOORS` drop one step (lean 7/6/3/13/3, athletic 9/7/4/15/4, stocky 10/8/5/17/5, heavy 11/9/6/19/6) and rendered clamps follow (torso 5..11, waist 4..10, leg 3..7, shoulder floor 6). The lean-to-heavy rendered progression guards (Node simulation and native suite) keep their shape with the new values; Laquearius now renders lean 5/4/2/6/3 to heavy 9/7/5/12/6.
 
@@ -8,7 +8,7 @@
 
 - Weapon-arm guard robustness: the guard is now drawn after `_fit_silhouette` with elbow/wrist remapped through the same vertical fit, after this pass showed the pugilist cestus-wrap band could be dropped entirely by fit resampling (the native guard caught it; 4 differing pixels after the fix).
 
-- Contract updates with rationale in the P280 handoff: P277 floors/clamps and Laquearius expectations, base-profile strings, side-profile clamp lines, arena scale lines/messages in Node and native suites, plus new `tests/native-slimmer-proportions.test.cjs`. Local evidence: native suite exit 0 PASS, relevant Node contracts 47/47, atlas export exit 0 (physique `01783505...`), GTX 1080 arena captures exit 0 with before/after stills delivered. Exact-head P280 CI, human manual playthrough, local Allegro/desktop exports, frame-by-frame playback and sustained re-profiling remain pending.
+- Contract updates with rationale in the P280 handoff: P277 floors/clamps and Laquearius expectations, base-profile strings, side-profile clamp lines, arena scale lines/messages in Node and native suites, plus new `tests/native-slimmer-proportions.test.cjs`. Local evidence: native suite exit 0 PASS, relevant Node contracts 47/47, atlas export exit 0 (physique `01783505...`), GTX 1080 arena captures exit 0 with before/after stills delivered. Exact-head Game CI run `52824785126` and Godot Native CI run `52824785174` passed on `b24d31b6d0cc4827fd32d6e1b443a1797a1e2f38`. Human manual playthrough, local Allegro/desktop exports, frame-by-frame playback and sustained re-profiling remain pending.
 
 - Isolated on `opencode/p280-slimmer-proportions` from P279 code `883e5ed02b912c8aecf6ad95fd009d775cb0b176`. No PR, merge, release or `main` change. See [P280 handoff](docs/ARGOS_HANDOFF_P280.md).
 

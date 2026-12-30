@@ -40,3 +40,13 @@ Base: P279 branch tip `883e5ed02b912c8aecf6ad95fd009d775cb0b176` (documentation 
 1. Observe exact-head Game CI and Godot Native CI for this branch; fix any contract or native regression before claiming CI verification.
 2. Owner review of the delivered before/after captures, especially 5v5 readability at the new 2x scale.
 3. Integrate the P278/P279/P280 stack only after exact-head CI passes for each branch and the owner approves the proportion change; do not merge or touch `main` from these isolated branches.
+
+
+## Exact-head CI recorded — 2026-12-30
+
+- Verified code head: `b24d31b6d0cc4827fd32d6e1b443a1797a1e2f38` on `opencode/p280-slimmer-proportions`.
+- Exact-head Game CI [52824785126](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52824785126) completed successfully.
+- Exact-head Godot Native CI [52824785174](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52824785174) completed successfully, including the updated slimming contracts and native guards.
+- This documentation-only recording commit does not retrigger CI (Markdown paths are excluded/ignored by both workflows); the verified code head above is unchanged.
+- Before/after arena captures (1v1, 3v3, 5v5) were handed back as files with the task result.
+- No PR, merge, release or `main` change. P280 remains isolated pending the integration decision.
