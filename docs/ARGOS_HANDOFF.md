@@ -183,3 +183,12 @@
 - Exact-head CI passed on verified code SHA `883e5ed02b912c8aecf6ad95fd009d775cb0b176` (branch `opencode/p279-impact-gore-flecks`): Game CI run `52820921560` success and Godot Native CI run `52820921559` success. P278 exact-head CI also passed on `5a8d965579ba0b3898685502e9d90ca476b6f1bf` (runs `52818885470` / `52818885509`, recorded in the P278 supplement). `main` remains unchanged; no PR, merge or release.
 - This recording is documentation-only and does not retrigger CI (Markdown paths excluded/ignored); verified code heads above are unchanged. Next: integration decision for the P278/P279 stack; human manual playthrough still pending if wanted.
 - Detailed checkpoint: [P279 handoff supplement](ARGOS_HANDOFF_P279.md).
+
+
+## P280 — 2026-12-30 slimmer proportions and wider arena (local verification; exact-head CI pending)
+
+- Isolated branch `opencode/p280-slimmer-proportions`, based on P279 code `883e5ed02b912c8aecf6ad95fd009d775cb0b176` (docs tip `7f2fd03...`). Owner-requested proportion change with P277/P278 contracts updated in-branch and explained in the supplement; colours, Domina-like style and per-school identity preserved across all sixteen schools. No combat-simulation, cadence or severed-limb work; no PR/merge/release/`main` change.
+- Slimmer bodies: base profiles -1 torso/waist/shoulder and floors one step lower (lean 7/6/3/13/3 to heavy 11/9/6/19/6) with rendered clamps torso 5..11, waist 4..10, leg 3..7, shoulder floor 6; progression re-simulated all-school and re-guarded in Node/native. Smaller head: crown row removed + helmet one row shorter (chin preserved). Arena: display scales solo 6 to 5, 3v3 5 to 4, 5v5 3 to 2 (lane threshold follows 3v3).
+- Also fixed during verification: weapon-arm guard now drawn after `_fit_silhouette` with remapped elbow/wrist (pugilist cestus-wrap band was being dropped by fit resampling after the head change; native guard caught it, 4 differing pixels after).
+- Local verification (Godot 4.7.2, GTX 1080 gl_compatibility): native suite exit 0 PASS; relevant Node contracts 47/47; atlas export exit 0 (physique `01783505...`); arena captures exit 0 with before/after 1v1/3v3/5v5 stills inspected and delivered as files. Not run: P280 exact-head CI (pending), human playthrough, local Allegro/desktop exports, frame-by-frame playback, sustained re-profile.
+- Detailed checkpoint: [P280 handoff supplement](ARGOS_HANDOFF_P280.md).

@@ -27,15 +27,17 @@ const CLASS_SILHOUETTE_OFFSETS := {
 	"pugilist": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 1, "legWidth": 0, "torsoHeight": -1, "legHeight": 1},
 	"spartan": {"torsoWidth": 0, "waistWidth": -1, "armWidth": 1, "shoulderSpan": 2, "legWidth": 1, "torsoHeight": 0, "legHeight": 0}
 }
+# P280: bases and floors lowered one step for slimmer builds (owner preference); the
+# lean/athletic/stocky/heavy rendered progression below is unchanged in shape.
 # P277: negative school offsets may lean a build, but they may not erase the
 # recruit's physical class. Apply these floors after offsets so every school
 # keeps a readable lean/athletic/stocky/heavy progression at arena scale while
 # positive school offsets still preserve broader or slimmer house identities.
 const PHYSIQUE_SILHOUETTE_FLOORS := {
-	"lean": {"torsoWidth": 8, "waistWidth": 5, "armWidth": 3, "shoulderSpan": 13, "legWidth": 4},
-	"athletic": {"torsoWidth": 10, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 16, "legWidth": 5},
-	"stocky": {"torsoWidth": 11, "waistWidth": 9, "armWidth": 5, "shoulderSpan": 18, "legWidth": 6},
-	"heavy": {"torsoWidth": 12, "waistWidth": 10, "armWidth": 6, "shoulderSpan": 20, "legWidth": 7}
+	"lean": {"torsoWidth": 7, "waistWidth": 6, "armWidth": 3, "shoulderSpan": 13, "legWidth": 3},
+	"athletic": {"torsoWidth": 9, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 15, "legWidth": 4},
+	"stocky": {"torsoWidth": 10, "waistWidth": 8, "armWidth": 5, "shoulderSpan": 17, "legWidth": 5},
+	"heavy": {"torsoWidth": 11, "waistWidth": 9, "armWidth": 6, "shoulderSpan": 19, "legWidth": 6}
 }
 
 var sprite_data: Dictionary = {}
@@ -422,11 +424,11 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var leg_width := int(physique.get("legWidth", 6))
 	var torso_height := int(physique.get("torsoHeight", 14))
 	var leg_height := int(physique.get("legHeight", 10))
-	var profile_torso_width := clampi(torso_width - 2, 6, 11)
-	var profile_waist_width := clampi(waist_width - 2, 5, 10)
+	var profile_torso_width := clampi(torso_width - 2, 5, 11)
+	var profile_waist_width := clampi(waist_width - 2, 4, 10)
 	var profile_arm_width := clampi(arm_width - 1, 2, 5)
 	var profile_shoulder_width := _profile_shoulder_width(physique)
-	var profile_leg_width := clampi(leg_width, 4, 7)
+	var profile_leg_width := clampi(leg_width, 3, 7)
 	var torso_top_y: int = 24 - torso_height
 	var leg_top_y: int = 37 - leg_height
 	var arm_top_y: int = torso_top_y + 2
@@ -557,8 +559,8 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	_draw_articulated_arm_segment(data, elbow, wrist, palette, arm_segment_width)
 	# Most schools wear the manica on the weapon-side forearm; Retiarius is
 	# the historical exception and protects the support/left arm instead.
-	if arm_guard_side in ["weapon", "both"]:
-		_draw_profile_weapon_arm_guard(data, palette, arm_guard_style, elbow, wrist, arm_segment_width)
+	# Weapon-arm guard is drawn after _fit_silhouette below (P280), remapped
+	# through the same vertical fit, so scaling cannot drop its band rows.
 	# A small lit elbow plane gives the joint a readable hinge at native scale.
 	_set_pixel_safe(data, elbow.x, elbow.y, palette["H"])
 	_set_pixel_safe(data, elbow.x + 1, elbow.y, palette["m"])
@@ -630,7 +632,22 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_set_pixel_safe(data, 18 + body_x + arm_lean, 18 + body_y, palette["r"])
 		_set_pixel_safe(data, 13 + body_x + arm_lean, 25 + body_y, palette["R"])
 
+	var fit_top := GRID_H
+	var fit_bottom := -1
+	for fit_y in range(GRID_H):
+		for fit_x in range(GRID_W):
+			if data.get_pixel(fit_x, fit_y).a > 0.0:
+				fit_top = mini(fit_top, fit_y)
+				fit_bottom = maxi(fit_bottom, fit_y)
 	data = _fit_silhouette(data, 32)
+	if arm_guard_side in ["weapon", "both"] and fit_bottom >= fit_top:
+		var fit_height := maxi(1, mini(32, fit_bottom - fit_top + 1))
+		var fit_target_bottom := mini(fit_bottom, GRID_H - 2)
+		var fit_target_top := fit_target_bottom - fit_height + 1
+		var fit_span := maxi(1, fit_bottom - fit_top)
+		var mapped_elbow := Vector2i(elbow.x, fit_target_top + int(round(float(elbow.y - fit_top) * float(fit_height - 1) / float(fit_span))))
+		var mapped_wrist := Vector2i(wrist.x, fit_target_top + int(round(float(wrist.y - fit_top) * float(fit_height - 1) / float(fit_span))))
+		_draw_profile_weapon_arm_guard(data, palette, arm_guard_style, mapped_elbow, mapped_wrist, arm_segment_width)
 
 	# P279 impact gore: deterministic flecks on the struck torso only; hit frames
 	# 0-2 carry three, stagger frames taper to two, knockdown settles to one.
@@ -674,9 +691,9 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 
 
 func _profile_shoulder_width(physique: Dictionary) -> int:
-	# A seven-pixel floor lets lean recruits stay one pixel narrower through the
-	# shoulders than athletic recruits in the lightest schools; athletic starts at 9.
-	return clampi(int(physique.get("shoulderSpan", 16)) - 7, 7, 13)
+	# P280: a six-pixel floor lets lean recruits stay narrower through the
+	# shoulders than athletic recruits in the lightest schools; athletic starts at 8.
+	return clampi(int(physique.get("shoulderSpan", 16)) - 7, 6, 13)
 
 
 func _draw_profile_shoulder_mass(image: Image, palette: Dictionary, left: int, top: int, width: int, armor: String, bare_torso: bool, school_shape: String = "balanced", physique_shape: String = "athletic") -> void:
@@ -941,19 +958,21 @@ func _profile_shadow_palette(palette: Dictionary) -> Dictionary:
 
 func _draw_profile_head(image: Image, palette: Dictionary, seed: int, helmet_style: String, helmet_art: Dictionary, layers: Dictionary, body_x: int = 0, body_y: int = 0, school_id: String = "") -> void:
 	# A compact cranial wedge, brow, nose bridge and jaw avoid the oversized spherical head.
+	# P280: crown row removed and face stamped one pixel lower, so the head
+	# silhouette sits one pixel smaller while chin/jaw anchoring is preserved.
 	var face_rows := [
-		"..KKKK..", ".KHHMMK.", "KHHMMMMK", "KMMMMMMK",
+		".KHHMMK.", "KHHMMMMK", "KMMMMMMK",
 		".KMMMMK.", "..KSSK.."
 	]
 	var head_x := 14 + body_x
 	var head_y := 4 + body_y
-	_stamp(image, face_rows, head_x, head_y, palette)
+	_stamp(image, face_rows, head_x, head_y + 1, palette)
 	if helmet_style == "none":
 		_stamp_scaled_rows(image, layers.get("hair", []), head_x + 1, head_y - 1, palette, 8, 0, 0, 0, 6)
 		_draw_personal_hair(image, palette, seed, head_x, head_y)
 	else:
 		var helmet_rows: Variant = helmet_art.get(helmet_style, helmet_art.get("crest", []))
-		_stamp_scaled_rows(image, helmet_rows, head_x, body_y, palette, 8, 0, 0, 0, 7)
+		_stamp_scaled_rows(image, helmet_rows, head_x, body_y + 1, palette, 8, 0, 0, 0, 6)
 		if helmet_style != "hood":
 			# A tiny hard highlight gives the iron crown a readable light-facing plane at 32x40.
 			_pixel_line(image, head_x + 1, head_y + 1, head_x + 3, head_y, palette["k"])
@@ -1681,22 +1700,22 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 		"lean", "lithe", "slight":
 			canonical_physique = "lean"
 			# Long legs, narrow ribs, compact arms and a sharply tapered hip.
-			profile = {"torsoWidth": 9, "waistWidth": 6, "armWidth": 3, "shoulderSpan": 14, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 11, "legHeight": 17}
+			profile = {"torsoWidth": 8, "waistWidth": 5, "armWidth": 3, "shoulderSpan": 13, "legWidth": 4, "shoulderCaps": false, "torsoHeight": 11, "legHeight": 17}
 		"heavy", "powerful", "muscular":
 			canonical_physique = "heavy"
 			# Deep chest, broad shoulder line, thick forearms/thighs and shorter legs.
-			profile = {"torsoWidth": 13, "waistWidth": 11, "armWidth": 6, "shoulderSpan": 21, "legWidth": 7, "shoulderCaps": false, "torsoHeight": 15, "legHeight": 11}
+			profile = {"torsoWidth": 12, "waistWidth": 10, "armWidth": 6, "shoulderSpan": 20, "legWidth": 7, "shoulderCaps": false, "torsoHeight": 15, "legHeight": 11}
 		"stocky", "compact":
 			canonical_physique = "stocky"
 			# Compact trunk, wide hip bridge and dense lower body.
-			profile = {"torsoWidth": 12, "waistWidth": 10, "armWidth": 5, "shoulderSpan": 19, "legWidth": 6, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 13}
+			profile = {"torsoWidth": 11, "waistWidth": 9, "armWidth": 5, "shoulderSpan": 18, "legWidth": 6, "shoulderCaps": false, "torsoHeight": 12, "legHeight": 13}
 		"athletic":
 			canonical_physique = "athletic"
 			# Defined shoulders and limbs with balanced torso/leg proportions.
-			profile = {"torsoWidth": 11, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 17, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 14}
+			profile = {"torsoWidth": 10, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 16, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 14}
 		_:
 			canonical_physique = "athletic"
-			profile = {"torsoWidth": 11, "waistWidth": 8, "armWidth": 4, "shoulderSpan": 17, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 14}
+			profile = {"torsoWidth": 10, "waistWidth": 7, "armWidth": 4, "shoulderSpan": 16, "legWidth": 5, "shoulderCaps": false, "torsoHeight": 13, "legHeight": 14}
 	var class_id := str(fighter.get("classId", "murmillo"))
 	var class_offsets: Dictionary = CLASS_SILHOUETTE_OFFSETS.get(class_id, {})
 	for dimension in ["torsoWidth", "waistWidth", "armWidth", "shoulderSpan", "legWidth", "torsoHeight", "legHeight"]:
@@ -1707,11 +1726,11 @@ func _physique_profile(fighter: Dictionary, kit: Dictionary) -> Dictionary:
 	for dimension in physique_floors.keys():
 		profile[dimension] = maxi(int(profile.get(dimension, 0)), int(physique_floors[dimension]))
 	# Keep the four physical builds distinct after school-specific silhouette offsets.
-	profile["torsoWidth"] = clampi(int(profile["torsoWidth"]), 8, 13)
+	profile["torsoWidth"] = clampi(int(profile["torsoWidth"]), 7, 13)
 	profile["waistWidth"] = clampi(int(profile["waistWidth"]), 5, int(profile["torsoWidth"]) - 1)
 	profile["armWidth"] = clampi(int(profile["armWidth"]), 3, 6)
 	profile["shoulderSpan"] = clampi(int(profile["shoulderSpan"]), int(profile["torsoWidth"]) + 4, 21)
-	profile["legWidth"] = clampi(int(profile["legWidth"]), 4, 7)
+	profile["legWidth"] = clampi(int(profile["legWidth"]), 3, 7)
 	profile["torsoHeight"] = clampi(int(profile["torsoHeight"]), 11, 15)
 	profile["legHeight"] = clampi(int(profile["legHeight"]), 11, 17)
 	profile["physiqueId"] = canonical_physique

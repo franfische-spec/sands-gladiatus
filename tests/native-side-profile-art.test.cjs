@@ -22,9 +22,9 @@ test('combatants use a side-facing profile rather than a symmetric frontal body'
 });
 
 test('profile proportions, helmet and shield no longer reuse broad frontal silhouettes', () => {
-  assert.match(renderer, /var profile_torso_width := clampi\(torso_width - 2, 6, 11\)/);
+  assert.match(renderer, /var profile_torso_width := clampi\(torso_width - 2, 5, 11\)/);
   assert.match(renderer, /var head_x := 14 \+ body_x/);
-  assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 4, 7\)/);
+  assert.match(renderer, /var profile_leg_width := clampi\(leg_width, 3, 7\)/);
   assert.match(renderer, /var near_leg_x := int\(leg_layout\.get\("nearX", 0\)\)/);
   assert.ok(renderer.includes("var shoulder_x := torso_left + profile_torso_width - 1"));
   assert.ok(renderer.includes("var profile_shoulder_width := _profile_shoulder_width(physique)"));
@@ -94,9 +94,9 @@ test('near and far limbs remain separate and the forward arm reaches the weapon 
 });
 
 test('5v5 retains a smaller integer scale than 1v1 and 3v3', () => {
-  assert.match(stage, /_team_display_scale = 5\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 3\.0/);
-  assert.match(native, /Native 5v5 arena did not reduce to the 3x integer scale for team readability/);
-  assert.match(native, /Native 3v3 arena did not apply the 5x hero scale for desktop readability/);
+  assert.match(stage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 2\.0/);
+  assert.match(native, /Native 5v5 arena did not reduce to the 2x integer scale for team readability/);
+  assert.match(native, /Native 3v3 arena did not apply the 4x hero scale for desktop readability/);
 });
 
 test('shield-side support arm keeps its shield grip anchored while the elbow articulates', () => {
@@ -120,7 +120,7 @@ test('every school has a distinct pixel-scale weapon forearm guard family', () =
   assert.equal(new Set(styles).size, 16, 'each fighting school should own a recognisable forearm guard treatment');
   assert.match(renderer, /func _draw_profile_weapon_arm_guard/);
   assert.match(renderer, /func _draw_profile_arm_guard_band/);
-  assert.match(renderer, /if arm_guard_side in \["weapon", "both"\]:\s+_draw_profile_weapon_arm_guard\(data, palette, arm_guard_style, elbow, wrist, arm_segment_width\)/);
+  assert.match(renderer, /if arm_guard_side in \["weapon", "both"\] and fit_bottom >= fit_top:[\s\S]*?_draw_profile_weapon_arm_guard\(data, palette, arm_guard_style, mapped_elbow, mapped_wrist, arm_segment_width\)/);
   assert.match(renderer, /var band_progress := 0\.68/);
   assert.match(renderer, /"cestus-wrap":[\s\S]*?band_offsets = \[-0\.8, 0\.8\][\s\S]*?band_progress = 0\.25/);
   assert.match(renderer, /"heavy-manica":[\s\S]*?band_offsets = \[-1\.0, 0\.0, 1\.0\][\s\S]*?band_progress = 0\.25/);

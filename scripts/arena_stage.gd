@@ -22,8 +22,10 @@ var _team_sprites: Dictionary = {}
 var _team_sprite_catalog: Dictionary = {}
 var _status_overlay
 var _crowd_overlay: ArenaCrowdOverlay
-const SOLO_DISPLAY_SCALE := 6.0
-var _team_display_scale := 4.0
+# P280: fighters render one display step smaller so the arena reads wider;
+# lane-depth enlargement follows the 3v3 scale (4.0) as before.
+const SOLO_DISPLAY_SCALE := 5.0
+var _team_display_scale := 3.0
 var _floor_y := 0.0
 var _player_x := 0.0
 var _enemy_x := 0.0
@@ -173,7 +175,7 @@ func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary
 	# Keep source pixels on an integer grid at every team size; lane depth remains in floor position and draw order.
 	# Keep every team fighter prominent at desktop distance with a crisp, uniform pixel footprint.
 	# 3v3 fighters stay prominent at a five-pixel grid; 5v5 uses a tighter integer grid to prevent crowding.
-	_team_display_scale = 5.0 if maxi(players.size(), enemies.size()) <= 3 else 3.0
+	_team_display_scale = 4.0 if maxi(players.size(), enemies.size()) <= 3 else 2.0
 	for actor in players:
 		if actor is Dictionary:
 			_ensure_team_sprite(actor, false, sprite_data)
@@ -263,7 +265,7 @@ func _update_team_battle(battle: Dictionary) -> void:
 	var player_count := 0
 	var enemy_count := 0
 	var status_entries: Array[Dictionary] = []
-	var enlarged_team_view := _team_display_scale >= 5.0
+	var enlarged_team_view := _team_display_scale >= 4.0
 	var floor_line := size.y * (0.82 if enlarged_team_view else 0.80)
 	var lane_depth_scale := 1.15 if enlarged_team_view else 0.88
 	for side_index in range(2):

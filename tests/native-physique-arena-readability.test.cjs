@@ -62,19 +62,19 @@ function renderedDimensions(school, physique) {
   for (const [dimension, floor] of Object.entries(floors[physique] || {})) {
     profile[dimension] = Math.max(profile[dimension], floor);
   }
-  profile.torsoWidth = clamp(profile.torsoWidth, 8, 13);
+  profile.torsoWidth = clamp(profile.torsoWidth, 7, 13);
   profile.waistWidth = clamp(profile.waistWidth, 5, profile.torsoWidth - 1);
   profile.armWidth = clamp(profile.armWidth, 3, 6);
   profile.shoulderSpan = clamp(profile.shoulderSpan, profile.torsoWidth + 4, 21);
-  profile.legWidth = clamp(profile.legWidth, 4, 7);
+  profile.legWidth = clamp(profile.legWidth, 3, 7);
   profile.torsoHeight = clamp(profile.torsoHeight, 11, 15);
   profile.legHeight = clamp(profile.legHeight, 11, 17);
   return {
-    torso: clamp(profile.torsoWidth - 2, 6, 11),
-    waist: clamp(profile.waistWidth - 2, 5, 10),
+    torso: clamp(profile.torsoWidth - 2, 5, 11),
+    waist: clamp(profile.waistWidth - 2, 4, 10),
     arm: clamp(profile.armWidth - 1, 2, 5),
-    shoulder: clamp(profile.shoulderSpan - 7, 7, 13),
-    leg: clamp(profile.legWidth, 4, 7),
+    shoulder: clamp(profile.shoulderSpan - 7, 6, 13),
+    leg: clamp(profile.legWidth, 3, 7),
     torsoHeight: profile.torsoHeight,
     legHeight: profile.legHeight
   };
@@ -82,6 +82,7 @@ function renderedDimensions(school, physique) {
 
 test('physique silhouette floors are applied after school offsets and preserve every school', () => {
   assert.match(renderer, /const PHYSIQUE_SILHOUETTE_FLOORS := \{/);
+  assert.match(renderer, /# P280: bases and floors lowered one step for slimmer builds/);
   for (const physique of PHYSIQUES) {
     assert.ok(floors[physique], `missing floor profile for ${physique}`);
     assert.equal(Object.keys(floors[physique]).length, 5, `${physique} floor profile must cover the five width dimensions`);
@@ -120,10 +121,10 @@ test('Laquearius lean vs athletic gets an arena-readable geometry step in every 
   const athletic = renderedDimensions('laquearius', 'athletic');
   const stocky = renderedDimensions('laquearius', 'stocky');
   const heavy = renderedDimensions('laquearius', 'heavy');
-  assert.deepEqual(lean, { torso: 6, waist: 5, arm: 2, shoulder: 7, leg: 4, torsoHeight: 11, legHeight: 17 });
-  assert.deepEqual(athletic, { torso: 8, waist: 6, arm: 3, shoulder: 9, leg: 5, torsoHeight: 12, legHeight: 16 });
-  assert.deepEqual(stocky, { torso: 9, waist: 7, arm: 4, shoulder: 11, leg: 6, torsoHeight: 11, legHeight: 15 });
-  assert.deepEqual(heavy, { torso: 10, waist: 8, arm: 5, shoulder: 13, leg: 7, torsoHeight: 14, legHeight: 13 });
+  assert.deepEqual(lean, { torso: 5, waist: 4, arm: 2, shoulder: 6, leg: 3, torsoHeight: 11, legHeight: 17 });
+  assert.deepEqual(athletic, { torso: 7, waist: 5, arm: 3, shoulder: 8, leg: 4, torsoHeight: 12, legHeight: 16 });
+  assert.deepEqual(stocky, { torso: 8, waist: 6, arm: 4, shoulder: 10, leg: 5, torsoHeight: 11, legHeight: 15 });
+  assert.deepEqual(heavy, { torso: 9, waist: 7, arm: 5, shoulder: 12, leg: 6, torsoHeight: 14, legHeight: 13 });
   assert.ok(athletic.torso - lean.torso >= 2, 'Laquearius lean/athletic torso width must differ by at least 2 px');
   assert.ok(athletic.shoulder - lean.shoulder >= 2, 'Laquearius lean/athletic shoulder width must differ by at least 2 px');
   assert.ok(athletic.waist - lean.waist >= 1, 'Laquearius lean/athletic waist width must differ');
@@ -131,7 +132,7 @@ test('Laquearius lean vs athletic gets an arena-readable geometry step in every 
 });
 
 test('native integration and shoulder renderer encode the P277 readability gate', () => {
-  assert.match(renderer, /func _profile_shoulder_width\(physique: Dictionary\) -> int:[\s\S]*?return clampi\(int\(physique\.get\("shoulderSpan", 16\)\) - 7, 7, 13\)/);
+  assert.match(renderer, /func _profile_shoulder_width\(physique: Dictionary\) -> int:[\s\S]*?return clampi\(int\(physique\.get\("shoulderSpan", 16\)\) - 7, 6, 13\)/);
   for (const token of [
     'P277: school offsets must preserve a readable rendered physique progression',
     'lean/athletic %s width collapsed below a two-pixel arena-scale step',
