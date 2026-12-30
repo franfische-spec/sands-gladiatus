@@ -1,3 +1,16 @@
+## 2026-12-30 — P278 combat articulation weight transfer (local verification; exact-head CI pending)
+
+- `locomotion_frame_descriptor` in `scripts/pixel_template_renderer.gd`: at stride extremes (phases 2 and 6) only the swinging leg (authored FootY already raised) gains gait `footLift`/`kneeBias`; the planted support foot and knee keep their authored ground contact. Non-extreme phases, `bodyY`, `torsoLean`, stride and arm swing are unchanged, so grips, pivots, armor layers, pose IDs/order and P277 silhouettes are preserved.
+
+- Baseline mobile/hunter gaits rendered the planted foot at -1 (authored 0) at the extremes and floated 1 px above neighbouring gait phases (bbox y 5..36 vs 6..37). After the change the planted foot/knee stay authored in all 16 extreme cases, extreme bounding boxes align at 6..37, pixel diffs are confined to phases 2/6 in mobile/hunter schools, and murmillo (no footLift) is unchanged.
+
+- Added a mobile/hunter support-transfer regression in `tests/godot_native_test.gd` (with footfall-dust anchors recalculated for the straighter support knee: 25/7/13/14/24 to 24/8/14/15/23) and `tests/native-locomotion-weight-transfer.test.cjs`.
+
+- Local Godot 4.7.2 evidence: native suite exit 0 PASS; Node 832/832; atlas export exit 0 with physique SHA-256 `ed714265ad71bcaf6744e1b21eedff683f0a2f34eec805779430cc8ec71ba330`, weapon attack `632ca4bd496d2592c7b5deb251706d8a0dcf5a641d0c2a099d052593564a8c63` and school recovery `ce49f95066f2781311497af5d226d88282e4c7296dfa6056a3f2d8bee053495f` all unchanged; GTX 1080 arena captures exit 0 and inspected. Exact-head P278 CI, human manual playthrough, local Allegro/desktop exports and frame-by-frame playback review remain pending.
+
+- Isolated on `opencode/p278-animation-articulation` from P277 tip `65aa0a0c4183d081df77656c4a2b3c085c81970b` (verified P277 code `b84f3309f5e4f53cddda701169f6719f413d3539`). No PR, merge, release or `main` change. See [P278 handoff](docs/ARGOS_HANDOFF_P278.md).
+
+
 ## 2026-12-29 — P277 arena physique readability (exact-head CI and GTX 1080 review passed)
 
 - Added `PHYSIQUE_SILHOUETTE_FLOORS` after school offsets in `scripts/pixel_template_renderer.gd` so negative class offsets cannot collapse lean, athletic, stocky and heavy builds into the same widths. Lean/athletic/stocky/heavy floors are 8/5/3/13/4, 10/8/4/16/5, 11/9/5/18/6 and 12/10/6/20/7 for torso/waist/arm/shoulder/leg width; positive school offsets still preserve house identity.

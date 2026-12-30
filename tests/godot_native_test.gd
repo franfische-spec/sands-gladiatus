@@ -1233,6 +1233,28 @@ func _run_suite() -> void:
 		var heavy_gait_image: Image = pixel_renderer.render_locomotion_frame(heavy_gait_fighter, 2, false, false)
 		if _count_different_pixels(lean_gait_image, heavy_gait_image, 0, 31, 0, 39) < 4:
 			failures.append("Lean and heavy recruit physiques did not produce different locomotion weight.")
+		# P278: at stride extremes only the swinging leg gains profile lift/bend;
+		# the planted support foot and knee keep authored ground contact so weight
+		# visibly transfers onto the support leg in approach and retreat.
+		for support_stance_id in ["mobile", "hunter"]:
+			var support_fighter: Dictionary = lean_physique.duplicate(true)
+			support_fighter["stanceProfile"] = support_stance_id
+			for support_retreat in [false, true]:
+				var support_frames: Array = database.sprites.get("templates", {}).get("retreatFrames" if support_retreat else "locomotionFrames", [])
+				for support_phase in [2, 6]:
+					if support_phase >= support_frames.size():
+						continue
+					var authored_frame: Dictionary = support_frames[support_phase]
+					var gait_descriptor: Dictionary = pixel_renderer.locomotion_frame_descriptor(support_fighter, support_phase, support_retreat)
+					for foot_key in ["frontFootY", "backFootY"]:
+						if int(authored_frame.get(foot_key, 0)) == 0 and int(gait_descriptor.get(foot_key, 99)) != 0:
+							failures.append("P278 gait support foot left the ground at a stride extreme (%s retreat=%s phase=%d %s)." % [support_stance_id, str(support_retreat), support_phase, foot_key])
+						if int(authored_frame.get(foot_key, 0)) < 0 and int(gait_descriptor.get(foot_key, 0)) > int(authored_frame.get(foot_key, 0)):
+							failures.append("P278 gait swinging foot lost its authored lift at a stride extreme (%s retreat=%s phase=%d %s)." % [support_stance_id, str(support_retreat), support_phase, foot_key])
+					for knee_key in ["frontKnee", "backKnee"]:
+						var matching_foot_key := "frontFootY" if knee_key == "frontKnee" else "backFootY"
+						if int(authored_frame.get(matching_foot_key, 0)) == 0 and int(gait_descriptor.get(knee_key, 99)) != int(authored_frame.get(knee_key, 0)):
+							failures.append("P278 gait support knee bent at a stride extreme (%s retreat=%s phase=%d %s)." % [support_stance_id, str(support_retreat), support_phase, knee_key])
 
 		var retreat_descriptors: Array = database.sprites.get("templates", {}).get("retreatFrames", [])
 		if retreat_descriptors.size() != 8:
@@ -1407,17 +1429,17 @@ func _run_suite() -> void:
 		var advance_anchor: Vector2 = advance_dust.get("anchor", Vector2.ZERO)
 		if advance_dust.is_empty() or float(advance_dust.get("direction", 0.0)) >= 0.0:
 			failures.append("Forward footfalls did not emit dust trailing behind the planted foot.")
-		if not is_equal_approx(advance_anchor.x, 25.0) or not is_equal_approx(advance_anchor.y, 40.0):
+		if not is_equal_approx(advance_anchor.x, 24.0) or not is_equal_approx(advance_anchor.y, 40.0):
 			failures.append("Forward footfall dust did not anchor to the authored planted lead foot.")
 		fighter_view.set_facing(-1)
 		var mirrored_advance_dust: Dictionary = fighter_view._footfall_dust_profile()
-		if not is_equal_approx(float(mirrored_advance_dust.get("anchor", Vector2.ZERO).x), 7.0):
+		if not is_equal_approx(float(mirrored_advance_dust.get("anchor", Vector2.ZERO).x), 8.0):
 			failures.append("Footfall dust did not mirror from the authored lead foot for a left-facing gladiator.")
 		fighter_view.set_facing(1)
 		fighter_view.frame_cursor = 6
 		var alternate_advance_dust: Dictionary = fighter_view._footfall_dust_profile()
 		var alternate_advance_anchor: Vector2 = alternate_advance_dust.get("anchor", Vector2.ZERO)
-		if not is_equal_approx(alternate_advance_anchor.x, 13.0) or not is_equal_approx(alternate_advance_anchor.y, 39.0):
+		if not is_equal_approx(alternate_advance_anchor.x, 14.0) or not is_equal_approx(alternate_advance_anchor.y, 39.0):
 			failures.append("The second walking footfall did not follow the authored rear-foot contact and stance offset.")
 		fighter_view.set_combat_pose("retreat")
 		fighter_view.frame_cursor = 2
@@ -1425,12 +1447,12 @@ func _run_suite() -> void:
 		var retreat_anchor: Vector2 = retreat_dust.get("anchor", Vector2.ZERO)
 		if float(retreat_dust.get("direction", 0.0)) <= 0.0:
 			failures.append("Retreat footfalls did not throw sand in the reverse travel direction.")
-		if not is_equal_approx(retreat_anchor.x, 14.0) or not is_equal_approx(retreat_anchor.y, 39.0):
+		if not is_equal_approx(retreat_anchor.x, 15.0) or not is_equal_approx(retreat_anchor.y, 39.0):
 			failures.append("Retreat dust did not follow the authored planted rear foot.")
 		fighter_view.frame_cursor = 6
 		var alternate_retreat_dust: Dictionary = fighter_view._footfall_dust_profile()
 		var alternate_retreat_anchor: Vector2 = alternate_retreat_dust.get("anchor", Vector2.ZERO)
-		if not is_equal_approx(alternate_retreat_anchor.x, 24.0) or not is_equal_approx(alternate_retreat_anchor.y, 40.0):
+		if not is_equal_approx(alternate_retreat_anchor.x, 23.0) or not is_equal_approx(alternate_retreat_anchor.y, 40.0):
 			failures.append("The second retreat footfall did not follow the authored planted lead foot.")
 		fighter_view.set_combat_pose("guard")
 		if not fighter_view._footfall_dust_profile().is_empty():

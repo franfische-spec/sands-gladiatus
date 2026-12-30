@@ -13,6 +13,7 @@
 - [ ] P275 physique readability: make lean/athletic/stocky/heavy anatomy visibly distinct across all sixteen schools while preserving school identity, equipment layers, weapon grips, grounded feet and all 24 approved poses. Exact-head CI and GTX 1080 visual review pending.
 - [x] P276 full-track physique readability: all 16 schools × 24 pose frames × 6 physique pairs pass the 80-pixel body-region threshold; Laquearius lean/athletic pose distinction corrected without moving grips, feet or frame IDs. Exact-head Game CI passed 824/824 on Ubuntu and Windows; Godot Native CI passed all 58 required steps, including atlas/Allegro, Arena captures, sustained performance profile and Windows/Linux exports. Hosted performance used Mesa llvmpipe (p95 16.67 ms); manual GTX 1080 visual/performance review remains pending. Verified code SHA: `53e0b4f8f530773c0519f559c33b3511120b0c23`.
 - [x] P277 arena physique readability: enforce per-physique silhouette floors after school offsets so lean/athletic/stocky/heavy keep a readable width progression at real arena scale; lower the shoulder-width floor from 8 to 7 px; strengthen the Laquearius lean/athletic pair and add all-school native/Node progression guards. Local Godot 4.7.2 verification passed (Node 828/828, atlas SHA `ed714265...`, native suite exit 0, GPU arena captures exit 0). Exact-head Game CI `52598387460` and Godot Native CI `52598387513` passed on `b84f3309f5e4f53cddda701169f6719f413d3539`; owner GTX 1080 visual and sustained frame-budget review passed on the same code (stable p95/p99/max 16.67 ms, 0 frames over budget in 1v1/3v3/5v5). P277 is approved for the integration decision and remains isolated from `main`.
+- [ ] P278 combat articulation weight transfer: at gait stride extremes only the swinging leg gains profile foot lift/knee bend while the planted support foot and knee keep authored ground contact, so mobile/hunter approach and retreat settle onto the support leg instead of floating 1 px; preserve all pose IDs, grips, pivots, armor layers and P277 silhouettes. Local Godot 4.7.2 verification passed (Node 832/832, native suite exit 0, physique/attack/recovery atlas hashes unchanged, GTX 1080 arena captures exit 0); exact-head CI pending.
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
@@ -34,7 +35,8 @@
 > **P274 historical handoff supplement:** [docs/ARGOS_HANDOFF_P274.md](docs/ARGOS_HANDOFF_P274.md).
 > **P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md](docs/ARGOS_HANDOFF_P275.md).
 > **P276 historical handoff supplement:** [docs/ARGOS_HANDOFF_P276.md](docs/ARGOS_HANDOFF_P276.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P277.md](docs/ARGOS_HANDOFF_P277.md).
+> **P277 historical handoff supplement:** [docs/ARGOS_HANDOFF_P277.md](docs/ARGOS_HANDOFF_P277.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P278.md](docs/ARGOS_HANDOFF_P278.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 

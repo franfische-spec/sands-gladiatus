@@ -156,3 +156,13 @@
 - Sustained profile (official tool plus a temporary, deleted p50 sampling copy; exit 0): stable window p95/p99/max 16.67 ms with 0/301 frames over 16.67 ms in 1v1, 3v3 and 5v5; stable p50 16.67/16.67/16.66 ms; startup spikes separated (max 145.37/134.37/143.11 ms). 661 frames rendered per 11 s scenario, still active at the end.
 - Verdict: approved for the integration decision. Documentation-only change on this branch; no renderer, `main`, PR, merge or release changes. Not run on this PC: human manual playthrough, local Allegro, local desktop exports.
 - Detailed checkpoint: [P277 handoff supplement](ARGOS_HANDOFF_P277.md).
+
+
+## P278 — 2026-12-30 combat articulation weight transfer (local verification; exact-head CI pending)
+
+- Isolated branch `opencode/p278-animation-articulation`, based on P277 tip `65aa0a0c4183d081df77656c4a2b3c085c81970b` (verified P277 code `b84f3309f5e4f53cddda701169f6719f413d3539`). `main` and P271-P277 history are unchanged; no PR, merge or release.
+- Verified baseline first: mobile/hunter gait profiles lifted the planted support foot at stride extremes (authored 0 rendered -1 at approach phases 2/6 and retreat phases 2/6) and bent the planted knee, so extreme frames floated 1 px above neighbouring gait phases (bbox y 5..36 vs 6..37). Strike/recoil/recovery were inspected and left untouched (attack/recovery atlas hashes unchanged).
+- Change (locomotion descriptor only): at lift phases 2 and 6 only the swinging leg (authored FootY < 0) gains `footLift`/`kneeBias`; the planted support foot/knee keep authored contact. `bodyY`, `torsoLean`, stride, arm swing, pose IDs/order, grips, pivots, armor layers and P277 silhouettes are preserved. After: planted foot stays 0 in all 16 extreme cases, bounding boxes align at 6..37, diffs confined to phases 2/6 in mobile/hunter schools, murmillo unchanged.
+- Local verification (owner Windows PC, Godot 4.7.2, GTX 1080 gl_compatibility): `godot_native_test.gd` exit 0 PASS after recalculating five footfall-dust anchors for the straighter support knee; `node --test` 832/832; atlas export exit 0 with physique `ed714265...`, weapon attack `632ca4bd...` and school recovery `ce49f950...` hashes unchanged; arena captures exit 0 with 1v1/3v3/5v5 stills and sequences inspected. Not run: exact-head P278 CI, human manual playthrough, local Allegro/desktop exports, frame-by-frame playback review.
+- Review sheets: `review-p278/gait-baseline-sand-2x.png`, `gait-after-sand-2x.png`, 4x equivalents and cell crops (outside the repository); temporary gait/variant tools were deleted uncommitted. Next: observe exact-head CI, then review gait extremes in motion and integrate only after approval.
+- Detailed checkpoint: [P278 handoff supplement](ARGOS_HANDOFF_P278.md).

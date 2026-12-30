@@ -74,11 +74,20 @@ func locomotion_frame_descriptor(fighter: Dictionary, frame_index: int, retreat:
 	var lean_key := "retreatLean" if retreat else "approachLean"
 	frame["torsoLean"] = clampi(int(frame.get("torsoLean", 0)) + int(profile.get(lean_key, 0)), -3, 3)
 	var knee_bias := int(profile.get("kneeBias", 0))
-	frame["backKnee"] = clampi(int(frame.get("backKnee", 0)) + knee_bias, 0, 2)
-	frame["frontKnee"] = clampi(int(frame.get("frontKnee", 0)) + knee_bias, 0, 2)
+	# P278 weight transfer: at stride extremes (lift phases 2 and 6) only the
+	# swinging leg (authored FootY already raised) gains lift and knee bend.
+	# The planted support foot and knee keep their authored ground contact, so
+	# body weight visibly settles onto the support leg instead of floating.
+	var back_swinging := int(frame.get("backFootY", 0)) < 0
+	var front_swinging := int(frame.get("frontFootY", 0)) < 0
+	var at_stride_extreme := int(lift_cycle[phase]) != 0
+	var back_knee_bias := knee_bias if (not at_stride_extreme or back_swinging) else 0
+	var front_knee_bias := knee_bias if (not at_stride_extreme or front_swinging) else 0
+	frame["backKnee"] = clampi(int(frame.get("backKnee", 0)) + back_knee_bias, 0, 2)
+	frame["frontKnee"] = clampi(int(frame.get("frontKnee", 0)) + front_knee_bias, 0, 2)
 	var foot_lift := int(profile.get("footLift", 0)) * int(lift_cycle[phase])
-	frame["backFootY"] = clampi(int(frame.get("backFootY", 0)) - foot_lift, -2, 0)
-	frame["frontFootY"] = clampi(int(frame.get("frontFootY", 0)) - foot_lift, -2, 0)
+	frame["backFootY"] = clampi(int(frame.get("backFootY", 0)) - (foot_lift if back_swinging else 0), -2, 0)
+	frame["frontFootY"] = clampi(int(frame.get("frontFootY", 0)) - (foot_lift if front_swinging else 0), -2, 0)
 	var arm_swing := int(profile.get("armSwing", 0)) * int(arm_cycle[phase]) * travel_direction
 	frame["weaponArmX"] = int(frame.get("weaponArmX", 0)) + arm_swing
 	frame["supportArmX"] = int(frame.get("supportArmX", 0)) - arm_swing
