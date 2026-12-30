@@ -1,4 +1,4 @@
-## 2026-12-30 — P279 impact gore flecks (local verification; exact-head CI pending)
+## 2026-12-30 — P279 impact gore flecks (exact-head CI passed; local verification)
 
 - `render_frame` in `scripts/pixel_template_renderer.gd`: when the pose override is one of the six authored `impactFrames`, draw deterministic blood flecks on the struck torso after `_fit_silhouette` (anchored to the fitted silhouette centre): hit frames draw three, stagger frames two, knockdown one, alternating the existing blood palette entries `r`/`R`. Attack, recovery, defence, locomotion and combat poses are untouched.
 
@@ -6,7 +6,7 @@
 
 - Added a retiarius impact-gore guard in `tests/godot_native_test.gd` and `tests/native-impact-gore-flecks.test.cjs`. An earlier pre-fit placement was measured first and merged away by silhouette scaling for some seeds, so flecks are drawn post-fit; the native guard caught that case.
 
-- Local Godot 4.7.2 evidence: native suite exit 0 PASS; GTX 1080 arena captures exit 0 and inspected (staggered fighter shows torso flecks in crop, no grip/clipping regression). Exact-head P279 CI, human manual playthrough, local Allegro/desktop exports and frame-by-frame playback review remain pending.
+- Local Godot 4.7.2 evidence: native suite exit 0 PASS; GTX 1080 arena captures exit 0 and inspected (staggered fighter shows torso flecks in crop, no grip/clipping regression). Exact-head Game CI run `52820921560` and Godot Native CI run `52820921559` passed on `883e5ed02b912c8aecf6ad95fd009d775cb0b176`. Human manual playthrough, local Allegro/desktop exports and frame-by-frame playback review remain pending.
 
 - Isolated on `opencode/p279-impact-gore-flecks` from P278 tip `5a8d965579ba0b3898685502e9d90ca476b6f1bf` (P278 exact-head CI passed; see P278 handoff). No PR, merge, release or `main` change. See [P279 handoff](docs/ARGOS_HANDOFF_P279.md).
 

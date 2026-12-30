@@ -176,3 +176,10 @@
 - Arena captures on the GTX 1080 (`gl_compatibility`, exit 0): 1v1/3v3/5v5 stills and sequences inspected; staggered fighter shows torso flecks, no clipping/grip regression. Not run: P279 exact-head CI (pending), human manual playthrough, local Allegro/desktop exports, frame-by-frame playback review.
 - Scope note: larger preference items (slender bodies/small heads, arena rescaling, cadence changes, severed-limb/gore assets) were deliberately not attempted in this minimal pass because they would undo approved P277/P278 contracts; the impact-only hook is the safe first step. See the P279 supplement for the decision record.
 - Detailed checkpoint: [P279 handoff supplement](ARGOS_HANDOFF_P279.md).
+
+
+## P279 — 2026-12-30 exact-head CI recorded
+
+- Exact-head CI passed on verified code SHA `883e5ed02b912c8aecf6ad95fd009d775cb0b176` (branch `opencode/p279-impact-gore-flecks`): Game CI run `52820921560` success and Godot Native CI run `52820921559` success. P278 exact-head CI also passed on `5a8d965579ba0b3898685502e9d90ca476b6f1bf` (runs `52818885470` / `52818885509`, recorded in the P278 supplement). `main` remains unchanged; no PR, merge or release.
+- This recording is documentation-only and does not retrigger CI (Markdown paths excluded/ignored); verified code heads above are unchanged. Next: integration decision for the P278/P279 stack; human manual playthrough still pending if wanted.
+- Detailed checkpoint: [P279 handoff supplement](ARGOS_HANDOFF_P279.md).

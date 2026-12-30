@@ -41,3 +41,12 @@ Base: P278 branch tip `5a8d965579ba0b3898685502e9d90ca476b6f1bf` (P278 code, its
 1. Observe exact-head Game CI and Godot Native CI for this branch, and the outstanding P278 Godot Native run; fix any regression before claiming CI verification.
 2. Review impact flecks in motion on the GTX 1080 (arena stagger/recover sequences) and decide whether a stronger gore pass is wanted.
 3. Integrate P278/P279 only after their exact-head CI and manual review gates are closed; do not merge or touch `main` from these isolated branches.
+
+
+## Exact-head CI recorded — 2026-12-30
+
+- Verified code head: `883e5ed02b912c8aecf6ad95fd009d775cb0b176` on `opencode/p279-impact-gore-flecks`.
+- Exact-head Game CI [52820921560](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52820921560) completed successfully.
+- Exact-head Godot Native CI [52820921559](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52820921559) completed successfully, including the new impact-gore contracts and native guard.
+- This documentation-only recording commit does not retrigger CI (Markdown paths are excluded/ignored by both workflows); the verified code head above is unchanged.
+- No PR, merge, release or `main` change. P279 remains isolated pending the integration decision.
