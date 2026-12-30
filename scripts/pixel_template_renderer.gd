@@ -364,6 +364,12 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		return _fallback_image()
 	var normalized_index := posmod(frame_index, frames.size())
 	var frame: Dictionary = pose_override if not pose_override.is_empty() else frames[normalized_index]
+	# P279: only the six authored impact descriptors carry gore flecks; attack,
+	# recovery, locomotion and combat poses never enter this branch.
+	var impact_frames: Array = templates.get("impactFrames", [])
+	var impact_index := -1
+	if not pose_override.is_empty():
+		impact_index = impact_frames.find(pose_override)
 	var data := Image.create(GRID_W, GRID_H, false, Image.FORMAT_RGBA8)
 	data.fill(Color(0, 0, 0, 0))
 
@@ -625,6 +631,34 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_set_pixel_safe(data, 13 + body_x + arm_lean, 25 + body_y, palette["R"])
 
 	data = _fit_silhouette(data, 32)
+
+	# P279 impact gore: deterministic flecks on the struck torso only; hit frames
+	# 0-2 carry three, stagger frames taper to two, knockdown settles to one.
+	# Drawn after silhouette fitting, anchored to the fitted torso center, with
+	# the existing blood palette entries so house colors are unchanged.
+	if impact_index >= 0:
+		var gore_min_x := GRID_W - 1
+		var gore_max_x := 0
+		var gore_min_y := GRID_H - 1
+		var gore_max_y := 0
+		for gore_scan_y in range(GRID_H):
+			for gore_scan_x in range(GRID_W):
+				if data.get_pixel(gore_scan_x, gore_scan_y).a > 0.0:
+					gore_min_x = mini(gore_min_x, gore_scan_x)
+					gore_max_x = maxi(gore_max_x, gore_scan_x)
+					gore_min_y = mini(gore_min_y, gore_scan_y)
+					gore_max_y = maxi(gore_max_y, gore_scan_y)
+		if gore_max_x >= gore_min_x and gore_max_y >= gore_min_y:
+			var gore_center := Vector2i((gore_min_x + gore_max_x) / 2, gore_min_y + int(float(gore_max_y - gore_min_y) * 0.45))
+			var gore_offsets: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, -1), Vector2i(-1, 1)]
+			var gore_count := 1
+			if impact_index <= 2:
+				gore_count = 3
+			elif impact_index <= 4:
+				gore_count = 2
+			for gore_i in range(gore_count):
+				var gore_point: Vector2i = gore_center + gore_offsets[gore_i]
+				_set_pixel_safe(data, gore_point.x, gore_point.y, palette["r"] if gore_i % 2 == 0 else palette["R"])
 	if bool(fighter.get("visualArmorDamaged", false)):
 		_pixel_line(data, 15 + body_x, 15 + body_y, 19 + body_x, 18 + body_y, palette["R"])
 		_set_pixel_safe(data, 20 + body_x, 17 + body_y, palette["a"])

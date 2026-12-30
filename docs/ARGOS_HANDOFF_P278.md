@@ -44,3 +44,11 @@ Base: P277 branch tip `65aa0a0c4183d081df77656c4a2b3c085c81970b` (verified P277 
 1. Observe exact-head Game CI and Godot Native CI for this branch; fix any contract or native regression before claiming CI verification.
 2. Review the gait baseline/after sheets and true-scale arena captures on the GTX 1080, focusing on mobile/hunter stride extremes in approach and retreat.
 3. If approved, integrate P278 after the P277 integration path is decided; do not merge or touch `main` from this isolated branch.
+
+
+## Exact-head CI recorded — 2026-12-30
+
+- Verified code head: `5a8d965579ba0b3898685502e9d90ca476b6f1bf` on `opencode/p278-animation-articulation`.
+- Exact-head Game CI [52818885470](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52818885470) completed successfully.
+- Exact-head Godot Native CI [52818885509](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52818885509) completed successfully, including the new locomotion weight-transfer contracts and native gait guards.
+- No PR, merge, release or `main` change. P278 remains isolated pending the integration decision.

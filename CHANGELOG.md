@@ -1,4 +1,17 @@
-## 2026-12-30 — P278 combat articulation weight transfer (local verification; exact-head CI pending)
+## 2026-12-30 — P279 impact gore flecks (local verification; exact-head CI pending)
+
+- `render_frame` in `scripts/pixel_template_renderer.gd`: when the pose override is one of the six authored `impactFrames`, draw deterministic blood flecks on the struck torso after `_fit_silhouette` (anchored to the fitted silhouette centre): hit frames draw three, stagger frames two, knockdown one, alternating the existing blood palette entries `r`/`R`. Attack, recovery, defence, locomotion and combat poses are untouched.
+
+- Baseline impact poses had no sprite-level wound detail (the impact atlas was clean). After the change, the exported impact atlas (`e7ede5bf...`, was `b4abaa37...`) gains a uniform gore-colour delta of +2 pixels on hit frames, +1 on stagger and +1 on knockdown across all 96 school/frame cells (one drawn fleck can land on an already blood-coloured pixel); physique, weapon attack, school recovery and locomotion atlas hashes are unchanged.
+
+- Added a retiarius impact-gore guard in `tests/godot_native_test.gd` and `tests/native-impact-gore-flecks.test.cjs`. An earlier pre-fit placement was measured first and merged away by silhouette scaling for some seeds, so flecks are drawn post-fit; the native guard caught that case.
+
+- Local Godot 4.7.2 evidence: native suite exit 0 PASS; GTX 1080 arena captures exit 0 and inspected (staggered fighter shows torso flecks in crop, no grip/clipping regression). Exact-head P279 CI, human manual playthrough, local Allegro/desktop exports and frame-by-frame playback review remain pending.
+
+- Isolated on `opencode/p279-impact-gore-flecks` from P278 tip `5a8d965579ba0b3898685502e9d90ca476b6f1bf` (P278 exact-head CI passed; see P278 handoff). No PR, merge, release or `main` change. See [P279 handoff](docs/ARGOS_HANDOFF_P279.md).
+
+
+## 2026-12-30 — P278 combat articulation weight transfer (exact-head CI passed)
 
 - `locomotion_frame_descriptor` in `scripts/pixel_template_renderer.gd`: at stride extremes (phases 2 and 6) only the swinging leg (authored FootY already raised) gains gait `footLift`/`kneeBias`; the planted support foot and knee keep their authored ground contact. Non-extreme phases, `bodyY`, `torsoLean`, stride and arm swing are unchanged, so grips, pivots, armor layers, pose IDs/order and P277 silhouettes are preserved.
 
@@ -6,7 +19,7 @@
 
 - Added a mobile/hunter support-transfer regression in `tests/godot_native_test.gd` (with footfall-dust anchors recalculated for the straighter support knee: 25/7/13/14/24 to 24/8/14/15/23) and `tests/native-locomotion-weight-transfer.test.cjs`.
 
-- Local Godot 4.7.2 evidence: native suite exit 0 PASS; Node 832/832; atlas export exit 0 with physique SHA-256 `ed714265ad71bcaf6744e1b21eedff683f0a2f34eec805779430cc8ec71ba330`, weapon attack `632ca4bd496d2592c7b5deb251706d8a0dcf5a641d0c2a099d052593564a8c63` and school recovery `ce49f95066f2781311497af5d226d88282e4c7296dfa6056a3f2d8bee053495f` all unchanged; GTX 1080 arena captures exit 0 and inspected. Exact-head P278 CI, human manual playthrough, local Allegro/desktop exports and frame-by-frame playback review remain pending.
+- Local Godot 4.7.2 evidence: native suite exit 0 PASS; Node 832/832; atlas export exit 0 with physique SHA-256 `ed714265ad71bcaf6744e1b21eedff683f0a2f34eec805779430cc8ec71ba330`, weapon attack `632ca4bd496d2592c7b5deb251706d8a0dcf5a641d0c2a099d052593564a8c63` and school recovery `ce49f95066f2781311497af5d226d88282e4c7296dfa6056a3f2d8bee053495f` all unchanged; GTX 1080 arena captures exit 0 and inspected. Exact-head Game CI run `52818885470` and Godot Native CI run `52818885509` passed on `5a8d965579ba0b3898685502e9d90ca476b6f1bf`. Human manual playthrough, local Allegro/desktop exports and frame-by-frame playback review remain pending.
 
 - Isolated on `opencode/p278-animation-articulation` from P277 tip `65aa0a0c4183d081df77656c4a2b3c085c81970b` (verified P277 code `b84f3309f5e4f53cddda701169f6719f413d3539`). No PR, merge, release or `main` change. See [P278 handoff](docs/ARGOS_HANDOFF_P278.md).
 

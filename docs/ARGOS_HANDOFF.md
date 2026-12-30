@@ -166,3 +166,13 @@
 - Local verification (owner Windows PC, Godot 4.7.2, GTX 1080 gl_compatibility): `godot_native_test.gd` exit 0 PASS after recalculating five footfall-dust anchors for the straighter support knee; `node --test` 832/832; atlas export exit 0 with physique `ed714265...`, weapon attack `632ca4bd...` and school recovery `ce49f950...` hashes unchanged; arena captures exit 0 with 1v1/3v3/5v5 stills and sequences inspected. Not run: exact-head P278 CI, human manual playthrough, local Allegro/desktop exports, frame-by-frame playback review.
 - Review sheets: `review-p278/gait-baseline-sand-2x.png`, `gait-after-sand-2x.png`, 4x equivalents and cell crops (outside the repository); temporary gait/variant tools were deleted uncommitted. Next: observe exact-head CI, then review gait extremes in motion and integrate only after approval.
 - Detailed checkpoint: [P278 handoff supplement](ARGOS_HANDOFF_P278.md).
+
+
+## P279 — 2026-12-30 impact gore flecks (local verification; exact-head CI pending)
+
+- Isolated branch `opencode/p279-impact-gore-flecks`, based on P278 tip `5a8d965579ba0b3898685502e9d90ca476b6f1bf`. P278 exact-head CI passed on that SHA (Game CI `52818885470`, Godot Native CI `52818885509`); `main` and P271-P278 history are unchanged, no PR/merge/release.
+- Change (impact frames only): `render_frame` detects the six authored impact descriptors and draws deterministic blood flecks (`r`/`R`, existing palette) on the fitted torso centre after `_fit_silhouette` — hit frames three drawn, stagger two, knockdown one. Attack/recovery/defence/locomotion/combat poses, grips, pivots, P278 gait transfer and P277 silhouettes are preserved.
+- Measured: impact atlas `e7ede5bf...` (was `b4abaa37...`) with uniform gore delta +2/+1/+1 across all 96 cells; physique `ed714265...`, weapon attack `632ca4bd...`, school recovery `ce49f950...` and locomotion `344db004...` hashes unchanged. Native suite exit 0 after fixing an initial pre-fit placement that silhouette scaling merged for some seeds (the new native guard caught it).
+- Arena captures on the GTX 1080 (`gl_compatibility`, exit 0): 1v1/3v3/5v5 stills and sequences inspected; staggered fighter shows torso flecks, no clipping/grip regression. Not run: P279 exact-head CI (pending), human manual playthrough, local Allegro/desktop exports, frame-by-frame playback review.
+- Scope note: larger preference items (slender bodies/small heads, arena rescaling, cadence changes, severed-limb/gore assets) were deliberately not attempted in this minimal pass because they would undo approved P277/P278 contracts; the impact-only hook is the safe first step. See the P279 supplement for the decision record.
+- Detailed checkpoint: [P279 handoff supplement](ARGOS_HANDOFF_P279.md).

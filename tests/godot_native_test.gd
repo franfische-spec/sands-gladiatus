@@ -1283,6 +1283,32 @@ func _run_suite() -> void:
 				if _count_different_pixels(impact_images[impact_index], impact_images[impact_index + 1], 0, 31, 0, 39) < 8:
 					failures.append("Impact poses %d and %d are not visibly distinct at native pixel scale." % [impact_index, impact_index + 1])
 
+		# P279: authored impact frames carry deterministic gore flecks on the struck
+		# torso (three on hit frames, tapering on stagger/knockdown); the same
+		# fighter's clean guard frame carries fewer gore-colored torso pixels.
+		var gore_fighter: Dictionary = {"id": "p279-gore-retiarius", "classId": "retiarius", "physique": "athletic", "gear": {}, "hp": 40, "maxHp": 40}
+		var gore_guard_image: Image = pixel_renderer.render_frame(gore_fighter, 0, false)
+		var gore_colors: Array[Color] = [Color("#7e292c"), Color("#c34a3e")]
+		var guard_gore_pixels := 0
+		for gore_y in range(8, 28):
+			for gore_x in range(8, 28):
+				if gore_guard_image.get_pixel(gore_x, gore_y) in gore_colors:
+					guard_gore_pixels += 1
+		for gore_impact_index in range(impact_descriptors.size()):
+			var gore_descriptor: Dictionary = impact_descriptors[gore_impact_index]
+			var gore_image: Image = pixel_renderer.render_frame(gore_fighter, 0, false, gore_descriptor)
+			var gore_pixels := 0
+			for gore_y in range(8, 28):
+				for gore_x in range(8, 28):
+					if gore_image.get_pixel(gore_x, gore_y) in gore_colors:
+						gore_pixels += 1
+			var gore_minimum := 1
+			if gore_impact_index <= 2:
+				gore_minimum = 3
+			elif gore_impact_index <= 4:
+				gore_minimum = 2
+			if gore_pixels < guard_gore_pixels + gore_minimum:
+				failures.append("P279 impact frame %d is missing gore flecks on the struck torso." % gore_impact_index)
 
 		var settled_fall_pose: Dictionary = impact_descriptors[5] if impact_descriptors.size() == 6 else {}
 		if int(settled_fall_pose.get("backKnee", -1)) != 0 or int(settled_fall_pose.get("frontKnee", -1)) != 0:
