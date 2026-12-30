@@ -32,6 +32,7 @@ on:
       - opencode/p278-animation-articulation
       - opencode/p279-impact-gore-flecks
       - opencode/p280-slimmer-proportions
+      - opencode/p281-lethal-gore-effects
     paths-ignore:
       - '**/*.md'
   pull_request:

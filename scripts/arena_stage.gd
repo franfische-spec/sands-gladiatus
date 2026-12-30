@@ -22,10 +22,10 @@ var _team_sprites: Dictionary = {}
 var _team_sprite_catalog: Dictionary = {}
 var _status_overlay
 var _crowd_overlay: ArenaCrowdOverlay
-# P280: fighters render one display step smaller so the arena reads wider;
-# lane-depth enlargement follows the 3v3 scale (4.0) as before.
-const SOLO_DISPLAY_SCALE := 5.0
-var _team_display_scale := 3.0
+# P281: display scales restored for legibility after owner review;
+# the richer arena carries the wider read instead.
+const SOLO_DISPLAY_SCALE := 6.0
+var _team_display_scale := 4.0
 var _floor_y := 0.0
 var _player_x := 0.0
 var _enemy_x := 0.0
@@ -44,6 +44,8 @@ var _last_event_count := 0
 var _last_event_sequence := 0
 var _effects: Array[Dictionary] = []
 var _blood_stains: Array[Dictionary] = []
+var _camera_shake := 0.0
+var _impact_flash := 0.0
 var _climate := "temperate"
 var _season := "summer"
 var _weather := "clear"
@@ -175,7 +177,7 @@ func setup_team_fighters(players: Array, enemies: Array, sprite_data: Dictionary
 	# Keep source pixels on an integer grid at every team size; lane depth remains in floor position and draw order.
 	# Keep every team fighter prominent at desktop distance with a crisp, uniform pixel footprint.
 	# 3v3 fighters stay prominent at a five-pixel grid; 5v5 uses a tighter integer grid to prevent crowding.
-	_team_display_scale = 4.0 if maxi(players.size(), enemies.size()) <= 3 else 2.0
+	_team_display_scale = 5.0 if maxi(players.size(), enemies.size()) <= 3 else 3.0
 	for actor in players:
 		if actor is Dictionary:
 			_ensure_team_sprite(actor, false, sprite_data)
@@ -265,7 +267,7 @@ func _update_team_battle(battle: Dictionary) -> void:
 	var player_count := 0
 	var enemy_count := 0
 	var status_entries: Array[Dictionary] = []
-	var enlarged_team_view := _team_display_scale >= 4.0
+	var enlarged_team_view := _team_display_scale >= 5.0
 	var floor_line := size.y * (0.82 if enlarged_team_view else 0.80)
 	var lane_depth_scale := 1.15 if enlarged_team_view else 0.88
 	for side_index in range(2):
@@ -504,12 +506,12 @@ func _record_battle_aftermath(kind: String, impact_position: Vector2, target_spr
 		return
 	if kind == "fall":
 		var ground := _actor_ground_position(target_sprite, team_mode)
-		_record_blood_stain(ground, 18.0, 0.56)
+		_record_blood_stain(ground, 26.0, 0.68)
 	elif kind == "hit" and (damage > 0.0 or critical):
 		var stain_position := impact_position
 		if stain_position == Vector2.ZERO:
 			stain_position = _actor_ground_position(target_sprite, team_mode)
-		_record_blood_stain(stain_position, 10.0 if critical else 8.0, 0.48 if critical else 0.34)
+		_record_blood_stain(stain_position, 15.0 if critical else 10.0, 0.62 if critical else 0.45)
 	elif kind == "stagger" and critical:
 		var stagger_position := impact_position
 		if stagger_position == Vector2.ZERO:
@@ -554,6 +556,14 @@ func _process(delta: float) -> void:
 	if _is_backdrop_renderer:
 		return
 	_clock += delta
+	# P281 camera shake and impact flash decay (presentation only).
+	if _camera_shake > 0.05:
+		_camera_shake = maxf(0.0, _camera_shake - delta * 26.0)
+		position = Vector2(sin(_clock * 91.0), cos(_clock * 83.0)) * _camera_shake * 0.6
+	elif position != Vector2.ZERO:
+		position = Vector2.ZERO
+	if _impact_flash > 0.0:
+		_impact_flash = maxf(0.0, _impact_flash - delta * 2.4)
 	if _frame_budget_probe_enabled:
 		_frame_budget_window_elapsed += delta
 		_frame_budget_samples_us.append(maxi(1, int(round(delta * 1000000.0))))
@@ -570,7 +580,7 @@ func _process(delta: float) -> void:
 			])
 			_frame_budget_samples_us.clear()
 			_frame_budget_window_elapsed = 0.0
-	if _effects.is_empty():
+	if _effects.is_empty() and _impact_flash <= 0.0 and _camera_shake <= 0.05:
 		return
 	for index in range(_effects.size() - 1, -1, -1):
 		var effect: Dictionary = _effects[index]
@@ -671,6 +681,10 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 	var impact_scale := clampf(1.0 + damage_ratio * 0.65, 1.0, 1.45)
 	if critical:
 		impact_scale = maxf(impact_scale, 1.18)
+	# P281 hit juice: heavy/critical hits shake the camera and flash once.
+	if kind in ["hit", "stagger", "fall"] and (critical or damage_ratio >= 0.25):
+		_camera_shake = maxf(_camera_shake, 6.0 * impact_scale)
+		_impact_flash = maxf(_impact_flash, 0.6 if critical else 0.4)
 	var colors: Array[Color] = []
 	var count := 8
 	var gravity := 42.0
@@ -746,6 +760,30 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 			"critical": critical
 		})
 
+	# P281 blood jet: extra directional burst on heavy/critical hits only.
+	if kind in ["hit", "stagger", "fall"] and (critical or damage_ratio >= 0.25):
+		var blood_count := 12 if critical else 8
+		var blood_colors: Array[Color] = [Color("#c33b32"), Color("#8f1f1f"), Color("#e0584a")]
+		for blood_index in range(blood_count):
+			if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:
+				_effects.pop_front()
+			var blood_angle := TAU * float(blood_index) / float(blood_count) + _clock
+			if has_directional_heading:
+				var blood_spread := float(blood_index) / maxf(1.0, float(blood_count - 1)) - 0.5
+				blood_angle = impact_heading.angle() + blood_spread * 1.7
+			var blood_speed := 42.0 + float((blood_index * 11) % 37)
+			_effects.append({
+				"kind": kind, "index": 100 + blood_index, "origin": center, "heading": impact_heading,
+				"position": center + Vector2(cos(blood_angle), sin(blood_angle)) * 3.0,
+				"velocity": Vector2(cos(blood_angle), sin(blood_angle)) * blood_speed * impact_scale,
+				"gravity": 85.0, "life": 0.38 + float(blood_index % 3) * 0.09,
+				"color": blood_colors[blood_index % blood_colors.size()],
+				"size": 3.0 if blood_index % 3 == 0 else 2.0,
+				"impactScale": impact_scale, "weaponSparkScale": weapon_spark_scale,
+				"sparkSpread": spark_spread, "weaponType": weapon_type, "weaponDamage": weapon_damage,
+				"ranged": ranged, "critical": critical
+			})
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_node_ready() and not _is_backdrop_renderer:
 		_layout_fighters()
@@ -774,6 +812,9 @@ func _draw() -> void:
 	_draw_blood_stains()
 	_draw_contact_shadows()
 	_draw_effects()
+	# P281 impact flash wash (behind fighters; decays in _process).
+	if _impact_flash > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.85, 0.62, _impact_flash * 0.30))
 
 
 func _draw_arena_backdrop() -> void:
@@ -812,8 +853,8 @@ func _draw_sky(w: float, h: float) -> void:
 	if _weather == "rain":
 		sun_color = Color("#a6a5a0")
 	var sun_position := Vector2(w * 0.78, h * 0.15)
-	draw_circle(sun_position, h * 0.075, Color(sun_color, 0.08))
-	draw_circle(sun_position, h * 0.052, Color(sun_color, 0.16))
+	draw_circle(sun_position, h * 0.10, Color(sun_color, 0.14))
+	draw_circle(sun_position, h * 0.07, Color(sun_color, 0.26))
 	draw_circle(sun_position, h * 0.032, sun_color)
 	# Long late-afternoon sunrays, subdued so the combat silhouettes remain clear.
 	if _weather == "clear" and _season in ["spring", "summer", "autumn"]:
@@ -928,7 +969,7 @@ func _draw_sand_floor(w: float, h: float) -> void:
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(w * 0.5 - half0, y0), Vector2(w * 0.5 + half0, y0),
 			Vector2(w * 0.5 + half1, y1), Vector2(w * 0.5 - half1, y1)
-		]), Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.025 + t0 * 0.025))
+		]), Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.055 + t0 * 0.05))
 	# Narrow edge highlights and shadows make the packed sand read as a bounded fighting floor.
 	draw_line(Vector2(w * 0.16, top_y + 1), Vector2(0.0, h - 1.0), Color(light_sand, 0.30), 2.0, true)
 	draw_line(Vector2(w * 0.84, top_y + 1), Vector2(w, h - 1.0), Color(outer_edge, 0.60), 3.0, true)
@@ -941,7 +982,7 @@ func _draw_sand_floor(w: float, h: float) -> void:
 		for stroke in range(4):
 			var x := x_start + float(stroke) * half_width * 0.45
 			var end_x := minf(w * 0.5 + half_width, x + 16.0 + t * 28.0)
-			draw_line(Vector2(x, y), Vector2(end_x, y + 1.0 + t), Color(shadow_sand, 0.13 + t * 0.10), 1.0)
+			draw_line(Vector2(x, y), Vector2(end_x, y + 1.0 + t), Color(shadow_sand, 0.22 + t * 0.14), 1.0)
 	# Broken, low-contrast scuffs suggest repeated footwork without a tactical centre ring.
 	_draw_arena_scuffs(w, h, top_y, shadow_sand, light_sand)
 	_draw_sand_texture_patches(w, h, top_y, shadow_sand, light_sand)
@@ -953,6 +994,16 @@ func _draw_sand_floor(w: float, h: float) -> void:
 	# A narrow far-edge seam grounds the sand without cutting across the combatants.
 	draw_rect(Rect2(w * 0.16, top_y - 1.0, w * 0.68, 1.0), Color(shadow_sand, 0.45))
 	_draw_sand_grain(w, h, top_y, shadow_sand, light_sand)
+	# P281: warm wall light and a soft shadow thrown onto the far sand edge.
+	draw_rect(Rect2(w * 0.16, top_y + 1.0, w * 0.68, 3.0), Color(1.0, 0.72, 0.42, 0.20))
+	for shade_band in range(3):
+		draw_rect(Rect2(w * 0.16, top_y + 4.0 + float(shade_band) * 4.0, w * 0.68, 4.0), Color(0.16, 0.10, 0.07, 0.16 - float(shade_band) * 0.045))
+	# Corner vignette keeps the centre sand readable while the frame edges fall off.
+	for vignette_step in range(3):
+		var vignette_alpha := 0.20 - float(vignette_step) * 0.06
+		var vignette_w := w * (0.05 + float(vignette_step) * 0.04)
+		draw_rect(Rect2(0, top_y, vignette_w, h - top_y), Color(0.10, 0.07, 0.05, vignette_alpha))
+		draw_rect(Rect2(w - vignette_w, top_y, vignette_w, h - top_y), Color(0.10, 0.07, 0.05, vignette_alpha))
 
 
 func _draw_arena_scuffs(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:
@@ -967,8 +1018,8 @@ func _draw_arena_scuffs(w: float, h: float, top_y: float, shadow_sand: Color, li
 		var direction := -1.0 if scuff_index % 2 == 0 else 1.0
 		var mark_length := 6.0 + float(scuff_index % 4) * 2.5
 		var tilt := float((scuff_index % 3) - 1)
-		draw_line(Vector2(x, y), Vector2(x + direction * mark_length, y + tilt), Color(light_sand.r, light_sand.g, light_sand.b, 0.13), 1.0)
-		draw_line(Vector2(x + direction * 2.0, y + 1.0), Vector2(x + direction * (mark_length - 1.0), y + tilt + 1.0), Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.10), 1.0)
+		draw_line(Vector2(x, y), Vector2(x + direction * mark_length, y + tilt), Color(light_sand.r, light_sand.g, light_sand.b, 0.22), 1.0)
+		draw_line(Vector2(x + direction * 2.0, y + 1.0), Vector2(x + direction * (mark_length - 1.0), y + tilt + 1.0), Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.18), 1.0)
 
 func _draw_sand_texture_patches(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:
 	# Deterministic worn patches add depth without fractional geometry or filtering.
@@ -981,7 +1032,7 @@ func _draw_sand_texture_patches(w: float, h: float, top_y: float, shadow_sand: C
 		var center_x := int(roundf(w * 0.5 + (x_ratio * 2.0 - 1.0) * half_width))
 		var patch_width := maxi(8, int(roundf((18.0 + float(patch_index % 5) * 7.0) * (0.65 + depth * 0.7))))
 		var patch_height := maxi(2, int(roundf(float(patch_width) * 0.16)))
-		var patch_color := Color(light_sand.r, light_sand.g, light_sand.b, 0.10 + depth * 0.05) if patch_index % 3 == 0 else Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.13 + depth * 0.06)
+		var patch_color := Color(light_sand.r, light_sand.g, light_sand.b, 0.16 + depth * 0.07) if patch_index % 3 == 0 else Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.20 + depth * 0.08)
 		var left_x := center_x - int(patch_width / 2)
 		draw_rect(Rect2(Vector2(left_x, y), Vector2(patch_width, patch_height)), patch_color)
 		var lobe_offset := int(roundf(float(patch_width) * 0.28))
@@ -992,7 +1043,7 @@ func _draw_sand_texture_patches(w: float, h: float, top_y: float, shadow_sand: C
 
 func _draw_sand_grain(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color) -> void:
 	# Fixed integer hashes keep the sand texture deterministic across captures and saves.
-	for grain_index in range(240):
+	for grain_index in range(360):
 		var seed_value := grain_index * 73 + 29
 		var y_ratio := float(posmod(seed_value * 37, 997)) / 996.0
 		var grain_y := roundf(lerpf(top_y + 12.0, h * 0.98, y_ratio))
@@ -1002,9 +1053,9 @@ func _draw_sand_grain(w: float, h: float, top_y: float, shadow_sand: Color, ligh
 		var grain_x := roundf(w * 0.5 + (x_ratio * 2.0 - 1.0) * half_width)
 		var grain_color: Color
 		if grain_index % 3 == 0:
-			grain_color = Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.18)
+			grain_color = Color(shadow_sand.r, shadow_sand.g, shadow_sand.b, 0.26)
 		else:
-			grain_color = Color(light_sand.r, light_sand.g, light_sand.b, 0.14)
+			grain_color = Color(light_sand.r, light_sand.g, light_sand.b, 0.22)
 		var grain_width := 2.0 if grain_index % 5 == 0 else 1.0
 		draw_rect(Rect2(grain_x, grain_y, grain_width, 1.0), grain_color)
 
@@ -1053,10 +1104,10 @@ func _draw_contact_shadows() -> void:
 
 func _draw_ground_shadow(ground: Vector2, actor_scale: float, marker_color: Color = Color.TRANSPARENT) -> void:
 	# Domina-inspired grounding: a compact sand-darkened ellipse, not a tactical target ring.
-	var shadow_radius := 22.0 * actor_scale / 4.0
+	var shadow_radius := 26.0 * actor_scale / 4.0
 	draw_set_transform(ground, 0.0, Vector2(1.0, 0.42))
-	draw_circle(Vector2.ZERO, shadow_radius, Color(0.13, 0.09, 0.07, 0.30))
-	draw_circle(Vector2.ZERO, shadow_radius * 0.58, Color(0.13, 0.09, 0.07, 0.13))
+	draw_circle(Vector2.ZERO, shadow_radius, Color(0.13, 0.09, 0.07, 0.38))
+	draw_circle(Vector2.ZERO, shadow_radius * 0.58, Color(0.13, 0.09, 0.07, 0.20))
 	draw_set_transform(Vector2.ZERO)
 	if marker_color.a > 0.0:
 		var marker_scale := actor_scale / 4.0

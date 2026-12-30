@@ -199,3 +199,12 @@
 - Exact-head CI passed on verified code SHA `b24d31b6d0cc4827fd32d6e1b443a1797a1e2f38` (branch `opencode/p280-slimmer-proportions`): Game CI run `52824785126` success and Godot Native CI run `52824785174` success. This recording is documentation-only and does not retrigger CI (Markdown paths excluded/ignored); the verified code head is unchanged. No PR, merge, release or `main` change.
 - Before/after arena captures (1v1, 3v3, 5v5) were handed back as files with the task result. Next: owner review of the proportion change, then the integration decision for the P278/P279/P280 stack.
 - Detailed checkpoint: [P280 handoff supplement](ARGOS_HANDOFF_P280.md).
+
+
+## P281 — 2026-12-30 lethal-hit violence and living arena (local verification; exact-head CI pending)
+
+- Isolated branch `opencode/p281-lethal-gore-effects`, based on P280 code `b24d31b6d0cc4827fd32d6e1b443a1797a1e2f38`. Owner priority change after reviewing the live look ("se ve horrible"): arena life and hit impact first, gore second, camera legibility restored; 1 px tweaks stopped. No combat rules/results/cadence changes, no PR/merge/release/`main` change.
+- Arena: larger animated crowd, four big flickering torches with warm glow, stronger sun halo, higher-contrast sand (bands/lines/scuffs/patches/360 grain), wall light + far-edge shadow, corner vignette, stronger contact shadows. Hits: camera shake + warm flash + directional blood jets on heavy/critical impacts, larger persistent stains; reduced-motion behaviour unchanged.
+- Gore: impact spray escalated (7/5/3 drawn flecks, existing blood palette, post-fit) and fall frames drop a severed forearm on the ground; fuller limb-loss on the body is documented as not included. Display scales restored solo 6x / 3v3 5x / 5v5 3x (P280 slim bodies/head kept), with scale contracts updated back.
+- Local verification (Godot 4.7.2, GTX 1080): native suite exit 0 PASS; atlas export exit 0 (impact `55b8cca6...`, gore delta uniform +2/+1/+1 over P280 across 96 cells; other atlas hashes unchanged); arena captures exit 0 with before/after stills and lethal-hit GIFs delivered as files. Not run: P281 exact-head CI (pending), human playthrough, local Allegro/desktop exports, frame-by-frame playback, sustained re-profile.
+- Detailed checkpoint: [P281 handoff supplement](ARGOS_HANDOFF_P281.md).

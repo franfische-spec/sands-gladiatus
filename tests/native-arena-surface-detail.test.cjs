@@ -19,7 +19,7 @@ test('arena masonry uses staggered pixel-scale ashlar details', () => {
 test('arena sand uses deterministic, bounded pixel grain instead of a flat fill', () => {
   assert.match(stage, /_draw_sand_grain\(w, h, top_y, shadow_sand, light_sand\)/);
   assert.match(stage, /func _draw_sand_grain\(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color\)/);
-  assert.match(stage, /for grain_index in range\(240\)/);
+  assert.match(stage, /for grain_index in range\(360\)/);
   assert.match(stage, /var seed_value := grain_index \* 73 \+ 29/);
   assert.match(stage, /var grain_width := 2\.0 if grain_index % 5 == 0 else 1\.0/);
   assert.match(workflow, /tests\/native-arena-surface-detail\.test\.cjs/);
@@ -33,7 +33,7 @@ test('arena framing compresses the galleries so the sand and fighters own the co
   assert.match(stage, /var top_y := h \* 0\.52/);
   assert.match(stage, /var floor_line := size\.y \* \(0\.82 if enlarged_team_view else 0\.80\)/);
   assert.match(stage, /var lane_depth_scale := 1\.15 if enlarged_team_view else 0\.88/);
-  assert.match(stage, /_team_display_scale = 4\.0/);
+  assert.match(stage, /_team_display_scale = 5\.0/);
   assert.match(stage, /var actor_scale := _team_display_scale/);
   assert.doesNotMatch(stage, /lerpf\(0\.92, 1\.08/);
 });

@@ -53,13 +53,13 @@ test('P280 head sits one pixel smaller with chin anchoring preserved', () => {
 });
 
 test('P280 arena fighters render one integer step smaller', () => {
-  assert.match(arena, /const SOLO_DISPLAY_SCALE := 5\.0/);
-  assert.match(arena, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 2\.0/);
-  assert.match(arena, /var enlarged_team_view := _team_display_scale >= 4\.0/);
+  assert.match(arena, /const SOLO_DISPLAY_SCALE := 6\.0/);
+  assert.match(arena, /_team_display_scale = 5\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 3\.0/);
+  assert.match(arena, /var enlarged_team_view := _team_display_scale >= 5\.0/);
   for (const token of [
-    'Native 1v1 duelists did not use the enlarged 5x integer hero scale.',
-    'Native 3v3 arena did not apply the 4x hero scale for desktop readability.',
-    'Native 5v5 arena did not reduce to the 2x integer scale for team readability.'
+    'Native 1v1 duelists did not use the enlarged 6x integer hero scale.',
+    'Native 3v3 arena did not apply the 5x hero scale for desktop readability.',
+    'Native 5v5 arena did not reduce to the 3x integer scale for team readability.'
   ]) {
     assert.ok(native.includes(token), `native suite is missing P280 scale guard: ${token}`);
   }

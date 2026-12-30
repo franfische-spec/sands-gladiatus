@@ -14,20 +14,28 @@ test('gore flecks are confined to the six authored impact descriptors (P279)', (
   assert.equal(sprites.templates.frames.length, 24, 'combat pose IDs/order unchanged');
   assert.match(renderer, /var impact_frames: Array = templates\.get\("impactFrames", \[\]\)/);
   assert.match(renderer, /impact_index = impact_frames\.find\(pose_override\)/);
-  assert.match(renderer, /# P279 impact gore: deterministic flecks on the struck torso only/);
+  assert.match(renderer, /# P279\/P281 impact gore: deterministic spray on the struck torso/);
   assert.match(renderer, /if impact_index >= 0:/);
   assert.ok(
-    renderer.indexOf('# P279 impact gore') > renderer.indexOf('data = _fit_silhouette(data, 32)'),
+    renderer.indexOf('# P279/P281 impact gore') > renderer.indexOf('data = _fit_silhouette(data, 32)'),
     'gore flecks must be drawn after silhouette fitting so scaling cannot merge them'
   );
   assert.match(renderer, /var gore_center := Vector2i\(\(gore_min_x \+ gore_max_x\) \/ 2, gore_min_y \+ int\(float\(gore_max_y - gore_min_y\) \* 0\.45\)\)/);
   assert.match(renderer, /palette\["r"\] if gore_i % 2 == 0 else palette\["R"\]/);
 });
 
-test('fleck count tapers hit to stagger to knockdown (P279)', () => {
-  assert.match(renderer, /if impact_index <= 2:\s*\n\s*gore_count = 3/);
-  assert.match(renderer, /elif impact_index <= 4:\s*\n\s*gore_count = 2/);
-  assert.match(renderer, /var gore_count := 1/);
+test('fleck count tapers hit to stagger to knockdown (P279/P281)', () => {
+  assert.match(renderer, /if impact_index <= 2:\s*\n\s*gore_count = 7/);
+  assert.match(renderer, /elif impact_index <= 4:\s*\n\s*gore_count = 5/);
+  assert.match(renderer, /var gore_count := 3/);
+  assert.match(renderer, /Vector2i\(2, 0\), Vector2i\(-2, -1\), Vector2i\(0, 2\), Vector2i\(1, 1\)/);
+});
+
+test('fall frames drop a severed forearm on the ground (P281)', () => {
+  assert.match(renderer, /if impact_index >= 4:/);
+  assert.match(renderer, /var severed_anchor := Vector2i\(gore_min_x \+ 1, gore_max_y - 1\)/);
+  assert.match(renderer, /var severed_colors: Array = \[palette\["K"\], palette\["s"\], palette\["m"\], palette\["K"\]\]/);
+  assert.match(renderer, /_set_pixel_safe\(data, severed_anchor\.x \+ 2, severed_anchor\.y - 1, palette\["R"\]\)/);
 });
 
 test('native suite guards visible gore on impact frames only (P279)', () => {

@@ -61,13 +61,13 @@ func _draw_audience_row(w: float, y: float, tier: int) -> void:
 		x = roundf(x + sway)
 		var body_y := roundf(y + 8.0 + float((person * 5) % 5) + bob)
 		var body_height := 3.0 + float((person + tier) % 3)
-		draw_rect(Rect2(x, body_y, 3.0, body_height), crowd_palette[seed])
+		draw_rect(Rect2(x, body_y, 4.0, body_height + 1.0), crowd_palette[seed])
 		# Whole-pixel heads and occasional hair caps keep spectators individually legible.
 		if person % 3 != 2:
 			var skin: Color = skin_palette[(person + tier) % skin_palette.size()]
-			draw_rect(Rect2(x + 1.0, body_y - 2.0, 2.0, 2.0), skin)
+			draw_rect(Rect2(x + 1.0, body_y - 3.0, 3.0, 3.0), skin)
 			if person % 5 == 0:
-				draw_rect(Rect2(x + 1.0, body_y - 3.0, 2.0, 1.0), hair_palette[(person + tier) % hair_palette.size()])
+				draw_rect(Rect2(x + 1.0, body_y - 4.0, 3.0, 1.0), hair_palette[(person + tier) % hair_palette.size()])
 		var cheering := not _reduced_motion and person % 7 == tier % 7 and sin(_clock * 0.72 + float(person * 11 + tier * 7)) > 0.88
 		var wave := sin(_clock * 0.45 - float(person) * 0.18 + float(tier) * 0.7)
 		var waving := not _reduced_motion and person % 9 == 4 and wave > 0.72
@@ -117,13 +117,22 @@ func _draw_banner(x: float, y: float, color: Color, mirrored: bool) -> void:
 
 
 func _draw_torches(w: float, h: float) -> void:
-	for side in [-1.0, 1.0]:
-		var x := w * (0.08 if side < 0 else 0.92)
+	# P281: four larger torches with layered warm glow so the stands read lit
+	# at arena distance; flame flicker keeps the existing 12 fps crowd redraw.
+	for torch_index in range(4):
+		var x: float = w * [0.08, 0.36, 0.64, 0.92][torch_index]
 		var torch_y := h * 0.61
-		draw_rect(Rect2(x - 2.0, torch_y, 4.0, 15.0), Color("#42332a"))
-		var flame_height := 5.0 + sin(_clock * 9.0 + side) * 2.0
+		var phase := float(torch_index) * 1.7
+		var flame_height := 10.0 + sin(_clock * 9.0 + phase) * 3.0
+		draw_circle(Vector2(x, torch_y - flame_height * 0.4), 34.0, Color(1.0, 0.58, 0.22, 0.07))
+		draw_circle(Vector2(x, torch_y - flame_height * 0.4), 19.0, Color(1.0, 0.62, 0.24, 0.13))
+		draw_rect(Rect2(x - 3.0, torch_y, 6.0, 22.0), Color("#42332a"))
+		draw_rect(Rect2(x - 5.0, torch_y - 2.0, 10.0, 3.0), Color("#5a4433"))
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(x, torch_y - flame_height),
-			Vector2(x + 3.0, torch_y), Vector2(x - 3.0, torch_y)
+			Vector2(x + 5.0, torch_y), Vector2(x - 5.0, torch_y)
 		]), Color("#efb05c"))
-		draw_circle(Vector2(x, torch_y - 1.0), 9.0, Color(1.0, 0.58, 0.22, 0.035))
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(x, torch_y - flame_height * 0.55),
+			Vector2(x + 2.5, torch_y), Vector2(x - 2.5, torch_y)
+		]), Color("#ffd98a"))

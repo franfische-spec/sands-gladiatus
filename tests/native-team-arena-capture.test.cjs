@@ -61,18 +61,18 @@ test('native 3v3 arena capture uses the real deterministic combat and renderer p
 
 
 test('3v3 and 5v5 captures use crisp integer fighter scales', () => {
-  assert.match(stage, /_team_display_scale = 4\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 2\.0/);
+  assert.match(stage, /_team_display_scale = 5\.0 if maxi\(players\.size\(\), enemies\.size\(\)\) <= 3 else 3\.0/);
   assert.match(stage, /var actor_scale := _team_display_scale/);
   assert.match(stage, /screen_floor - 40\.0 \* actor_scale/);
   assert.doesNotMatch(stage, /lerpf\(0\.92, 1\.08/);
-  assert.match(native, /Native 3v3 arena did not apply the 4x hero scale for desktop readability/);
-  assert.match(native, /Native 5v5 arena did not reduce to the 2x integer scale for team readability/);
+  assert.match(native, /Native 3v3 arena did not apply the 5x hero scale for desktop readability/);
+  assert.match(native, /Native 5v5 arena did not reduce to the 3x integer scale for team readability/);
   assert.match(native, /Native 5v5 enlarged sprites lost exact foot contact/);
 });
 
 
 test('1v1 camera uses a larger integer hero scale with matching origins, effects and ground shadows', () => {
-  assert.match(stage, /const SOLO_DISPLAY_SCALE := 5\.0/);
+  assert.match(stage, /const SOLO_DISPLAY_SCALE := 6\.0/);
   assert.match(stage, /player_sprite\.configure\(player, sprite_data, false, false, SOLO_DISPLAY_SCALE\)/);
   assert.match(stage, /enemy_sprite\.configure\(enemy, sprite_data, true, true, SOLO_DISPLAY_SCALE\)/);
   assert.match(stage, /_player_x - 16\.0 \* player_scale/);
@@ -95,8 +95,8 @@ test('arena sand uses subtle footwork scuffs instead of a dominant centre ring',
   assert.doesNotMatch(floor, /draw_arc\(/);
   assert.match(stage, /func _draw_arena_scuffs\(w: float, h: float, top_y: float, shadow_sand: Color, light_sand: Color\)/);
   assert.match(stage, /for scuff_index in range\(24\)/);
-  assert.match(stage, /Color\(light_sand\.r, light_sand\.g, light_sand\.b, 0\.13\)/);
-  assert.match(stage, /Color\(shadow_sand\.r, shadow_sand\.g, shadow_sand\.b, 0\.10\)/);
+  assert.match(stage, /Color\(light_sand\.r, light_sand\.g, light_sand\.b, 0\.22\)/);
+  assert.match(stage, /Color\(shadow_sand\.r, shadow_sand\.g, shadow_sand\.b, 0\.18\)/);
 });
 
 

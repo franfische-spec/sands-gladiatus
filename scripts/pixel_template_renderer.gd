@@ -649,8 +649,9 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		var mapped_wrist := Vector2i(wrist.x, fit_target_top + int(round(float(wrist.y - fit_top) * float(fit_height - 1) / float(fit_span))))
 		_draw_profile_weapon_arm_guard(data, palette, arm_guard_style, mapped_elbow, mapped_wrist, arm_segment_width)
 
-	# P279 impact gore: deterministic flecks on the struck torso only; hit frames
-	# 0-2 carry three, stagger frames taper to two, knockdown settles to one.
+	# P279/P281 impact gore: deterministic spray on the struck torso; hit frames
+	# 0-2 draw seven flecks, stagger frames taper to five then three, and the
+	# fall frames also drop a severed forearm on the ground beside the body.
 	# Drawn after silhouette fitting, anchored to the fitted torso center, with
 	# the existing blood palette entries so house colors are unchanged.
 	if impact_index >= 0:
@@ -667,15 +668,23 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 					gore_max_y = maxi(gore_max_y, gore_scan_y)
 		if gore_max_x >= gore_min_x and gore_max_y >= gore_min_y:
 			var gore_center := Vector2i((gore_min_x + gore_max_x) / 2, gore_min_y + int(float(gore_max_y - gore_min_y) * 0.45))
-			var gore_offsets: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, -1), Vector2i(-1, 1)]
-			var gore_count := 1
+			var gore_offsets: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, -1), Vector2i(-1, 1), Vector2i(2, 0), Vector2i(-2, -1), Vector2i(0, 2), Vector2i(1, 1)]
+			var gore_count := 3
 			if impact_index <= 2:
-				gore_count = 3
+				gore_count = 7
 			elif impact_index <= 4:
-				gore_count = 2
+				gore_count = 5
 			for gore_i in range(gore_count):
 				var gore_point: Vector2i = gore_center + gore_offsets[gore_i]
 				_set_pixel_safe(data, gore_point.x, gore_point.y, palette["r"] if gore_i % 2 == 0 else palette["R"])
+			if impact_index >= 4:
+				# Severed forearm lying on the ground by the fallen fighter, cut
+				# end toward the body; presentation only, no rules/object change.
+				var severed_anchor := Vector2i(gore_min_x + 1, gore_max_y - 1)
+				var severed_colors: Array = [palette["K"], palette["s"], palette["m"], palette["K"]]
+				for severed_i in range(severed_colors.size()):
+					_set_pixel_safe(data, severed_anchor.x + severed_i, severed_anchor.y, severed_colors[severed_i])
+				_set_pixel_safe(data, severed_anchor.x + 2, severed_anchor.y - 1, palette["R"])
 	if bool(fighter.get("visualArmorDamaged", false)):
 		_pixel_line(data, 15 + body_x, 15 + body_y, 19 + body_x, 18 + body_y, palette["R"])
 		_set_pixel_safe(data, 20 + body_x, 17 + body_y, palette["a"])

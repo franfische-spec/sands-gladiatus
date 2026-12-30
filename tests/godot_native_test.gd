@@ -1303,11 +1303,11 @@ func _run_suite() -> void:
 				for gore_x in range(8, 28):
 					if gore_image.get_pixel(gore_x, gore_y) in gore_colors:
 						gore_pixels += 1
-			var gore_minimum := 1
+			var gore_minimum := 2
 			if gore_impact_index <= 2:
-				gore_minimum = 3
+				gore_minimum = 6
 			elif gore_impact_index <= 4:
-				gore_minimum = 2
+				gore_minimum = 4
 			if gore_pixels < guard_gore_pixels + gore_minimum:
 				failures.append("P279 impact frame %d is missing gore flecks on the struck torso." % gore_impact_index)
 
@@ -3159,16 +3159,16 @@ func _run_suite() -> void:
 		five_visual_stage.size = Vector2(1440.0, 810.0)
 		five_visual_stage.setup_team_fighters(five_lane_test.battle.get("players", []), five_lane_test.battle.get("enemies", []), database.sprites)
 		five_visual_stage.update_battle(five_lane_test.battle)
-		if not is_equal_approx(five_visual_stage._team_display_scale, 2.0):
-			failures.append("Native 5v5 arena did not reduce to the 2x integer scale for team readability.")
+		if not is_equal_approx(five_visual_stage._team_display_scale, 3.0):
+			failures.append("Native 5v5 arena did not reduce to the 3x integer scale for team readability.")
 		var five_visual_players: Array = five_lane_test.battle.get("players", [])
 		var five_far_sprite: PixelFighter = five_visual_stage._team_sprites.get(str(five_visual_players[0].get("id", "")))
 		var five_near_sprite: PixelFighter = five_visual_stage._team_sprites.get(str(five_visual_players[4].get("id", "")))
 		if five_far_sprite == null or five_near_sprite == null:
 			failures.append("Native 5v5 arena could not resolve both depth-scale review fighters.")
 		else:
-			if not is_equal_approx(five_far_sprite.scale.x, 2.0) or not is_equal_approx(five_near_sprite.scale.x, 2.0) or not is_equal_approx(five_far_sprite.scale.x, roundf(five_far_sprite.scale.x)) or not is_equal_approx(five_near_sprite.scale.x, roundf(five_near_sprite.scale.x)):
-				failures.append("Native 5v5 hero sprites lost their sharp 2x integer pixel scale.")
+			if not is_equal_approx(five_far_sprite.scale.x, 3.0) or not is_equal_approx(five_near_sprite.scale.x, 3.0) or not is_equal_approx(five_far_sprite.scale.x, roundf(five_far_sprite.scale.x)) or not is_equal_approx(five_near_sprite.scale.x, roundf(five_near_sprite.scale.x)):
+				failures.append("Native 5v5 hero sprites lost their sharp 3x integer pixel scale.")
 			var five_far_actor: Dictionary = five_visual_players[0]
 			var five_near_actor: Dictionary = five_visual_players[4]
 			var five_floor_line := five_visual_stage.size.y * 0.80
@@ -3476,8 +3476,8 @@ func _run_suite() -> void:
 		team_stage.setup_team_fighters(stage_combat.battle.get("players", []), stage_combat.battle.get("enemies", []), database.sprites)
 		if team_stage.staged_actor_count() != 5:
 			failures.append("Native arena stage did not create one visible sprite per team combatant.")
-		if not is_equal_approx(team_stage._team_display_scale, 4.0):
-			failures.append("Native 3v3 arena did not apply the 4x hero scale for desktop readability.")
+		if not is_equal_approx(team_stage._team_display_scale, 5.0):
+			failures.append("Native 3v3 arena did not apply the 5x hero scale for desktop readability.")
 		stage_combat.step(0.05)
 		team_stage.update_battle(stage_combat.battle)
 		var stage_player_actors: Array = stage_combat.battle.get("players", [])
@@ -3488,8 +3488,8 @@ func _run_suite() -> void:
 			var near_lane_sprite: PixelFighter = team_stage._team_sprites.get(near_lane_id)
 			if far_lane_sprite == null or near_lane_sprite == null:
 				failures.append("Native team arena could not resolve sprites for depth-scale validation.")
-			elif not is_equal_approx(far_lane_sprite.scale.x, 4.0) or not is_equal_approx(near_lane_sprite.scale.x, 4.0):
-				failures.append("Native 3v3 hero sprites lost their sharp 4x integer pixel scale.")
+			elif not is_equal_approx(far_lane_sprite.scale.x, 5.0) or not is_equal_approx(near_lane_sprite.scale.x, 5.0):
+				failures.append("Native 3v3 hero sprites lost their sharp 5x integer pixel scale.")
 			elif not is_equal_approx(far_lane_sprite.scale.x, roundf(far_lane_sprite.scale.x)) or not is_equal_approx(near_lane_sprite.scale.x, roundf(near_lane_sprite.scale.x)):
 				failures.append("Native arena fighters must use integer-only pixel scaling.")
 			elif not is_equal_approx(far_lane_sprite.scale.x, far_lane_sprite.scale.y) or not is_equal_approx(near_lane_sprite.scale.x, near_lane_sprite.scale.y):
@@ -3566,12 +3566,12 @@ func _run_suite() -> void:
 		team_stage.setup_fighters(stage_players[0], stage_enemies[0], database.sprites)
 		if team_stage.staged_actor_count() != 2:
 			failures.append("Native arena stage did not return cleanly to the 1v1 compatibility path.")
-		if not is_equal_approx(team_stage.player_sprite.scale.x, 5.0) or not is_equal_approx(team_stage.enemy_sprite.scale.x, 5.0):
-			failures.append("Native 1v1 duelists did not use the enlarged 5x integer hero scale.")
+		if not is_equal_approx(team_stage.player_sprite.scale.x, 6.0) or not is_equal_approx(team_stage.enemy_sprite.scale.x, 6.0):
+			failures.append("Native 1v1 duelists did not use the enlarged 6x integer hero scale.")
 		var solo_floor := team_stage.size.y * 0.80
-		if absf(team_stage.player_sprite.position.y + 40.0 * 5.0 - solo_floor) > 0.51 or absf(team_stage.enemy_sprite.position.y + 40.0 * 5.0 - solo_floor) > 0.51:
+		if absf(team_stage.player_sprite.position.y + 40.0 * 6.0 - solo_floor) > 0.51 or absf(team_stage.enemy_sprite.position.y + 40.0 * 6.0 - solo_floor) > 0.51:
 			failures.append("Native 1v1 enlarged sprites lost exact foot contact with the arena floor.")
-		if absf(team_stage.player_sprite.position.x + 16.0 * 5.0 - team_stage._player_x) > 0.51 or absf(team_stage.enemy_sprite.position.x + 16.0 * 5.0 - team_stage._enemy_x) > 0.51:
+		if absf(team_stage.player_sprite.position.x + 16.0 * 6.0 - team_stage._player_x) > 0.51 or absf(team_stage.enemy_sprite.position.x + 16.0 * 6.0 - team_stage._enemy_x) > 0.51:
 			failures.append("Native 1v1 enlarged sprites drifted away from their centre anchor.")
 			
 	for path in [store.save_path, store.backup_path, store.legacy_backup_path,

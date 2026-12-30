@@ -22,7 +22,7 @@ test('arena fighters use compact grounded shadows instead of tactical selection 
   assert.match(shadow, /_draw_ground_shadow\(ground, actor_scale, marker_color\)/);
   assert.match(source, /func _draw_ground_shadow\(ground: Vector2, actor_scale: float, marker_color: Color = Color\.TRANSPARENT\)/);
   assert.match(source, /draw_set_transform\(ground, 0\.0, Vector2\(1\.0, 0\.42\)\)/);
-  assert.match(source, /var shadow_radius := 22\.0 \* actor_scale \/ 4\.0/);
+  assert.match(source, /var shadow_radius := 26\.0 \* actor_scale \/ 4\.0/);
   assert.match(source, /var marker_width := 6\.0 \* marker_scale/);
   assert.doesNotMatch(shadow, /draw_arc\(/);
 });
