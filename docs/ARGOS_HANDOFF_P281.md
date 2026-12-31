@@ -35,3 +35,12 @@ Base: P280 branch tip `a963103d0ff7956e728522390ecd6079c170a671` (verified P280 
 1. Observe exact-head Game CI and Godot Native CI for this branch; fix any regression before claiming CI verification.
 2. Owner review of the delivered arena captures and lethal-hit GIFs; decide whether fuller severed-limb animation (limb loss on the body) is wanted as a follow-up.
 3. Integrate the P278/P279/P280/P281 stack only after exact-head CI passes per branch and the owner approves; do not merge or touch `main` from these isolated branches.
+
+
+## Exact-head CI recorded — 2026-12-31
+
+- Verified code head: `c8ede53ec853878b99ea4facea22e1fd0450ca7a` on `opencode/p281-lethal-gore-effects`.
+- Exact-head Game CI [52829507971](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52829507971) completed successfully.
+- Exact-head Godot Native CI [52829507640](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52829507640) completed successfully, including the living-arena, hit-juice and gore contracts.
+- This documentation-only recording commit does not retrigger CI (Markdown paths are excluded/ignored by both workflows); the verified code head above is unchanged.
+- Before/after arena captures and lethal-hit GIFs were presented to the owner in chat after the Prometheor task lease expired during a server restart; the follow-up queue entry was never delivered. No PR, merge, release or `main` change. P281 remains isolated pending the integration decision.

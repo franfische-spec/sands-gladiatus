@@ -208,3 +208,10 @@
 - Gore: impact spray escalated (7/5/3 drawn flecks, existing blood palette, post-fit) and fall frames drop a severed forearm on the ground; fuller limb-loss on the body is documented as not included. Display scales restored solo 6x / 3v3 5x / 5v5 3x (P280 slim bodies/head kept), with scale contracts updated back.
 - Local verification (Godot 4.7.2, GTX 1080): native suite exit 0 PASS; atlas export exit 0 (impact `55b8cca6...`, gore delta uniform +2/+1/+1 over P280 across 96 cells; other atlas hashes unchanged); arena captures exit 0 with before/after stills and lethal-hit GIFs delivered as files. Not run: P281 exact-head CI (pending), human playthrough, local Allegro/desktop exports, frame-by-frame playback, sustained re-profile.
 - Detailed checkpoint: [P281 handoff supplement](ARGOS_HANDOFF_P281.md).
+
+
+## P281 — 2026-12-31 exact-head CI recorded
+
+- Exact-head CI passed on verified code SHA `c8ede53ec853878b99ea4facea22e1fd0450ca7a` (branch `opencode/p281-lethal-gore-effects`): Game CI run `52829507971` success and Godot Native CI run `52829507640` success. This recording is documentation-only and does not retrigger CI (Markdown paths excluded/ignored); the verified code head is unchanged. No PR, merge, release or `main` change. The original Prometheor task lease expired during a server restart and its follow-up was never delivered, so the before/after captures and lethal-hit GIFs are presented in chat instead.
+- Next: owner review of the living arena and hit presentation, then the integration decision for the P278-P281 stack; human manual playthrough still pending if wanted.
+- Detailed checkpoint: [P281 handoff supplement](ARGOS_HANDOFF_P281.md).

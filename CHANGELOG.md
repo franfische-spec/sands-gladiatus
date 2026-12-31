@@ -1,4 +1,4 @@
-## 2026-12-30 — P281 lethal-hit violence and living arena (local verification; exact-head CI pending)
+## 2026-12-30 — P281 lethal-hit violence and living arena (exact-head CI passed; local verification)
 
 - Living arena (`scripts/arena_crowd_overlay.gd`, `scripts/arena_stage.gd`): crowd spectators enlarged (4 px bodies, 3 px heads), torches grown to four larger flickering flames with layered warm glow, stronger sun halo, higher-contrast sand (rake bands/lines, scuffs, patches, 360 grain points), warm wall-light strip with far-edge shadow, corner vignette and stronger contact shadows.
 
@@ -8,7 +8,7 @@
 
 - Legibility: display scales restored to solo 6x / 3v3 5x / 5v5 3x after owner review found the P280 scale step too small; P280 slim bodies and smaller head are kept. Scale contracts updated back in Node/native tests with this rationale.
 
-- Local evidence: native suite exit 0 PASS; atlas export exit 0 (impact `55b8cca6...`, other atlas hashes unchanged from P280); GTX 1080 arena captures exit 0 with before/after stills and lethal-hit GIFs delivered. Exact-head P281 CI, human manual playthrough, local Allegro/desktop exports, frame-by-frame playback and sustained re-profiling remain pending.
+- Local evidence: native suite exit 0 PASS; atlas export exit 0 (impact `55b8cca6...`, other atlas hashes unchanged from P280); GTX 1080 arena captures exit 0 with before/after stills and lethal-hit GIFs delivered. Exact-head Game CI run `52829507971` and Godot Native CI run `52829507640` passed on `c8ede53ec853878b99ea4facea22e1fd0450ca7a`. Human manual playthrough, local Allegro/desktop exports, frame-by-frame playback and sustained re-profiling remain pending.
 
 - Isolated on `opencode/p281-lethal-gore-effects` from P280 code `b24d31b6d0cc4827fd32d6e1b443a1797a1e2f38`. No PR, merge, release or `main` change. See [P281 handoff](docs/ARGOS_HANDOFF_P281.md).
 
