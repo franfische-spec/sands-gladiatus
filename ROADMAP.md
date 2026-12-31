@@ -17,6 +17,7 @@
 - [ ] P279 impact gore flecks: deterministic blood flecks on the struck torso in the six authored impact poses only (hit frames draw three, stagger two, knockdown one, existing blood palette), drawn after silhouette fitting so scaling cannot merge them; preserve pose IDs, grips, pivots, P278 gait transfer and P277 silhouettes across all sixteen schools. Local Godot 4.7.2 verification passed (native suite exit 0, impact atlas gore delta +2/+1/+1 in all 96 cells, other atlas hashes unchanged, GTX 1080 arena captures exit 0). Exact-head Game CI `52820921560` and Godot Native CI `52820921559` passed on `883e5ed02b912c8aecf6ad95fd009d775cb0b176`.
 - [ ] P280 slimmer proportions and wider arena: slimmer bodies (base profiles and physique floors one step lower, rendered clamps torso 5..11 / waist 4..10 / leg 3..7 / shoulder floor 6), a smaller head (crown row removed, helmet one row shorter, chin anchoring preserved) and fighters one integer display step smaller (solo 5x, 3v3 4x, 5v5 2x) in the same arena frame; P277 progression shape, grips, P278 gait transfer, P279 impact flecks and school identity preserved. Local Godot 4.7.2 verification passed (native suite exit 0, relevant Node contracts 47/47, GTX 1080 arena captures exit 0). Exact-head Game CI `52824785126` and Godot Native CI `52824785174` passed on `b24d31b6d0cc4827fd32d6e1b443a1797a1e2f38`.
 - [ ] P281 lethal-hit violence and living arena: larger animated crowd and four flickering torches with warm glow, stronger sun/sand contrast with wall shadow and vignette, camera shake + impact flash and directional blood jets on heavy/critical hits (presentation only, no rule/cadence change), escalated impact gore spray with a severed forearm on fall frames, and display scales restored to solo 6x / 3v3 5x / 5v5 3x for legibility (P280 slim bodies/head kept). Local Godot 4.7.2 verification passed (native suite exit 0, GTX 1080 arena captures exit 0, impact atlas gore delta uniform). Exact-head Game CI `52829507971` and Godot Native CI `52829507640` passed on `c8ede53ec853878b99ea4facea22e1fd0450ca7a`.
+- [ ] P282 severed forearm and gut wound visibility: fall frames draw a larger severed forearm on the ground beside the fighter (6 px, red cut end) and an exposed gut wound cluster at the waist, on top of the P281 spray; presentation only, no rules/cadence change. Local Godot 4.7.2 verification passed (native suite exit 0, impact atlas changed only in fall frames, GTX 1080 arena captures exit 0); exact-head CI pending.
 
 > Continuity checkpoint: [Argos handoff](docs/ARGOS_HANDOFF.md) — active branches/PRs, verified CI, implementation state and next actions.
 >
@@ -42,7 +43,8 @@
 > **P278 historical handoff supplement:** [docs/ARGOS_HANDOFF_P278.md](docs/ARGOS_HANDOFF_P278.md).
 > **P279 historical handoff supplement:** [docs/ARGOS_HANDOFF_P279.md](docs/ARGOS_HANDOFF_P279.md).
 > **P280 historical handoff supplement:** [docs/ARGOS_HANDOFF_P280.md](docs/ARGOS_HANDOFF_P280.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P281.md](docs/ARGOS_HANDOFF_P281.md).
+> **P281 historical handoff supplement:** [docs/ARGOS_HANDOFF_P281.md](docs/ARGOS_HANDOFF_P281.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P282.md](docs/ARGOS_HANDOFF_P282.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 

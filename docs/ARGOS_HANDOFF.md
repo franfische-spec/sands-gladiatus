@@ -215,3 +215,11 @@
 - Exact-head CI passed on verified code SHA `c8ede53ec853878b99ea4facea22e1fd0450ca7a` (branch `opencode/p281-lethal-gore-effects`): Game CI run `52829507971` success and Godot Native CI run `52829507640` success. This recording is documentation-only and does not retrigger CI (Markdown paths excluded/ignored); the verified code head is unchanged. No PR, merge, release or `main` change. The original Prometheor task lease expired during a server restart and its follow-up was never delivered, so the before/after captures and lethal-hit GIFs are presented in chat instead.
 - Next: owner review of the living arena and hit presentation, then the integration decision for the P278-P281 stack; human manual playthrough still pending if wanted.
 - Detailed checkpoint: [P281 handoff supplement](ARGOS_HANDOFF_P281.md).
+
+
+## P282 — 2026-12-31 severed forearm and gut wound visibility (local verification; exact-head CI pending)
+
+- Isolated branch `opencode/p282-severed-gore-visibility`, based on P281 code `c8ede53ec853878b99ea4facea22e1fd0450ca7a` (docs tip `2498ff6...` on top). P281 was audited first as fully committed/pushed with exact-head CI green (Game `52829507971`, Godot Native `52829507640`) and was not redone. No PR/merge/release/`main` change; presentation only.
+- Fall frames (impact 4-5) now draw a 6 px severed forearm on the ground beside the fighter with a red cut end, plus an exposed gut wound cluster at the waist, on top of the unchanged P281 spray. Limitation: the severed limb is a ground prop; limb-loss-on-body animation is not included.
+- Local verification (Godot 4.7.2, GTX 1080): native suite exit 0 PASS; atlas export exit 0 (impact `02ef7de6...`, other hashes unchanged); arena captures exit 0 with before/after stills, impact sheets and lethal-hit GIFs inspected and handed back as files. Not run: P282 exact-head CI (pending), human playthrough, local Allegro/desktop exports, frame-by-frame playback, sustained re-profile.
+- Detailed checkpoint: [P282 handoff supplement](ARGOS_HANDOFF_P282.md).

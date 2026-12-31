@@ -33,6 +33,7 @@ on:
       - opencode/p279-impact-gore-flecks
       - opencode/p280-slimmer-proportions
       - opencode/p281-lethal-gore-effects
+      - opencode/p282-severed-gore-visibility
     paths-ignore:
       - '**/*.md'
   pull_request:

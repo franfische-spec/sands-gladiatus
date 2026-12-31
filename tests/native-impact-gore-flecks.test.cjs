@@ -31,11 +31,15 @@ test('fleck count tapers hit to stagger to knockdown (P279/P281)', () => {
   assert.match(renderer, /Vector2i\(2, 0\), Vector2i\(-2, -1\), Vector2i\(0, 2\), Vector2i\(1, 1\)/);
 });
 
-test('fall frames drop a severed forearm on the ground (P281)', () => {
+test('fall frames drop a severed forearm on the ground (P281/P282)', () => {
   assert.match(renderer, /if impact_index >= 4:/);
-  assert.match(renderer, /var severed_anchor := Vector2i\(gore_min_x \+ 1, gore_max_y - 1\)/);
-  assert.match(renderer, /var severed_colors: Array = \[palette\["K"\], palette\["s"\], palette\["m"\], palette\["K"\]\]/);
+  assert.match(renderer, /var severed_anchor := Vector2i\(gore_center\.x - 6, gore_max_y - 1\)/);
+  assert.match(renderer, /var severed_colors: Array = \[palette\["K"\], palette\["s"\], palette\["m"\], palette\["m"\], palette\["s"\], palette\["K"\]\]/);
   assert.match(renderer, /_set_pixel_safe\(data, severed_anchor\.x \+ 2, severed_anchor\.y - 1, palette\["R"\]\)/);
+  assert.match(renderer, /_set_pixel_safe\(data, severed_anchor\.x \+ 3, severed_anchor\.y - 1, palette\["r"\]\)/);
+  assert.match(renderer, /gut wound|exposed gut wound/);
+  assert.match(renderer, /_set_pixel_safe\(data, gore_center\.x, gore_center\.y \+ 4, palette\["s"\]\)/);
+  assert.match(renderer, /_set_pixel_safe\(data, gore_center\.x - 1, gore_center\.y \+ 5, palette\["R"\]\)/);
 });
 
 test('native suite guards visible gore on impact frames only (P279)', () => {

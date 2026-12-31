@@ -678,13 +678,19 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 				var gore_point: Vector2i = gore_center + gore_offsets[gore_i]
 				_set_pixel_safe(data, gore_point.x, gore_point.y, palette["r"] if gore_i % 2 == 0 else palette["R"])
 			if impact_index >= 4:
-				# Severed forearm lying on the ground by the fallen fighter, cut
-				# end toward the body; presentation only, no rules/object change.
-				var severed_anchor := Vector2i(gore_min_x + 1, gore_max_y - 1)
-				var severed_colors: Array = [palette["K"], palette["s"], palette["m"], palette["K"]]
+				# P282: severed forearm lying on the ground beside the fallen
+				# fighter (cut end toward the body) plus an exposed gut wound
+				# cluster at the waist; presentation only, no rules/object change.
+				var severed_anchor := Vector2i(gore_center.x - 6, gore_max_y - 1)
+				var severed_colors: Array = [palette["K"], palette["s"], palette["m"], palette["m"], palette["s"], palette["K"]]
 				for severed_i in range(severed_colors.size()):
 					_set_pixel_safe(data, severed_anchor.x + severed_i, severed_anchor.y, severed_colors[severed_i])
 				_set_pixel_safe(data, severed_anchor.x + 2, severed_anchor.y - 1, palette["R"])
+				_set_pixel_safe(data, severed_anchor.x + 3, severed_anchor.y - 1, palette["r"])
+				_set_pixel_safe(data, gore_center.x, gore_center.y + 4, palette["s"])
+				_set_pixel_safe(data, gore_center.x + 1, gore_center.y + 4, palette["m"])
+				_set_pixel_safe(data, gore_center.x - 1, gore_center.y + 5, palette["R"])
+				_set_pixel_safe(data, gore_center.x, gore_center.y + 5, palette["r"])
 	if bool(fighter.get("visualArmorDamaged", false)):
 		_pixel_line(data, 15 + body_x, 15 + body_y, 19 + body_x, 18 + body_y, palette["R"])
 		_set_pixel_safe(data, 20 + body_x, 17 + body_y, palette["a"])
