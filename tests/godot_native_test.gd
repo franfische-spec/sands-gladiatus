@@ -141,13 +141,13 @@ func _run_suite() -> void:
 	root.add_child(ludus_yard)
 	await process_frame
 	var summer_yard_texture := ludus_yard.get("_yard_texture") as ImageTexture
-	if summer_yard_texture == null or summer_yard_texture.get_width() != 320 or summer_yard_texture.get_height() != 128:
-		failures.append("Native Ludus yard did not create a 320x128 pixel texture.")
+	if summer_yard_texture == null or summer_yard_texture.get_width() != 384 or summer_yard_texture.get_height() != 112:
+		failures.append("Native Ludus yard did not create a 384x112 pixel texture.")
 	else:
 		var summer_yard_image: Image = summer_yard_texture.get_image()
 		ludus_yard.set_environment("winter", "clear")
 		var winter_yard_texture := ludus_yard.get("_yard_texture") as ImageTexture
-		if winter_yard_texture == null or _count_different_pixels(summer_yard_image, winter_yard_texture.get_image(), 0, 319, 0, 127) < 200:
+		if winter_yard_texture == null or _count_different_pixels(summer_yard_image, winter_yard_texture.get_image(), 0, 383, 0, 111) < 200:
 			failures.append("Native Ludus yard seasonal palette did not change the environment texture.")
 	ludus_yard.queue_free()
 	await process_frame

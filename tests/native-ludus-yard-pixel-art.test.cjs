@@ -11,8 +11,8 @@ const capture = fs.readFileSync(path.join(root, 'tools', 'capture_ui_review.gd')
 const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'godot-native.yml'), 'utf8');
 
 test('ludus courtyard is authored on a low-resolution pixel grid and enlarged nearest-neighbour', () => {
-  assert.match(yard, /const YARD_ART_WIDTH := 320/);
-  assert.match(yard, /const YARD_ART_HEIGHT := 128/);
+  assert.match(yard, /const YARD_ART_WIDTH := 384/);
+  assert.match(yard, /const YARD_ART_HEIGHT := 112/);
   assert.match(yard, /Image\.create\(YARD_ART_WIDTH, YARD_ART_HEIGHT, false, Image\.FORMAT_RGBA8\)/);
   assert.match(yard, /texture_filter = CanvasItem\.TEXTURE_FILTER_NEAREST/);
   assert.match(yard, /draw_texture_rect\(_yard_texture, Rect2\(Vector2\.ZERO, size\), false\)/);
@@ -29,7 +29,7 @@ test('Roman courtyard details remain seasonal and deterministic', () => {
   assert.match(yard, /Seasonal olive planters/);
   assert.match(yard, /for grain in range\(220\)/);
   assert.match(yard, /func set_environment\(season: String, weather: String\)/);
-  assert.match(native, /Native Ludus yard did not create a 320x128 pixel texture/);
+  assert.match(native, /Native Ludus yard did not create a 384x112 pixel texture/);
   assert.match(native, /Native Ludus yard seasonal palette did not change the environment texture/);
   assert.match(capture, /UI_LUDUS_PIXEL_ART_OK/);
   assert.match(workflow, /tests\/native-ludus-yard-pixel-art\.test\.cjs/);

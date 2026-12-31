@@ -230,3 +230,9 @@
 - Exact-head CI passed on verified code SHA `dfe8453e7b702633ab0dad0370625e98539e9347` (branch `opencode/p282-severed-gore-visibility`): Game CI run `52956430470` success and Godot Native CI run `52956430469` success. This recording is documentation-only and does not retrigger CI (Markdown paths excluded/ignored); the verified code head is unchanged. No PR, merge, release or `main` change.
 - Before/after impact sheets, arena captures and lethal-hit GIFs were handed back as files with the task result. Next: owner review, then the integration decision for the P278-P282 stack; fuller limb-loss-on-body animation remains an optional follow-up.
 - Detailed checkpoint: [P282 handoff supplement](ARGOS_HANDOFF_P282.md).
+## P283 — 2026-12-31 two-storey ludus courtyard (Claude)
+
+- Branch `claude/impacto-arena`, based on P281 `2498ff6`. Touches only the Estate courtyard (no arena, combat or `pixel_fighter.gd` changes) to avoid overlapping the running OpenCode gore task.
+- `scripts/ludus_yard.gd`: 384x112 art with square pixels (height follows width), upper gallery with the dominus balcony, tiled roof, seven rooms (cells, armoury, forge), raked sand with palus posts, animated drill poses, torches, rain and snow. Shows up to five gladiators.
+- Verified (Godot 4.7.2, Linux, xvfb software GL): native suite PASS; Node 843/843; `capture_ui_review.gd` 12 views, entry screen inspected. Not run: CI, Windows playtest, frame-budget profile.
+- Next: owner review; then dominus sprite detail and the empty hero panel above the courtyard.

@@ -6,6 +6,9 @@
 
 - Isolated on `opencode/p282-severed-gore-visibility` from P281 code `c8ede53ec853878b99ea4facea22e1fd0450ca7a` (P281 audited as committed/pushed with exact-head CI green; not redone). No PR, merge, release or `main` change. See [P282 handoff](docs/ARGOS_HANDOFF_P282.md).
 
+## P283 — 2026-12-31 two-storey ludus courtyard
+
+- Entry courtyard rebuilt: dominus balcony, roof, ludus rooms, sand yard and animated drill.
 
 ## 2026-12-30 — P281 lethal-hit violence and living arena (exact-head CI passed; local verification)
 
