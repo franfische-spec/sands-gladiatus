@@ -223,3 +223,10 @@
 - Fall frames (impact 4-5) now draw a 6 px severed forearm on the ground beside the fighter with a red cut end, plus an exposed gut wound cluster at the waist, on top of the unchanged P281 spray. Limitation: the severed limb is a ground prop; limb-loss-on-body animation is not included.
 - Local verification (Godot 4.7.2, GTX 1080): native suite exit 0 PASS; atlas export exit 0 (impact `02ef7de6...`, other hashes unchanged); arena captures exit 0 with before/after stills, impact sheets and lethal-hit GIFs inspected and handed back as files. Not run: P282 exact-head CI (pending), human playthrough, local Allegro/desktop exports, frame-by-frame playback, sustained re-profile.
 - Detailed checkpoint: [P282 handoff supplement](ARGOS_HANDOFF_P282.md).
+
+
+## P282 — 2026-12-31 exact-head CI recorded
+
+- Exact-head CI passed on verified code SHA `dfe8453e7b702633ab0dad0370625e98539e9347` (branch `opencode/p282-severed-gore-visibility`): Game CI run `52956430470` success and Godot Native CI run `52956430469` success. This recording is documentation-only and does not retrigger CI (Markdown paths excluded/ignored); the verified code head is unchanged. No PR, merge, release or `main` change.
+- Before/after impact sheets, arena captures and lethal-hit GIFs were handed back as files with the task result. Next: owner review, then the integration decision for the P278-P282 stack; fuller limb-loss-on-body animation remains an optional follow-up.
+- Detailed checkpoint: [P282 handoff supplement](ARGOS_HANDOFF_P282.md).

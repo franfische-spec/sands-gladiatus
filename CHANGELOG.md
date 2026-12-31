@@ -1,8 +1,8 @@
-## 2026-12-31 — P282 severed forearm and gut wound visibility (local verification; exact-head CI pending)
+## 2026-12-31 — P282 severed forearm and gut wound visibility (exact-head CI passed; local verification)
 
 - Fall impact frames (indices 4-5) in `scripts/pixel_template_renderer.gd` now draw a larger severed forearm on the ground beside the fighter (6 px skin/K segment with a two-pixel red cut end, anchored left of the fitted torso) and an exposed gut wound cluster at the waist (flesh pixels with red accents), on top of the unchanged P281 spray counts. Limitation: the limb is a ground prop beside the body; full limb-loss-on-body animation remains a possible follow-up.
 
-- `tests/native-impact-gore-flecks.test.cjs` updated for the larger severed segment and gut cluster; the native retiarius guard passes unchanged. Local evidence: native suite exit 0 PASS; atlas export exit 0 with impact `02ef7de6...` (other atlas hashes unchanged from P280/P281); GTX 1080 arena captures exit 0 with before/after stills and lethal-hit GIFs delivered. Exact-head P282 CI, human manual playthrough, local Allegro/desktop exports, frame-by-frame playback and sustained re-profiling remain pending.
+- `tests/native-impact-gore-flecks.test.cjs` updated for the larger severed segment and gut cluster; the native retiarius guard passes unchanged. Local evidence: native suite exit 0 PASS; atlas export exit 0 with impact `02ef7de6...` (other atlas hashes unchanged from P280/P281); GTX 1080 arena captures exit 0 with before/after stills and lethal-hit GIFs delivered. Exact-head Game CI run `52956430470` and Godot Native CI run `52956430469` passed on `dfe8453e7b702633ab0dad0370625e98539e9347`. Human manual playthrough, local Allegro/desktop exports, frame-by-frame playback and sustained re-profiling remain pending.
 
 - Isolated on `opencode/p282-severed-gore-visibility` from P281 code `c8ede53ec853878b99ea4facea22e1fd0450ca7a` (P281 audited as committed/pushed with exact-head CI green; not redone). No PR, merge, release or `main` change. See [P282 handoff](docs/ARGOS_HANDOFF_P282.md).
 

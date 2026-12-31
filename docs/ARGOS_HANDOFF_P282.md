@@ -35,3 +35,13 @@ Base: P281 branch tip `2498ff687bb6538885cbb1cbdeea29fa79763a25` (verified P281 
 1. Observe exact-head Game CI and Godot Native CI for this branch; fix any regression before claiming CI verification.
 2. Owner review of the delivered captures and GIFs; decide whether full limb-loss-on-body animation is wanted next.
 3. Integrate the P278-P282 stack only after exact-head CI passes per branch and the owner approves; do not merge or touch `main` from these isolated branches.
+
+
+## Exact-head CI recorded — 2026-12-31
+
+- Verified code head: `dfe8453e7b702633ab0dad0370625e98539e9347` on `opencode/p282-severed-gore-visibility`.
+- Exact-head Game CI [52956430470](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52956430470) completed successfully.
+- Exact-head Godot Native CI [52956430469](https://github.com/franfische-spec/sands-gladiatus/actions/runs/52956430469) completed successfully, including the severed-forearm and gut-wound guards.
+- This documentation-only recording commit does not retrigger CI (Markdown paths are excluded/ignored by both workflows); the verified code head above is unchanged.
+- Before/after impact sheets, arena captures and lethal-hit GIFs were handed back as files with the task result.
+- No PR, merge, release or `main` change. P282 remains isolated pending the integration decision.
