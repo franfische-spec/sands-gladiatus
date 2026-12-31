@@ -119,7 +119,8 @@ test('curated preview provenance and direct playback contract are explicit', () 
   assert.deepEqual(manifest.derived.pivot_px, [32, 60]);
   assert.equal(manifest.derived.playback, 'direct');
   assert.equal(manifest.derived.runtime_assets, 'reuse_p249_full_strips_with_curated_frame_indices');
-  assert.deepEqual(Object.keys(manifest.schools).sort(), SCHOOLS.slice().sort());
+  assert.equal(Object.keys(manifest.schools).length, 16);
+  for (const school of SCHOOLS) assert.ok(manifest.schools[school]);
   assert.ok(importer.includes('verified {compared}/78 curated frames'));
   assert.match(importer, /PREVIEW_SHA256 = "f16e57189e7651ec1d22f2f33e31ed6016a62b196a60150c2626821054e5af98"/);
 });

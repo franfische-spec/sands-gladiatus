@@ -21,8 +21,8 @@ test('PixelFighter loads all six Stage 2 atlas tracks for both supported schools
   assert.match(pixelFighter, /atlas_track_profile\(school, track\)/);
   assert.match(pixelFighter, /atlas_frame_texture\(stage2_visual_school, stage2_visual_track, next_frame\)/);
   assert.match(pixelFighter, /CanvasItem\.TEXTURE_FILTER_NEAREST/);
-  assert.match(pixelFighter, /2\.0 \/ parent_scale_x/);
-  assert.match(pixelFighter, /2\.0 \/ parent_scale_y/);
+  assert.match(pixelFighter, /_stage2_art_pixel\(\) \/ parent_scale_x/);
+  assert.match(pixelFighter, /_stage2_art_pixel\(\) \/ parent_scale_y/);
 });
 
 test('actor phases select guard, locomotion, attack, block and injury sheets', () => {

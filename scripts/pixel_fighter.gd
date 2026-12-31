@@ -24,6 +24,7 @@ var stage2_visual_track := ""
 var stage2_visual_loop := false
 var stage2_visual_elapsed_ms := 0.0
 var stage2_visual_frame := -1
+var stage2_self_clock := 0.0
 var pose_offset := Vector2.ZERO
 var pose_offset_target := Vector2.ZERO
 var facing_left := false
@@ -277,7 +278,7 @@ func set_actor_visual_state(actor: Dictionary) -> void:
 		set_facing(int(actor.get("stage2Facing", 1)))
 	elif actor.has("facing"):
 		set_facing(int(actor.get("facing", 1)))
-	var supports_stage2_atlas := school in ["murmillo", "thraex"] and not BEAST_RULES_SCRIPT.is_beast_actor(actor)
+	var supports_stage2_atlas := has_stage2_art(school) and not BEAST_RULES_SCRIPT.is_beast_actor(actor)
 	if supports_stage2_atlas:
 		if action in ["tajo", "estocada"]:
 			var attack_pose := "riposte" if phase == "riposte" else "strike"
@@ -290,6 +291,9 @@ func set_actor_visual_state(actor: Dictionary) -> void:
 			return
 		if phase in ["guard", "idle", "recover"]:
 			if _set_stage2_track_visual(school, "guardia", -1.0, true, "guard"):
+				return
+		elif phase in ["attack", "riposte", "strike", "evade", "fallen", "reload"]:
+			if _set_stage2_action_visual(school, phase):
 				return
 		elif phase in ["approach", "retreat"]:
 			if _set_stage2_track_visual(school, "correr", -1.0, true, phase):
@@ -317,6 +321,54 @@ func set_actor_visual_state(actor: Dictionary) -> void:
 	set_combat_pose(phase)
 
 
+func has_stage2_art(school: String) -> bool:
+	return not STAGE2_ANIMATION_SCRIPT.atlas_track_profile(school, "guardia").is_empty()
+
+
+func _first_stage2_track(school: String, candidates: Array) -> String:
+	for track in candidates:
+		if not STAGE2_ANIMATION_SCRIPT.atlas_track_profile(school, track).is_empty():
+			return track
+	return "guardia"
+
+
+# Actions without a simulator clock play through once on the sprite's own clock.
+func _set_stage2_action_visual(school: String, phase: String) -> bool:
+	var candidates: Array = ["tajo", "estocada", "directo", "disparo"]
+	var speed := 1.6
+	match phase:
+		"riposte":
+			candidates = ["estocada", "gancho", "golpe_de_arco", "tajo"]
+		"evade":
+			candidates = ["esquive"]
+		"reload":
+			candidates = ["recarga"]
+			speed = 1.0
+		"fallen":
+			candidates = ["muerte"]
+			speed = 1.0
+	var pose := "strike" if phase == "attack" else phase
+	if not _set_stage2_track_visual(school, _first_stage2_track(school, candidates), -1.0, false, pose):
+		return false
+	stage2_self_clock = speed
+	return true
+
+
+# Still and ambient views (courtyard, roster dossiers) use the same art as the arena.
+func show_portrait(pose: String) -> bool:
+	var school := str(fighter_data.get("classId", "")).to_lower()
+	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data) or not has_stage2_art(school):
+		return false
+	if pose in ["strike", "riposte"]:
+		return _set_stage2_action_visual(school, pose)
+	var track := "correr" if pose in ["approach", "retreat"] else "bloqueo" if pose == "parry" else "herido" if pose in ["hit", "stagger"] else "guardia"
+	return _set_stage2_track_visual(school, track, -1.0, track in ["guardia", "correr"], pose)
+
+
+func _stage2_art_pixel() -> float:
+	return maxf(2.0, roundf(absf(scale.x) * 0.5))
+
+
 func _clear_stage2_atlas_visual() -> void:
 	stage2_visual_school = ""
 	stage2_visual_track = ""
@@ -324,7 +376,9 @@ func _clear_stage2_atlas_visual() -> void:
 	stage2_visual_elapsed_ms = 0.0
 	stage2_visual_frame = -1
 	stage2_external_clock = false
+	stage2_self_clock = 0.0
 	if sprite != null:
+		sprite.modulate = Color.WHITE
 		sprite.scale = Vector2.ONE
 		sprite.centered = false
 
@@ -345,6 +399,9 @@ func _set_stage2_track_visual(school: String, track: String, elapsed_ms: float, 
 		stage2_visual_loop = loop
 	elif stage2_visual_loop != loop:
 		stage2_visual_loop = loop
+	stage2_self_clock = 0.0
+	if not loop and elapsed_ms < 0.0:
+		stage2_self_clock = 1.0
 	if elapsed_ms >= 0.0:
 		stage2_visual_elapsed_ms = elapsed_ms
 	if stage2_visual_loop:
@@ -357,6 +414,7 @@ func _set_stage2_track_visual(school: String, track: String, elapsed_ms: float, 
 		_apply_pose_transform()
 	stage2_external_clock = true
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.modulate = Color(1.0, 0.82, 0.80) if rival_tint else Color.WHITE
 	_sync_sprite_transform()
 	_update_stage2_atlas_texture()
 	return true
@@ -877,10 +935,11 @@ func _sync_sprite_transform() -> void:
 			var pivot_y := float(pivot[1])
 			var parent_scale_x := maxf(1.0, absf(scale.x))
 			var parent_scale_y := maxf(1.0, absf(scale.y))
-			var local_pixel_scale := Vector2(2.0 / parent_scale_x, 2.0 / parent_scale_y)
+			var local_pixel_scale := Vector2(_stage2_art_pixel() / parent_scale_x, _stage2_art_pixel() / parent_scale_y)
 			sprite.centered = true
 			sprite.scale = local_pixel_scale
-			sprite.position = pose_offset + visual_hitstop_offset + Vector2(cell_width * 0.5 - pivot_x, cell_height * 0.5 - pivot_y) * local_pixel_scale
+			# The node origin is the top-left of the 32x40 box, so the feet sit at (16, 40).
+			sprite.position = Vector2(16.0, 40.0) + pose_offset + visual_hitstop_offset + Vector2(cell_width * 0.5 - pivot_x, cell_height * 0.5 - pivot_y) * local_pixel_scale
 			sprite.flip_h = facing_left
 			sprite.rotation = 0.0
 			return
@@ -935,6 +994,8 @@ func _process(delta: float) -> void:
 		if stage2_visual_loop:
 			var loop_duration_ms := STAGE2_ANIMATION_SCRIPT.atlas_engine_duration_ms(stage2_visual_school, stage2_visual_track)
 			stage2_visual_elapsed_ms = fposmod(stage2_visual_elapsed_ms + delta * 1000.0, maxf(1.0, loop_duration_ms))
+		elif stage2_self_clock > 0.0:
+			stage2_visual_elapsed_ms += delta * 1000.0 * stage2_self_clock
 		_update_stage2_atlas_texture()
 		return
 	if stage2_external_clock or textures.is_empty() or animation_frames.is_empty():
@@ -1093,6 +1154,10 @@ func _draw() -> void:
 		draw_rect(Rect2((dust_anchor + Vector2(dust_direction * 4.0, 1.0)).round(), Vector2(2.0, 1.0)), Color("#aa8056", 0.30))
 	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data):
 		return
+	if not stage2_visual_track.is_empty():
+		if stage2_visual_track == "muerte" and stage2_visual_frame >= 10:
+			_draw_stage2_gore()
+		return
 	if animation_phase not in ["strike", "riposte"] or animation_frames.size() < 2:
 		return
 	var progress := float(frame_cursor) / float(animation_frames.size() - 1)
@@ -1169,6 +1234,22 @@ func _draw() -> void:
 			smear_points.append((path_points[point_index] + Vector2(0.0, -arc_lift)).round())
 		# One authored contact frame gets a brighter, curved whole-pixel smear.
 		draw_polyline(smear_points, Color("#fff3d2", 0.94), 1.0, false)
+
+# Severed forearm, spilled entrails and blood beside a fallen gladiator.
+func _draw_stage2_gore() -> void:
+	var unit := _stage2_art_pixel() / maxf(1.0, absf(scale.x))
+	var side := -1.0 if facing_left else 1.0
+	var parts := [
+		[Rect2(-24, 0, 30, 3), Color("#4e1114", 0.85)], [Rect2(6, 1, 24, 3), Color("#6d171a", 0.9)],
+		[Rect2(30, 1, 9, 3), Color("#b98062")], [Rect2(38, 0, 4, 3), Color("#a56f55")], [Rect2(28, 1, 3, 3), Color("#8c1f22")],
+		[Rect2(2, 2, 4, 3), Color("#a9434a")], [Rect2(5, 3, 5, 2), Color("#c4656a")], [Rect2(9, 2, 3, 3), Color("#8f3038")], [Rect2(11, 4, 6, 2), Color("#a9434a")],
+	]
+	for part in parts:
+		var rect: Rect2 = part[0]
+		if side < 0.0:
+			rect.position.x = -rect.position.x - rect.size.x
+		draw_rect(Rect2(Vector2(16, 40) + rect.position * unit, rect.size * unit), part[1])
+
 
 func compact_yard_preview(target_size: Vector2i = Vector2i(16, 20)) -> void:
 	if target_size.x <= 0 or target_size.y <= 0 or textures.is_empty():

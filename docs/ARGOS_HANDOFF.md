@@ -236,3 +236,10 @@
 - `scripts/ludus_yard.gd`: 384x112 art with square pixels (height follows width), upper gallery with the dominus balcony, tiled roof, seven rooms (cells, armoury, forge), raked sand with palus posts, animated drill poses, torches, rain and snow. Shows up to five gladiators.
 - Verified (Godot 4.7.2, Linux, xvfb software GL): native suite PASS; Node 843/843; `capture_ui_review.gd` 12 views, entry screen inspected. Not run: CI, Windows playtest, frame-budget profile.
 - Next: owner review; then dominus sprite detail and the empty hero panel above the courtyard.
+
+## P284 — 2026-12-31 authored 64x64 art for all sixteen schools (Claude, owner request)
+
+- Branch `claude/16-escuelas` on `art/stage2-source` (30874f3), includes the P283 courtyard. The owner asked for better designs on every gladiator, which extends the Stage 2 layer beyond Murmillo/Thraex.
+- `tools/derive_all_schools_atlases.py` crops the source package (no rescale); approved Murmillo/Thraex entries are unchanged. `pixel_fighter.gd` uses the sheets in arena, courtyard and dossiers; fixes the feet anchor (16,40); adds death, dodge, attack and reload tracks plus severed arm, entrails and blood on death. Combat rules unchanged.
+- Verified on Linux, Godot 4.7.2: Node 844/844, native and stage2 contact suites PASS, arena and roster captures inspected. Not run: CI, Windows playtest, frame budget.
+- Open: equipment changes are not visible on the sheets; team fights overlap with the wider sprites; training yard still uses the 32x40 renderer.

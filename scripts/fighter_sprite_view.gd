@@ -23,9 +23,15 @@ func configure(fighter: Dictionary, sprite_data: Dictionary, face_left: bool = f
 	viewport.add_child(fighter_sprite)
 	fighter_sprite.position = Vector2.ZERO
 	fighter_sprite.configure(fighter, sprite_data, face_left, rival, float(scale_value))
-	fighter_sprite.set_combat_pose(pose)
+	if fighter_sprite.has_stage2_art(str(fighter.get("classId", "")).to_lower()):
+		# Weapons and shields reach past the 32 px box of the old renderer.
+		custom_minimum_size.x = 48.0 * scale_value
+		viewport.size.x = 48 * scale_value
+		fighter_sprite.position.x = 8.0 * scale_value
+	if not fighter_sprite.show_portrait(pose):
+		fighter_sprite.set_combat_pose(pose)
 	fighter_sprite.set_process(animated)
 
 func set_pose(pose: String) -> void:
-	if fighter_sprite:
+	if fighter_sprite and not fighter_sprite.show_portrait(pose):
 		fighter_sprite.set_combat_pose(pose)
