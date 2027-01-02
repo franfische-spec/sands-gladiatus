@@ -152,6 +152,28 @@ func _run_suite() -> void:
 	ludus_yard.queue_free()
 	await process_frame
 
+	var yard_database = DATABASE_SCRIPT.new()
+	root.add_child(yard_database)
+	await process_frame
+	if yard_database.is_ready:
+		var atlas_yard = yard_script.new()
+		root.add_child(atlas_yard)
+		atlas_yard.size = Vector2(1344.0, 392.0)
+		atlas_yard.populate([
+			yard_database.make_fighter("murmillo", "Atlas Blue", "native-yard-atlas-blue", 3),
+			yard_database.make_fighter("retiarius", "Atlas Red", "native-yard-atlas-red", 3)
+		], yard_database.sprites)
+		await process_frame
+		var atlas_view_count := 0
+		for yard_view in atlas_yard.get("_views"):
+			if yard_view.fighter_sprite != null and not yard_view.fighter_sprite.stage2_visual_track.is_empty() and not yard_view.stretch and yard_view.viewport.size.x >= 160:
+				atlas_view_count += 1
+		if atlas_view_count != 2:
+			failures.append("Native Ludus yard did not load unclipped stage2 atlas views from data/stage2_atlases.json.")
+		atlas_yard.queue_free()
+	yard_database.queue_free()
+	await process_frame
+
 	var database = DATABASE_SCRIPT.new()
 	root.add_child(database)
 	await process_frame
@@ -3171,9 +3193,11 @@ func _run_suite() -> void:
 				failures.append("Native 5v5 hero sprites lost their sharp 3x integer pixel scale.")
 			var five_far_actor: Dictionary = five_visual_players[0]
 			var five_near_actor: Dictionary = five_visual_players[4]
-			var five_floor_line := five_visual_stage.size.y * 0.80
-			var five_far_floor := roundf(five_floor_line + (float(five_far_actor.get("y", 185.0)) - 185.0) * 0.88)
-			var five_near_floor := roundf(five_floor_line + (float(five_near_actor.get("y", 185.0)) - 185.0) * 0.88)
+			var five_floor_line := five_visual_stage.size.y * 0.735
+			var five_far_floor := roundf(five_floor_line + (float(five_far_actor.get("y", 185.0)) - 185.0) * 2.02)
+			var five_near_floor := roundf(five_floor_line + (float(five_near_actor.get("y", 185.0)) - 185.0) * 2.02)
+			if absf(five_near_floor - five_far_floor) < 240.0:
+				failures.append("Native 5v5 stage2 floor lanes did not spread far enough to prevent 64x64 sprite stacking.")
 			if absf(five_far_sprite.position.y + 40.0 * five_far_sprite.scale.y - five_far_floor) > 0.51 or absf(five_near_sprite.position.y + 40.0 * five_near_sprite.scale.y - five_near_floor) > 0.51:
 				failures.append("Native 5v5 enlarged sprites lost exact foot contact with their assigned arena lanes.")
 		five_visual_stage.queue_free()
@@ -3497,10 +3521,10 @@ func _run_suite() -> void:
 			else:
 				var far_actor: Dictionary = stage_player_actors[0]
 				var near_actor: Dictionary = stage_player_actors[2]
-				var floor_line := team_stage.size.y * 0.82
-				var expected_far_floor := roundf(floor_line + (float(far_actor.get("y", 185.0)) - 185.0) * 1.15)
-				var expected_near_floor := roundf(floor_line + (float(near_actor.get("y", 185.0)) - 185.0) * 1.15)
-				if absf(expected_near_floor - expected_far_floor) < 140.0:
+				var floor_line := team_stage.size.y * 0.735
+				var expected_far_floor := roundf(floor_line + (float(far_actor.get("y", 185.0)) - 185.0) * 2.32)
+				var expected_near_floor := roundf(floor_line + (float(near_actor.get("y", 185.0)) - 185.0) * 2.32)
+				if absf(expected_near_floor - expected_far_floor) < 300.0:
 					failures.append("Native 3v3 floor lanes did not preserve enough depth separation for the enlarged fighter silhouettes.")
 				var far_foot_y := far_lane_sprite.position.y + 40.0 * far_lane_sprite.scale.y
 				var near_foot_y := near_lane_sprite.position.y + 40.0 * near_lane_sprite.scale.y

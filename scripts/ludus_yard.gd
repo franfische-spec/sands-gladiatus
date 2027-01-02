@@ -2,6 +2,7 @@ extends Control
 class_name LudusYard
 
 const SPRITE_VIEW_SCRIPT = preload("res://scripts/fighter_sprite_view.gd")
+const STAGE2_ANIMATION_SCRIPT = preload("res://scripts/combat_animation_library.gd")
 const STONE := Color("#655744")
 const STONE_DARK := Color("#332e28")
 const STONE_LIGHT := Color("#a18a67")
@@ -12,6 +13,7 @@ const HERB := Color("#5b7047")
 const FLOOR_Y := 107
 const STATIONS: Array[Vector3] = [Vector3(167, 0, 0), Vector3(206, 1, 0.5), Vector3(294, 0, 1.1), Vector3(68, 0, 1.7), Vector3(107, 1, 2.2)]
 const DRILL: Array[String] = ["guard", "guard", "approach", "strike", "recover", "guard"]
+const YARD_ATTACK_TRACKS: Array[String] = ["tajo", "estocada", "directo", "disparo", "gancho", "barrido", "golpe_de_arco"]
 const YARD_ART_WIDTH := 384
 const YARD_ART_HEIGHT := 112
 
@@ -59,10 +61,11 @@ func populate(roster: Array, sprite_data: Dictionary, season: String = "summer",
 		add_child(portrait)
 		var injured := int(fighter.get("injured", 0)) > 0 or int(fighter.get("hp", 1)) < int(fighter.get("maxHp", 1))
 		var pose := "recover" if injured else "guard"
-		portrait.configure(fighter, sprite_data, STATIONS[index].y > 0.0, false, _art_scale(), pose)
+		portrait.configure(fighter, sprite_data, STATIONS[index].y > 0.0, false, _art_scale(), pose, true, true)
 		_resting.append(injured)
 		_poses.append(pose)
 		_views.append(portrait)
+		_apply_yard_atlas_pose(index, pose)
 		var label := Label.new()
 		label.text = str(fighter.get("name", "Unnamed"))
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -108,7 +111,10 @@ func _place_fighter(index: int, lunge: float) -> void:
 	var direction := -1.0 if STATIONS[index].y > 0.0 else 1.0
 	var center_x := (STATIONS[index].x + lunge * direction) * unit
 	var feet := FLOOR_Y * unit
-	view.position = Vector2(roundf(center_x - view.custom_minimum_size.x * 0.5), roundf(feet - view.custom_minimum_size.y))
+	# Expanded stage2 views reserve pixels below the 40-art-pixel feet line;
+	# offset them so feet still land exactly on the courtyard sand line.
+	var foot_inset := view.custom_minimum_size.y - 40.0 * _art_scale()
+	view.position = Vector2(roundf(center_x - view.custom_minimum_size.x * 0.5), roundf(feet - view.custom_minimum_size.y + foot_inset))
 	# Sparring partners stand close, so their names alternate between two rows.
 	label.position = Vector2(center_x - 72.0, feet + 1.0 - (16.0 if index % 2 == 1 else 0.0) * float(unit < 3.0))
 	label.size = Vector2(144.0, 18.0)
@@ -122,9 +128,31 @@ func _process(delta: float) -> void:
 		var pose: String = DRILL[step]
 		if pose != _poses[index]:
 			_poses[index] = pose
-			_views[index].set_pose(pose)
+			if not _apply_yard_atlas_pose(index, pose):
+				_views[index].set_pose(pose)
 			_place_fighter(index, 4.0 if pose == "strike" else 2.0 if pose == "approach" else 0.0)
 	queue_redraw()
+
+func _yard_atlas_track(school: String, pose: String) -> String:
+	match pose:
+		"approach", "retreat":
+			return "correr"
+		"strike":
+			for candidate in YARD_ATTACK_TRACKS:
+				if not STAGE2_ANIMATION_SCRIPT.atlas_track_profile(school, candidate).is_empty():
+					return candidate
+		"recover":
+			if not STAGE2_ANIMATION_SCRIPT.atlas_track_profile(school, "bloqueo").is_empty():
+				return "bloqueo"
+	return "guardia"
+
+func _apply_yard_atlas_pose(index: int, pose: String) -> bool:
+	var view := _views[index]
+	if view == null or not is_instance_valid(view) or view.fighter_sprite == null:
+		return false
+	var school := str(view.fighter_sprite.fighter_data.get("classId", "")).to_lower()
+	var track := _yard_atlas_track(school, pose)
+	return view.apply_atlas_track(school, track, pose, track in ["guardia", "correr"])
 
 func _rebuild_yard_texture() -> void:
 	var image := Image.create(YARD_ART_WIDTH, YARD_ART_HEIGHT, false, Image.FORMAT_RGBA8)

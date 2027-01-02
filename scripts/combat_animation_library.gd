@@ -127,6 +127,25 @@ static func atlas_track_profile(school: String, track: String) -> Dictionary:
 	return track_value.duplicate(true) if track_value is Dictionary else {}
 
 
+static func atlas_max_cell_px(school: String) -> Vector2i:
+	_ensure_atlas_loaded()
+	var schools: Dictionary = _atlas_data.get("schools", {})
+	var school_value: Variant = schools.get(school.to_lower(), {})
+	if not (school_value is Dictionary):
+		return Vector2i(64, 64)
+	var tracks: Dictionary = school_value.get("tracks", {})
+	var widest := 64
+	var tallest := 64
+	for track_value in tracks.values():
+		if not (track_value is Dictionary):
+			continue
+		var cell: Array = track_value.get("cell_px", [])
+		if cell.size() == 2:
+			widest = maxi(widest, int(cell[0]))
+			tallest = maxi(tallest, int(cell[1]))
+	return Vector2i(widest, tallest)
+
+
 static func atlas_engine_duration_ms(school: String, track: String) -> float:
 	var profile := atlas_track_profile(school, track)
 	var target: Dictionary = profile.get("engine_target", {})

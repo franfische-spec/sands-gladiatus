@@ -270,6 +270,13 @@ func _update_team_battle(battle: Dictionary) -> void:
 	var enlarged_team_view := _team_display_scale >= 5.0
 	var floor_line := size.y * (0.82 if enlarged_team_view else 0.80)
 	var lane_depth_scale := 1.15 if enlarged_team_view else 0.88
+	var stage2_team_view := _team_uses_stage2_atlas()
+	if stage2_team_view:
+		# 64x64 stage2 cells are much taller than the legacy 32x40 grid: widen the
+		# sand-floor lanes so adjacent fighters keep their own silhouettes.
+		floor_line = size.y * 0.735
+		lane_depth_scale = 2.32 if enlarged_team_view else 2.02
+	var placements: Array[Dictionary] = []
 	for side_index in range(2):
 		var actors: Array = players if side_index == 0 else enemies
 		for actor in actors:
@@ -289,17 +296,35 @@ func _update_team_battle(battle: Dictionary) -> void:
 			var lane_y := clampf(float(fighter_data.get("y", 185.0)), 105.0, 265.0)
 			var screen_x := roundf(size.x * world_x)
 			var screen_floor := roundf(floor_line + (lane_y - 185.0) * lane_depth_scale)
-			var actor_scale := _team_display_scale
-			fighter.scale = Vector2(actor_scale, actor_scale)
-			fighter.position = Vector2(roundf(screen_x - 16.0 * actor_scale), roundf(screen_floor - 40.0 * actor_scale))
-			fighter.z_index = int(screen_floor)
-			status_entries.append(_build_actor_status_entry(fighter_data, fighter, side_index == 1))
-			if side_index == 0:
-				player_x_total += screen_x
-				player_count += 1
-			else:
-				enemy_x_total += screen_x
-				enemy_count += 1
+			if stage2_team_view:
+				screen_x += _team_stage2_lane_stagger(int(fighter_data.get("teamLane", 0)), side_index, enlarged_team_view)
+			placements.append({
+				"actor": fighter_data,
+				"fighter": fighter,
+				"side": side_index,
+				"lane": int(fighter_data.get("teamLane", 0)),
+				"x": screen_x,
+				"floor": screen_floor
+			})
+	if stage2_team_view:
+		_separate_team_placements(placements)
+	for placement in placements:
+		var fighter_data: Dictionary = placement["actor"]
+		var fighter: PixelFighter = placement["fighter"]
+		var side_index := int(placement["side"])
+		var screen_x := float(placement["x"])
+		var screen_floor := float(placement["floor"])
+		var actor_scale := _team_display_scale
+		fighter.scale = Vector2(actor_scale, actor_scale)
+		fighter.position = Vector2(roundf(screen_x - 16.0 * actor_scale), roundf(screen_floor - 40.0 * actor_scale))
+		fighter.z_index = int(screen_floor)
+		status_entries.append(_build_actor_status_entry(fighter_data, fighter, side_index == 1))
+		if side_index == 0:
+			player_x_total += screen_x
+			player_count += 1
+		else:
+			enemy_x_total += screen_x
+			enemy_count += 1
 	for actor_id in _team_sprites.keys():
 		if not active_ids.has(actor_id):
 			var stale: PixelFighter = _team_sprites[actor_id]
@@ -313,6 +338,50 @@ func _update_team_battle(battle: Dictionary) -> void:
 	_status_overlay.set_statuses(status_entries)
 	_process_battle_events(battle, true)
 	queue_redraw()
+
+func _team_uses_stage2_atlas() -> bool:
+	var stage2_count := 0
+	var total := 0
+	for fighter in _team_sprites.values():
+		if not (fighter is PixelFighter) or not fighter.visible:
+			continue
+		total += 1
+		if not fighter.stage2_visual_track.is_empty():
+			stage2_count += 1
+	return total > 0 and stage2_count * 2 >= total
+
+
+func _team_stage2_lane_stagger(lane_index: int, side_index: int, enlarged_team_view: bool) -> float:
+	var offset := 34.0 if enlarged_team_view else 26.0
+	var sign := -1.0 if lane_index % 2 == 0 else 1.0
+	return sign * offset * (1.0 if side_index == 0 else -1.0)
+
+
+# Presentation-only visual nudge: keep same-side allies from stacking when they
+# converge in the same floor lane, without touching simulator positions or rules.
+func _separate_team_placements(placements: Array[Dictionary]) -> void:
+	var minimum_gap := 96.0 if _team_display_scale >= 5.0 else 80.0
+	for _pass in range(3):
+		for left_index in range(placements.size()):
+			for right_index in range(left_index + 1, placements.size()):
+				var left: Dictionary = placements[left_index]
+				var right: Dictionary = placements[right_index]
+				if int(left["side"]) != int(right["side"]):
+					continue
+				var dx := float(right["x"]) - float(left["x"])
+				var dy := float(right["floor"]) - float(left["floor"])
+				if absf(dy) > 72.0:
+					continue
+				var distance := sqrt(dx * dx + dy * dy)
+				if distance >= minimum_gap:
+					continue
+				var push := (minimum_gap - distance) * 0.5
+				var sign := 1.0 if dx >= 0.0 else -1.0
+				if absf(dx) < 0.5:
+					sign = 1.0 if int(left["lane"]) <= int(right["lane"]) else -1.0
+				left["x"] = float(left["x"]) - sign * push
+				right["x"] = float(right["x"]) + sign * push
+
 
 func _build_actor_status_entry(actor: Dictionary, fighter: PixelFighter, is_enemy: bool) -> Dictionary:
 	if fighter == null or not is_instance_valid(fighter):

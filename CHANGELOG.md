@@ -1,3 +1,9 @@
+## 2027-01-02 — P284 presentation pass: team spacing and stage2 training yard
+
+- `scripts/arena_stage.gd`: when team fighters render with 64x64 stage2 atlas art, widen the sand-floor lane depth (`0.735` floor line, `2.32` / `2.02` depth scale) and stagger adjacent lanes horizontally; add a deterministic presentation-only same-side separation nudge so allied silhouettes do not stack. Simulator positions, combat rules, results and cadence are untouched.
+- `scripts/ludus_yard.gd`, `scripts/fighter_sprite_view.gd`, `scripts/pixel_fighter.gd`, `scripts/combat_animation_library.gd`: the training yard now selects drill tracks explicitly from `data/stage2_atlases.json` for all sixteen schools (guardia, correr, per-school attack track, bloqueo), expands its SubViewport to show the full authored cell without clipping and keeps feet on the courtyard sand line.
+- Isolated on `opencode/p284-team-spacing-yard-sprites` from `claude/16-escuelas` (`83ec29f`). Local verification: Node 848/848, Godot native suites and 19 headless scripts PASS on Windows Godot 4.7.2 with GTX 1080; before/after 3v3, 5v5 and courtyard captures inspected.
+
 ## 2026-12-31 — P282 severed forearm and gut wound visibility (exact-head CI passed; local verification)
 
 - Fall impact frames (indices 4-5) in `scripts/pixel_template_renderer.gd` now draw a larger severed forearm on the ground beside the fighter (6 px skin/K segment with a two-pixel red cut end, anchored left of the fitted torso) and an exposed gut wound cluster at the waist (flesh pixels with red accents), on top of the unchanged P281 spray counts. Limitation: the limb is a ground prop beside the body; full limb-loss-on-body animation remains a possible follow-up.

@@ -365,6 +365,11 @@ func show_portrait(pose: String) -> bool:
 	return _set_stage2_track_visual(school, track, -1.0, track in ["guardia", "correr"], pose)
 
 
+# Static and ambient views can select an explicit manifest track from data/stage2_atlases.json.
+func set_atlas_track(school: String, track: String, pose: String, loop: bool = true) -> bool:
+	return _set_stage2_track_visual(school, track, -1.0, loop, pose)
+
+
 func _stage2_art_pixel() -> float:
 	return maxf(2.0, roundf(absf(scale.x) * 0.5))
 

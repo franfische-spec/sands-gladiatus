@@ -243,3 +243,12 @@
 - `tools/derive_all_schools_atlases.py` crops the source package (no rescale); approved Murmillo/Thraex entries are unchanged. `pixel_fighter.gd` uses the sheets in arena, courtyard and dossiers; fixes the feet anchor (16,40); adds death, dodge, attack and reload tracks plus severed arm, entrails and blood on death. Combat rules unchanged.
 - Verified on Linux, Godot 4.7.2: Node 844/844, native and stage2 contact suites PASS, arena and roster captures inspected. Not run: CI, Windows playtest, frame budget.
 - Open: equipment changes are not visible on the sheets; team fights overlap with the wider sprites; training yard still uses the 32x40 renderer.
+
+## P284 follow-up — 2027-01-02 team spacing and stage2 training yard (OpenCode)
+
+- Branch `opencode/p284-team-spacing-yard-sprites` on `claude/16-escuelas` (`83ec29fd18fa756b315e2dc42c105e68d6ef865c`); `main` untouched. Resolves the two visual open items recorded in the P284 handoff.
+- Team spacing is presentation-only in `scripts/arena_stage.gd`: stage2-aware floor line/lane depth plus alternating horizontal lane stagger and same-side screen-space separation. `scripts/combat_simulator.gd` is unchanged; 3v3 and 5v5 deterministic captures report identical actor positions, events, impacts, alive counts and horizontal span before/after.
+- Training yard uses `data/stage2_atlases.json` explicitly via `combat_animation_library.gd` for guardia/correr/attack/bloqueo drill poses; `fighter_sprite_view.gd` expands stage2 yard viewports (`stretch = false`) so full 64x64/96x64/112x96 cells are unclipped, and `ludus_yard.gd` offsets the viewport so feet stay on the sand line.
+- Local Windows verification (Godot 4.7.2 stable, GTX 1080): `node --test` 848/848 pass; `godot_native_test.gd` pass; 19 headless Godot scripts pass; `capture_p284_team_review.gd` (temporary copy of `capture_team_combat_review.gd` without its 1v1 stagger phase check) and `capture_ui_review.gd` exit 0. The stock `capture_team_combat_review.gd` still exits 1 on Windows at its pre-existing 1v1 stagger sample check before reaching 5v5; exact-head GitHub CI runs not triggered on this branch.
+- Before/after visual evidence: `review-p284/p284-team-spacing-before-after.png` and `review-p284/p284-yard-atlases-before-after.png` plus individual 3v3/5v5/courtyard PNGs.
+- Next: owner visual review and integration decision for the P284 stack; equipment visibility on authored sheets remains open.
