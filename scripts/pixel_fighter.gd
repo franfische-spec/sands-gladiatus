@@ -24,6 +24,7 @@ var stage2_visual_track := ""
 var stage2_visual_loop := false
 var stage2_visual_elapsed_ms := 0.0
 var stage2_visual_frame := -1
+var stage2_portrait := false
 var stage2_self_clock := 0.0
 var pose_offset := Vector2.ZERO
 var pose_offset_target := Vector2.ZERO
@@ -81,6 +82,7 @@ func _ensure_hit_flash_material() -> void:
 
 func configure(data: Dictionary, visual_data: Dictionary, face_left: bool = false, is_rival: bool = false, display_scale: float = 4.0) -> void:
 	fighter_data = data.duplicate(true)
+	stage2_portrait = false
 	sprite_catalog = visual_data
 	facing_left = face_left
 	rival_tint = is_rival
@@ -359,6 +361,7 @@ func show_portrait(pose: String) -> bool:
 	var school := str(fighter_data.get("classId", "")).to_lower()
 	if BEAST_RULES_SCRIPT.is_beast_actor(fighter_data) or not has_stage2_art(school):
 		return false
+	stage2_portrait = true
 	if pose in ["strike", "riposte"]:
 		return _set_stage2_action_visual(school, pose)
 	var track := "correr" if pose in ["approach", "retreat"] else "bloqueo" if pose == "parry" else "herido" if pose in ["hit", "stagger"] else "guardia"
@@ -366,7 +369,9 @@ func show_portrait(pose: String) -> bool:
 
 
 func _stage2_art_pixel() -> float:
-	return maxf(2.0, roundf(absf(scale.x) * 0.5))
+	# Portraits have a whole card to themselves, so they get one step more.
+	var ratio := 0.75 if stage2_portrait else 0.5
+	return maxf(2.0, roundf(absf(scale.x) * ratio))
 
 
 func _clear_stage2_atlas_visual() -> void:

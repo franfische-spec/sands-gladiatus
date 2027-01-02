@@ -2,6 +2,8 @@
 
 ## Design pillar — A living ludus with a distinct identity
 
+- [ ] P285 navigation and dossier presentation: ten 9x9 pixel navigation icons, grouped separators, active section highlighting, larger Stage 2 dossier portraits and whole-number skill-point display. Isolated on `claude/menus-visual`; exact-head CI and normal-scale Windows review pending.
+
 - [x] P267 native gladiator helmet readability: add a restrained two-tone pixel glint to rigid metal helmets on the original 32×40 grid; regenerate and inspect the fighter atlas while preserving hood, pose and atlas behavior.
 - [x] P268 arena fighter scale: raise 3v3 gladiators from 4× to 5× nearest-neighbour scale while preserving 3× 5v5 spacing, 6× solo combat and grounded foot placement.
 - [x] P269 3v3 lane-depth readability: increase screen-space lane separation for 5× fighters while preserving 5v5 projection and exact foot contact.
@@ -44,7 +46,8 @@
 > **P279 historical handoff supplement:** [docs/ARGOS_HANDOFF_P279.md](docs/ARGOS_HANDOFF_P279.md).
 > **P280 historical handoff supplement:** [docs/ARGOS_HANDOFF_P280.md](docs/ARGOS_HANDOFF_P280.md).
 > **P281 historical handoff supplement:** [docs/ARGOS_HANDOFF_P281.md](docs/ARGOS_HANDOFF_P281.md).
-> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P282.md](docs/ARGOS_HANDOFF_P282.md).
+> **P282 historical handoff supplement:** [docs/ARGOS_HANDOFF_P282.md](docs/ARGOS_HANDOFF_P282.md).
+> **Latest handoff supplement:** [docs/ARGOS_HANDOFF_P285.md](docs/ARGOS_HANDOFF_P285.md).
 
 Blood & Laurel must be more than a mechanically complete management simulator. Its visual and sensory identity is a core product pillar: the player should enjoy returning to the ludus and spending time there, even between arena events.
 

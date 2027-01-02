@@ -1,3 +1,9 @@
+## P285 — navigation icons and larger dossier portraits
+
+- Navigation tabs have 9x9 pixel icons, group separators and a highlighted current section.
+- Stage 2 portraits draw one pixel step larger; the sprite viewport no longer raises a resize warning.
+- Skill points show as whole numbers.
+
 ## 2026-12-31 — P282 severed forearm and gut wound visibility (exact-head CI passed; local verification)
 
 - Fall impact frames (indices 4-5) in `scripts/pixel_template_renderer.gd` now draw a larger severed forearm on the ground beside the fighter (6 px skin/K segment with a two-pixel red cut end, anchored left of the fitted torso) and an exposed gut wound cluster at the waist (flesh pixels with red accents), on top of the unchanged P281 spray counts. Limitation: the limb is a ground prop beside the body; full limb-loss-on-body animation remains a possible follow-up.

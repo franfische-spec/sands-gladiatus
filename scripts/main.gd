@@ -165,6 +165,46 @@ func _header_brand() -> Control:
 	brand.add_child(_label("DOMUS · A LIVING ROMAN HOUSE", 10, Color("#b08b55"), true))
 	return brand
 
+## Views without a tab of their own light up the tab they are reached from.
+const NAV_PARENT_VIEW := {
+	"architect": "estate", "sanctuary": "estate", "hall": "estate", "stables": "estate",
+	"relationships": "roster", "lanista": "skills"
+}
+## 9x9 pixel icons: "#" is drawn, anything else stays clear.
+const NAV_ICONS := {
+	"estate": ["....#....", "...###...", "..#####..", ".#######.", "#########", ".#.#.#.#.", ".#.#.#.#.", ".#.#.#.#.", "#########"],
+	"ludus": ["....#....", "....#....", "....#....", "....#....", "#########", "....#....", "....#....", "....#....", "....#...."],
+	"roster": ["...###...", "..#####..", ".#######.", ".##...##.", ".#.#.#.#.", ".##...##.", ".###.###.", "..##.##..", "........."],
+	"training": ["....#....", "..#####..", "....#....", "....#....", "...###...", "....#....", "....#....", "..#####..", "........."],
+	"arena": ["#.......#", "##.....##", ".##...##.", "..##.##..", "...###...", "..##.##..", "###...###", ".##...##.", "#.#...#.#"],
+	"skills": ["..#...#..", ".#.....#.", "##.....##", ".##...##.", "##.....##", ".##...##.", "..##.##..", "...###...", "....#...."],
+	"improvements": [".#####...", "########.", ".#####...", "...##....", "...##....", "...##....", "...##....", "...##....", "...##...."],
+	"market": ["..#####..", ".#.....#.", "#..###..#", "#..#....#", "#..###..#", "#....#..#", "#..###..#", ".#.....#.", "..#####.."],
+	"rivals": ["#########", "#.#####.#", "#..###..#", "#...#...#", "#..###..#", ".#.###.#.", "..#.#.#..", "...###...", "....#...."],
+	"legacy": ["...###...", "..#...#..", "..#...#..", "...###...", "....#....", "..#####..", ".#.###.#.", "...#.#...", "..##.##.."]
+}
+var _nav_buttons: Dictionary = {}
+
+func _nav_icon(view_id: String) -> ImageTexture:
+	var rows: Array = NAV_ICONS[view_id]
+	var image := Image.create_empty(18, 18, false, Image.FORMAT_RGBA8)
+	for y in rows.size():
+		for x in str(rows[y]).length():
+			if str(rows[y])[x] == "#":
+				image.fill_rect(Rect2i(x * 2, y * 2, 2, 2), Color("#e1c58e"))
+	return ImageTexture.create_from_image(image)
+
+func _refresh_navigation() -> void:
+	var current: String = NAV_PARENT_VIEW.get(active_view, active_view)
+	for view_id in _nav_buttons:
+		var button: Button = _nav_buttons[view_id]
+		var selected: bool = view_id == current
+		var color := Color("#7a3a2c") if selected else Color("#463b30")
+		var border := Color("#e1c58e") if selected else color.lightened(0.18)
+		button.add_theme_stylebox_override("normal", _panel_style(color, border, 0))
+		button.add_theme_stylebox_override("hover", _panel_style(color.lightened(0.10), border.lightened(0.10), 0))
+		button.set_meta("nav_selected", selected)
+
 func _build_navigation(parent: VBoxContainer) -> void:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _panel_style(Color("#302922"), Color("#514231"), 0))
@@ -175,14 +215,22 @@ func _build_navigation(parent: VBoxContainer) -> void:
 		["estate", "THE ESTATE"], ["ludus", "NEW LUDUS"], ["roster", "GLADIATORS"], ["training", "TRAINING"],
 		["arena", "ARENA"], ["skills", "SKILL TREES"], ["improvements", "BUILD"], ["market", "MARKET"], ["rivals", "RIVAL HOUSES"], ["legacy", "HOUSEHOLD"]
 	]:
+		# Thin rules split the bar into house, fighters, arena and business.
+		if item[0] in ["roster", "arena", "improvements"]:
+			nav.add_child(VSeparator.new())
 		var button := _button(item[1], Color("#463b30"))
+		button.name = "Nav_%s" % item[0]
+		button.icon = _nav_icon(item[0])
+		button.add_theme_constant_override("h_separation", 8)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(show_view.bind(item[0]))
+		_nav_buttons[item[0]] = button
 		nav.add_child(button)
 	panel.add_child(_with_margin(nav, 12, 8))
 
 func show_view(view_id: String) -> void:
 	active_view = view_id
+	_refresh_navigation()
 	_skill_node_list = null
 	_arena_deployment_panel = null
 	_arena_start_button = null
@@ -855,7 +903,7 @@ func _build_roster_view() -> void:
 		career_metrics.add_theme_constant_override("separation", 12)
 		career.add_child(career_metrics)
 		career_metrics.add_child(_metric("LOYALTY", "%d%%" % int(fighter.get("loyalty", 50))))
-		career_metrics.add_child(_metric("SKILL POINTS", str(fighter.get("skillPoints", 0))))
+		career_metrics.add_child(_metric("SKILL POINTS", str(int(fighter.get("skillPoints", 0)))))
 		var active_fighter := not bool(fighter.get("fallen", false)) and not bool(fighter.get("freed", false)) and not bool(fighter.get("executed", false))
 		var actions := HBoxContainer.new()
 		actions.add_theme_constant_override("separation", 6)
@@ -1170,7 +1218,7 @@ func _build_training_view() -> void:
 			condition = "WOUNDED"
 			condition_color = Color("#c28b61")
 		career.add_child(_label(condition, 9, condition_color, true))
-		career.add_child(_metric("SKILL POINTS", str(fighter.get("skillPoints", 0))))
+		career.add_child(_metric("SKILL POINTS", str(int(fighter.get("skillPoints", 0)))))
 		career.add_child(_metric("CAREER RECORD", str(fighter.get("record", "0–0"))))
 
 		var buildings_value: Variant = campaign.state.get("ludusBuildings", {})
@@ -1768,7 +1816,7 @@ func _build_lanista_view() -> void:
 	var lanista_level := int(lanista.get("level", 1))
 	var next_level_xp := lanista_system.experience_to_next_level(lanista_level)
 	summary.add_child(_metric("EXPERIENCE", "%d / %d" % [int(lanista.get("xp", 0)), next_level_xp]))
-	summary.add_child(_metric("UNSPENT POINTS", str(lanista.get("skillPoints", 0))))
+	summary.add_child(_metric("UNSPENT POINTS", str(int(lanista.get("skillPoints", 0)))))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_view_container.add_child(scroll)
@@ -2189,7 +2237,7 @@ func _skill_fighter_dossier(fighter: Dictionary, school_id: String, matching_fig
 	var count := _label("%d / %d DISCIPLINES LEARNED" % [learned_count, school_nodes.size()], 12, Color("#ead8b6"), true)
 	count.name = "SkillLearned_%s" % fighter_id
 	career.add_child(count)
-	career.add_child(_metric("SKILL POINTS", str(fighter.get("skillPoints", 0))))
+	career.add_child(_metric("SKILL POINTS", str(int(fighter.get("skillPoints", 0)))))
 	var path_label := _label("PATH · " + path_name, 9, Color("#a98a5d"), true)
 	path_label.name = "SkillPath_%s" % fighter_id
 	path_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

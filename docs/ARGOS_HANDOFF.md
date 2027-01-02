@@ -243,3 +243,11 @@
 - `tools/derive_all_schools_atlases.py` crops the source package (no rescale); approved Murmillo/Thraex entries are unchanged. `pixel_fighter.gd` uses the sheets in arena, courtyard and dossiers; fixes the feet anchor (16,40); adds death, dodge, attack and reload tracks plus severed arm, entrails and blood on death. Combat rules unchanged.
 - Verified on Linux, Godot 4.7.2: Node 844/844, native and stage2 contact suites PASS, arena and roster captures inspected. Not run: CI, Windows playtest, frame budget.
 - Open: equipment changes are not visible on the sheets; team fights overlap with the wider sprites; training yard still uses the 32x40 renderer.
+
+
+## P285 — menus (claude/menus-visual)
+
+- Base `83ec29f` (`claude/16-escuelas`). Nav icons and active tab, larger Stage 2 dossier portraits, whole-number skill points. No combat-rule changes.
+- Isolated follow-up branch: `claude/menus-visual`; the active OpenCode branch remains untouched.
+- Pending from the earlier ChatGPT menu audit (which inspected legacy web files): re-check clickable courtyard buildings and shorter roster cards against the Godot implementation before treating them as requirements.
+- Exact-head CI, Windows playtest and normal-scale portrait review pending at this checkpoint.

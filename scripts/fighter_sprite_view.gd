@@ -26,7 +26,9 @@ func configure(fighter: Dictionary, sprite_data: Dictionary, face_left: bool = f
 	if fighter_sprite.has_stage2_art(str(fighter.get("classId", "")).to_lower()):
 		# Weapons and shields reach past the 32 px box of the old renderer.
 		custom_minimum_size.x = 48.0 * scale_value
+		stretch = false
 		viewport.size.x = 48 * scale_value
+		stretch = true
 		fighter_sprite.position.x = 8.0 * scale_value
 	if not fighter_sprite.show_portrait(pose):
 		fighter_sprite.set_combat_pose(pose)

@@ -20,6 +20,7 @@ const roadmap = fs.readFileSync(path.join(root, 'ROADMAP.md'), 'utf8');
 const latestHandoffPath = roadmap.match(/\*\*Latest handoff supplement:\*\* \[[^\]]+\]\((docs\/ARGOS_HANDOFF_P\d+\.md)\)/)?.[1];
 if (!latestHandoffPath) throw new Error('ROADMAP.md must link the newest numbered handoff supplement');
 const handoffSupplement = fs.readFileSync(path.join(root, latestHandoffPath), 'utf8');
+const p282Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P282.md'), 'utf8');
 const p268Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P268.md'), 'utf8');
 const p271Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P271.md'), 'utf8');
 const p272Handoff = fs.readFileSync(path.join(root, 'docs/ARGOS_HANDOFF_P272.md'), 'utf8');
@@ -226,14 +227,17 @@ test('agents maximize relevant connected tools while preserving skills, permissi
 test('bootstrap reads and enforces the newest handoff supplement linked from the roadmap', () => {
   assert.ok(agents.includes('newest linked handoff supplement from `ROADMAP.md`'));
   assert.ok(continuity.includes('newest handoff supplement linked from `ROADMAP.md`'));
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P282.md');
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P285.md');
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
-  assert.match(handoffSupplement, /^# P282 — severed forearm and gut wound visibility/m);
-  assert.match(handoffSupplement, /all sixteen schools/);
-  assert.match(handoffSupplement, /severed forearm/);
-  assert.match(handoffSupplement, /gut wound/);
-  assert.match(handoffSupplement, /GTX 1080/);
-  assert.match(handoffSupplement, /P281/);
+  assert.match(handoffSupplement, /^# P285 — navigation icons and larger dossier portraits/m);
+  assert.match(handoffSupplement, /claude\/menus-visual/);
+  assert.match(handoffSupplement, /normal-scale portrait review/);
+  assert.match(p282Handoff, /^# P282 — severed forearm and gut wound visibility/m);
+  assert.match(p282Handoff, /all sixteen schools/);
+  assert.match(p282Handoff, /severed forearm/);
+  assert.match(p282Handoff, /gut wound/);
+  assert.match(p282Handoff, /GTX 1080/);
+  assert.match(p282Handoff, /P281/);
   assert.ok(roadmap.includes('**P275 historical handoff supplement:** [docs/ARGOS_HANDOFF_P275.md]'));
   assert.ok(roadmap.includes('**P276 historical handoff supplement:** [docs/ARGOS_HANDOFF_P276.md]'));
   assert.ok(roadmap.includes('**P277 historical handoff supplement:** [docs/ARGOS_HANDOFF_P277.md]'));
@@ -410,8 +414,14 @@ test('P282 severed forearm and gut wound visibility receives exact-head Game and
   assert.ok(gameWorkflow.includes('opencode/p282-severed-gore-visibility'));
   assert.ok(workflow.includes('- opencode/p282-severed-gore-visibility'));
   assert.ok(workflow.includes('tests/native-impact-gore-flecks.test.cjs'));
-  assert.match(handoffSupplement, /severed forearm/);
-  assert.match(handoffSupplement, /gut wound/);
+  assert.match(p282Handoff, /severed forearm/);
+  assert.match(p282Handoff, /gut wound/);
+});
+
+test('P285 menu navigation receives exact-head Game and Godot Native CI', () => {
+  assert.ok(gameWorkflow.includes('claude/menus-visual'));
+  assert.ok(workflow.includes('- claude/menus-visual'));
+  assert.ok(workflow.includes('tests/native-navigation-visual.test.cjs'));
 });
 
 test('P276 handoff remains historical with its measured Laquearius poses and pending target-GPU review', () => {
