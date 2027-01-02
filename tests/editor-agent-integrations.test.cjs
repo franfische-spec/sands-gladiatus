@@ -231,7 +231,7 @@ test('bootstrap reads and enforces the newest handoff supplement linked from the
   assert.ok(roadmap.includes('preserve the historical docs/ARGOS_HANDOFF.md'));
   assert.match(handoffSupplement, /^# P285 — navigation icons and larger dossier portraits/m);
   assert.match(handoffSupplement, /claude\/menus-visual/);
-  assert.match(handoffSupplement, /normal-scale portrait review/);
+  assert.match(handoffSupplement, /normal-scale portrait inspection/);
   assert.match(p282Handoff, /^# P282 — severed forearm and gut wound visibility/m);
   assert.match(p282Handoff, /all sixteen schools/);
   assert.match(p282Handoff, /severed forearm/);

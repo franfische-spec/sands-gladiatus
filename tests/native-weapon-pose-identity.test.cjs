@@ -145,12 +145,12 @@ test('pelvis-anchored legs follow torso motion and preserve foot contacts', () =
   assert.match(native, /for anatomy_physique in anatomy_physiques/);
 });
 
-test('P282 is the unique latest gore handoff while P271/P272/P273/P274/P275/P276/P277/P278/P279/P280/P281 remain historical', () => {
-  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P282.md');
-  assert.match(latestHandoff, /^# P282 — severed forearm and gut wound visibility/);
-  assert.match(latestHandoff, /all sixteen schools/);
-  assert.match(latestHandoff, /severed forearm/);
-  assert.match(latestHandoff, /GTX 1080/);
+test('P285 is the unique latest menu handoff while P271/P272/P273/P274/P275/P276/P277/P278/P279/P280/P281/P282 remain historical', () => {
+  assert.equal(latestHandoffPath, 'docs/ARGOS_HANDOFF_P285.md');
+  assert.match(latestHandoff, /^# P285 — navigation icons and larger dossier portraits/);
+  assert.match(latestHandoff, /claude\\/menus-visual/);
+  assert.match(latestHandoff, /normal-scale Windows review/);
+  assert.ok(roadmap.includes('**P282 historical handoff supplement:** [docs/ARGOS_HANDOFF_P282.md]'));
   assert.match(p272Handoff, /^# P272 — native combat impact feedback/);
   assert.match(p273Handoff, /^# P273 — gladiator body-model pass/);
   assert.match(p274Handoff, /^# P274 — sequential P271→P272→P273 integration/);
