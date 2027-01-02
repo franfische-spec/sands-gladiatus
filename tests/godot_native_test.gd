@@ -1310,6 +1310,14 @@ func _run_suite() -> void:
 				gore_minimum = 4
 			if gore_pixels < guard_gore_pixels + gore_minimum:
 				failures.append("P279 impact frame %d is missing gore flecks on the struck torso." % gore_impact_index)
+			if gore_impact_index >= 4:
+				var stump_blood_pixels := 0
+				for stump_y in range(15, 28):
+					for stump_x in range(20, 32):
+						if gore_image.get_pixel(stump_x, stump_y) in gore_colors:
+							stump_blood_pixels += 1
+				if stump_blood_pixels < 2:
+					failures.append("P282 fall frame %d is missing the severed-arm stump on the shoulder." % gore_impact_index)
 
 		var settled_fall_pose: Dictionary = impact_descriptors[5] if impact_descriptors.size() == 6 else {}
 		if int(settled_fall_pose.get("backKnee", -1)) != 0 or int(settled_fall_pose.get("frontKnee", -1)) != 0:

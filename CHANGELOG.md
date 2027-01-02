@@ -1,3 +1,8 @@
+## 2027-01-02 — P282 follow-up: visible on-body limb loss
+
+- On the final two fall poses, the gladiator's weapon-side arm and held weapon are removed from the body silhouette and replaced with a post-fit red-edged shoulder stump. The existing detached forearm, gut wound and non-fall poses remain unchanged.
+- Added renderer source contracts and a native pixel check for the shoulder stump. Focused Node contracts pass 5/5; Godot native execution and rendered visual review were not available in this environment.
+
 ## 2026-12-31 — P282 severed forearm and gut wound visibility (exact-head CI passed; local verification)
 
 - Fall impact frames (indices 4-5) in `scripts/pixel_template_renderer.gd` now draw a larger severed forearm on the ground beside the fighter (6 px skin/K segment with a two-pixel red cut end, anchored left of the fitted torso) and an exposed gut wound cluster at the waist (flesh pixels with red accents), on top of the unchanged P281 spray counts. Limitation: the limb is a ground prop beside the body; full limb-loss-on-body animation remains a possible follow-up.

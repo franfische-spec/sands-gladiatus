@@ -372,6 +372,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var impact_index := -1
 	if not pose_override.is_empty():
 		impact_index = impact_frames.find(pose_override)
+	var severed_weapon_arm := impact_index >= 4
 	var data := Image.create(GRID_W, GRID_H, false, Image.FORMAT_RGBA8)
 	data.fill(Color(0, 0, 0, 0))
 
@@ -555,21 +556,23 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 	var elbow_y := clampi(int(round(elbow_midpoint.y)) + int(frame.get("weaponElbowY", 0)) + family_elbow_bias.y, 0, GRID_H - 1)
 	var elbow := Vector2i(elbow_x, elbow_y)
 	var arm_segment_width := _arm_segment_width(profile_arm_width)
-	_draw_articulated_arm_segment(data, shoulder, elbow, palette, arm_segment_width)
-	_draw_articulated_arm_segment(data, elbow, wrist, palette, arm_segment_width)
+	if not severed_weapon_arm:
+		_draw_articulated_arm_segment(data, shoulder, elbow, palette, arm_segment_width)
+		_draw_articulated_arm_segment(data, elbow, wrist, palette, arm_segment_width)
 	# Most schools wear the manica on the weapon-side forearm; Retiarius is
 	# the historical exception and protects the support/left arm instead.
 	# Weapon-arm guard is drawn after _fit_silhouette below (P280), remapped
 	# through the same vertical fit, so scaling cannot drop its band rows.
 	# A small lit elbow plane gives the joint a readable hinge at native scale.
-	_set_pixel_safe(data, elbow.x, elbow.y, palette["H"])
-	_set_pixel_safe(data, elbow.x + 1, elbow.y, palette["m"])
-	_set_pixel_safe(data, elbow.x, elbow.y + 1, palette["s"])
-	# The wrist and wrapped fingers sit above the forearm; weapon art is layered last.
-	_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 2, palette["u"])
-	_set_pixel_safe(data, weapon_hand_x, weapon_hand_y - 2, palette["s"])
-	_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 1, palette["s"])
-	_set_pixel_safe(data, weapon_hand_x, weapon_hand_y - 1, palette["s"])
+	if not severed_weapon_arm:
+		_set_pixel_safe(data, elbow.x, elbow.y, palette["H"])
+		_set_pixel_safe(data, elbow.x + 1, elbow.y, palette["m"])
+		_set_pixel_safe(data, elbow.x, elbow.y + 1, palette["s"])
+		# The wrist and wrapped fingers sit above the forearm; weapon art is layered last.
+		_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 2, palette["u"])
+		_set_pixel_safe(data, weapon_hand_x, weapon_hand_y - 2, palette["s"])
+		_set_pixel_safe(data, weapon_hand_x - 1, weapon_hand_y - 1, palette["s"])
+		_set_pixel_safe(data, weapon_hand_x, weapon_hand_y - 1, palette["s"])
 
 	if not loadout.get("waist", {}).is_empty():
 		_stamp_scaled_rows(data, [".KKKKKKKKKK.", "KbbggbbggbbK"], waist_left, 22 + body_y, palette, profile_waist_width, int(round(float(torso_lean) * 0.2)))
@@ -589,7 +592,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		_draw_articulated_arm_segment(data, shield_support_elbow, shield_support_grip, far_palette, support_arm_width)
 		_draw_shield_support_hand(data, far_palette, shield_support_grip)
 	var weapon := "none" if str(gear.get("weapon", "")) == "__disarmed__" else _weapon_family(loadout, kit)
-	if weapon != "none":
+	if weapon != "none" and not severed_weapon_arm:
 		# Use the same resolved torso lean and guard drop as the wrist, so the haft cannot drift away.
 		var weapon_draw_frame := frame.duplicate(true)
 		weapon_draw_frame["bodyY"] = body_y
@@ -640,7 +643,19 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 				fit_top = mini(fit_top, fit_y)
 				fit_bottom = maxi(fit_bottom, fit_y)
 	data = _fit_silhouette(data, 32)
-	if arm_guard_side in ["weapon", "both"] and fit_bottom >= fit_top:
+	if severed_weapon_arm and fit_bottom >= fit_top:
+		var stump_height := maxi(1, mini(32, fit_bottom - fit_top + 1))
+		var stump_target_bottom := mini(fit_bottom, GRID_H - 2)
+		var stump_target_top := stump_target_bottom - stump_height + 1
+		var stump_span := maxi(1, fit_bottom - fit_top)
+		var stump_y := stump_target_top + int(round(float(shoulder.y - fit_top) * float(stump_height - 1) / float(stump_span)))
+		var stump_x := clampi(shoulder.x, 0, GRID_W - 4)
+		_set_pixel_safe(data, stump_x + 1, stump_y, palette["K"])
+		_set_pixel_safe(data, stump_x + 2, stump_y, palette["s"])
+		_set_pixel_safe(data, stump_x + 2, stump_y + 1, palette["R"])
+		_set_pixel_safe(data, stump_x + 3, stump_y + 1, palette["r"])
+		_set_pixel_safe(data, stump_x + 3, stump_y + 2, palette["K"])
+	if not severed_weapon_arm and arm_guard_side in ["weapon", "both"] and fit_bottom >= fit_top:
 		var fit_height := maxi(1, mini(32, fit_bottom - fit_top + 1))
 		var fit_target_bottom := mini(fit_bottom, GRID_H - 2)
 		var fit_target_top := fit_target_bottom - fit_height + 1
@@ -651,7 +666,7 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 
 	# P279/P281 impact gore: deterministic spray on the struck torso; hit frames
 	# 0-2 draw seven flecks, stagger frames taper to five then three, and the
-	# fall frames also drop a severed forearm on the ground beside the body.
+	# fall frames retain the P282 severed forearm and gut wound.
 	# Drawn after silhouette fitting, anchored to the fitted torso center, with
 	# the existing blood palette entries so house colors are unchanged.
 	if impact_index >= 0:

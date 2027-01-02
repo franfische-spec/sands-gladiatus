@@ -42,9 +42,23 @@ test('fall frames drop a severed forearm on the ground (P281/P282)', () => {
   assert.match(renderer, /_set_pixel_safe\(data, gore_center\.x - 1, gore_center\.y \+ 5, palette\["R"\]\)/);
 });
 
+test('fall frames remove the weapon arm from the body and expose its bloody stump (P282 follow-up)', () => {
+  assert.match(renderer, /var severed_weapon_arm := impact_index >= 4/);
+  assert.match(renderer, /if not severed_weapon_arm:\s*\n\s*_draw_articulated_arm_segment\(data, shoulder, elbow, palette, arm_segment_width\)/);
+  assert.match(renderer, /if not severed_weapon_arm and arm_guard_side in \["weapon", "both"\]/);
+  assert.match(renderer, /if weapon != "none" and not severed_weapon_arm:/);
+  assert.ok(
+    renderer.indexOf('if severed_weapon_arm and fit_bottom >= fit_top:') > renderer.indexOf('data = _fit_silhouette(data, 32)'),
+    'the stump must be drawn after fitting so it remains visible at native pixel scale'
+  );
+  assert.match(renderer, /_set_pixel_safe\(data, stump_x \+ 2, stump_y \+ 1, palette\["R"\]\)/);
+  assert.match(renderer, /_set_pixel_safe\(data, stump_x \+ 3, stump_y \+ 1, palette\["r"\]\)/);
+});
+
 test('native suite guards visible gore on impact frames only (P279)', () => {
   for (const token of [
     'P279 impact frame %d is missing gore flecks on the struck torso.',
+    'P282 fall frame %d is missing the severed-arm stump on the shoulder.',
     'var gore_fighter: Dictionary = {"id": "p279-gore-retiarius"',
     'guard_gore_pixels + gore_minimum'
   ]) {
