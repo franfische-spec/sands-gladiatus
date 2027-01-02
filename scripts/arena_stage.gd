@@ -575,17 +575,25 @@ func _record_battle_aftermath(kind: String, impact_position: Vector2, target_spr
 		return
 	if kind == "fall":
 		var ground := _actor_ground_position(target_sprite, team_mode)
-		_record_blood_stain(ground, 26.0, 0.68)
+		# P285c: bigger fall pool plus satellite splatters so a knockdown
+		# reads instantly from across the arena.
+		_record_blood_stain(ground, 34.0, 0.70)
+		_record_blood_stain(ground + Vector2(-18.0, 2.0), 12.0, 0.42)
+		_record_blood_stain(ground + Vector2(16.0, -1.0), 10.0, 0.38)
 	elif kind == "hit" and (damage > 0.0 or critical):
 		var stain_position := impact_position
 		if stain_position == Vector2.ZERO:
 			stain_position = _actor_ground_position(target_sprite, team_mode)
-		_record_blood_stain(stain_position, 15.0 if critical else 10.0, 0.62 if critical else 0.45)
+		_record_blood_stain(stain_position, 20.0 if critical else 13.0, 0.66 if critical else 0.52)
+		# P285c satellite splatters around every connecting hit.
+		_record_blood_stain(stain_position + Vector2(-12.0, 3.0), 6.0, 0.34)
+		_record_blood_stain(stain_position + Vector2(11.0, -2.0), 5.0, 0.30)
 	elif kind == "stagger" and critical:
 		var stagger_position := impact_position
 		if stagger_position == Vector2.ZERO:
 			stagger_position = _actor_ground_position(target_sprite, team_mode)
-		_record_blood_stain(stagger_position, 6.0, 0.30)
+		_record_blood_stain(stagger_position, 8.0, 0.36)
+		_record_blood_stain(stagger_position + Vector2(9.0, 2.0), 4.0, 0.25)
 
 
 func _actor_ground_position(fighter: PixelFighter, team_mode: bool) -> Vector2:
@@ -754,6 +762,10 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 	if kind in ["hit", "stagger", "fall"] and (critical or damage_ratio >= 0.25):
 		_camera_shake = maxf(_camera_shake, 6.0 * impact_scale)
 		_impact_flash = maxf(_impact_flash, 0.6 if critical else 0.4)
+	elif kind == "hit":
+		# P285c: every connecting hit gets a small camera kick so light
+		# attacks still land with weight.
+		_camera_shake = maxf(_camera_shake, 2.2 * impact_scale)
 	var colors: Array[Color] = []
 	var count := 8
 	var gravity := 42.0
@@ -829,9 +841,10 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 			"critical": critical
 		})
 
-	# P281 blood jet: extra directional burst on heavy/critical hits only.
-	if kind in ["hit", "stagger", "fall"] and (critical or damage_ratio >= 0.25):
-		var blood_count := 12 if critical else 8
+	# P281/P285c blood jet: every hit/stagger/fall bleeds directionally;
+	# heavy/critical hits keep the larger burst.
+	if kind in ["hit", "stagger", "fall"]:
+		var blood_count := 12 if critical else (8 if damage_ratio >= 0.25 else 5)
 		var blood_colors: Array[Color] = [Color("#c33b32"), Color("#8f1f1f"), Color("#e0584a")]
 		for blood_index in range(blood_count):
 			if _effects.size() >= MAX_ARENA_EFFECT_PARTICLES:
@@ -839,12 +852,12 @@ func _spawn_impact_at(kind: String, center: Vector2, damage: float = 0.0, max_hp
 			var blood_angle := TAU * float(blood_index) / float(blood_count) + _clock
 			if has_directional_heading:
 				var blood_spread := float(blood_index) / maxf(1.0, float(blood_count - 1)) - 0.5
-				blood_angle = impact_heading.angle() + blood_spread * 1.7
+				blood_angle = impact_heading.angle() + blood_spread * spark_spread * 0.95
 			var blood_speed := 42.0 + float((blood_index * 11) % 37)
 			_effects.append({
 				"kind": kind, "index": 100 + blood_index, "origin": center, "heading": impact_heading,
 				"position": center + Vector2(cos(blood_angle), sin(blood_angle)) * 3.0,
-				"velocity": Vector2(cos(blood_angle), sin(blood_angle)) * blood_speed * impact_scale,
+				"velocity": Vector2(cos(blood_angle), sin(blood_angle)) * blood_speed * impact_scale * weapon_spark_scale,
 				"gravity": 85.0, "life": 0.38 + float(blood_index % 3) * 0.09,
 				"color": blood_colors[blood_index % blood_colors.size()],
 				"size": 3.0 if blood_index % 3 == 0 else 2.0,

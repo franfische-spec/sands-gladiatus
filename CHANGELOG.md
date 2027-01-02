@@ -1,3 +1,10 @@
+## 2027-01-02 — P285c instant impact: every-hit blood, bigger aftermath pools, persistent wound stain
+
+- `scripts/arena_stage.gd`: every connecting hit/stagger/fall now spawns a directional blood jet (5 particles on light hits, 8 heavy, 12 critical, previously heavy/critical only), every hit gets a small camera kick (heavy/critical shake and flash unchanged), and the persistent sand stains grow: hits leave a 13 px (20 px critical) main pool plus two satellite splatters, falls leave a 34 px pool plus satellites.
+- `scripts/pixel_template_renderer.gd`: wounded fighters keep a persistent post-fit torso wound cluster on standing/combat frames (existing `R`/`r` blood palette, painted only on opaque fitted pixels); severe wounds (under half HP or at least two injuries) add a short drip down the body. Impact/fall gore is unchanged.
+- `tools/capture_team_combat_review.gd`: the 1v1 stagger review accepts the Stage 2 recovery contract (`herido` → `guardia`, animation phase `guard`) for Stage 2 defenders while keeping the legacy recover pose-ID checks for the legacy path; this unblocks the deterministic 3v3/5v5 arena capture step that failed in Godot Native CI run `53310750756`.
+- Presentation only: combat rules, results, cadence, pose IDs, 32x40 grid, Stage 2 cells and the 16 school silhouettes are untouched. Isolated on `opencode/p285c-instant-impact` from `opencode/p284-team-spacing-yard-sprites` (`2a1ae9a`); `main` untouched.
+
 ## 2027-01-02 — P284 presentation pass: team spacing and stage2 training yard
 
 - `scripts/arena_stage.gd`: when team fighters render with 64x64 stage2 atlas art, widen the sand-floor lane depth (`0.735` floor line, `2.32` / `2.02` depth scale) and stagger adjacent lanes horizontally; add a deterministic presentation-only same-side separation nudge so allied silhouettes do not stack. Simulator positions, combat rules, results and cadence are untouched.

@@ -428,20 +428,33 @@ func _capture_solo_stagger_review(database: Node, output_directory: String) -> b
 			push_error("1v1 review expected stagger to remain active through sample %d; got %s." % [index + 1, sampled_phases[index]])
 			arena.queue_free()
 			return false
-	if sampled_phases[4] != "recover" or sampled_phases[5] != "recover":
+	# P285c: Stage 2 defenders map simulator recovery to the guardia track
+	# (animation phase "guard"; the legacy pose cursor stays put), so only
+	# the legacy path keeps the recover pose-ID contract below.
+	var uses_stage2_defender := target_view.has_stage2_art(str(defender.get("classId", "")).to_lower())
+	var recovered_phase_ok := sampled_phases[4] == "recover" and sampled_phases[5] == "recover"
+	if uses_stage2_defender:
+		recovered_phase_ok = sampled_phases[4] == "guard" and sampled_phases[5] == "guard"
+	if not recovered_phase_ok:
 		push_error("1v1 review did not show the stagger-to-recovery phase transition in its final samples: %s" % str(sampled_phases))
 		arena.queue_free()
 		return false
-	# The 125 ms heavy-hit hitstop can legitimately preserve the penultimate
-	# stagger pose for one 100 ms capture interval. Require pose 44 by sample 4.
-	if sampled_pose_ids[2] not in [43, 44] or sampled_pose_ids[3] != 44:
-		push_error("1v1 review did not reach terminal impact pose 44 after hitstop: %s" % str(sampled_pose_ids))
-		arena.queue_free()
-		return false
-	if sampled_pose_ids[4] not in [12, 13] or sampled_pose_ids[5] <= sampled_pose_ids[4]:
-		push_error("1v1 recovery did not restart and advance its authored track: %s" % str(sampled_pose_ids))
-		arena.queue_free()
-		return false
+	if uses_stage2_defender:
+		if str(target_view.stage2_visual_track) != "guardia":
+			push_error("1v1 review expected the Stage 2 guardia track after stagger, got %s." % str(target_view.stage2_visual_track))
+			arena.queue_free()
+			return false
+	else:
+		# The 125 ms heavy-hit hitstop can legitimately preserve the penultimate
+		# stagger pose for one 100 ms capture interval. Require pose 44 by sample 4.
+		if sampled_pose_ids[2] not in [43, 44] or sampled_pose_ids[3] != 44:
+			push_error("1v1 review did not reach terminal impact pose 44 after hitstop: %s" % str(sampled_pose_ids))
+			arena.queue_free()
+			return false
+		if sampled_pose_ids[4] not in [12, 13] or sampled_pose_ids[5] <= sampled_pose_ids[4]:
+			push_error("1v1 recovery did not restart and advance its authored track: %s" % str(sampled_pose_ids))
+			arena.queue_free()
+			return false
 
 	var sequence_path := output_directory.path_join("arena-combat-sequence-review-1v1.png")
 	if not _save_sequence_strip(sequence_frames, sequence_path):

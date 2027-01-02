@@ -117,7 +117,10 @@ test('native 1v1 review captures the deterministic stagger hold and recovery res
   assert.match(solo, /sampled_pose_ids\[2\] not in \[43, 44\] or sampled_pose_ids\[3\] != 44/);
   assert.match(solo, /125 ms heavy-hit hitstop/);
   assert.match(solo, /100 ms capture interval/);
-  assert.match(solo, /sampled_phases\[4\] != "recover"/);
+  assert.match(solo, /var recovered_phase_ok := sampled_phases\[4\] == "recover" and sampled_phases\[5\] == "recover"/);
+  assert.match(solo, /recovered_phase_ok = sampled_phases\[4\] == "guard" and sampled_phases\[5\] == "guard"/);
+  assert.match(solo, /var uses_stage2_defender := target_view\.has_stage2_art\(/);
+  assert.match(solo, /str\(target_view\.stage2_visual_track\) != "guardia"/);
   assert.match(solo, /arena-combat-review-1v1\.png/);
   assert.match(solo, /arena-combat-sequence-review-1v1\.png/);
   assert.match(workflow, /blood-and-laurel-native-1v1-arena-review/);

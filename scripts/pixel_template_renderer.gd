@@ -649,6 +649,39 @@ func render_frame(fighter: Dictionary, frame_index: int, rival: bool = false, po
 		var mapped_wrist := Vector2i(wrist.x, fit_target_top + int(round(float(wrist.y - fit_top) * float(fit_height - 1) / float(fit_span))))
 		_draw_profile_weapon_arm_guard(data, palette, arm_guard_style, mapped_elbow, mapped_wrist, arm_segment_width)
 
+	# P285c persistent wound stain: after fitting, a wounded fighter keeps a
+	# visible torso blood cluster on standing/combat frames (impact frames use
+	# the P279/P282 gore below instead). Severe wounds (under half HP or at
+	# least two injuries) add a short drip down the body. Existing blood
+	# palette only, painted only on opaque fitted pixels; presentation only.
+	if wounded and impact_index < 0:
+		var wound_min_x := GRID_W - 1
+		var wound_max_x := 0
+		var wound_min_y := GRID_H - 1
+		var wound_max_y := 0
+		for wound_scan_y in range(GRID_H):
+			for wound_scan_x in range(GRID_W):
+				if data.get_pixel(wound_scan_x, wound_scan_y).a > 0.0:
+					wound_min_x = mini(wound_min_x, wound_scan_x)
+					wound_max_x = maxi(wound_max_x, wound_scan_x)
+					wound_min_y = mini(wound_min_y, wound_scan_y)
+					wound_max_y = maxi(wound_max_y, wound_scan_y)
+		if wound_max_x >= wound_min_x and wound_max_y >= wound_min_y:
+			var wound_center := Vector2i((wound_min_x + wound_max_x) / 2, wound_min_y + int(float(wound_max_y - wound_min_y) * 0.42))
+			var wound_offsets: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, -1), Vector2i(-1, 0), Vector2i(2, 1), Vector2i(-2, 1), Vector2i(0, 1), Vector2i(1, 2), Vector2i(-1, 2)]
+			for wound_i in range(wound_offsets.size()):
+				var wound_point: Vector2i = wound_center + wound_offsets[wound_i]
+				if wound_point.x >= 0 and wound_point.x < GRID_W and wound_point.y >= 0 and wound_point.y < GRID_H and data.get_pixel(wound_point.x, wound_point.y).a > 0.0:
+					_set_pixel_safe(data, wound_point.x, wound_point.y, palette["R"] if wound_i % 3 == 0 else palette["r"])
+			var wound_max_hp := maxi(1, int(fighter.get("maxHp", 1)))
+			var wound_severe := float(int(fighter.get("hp", wound_max_hp))) / float(wound_max_hp) < 0.5 or int(fighter.get("injured", 0)) >= 2
+			if wound_severe:
+				for drip_step in range(1, 4):
+					var drip_point := Vector2i(wound_center.x, wound_center.y + drip_step)
+					if drip_point.y < 0 or drip_point.y >= GRID_H or data.get_pixel(drip_point.x, drip_point.y).a <= 0.0:
+						break
+					_set_pixel_safe(data, drip_point.x, drip_point.y, palette["r"])
+
 	# P279/P281 impact gore: deterministic spray on the struck torso; hit frames
 	# 0-2 draw seven flecks, stagger frames taper to five then three, and the
 	# fall frames also drop a severed forearm on the ground beside the body.

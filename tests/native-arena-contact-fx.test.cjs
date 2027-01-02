@@ -29,7 +29,7 @@ test('native contact FX distinguish clean parries, damaging hits, stagger and kn
 });
 
 test('native arena tests verify effect profiles and reduced-motion behavior', () => {
-  assert.match(nativeTests, /expected_effect_counts := \{"hit": 9, "parry": 7, "stagger": 6, "fall": 12\}/);
+  assert.match(nativeTests, /expected_effect_counts := \{"hit": 14, "parry": 7, "stagger": 11, "fall": 17\}/);
   assert.match(nativeTests, /effect_gravity\.get\("stagger", 100\.0\) >= effect_gravity\.get\("hit"/);
   assert.match(nativeTests, /effect_stage\.set_reduced_motion\(true\)/);
   assert.match(nativeTests, /Team parry sparks did not appear between the two weapon contacts/);

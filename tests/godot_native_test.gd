@@ -3381,7 +3381,8 @@ func _run_suite() -> void:
 	var effect_stage: ArenaStage = effect_stage_script.new()
 	root.add_child(effect_stage)
 	await process_frame
-	var expected_effect_counts := {"hit": 9, "parry": 7, "stagger": 6, "fall": 12}
+	# P285c: hit/stagger/fall also spawn the 5-particle light blood jet.
+	var expected_effect_counts := {"hit": 14, "parry": 7, "stagger": 11, "fall": 17}
 	var effect_gravity: Dictionary = {}
 	for effect_kind in ["hit", "parry", "stagger", "fall"]:
 		var effect_start := effect_stage._effects.size()
