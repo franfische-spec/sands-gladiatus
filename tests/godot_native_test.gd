@@ -1311,12 +1311,12 @@ func _run_suite() -> void:
 			if gore_pixels < guard_gore_pixels + gore_minimum:
 				failures.append("P279 impact frame %d is missing gore flecks on the struck torso." % gore_impact_index)
 			if gore_impact_index >= 4:
-				var stump_blood_pixels := 0
+				var stump_cut_pair_found := false
 				for stump_y in range(15, 28):
-					for stump_x in range(20, 32):
-						if gore_image.get_pixel(stump_x, stump_y) in gore_colors:
-							stump_blood_pixels += 1
-				if stump_blood_pixels < 2:
+					for stump_x in range(18, 31):
+						if gore_image.get_pixel(stump_x, stump_y) in gore_colors and gore_image.get_pixel(stump_x + 1, stump_y) in gore_colors:
+							stump_cut_pair_found = true
+				if not stump_cut_pair_found:
 					var red_pixel_positions: Array[String] = []
 					for diagnostic_y in range(8, 32):
 						for diagnostic_x in range(32):
