@@ -4,8 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const main = fs.readFileSync(path.resolve(__dirname, '..', 'scripts/main.gd'), 'utf8');
-const pixel = fs.readFileSync(path.resolve(__dirname, '..', 'scripts/pixel_fighter.gd'), 'utf8');
+const normalize = content => content.replace(/\r\n/g, '\n');
+const main = normalize(fs.readFileSync(path.resolve(__dirname, '..', 'scripts/main.gd'), 'utf8'));
+const pixel = normalize(fs.readFileSync(path.resolve(__dirname, '..', 'scripts/pixel_fighter.gd'), 'utf8'));
 
 test('every navigation tab has a 9x9 pixel icon', () => {
   const block = main.slice(main.indexOf('const NAV_ICONS'), main.indexOf('var _nav_buttons'));
