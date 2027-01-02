@@ -1317,6 +1317,12 @@ func _run_suite() -> void:
 						if gore_image.get_pixel(stump_x, stump_y) in gore_colors:
 							stump_blood_pixels += 1
 				if stump_blood_pixels < 2:
+					var red_pixel_positions: Array[String] = []
+					for diagnostic_y in range(8, 32):
+						for diagnostic_x in range(32):
+							if gore_image.get_pixel(diagnostic_x, diagnostic_y) in gore_colors:
+								red_pixel_positions.append("%d,%d" % [diagnostic_x, diagnostic_y])
+					print("P282 stump diagnostic frame %d: %s" % [gore_impact_index, ", ".join(red_pixel_positions)])
 					failures.append("P282 fall frame %d is missing the severed-arm stump on the shoulder." % gore_impact_index)
 
 		var settled_fall_pose: Dictionary = impact_descriptors[5] if impact_descriptors.size() == 6 else {}
