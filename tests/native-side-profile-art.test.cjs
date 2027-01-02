@@ -120,7 +120,7 @@ test('every school has a distinct pixel-scale weapon forearm guard family', () =
   assert.equal(new Set(styles).size, 16, 'each fighting school should own a recognisable forearm guard treatment');
   assert.match(renderer, /func _draw_profile_weapon_arm_guard/);
   assert.match(renderer, /func _draw_profile_arm_guard_band/);
-  assert.match(renderer, /if arm_guard_side in \["weapon", "both"\] and fit_bottom >= fit_top:[\s\S]*?_draw_profile_weapon_arm_guard\(data, palette, arm_guard_style, mapped_elbow, mapped_wrist, arm_segment_width\)/);
+  assert.match(renderer, /if not severed_weapon_arm and arm_guard_side in \["weapon", "both"\] and fit_bottom >= fit_top:[\s\S]*?_draw_profile_weapon_arm_guard\(data, palette, arm_guard_style, mapped_elbow, mapped_wrist, arm_segment_width\)/);
   assert.match(renderer, /var band_progress := 0\.68/);
   assert.match(renderer, /"cestus-wrap":[\s\S]*?band_offsets = \[-0\.8, 0\.8\][\s\S]*?band_progress = 0\.25/);
   assert.match(renderer, /"heavy-manica":[\s\S]*?band_offsets = \[-1\.0, 0\.0, 1\.0\][\s\S]*?band_progress = 0\.25/);
