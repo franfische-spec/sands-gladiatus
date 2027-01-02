@@ -230,3 +230,11 @@
 - Exact-head CI passed on verified code SHA `dfe8453e7b702633ab0dad0370625e98539e9347` (branch `opencode/p282-severed-gore-visibility`): Game CI run `52956430470` success and Godot Native CI run `52956430469` success. This recording is documentation-only and does not retrigger CI (Markdown paths excluded/ignored); the verified code head is unchanged. No PR, merge, release or `main` change.
 - Before/after impact sheets, arena captures and lethal-hit GIFs were handed back as files with the task result. Next: owner review, then the integration decision for the P278-P282 stack; fuller limb-loss-on-body animation remains an optional follow-up.
 - Detailed checkpoint: [P282 handoff supplement](ARGOS_HANDOFF_P282.md).
+
+
+## P282 follow-up — 2027-01-02 on-body weapon-arm loss (implementation checkpoint; Godot review pending)
+
+- Repository `franfische-spec/sands-gladiatus`; isolated branch `franfische-spec-fighter-wound-visuals`, based on `opencode/p282-severed-gore-visibility` at `9247ab02bc9b24539ee3599521e912bb5868c9b8`. Implementation commit `187f042db2f6e9c9d3112bbe9b18ec8822d40f9a` is pushed to the isolated remote branch. No edits to the OpenCode branch or `main`; no PR or merge.
+- `scripts/pixel_template_renderer.gd`: on only the final two impact/fall poses, remove the weapon-side arm and its held weapon, then draw a red-edged stump at the shoulder after silhouette fitting. The detached forearm, gut wound, support arm and all non-fall poses remain unchanged; no combat rules or pose IDs changed.
+- Added source contracts in `tests/native-impact-gore-flecks.test.cjs` and a native rendered-pixel assertion in `tests/godot_native_test.gd`. `node --test tests/native-impact-gore-flecks.test.cjs` passed 5/5; `git diff --check` passed. Godot 4.7.2 is not installed in this environment, so the native test, atlas export and rendered visual review were not run. Exact-head CI has not run; `gh run list --branch franfische-spec-fighter-wound-visuals` returned no runs, and the branch is not in the current workflow push allow-lists.
+- Next: run the Godot native suite and inspect the rendered fall frames/impact atlas on a host with Godot 4.7.2; then record exact-head CI if the branch is added to the relevant workflow filters. Human playthrough, Allegro/desktop exports and performance profiling were not performed.
